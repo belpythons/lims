@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="'Laporan ' + ${monthLabel} + ' ' + ${d.c1}">Laporan</title>
+    <style>
+        * { box-sizing:border-box; }
+        html, body { margin:0; padding:0; background:#e9eeec; color:#16241f;
+            font-family:'Segoe UI', Arial, sans-serif; }
+        .pg { background:#fff; width:210mm; min-height:297mm; margin:14px auto; padding:22mm 20mm;
+            box-shadow:0 6px 24px rgba(0,0,0,.15); }
+        .letter { display:flex; align-items:center; gap:16px; border-bottom:3px double #1f5f4f;
+            padding-bottom:12px; }
+        .letter img { height:52px; width:auto; }
+        .letter b { font-size:1.12rem; letter-spacing:.4px; }
+        .letter span { display:block; font-size:.82rem; color:#556; }
+        .title { text-align:center; margin:18px 0 6px; }
+        .title h1 { margin:0; font-size:1.3rem; }
+        .title p { margin:3px 0 0; font-size:.9rem; color:#445; }
+        .meta { width:100%; border-collapse:collapse; margin:14px 0 6px; font-size:.82rem; }
+        .meta td { padding:2px 0; }
+        .meta td:first-child { width:150px; color:#556; }
+        .body { font-size:.92rem; line-height:1.6; margin-top:14px; }
+        .body h1 { font-size:1.3rem; } .body h2 { font-size:1.12rem; } .body h3 { font-size:1rem; }
+        .body table { border-collapse:collapse; width:100%; margin:.6em 0; }
+        .body table td, .body table th { border:1px solid #b9c7c2; padding:6px 9px; font-size:.85rem; }
+        .body table th { background:#eef5f1; }
+        .body img { max-width:100%; }
+        .foot { margin-top:26px; border-top:1px solid #cdd8d4; padding-top:8px;
+            font-size:.72rem; color:#889; display:flex; justify-content:space-between; }
+        .empty { color:#9aa8a4; font-style:italic; }
+        .bar { position:fixed; top:0; left:0; right:0; background:#123; color:#fff; padding:10px 16px;
+            display:flex; gap:10px; align-items:center; font-size:.85rem; z-index:9; }
+        .bar button { background:#2dd4bf; color:#08221d; border:0; border-radius:8px; padding:7px 14px;
+            font-weight:700; cursor:pointer; }
+        .bar a { color:#cfe; }
+        @media print {
+            html, body { background:#fff; }
+            .bar { display:none; }
+            .pg { width:auto; min-height:auto; margin:0; padding:0; box-shadow:none; }
+            @page { size:A4; margin:16mm; }
+        }
+    </style>
+</head>
+<body>
+<div class="bar">
+    <button type="button" onclick="window.print()">Simpan sebagai PDF / Cetak</button>
+    <span>Gunakan tujuan &laquo;Save as PDF&raquo; pada dialog cetak.</span>
+</div>
+
+<div class="pg">
+    <div class="letter">
+        <img th:src="@{/img/logo-badak-lng.png}" alt="Badak LNG">
+        <div>
+            <b>PT BADAK NGL</b>
+            <span>Laboratory Information Management System &mdash; Quality Management System</span>
+        </div>
+    </div>
+
+    <div class="title">
+        <h1 th:text="${d.name}">Judul Laporan</h1>
+        <p th:text="'Periode: ' + ${monthLabel} + ' ' + ${d.c1}">Periode</p>
+    </div>
+
+    <table class="meta">
+        <tr><td>No. Laporan</td><td th:text="${#strings.isEmpty(d.code)} ? '-' : ${d.code}">-</td></tr>
+        <tr><td>Jenis Laporan</td><td th:text="${#strings.isEmpty(d.c3)} ? '-' : ${d.c3}">-</td></tr>
+        <tr><td>Penyusun / Bagian</td><td th:text="${#strings.isEmpty(d.c4)} ? '-' : ${d.c4}">-</td></tr>
+        <tr><td>Nomor Revisi</td><td th:text="${revCode}">-</td></tr>
+        <tr><td>Status</td><td th:text="${d.status}">-</td></tr>
+    </table>
+
+    <div class="body" th:if="${!#strings.isEmpty(content)}" th:utext="${content}"></div>
+    <div class="body empty" th:if="${#strings.isEmpty(content)}">
+        (Isi laporan masih kosong. Buka editor untuk menuliskannya.)
+    </div>
+
+    <div class="foot">
+        <span>Dicetak dari BLIMS QMS &mdash; PT Badak NGL</span>
+        <span th:text="'Periode ' + ${monthLabel} + ' ' + ${d.c1}">Periode</span>
+    </div>
+</div>
+
+<script>
+    /* buka dialog cetak otomatis begitu halaman siap */
+    window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 400); });
+</script>
+</body>
+</html>

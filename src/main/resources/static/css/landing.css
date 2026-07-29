@@ -1,0 +1,901 @@
+/* ===== BLIMS Landing / Login — PT Badak NGL =====
+   Identitas visual mengikuti blims.css (teal #0e9384, navy #14312c). Tanpa CDN. */
+:root {
+    --lp-teal: #0e9384;
+    --lp-teal-dk: #0b7a6d;
+    --lp-teal-lt: #2dd4bf;
+    --lp-navy: #14312c;
+    --lp-ink: #33403c;
+    --lp-soft: #6b7a76;
+    --lp-line: #e3e8e7;
+    --lp-bg: #f6f9f8;
+    --lp-card: #ffffff;
+    --lp-shadow: 0 2px 10px rgba(20, 49, 44, .06);
+    --lp-shadow-lg: 0 16px 44px rgba(20, 49, 44, .16);
+    --lp-radius: 14px;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+
+body.lp {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+    color: var(--lp-ink);
+    background: var(--lp-card);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+}
+
+img { max-width: 100%; display: block; }
+
+.lp-wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+a { color: var(--lp-teal); }
+
+:focus-visible {
+    outline: 3px solid var(--lp-teal-lt);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.lp-skip {
+    position: absolute; left: -9999px; top: 0; z-index: 200;
+    background: var(--lp-teal); color: #fff; padding: 10px 16px; border-radius: 0 0 8px 0;
+    font-weight: 700; text-decoration: none;
+}
+.lp-skip:focus { left: 0; }
+
+/* ---------- NAVBAR ---------- */
+.lp-nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+    display: flex; align-items: center; gap: 18px;
+    padding: 12px 28px;
+    background: rgba(10, 30, 26, .30);
+    backdrop-filter: blur(9px);
+    border-bottom: 1px solid rgba(255, 255, 255, .12);
+    transition: background .3s, border-color .3s, box-shadow .3s;
+}
+.lp-nav.solid {
+    /* saat di-scroll: tetap kaca transparan buram (frosted glass) seperti di hero,
+       hanya lebih terang + teks berubah gelap agar terbaca di atas section putih */
+    background: rgba(255, 255, 255, .55);
+    backdrop-filter: blur(14px) saturate(1.5);
+    -webkit-backdrop-filter: blur(14px) saturate(1.5);
+    border-bottom-color: rgba(20, 49, 44, .10);
+    box-shadow: 0 4px 20px rgba(20, 49, 44, .07);
+}
+.lp-brand { display: flex; align-items: center; gap: 11px; text-decoration: none; }
+.lp-brand img { height: 38px; width: auto; filter: brightness(0) invert(1); transition: filter .3s; }
+.lp-nav.solid .lp-brand img { filter: none; }
+.lp-brand b { font-size: 16px; color: #fff; letter-spacing: .3px; transition: color .3s; line-height: 1.15; }
+.lp-brand small { display: block; font-size: 10.5px; font-weight: 600; color: rgba(255, 255, 255, .75); letter-spacing: .3px; }
+.lp-nav.solid .lp-brand b { color: var(--lp-navy); }
+.lp-nav.solid .lp-brand small { color: var(--lp-soft); }
+
+.lp-menu { margin-left: auto; display: flex; gap: 4px; align-items: center; }
+.lp-menu a {
+    font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, .9); text-decoration: none;
+    padding: 8px 13px; border-radius: 8px; transition: .2s; white-space: nowrap;
+}
+.lp-menu a:hover { background: rgba(255, 255, 255, .16); color: #fff; }
+.lp-nav.solid .lp-menu a { color: var(--lp-soft); }
+.lp-nav.solid .lp-menu a:hover { background: rgba(14, 147, 132, .1); color: var(--lp-teal); }
+.lp-menu .lp-cta {
+    background: var(--lp-teal); color: #fff !important; font-weight: 700; padding: 9px 18px;
+}
+.lp-menu .lp-cta:hover { background: var(--lp-teal-dk); }
+.lp-burger { display: none; margin-left: auto; background: none; border: 0; cursor: pointer; padding: 6px; }
+.lp-burger span { display: block; width: 22px; height: 2px; background: #fff; margin: 4px 0; border-radius: 2px; transition: .3s; }
+.lp-nav.solid .lp-burger span { background: var(--lp-navy); }
+
+@media (max-width: 940px) {
+    .lp-burger { display: block; }
+    .lp-menu {
+        position: absolute; top: 100%; left: 0; right: 0;
+        flex-direction: column; align-items: stretch; gap: 2px;
+        background: #fff; padding: 10px; border-bottom: 1px solid var(--lp-line);
+        box-shadow: var(--lp-shadow-lg);
+        display: none;
+    }
+    .lp-menu.open { display: flex; }
+    .lp-menu a { color: var(--lp-navy) !important; padding: 11px 14px; }
+    .lp-menu .lp-cta { text-align: center; color: #fff !important; }
+}
+
+/* ---------- HERO ---------- */
+.lp-hero { position: relative; min-height: 100vh; display: flex; align-items: center; overflow: hidden; }
+.lp-slides { position: absolute; inset: 0; }
+.lp-slide {
+    position: absolute; inset: 0; opacity: 0; z-index: 1;
+    transform: translateX(6%) scale(1.04);
+    transition: transform 1.15s cubic-bezier(.22, .61, .36, 1), opacity .9s ease, filter 1.1s ease;
+    filter: saturate(.7) brightness(.85);
+    will-change: transform, opacity;
+}
+.lp-slide.active { opacity: 1; transform: translateX(0) scale(1); z-index: 2; filter: none; }
+.lp-slide.prev { opacity: 0; transform: translateX(-6%) scale(1.04); z-index: 1; }
+.lp-slide img { width: 100%; height: 100%; object-fit: cover; }
+/* Ken Burns: gambar aktif perlahan membesar selama tampil */
+.lp-slide.active img { animation: lp-kb 7.5s ease-out forwards; }
+@keyframes lp-kb { from { transform: scale(1); } to { transform: scale(1.075); } }
+.lp-slide::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(100deg, rgba(9, 32, 28, .93) 0%, rgba(9, 32, 28, .78) 42%, rgba(9, 32, 28, .42) 100%);
+}
+.lp-hero-in {
+    position: relative; z-index: 5; width: 100%;
+    display: grid; grid-template-columns: 1fr 400px; gap: 48px; align-items: center;
+    padding: 108px 0 80px;
+}
+.lp-hero-txt { color: #fff; max-width: 620px; display: grid; }
+.lp-htxt {
+    grid-area: 1 / 1; opacity: 0; pointer-events: none;
+    transform: translateY(16px); filter: blur(3px);
+    transition: opacity .55s ease, transform .65s cubic-bezier(.22, .61, .36, 1), filter .55s ease;
+}
+.lp-htxt.on { opacity: 1; pointer-events: auto; transform: none; filter: none; }
+.lp-htxt.on > * { animation: lp-up .6s cubic-bezier(.22, .61, .36, 1) backwards; }
+.lp-htxt.on > *:nth-child(1) { animation-delay: .05s; }
+.lp-htxt.on > *:nth-child(2) { animation-delay: .13s; }
+.lp-htxt.on > *:nth-child(3) { animation-delay: .21s; }
+.lp-htxt.on > *:nth-child(4) { animation-delay: .29s; }
+.lp-htxt.on > *:nth-child(5) { animation-delay: .37s; }
+@keyframes lp-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.lp-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11.5px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase;
+    color: var(--lp-teal-lt); background: rgba(45, 212, 191, .12);
+    border: 1px solid rgba(45, 212, 191, .3); border-radius: 30px; padding: 6px 14px; margin-bottom: 18px;
+}
+.lp-eyebrow::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--lp-teal-lt); }
+.lp-hero-txt h1 {
+    font-size: clamp(30px, 4.4vw, 52px); line-height: 1.12; margin: 0 0 16px;
+    font-weight: 800; letter-spacing: -.8px;
+}
+.lp-hero-txt h1 em { font-style: normal; color: var(--lp-teal-lt); }
+.lp-hero-txt p { font-size: clamp(14px, 1.5vw, 16.5px); color: rgba(255, 255, 255, .84); margin: 0 0 24px; max-width: 540px; }
+.lp-hero-cta { display: flex; gap: 10px; flex-wrap: wrap; }
+.lp-btn {
+    display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+    font-size: 13.5px; font-weight: 700; font-family: inherit; text-decoration: none;
+    padding: 12px 22px; border-radius: 9px; border: 1px solid transparent; transition: .22s;
+}
+.lp-btn-primary { background: var(--lp-teal); color: #fff; }
+.lp-btn-primary:hover { background: var(--lp-teal-dk); transform: translateY(-2px); box-shadow: 0 8px 22px rgba(14, 147, 132, .4); }
+.lp-btn-ghost { background: rgba(255, 255, 255, .1); color: #fff; border-color: rgba(255, 255, 255, .35); }
+.lp-btn-ghost:hover { background: rgba(255, 255, 255, .2); transform: translateY(-2px); }
+.lp-btn svg { width: 16px; height: 16px; fill: currentColor; }
+
+.lp-hero-stats { display: flex; gap: 30px; margin-top: 34px; flex-wrap: wrap; }
+.lp-hero-stats div b { display: block; font-size: 24px; color: #fff; font-weight: 800; line-height: 1.1; }
+.lp-hero-stats div span { font-size: 11.5px; color: rgba(255, 255, 255, .65); text-transform: uppercase; letter-spacing: .8px; font-weight: 600; }
+
+/* carousel controls */
+.lp-cbtn {
+    position: absolute; top: 50%; transform: translateY(-50%); z-index: 6;
+    width: 42px; height: 42px; border-radius: 50%; cursor: pointer;
+    background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .3);
+    color: #fff; display: flex; align-items: center; justify-content: center; transition: .2s;
+}
+.lp-cbtn:hover { background: rgba(255, 255, 255, .3); }
+.lp-cbtn svg { width: 18px; height: 18px; fill: currentColor; }
+.lp-cbtn.prev { left: 18px; }
+.lp-cbtn.next { right: 18px; }
+.lp-dots {
+    position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 6;
+    display: flex; gap: 10px; width: min(420px, 62vw);
+}
+.lp-dots button {
+    flex: 1; height: 5px; border-radius: 4px; border: 0; cursor: pointer; padding: 0;
+    background: rgba(255, 255, 255, .26); position: relative; overflow: hidden;
+    transition: background .25s;
+}
+.lp-dots button:hover { background: rgba(255, 255, 255, .42); }
+.lp-dots button i {
+    position: absolute; inset: 0; width: 0; display: block; border-radius: 4px;
+    background: linear-gradient(90deg, var(--lp-teal), var(--lp-teal-lt));
+    box-shadow: 0 0 10px rgba(45, 212, 191, .7);
+}
+/* bar slide aktif terisi terus; begitu penuh -> gambar berganti otomatis */
+.lp-dots button.on i { animation: lp-fill var(--lp-dur, 6s) linear forwards; }
+.lp-dots button.done i { width: 100%; }
+.lp-dots.paused button.on i { animation-play-state: paused; }
+@keyframes lp-fill { from { width: 0; } to { width: 100%; } }
+.lp-scrollcue {
+    position: absolute; bottom: 22px; right: 26px; z-index: 6; color: rgba(255, 255, 255, .6);
+    font-size: 11px; letter-spacing: 1px; text-transform: uppercase; text-decoration: none; font-weight: 600;
+}
+
+@media (max-width: 1020px) {
+    .lp-hero-in { grid-template-columns: 1fr; gap: 28px; padding: 96px 0 70px; }
+    .lp-hero { min-height: auto; }
+    .lp-cbtn { display: none; }
+}
+
+/* ---------- LOGIN CARD ---------- */
+.lp-login {
+    background: rgba(255, 255, 255, .97); border-radius: 18px; padding: 26px 26px 22px;
+    box-shadow: var(--lp-shadow-lg); border: 1px solid rgba(255, 255, 255, .5);
+}
+.lp-login h2 { margin: 0 0 3px; font-size: 19px; color: var(--lp-navy); font-weight: 800; }
+.lp-login .sub { margin: 0 0 18px; font-size: 12.5px; color: var(--lp-soft); }
+.lp-field { margin-bottom: 13px; }
+.lp-field label {
+    display: block; font-size: 10.5px; font-weight: 700; color: var(--lp-soft);
+    text-transform: uppercase; letter-spacing: .6px; margin-bottom: 5px;
+}
+.lp-inp { position: relative; display: flex; align-items: center; }
+.lp-inp svg { position: absolute; left: 12px; width: 15px; height: 15px; fill: #9aa8a4; pointer-events: none; }
+.lp-inp input {
+    width: 100%; padding: 11px 12px 11px 36px; font-size: 14px; font-family: inherit;
+    border: 1px solid var(--lp-line); border-radius: 9px; outline: none; background: #fff;
+    color: var(--lp-ink); transition: .18s;
+}
+.lp-inp input:focus { border-color: var(--lp-teal); box-shadow: 0 0 0 3px rgba(14, 147, 132, .13); }
+.lp-inp .lp-eye { left: auto; right: 10px; cursor: pointer; pointer-events: auto; width: 17px; height: 17px; }
+.lp-login button[type=submit] { width: 100%; justify-content: center; margin-top: 6px; padding: 12px; }
+.lp-alert {
+    display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; border-radius: 9px;
+    padding: 9px 12px; margin-bottom: 14px; line-height: 1.5;
+}
+.lp-alert.err { background: #fdecef; color: #a5142f; border: 1px solid #f7ccd5; }
+.lp-alert.ok { background: #e9f7f3; color: #0b7a6d; border: 1px solid #c6e9e1; }
+.lp-alert svg { width: 15px; height: 15px; fill: currentColor; flex-shrink: 0; margin-top: 2px; }
+.lp-login .foot { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--lp-line); font-size: 11.5px; color: #9aa8a4; text-align: center; }
+
+/* ---------- SECTION umum ---------- */
+.lp-sec { padding: 96px 0; }
+.lp-sec.alt { background: var(--lp-bg); }
+.lp-head { max-width: 720px; margin: 0 auto 46px; text-align: center; }
+.lp-head.left { margin-left: 0; text-align: left; }
+.lp-kicker {
+    display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--lp-teal); margin-bottom: 10px;
+}
+.lp-head h2 { font-size: clamp(24px, 3vw, 34px); color: var(--lp-navy); margin: 0 0 12px; font-weight: 800; letter-spacing: -.5px; line-height: 1.2; }
+.lp-head p { font-size: 14.5px; color: var(--lp-soft); margin: 0; }
+.lp-rule { width: 54px; height: 4px; border-radius: 3px; background: linear-gradient(90deg, var(--lp-teal), var(--lp-teal-lt)); margin: 0 auto 18px; }
+.lp-head.left .lp-rule { margin-left: 0; }
+
+/* reveal */
+.rv { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+.rv.in { opacity: 1; transform: none; }
+.rv.d1 { transition-delay: .1s; }
+.rv.d2 { transition-delay: .2s; }
+.rv.d3 { transition-delay: .3s; }
+
+/* ---------- TENTANG KAMI ---------- */
+.lp-about { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+.lp-about p { font-size: 14.5px; color: var(--lp-ink); margin: 0 0 16px; }
+.lp-about .pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
+.lp-pill {
+    display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700;
+    background: #fff; border: 1px solid var(--lp-line); border-radius: 30px; padding: 7px 14px; color: var(--lp-navy);
+}
+.lp-pill svg { width: 14px; height: 14px; fill: var(--lp-teal); }
+.lp-figure { position: relative; }
+.lp-figure img { border-radius: var(--lp-radius); box-shadow: var(--lp-shadow-lg); width: 100%; height: 420px; object-fit: cover; }
+/* (dihapus atas permintaan) bingkai kotak dekoratif di pojok kanan-atas gambar */
+.lp-badge-float {
+    position: absolute; left: -18px; bottom: 26px; background: #fff; border-radius: 12px;
+    box-shadow: var(--lp-shadow-lg); padding: 14px 18px; display: flex; align-items: center; gap: 12px;
+}
+.lp-badge-float b { display: block; font-size: 17px; color: var(--lp-navy); line-height: 1.1; }
+.lp-badge-float span { font-size: 11px; color: var(--lp-soft); font-weight: 600; }
+.lp-badge-float .ic {
+    width: 38px; height: 38px; border-radius: 10px; background: rgba(14, 147, 132, .1);
+    display: flex; align-items: center; justify-content: center;
+}
+.lp-badge-float .ic svg { width: 19px; height: 19px; fill: var(--lp-teal); }
+@media (max-width: 900px) {
+    .lp-about { grid-template-columns: 1fr; gap: 34px; }
+    .lp-figure img { height: 280px; }
+    .lp-badge-float { left: 12px; bottom: 12px; }
+}
+
+/* ---------- VISI MISI ---------- */
+.lp-vm { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.lp-vmcard {
+    position: relative; border-radius: 18px; overflow: hidden; isolation: isolate;
+    min-height: 340px; display: flex; border: 1px solid rgba(255, 255, 255, .1);
+    background: var(--lp-navy);
+    transition: transform .4s cubic-bezier(.2, .8, .2, 1), box-shadow .4s, border-color .4s;
+}
+.lp-vmbg {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0;
+    transform: scale(1.04); transition: transform .8s cubic-bezier(.2, .8, .2, 1), filter .5s;
+    filter: saturate(.75) brightness(.5);
+}
+.lp-vmcard::after {
+    content: ''; position: absolute; inset: 0; z-index: 1;
+    background: linear-gradient(155deg, rgba(9, 32, 28, .82) 0%, rgba(9, 32, 28, .9) 55%, rgba(11, 122, 109, .78) 100%);
+    transition: opacity .45s;
+}
+/* cahaya mengikuti cursor */
+.lp-vmglow {
+    position: absolute; inset: -30%; z-index: 2; pointer-events: none; opacity: 0;
+    transition: opacity .4s ease;
+    background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%),
+                rgba(45, 212, 191, .38), rgba(45, 212, 191, .12) 42%, transparent 68%);
+}
+.lp-vmcard:hover .lp-vmglow, .lp-vmcard:focus-within .lp-vmglow { opacity: 1; }
+/* garis tepi bercahaya mengikuti cursor */
+.lp-vmcard::before {
+    content: ''; position: absolute; inset: 0; z-index: 3; border-radius: 18px; pointer-events: none;
+    padding: 1px; opacity: 0; transition: opacity .4s;
+    background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%),
+                rgba(45, 212, 191, .95), rgba(45, 212, 191, 0) 60%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.lp-vmcard:hover::before, .lp-vmcard:focus-within::before { opacity: 1; }
+.lp-vmcard:hover, .lp-vmcard:focus-within {
+    transform: translateY(-8px);
+    box-shadow: 0 26px 60px rgba(9, 32, 28, .45), 0 0 44px rgba(45, 212, 191, .18);
+    border-color: rgba(45, 212, 191, .4);
+}
+.lp-vmcard:hover .lp-vmbg, .lp-vmcard:focus-within .lp-vmbg {
+    transform: scale(1.12); filter: saturate(.95) brightness(.58);
+}
+.lp-vmin { position: relative; z-index: 4; padding: 38px 36px; display: flex; flex-direction: column; }
+.lp-vmicon {
+    width: 58px; height: 58px; border-radius: 16px; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, var(--lp-teal), var(--lp-teal-lt)); margin-bottom: 20px;
+    box-shadow: 0 10px 26px rgba(14, 147, 132, .45); transition: transform .4s;
+}
+.lp-vmcard:hover .lp-vmicon { transform: scale(1.1) rotate(-5deg); }
+.lp-vmicon svg { width: 28px; height: 28px; fill: #fff; }
+.lp-vmcard h3 {
+    margin: 0 0 14px; font-size: 15px; font-weight: 800; letter-spacing: 3px;
+    text-transform: uppercase; color: var(--lp-teal-lt);
+}
+.lp-vmcard p {
+    margin: 0; font-size: 21px; line-height: 1.6; color: #fff; font-weight: 600;
+    letter-spacing: -.2px; text-shadow: 0 2px 14px rgba(0, 0, 0, .45);
+}
+@media (max-width: 820px) {
+    .lp-vm { grid-template-columns: 1fr; }
+    .lp-vmcard { min-height: 280px; }
+    .lp-vmin { padding: 30px 26px; }
+    .lp-vmcard p { font-size: 18.5px; }
+}
+
+/* ---------- CAHAYA MENGIKUTI CURSOR (global, selalu aktif) ---------- */
+.lp-cursorglow {
+    position: fixed; top: 0; left: 0; width: 520px; height: 520px; z-index: 3;
+    pointer-events: none; opacity: 0; transition: opacity .5s ease;
+    border-radius: 50%; mix-blend-mode: screen;
+    /* posisi digerakkan JS lewat --cx/--cy */
+    transform: translate3d(calc(var(--cx, 50vw) - 260px), calc(var(--cy, 50vh) - 260px), 0);
+    background: radial-gradient(circle closest-side,
+                rgba(45, 212, 191, .17), rgba(45, 212, 191, .07) 45%, transparent 72%);
+}
+.lp-cursorglow.on { opacity: 1; }
+
+/* kartu Visi & Misi: cahaya tidak lagi menunggu hover — selalu terlihat */
+.lp-vmglow { opacity: .55; }
+
+/* ---------- KEBIJAKAN MUTU (circular) ---------- */
+.lp-qc { display: grid; grid-template-columns: 500px 1fr; gap: 48px; align-items: center; }
+.lp-wheel { position: relative; width: 100%; max-width: 500px; margin: 0 auto; }
+.lp-wheel svg { width: 100%; height: auto; overflow: visible; }
+.lp-seg {
+    cursor: pointer;
+    /* sembul keluar: transform digerakkan JS pada <g> agar path + label ikut bersama */
+    transition: transform .45s cubic-bezier(.34, 1.4, .48, 1);
+    transform-box: view-box; transform-origin: 200px 200px;
+}
+.lp-seg path { transition: fill .4s ease, filter .4s ease; }
+.lp-seg text {
+    /* ukuran dasar; JS menghitung ukuran final terbesar yang masih muat di busur */
+    font-size: 13px; font-weight: 800; fill: #fff; pointer-events: none;
+    letter-spacing: .2px; text-transform: uppercase;
+    paint-order: stroke; stroke: rgba(0, 0, 0, .2); stroke-width: 1.8px; stroke-linejoin: round;
+    transition: opacity .3s;
+    opacity: .92;
+}
+.lp-seg.on text { opacity: 1; }
+/* warna bold: segmen tidak aktif tetap pekat, hanya sedikit diredupkan */
+.lp-seg path { opacity: .88; transition: opacity .35s, filter .4s ease; }
+.lp-seg:hover path { opacity: .95; }
+/* klik segmen: jangan munculkan kotak fokus bawaan browser (kotak hitam) */
+.lp-seg:focus { outline: none; }
+.lp-seg:focus:not(:focus-visible) { outline: none; }
+/* pengguna keyboard tetap dapat penanda — berupa garis tepi putih, bukan kotak */
+.lp-seg:focus-visible { outline: none; }
+.lp-seg:focus-visible path { stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.lp-seg.on path { opacity: 1; filter: drop-shadow(0 10px 22px rgba(9, 32, 28, .38)); }
+.lp-hub {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 42%; height: 42%; border-radius: 50%; background: #fff;
+    box-shadow: 0 8px 26px rgba(20, 49, 44, .13); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; padding: 10px;
+}
+.lp-hub b { font-size: 42px; color: var(--qc, var(--lp-teal)); font-weight: 800; line-height: 1; transition: color .4s; }
+.lp-hub span { font-size: 10px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--lp-soft); margin-top: 4px; }
+.lp-qcpanel {
+    background: var(--lp-card); border: 1px solid var(--lp-line); border-radius: var(--lp-radius);
+    padding: 30px 32px; box-shadow: var(--lp-shadow); position: relative; min-height: 300px;
+    display: flex; flex-direction: column;
+}
+.lp-qcpanel { border-top: 4px solid var(--qc, var(--lp-teal)); transition: border-color .4s ease; }
+.lp-qcpanel .num {
+    font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--qc, var(--lp-teal)); margin-bottom: 8px; transition: color .4s;
+    display: inline-flex; align-items: center; gap: 8px;
+}
+.lp-qcpanel .num::before {
+    content: ''; width: 26px; height: 3px; border-radius: 2px;
+    background: var(--qc, var(--lp-teal)); transition: background .4s;
+}
+.lp-qcpanel h3 { margin: 0 0 14px; font-size: 21px; color: var(--lp-navy); font-weight: 800; }
+.lp-qcpanel p { margin: 0; font-size: 14.5px; color: var(--lp-ink); line-height: 1.8; }
+.lp-qcbody { transition: opacity .3s ease, transform .3s ease; }
+.lp-qcbody.out { opacity: 0; transform: translateY(10px); }
+.lp-qcnav { margin-top: auto; padding-top: 22px; display: flex; align-items: center; gap: 10px; }
+.lp-nbtn {
+    width: 38px; height: 38px; border-radius: 50%; cursor: pointer; background: #fff;
+    border: 1px solid var(--lp-line); color: var(--lp-navy); display: flex; align-items: center;
+    justify-content: center; transition: .2s;
+}
+.lp-nbtn:hover { background: var(--qc, var(--lp-teal)); border-color: var(--qc, var(--lp-teal)); color: #fff; }
+.lp-nbtn svg { width: 16px; height: 16px; fill: currentColor; }
+.lp-qcdots { display: flex; gap: 6px; margin-left: auto; }
+.lp-qcdots button {
+    width: 9px; height: 9px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+    background: #d8e0de; transition: .25s;
+}
+.lp-qcdots button.on { background: var(--qc, var(--lp-teal)); width: 26px; border-radius: 5px; }
+@media (max-width: 980px) { .lp-qc { grid-template-columns: 1fr; gap: 30px; } .lp-wheel { max-width: 380px; } }
+
+/* ---------- ANNUAL REPORT ---------- */
+/* section background: foto udara kilang PT Badak NGL */
+.lp-repsec { position: relative; overflow: hidden; background: var(--lp-navy); }
+/* area section diperluas supaya lebih lega dan background lebih terlihat */
+.lp-sec.lp-repsec { padding: 136px 0; }
+@media (max-width: 1000px) { .lp-sec.lp-repsec { padding: 84px 0; } }
+.lp-repbg {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0;
+    filter: blur(.6px) saturate(1) brightness(.92) contrast(1.02); transform: scale(1.05);
+}
+.lp-repveil {
+    position: absolute; inset: 0; z-index: 1;
+    background: linear-gradient(100deg, rgba(9, 32, 28, .8) 0%, rgba(9, 32, 28, .55) 48%, rgba(9, 32, 28, .22) 100%);
+}
+/* layout: teks kiri, card kanan */
+.lp-repgrid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 64px; align-items: center; }
+.lp-repleft h2 { font-size: clamp(27px, 3.4vw, 40px); color: #fff; margin: 0 0 16px; font-weight: 800;
+    letter-spacing: -.5px; line-height: 1.2; }
+.lp-repleft p { font-size: 15.5px; color: rgba(255, 255, 255, .8); margin: 0 0 13px; line-height: 1.8; }
+.lp-repnote {
+    display: flex; gap: 10px; align-items: flex-start; margin-top: 22px; padding: 13px 15px;
+    border-radius: 11px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .13);
+    font-size: 12.4px; color: rgba(255, 255, 255, .68); line-height: 1.65;
+}
+.lp-repnote svg { width: 16px; height: 16px; fill: var(--lp-teal-lt); flex-shrink: 0; margin-top: 2px; }
+.lp-repstats { display: flex; gap: 26px; margin-top: 24px; flex-wrap: wrap; }
+.lp-repstats b { display: block; font-size: 22px; color: #fff; font-weight: 800; line-height: 1.1; }
+.lp-repstats span { font-size: 11px; color: rgba(255, 255, 255, .55); text-transform: uppercase;
+    letter-spacing: .9px; font-weight: 700; }
+.lp-reports { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+@media (max-width: 1000px) {
+    .lp-repgrid { grid-template-columns: 1fr; gap: 32px; }
+    .lp-reports { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+}
+.lp-rcard {
+    position: relative; background: rgba(255, 255, 255, .055); border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
+    backdrop-filter: blur(8px);
+    transition: transform .4s cubic-bezier(.2, .8, .2, 1), box-shadow .4s, border-color .4s, background .4s;
+}
+.lp-rcard::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; z-index: 4;
+    background: linear-gradient(90deg, var(--lp-teal), var(--lp-teal-lt));
+    transform: scaleX(0); transform-origin: left; transition: transform .5s ease;
+}
+.lp-rcard:hover {
+    transform: translateY(-8px); border-color: rgba(45, 212, 191, .45);
+    background: rgba(255, 255, 255, .085);
+    box-shadow: 0 26px 56px rgba(0, 0, 0, .45), 0 0 40px rgba(45, 212, 191, .12);
+}
+.lp-rcard:hover::before { transform: scaleX(1); }
+.lp-rcover { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #0c231f; }
+.lp-rcover img { width: 100%; height: 100%; object-fit: cover; opacity: .42; transition: transform .7s, opacity .45s; }
+.lp-rcard:hover .lp-rcover img { transform: scale(1.08); opacity: .62; }
+.lp-rcover::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(9, 32, 28, .96), rgba(9, 32, 28, .35));
+}
+.lp-rcover .yr {
+    position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; color: #fff;
+}
+.lp-rcover .yr b {
+    font-size: 46px; font-weight: 800; line-height: 1; letter-spacing: -1.5px;
+    background: linear-gradient(180deg, #fff, rgba(255, 255, 255, .62));
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    transition: transform .45s;
+}
+.lp-rcard:hover .lp-rcover .yr b { transform: scale(1.06); }
+.lp-rcover .yr span {
+    font-size: 10px; letter-spacing: 2.4px; text-transform: uppercase; font-weight: 800;
+    color: rgba(255, 255, 255, .62); margin-top: 6px;
+}
+.lp-rstat {
+    position: absolute; top: 12px; right: 12px; z-index: 3; font-size: 9.5px; font-weight: 800;
+    letter-spacing: .9px; text-transform: uppercase; padding: 5px 11px; border-radius: 20px;
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255, 248, 236, .95); color: #a4681a;
+}
+.lp-rstat::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.lp-rstat.ready { background: rgba(233, 247, 243, .95); color: #0b7a6d; }
+.lp-rbody { padding: 20px 22px 22px; display: flex; flex-direction: column; flex: 1; }
+.lp-rbody h3 { margin: 0 0 7px; font-size: 16.5px; color: #fff; font-weight: 800; letter-spacing: -.2px; }
+.lp-rbody p { margin: 0 0 18px; font-size: 12.8px; color: rgba(255, 255, 255, .58); flex: 1; line-height: 1.7; }
+.lp-rbtns { display: flex; gap: 8px; }
+.lp-sbtn {
+    flex: 1; justify-content: center; font-size: 12.3px; font-weight: 700; padding: 10px 12px;
+    border-radius: 9px; border: 1px solid rgba(255, 255, 255, .2); background: rgba(255, 255, 255, .06);
+    color: #fff; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px;
+    text-decoration: none; transition: .22s;
+}
+.lp-sbtn:hover:not(:disabled) { border-color: var(--lp-teal-lt); color: var(--lp-teal-lt); background: rgba(45, 212, 191, .1); }
+.lp-sbtn.pri { background: var(--lp-teal); border-color: var(--lp-teal); color: #fff; }
+.lp-sbtn.pri:hover:not(:disabled) { background: var(--lp-teal-dk); color: #fff; }
+.lp-sbtn:disabled { opacity: .38; cursor: not-allowed; }
+.lp-sbtn svg { width: 14px; height: 14px; fill: currentColor; }
+
+/* ---------- AREA LABORATORIUM ---------- */
+/* penjaga: full-bleed (100vw) tidak boleh memunculkan scroll mendatar */
+#area { overflow-x: clip; }
+.lp-labs {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;   /* menyatu, tanpa jarak */
+    /* keluar dari batas .lp-wrap supaya memenuhi layar dari kiri sampai kanan */
+    width: 100vw; margin-inline: calc(50% - 50vw);
+}
+/* layar sempit: tetap menyamping (digeser), tidak dipindah ke baris bawah */
+@media (max-width: 860px) {
+    .lp-labs {
+        grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 66%;
+        overflow-x: auto; scroll-snap-type: x mandatory;
+        width: 100vw; margin-inline: calc(50% - 50vw);
+        scrollbar-width: thin;
+    }
+    .lp-lab { scroll-snap-align: start; }
+}
+@media (max-width: 560px) { .lp-labs { grid-auto-columns: 82%; } }
+.lp-lab {
+    position: relative; display: block; text-decoration: none; border-radius: 0;
+    overflow: hidden; aspect-ratio: 3 / 4;
+    transition: box-shadow .35s;
+}
+.lp-lab img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.2, .8, .2, 1); }
+.lp-lab::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(9, 32, 28, .93) 8%, rgba(9, 32, 28, .55) 42%, rgba(9, 32, 28, .12) 100%);
+    transition: background .4s;
+}
+.lp-lab:hover, .lp-lab:focus-visible { z-index: 2; box-shadow: var(--lp-shadow-lg); }
+.lp-lab:hover img, .lp-lab:focus-visible img { transform: scale(1.1); }
+.lp-lab:hover::after, .lp-lab:focus-visible::after {
+    background: linear-gradient(to top, rgba(11, 122, 109, .95) 5%, rgba(9, 32, 28, .62) 50%, rgba(9, 32, 28, .2) 100%);
+}
+.lp-labtxt { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 24px 20px; color: #fff; }
+.lp-labtxt .n { font-size: 11px; font-weight: 800; letter-spacing: 1.6px; opacity: .65; }
+.lp-labtxt h3 { margin: 5px 0 0; font-size: 19px; font-weight: 800; line-height: 1.25; letter-spacing: -.3px; }
+.lp-labtxt .go {
+    display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700;
+    margin-top: 10px; max-height: 0; opacity: 0; overflow: hidden;
+    transition: max-height .4s ease, opacity .3s ease, margin .3s;
+}
+.lp-lab:hover .lp-labtxt .go, .lp-lab:focus-visible .lp-labtxt .go { max-height: 34px; opacity: 1; }
+.lp-labtxt .go svg { width: 14px; height: 14px; fill: currentColor; }
+.lp-labarrow {
+    position: absolute; top: 16px; right: 16px; z-index: 2; width: 34px; height: 34px; border-radius: 50%;
+    background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .3);
+    display: flex; align-items: center; justify-content: center; transition: .35s;
+}
+.lp-lab:hover .lp-labarrow, .lp-lab:focus-visible .lp-labarrow { background: #fff; transform: rotate(-45deg); }
+.lp-labarrow svg { width: 15px; height: 15px; fill: #fff; transition: fill .35s; }
+.lp-lab:hover .lp-labarrow svg, .lp-lab:focus-visible .lp-labarrow svg { fill: var(--lp-teal); }
+/* aturan lama (2 kolom / 1 kolom) dihapus: card Area Laboratorium harus
+   selalu 4 sejajar kiri->kanan. Penyesuaian layar sempit sudah ditangani
+   oleh blok .lp-labs di atas (geser mendatar, tidak turun ke bawah). */
+
+/* ---------- FOOTER ---------- */
+.lp-foot { background: var(--lp-navy); color: rgba(255, 255, 255, .68); padding: 54px 0 22px; font-size: 13px; }
+.lp-foot-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 40px; }
+.lp-foot h4 { color: #fff; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; margin: 0 0 14px; font-weight: 800; }
+.lp-foot a { color: rgba(255, 255, 255, .68); text-decoration: none; display: block; padding: 4px 0; }
+.lp-foot a:hover { color: var(--lp-teal-lt); }
+.lp-foot .fb { display: flex; align-items: center; gap: 11px; margin-bottom: 14px; }
+.lp-foot .fb img { height: 40px; filter: brightness(0) invert(1); }
+.lp-foot .fb b { color: #fff; font-size: 15px; }
+.lp-foot-btm {
+    margin-top: 38px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, .12);
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 12px; color: rgba(255, 255, 255, .5);
+}
+@media (max-width: 800px) { .lp-foot-grid { grid-template-columns: 1fr; gap: 26px; } }
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .lp-cursorglow { display: none; }
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+        animation-duration: .001ms !important; animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important; scroll-behavior: auto !important;
+    }
+    .rv { opacity: 1; transform: none; }
+    .lp-slide { transition: none; }
+}
+
+/* ---------- NEWS (existing) ---------- */
+.lp-news { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+/* berita terbaru tampil sebagai sorotan: melebar penuh, gambar di kiri */
+.lp-ncard.feat { grid-column: 1 / -1; flex-direction: row; align-items: stretch; }
+.lp-ncard.feat .lp-ncover { flex: 0 0 54%; aspect-ratio: auto; min-height: 300px; }
+.lp-ncard.feat .lp-nbody { padding: 34px 38px; justify-content: center; }
+.lp-ncard.feat .lp-nbody h3 { font-size: 26px; line-height: 1.28; margin-bottom: 12px; }
+.lp-ncard.feat .lp-nbody p { font-size: 15px; flex: 0 1 auto; margin-bottom: 22px; }
+.lp-ncard.feat .lp-nfoot { padding-top: 16px; }
+.lp-ncard.feat .lp-nmore { opacity: 1; transform: none; }   /* sorotan: ajakan selalu terlihat */
+@media (max-width: 1000px) {
+    .lp-news { grid-template-columns: repeat(2, 1fr); }
+    .lp-ncard.feat { flex-direction: column; }
+    .lp-ncard.feat .lp-ncover { flex: none; aspect-ratio: 16 / 9; min-height: 0; }
+    .lp-ncard.feat .lp-nbody { padding: 24px 24px 26px; }
+    .lp-ncard.feat .lp-nbody h3 { font-size: 21px; }
+}
+@media (max-width: 640px) { .lp-news { grid-template-columns: 1fr; } }
+.lp-ncard {
+    position: relative; background: var(--lp-card); border: 1px solid var(--lp-line);
+    border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
+    transition: transform .4s cubic-bezier(.2, .8, .2, 1), box-shadow .4s, border-color .4s;
+}
+.lp-ncard::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; z-index: 4;
+    background: linear-gradient(90deg, var(--lp-teal), var(--lp-teal-lt));
+    transform: scaleX(0); transform-origin: left; transition: transform .5s ease;
+}
+.lp-ncard:hover { transform: translateY(-8px); box-shadow: var(--lp-shadow-lg); border-color: rgba(14, 147, 132, .35); }
+.lp-ncard:hover::before { transform: scaleX(1); }
+/* gambar diperbesar */
+.lp-ncover { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--lp-bg); }
+.lp-ncover img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.2, .8, .2, 1); }
+.lp-ncard:hover .lp-ncover img { transform: scale(1.07); }
+.lp-ncover::after {
+    content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity .4s;
+    background: linear-gradient(to top, rgba(9, 32, 28, .55), transparent 55%);
+}
+.lp-ncard:hover .lp-ncover::after { opacity: 1; }
+/* kategori mengambang di atas gambar */
+.lp-ncover .lp-ncat { position: absolute; top: 12px; left: 12px; z-index: 2; margin: 0; }
+.lp-ncat {
+    align-self: flex-start; font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+    background: rgba(255, 255, 255, .95); color: var(--lp-teal); border-radius: 20px; padding: 5px 11px;
+    box-shadow: 0 3px 12px rgba(20, 49, 44, .18); margin-bottom: 8px;
+}
+.lp-nbody { padding: 20px 22px 22px; display: flex; flex-direction: column; flex: 1; }
+.lp-nbody h3 { margin: 0 0 8px; font-size: 17.5px; color: var(--lp-navy); font-weight: 800;
+    line-height: 1.35; letter-spacing: -.2px; transition: color .3s; }
+.lp-ncard:hover .lp-nbody h3 { color: var(--lp-teal); }
+.lp-nbody p { margin: 0 0 16px; font-size: 13.4px; color: var(--lp-soft); flex: 1; line-height: 1.7; }
+.lp-nfoot { display: flex; align-items: center; gap: 8px; padding-top: 13px; border-top: 1px solid var(--lp-line); }
+.lp-ndate { font-size: 11.5px; color: #9aa8a4; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+.lp-ndate svg { width: 13px; height: 13px; fill: currentColor; }
+.lp-nmore {
+    margin-left: auto; font-size: 11.5px; font-weight: 800; color: var(--lp-teal);
+    display: inline-flex; align-items: center; gap: 5px; opacity: 0; transform: translateX(-6px);
+    transition: opacity .35s, transform .35s;
+}
+.lp-ncard:hover .lp-nmore { opacity: 1; transform: none; }
+.lp-nmore svg { width: 13px; height: 13px; fill: currentColor; }
+@media (max-width: 860px) { .lp-news { grid-template-columns: 1fr; } }
+
+/* ---------- CONTACT (existing /feedback) ---------- */
+.lp-contact { display: grid; grid-template-columns: .8fr 1.2fr; gap: 40px; align-items: start; }
+/* panel informasi kontak */
+.lp-cinfo {
+    background: var(--lp-navy); border-radius: var(--lp-radius); padding: 34px 30px;
+    color: #fff; box-shadow: var(--lp-shadow); position: relative; overflow: hidden;
+}
+.lp-cinfo::before {
+    content: ''; position: absolute; top: -60px; right: -60px; width: 200px; height: 200px;
+    border-radius: 50%; background: radial-gradient(circle, rgba(45, 212, 191, .22), transparent 70%);
+}
+.lp-cinfo h3 { margin: 0 0 10px; font-size: 22px; font-weight: 800; letter-spacing: -.3px; }
+.lp-cintro { margin: 0 0 26px; font-size: 13.6px; color: rgba(255, 255, 255, .72); line-height: 1.75; }
+.lp-citem {
+    display: flex; gap: 14px; align-items: flex-start; padding: 13px 0;
+    border-top: 1px solid rgba(255, 255, 255, .1); text-decoration: none; color: inherit;
+}
+.lp-citem:first-of-type { border-top: none; }
+.lp-cico {
+    flex-shrink: 0; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+    background: rgba(45, 212, 191, .14); border: 1px solid rgba(45, 212, 191, .24);
+    transition: background .3s, transform .3s;
+}
+.lp-cico svg { width: 17px; height: 17px; fill: var(--lp-teal-lt); }
+a.lp-citem:hover .lp-cico { background: rgba(45, 212, 191, .26); transform: translateY(-2px); }
+.lp-ctxt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.lp-ctxt b { font-size: 10.5px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase;
+    color: rgba(255, 255, 255, .5); }
+.lp-ctxt span { font-size: 14px; color: #fff; font-weight: 600; line-height: 1.5; word-break: break-word; }
+a.lp-citem:hover .lp-ctxt span { color: var(--lp-teal-lt); }
+@media (max-width: 900px) {
+    .lp-contact { grid-template-columns: 1fr; gap: 26px; }
+}
+.lp-cform {
+    background: var(--lp-card); border: 1px solid var(--lp-line); border-radius: var(--lp-radius);
+    padding: 26px 28px; box-shadow: var(--lp-shadow);
+}
+.lp-cform .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.lp-cform .lp-inp input { padding-left: 12px; }
+.lp-cform textarea {
+    width: 100%; padding: 11px 12px; font-size: 14px; font-family: inherit; resize: vertical;
+    border: 1px solid var(--lp-line); border-radius: 9px; outline: none; color: var(--lp-ink);
+}
+.lp-cform textarea:focus { border-color: var(--lp-teal); box-shadow: 0 0 0 3px rgba(14, 147, 132, .13); }
+.lp-cform button { width: 100%; justify-content: center; margin-top: 6px; }
+@media (max-width: 640px) { .lp-cform .row2 { grid-template-columns: 1fr; } }
+
+/* =====================================================================
+   LANDING FX — transisi scroll dua arah + interaksi hover menyeluruh
+   Ditambahkan di akhir agar menimpa aturan sebelumnya bila perlu.
+   Seluruh efek dimatikan saat prefers-reduced-motion: reduce.
+   ===================================================================== */
+
+/* ---------- 1. REVEAL DUA ARAH (masuk & keluar) ---------- */
+.rv {
+    opacity: 0;
+    transform: translate3d(0, 38px, 0) scale(.982);
+    filter: blur(5px);
+    transition: opacity .72s cubic-bezier(.22, .61, .36, 1),
+                transform .82s cubic-bezier(.22, .61, .36, 1),
+                filter .72s ease;
+    will-change: opacity, transform;
+}
+/* elemen yang keluar lewat ATAS layar → pergi ke atas, bukan ke bawah */
+.rv.above { transform: translate3d(0, -38px, 0) scale(.982); }
+.rv.in { opacity: 1; transform: none; filter: none; }
+/* kelas jeda tambahan (HTML memakai d4 pada kartu Fasilitas Lab) */
+.rv.d4 { transition-delay: .4s; }
+.rv.d5 { transition-delay: .5s; }
+
+/* bar aksen pada judul ikut memanjang saat section tampil */
+.rv .lp-rule { transform: scaleX(.25); transform-origin: left; transition: transform .8s cubic-bezier(.22, .61, .36, 1) .12s; }
+.rv.in .lp-rule { transform: scaleX(1); }
+
+/* ---------- 2. BAR PROGRES SCROLL ---------- */
+.lp-progress {
+    position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 999;
+    background: linear-gradient(90deg, var(--lp-teal), var(--lp-teal-lt));
+    transform: scaleX(0); transform-origin: 0 50%;
+    box-shadow: 0 0 12px rgba(45, 212, 191, .6);
+    pointer-events: none;
+}
+
+/* ---------- 3. SOROTAN CURSOR + KEMIRINGAN PADA KARTU ---------- */
+.lp-ncard, .lp-rcard, .lp-citem,
+.lp-qcpanel, .lp-cformwrap, .lp-figure, .lp-rstat {
+    position: relative;
+    transition: transform .45s cubic-bezier(.2, .8, .2, 1),
+                box-shadow .45s ease, border-color .35s ease;
+}
+/* Lapisan cahaya mengikuti posisi cursor di dalam kartu.
+   CATATAN: .lp-vmcard dan .lp-lab TIDAK diikutkan — ::after miliknya sudah
+   dipakai sebagai gradien overlay foto; menimpanya akan merusak tampilan.
+   Keduanya sudah punya efek cursor sendiri (.lp-vmglow / gradien hover). */
+.lp-ncard::after, .lp-rcard::after,
+.lp-citem::after, .lp-qcpanel::after, .lp-cformwrap::after, .lp-figure::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit;
+    pointer-events: none; opacity: 0; transition: opacity .35s ease; z-index: 3;
+    background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%),
+                rgba(45, 212, 191, .20), rgba(45, 212, 191, .06) 42%, transparent 66%);
+}
+.lp-ncard.hot::after, .lp-rcard.hot::after,
+.lp-citem.hot::after, .lp-qcpanel.hot::after, .lp-cformwrap.hot::after, .lp-figure.hot::after { opacity: 1; }
+
+.lp-ncard.hot, .lp-rcard.hot, .lp-citem.hot, .lp-figure.hot {
+    transform: perspective(900px) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)) translateY(-7px);
+    box-shadow: 0 22px 50px rgba(20, 49, 44, .20);
+    border-color: rgba(14, 147, 132, .45);
+    z-index: 5;
+}
+.lp-hero-stats > div.hot, .lp-rstat.hot { transform: translateY(-4px); }
+
+/* gambar di dalam kartu ikut membesar halus */
+.lp-ncard img, .lp-lab img, .lp-rcard img, .lp-figure img, .lp-vmbg {
+    transition: transform .7s cubic-bezier(.2, .8, .2, 1), filter .5s ease;
+}
+.lp-ncard:hover img, .lp-lab:hover img, .lp-rcard:hover img,
+.lp-figure:hover img, .lp-vmcard:hover .lp-vmbg { transform: scale(1.07); filter: saturate(1.12); }
+
+/* ---------- 4. TOMBOL ---------- */
+.lp-btn { position: relative; overflow: hidden; transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s, background .25s, color .25s, border-color .25s; }
+.lp-btn::before {
+    content: ""; position: absolute; inset: 0; transform: translateX(-115%) skewX(-18deg);
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.42), transparent);
+    transition: transform .65s ease; pointer-events: none;
+}
+.lp-btn:hover::before { transform: translateX(115%) skewX(-18deg); }
+.lp-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(14, 147, 132, .34); }
+.lp-btn:active { transform: translateY(-1px) scale(.985); }
+.lp-btn svg { transition: transform .35s cubic-bezier(.34, 1.4, .48, 1); }
+.lp-btn:hover svg { transform: translateX(3px) scale(1.08); }
+
+.lp-sbtn, .lp-nbtn, .lp-cbtn, .lp-labarrow, .lp-eye {
+    transition: transform .3s cubic-bezier(.34, 1.4, .48, 1), background .25s, color .25s, box-shadow .25s;
+}
+.lp-sbtn:hover, .lp-nbtn:hover, .lp-labarrow:hover, .lp-eye:hover { transform: translateY(-2px) scale(1.08); }
+.lp-cbtn:hover { transform: translateY(-50%) scale(1.14); box-shadow: 0 8px 22px rgba(0, 0, 0, .3); }
+
+/* ---------- 5. TAUTAN (nav, footer, kategori berita) ---------- */
+.lp-menu a, .lp-foot a, .lp-nfoot a, .lp-repnote a { position: relative; transition: color .25s ease; }
+.lp-menu a::after, .lp-foot a::after, .lp-nfoot a::after {
+    content: ""; position: absolute; left: 0; bottom: -3px; height: 2px; width: 100%;
+    background: currentColor; border-radius: 2px;
+    transform: scaleX(0); transform-origin: right; transition: transform .32s cubic-bezier(.22,.61,.36,1);
+}
+.lp-menu a:hover::after, .lp-foot a:hover::after, .lp-nfoot a:hover::after { transform: scaleX(1); transform-origin: left; }
+.lp-foot a:hover, .lp-nfoot a:hover { color: var(--lp-teal-lt); }
+
+/* ---------- 6. PILL, KATEGORI, IKON ---------- */
+.lp-pill { transition: transform .3s cubic-bezier(.34,1.4,.48,1), background .28s, color .28s, border-color .28s, box-shadow .28s; }
+.lp-pill:hover {
+    transform: translateY(-3px) scale(1.04); background: var(--lp-teal); color: #fff;
+    border-color: var(--lp-teal); box-shadow: 0 10px 22px rgba(14, 147, 132, .32);
+}
+.lp-pill:hover svg { fill: currentColor; }
+
+.lp-ncat, .lp-ndate, .lp-kicker, .lp-eyebrow { transition: color .25s ease, letter-spacing .35s ease; }
+.lp-ncard:hover .lp-ncat, .lp-rcard:hover .lp-kicker { color: var(--lp-teal); letter-spacing: 1.1px; }
+
+.lp-cico, .lp-vmicon { transition: transform .45s cubic-bezier(.34, 1.4, .48, 1), background .3s, color .3s; }
+.lp-citem:hover .lp-cico, .lp-vmcard:hover .lp-vmicon { transform: rotate(-7deg) scale(1.14); }
+
+/* judul kartu berubah warna saat kartu disentuh cursor */
+.lp-ncard h3, .lp-lab h3, .lp-rcard h3, .lp-citem b, .lp-vmcard h3 { transition: color .28s ease; }
+.lp-ncard:hover h3, .lp-lab:hover h3, .lp-rcard:hover h3, .lp-citem:hover b, .lp-vmcard:hover h3 { color: var(--lp-teal); }
+
+/* ---------- 7. FORM ---------- */
+.lp-inp, .lp-field { transition: border-color .28s ease, box-shadow .28s ease, background .28s ease, transform .28s ease; }
+.lp-inp:hover { border-color: rgba(14, 147, 132, .55); }
+.lp-inp:focus {
+    border-color: var(--lp-teal);
+    box-shadow: 0 0 0 4px rgba(45, 212, 191, .22);
+    background: #fff;
+}
+.lp-field:focus-within { transform: translateY(-1px); }
+
+/* ---------- 8. TITIK CAROUSEL & NAVIGASI KECIL ---------- */
+.lp-dots button, .lp-qcdots button { transition: transform .3s cubic-bezier(.34,1.4,.48,1), background .3s, width .3s; }
+.lp-dots button:hover, .lp-qcdots button:hover { transform: scale(1.35); }
+
+/* ---------- 9. BRAND & SCROLL CUE ---------- */
+.lp-brand { transition: transform .3s cubic-bezier(.34,1.4,.48,1); }
+.lp-brand:hover { transform: translateY(-2px); }
+.lp-scrollcue { transition: transform .3s ease, color .3s ease, opacity .3s; }
+.lp-scrollcue:hover { transform: translateY(4px); opacity: 1; }
+
+/* ---------- 10. HORMATI PREFERENSI PENGGUNA ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .rv, .rv.above { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; }
+    .lp-progress { display: none; }
+    .lp-btn::before { display: none; }
+    .lp-ncard.hot, .lp-rcard.hot, .lp-citem.hot, .lp-figure.hot { transform: none; }
+    * { scroll-behavior: auto !important; }
+}
+
+/* ---------- 11. HOVER INSTAN (perbaikan) ----------
+   Kartu interaktif memakai kelas .rv.dN untuk animasi "muncul bertahap" (stagger),
+   yang menaruh transition-delay pada elemen. Karena spesifisitas .rv.dN lebih tinggi
+   dari transition milik kartu, delay itu ikut terpakai saat :hover — kartu jadi
+   terangkat dengan jeda yang terasa lambat/tersendat. Di sini delay dinolkan pada
+   kartu sehingga respon hover langsung. Animasi muncul tetap ada (hanya serentak,
+   tidak lagi bertahap) sehingga tidak ada lagi efek "kedorong dengan delay". */
+.lp-vmcard.rv, .lp-rcard.rv, .lp-ncard.rv, .lp-lab.rv, .lp-contact.rv {
+    transition-delay: 0s;
+}

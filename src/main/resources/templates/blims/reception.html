@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Sample Receipt')}"></head>
+<body class="blims">
+<style th:replace="~{blims/layout :: styles}"></style>
+<div th:replace="~{blims/layout :: shell(${active})}"></div>
+<main class="ld-main">
+        <div class="xl-title">Sample Receipt</div>
+
+        <div class="xl-tabs">
+            <a class="xl-tab" th:classappend="${tab=='receive'}?'active'" th:href="@{/blims/reception}">Receive</a>
+            <a class="xl-tab" th:classappend="${tab=='scan'}?'active'" th:href="@{/blims/reception(tab='scan')}">Scan Samples</a>
+            <a class="xl-tab" th:classappend="${tab=='allocation'}?'active'" th:href="@{/blims/reception(tab='allocation')}">Allocation</a>
+        </div>
+
+        <div class="xl-body">
+            <form class="xl-filter" method="get" th:action="@{/blims/reception}">
+                <input type="hidden" name="tab" th:value="${tab}">
+                <h3>Filter Results</h3>
+                <label>Sample Code</label><input name="sampleCode" th:value="${fSampleCode}" placeholder="*">
+                <label>From</label><input type="date" name="from" th:value="${fFrom}">
+                <label>To</label><input type="date" name="to" th:value="${fTo}">
+                <label>Substance</label>
+                <select name="substance"><option value="*">*</option>
+                    <option th:each="s : ${substances}" th:value="${s.code}" th:text="${s.code}"
+                            th:selected="${s.code==fSubstance}"></option>
+                </select>
+                <label>Sample Source</label>
+                <select><option>*</option><option>Manual</option><option>Web Portal</option></select>
+                <label>Lot Number</label><input name="lotNumber" th:value="${fLotNumber}" placeholder="*">
+                <label>Site</label>
+                <select><option th:each="s : ${sites}" th:text="${s.name}" th:selected="${s.name=='Lakeville'}"></option></select>
+                <div class="spacer"></div>
+                <button type="button" class="xl-reset" onclick="location.href=this.form.action">
+                    <span class="material-icons" style="font-size:16px">replay</span> Reset Filters</button>
+                <button class="xl-apply"><span class="material-icons" style="font-size:16px">search</span> Apply Filters</button>
+            </form>
+
+            <div class="xl-grid">
+                <div th:if="${tab=='scan'}" class="xl-box" style="margin-bottom:12px">
+                    <div class="xl-field"><label>Scan Sample Barcode</label>
+                        <input autofocus placeholder="Scan or type sample code then press Enter"
+                               onkeydown="if(event.key==='Enter'){event.preventDefault();location.href='?sampleCode='+this.value;}">
+                    </div>
+                </div>
+                <div class="xl-tablewrap" style="max-height:520px">
+                    <table class="xl-table">
+                        <thead><tr>
+                            <th>Sample <span class="sort">⇅</span></th><th>RLS Code</th><th>Substance</th>
+                            <th>Date <span class="sort">⇅</span></th><th>Submitter</th><th>Description</th>
+                            <th>Sample Size</th><th>Container Type <span class="sort">⇅</span></th><th>Analyst</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr th:each="s : ${samples}" onclick="xlSelectRow(this)"
+                            th:attr="data-id=${s.id},data-sub=${s.substanceCode},data-code=${s.sampleCode},data-analyst=${s.analyst}">
+                            <td th:text="${s.sampleCode}"></td><td th:text="${s.batchCode}"></td>
+                            <td th:text="${s.substanceCode}"></td><td th:text="${s.dateOfSampling}"></td>
+                            <td th:text="${s.submitterCode}"></td><td th:text="${s.description}"></td>
+                            <td th:text="${s.sampleSize + ' ' + s.sizeUnit}"></td>
+                            <td th:text="${s.containerType}"></td>
+                            <td><span th:if="${!#strings.isEmpty(s.analyst)}" style="background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11.5px;white-space:nowrap" th:text="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">—</span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:replace="~{blims/layout :: substanceCard}"></div>
+            </div>
+
+            <div class="xl-actions">
+                <a class="xl-act primary" th:if="${tab=='receive'}" th:href="@{/blims/reception(tab='allocation')}">
+                    <span class="material-icons">assignment_turned_in</span> Allocate &amp; Receive</a>
+                <a class="xl-act primary" th:if="${tab=='allocation'}" href="#" onclick="xlOpenAnalyst();return false;">
+                    <span class="material-icons">person_add</span> Assign Analyst &amp; Receive</a>
+                <a class="xl-act" href="#" onclick="xlEditParams();return false;"><span class="material-icons">edit_note</span> Edit Sample</a>
+                <a class="xl-act" href="#" onclick="xlChangeSubstance();return false;"><span class="material-icons">edit</span> Change Substance</a>
+                <a class="xl-act plain" th:if="${tab!='receive'}" href="#" onclick="window.print();return false;">
+                    <span class="material-icons">print</span> Print Labels</a>
+                <form id="xlReceiveForm" method="post"></form>
+                <script>
+                    function xlReceive() {
+                        const sel = document.querySelector('.xl-table tbody tr.sel');
+                        if (!sel) { xlDialog('Receive', 'Select a sample row first.'); return; }
+                        var code = sel.children[0] ? sel.children[0].textContent.trim() : '';
+                        if (!confirm('Ubah status sample ' + code + ' menjadi Received?')) return;
+                        const f = document.getElementById('xlReceiveForm');
+                        f.action = /*[[@{/blims/reception/receive/}]]*/ '/blims/reception/receive/' + sel.dataset.id;
+                        f.submit();
+                    }
+                </script>
+            </div>
+        </div>
+    </main>
+
+<template id="xlSubstanceOptions">
+    <label style="display:block;font-size:13px;margin-bottom:4px;font-family:Ubuntu">Substance</label>
+    <select name="substanceCode" style="width:100%;padding:7px;border:1px solid #b9b9b9">
+        <option th:each="s : ${substances}" th:value="${s.code}" th:text="${s.code + ' — ' + s.name}"></option>
+    </select>
+</template>
+<div id="xlEditModal" class="xl-modal-bg">
+    <form id="xlEditForm" method="post" class="xl-modal">
+        <input type="hidden" name="back" value="/blims/reception">
+        <h3 id="xlEditTitle" style="margin:0 0 12px;font-family:Ubuntu">Edit Sample</h3>
+        <div id="xlEditFields"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+            <button type="button" class="xl-act" onclick="document.getElementById('xlEditModal').style.display='none'">Cancel</button>
+            <button type="submit" class="xl-act primary"><span class="material-icons">save</span> Save</button>
+        </div>
+    </form>
+</div>
+<style>
+    .xl-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:center;justify-content:center}
+    .xl-modal{background:#fff;border-radius:8px;padding:20px 22px;min-width:360px;box-shadow:0 12px 44px rgba(0,0,0,.35)}
+</style>
+<script>
+    function xlSelRow(){ return document.querySelector('.xl-table tbody tr.sel'); }
+    function xlEditSample(){
+        var sel=xlSelRow(); if(!sel){xlDialog('Edit Sample','Select a sample row first.');return;}
+        document.getElementById('xlEditForm').action='/blims/sample/edit/'+sel.dataset.id;
+        document.getElementById('xlEditTitle').textContent='Edit Sample';
+        var code=sel.children[0].textContent.trim().replace(/"/g,'&quot;');
+        document.getElementById('xlEditFields').innerHTML='<label style="display:block;font-size:13px;margin-bottom:4px;font-family:Ubuntu">Sample Code</label><input name="sampleCode" value="'+code+'" style="width:100%;padding:7px;border:1px solid #b9b9b9">';
+        document.getElementById('xlEditModal').style.display='flex';
+    }
+    function xlChangeSubstance(){
+        var sel=xlSelRow(); if(!sel){xlDialog('Change Substance','Select a sample row first.');return;}
+        document.getElementById('xlEditForm').action='/blims/sample/change-substance/'+sel.dataset.id;
+        document.getElementById('xlEditTitle').textContent='Change Substance';
+        document.getElementById('xlEditFields').innerHTML=document.getElementById('xlSubstanceOptions').innerHTML;
+        var cur=sel.children[2].textContent.trim();
+        var selEl=document.querySelector('#xlEditFields select');
+        if(selEl){ for(var i=0;i<selEl.options.length;i++){ if(selEl.options[i].value===cur){selEl.selectedIndex=i;break;} } }
+        document.getElementById('xlEditModal').style.display='flex';
+    }
+</script>
+<div id="xlAnalystPicker" class="xl-apick-bg">
+    <form id="xlAnalystForm" method="post" class="xl-apick" onsubmit="return xlAnSubmit()">
+        <div class="xl-apick-title">Select Analyst — <span id="anSample" style="color:#bcd6f2"></span></div>
+        <input type="hidden" name="analyst" id="anChosen">
+        <div class="xl-apick-main">
+            <div class="xl-apick-filter">
+                <h4>Filter Results</h4>
+                <label>Name</label><input id="anName" oninput="xlAnDeb()" onkeydown="if(event.key==='Enter'){event.preventDefault();xlAnSearch();}" placeholder="Nama analis" autocomplete="off">
+                <label>Employee Number</label><input id="anNik" oninput="xlAnDeb()" onkeydown="if(event.key==='Enter'){event.preventDefault();xlAnSearch();}" placeholder="No. pekerja" autocomplete="off">
+                <button type="button" class="xl-apick-btn primary" style="margin-top:12px;width:100%" onclick="xlAnSearch()"><span class="material-icons">search</span> Search</button>
+                <div id="anPicked" style="font-size:11.5px;color:#128a12;margin-top:12px"></div>
+            </div>
+            <div class="xl-apick-grid">
+                <table class="xl-table"><thead><tr><th>Name</th><th>Employee No</th><th>Email</th></tr></thead>
+                    <tbody id="anRows"><tr><td colspan="3" style="color:#999;padding:12px">Ketik nama atau no. pekerja lalu Search…</td></tr></tbody></table>
+            </div>
+            <div class="xl-apick-side">
+                <button type="submit" class="xl-apick-btn primary" id="anAssignBtn" disabled><span class="material-icons">check</span> Assign</button>
+                <button type="button" class="xl-apick-btn" onclick="document.getElementById('xlAnalystPicker').style.display='none'"><span class="material-icons">close</span> Exit</button>
+            </div>
+        </div>
+    </form>
+</div>
+<style>
+    .xl-apick-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:300;display:none;align-items:center;justify-content:center}
+    .xl-apick{background:#f4f6f8;border-radius:8px;width:790px;max-width:94vw;box-shadow:0 16px 50px rgba(0,0,0,.4);overflow:hidden}
+    .xl-apick-title{background:#0a3d62;color:#fff;padding:13px 20px;font-size:18px;font-weight:700;font-family:Ubuntu}
+    .xl-apick-main{display:grid;grid-template-columns:215px 1fr 140px;gap:12px;padding:16px}
+    .xl-apick-filter{font-size:12px}
+    .xl-apick-filter h4{color:#153f6b;text-align:center;margin:0 0 10px}
+    .xl-apick-filter label{display:block;color:#555;margin:8px 0 2px}
+    .xl-apick-filter input{width:100%;padding:6px 8px;border:1px solid #bbb;border-radius:4px;box-sizing:border-box}
+    .xl-apick-grid{max-height:340px;overflow:auto;background:#fff;border:1px solid #dfe3e7}
+    .xl-apick-grid table{width:100%}
+    .xl-apick-grid tbody tr{cursor:pointer}
+    .xl-apick-grid tbody tr:hover{background:#eef5ff}
+    .xl-apick-grid tbody tr.apsel{background:#cfe0f2}
+    .xl-apick-side{display:flex;flex-direction:column;gap:8px}
+    .xl-apick-btn{display:flex;align-items:center;gap:6px;justify-content:center;padding:9px;border:1px solid #b9b9b9;background:#fff;border-radius:4px;cursor:pointer;font-size:13px;font-family:Ubuntu}
+    .xl-apick-btn.primary{background:#1f6fb2;color:#fff;border-color:#1f6fb2}
+    .xl-apick-btn:disabled{opacity:.5;cursor:not-allowed}
+</style>
+<script>
+    var anTimer, xlAnRow=null;
+    function xlOpenAnalyst(){
+        var sel=document.querySelector('.xl-table tbody tr.sel');
+        if(!sel){ xlDialog('Assign Analyst','Pilih sample dulu.'); return; }
+        xlAnRow=sel;
+        var id=sel.dataset.id, code=sel.children[0].textContent.trim();
+        document.getElementById('xlAnalystForm').action='/blims/allocation/assign-analyst/'+id;
+        document.getElementById('anSample').textContent=code;
+        document.getElementById('anChosen').value='';
+        document.getElementById('anPicked').textContent='';
+        document.getElementById('anAssignBtn').disabled=true;
+        document.getElementById('anRows').innerHTML='<tr><td colspan="3" style="color:#999;padding:12px">Ketik nama atau no. pekerja lalu Search…</td></tr>';
+        document.getElementById('anName').value=''; document.getElementById('anNik').value='';
+        document.getElementById('xlAnalystPicker').style.display='flex';
+        setTimeout(function(){document.getElementById('anName').focus();},60);
+    }
+    function xlAnDeb(){ clearTimeout(anTimer); anTimer=setTimeout(xlAnSearch,350); }
+    function xlAnSearch(){
+        var nm=(document.getElementById('anName').value||'').trim();
+        var nik=(document.getElementById('anNik').value||'').trim();
+        var q=nm||nik, box=document.getElementById('anRows');
+        if(q.length<2){ box.innerHTML='<tr><td colspan="3" style="color:#999;padding:12px">Ketik minimal 2 karakter…</td></tr>'; return; }
+        box.innerHTML='<tr><td colspan="3" style="padding:12px;color:#888">Mencari…</td></tr>';
+        fetch('/blims/api/employees?q='+encodeURIComponent(q),{headers:{'Accept':'application/json'}})
+            .then(function(r){return r.json();}).then(function(list){
+                var f=(list||[]).filter(function(e){
+                    var okN=!nm||((e.name||'').toLowerCase().indexOf(nm.toLowerCase())>=0);
+                    var okK=!nik||((e.nik||'').toLowerCase().indexOf(nik.toLowerCase())>=0);
+                    return okN&&okK;
+                });
+                if(!f.length){ box.innerHTML='<tr><td colspan="3" style="color:#999;padding:12px">Tidak ada hasil</td></tr>'; return; }
+                box.innerHTML=f.map(function(e){
+                    var nm2=(e.name||'').replace(/"/g,'&quot;');
+                    return '<tr data-name="'+nm2+'" onclick="xlAnPick(this)" ondblclick="xlAnPick(this);document.getElementById(\'anAssignBtn\').click();"><td>'+(e.name||'')+'</td><td>'+(e.nik||'')+'</td><td style="color:#555">'+(e.email||'')+'</td></tr>';
+                }).join('');
+            }).catch(function(){ box.innerHTML='<tr><td colspan="3" style="color:#c0392b;padding:12px">Gagal memuat</td></tr>'; });
+    }
+    function xlAnPick(tr){
+        var rows=tr.parentNode.querySelectorAll('tr');
+        for(var i=0;i<rows.length;i++){ rows[i].classList.remove('apsel'); }
+        tr.classList.add('apsel');
+        var nm=tr.getAttribute('data-name');
+        document.getElementById('anChosen').value=nm;
+        document.getElementById('anPicked').textContent='Terpilih: '+nm;
+        document.getElementById('anAssignBtn').disabled=false;
+    }
+    function xlAnSubmit(){
+        var v=document.getElementById('anChosen').value;
+        if(!v) return false;
+        var action=document.getElementById('xlAnalystForm').action;
+        var code=document.getElementById('anSample').textContent;
+        fetch(action,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'analyst='+encodeURIComponent(v),redirect:'manual'})
+            .then(function(){
+                xlToast('Analyst "'+v+'" di-assign · '+code+' → Received by Lab','success');
+                if(xlAnRow){ var c=xlAnRow.lastElementChild; if(c){ c.innerHTML='<span style="background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11.5px">'+v.replace(/</g,'&lt;')+'</span>'; } }
+            }).catch(function(){ xlToast('Gagal assign analyst','error'); });
+        document.getElementById('xlAnalystPicker').style.display='none';
+        return false;
+    }
+</script>
+<div th:replace="~{blims/layout :: paramEditor}"></div>
+<div th:replace="~{blims/layout :: flash}"></div>
+<script th:replace="~{blims/layout :: scripts}"></script>
+</body>
+</html>

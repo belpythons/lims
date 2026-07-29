@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Job Description - QMS')}"></head>
+<body class="blims">
+<style th:replace="~{blims/qms-layout :: styles}"></style>
+<style>
+    .jd-kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:14px; }
+    .jd-card { border:1px solid #e2e9e7; border-radius:12px; padding:13px 15px; background:#fbfdfc; }
+    .jd-card b { font-size:1.5rem; line-height:1; display:block; color:#1f5f4f; }
+    .jd-card span { font-size:.78rem; color:#6c7a76; }
+    .jd-card.ok b { color:#1a7f4b; }
+    .st-draft { background:#eef2f1; color:#5f6d69; }
+    .st-berlaku { background:#e4f1ea; color:#1a7f4b; }
+    .st-ditarik { background:#f7e0de; color:#b3261e; }
+    .st-badge { display:inline-block; padding:1px 9px; border-radius:999px; font-size:.72rem; font-weight:700; }
+</style>
+<div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/blims/qms/c/personnel}">Personnel &amp; Competency</a>
+        <span class="material-icons">chevron_right</span><span>Job Description</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span>
+    </div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">error</span>
+    </div>
+
+    <div class="jd-kpi">
+        <div class="jd-card"><b th:text="${kTotal}">0</b><span>Total Job Description</span></div>
+        <div class="jd-card ok"><b th:text="${kBerlaku}">0</b><span>Berlaku</span></div>
+    </div>
+
+    <div class="qms-card">
+        <div class="qms-listhead">
+            <div>
+                <h3>Job Description (Uraian Jabatan)</h3>
+                <p class="sub" th:text="${kTotal} + ' dokumen terdaftar'">-</p>
+            </div>
+            <div class="qms-listact" th:if="${canWrite}">
+                <button type="button" class="qms-btn primary" onclick="jdAdd()">
+                    <span class="material-icons">add</span> Tambah Jabatan
+                </button>
+            </div>
+        </div>
+
+        <form class="qms-filter" method="get" th:action="@{/blims/qms/p/job-description}">
+            <select name="departemen" class="xl-field">
+                <option value="">Semua Departemen/Seksi</option>
+                <option th:each="d : ${deptList}" th:value="${d}" th:text="${d}" th:selected="${d == fDept}">-</option>
+            </select>
+            <select name="status" class="xl-field">
+                <option value="">Semua Status</option>
+                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == fStatus}">-</option>
+            </select>
+            <button type="submit" class="qms-btn">Terapkan</button>
+            <a class="qms-btn" th:href="@{/blims/qms/p/job-description}">Reset</a>
+        </form>
+
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
+            <table class="xl-table">
+                <thead>
+                <tr><th>No. Dok</th><th>Posisi / Jabatan</th><th>Departemen/Seksi</th><th>Melapor Kepada</th>
+                    <th>Pendidikan Min.</th><th>Berlaku</th><th>Butir</th><th>Dokumen</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${rows}">
+                    <td><a class="qms-link" th:href="@{'/blims/qms/jobdesc/' + ${r.id}}" th:text="${r.code}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/blims/qms/jobdesc/' + ${r.id}}" th:text="${r.name}">-</a></td>
+                    <td th:text="${r.dept}">-</td>
+                    <td th:text="${r.reportsTo}">-</td>
+                    <td th:text="${r.edu}">-</td>
+                    <td th:text="${r.eff}">-</td>
+                    <td th:text="${r.items}">0</td>
+                    <td>
+                        <a class="qms-act" th:if="${r.docId != null}" th:href="@{'/blims/qms/docs/file/' + ${r.docId}}" target="_blank">Lihat</a>
+                        <span th:if="${r.docId == null}" style="color:#9aa8a4">-</span>
+                    </td>
+                    <td><span class="st-badge"
+                              th:classappend="${r.status == 'Berlaku'} ? 'st-berlaku' : (${r.status == 'Ditarik'} ? 'st-ditarik' : 'st-draft')"
+                              th:text="${r.status}">-</span></td>
+                    <td><a class="qms-act" th:href="@{'/blims/qms/jobdesc/' + ${r.id}}">Detail</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="qms-empty" th:if="${#lists.isEmpty(rows)}">
+            <span class="material-icons">assignment_ind</span>
+            <b>Belum ada job description</b>
+            <p th:if="${canWrite}">Susun uraian jabatan (tugas, wewenang, persyaratan) untuk tiap posisi laboratorium melalui tombol di atas.</p>
+            <p th:unless="${canWrite}">Hubungi QMS Administrator.</p>
+        </div>
+    </div>
+</main>
+
+<!-- ====== MODAL TAMBAH JABATAN ====== -->
+<div class="qms-modalbg" id="jdBg" th:if="${canWrite}" onclick="jdClose(event)">
+    <div class="qms-modal" role="dialog" aria-modal="true">
+        <div class="qms-modalhead">
+            <b>Tambah Job Description</b>
+            <button type="button" class="qms-x" onclick="jdClose()" aria-label="Tutup"><span class="material-icons">close</span></button>
+        </div>
+        <form th:action="@{/blims/qms/jobdesc/save}" method="post" class="qms-form">
+            <div class="qms-note"><span class="material-icons">info</span>
+                <span>No. dokumen dibuat otomatis (mis. JD-01) bila dikosongkan. Butir tugas &amp; persyaratan ditambah di halaman detail.</span></div>
+            <label>Posisi / Jabatan * <input name="name" required class="xl-field" placeholder="mis. Analis Laboratorium"></label>
+            <div class="g2">
+                <label>No. Dokumen <input name="code" class="xl-field" placeholder="otomatis bila kosong"></label>
+                <label>Departemen / Seksi <input name="dept" class="xl-field"></label>
+                <label>Melapor Kepada <input name="reportsTo" class="xl-field"></label>
+                <label>Status
+                    <select name="status" class="xl-field">
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}">-</option>
+                    </select>
+                </label>
+                <label>Pendidikan Minimal <input name="edu" class="xl-field" placeholder="mis. D3 Kimia"></label>
+                <label>Pengalaman Minimal <input name="exp" class="xl-field" placeholder="mis. 2 tahun"></label>
+                <label>Kompetensi Kunci <input name="keyComp" class="xl-field"></label>
+                <label>Tgl Berlaku <input type="date" name="eff" class="xl-field"></label>
+            </div>
+            <label>Tujuan Jabatan <textarea name="purpose" rows="2" class="xl-field"></textarea></label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary"><span class="material-icons">save</span> Simpan</button>
+                <button type="button" class="qms-btn" onclick="jdClose()">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script th:replace="~{blims/qms-layout :: scripts}"></script>
+<script>
+    function jdAdd() { document.getElementById('jdBg').classList.add('on'); }
+    function jdClose(e) {
+        if (e && e.target !== document.getElementById('jdBg')) return;
+        document.getElementById('jdBg').classList.remove('on');
+    }
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { var b = document.getElementById('jdBg'); if (b) b.classList.remove('on'); }
+    });
+</script>
+</body>
+</html>

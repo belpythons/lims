@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' - LIMS'">LIMS</title>
+    <link rel="icon" type="image/png" th:href="@{/img/logo-badak-lng.png}">
+    <link rel="stylesheet" th:href="@{/css/blims.css}">
+    <script defer th:src="@{/js/blims-icons.js}"></script>
+</head>
+<body>
+
+<!-- ================= SIDEBAR ================= -->
+<nav class="xl-side" th:fragment="sidebar(active)">
+    <div class="xl-logo">
+        <div class="mark">
+            <img th:src="@{/img/logo-badak-lng.png}" alt="Badak LNG">
+        </div>
+        <div class="brand"><b>LIMS</b><small>Laboratory Information Management System</small></div>
+    </div>
+    <div class="xl-menu">
+        <div class="xl-navlabel">Overview</div>
+        <a th:href="@{/blims}" th:classappend="${active=='dashboard'}?'active'">
+            <span class="material-icons">home</span> Dashboard</a>
+        <a th:href="@{/blims/trending}" th:classappend="${active=='trending'}?'active'">
+            <span class="material-icons">insights</span> Trending Data</a>
+        <a th:href="@{/blims/my-dashboard}" th:classappend="${active=='my-dashboard'}?'active'">
+            <span class="material-icons">dashboard_customize</span> Your Own Dashboard</a>
+
+        <div class="xl-navlabel">Sample Workflow</div>
+        <a th:href="@{/blims/register}" th:classappend="${active=='register'}?'active'">
+            <span class="material-icons">add_circle</span> Register Sample</a>
+        <a th:href="@{/blims/reception}" th:classappend="${active=='reception'}?'active'">
+            <span class="material-icons">apps</span> Reception and Allocation</a>
+        <a th:href="@{/blims/preparation}" th:classappend="${active=='preparation'}?'active'">
+            <span class="material-icons">cleaning_services</span> Preparation</a>
+        <a th:href="@{/blims/result-entry}" th:classappend="${active=='result-entry'}?'active'">
+            <span class="material-icons">table_chart</span> Result Entry</a>
+        <a th:href="@{/blims/validation}" th:classappend="${active=='validation'}?'active'">
+            <span class="material-icons">verified_user</span> Validation</a>
+        <a th:href="@{/blims/approval}" th:classappend="${active=='approval'}?'active'">
+            <span class="material-icons">approval</span> Approval</a>
+        <a th:href="@{/blims/reporting}" th:classappend="${active=='reporting'}?'active'">
+            <span class="material-icons">receipt_long</span> Reporting and Invoicing</a>
+
+        <div class="xl-navlabel">Laboratory</div>
+        <a th:href="@{/blims/lab-management}" th:classappend="${active=='lab-management'}?'active'">
+            <span class="material-icons">science</span> Fast Track</a>
+        <a th:href="@{/blims/modules}" th:classappend="${active=='modules'}?'active'">
+            <span class="material-icons">extension</span> Procedure</a>
+
+        <div class="xl-navlabel">Administration</div>
+        <details th:open="${#strings.startsWith(active,'access')}">
+            <summary class="xl-sub-toggle">
+                <span class="material-icons">person</span> Access
+                <span class="material-icons arr">arrow_drop_down</span>
+            </summary>
+            <div class="xl-sub">
+                <a th:href="@{/blims/access/change-system}" th:classappend="${active=='access-system'}?'active'">Change System</a>
+                <a th:href="@{/blims/access/password}" th:classappend="${active=='access-password'}?'active'">Modify Password</a>
+            </div>
+        </details>
+
+        <details>
+            <summary class="xl-sub-toggle">
+                <span class="material-icons">contact_support</span> Help
+                <span class="material-icons arr">arrow_drop_down</span>
+            </summary>
+            <div class="xl-sub">
+                <a href="#" onclick="xlDialog('About','LIMS — Laboratory Information Management System\nPT Badak NGL Laboratory\nVersion 2.0.0');return false;">About</a>
+                <a href="#" onclick="xlDialog('About This System','This system is populated with example data for evaluation.\nAll data can be freely modified.');return false;">About This System</a>
+                <a href="#" onclick="xlDialog('Licence Details','Internal instance — PT Badak NGL.\nUnlimited concurrent users.');return false;">Licence Details</a>
+            </div>
+        </details>
+
+        <a th:href="@{/blims/contact-person}" th:classappend="${active=='contact-person'}?'active'">
+            <span class="material-icons">contacts</span> Contact Person</a>
+        <a th:href="@{/blims/lab-layout}" th:classappend="${active=='lab-layout'}?'active'">
+            <span class="material-icons">map</span> Laboratory Layout</a>
+    </div>
+    <div class="xl-foot">LIMS<small>PT Badak NGL &middot; v2.0.0</small></div>
+</nav>
+
+<!-- ================= TOPBAR ================= -->
+<div class="xl-topbar" th:fragment="topbar">
+    <span class="lead"><b>LIMS</b> &middot; Laboratory Data</span>
+    <!-- Tombol kembali ke halaman pemilihan module (tanpa logout) -->
+    <a class="xl-modbtn" th:href="@{/blims/modules-select}" title="Kembali ke pemilihan module">
+        <span class="material-icons">apps</span>Pilih Module</a>
+    <a class="xl-notifwrap" th:href="@{/blims/notifications}" title="Personal Notification"
+       style="position:relative;display:flex;align-items:center;color:inherit">
+        <span class="material-icons" style="cursor:pointer">notifications</span>
+        <span id="xlNotifBadge" class="xl-notif-badge"></span>
+    </a>
+    <span class="material-icons" title="History">history</span>
+    <span class="material-icons" title="Help">help</span>
+    <a th:href="@{/blims/access/password}" title="My Account" style="display:flex;color:inherit">
+        <span class="material-icons">account_circle</span></a>
+    <a th:href="@{/logout}" title="Sign out" style="display:flex;color:inherit">
+        <span class="material-icons">logout</span></a>
+    <style>
+        .xl-notif-badge{position:absolute;top:-7px;right:-9px;background:#e02424;color:#fff;font-size:10px;min-width:16px;height:16px;border-radius:8px;display:none;align-items:center;justify-content:center;padding:0 3px;font-family:Arial;font-weight:700}
+        .xl-notif-panel{display:none;position:absolute;top:30px;right:-6px;width:350px;max-height:420px;overflow:auto;background:#fff;border:1px solid #ddd;border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,.28);z-index:400;color:#333}
+        .xl-notif-head{padding:11px 14px;font-weight:600;color:#0a3d62;border-bottom:1px solid #eee;font-size:13px;background:#f7f9fb;position:sticky;top:0}
+        .xl-notif-item{padding:8px 14px;border-bottom:1px solid #f2f2f2;font-size:11.5px;line-height:1.4}
+        .xl-notif-item:last-child{border-bottom:none}
+        .xl-notif-empty{padding:16px;color:#999;font-size:12px;text-align:center}
+    </style>
+    <script>
+        (function(){
+            fetch('/blims/api/notifications',{headers:{'Accept':'application/json'}})
+                .then(function(r){return r.json();})
+                .then(function(list){
+                    var badge=document.getElementById('xlNotifBadge');
+                    if(!badge) return;
+                    if(!list||!list.length){ badge.style.display='none'; return; }
+                    badge.textContent=list.length>9?'9+':list.length; badge.style.display='flex';
+                }).catch(function(){});
+        })();
+    </script>
+</div>
+
+<!-- =================================================================
+     TOPBAR HORIZONTAL (mirror struktur QMS) — TAMBAHAN, tidak menggantikan
+     sidebar/topbar di atas. sidebar(active) + topbar TETAP ada apa adanya
+     supaya bisa dibandingkan/dikembalikan kapan saja (klien belum memutuskan
+     mana yang dipakai). Dipakai lewat layout.html :: shell(active),
+     :: styles, :: scripts — active-nya string yang SAMA yang sudah dikirim
+     tiap handler ke sidebar(active) selama ini, jadi tidak perlu ubah
+     controller per-halaman. Kategori & item ada di BlimsController.NAV_MENU.
+     ================================================================= -->
+<div th:fragment="shell(active)"
+     th:with="menu=${T(com.badak.laboratory.blims.BlimsController).navMenu()}, activeCat=${T(com.badak.laboratory.blims.BlimsController).activeCategoryFor(active)}">
+    <header class="ld-head">
+        <a class="ld-brand" th:href="@{/blims}">
+            <img th:src="@{/img/logo-badak-lng.png}" alt="Badak LNG">
+            <span><b>LIMS</b><small>Laboratory Data</small></span>
+        </a>
+
+        <div class="ld-headact">
+            <a class="ld-notifwrap" th:href="@{/blims/notifications}" title="Personal Notification">
+                <span class="material-icons">notifications</span>
+                <span id="ldNotifBadge" class="ld-notif-badge"></span>
+            </a>
+            <span class="material-icons" title="History">history</span>
+            <a href="#" title="Help"
+               onclick="xlDialog('About','LIMS — Laboratory Information Management System\nPT Badak NGL Laboratory\nVersion 2.0.0');return false;">
+                <span class="material-icons">contact_support</span></a>
+            <a class="xl-modbtn" th:href="@{/blims/modules-select}" title="Kembali ke pemilihan module">
+                <span class="material-icons">apps</span>Pilih Module</a>
+            <a th:href="@{/blims/access/password}" title="My Account"><span class="material-icons">account_circle</span></a>
+            <a th:href="@{/logout}" title="Sign out"><span class="material-icons">logout</span></a>
+        </div>
+
+        <button class="ld-burger" type="button" id="ldBurger"
+                aria-label="Buka menu" aria-expanded="false" aria-controls="ldNav">
+            <span class="material-icons">menu</span>
+        </button>
+    </header>
+
+    <nav class="ld-nav" id="ldNav" aria-label="Kategori Laboratory Data">
+        <ul class="ld-cats">
+            <li class="ld-cat" th:each="c : ${menu}"
+                th:classappend="${activeCat == c.slug} ? 'active' : ''">
+                <button type="button" class="ld-catbtn" aria-haspopup="true" aria-expanded="false">
+                    <span th:text="${c.name}">Kategori</span>
+                    <span class="material-icons caret">expand_more</span>
+                </button>
+                <div class="ld-drop">
+                    <a th:each="it : ${c.items}" th:href="@{${it[2]}}"
+                       th:classappend="${it[0]==active} ? 'cur' : ''">
+                        <span class="material-icons">chevron_right</span>
+                        <span th:text="${it[1]}">Submenu</span>
+                    </a>
+                </div>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+<style th:fragment="styles">
+    .ld-head { display:flex; align-items:center; gap:16px; padding:10px 18px; background:#fff;
+        border-bottom:1px solid #e4e9e8; position:sticky; top:0; z-index:60; }
+    .ld-brand { display:flex; align-items:center; gap:10px; text-decoration:none; flex-shrink:0; }
+    .ld-brand img { width:34px; height:34px; object-fit:contain; }
+    .ld-brand span { display:flex; flex-direction:column; line-height:1.15; }
+    .ld-brand b { font-size:14px; color:var(--xl-navy,#0a3d62); font-weight:800; }
+    .ld-brand small { font-size:10.5px; color:#6b7a76; }
+
+    .ld-headact { margin-left:auto; display:flex; align-items:center; gap:12px; }
+    .ld-headact a { display:flex; color:#6b7a76; }
+    .ld-headact a:hover { color:#0e9384; }
+    .ld-headact .xl-modbtn { color:#0e9384; }
+    .ld-headact .xl-modbtn .material-icons { font-size:17px; }
+    .ld-headact .material-icons { font-size:21px; }
+
+    .ld-burger { display:none; border:1px solid #dfe4e3; background:#fff; border-radius:8px;
+        padding:5px 8px; cursor:pointer; color:var(--xl-navy,#0a3d62); }
+
+    /* ---- navigasi horizontal ---- */
+    .ld-nav { background:var(--xl-navy,#0a3d62); position:sticky; top:55px; z-index:55; }
+    .ld-cats { display:flex; flex-wrap:wrap; list-style:none; margin:0; padding:0 10px; }
+    .ld-cat { position:relative; }
+    .ld-catbtn {
+        display:flex; align-items:center; gap:4px; background:none; border:none; cursor:pointer;
+        color:rgba(255,255,255,.82); font-size:12.6px; font-weight:600; font-family:inherit;
+        padding:12px 14px; border-bottom:3px solid transparent; transition:color .2s, background .2s;
+    }
+    .ld-catbtn .caret { font-size:16px; transition:transform .25s; }
+    .ld-cat:hover .ld-catbtn, .ld-catbtn:focus-visible { color:#fff; background:rgba(255,255,255,.07); }
+    .ld-cat.open .ld-catbtn { color:#fff; background:rgba(255,255,255,.1); }
+    .ld-cat.open .caret { transform:rotate(180deg); }
+    .ld-cat.active .ld-catbtn { color:#fff; border-bottom-color:#2dd4bf; }
+
+    .ld-drop {
+        position:absolute; top:100%; left:0; min-width:262px; background:#fff;
+        border:1px solid #e4e9e8; border-radius:0 0 10px 10px; box-shadow:0 14px 40px rgba(9,32,28,.2);
+        padding:6px; z-index:70;
+        opacity:0; visibility:hidden; transform:translateY(-6px);
+        transition:opacity .2s, transform .2s, visibility .2s;
+    }
+    .ld-cat.open .ld-drop, .ld-cat:hover .ld-drop, .ld-cat:focus-within .ld-drop { opacity:1; visibility:visible; transform:none; }
+    @media (hover:none) { .ld-cat:hover .ld-drop { opacity:0; visibility:hidden; } }
+    .ld-cat:last-child .ld-drop, .ld-cat:nth-last-child(2) .ld-drop { left:auto; right:0; }
+
+    .ld-drop a {
+        display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:7px;
+        font-size:12.5px; color:#33403d; text-decoration:none; transition:background .16s, color .16s;
+    }
+    .ld-drop a:hover, .ld-drop a:focus-visible { background:#f1f6f5; color:#0b7a6d; }
+    .ld-drop a.cur { background:#e7f5f3; color:#0b7a6d; font-weight:700; }
+    .ld-drop .material-icons { font-size:15px; color:#9aa8a4; }
+    .ld-drop a:hover .material-icons { color:#0e9384; }
+
+    /* ---- isi halaman ---- */
+    .ld-main { padding:18px; max-width:1440px; margin:0 auto; }
+
+    /* lonceng notifikasi (badge sederhana — reuse /blims/api/notifications yang sudah ada) */
+    .ld-notifwrap { position:relative; display:flex; align-items:center; }
+    .ld-notif-badge { position:absolute; top:-7px; right:-9px; background:#e02424; color:#fff;
+        font-size:10px; min-width:16px; height:16px; border-radius:8px; display:none;
+        align-items:center; justify-content:center; padding:0 3px; font-family:Arial; font-weight:700; }
+
+    /* ---- layar kecil: nav jadi accordion di dalam drawer ---- */
+    @media (max-width: 980px) {
+        .ld-head { flex-wrap: wrap; }
+        .ld-burger { display: block; }
+        .ld-nav { display: none; position: static; }
+        .ld-nav.open { display: block; }
+        .ld-cats { flex-direction: column; padding: 6px; }
+        .ld-cat { width: 100%; }
+        .ld-catbtn { width: 100%; justify-content: space-between; border-bottom: none; }
+        .ld-drop {
+            position: static; opacity: 1; visibility: visible; transform: none;
+            box-shadow: none; border: none; border-radius: 0; background: rgba(255, 255, 255, .06);
+            display: none; padding: 2px 6px 8px;
+        }
+        .ld-cat.open .ld-drop { display: block; }
+        .ld-cat:hover .ld-drop { display: none; }
+        .ld-cat.open:hover .ld-drop { display: block; }
+        .ld-drop a { color: rgba(255, 255, 255, .85); }
+        .ld-drop a:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+        .ld-drop .material-icons { color: rgba(255, 255, 255, .5); }
+    }
+</style>
+
+<script th:fragment="scripts">
+    (function () {
+        var badge = document.getElementById('ldNotifBadge');
+        if (!badge) return;
+        fetch('/blims/api/notifications', {headers:{'Accept':'application/json'}})
+            .then(function (r) { return r.json(); })
+            .then(function (list) {
+                if (!list || !list.length) { badge.style.display = 'none'; return; }
+                badge.textContent = list.length > 9 ? '9+' : list.length;
+                badge.style.display = 'flex';
+            }).catch(function () {});
+    })();
+
+    (function () {
+        var nav = document.getElementById('ldNav');
+        var burger = document.getElementById('ldBurger');
+        if (burger && nav) {
+            burger.addEventListener('click', function () {
+                var open = nav.classList.toggle('open');
+                burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+            });
+        }
+
+        var cats = [].slice.call(document.querySelectorAll('.ld-cat'));
+        cats.forEach(function (cat) {
+            var btn = cat.querySelector('.ld-catbtn');
+            if (!btn) return;
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var wasOpen = cat.classList.contains('open');
+                cats.forEach(function (c) {
+                    c.classList.remove('open');
+                    var b = c.querySelector('.ld-catbtn');
+                    if (b) b.setAttribute('aria-expanded', 'false');
+                });
+                if (!wasOpen) {
+                    cat.classList.add('open');
+                    btn.setAttribute('aria-expanded', 'true');
+                }
+            });
+        });
+
+        function closeAll() {
+            cats.forEach(function (c) {
+                c.classList.remove('open');
+                var b = c.querySelector('.ld-catbtn');
+                if (b) b.setAttribute('aria-expanded', 'false');
+            });
+        }
+        document.addEventListener('click', closeAll);
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+    })();
+</script>
+
+<!-- ================= FLASH + DIALOG ================= -->
+<div th:fragment="flash">
+    <div th:if="${flash}" class="xl-flash" th:text="${flash}"></div>
+    <div th:if="${flashError}" class="xl-flash err" th:text="${flashError}"></div>
+    <div id="xlToastWrap" style="position:fixed;top:16px;right:16px;z-index:600;display:flex;flex-direction:column;gap:8px;pointer-events:none"></div>
+    <div class="xl-modal-bg" id="xlModal">
+        <div class="xl-modal">
+            <div class="mhead"><span id="xlModalTitle"></span>
+                <span class="material-icons" onclick="document.getElementById('xlModal').classList.remove('show')">close</span>
+            </div>
+            <div class="mbody" id="xlModalBody" style="white-space:pre-line;font-size:13.5px"></div>
+        </div>
+    </div>
+    <script>
+        function xlDialog(title, body) {
+            document.getElementById('xlModalTitle').textContent = title;
+            document.getElementById('xlModalBody').textContent = body;
+            document.getElementById('xlModal').classList.add('show');
+        }
+        function xlSelectRow(tr) {
+            tr.closest('tbody').querySelectorAll('tr').forEach(r => r.classList.remove('sel'));
+            tr.classList.add('sel');
+        }
+        function xlToast(msg, type){
+            var w=document.getElementById('xlToastWrap'); if(!w) return;
+            var bg = type==='error' ? '#c0392b' : (type==='info' ? '#0a3d62' : '#12833f');
+            var ic = type==='error' ? 'error' : (type==='info' ? 'info' : 'check_circle');
+            var t=document.createElement('div');
+            t.style.cssText='pointer-events:auto;background:'+bg+';color:#fff;padding:11px 15px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.28);font-size:13px;font-family:Ubuntu,system-ui,sans-serif;opacity:0;transform:translateX(24px);transition:opacity .25s,transform .25s;max-width:360px;display:flex;align-items:center;gap:8px';
+            t.innerHTML='<span class="material-icons" style="font-size:17px">'+ic+'</span><span>'+String(msg).replace(/</g,'&lt;')+'</span>';
+            w.appendChild(t);
+            requestAnimationFrame(function(){ t.style.opacity='1'; t.style.transform='none'; });
+            setTimeout(function(){ t.style.opacity='0'; t.style.transform='translateX(24px)'; setTimeout(function(){ t.remove(); },260); }, 3200);
+        }
+        // AJAX status action: POST without page redirect, toast feedback, fade+remove the row (it moved to next stage)
+        function xlStatusAction(url, body, okMsg, row){
+            fetch(url, {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body: body||'x=1', redirect:'manual'})
+                .then(function(){
+                    xlToast(okMsg || 'Status diperbarui', 'success');
+                    if(row){ row.style.transition='opacity .3s,background .3s'; row.style.background='#e7f6ec'; row.style.opacity='0'; setTimeout(function(){ row.remove(); }, 320); }
+                })
+                .catch(function(){ xlToast('Gagal memproses aksi', 'error'); });
+        }
+    </script>
+</div>
+
+<div th:fragment="substanceCard">
+    <div id="xlSubCard" class="xl-detailcard">
+        <div class="dc-head">
+            <div class="dc-title"><span class="material-icons" style="font-size:18px;vertical-align:-4px">description</span>
+                Sample Detail — <b id="dcCode">—</b></div>
+            <span id="dcStatus" class="dc-pill"></span>
+            <span class="material-icons dc-close" title="Tutup"
+                onclick="document.getElementById('xlSubCard').style.display='none'">close</span>
+        </div>
+        <div id="xlSubCardBody" class="dc-body"></div>
+    </div>
+    <style>
+        .xl-detailcard{display:none;margin:16px 0 0;background:#fff;border:1px solid #d7dee4;border-radius:12px;
+            box-shadow:0 2px 4px rgba(17,40,60,.04),0 12px 34px rgba(17,40,60,.07);overflow:hidden}
+        .xl-detailcard .dc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;
+            padding:13px 20px;background:#0a3d62;color:#fff;font-family:Ubuntu}
+        .xl-detailcard .dc-title{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+        .xl-detailcard .dc-pill{margin-left:auto;font-size:10.5px;font-weight:700;padding:4px 14px;border-radius:100px;
+            letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;background:rgba(255,255,255,.22);color:#fff}
+        .xl-detailcard .dc-pill.s-done{background:#1aa251}
+        .xl-detailcard .dc-pill.s-active{background:#2f86e0}
+        .xl-detailcard .dc-pill.s-start{background:rgba(255,255,255,.26)}
+        .xl-detailcard .dc-close{cursor:pointer;opacity:.85;margin-left:14px}
+        .xl-detailcard .dc-close:hover{opacity:1}
+        .xl-detailcard .dc-body{padding:20px 22px}
+        .xl-detailcard .dc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px 26px;margin-bottom:20px}
+        .xl-detailcard .dc-field{display:flex;flex-direction:column;gap:3px;min-width:0}
+        .xl-detailcard .dc-field .k{font-size:10.5px;color:#8a97a3;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+        .xl-detailcard .dc-field .v{font-size:14px;color:#17252f;word-break:break-word}
+        .xl-detailcard .dc-ptitle{font-size:12.5px;font-weight:700;color:#0a3d62;font-family:Ubuntu;
+            margin:4px 0 8px;padding-top:14px;border-top:1px solid #eef2f5}
+        .xl-detailcard .dc-tblwrap{overflow-x:auto}
+        .xl-detailcard .dc-table{width:100%;border-collapse:collapse;font-size:12.5px}
+        .xl-detailcard .dc-table th{text-align:left;background:#f2f6f9;padding:8px 12px;color:#4a5966;
+            border-bottom:1px solid #dde5eb;white-space:nowrap;font-weight:600}
+        .xl-detailcard .dc-table td{padding:8px 12px;border-bottom:1px solid #f0f3f6;color:#2a3a45}
+        .xl-detailcard .dc-table tr:last-child td{border-bottom:none}
+        .xl-detailcard .dc-res{font-weight:700}
+        .xl-detailcard .dc-empty{color:#9aa6b0;font-size:13px;padding:6px 0}
+    </style>
+    <script>
+        function xlEsc(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+        function xlField(k,v){ return '<div class="dc-field"><span class="k">'+k+'</span><span class="v">'+(v?xlEsc(v):'—')+'</span></div>'; }
+        function xlShowDetail(id){
+            var card=document.getElementById('xlSubCard'), body=document.getElementById('xlSubCardBody');
+            if(!card||!id){ return; }
+            card.style.display='block';
+            body.innerHTML='<div class="dc-empty">Memuat detail…</div>';
+            fetch('/blims/api/sample-detail/'+encodeURIComponent(id),{headers:{'Accept':'application/json'}})
+                .then(function(r){return r.json();})
+                .then(function(d){
+                    if(!d||!d.sampleCode){ body.innerHTML='<div class="dc-empty">Detail tidak ditemukan.</div>'; return; }
+                    document.getElementById('dcCode').textContent=d.sampleCode||'—';
+                    var st=d.status||'';
+                    var badge=document.getElementById('dcStatus');
+                    badge.textContent=st;
+                    badge.className='dc-pill '+((st==='Approved'||st==='Reported')?'s-done':(st==='Registered'?'s-start':'s-active'));
+                    var ps=d.params||[];
+                    var rows=ps.map(function(p){
+                        return '<tr><td><b>'+xlEsc(p.code)+'</b></td><td>'+xlEsc(p.name)+'</td>'+
+                               '<td>'+(p.unit?xlEsc(p.unit):'—')+'</td><td>'+(p.spec?xlEsc(p.spec):'—')+'</td>'+
+                               '<td class="dc-res">'+(p.result?xlEsc(p.result):'—')+'</td>'+
+                               '<td>'+(p.tstatus?xlEsc(p.tstatus):'—')+'</td></tr>';
+                    }).join('') || '<tr><td colspan="6" class="dc-empty">Belum ada parameter.</td></tr>';
+                    body.innerHTML=
+                        '<div class="dc-grid">'+
+                            xlField('Submitter', d.submitter)+
+                            xlField('Analyst', d.analyst)+
+                            xlField('Substance', (d.substanceCode||'')+(d.substanceName?' — '+d.substanceName:''))+
+                            xlField('Sample Type', d.sampleType)+
+                            xlField('Batch', d.batchCode)+
+                            xlField('Sample Size', d.sampleSize)+
+                            xlField('Container', d.containerType)+
+                            xlField('Source Location', d.site)+
+                            xlField('Lot Number', d.lotNumber)+
+                            xlField('Date of Sampling', d.dateOfSampling)+
+                            xlField('Due Date', d.dueDate)+
+                            xlField('Email', d.submitterEmail)+
+                            xlField('Phone', d.submitterPhone)+
+                            xlField('Description', d.description)+
+                        '</div>'+
+                        '<div class="dc-ptitle">Parameters &amp; Results ('+ps.length+')</div>'+
+                        '<div class="dc-tblwrap"><table class="dc-table"><thead><tr>'+
+                        '<th>Code</th><th>Description</th><th>Unit</th><th>Spec</th><th>Result</th><th>Status</th>'+
+                        '</tr></thead><tbody>'+rows+'</tbody></table></div>';
+                    try{ card.scrollIntoView({behavior:'smooth',block:'nearest'}); }catch(e){}
+                }).catch(function(){ body.innerHTML='<div class="dc-empty" style="color:#c0392b">Gagal memuat detail row.</div>'; });
+        }
+        document.addEventListener('click', function(e){
+            var tr=e.target.closest ? e.target.closest('tr[data-sub]') : null;
+            if(tr && tr.getAttribute('data-id')){ xlShowDetail(tr.getAttribute('data-id')); }
+        });
+        window.addEventListener('load', function(){
+            var sel=document.querySelector('tr.sel[data-sub][data-id]');
+            if(sel){ xlShowDetail(sel.getAttribute('data-id')); }
+        });
+    </script>
+</div>
+
+<div th:fragment="paramEditor">
+    <div id="xlParamModal" class="xl-pe-bg">
+        <form id="xlParamForm" method="post" class="xl-pe">
+            <h3 style="margin:0 0 4px;font-family:Ubuntu">Edit Sample — Parameter</h3>
+            <p style="font-size:12px;color:#888;margin:0 0 10px">Centang parameter yang dianalisa untuk sample ini. Parameter yang sudah ada hasilnya terkunci.</p>
+            <input type="hidden" name="back" id="xlParamBack">
+            <div id="xlParamList" style="max-height:300px;overflow:auto;border:1px solid #eee;border-radius:5px;padding:6px 10px">Memuat…</div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+                <button type="button" class="xl-act" onclick="document.getElementById('xlParamModal').style.display='none'">Cancel</button>
+                <button type="submit" class="xl-act primary"><span class="material-icons">save</span> Save</button>
+            </div>
+        </form>
+    </div>
+    <style>
+        .xl-pe-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:250;display:none;align-items:center;justify-content:center}
+        .xl-pe{background:#fff;border-radius:8px;padding:20px 22px;min-width:420px;max-width:560px;box-shadow:0 12px 44px rgba(0,0,0,.35)}
+        .xl-pe .pe-row{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid #f2f2f2;font-size:13px}
+        .xl-pe .pe-row:last-child{border-bottom:none}
+        .xl-pe .pe-row small{color:#999}
+        .xl-pe .pe-lock{color:#128a12;font-size:11px;margin-left:auto}
+    </style>
+    <script>
+        var xlSelectedId = null;
+        function xlEsId(){
+            if(xlSelectedId) return xlSelectedId;
+            var sel=document.querySelector('.xl-table tbody tr.sel');
+            return sel ? sel.getAttribute('data-id') : null;
+        }
+        function xlEditParams(){
+            var id=xlEsId();
+            if(!id){ xlDialog('Edit Sample','Pilih sample dulu.'); return; }
+            var box=document.getElementById('xlParamList');
+            box.innerHTML='Memuat…';
+            document.getElementById('xlParamForm').action='/blims/sample/params/'+id;
+            document.getElementById('xlParamBack').value=location.pathname;
+            document.getElementById('xlParamModal').style.display='flex';
+            fetch('/blims/api/sample-params/'+id).then(function(r){return r.json();}).then(function(list){
+                if(!list||!list.length){ box.innerHTML='<div style="color:#999;padding:8px">Substance sample ini belum punya parameter.</div>'; return; }
+                var addedSep=false;
+                box.innerHTML=list.map(function(p){
+                    var sep='';
+                    if(p.other && !addedSep){ addedSep=true; sep='<div style="font-size:11px;color:#999;margin:8px 0 3px;border-top:1px dashed #ddd;padding-top:6px">Parameter lain (bisa ditambahkan):</div>'; }
+                    var extra=p.locked?' disabled checked':(p.checked?' checked':'');
+                    var lockNote=p.locked?'<span class="pe-lock">ada hasil (terkunci)</span>':'';
+                    var hid=p.locked?'<input type="hidden" name="parameters" value="'+p.code+'">':'';
+                    return sep+'<label class="pe-row"><input type="checkbox" name="parameters" value="'+p.code+'"'+extra+'> <b>'+p.code+'</b> <small>'+(p.name||'')+'</small>'+lockNote+hid+'</label>';
+                }).join('');
+            }).catch(function(){ box.innerHTML='<div style="color:#c0392b;padding:8px">Gagal memuat parameter.</div>'; });
+        }
+    </script>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Detail Vendor - QMS')}"></head>
+<body class="blims">
+<style th:replace="~{blims/qms-layout :: styles}"></style>
+<style>
+    .q-badge { display:inline-block; padding:1px 9px; border-radius:999px; font-size:.72rem; font-weight:700; }
+    .q-approved { background:#e4f1ea; color:#1a7f4b; }
+    .q-conditional { background:#fdeecd; color:#8a6414; }
+    .q-rejected { background:#f7e0de; color:#b3261e; }
+</style>
+<div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/blims/qms/p/vendor-evaluation}">Vendor Evaluation</a>
+        <span class="material-icons">chevron_right</span><span th:text="${d.code}">Vendor</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span>
+    </div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">error</span>
+    </div>
+
+    <div class="qms-card">
+        <div class="qms-listhead">
+            <div>
+                <h3 th:text="${d.name}">Vendor</h3>
+                <p class="sub" th:text="'Kode ' + ${d.code}">-</p>
+            </div>
+            <div class="qms-listact">
+                <span class="q-badge" th:if="${!#strings.isEmpty(d.c4)}"
+                      th:classappend="${d.c4 == 'Approved'} ? 'q-approved' : (${d.c4 == 'Conditional'} ? 'q-conditional' : 'q-rejected')"
+                      th:text="${d.c4}">-</span>
+                <span class="qms-badge" style="margin-left:5px" th:classappend="${d.status == 'Aktif'} ? 'ok' : 'plan'"
+                      th:text="${d.status}">-</span>
+                <button type="button" class="qms-btn" th:if="${canWrite}" onclick="vdEdit()" style="margin-left:6px">
+                    <span class="material-icons">edit</span> Ubah</button>
+            </div>
+        </div>
+        <div class="qms-metagrid">
+            <div><span>Kategori</span><b th:text="${#strings.isEmpty(d.c1)} ? '-' : ${d.c1}">-</b></div>
+            <div><span>Produk / Jasa</span><b th:text="${#strings.isEmpty(d.c2)} ? '-' : ${d.c2}">-</b></div>
+            <div><span>Kontak</span><b th:text="${#strings.isEmpty(d.c3)} ? '-' : ${d.c3}">-</b></div>
+            <div><span>Skor Terakhir</span><b th:text="${#strings.isEmpty(d.c6)} ? '-' : ${d.c6}">-</b></div>
+            <div><span>Periode Evaluasi Terakhir</span><b th:text="${#strings.isEmpty(d.c5)} ? '-' : ${d.c5}">-</b></div>
+        </div>
+        <div class="qms-note" th:if="${!#strings.isEmpty(d.description)}">
+            <span class="material-icons">info</span><span th:text="${d.description}">-</span>
+        </div>
+    </div>
+
+    <!-- ====== RIWAYAT EVALUASI ====== -->
+    <div class="qms-card" style="margin-top:12px">
+        <div class="qms-listhead">
+            <div>
+                <h3>Riwayat Evaluasi</h3>
+                <p class="sub" th:text="${#lists.size(evals)} + ' evaluasi'">-</p>
+            </div>
+            <div class="qms-listact" th:if="${canWrite}">
+                <button type="button" class="qms-btn primary" onclick="evAdd()">
+                    <span class="material-icons">add</span> Tambah Evaluasi</button>
+            </div>
+        </div>
+
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(evals)}">
+            <table class="xl-table">
+                <thead><tr><th>Periode</th><th>Skor</th><th>Hasil</th><th>Evaluator</th>
+                    <th>Ringkasan</th><th th:if="${canWrite}">Action</th></tr></thead>
+                <tbody>
+                <tr th:each="e : ${evals}">
+                    <td><b th:text="${e.period}">-</b></td>
+                    <td th:text="${#strings.isEmpty(e.score)} ? '-' : ${e.score}">-</td>
+                    <td><span class="q-badge"
+                              th:classappend="${e.hasil == 'Approved'} ? 'q-approved' : (${e.hasil == 'Conditional'} ? 'q-conditional' : (${e.hasil == 'Rejected'} ? 'q-rejected' : ''))"
+                              th:text="${#strings.isEmpty(e.hasil)} ? '-' : ${e.hasil}">-</span></td>
+                    <td th:text="${#strings.isEmpty(e.evaluator)} ? '-' : ${e.evaluator}">-</td>
+                    <td th:text="${#strings.isEmpty(e.summary)} ? '-' : ${e.summary}">-</td>
+                    <td th:if="${canWrite}">
+                        <span class="qms-acts">
+                            <button type="button" class="qms-act"
+                                    th:attr="data-id=${e.id},data-period=${e.period},data-score=${e.score},data-hasil=${e.hasil},data-evaluator=${e.evaluator},data-summary=${e.summary},data-notes=${e.notes}"
+                                    onclick="evEdit(this)">Edit</button>
+                            <form th:action="@{'/blims/qms/vendor/' + ${d.id} + '/eval/' + ${e.id} + '/delete'}"
+                                  method="post" style="display:inline" onsubmit="return confirm('Hapus evaluasi ini?');">
+                                <button type="submit" class="qms-act">Hapus</button>
+                            </form>
+                        </span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="qms-empty" th:if="${#lists.isEmpty(evals)}">
+            <span class="material-icons">grading</span><b>Belum ada evaluasi</b>
+            <p th:if="${canWrite}">Tambahkan evaluasi berkala beserta skor dan hasil kualifikasi. Evaluasi terbaru memutakhirkan skor vendor.</p>
+        </div>
+    </div>
+
+    <!-- ====== LOG ====== -->
+    <div class="qms-card" style="margin-top:12px" th:if="${!#lists.isEmpty(logs)}">
+        <h3>Audit Log</h3>
+        <div class="xl-tablewrap" style="max-height:none">
+            <table class="xl-table">
+                <thead><tr><th>Aksi</th><th>Oleh</th><th>Waktu</th><th>Keterangan</th></tr></thead>
+                <tbody>
+                <tr th:each="l : ${logs}">
+                    <td th:text="${l.name}">-</td><td th:text="${l.c1}">-</td>
+                    <td th:text="${l.c2}">-</td><td th:text="${l.description}">-</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<!-- ====== MODAL UBAH VENDOR ====== -->
+<div class="qms-modalbg" id="vdBg" th:if="${canWrite}" onclick="vdClose(event)">
+    <div class="qms-modal" role="dialog" aria-modal="true">
+        <div class="qms-modalhead">
+            <b>Ubah Vendor</b>
+            <button type="button" class="qms-x" onclick="vdClose()" aria-label="Tutup"><span class="material-icons">close</span></button>
+        </div>
+        <form th:action="@{/blims/qms/vendor/save}" method="post" class="qms-form">
+            <input type="hidden" name="id" th:value="${d.id}">
+            <label>Nama Vendor * <input name="name" required class="xl-field" th:value="${d.name}"></label>
+            <div class="g2">
+                <label>Kode <input name="code" class="xl-field" th:value="${d.code}"></label>
+                <label>Kategori
+                    <select name="kategori" class="xl-field">
+                        <option th:each="k : ${kategoriList}" th:value="${k}" th:text="${k}" th:selected="${k == d.c1}">-</option>
+                    </select>
+                </label>
+                <label>Produk / Jasa <input name="produk" class="xl-field" th:value="${d.c2}"></label>
+                <label>Kontak <input name="kontak" class="xl-field" th:value="${d.c3}"></label>
+                <label>Status
+                    <select name="status" class="xl-field">
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == d.status}">-</option>
+                    </select>
+                </label>
+            </div>
+            <label>Catatan <textarea name="notes" rows="2" class="xl-field" th:text="${d.description}"></textarea></label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary"><span class="material-icons">save</span> Simpan</button>
+                <button type="button" class="qms-btn" onclick="vdClose()">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ====== MODAL EVALUASI ====== -->
+<div class="qms-modalbg" id="evBg" th:if="${canWrite}" onclick="evClose(event)">
+    <div class="qms-modal" role="dialog" aria-modal="true">
+        <div class="qms-modalhead">
+            <b id="evTitle">Tambah Evaluasi</b>
+            <button type="button" class="qms-x" onclick="evClose()" aria-label="Tutup"><span class="material-icons">close</span></button>
+        </div>
+        <form th:action="@{'/blims/qms/vendor/' + ${d.id} + '/eval'}" method="post" class="qms-form" id="evForm">
+            <input type="hidden" name="evalId" id="evId">
+            <div class="g2">
+                <label>Periode * <input name="period" id="evPeriod" required class="xl-field" placeholder="mis. 2026"></label>
+                <label>Skor (0-100) <input type="number" name="score" id="evScore" min="0" max="100" class="xl-field"></label>
+                <label>Hasil Kualifikasi
+                    <select name="hasil" id="evHasil" class="xl-field">
+                        <option value="">-</option>
+                        <option th:each="h : ${hasilList}" th:value="${h}" th:text="${h}">-</option>
+                    </select>
+                </label>
+                <label>Evaluator <input name="evaluator" id="evEvaluator" class="xl-field"></label>
+            </div>
+            <label>Ringkasan <input name="summary" id="evSummary" class="xl-field"></label>
+            <label>Kriteria / Catatan <textarea name="notes" id="evNotes" rows="2" class="xl-field"></textarea></label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary"><span class="material-icons">save</span> Simpan</button>
+                <button type="button" class="qms-btn" onclick="evClose()">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script th:replace="~{blims/qms-layout :: scripts}"></script>
+<script>
+    function show(id){ var b=document.getElementById(id); if(b) b.classList.add('on'); }
+    function hide(id,e){ var b=document.getElementById(id); if(!b) return; if(e && e.target!==b) return; b.classList.remove('on'); }
+    function vdEdit(){ show('vdBg'); } function vdClose(e){ hide('vdBg',e); }
+    function evClose(e){ hide('evBg',e); }
+    function evAdd(){
+        document.getElementById('evTitle').textContent='Tambah Evaluasi';
+        document.getElementById('evForm').reset(); document.getElementById('evId').value=''; show('evBg');
+    }
+    function evEdit(btn){
+        var g=function(k){return btn.getAttribute('data-'+k)||'';};
+        document.getElementById('evTitle').textContent='Ubah Evaluasi';
+        document.getElementById('evId').value=g('id');
+        document.getElementById('evPeriod').value=g('period');
+        document.getElementById('evScore').value=g('score');
+        document.getElementById('evHasil').value=g('hasil');
+        document.getElementById('evEvaluator').value=g('evaluator');
+        document.getElementById('evSummary').value=g('summary');
+        document.getElementById('evNotes').value=g('notes');
+        show('evBg');
+    }
+    document.addEventListener('keydown', function(e){
+        if(e.key==='Escape'){ ['vdBg','evBg'].forEach(function(id){ var b=document.getElementById(id); if(b) b.classList.remove('on'); }); }
+    });
+</script>
+</body>
+</html>

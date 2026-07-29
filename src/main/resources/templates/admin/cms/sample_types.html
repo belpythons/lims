@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<div class="app-container">
+    <nav th:replace="~{layout :: sidebar}"></nav>
+    <main class="main-content">
+        <header th:replace="~{layout :: topbar}"></header>
+        <div class="page-content p-3 p-lg-4">
+            <div th:replace="~{layout :: flash-messages}"></div>
+            <nav aria-label="breadcrumb"><ol class="breadcrumb mb-2">
+                <li class="breadcrumb-item"><a th:href="@{/admin/cms}">CMS</a></li>
+                <li class="breadcrumb-item active">Sample Type</li></ol></nav>
+            <div class="row g-3">
+                <div class="col-lg-7">
+                    <div class="card"><div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light"><tr><th>#</th><th>Nama</th><th>Urutan</th><th>Aksi</th></tr></thead>
+                            <tbody>
+                            <tr th:each="t,i : ${items}">
+                                <td th:text="${i.index+1}"></td>
+                                <td>
+                                    <form th:action="@{/admin/cms/sample-types/save}" method="post" class="d-flex gap-1">
+                                        <input type="hidden" name="id" th:value="${t.id}">
+                                        <input name="name" th:value="${t.name}" class="form-control form-control-sm">
+                                        <input name="sortOrder" type="number" th:value="${t.sortOrder}" class="form-control form-control-sm" style="max-width:80px">
+                                        <button class="btn btn-sm btn-success"><i class="bi bi-check-lg"></i></button>
+                                    </form>
+                                </td>
+                                <td th:text="${t.sortOrder}"></td>
+                                <td>
+                                    <form th:action="@{/admin/cms/sample-types/{id}/delete(id=${t.id})}" method="post" onsubmit="return confirm('Hapus?')">
+                                        <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div></div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="card"><div class="card-header fw-bold">Tambah Sample Type</div>
+                        <div class="card-body">
+                            <form th:action="@{/admin/cms/sample-types/save}" method="post">
+                                <div class="mb-2"><label class="form-label">Nama</label><input name="name" class="form-control" required></div>
+                                <div class="mb-2"><label class="form-label">Urutan</label><input name="sortOrder" type="number" value="0" class="form-control"></div>
+                                <button class="btn btn-primary w-100"><i class="bi bi-plus-lg"></i> Tambah</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

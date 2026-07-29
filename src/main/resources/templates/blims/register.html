@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Register Sample')}"></head>
+<body class="blims">
+<style th:replace="~{blims/layout :: styles}"></style>
+<div th:replace="~{blims/layout :: shell(${active})}"></div>
+<main class="ld-main">
+        <div class="xl-title">Register Sample</div>
+
+        <div class="xl-tabs">
+            <a class="xl-tab" th:classappend="${tab=='single'}?'active'" th:href="@{/blims/register}">Register Non-Routine Sample</a>
+            <a class="xl-tab" th:classappend="${tab=='bulk'}?'active'" th:href="@{/blims/register(tab='bulk')}">Bulk Sample Registration</a>
+            <a class="xl-tab" th:classappend="${tab=='workflow'}?'active'" th:href="@{/blims/register(tab='workflow')}">Workflow Registration</a>
+        </div>
+
+        <!-- ============ single / bulk registration ============ -->
+        <form th:if="${tab!='workflow'}" th:action="@{/blims/register}" method="post" enctype="multipart/form-data" class="xl-body" onsubmit="return xlRegValidate(this)">
+            <div class="xl-formgrid">
+                <div class="xl-box">
+                    <div class="xl-field"><label>Source Location *</label>
+                        <select name="site" id="siteSel" required>
+                            <option value="">-- pilih source location --</option>
+                            <option value="Process Train">Process Train</option>
+                            <option value="Utilities">Utilities</option>
+                            <option value="Storage, Loading &amp; Marine">Storage, Loading &amp; Marine</option>
+                            <option value="Others">Others</option>
+                        </select>
+                    </div>
+                    <div class="xl-field"><label>Substance *</label>
+                        <input id="substanceDisplay" readonly required placeholder="Klik untuk pilih substance…"
+                               style="cursor:pointer;background:#fff" onclick="xlOpenPicker('substance')">
+                        <input type="hidden" name="substanceCode" id="substanceCode">
+                        <span class="material-icons" style="color:var(--xl-blue);cursor:pointer" onclick="xlOpenPicker('substance')">search</span>
+                    </div>
+                    <div class="xl-field"><label>Substance Code</label>
+                        <input id="subCodeDisplay" readonly placeholder="(otomatis dari substance)" style="background:#f1f1f1;color:#555"></div>
+                    <div class="xl-field"><label>Substance Description</label>
+                        <input id="subDescDisplay" readonly placeholder="(otomatis dari substance)" style="background:#f1f1f1;color:#555"></div>
+                    <div class="xl-field"><label>Plant</label>
+                        <input id="plantDisplay" name="plant" readonly placeholder="(otomatis dari substance)" style="background:#f1f1f1;color:#555"></div>
+                    <div class="xl-field"><label>Unit</label>
+                        <input id="unitDisplay" name="unit" readonly placeholder="(otomatis dari substance)" style="background:#f1f1f1;color:#555"></div>
+                    <div class="xl-field"><label>Sub Unit</label>
+                        <input id="subUnitDisplay" name="subUnit" readonly placeholder="(otomatis dari substance)" style="background:#f1f1f1;color:#555"></div>
+                    <div class="xl-field" style="align-items:flex-start"><label>Parameter</label>
+                        <div style="flex:1">
+                            <input type="text" id="paramSearch" placeholder="Cari parameter (code / nama)…" oninput="xlFilterParams(this.value)" disabled
+                                   style="width:100%;padding:6px 9px;border:1px solid #cfcfcf;border-radius:4px;margin-bottom:6px;font-size:12.5px;box-sizing:border-box">
+                            <div id="paramList" style="border:1px solid #d5d5d5;border-radius:4px;padding:10px 12px;min-height:90px;max-height:300px;overflow:auto;background:#fafafa;font-size:12.5px;color:#888">
+                                Pilih Substance dulu untuk melihat parameter.</div>
+                            <div id="paramSummary" style="font-size:11.5px;color:#1f6fb2;margin-top:5px;font-weight:600"></div>
+                            <button type="button" onclick="xlToggleOthers()"
+                                    style="font-size:11.5px;padding:3px 9px;border:1px solid #b9b9b9;background:#fff;cursor:pointer;border-radius:3px;margin-top:5px">
+                                + Others parameter</button>
+                            <div id="othersBox" style="display:none;border:1px solid #d5d5d5;border-radius:4px;padding:10px 12px;margin-top:6px;max-height:220px;overflow:auto;background:#fff">
+                                <div style="font-size:11.5px;color:#666;margin-bottom:8px;font-weight:600">Parameter lain (di luar default substance):</div>
+                                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:7px 10px">
+                                    <label th:each="t : ${tests}" style="display:flex;align-items:center;gap:7px;font-size:12px;padding:5px 9px;border:1px solid #e2e2e2;border-radius:5px;background:#fafafa;cursor:pointer">
+                                        <input type="checkbox" name="parameters" th:value="${t.code}">
+                                        <span><b th:text="${t.code}"></b><span th:if="${t.name}" style="color:#888" th:text="' — ' + ${t.name}"></span></span></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="xl-field"><label>Sample Type *</label>
+                        <input name="sampleType" id="sampleType" readonly required placeholder="(otomatis dari substance)" style="background:#f1f1f1;color:#555">
+                    </div>
+                    <div class="xl-field"><label>Submitter *</label>
+                        <input id="submitterInput" name="submitterCode" required readonly
+                               placeholder="Pilih submitter…" style="cursor:pointer;background:#fff" onclick="xlOpenSubmitter()">
+                        <span class="material-icons" style="color:var(--xl-blue);cursor:pointer" onclick="xlOpenSubmitter()">search</span>
+                    </div>
+                    <div class="xl-field"><label>Email *</label>
+                        <input id="submitterEmailInput" name="submitterEmail" type="email" required placeholder="Email address"></div>
+                    <div class="xl-field"><label>Phone</label>
+                        <input id="submitterPhoneInput" name="submitterPhone" type="tel" placeholder="Phone number"></div>
+                    <div class="xl-checks">
+                        <label><input type="checkbox" name="highPriority"> High Priority Sample</label>
+                        <label><input type="checkbox" name="selectiveTesting"> Selective Testing</label>
+                        <label><input type="checkbox" name="autoReceive"> Auto Receive</label>
+                        <label><input type="checkbox" name="autoPrepare"> Auto Prepare</label>
+                    </div>
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+                    <div class="xl-box">
+                        <div class="xl-field"><label>Amount of Sample *</label>
+                            <input type="number" name="amountOfSample" value="1" min="1" step="1" required style="max-width:120px">
+                            <small style="color:#888;font-size:11px;margin-left:6px">bilangan bulat (1, 2, 3)</small>
+                        </div>
+                        <div class="xl-field"><label>Container Type *</label>
+                            <select name="containerType" required>
+                                <option value="">Select item</option>
+                                <option th:each="c : ${containers}" th:value="${c.name}" th:text="${c.name}"></option>
+                            </select>
+                        </div>
+                        <div class="xl-field" th:if="${tab=='bulk'}"><label>Number of Samples *</label>
+                            <input type="number" name="copies" value="5" min="1" max="50" style="max-width:110px" required>
+                        </div>
+                    </div>
+                    <div class="xl-box">
+                        <div class="xl-field"><label>Taken by *</label>
+                            <select name="courier" required><option value=""></option>
+                                <option value="Internal by Operation">Internal by Operation</option>
+                                <option value="Internal by Laboratory &amp; EC">Internal by Laboratory &amp; EC</option>
+                                <option value="Eksternal">Eksternal</option>
+                            </select>
+                        </div>
+                        <div class="xl-field" style="align-items:flex-start"><label>Description *</label>
+                            <textarea name="description" rows="3" required></textarea></div>
+                        <div class="xl-field"><label>Attachment</label>
+                            <input type="file" name="attachment"></div>
+                    </div>
+
+                    <div class="xl-box">
+                        <h4>Scheduling</h4>
+                        <div style="display:grid;grid-template-columns:1fr;gap:0">
+                            <div class="xl-field"><label>Issue Date</label>
+                                <input type="text" readonly value="(otomatis saat submit)" style="background:#f1f1f1;color:#555"></div>
+                            <div class="xl-field"><label>Date of Sampling *</label>
+                                <input type="date" name="dateOfSampling" id="dateOfSampling" th:value="${#temporals.format(#temporals.createToday(),'yyyy-MM-dd')}" required onchange="xlCheckTarget()"></div>
+                            <div class="xl-field"><label>Time Sampled *</label>
+                                <input type="time" name="timeSampled" id="timeSampled" required onchange="xlCheckTarget()"></div>
+                            <div class="xl-field"><label>Target Completion Date *</label>
+                                <input type="date" name="targetCompletionDate" id="targetCompletionDate" required onchange="xlCheckTarget()"></div>
+                            <div class="xl-field"><label>Target Completion Time *</label>
+                                <input type="time" name="targetCompletionTime" id="targetCompletionTime" required onchange="xlCheckTarget()"></div>
+                            <div class="xl-field" style="margin-top:2px">
+                                <small id="targetHint" style="color:#888">Target Completion minimal 5 jam setelah Sampling Date &amp; Time.</small></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="xl-box full">
+                    <h4>Sample List</h4>
+                    <style>.xl-flt{padding:5px 7px;border:1px solid #cfcfcf;border-radius:4px;font-size:12px;box-sizing:border-box;width:100%}</style>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-bottom:8px">
+                        <select id="flSite" class="xl-flt" onchange="xlSlFilter('site')"><option value="">Semua Source Location</option></select>
+                        <select id="flPlant" class="xl-flt" onchange="xlSlFilter('plant')"><option value="">Semua Plant</option></select>
+                        <select id="flUnit" class="xl-flt" onchange="xlSlFilter('unit')"><option value="">Semua Unit</option></select>
+                        <select id="flSubUnit" class="xl-flt" onchange="xlSlFilter('subunit')"><option value="">Semua Sub Unit</option></select>
+                        <select id="flStatus" class="xl-flt" onchange="xlSlApply()"><option value="">Semua Status</option>
+                            <option>Registered</option><option>Received</option><option>Prepared</option><option>Tested</option><option>Validated</option><option>Approved</option><option>Reported</option></select>
+                        <input id="flQ" class="xl-flt" placeholder="Cari RLS / Code / Substance / Submitter…" oninput="xlSlApply()">
+                    </div>
+                    <div class="xl-tablewrap" style="max-height:320px">
+                        <table class="xl-table" id="slTable">
+                            <thead><tr>
+                                <th>RLS Number</th><th>Sample Code</th><th>Source Location</th><th>Plant</th><th>Unit</th><th>Sub Unit</th>
+                                <th>Substance Code</th><th>Substance Desc</th><th>Sample Type</th><th>Amount</th>
+                                <th>Sampling</th><th>Target Completion</th><th>Submitter</th><th>Status</th><th>Action</th>
+                            </tr></thead>
+                            <tbody>
+                            <tr th:each="s : ${batchSamples}"
+                                th:attr="data-site=${s.site},data-plant=${s.plant},data-unit=${s.unitName},data-subunit=${s.subUnit},data-status=${s.status},data-text=${(s.batchCode ?: '') + ' ' + (s.sampleCode ?: '') + ' ' + (s.substanceCode ?: '') + ' ' + (substNames.get(s.substanceCode) ?: '') + ' ' + (s.submitterCode ?: '')}">
+                                <td th:text="${s.batchCode}"></td>
+                                <td th:text="${s.sampleCode}"></td>
+                                <td th:text="${s.site}"></td>
+                                <td th:text="${s.plant}"></td>
+                                <td th:text="${s.unitName}"></td>
+                                <td th:text="${s.subUnit}"></td>
+                                <td th:text="${s.substanceCode}"></td>
+                                <td th:text="${substNames.get(s.substanceCode)}"></td>
+                                <td th:text="${s.sampleType}"></td>
+                                <td style="text-align:center" th:text="${s.amountOfSample}"></td>
+                                <td th:text="${s.dateOfSampling != null ? s.dateOfSampling + (s.timeSampled != null ? ' ' + s.timeSampled : '') : ''}"></td>
+                                <td th:text="${s.targetCompletionDate != null ? s.targetCompletionDate + (s.targetCompletionTime != null ? ' ' + s.targetCompletionTime : '') : ''}"></td>
+                                <td th:text="${s.submitterCode}"></td>
+                                <td style="white-space:nowrap"><span th:text="${s.status}"></span>
+                                    <button type="button" class="xl-see" th:attr="data-st=${s.status},data-code=${s.sampleCode}"
+                                        onclick="xlSeeStatus(this)">See Status</button></td>
+                                <td style="white-space:nowrap">
+                                    <th:block th:if="${s.status=='Approved' or s.status=='Reported'}">
+                                        <a class="xl-see xl-icobtn" title="Download report" th:href="@{'/blims/report/'+${s.id}}" target="_blank"><span class="material-icons">download</span></a>
+                                        <a class="xl-see xl-icobtn" title="Print report" th:href="@{'/blims/report/'+${s.id}(print='1')}" target="_blank"><span class="material-icons">print</span></a>
+                                    </th:block>
+                                    <span th:unless="${s.status=='Approved' or s.status=='Reported'}" style="color:#bbb">—</span>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="xl-actions">
+                <button type="submit" class="xl-act primary"><span class="material-icons">add_circle</span> Register</button>
+                <div>
+                    <div style="font-size:12.5px;color:#333;margin:4px 0 3px">Sample Code</div>
+                    <input readonly th:value="${lastCode}" style="width:100%;padding:6px;border:1px solid #b9b9b9;background:#f5f5f5">
+                </div>
+                <a class="xl-act primary2" th:if="${tab=='single'}" th:href="@{/blims/register(tab='bulk')}">
+                    <span class="material-icons">add_circle</span> Register Multiple Samples</a>
+                <a class="xl-act" th:href="@{/blims/maintenance/general}"><span class="material-icons">list_alt</span> Tests</a>
+                <a class="xl-act plain" href="#" onclick="xlDialog('Notes','Free-text notes can be attached to the sample after registration via Fast Track.');return false;">
+                    <span class="material-icons">description</span> Notes</a>
+                <a class="xl-act plain" href="#" onclick="window.print();return false;">
+                    <span class="material-icons">print</span> Labels</a>
+            </div>
+        </form>
+
+        <!-- ============ workflow registration ============ -->
+        <div th:if="${tab=='workflow'}" class="xl-body">
+            <div class="xl-grid">
+                <div class="xl-tablewrap">
+                    <table class="xl-table">
+                        <thead><tr><th>Name <span class="sort">⇅</span></th><th>Version</th>
+                            <th>Category</th><th>Auto Approve?</th></tr></thead>
+                        <tbody>
+                        <tr th:each="w : ${workflows}" onclick="xlSelectRow(this)">
+                            <td th:text="${w.name}"></td><td th:text="${w.c1}"></td>
+                            <td th:text="${w.c2}"></td><td th:text="${w.c3}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p style="font-family:Arial;font-size:13px;color:#555">Select a workflow template, then press Start Workflow.
+                    Samples are created automatically by the workflow steps.</p>
+            </div>
+            <div class="xl-actions">
+                <a class="xl-act primary" th:href="@{/blims/register}"><span class="material-icons">play_circle</span> Start Workflow</a>
+                <a class="xl-act" th:href="@{/blims/maintenance/workflows}"><span class="material-icons">account_tree</span> Maintain Workflows</a>
+            </div>
+        </div>
+    </main>
+<style>
+    .xl-emp-results{position:absolute;top:100%;left:0;right:0;z-index:60;background:#fff;border:1px solid #b9b9b9;
+        max-height:230px;overflow:auto;display:none;box-shadow:0 8px 22px rgba(0,0,0,.16);border-radius:6px}
+    .xl-emp-item{padding:7px 11px;cursor:pointer;font-size:13px;border-bottom:1px solid #eee;line-height:1.25}
+    .xl-emp-item:last-child{border-bottom:none}
+    .xl-emp-item:hover{background:#eef5ff}
+    .xl-emp-item small{color:#777;display:block;font-size:11px}
+</style>
+<script>
+    var xlEmpTimer;
+    function xlEmpSearch(q){
+        clearTimeout(xlEmpTimer);
+        var box=document.getElementById('empResults');
+        if(!q||q.trim().length<2){box.style.display='none';return;}
+        xlEmpTimer=setTimeout(function(){
+            fetch('/blims/api/employees?q='+encodeURIComponent(q.trim()),{headers:{'Accept':'application/json'}})
+                .then(function(r){return r.json();})
+                .then(function(list){
+                    if(!list||!list.length){box.innerHTML='<div class="xl-emp-item"><small>Tidak ada hasil</small></div>';box.style.display='block';return;}
+                    box.innerHTML=list.map(function(e){
+                        var nm=(e.name||'').replace(/"/g,'&quot;');
+                        return '<div class="xl-emp-item" data-name="'+nm+'" data-email="'+(e.email||'')+'" data-phone="'+(e.phone||'')+'" onmousedown="xlEmpPick(this)">'+
+                               (e.name||'')+'<small>'+(e.nik||'')+(e.email?' · '+e.email:'')+'</small></div>';
+                    }).join('');
+                    box.style.display='block';
+                }).catch(function(){box.style.display='none';});
+        },300);
+    }
+    function xlEmpPick(el){
+        document.getElementById('submitterInput').value=el.getAttribute('data-name');
+        var em=el.getAttribute('data-email'); if(em) document.getElementById('submitterEmailInput').value=em;
+        var ph=el.getAttribute('data-phone'); if(ph) document.getElementById('submitterPhoneInput').value=ph;
+        document.getElementById('empResults').style.display='none';
+    }
+    function xlLoadParams(code){
+        var box=document.getElementById('paramList');
+        if(!box) return;
+        if(!code){ box.innerHTML='Pilih Substance dulu untuk melihat parameter.'; box.style.color='#888'; return; }
+        box.innerHTML='Memuat parameter...'; box.style.color='#888';
+        fetch('/blims/api/substance-params?code='+encodeURIComponent(code),{headers:{'Accept':'application/json'}})
+          .then(function(r){return r.json();})
+          .then(function(list){
+            if(!list||!list.length){ box.innerHTML='<span style="color:#c0392b">Substance ini belum punya parameter — pakai "Others parameter".</span>'; return; }
+            box.style.color='#222';
+            box.innerHTML=list.map(function(p){
+                return '<label style="display:inline-flex;align-items:center;gap:4px;margin:2px 12px 2px 0"><input type="checkbox" name="parameters" value="'+p.code+'" checked> '+p.code+' <small style="color:#888">'+(p.name||'')+'</small></label>';
+            }).join('');
+          }).catch(function(){ box.innerHTML='<span style="color:#c0392b">Gagal memuat parameter.</span>'; });
+    }
+    function xlToggleOthers(){ var o=document.getElementById('othersBox'); if(o) o.style.display=(o.style.display==='none'?'block':'none'); }
+    function xlFilterParams(q){
+        q=(q||'').toLowerCase().trim();
+        document.querySelectorAll('#paramList .xl-paramitem').forEach(function(it){
+            it.style.display=(!q || (it.getAttribute('data-text')||'').indexOf(q)>-1)?'flex':'none';
+        });
+    }
+    function xlParamSummary(){
+        var all=document.querySelectorAll('#paramList input[name="parameters"]');
+        var sel=document.querySelectorAll('#paramList input[name="parameters"]:checked');
+        var el=document.getElementById('paramSummary');
+        if(el) el.textContent = all.length ? (sel.length+' dari '+all.length+' parameter dipilih') : '';
+    }
+    // ==== Sample List cascading filter (Source Location -> Plant -> Unit -> Sub Unit) ====
+    var SL_ROWS=[];
+    function slV(id){ var e=document.getElementById(id); return e?e.value:''; }
+    function slSetV(id,val){ var e=document.getElementById(id); if(e) e.value=val; }
+    function slRowData(tr){ return { site:tr.getAttribute('data-site')||'', plant:tr.getAttribute('data-plant')||'', unit:tr.getAttribute('data-unit')||'', subunit:tr.getAttribute('data-subunit')||'', status:tr.getAttribute('data-status')||'', text:(tr.getAttribute('data-text')||'').toLowerCase(), tr:tr }; }
+    function slUniq(a){ return a.filter(function(v,i){return v && a.indexOf(v)===i;}).sort(); }
+    function slFill(sel,vals,label){ if(!sel)return; var cur=sel.value; sel.innerHTML='<option value="">'+label+'</option>'+vals.map(function(v){return '<option value="'+v.replace(/"/g,'&quot;')+'">'+v+'</option>';}).join(''); sel.value=(vals.indexOf(cur)>-1)?cur:''; }
+    function slSel(){ return { site:slV('flSite'),plant:slV('flPlant'),unit:slV('flUnit'),subunit:slV('flSubUnit'),status:slV('flStatus'),q:(slV('flQ')||'').toLowerCase().trim() }; }
+    function slMatch(d,f,upto){ if(f.site&&d.site!==f.site)return false; if(upto>=1&&f.plant&&d.plant!==f.plant)return false; if(upto>=2&&f.unit&&d.unit!==f.unit)return false; if(upto>=3&&f.subunit&&d.subunit!==f.subunit)return false; return true; }
+    function xlSlFilter(level){
+        if(level==='site'){slSetV('flPlant','');slSetV('flUnit','');slSetV('flSubUnit','');}
+        else if(level==='plant'){slSetV('flUnit','');slSetV('flSubUnit','');}
+        else if(level==='unit'){slSetV('flSubUnit','');}
+        var f=slSel();
+        slFill(document.getElementById('flPlant'), slUniq(SL_ROWS.filter(function(d){return slMatch(d,f,0);}).map(function(d){return d.plant;})),'Semua Plant');
+        slFill(document.getElementById('flUnit'), slUniq(SL_ROWS.filter(function(d){return slMatch(d,f,1);}).map(function(d){return d.unit;})),'Semua Unit');
+        slFill(document.getElementById('flSubUnit'), slUniq(SL_ROWS.filter(function(d){return slMatch(d,f,2);}).map(function(d){return d.subunit;})),'Semua Sub Unit');
+        xlSlApply();
+    }
+    function xlSlApply(){
+        var f=slSel();
+        SL_ROWS.forEach(function(d){
+            var ok=slMatch(d,f,3) && (!f.status||d.status===f.status) && (!f.q||d.text.indexOf(f.q)>-1);
+            d.tr.style.display=ok?'':'none';
+        });
+    }
+    document.addEventListener('DOMContentLoaded',function(){
+        var tb=document.getElementById('slTable'); if(!tb) return;
+        tb.querySelectorAll('tbody tr').forEach(function(tr){ if(tr.hasAttribute('data-site')) SL_ROWS.push(slRowData(tr)); });
+        slFill(document.getElementById('flSite'), slUniq(SL_ROWS.map(function(d){return d.site;})),'Semua Source Location');
+        xlSlFilter('');
+    });
+    // Register Non-Routine: pilih Substance -> auto-isi Plant/Unit/Sub Unit/Sample Type + parameter + popup
+    function xlLoadSubstance(code){
+        var box=document.getElementById('paramList');
+        if(box){ box.innerHTML='Memuat parameter...'; box.style.color='#888'; }
+        fetch('/blims/api/substance-detail?code='+encodeURIComponent(code),{headers:{'Accept':'application/json'}})
+          .then(function(r){return r.json();})
+          .then(function(d){
+            var p=document.getElementById('plantDisplay'); if(p) p.value=d.plant||'';
+            var u=document.getElementById('unitDisplay'); if(u) u.value=d.unit||'';
+            var su=document.getElementById('subUnitDisplay'); if(su) su.value=d.subUnit||'';
+            var sc=document.getElementById('subCodeDisplay'); if(sc) sc.value=d.code||'';
+            var sd=document.getElementById('subDescDisplay'); if(sd) sd.value=d.name||'';
+            var st=document.getElementById('sampleType'); if(st) st.value=d.sampleType||'';
+            var srch=document.getElementById('paramSearch');
+            var list=d.params||[];
+            if(box){
+              if(!list.length){ box.innerHTML='<span style="color:#c0392b">Substance ini belum punya parameter — pakai "Others parameter".</span>'; if(srch){srch.disabled=true;srch.value='';} }
+              else { box.style.color='#222';
+                box.innerHTML=list.map(function(pr){
+                  var spec=pr.spec?(' <small style="color:#888">['+pr.spec+(pr.unit?' '+pr.unit:'')+']</small>'):(pr.unit?(' <small style="color:#888">('+pr.unit+')</small>'):'');
+                  var txt=((pr.code||'')+' '+(pr.name||'')).toLowerCase();
+                  return '<label class="xl-paramitem" data-text="'+txt+'" style="display:flex;align-items:center;gap:7px;margin:2px 0;padding:5px 9px;border:1px solid #e6e6e6;border-radius:5px;background:#fff;font-size:12.5px"><input type="checkbox" name="parameters" value="'+pr.code+'" checked onchange="xlParamSummary()"> <span><b>'+pr.code+'</b>'+(pr.name?' <span style="color:#666">'+pr.name+'</span>':'')+spec+'</span></label>';
+                }).join('');
+                if(srch){ srch.disabled=false; srch.value=''; }
+              }
+            }
+            xlParamSummary();
+            xlSubstanceNotice(d);
+          }).catch(function(){ if(box){ box.innerHTML='<span style="color:#c0392b">Gagal memuat parameter.</span>'; } });
+    }
+    function xlSubstanceNotice(d){
+        var n=(d.params||[]).length, parts=[];
+        if(d.plant) parts.push('Plant: '+d.plant);
+        if(d.unit) parts.push('Unit: '+d.unit);
+        if(d.subUnit) parts.push('Sub Unit: '+d.subUnit);
+        if(d.sampleType) parts.push('Sample Type: '+d.sampleType);
+        var msg='Substance '+(d.code||'')+' dipilih. '+(parts.length?parts.join(' · ')+'. ':'')+n+' parameter analisa dimuat & tercentang otomatis — masih bisa Anda sesuaikan di bawah.';
+        if(typeof xlDialog==='function') xlDialog('Analisa disesuaikan dengan Substance', msg); else alert(msg);
+    }
+    function xlCheckTarget(){
+        var d=document.getElementById('dateOfSampling'), t=document.getElementById('timeSampled');
+        var td=document.getElementById('targetCompletionDate'), tt=document.getElementById('targetCompletionTime');
+        var hint=document.getElementById('targetHint');
+        function setH(c,m){ if(hint){ hint.style.color=c; hint.textContent=m; } }
+        if(!d||!t||!td||!tt||!d.value||!t.value||!td.value||!tt.value){ setH('#888','Target Completion minimal 5 jam setelah Sampling Date & Time.'); return true; }
+        var s=new Date(d.value+'T'+t.value), g=new Date(td.value+'T'+tt.value);
+        var min=new Date(s.getTime()+5*3600*1000);
+        if(g<min){ setH('#c0392b','Minimal 5 jam setelah Sampling (paling cepat '+min.toLocaleString()+').'); return false; }
+        setH('#128a12','OK — memenuhi minimal 5 jam.'); return true;
+    }
+</script>
+<!-- ===== Xybion-style Select Submitter ===== -->
+<div id="submitterPicker" class="xl-pick-bg">
+    <div class="xl-pick">
+        <div class="xl-pick-title">Select Submitter</div>
+        <div class="xl-pick-main">
+            <div class="xl-pick-filter">
+                <h4>Filter Results</h4>
+                <label>Cari Pegawai</label>
+                <input id="fSubmQ" oninput="xlSubmDebounce()" placeholder="Employee No / Nama / Dept / Section / Position">
+                <button type="button" class="xl-pick-btn primary" style="margin-top:12px;width:100%" onclick="xlSubmitterSearch()"><span class="material-icons">search</span> Search</button>
+            </div>
+            <div class="xl-pick-grid">
+                <table class="xl-table"><thead><tr><th>Name</th><th>Employee No</th><th>Department</th><th>Section</th><th>Position</th><th>Email</th></tr></thead>
+                    <tbody id="submRows"><tr><td colspan="6" style="color:#999;padding:12px">Ketik Employee No / Nama / Dept / Section / Position lalu Search…</td></tr></tbody></table>
+            </div>
+            <div class="xl-pick-side">
+                <button type="button" class="xl-pick-btn primary" onclick="xlSubmitterConfirm()"><span class="material-icons">check</span> Select</button>
+                <button type="button" class="xl-pick-btn" onclick="document.getElementById('submitterPicker').style.display='none'"><span class="material-icons">close</span> Exit</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- ===== Xybion-style Select Substance ===== -->
+<div id="substancePicker" class="xl-pick-bg">
+    <div class="xl-pick">
+        <div class="xl-pick-title">Select Substance</div>
+        <div class="xl-pick-main">
+            <div class="xl-pick-filter">
+                <h4>Filter Results</h4>
+                <label>Substance Code</label><input id="fSubCode" oninput="xlFilter('sub')" placeholder="*">
+                <label>Description</label><input id="fSubDesc" oninput="xlFilter('sub')" placeholder="*">
+            </div>
+            <div class="xl-pick-grid">
+                <table class="xl-table"><thead><tr><th>Substance Code</th><th>Description</th></tr></thead>
+                    <tbody id="subRows">
+                        <tr th:each="s : ${substances}" th:attr="data-id=${s.id},data-code=${s.code},data-name=${s.name},data-c1=${s.c1},data-c3=${s.c3},data-c4=${s.c4},data-c5=${s.c5},data-c6=${s.c6}"
+                            onclick="xlPickRow(this,'sub')" ondblclick="xlPickConfirm('sub')">
+                            <td th:text="${s.code}"></td><td th:text="${s.name}"></td></tr>
+                    </tbody></table>
+            </div>
+            <div class="xl-pick-side">
+                <button type="button" class="xl-pick-btn primary" onclick="xlPickConfirm('sub')"><span class="material-icons">check</span> Select</button>
+                <button type="button" class="xl-pick-btn" onclick="xlPickAdd('sub')"><span class="material-icons">add</span> Add</button>
+                <button type="button" class="xl-pick-btn" onclick="xlPickEdit('sub')"><span class="material-icons">edit</span> Edit</button>
+                <button type="button" class="xl-pick-btn" onclick="xlClosePicker('substance')"><span class="material-icons">close</span> Exit</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- ===== Xybion-style Select Batch ===== -->
+<div id="batchPicker" class="xl-pick-bg">
+    <div class="xl-pick">
+        <div class="xl-pick-title">Select Batch</div>
+        <div class="xl-pick-main">
+            <div class="xl-pick-filter">
+                <h4>Filter Results</h4>
+                <label>Batch Code</label><input id="fBatCode" oninput="xlFilter('bat')" placeholder="*">
+            </div>
+            <div class="xl-pick-grid">
+                <table class="xl-table"><thead><tr><th>Batch Code</th><th>Description</th></tr></thead>
+                    <tbody id="batRows">
+                        <tr th:each="b : ${batchMasters}" th:attr="data-id=${b.id},data-code=${b.code},data-name=${b.name},data-c1=${b.c1},data-c2=${b.c2},data-c3=${b.c3},data-num1=${b.num1}"
+                            onclick="xlPickRow(this,'bat')" ondblclick="xlPickConfirm('bat')">
+                            <td th:text="${b.code}"></td><td th:text="${b.name}"></td></tr>
+                        <tr th:each="b : ${batches}" th:attr="data-code=${b}"
+                            onclick="xlPickRow(this,'bat')" ondblclick="xlPickConfirm('bat')">
+                            <td th:text="${b}"></td><td style="color:#aaa">(dari sample)</td></tr>
+                    </tbody></table>
+            </div>
+            <div class="xl-pick-side">
+                <button type="button" class="xl-pick-btn primary" onclick="xlPickConfirm('bat')"><span class="material-icons">check</span> Select</button>
+                <button type="button" class="xl-pick-btn" onclick="xlPickAdd('bat')"><span class="material-icons">add</span> Add</button>
+                <button type="button" class="xl-pick-btn" onclick="xlPickEdit('bat')"><span class="material-icons">edit</span> Edit</button>
+                <button type="button" class="xl-pick-btn" onclick="xlClosePicker('batch')"><span class="material-icons">close</span> Exit</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- ===== Substance Add/Edit ===== -->
+<div id="subEdit" class="xl-pick-bg" style="z-index:310">
+    <form method="post" class="xl-editcard" th:action="@{/blims/master/save}">
+        <div class="xl-pick-title" id="subEditTitle">Substance Add/Edit</div>
+        <div style="padding:18px 22px">
+            <input type="hidden" name="module" value="SUBSTANCE">
+            <input type="hidden" name="id" id="subEditId">
+            <input type="hidden" name="back" value="/blims/register">
+            <label class="el">Substance Code *</label><input name="code" id="subEditCode" required class="ei">
+            <label class="el">Description</label><input name="name" id="subEditName" class="ei">
+            <label class="el">Sample Type</label><input name="c1" id="subEditC1" class="ei">
+            <label class="el">Plant</label><input name="c3" id="subEditC3" class="ei">
+            <label class="el">Unit</label><input name="c4" id="subEditC4" class="ei">
+            <label class="el">Sub Unit</label><input name="c5" id="subEditC5" class="ei">
+            <label class="el">Source Location</label>
+            <select name="c6" id="subEditC6" class="ei">
+                <option value="">--</option>
+                <option value="Process Train">Process Train</option>
+                <option value="Utilities">Utilities</option>
+                <option value="Storage, Loading &amp; Marine">Storage, Loading &amp; Marine</option>
+                <option value="Others">Others</option>
+            </select>
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px">
+                <button type="button" class="xl-pick-btn" onclick="document.getElementById('subEdit').style.display='none'"><span class="material-icons">close</span> Cancel</button>
+                <button type="submit" class="xl-pick-btn primary"><span class="material-icons">save</span> Save</button>
+            </div>
+        </div>
+    </form>
+</div>
+<!-- ===== Batch Add/Edit ===== -->
+<div id="batEdit" class="xl-pick-bg" style="z-index:310">
+    <form method="post" class="xl-editcard" th:action="@{/blims/master/save}">
+        <div class="xl-pick-title" id="batEditTitle">Batch Add/Edit</div>
+        <div style="padding:18px 22px">
+            <input type="hidden" name="module" value="BATCH">
+            <input type="hidden" name="id" id="batEditId">
+            <input type="hidden" name="back" value="/blims/register">
+            <label class="el">Batch Code *</label><input name="code" id="batEditCode" required class="ei">
+            <label class="el">Batch Description *</label><textarea name="name" id="batEditName" rows="2" class="ei"></textarea>
+            <div style="display:flex;gap:12px">
+                <div style="flex:1"><label class="el">Date Submitted</label><input type="date" name="c2" id="batEditC2" class="ei"></div>
+                <div style="flex:1"><label class="el">Due Date</label><input type="date" name="c3" id="batEditC3" class="ei"></div>
+            </div>
+            <label class="el">Country Of Origin</label><input name="c1" id="batEditC1" maxlength="80" placeholder="Maximum of 80 characters" class="ei">
+            <label class="el">Batch Num1</label><input name="num1" id="batEditNum1" type="number" step="any" class="ei" style="max-width:160px">
+            <label style="font-size:13px;display:flex;align-items:center;gap:6px;margin-top:12px"><input type="checkbox" name="c4" value="Yes" id="batEditC4"> Project Requires Approval</label>
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px">
+                <button type="button" class="xl-pick-btn" onclick="document.getElementById('batEdit').style.display='none'"><span class="material-icons">close</span> Cancel</button>
+                <button type="submit" class="xl-pick-btn primary"><span class="material-icons">save</span> Save</button>
+            </div>
+        </div>
+    </form>
+</div>
+<!-- ===== Samples-on-batch: See Status milestone popup ===== -->
+<div id="xlSbBg" class="xl-sb-bg" onclick="if(event.target===this)this.style.display='none'">
+    <div class="xl-sb">
+        <div class="xl-sb-head">
+            <div><span class="material-icons" style="font-size:19px;vertical-align:-4px;color:#0a3d62">timeline</span>
+                Progress Pengajuan — <b id="xlSbCode"></b></div>
+            <span class="material-icons" style="cursor:pointer;color:#888" onclick="document.getElementById('xlSbBg').style.display='none'">close</span>
+        </div>
+        <div id="xlSbBody" class="xl-sb-body"></div>
+        <div class="xl-sb-foot" id="xlSbFoot"></div>
+    </div>
+</div>
+<style>
+    .xl-see{display:inline-block;font-size:11px;padding:2px 8px;margin:0 2px;border:1px solid #0a3d62;color:#0a3d62;border-radius:4px;background:#fff;cursor:pointer;text-decoration:none;font-weight:600;line-height:1.6}
+    .xl-see:hover{background:#0a3d62;color:#fff}
+    .xl-icobtn{padding:3px 7px;line-height:0;vertical-align:middle}
+    .xl-icobtn .material-icons{font-size:17px;display:block}
+    .xl-sb-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:320;display:none;align-items:center;justify-content:center}
+    .xl-sb{background:#fff;border-radius:10px;width:520px;max-width:94vw;max-height:90vh;overflow:auto;box-shadow:0 16px 50px rgba(0,0,0,.4)}
+    .xl-sb-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #eee;font-size:15px;font-family:Ubuntu;color:#0a3d62}
+    .xl-sb-body{padding:18px 22px 4px}
+    .xl-sb-foot{padding:11px 18px;border-top:1px solid #eee;font-size:12px;color:#555;background:#fafafa;border-radius:0 0 10px 10px}
+    .sb-node{display:flex;gap:14px;position:relative}
+    .sb-node .sb-line{position:absolute;left:15px;top:32px;bottom:-4px;width:2px;background:#e0e0e0}
+    .sb-node:last-child .sb-line{display:none}
+    .sb-dot{width:32px;height:32px;min-width:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;z-index:1}
+    .sb-txt{padding:3px 0 20px}
+    .sb-txt .t{font-weight:600;font-size:13.5px}
+    .sb-txt .s{font-size:11.5px;margin-top:1px}
+    .sb-done .sb-dot{background:#128a12}
+    .sb-done .s{color:#128a12}
+    .sb-active .sb-dot{background:#1e6fd0;box-shadow:0 0 0 4px rgba(30,111,208,.18)}
+    .sb-active .s{color:#1e6fd0;font-weight:600}
+    .sb-pending .sb-dot{background:#cfd6dd}
+    .sb-pending .t{color:#98a2ad}
+    .sb-pending .s{color:#b0b8c0}
+</style>
+<script>
+    var XL_SB_STAGES=['Submitted','Approved By User Superior','Received By Lab & EC','Analysis','Validation','Approved by Lab & EC Manager','Report Released'];
+    var XL_SB_ACTIVE={'Registered':2,'Received':3,'Prepared':3,'Tested':4,'Validated':5,'Approved':7,'Reported':7};
+    function xlSeeStatus(btn){
+        var st=btn.getAttribute('data-st')||'';
+        var code=btn.getAttribute('data-code')||'';
+        var active=XL_SB_ACTIVE.hasOwnProperty(st)?XL_SB_ACTIVE[st]:0;
+        document.getElementById('xlSbCode').textContent=code;
+        var html='';
+        for(var i=0;i<XL_SB_STAGES.length;i++){
+            var cls,sub,icon;
+            if(i<active){cls='sb-done';sub='Selesai';icon='check';}
+            else if(i===active){cls='sb-active';sub='Sedang berjalan';icon='autorenew';}
+            else{cls='sb-pending';sub='Menunggu';icon='radio_button_unchecked';}
+            html+='<div class="sb-node '+cls+'"><div class="sb-line"></div>'+
+                  '<div class="sb-dot"><span class="material-icons" style="font-size:18px">'+icon+'</span></div>'+
+                  '<div class="sb-txt"><div class="t">'+XL_SB_STAGES[i]+'</div><div class="s">'+sub+'</div></div></div>';
+        }
+        document.getElementById('xlSbBody').innerHTML=html;
+        var done=active>=XL_SB_STAGES.length;
+        document.getElementById('xlSbFoot').innerHTML=done
+            ? '<b style="color:#128a12">Report released.</b> Digital report otomatis ter-generate setelah Approved by Lab & EC Manager.'
+            : 'Tahap sekarang: <b>'+(XL_SB_STAGES[active]||'—')+'</b>';
+        document.getElementById('xlSbBg').style.display='flex';
+    }
+</script>
+<style>
+    .xl-editcard{background:#fff;border-radius:8px;width:520px;max-width:94vw;box-shadow:0 16px 50px rgba(0,0,0,.45);overflow:hidden}
+    .xl-editcard .el{display:block;font-size:13px;color:#555;margin:11px 0 3px}
+    .xl-editcard .ei{width:100%;padding:7px 9px;border:1px solid #b9b9b9;border-radius:3px;box-sizing:border-box;font-family:inherit}
+    .xl-pick-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:300;display:none;align-items:center;justify-content:center}
+    .xl-pick{background:#f4f6f8;border-radius:8px;width:760px;max-width:94vw;box-shadow:0 16px 50px rgba(0,0,0,.4);overflow:hidden}
+    .xl-pick-title{background:#fff;padding:13px 20px;font-size:19px;font-weight:700;color:#153f6b;font-family:Ubuntu;border-bottom:1px solid #e3e6ea}
+    .xl-pick-main{display:grid;grid-template-columns:180px 1fr 130px;gap:12px;padding:16px}
+    .xl-pick-filter{font-size:12px}
+    .xl-pick-filter h4{color:#153f6b;text-align:center;margin:0 0 10px}
+    .xl-pick-filter label{display:block;color:#555;margin:8px 0 2px}
+    .xl-pick-filter input{width:100%;padding:5px 7px;border:1px solid #bbb;border-radius:3px;box-sizing:border-box}
+    .xl-pick-grid{max-height:330px;overflow:auto;background:#fff;border:1px solid #dfe3e7}
+    .xl-pick-grid table{width:100%;border-collapse:collapse}
+    .xl-pick-grid tr{cursor:pointer}
+    .xl-pick-grid tbody tr:hover{background:#eef5ff}
+    .xl-pick-grid tbody tr.psel{background:#cfe0f2}
+    .xl-pick-side{display:flex;flex-direction:column;gap:8px}
+    .xl-pick-btn{display:flex;align-items:center;gap:6px;justify-content:center;padding:9px;border:1px solid #b9b9b9;background:#fff;border-radius:4px;cursor:pointer;font-size:13px;font-family:Ubuntu}
+    .xl-pick-btn.primary{background:#1f6fb2;color:#fff;border-color:#1f6fb2}
+</style>
+<script>
+    var xlPickSel={sub:null,bat:null};
+    var xlPickSite='';
+    function xlOpenPicker(kind){
+        if(kind=='substance'){
+            var siteEl=document.querySelector('[name="site"]');
+            xlPickSite=siteEl?(siteEl.value||''):'';
+            if(!xlPickSite){ alert('Pilih Source Location dulu.'); var s=document.querySelector('[name="site"]'); if(s) s.focus(); return; }
+            xlFilter('sub');
+        }
+        var m=document.getElementById(kind+'Picker'); if(m) m.style.display='flex';
+    }
+    var xlSubmTimer;
+    function xlOpenSubmitter(){ document.getElementById('submitterPicker').style.display='flex'; setTimeout(function(){document.getElementById('fSubmQ').focus();},60); }
+    function xlSubmDebounce(){ clearTimeout(xlSubmTimer); xlSubmTimer=setTimeout(xlSubmitterSearch,350); }
+    function xlSubmitterSearch(){
+        var q=(document.getElementById('fSubmQ').value||'').trim();
+        var box=document.getElementById('submRows');
+        if(q.length<2){ box.innerHTML='<tr><td colspan="6" style="color:#999;padding:12px">Ketik minimal 2 karakter…</td></tr>'; return; }
+        box.innerHTML='<tr><td colspan="6" style="padding:12px;color:#888">Mencari…</td></tr>';
+        fetch('/blims/api/employees?q='+encodeURIComponent(q),{headers:{'Accept':'application/json'}})
+            .then(function(r){return r.json();})
+            .then(function(list){
+                if(!list||!list.length){ box.innerHTML='<tr><td colspan="6" style="color:#999;padding:12px">Tidak ada hasil</td></tr>'; return; }
+                box.innerHTML=list.map(function(e){
+                    var nm2=(e.name||'').replace(/"/g,'&quot;');
+                    return '<tr data-name="'+nm2+'" data-nik="'+(e.nik||'')+'" data-email="'+(e.email||'')+'" data-phone="'+(e.phone||'')+'" onclick="xlPickRow(this,\'subm\')" ondblclick="xlSubmitterConfirm()">'+
+                           '<td>'+(e.name||'')+'</td><td>'+(e.nik||'')+'</td><td style="color:#555">'+(e.dept||'')+'</td><td style="color:#555">'+(e.section||'')+'</td><td style="color:#555">'+(e.jabatan||'')+'</td><td style="color:#555">'+(e.email||'')+'</td></tr>';
+                }).join('');
+            }).catch(function(){ box.innerHTML='<tr><td colspan="6" style="color:#c0392b;padding:12px">Gagal memuat data</td></tr>'; });
+    }
+    function xlSubmitterConfirm(){
+        var tr=xlPickSel.subm; if(!tr){ alert('Pilih baris submitter dulu.'); return; }
+        document.getElementById('submitterInput').value=tr.getAttribute('data-name');
+        var em=tr.getAttribute('data-email'); if(em) document.getElementById('submitterEmailInput').value=em;
+        var ph=tr.getAttribute('data-phone'); if(ph) document.getElementById('submitterPhoneInput').value=ph;
+        document.getElementById('submitterPicker').style.display='none';
+    }
+    function xlClosePicker(kind){ var m=document.getElementById(kind+'Picker'); if(m) m.style.display='none'; }
+    function xlPickRow(tr,k){ var tb=tr.parentNode; Array.prototype.forEach.call(tb.children,function(r){r.classList.remove('psel');}); tr.classList.add('psel'); xlPickSel[k]=tr; }
+    function xlFilter(k){
+        var codeF=(document.getElementById(k=='sub'?'fSubCode':'fBatCode').value||'').toLowerCase();
+        var descF=(k=='sub'?(document.getElementById('fSubDesc').value||''):'').toLowerCase();
+        var rows=document.getElementById(k=='sub'?'subRows':'batRows').children;
+        Array.prototype.forEach.call(rows,function(r){
+            if(!r.getAttribute('data-code')){ return; }
+            var c=(r.children[0]?r.children[0].textContent:'').toLowerCase();
+            var d=(k=='sub'&&r.children[1]?r.children[1].textContent.toLowerCase():'');
+            var okSite=true;
+            if(k=='sub' && xlPickSite){ var st=(r.getAttribute('data-c6')||''); okSite=(!st || st===xlPickSite); }
+            r.style.display=(c.indexOf(codeF)>=0 && d.indexOf(descF)>=0 && okSite)?'':'none';
+        });
+    }
+    function xlPickConfirm(k){
+        var tr=xlPickSel[k];
+        if(!tr){ xlDialog('Select','Pilih satu baris dulu.'); return; }
+        if(k=='sub'){
+            var code=tr.getAttribute('data-code'), name=tr.getAttribute('data-name');
+            document.getElementById('substanceCode').value=code;
+            document.getElementById('substanceDisplay').value=code+' — '+name;
+            xlClosePicker('substance');
+            xlLoadSubstance(code);
+        } else {
+            var bc=document.getElementById('batchCode'); if(bc) bc.value=tr.getAttribute('data-code');
+            xlClosePicker('batch');
+        }
+    }
+    function xlRegValidate(form){
+        var sc=(document.getElementById('substanceCode').value||'').trim();
+        if(!sc){ alert('Substance wajib dipilih.'); xlOpenPicker('substance'); return false; }
+        var sub=(document.getElementById('submitterInput').value||'').trim();
+        if(!sub){ alert('Submitter wajib dipilih.'); return false; }
+        if(!xlCheckTarget()){ alert('Target Completion Date & Time minimal 5 jam setelah Sampling Date & Time.'); return false; }
+        return true;
+    }
+    function xlSetReq(formId, on){
+        var f=document.getElementById(formId); if(!f) return;
+        f.querySelectorAll('input.ei, textarea.ei, select.ei').forEach(function(el){
+            if(el.type==='hidden'||el.type==='checkbox') return;
+            if(on) el.setAttribute('required','required'); else el.removeAttribute('required');
+        });
+    }
+    function xlPickAdd(k){
+        if(k=='sub'){
+            document.getElementById('subEditId').value='';
+            document.getElementById('subEditCode').value='';
+            document.getElementById('subEditName').value='';
+            document.getElementById('subEditC1').value='';
+            document.getElementById('subEditC3').value='';
+            document.getElementById('subEditC4').value='';
+            document.getElementById('subEditC5').value='';
+            document.getElementById('subEditC6').value='';
+            document.getElementById('subEditTitle').textContent='Substance Add';
+            xlSetReq('subEdit', true);
+            document.getElementById('subEdit').style.display='flex';
+        } else {
+            ['batEditId','batEditCode','batEditName','batEditC1','batEditC2','batEditC3','batEditNum1'].forEach(function(i){document.getElementById(i).value='';});
+            document.getElementById('batEditC4').checked=false;
+            document.getElementById('batEditTitle').textContent='Batch Add';
+            xlSetReq('batEdit', true);
+            document.getElementById('batEdit').style.display='flex';
+        }
+    }
+    function xlPickEdit(k){
+        var tr=xlPickSel[k];
+        if(!tr){ xlDialog('Edit','Pilih satu baris dulu.'); return; }
+        if(!tr.getAttribute('data-id')){ xlDialog('Edit','Baris ini tidak punya data master untuk di-edit. Gunakan Add untuk membuat entri master.'); return; }
+        function g(a){ var v=tr.getAttribute(a); return (v==null||v==='null')?'':v; }
+        if(k=='sub'){
+            document.getElementById('subEditId').value=g('data-id');
+            document.getElementById('subEditCode').value=g('data-code');
+            document.getElementById('subEditName').value=g('data-name');
+            document.getElementById('subEditC1').value=g('data-c1');
+            document.getElementById('subEditC3').value=g('data-c3');
+            document.getElementById('subEditC4').value=g('data-c4');
+            document.getElementById('subEditC5').value=g('data-c5');
+            document.getElementById('subEditC6').value=g('data-c6');
+            document.getElementById('subEditTitle').textContent='Substance Edit';
+            xlSetReq('subEdit', false);
+            document.getElementById('subEdit').style.display='flex';
+        } else {
+            document.getElementById('batEditId').value=g('data-id');
+            document.getElementById('batEditCode').value=g('data-code');
+            document.getElementById('batEditName').value=g('data-name');
+            document.getElementById('batEditC1').value=g('data-c1');
+            document.getElementById('batEditC2').value=g('data-c2');
+            document.getElementById('batEditC3').value=g('data-c3');
+            document.getElementById('batEditNum1').value=g('data-num1');
+            document.getElementById('batEditTitle').textContent='Batch Edit';
+            xlSetReq('batEdit', false);
+            document.getElementById('batEdit').style.display='flex';
+        }
+    }
+</script>
+<div th:replace="~{blims/layout :: flash}"></div>
+<script th:replace="~{blims/layout :: scripts}"></script>
+</body>
+</html>

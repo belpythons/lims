@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Sertifikat Uji Profisiensi - QMS')}"></head>
+<body class="blims">
+<style th:replace="~{blims/qms-layout :: styles}"></style>
+<div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/blims/qms/c/uji}">Uji Banding &amp; Uji Profisiensi</a>
+        <span class="material-icons">chevron_right</span><span>Sertifikat Uji Profisiensi</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span>
+    </div>
+
+    <div class="qms-card">
+        <div class="qms-listhead">
+            <div>
+                <h3>Sertifikat Uji Profisiensi &amp; Uji Banding</h3>
+                <p class="sub" th:text="${#lists.size(rows)} + ' sertifikat terunggah'">-</p>
+            </div>
+        </div>
+
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
+            <table class="xl-table">
+                <thead><tr><th>No. Kegiatan</th><th>Judul / Skema</th><th>Jenis</th><th>Tahun</th>
+                    <th>Penyelenggara</th><th>Berkas Sertifikat</th><th>Tgl. Sertifikat</th><th>Action</th></tr></thead>
+                <tbody>
+                <tr th:each="r : ${rows}">
+                    <td><a class="qms-link" th:href="@{'/blims/qms/pt/' + ${r.id}}" th:text="${r.code}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/blims/qms/pt/' + ${r.id}}" th:text="${r.title}">-</a></td>
+                    <td th:text="${r.jenis}">-</td>
+                    <td th:text="${r.year}">-</td>
+                    <td th:text="${r.provider}">-</td>
+                    <td th:text="${r.certFile}">-</td>
+                    <td th:text="${r.certDate}">-</td>
+                    <td><span class="qms-acts">
+                        <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${r.certId}}" target="_blank">Preview</a>
+                        <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${r.certId}(download=true)}">Download</a>
+                        <a class="qms-act" th:href="@{'/blims/qms/pt/' + ${r.id}}">Detail</a>
+                    </span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="qms-empty" th:if="${#lists.isEmpty(rows)}">
+            <span class="material-icons">workspace_premium</span>
+            <b>Belum ada sertifikat terunggah</b>
+            <p>Sertifikat diunggah dari halaman detail kegiatan Uji Banding / Uji Profisiensi.</p>
+        </div>
+    </div>
+</main>
+
+<script th:replace="~{blims/qms-layout :: scripts}"></script>
+</body>
+</html>

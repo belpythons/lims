@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<div class="app-container">
+    <nav th:replace="~{layout :: sidebar}"></nav>
+    <main class="main-content">
+        <header th:replace="~{layout :: topbar}"></header>
+        <div class="page-content p-3 p-lg-4">
+            <div th:replace="~{layout :: flash-messages}"></div>
+
+            <nav style="--bs-breadcrumb-divider: '›';" aria-label="breadcrumb">
+                <ol class="breadcrumb mb-2">
+                    <li class="breadcrumb-item"><a th:href="@{/admin/cms}">CMS</a></li>
+                    <li class="breadcrumb-item active">Hierarki Area → Detail Area → Substance → Parameter</li>
+                </ol>
+            </nav>
+
+            <div class="row g-3">
+                <!-- ============ AREA ============ -->
+                <div class="col-md-3">
+                    <div class="card h-100">
+                        <div class="card-header bg-primary text-white fw-bold"><i class="bi bi-geo-alt"></i> Area</div>
+                        <div class="list-group list-group-flush" style="max-height:55vh;overflow:auto">
+                            <div th:each="a : ${areas}" class="list-group-item p-2">
+                                <div class="d-flex align-items-center">
+                                    <a th:href="@{/admin/cms/hierarchy(areaId=${a.id})}" class="flex-grow-1 text-decoration-none"
+                                       th:classappend="${selAreaId == a.id} ? 'fw-bold text-primary' : 'text-dark'">
+                                        <i class="bi bi-chevron-right small"></i> <span th:text="${a.name}"></span>
+                                    </a>
+                                    <details class="ms-1"><summary class="btn btn-sm btn-outline-secondary py-0 px-1"><i class="bi bi-pencil"></i></summary>
+                                        <form th:action="@{/admin/cms/area/save}" method="post" class="mt-2">
+                                            <input type="hidden" name="id" th:value="${a.id}">
+                                            <input name="name" th:value="${a.name}" class="form-control form-control-sm mb-1" required>
+                                            <input name="description" th:value="${a.description}" class="form-control form-control-sm mb-1" placeholder="Deskripsi">
+                                            <input name="sortOrder" type="number" th:value="${a.sortOrder}" class="form-control form-control-sm mb-1" placeholder="Urutan">
+                                            <button class="btn btn-sm btn-success w-100">Simpan</button>
+                                        </form>
+                                        <form th:action="@{/admin/cms/area/{id}/delete(id=${a.id})}" method="post" onsubmit="return confirm('Hapus area?')" class="mt-1">
+                                            <button class="btn btn-sm btn-outline-danger w-100"><i class="bi bi-trash"></i> Hapus</button>
+                                        </form>
+                                    </details>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <form th:action="@{/admin/cms/area/save}" method="post" class="d-flex gap-1">
+                                <input name="name" class="form-control form-control-sm" placeholder="+ Area baru" required>
+                                <button class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============ DETAIL AREA ============ -->
+                <div class="col-md-3">
+                    <div class="card h-100">
+                        <div class="card-header bg-info text-white fw-bold"><i class="bi bi-diagram-2"></i> Detail Area</div>
+                        <div th:if="${selAreaId == null}" class="card-body text-muted small">Pilih Area dulu.</div>
+                        <div th:if="${selAreaId != null}" class="list-group list-group-flush" style="max-height:55vh;overflow:auto">
+                            <div th:each="d : ${detailAreas}" class="list-group-item p-2">
+                                <div class="d-flex align-items-center">
+                                    <a th:href="@{/admin/cms/hierarchy(areaId=${selAreaId},detailAreaId=${d.id})}" class="flex-grow-1 text-decoration-none"
+                                       th:classappend="${selDetailAreaId == d.id} ? 'fw-bold text-info' : 'text-dark'">
+                                        <i class="bi bi-chevron-right small"></i> <span th:text="${d.name}"></span>
+                                    </a>
+                                    <details class="ms-1"><summary class="btn btn-sm btn-outline-secondary py-0 px-1"><i class="bi bi-pencil"></i></summary>
+                                        <form th:action="@{/admin/cms/detail-area/save}" method="post" class="mt-2">
+                                            <input type="hidden" name="id" th:value="${d.id}">
+                                            <input type="hidden" name="areaId" th:value="${selAreaId}">
+                                            <input name="name" th:value="${d.name}" class="form-control form-control-sm mb-1" required>
+                                            <input name="sortOrder" type="number" th:value="${d.sortOrder}" class="form-control form-control-sm mb-1" placeholder="Urutan">
+                                            <button class="btn btn-sm btn-success w-100">Simpan</button>
+                                        </form>
+                                        <form th:action="@{/admin/cms/detail-area/{id}/delete(id=${d.id})}" method="post" onsubmit="return confirm('Hapus detail area?')" class="mt-1">
+                                            <input type="hidden" name="areaId" th:value="${selAreaId}">
+                                            <button class="btn btn-sm btn-outline-danger w-100"><i class="bi bi-trash"></i> Hapus</button>
+                                        </form>
+                                    </details>
+                                </div>
+                            </div>
+                        </div>
+                        <div th:if="${selAreaId != null}" class="card-footer">
+                            <form th:action="@{/admin/cms/detail-area/save}" method="post" class="d-flex gap-1">
+                                <input type="hidden" name="areaId" th:value="${selAreaId}">
+                                <input name="name" class="form-control form-control-sm" placeholder="+ Detail Area" required>
+                                <button class="btn btn-sm btn-info text-white"><i class="bi bi-plus-lg"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============ SUBSTANCE ============ -->
+                <div class="col-md-3">
+                    <div class="card h-100">
+                        <div class="card-header bg-success text-white fw-bold"><i class="bi bi-droplet"></i> Substance</div>
+                        <div th:if="${selDetailAreaId == null}" class="card-body text-muted small">Pilih Detail Area dulu.</div>
+                        <div th:if="${selDetailAreaId != null}" class="list-group list-group-flush" style="max-height:55vh;overflow:auto">
+                            <div th:each="s : ${substances}" class="list-group-item p-2">
+                                <div class="d-flex align-items-center">
+                                    <a th:href="@{/admin/cms/hierarchy(areaId=${selAreaId},detailAreaId=${selDetailAreaId},substanceId=${s.id})}" class="flex-grow-1 text-decoration-none"
+                                       th:classappend="${selSubstanceId == s.id} ? 'fw-bold text-success' : 'text-dark'">
+                                        <i class="bi bi-chevron-right small"></i> <span th:text="${s.name}"></span>
+                                    </a>
+                                    <details class="ms-1"><summary class="btn btn-sm btn-outline-secondary py-0 px-1"><i class="bi bi-pencil"></i></summary>
+                                        <form th:action="@{/admin/cms/substance/save}" method="post" class="mt-2">
+                                            <input type="hidden" name="id" th:value="${s.id}">
+                                            <input type="hidden" name="areaId" th:value="${selAreaId}">
+                                            <input type="hidden" name="detailAreaId" th:value="${selDetailAreaId}">
+                                            <input name="name" th:value="${s.name}" class="form-control form-control-sm mb-1" required>
+                                            <input name="sortOrder" type="number" th:value="${s.sortOrder}" class="form-control form-control-sm mb-1" placeholder="Urutan">
+                                            <button class="btn btn-sm btn-success w-100">Simpan</button>
+                                        </form>
+                                        <form th:action="@{/admin/cms/substance/{id}/delete(id=${s.id})}" method="post" onsubmit="return confirm('Hapus substance?')" class="mt-1">
+                                            <input type="hidden" name="areaId" th:value="${selAreaId}">
+                                            <input type="hidden" name="detailAreaId" th:value="${selDetailAreaId}">
+                                            <button class="btn btn-sm btn-outline-danger w-100"><i class="bi bi-trash"></i> Hapus</button>
+                                        </form>
+                                    </details>
+                                </div>
+                            </div>
+                        </div>
+                        <div th:if="${selDetailAreaId != null}" class="card-footer">
+                            <form th:action="@{/admin/cms/substance/save}" method="post" class="d-flex gap-1">
+                                <input type="hidden" name="areaId" th:value="${selAreaId}">
+                                <input type="hidden" name="detailAreaId" th:value="${selDetailAreaId}">
+                                <input name="name" class="form-control form-control-sm" placeholder="+ Substance" required>
+                                <button class="btn btn-sm btn-success"><i class="bi bi-plus-lg"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============ PARAMETER ============ -->
+                <div class="col-md-3">
+                    <div class="card h-100">
+                        <div class="card-header bg-warning fw-bold"><i class="bi bi-rulers"></i> Parameter &amp; Limit</div>
+                        <div th:if="${selSubstanceId == null}" class="card-body text-muted small">Pilih Substance dulu.</div>
+                        <div th:if="${selSubstanceId != null}" class="list-group list-group-flush" style="max-height:48vh;overflow:auto">
+                            <div th:each="p : ${parameters}" class="list-group-item p-2">
+                                <details>
+                                    <summary class="d-flex justify-content-between">
+                                        <span><strong th:text="${p.name}"></strong> <small class="text-muted" th:text="${p.unit}"></small></span>
+                                        <span class="badge bg-light text-dark"
+                                              th:text="(${p.lowerLimit} != null ? ${p.lowerLimit} : '–') + ' ~ ' + (${p.upperLimit} != null ? ${p.upperLimit} : '–')">limit</span>
+                                    </summary>
+                                    <form th:action="@{/admin/cms/parameter/save}" method="post" class="mt-2">
+                                        <input type="hidden" name="id" th:value="${p.id}">
+                                        <input type="hidden" name="areaId" th:value="${selAreaId}">
+                                        <input type="hidden" name="detailAreaId" th:value="${selDetailAreaId}">
+                                        <input type="hidden" name="substanceId" th:value="${selSubstanceId}">
+                                        <div class="row g-1">
+                                            <div class="col-7"><input name="name" th:value="${p.name}" class="form-control form-control-sm" placeholder="Nama" required></div>
+                                            <div class="col-5"><input name="unit" th:value="${p.unit}" class="form-control form-control-sm" placeholder="Unit"></div>
+                                            <div class="col-6"><input name="lowerLimit" type="number" step="any" th:value="${p.lowerLimit}" class="form-control form-control-sm" placeholder="Lower"></div>
+                                            <div class="col-6"><input name="upperLimit" type="number" step="any" th:value="${p.upperLimit}" class="form-control form-control-sm" placeholder="Upper"></div>
+                                            <div class="col-8"><input name="testMethod" th:value="${p.testMethod}" class="form-control form-control-sm" placeholder="Metode uji"></div>
+                                            <div class="col-4"><input name="sortOrder" type="number" th:value="${p.sortOrder}" class="form-control form-control-sm" placeholder="#"></div>
+                                        </div>
+                                        <button class="btn btn-sm btn-success w-100 mt-1">Simpan</button>
+                                    </form>
+                                    <form th:action="@{/admin/cms/parameter/{id}/delete(id=${p.id})}" method="post" onsubmit="return confirm('Hapus parameter?')" class="mt-1">
+                                        <input type="hidden" name="areaId" th:value="${selAreaId}">
+                                        <input type="hidden" name="detailAreaId" th:value="${selDetailAreaId}">
+                                        <input type="hidden" name="substanceId" th:value="${selSubstanceId}">
+                                        <button class="btn btn-sm btn-outline-danger w-100"><i class="bi bi-trash"></i> Hapus</button>
+                                    </form>
+                                </details>
+                            </div>
+                        </div>
+                        <div th:if="${selSubstanceId != null}" class="card-footer">
+                            <form th:action="@{/admin/cms/parameter/save}" method="post">
+                                <input type="hidden" name="areaId" th:value="${selAreaId}">
+                                <input type="hidden" name="detailAreaId" th:value="${selDetailAreaId}">
+                                <input type="hidden" name="substanceId" th:value="${selSubstanceId}">
+                                <div class="row g-1">
+                                    <div class="col-7"><input name="name" class="form-control form-control-sm" placeholder="+ Parameter" required></div>
+                                    <div class="col-5"><input name="unit" class="form-control form-control-sm" placeholder="Unit"></div>
+                                    <div class="col-6"><input name="lowerLimit" type="number" step="any" class="form-control form-control-sm" placeholder="Lower"></div>
+                                    <div class="col-6"><input name="upperLimit" type="number" step="any" class="form-control form-control-sm" placeholder="Upper"></div>
+                                </div>
+                                <button class="btn btn-sm btn-warning w-100 mt-1"><i class="bi bi-plus-lg"></i> Tambah Parameter</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

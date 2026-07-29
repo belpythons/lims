@@ -1,0 +1,696 @@
+/*
+ * Decompiled with CFR 0.152.
+ */
+package com.badak.laboratory.blims;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name="blims_sample")
+public class BlimsSample {
+    @Id
+    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    private Long id;
+    @Column(nullable=false, unique=true, length=30)
+    private String sampleCode;
+    private String batchCode;
+    private String substanceCode;
+    private String sampleType;
+    private String submitterCode;
+    private String submitterPhone;
+    private String submitterEmail;
+    private String analyst;
+    private boolean highPriority;
+    private boolean selectiveTesting;
+    private Double sampleSize;
+    private String sizeUnit;
+    private String containerType;
+    private String storageLocation;
+    private String site;
+    private LocalDate dateOfSampling;
+    private String timeSampled;
+    private LocalDate dueDate;
+    private LocalDate availableDate;
+    private LocalDate targetCompletionDate;
+    private String courier;
+    private String lotNumber;
+    @Column(length=2000)
+    private String description;
+    private String quoteReference;
+    private String attachmentName;
+    private String attachmentPath;
+    private String source;
+    private String status;
+    private LocalDateTime registeredAt;
+    private String registeredBy;
+    private LocalDateTime receivedAt;
+    private LocalDateTime preparedAt;
+    private LocalDateTime approvedAt;
+    private String approvedBy;
+    private String location;
+    @Column(length=2000)
+    private String notes;
+    // === Register Non-Routine Sample: field tambahan (additive; di-set via setter) ===
+    private String analysisType;
+    private Integer amountOfSample;
+    private String plant;
+    @Column(name="unit_name")
+    private String unitName;
+    @Column(name="sub_unit")
+    private String subUnit;
+    private LocalDate issueDate;
+    private String targetCompletionTime;
+
+    public String getAnalysisType() { return this.analysisType; }
+    public void setAnalysisType(String analysisType) { this.analysisType = analysisType; }
+    public Integer getAmountOfSample() { return this.amountOfSample; }
+    public void setAmountOfSample(Integer amountOfSample) { this.amountOfSample = amountOfSample; }
+    public String getPlant() { return this.plant; }
+    public void setPlant(String plant) { this.plant = plant; }
+    public String getUnitName() { return this.unitName; }
+    public void setUnitName(String unitName) { this.unitName = unitName; }
+    public String getSubUnit() { return this.subUnit; }
+    public void setSubUnit(String subUnit) { this.subUnit = subUnit; }
+    public LocalDate getIssueDate() { return this.issueDate; }
+    public void setIssueDate(LocalDate issueDate) { this.issueDate = issueDate; }
+    public String getTargetCompletionTime() { return this.targetCompletionTime; }
+    public void setTargetCompletionTime(String targetCompletionTime) { this.targetCompletionTime = targetCompletionTime; }
+
+    private static boolean $default$highPriority() {
+        return false;
+    }
+
+    private static boolean $default$selectiveTesting() {
+        return false;
+    }
+
+    private static String $default$sizeUnit() {
+        return "ml";
+    }
+
+    private static String $default$site() {
+        return "Lakeville";
+    }
+
+    private static String $default$source() {
+        return "Manual";
+    }
+
+    private static String $default$status() {
+        return "Registered";
+    }
+
+    public static BlimsSampleBuilder builder() {
+        return new BlimsSampleBuilder();
+    }
+
+    public Long getId() {
+        return this.id;
+    }
+
+    public String getSampleCode() {
+        return this.sampleCode;
+    }
+
+    public String getBatchCode() {
+        return this.batchCode;
+    }
+
+    public String getSubstanceCode() {
+        return this.substanceCode;
+    }
+
+    public String getSampleType() {
+        return this.sampleType;
+    }
+
+    public String getSubmitterCode() {
+        return this.submitterCode;
+    }
+
+    public String getSubmitterPhone() {
+        return this.submitterPhone;
+    }
+
+    public String getSubmitterEmail() {
+        return this.submitterEmail;
+    }
+
+    public String getAnalyst() {
+        return this.analyst;
+    }
+
+    public boolean isHighPriority() {
+        return this.highPriority;
+    }
+
+    public boolean isSelectiveTesting() {
+        return this.selectiveTesting;
+    }
+
+    public Double getSampleSize() {
+        return this.sampleSize;
+    }
+
+    public String getSizeUnit() {
+        return this.sizeUnit;
+    }
+
+    public String getContainerType() {
+        return this.containerType;
+    }
+
+    public String getStorageLocation() {
+        return this.storageLocation;
+    }
+
+    public String getSite() {
+        return this.site;
+    }
+
+    public LocalDate getDateOfSampling() {
+        return this.dateOfSampling;
+    }
+
+    public String getTimeSampled() {
+        return this.timeSampled;
+    }
+
+    public LocalDate getDueDate() {
+        return this.dueDate;
+    }
+
+    public LocalDate getAvailableDate() {
+        return this.availableDate;
+    }
+
+    public LocalDate getTargetCompletionDate() {
+        return this.targetCompletionDate;
+    }
+
+    public String getCourier() {
+        return this.courier;
+    }
+
+    public String getLotNumber() {
+        return this.lotNumber;
+    }
+
+    public String getDescription() {
+        return this.description;
+    }
+
+    public String getQuoteReference() {
+        return this.quoteReference;
+    }
+
+    public String getAttachmentName() {
+        return this.attachmentName;
+    }
+
+    public String getAttachmentPath() {
+        return this.attachmentPath;
+    }
+
+    public String getSource() {
+        return this.source;
+    }
+
+    public String getStatus() {
+        return this.status;
+    }
+
+    public LocalDateTime getRegisteredAt() {
+        return this.registeredAt;
+    }
+
+    public String getRegisteredBy() {
+        return this.registeredBy;
+    }
+
+    public LocalDateTime getReceivedAt() {
+        return this.receivedAt;
+    }
+
+    public LocalDateTime getPreparedAt() {
+        return this.preparedAt;
+    }
+
+    public LocalDateTime getApprovedAt() {
+        return this.approvedAt;
+    }
+
+    public String getApprovedBy() {
+        return this.approvedBy;
+    }
+
+    public String getLocation() {
+        return this.location;
+    }
+
+    public String getNotes() {
+        return this.notes;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setSampleCode(String sampleCode) {
+        this.sampleCode = sampleCode;
+    }
+
+    public void setBatchCode(String batchCode) {
+        this.batchCode = batchCode;
+    }
+
+    public void setSubstanceCode(String substanceCode) {
+        this.substanceCode = substanceCode;
+    }
+
+    public void setSampleType(String sampleType) {
+        this.sampleType = sampleType;
+    }
+
+    public void setSubmitterCode(String submitterCode) {
+        this.submitterCode = submitterCode;
+    }
+
+    public void setSubmitterPhone(String submitterPhone) {
+        this.submitterPhone = submitterPhone;
+    }
+
+    public void setAnalyst(String analyst) {
+        this.analyst = analyst;
+    }
+
+    public void setSubmitterEmail(String submitterEmail) {
+        this.submitterEmail = submitterEmail;
+    }
+
+    public void setHighPriority(boolean highPriority) {
+        this.highPriority = highPriority;
+    }
+
+    public void setSelectiveTesting(boolean selectiveTesting) {
+        this.selectiveTesting = selectiveTesting;
+    }
+
+    public void setSampleSize(Double sampleSize) {
+        this.sampleSize = sampleSize;
+    }
+
+    public void setSizeUnit(String sizeUnit) {
+        this.sizeUnit = sizeUnit;
+    }
+
+    public void setContainerType(String containerType) {
+        this.containerType = containerType;
+    }
+
+    public void setStorageLocation(String storageLocation) {
+        this.storageLocation = storageLocation;
+    }
+
+    public void setSite(String site) {
+        this.site = site;
+    }
+
+    public void setDateOfSampling(LocalDate dateOfSampling) {
+        this.dateOfSampling = dateOfSampling;
+    }
+
+    public void setTimeSampled(String timeSampled) {
+        this.timeSampled = timeSampled;
+    }
+
+    public void setDueDate(LocalDate dueDate) {
+        this.dueDate = dueDate;
+    }
+
+    public void setAvailableDate(LocalDate availableDate) {
+        this.availableDate = availableDate;
+    }
+
+    public void setTargetCompletionDate(LocalDate targetCompletionDate) {
+        this.targetCompletionDate = targetCompletionDate;
+    }
+
+    public void setCourier(String courier) {
+        this.courier = courier;
+    }
+
+    public void setLotNumber(String lotNumber) {
+        this.lotNumber = lotNumber;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public void setQuoteReference(String quoteReference) {
+        this.quoteReference = quoteReference;
+    }
+
+    public void setAttachmentName(String attachmentName) {
+        this.attachmentName = attachmentName;
+    }
+
+    public void setAttachmentPath(String attachmentPath) {
+        this.attachmentPath = attachmentPath;
+    }
+
+    public void setSource(String source) {
+        this.source = source;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public void setRegisteredAt(LocalDateTime registeredAt) {
+        this.registeredAt = registeredAt;
+    }
+
+    public void setRegisteredBy(String registeredBy) {
+        this.registeredBy = registeredBy;
+    }
+
+    public void setReceivedAt(LocalDateTime receivedAt) {
+        this.receivedAt = receivedAt;
+    }
+
+    public void setPreparedAt(LocalDateTime preparedAt) {
+        this.preparedAt = preparedAt;
+    }
+
+    public void setApprovedAt(LocalDateTime approvedAt) {
+        this.approvedAt = approvedAt;
+    }
+
+    public void setApprovedBy(String approvedBy) {
+        this.approvedBy = approvedBy;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
+    }
+
+    public void setNotes(String notes) {
+        this.notes = notes;
+    }
+
+    public BlimsSample() {
+        this.highPriority = BlimsSample.$default$highPriority();
+        this.selectiveTesting = BlimsSample.$default$selectiveTesting();
+        this.sizeUnit = BlimsSample.$default$sizeUnit();
+        this.site = BlimsSample.$default$site();
+        this.source = BlimsSample.$default$source();
+        this.status = BlimsSample.$default$status();
+    }
+
+    public BlimsSample(Long id, String sampleCode, String batchCode, String substanceCode, String sampleType, String submitterCode, boolean highPriority, boolean selectiveTesting, Double sampleSize, String sizeUnit, String containerType, String storageLocation, String site, LocalDate dateOfSampling, String timeSampled, LocalDate dueDate, LocalDate availableDate, LocalDate targetCompletionDate, String courier, String lotNumber, String description, String quoteReference, String source, String status, LocalDateTime registeredAt, String registeredBy, LocalDateTime receivedAt, LocalDateTime preparedAt, LocalDateTime approvedAt, String approvedBy, String location, String notes) {
+        this.id = id;
+        this.sampleCode = sampleCode;
+        this.batchCode = batchCode;
+        this.substanceCode = substanceCode;
+        this.sampleType = sampleType;
+        this.submitterCode = submitterCode;
+        this.highPriority = highPriority;
+        this.selectiveTesting = selectiveTesting;
+        this.sampleSize = sampleSize;
+        this.sizeUnit = sizeUnit;
+        this.containerType = containerType;
+        this.storageLocation = storageLocation;
+        this.site = site;
+        this.dateOfSampling = dateOfSampling;
+        this.timeSampled = timeSampled;
+        this.dueDate = dueDate;
+        this.availableDate = availableDate;
+        this.targetCompletionDate = targetCompletionDate;
+        this.courier = courier;
+        this.lotNumber = lotNumber;
+        this.description = description;
+        this.quoteReference = quoteReference;
+        this.source = source;
+        this.status = status;
+        this.registeredAt = registeredAt;
+        this.registeredBy = registeredBy;
+        this.receivedAt = receivedAt;
+        this.preparedAt = preparedAt;
+        this.approvedAt = approvedAt;
+        this.approvedBy = approvedBy;
+        this.location = location;
+        this.notes = notes;
+    }
+
+    public static class BlimsSampleBuilder {
+        private Long id;
+        private String sampleCode;
+        private String batchCode;
+        private String substanceCode;
+        private String sampleType;
+        private String submitterCode;
+        private boolean highPriority$set;
+        private boolean highPriority$value;
+        private boolean selectiveTesting$set;
+        private boolean selectiveTesting$value;
+        private Double sampleSize;
+        private boolean sizeUnit$set;
+        private String sizeUnit$value;
+        private String containerType;
+        private String storageLocation;
+        private boolean site$set;
+        private String site$value;
+        private LocalDate dateOfSampling;
+        private String timeSampled;
+        private LocalDate dueDate;
+        private LocalDate availableDate;
+        private LocalDate targetCompletionDate;
+        private String courier;
+        private String lotNumber;
+        private String description;
+        private String quoteReference;
+        private boolean source$set;
+        private String source$value;
+        private boolean status$set;
+        private String status$value;
+        private LocalDateTime registeredAt;
+        private String registeredBy;
+        private LocalDateTime receivedAt;
+        private LocalDateTime preparedAt;
+        private LocalDateTime approvedAt;
+        private String approvedBy;
+        private String location;
+        private String notes;
+
+        BlimsSampleBuilder() {
+        }
+
+        public BlimsSampleBuilder id(Long id) {
+            this.id = id;
+            return this;
+        }
+
+        public BlimsSampleBuilder sampleCode(String sampleCode) {
+            this.sampleCode = sampleCode;
+            return this;
+        }
+
+        public BlimsSampleBuilder batchCode(String batchCode) {
+            this.batchCode = batchCode;
+            return this;
+        }
+
+        public BlimsSampleBuilder substanceCode(String substanceCode) {
+            this.substanceCode = substanceCode;
+            return this;
+        }
+
+        public BlimsSampleBuilder sampleType(String sampleType) {
+            this.sampleType = sampleType;
+            return this;
+        }
+
+        public BlimsSampleBuilder submitterCode(String submitterCode) {
+            this.submitterCode = submitterCode;
+            return this;
+        }
+
+        public BlimsSampleBuilder highPriority(boolean highPriority) {
+            this.highPriority$value = highPriority;
+            this.highPriority$set = true;
+            return this;
+        }
+
+        public BlimsSampleBuilder selectiveTesting(boolean selectiveTesting) {
+            this.selectiveTesting$value = selectiveTesting;
+            this.selectiveTesting$set = true;
+            return this;
+        }
+
+        public BlimsSampleBuilder sampleSize(Double sampleSize) {
+            this.sampleSize = sampleSize;
+            return this;
+        }
+
+        public BlimsSampleBuilder sizeUnit(String sizeUnit) {
+            this.sizeUnit$value = sizeUnit;
+            this.sizeUnit$set = true;
+            return this;
+        }
+
+        public BlimsSampleBuilder containerType(String containerType) {
+            this.containerType = containerType;
+            return this;
+        }
+
+        public BlimsSampleBuilder storageLocation(String storageLocation) {
+            this.storageLocation = storageLocation;
+            return this;
+        }
+
+        public BlimsSampleBuilder site(String site) {
+            this.site$value = site;
+            this.site$set = true;
+            return this;
+        }
+
+        public BlimsSampleBuilder dateOfSampling(LocalDate dateOfSampling) {
+            this.dateOfSampling = dateOfSampling;
+            return this;
+        }
+
+        public BlimsSampleBuilder timeSampled(String timeSampled) {
+            this.timeSampled = timeSampled;
+            return this;
+        }
+
+        public BlimsSampleBuilder dueDate(LocalDate dueDate) {
+            this.dueDate = dueDate;
+            return this;
+        }
+
+        public BlimsSampleBuilder availableDate(LocalDate availableDate) {
+            this.availableDate = availableDate;
+            return this;
+        }
+
+        public BlimsSampleBuilder targetCompletionDate(LocalDate targetCompletionDate) {
+            this.targetCompletionDate = targetCompletionDate;
+            return this;
+        }
+
+        public BlimsSampleBuilder courier(String courier) {
+            this.courier = courier;
+            return this;
+        }
+
+        public BlimsSampleBuilder lotNumber(String lotNumber) {
+            this.lotNumber = lotNumber;
+            return this;
+        }
+
+        public BlimsSampleBuilder description(String description) {
+            this.description = description;
+            return this;
+        }
+
+        public BlimsSampleBuilder quoteReference(String quoteReference) {
+            this.quoteReference = quoteReference;
+            return this;
+        }
+
+        public BlimsSampleBuilder source(String source) {
+            this.source$value = source;
+            this.source$set = true;
+            return this;
+        }
+
+        public BlimsSampleBuilder status(String status) {
+            this.status$value = status;
+            this.status$set = true;
+            return this;
+        }
+
+        public BlimsSampleBuilder registeredAt(LocalDateTime registeredAt) {
+            this.registeredAt = registeredAt;
+            return this;
+        }
+
+        public BlimsSampleBuilder registeredBy(String registeredBy) {
+            this.registeredBy = registeredBy;
+            return this;
+        }
+
+        public BlimsSampleBuilder receivedAt(LocalDateTime receivedAt) {
+            this.receivedAt = receivedAt;
+            return this;
+        }
+
+        public BlimsSampleBuilder preparedAt(LocalDateTime preparedAt) {
+            this.preparedAt = preparedAt;
+            return this;
+        }
+
+        public BlimsSampleBuilder approvedAt(LocalDateTime approvedAt) {
+            this.approvedAt = approvedAt;
+            return this;
+        }
+
+        public BlimsSampleBuilder approvedBy(String approvedBy) {
+            this.approvedBy = approvedBy;
+            return this;
+        }
+
+        public BlimsSampleBuilder location(String location) {
+            this.location = location;
+            return this;
+        }
+
+        public BlimsSampleBuilder notes(String notes) {
+            this.notes = notes;
+            return this;
+        }
+
+        public BlimsSample build() {
+            boolean highPriority$value = this.highPriority$value;
+            if (!this.highPriority$set) {
+                highPriority$value = BlimsSample.$default$highPriority();
+            }
+            boolean selectiveTesting$value = this.selectiveTesting$value;
+            if (!this.selectiveTesting$set) {
+                selectiveTesting$value = BlimsSample.$default$selectiveTesting();
+            }
+            String sizeUnit$value = this.sizeUnit$value;
+            if (!this.sizeUnit$set) {
+                sizeUnit$value = BlimsSample.$default$sizeUnit();
+            }
+            String site$value = this.site$value;
+            if (!this.site$set) {
+                site$value = BlimsSample.$default$site();
+            }
+            String source$value = this.source$value;
+            if (!this.source$set) {
+                source$value = BlimsSample.$default$source();
+            }
+            String status$value = this.status$value;
+            if (!this.status$set) {
+                status$value = BlimsSample.$default$status();
+            }
+            return new BlimsSample(this.id, this.sampleCode, this.batchCode, this.substanceCode, this.sampleType, this.submitterCode, highPriority$value, selectiveTesting$value, this.sampleSize, sizeUnit$value, this.containerType, this.storageLocation, site$value, this.dateOfSampling, this.timeSampled, this.dueDate, this.availableDate, this.targetCompletionDate, this.courier, this.lotNumber, this.description, this.quoteReference, source$value, status$value, this.registeredAt, this.registeredBy, this.receivedAt, this.preparedAt, this.approvedAt, this.approvedBy, this.location, this.notes);
+        }
+
+        public String toString() {
+            return "BlimsSample.BlimsSampleBuilder(id=" + this.id + ", sampleCode=" + this.sampleCode + ", batchCode=" + this.batchCode + ", substanceCode=" + this.substanceCode + ", sampleType=" + this.sampleType + ", submitterCode=" + this.submitterCode + ", highPriority$value=" + this.highPriority$value + ", selectiveTesting$value=" + this.selectiveTesting$value + ", sampleSize=" + this.sampleSize + ", sizeUnit$value=" + this.sizeUnit$value + ", containerType=" + this.containerType + ", storageLocation=" + this.storageLocation + ", site$value=" + this.site$value + ", dateOfSampling=" + String.valueOf(this.dateOfSampling) + ", timeSampled=" + this.timeSampled + ", dueDate=" + String.valueOf(this.dueDate) + ", availableDate=" + String.valueOf(this.availableDate) + ", targetCompletionDate=" + String.valueOf(this.targetCompletionDate) + ", courier=" + this.courier + ", lotNumber=" + this.lotNumber + ", description=" + this.description + ", quoteReference=" + this.quoteReference + ", source$value=" + this.source$value + ", status$value=" + this.status$value + ", registeredAt=" + String.valueOf(this.registeredAt) + ", registeredBy=" + this.registeredBy + ", receivedAt=" + String.valueOf(this.receivedAt) + ", preparedAt=" + String.valueOf(this.preparedAt) + ", approvedAt=" + String.valueOf(this.approvedAt) + ", approvedBy=" + this.approvedBy + ", location=" + this.location + ", notes=" + this.notes + ")";
+        }
+    }
+}
+

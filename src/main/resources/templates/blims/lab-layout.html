@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Laboratory Layout')}"></head>
+<body class="blims">
+<style th:replace="~{blims/layout :: styles}"></style>
+<style>
+    .xl-body.xl-col { flex-direction: column; align-items: stretch; gap: 12px; }
+    .xl-lyhead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .xl-lyhead h3 { margin: 0; font-size: 14px; color: var(--xl-navy); font-weight: 700; }
+    .xl-lyhead p { margin: 0; font-size: 12.2px; color: #6b7a76; }
+    .xl-lyfloors { margin-left: auto; display: flex; gap: 4px; }
+    .xl-lyfloor { font-size: 12px; font-weight: 700; letter-spacing: .3px; cursor: pointer;
+        border: 1px solid #dfe4e3; background: #fff; color: #55635f;
+        border-radius: 999px; padding: 6px 13px; transition: .15s; }
+    .xl-lyfloor:hover { border-color: var(--xl-blue); color: var(--xl-blue); }
+    .xl-lyfloor.on { background: var(--xl-blue); border-color: var(--xl-blue); color: #fff; }
+
+    .xl-plan { border: 1px solid var(--lc-line); border-radius: var(--lc-radius); background: #fff;
+        box-shadow: var(--lc-shadow); padding: 16px; overflow-x: auto; }
+    .xl-planinner { min-width: 620px; }
+    .xl-grid-plan { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .xl-room { border: 1px solid #dbe3e1; border-radius: 8px; background: #f8fbfa; cursor: pointer;
+        padding: 14px 12px; min-height: 78px; display: flex; flex-direction: column; gap: 4px;
+        text-align: left; transition: .15s; }
+    .xl-room:hover { border-color: var(--xl-blue); box-shadow: 0 3px 10px rgba(14,147,132,.16); transform: translateY(-1px); }
+    .xl-room .rname { font-size: 12.5px; font-weight: 700; color: var(--xl-navy); line-height: 1.3; }
+    .xl-room .rmeta { font-size: 10.8px; color: #7d8a86; font-variant-numeric: tabular-nums; }
+    .xl-room .material-icons { font-size: 18px; color: var(--xl-blue); }
+    .xl-room.analysis { background: #eefaf7; border-color: #cbe9e3; }
+    .xl-room.storage { background: #fff8ec; border-color: #f2e3c8; }
+    .xl-room.office { background: #eff2ff; border-color: #dbe1fb; }
+    .xl-room.utility { background: #f4f5f5; border-color: #e0e4e3; }
+    .xl-room.span2 { grid-column: span 2; }
+    .xl-corridor { grid-column: span 4; background: repeating-linear-gradient(45deg,#f2f4f4,#f2f4f4 6px,#e9eceb 6px,#e9eceb 12px);
+        border: 1px dashed #d6dbda; border-radius: 6px; min-height: 26px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 10.5px; font-weight: 700; letter-spacing: 2px; color: #9aa8a4; text-transform: uppercase; }
+
+    .xl-lylegend { display: flex; gap: 16px; flex-wrap: wrap; align-items: center;
+        font-size: 11.5px; color: #63706c; padding: 2px 2px 0; }
+    .xl-lylegend .lg { display: inline-flex; align-items: center; gap: 6px; }
+    .xl-lylegend .sw { width: 12px; height: 12px; border-radius: 3px; border: 1px solid #dbe3e1; display: inline-block; }
+    .sw.analysis { background: #eefaf7; border-color: #cbe9e3; }
+    .sw.storage { background: #fff8ec; border-color: #f2e3c8; }
+    .sw.office { background: #eff2ff; border-color: #dbe1fb; }
+    .sw.utility { background: #f4f5f5; border-color: #e0e4e3; }
+</style>
+<div th:replace="~{blims/layout :: shell(${active})}"></div>
+<main class="ld-main">
+        <div class="xl-title">Laboratory Layout</div>
+
+        <div class="xl-body xl-col">
+            <div class="xl-lyhead">
+                <div>
+                    <h3>Denah Laboratorium</h3>
+                    <p>Klik ruangan untuk melihat detail, fungsi, dan kontak/extension-nya.</p>
+                </div>
+                <div class="xl-lyfloors">
+                    <button type="button" class="xl-lyfloor on" data-fl="1" onclick="lyFloor(1)">Lantai 1</button>
+                    <button type="button" class="xl-lyfloor" data-fl="2" onclick="lyFloor(2)">Lantai 2</button>
+                    <button type="button" class="xl-lyfloor" data-fl="3" onclick="lyFloor(3)">Lantai 3</button>
+                </div>
+            </div>
+
+            <div class="xl-plan">
+                <div class="xl-planinner">
+                    <!-- ---------- Lantai 1 ---------- -->
+                    <div class="xl-grid-plan" data-floor="1">
+                        <div class="xl-room analysis" onclick="xlDialog('Sample Reception','Fungsi: penerimaan &amp; registrasi sample masuk.\nLokasi: Lab Building 1, Lantai 1\nContact: Analyst on Duty\nExtension: 2101')">
+                            <span class="material-icons">apps</span>
+                            <span class="rname">Sample Reception</span><span class="rmeta">Ext. 2101</span></div>
+                        <div class="xl-room analysis" onclick="xlDialog('Sample Preparation','Fungsi: preparasi sample sebelum pengujian.\nLokasi: Lab Building 1, Lantai 1\nContact: Preparation Supervisor\nExtension: 2102')">
+                            <span class="material-icons">cleaning_services</span>
+                            <span class="rname">Sample Preparation</span><span class="rmeta">Ext. 2102</span></div>
+                        <div class="xl-room storage" onclick="xlDialog('Sample Storage / Retain','Fungsi: penyimpanan sample retain.\nLokasi: Lab Building 2, Lantai 1\nContact: Storage Officer\nExtension: 2121')">
+                            <span class="material-icons">inventory_2</span>
+                            <span class="rname">Sample Storage / Retain</span><span class="rmeta">Ext. 2121</span></div>
+                        <div class="xl-room storage" onclick="xlDialog('Chemical &amp; Reagent Store','Fungsi: penyimpanan bahan kimia &amp; reagent.\nLokasi: Lab Building 2, Lantai 1\nContact: Inventory Officer\nExtension: 2122')">
+                            <span class="material-icons">science</span>
+                            <span class="rname">Chemical &amp; Reagent Store</span><span class="rmeta">Ext. 2122</span></div>
+
+                        <div class="xl-corridor">Koridor</div>
+
+                        <div class="xl-room analysis span2" onclick="xlDialog('Microbiology','Fungsi: pengujian mikrobiologi.\nLokasi: Lab Building 2, Lantai 1\nContact: Micro Analyst\nExtension: 2120')">
+                            <span class="material-icons">biotech</span>
+                            <span class="rname">Microbiology</span><span class="rmeta">Ext. 2120</span></div>
+                        <div class="xl-room utility" onclick="xlDialog('Utility / Gas Room','Fungsi: suplai gas &amp; utilitas laboratorium.\nLokasi: Lab Building 1, Lantai 1\nAkses: terbatas')">
+                            <span class="material-icons">settings</span>
+                            <span class="rname">Utility / Gas Room</span><span class="rmeta">Akses terbatas</span></div>
+                        <div class="xl-room utility" onclick="xlDialog('Waste Handling','Fungsi: penanganan limbah laboratorium.\nLokasi: Lab Building 2, Lantai 1\nAkses: terbatas')">
+                            <span class="material-icons">local_shipping</span>
+                            <span class="rname">Waste Handling</span><span class="rmeta">Akses terbatas</span></div>
+                    </div>
+
+                    <!-- ---------- Lantai 2 ---------- -->
+                    <div class="xl-grid-plan" data-floor="2" style="display:none">
+                        <div class="xl-room analysis span2" onclick="xlDialog('Gas Chromatography (GC)','Fungsi: analisa komposisi gas &amp; hidrokarbon.\nLokasi: Lab Building 1, Lantai 2\nContact: GC Analyst\nExtension: 2110')">
+                            <span class="material-icons">table_chart</span>
+                            <span class="rname">Gas Chromatography (GC)</span><span class="rmeta">Ext. 2110</span></div>
+                        <div class="xl-room analysis" onclick="xlDialog('Wet Chemistry','Fungsi: pengujian kimia basah / titrasi.\nLokasi: Lab Building 1, Lantai 2\nContact: Wet Chem Analyst\nExtension: 2111')">
+                            <span class="material-icons">opacity</span>
+                            <span class="rname">Wet Chemistry</span><span class="rmeta">Ext. 2111</span></div>
+                        <div class="xl-room analysis" onclick="xlDialog('Instrument / AAS Room','Fungsi: analisa instrumen (AAS, spektro).\nLokasi: Lab Building 1, Lantai 2\nContact: Instrument Custodian\nExtension: 2112')">
+                            <span class="material-icons">biotech</span>
+                            <span class="rname">Instrument / AAS Room</span><span class="rmeta">Ext. 2112</span></div>
+
+                        <div class="xl-corridor">Koridor</div>
+
+                        <div class="xl-room utility" onclick="xlDialog('Balance Room','Fungsi: ruang timbang terkondisi (bebas getaran).\nLokasi: Lab Building 1, Lantai 2\nAkses: analyst')">
+                            <span class="material-icons">grid_on</span>
+                            <span class="rname">Balance Room</span><span class="rmeta">Akses analyst</span></div>
+                        <div class="xl-room storage" onclick="xlDialog('Glassware / Cleaning','Fungsi: pencucian &amp; penyimpanan glassware.\nLokasi: Lab Building 1, Lantai 2')">
+                            <span class="material-icons">cleaning_services</span>
+                            <span class="rname">Glassware / Cleaning</span><span class="rmeta">Support</span></div>
+                        <div class="xl-room span2 utility" onclick="xlDialog('Instrument Data Room','Fungsi: workstation &amp; data akuisisi instrumen.\nLokasi: Lab Building 1, Lantai 2')">
+                            <span class="material-icons">receipt_long</span>
+                            <span class="rname">Instrument Data Room</span><span class="rmeta">Support</span></div>
+                    </div>
+
+                    <!-- ---------- Lantai 3 ---------- -->
+                    <div class="xl-grid-plan" data-floor="3" style="display:none">
+                        <div class="xl-room office span2" onclick="xlDialog('Laboratory Manager','Fungsi: ruang Manager Laboratorium.\nLokasi: Lab Building 1, Lantai 3\nContact: Lab Manager\nExtension: 2100')">
+                            <span class="material-icons">person</span>
+                            <span class="rname">Laboratory Manager</span><span class="rmeta">Ext. 2100</span></div>
+                        <div class="xl-room office" onclick="xlDialog('QA / QC Office','Fungsi: quality assurance &amp; quality control.\nLokasi: Lab Building 1, Lantai 3\nContact: QA Officer\nExtension: 2130')">
+                            <span class="material-icons">verified_user</span>
+                            <span class="rname">QA / QC Office</span><span class="rmeta">Ext. 2130</span></div>
+                        <div class="xl-room office" onclick="xlDialog('Administration','Fungsi: administrasi &amp; dokumentasi laboratorium.\nLokasi: Lab Building 1, Lantai 3')">
+                            <span class="material-icons">folder_open</span>
+                            <span class="rname">Administration</span><span class="rmeta">Office</span></div>
+
+                        <div class="xl-corridor">Koridor</div>
+
+                        <div class="xl-room office span2" onclick="xlDialog('Meeting Room','Fungsi: ruang rapat &amp; diskusi teknis.\nLokasi: Lab Building 1, Lantai 3')">
+                            <span class="material-icons">account_tree</span>
+                            <span class="rname">Meeting Room</span><span class="rmeta">Office</span></div>
+                        <div class="xl-room utility span2" onclick="xlDialog('Document / Archive','Fungsi: arsip dokumen &amp; SOP terkendali.\nLokasi: Lab Building 1, Lantai 3')">
+                            <span class="material-icons">book</span>
+                            <span class="rname">Document / Archive</span><span class="rmeta">Support</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="xl-lylegend">
+                <span class="lg"><span class="sw analysis"></span> Area Analisa</span>
+                <span class="lg"><span class="sw storage"></span> Storage / Sample</span>
+                <span class="lg"><span class="sw office"></span> Office</span>
+                <span class="lg"><span class="sw utility"></span> Utility / Support</span>
+            </div>
+        </div>
+    </main>
+<div th:replace="~{blims/layout :: flash}"></div>
+<script>
+    function lyFloor(n) {
+        document.querySelectorAll('.xl-lyfloor').forEach(function (b) {
+            b.classList.toggle('on', b.getAttribute('data-fl') === String(n));
+        });
+        document.querySelectorAll('.xl-grid-plan').forEach(function (g) {
+            g.style.display = g.getAttribute('data-floor') === String(n) ? 'grid' : 'none';
+        });
+    }
+</script>
+<script th:replace="~{blims/layout :: scripts}"></script>
+</body>
+</html>

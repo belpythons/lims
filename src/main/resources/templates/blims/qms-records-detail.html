@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Detail Rekaman - QMS')}"></head>
+<body class="blims">
+<style th:replace="~{blims/qms-layout :: styles}"></style>
+<style>
+    .st-aktif { background:#e4f1ea; color:#1a7f4b; }
+    .st-arsip { background:#fdeecd; color:#8a6414; }
+    .st-musnah { background:#f7e0de; color:#b3261e; }
+    .st-badge { display:inline-block; padding:1px 9px; border-radius:999px; font-size:.72rem; font-weight:700; }
+</style>
+<div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/blims/qms/p/records}">Records</a>
+        <span class="material-icons">chevron_right</span><span th:text="${d.code}">Rekaman</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span>
+    </div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">error</span>
+    </div>
+
+    <div class="qms-card">
+        <div class="qms-listhead">
+            <div>
+                <h3 th:text="${d.name}">Rekaman</h3>
+                <p class="sub" th:text="${d.code} + (${#strings.isEmpty(d.c1)} ? '' : ' · ' + ${d.c1})">-</p>
+            </div>
+            <div class="qms-listact">
+                <span class="st-badge"
+                      th:classappend="${d.status == 'Aktif'} ? 'st-aktif' : (${d.status == 'Diarsipkan'} ? 'st-arsip' : 'st-musnah')"
+                      th:text="${d.status}">-</span>
+                <button type="button" class="qms-btn" th:if="${canWrite}" onclick="show('edBg')" style="margin-left:6px">
+                    <span class="material-icons">edit</span> Ubah</button>
+            </div>
+        </div>
+        <div class="qms-metagrid">
+            <div><span>Formulir Terkait</span><b th:text="${#strings.isEmpty(d.c2)} ? '-' : ${d.c2}">-</b></div>
+            <div><span>Masa Retensi</span><b th:text="${#strings.isEmpty(d.c3)} ? '-' : ${d.c3}">-</b></div>
+            <div><span>Lokasi Simpan</span><b th:text="${#strings.isEmpty(d.c4)} ? '-' : ${d.c4}">-</b></div>
+            <div><span>Penanggung Jawab</span><b th:text="${#strings.isEmpty(d.c5)} ? '-' : ${d.c5}">-</b></div>
+            <div><span>Media</span><b th:text="${#strings.isEmpty(d.c6)} ? '-' : ${d.c6}">-</b></div>
+        </div>
+        <div class="qms-note" th:if="${!#strings.isEmpty(d.description)}">
+            <span class="material-icons">info</span><span th:text="${d.description}">-</span>
+        </div>
+
+        <div class="qms-actions" th:if="${canWrite}">
+            <button type="button" class="qms-btn primary" onclick="show('flBg')">
+                <span class="material-icons">upload_file</span> Tambah Berkas Bukti</button>
+            <button type="button" class="qms-btn" onclick="show('stBg')">
+                <span class="material-icons">rule</span> Ubah Status</button>
+        </div>
+    </div>
+
+    <!-- ====== BERKAS BUKTI ====== -->
+    <div class="qms-card" style="margin-top:12px">
+        <div class="qms-listhead">
+            <div><h3>Berkas Bukti Rekaman</h3><p class="sub" th:text="${#lists.size(files)} + ' berkas'">-</p></div>
+        </div>
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(files)}">
+            <table class="xl-table">
+                <thead><tr><th>Berkas</th><th>Periode / Keterangan</th><th>Tanggal</th><th>Oleh</th><th>Waktu</th><th>Action</th></tr></thead>
+                <tbody>
+                <tr th:each="v : ${files}">
+                    <td th:text="${v.name}">-</td>
+                    <td th:text="${#strings.isEmpty(v.c3)} ? '-' : ${v.c3}">-</td>
+                    <td th:text="${v.c2}">-</td>
+                    <td th:text="${v.c4}">-</td>
+                    <td th:text="${v.c5}">-</td>
+                    <td><span class="qms-acts">
+                        <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${v.id}}" target="_blank">Preview</a>
+                        <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${v.id}(download=true)}">Download</a>
+                        <form th:if="${canWrite}" th:action="@{'/blims/qms/record/' + ${d.id} + '/file/' + ${v.id} + '/delete'}"
+                              method="post" style="display:inline" onsubmit="return confirm('Hapus berkas ini?');">
+                            <button type="submit" class="qms-act">Hapus</button>
+                        </form>
+                    </span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="qms-empty" th:if="${#lists.isEmpty(files)}">
+            <span class="material-icons">upload_file</span><b>Belum ada berkas bukti</b>
+            <p th:if="${canWrite}">Tambahkan berkas rekaman terisi sebagai bukti kegiatan.</p>
+        </div>
+    </div>
+
+    <!-- ====== LOG ====== -->
+    <div class="qms-card" style="margin-top:12px" th:if="${!#lists.isEmpty(logs)}">
+        <h3>Audit Log</h3>
+        <div class="xl-tablewrap" style="max-height:none">
+            <table class="xl-table">
+                <thead><tr><th>Aksi</th><th>Oleh</th><th>Waktu</th><th>Keterangan</th></tr></thead>
+                <tbody>
+                <tr th:each="l : ${logs}">
+                    <td th:text="${l.name}">-</td><td th:text="${l.c1}">-</td>
+                    <td th:text="${l.c2}">-</td><td th:text="${l.description}">-</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<!-- ====== MODAL UBAH REKAMAN ====== -->
+<div class="qms-modalbg" id="edBg" th:if="${canWrite}" onclick="hide('edBg',event)">
+    <div class="qms-modal" role="dialog" aria-modal="true">
+        <div class="qms-modalhead">
+            <b>Ubah Rekaman</b>
+            <button type="button" class="qms-x" onclick="hide('edBg')" aria-label="Tutup"><span class="material-icons">close</span></button>
+        </div>
+        <form th:action="@{/blims/qms/record/save}" method="post" class="qms-form">
+            <input type="hidden" name="id" th:value="${d.id}">
+            <label>Nama Rekaman * <input name="name" required class="xl-field" th:value="${d.name}"></label>
+            <div class="g2">
+                <label>Kode <input name="code" class="xl-field" th:value="${d.code}"></label>
+                <label>Jenis
+                    <select name="jenis" class="xl-field">
+                        <option value="">-</option>
+                        <option th:each="j : ${jenisList}" th:value="${j}" th:text="${j}" th:selected="${j == d.c1}">-</option>
+                    </select>
+                </label>
+                <label>Formulir Terkait <input name="form" class="xl-field" th:value="${d.c2}"></label>
+                <label>Masa Retensi <input name="retensi" class="xl-field" th:value="${d.c3}"></label>
+                <label>Lokasi Simpan <input name="lokasi" class="xl-field" th:value="${d.c4}"></label>
+                <label>Penanggung Jawab <input name="pic" class="xl-field" th:value="${d.c5}"></label>
+                <label>Media
+                    <select name="media" class="xl-field">
+                        <option value="">-</option>
+                        <option th:each="m : ${mediaList}" th:value="${m}" th:text="${m}" th:selected="${m == d.c6}">-</option>
+                    </select>
+                </label>
+                <label>Status
+                    <select name="status" class="xl-field">
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == d.status}">-</option>
+                    </select>
+                </label>
+            </div>
+            <label>Keterangan <textarea name="notes" rows="2" class="xl-field" th:text="${d.description}"></textarea></label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary"><span class="material-icons">save</span> Simpan</button>
+                <button type="button" class="qms-btn" onclick="hide('edBg')">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ====== MODAL UBAH STATUS ====== -->
+<div class="qms-modalbg" id="stBg" th:if="${canWrite}" onclick="hide('stBg',event)">
+    <div class="qms-modal" role="dialog" aria-modal="true">
+        <div class="qms-modalhead">
+            <b>Ubah Status Rekaman</b>
+            <button type="button" class="qms-x" onclick="hide('stBg')" aria-label="Tutup"><span class="material-icons">close</span></button>
+        </div>
+        <form th:action="@{'/blims/qms/record/' + ${d.id} + '/status'}" method="post" class="qms-form">
+            <div class="qms-note"><span class="material-icons">info</span>
+                <span>Gunakan untuk mengarsipkan atau mencatat pemusnahan rekaman setelah masa retensi.</span></div>
+            <label>Status Baru
+                <select name="status" class="xl-field">
+                    <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == d.status}">-</option>
+                </select>
+            </label>
+            <label>Catatan / Berita Acara <textarea name="note" rows="2" class="xl-field" placeholder="mis. no. berita acara pemusnahan"></textarea></label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary"><span class="material-icons">save</span> Terapkan</button>
+                <button type="button" class="qms-btn" onclick="hide('stBg')">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ====== MODAL TAMBAH BERKAS ====== -->
+<div class="qms-modalbg" id="flBg" th:if="${canWrite}" onclick="hide('flBg',event)">
+    <div class="qms-modal" role="dialog" aria-modal="true">
+        <div class="qms-modalhead">
+            <b>Tambah Berkas Bukti</b>
+            <button type="button" class="qms-x" onclick="hide('flBg')" aria-label="Tutup"><span class="material-icons">close</span></button>
+        </div>
+        <form th:action="@{'/blims/qms/record/' + ${d.id} + '/file'}" method="post" enctype="multipart/form-data" class="qms-form">
+            <div class="g2">
+                <label>Periode / Keterangan <input name="periode" class="xl-field" placeholder="mis. Triwulan I 2026"></label>
+                <label>Tanggal <input type="date" name="fileDate" class="xl-field"></label>
+            </div>
+            <label>Berkas * <small>(PDF, DOCX, XLSX — maks 25 MB)</small>
+                <input type="file" name="file" accept=".pdf,.docx,.xlsx" required class="xl-field"></label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary"><span class="material-icons">upload_file</span> Tambah</button>
+                <button type="button" class="qms-btn" onclick="hide('flBg')">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script th:replace="~{blims/qms-layout :: scripts}"></script>
+<script>
+    function show(id){ var b=document.getElementById(id); if(b) b.classList.add('on'); }
+    function hide(id,e){ var b=document.getElementById(id); if(!b) return; if(e && e.target!==b) return; b.classList.remove('on'); }
+    document.addEventListener('keydown', function(e){
+        if(e.key==='Escape'){ ['edBg','stBg','flBg'].forEach(function(id){ var b=document.getElementById(id); if(b) b.classList.remove('on'); }); }
+    });
+</script>
+</body>
+</html>

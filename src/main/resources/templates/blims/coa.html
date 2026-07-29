@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Certificate of Analysis')}"></head>
+<body class="blims" style="background:#fff">
+<div style="max-width:820px;margin:30px auto;padding:0 20px;font-family:'Ubuntu',sans-serif">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #0e9384;padding-bottom:14px">
+        <div>
+            <div style="font-size:26px;font-weight:700;color:#14312c">Certificate of Analysis</div>
+            <div style="font-size:13px;color:#555">LIMS — PT Badak NGL Laboratory</div>
+        </div>
+        <div style="text-align:right;font-size:13px;color:#333">
+            <b th:text="${sample.sampleCode}">2107-0003</b><br>
+            <span th:text="'Printed: ' + ${#temporals.format(#temporals.createNow(),'MM/dd/yyyy HH:mm')}"></span>
+        </div>
+    </div>
+
+    <table style="width:100%;font-size:13.5px;margin:18px 0;border-collapse:collapse">
+        <tr><td style="padding:4px 0;width:200px;color:#555">Sample Code</td><td th:text="${sample.sampleCode}"></td>
+            <td style="padding:4px 0;width:200px;color:#555">Batch Code</td><td th:text="${sample.batchCode}"></td></tr>
+        <tr><td style="padding:4px 0;color:#555">Substance</td><td th:text="${sample.substanceCode}"></td>
+            <td style="padding:4px 0;color:#555">Sample Type</td><td th:text="${sample.sampleType}"></td></tr>
+        <tr><td style="padding:4px 0;color:#555">Submitter</td><td th:text="${sample.submitterCode}"></td>
+            <td style="padding:4px 0;color:#555">Site</td><td th:text="${sample.site}"></td></tr>
+        <tr><td style="padding:4px 0;color:#555">Date of Sampling</td><td th:text="${sample.dateOfSampling}"></td>
+            <td style="padding:4px 0;color:#555">Lot Number</td><td th:text="${sample.lotNumber}"></td></tr>
+        <tr><td style="padding:4px 0;color:#555">Approved By</td><td th:text="${sample.approvedBy}"></td>
+            <td style="padding:4px 0;color:#555">Approved At</td>
+            <td th:text="${sample.approvedAt != null ? #temporals.format(sample.approvedAt,'MM/dd/yyyy HH:mm') : ''}"></td></tr>
+    </table>
+
+    <table style="width:100%;border-collapse:collapse;font-size:13.5px">
+        <thead>
+        <tr style="background:#0e9384;color:#fff">
+            <th style="padding:7px 10px;text-align:left">Test Code</th>
+            <th style="padding:7px 10px;text-align:left">Description</th>
+            <th style="padding:7px 10px;text-align:left">Result</th>
+            <th style="padding:7px 10px;text-align:left">Units</th>
+            <th style="padding:7px 10px;text-align:left">Status</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="t : ${tests}" style="border-bottom:1px solid #e5e5e5">
+            <td style="padding:6px 10px" th:text="${t.testCode}"></td>
+            <td style="padding:6px 10px" th:text="${t.description}"></td>
+            <td style="padding:6px 10px" th:text="${t.result}"></td>
+            <td style="padding:6px 10px" th:text="${t.resultUnits}"></td>
+            <td style="padding:6px 10px" th:text="${t.status}"></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <p style="font-size:12px;color:#777;margin-top:26px">This certificate is generated electronically by
+        LIMS and is valid without signature. Results relate only to the sample tested.</p>
+
+    <div class="no-print" style="margin-top:18px;display:flex;gap:10px">
+        <button class="xl-apply" style="width:auto" onclick="window.print()">
+            <span class="material-icons" style="font-size:15px">print</span> Print</button>
+        <a class="xl-act" th:href="@{/blims/reporting}" style="width:auto">Back to Reporting</a>
+    </div>
+</div>
+</body>
+</html>

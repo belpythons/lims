@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+    <div class="app-container">
+        <nav th:replace="~{layout :: sidebar}"></nav>
+        <main class="main-content">
+            <header th:replace="~{layout :: topbar}"></header>
+            <div class="page-content p-3 p-lg-4">
+                <h4 class="mb-3" th:text="${procedure.id == null ? 'Tambah Prosedur' : 'Edit Prosedur'}"></h4>
+                <div class="card"><div class="card-body">
+                <form th:action="@{${procedure.id == null ? '/procedures/add' : '/procedures/edit/' + procedure.id}}" method="post" th:object="${procedure}">
+                    <div class="row g-3">
+                        <div class="col-md-3"><label class="form-label">Doc Number *</label><input type="text" class="form-control" th:field="*{docNumber}" required></div>
+                        <div class="col-md-5"><label class="form-label">Title *</label><input type="text" class="form-control" th:field="*{title}" required></div>
+                        <div class="col-md-2">
+                            <label class="form-label">Doc Type</label>
+                            <select class="form-select" th:field="*{docType}">
+                                <option value="SOP">SOP</option><option value="WORK_INSTRUCTION">Work Instruction</option>
+                                <option value="QUALITY_MANUAL">Quality Manual</option><option value="ISO_DOCUMENT">ISO Document</option>
+                                <option value="FORM">Form</option><option value="POLICY">Policy</option><option value="OTHER">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2"><label class="form-label">Revision</label><input type="text" class="form-control" th:field="*{revision}" value="0"></div>
+                        <div class="col-md-3"><label class="form-label">Effective Date</label><input type="date" class="form-control" th:field="*{effectiveDate}"></div>
+                        <div class="col-md-3"><label class="form-label">Review Date</label><input type="date" class="form-control" th:field="*{reviewDate}"></div>
+                        <div class="col-md-3"><label class="form-label">File Path / URL</label><input type="text" class="form-control" th:field="*{filePath}"></div>
+                        <div class="col-md-3"><div class="form-check form-switch mt-4"><input class="form-check-input" type="checkbox" th:field="*{active}" checked><label class="form-check-label">Active</label></div></div>
+                        <div class="col-12"><label class="form-label">Description</label><textarea class="form-control" th:field="*{description}" rows="3"></textarea></div>
+                    </div>
+                    <hr class="mt-4"><button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Simpan</button>
+                    <a th:href="@{/procedures}" class="btn btn-secondary">Batal</a>
+                </form>
+                </div></div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

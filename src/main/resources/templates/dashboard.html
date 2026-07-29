@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+    <div class="app-container">
+        <nav th:replace="~{layout :: sidebar}"></nav>
+        <main class="main-content">
+            <header th:replace="~{layout :: topbar}"></header>
+            <div class="page-content p-3 p-lg-4">
+                <div th:replace="~{layout :: flash-messages}"></div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="mb-0">Dashboard</h4>
+                    <span class="text-muted" th:text="${#temporals.format(#temporals.createNow(), 'dd MMMM yyyy')}"></span>
+                </div>
+
+                <!-- Menu Launcher Tiles -->
+                <div class="row g-3 mb-4 menu-launcher">
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <a href="#" class="menu-tile" style="background:#e84393;" onclick="limsTileClick('lab-inventory'); return false;">
+                            <i class="bi bi-box-seam"></i>
+                            <span>Lab Inventory</span>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <a href="#" class="menu-tile" style="background:#00b894;" onclick="limsTileClick('rls'); return false;">
+                            <i class="bi bi-clipboard-data"></i>
+                            <span>RLS</span>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <a href="#" class="menu-tile" style="background:#0984e3;" onclick="limsTileClick('lab-management'); return false;">
+                            <i class="bi bi-tools"></i>
+                            <span>Lab Management</span>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <a href="#" class="menu-tile text-dark" style="background:#fdcb6e;" onclick="limsTileClick('tools'); return false;">
+                            <i class="bi bi-wrench-adjustable"></i>
+                            <span>Tools</span>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <a href="#" class="menu-tile" style="background:#6c5ce7;" onclick="limsTileClick('lab-pods'); return false;">
+                            <i class="bi bi-grid-3x3-gap-fill"></i>
+                            <span>Lab Pods</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="row g-3 mb-4">
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <a th:href="@{/items}" class="stat-card-link">
+                            <div class="stat-card bg-primary text-white">
+                                <div class="stat-icon"><i class="bi bi-box-seam"></i></div>
+                                <div class="stat-value" th:text="${stats.totalItems}">0</div>
+                                <div class="stat-label">Total Barang</div>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <a th:href="@{/items/low-stock}" class="stat-card-link">
+                            <div class="stat-card bg-danger text-white">
+                                <div class="stat-icon"><i class="bi bi-exclamation-triangle"></i></div>
+                                <div class="stat-value" th:text="${stats.lowStockItems}">0</div>
+                                <div class="stat-label">Stok Minimum</div>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <a th:href="@{/items/low-stock}" class="stat-card-link">
+                            <div class="stat-card bg-warning text-dark">
+                                <div class="stat-icon"><i class="bi bi-circle"></i></div>
+                                <div class="stat-value" th:text="${stats.outOfStockItems}">0</div>
+                                <div class="stat-label">Stok Habis</div>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <a th:href="@{/stock/in}" class="stat-card-link">
+                            <div class="stat-card bg-success text-white">
+                                <div class="stat-icon"><i class="bi bi-box-arrow-in-down"></i></div>
+                                <div class="stat-value" th:text="${stats.todayStockIn}">0</div>
+                                <div class="stat-label">Stock In Hari Ini</div>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <a th:href="@{/stock/out}" class="stat-card-link">
+                            <div class="stat-card bg-info text-white">
+                                <div class="stat-icon"><i class="bi bi-box-arrow-up"></i></div>
+                                <div class="stat-value" th:text="${stats.todayStockOut}">0</div>
+                                <div class="stat-label">Stock Out Hari Ini</div>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <a th:href="@{/rls}" class="stat-card-link">
+                            <div class="stat-card text-white" style="background:#6f42c1;">
+                                <div class="stat-icon"><i class="bi bi-clipboard-pulse"></i></div>
+                                <div class="stat-value" th:text="${stats.activeRlsRequests}">0</div>
+                                <div class="stat-label">RLS Aktif</div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <!-- Stock In/Out Chart -->
+                    <div class="col-lg-8">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0">Stock In & Out - 30 Hari Terakhir</h6>
+                                <small class="text-muted">Total items per hari</small>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="stockChart" height="250"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Top Users -->
+                    <div class="col-lg-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="mb-0">Top Pengguna Stock Out</h6>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="list-group list-group-flush" th:if="${stats.topUsers != null and !stats.topUsers.isEmpty()}">
+                                    <div th:each="user, iter : ${stats.topUsers}" class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <span class="badge bg-primary rounded-pill me-2" th:text="${iter.index + 1}">1</span>
+                                            <span th:text="${user.fullName}">User</span>
+                                        </div>
+                                        <span class="badge bg-secondary" th:text="${user.totalQuantity} + ' item'">0</span>
+                                    </div>
+                                </div>
+                                <div class="p-3 text-center text-muted" th:unless="${stats.topUsers != null and !stats.topUsers.isEmpty()}">
+                                    <small>Belum ada data stock out</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Low Stock Items & Recent Transactions -->
+                <div class="row g-3 mt-1">
+                    <div class="col-lg-6">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0"><i class="bi bi-exclamation-triangle text-danger"></i> Stok Minimum</h6>
+                                <a th:href="@{/items/low-stock}" class="btn btn-sm btn-outline-danger">Lihat Semua</a>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Barang</th>
+                                            <th>Stok</th>
+                                            <th>Min</th>
+                                            <th>Lokasi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="item : ${stats.lowStockItemList}" th:if="${item.currentStock <= item.minimumStock}">
+                                            <td>
+                                                <strong th:text="${item.itemName}">Item</strong>
+                                                <br><small class="text-muted" th:text="${item.itemCode}">Code</small>
+                                            </td>
+                                            <td>
+                                                <span class="badge" th:classappend="${item.currentStock == 0 ? 'bg-danger' : 'bg-warning text-dark'}"
+                                                      th:text="${item.currentStock + ' ' + item.unit}">0</span>
+                                            </td>
+                                            <td th:text="${item.minimumStock + ' ' + item.unit}">0</td>
+                                            <td th:text="${item.rackName}">-</td>
+                                        </tr>
+                                        <tr th:if="${stats.lowStockItemList == null or stats.lowStockItemList.isEmpty()}">
+                                            <td colspan="4" class="text-center text-muted">Tidak ada barang dengan stok minimum</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="mb-0"><i class="bi bi-clock-history"></i> Transaksi Hari Ini</h6>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Barang</th>
+                                            <th>Tipe</th>
+                                            <th>Qty</th>
+                                            <th>User</th>
+                                            <th>Jam</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="tx : ${stats.recentTransactions}">
+                                            <td th:text="${tx.itemName}">Item</td>
+                                            <td>
+                                                <span class="badge" th:classappend="${tx.type == 'IN' ? 'bg-success' : 'bg-danger'}"
+                                                      th:text="${tx.type}">IN</span>
+                                            </td>
+                                            <td th:text="${tx.quantity}">0</td>
+                                            <td th:text="${tx.userName}">User</td>
+                                            <td th:text="${tx.date}">-</td>
+                                        </tr>
+                                        <tr th:if="${stats.recentTransactions == null or stats.recentTransactions.isEmpty()}">
+                                            <td colspan="5" class="text-center text-muted">Belum ada transaksi hari ini</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script th:src="@{/js/dashboard.js}"></script>
+    <script>
+        // Stock Chart
+        const stockCtx = document.getElementById('stockChart').getContext('2d');
+        const dailyIn = /*[[${stats.dailyStockIn}]]*/ [];
+        const dailyOut = /*[[${stats.dailyStockOut}]]*/ [];
+
+        new Chart(stockCtx, {
+            type: 'bar',
+            data: {
+                labels: dailyIn.map(d => d.date),
+                datasets: [{
+                    label: 'Stock In',
+                    data: dailyIn.map(d => d.count),
+                    backgroundColor: 'rgba(25, 135, 84, 0.7)',
+                    borderColor: '#198754',
+                    borderWidth: 1
+                }, {
+                    label: 'Stock Out',
+                    data: dailyOut.map(d => d.count),
+                    backgroundColor: 'rgba(220, 53, 69, 0.7)',
+                    borderColor: '#dc3545',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'top' } },
+                scales: {
+                    x: { stacked: false, ticks: { maxTicksLimit: 15 } },
+                    y: { beginAtZero: true, ticks: { stepSize: 1 } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

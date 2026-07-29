@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('CAPA - QMS')}"></head>
+<body class="blims">
+<style th:replace="~{blims/qms-layout :: styles}"></style>
+<style>
+    .cp-kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:14px; }
+    .cp-card { border:1px solid #e2e9e7; border-radius:12px; padding:13px 15px; background:#fbfdfc; }
+    .cp-card b { font-size:1.5rem; line-height:1; display:block; color:#1f5f4f; }
+    .cp-card span { font-size:.78rem; color:#6c7a76; }
+    .cp-card.warn b { color:#b3261e; } .cp-card.ok b { color:#1a7f4b; }
+    .cp-prog { min-width:70px; }
+    .cp-pbar { position:relative; height:7px; border-radius:999px; background:#e6ecea; overflow:hidden; }
+    .cp-pbar > span { position:absolute; inset:0 auto 0 0; border-radius:999px; background:#1a7f4b; }
+    .km-ovd { color:#b3261e; font-weight:700; }
+</style>
+<div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/blims/qms/c/qa}">Quality Assurance</a>
+        <span class="material-icons">chevron_right</span><span>Corrective &amp; Preventive Action</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span>
+    </div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">error</span>
+    </div>
+
+    <div class="cp-kpi">
+        <div class="cp-card"><b th:text="${kTotal}">0</b><span>Total CAPA</span></div>
+        <div class="cp-card"><b th:text="${kOpen}">0</b><span>Masih Terbuka</span></div>
+        <div class="cp-card warn"><b th:text="${kOverdue}">0</b><span>Overdue</span></div>
+        <div class="cp-card ok"><b th:text="${kClosed}">0</b><span>Selesai (Closed)</span></div>
+    </div>
+
+    <div class="qms-card">
+        <div class="qms-listhead">
+            <div>
+                <h3>Corrective &amp; Preventive Action (CAPA)</h3>
+                <p class="sub" th:text="${kTotal} + ' CAPA terekam'">-</p>
+            </div>
+            <div class="qms-listact" th:if="${canWrite}">
+                <button type="button" class="qms-btn primary" onclick="cpAdd()">
+                    <span class="material-icons">add</span> Buat CAPA
+                </button>
+            </div>
+        </div>
+
+        <form class="qms-filter" method="get" th:action="@{/blims/qms/p/capa}">
+            <select name="source" class="xl-field">
+                <option value="">Semua Sumber</option>
+                <option th:each="s : ${sources}" th:value="${s}" th:text="${s}" th:selected="${s == fSource}">-</option>
+            </select>
+            <select name="jenis" class="xl-field">
+                <option value="">Semua Jenis</option>
+                <option th:each="j : ${jenisList}" th:value="${j}" th:text="${j}" th:selected="${j == fJenis}">-</option>
+            </select>
+            <select name="status" class="xl-field">
+                <option value="">Semua Status</option>
+                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == fStatus}">-</option>
+            </select>
+            <button type="submit" class="qms-btn">Terapkan</button>
+            <a class="qms-btn" th:href="@{/blims/qms/p/capa}">Reset</a>
+        </form>
+
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
+            <table class="xl-table">
+                <thead>
+                <tr><th>No. CAPA</th><th>Pernyataan Masalah</th><th>Sumber</th><th>Jenis</th>
+                    <th>PIC</th><th>Target</th><th>Tindakan</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${rows}" th:classappend="${r.overdue} ? 'km-over' : ''">
+                    <td><a class="qms-link" th:href="@{'/blims/qms/capa/' + ${r.id}}" th:text="${r.code}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/blims/qms/capa/' + ${r.id}}" th:text="${r.problem}">-</a></td>
+                    <td th:text="${r.source}">-</td>
+                    <td><span class="qms-badge plan" th:text="${r.jenis}">-</span></td>
+                    <td th:text="${r.pic}">-</td>
+                    <td>
+                        <span th:text="${r.target}">-</span>
+                        <span class="km-ovd" th:if="${r.overdue}"> · Overdue</span>
+                    </td>
+                    <td>
+                        <div class="cp-prog" th:if="${r.steps > 0}">
+                            <div class="cp-pbar"><span th:style="'width:' + (${r.stepsDone} * 100 / ${r.steps}) + '%'"></span></div>
+                            <small th:text="${r.stepsDone} + '/' + ${r.steps}">0/0</small>
+                        </div>
+                        <span th:unless="${r.steps > 0}" style="color:#9aa8a4">-</span>
+                    </td>
+                    <td><span class="qms-badge"
+                              th:classappend="${r.status == 'Closed'} ? 'ok' : (${r.overdue} ? 'bad' : 'plan')"
+                              th:text="${r.status}">-</span></td>
+                    <td><a class="qms-act" th:href="@{'/blims/qms/capa/' + ${r.id}}">Detail</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="qms-empty" th:if="${#lists.isEmpty(rows)}">
+            <span class="material-icons">build_circle</span>
+            <b>Belum ada CAPA</b>
+            <p th:if="${canWrite}">Buat CAPA dari temuan audit, keluhan customer, atau sumber lain melalui tombol di atas.</p>
+            <p th:unless="${canWrite}">Hubungi QMS Administrator.</p>
+        </div>
+    </div>
+</main>
+
+<!-- ====== MODAL BUAT CAPA ====== -->
+<div class="qms-modalbg" id="cpBg" th:if="${canWrite}" onclick="cpClose(event)">
+    <div class="qms-modal" role="dialog" aria-modal="true" aria-labelledby="cpTitle">
+        <div class="qms-modalhead">
+            <b id="cpTitle">Buat CAPA</b>
+            <button type="button" class="qms-x" onclick="cpClose()" aria-label="Tutup">
+                <span class="material-icons">close</span></button>
+        </div>
+        <form th:action="@{/blims/qms/capa/save}" method="post" class="qms-form" onsubmit="return cpValidate()">
+            <div class="qms-note">
+                <span class="material-icons">info</span>
+                <span>No. CAPA dibuat otomatis (mis. CAPA-2026-01) bila dikosongkan.
+                    <br><b>PM/008:</b> koreksi ditutup <b>maks. 30 hari kerja</b> — Target Selesai terisi otomatis, boleh diubah.</span>
+            </div>
+            <label>Pernyataan Masalah *
+                <textarea name="problem" required rows="2" class="xl-field"
+                          placeholder="mis. Rekaman kalibrasi peralatan tidak lengkap"></textarea>
+            </label>
+            <div class="g2">
+                <label>No. CAPA <input name="code" class="xl-field" placeholder="otomatis bila kosong"></label>
+                <label>Sumber
+                    <select name="source" class="xl-field">
+                        <option th:each="s : ${sources}" th:value="${s}" th:text="${s}">-</option>
+                    </select>
+                </label>
+                <label>Jenis
+                    <select name="jenis" class="xl-field">
+                        <option th:each="j : ${jenisList}" th:value="${j}" th:text="${j}">-</option>
+                    </select>
+                </label>
+                <label>PIC <input name="pic" class="xl-field"></label>
+                <label>Target Selesai <small style="color:#6c7a76">(maks. 30 hari kerja — PM/008)</small>
+                    <input type="date" name="target" id="cpTarget" class="xl-field" oninput="cpHint()">
+                    <small id="cpTargetHint" style="display:block;margin-top:3px;color:#6c7a76"></small>
+                </label>
+                <label>Ref. Sumber <input name="ref" class="xl-field" placeholder="mis. IA-2026-01 / F-01"></label>
+            </div>
+            <label>Akar Masalah (Root Cause)
+                <textarea name="rootcause" rows="2" class="xl-field"
+                          placeholder="hasil analisis akar masalah (mis. 5-Why / fishbone)"></textarea>
+            </label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary"><span class="material-icons">save</span> Buat CAPA</button>
+                <button type="button" class="qms-btn" onclick="cpClose()">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script th:replace="~{blims/qms-layout :: scripts}"></script>
+<script>
+    /* hitung tanggal N hari kerja (Sen–Jum) dari hari ini -> 'YYYY-MM-DD' */
+    function qmsBizDays(n) {
+        var d = new Date(); var added = 0;
+        while (added < n) { d.setDate(d.getDate() + 1); var w = d.getDay(); if (w !== 0 && w !== 6) added++; }
+        var mm = ('0' + (d.getMonth() + 1)).slice(-2), dd = ('0' + d.getDate()).slice(-2);
+        return d.getFullYear() + '-' + mm + '-' + dd;
+    }
+    function cpHint() {
+        var t = document.getElementById('cpTarget'), h = document.getElementById('cpTargetHint');
+        if (!t || !h) return;
+        var max = qmsBizDays(30);
+        if (!t.value) { h.style.color = '#6c7a76'; h.textContent = 'Batas 30 hari kerja: ' + max; return; }
+        if (t.value > max) { h.style.color = '#c0392b'; h.textContent = '⚠ Melebihi 30 hari kerja (batas ' + max + '). Perlu justifikasi verifikasi ulang.'; }
+        else { h.style.color = '#4a7d55'; h.textContent = '✓ Dalam batas 30 hari kerja (' + max + ').'; }
+    }
+    function cpValidate() {
+        var t = document.getElementById('cpTarget');
+        if (t && t.value && t.value > qmsBizDays(30))
+            return confirm('Target Selesai melebihi 30 hari kerja (PM/008). Lanjutkan tetap?');
+        return true;
+    }
+    function cpAdd() {
+        var t = document.getElementById('cpTarget');
+        if (t && !t.value) t.value = qmsBizDays(30);
+        cpHint();
+        document.getElementById('cpBg').classList.add('on');
+    }
+    function cpClose(e) {
+        if (e && e.target !== document.getElementById('cpBg')) return;
+        document.getElementById('cpBg').classList.remove('on');
+    }
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { var b = document.getElementById('cpBg'); if (b) b.classList.remove('on'); }
+    });
+</script>
+</body>
+</html>

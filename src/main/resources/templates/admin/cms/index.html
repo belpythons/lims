@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<div class="app-container">
+    <nav th:replace="~{layout :: sidebar}"></nav>
+    <main class="main-content">
+        <header th:replace="~{layout :: topbar}"></header>
+        <div class="page-content p-3 p-lg-4">
+            <div th:replace="~{layout :: flash-messages}"></div>
+            <div class="mb-3">
+                <h4 class="mb-0"><i class="bi bi-database-gear text-primary"></i> CMS Master Data</h4>
+                <small class="text-muted">Kelola data master Laboratory Data: hierarki lokasi, parameter &amp; limit, jadwal routine, dan konten landing page.</small>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-4 col-lg-3">
+                    <a th:href="@{/admin/cms/hierarchy}" class="text-decoration-none">
+                        <div class="card h-100 shadow-sm border-0"><div class="card-body">
+                            <h6 class="text-dark"><i class="bi bi-diagram-3 text-primary"></i> Hierarki Area</h6>
+                            <div class="text-muted small"><span th:text="${countArea}">0</span> area · <span th:text="${countSubstance}">0</span> substance · <span th:text="${countParameter}">0</span> parameter</div>
+                        </div></div>
+                    </a>
+                </div>
+                <div class="col-md-4 col-lg-3">
+                    <a th:href="@{/admin/cms/sample-types}" class="text-decoration-none">
+                        <div class="card h-100 shadow-sm border-0"><div class="card-body">
+                            <h6 class="text-dark"><i class="bi bi-tags text-info"></i> Sample Type</h6>
+                            <div class="text-muted small"><span th:text="${countSampleType}">0</span> tipe sampel</div>
+                        </div></div>
+                    </a>
+                </div>
+                <div class="col-md-4 col-lg-3">
+                    <a th:href="@{/admin/cms/workers}" class="text-decoration-none">
+                        <div class="card h-100 shadow-sm border-0"><div class="card-body">
+                            <h6 class="text-dark"><i class="bi bi-person-badge text-success"></i> Worker / Submitter</h6>
+                            <div class="text-muted small"><span th:text="${countWorker}">0</span> pekerja</div>
+                        </div></div>
+                    </a>
+                </div>
+                <div class="col-md-4 col-lg-3">
+                    <a th:href="@{/admin/cms/schedules}" class="text-decoration-none">
+                        <div class="card h-100 shadow-sm border-0"><div class="card-body">
+                            <h6 class="text-dark"><i class="bi bi-calendar-week text-warning"></i> Jadwal Routine</h6>
+                            <div class="text-muted small"><span th:text="${countSchedule}">0</span> jadwal hari/shift</div>
+                        </div></div>
+                    </a>
+                </div>
+                <div class="col-md-4 col-lg-3">
+                    <a th:href="@{/admin/cms/news}" class="text-decoration-none">
+                        <div class="card h-100 shadow-sm border-0"><div class="card-body">
+                            <h6 class="text-dark"><i class="bi bi-newspaper text-danger"></i> News Landing</h6>
+                            <div class="text-muted small"><span th:text="${countNews}">0</span> berita</div>
+                        </div></div>
+                    </a>
+                </div>
+                <div class="col-md-4 col-lg-3">
+                    <a th:href="@{/admin/cms/feedback}" class="text-decoration-none">
+                        <div class="card h-100 shadow-sm border-0"><div class="card-body">
+                            <h6 class="text-dark"><i class="bi bi-chat-dots text-secondary"></i> Feedback Masuk
+                                <span class="badge bg-danger" th:if="${unreadFeedback > 0}" th:text="${unreadFeedback}">0</span></h6>
+                            <div class="text-muted small"><span th:text="${countFeedback}">0</span> total feedback</div>
+                        </div></div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="alert alert-light border mt-4">
+                <i class="bi bi-info-circle text-primary"></i>
+                Hierarki: <strong>Area → Detail Area → Substance → Parameter</strong>.
+                Parameter punya <em>lower &amp; upper limit</em> untuk deteksi off-spec otomatis.
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

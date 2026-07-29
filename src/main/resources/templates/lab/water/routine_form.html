@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+    <div class="app-container">
+        <nav th:replace="~{layout :: sidebar}"></nav>
+        <main class="main-content">
+            <header th:replace="~{layout :: topbar}"></header>
+            <div class="page-content p-3 p-lg-4">
+                <div th:replace="~{layout :: flash-messages}"></div>
+
+                <h4 class="mb-3">
+                    <i class="bi bi-droplet"></i>
+                    <span th:text="${wr.id == null ? 'Tambah Water Routine' : 'Edit Water Routine #' + wr.id}">Form</span>
+                </h4>
+
+                <div class="card">
+                    <div class="card-body">
+                        <form th:action="@{${wr.id == null ? '/lab/water/routine/add' : '/lab/water/routine/edit/' + wr.id}}"
+                              method="post" th:object="${wr}">
+                            <input type="hidden" th:field="*{id}">
+
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <label class="form-label">Shift Date *</label>
+                                    <input type="date" class="form-control" th:field="*{shiftDate}" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Shift *</label>
+                                    <select class="form-select" th:field="*{shift}" required>
+                                        <option value="">-- Pilih --</option>
+                                        <option th:each="s : ${shifts}" th:value="${s}" th:text="${s}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Plant *</label>
+                                    <select class="form-select" th:field="*{plant}" required>
+                                        <option value="">-- Pilih --</option>
+                                        <option th:each="p : ${plants}" th:value="${p}" th:text="${p}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Unit *</label>
+                                    <select class="form-select" th:field="*{unit}" required>
+                                        <option value="">-- Pilih --</option>
+                                        <option th:each="u : ${commonUnits}" th:value="${u}" th:text="${u}"></option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Sub Unit</label>
+                                    <input type="text" class="form-control" th:field="*{subUnit}"
+                                           placeholder="contoh: BO-5101A">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Analyzed Item *</label>
+                                    <input type="text" class="form-control" th:field="*{analyzedItem}" required
+                                           placeholder="contoh: pH, Conductivity, TDS, ...">
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Value Unit</label>
+                                    <select class="form-select" th:field="*{valueUnit}">
+                                        <option value="">--</option>
+                                        <option th:each="vu : ${valueUnits}" th:value="${vu}" th:text="${vu}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Analyst</label>
+                                    <input type="text" class="form-control" th:field="*{analyst}">
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label">Spec Min</label>
+                                    <input type="number" step="any" class="form-control" th:field="*{valueMin}">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Spec Max</label>
+                                    <input type="number" step="any" class="form-control" th:field="*{valueMax}">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Value Actual *</label>
+                                    <input type="number" step="any" class="form-control" th:field="*{valueActual}" required>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label">Notes</label>
+                                    <textarea class="form-control" th:field="*{notes}" rows="2"></textarea>
+                                </div>
+
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-save"></i> Simpan
+                                    </button>
+                                    <a th:href="@{/lab/water/routine}" class="btn btn-outline-secondary">Batal</a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

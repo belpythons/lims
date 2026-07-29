@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Laporan Hasil Uji')}"></head>
+<body class="blims">
+<style th:replace="~{blims/layout :: styles}"></style>
+<div th:replace="~{blims/layout :: shell(${active})}"></div>
+<main class="ld-main">
+        <div class="xl-title">Laporan Hasil Uji</div>
+        <div class="xl-body">
+            <div class="lhu" th:if="${sample != null}">
+                <!-- ===== KOP ===== -->
+                <div class="lhu-head">
+                    <img class="lhu-logo" th:src="@{/img/logo-badak-lng.png}" alt="Badak LNG"
+                         onerror="this.style.display='none'">
+                    <div class="lhu-org">
+                        <div class="o1">PT BADAK NGL</div>
+                        <div class="o2">Laboratory &amp; Environment</div>
+                        <div class="o3">Bontang, Kalimantan Timur</div>
+                    </div>
+                    <div class="lhu-doc">
+                        <div>Form No. BP32</div>
+                        <div>Rev. 2026</div>
+                    </div>
+                </div>
+                <h2 class="lhu-title">LAPORAN HASIL UJI</h2>
+
+                <!-- ===== IDENTITAS ===== -->
+                <table class="lhu-id">
+                    <tr><td class="k">Kind of Sample</td><td class="s">:</td><td class="v" th:text="${sample.sampleType != null ? sample.sampleType : sample.substanceCode}"></td>
+                        <td class="k">No. LHU</td><td class="s">:</td><td class="v" th:text="${sample.sampleCode + '/BP32/2026'}"></td></tr>
+                    <tr><td class="k">Nama/Institusi Pemohon</td><td class="s">:</td><td class="v" th:text="${sample.submitterCode}"></td>
+                        <td class="k">No. RLS</td><td class="s">:</td><td class="v" th:text="${sample.batchCode != null ? sample.batchCode : 'Routine'}"></td></tr>
+                    <tr><td class="k">Alamat Pemohon</td><td class="s">:</td><td class="v">BADAK LNG</td>
+                        <td class="k">Identitas Sampel Lab.</td><td class="s">:</td><td class="v" th:text="${sample.sampleCode}"></td></tr>
+                    <tr><td class="k">Identitas Sampel Pemohon</td><td class="s">:</td><td class="v" th:text="${!#strings.isEmpty(sample.description) ? sample.description : sample.sampleCode}"></td>
+                        <td class="k">Lokasi Pengambilan</td><td class="s">:</td><td class="v" th:text="${sample.site}"></td></tr>
+                    <tr><td class="k">Kondisi Sampel</td><td class="s">:</td><td class="v">Baik</td>
+                        <td class="k">Petugas Pengambil</td><td class="s">:</td><td class="v" th:text="${sample.submitterCode}"></td></tr>
+                    <tr><td class="k">Tanggal Pengambilan</td><td class="s">:</td><td class="v" th:text="${sample.dateOfSampling}"></td>
+                        <td class="k">Jam Pengambilan</td><td class="s">:</td><td class="v" th:text="${sample.timeSampled != null ? sample.timeSampled : '-'}"></td></tr>
+                    <tr><td class="k">Tanggal Analisis</td><td class="s">:</td><td class="v" th:text="${sample.dateOfSampling}"></td>
+                        <td class="k">Tanggal Terbit LHU</td><td class="s">:</td><td class="v" th:text="${#temporals.format(#temporals.createToday(),'dd MMMM yyyy')}"></td></tr>
+                    <tr><td class="k">Analis</td><td class="s">:</td><td class="v" th:text="${!#strings.isEmpty(sample.analyst) ? sample.analyst : '-'}"></td>
+                        <td class="k">Pengawas</td><td class="s">:</td><td class="v" th:text="${!#strings.isEmpty(sample.approvedBy) ? sample.approvedBy : '-'}"></td></tr>
+                </table>
+
+                <!-- ===== HASIL ===== -->
+                <table class="lhu-res">
+                    <thead><tr>
+                        <th style="width:30%">Parameter Uji</th><th style="width:9%">Unit</th>
+                        <th style="width:22%">Metode</th><th style="width:19%">Spesifikasi</th><th style="width:20%">Hasil Pengujian</th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="t : ${tests}"
+                        th:with="u=${(unitByTest != null and unitByTest.containsKey(t.testCode)) ? unitByTest.get(t.testCode) : t.resultUnits},off=${offSpecByTest != null and offSpecByTest.containsKey(t.id) ? offSpecByTest.get(t.id) : false}">
+                        <td class="pl" th:text="${t.description != null ? t.description : t.testCode}"></td>
+                        <td th:text="${#strings.isEmpty(u) ? '-' : u}"></td>
+                        <td th:text="${methodByTest != null and methodByTest.containsKey(t.testCode) ? methodByTest.get(t.testCode) : '-'}"></td>
+                        <td th:text="${specByTest != null and specByTest.containsKey(t.id) ? specByTest.get(t.id) : '-'}"></td>
+                        <td th:style="${off} ? 'color:#c0000a;font-weight:700' : 'font-weight:600'"
+                            th:text="${#strings.isEmpty(t.result) ? '-' : t.result}"></td>
+                    </tr>
+                    <tr th:if="${tests == null or #lists.isEmpty(tests)}"><td colspan="5" style="text-align:center;color:#999;padding:14px">Belum ada hasil pengujian.</td></tr>
+                    </tbody>
+                </table>
+
+                <!-- ===== CATATAN ===== -->
+                <div class="lhu-note">
+                    <div class="lbl">Catatan :</div>
+                    <div class="box"></div>
+                    <div class="legend"><span class="onspec">■</span> ON-SPEC &nbsp;&nbsp; <span class="offspec">■</span> OFF-SPEC (di luar spesifikasi)</div>
+                </div>
+
+                <!-- ===== TTD ===== -->
+                <div class="lhu-sign">
+                    <div class="sg">
+                        <div class="ttl">Diterbitkan,</div>
+                        <div class="sp"></div>
+                        <div class="nm">Ronggo Ahmad Wikanswasto</div>
+                        <div class="jb">Manager, Laboratory &amp; Environment</div>
+                    </div>
+                </div>
+
+                <!-- ===== DISTRIBUSI ===== -->
+                <div class="lhu-dist">
+                    <div class="lbl">Distribusi :</div>
+                    <ol>
+                        <li th:text="${sample.submitterCode}"></li>
+                        <li>Manager, Laboratory &amp; Environment</li>
+                        <li>Arsip Laboratorium</li>
+                    </ol>
+                </div>
+
+                <div class="lhu-actions">
+                    <button class="xl-apply" style="width:auto" onclick="window.print()">
+                        <span class="material-icons" style="font-size:15px">print</span> Print / Save PDF</button>
+                </div>
+            </div>
+            <div th:unless="${sample != null}" style="padding:24px;color:#999">Sample tidak ditemukan.</div>
+        </div>
+    </main>
+<div th:replace="~{blims/layout :: flash}"></div>
+<script th:if="${param.print != null}">window.addEventListener('load',function(){setTimeout(function(){window.print();},300);});</script>
+<style>
+    .lhu{max-width:880px;margin:0 auto;background:#fff;color:#1a1a1a;padding:34px 40px 40px;border:1px solid #ddd;border-radius:6px;
+        font-family:"Times New Roman",Georgia,serif;font-size:13px;line-height:1.45}
+    .lhu-head{display:flex;align-items:center;gap:16px;border-bottom:3px double #0a3d62;padding-bottom:12px}
+    .lhu-logo{height:52px;width:auto}
+    .lhu-org{flex:1}
+    .lhu-org .o1{font-size:19px;font-weight:800;letter-spacing:.5px;color:#0a3d62;font-family:Arial,sans-serif}
+    .lhu-org .o2{font-size:13px;font-weight:700;color:#333;font-family:Arial,sans-serif}
+    .lhu-org .o3{font-size:11px;color:#666;font-family:Arial,sans-serif}
+    .lhu-doc{text-align:right;font-size:10.5px;color:#666;font-family:Arial,sans-serif}
+    .lhu-title{text-align:center;font-size:17px;font-weight:800;letter-spacing:2px;margin:16px 0 18px;text-decoration:underline;font-family:Arial,sans-serif}
+    .lhu-id{width:100%;border-collapse:collapse;margin-bottom:16px}
+    .lhu-id td{padding:2.5px 4px;vertical-align:top}
+    .lhu-id .k{width:16%;color:#333}
+    .lhu-id .s{width:2%;text-align:center}
+    .lhu-id .v{width:24%;font-weight:600}
+    .lhu-res{width:100%;border-collapse:collapse;margin:6px 0 16px;font-size:12.5px}
+    .lhu-res th{background:#0a3d62;color:#fff;border:1px solid #0a3d62;padding:7px 8px;text-align:center;font-family:Arial,sans-serif;font-size:11.5px}
+    .lhu-res td{border:1px solid #b8c2cc;padding:6px 8px;text-align:center}
+    .lhu-res td.pl{text-align:left}
+    .lhu-note{margin:14px 0 6px}
+    .lhu-note .lbl{font-weight:700}
+    .lhu-note .box{border:1px solid #c9c9c9;min-height:38px;border-radius:3px;margin:4px 0 8px}
+    .lhu-note .legend{font-size:11px;color:#555;font-family:Arial,sans-serif}
+    .lhu-note .onspec{color:#128a12}
+    .lhu-note .offspec{color:#c0000a}
+    .lhu-sign{display:flex;justify-content:flex-end;margin:22px 0 6px}
+    .lhu-sign .sg{text-align:center;min-width:280px}
+    .lhu-sign .ttl{margin-bottom:2px}
+    .lhu-sign .sp{height:56px}
+    .lhu-sign .nm{font-weight:700;text-decoration:underline}
+    .lhu-sign .jb{font-size:12px;color:#333}
+    .lhu-dist{margin-top:14px;font-size:12px}
+    .lhu-dist .lbl{font-weight:700}
+    .lhu-dist ol{margin:3px 0 0 20px;padding:0}
+    .lhu-dist li{margin:1px 0}
+    .lhu-actions{margin-top:18px;text-align:right}
+    @media print{
+        .xl-side,.xl-topbar,.xl-title,.lhu-actions{display:none !important}
+        .xl-main,.xl-body,.xl-app{margin:0 !important;padding:0 !important;background:#fff !important}
+        .lhu{border:none;border-radius:0;max-width:100%;box-shadow:none}
+    }
+</style>
+<script th:replace="~{blims/layout :: scripts}"></script>
+</body>
+</html>

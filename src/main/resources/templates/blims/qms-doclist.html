@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Dokumen - QMS')}"></head>
+<body class="blims">
+<style th:replace="~{blims/qms-layout :: styles}"></style>
+<div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/blims/qms/p/akta-sk}">Akta &amp; SK</a>
+        <span class="material-icons">chevron_right</span><span th:text="${catName}">Kategori</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span>
+    </div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">error</span>
+    </div>
+
+    <div class="qms-card">
+        <div class="qms-listhead">
+            <div>
+                <h3 th:text="${catName}">Kategori</h3>
+                <p class="sub" th:text="${total} + ' dokumen'">0 dokumen</p>
+            </div>
+            <div class="qms-listact" th:if="${canWrite}">
+                <button type="button" class="qms-btn primary" onclick="qmsOpenUpload()">
+                    <span class="material-icons">upload_file</span> Upload Dokumen
+                </button>
+            </div>
+        </div>
+
+        <!-- filter -->
+        <form class="qms-filter" method="get" th:action="@{'/blims/qms/docs/' + ${cat}}">
+            <div class="qms-search" style="max-width:260px">
+                <span class="material-icons">search</span>
+                <input type="search" name="q" th:value="${q}" placeholder="Cari nomor atau judul...">
+            </div>
+            <select name="year" class="xl-field">
+                <option value="">Semua Tahun</option>
+                <option th:each="y : ${years}" th:value="${y}" th:text="${y}" th:selected="${y == fYear}">-</option>
+            </select>
+            <select name="type" class="xl-field">
+                <option value="">Semua Jenis</option>
+                <option th:each="t : ${types}" th:value="${t}" th:text="${t}" th:selected="${t == fType}">-</option>
+            </select>
+            <select name="status" class="xl-field">
+                <option value="">Semua Status</option>
+                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == fStatus}">-</option>
+            </select>
+            <select name="rev" class="xl-field">
+                <option value="">Semua Revisi</option>
+                <option th:each="r : ${revs}" th:value="${r}" th:text="${r}" th:selected="${r == fRev}">-</option>
+            </select>
+            <select name="sort" class="xl-field">
+                <option value="code"  th:selected="${sort == 'code'}">Urut: Nomor</option>
+                <option value="title" th:selected="${sort == 'title'}">Urut: Judul</option>
+                <option value="year"  th:selected="${sort == 'year'}">Urut: Tahun terbaru</option>
+            </select>
+            <button type="submit" class="qms-btn">Terapkan</button>
+            <a class="qms-btn" th:href="@{'/blims/qms/docs/' + ${cat}}">Reset</a>
+        </form>
+
+        <!-- tabel: TANPA kolom Halaman; Edisi hanya di detail -->
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
+            <table class="xl-table">
+                <thead>
+                <tr>
+                    <th>No.</th><th>Nomor Dokumen</th><th>Judul Dokumen</th><th>Jenis Dokumen</th>
+                    <th>Tahun</th><th>No. Revisi</th><th>Tanggal Terbit</th><th>Tanggal Berlaku</th>
+                    <th>Status</th><th>File</th><th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r, s : ${rows}">
+                    <td th:text="${(page - 1) * 10 + s.index + 1}">1</td>
+                    <td><a class="qms-link" th:href="@{'/blims/qms/docs/detail/' + ${r.id}}" th:text="${r.code}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/blims/qms/docs/detail/' + ${r.id}}" th:text="${r.title}">-</a></td>
+                    <td th:text="${r.type}">-</td>
+                    <td th:text="${r.year}">-</td>
+                    <td><b th:text="${r.rev}">-</b></td>
+                    <td th:text="${r.issue}">-</td>
+                    <td th:text="${r.effective}">-</td>
+                    <td><span class="qms-badge" th:classappend="${r.status == 'Active'} ? 'ok' : (${r.status == 'Superseded' or r.status == 'Obsolete' or r.status == 'Expired'} ? 'bad' : 'plan')"
+                              th:text="${r.status}">-</span></td>
+                    <td th:text="${r.file}">-</td>
+                    <td>
+                        <span class="qms-acts">
+                            <a class="qms-act" th:if="${r.verId != null}"
+                               th:href="@{'/blims/qms/docs/file/' + ${r.verId}}" target="_blank">Preview</a>
+                            <a class="qms-act" th:if="${r.verId != null}"
+                               th:href="@{'/blims/qms/docs/file/' + ${r.verId}(download=true)}">Download</a>
+                            <a class="qms-act" th:href="@{'/blims/qms/docs/detail/' + ${r.id}}">Detail</a>
+                        </span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- pagination -->
+        <div class="qms-pager" th:if="${pages > 1}">
+            <a th:each="p : ${#numbers.sequence(1, pages)}"
+               th:href="@{'/blims/qms/docs/' + ${cat}(q=${q},year=${fYear},type=${fType},status=${fStatus},rev=${fRev},sort=${sort},page=${p})}"
+               th:text="${p}" th:classappend="${p == page} ? 'on' : ''">1</a>
+        </div>
+
+        <!-- empty state -->
+        <div class="qms-empty" th:if="${#lists.isEmpty(rows)}">
+            <span class="material-icons">folder_open</span>
+            <b>Belum ada dokumen pada kategori ini</b>
+            <p th:if="${canWrite}">Gunakan tombol Upload Dokumen untuk menambahkan dokumen.</p>
+            <p th:unless="${canWrite}">Hubungi QMS Administrator atau Document Controller untuk menambahkan dokumen.</p>
+            <button type="button" class="qms-btn primary" th:if="${canWrite}" onclick="qmsOpenUpload()">
+                <span class="material-icons">upload_file</span> Upload Dokumen
+            </button>
+        </div>
+    </div>
+</main>
+
+<!-- ====== MODAL UPLOAD ====== -->
+<div class="qms-modalbg" id="qmsUpBg" th:if="${canWrite}" onclick="qmsCloseUpload(event)">
+    <div class="qms-modal" role="dialog" aria-modal="true" aria-labelledby="qmsUpTitle">
+        <div class="qms-modalhead">
+            <b id="qmsUpTitle">Upload Dokumen</b>
+            <button type="button" class="qms-x" onclick="qmsCloseUpload()" aria-label="Tutup">
+                <span class="material-icons">close</span></button>
+        </div>
+        <form th:action="@{/blims/qms/docs/upload}" method="post" enctype="multipart/form-data" class="qms-form">
+            <div class="g2">
+                <label>Kategori *
+                    <select name="category" required class="xl-field">
+                        <option th:each="c : ${cats}" th:if="${c[0] != 'all'}" th:value="${c[0]}"
+                                th:text="${c[1]}" th:selected="${c[0] == cat}">-</option>
+                    </select>
+                </label>
+                <label>Jenis Dokumen *
+                    <input name="type" required class="xl-field" placeholder="mis. Surat Keputusan">
+                </label>
+                <label>Nomor Dokumen *
+                    <input name="code" required class="xl-field" placeholder="mis. 556/BP30/2024-810.00">
+                </label>
+                <label>Tahun *
+                    <input name="year" required class="xl-field" placeholder="mis. 2024">
+                </label>
+            </div>
+            <label>Judul Dokumen *
+                <input name="title" required class="xl-field">
+            </label>
+            <div class="g2">
+                <label>Nomor Revisi
+                    <input name="rev" class="xl-field" placeholder="kosongkan bila tidak ada">
+                </label>
+                <label>Edisi (opsional)
+                    <input name="edition" class="xl-field">
+                </label>
+                <label>Tanggal Terbit
+                    <input type="date" name="issueDate" class="xl-field">
+                </label>
+                <label>Tanggal Berlaku
+                    <input type="date" name="effectiveDate" class="xl-field">
+                </label>
+                <label>Status
+                    <select name="status" class="xl-field">
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                                th:selected="${s == 'Draft'}">-</option>
+                    </select>
+                </label>
+                <label>Owner
+                    <input name="owner" class="xl-field" placeholder="mis. Laboratory & Environment Control">
+                </label>
+            </div>
+            <label>Deskripsi
+                <textarea name="description" rows="2" class="xl-field"></textarea>
+            </label>
+            <label>Source URL (opsional)
+                <input name="sourceUrl" class="xl-field" placeholder="mis. tautan Google Drive sumber">
+            </label>
+            <label>Catatan Perubahan
+                <textarea name="notes" rows="2" class="xl-field"></textarea>
+            </label>
+            <label>Berkas * <small>(PDF, DOCX, XLSX — maks 25 MB)</small>
+                <input type="file" name="file" accept=".pdf,.docx,.xlsx" required class="xl-field">
+            </label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary">
+                    <span class="material-icons">save</span> Simpan Dokumen</button>
+                <button type="button" class="qms-btn" onclick="qmsCloseUpload()">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script th:replace="~{blims/qms-layout :: scripts}"></script>
+<script>
+    function qmsOpenUpload() { document.getElementById('qmsUpBg').classList.add('on'); }
+    function qmsCloseUpload(e) {
+        if (e && e.target !== document.getElementById('qmsUpBg')) return;
+        document.getElementById('qmsUpBg').classList.remove('on');
+    }
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { var b = document.getElementById('qmsUpBg'); if (b) b.classList.remove('on'); }
+    });
+</script>
+</body>
+</html>

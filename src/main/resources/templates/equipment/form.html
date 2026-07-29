@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+    <div class="app-container">
+        <nav th:replace="~{layout :: sidebar}"></nav>
+        <main class="main-content">
+            <header th:replace="~{layout :: topbar}"></header>
+            <div class="page-content p-3 p-lg-4">
+                <div th:replace="~{layout :: flash-messages}"></div>
+                <h4 class="mb-3" th:text="${equipment.id == null ? 'Tambah Equipment' : 'Edit Equipment'}"></h4>
+                <div class="card"><div class="card-body">
+                <form th:action="@{${equipment.id == null ? '/equipment/add' : '/equipment/edit/' + equipment.id}}" method="post" th:object="${equipment}">
+                    <div class="row g-3">
+                        <div class="col-md-3"><label class="form-label">Kode *</label><input type="text" class="form-control" th:field="*{equipmentCode}" required></div>
+                        <div class="col-md-5"><label class="form-label">Nama *</label><input type="text" class="form-control" th:field="*{equipmentName}" required></div>
+                        <div class="col-md-2"><label class="form-label">Brand</label><input type="text" class="form-control" th:field="*{brand}"></div>
+                        <div class="col-md-2"><label class="form-label">Model</label><input type="text" class="form-control" th:field="*{model}"></div>
+                        <div class="col-md-3"><label class="form-label">Serial Number</label><input type="text" class="form-control" th:field="*{serialNumber}"></div>
+                        <div class="col-md-3"><label class="form-label">Asset Number</label><input type="text" class="form-control" th:field="*{assetNumber}"></div>
+                        <div class="col-md-3"><label class="form-label">Lokasi</label><input type="text" class="form-control" th:field="*{location}"></div>
+                        <div class="col-md-3">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" th:field="*{status}">
+                                <option value="ACTIVE">Active</option><option value="MAINTENANCE">Maintenance</option>
+                                <option value="CALIBRATION">Calibration</option><option value="RETIRED">Retired</option><option value="DAMAGED">Damaged</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3"><label class="form-label">Tgl Kalibrasi</label><input type="date" class="form-control" th:field="*{calibrationDate}"></div>
+                        <div class="col-md-3"><label class="form-label">Next Kalibrasi</label><input type="date" class="form-control" th:field="*{nextCalibrationDate}"></div>
+                        <div class="col-md-3"><label class="form-label">Sertifikat Kalibrasi</label><input type="text" class="form-control" th:field="*{calibrationCertificate}"></div>
+                    </div>
+                    <hr class="mt-4"><button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Simpan</button>
+                    <a th:href="@{/equipment}" class="btn btn-secondary">Batal</a>
+                </form>
+                </div></div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

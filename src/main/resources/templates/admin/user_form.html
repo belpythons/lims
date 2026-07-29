@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+    <div class="app-container">
+        <nav th:replace="~{layout :: sidebar}"></nav>
+        <main class="main-content">
+            <header th:replace="~{layout :: topbar}"></header>
+            <div class="page-content p-3 p-lg-4">
+                <div th:replace="~{layout :: flash-messages}"></div>
+                <h4 class="mb-3" th:text="${user.id == null ? 'Tambah User' : 'Edit User'}"></h4>
+                <div class="card">
+                    <div class="card-body">
+                        <form th:action="@{${user.id == null ? '/admin/users/add' : '/admin/users/edit/' + user.id}}" method="post" th:object="${user}">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Username *</label>
+                                    <input type="text" class="form-control" th:field="*{username}" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Password *</label>
+                                    <input type="password" class="form-control" th:field="*{password}" th:required="${user.id == null}">
+                                    <small class="text-muted" th:if="${user.id != null}">Kosongkan jika tidak ingin mengganti</small>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Role</label>
+                                    <select name="role" class="form-select">
+                                        <option value="ADMIN">ADMIN</option>
+                                        <option value="ANALYST">ANALYST</option>
+                                        <option value="REVIEWER">REVIEWER</option>
+                                        <option value="MANAGER">MANAGER</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Nama Lengkap *</label>
+                                    <input type="text" class="form-control" th:field="*{fullName}" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Employee ID</label>
+                                    <input type="text" class="form-control" th:field="*{employeeId}">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Departemen</label>
+                                    <input type="text" class="form-control" th:field="*{department}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" class="form-control" th:field="*{email}">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Phone</label>
+                                    <input type="text" class="form-control" th:field="*{phone}">
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-check form-switch mt-4">
+                                        <input class="form-check-input" type="checkbox" th:field="*{enabled}" checked>
+                                        <label class="form-check-label">Aktif</label>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <hr>
+                                    <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Simpan</button>
+                                    <a th:href="@{/admin/users}" class="btn btn-secondary">Batal</a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

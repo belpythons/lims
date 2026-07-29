@@ -1,0 +1,85 @@
+# Build & Deploy
+
+## Alur kerja sehari-hari
+
+```
+git pull                      ← WAJIB, ambil perubahan rekan kerja dulu
+   ↓
+edit kode di src/
+   ↓
+git add + git commit          ← ini menggantikan bikin file .bak
+   ↓
+bash scripts/build.sh         ← compile → menghasilkan build/blims.jar
+   ↓
+bash scripts/deploy.sh        ← pasang ke 8103 + restart + verifikasi
+   ↓
+git push                      ← simpan permanen, rekan kerja bisa ambil
+```
+
+**Yang berubah dari cara lama:** tidak ada lagi langkah "backup jar ke `tpl-backups/`" dan
+tidak ada lagi decompile. Kalau perlu kembali ke versi sebelumnya, pakai `git revert` /
+`git checkout`, bukan menyalin file jar.
+
+## Perintah rinci
+
+### Build
+
+```bash
+cd /home/alfian/blims-live
+bash scripts/build.sh
+```
+
+Yang dilakukan:
+1. Compile seluruh `src/main/java` (167 berkas) dengan `javac`.
+2. Gabungkan hasil compile + `src/main/resources` ke dalam salinan jar dasar.
+3. Hasil: `build/blims.jar`.
+
+Butuh dua hal di luar repo (tidak disimpan di git karena besar & bisa dibuat ulang):
+
+| Kebutuhan | Lokasi default | Keterangan |
+|---|---|---|
+| Jar dependency (100 berkas) | `/home/alfian/blims-deps/lib/` | Pustaka pihak ketiga (Spring, Thymeleaf, POI, …) |
+| Jar dasar | `/home/alfian/blims-deps/pristine.jar` | Kerangka jar Spring Boot yang isinya di-update |
+
+Bisa ditimpa lewat env var `BLIMS_LIB_DIR` dan `BLIMS_PRISTINE_JAR`.
+
+### Deploy
+
+```bash
+bash scripts/deploy.sh
+```
+
+Yang dilakukan:
+1. Salin `build/blims.jar` → `/home/alfian/labcore/laboratory-inventory-1.0.0.jar`
+2. Ambil PID lewat `systemctl show blims-8103.service -p MainPID`
+3. `kill -9 <PID>` — systemd (`Restart=on-failure`) menyalakan ulang otomatis
+4. Tunggu ±32 detik, lalu `curl` untuk memastikan HTTP 200
+
+> **Kenapa `kill -9`, bukan `systemctl restart`?**
+> Akun server tidak punya `sudo`, jadi `systemctl restart` tidak bisa dijalankan.
+> Mematikan paksa prosesnya membuat systemd menghidupkannya kembali — hasilnya sama.
+> **Jangan pernah mengusulkan `sudo`**, tidak akan jalan.
+
+### Kembali ke versi sebelumnya (rollback)
+
+Cara lama: cari file `.bak` yang benar lalu disalin balik (dan berharap ingat mana yang mana).
+
+Cara sekarang:
+
+```bash
+git log --oneline                 # lihat riwayat
+git revert <hash>                 # batalkan satu perubahan
+bash scripts/build.sh && bash scripts/deploy.sh
+```
+
+## Hal yang mudah keliru
+
+1. **Verifikasi jar-nya, bukan cuma halaman web.** Boot Spring Boot butuh ±20–30 detik.
+   Kalau mengecek terlalu cepat, yang terlihat masih versi lama.
+2. **Rekan kerja memakai akun server yang sama.** Dulu mereka menimpa folder kerja lalu
+   build, dan perubahan hilang. Dengan git: **selalu `git pull` sebelum mulai** dan
+   `git push` setelah selesai. Kalau bentrok, git akan memberi tahu — tidak lagi diam-diam
+   tertimpa.
+3. **Port 8103 memuat data client asli.** Data uji diberi awalan `UJI`, dan hapus hanya
+   baris itu. Jangan pernah hapus borongan.
+4. **Instance lain jangan disentuh:** port 8199 (`lims-v2`) dan 8104 (`xlims-test`).

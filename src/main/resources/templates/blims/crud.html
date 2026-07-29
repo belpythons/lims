@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- standard Add/Edit/View/Delete action stack for maintenance screens -->
+<div th:fragment="actions(module, back)" th:remove="tag">
+    <button class="xl-act primary" th:attr="data-module=${module},data-back=${back}"
+            onclick="xlOpenAdd(this.dataset.module, this.dataset.back)">
+        <span class="material-icons">add</span> Add</button>
+    <button class="xl-act" th:attr="data-module=${module},data-back=${back}"
+            onclick="xlOpenEdit(this.dataset.module, this.dataset.back)">
+        <span class="material-icons">edit</span> Edit</button>
+    <button class="xl-act" onclick="xlViewSel()"><span class="material-icons">visibility</span> View</button>
+    <button class="xl-act danger" th:attr="data-back=${back}" onclick="xlDeleteSel(this.dataset.back)">
+        <span class="material-icons">delete</span> Delete</button>
+</div>
+
+<!-- generic add/edit modal + delete form + scripts (include ONCE per page) -->
+<div th:fragment="modal" th:remove="tag">
+    <div class="xl-modal-bg" id="xlCrud">
+        <div class="xl-modal">
+            <div class="mhead"><span id="xlCrudTitle">Add</span>
+                <span class="material-icons" onclick="document.getElementById('xlCrud').classList.remove('show')">close</span></div>
+            <div class="mbody">
+                <form th:action="@{/blims/master/save}" method="post" id="xlCrudForm">
+                    <input type="hidden" name="module" id="cModule">
+                    <input type="hidden" name="id" id="cId" disabled>
+                    <input type="hidden" name="back" id="cBack">
+                    <div class="xl-field"><label>Code</label><input name="code" id="cCode"></div>
+                    <div class="xl-field"><label>Description / Name</label><input name="name" id="cName"></div>
+                    <div class="xl-field"><label id="lC1">Attribute 1</label><input name="c1" id="cC1"></div>
+                    <div class="xl-field"><label id="lC2">Attribute 2</label><input name="c2" id="cC2"></div>
+                    <div class="xl-field"><label id="lC3">Attribute 3</label><input name="c3" id="cC3"></div>
+                    <div class="xl-field"><label>Status</label>
+                        <select name="status"><option>Active</option><option>Inactive</option>
+                            <option>In Service</option><option>Out of Service</option><option>Approved</option></select></div>
+                    <button class="xl-apply" style="margin-top:10px">Save</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <form id="xlDelMasterForm" method="post">
+        <input type="hidden" name="back" id="dBack">
+    </form>
+    <script>
+        const XL_LABELS = {
+            TEST: ['Laboratory', 'Default Instrument', 'Instrument Type'],
+            INSTRUMENT: ['Instrument Type', '-', '-'],
+            SUBSTANCE: ['Sample Type', 'Default Tests (comma separated)', '-'],
+            SUBMITTER: ['-', '-', '-'],
+            TESTSUITE: ['-', '-', '-'],
+            SUPPLIER: ['Supplier Type', '-', '-'],
+            MATERIAL: ['Supplier Name', 'Units', '-'],
+            LOCATION: ['Location Type', '-', '-'],
+            RESOURCE: ['Location', 'Group', '-'],
+            SUBCONTRACTOR: ['Subcontractor Type', '-', '-'],
+            PLATE: ['Blank?', '-', '-'],
+            PRICELIST: ['Display Version', 'Currency', 'Symbol'],
+            COUNTER: ['Value', '-', '-'],
+            STATUSDEF: ['Group', '-', '-'],
+            TESTASSIGN: ['Test Code', 'Test Description', '-'],
+            WORKFLOW: ['Version', 'Category', 'Auto Approve?'],
+            SAMPLETYPE: ['-', '-', '-'], CONTAINER: ['-', '-', '-'], SITE: ['-', '-', '-']
+        };
+        function xlPrepModal(module, back, title) {
+            document.getElementById('cModule').value = module;
+            document.getElementById('cBack').value = back;
+            document.getElementById('xlCrudTitle').textContent = title;
+            const lbl = XL_LABELS[module] || ['Attribute 1', 'Attribute 2', 'Attribute 3'];
+            ['lC1','lC2','lC3'].forEach((id, i) => {
+                document.getElementById(id).textContent = lbl[i];
+                document.getElementById('cC' + (i+1)).closest('.xl-field').style.display = lbl[i]==='-'?'none':'flex';
+            });
+            document.getElementById('xlCrud').classList.add('show');
+        }
+        function xlOpenAdd(module, back) {
+            document.getElementById('xlCrudForm').reset();
+            document.getElementById('cId').disabled = true;
+            xlPrepModal(module, back, 'Add');
+        }
+        function xlOpenEdit(module, back) {
+            const sel = document.querySelector('.xl-table tbody tr.sel');
+            if (!sel) { xlDialog('Edit', 'Select a row first.'); return; }
+            document.getElementById('cId').disabled = false;
+            document.getElementById('cId').value = sel.dataset.id;
+            document.getElementById('cCode').value = sel.dataset.code || '';
+            document.getElementById('cName').value = sel.dataset.name || '';
+            document.getElementById('cC1').value = sel.dataset.c1 || '';
+            document.getElementById('cC2').value = sel.dataset.c2 || '';
+            document.getElementById('cC3').value = sel.dataset.c3 || '';
+            xlPrepModal(module, back, 'Edit');
+        }
+        function xlViewSel() {
+            const sel = document.querySelector('.xl-table tbody tr.sel');
+            if (!sel) { xlDialog('View', 'Select a row first.'); return; }
+            xlDialog('View', [...sel.cells].map(c => c.textContent).join('  |  '));
+        }
+        function xlDeleteSel(back) {
+            const sel = document.querySelector('.xl-table tbody tr.sel');
+            if (!sel) { xlDialog('Delete', 'Select a row first.'); return; }
+            if (!confirm('Delete selected record?')) return;
+            const f = document.getElementById('xlDelMasterForm');
+            document.getElementById('dBack').value = back;
+            f.action = '/blims/master/delete/' + sel.dataset.id;
+            f.submit();
+        }
+    </script>
+</div>
+
+</body>
+</html>

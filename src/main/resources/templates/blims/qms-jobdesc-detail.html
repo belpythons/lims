@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Detail Job Description - QMS')}"></head>
+<body class="blims">
+<style th:replace="~{blims/qms-layout :: styles}"></style>
+<style>
+    .st-draft { background:#eef2f1; color:#5f6d69; }
+    .st-berlaku { background:#e4f1ea; color:#1a7f4b; }
+    .st-ditarik { background:#f7e0de; color:#b3261e; }
+    .st-badge { display:inline-block; padding:1px 9px; border-radius:999px; font-size:.72rem; font-weight:700; }
+    .jd-sec { margin-top:14px; }
+    .jd-sec h4 { margin:0 0 6px; font-size:.9rem; color:#1f5f4f; display:flex; align-items:center; gap:6px; }
+    .jd-list { margin:0; padding-left:2px; list-style:none; }
+    .jd-list li { display:flex; gap:10px; align-items:flex-start; padding:7px 0; border-bottom:1px solid #f1f4f3; }
+    .jd-list li .n { flex:0 0 auto; width:22px; height:22px; border-radius:6px; background:#eef4f1; color:#1f5f4f; font-size:.72rem; font-weight:700; display:inline-flex; align-items:center; justify-content:center; }
+    .jd-list li .tx { flex:1 1 auto; font-size:.86rem; }
+    .jd-list li .ac { flex:0 0 auto; }
+</style>
+<div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/blims/qms/p/job-description}">Job Description</a>
+        <span class="material-icons">chevron_right</span><span th:text="${d.code}">JD</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span>
+    </div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">error</span>
+    </div>
+
+    <div class="qms-card">
+        <div class="qms-listhead">
+            <div>
+                <h3 th:text="${d.name}">Jabatan</h3>
+                <p class="sub" th:text="${d.code} + (${#strings.isEmpty(d.c1)} ? '' : ' · ' + ${d.c1})">-</p>
+            </div>
+            <div class="qms-listact">
+                <span class="st-badge"
+                      th:classappend="${d.status == 'Berlaku'} ? 'st-berlaku' : (${d.status == 'Ditarik'} ? 'st-ditarik' : 'st-draft')"
+                      th:text="${d.status}">-</span>
+                <button type="button" class="qms-btn" th:if="${canWrite}" onclick="show('edBg')" style="margin-left:6px">
+                    <span class="material-icons">edit</span> Ubah</button>
+            </div>
+        </div>
+        <div class="qms-metagrid">
+            <div><span>Melapor Kepada</span><b th:text="${#strings.isEmpty(d.c2)} ? '-' : ${d.c2}">-</b></div>
+            <div><span>Pendidikan Minimal</span><b th:text="${#strings.isEmpty(d.c3)} ? '-' : ${d.c3}">-</b></div>
+            <div><span>Pengalaman Minimal</span><b th:text="${#strings.isEmpty(d.c4)} ? '-' : ${d.c4}">-</b></div>
+            <div><span>Kompetensi Kunci</span><b th:text="${#strings.isEmpty(d.c5)} ? '-' : ${d.c5}">-</b></div>
+            <div><span>Tgl Berlaku</span><b th:text="${#strings.isEmpty(d.c6)} ? '-' : ${d.c6}">-</b></div>
+        </div>
+        <div class="qms-note" th:if="${!#strings.isEmpty(d.description)}">
+            <span class="material-icons">flag</span><span th:text="${d.description}">-</span>
+        </div>
+
+        <div class="qms-actions">
+            <a class="qms-btn primary" th:if="${doc != null}" th:href="@{'/blims/qms/docs/file/' + ${doc.id}}" target="_blank">
+                <span class="material-icons">description</span> Dokumen JD</a>
+            <a class="qms-btn" th:if="${doc != null}" th:href="@{'/blims/qms/docs/file/' + ${doc.id}(download=true)}">
+                <span class="material-icons">download</span> Download</a>
+            <button type="button" class="qms-btn" th:if="${canWrite}" onclick="show('dcBg')">
+                <span class="material-icons">upload_file</span> Unggah Dokumen</button>
+        </div>
+    </div>
+
+    <!-- ====== ISI JOB DESCRIPTION ====== -->
+    <div class="qms-card" style="margin-top:12px">
+        <div class="qms-listhead">
+            <div><h3>Isi Uraian Jabatan</h3><p class="sub" th:text="${itemCount} + ' butir'">-</p></div>
+            <div class="qms-listact" th:if="${canWrite}">
+                <button type="button" class="qms-btn primary" onclick="itAdd()">
+                    <span class="material-icons">add</span> Tambah Butir</button>
+            </div>
+        </div>
+
+        <div class="jd-sec" th:each="entry : ${grouped}">
+            <h4><span class="material-icons" style="font-size:1rem">chevron_right</span><span th:text="${entry.key}">Bagian</span></h4>
+            <ul class="jd-list" th:if="${!#lists.isEmpty(entry.value)}">
+                <li th:each="it,st : ${entry.value}">
+                    <span class="n" th:text="${st.count}">1</span>
+                    <span class="tx" th:text="${it.name}">uraian</span>
+                    <span class="ac" th:if="${canWrite}">
+                        <span class="qms-acts">
+                            <button type="button" class="qms-act"
+                                    th:attr="data-id=${it.id},data-jenis=${it.c1},data-uraian=${it.name}"
+                                    onclick="itEdit(this)">Edit</button>
+                            <form th:action="@{'/blims/qms/jobdesc/' + ${d.id} + '/item/' + ${it.id} + '/delete'}"
+                                  method="post" style="display:inline" onsubmit="return confirm('Hapus butir ini?');">
+                                <button type="submit" class="qms-act">Hapus</button>
+                            </form>
+                        </span>
+                    </span>
+                </li>
+            </ul>
+            <p th:if="${#lists.isEmpty(entry.value)}" style="color:#9aa8a4;font-size:.82rem;margin:2px 0 6px">Belum ada butir.</p>
+        </div>
+    </div>
+
+    <!-- ====== RIWAYAT DOKUMEN ====== -->
+    <div class="qms-card" style="margin-top:12px" th:if="${!#lists.isEmpty(docs)}">
+        <h3>Riwayat Dokumen</h3>
+        <p class="sub">Versi lama tidak dihapus.</p>
+        <div class="xl-tablewrap" style="max-height:none">
+            <table class="xl-table">
+                <thead><tr><th>Rev</th><th>Berkas</th><th>Tanggal</th><th>Oleh</th><th>Waktu</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                <tr th:each="v : ${docs}">
+                    <td th:text="${v.code}">-</td>
+                    <td th:text="${v.name}">-</td>
+                    <td th:text="${v.c2}">-</td>
+                    <td th:text="${v.c4}">-</td>
+                    <td th:text="${v.c5}">-</td>
+                    <td><span class="qms-badge" th:classappend="${v.c6 == 'Y'} ? 'ok' : 'bad'"
+                              th:text="${v.c6 == 'Y'} ? 'Current' : ${v.status}">-</span></td>
+                    <td><span class="qms-acts">
+                        <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${v.id}}" target="_blank">Preview</a>
+                        <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${v.id}(download=true)}">Download</a>
+                    </span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ====== LOG ====== -->
+    <div class="qms-card" style="margin-top:12px" th:if="${!#lists.isEmpty(logs)}">
+        <h3>Audit Log</h3>
+        <div class="xl-tablewrap" style="max-height:none">
+            <table class="xl-table">
+                <thead><tr><th>Aksi</th><th>Oleh</th><th>Waktu</th><th>Keterangan</th></tr></thead>
+                <tbody>
+                <tr th:each="l : ${logs}">
+                    <td th:text="${l.name}">-</td><td th:text="${l.c1}">-</td>
+                    <td th:text="${l.c2}">-</td><td th:text="${l.description}">-</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<!-- ====== MODAL UBAH JABATAN ====== -->
+<div class="qms-modalbg" id="edBg" th:if="${canWrite}" onclick="hide('edBg',event)">
+    <div class="qms-modal" role="dialog" aria-modal="true">
+        <div class="qms-modalhead">
+            <b>Ubah Job Description</b>
+            <button type="button" class="qms-x" onclick="hide('edBg')" aria-label="Tutup"><span class="material-icons">close</span></button>
+        </div>
+        <form th:action="@{/blims/qms/jobdesc/save}" method="post" class="qms-form">
+            <input type="hidden" name="id" th:value="${d.id}">
+            <label>Posisi / Jabatan * <input name="name" required class="xl-field" th:value="${d.name}"></label>
+            <div class="g2">
+                <label>No. Dokumen <input name="code" class="xl-field" th:value="${d.code}"></label>
+                <label>Departemen / Seksi <input name="dept" class="xl-field" th:value="${d.c1}"></label>
+                <label>Melapor Kepada <input name="reportsTo" class="xl-field" th:value="${d.c2}"></label>
+                <label>Status
+                    <select name="status" class="xl-field">
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == d.status}">-</option>
+                    </select>
+                </label>
+                <label>Pendidikan Minimal <input name="edu" class="xl-field" th:value="${d.c3}"></label>
+                <label>Pengalaman Minimal <input name="exp" class="xl-field" th:value="${d.c4}"></label>
+                <label>Kompetensi Kunci <input name="keyComp" class="xl-field" th:value="${d.c5}"></label>
+                <label>Tgl Berlaku <input type="date" name="eff" class="xl-field" th:value="${d.c6}"></label>
+            </div>
+            <label>Tujuan Jabatan <textarea name="purpose" rows="2" class="xl-field" th:text="${d.description}"></textarea></label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary"><span class="material-icons">save</span> Simpan</button>
+                <button type="button" class="qms-btn" onclick="hide('edBg')">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ====== MODAL BUTIR ====== -->
+<div class="qms-modalbg" id="itBg" th:if="${canWrite}" onclick="hide('itBg',event)">
+    <div class="qms-modal" role="dialog" aria-modal="true">
+        <div class="qms-modalhead">
+            <b id="itTitle">Tambah Butir</b>
+            <button type="button" class="qms-x" onclick="hide('itBg')" aria-label="Tutup"><span class="material-icons">close</span></button>
+        </div>
+        <form th:action="@{'/blims/qms/jobdesc/' + ${d.id} + '/item'}" method="post" class="qms-form" id="itForm">
+            <input type="hidden" name="itemId" id="itId">
+            <label>Bagian
+                <select name="jenis" id="itJenis" class="xl-field">
+                    <option th:each="j : ${jenisList}" th:value="${j}" th:text="${j}">-</option>
+                </select>
+            </label>
+            <label>Uraian * <textarea name="uraian" id="itUraian" required rows="3" class="xl-field"></textarea></label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary"><span class="material-icons">save</span> Simpan</button>
+                <button type="button" class="qms-btn" onclick="hide('itBg')">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ====== MODAL UNGGAH DOKUMEN ====== -->
+<div class="qms-modalbg" id="dcBg" th:if="${canWrite}" onclick="hide('dcBg',event)">
+    <div class="qms-modal" role="dialog" aria-modal="true">
+        <div class="qms-modalhead">
+            <b>Unggah Dokumen JD</b>
+            <button type="button" class="qms-x" onclick="hide('dcBg')" aria-label="Tutup"><span class="material-icons">close</span></button>
+        </div>
+        <form th:action="@{'/blims/qms/jobdesc/' + ${d.id} + '/doc'}" method="post" enctype="multipart/form-data" class="qms-form">
+            <div class="qms-note"><span class="material-icons">info</span>
+                <span>Dokumen JD yang telah disahkan. Versi sebelumnya tetap tersimpan.</span></div>
+            <label>Tanggal Dokumen <input type="date" name="docDate" class="xl-field"></label>
+            <label>Berkas * <small>(PDF, DOCX, XLSX — maks 25 MB)</small>
+                <input type="file" name="file" accept=".pdf,.docx,.xlsx" required class="xl-field"></label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary"><span class="material-icons">upload_file</span> Unggah</button>
+                <button type="button" class="qms-btn" onclick="hide('dcBg')">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script th:replace="~{blims/qms-layout :: scripts}"></script>
+<script>
+    function show(id){ var b=document.getElementById(id); if(b) b.classList.add('on'); }
+    function hide(id,e){ var b=document.getElementById(id); if(!b) return; if(e && e.target!==b) return; b.classList.remove('on'); }
+    function itAdd(){
+        document.getElementById('itTitle').textContent='Tambah Butir';
+        document.getElementById('itForm').reset(); document.getElementById('itId').value=''; show('itBg');
+    }
+    function itEdit(btn){
+        var g=function(k){return btn.getAttribute('data-'+k)||'';};
+        document.getElementById('itTitle').textContent='Ubah Butir';
+        document.getElementById('itId').value=g('id');
+        document.getElementById('itJenis').value=g('jenis');
+        document.getElementById('itUraian').value=g('uraian');
+        show('itBg');
+    }
+    document.addEventListener('keydown', function(e){
+        if(e.key==='Escape'){ ['edBg','itBg','dcBg'].forEach(function(id){ var b=document.getElementById(id); if(b) b.classList.remove('on'); }); }
+    });
+</script>
+</body>
+</html>

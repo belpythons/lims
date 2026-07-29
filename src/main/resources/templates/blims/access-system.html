@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Change System')}"></head>
+<body class="blims">
+<style th:replace="~{blims/layout :: styles}"></style>
+<div th:replace="~{blims/layout :: shell(${active})}"></div>
+<main class="ld-main">
+        <div class="xl-title">Change System</div>
+
+        <div class="xl-body">
+            <div class="xl-box" style="max-width:460px;flex:1">
+                <p style="font-family:Arial;font-size:13px;color:#555;margin-top:0">
+                    Switch the active site / system context. Screens filter their data to the selected site.</p>
+                <div class="xl-field"><label>Site</label>
+                    <select id="siteSel">
+                        <option th:each="s : ${sites}" th:text="${s.name}" th:selected="${s.name=='Lakeville'}"></option>
+                    </select></div>
+                <button class="xl-apply" style="margin-top:12px"
+                        onclick="xlDialog('Change System','Active system changed to ' + document.getElementById('siteSel').value + '.')">
+                    <span class="material-icons" style="font-size:16px">sync_alt</span> Change System</button>
+            </div>
+        </div>
+    </main>
+<div th:replace="~{blims/layout :: flash}"></div>
+<script th:replace="~{blims/layout :: scripts}"></script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+    <div class="app-container">
+        <nav th:replace="~{layout :: sidebar}"></nav>
+        <main class="main-content">
+            <header th:replace="~{layout :: topbar}"></header>
+            <div class="page-content p-3 p-lg-4">
+                <div th:replace="~{layout :: flash-messages}"></div>
+
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h4 class="mb-1">
+                            <i class="bi" th:classappend="${module.icon()}"></i>
+                            <span th:text="${rec.id == null ? 'Sample Baru — ' + module.label() : 'Edit Sample — ' + module.label()}">Form</span>
+                        </h4>
+                        <small class="text-muted" th:if="${rec.sampleCode}">
+                            Sample Code: <code th:text="${rec.sampleCode}"></code>
+                            · Status: <span class="badge" th:classappend="${rec.statusBadgeClass}" th:text="${rec.status}">DRAFT</span>
+                        </small>
+                        <small class="text-muted" th:unless="${rec.sampleCode}">
+                            Sample Code akan auto-generate saat disimpan.
+                        </small>
+                    </div>
+                    <a th:href="@{'/lab/module/' + ${module.slug()}}" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Kembali ke daftar
+                    </a>
+                </div>
+
+                <form th:action="@{${rec.id == null ? '/lab/module/' + module.slug() + '/add' : '/lab/module/' + module.slug() + '/edit/' + rec.id}}"
+                      method="post" th:object="${rec}">
+                    <input type="hidden" th:field="*{id}">
+                    <input type="hidden" th:field="*{moduleSlug}">
+
+                    <!-- Section 1: Sample Identification (ISO 17025 §7.4) -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-light py-2">
+                            <strong><i class="bi bi-1-circle text-primary"></i> Sample Identification</strong>
+                            <span class="text-muted small ms-2">ISO/IEC 17025 §7.4 — Sample handling</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <label class="form-label">Sample Code</label>
+                                    <input type="text" class="form-control" th:field="*{sampleCode}"
+                                           placeholder="Auto-generate jika kosong">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Shift Date *</label>
+                                    <input type="date" class="form-control" th:field="*{shiftDate}" required>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Shift</label>
+                                    <select class="form-select" th:field="*{shift}">
+                                        <option value="">--</option>
+                                        <option th:each="s : ${shifts}" th:value="${s}" th:text="${s}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Sample Source / Sampling Point</label>
+                                    <input type="text" class="form-control" th:field="*{sampleSource}"
+                                           placeholder="e.g. Demin Plant 5, Tag PT-101, Loading Arm #3">
+                                </div>
+
+                                <div class="col-md-3" th:if="${module.hasPlant()}">
+                                    <label class="form-label">Plant</label>
+                                    <input type="text" class="form-control" th:field="*{plant}" placeholder="Train A / Utility">
+                                </div>
+                                <div class="col-md-3" th:if="${module.hasTrain()}">
+                                    <label class="form-label">Train</label>
+                                    <select class="form-select" th:field="*{train}">
+                                        <option value="">--</option>
+                                        <option th:each="t : ${trains}" th:value="${t}" th:text="${t}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3" th:if="${module.hasSubUnit()}">
+                                    <label class="form-label">Sub Unit / Equipment Tag</label>
+                                    <input type="text" class="form-control" th:field="*{subUnit}">
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label">Sampled At</label>
+                                    <input type="datetime-local" class="form-control" th:field="*{sampledAt}">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Sampled By</label>
+                                    <input type="text" class="form-control" th:field="*{sampledBy}" placeholder="Nama/Badge sampler">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Received at Lab</label>
+                                    <input type="datetime-local" class="form-control" th:field="*{receivedAt}">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Test Method (ISO 17025 §7.2) -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-light py-2">
+                            <strong><i class="bi bi-2-circle text-primary"></i> Test Method</strong>
+                            <span class="text-muted small ms-2">ISO/IEC 17025 §7.2 — Selection &amp; validation of methods</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Test Method</label>
+                                    <select class="form-select" th:field="*{testMethod}" id="testMethodSelect">
+                                        <option value="">-- Pilih metode --</option>
+                                        <option th:each="m : ${methods}" th:value="${m.code()}"
+                                                th:text="${m.code() + ' — ' + m.name()}"
+                                                th:attr="data-ref=${m.reference()}, data-unit=${m.defaultUnit()}"></option>
+                                    </select>
+                                    <div class="form-text">Dari registry standar (ASTM/ISO/SNI/EPA/GIIGNL).</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Method Reference (auto-fill)</label>
+                                    <input type="text" class="form-control" th:field="*{methodReference}" id="methodRefInput"
+                                           placeholder="Auto-fill dari metode yang dipilih">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Parameter / Analyzed Item *</label>
+                                    <input type="text" class="form-control" th:field="*{parameterName}" required
+                                           th:placeholder="${module.parameterLabel()}">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Result (ISO 17025 §7.8) -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-light py-2">
+                            <strong><i class="bi bi-3-circle text-primary"></i> Result &amp; Spec Compliance</strong>
+                            <span class="text-muted small ms-2">ISO/IEC 17025 §7.8 — Reporting of results</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <label class="form-label">Spec Min</label>
+                                    <input type="number" step="any" class="form-control" th:field="*{valueMin}">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Spec Max</label>
+                                    <input type="number" step="any" class="form-control" th:field="*{valueMax}">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Result (Value Actual)</label>
+                                    <input type="number" step="any" class="form-control" th:field="*{valueActual}">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Value Unit</label>
+                                    <select class="form-select" th:field="*{valueUnit}" id="valueUnitSelect">
+                                        <option value="">--</option>
+                                        <option th:each="vu : ${valueUnits}" th:value="${vu}" th:text="${vu}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Measurement Uncertainty (±)</label>
+                                    <input type="number" step="any" class="form-control" th:field="*{measurementUncertainty}">
+                                    <div class="form-text">Per ISO/IEC 17025 §7.6.</div>
+                                </div>
+                                <div class="col-md-9">
+                                    <label class="form-label">Notes / Observations</label>
+                                    <textarea class="form-control" th:field="*{notes}" rows="2"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 4: Personnel / Workflow (ISO 17025 §6.2) -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-light py-2">
+                            <strong><i class="bi bi-4-circle text-primary"></i> Personnel &amp; Workflow</strong>
+                            <span class="text-muted small ms-2">ISO/IEC 17025 §6.2 — Personnel competence &amp; audit trail</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Analyst</label>
+                                    <input type="text" class="form-control" th:field="*{analyst}" placeholder="Nama/Badge analis">
+                                    <div class="form-text">Saat field ini diisi, status otomatis ANALYZED &amp; analyzedAt tercatat.</div>
+                                </div>
+                                <div class="col-md-4" th:if="${rec.id != null}">
+                                    <label class="form-label">Analyzed At</label>
+                                    <input type="text" class="form-control" readonly
+                                           th:value="${rec.analyzedAt != null ? #temporals.format(rec.analyzedAt, 'dd MMM yyyy HH:mm') : '-'}">
+                                </div>
+                                <div class="col-md-4" th:if="${rec.id != null and rec.reviewer != null}">
+                                    <label class="form-label">Reviewer</label>
+                                    <input type="text" class="form-control" readonly th:value="${rec.reviewer}">
+                                </div>
+                                <div class="col-md-4" th:if="${rec.id != null and rec.approvedBy != null}">
+                                    <label class="form-label">Approved By</label>
+                                    <input type="text" class="form-control" readonly th:value="${rec.approvedBy}">
+                                </div>
+                                <div class="col-md-4" th:if="${rec.id != null and rec.approvedAt != null}">
+                                    <label class="form-label">Approved At</label>
+                                    <input type="text" class="form-control" readonly
+                                           th:value="${#temporals.format(rec.approvedAt, 'dd MMM yyyy HH:mm')}">
+                                </div>
+                                <div class="col-12" th:if="${rec.id != null and rec.rejectionReason != null}">
+                                    <div class="alert alert-warning mb-0">
+                                        <strong>Rejection Reason:</strong> <span th:text="${rec.rejectionReason}"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Save (DRAFT)
+                        </button>
+                        <button type="submit" name="action" value="submit" class="btn btn-info"
+                                th:if="${rec.status == null or rec.status.name() == 'DRAFT' or rec.status.name() == 'ANALYZED'}">
+                            <i class="bi bi-send"></i> Save &amp; Submit for Review
+                        </button>
+                        <a th:if="${rec.id != null and (rec.status.name() == 'APPROVED' or rec.status.name() == 'REPORTED')}"
+                           th:href="@{'/lab/module/' + ${module.slug()} + '/coa/' + ${rec.id}}"
+                           class="btn btn-outline-dark" target="_blank">
+                            <i class="bi bi-file-earmark-text"></i> Print Certificate of Analysis
+                        </a>
+                        <a th:href="@{'/lab/module/' + ${module.slug()}}" class="btn btn-outline-secondary">Batal</a>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Auto-fill methodReference + value unit when test method selected
+        (function() {
+            var sel = document.getElementById('testMethodSelect');
+            if (!sel) return;
+            sel.addEventListener('change', function() {
+                var opt = sel.options[sel.selectedIndex];
+                if (!opt) return;
+                var ref = opt.getAttribute('data-ref');
+                var unit = opt.getAttribute('data-unit');
+                var refInput = document.getElementById('methodRefInput');
+                var unitSel = document.getElementById('valueUnitSelect');
+                if (ref && refInput && !refInput.value) refInput.value = ref;
+                if (unit && unit !== '-' && unitSel) {
+                    var found = false;
+                    for (var i = 0; i < unitSel.options.length; i++) {
+                        if (unitSel.options[i].value === unit) { unitSel.selectedIndex = i; found = true; break; }
+                    }
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

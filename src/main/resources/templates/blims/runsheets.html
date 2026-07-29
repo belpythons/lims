@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Sample Runsheet')}"></head>
+<body class="blims">
+<style th:replace="~{blims/layout :: styles}"></style>
+<div th:replace="~{blims/layout :: shell(${active})}"></div>
+<main class="ld-main">
+        <div class="xl-title">Sample Runsheet</div>
+
+        <div class="xl-body">
+            <form class="xl-filter" method="get" th:action="@{/blims/runsheets}">
+                <h3>Filter Results</h3>
+                <label>Runsheet Type</label>
+                <select><option>*</option><option>Manual</option><option>Template</option></select>
+                <label>Created Date &gt;=</label><input type="date">
+                <label>Assigned Analyst</label>
+                <select><option>*</option>
+                    <option th:each="a : ${analysts}" th:text="${a.code}"></option>
+                </select>
+                <div class="spacer"></div>
+                <button type="button" class="xl-reset" onclick="location.reload()">
+                    <span class="material-icons" style="font-size:16px">replay</span> Reset Filters</button>
+                <button class="xl-apply"><span class="material-icons" style="font-size:16px">filter_alt</span> Apply Filters</button>
+            </form>
+
+            <div class="xl-grid">
+                <div style="display:flex;justify-content:flex-end;gap:10px;margin-bottom:8px">
+                    <button class="xl-act primary2" style="width:auto" onclick="document.getElementById('newRun').classList.add('show')">
+                        <span class="material-icons">add</span> Build Run from Template</button>
+                    <button class="xl-act primary2" style="width:auto" onclick="document.getElementById('newRun').classList.add('show')">
+                        <span class="material-icons">add</span> Create New Run</button>
+                </div>
+                <div class="xl-tablewrap" style="max-height:420px">
+                    <table class="xl-table">
+                        <thead><tr>
+                            <th>RunCode <span class="sort">⇅</span></th><th>Analyst <span class="sort">⇅</span></th>
+                            <th>Instrument</th><th>TestCode</th><th>Date Created <span class="sort">⇅</span></th>
+                            <th>Runsheet Type</th><th>Status <span class="sort">⇅</span></th>
+                        </tr></thead>
+                        <tbody>
+                        <tr th:each="r : ${runs}" onclick="xlSelectRow(this)" th:attr="data-id=${r.id}">
+                            <td th:text="${r.runCode}"></td><td th:text="${r.analyst}"></td>
+                            <td th:text="${r.instrument}"></td><td th:text="${r.testCode}"></td>
+                            <td th:text="${r.dateCreated}"></td><td th:text="${r.runsheetType}"></td>
+                            <td th:text="${r.status}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div style="border:1px solid #333;min-height:90px;margin-top:14px"></div>
+            </div>
+
+            <div class="xl-actions">
+                <a class="xl-act primary" th:href="@{/blims/result-entry}">
+                    <span class="material-icons">table_view</span> Enter Results</a>
+                <button class="xl-act" onclick="document.getElementById('newRun').classList.add('show')">
+                    <span class="material-icons">person</span> Manual Run Build/Edit</button>
+                <a class="xl-act disabled"><span class="material-icons">edit</span> Edit Run</a>
+                <button class="xl-act danger" onclick="xlDeleteRun()">
+                    <span class="material-icons">delete</span> Delete Runsheet</button>
+                <label class="xl-check"><input type="checkbox" checked> Unlink Unknown Tests</label>
+                <label class="xl-check"><input type="checkbox"> Unlink QC Tests</label>
+                <a class="xl-act plain" href="#" onclick="xlDialog('Maintain Standards','QC standards and reference materials linked to runsheets are maintained here.');return false;">
+                    <span class="material-icons">military_tech</span> Maintain Standards</a>
+                <a class="xl-act plain" href="#" onclick="xlDialog('Attachments','No files attached to the selected runsheet.');return false;">
+                    <span class="material-icons">folder_open</span> Attachments</a>
+                <a class="xl-act plain" href="#" onclick="xlDialog('Notes','No notes on the selected runsheet.');return false;">
+                    <span class="material-icons">description</span> Notes</a>
+                <form id="xlDelForm" method="post"></form>
+                <script>
+                    function xlDeleteRun() {
+                        const sel = document.querySelector('.xl-table tbody tr.sel');
+                        if (!sel) { xlDialog('Delete Runsheet', 'Select a runsheet row first.'); return; }
+                        const f = document.getElementById('xlDelForm');
+                        f.action = '/blims/runsheets/delete/' + sel.dataset.id;
+                        f.submit();
+                    }
+                </script>
+            </div>
+        </div>
+
+        <!-- new run modal -->
+        <div class="xl-modal-bg" id="newRun">
+            <div class="xl-modal">
+                <div class="mhead">Create New Run
+                    <span class="material-icons" onclick="document.getElementById('newRun').classList.remove('show')">close</span></div>
+                <div class="mbody">
+                    <form th:action="@{/blims/runsheets/create}" method="post">
+                        <div class="xl-field"><label>Assigned Analyst</label>
+                            <select name="analyst"><option value="">(me)</option>
+                                <option th:each="a : ${analysts}" th:value="${a.code}" th:text="${a.code + ' — ' + a.name}"></option>
+                            </select></div>
+                        <div class="xl-field"><label>Instrument</label>
+                            <select name="instrument"><option value=""></option>
+                                <option th:each="i : ${instruments}" th:value="${i.code}" th:text="${i.code}"></option>
+                            </select></div>
+                        <div class="xl-field"><label>Test Code</label>
+                            <select name="testCode"><option value=""></option>
+                                <option th:each="t : ${tests}" th:value="${t.code}" th:text="${t.code}"></option>
+                            </select></div>
+                        <div class="xl-field"><label>Runsheet Type</label>
+                            <select name="runsheetType"><option>Manual</option><option>Template</option></select></div>
+                        <button class="xl-apply" style="margin-top:10px">Create Run</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+<div th:replace="~{blims/layout :: flash}"></div>
+<script th:replace="~{blims/layout :: scripts}"></script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<div class="app-container">
+    <nav th:replace="~{layout :: sidebar}"></nav>
+    <main class="main-content">
+        <header th:replace="~{layout :: topbar}"></header>
+        <div class="page-content p-3 p-lg-4">
+            <div th:replace="~{layout :: flash-messages}"></div>
+            <nav aria-label="breadcrumb"><ol class="breadcrumb mb-2">
+                <li class="breadcrumb-item"><a th:href="@{/admin/cms}">CMS</a></li>
+                <li class="breadcrumb-item active">News Landing Page</li></ol></nav>
+
+            <div class="row g-3">
+                <div class="col-lg-5">
+                    <div class="card"><div class="card-header fw-bold">Tambah / Edit Berita</div><div class="card-body">
+                        <form th:action="@{/admin/cms/news/save}" method="post">
+                            <input type="hidden" name="id" id="newsId">
+                            <div class="mb-2"><label class="form-label">Judul</label><input name="title" id="newsTitle" class="form-control" required></div>
+                            <div class="mb-2"><label class="form-label">Kategori</label><input name="category" id="newsCategory" class="form-control" placeholder="Akreditasi / Sistem / dll"></div>
+                            <div class="mb-2"><label class="form-label">Ringkasan</label><textarea name="summary" id="newsSummary" class="form-control" rows="2"></textarea></div>
+                            <div class="mb-2"><label class="form-label">Isi</label><textarea name="body" id="newsBody" class="form-control" rows="3"></textarea></div>
+                            <div class="mb-2"><label class="form-label">URL Gambar</label><input name="imageUrl" id="newsImage" class="form-control" placeholder="https://..."></div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-6"><label class="form-label">Urutan</label><input name="sortOrder" id="newsSort" type="number" value="0" class="form-control"></div>
+                                <div class="col-6 d-flex align-items-end"><div class="form-check"><input class="form-check-input" type="checkbox" name="active" id="newsActive" value="true" checked><label class="form-check-label" for="newsActive">Tampilkan</label></div></div>
+                            </div>
+                            <button class="btn btn-primary w-100"><i class="bi bi-save"></i> Simpan</button>
+                            <button type="button" class="btn btn-link w-100" onclick="resetNews()">Reset form</button>
+                        </form>
+                    </div></div>
+                </div>
+                <div class="col-lg-7">
+                    <div class="row g-2">
+                        <div class="col-12" th:each="n : ${items}">
+                            <div class="card">
+                                <div class="row g-0">
+                                    <div class="col-4" th:if="${n.imageUrl}">
+                                        <img th:src="${n.imageUrl}" class="img-fluid rounded-start" style="height:100%;object-fit:cover" alt="">
+                                    </div>
+                                    <div th:classappend="${n.imageUrl} ? 'col-8' : 'col-12'">
+                                        <div class="card-body py-2">
+                                            <div class="d-flex justify-content-between">
+                                                <span class="badge bg-info" th:text="${n.category}">cat</span>
+                                                <span class="badge" th:classappend="${n.active}?'bg-success':'bg-secondary'" th:text="${n.active}?'Tampil':'Hidden'"></span>
+                                            </div>
+                                            <h6 class="mb-1 mt-1" th:text="${n.title}"></h6>
+                                            <p class="small text-muted mb-1" th:text="${n.summary}"></p>
+                                            <div class="d-flex gap-1">
+                                                <button class="btn btn-sm btn-outline-primary" type="button"
+                                                        th:attr="data-id=${n.id},data-title=${n.title},data-category=${n.category},data-summary=${n.summary},data-body=${n.body},data-image=${n.imageUrl},data-sort=${n.sortOrder},data-active=${n.active}"
+                                                        onclick="fillNews(this)"><i class="bi bi-pencil"></i></button>
+                                                <form th:action="@{/admin/cms/news/{id}/delete(id=${n.id})}" method="post" onsubmit="return confirm('Hapus berita?')">
+                                                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<script th:inline="none">
+function fillNews(btn){
+    document.getElementById('newsId').value = btn.dataset.id || '';
+    document.getElementById('newsTitle').value = btn.dataset.title || '';
+    document.getElementById('newsCategory').value = btn.dataset.category || '';
+    document.getElementById('newsSummary').value = btn.dataset.summary || '';
+    document.getElementById('newsBody').value = btn.dataset.body || '';
+    document.getElementById('newsImage').value = btn.dataset.image || '';
+    document.getElementById('newsSort').value = btn.dataset.sort || '0';
+    document.getElementById('newsActive').checked = (btn.dataset.active === 'true');
+    window.scrollTo(0,0);
+}
+function resetNews(){
+    ['newsId','newsTitle','newsCategory','newsSummary','newsBody','newsImage'].forEach(function(i){document.getElementById(i).value='';});
+    document.getElementById('newsSort').value='0';
+    document.getElementById('newsActive').checked=true;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Sample Result Entry')}"></head>
+<body class="blims">
+<style th:replace="~{blims/layout :: styles}"></style>
+<div th:replace="~{blims/layout :: shell(${active})}"></div>
+<main class="ld-main">
+        <div class="xl-title">Sample Result Entry</div>
+
+        <div class="xl-tabs">
+            <a class="xl-tab" th:classappend="${tab=='by-sample'}?'active'" th:href="@{/blims/result-entry}">By Sample</a>
+            <a class="xl-tab" th:classappend="${tab=='by-test'}?'active'" th:href="@{/blims/result-entry(tab='by-test')}">By Test</a>
+            <a class="xl-tab" th:classappend="${tab=='multi'}?'active'" th:href="@{/blims/result-entry(tab='multi')}">Multi Sample</a>
+            <a class="xl-tab" th:classappend="${tab=='import'}?'active'" th:href="@{/blims/result-entry(tab='import')}">Result Import</a>
+        </div>
+
+        <div class="xl-body" th:if="${tab=='by-sample'}">
+            <form class="xl-filter" method="get" th:action="@{/blims/result-entry}">
+                <h3>Filter Results</h3>
+                <label>Sample Code</label><input name="sampleCode" th:value="${fSampleCode}">
+                <label>Registered From</label><input type="date" name="from" th:value="${fFrom}">
+                <label>To</label><input type="date" name="to" th:value="${fTo}">
+                <label>Substance</label>
+                <select name="substance"><option value="*">*</option>
+                    <option th:each="s : ${substances}" th:value="${s.code}" th:text="${s.code}"
+                            th:selected="${s.code==fSubstance}"></option>
+                </select>
+                <label>Source</label><select><option>*</option></select>
+                <label>Lot Number</label><input name="lotNumber" th:value="${fLotNumber}" placeholder="*">
+                <label>Site</label>
+                <select><option th:each="s : ${sites}" th:text="${s.name}" th:selected="${s.name=='Lakeville'}"></option></select>
+                <div class="spacer"></div>
+                <button type="button" class="xl-reset" onclick="location.href=this.form.action">
+                    <span class="material-icons" style="font-size:16px">replay</span> Reset Filters</button>
+                <button class="xl-apply"><span class="material-icons" style="font-size:16px">filter_alt</span> Apply Filters</button>
+            </form>
+
+            <div class="xl-grid">
+                <div class="xl-tablewrap" style="max-height:300px">
+                    <table class="xl-table">
+                        <thead><tr>
+                            <th>Sample <span class="sort">⇅</span></th><th>RLS Code</th><th>Substance</th>
+                            <th>Description</th><th>Submitter</th><th>Prep Date <span class="sort">⇅</span></th>
+                            <th>Source <span class="sort">⇅</span></th><th>Sample Size</th><th>Container</th>
+                            <th>Location <span class="sort">⇅</span></th><th>Analyst</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr th:each="s : ${samples}" th:classappend="${s.id==selectedId}?'sel'"
+                            th:attr="data-id=${s.id},data-sub=${s.substanceCode},data-code=${s.sampleCode}"
+                            onclick="location.href='/blims/result-entry?selected='+this.dataset.id">
+                            <td th:text="${s.sampleCode}"></td><td th:text="${s.batchCode}"></td>
+                            <td th:text="${s.substanceCode}"></td><td th:text="${s.description}"></td>
+                            <td th:text="${s.submitterCode}"></td><td th:text="${s.preparedAt != null ? #temporals.format(s.preparedAt,'MM/dd/yyyy') : ''}"></td>
+                            <td th:text="${s.source}"></td><td th:text="${s.sampleSize + ' ' + s.sizeUnit}"></td>
+                            <td th:text="${s.containerType}"></td><td th:text="${s.location}"></td>
+                            <td><span th:if="${!#strings.isEmpty(s.analyst)}" style="background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11.5px;white-space:nowrap" th:text="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">—</span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="xl-panel-title">Associated Tests</div>
+                <div class="xl-tablewrap" style="max-height:260px">
+                    <table class="xl-table xl-re">
+                        <thead><tr>
+                            <th>Order</th><th>Test code</th><th>Test Description</th><th>Test Status</th>
+                            <th>Instrument</th><th>In Service</th><th>Validation Required</th>
+                            <th>Result</th><th>Value (Initial / Resampling) &amp; Remark</th>
+                            <th>Raw Data (audit)</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr th:each="t : ${associatedTests}">
+                            <td th:text="${t.orderNo}"></td><td th:text="${t.testCode}"></td>
+                            <td th:text="${t.description}"></td><td th:text="${t.status}"></td>
+                            <td th:text="${t.instrument}"></td>
+                            <td th:text="${t.inService ? 'Yes' : 'No'}"></td>
+                            <td th:text="${t.validationRequired ? 'Required' : 'Not Required'}"></td>
+                            <td style="font-weight:600"
+                                th:with="u=${(unitByTest != null and unitByTest.containsKey(t.testCode)) ? unitByTest.get(t.testCode) : t.resultUnits}"
+                                th:text="${#strings.isEmpty(t.result) ? '—' : ((#strings.contains(t.result,' ') or #strings.isEmpty(u)) ? t.result : (t.result + ' ' + u))}"></td>
+                            <td>
+                                <form th:action="@{'/blims/result-entry/save/' + ${t.id}}" method="post"
+                                      style="display:flex;gap:5px;margin:0;align-items:center;flex-wrap:wrap">
+                                    <input type="hidden" name="selected" th:value="${selectedId}">
+                                    <input name="initialValue" th:value="${t.resultInitial}" title="Initial value" placeholder="initial value" class="re-in"
+                                           th:readonly="${!#strings.isEmpty(t.resultInitial)}"
+                                           th:classappend="${!#strings.isEmpty(t.resultInitial)} ? 'locked'">
+                                    <span style="color:#999">/</span>
+                                    <input name="resamplingValue" th:value="${t.resultResampling}" title="Resampling value" placeholder="resampling value" class="re-in"
+                                           th:readonly="${!#strings.isEmpty(t.resultResampling)}"
+                                           th:classappend="${!#strings.isEmpty(t.resultResampling)} ? 'locked'">
+                                    <input name="remark" th:value="${t.remark}" placeholder="remark" class="re-in" style="width:160px" title="Remark">
+                                    <button class="xl-apply" style="width:auto;padding:3px 9px;font-size:12px">Save</button>
+                                </form>
+                            </td>
+                            <td>
+                                <a th:if="${!#strings.isEmpty(t.attachmentName)}" th:href="@{'/blims/test-attachment/' + ${t.id}}"
+                                   th:text="${t.attachmentName}" title="Download raw data (internal only)"
+                                   style="font-size:11px;display:block;margin-bottom:2px;color:var(--xl-blue)"></a>
+                                <form th:action="@{'/blims/result-entry/test-attachment/' + ${t.id}}" method="post" enctype="multipart/form-data"
+                                      style="display:flex;gap:3px;margin:0;align-items:center">
+                                    <input type="hidden" name="selected" th:value="${selectedId}">
+                                    <input type="file" name="file" required style="font-size:10px;width:120px">
+                                    <button class="xl-apply" style="width:auto;padding:2px 7px;font-size:11px" title="Upload raw data (audit only)">Up</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <style>
+                    .re-in{width:110px;padding:3px 6px;border:1px solid #b9b9b9;font-size:12.5px}
+                    .re-in.locked{background:#ececec;color:#555;border-style:dashed;cursor:not-allowed}
+                </style>
+                <div th:replace="~{blims/layout :: substanceCard}"></div>
+            </div>
+
+            <div class="xl-actions">
+                <a class="xl-act primary" th:href="@{/blims/result-entry}"><span class="material-icons">edit_square</span> Results Entry</a>
+                <a class="xl-act primary2" th:href="@{/blims/result-entry(tab='multi')}"><span class="material-icons">table_view</span> Multi Sample Results Entry</a>
+                <a class="xl-act" th:classappend="${selectedSample == null} ? 'disabled'" href="#" onclick="xlEditParams();return false;"><span class="material-icons">edit_note</span> Edit Sample</a>
+            </div>
+        </div>
+
+        <div id="xlEditModal" class="xl-modal-bg" th:if="${tab=='by-sample'}">
+            <form id="xlEditForm" method="post" class="xl-modal" th:action="@{'/blims/sample/edit/' + ${selectedId}}">
+                <input type="hidden" name="back" th:value="@{/blims/result-entry(selected=${selectedId})}">
+                <h3 style="margin:0 0 4px;font-family:Ubuntu">Edit Sample</h3>
+                <p style="margin:0 0 12px;font-size:12px;color:#888"
+                   th:text="'Batch: ' + (${selectedSample != null and selectedSample.batchCode != null} ? ${selectedSample.batchCode} : '-') + '  (tidak bisa diubah)'"></p>
+                <label style="display:block;font-size:13px;margin-bottom:3px">Sample Code</label>
+                <input name="sampleCode" th:value="${selectedSample != null ? selectedSample.sampleCode : ''}" required
+                       style="width:100%;padding:7px;border:1px solid #b9b9b9;margin-bottom:10px">
+                <label style="display:block;font-size:13px;margin-bottom:3px">Description</label>
+                <input name="description" th:value="${selectedSample != null ? selectedSample.description : ''}"
+                       style="width:100%;padding:7px;border:1px solid #b9b9b9;margin-bottom:10px">
+                <label style="display:block;font-size:13px;margin-bottom:3px">Lot Number</label>
+                <input name="lotNumber" th:value="${selectedSample != null ? selectedSample.lotNumber : ''}"
+                       style="width:100%;padding:7px;border:1px solid #b9b9b9">
+                <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+                    <button type="button" class="xl-act" onclick="document.getElementById('xlEditModal').style.display='none'">Cancel</button>
+                    <button type="submit" class="xl-act primary"><span class="material-icons">save</span> Save</button>
+                </div>
+            </form>
+        </div>
+        <style>
+            .xl-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:center;justify-content:center}
+            .xl-modal{background:#fff;border-radius:8px;padding:20px 22px;min-width:380px;box-shadow:0 12px 44px rgba(0,0,0,.35)}
+        </style>
+        <script>
+            function xlEditSample(){ var m=document.getElementById('xlEditModal'); if(m) m.style.display='flex'; }
+        </script>
+
+        <div class="xl-body" th:if="${tab=='by-test'}">
+            <div class="xl-grid">
+                <div class="xl-panel-title" style="margin-top:0">Pending Tests (all samples)</div>
+                <div class="xl-tablewrap" style="max-height:480px">
+                    <table class="xl-table">
+                        <thead><tr><th>Sample</th><th>Test code</th><th>Description</th><th>Status</th>
+                            <th>Result</th><th>Value (Initial / Resampling) &amp; Remark</th></tr></thead>
+                        <tbody>
+                        <tr th:each="t : ${pendingTests}">
+                            <td th:text="${t.sample.sampleCode}"></td><td th:text="${t.testCode}"></td>
+                            <td th:text="${t.description}"></td><td th:text="${t.status}"></td>
+                            <td style="font-weight:600"
+                                th:with="u=${(unitByTest != null and unitByTest.containsKey(t.testCode)) ? unitByTest.get(t.testCode) : t.resultUnits}"
+                                th:text="${#strings.isEmpty(t.result) ? '—' : ((#strings.contains(t.result,' ') or #strings.isEmpty(u)) ? t.result : (t.result + ' ' + u))}"></td>
+                            <td>
+                                <form th:action="@{'/blims/result-entry/save/' + ${t.id}}" method="post"
+                                      style="display:flex;gap:5px;margin:0;align-items:center;flex-wrap:wrap">
+                                    <input type="hidden" name="tab" value="by-test">
+                                    <input name="initialValue" th:value="${t.resultInitial}" title="Initial value" placeholder="initial value" class="re-in"
+                                           th:readonly="${!#strings.isEmpty(t.resultInitial)}" th:classappend="${!#strings.isEmpty(t.resultInitial)} ? 'locked'">
+                                    <span style="color:#999">/</span>
+                                    <input name="resamplingValue" th:value="${t.resultResampling}" title="Resampling value" placeholder="resampling value" class="re-in"
+                                           th:readonly="${!#strings.isEmpty(t.resultResampling)}" th:classappend="${!#strings.isEmpty(t.resultResampling)} ? 'locked'">
+                                    <input name="remark" th:value="${t.remark}" placeholder="remark" class="re-in" style="width:160px">
+                                    <button class="xl-apply" style="width:auto;padding:3px 9px;font-size:12px">Save</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <style>
+                .re-in{width:110px;padding:3px 6px;border:1px solid #b9b9b9;font-size:12.5px}
+                .re-in.locked{background:#ececec;color:#555;border-style:dashed;cursor:not-allowed}
+            </style>
+        </div>
+
+        <div class="xl-body" th:if="${tab=='multi'}">
+            <form class="xl-filter" method="get" th:action="@{/blims/result-entry}">
+                <input type="hidden" name="tab" value="multi">
+                <h3>Filter Results</h3>
+                <label>Sample Code</label><input name="sampleCode" th:value="${fSampleCode}">
+                <label>From</label><input type="date" name="from" th:value="${fFrom}">
+                <label>To</label><input type="date" name="to" th:value="${fTo}">
+                <label>Substance</label>
+                <select name="substance"><option value="*">*</option>
+                    <option th:each="s : ${substances}" th:value="${s.code}" th:text="${s.code}" th:selected="${s.code==fSubstance}"></option>
+                </select>
+                <label>Lot Number</label><input name="lotNumber" th:value="${fLotNumber}" placeholder="*">
+                <div class="spacer"></div>
+                <button type="button" class="xl-reset" onclick="location.href='?tab=multi'"><span class="material-icons" style="font-size:16px">replay</span> Reset Filters</button>
+                <button class="xl-apply"><span class="material-icons" style="font-size:16px">filter_alt</span> Apply Filters</button>
+            </form>
+            <div class="xl-grid">
+                <div class="xl-panel-title" style="margin-top:0">Multi Sample Result Entry — isi nilai semua sample &amp; parameter, lalu Save All</div>
+                <form th:action="@{/blims/result-entry/save-multi}" method="post">
+                    <div class="xl-tablewrap" style="max-height:520px">
+                        <table class="xl-table">
+                            <thead><tr><th>Sample</th><th>Batch</th><th>Parameter</th><th>Result</th>
+                                <th>Initial Value</th><th>Resampling Value</th><th>Remark</th></tr></thead>
+                            <tbody>
+                            <tr th:each="t : ${multiTests}">
+                                <td th:text="${t.sample.sampleCode}"></td>
+                                <td th:text="${t.sample.batchCode}"></td>
+                                <td th:text="${t.testCode}"></td>
+                                <td style="font-weight:600"
+                                    th:with="u=${(unitByTest != null and unitByTest.containsKey(t.testCode)) ? unitByTest.get(t.testCode) : t.resultUnits}"
+                                    th:text="${#strings.isEmpty(u) ? '—' : u}"></td>
+                                <td><input th:name="'iv_'+${t.id}" th:value="${t.resultInitial}" placeholder="initial" class="re-in"
+                                           th:readonly="${!#strings.isEmpty(t.resultInitial)}" th:classappend="${!#strings.isEmpty(t.resultInitial)} ? 'locked'"></td>
+                                <td><input th:name="'rv_'+${t.id}" th:value="${t.resultResampling}" placeholder="resampling" class="re-in"
+                                           th:readonly="${!#strings.isEmpty(t.resultResampling)}" th:classappend="${!#strings.isEmpty(t.resultResampling)} ? 'locked'"></td>
+                                <td><input th:name="'rm_'+${t.id}" th:value="${t.remark}" placeholder="remark" class="re-in" style="width:150px"></td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(multiTests)}"><td colspan="7" style="text-align:center;color:#888;padding:14px">No samples ready for result entry.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div style="margin-top:10px;text-align:right">
+                        <button class="xl-apply" style="width:auto;padding:7px 16px"><span class="material-icons" style="font-size:15px">save</span> Save All</button>
+                    </div>
+                </form>
+            </div>
+            <style>
+                .re-in{width:110px;padding:3px 6px;border:1px solid #b9b9b9;font-size:12.5px}
+                .re-in.locked{background:#ececec;color:#555;border-style:dashed;cursor:not-allowed}
+            </style>
+        </div>
+
+        <div class="xl-body" th:if="${tab=='import'}">
+            <div class="xl-grid">
+                <div class="xl-box">
+                    <h4>Result Import</h4>
+                    <p style="font-family:Arial;font-size:13px;color:#555">Import instrument result files (CSV).
+                        Column format: SampleCode, TestCode, Result, Units.</p>
+                    <input type="file" accept=".csv">
+                    <button class="xl-apply" style="width:auto;margin-top:10px"
+                            onclick="xlDialog('Result Import','File parsing executed — 0 rows imported (demo).')">
+                        <span class="material-icons" style="font-size:15px">upload</span> Import</button>
+                </div>
+            </div>
+        </div>
+    </main>
+<div th:replace="~{blims/layout :: paramEditor}"></div>
+<script th:inline="javascript">xlSelectedId = /*[[${selectedId}]]*/ null;</script>
+<div th:replace="~{blims/layout :: flash}"></div>
+<script th:replace="~{blims/layout :: scripts}"></script>
+</body>
+</html>

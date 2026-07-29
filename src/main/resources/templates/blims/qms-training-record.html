@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Training Record - QMS')}"></head>
+<body class="blims">
+<style th:replace="~{blims/qms-layout :: styles}"></style>
+<div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span><span>Personnel &amp; Competency</span>
+        <span class="material-icons">chevron_right</span><span>Training Record</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span>
+    </div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">error</span>
+    </div>
+
+    <!-- ====== IMPORT ====== -->
+    <div class="qms-card">
+        <h3>Import Training Record</h3>
+        <p class="sub">Unggah berkas, periksa hasilnya, lalu konfirmasi. Tidak ada data yang tersimpan sebelum Anda menekan tombol konfirmasi.</p>
+
+        <form th:action="@{/blims/qms/p/training-record/upload}" method="post" enctype="multipart/form-data"
+              class="qms-uploader">
+            <input type="file" name="file" accept=".xlsx,.xls" required aria-label="Pilih berkas Excel">
+            <button type="submit" class="qms-btn primary">
+                <span class="material-icons">upload_file</span> Unggah &amp; Preview
+            </button>
+        </form>
+
+        <div class="qms-note">
+            <span class="material-icons">info</span>
+            <span>Format yang didukung: Excel (.xlsx / .xls). Aplikasi ini belum memiliki pembaca PDF,
+                jadi berkas TNA berbentuk PDF perlu dikonversi ke Excel terlebih dahulu.
+                Kolom yang dikenali: NO.PEK., NAMA, DEPARTEMEN, SEKSI, JABATAN, PRIORITY,
+                COURSE TITLE, COURSE TOPIC, RENCANA PELAKSANAAN.</span>
+        </div>
+    </div>
+
+    <!-- ====== DAFTAR TRAINING ====== -->
+    <div class="qms-card" style="margin-top:12px">
+        <h3>Training Record</h3>
+        <p class="sub" th:text="${#lists.size(rows)} + ' data training'">0 data</p>
+
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
+            <table class="xl-table">
+                <thead>
+                <tr>
+                    <th>No. Pek</th><th>Nama</th><th>Departemen</th><th>Seksi</th><th>Jabatan</th>
+                    <th>Priority</th><th>Course Title</th><th>Course Topic</th>
+                    <th>Rencana Pelaksanaan</th><th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${rows}">
+                    <td th:text="${r.nopek}">-</td>
+                    <td th:text="${r.nama}">-</td>
+                    <td th:text="${r.dep}">-</td>
+                    <td th:text="${r.seksi}">-</td>
+                    <td th:text="${r.jabatan}">-</td>
+                    <td th:text="${r.priority}">-</td>
+                    <td th:text="${r.title}">-</td>
+                    <td th:text="${r.topic}">-</td>
+                    <td th:text="${r.rencana}">-</td>
+                    <td><span class="qms-badge plan" th:text="${r.status}">Planned</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="qms-empty" th:if="${#lists.isEmpty(rows)}">
+            <span class="material-icons">school</span>
+            <b>Belum ada data training</b>
+            <p>Belum ada training yang diimpor. Gunakan kotak Import di atas untuk memasukkan
+                data dari berkas TNA. Tidak ada data contoh yang dibuat-buat.</p>
+        </div>
+    </div>
+
+    <!-- ====== AUDIT LOG ====== -->
+    <div class="qms-card" style="margin-top:12px">
+        <h3>Riwayat Import (Audit Log)</h3>
+        <p class="sub">Jejak setiap proses import: siapa, kapan, berkas apa, dan berapa baris.</p>
+
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(logs)}">
+            <table class="xl-table">
+                <thead>
+                <tr><th>Berkas</th><th>Oleh</th><th>Waktu</th><th>Total Baris</th>
+                    <th>Tersimpan</th><th>Dilewati</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="l : ${logs}">
+                    <td th:text="${l.name}">-</td>
+                    <td th:text="${l.c1}">-</td>
+                    <td th:text="${l.c2}">-</td>
+                    <td th:text="${l.c3}">-</td>
+                    <td th:text="${l.c4}">-</td>
+                    <td th:text="${l.c5}">-</td>
+                    <td><span class="qms-badge ok" th:text="${l.status}">Completed</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="qms-empty" th:if="${#lists.isEmpty(logs)}">
+            <span class="material-icons">history</span>
+            <b>Belum ada riwayat import</b>
+            <p>Setiap import akan tercatat di sini secara otomatis.</p>
+        </div>
+    </div>
+</main>
+<script th:replace="~{blims/qms-layout :: scripts}"></script>
+</body>
+</html>

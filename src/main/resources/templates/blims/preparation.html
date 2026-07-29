@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Sample Preparation')}"></head>
+<body class="blims">
+<style th:replace="~{blims/layout :: styles}"></style>
+<div th:replace="~{blims/layout :: shell(${active})}"></div>
+<main class="ld-main">
+        <div class="xl-title">Sample Preparation</div>
+
+        <div class="xl-tabs">
+            <a class="xl-tab" th:classappend="${tab=='preparation'}?'active'" th:href="@{/blims/preparation}">Preparation</a>
+            <a class="xl-tab" th:classappend="${tab=='scan'}?'active'" th:href="@{/blims/preparation(tab='scan')}">Scan Samples</a>
+        </div>
+
+        <div class="xl-body">
+            <form class="xl-filter" method="get" th:action="@{/blims/preparation}">
+                <input type="hidden" name="tab" th:value="${tab}">
+                <h3>Filter Results</h3>
+                <label>Sample Code</label><input name="sampleCode" th:value="${fSampleCode}" placeholder="*">
+                <label>From</label><input type="date" name="from" th:value="${fFrom}">
+                <label>To</label><input type="date" name="to" th:value="${fTo}">
+                <label>Substance</label>
+                <select name="substance"><option value="*">*</option>
+                    <option th:each="s : ${substances}" th:value="${s.code}" th:text="${s.code}"
+                            th:selected="${s.code==fSubstance}"></option>
+                </select>
+                <label>Source</label>
+                <select><option>*</option><option>Manual</option><option>Web Portal</option></select>
+                <label>Lot Number</label><input name="lotNumber" th:value="${fLotNumber}" placeholder="*">
+                <label>Site</label>
+                <select><option th:each="s : ${sites}" th:text="${s.name}" th:selected="${s.name=='Lakeville'}"></option></select>
+                <div class="spacer"></div>
+                <button type="button" class="xl-reset" onclick="location.href=this.form.action">
+                    <span class="material-icons" style="font-size:16px">replay</span> Reset Filters</button>
+                <button class="xl-apply"><span class="material-icons" style="font-size:16px">filter_alt</span> Apply Filters</button>
+            </form>
+
+            <div class="xl-grid">
+                <div th:if="${tab=='scan'}" class="xl-box" style="margin-bottom:12px">
+                    <div class="xl-field"><label>Scan Sample Barcode</label>
+                        <input autofocus placeholder="Scan or type sample code then press Enter"
+                               onkeydown="if(event.key==='Enter'){event.preventDefault();location.href='?tab=scan&sampleCode='+this.value;}">
+                    </div>
+                </div>
+                <div class="xl-tablewrap" style="max-height:520px">
+                    <table class="xl-table">
+                        <thead><tr>
+                            <th>Sample <span class="sort">⇅</span></th><th>RLS Code <span class="sort">⇅</span></th>
+                            <th>Sample Type</th><th>Substance</th><th>Sample Size</th>
+                            <th>Container</th><th>Location <span class="sort">⇅</span></th><th>Analyst</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr th:each="s : ${samples}" onclick="xlSelectRow(this)" th:attr="data-id=${s.id},data-sub=${s.substanceCode},data-code=${s.sampleCode}">
+                            <td th:text="${s.sampleCode}"></td><td th:text="${s.batchCode}"></td>
+                            <td th:text="${s.sampleType}"></td><td th:text="${s.substanceCode}"></td>
+                            <td th:text="${s.sampleSize + ' ' + s.sizeUnit}"></td>
+                            <td th:text="${s.containerType}"></td><td th:text="${s.location}"></td>
+                            <td><span th:if="${!#strings.isEmpty(s.analyst)}" style="background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11.5px;white-space:nowrap" th:text="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">—</span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:replace="~{blims/layout :: substanceCard}"></div>
+            </div>
+
+            <div class="xl-actions">
+                <button class="xl-act primary" onclick="xlPost('prepare')">
+                    <span class="material-icons">cleaning_services</span> Prepare</button>
+                <button class="xl-act" onclick="xlPost('unreceive')">
+                    <span class="material-icons">block</span> Un-Receive</button>
+                <a class="xl-act" href="#" onclick="xlEditParams();return false;"><span class="material-icons">edit_note</span> Edit Sample</a>
+                <a class="xl-act" href="#" onclick="xlEditSample();return false;"><span class="material-icons">tag</span> Edit Sample Code</a>
+                <a class="xl-act" href="#" onclick="xlChangeSubstance();return false;"><span class="material-icons">edit</span> Change Substance</a>
+                <a class="xl-act" th:href="@{/blims/maintenance/general}"><span class="material-icons">list_alt</span> Tests</a>
+                <form id="xlPostForm" method="post"></form>
+                <script>
+                    function xlPost(op) {
+                        const sel = document.querySelector('.xl-table tbody tr.sel');
+                        if (!sel) { xlDialog('Preparation', 'Select a sample row first.'); return; }
+                        var code = sel.children[0] ? sel.children[0].textContent.trim() : '';
+                        xlStatusAction('/blims/preparation/' + op + '/' + sel.dataset.id, 'x=1',
+                            op === 'prepare' ? (code + ' → Prepared') : (code + ' → dikembalikan ke Registered'), sel);
+                    }
+                </script>
+            </div>
+        </div>
+    </main>
+
+<template id="xlSubstanceOptions">
+    <label style="display:block;font-size:13px;margin-bottom:4px;font-family:Ubuntu">Substance</label>
+    <select name="substanceCode" style="width:100%;padding:7px;border:1px solid #b9b9b9">
+        <option th:each="s : ${substances}" th:value="${s.code}" th:text="${s.code + ' — ' + s.name}"></option>
+    </select>
+</template>
+<div id="xlEditModal" class="xl-modal-bg">
+    <form id="xlEditForm" method="post" class="xl-modal">
+        <input type="hidden" name="back" value="/blims/preparation">
+        <h3 id="xlEditTitle" style="margin:0 0 12px;font-family:Ubuntu">Edit Sample</h3>
+        <div id="xlEditFields"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+            <button type="button" class="xl-act" onclick="document.getElementById('xlEditModal').style.display='none'">Cancel</button>
+            <button type="submit" class="xl-act primary"><span class="material-icons">save</span> Save</button>
+        </div>
+    </form>
+</div>
+<style>
+    .xl-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:center;justify-content:center}
+    .xl-modal{background:#fff;border-radius:8px;padding:20px 22px;min-width:360px;box-shadow:0 12px 44px rgba(0,0,0,.35)}
+</style>
+<script>
+    function xlSelRow(){ return document.querySelector('.xl-table tbody tr.sel'); }
+    function xlEditSample(){
+        var sel=xlSelRow(); if(!sel){xlDialog('Edit Sample','Select a sample row first.');return;}
+        document.getElementById('xlEditForm').action='/blims/sample/edit/'+sel.dataset.id;
+        document.getElementById('xlEditTitle').textContent='Edit Sample';
+        var code=sel.children[0].textContent.trim().replace(/"/g,'&quot;');
+        document.getElementById('xlEditFields').innerHTML='<label style="display:block;font-size:13px;margin-bottom:4px;font-family:Ubuntu">Sample Code</label><input name="sampleCode" value="'+code+'" style="width:100%;padding:7px;border:1px solid #b9b9b9">';
+        document.getElementById('xlEditModal').style.display='flex';
+    }
+    function xlChangeSubstance(){
+        var sel=xlSelRow(); if(!sel){xlDialog('Change Substance','Select a sample row first.');return;}
+        document.getElementById('xlEditForm').action='/blims/sample/change-substance/'+sel.dataset.id;
+        document.getElementById('xlEditTitle').textContent='Change Substance';
+        document.getElementById('xlEditFields').innerHTML=document.getElementById('xlSubstanceOptions').innerHTML;
+        var cur=sel.children[3].textContent.trim();
+        var selEl=document.querySelector('#xlEditFields select');
+        if(selEl){ for(var i=0;i<selEl.options.length;i++){ if(selEl.options[i].value===cur){selEl.selectedIndex=i;break;} } }
+        document.getElementById('xlEditModal').style.display='flex';
+    }
+</script>
+<div th:replace="~{blims/layout :: paramEditor}"></div>
+<div th:replace="~{blims/layout :: flash}"></div>
+<script th:replace="~{blims/layout :: scripts}"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Trending Data')}"></head>
+<body class="blims">
+<style th:replace="~{blims/layout :: styles}"></style>
+<th:block th:replace="~{blims/trend :: styles}"></th:block>
+<style>
+    .xl-body.xl-col { flex-direction: column; align-items: stretch; gap: 12px; }
+    .xl-tdnote { display: flex; align-items: flex-start; gap: 9px; font-size: 12.2px; color: #63706c;
+        background: #f2f8f7; border: 1px solid #dbe9e6; border-radius: 8px; padding: 9px 12px; }
+    .xl-tdnote .material-icons { font-size: 16px; color: var(--xl-blue); }
+</style>
+<div th:replace="~{blims/layout :: shell(${active})}"></div>
+<main class="ld-main">
+        <div class="xl-title">Trending Data</div>
+
+        <div class="xl-body xl-col">
+            <div class="xl-tdnote">
+                <span class="material-icons">info</span>
+                <span>Pilih satu atau beberapa <b>parameter analisa</b> dan <b>sample</b> untuk dibandingkan,
+                    tentukan <b>periode</b>, lalu pilih <b>jenis grafik</b>. Hanya hasil analisa berupa angka yang
+                    ditampilkan. Bila satu titik memiliki lebih dari satu hasil, nilainya dirata-ratakan.</span>
+            </div>
+
+            <div th:replace="~{blims/trend :: panel('tr1', 'Analisis Tren Hasil Analisa',
+                 'Bandingkan parameter & sample lintas periode', ${testCodes}, ${sampleCodes}, 430)}"></div>
+        </div>
+    </main>
+<div th:replace="~{blims/layout :: flash}"></div>
+<th:block th:replace="~{blims/trend :: scripts}"></th:block>
+<script>document.addEventListener('DOMContentLoaded', function () { XlTrend.init('tr1'); });</script>
+<script th:replace="~{blims/layout :: scripts}"></script>
+</body>
+</html>

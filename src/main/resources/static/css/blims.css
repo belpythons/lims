@@ -1,0 +1,330 @@
+/* LabCore — laboratory workflow module theme */
+:root {
+    --xl-blue: #0e9384;        /* primary accent (teal) */
+    --xl-blue-light: #2dd4bf;  /* accent light */
+    --xl-navy: #14312c;        /* headings */
+    --xl-active: #0e9384;      /* active nav */
+    --xl-red: #e11d48;         /* danger */
+    --xl-row-sel: #d3efe9;     /* selected row tint */
+    --lc-side-bg: #0f1d1a;
+    --lc-side-fg: #c8d8d3;
+    --lc-side-dim: #7d938c;
+    --lc-bg: #f0f4f3;
+    --lc-card: #ffffff;
+    --lc-line: #e2e8e6;
+    --lc-ink: #21332f;
+    --lc-ink-soft: #5b6f69;
+    --lc-shadow: 0 1px 2px rgba(16, 42, 37, .06), 0 4px 14px rgba(16, 42, 37, .05);
+    --lc-radius: 12px;
+}
+
+* { box-sizing: border-box; }
+body.blims {
+    margin: 0;
+    font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+    background: var(--lc-bg); color: var(--lc-ink);
+}
+
+.xl-app { display: flex; min-height: 100vh; }
+
+/* ---------- icon shim (ligature spans replaced by inline SVG) ---------- */
+.material-icons {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 1em; height: 1em; font-size: 18px; line-height: 1; flex: none;
+    font-family: inherit; letter-spacing: normal; box-sizing: content-box;
+}
+.material-icons:not([data-xi]) { visibility: hidden; }
+.material-icons svg { width: 100%; height: 100%; display: block; }
+
+/* ---------- sidebar ---------- */
+.xl-side {
+    width: 224px; min-width: 224px; position: fixed; top: 0; left: 0; bottom: 0; z-index: 100;
+    background: var(--lc-side-bg); color: var(--lc-side-fg);
+    display: flex; flex-direction: column; overflow-y: auto;
+    border-right: 1px solid rgba(255,255,255,.04);
+}
+.xl-side::-webkit-scrollbar { width: 6px; }
+.xl-side::-webkit-scrollbar-thumb { background: rgba(255,255,255,.14); border-radius: 3px; }
+
+.xl-logo { padding: 16px 14px 12px; display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+.xl-logo .mark {
+    width: 100%; border-radius: 12px; flex: none;
+    background: #fff; padding: 10px 0;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, .35);
+}
+.xl-logo .mark svg { width: 20px; height: 20px; }
+.xl-logo .mark img { width: auto; height: 84px; object-fit: contain; display: block; }
+.xl-logo .brand { line-height: 1.1; min-width: 0; text-align: center; }
+.xl-logo .brand b { font-size: 18px; font-weight: 700; color: #fff; letter-spacing: 1px; }
+.xl-logo .brand small { display: block; font-size: 8.5px; letter-spacing: .5px; margin-top: 4px; color: var(--lc-side-dim); font-weight: 600; line-height: 1.35; }
+
+.xl-navlabel {
+    padding: 14px 18px 5px; font-size: 9.5px; font-weight: 700; letter-spacing: 1.8px;
+    text-transform: uppercase; color: var(--lc-side-dim);
+}
+
+.xl-menu { flex: 1; display: flex; flex-direction: column; padding: 0 8px 10px; }
+.xl-menu a, .xl-menu .xl-sub-toggle {
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin: 1px 0;
+    color: var(--lc-side-fg); text-decoration: none; font-size: 13px; font-weight: 500;
+    border: none; background: transparent; cursor: pointer; width: 100%; text-align: left;
+    border-radius: 8px; position: relative;
+}
+.xl-menu a:hover, .xl-menu .xl-sub-toggle:hover { background: rgba(255,255,255,.07); color: #fff; }
+.xl-menu a.active {
+    background: linear-gradient(90deg, rgba(14,147,132,.28), rgba(14,147,132,.12));
+    color: #fff; font-weight: 600;
+}
+.xl-menu a.active::before {
+    content: ''; position: absolute; left: -8px; top: 7px; bottom: 7px; width: 3px;
+    border-radius: 0 3px 3px 0; background: var(--xl-blue-light);
+}
+.xl-menu .material-icons { font-size: 16px; color: var(--lc-side-dim); }
+.xl-menu a:hover .material-icons, .xl-menu a.active .material-icons,
+.xl-menu .xl-sub-toggle:hover .material-icons { color: var(--xl-blue-light); }
+.xl-menu details { width: 100%; }
+.xl-menu details summary { list-style: none; }
+.xl-menu details summary::-webkit-details-marker { display: none; }
+.xl-menu details .arr { margin-left: auto; transition: .15s; font-size: 14px; }
+.xl-menu details[open] .arr { transform: rotate(180deg); }
+.xl-menu .xl-sub { padding-left: 8px; }
+.xl-menu .xl-sub a { padding: 6px 10px 6px 28px; font-size: 12.4px; color: var(--lc-side-dim); }
+.xl-menu .xl-sub a:hover { color: #fff; }
+.xl-menu .xl-sub a.active { color: #fff; }
+.xl-foot { padding: 12px 18px 16px; font-size: 11px; color: var(--lc-side-dim); border-top: 1px solid rgba(255,255,255,.06); font-weight: 600; }
+.xl-foot small { display: block; font-size: 9px; letter-spacing: .4px; margin-top: 2px; opacity: .8; font-weight: 400; }
+
+/* ---------- main ---------- */
+.xl-main { margin-left: 224px; flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.xl-topbar {
+    height: 52px; display: flex; align-items: center; justify-content: flex-end;
+    gap: 6px; padding: 0 22px; color: var(--lc-ink-soft);
+    background: var(--lc-card); border-bottom: 1px solid var(--lc-line);
+    position: sticky; top: 0; z-index: 90;
+}
+.xl-topbar .lead { margin-right: auto; font-size: 12.5px; color: var(--lc-ink-soft); font-weight: 500; }
+.xl-topbar .lead b { color: var(--xl-navy); font-weight: 700; }
+.xl-topbar .material-icons, .xl-topbar a {
+    font-size: 18px; cursor: pointer; color: var(--lc-ink-soft);
+    padding: 7px; border-radius: 8px;
+}
+.xl-topbar .material-icons:hover, .xl-topbar a:hover { background: var(--lc-bg); color: var(--xl-blue); }
+.xl-topbar a .material-icons { padding: 0; }
+.xl-title { font-size: 22px; font-weight: 700; color: var(--xl-navy); padding: 20px 18px 4px; letter-spacing: -.2px; }
+
+.xl-tabs { display: flex; gap: 4px; padding: 10px 18px 0; flex-wrap: wrap; }
+.xl-tab {
+    font-size: 12.5px; font-weight: 600; letter-spacing: .4px;
+    color: var(--lc-ink-soft); text-decoration: none;
+    padding: 7px 14px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap;
+}
+.xl-tab:hover { color: var(--xl-blue); background: rgba(14,147,132,.08); }
+.xl-tab.active { background: var(--xl-blue); color: #fff; font-weight: 700; }
+
+.xl-body { display: flex; gap: 14px; padding: 18px 18px 24px; align-items: flex-start; }
+
+/* ---------- filter panel ---------- */
+.xl-filter {
+    width: 186px; min-width: 186px; display: flex; flex-direction: column;
+    background: var(--lc-card); border: 1px solid var(--lc-line); border-radius: var(--lc-radius);
+    padding: 14px 12px; box-shadow: var(--lc-shadow);
+}
+.xl-filter h3 {
+    color: var(--xl-navy); font-size: 12px; font-weight: 700; letter-spacing: 1.6px;
+    text-transform: uppercase; text-align: left; margin: 0 0 10px;
+    padding-bottom: 9px; border-bottom: 1px solid var(--lc-line);
+}
+.xl-filter label { font-size: 11.5px; color: var(--lc-ink-soft); margin: 9px 0 4px; display: block; font-weight: 600; }
+.xl-filter input, .xl-filter select {
+    width: 100%; padding: 7px 9px; font-size: 12.8px; border: 1px solid #ccd7d4; border-radius: 8px;
+    font-family: inherit; background: #fbfdfc; color: var(--lc-ink); outline: none;
+}
+.xl-filter input:focus, .xl-filter select:focus { border-color: var(--xl-blue); box-shadow: 0 0 0 3px rgba(14,147,132,.13); }
+.xl-filter .spacer { flex: 1; min-height: 26px; }
+.xl-reset { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px;
+    background: none; border: none; color: var(--lc-ink-soft); font-size: 12.5px; cursor: pointer;
+    border-radius: 8px; font-family: inherit; font-weight: 600; }
+.xl-reset:hover { background: var(--lc-bg); color: var(--lc-ink); }
+.xl-apply {
+    display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%;
+    background: var(--xl-blue); color: #fff; border: none; padding: 10px; font-size: 13px;
+    border-radius: 9px; cursor: pointer; font-family: inherit; font-weight: 700;
+    box-shadow: 0 2px 6px rgba(14,147,132,.35);
+}
+.xl-apply:hover { background: #0b7f72; }
+
+/* ---------- tables ---------- */
+.xl-grid { flex: 1; min-width: 0; }
+.xl-tablewrap {
+    border: 1px solid var(--lc-line); border-radius: var(--lc-radius); overflow: auto;
+    max-height: 440px; background: var(--lc-card); box-shadow: var(--lc-shadow);
+}
+.xl-table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+.xl-table th {
+    position: sticky; top: 0; z-index: 1; background: #f6f9f8; color: var(--lc-ink-soft); text-align: left;
+    padding: 9px 9px; border-bottom: 1px solid var(--lc-line); font-weight: 700; white-space: nowrap;
+    font-size: 10.8px; text-transform: uppercase; letter-spacing: .9px;
+}
+.xl-table th .sort { color: #b0c2bd; font-size: 10px; }
+.xl-table td { padding: 7px 9px; white-space: nowrap; border-bottom: 1px solid #eef3f1; color: var(--lc-ink); }
+.xl-table tbody tr:nth-child(even) { background: #fbfdfc; }
+.xl-table tbody tr:hover { background: rgba(14,147,132,.07); }
+.xl-table tbody tr.sel { background: var(--xl-row-sel); box-shadow: inset 3px 0 0 var(--xl-blue); }
+.xl-table tbody tr.sel td { font-weight: 600; }
+.xl-table tbody tr a { color: var(--xl-blue); }
+.xl-panel-title { color: var(--xl-navy); font-weight: 700; font-size: 13.5px; margin: 18px 0 8px; letter-spacing: .2px; }
+.xl-legend { font-size: 12px; color: var(--lc-ink-soft); display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+.xl-legend i { width: 12px; height: 12px; display: inline-block; border-radius: 3px; }
+
+/* ---------- action column ---------- */
+.xl-actions { width: 184px; min-width: 184px; display: flex; flex-direction: column; gap: 8px; }
+.xl-act {
+    display: flex; align-items: center; gap: 9px; padding: 10px 13px; width: 100%;
+    background: var(--lc-card); border: 1px solid var(--lc-line); border-radius: 9px;
+    box-shadow: var(--lc-shadow);
+    color: var(--lc-ink); font-family: inherit; font-size: 12.7px; font-weight: 600;
+    cursor: pointer; text-decoration: none; text-align: left; transition: .12s;
+}
+.xl-act:hover { border-color: var(--xl-blue); color: var(--xl-blue); transform: translateY(-1px); }
+.xl-act .material-icons { font-size: 16px; color: var(--xl-blue); }
+.xl-act.primary { background: var(--xl-blue); color: #fff; border-color: var(--xl-blue); box-shadow: 0 2px 6px rgba(14,147,132,.35); }
+.xl-act.primary:hover { background: #0b7f72; color: #fff; }
+.xl-act.primary .material-icons { color: #fff; }
+.xl-act.primary2 { background: var(--xl-navy); color: #fff; border-color: var(--xl-navy); }
+.xl-act.primary2:hover { background: #0d221e; color: #fff; }
+.xl-act.primary2 .material-icons { color: var(--xl-blue-light); }
+.xl-act.danger { background: #fff; color: var(--xl-red); border-color: #f5c2ce; }
+.xl-act.danger:hover { background: var(--xl-red); color: #fff; border-color: var(--xl-red); }
+.xl-act.danger .material-icons { color: inherit; }
+.xl-act.disabled { color: #b7c4c0; pointer-events: none; box-shadow: none; }
+.xl-act.disabled .material-icons { color: #c8d3d0; }
+.xl-act.plain { border: none; box-shadow: none; background: transparent; padding: 6px 13px; }
+.xl-actions form { margin: 0; }
+.xl-check { display: flex; align-items: center; gap: 7px; font-size: 12.3px; padding: 2px 4px; color: var(--lc-ink-soft); }
+.xl-check input { accent-color: var(--xl-blue); }
+
+/* ---------- forms ---------- */
+.xl-formgrid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; min-width: 0; }
+.xl-box {
+    border: 1px solid var(--lc-line); border-radius: var(--lc-radius); padding: 16px 18px;
+    background: var(--lc-card); box-shadow: var(--lc-shadow);
+}
+.xl-box.full { grid-column: 1 / -1; }
+.xl-box h4 {
+    margin: 0 0 12px; font-size: 11px; color: var(--xl-blue); font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1.5px;
+}
+.xl-field { display: flex; align-items: center; margin-bottom: 9px; gap: 10px; }
+.xl-field label { width: 150px; min-width: 150px; font-size: 12.3px; color: var(--lc-ink-soft); font-weight: 500; }
+.xl-field input, .xl-field select, .xl-field textarea {
+    flex: 1; padding: 7px 9px; font-size: 12.8px; border: 1px solid #ccd7d4; border-radius: 8px;
+    font-family: inherit; min-width: 0; background: #fbfdfc; color: var(--lc-ink); outline: none;
+}
+.xl-field input:focus, .xl-field select:focus, .xl-field textarea:focus {
+    border-color: var(--xl-blue); box-shadow: 0 0 0 3px rgba(14,147,132,.13);
+}
+.xl-field textarea { resize: vertical; }
+.xl-checks { display: flex; gap: 24px; margin-top: 10px; flex-wrap: wrap; }
+.xl-checks label { font-size: 12.4px; display: flex; gap: 6px; align-items: center; color: var(--lc-ink-soft); }
+.xl-checks input { accent-color: var(--xl-blue); }
+
+/* ---------- dashboard ---------- */
+.xl-dash { flex: 1; display: grid; grid-template-columns: 3fr 2fr; grid-template-rows: auto auto; gap: 16px; min-width: 0; }
+.xl-widget {
+    border: 1px solid var(--lc-line); border-radius: var(--lc-radius); background: var(--lc-card);
+    box-shadow: var(--lc-shadow); overflow: hidden;
+}
+.xl-widget .wtitle {
+    background: var(--lc-card); color: var(--xl-navy); font-size: 13px; font-weight: 700;
+    padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 2px solid var(--xl-blue);
+}
+.xl-widget .wtitle .material-icons { font-size: 15px; cursor: pointer; color: var(--lc-ink-soft); }
+.xl-widget .wtitle .material-icons:hover { color: var(--xl-blue); }
+.xl-widget .xl-tablewrap { border: none; border-radius: 0; box-shadow: none; max-height: 260px; }
+.xl-quick {
+    width: 235px; min-width: 235px; background: var(--lc-card); border: 1px solid var(--lc-line);
+    border-radius: var(--lc-radius); padding: 14px 16px; box-shadow: var(--lc-shadow);
+}
+.xl-quick h5 {
+    color: var(--xl-blue); font-size: 11px; margin: 4px 0 8px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1.5px;
+}
+.xl-quick a { display: flex; align-items: center; gap: 10px; color: var(--lc-ink); text-decoration: none;
+    font-size: 12.8px; font-weight: 600; padding: 7px 6px; border-radius: 8px; }
+.xl-quick a .material-icons { color: var(--xl-blue); font-size: 16px; }
+.xl-quick a:hover { color: var(--xl-blue); background: rgba(14,147,132,.07); }
+
+/* ---------- modules page ---------- */
+.xl-modules { flex: 1; padding: 0; }
+.xl-modgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 14px; margin-bottom: 24px; }
+.xl-mod {
+    display: flex; align-items: center; gap: 12px; padding: 14px 16px; min-height: 62px;
+    background: var(--lc-card); color: var(--lc-ink); font-size: 13px; font-weight: 700;
+    border-radius: var(--lc-radius); border: 1px solid var(--lc-line);
+    box-shadow: var(--lc-shadow); text-decoration: none; transition: .12s;
+    border-left: 4px solid var(--xl-blue);
+}
+.xl-mod:hover { transform: translateY(-2px); border-color: var(--xl-blue); }
+.xl-mod .material-icons { color: var(--xl-blue); font-size: 20px; }
+.xl-mod.opt { border-left-color: #c4d2ce; color: var(--lc-ink-soft); }
+.xl-mod.opt .material-icons { color: #93a8a2; }
+.xl-mod.opt:hover { border-left-color: var(--xl-blue); }
+.xl-mods-title {
+    font-size: 11px; font-weight: 700; color: var(--lc-ink-soft); margin: 8px 0 12px;
+    text-transform: uppercase; letter-spacing: 1.8px;
+}
+
+/* ---------- misc ---------- */
+.xl-flash { position: fixed; top: 14px; right: 16px; z-index: 999; background: var(--lc-side-bg); color: #fff;
+    padding: 11px 18px; border-radius: 10px; font-size: 13px; box-shadow: 0 6px 20px rgba(0,0,0,.3);
+    animation: xlfade 4s forwards; border-left: 4px solid var(--xl-blue-light); }
+.xl-flash.err { border-left-color: var(--xl-red); }
+@keyframes xlfade { 0%,80% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+.xl-tree {
+    border: 1px solid var(--lc-line); border-radius: var(--lc-radius); padding: 12px 16px;
+    min-height: 300px; font-size: 12.8px; background: var(--lc-card); box-shadow: var(--lc-shadow);
+}
+.xl-tree ul { list-style: none; margin: 0; padding-left: 18px; }
+.xl-tree > ul { padding-left: 0; }
+.xl-tree li { padding: 3px 0; }
+.xl-tree .nm { cursor: pointer; padding: 2px 7px; border-radius: 6px; }
+.xl-tree .nm:hover { background: rgba(14,147,132,.09); }
+.xl-tree .nm.sel { background: var(--xl-blue); color: #fff; }
+.xl-modal-bg { display: none; position: fixed; inset: 0; background: rgba(10,25,21,.55); z-index: 200;
+    align-items: center; justify-content: center; backdrop-filter: blur(2px); }
+.xl-modal-bg.show { display: flex; }
+.xl-modal {
+    background: var(--lc-card); border-radius: 14px; min-width: 420px; max-width: 640px;
+    max-height: 82vh; overflow: auto; box-shadow: 0 18px 50px rgba(0,0,0,.35);
+}
+.xl-modal .mhead {
+    background: var(--lc-card); color: var(--xl-navy); padding: 14px 18px; font-weight: 700;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--lc-line); position: sticky; top: 0;
+}
+.xl-modal .mbody { padding: 18px; }
+.xl-modal .mhead .material-icons { cursor: pointer; color: var(--lc-ink-soft); }
+.xl-modal .mhead .material-icons:hover { color: var(--xl-red); }
+@media print {
+    body.blims { background: #fff; }
+    .xl-side, .xl-topbar, .no-print { display: none !important; }
+    .xl-main { margin-left: 0; }
+}
+
+/* === Tombol "Pilih Module": kembali ke halaman pemilihan card module (tanpa logout) === */
+.xl-modbtn {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600; letter-spacing: .2px;
+    text-decoration: none; white-space: nowrap;
+    padding: 6px 13px 6px 10px; border-radius: 999px;
+    border: 1px solid var(--lc-line, #dbe3e8);
+    color: var(--xl-blue, #0e9384); background: transparent;
+    margin-right: 4px;
+}
+.xl-modbtn:hover { background: rgba(14,147,132,.10); border-color: var(--xl-blue, #0e9384); }
+.xl-topbar a.xl-modbtn { padding: 6px 13px 6px 10px; font-size: 12px; border-radius: 999px; color: var(--xl-blue, #0e9384); }
+.xl-topbar a.xl-modbtn:hover { color: var(--xl-blue, #0e9384); background: rgba(14,147,132,.10); border-color: var(--xl-blue, #0e9384); }
+.xl-modbtn .material-icons { font-size: 17px; padding: 0; }
+@media (max-width: 720px) { .xl-modbtn { font-size: 0; gap: 0; padding: 7px; } }

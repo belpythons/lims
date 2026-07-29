@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${area.name} + ' — Laboratory PT Badak NGL'">Area Laboratorium</title>
+    <link rel="icon" th:href="@{/img/logo-badak-lng.png}">
+    <link rel="stylesheet" th:href="@{/css/landing.css}">
+    <style>
+        .la-hero { position: relative; min-height: 56vh; display: flex; align-items: flex-end; overflow: hidden; }
+        .la-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .la-hero::after {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(to top, rgba(9, 32, 28, .96) 6%, rgba(9, 32, 28, .62) 55%, rgba(9, 32, 28, .35) 100%);
+        }
+        .la-hin { position: relative; z-index: 3; color: #fff; padding: 0 0 46px; }
+        .la-crumb { font-size: 12.5px; color: rgba(255, 255, 255, .65); margin-bottom: 12px; }
+        .la-crumb a { color: rgba(255, 255, 255, .8); text-decoration: none; }
+        .la-crumb a:hover { color: var(--lp-teal-lt); }
+        .la-hin h1 { font-size: clamp(26px, 4vw, 44px); margin: 0 0 10px; font-weight: 800; letter-spacing: -.6px; }
+        .la-hin p { margin: 0; font-size: 15px; color: rgba(255, 255, 255, .8); max-width: 620px; }
+        .la-note {
+            display: flex; gap: 11px; align-items: flex-start; background: #fff8ec; border: 1px solid #f6e2c4;
+            border-radius: 12px; padding: 15px 18px; color: #7a4d10; font-size: 13.2px; line-height: 1.7;
+        }
+        .la-note svg { width: 18px; height: 18px; fill: #a4681a; flex-shrink: 0; margin-top: 2px; }
+        .la-note b { color: #5f3c0c; }
+        .la-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-top: 26px; }
+        .la-slot {
+            border: 1px dashed var(--lp-line); border-radius: var(--lp-radius); padding: 22px;
+            background: var(--lp-bg);
+        }
+        .la-slot h3 { margin: 0 0 6px; font-size: 14px; color: var(--lp-navy); font-weight: 800; }
+        .la-slot p { margin: 0; font-size: 12.6px; color: var(--lp-soft); line-height: 1.7; }
+        .la-slot .tag {
+            display: inline-block; font-size: 9.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+            background: rgba(164, 104, 26, .1); color: #a4681a; border-radius: 20px; padding: 3px 9px; margin-bottom: 9px;
+        }
+        .la-other { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+        .la-ocard {
+            position: relative; display: block; text-decoration: none; border-radius: 12px; overflow: hidden;
+            aspect-ratio: 16 / 10; box-shadow: var(--lp-shadow); transition: transform .3s, box-shadow .3s;
+        }
+        .la-ocard img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
+        .la-ocard::after {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(to top, rgba(9, 32, 28, .9), rgba(9, 32, 28, .25));
+        }
+        .la-ocard:hover { transform: translateY(-5px); box-shadow: var(--lp-shadow-lg); }
+        .la-ocard:hover img { transform: scale(1.08); }
+        .la-ocard span {
+            position: absolute; left: 14px; bottom: 12px; z-index: 2; color: #fff; font-weight: 800; font-size: 14px;
+        }
+        .la-ocard.cur { outline: 2px solid var(--lp-teal); }
+    </style>
+</head>
+<body class="lp">
+<a class="lp-skip" href="#laMain">Langsung ke konten</a>
+
+<nav class="lp-nav solid" id="lpNav">
+    <a class="lp-brand" th:href="@{/login}">
+        <img th:src="@{/img/logo-badak-lng.png}" alt="Logo PT Badak NGL">
+        <span><b>Laboratory &amp; Environment Control</b><small>PT Badak NGL</small></span>
+    </a>
+    <div class="lp-menu" id="lpMenu" style="position:static;display:flex;background:none;border:0;box-shadow:none;padding:0">
+        <a th:href="@{/login(anchor='tentang')}">Tentang Kami</a>
+        <a th:href="@{/login(anchor='area')}">Area Lab</a>
+        <a class="lp-cta" th:href="@{/login}">Login</a>
+    </div>
+</nav>
+
+<header class="la-hero">
+    <img th:src="@{'/img/lab/' + ${area.image}}" th:alt="${area.name}" fetchpriority="high">
+    <div class="lp-wrap la-hin">
+        <div class="la-crumb">
+            <a th:href="@{/login}">Beranda</a> &nbsp;/&nbsp;
+            <a th:href="@{/login(anchor='area')}">Area Laboratorium</a> &nbsp;/&nbsp;
+            <span th:text="${area.name}">Area</span>
+        </div>
+        <h1 th:text="${area.name}">Laboratory</h1>
+        <p th:text="${area.tagline}">Deskripsi singkat</p>
+    </div>
+</header>
+
+<main id="laMain">
+    <section class="lp-sec" style="padding-top:56px">
+        <div class="lp-wrap">
+            <div class="la-note rv">
+                <svg viewBox="0 0 24 24"><path d="M12 2 1 21h22L12 2zm1 14h-2v2h2v-2zm0-6h-2v4h2v-4z"/></svg>
+                <span><b>Konten resmi belum tersedia.</b> Struktur halaman ini sudah siap, namun informasi teknis
+                    (ruang lingkup pengujian, metode, parameter, peralatan, dan akreditasi) sengaja
+                    <b>tidak diisi</b> agar tidak menampilkan klaim yang belum divalidasi. Mohon kirimkan
+                    konten resmi untuk area <b th:text="${area.name}">ini</b>, dan akan langsung kami masukkan.</span>
+            </div>
+
+            <div class="la-slots">
+                <div class="la-slot rv d1">
+                    <span class="tag">Perlu konten client</span>
+                    <h3>Ruang Lingkup Pengujian</h3>
+                    <p>Daftar jenis pengujian yang dilayani area laboratorium ini.</p>
+                </div>
+                <div class="la-slot rv d2">
+                    <span class="tag">Perlu konten client</span>
+                    <h3>Metode &amp; Standar Acuan</h3>
+                    <p>Metode uji dan standar yang digunakan (mis. ASTM/ISO/SNI) beserta nomor revisinya.</p>
+                </div>
+                <div class="la-slot rv d3">
+                    <span class="tag">Perlu konten client</span>
+                    <h3>Parameter Analisa</h3>
+                    <p>Parameter yang diuji beserta satuan dan rentang pengukuran.</p>
+                </div>
+                <div class="la-slot rv d1">
+                    <span class="tag">Perlu konten client</span>
+                    <h3>Peralatan Utama</h3>
+                    <p>Instrumen dan peralatan utama yang digunakan pada area ini.</p>
+                </div>
+                <div class="la-slot rv d2">
+                    <span class="tag">Perlu konten client</span>
+                    <h3>Status Akreditasi</h3>
+                    <p>Ruang lingkup yang tercakup akreditasi ISO/IEC 17025:2017.</p>
+                </div>
+                <div class="la-slot rv d3">
+                    <span class="tag">Perlu konten client</span>
+                    <h3>Kontak Area</h3>
+                    <p>Penanggung jawab dan kontak area laboratorium ini.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="lp-sec alt">
+        <div class="lp-wrap">
+            <div class="lp-head left rv" style="margin-bottom:24px">
+                <div class="lp-rule"></div>
+                <h2 style="font-size:22px">Area Laboratorium Lainnya</h2>
+            </div>
+            <div class="la-other">
+                <a class="la-ocard rv" th:each="a : ${labAreas}" th:href="@{${a.url}}"
+                   th:classappend="${a.slug == area.slug} ? 'cur' : ''">
+                    <img th:src="@{'/img/lab/' + ${a.image}}" th:alt="${a.name}" loading="lazy">
+                    <span th:text="${a.name}">Lab</span>
+                </a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="lp-foot">
+    <div class="lp-wrap">
+        <div class="lp-foot-btm" style="margin-top:0;border:0;padding-top:0">
+            <span>&copy; <span th:text="${#dates.year(#dates.createNow())}">2026</span> PT Badak NGL — Laboratory &amp; Environment Control.</span>
+            <a th:href="@{/login}" style="color:rgba(255,255,255,.6)">Kembali ke halaman utama</a>
+        </div>
+    </div>
+</footer>
+<script th:src="@{/js/landing.js}" defer></script>
+</body>
+</html>

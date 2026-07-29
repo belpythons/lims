@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pilih Modul — Laboratory PT Badak NGL</title>
+    <link rel="icon" th:href="@{/img/logo-badak-lng.png}">
+    <link rel="stylesheet" th:href="@{/css/landing.css}">
+    <style>
+        :root { --ms-bg: #0a201c; --ms-teal: #2dd4bf; --ms-teal-d: #0e9384; }
+        body.ms { background: var(--ms-bg); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+        .ms-bg { position: fixed; inset: 0; overflow: hidden; z-index: 0; }
+        .ms-bg::before {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(1200px 560px at 50% -10%, rgba(14, 147, 132, .40), transparent 60%),
+                        radial-gradient(760px 420px at 88% 116%, rgba(45, 212, 191, .16), transparent 60%);
+        }
+        .ms-bg::after {
+            content: ''; position: absolute; inset: 0; opacity: .5;
+            background-image: radial-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px);
+            background-size: 34px 34px; -webkit-mask-image: radial-gradient(1000px 600px at 50% 30%, #000, transparent 75%);
+            mask-image: radial-gradient(1000px 600px at 50% 30%, #000, transparent 75%);
+        }
+
+        .ms-top {
+            position: relative; z-index: 3; display: flex; align-items: center; gap: 12px;
+            padding: 16px 28px; border-bottom: 1px solid rgba(255, 255, 255, .1);
+        }
+        .ms-top img { height: 36px; filter: brightness(0) invert(1); }
+        .ms-top b { color: #fff; font-size: 14.5px; line-height: 1.2; }
+        .ms-top small { display: block; color: rgba(255, 255, 255, .6); font-size: 10.5px; font-weight: 600; }
+        .ms-user { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+        .ms-user span { color: rgba(255, 255, 255, .78); font-size: 12.5px; }
+        .ms-user b { color: #fff; }
+        .ms-out {
+            display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-size: 12.3px;
+            font-weight: 700; color: rgba(255, 255, 255, .8); border: 1px solid rgba(255, 255, 255, .25);
+            border-radius: 8px; padding: 7px 13px; transition: .2s;
+        }
+        .ms-out:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+        .ms-out svg { width: 14px; height: 14px; fill: currentColor; }
+
+        .ms-main { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column;
+            justify-content: center; padding: 22px 0 34px; }
+        .ms-head { text-align: center; color: #fff; margin-bottom: 20px; padding: 0 20px; }
+        .ms-head span {
+            display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: 2px;
+            text-transform: uppercase; color: var(--lp-teal-lt); margin-bottom: 8px;
+        }
+        .ms-head h1 {
+            font-size: clamp(23px, 3.1vw, 35px); margin: 0 0 10px; font-weight: 800; letter-spacing: -.6px;
+            background: linear-gradient(92deg, #ffffff 30%, #a9f4e7); -webkit-background-clip: text;
+            background-clip: text; color: transparent;
+        }
+        .ms-head p {
+            margin: 0 auto; max-width: 620px; color: rgba(255, 255, 255, .66); font-size: 13.5px; line-height: 1.6;
+        }
+        .ms-head p b { color: rgba(255, 255, 255, .92); font-weight: 700; }
+
+        /* ---------- carousel ---------- */
+        .ms-stage { position: relative; overflow: hidden; padding: 24px 0 6px; cursor: grab; outline: none; }
+        .ms-stage.drag { cursor: grabbing; }
+        .ms-track { display: flex; align-items: center; will-change: transform;
+            transition: transform .6s cubic-bezier(.22, .61, .25, 1); }
+
+        .ms-card {
+            position: relative; flex: 0 0 360px; height: 456px; margin: 0 16px; border-radius: 24px;
+            overflow: hidden; text-decoration: none; color: #fff; background: #0f2a25;
+            border: 1px solid rgba(255, 255, 255, .10);
+            box-shadow: 0 14px 34px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 255, 255, .07);
+            transform: scale(.82); opacity: .48;
+            -webkit-user-select: none; user-select: none; -webkit-user-drag: none; user-drag: none;
+            transition: transform .6s cubic-bezier(.22, .61, .25, 1), opacity .5s, box-shadow .5s, border-color .5s;
+        }
+        .ms-card.on {
+            transform: scale(1); opacity: 1; border-color: transparent;
+            box-shadow: 0 28px 66px rgba(0, 0, 0, .58), 0 0 46px -8px rgba(45, 212, 191, .5),
+                        inset 0 1px 0 rgba(255, 255, 255, .10);
+        }
+        /* cincin border gradien (hanya kartu aktif) */
+        .ms-card.on::after {
+            content: ''; position: absolute; inset: 0; z-index: 4; border-radius: inherit;
+            pointer-events: none; padding: 1.5px;
+            background: linear-gradient(150deg, rgba(94, 233, 214, .95), rgba(45, 212, 191, .35) 42%,
+                        rgba(45, 212, 191, 0) 60%, rgba(94, 233, 214, .6));
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask-composite: exclude;
+        }
+
+        .ms-img { position: absolute; inset: 0; }
+        .ms-img img {
+            width: 100%; height: 100%; object-fit: cover; transform: scale(1.03);
+            filter: saturate(.82) brightness(.86); transition: transform .7s ease, filter .5s;
+            -webkit-user-drag: none; user-drag: none;
+        }
+        .ms-card.on .ms-img img { filter: saturate(1.02) brightness(1); }
+        .ms-card.on:hover .ms-img img { transform: scale(1.09); }
+        .ms-scrim {
+            position: absolute; inset: 0;
+            background: linear-gradient(180deg, rgba(8, 26, 23, .18) 0%, rgba(8, 26, 23, .04) 32%,
+                        rgba(8, 26, 23, .72) 64%, rgba(8, 26, 23, .97) 100%);
+        }
+        .ms-card.locked .ms-img img { filter: saturate(.35) brightness(.6); }
+
+        .ms-badge {
+            position: absolute; top: 14px; left: 14px; z-index: 3; display: inline-flex; align-items: center;
+            gap: 7px; font-size: 10.5px; font-weight: 800; letter-spacing: .9px; text-transform: uppercase;
+            padding: 6px 12px; border-radius: 999px; color: rgba(255, 255, 255, .82);
+            background: rgba(10, 26, 23, .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, .18);
+        }
+        .ms-badge .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor;
+            box-shadow: 0 0 9px currentColor; }
+        .ms-badge.ok { color: #8ef3e3; border-color: rgba(45, 212, 191, .5); background: rgba(14, 147, 132, .3); }
+
+        .ms-body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 22px 24px 24px; }
+        .ms-num { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: 1.5px;
+            color: var(--ms-teal); opacity: .85; margin-bottom: 7px; }
+        .ms-body h3 { margin: 0 0 8px; font-size: 22px; font-weight: 800; line-height: 1.24; }
+        .ms-body p {
+            margin: 0; font-size: 13.3px; line-height: 1.5; color: rgba(255, 255, 255, .74);
+            max-height: 0; opacity: 0; overflow: hidden;
+            transition: max-height .5s ease, opacity .4s, margin .4s;
+        }
+        .ms-card.on .ms-body p { max-height: 90px; opacity: 1; margin: 0 0 16px; }
+
+        .ms-cta {
+            display: inline-flex; align-items: center; gap: 8px; font-size: 13.3px; font-weight: 800;
+            color: #062a25; background: var(--ms-teal); padding: 10px 18px; border-radius: 10px;
+            box-shadow: 0 8px 22px rgba(45, 212, 191, .28); opacity: 0; transform: translateY(7px);
+            transition: opacity .4s, transform .4s, background .2s;
+        }
+        .ms-card.on .ms-cta { opacity: 1; transform: none; }
+        .ms-card.on:hover .ms-cta { background: #5ee9d6; }
+        .ms-cta svg { width: 15px; height: 15px; fill: currentColor; }
+        .ms-lock {
+            display: inline-flex; align-items: center; gap: 8px; font-size: 12.8px; font-weight: 700;
+            color: rgba(255, 255, 255, .62); opacity: 0; transition: opacity .4s;
+        }
+        .ms-card.on .ms-lock { opacity: 1; }
+        .ms-lock svg { width: 15px; height: 15px; fill: currentColor; }
+
+        .ms-carousel { position: relative; --card-half: 180px; }
+        .ms-nbtn {
+            position: absolute; top: 50%; z-index: 6; transform: translateY(-50%);
+            width: 52px; height: 52px; border-radius: 50%; cursor: pointer; color: #fff;
+            background: rgba(9, 24, 21, .6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, .22); display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, .42);
+            transition: background .2s, border-color .2s, color .2s, transform .2s, box-shadow .2s;
+        }
+        .ms-nbtn:hover { background: var(--ms-teal); border-color: var(--ms-teal); color: #062a25;
+            transform: translateY(-50%) scale(1.08); box-shadow: 0 14px 32px rgba(45, 212, 191, .42); }
+        .ms-nbtn:active { transform: translateY(-50%) scale(.98); }
+        /* tepat di sisi kiri & kanan kartu aktif (bukan di ujung layar) */
+        .ms-prev { right: calc(50% + var(--card-half) + 12px); left: auto; }
+        .ms-next { left: calc(50% + var(--card-half) + 12px); right: auto; }
+        .ms-nbtn svg { width: 20px; height: 20px; fill: currentColor; }
+
+        .ms-nav { display: flex; align-items: center; justify-content: center; margin-top: 22px; }
+        .ms-dots { display: flex; gap: 7px; align-items: center; }
+        .ms-dots button {
+            width: 8px; height: 8px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+            background: rgba(255, 255, 255, .28); transition: .25s;
+        }
+        .ms-dots button.on { background: var(--lp-teal-lt); width: 26px; border-radius: 5px; }
+
+        .ms-toast {
+            position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); z-index: 40;
+            background: #fff; color: var(--lp-navy); border-radius: 10px; padding: 12px 18px;
+            box-shadow: 0 16px 44px rgba(0, 0, 0, .3); font-size: 13px; font-weight: 600;
+            display: flex; align-items: center; gap: 9px; opacity: 0; pointer-events: none; transition: .3s;
+        }
+        .ms-toast.show { opacity: 1; transform: translate(-50%, 0); }
+        .ms-toast svg { width: 17px; height: 17px; fill: #a4681a; flex-shrink: 0; }
+
+        @media (max-width: 720px) {
+            .ms-carousel { --card-half: 140px; }
+            .ms-card { flex-basis: 280px; height: 400px; margin: 0 10px; }
+            .ms-nbtn { width: 44px; height: 44px; }
+            .ms-user span { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .ms-track, .ms-card, .ms-img img, .ms-cta, .ms-body p { transition: none !important; }
+        }
+    </style>
+</head>
+<body class="lp ms">
+<div class="ms-bg"></div>
+
+<header class="ms-top">
+    <img th:src="@{/img/logo-badak-lng.png}" alt="Logo PT Badak NGL">
+    <span><b>Laboratory &amp; Environment Control</b><small>PT Badak NGL</small></span>
+    <div class="ms-user">
+        <span>Masuk sebagai <b th:text="${displayName}">user</b></span>
+        <a class="ms-out" th:href="@{/logout}">
+            <svg viewBox="0 0 24 24"><path d="M17 7l-1.4 1.4L18.2 11H8v2h10.2l-2.6 2.6L17 17l5-5-5-5zM4 5h8V3H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8v-2H4V5z"/></svg>
+            Keluar</a>
+    </div>
+</header>
+
+<main class="ms-main">
+    <div class="ms-head">
+        <span>Module Selection</span>
+        <h1>Selamat Datang &mdash; Pilih Ruang Kerja Anda</h1>
+        <p>Setiap kartu adalah satu modul yang berdiri sendiri: registrasi &amp; hasil uji, personel &amp; jadwal, hingga sistem mutu. <b>Tahan lalu geser</b> kartunya, atau gunakan tombol panah di samping. Kartu bertanda <em>Coming Soon</em>/<em>TBC</em> masih dalam pengembangan.</p>
+    </div>
+
+    <div class="ms-carousel">
+    <button class="ms-nbtn ms-prev" id="msPrev" type="button" aria-label="Modul sebelumnya">
+        <svg viewBox="0 0 24 24"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4-4.6-4.6z"/></svg>
+    </button>
+    <div class="ms-stage" id="msStage" role="region" aria-roledescription="carousel" aria-label="Daftar modul">
+        <div class="ms-track" id="msTrack">
+            <a class="ms-card" th:each="m, s : ${modules}" draggable="false"
+               th:classappend="${m.available} ? '' : 'locked'"
+               th:href="${m.available} ? @{${m.url}} : 'javascript:void(0)'"
+               th:attr="data-idx=${s.index}, data-available=${m.available}, data-name=${m.name}"
+               role="group" th:aria-label="${m.name} + ' — ' + ${m.badge}">
+                <div class="ms-img">
+                    <img th:src="@{'/img/lab/' + ${m.image}}" th:alt="${m.name}" width="700" height="437"
+                         draggable="false">
+                </div>
+                <div class="ms-scrim"></div>
+                <span class="ms-badge" th:classappend="${m.available} ? 'ok' : ''">
+                    <span class="dot"></span><span th:text="${m.badge}">TBC</span>
+                </span>
+                <div class="ms-body">
+                    <span class="ms-num" th:text="${(s.index + 1 < 10 ? '0' : '') + (s.index + 1)} + ' / ' + ${(#lists.size(modules) < 10 ? '0' : '') + #lists.size(modules)}">01 / 07</span>
+                    <h3 th:text="${m.name}">Modul</h3>
+                    <p th:text="${m.description}">Deskripsi</p>
+                    <span class="ms-cta" th:if="${m.available}">Buka Modul
+                        <svg viewBox="0 0 24 24"><path d="M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z"/></svg></span>
+                    <span class="ms-lock" th:unless="${m.available}">
+                        <svg viewBox="0 0 24 24"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9V6z"/></svg>
+                        Belum tersedia</span>
+                </div>
+            </a>
+        </div>
+    </div>
+    <button class="ms-nbtn ms-next" id="msNext" type="button" aria-label="Modul berikutnya">
+        <svg viewBox="0 0 24 24"><path d="M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z"/></svg>
+    </button>
+    </div>
+
+    <div class="ms-nav">
+        <div class="ms-dots" id="msDots" role="tablist" aria-label="Pilih modul"></div>
+    </div>
+</main>
+
+<div class="ms-toast" id="msToast" role="status" aria-live="polite">
+    <svg viewBox="0 0 24 24"><path d="M12 2 1 21h22L12 2zm1 14h-2v2h2v-2zm0-6h-2v4h2v-4z"/></svg>
+    <span id="msToastTxt"></span>
+</div>
+
+<script th:src="@{/js/modules-select.js}" defer></script>
+</body>
+</html>

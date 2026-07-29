@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+    <div class="app-container">
+        <nav th:replace="~{layout :: sidebar}"></nav>
+        <main class="main-content">
+            <header th:replace="~{layout :: topbar}"></header>
+            <div class="page-content p-3 p-lg-4">
+                <div th:replace="~{layout :: flash-messages}"></div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="mb-0">Maintenance Logs</h4>
+                    <a th:href="@{/equipment/maintenance/add}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Tambah Log</a>
+                </div>
+                <div class="card"><div class="table-responsive">
+                <table class="table table-hover table-sm mb-0">
+                    <thead class="table-light"><tr><th>Equipment</th><th>Type</th><th>Date</th><th>Next</th><th>Status</th><th>Deskripsi</th></tr></thead>
+                    <tbody>
+                        <tr th:each="l : ${logs}">
+                            <td th:text="${l.equipment.equipmentName}"></td>
+                            <td><span class="badge bg-info" th:text="${l.maintenanceType.name()}"></span></td>
+                            <td th:text="${#temporals.format(l.maintenanceDate,'dd/MM/yyyy')}"></td>
+                            <td th:text="${l.nextMaintenanceDate!=null?#temporals.format(l.nextMaintenanceDate,'dd/MM'):'-'}"></td>
+                            <td><span class="badge" th:classappend="${l.status.name()=='COMPLETED'?'bg-success':(l.status.name()=='IN_PROGRESS'?'bg-warning text-dark':'bg-secondary')}" th:text="${l.status.name()}"></span></td>
+                            <td><small th:text="${l.description}"></small></td>
+                        </tr>
+                    </tbody>
+                </table>
+                </div></div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

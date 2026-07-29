@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+    <div class="app-container">
+        <nav th:replace="~{layout :: sidebar}"></nav>
+        <main class="main-content">
+            <header th:replace="~{layout :: topbar}"></header>
+            <div class="page-content p-3 p-lg-4">
+                <h4 class="mb-3">Buat Ticket</h4>
+                <div class="card"><div class="card-body">
+                <form th:action="@{/helpdesk/add}" method="post" th:object="${ticket}">
+                    <div class="row g-3">
+                        <div class="col-md-8"><label class="form-label">Subject *</label><input type="text" class="form-control" th:field="*{subject}" required></div>
+                        <div class="col-md-2">
+                            <label class="form-label">Category</label>
+                            <select class="form-select" th:field="*{category}">
+                                <option value="GENERAL">General</option><option value="EQUIPMENT">Equipment</option>
+                                <option value="IT_SYSTEM">IT System</option><option value="SAFETY">Safety</option>
+                                <option value="PROCEDURE">Procedure</option><option value="OTHER">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Priority</label>
+                            <select class="form-select" th:field="*{priority}">
+                                <option value="LOW">Low</option><option value="NORMAL">Normal</option>
+                                <option value="HIGH">High</option><option value="URGENT">Urgent</option>
+                            </select>
+                        </div>
+                        <div class="col-12"><label class="form-label">Description *</label><textarea class="form-control" th:field="*{description}" rows="4" required></textarea></div>
+                    </div>
+                    <hr class="mt-4"><button type="submit" class="btn btn-primary"><i class="bi bi-send"></i> Submit</button>
+                    <a th:href="@{/helpdesk}" class="btn btn-secondary">Batal</a>
+                </form>
+                </div></div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Schedule - Manpower & Schedule')}"></head>
+<body class="blims">
+<style th:replace="~{blims/mps-layout :: styles}"></style>
+<div class="xl-app">
+    <nav th:replace="~{blims/mps-layout :: sidebar('mps-schedule')}"></nav>
+    <main class="xl-main">
+        <div th:replace="~{blims/mps-layout :: topbar}"></div>
+        <div class="xl-title">Schedule</div>
+
+        <!-- tab benar-benar berpindah tampilan (dulu href="#" alias mati) -->
+        <div class="xl-tabs">
+            <a class="xl-tab" th:classappend="${view == 'month'} ? 'active'"
+               th:href="@{/blims/mps/schedule(view='month')}">Monthly</a>
+            <a class="xl-tab" th:classappend="${view == 'week'} ? 'active'"
+               th:href="@{/blims/mps/schedule(view='week')}">Weekly</a>
+            <a class="xl-tab" th:classappend="${view == 'day'} ? 'active'"
+               th:href="@{/blims/mps/schedule(view='day')}">Daily</a>
+        </div>
+
+        <div class="mps-page">
+
+            <div class="mps-flash ok" th:if="${msg}">
+                <span class="material-icons">check_circle</span><span th:text="${msg}">-</span></div>
+            <div class="mps-flash err" th:if="${err}">
+                <span class="material-icons">error_outline</span><span th:text="${err}">-</span></div>
+
+            <div class="mps-card">
+                <div class="mps-cardhead">
+                    <div>
+                        <h3>Jadwal Kerja &amp; Agenda</h3>
+                        <p>Roster personel dan seluruh kegiatan laboratorium.</p>
+                    </div>
+                    <div class="mps-cardact">
+                        <div class="mps-calnav">
+                            <a class="mps-btn" th:href="@{/blims/mps/schedule(view=${view},date=${prevDate})}"
+                               title="Sebelumnya"><span class="material-icons">chevron_left</span></a>
+                            <b th:text="${calTitle}">-</b>
+                            <a class="mps-btn" th:href="@{/blims/mps/schedule(view=${view},date=${nextDate})}"
+                               title="Berikutnya"><span class="material-icons">chevron_right</span></a>
+                        </div>
+                        <a class="mps-btn" th:href="@{/blims/mps/schedule(view=${view},date=${todayIso})}">
+                            <span class="material-icons">today</span> Hari Ini</a>
+                        <button type="button" class="mps-btn" th:if="${canWrite}"
+                                onclick="mpsOpen('rsBg', {__title: 'Isi Roster'})">
+                            <span class="material-icons">edit_note</span> Isi Roster</button>
+                        <button type="button" class="mps-btn primary" th:if="${canWrite}" data-addev
+                                onclick="mpsOpen('evBg', {__title: 'Tambah Agenda'})">
+                            <span class="material-icons">add</span> Tambah Agenda</button>
+                    </div>
+                </div>
+
+                <div class="mps-cardbody">
+                    <!-- nama hari hanya untuk tampilan bulanan & mingguan -->
+                    <div class="mps-cal" th:if="${view != 'day'}" style="margin-bottom:6px">
+                        <div class="mps-caldow" th:each="d : ${dow}" th:text="${d}">Sen</div>
+                    </div>
+
+                    <div class="mps-cal" th:classappend="${view}">
+                        <div class="mps-day" th:each="c : ${cells}"
+                             th:classappend="(${c.inMonth} ? '' : 'out ') + (${c.today} ? 'today' : '')">
+                            <span class="d">
+                                <span>
+                                    <span th:if="${view == 'day'}" th:text="${c.dowLabel} + ', '">Sen, </span><span
+                                        th:text="${c.day}">1</span>
+                                </span>
+                                <button type="button" class="mps-dayadd" th:if="${canWrite}"
+                                        th:data-date="${c.iso}" title="Isi roster pada tanggal ini"
+                                        aria-label="Isi roster pada tanggal ini">
+                                    <span class="material-icons">add</span></button>
+                            </span>
+                            <th:block th:each="it : ${c.items}">
+                                <!-- agenda: bisa diklik untuk diubah -->
+                                <button type="button" th:if="${it.kind == 'event' and canWrite}"
+                                        class="mps-badge mps-bevent mps-editev" th:classappend="${it.cls}"
+                                        th:title="'Ubah agenda: ' + ${it.name}"
+                                        th:data-id="${it.id}" th:data-title="${it.name}"
+                                        th:data-category="${it.category}" th:data-date="${it.dateIso}"
+                                        th:data-start="${it.start}" th:data-end="${it.end}"
+                                        th:data-location="${it.location}" th:data-people="${it.people}"
+                                        th:data-note="${it.note}" th:data-status="${it.status}">
+                                    <i></i><span th:text="${it.name}">-</span>
+                                </button>
+                                <!-- roster, atau agenda saat pengguna tidak punya izin ubah -->
+                                <span th:unless="${it.kind == 'event' and canWrite}"
+                                      class="mps-badge" th:classappend="${it.cls}"
+                                      th:title="${it.name} + ' — ' + ${it.label}">
+                                    <i></i><span th:text="${it.name}">-</span>
+                                </span>
+                            </th:block>
+                            <span class="none" th:if="${#lists.isEmpty(c.items)}">—</span>
+                        </div>
+                    </div>
+
+                    <div class="mps-legend" style="margin-top:14px">
+                        <span class="lbl">Kategori:</span>
+                        <span class="mps-badge mps-b-morning"><i></i> Morning</span>
+                        <span class="mps-badge mps-b-evening"><i></i> Evening</span>
+                        <span class="mps-badge mps-b-night"><i></i> Night</span>
+                        <span class="mps-badge mps-b-off"><i></i> Off / Daily</span>
+                        <span class="mps-badge mps-b-leave"><i></i> Leave</span>
+                        <span class="mps-badge mps-b-trip"><i></i> Business Trip</span>
+                        <span class="mps-badge mps-b-med"><i></i> Medical</span>
+                        <span class="mps-badge mps-b-train"><i></i> Training</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== DAFTAR AGENDA PADA PERIODE INI ====== -->
+            <div class="mps-card" th:if="${!#lists.isEmpty(agendaRange)}">
+                <div class="mps-cardhead">
+                    <div>
+                        <h3>Agenda pada Periode Ini</h3>
+                        <p><span th:text="${#lists.size(agendaRange)}">0</span> agenda pada
+                            <span th:text="${calTitle}">-</span>. Klik <b>Ubah</b> untuk menyunting,
+                            atau klik langsung agendanya di kalender.</p>
+                    </div>
+                </div>
+                <div class="mps-cardbody flush">
+                    <div class="mps-tablewrap">
+                        <table class="xl-table">
+                            <thead>
+                            <tr><th>Agenda</th><th>Kategori</th><th>Tanggal</th><th>Waktu</th>
+                                <th>Lokasi</th><th>Personel</th><th>Status</th><th>Catatan</th>
+                                <th th:if="${canWrite}">Aksi</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="a : ${agendaRange}">
+                                <td th:text="${a.name}">-</td>
+                                <td th:text="${#strings.isEmpty(a.category)} ? '—' : ${a.category}">—</td>
+                                <td th:text="${a.dateLabel}">-</td>
+                                <td th:text="${a.timeLabel}">—</td>
+                                <td th:text="${#strings.isEmpty(a.location)} ? '—' : ${a.location}">—</td>
+                                <td th:text="${#strings.isEmpty(a.people)} ? '—' : ${a.people}">—</td>
+                                <td th:text="${a.status}">-</td>
+                                <td th:text="${#strings.isEmpty(a.note)} ? '—' : ${a.note}">—</td>
+                                <td th:if="${canWrite}">
+                                    <span class="mps-acts">
+                                        <button type="button" class="mps-act mps-editev"
+                                                th:data-id="${a.id}" th:data-title="${a.name}"
+                                                th:data-category="${a.category}" th:data-date="${a.dateIso}"
+                                                th:data-start="${a.start}" th:data-end="${a.end}"
+                                                th:data-location="${a.location}" th:data-people="${a.people}"
+                                                th:data-note="${a.note}" th:data-status="${a.status}">Ubah</button>
+                                        <form th:action="@{'/blims/mps/event/' + ${a.id} + '/delete'}" method="post"
+                                              style="display:inline"
+                                              onsubmit="return confirm('Hapus agenda ini? Tindakan ini tidak dapat dibatalkan.')">
+                                            <input type="hidden" name="back"
+                                                   th:value="'/blims/mps/schedule?view=' + ${view} + '&date=' + ${anchorIso}">
+                                            <button type="submit" class="mps-act danger">Hapus</button>
+                                        </form>
+                                    </span>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mps-card" th:unless="${hasRoster or !#lists.isEmpty(agendaRange)}">
+                <div class="mps-empty">
+                    <span class="material-icons">calendar_month</span>
+                    <b>Kalender belum berisi jadwal</b>
+                    <p>Kerangka kalender Monthly, Weekly, dan Daily sudah aktif dan tanggalnya sudah benar,
+                        tetapi belum ada roster personel maupun agenda yang tersimpan. Begitu roster diisi,
+                        tiap tanggal langsung menampilkan nama personel beserta jadwal kerjanya.</p>
+                </div>
+            </div>
+
+            <div class="mps-note">
+                <span class="material-icons">info</span>
+                <span>Jadwal crew mengikuti roster per tanggal. Shift A/B/C/D adalah <b>crew</b>, sedangkan
+                    Morning/Evening/Night/Off adalah <b>jadwal pada tanggal tertentu</b> — keduanya tidak
+                    dipasangkan tetap. Kategori selalu ditampilkan dengan label teks, tidak hanya warna.</span>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- ====== MODAL: ISI ROSTER ====== -->
+<div class="mps-modalbg" id="rsBg" th:if="${canWrite}" onclick="mpsClose('rsBg', event)">
+    <div class="mps-modal" role="dialog" aria-modal="true" aria-labelledby="rsTitle">
+        <div class="mps-modalhead">
+            <b id="rsTitle" data-title="Isi Roster">Isi Roster</b>
+            <button type="button" class="mps-x" onclick="mpsClose('rsBg')" aria-label="Tutup">
+                <span class="material-icons">close</span></button>
+        </div>
+
+        <form class="mps-form" th:action="@{/blims/mps/roster/save}" method="post"
+              th:if="${!#lists.isEmpty(pickPeople)}">
+            <input type="hidden" name="view" th:value="${view}">
+
+            <label>Personel *
+                <select name="personId" required>
+                    <option value="">— pilih personel —</option>
+                    <option th:each="p : ${pickPeople}" th:value="${p.id}" th:text="${p.name}">-</option>
+                </select>
+            </label>
+
+            <div class="g2">
+                <label>Tanggal *
+                    <input type="date" name="date" required></label>
+                <label>Sampai Tanggal <small>opsional, untuk mengisi beberapa hari sekaligus</small>
+                    <input type="date" name="dateTo"></label>
+            </div>
+
+            <label>Jadwal Kerja
+                <select name="code">
+                    <option value="">— kosongkan roster tanggal tersebut —</option>
+                    <option th:each="o : ${rosterOptions}" th:value="${o[0]}" th:text="${o[1]}">-</option>
+                </select>
+            </label>
+
+            <p class="mps-hint">Bila diisi rentang tanggal, seluruh hari dalam rentang tersebut diberi
+                jadwal yang sama. Memilih "kosongkan roster" akan menghapus jadwal pada tanggal
+                tersebut — berguna untuk membatalkan entri yang salah. Maksimal satu tahun sekali isi.</p>
+
+            <div class="mps-formact">
+                <button type="submit" class="mps-btn primary">
+                    <span class="material-icons">save</span> Simpan Roster</button>
+                <button type="button" class="mps-btn" onclick="mpsClose('rsBg')">Batal</button>
+            </div>
+        </form>
+
+        <div class="mps-empty" th:if="${#lists.isEmpty(pickPeople)}">
+            <span class="material-icons">badge</span>
+            <b>Belum ada personel</b>
+            <p>Roster diisikan kepada personel, jadi tambahkan dulu datanya pada menu Manpower.</p>
+            <a class="mps-btn primary" th:href="@{/blims/mps/manpower}" style="margin-top:6px">
+                <span class="material-icons">person_add</span> Buka Manpower</a>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL: TAMBAH AGENDA ====== -->
+<div class="mps-modalbg" id="evBg" th:if="${canWrite}" onclick="mpsClose('evBg', event)">
+    <div class="mps-modal" role="dialog" aria-modal="true" aria-labelledby="evTitle">
+        <div class="mps-modalhead">
+            <b id="evTitle" data-title="Tambah Agenda">Tambah Agenda</b>
+            <button type="button" class="mps-x" onclick="mpsClose('evBg')" aria-label="Tutup">
+                <span class="material-icons">close</span></button>
+        </div>
+        <form class="mps-form" th:action="@{/blims/mps/event/save}" method="post">
+            <input type="hidden" name="id">
+            <input type="hidden" name="back" th:value="'/blims/mps/schedule?view=' + ${view} + '&date=' + ${anchorIso}">
+
+            <label>Judul Agenda *
+                <input name="title" required maxlength="150" placeholder="mis. Kaji Ulang Manajemen 2026"></label>
+
+            <div class="g3">
+                <label>Kategori
+                    <select name="category">
+                        <option value="">-</option>
+                        <option th:each="c : ${eventCat}" th:value="${c}" th:text="${c}">-</option>
+                    </select>
+                </label>
+                <label>Tanggal *
+                    <input type="date" name="date" required></label>
+                <label>Status
+                    <select name="status">
+                        <option th:each="s : ${eventStatus}" th:value="${s}" th:text="${s}">-</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="g2">
+                <label>Jam Mulai <small>opsional</small>
+                    <input type="time" name="start"></label>
+                <label>Jam Selesai <small>opsional</small>
+                    <input type="time" name="end"></label>
+            </div>
+
+            <div class="g2">
+                <label>Lokasi
+                    <input name="location" maxlength="120" placeholder="mis. Ruang Meeting Lab"></label>
+                <label>Personel Terkait
+                    <input name="people" maxlength="200" placeholder="mis. Seluruh Shift Supervisor"></label>
+            </div>
+
+            <label>Catatan
+                <textarea name="note" rows="3" maxlength="500"></textarea></label>
+
+            <div class="mps-formact">
+                <button type="submit" class="mps-btn primary">
+                    <span class="material-icons">save</span> Simpan</button>
+                <button type="button" class="mps-btn" onclick="mpsClose('evBg')">Batal</button>
+            </div>
+        </form>
+
+        <!-- hanya muncul saat sedang mengubah agenda yang sudah ada -->
+        <div id="evDelete" style="display:none;padding:0 16px 16px">
+            <form method="post" action=""
+                  onsubmit="return confirm('Hapus agenda ini? Tindakan ini tidak dapat dibatalkan.')">
+                <input type="hidden" name="back" th:value="'/blims/mps/schedule?view=' + ${view} + '&date=' + ${anchorIso}">
+                <button type="submit" class="mps-btn"
+                        style="border-color:#f0c4c4;color:#c02626">
+                    <span class="material-icons">delete</span> Hapus Agenda Ini</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script th:replace="~{blims/mps-layout :: scripts}"></script>
+<script>
+    /* tombol "+" pada sel tanggal: buka form roster dengan tanggal itu terisi */
+    document.addEventListener('click', function (ev) {
+        var b = ev.target.closest ? ev.target.closest('.mps-dayadd') : null;
+        if (!b) return;
+        mpsOpen('rsBg', { date: b.dataset.date, __title: 'Isi Roster' });
+    });
+
+    /* agenda di kalender maupun di daftar: buka form dengan isinya sudah terisi */
+    document.addEventListener('click', function (ev) {
+        var b = ev.target.closest ? ev.target.closest('.mps-editev') : null;
+        if (!b) return;
+        mpsOpen('evBg', {
+            id: b.dataset.id, title: b.dataset.title, category: b.dataset.category,
+            date: b.dataset.date, start: b.dataset.start, end: b.dataset.end,
+            location: b.dataset.location, people: b.dataset.people,
+            note: b.dataset.note, status: b.dataset.status, __title: 'Ubah Agenda'
+        });
+        var del = document.getElementById('evDelete');
+        if (del) {
+            del.style.display = '';
+            del.querySelector('form').action = '/blims/mps/event/' + b.dataset.id + '/delete';
+        }
+    });
+
+    /* tombol "Tambah Agenda" harus menyembunyikan tombol hapus */
+    document.addEventListener('click', function (ev) {
+        var b = ev.target.closest ? ev.target.closest('[data-addev]') : null;
+        if (!b) return;
+        var del = document.getElementById('evDelete');
+        if (del) del.style.display = 'none';
+    });
+</script>
+</body>
+</html>

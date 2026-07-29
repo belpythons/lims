@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+    <div class="app-container">
+        <nav th:replace="~{layout :: sidebar}"></nav>
+        <main class="main-content">
+            <header th:replace="~{layout :: topbar}"></header>
+            <div class="page-content p-3 p-lg-4">
+                <div th:replace="~{layout :: flash-messages}"></div>
+                <h4 class="mb-3">Rak & Lokasi</h4>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="card"><div class="card-body">
+                            <h6>Tambah Rak</h6>
+                            <form th:action="@{/items/racks/add}" method="post">
+                                <div class="mb-2"><input type="text" name="rackCode" class="form-control" placeholder="Kode Rak" required></div>
+                                <div class="mb-2"><input type="text" name="rackName" class="form-control" placeholder="Nama Rak" required></div>
+                                <div class="mb-2"><input type="text" name="location" class="form-control" placeholder="Lokasi Gedung"></div>
+                                <div class="mb-2"><input type="text" name="room" class="form-control" placeholder="Ruangan"></div>
+                                <div class="mb-2"><input type="number" name="shelfCount" class="form-control" placeholder="Jumlah Shelf"></div>
+                                <button class="btn btn-primary btn-sm">Simpan</button>
+                            </form>
+                        </div></div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="card"><div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead><tr><th>Kode</th><th>Nama</th><th>Ruangan</th><th>Shelf</th><th>Lokasi</th></tr></thead>
+                                <tbody>
+                                    <tr th:each="rack : ${racks}">
+                                        <td><code th:text="${rack.rackCode}"></code></td>
+                                        <td th:text="${rack.rackName}"></td>
+                                        <td th:text="${rack.room}"></td>
+                                        <td th:text="${rack.shelfCount}"></td>
+                                        <td th:text="${rack.location}"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

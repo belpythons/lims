@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Biodata Personil - QMS')}"></head>
+<body class="blims">
+<style th:replace="~{blims/qms-layout :: styles}"></style>
+<style>
+    .bd-kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:14px; }
+    .bd-card { border:1px solid #e2e9e7; border-radius:12px; padding:13px 15px; background:#fbfdfc; }
+    .bd-card b { font-size:1.5rem; line-height:1; display:block; color:#1f5f4f; }
+    .bd-card span { font-size:.78rem; color:#6c7a76; }
+    .bd-card.ok b { color:#1a7f4b; }
+    .bd-chip { display:inline-block; padding:0 7px; border-radius:999px; font-size:.66rem; font-weight:700; margin-right:3px; }
+    .bd-chip.on { background:#e4f1ea; color:#1a7f4b; }
+    .bd-chip.off { background:#eef2f1; color:#9aa8a4; }
+</style>
+<div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/blims/qms/c/personnel}">Personnel &amp; Competency</a>
+        <span class="material-icons">chevron_right</span><span>Biodata Personil Laboratorium</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span>
+    </div>
+
+    <div class="qms-note">
+        <span class="material-icons">info</span>
+        <span>Identitas personil dibaca dari modul <b>Manpower &amp; Schedule</b> (tidak diduplikasi). Halaman ini merangkum training, kompetensi, dan otorisasi tiap personil.</span>
+    </div>
+
+    <div class="bd-kpi">
+        <div class="bd-card"><b th:text="${kTotal}">0</b><span>Total Personil</span></div>
+        <div class="bd-card ok"><b th:text="${kActive}">0</b><span>Aktif</span></div>
+        <div class="bd-card"><b th:text="${kProfiled}">0</b><span>Profil QMS Terisi</span></div>
+    </div>
+
+    <div class="qms-card">
+        <div class="qms-listhead">
+            <div>
+                <h3>Roster Personil Laboratorium</h3>
+                <p class="sub" th:text="${kTotal} + ' personil'">-</p>
+            </div>
+        </div>
+
+        <form class="qms-filter" method="get" th:action="@{/blims/qms/p/biodata}">
+            <input name="q" class="xl-field" placeholder="Cari nama / no. pekerja" th:value="${q}">
+            <select name="unit" class="xl-field">
+                <option value="">Semua Unit/Area</option>
+                <option th:each="u : ${unitList}" th:value="${u}" th:text="${u}" th:selected="${u == fUnit}">-</option>
+            </select>
+            <button type="submit" class="qms-btn">Terapkan</button>
+            <a class="qms-btn" th:href="@{/blims/qms/p/biodata}">Reset</a>
+        </form>
+
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
+            <table class="xl-table">
+                <thead>
+                <tr><th>No. Pekerja</th><th>Nama</th><th>Posisi</th><th>Unit/Area</th>
+                    <th>Supervisor</th><th>Rekam QMS</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${rows}">
+                    <td th:text="${r.emp}">-</td>
+                    <td><a class="qms-link" th:href="@{'/blims/qms/biodata/' + ${r.id}}" th:text="${r.name}">-</a></td>
+                    <td th:text="${r.posisi}">-</td>
+                    <td th:text="${r.unit}">-</td>
+                    <td th:text="${r.supervisor}">-</td>
+                    <td>
+                        <span class="bd-chip" th:classappend="${r.hasComp} ? 'on' : 'off'" title="Kompetensi">Komp</span>
+                        <span class="bd-chip" th:classappend="${r.hasAuth} ? 'on' : 'off'" title="Otorisasi">Otor</span>
+                        <span class="bd-chip" th:classappend="${r.hasExt} ? 'on' : 'off'" title="Profil QMS">Profil</span>
+                    </td>
+                    <td><span class="qms-badge"
+                              th:classappend="${r.status == 'Active' or r.status == 'Aktif'} ? 'ok' : 'plan'"
+                              th:text="${r.status}">-</span></td>
+                    <td><a class="qms-act" th:href="@{'/blims/qms/biodata/' + ${r.id}}">Detail</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="qms-empty" th:if="${#lists.isEmpty(rows)}">
+            <span class="material-icons">groups</span>
+            <b th:if="${kTotal == 0}">Belum ada data personil</b>
+            <b th:unless="${kTotal == 0}">Tidak ada personil yang cocok</b>
+            <p th:if="${kTotal == 0}">Data personil dikelola di modul Manpower &amp; Schedule. Tambahkan personil di sana; halaman ini akan menampilkannya secara otomatis.</p>
+            <p th:unless="${kTotal == 0}">Ubah kata kunci atau filter.</p>
+        </div>
+    </div>
+</main>
+
+<script th:replace="~{blims/qms-layout :: scripts}"></script>
+</body>
+</html>

@@ -1,0 +1,1594 @@
+/*
+ * Decompiled with CFR 0.152.
+ */
+package com.badak.laboratory.blims;
+
+import com.badak.laboratory.model.User;
+import com.badak.laboratory.repository.UserRepository;
+import com.badak.laboratory.service.LdapService;
+import com.badak.laboratory.blims.BlimsMasterItem;
+import com.badak.laboratory.blims.BlimsRunsheet;
+import com.badak.laboratory.blims.BlimsSample;
+import com.badak.laboratory.blims.BlimsSampleTest;
+import com.badak.laboratory.blims.BlimsService;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.security.Principal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+@Controller
+@RequestMapping(value={"/blims"})
+public class BlimsController {
+    private final BlimsService svc;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final LdapService ldapService;
+    private static final List<String> MENU_STATUSES = List.of("Registered", "Received", "Prepared", "Tested", "Validated", "Approved", "Reported");
+
+    /*
+     * Struktur navigasi topbar horizontal (mirror pola BlimsQmsController.MENU),
+     * dipakai oleh layout.html :: shell(active). String[] tiap item = {slug, nama, url} —
+     * url eksplisit (bukan diturunkan dari slug) karena beberapa rute Laboratory Data
+     * tidak mengikuti pola "/blims/{slug}" (mis. access-system/access-password).
+     * Reuse BlimsQmsController.Cat murni untuk bentuk data — tidak ada ketergantungan
+     * ke data/isi QMS.
+     */
+    private static final List<BlimsQmsController.Cat> NAV_MENU = new ArrayList<BlimsQmsController.Cat>();
+    static {
+        BlimsQmsController.Cat overview = new BlimsQmsController.Cat("overview", "Overview");
+        overview.items.add(new String[]{"dashboard", "Dashboard", "/blims"});
+        overview.items.add(new String[]{"trending", "Trending Data", "/blims/trending"});
+        overview.items.add(new String[]{"my-dashboard", "Your Own Dashboard", "/blims/my-dashboard"});
+
+        BlimsQmsController.Cat workflow = new BlimsQmsController.Cat("workflow", "Sample Workflow");
+        workflow.items.add(new String[]{"register", "Register Sample", "/blims/register"});
+        workflow.items.add(new String[]{"reception", "Reception and Allocation", "/blims/reception"});
+        workflow.items.add(new String[]{"preparation", "Preparation", "/blims/preparation"});
+        workflow.items.add(new String[]{"result-entry", "Result Entry", "/blims/result-entry"});
+        workflow.items.add(new String[]{"validation", "Validation", "/blims/validation"});
+        workflow.items.add(new String[]{"approval", "Approval", "/blims/approval"});
+        workflow.items.add(new String[]{"reporting", "Reporting and Invoicing", "/blims/reporting"});
+
+        BlimsQmsController.Cat laboratory = new BlimsQmsController.Cat("laboratory", "Laboratory");
+        laboratory.items.add(new String[]{"lab-management", "Fast Track", "/blims/lab-management"});
+        laboratory.items.add(new String[]{"modules", "Procedure", "/blims/modules"});
+
+        BlimsQmsController.Cat administration = new BlimsQmsController.Cat("administration", "Administration");
+        administration.items.add(new String[]{"access-system", "Change System", "/blims/access/change-system"});
+        administration.items.add(new String[]{"access-password", "Modify Password", "/blims/access/password"});
+        administration.items.add(new String[]{"contact-person", "Contact Person", "/blims/contact-person"});
+        administration.items.add(new String[]{"lab-layout", "Laboratory Layout", "/blims/lab-layout"});
+
+        NAV_MENU.add(overview);
+        NAV_MENU.add(workflow);
+        NAV_MENU.add(laboratory);
+        NAV_MENU.add(administration);
+    }
+
+    /** dipakai template layout.html :: shell(active) untuk merender navigasi topbar. */
+    public static List<BlimsQmsController.Cat> navMenu() {
+        return NAV_MENU;
+    }
+
+    /** cari slug kategori yang memuat item {@code active}; dipakai untuk highlight tab kategori di topbar. */
+    public static String activeCategoryFor(String active) {
+        if (active == null) {
+            return "";
+        }
+        for (BlimsQmsController.Cat c : NAV_MENU) {
+            for (String[] it : c.items) {
+                if (it[0].equals(active)) {
+                    return c.slug;
+                }
+            }
+        }
+        return "";
+    }
+
+    @GetMapping(value={"/api/employees"})
+    @ResponseBody
+    public List<Map<String, String>> employees(@RequestParam(value="q") String q) {
+        return this.ldapService.searchUsers(q);
+    }
+
+    @GetMapping(value={"/api/notifications"})
+    @ResponseBody
+    public List<String> apiNotifications() {
+        return this.collectNotifications(30L);
+    }
+
+    @GetMapping(value={"/notifications"})
+    public String notificationsPage(Model model) {
+        model.addAttribute("active", "notifications");
+        model.addAttribute("notifications", this.collectNotifications(200L));
+        return "blims/notifications";
+    }
+
+    private List<String> collectNotifications(long limit) {
+        return this.svc.findSamples(null, null, null, null, null, null, null, null).stream().filter(s -> s.getNotes() != null && (s.getNotes().contains("REJECT") || s.getNotes().contains("BACK TO ANALYST"))).flatMap(s -> java.util.Arrays.stream(s.getNotes().split("\n")).filter(ln -> ln.contains("REJECT") || ln.contains("BACK TO ANALYST")).map(ln -> s.getSampleCode() + " — " + ln.trim())).limit(limit).collect(Collectors.toList());
+    }
+
+    @GetMapping(value={"/api/substance-params"})
+    @ResponseBody
+    public List<Map<String, String>> substanceParams(@RequestParam(value="code") String code) {
+        java.util.ArrayList<Map<String, String>> out = new java.util.ArrayList<Map<String, String>>();
+        String c2 = this.svc.masters("SUBSTANCE").stream().filter(m -> Objects.equals(m.getCode(), code)).map(BlimsMasterItem::getC2).findFirst().orElse(null);
+        if (c2 == null || c2.isBlank()) {
+            return out;
+        }
+        for (String raw : c2.split(",")) {
+            String c = raw.trim();
+            if (c.isEmpty()) continue;
+            String name = this.svc.masters("TEST").stream().filter(t -> Objects.equals(t.getCode(), c)).map(BlimsMasterItem::getName).findFirst().orElse(c);
+            java.util.LinkedHashMap<String, String> m = new java.util.LinkedHashMap<String, String>();
+            m.put("code", c);
+            m.put("name", name);
+            out.add(m);
+        }
+        return out;
+    }
+
+    @GetMapping(value={"/api/substance-detail"})
+    @ResponseBody
+    public Map<String, Object> substanceDetail(@RequestParam(value="code") String code) {
+        java.util.LinkedHashMap<String, Object> res = new java.util.LinkedHashMap<String, Object>();
+        BlimsMasterItem sub = this.svc.masters("SUBSTANCE").stream().filter(m -> Objects.equals(m.getCode(), code)).findFirst().orElse(null);
+        res.put("code", code);
+        res.put("name", sub != null && sub.getName() != null ? sub.getName() : "");
+        res.put("sampleType", sub != null && sub.getC1() != null ? sub.getC1() : "");
+        // Plant/Unit/Sub Unit melekat di master Substance (c3/c4/c5) — auto-isi ke form.
+        res.put("plant", sub != null && sub.getC3() != null ? sub.getC3() : "");
+        res.put("unit", sub != null && sub.getC4() != null ? sub.getC4() : "");
+        res.put("subUnit", sub != null && sub.getC5() != null ? sub.getC5() : "");
+        java.util.ArrayList<Map<String, String>> params = new java.util.ArrayList<Map<String, String>>();
+        String c2 = sub != null ? sub.getC2() : null;
+        if (c2 != null && !c2.isBlank()) {
+            List<BlimsMasterItem> testMasters = this.svc.masters("TEST");
+            for (String raw : c2.split(",")) {
+                String c = raw.trim();
+                if (c.isEmpty()) continue;
+                BlimsMasterItem t = testMasters.stream().filter(x -> Objects.equals(x.getCode(), c)).findFirst().orElse(null);
+                java.util.LinkedHashMap<String, String> m = new java.util.LinkedHashMap<String, String>();
+                m.put("code", c);
+                m.put("name", t != null && t.getName() != null ? t.getName() : c);
+                m.put("unit", t != null && t.getC4() != null ? t.getC4() : "");
+                String spec = "";
+                Double tmn = t != null ? t.getNum1() : null, tmx = t != null ? t.getNum2() : null;
+                if (tmn != null && tmx != null) spec = fmtNum(tmn) + " – " + fmtNum(tmx);
+                else if (tmn != null) spec = "≥ " + fmtNum(tmn);
+                else if (tmx != null) spec = "≤ " + fmtNum(tmx);
+                m.put("spec", spec);
+                params.add(m);
+            }
+        }
+        res.put("params", params);
+        return res;
+    }
+
+    @PostMapping(value={"/allocation/assign-analyst/{id}"})
+    public String assignAnalyst(@PathVariable Long id, @RequestParam(required=false) String analyst, RedirectAttributes ra) {
+        this.svc.assignAnalyst(id, analyst);
+        ra.addFlashAttribute("flash", analyst != null && !analyst.isBlank() ? "Analyst assigned: " + analyst.trim() : "Analyst cleared");
+        return "redirect:/blims/reception?tab=allocation";
+    }
+
+    @GetMapping(value={"/api/sample-detail/{id}"})
+    @ResponseBody
+    public Map<String, Object> sampleDetail(@PathVariable Long id) {
+        java.util.LinkedHashMap<String, Object> r = new java.util.LinkedHashMap<String, Object>();
+        BlimsSample s = this.svc.sample(id);
+        if (s == null) {
+            return r;
+        }
+        String subName = this.svc.masters("SUBSTANCE").stream().filter(m -> Objects.equals(m.getCode(), s.getSubstanceCode())).map(BlimsMasterItem::getName).findFirst().orElse("");
+        r.put("sampleCode", s.getSampleCode() == null ? "" : s.getSampleCode());
+        r.put("status", s.getStatus() == null ? "" : s.getStatus());
+        r.put("batchCode", s.getBatchCode() == null ? "" : s.getBatchCode());
+        r.put("submitter", s.getSubmitterCode() == null ? "" : s.getSubmitterCode());
+        r.put("analyst", s.getAnalyst() == null ? "" : s.getAnalyst());
+        r.put("submitterEmail", s.getSubmitterEmail() == null ? "" : s.getSubmitterEmail());
+        r.put("submitterPhone", s.getSubmitterPhone() == null ? "" : s.getSubmitterPhone());
+        r.put("substanceCode", s.getSubstanceCode() == null ? "" : s.getSubstanceCode());
+        r.put("substanceName", subName == null ? "" : subName);
+        r.put("sampleType", s.getSampleType() == null ? "" : s.getSampleType());
+        r.put("sampleSize", s.getSampleSize() == null ? "" : s.getSampleSize() + " " + (s.getSizeUnit() == null ? "" : s.getSizeUnit()));
+        r.put("containerType", s.getContainerType() == null ? "" : s.getContainerType());
+        r.put("site", s.getSite() == null ? "" : s.getSite());
+        r.put("lotNumber", s.getLotNumber() == null ? "" : s.getLotNumber());
+        r.put("dateOfSampling", s.getDateOfSampling() == null ? "" : s.getDateOfSampling().toString());
+        r.put("dueDate", s.getDueDate() == null ? "" : s.getDueDate().toString());
+        r.put("description", s.getDescription() == null ? "" : s.getDescription());
+        List<BlimsSampleTest> tests = this.svc.testsOf(id);
+        List<BlimsMasterItem> tm = this.svc.masters("TEST");
+        java.util.ArrayList<Map<String, String>> params = new java.util.ArrayList<Map<String, String>>();
+        for (BlimsSampleTest t : tests) {
+            BlimsMasterItem m = tm.stream().filter(x -> Objects.equals(x.getCode(), t.getTestCode())).findFirst().orElse(null);
+            java.util.LinkedHashMap<String, String> p = new java.util.LinkedHashMap<String, String>();
+            p.put("code", t.getTestCode() == null ? "" : t.getTestCode());
+            p.put("name", t.getDescription() != null ? t.getDescription() : (m != null && m.getName() != null ? m.getName() : (t.getTestCode() == null ? "" : t.getTestCode())));
+            p.put("unit", m != null && m.getC4() != null ? m.getC4() : (t.getResultUnits() != null ? t.getResultUnits() : ""));
+            String spec = "";
+            Double smn = m != null ? m.getNum1() : null, smx = m != null ? m.getNum2() : null;
+            if (smn != null && smx != null) spec = fmtNum(smn) + " – " + fmtNum(smx);
+            else if (smn != null) spec = "≥ " + fmtNum(smn);
+            else if (smx != null) spec = "≤ " + fmtNum(smx);
+            p.put("spec", spec);
+            p.put("result", t.getResult() != null ? t.getResult() : "");
+            p.put("tstatus", t.getStatus() != null ? t.getStatus() : "");
+            params.add(p);
+        }
+        r.put("params", params);
+        return r;
+    }
+
+    @GetMapping(value={"/api/sample-params/{id}"})
+    @ResponseBody
+    public List<Map<String, Object>> sampleParams(@PathVariable Long id) {
+        java.util.ArrayList<Map<String, Object>> out = new java.util.ArrayList<Map<String, Object>>();
+        BlimsSample s = this.svc.sample(id);
+        if (s == null) {
+            return out;
+        }
+        List<BlimsSampleTest> tests = this.svc.testsOf(id);
+        java.util.LinkedHashSet<String> codes = new java.util.LinkedHashSet<String>();
+        String c2 = this.svc.masters("SUBSTANCE").stream().filter(m -> Objects.equals(m.getCode(), s.getSubstanceCode())).map(BlimsMasterItem::getC2).findFirst().orElse(null);
+        if (c2 != null) {
+            for (String c : c2.split(",")) {
+                String t = c.trim();
+                if (!t.isEmpty()) codes.add(t);
+            }
+        }
+        for (BlimsSampleTest t : tests) {
+            codes.add(t.getTestCode());
+        }
+        for (String code : codes) {
+            BlimsSampleTest ex = tests.stream().filter(t -> Objects.equals(t.getTestCode(), code)).findFirst().orElse(null);
+            String name = this.svc.masters("TEST").stream().filter(t -> Objects.equals(t.getCode(), code)).map(BlimsMasterItem::getName).findFirst().orElse(code);
+            java.util.LinkedHashMap<String, Object> m = new java.util.LinkedHashMap<String, Object>();
+            m.put("code", code);
+            m.put("name", name);
+            m.put("checked", ex != null);
+            m.put("locked", ex != null && ex.getResult() != null && !ex.getResult().isBlank());
+            m.put("other", false);
+            out.add(m);
+        }
+        for (BlimsMasterItem tm : this.svc.masters("TEST")) {
+            if (codes.contains(tm.getCode())) continue;
+            java.util.LinkedHashMap<String, Object> m = new java.util.LinkedHashMap<String, Object>();
+            m.put("code", tm.getCode());
+            m.put("name", tm.getName());
+            m.put("checked", false);
+            m.put("locked", false);
+            m.put("other", true);
+            out.add(m);
+        }
+        return out;
+    }
+
+    @PostMapping(value={"/sample/params/{id}"})
+    public String saveSampleParams(@PathVariable Long id, @RequestParam(required=false) List<String> parameters, @RequestParam(required=false) String back, RedirectAttributes ra) {
+        this.svc.syncSampleTests(id, parameters != null ? parameters : List.of());
+        ra.addFlashAttribute("flash", "Sample parameters updated");
+        return "redirect:" + BlimsController.safeBack(back);
+    }
+
+    private void attachSelectedTests(BlimsSample s, List<String> codes) {
+        int order = 1;
+        java.util.Set<String> seen = new java.util.HashSet<String>();
+        for (String raw : codes) {
+            String c = raw.trim();
+            if (c.isEmpty() || !seen.add(c.toUpperCase())) continue;
+            Optional<BlimsMasterItem> tm = this.svc.masters("TEST").stream().filter(t -> Objects.equals(t.getCode(), c)).findFirst();
+            String desc = tm.map(BlimsMasterItem::getName).orElse(c);
+            String unit = tm.map(BlimsMasterItem::getC4).orElse(null);
+            this.svc.save(BlimsSampleTest.builder().sample(s).testCode(c).description(desc).resultUnits(unit).orderNo(order++).build());
+        }
+    }
+
+    @GetMapping(value={"", "/"})
+    public String dashboard(Model model, Principal principal) {
+        model.addAttribute("active", "dashboard");
+        model.addAttribute("displayName", principal != null ? principal.getName() : "Administrator Account");
+        model.addAttribute("assignedTests", this.svc.allTests());
+        model.addAttribute("testCodes", this.trendTestCodes());
+        model.addAttribute("sampleCodes", this.trendSampleCodes());
+        model.addAttribute("instruments", this.svc.masters("INSTRUMENT"));
+        model.addAttribute("materials", this.svc.masters("MATERIAL"));
+        return "blims/dashboard";
+    }
+
+    @GetMapping(value={"/register"})
+    public String register(@RequestParam(defaultValue="single") String tab, @RequestParam(required=false) String batch, Model model) {
+        model.addAttribute("active", "register");
+        model.addAttribute("tab", tab);
+        model.addAttribute("batch", batch);
+        this.addMasters(model);
+        // Peta substanceCode -> description untuk kolom Sample List
+        java.util.LinkedHashMap<String, String> substNames = new java.util.LinkedHashMap<String, String>();
+        for (BlimsMasterItem sm : this.svc.masters("SUBSTANCE")) {
+            substNames.put(sm.getCode(), sm.getName());
+        }
+        model.addAttribute("substNames", substNames);
+        model.addAttribute("batchSamples", batch != null && !batch.isBlank() ? this.svc.samplesByBatch(batch) : this.svc.findSamples(null, null, null, null, null, null, null, null).stream().sorted(java.util.Comparator.comparing(BlimsSample::getId, java.util.Comparator.nullsLast(java.util.Comparator.reverseOrder()))).limit(50L).collect(Collectors.toList()));
+        model.addAttribute("workflows", this.svc.masters("WORKFLOW"));
+        model.addAttribute("batches", this.svc.findSamples(null, null, null, null, null, null, null, null).stream().map(BlimsSample::getBatchCode).filter(b -> b != null && !b.isBlank()).distinct().sorted().collect(Collectors.toList()));
+        model.addAttribute("batchMasters", this.svc.masters("BATCH"));
+        return "blims/register";
+    }
+
+    @PostMapping(value={"/register"})
+    public String doRegister(@RequestParam(required=false) String batchCode, @RequestParam String substanceCode, @RequestParam(required=false) String sampleType, @RequestParam String submitterCode, @RequestParam(required=false) String submitterPhone, @RequestParam(required=false) String submitterEmail, @RequestParam(required=false, defaultValue="100") Double sampleSize, @RequestParam(required=false, defaultValue="ml") String sizeUnit, @RequestParam(required=false) String containerType, @RequestParam(required=false) String storageLocation, @RequestParam(required=false, defaultValue="Lakeville") String site, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate dateOfSampling, @RequestParam(required=false) String timeSampled, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate dueDate, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate availableDate, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate targetCompletionDate, @RequestParam(required=false) String courier, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) String description, @RequestParam(required=false) String quoteReference, @RequestParam(required=false) String highPriority, @RequestParam(required=false) String autoReceive, @RequestParam(required=false) String selectiveTesting, @RequestParam(required=false) String autoPrepare, @RequestParam(required=false) MultipartFile attachment, @RequestParam(required=false) List<String> parameters, @RequestParam(required=false, defaultValue="1") Integer copies, @RequestParam(required=false) Integer amountOfSample, @RequestParam(required=false) String plant, @RequestParam(required=false) String unit, @RequestParam(required=false) String subUnit, @RequestParam(required=false) String targetCompletionTime, @RequestParam(required=false) String analysisType, Principal principal, RedirectAttributes ra) {
+        String user = principal != null ? principal.getName() : "admin";
+        // Validasi server-side: Target Completion minimal 5 jam setelah Sampling Date & Time.
+        if (dateOfSampling != null && timeSampled != null && !timeSampled.isBlank() && targetCompletionDate != null && targetCompletionTime != null && !targetCompletionTime.isBlank()) {
+            try {
+                LocalDateTime samplingDT = LocalDateTime.of(dateOfSampling, java.time.LocalTime.parse(timeSampled));
+                LocalDateTime targetDT = LocalDateTime.of(targetCompletionDate, java.time.LocalTime.parse(targetCompletionTime));
+                if (targetDT.isBefore(samplingDT.plusHours(5L))) {
+                    ra.addFlashAttribute("flashError", "Target Completion Date minimal 5 jam setelah Sampling Date & Time.");
+                    return "redirect:/blims/register";
+                }
+            }
+            catch (Exception ignore) {
+                // format waktu tidak valid — lewati validasi ini
+            }
+        }
+        // RLS Number otomatis (Non-Routine). Bila Register Multiple, semua sample berbagi 1 RLS.
+        String rls = batchCode != null && !batchCode.isBlank() ? batchCode.trim() : this.svc.nextRlsNumber();
+        String firstCode = null;
+        String attName = null;
+        String attPath = null;
+        if (attachment != null && !attachment.isEmpty()) {
+            String origChk = attachment.getOriginalFilename() == null ? "file" : attachment.getOriginalFilename();
+            origChk = origChk.replaceAll(".*[/\\\\]", "");
+            String ext = origChk.contains(".") ? origChk.substring(origChk.lastIndexOf(46) + 1).toLowerCase() : "";
+            java.util.Set<String> allowedExt = java.util.Set.of("pdf", "jpg", "jpeg", "png", "doc", "docx", "xls", "xlsx", "csv", "txt");
+            if (!allowedExt.contains(ext)) {
+                ra.addFlashAttribute("flashError", "Tipe lampiran tidak diizinkan (" + ext + "). Gunakan PDF, gambar, atau dokumen Office.");
+                return "redirect:/blims/register";
+            }
+            if (attachment.getSize() > 0x1900000L) {
+                ra.addFlashAttribute("flashError", "Ukuran lampiran melebihi 25 MB.");
+                return "redirect:/blims/register";
+            }
+            try {
+                Path dir = Paths.get("uploads", "blims").toAbsolutePath();
+                Files.createDirectories(dir);
+                String orig = attachment.getOriginalFilename() == null ? "file" : attachment.getOriginalFilename();
+                orig = orig.replaceAll(".*[/\\\\]", "");
+                String stored = System.currentTimeMillis() + "_" + orig.replaceAll("[^A-Za-z0-9._-]", "_");
+                Path dest = dir.resolve(stored);
+                attachment.transferTo(dest);
+                attName = orig;
+                attPath = dest.toString();
+            }
+            catch (Exception e) {
+                ra.addFlashAttribute("flashError", "Attachment upload failed: " + e.getMessage());
+            }
+        }
+        for (int i = 0; i < Math.max(1, Math.min(copies, 50)); ++i) {
+            BlimsSample s = BlimsSample.builder().sampleCode(this.svc.nextSampleCode()).batchCode(rls).substanceCode(substanceCode).sampleType(sampleType).submitterCode(submitterCode).sampleSize(sampleSize).sizeUnit(sizeUnit).containerType(BlimsController.emptyToNull(containerType)).storageLocation(BlimsController.emptyToNull(storageLocation)).site(site).dateOfSampling(dateOfSampling).timeSampled(BlimsController.emptyToNull(timeSampled)).dueDate(dueDate).availableDate(availableDate).targetCompletionDate(targetCompletionDate).courier(BlimsController.emptyToNull(courier)).lotNumber(BlimsController.emptyToNull(lotNumber)).description(BlimsController.emptyToNull(description)).quoteReference(BlimsController.emptyToNull(quoteReference)).highPriority(highPriority != null).selectiveTesting(selectiveTesting != null).status("Registered").registeredAt(LocalDateTime.now()).registeredBy(user).source("Manual").build();
+            s.setSubmitterPhone(BlimsController.emptyToNull(submitterPhone));
+            s.setSubmitterEmail(BlimsController.emptyToNull(submitterEmail));
+            s.setAttachmentName(attName);
+            s.setAttachmentPath(attPath);
+            // Field baru Register Non-Routine
+            s.setAnalysisType(analysisType != null && !analysisType.isBlank() ? analysisType : "NON_ROUTINE");
+            s.setAmountOfSample(amountOfSample);
+            s.setPlant(BlimsController.emptyToNull(plant));
+            s.setUnitName(BlimsController.emptyToNull(unit));
+            s.setSubUnit(BlimsController.emptyToNull(subUnit));
+            s.setIssueDate(LocalDate.now());
+            s.setTargetCompletionTime(BlimsController.emptyToNull(targetCompletionTime));
+            if (autoReceive != null) {
+                s.setStatus("Received");
+                s.setReceivedAt(LocalDateTime.now());
+            }
+            if (autoPrepare != null) {
+                s.setStatus("Prepared");
+                s.setPreparedAt(LocalDateTime.now());
+            }
+            s = this.svc.save(s);
+            if (firstCode == null) {
+                firstCode = s.getSampleCode();
+            }
+            if (parameters != null && !parameters.isEmpty()) {
+                this.attachSelectedTests(s, parameters);
+            } else {
+                this.attachDefaultTests(s);
+            }
+        }
+        ra.addFlashAttribute("flash", "Register Non-Routine berhasil — RLS " + rls + " · Sample " + firstCode + (String)(copies != null && copies > 1 ? " (" + copies + " samples)" : ""));
+        ra.addFlashAttribute("lastCode", firstCode);
+        return "redirect:/blims/register?batch=" + rls;
+    }
+
+    @GetMapping(value={"/attachment/{id}"})
+    public ResponseEntity<byte[]> attachment(@PathVariable Long id) throws IOException {
+        BlimsSample s = this.svc.sample(id);
+        if (s == null || s.getAttachmentPath() == null) {
+            return ResponseEntity.notFound().build();
+        }
+        Path p = Paths.get(s.getAttachmentPath());
+        if (!Files.exists(p)) {
+            return ResponseEntity.notFound().build();
+        }
+        String name = s.getAttachmentName() != null ? s.getAttachmentName() : p.getFileName().toString();
+        return ((ResponseEntity.BodyBuilder)ResponseEntity.ok().header("Content-Disposition", "attachment; filename=\"" + name + "\"")).contentType(MediaType.APPLICATION_OCTET_STREAM).body(Files.readAllBytes(p));
+    }
+
+    private void attachDefaultTests(BlimsSample s) {
+        Optional<BlimsMasterItem> sub = this.svc.masters("SUBSTANCE").stream().filter(m -> Objects.equals(m.getCode(), s.getSubstanceCode())).findFirst();
+        String tests = sub.map(BlimsMasterItem::getC2).orElse(null);
+        if (tests == null || tests.isBlank()) {
+            return;
+        }
+        int order = 1;
+        for (String code : tests.split(",")) {
+            String c = code.trim();
+            if (c.isEmpty()) continue;
+            Optional<BlimsMasterItem> tm = this.svc.masters("TEST").stream().filter(t -> Objects.equals(t.getCode(), c)).findFirst();
+            String desc = tm.map(BlimsMasterItem::getName).orElse(c);
+            String unit = tm.map(BlimsMasterItem::getC4).orElse(null);
+            this.svc.save(BlimsSampleTest.builder().sample(s).testCode(c).description(desc).resultUnits(unit).orderNo(order++).build());
+        }
+    }
+
+    @GetMapping(value={"/reception"})
+    public String reception(@RequestParam(defaultValue="receive") String tab, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
+        model.addAttribute("active", "reception");
+        model.addAttribute("tab", tab);
+        this.addMasters(model);
+        this.addFilters(model, sampleCode, substance, lotNumber, from, to);
+        List<String> statuses = "allocation".equals(tab) ? List.of("Registered", "Received") : List.of("Registered");
+        model.addAttribute("samples", this.svc.findSamples(sampleCode, substance, null, statuses, lotNumber, from, to, null));
+        return "blims/reception";
+    }
+
+    @PostMapping(value={"/reception/receive/{id}"})
+    public String receive(@PathVariable Long id, RedirectAttributes ra) {
+        this.svc.receive(id, false);
+        ra.addFlashAttribute("flash", "Sample received");
+        return "redirect:/blims/reception";
+    }
+
+    @PostMapping(value={"/sample/edit/{id}"})
+    public String editSample(@PathVariable Long id, @RequestParam String sampleCode, @RequestParam(required=false) String description, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) String back, RedirectAttributes ra) {
+        BlimsSample s = this.svc.sample(id);
+        if (s != null && sampleCode != null && !sampleCode.isBlank()) {
+            try {
+                s.setSampleCode(sampleCode.trim());
+                if (description != null) {
+                    s.setDescription(BlimsController.emptyToNull(description));
+                }
+                if (lotNumber != null) {
+                    s.setLotNumber(BlimsController.emptyToNull(lotNumber));
+                }
+                this.svc.save(s);
+                ra.addFlashAttribute("flash", "Sample updated");
+            }
+            catch (Exception e) {
+                ra.addFlashAttribute("flashError", "Cannot update sample (code must be unique)");
+            }
+        }
+        return "redirect:" + BlimsController.safeBack(back);
+    }
+
+    @PostMapping(value={"/sample/change-substance/{id}"})
+    public String changeSubstance(@PathVariable Long id, @RequestParam String substanceCode, @RequestParam(required=false) String back, RedirectAttributes ra) {
+        BlimsSample s = this.svc.sample(id);
+        if (s != null && substanceCode != null && !substanceCode.isBlank()) {
+            s.setSubstanceCode(substanceCode);
+            this.svc.save(s);
+            ra.addFlashAttribute("flash", "Substance changed to " + substanceCode);
+        }
+        return "redirect:" + BlimsController.safeBack(back);
+    }
+
+    private static String safeBack(String back) {
+        return back != null && back.startsWith("/blims/") ? back : "/blims/reception";
+    }
+
+    @GetMapping(value={"/preparation"})
+    public String preparation(@RequestParam(defaultValue="preparation") String tab, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
+        model.addAttribute("active", "preparation");
+        model.addAttribute("tab", tab);
+        this.addMasters(model);
+        this.addFilters(model, sampleCode, substance, lotNumber, from, to);
+        model.addAttribute("samples", this.svc.findSamples(sampleCode, substance, null, List.of("Received"), lotNumber, from, to, null));
+        return "blims/preparation";
+    }
+
+    @PostMapping(value={"/preparation/prepare/{id}"})
+    public String prepare(@PathVariable Long id, RedirectAttributes ra) {
+        this.svc.prepare(id);
+        ra.addFlashAttribute("flash", "Sample prepared");
+        return "redirect:/blims/preparation";
+    }
+
+    @PostMapping(value={"/preparation/unreceive/{id}"})
+    public String unreceive(@PathVariable Long id, RedirectAttributes ra) {
+        this.svc.receive(id, true);
+        ra.addFlashAttribute("flash", "Sample un-received");
+        return "redirect:/blims/preparation";
+    }
+
+    @GetMapping(value={"/runsheets"})
+    public String runsheets(Model model) {
+        model.addAttribute("active", "runsheets");
+        model.addAttribute("runs", this.svc.runsheets());
+        model.addAttribute("analysts", this.svc.masters("RESOURCE"));
+        model.addAttribute("instruments", this.svc.masters("INSTRUMENT"));
+        model.addAttribute("tests", this.svc.masters("TEST"));
+        return "blims/runsheets";
+    }
+
+    @PostMapping(value={"/runsheets/create"})
+    public String createRun(@RequestParam(required=false) String analyst, @RequestParam(required=false) String instrument, @RequestParam(required=false) String testCode, @RequestParam(required=false, defaultValue="Manual") String runsheetType, Principal principal, RedirectAttributes ra) {
+        BlimsRunsheet r = BlimsRunsheet.builder().runCode(this.svc.nextRunCode()).analyst(analyst == null || analyst.isBlank() ? (principal != null ? principal.getName() : "admin") : analyst).instrument(BlimsController.emptyToNull(instrument)).testCode(BlimsController.emptyToNull(testCode)).dateCreated(LocalDate.now()).runsheetType(runsheetType).status("Not Started").build();
+        this.svc.save(r);
+        ra.addFlashAttribute("flash", "Runsheet " + r.getRunCode() + " created");
+        return "redirect:/blims/runsheets";
+    }
+
+    @PostMapping(value={"/runsheets/delete/{id}"})
+    public String deleteRun(@PathVariable Long id, RedirectAttributes ra) {
+        this.svc.deleteRunsheet(id);
+        ra.addFlashAttribute("flash", "Runsheet deleted");
+        return "redirect:/blims/runsheets";
+    }
+
+    @GetMapping(value={"/result-entry"})
+    public String resultEntry(@RequestParam(defaultValue="by-sample") String tab, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) Long selected, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
+        model.addAttribute("active", "result-entry");
+        model.addAttribute("tab", tab);
+        this.addMasters(model);
+        this.addFilters(model, sampleCode, substance, lotNumber, from, to);
+        model.addAttribute("unitByTest", this.svc.masters("TEST").stream().filter(m -> m.getC4() != null && !m.getC4().isBlank()).collect(Collectors.toMap(BlimsMasterItem::getCode, BlimsMasterItem::getC4, (a, b) -> a)));
+        if ("multi".equals(tab)) {
+            List<BlimsSample> msamples = this.svc.findSamples(sampleCode, substance, null, List.of("Prepared", "Received", "Tested"), lotNumber, from, to, null);
+            java.util.List<BlimsSampleTest> mt = new java.util.ArrayList<BlimsSampleTest>();
+            for (BlimsSample s : msamples) {
+                mt.addAll(this.svc.testsOf(s.getId()));
+            }
+            model.addAttribute("multiTests", mt);
+        } else if ("by-test".equals(tab)) {
+            model.addAttribute("pendingTests", this.svc.testsByStatus(List.of("Not Started")));
+        } else {
+            List<BlimsSample> samples = this.svc.findSamples(sampleCode, substance, null, List.of("Prepared", "Received", "Tested"), lotNumber, from, to, null);
+            model.addAttribute("samples", samples);
+            Long sel = selected != null ? selected : (samples.isEmpty() ? null : samples.get(0).getId());
+            model.addAttribute("selectedId", sel);
+            model.addAttribute("selectedSample", sel != null ? this.svc.sample(sel) : null);
+            model.addAttribute("associatedTests", sel != null ? this.svc.testsOf(sel) : List.of());
+        }
+        return "blims/result-entry";
+    }
+
+    @PostMapping(value={"/result-entry/save/{testId}"})
+    public String saveResult(@PathVariable Long testId, @RequestParam(required=false) String initialValue, @RequestParam(required=false) String resamplingValue, @RequestParam(required=false) String remark, @RequestParam(required=false) Long selected, @RequestParam(required=false) String tab, Principal principal, RedirectAttributes ra) {
+        this.svc.enterResultDual(testId, initialValue, resamplingValue, remark, principal != null ? principal.getName() : "admin");
+        ra.addFlashAttribute("flash", "Result saved");
+        if ("by-test".equals(tab)) {
+            return "redirect:/blims/result-entry?tab=by-test";
+        }
+        return "redirect:/blims/result-entry" + (String)(selected != null ? "?selected=" + selected : "");
+    }
+
+    @PostMapping(value={"/result-entry/save-multi"})
+    public String saveMulti(@RequestParam Map<String, String> params, Principal principal, RedirectAttributes ra) {
+        String user = principal != null ? principal.getName() : "admin";
+        int count = 0;
+        for (String key : params.keySet()) {
+            if (!key.startsWith("iv_")) continue;
+            String idStr = key.substring(3);
+            Long testId;
+            try {
+                testId = Long.valueOf(idStr);
+            }
+            catch (NumberFormatException e) {
+                continue;
+            }
+            String iv = params.get("iv_" + idStr);
+            String rv = params.get("rv_" + idStr);
+            String rm = params.get("rm_" + idStr);
+            boolean has = iv != null && !iv.isBlank() || rv != null && !rv.isBlank() || rm != null && !rm.isBlank();
+            if (has) {
+                this.svc.enterResultDual(testId, iv, rv, rm, user);
+                ++count;
+            }
+        }
+        ra.addFlashAttribute("flash", count + " result(s) saved");
+        return "redirect:/blims/result-entry?tab=multi";
+    }
+
+    @PostMapping(value={"/result-entry/test-attachment/{testId}"})
+    public String uploadTestAttachment(@PathVariable Long testId, @RequestParam(required=false) MultipartFile file, @RequestParam(required=false) Long selected, @RequestParam(required=false) String tab, RedirectAttributes ra) {
+        BlimsSampleTest t = this.svc.sampleTest(testId);
+        if (t != null && file != null && !file.isEmpty()) {
+            try {
+                Path dir = Paths.get("uploads", "blims-rawdata").toAbsolutePath();
+                Files.createDirectories(dir);
+                String orig = file.getOriginalFilename() == null ? "rawdata" : file.getOriginalFilename();
+                orig = orig.replaceAll(".*[/\\\\]", "");
+                String stored = System.currentTimeMillis() + "_t" + testId + "_" + orig.replaceAll("[^A-Za-z0-9._-]", "_");
+                Path dest = dir.resolve(stored);
+                file.transferTo(dest);
+                t.setAttachmentName(orig);
+                t.setAttachmentPath(dest.toString());
+                this.svc.save(t);
+                ra.addFlashAttribute("flash", "Raw data attached: " + orig);
+            }
+            catch (Exception e) {
+                ra.addFlashAttribute("flashError", "Upload failed: " + e.getMessage());
+            }
+        }
+        if ("by-test".equals(tab)) {
+            return "redirect:/blims/result-entry?tab=by-test";
+        }
+        if ("multi".equals(tab)) {
+            return "redirect:/blims/result-entry?tab=multi";
+        }
+        return "redirect:/blims/result-entry" + (String)(selected != null ? "?selected=" + selected : "");
+    }
+
+    @GetMapping(value={"/test-attachment/{testId}"})
+    public ResponseEntity<byte[]> downloadTestAttachment(@PathVariable Long testId) throws IOException {
+        BlimsSampleTest t = this.svc.sampleTest(testId);
+        if (t == null || t.getAttachmentPath() == null) {
+            return ResponseEntity.notFound().build();
+        }
+        Path p = Paths.get(t.getAttachmentPath());
+        if (!Files.exists(p)) {
+            return ResponseEntity.notFound().build();
+        }
+        String name = t.getAttachmentName() != null ? t.getAttachmentName() : p.getFileName().toString();
+        return ((ResponseEntity.BodyBuilder)ResponseEntity.ok().header("Content-Disposition", "attachment; filename=\"" + name + "\"")).contentType(MediaType.APPLICATION_OCTET_STREAM).body(Files.readAllBytes(p));
+    }
+
+    @PostMapping(value={"/result-entry/add-test/{sampleId}"})
+    public String addTest(@PathVariable Long sampleId, @RequestParam String testCode, RedirectAttributes ra) {
+        BlimsSample s = this.svc.sample(sampleId);
+        if (s != null) {
+            String desc = this.svc.masters("TEST").stream().filter(t -> Objects.equals(t.getCode(), testCode)).map(BlimsMasterItem::getName).findFirst().orElse(testCode);
+            int next = this.svc.testsOf(sampleId).size() + 1;
+            this.svc.save(BlimsSampleTest.builder().sample(s).testCode(testCode).description(desc).orderNo(next).build());
+            ra.addFlashAttribute("flash", "Test " + testCode + " added");
+        }
+        return "redirect:/blims/result-entry?selected=" + sampleId;
+    }
+
+    @GetMapping(value={"/validation"})
+    public String validation(@RequestParam(defaultValue="by-sample") String tab, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) Long selected, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
+        model.addAttribute("active", "validation");
+        model.addAttribute("tab", tab);
+        this.addMasters(model);
+        this.addFilters(model, sampleCode, substance, lotNumber, from, to);
+        model.addAttribute("unitByTest", this.svc.masters("TEST").stream().filter(m -> m.getC4() != null && !m.getC4().isBlank()).collect(Collectors.toMap(BlimsMasterItem::getCode, BlimsMasterItem::getC4, (a, b) -> a)));
+        if ("by-test".equals(tab) || "by-runsheet".equals(tab)) {
+            model.addAttribute("pendingTests", this.svc.testsByStatus(List.of("Tested")));
+        } else {
+            List<BlimsSample> samples = this.svc.findSamples(sampleCode, substance, "Tested", null, lotNumber, from, to, null);
+            model.addAttribute("samples", samples);
+            Long sel = selected != null ? selected : (samples.isEmpty() ? null : samples.get(0).getId());
+            model.addAttribute("selectedId", sel);
+            model.addAttribute("selectedSample", sel != null ? this.svc.sample(sel) : null);
+            model.addAttribute("associatedTests", sel != null ? this.svc.testsOf(sel) : List.of());
+        }
+        return "blims/validation";
+    }
+
+    @PostMapping(value={"/validation/validate/{sampleId}"})
+    public String validateSample(@PathVariable Long sampleId, @RequestParam(required=false) String reject, @RequestParam(required=false) String reason, Principal principal, RedirectAttributes ra) {
+        String user = principal != null ? principal.getName() : "admin";
+        for (BlimsSampleTest t : this.svc.testsOf(sampleId)) {
+            if (!"Tested".equals(t.getStatus())) continue;
+            this.svc.validateTest(t.getId(), reject != null, user);
+        }
+        if (reject != null && reason != null && !reason.isBlank()) {
+            this.svc.appendSampleNote(sampleId, "REJECTED (retest) by " + user + ": " + reason.trim());
+        }
+        ra.addFlashAttribute("flash", reject != null ? "Sample rejected for retest" : "Sample validated");
+        return "redirect:/blims/validation";
+    }
+
+    @PostMapping(value={"/validation/back-to-analyst/{sampleId}"})
+    public String backToAnalyst(@PathVariable Long sampleId, @RequestParam(required=false) String reason, Principal principal, RedirectAttributes ra) {
+        String user = principal != null ? principal.getName() : "admin";
+        this.svc.backToAnalyst(sampleId, reason, user);
+        ra.addFlashAttribute("flash", "Sample sent back to analyst for revision. (Notification queued to chemist/manager)");
+        return "redirect:/blims/validation";
+    }
+
+    @PostMapping(value={"/validation/validate-test/{testId}"})
+    public String validateTest(@PathVariable Long testId, @RequestParam(required=false) String reject, Principal principal, RedirectAttributes ra) {
+        this.svc.validateTest(testId, reject != null, principal != null ? principal.getName() : "admin");
+        ra.addFlashAttribute("flash", reject != null ? "Test rejected" : "Test validated");
+        return "redirect:/blims/validation?tab=by-test";
+    }
+
+    @GetMapping(value={"/approval"})
+    public String approval(@RequestParam(defaultValue="sample") String tab, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) Long selected, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
+        model.addAttribute("active", "approval");
+        model.addAttribute("tab", tab);
+        this.addMasters(model);
+        this.addFilters(model, sampleCode, substance, null, from, to);
+        List<BlimsSample> samples = this.svc.findSamples(sampleCode, substance, null, List.of("Validated", "Tested"), null, from, to, null);
+        model.addAttribute("samples", samples);
+        Long sel = selected != null ? selected : (samples.isEmpty() ? null : samples.get(0).getId());
+        model.addAttribute("selectedId", sel);
+        model.addAttribute("selectedSample", sel != null ? this.svc.sample(sel) : null);
+        List<BlimsSampleTest> atests = sel != null ? this.svc.testsOf(sel) : List.of();
+        model.addAttribute("associatedTests", atests);
+        this.addSpecMaps(model, atests);
+        return "blims/approval";
+    }
+
+    @PostMapping(value={"/approval/approve/{sampleId}"})
+    public String approve(@PathVariable Long sampleId, @RequestParam(defaultValue="Accept") String action, @RequestParam(required=false) String reason, Principal principal, RedirectAttributes ra) {
+        String user = principal != null ? principal.getName() : "admin";
+        this.svc.approveSample(sampleId, action, user);
+        if ("Reject".equals(action)) {
+            if (reason != null && !reason.isBlank()) {
+                this.svc.appendSampleNote(sampleId, "APPROVAL REJECTED by " + user + ": " + reason.trim());
+            }
+            ra.addFlashAttribute("flash", "Sample rejected");
+        } else {
+            this.svc.appendSampleNote(sampleId, "APPROVED by " + user + " — report queued to customer/manager/chemist + logged on website");
+            ra.addFlashAttribute("flash", "Sample approved. Report queued to customer, manager, chemist + logged on website. (email pending SMTP)");
+        }
+        return "redirect:/blims/approval";
+    }
+
+    @GetMapping(value={"/report/{sampleId}"})
+    public String viewReport(@PathVariable Long sampleId, Model model) {
+        model.addAttribute("active", "approval");
+        BlimsSample s = this.svc.sample(sampleId);
+        model.addAttribute("sample", s);
+        List<BlimsSampleTest> tests = this.svc.testsOf(sampleId);
+        model.addAttribute("tests", tests);
+        this.addSpecMaps(model, tests);
+        return "blims/report";
+    }
+
+    private void addSpecMaps(Model model, List<BlimsSampleTest> tests) {
+        List<BlimsMasterItem> testMasters = this.svc.masters("TEST");
+        java.util.LinkedHashMap<Long, String> specByTest = new java.util.LinkedHashMap<Long, String>();
+        java.util.LinkedHashMap<Long, Boolean> offSpecByTest = new java.util.LinkedHashMap<Long, Boolean>();
+        for (BlimsSampleTest t : tests) {
+            BlimsMasterItem tm = testMasters.stream().filter(m -> Objects.equals(m.getCode(), t.getTestCode())).findFirst().orElse(null);
+            Double min = tm != null ? tm.getNum1() : null;
+            Double max = tm != null ? tm.getNum2() : null;
+            String spec = "";
+            if (min != null && max != null) {
+                spec = BlimsController.fmtNum(min) + " – " + BlimsController.fmtNum(max);
+            } else if (min != null) {
+                spec = "≥ " + BlimsController.fmtNum(min);
+            } else if (max != null) {
+                spec = "≤ " + BlimsController.fmtNum(max);
+            }
+            specByTest.put(t.getId(), spec);
+            boolean off = false;
+            Double v = BlimsController.parseNum(t.getResult());
+            if (v != null) {
+                if (min != null && v < min) off = true;
+                if (max != null && v > max) off = true;
+            }
+            offSpecByTest.put(t.getId(), off);
+        }
+        model.addAttribute("specByTest", specByTest);
+        model.addAttribute("offSpecByTest", offSpecByTest);
+        model.addAttribute("unitByTest", testMasters.stream().filter(m -> m.getC4() != null && !m.getC4().isBlank()).collect(Collectors.toMap(BlimsMasterItem::getCode, BlimsMasterItem::getC4, (a, b) -> a)));
+    }
+
+    private static String fmtNum(Double d) {
+        if (d == null) return "";
+        if (d == Math.floor(d) && !Double.isInfinite(d)) return String.valueOf(d.longValue());
+        return String.valueOf(d);
+    }
+
+    private static Double parseNum(String s) {
+        if (s == null) return null;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("[-+]?[0-9]*\\.?[0-9]+").matcher(s);
+        if (m.find()) {
+            try {
+                return Double.parseDouble(m.group());
+            }
+            catch (NumberFormatException numberFormatException) {}
+        }
+        return null;
+    }
+
+    @GetMapping(value={"/reporting"})
+    public String reporting(@RequestParam(defaultValue="reporting") String tab, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
+        model.addAttribute("active", "reporting");
+        model.addAttribute("tab", tab);
+        this.addMasters(model);
+        this.addFilters(model, sampleCode, substance, null, from, to);
+        model.addAttribute("samples", this.svc.findSamples(sampleCode, substance, null, List.of("Approved", "Reported"), null, from, to, null));
+        model.addAttribute("priceLists", this.svc.masters("PRICELIST"));
+        return "blims/reporting";
+    }
+
+    @GetMapping(value={"/reporting/coa/{sampleId}"})
+    public String coa(@PathVariable Long sampleId, Model model) {
+        BlimsSample s = this.svc.sample(sampleId);
+        model.addAttribute("sample", s);
+        model.addAttribute("tests", this.svc.testsOf(sampleId));
+        this.svc.markReported(sampleId);
+        return "blims/coa";
+    }
+
+    @GetMapping(value={"/lab-management"})
+    public String labManagement(@RequestParam(defaultValue="samples") String tab, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String status, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) String batchCode, @RequestParam(required=false) Long selected, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
+        model.addAttribute("active", "lab-management");
+        model.addAttribute("tab", tab);
+        this.addMasters(model);
+        this.addFilters(model, sampleCode, substance, lotNumber, from, to);
+        model.addAttribute("statusFilter", status);
+        model.addAttribute("batchCode", batchCode);
+        model.addAttribute("allStatuses", MENU_STATUSES);
+        List<BlimsSample> samples = this.svc.findSamples(sampleCode, substance, status, null, lotNumber, from, to, batchCode);
+        model.addAttribute("samples", samples);
+        Long sel = selected != null ? selected : (samples.isEmpty() ? null : samples.get(0).getId());
+        model.addAttribute("selectedId", sel);
+        model.addAttribute("associatedTests", sel != null ? this.svc.testsOf(sel) : List.of());
+        model.addAttribute("runs", this.svc.runsheets());
+        return "blims/lab-management";
+    }
+
+    @PostMapping(value={"/lab-management/delete/{id}"})
+    public String deleteSample(@PathVariable Long id, RedirectAttributes ra) {
+        this.svc.deleteSample(id);
+        ra.addFlashAttribute("flash", "Sample deleted");
+        return "redirect:/blims/lab-management";
+    }
+
+    @GetMapping(value={"/lab-management/export"})
+    public ResponseEntity<String> exportSamples() {
+        String csv = this.svc.findSamples(null, null, null, null, null, null, null, null).stream().map(s -> String.join((CharSequence)",", BlimsController.n(s.getSampleCode()), BlimsController.n(s.getSubstanceCode()), BlimsController.n(s.getSubmitterCode()), BlimsController.n(s.getStatus()), s.getDueDate() != null ? s.getDueDate().toString() : "", BlimsController.n(s.getLotNumber()), BlimsController.n(s.getSource()), BlimsController.n(s.getBatchCode()), BlimsController.n(s.getSite()))).collect(Collectors.joining("\n", "SampleCode,Substance,Submitter,Status,DueDate,LotNumber,Source,Batch,Site\n", "\n"));
+        return ((ResponseEntity.BodyBuilder)ResponseEntity.ok().header("Content-Disposition", "attachment; filename=blims-samples.csv")).contentType(MediaType.parseMediaType("text/csv")).body(csv);
+    }
+
+    @GetMapping(value={"/trending"})
+    public String trending(Model model) {
+        model.addAttribute("active", "trending");
+        model.addAttribute("testCodes", this.trendTestCodes());
+        model.addAttribute("sampleCodes", this.trendSampleCodes());
+        return "blims/trending";
+    }
+
+    private java.util.List<String> trendTestCodes() {
+        return this.svc.allTests().stream().map(BlimsSampleTest::getTestCode)
+                .filter(c -> c != null && !c.isBlank()).distinct().sorted().collect(Collectors.toList());
+    }
+
+    private java.util.List<String> trendSampleCodes() {
+        return this.svc.allTests().stream().filter(t -> t.getSample() != null)
+                .map(t -> t.getSample().getSampleCode())
+                .filter(c -> c != null && !c.isBlank()).distinct().sorted().collect(Collectors.toList());
+    }
+
+    private static java.util.List<String> xlSplitCsv(String v) {
+        if (v == null || v.isBlank()) return java.util.List.of();
+        return java.util.Arrays.stream(v.split(",")).map(String::trim)
+                .filter(x -> !x.isEmpty()).collect(Collectors.toList());
+    }
+
+    private static Double xlTrendNum(String v) {
+        if (v == null) return null;
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("-?\\d+(?:[.,]\\d+)?").matcher(v.trim());
+        if (!m.find()) return null;
+        try {
+            return Double.valueOf(m.group().replace(",", "."));
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    @GetMapping(value={"/api/trend"})
+    @ResponseBody
+    public java.util.Map<String, Object> apiTrend(@RequestParam(required=false) String tests,
+                                                  @RequestParam(required=false) String samples,
+                                                  @RequestParam(required=false) String from,
+                                                  @RequestParam(required=false) String to) {
+        java.util.List<String> tf = BlimsController.xlSplitCsv(tests);
+        java.util.List<String> sf = BlimsController.xlSplitCsv(samples);
+        LocalDate fromD = from == null || from.isBlank() ? null : LocalDate.parse(from);
+        LocalDate toD = to == null || to.isBlank() ? null : LocalDate.parse(to);
+        java.util.List<java.util.Map<String, Object>> rows = new java.util.ArrayList<>();
+        for (BlimsSampleTest t : this.svc.allTests()) {
+            if (t.getSample() == null) continue;
+            String tc = t.getTestCode();
+            String sc = t.getSample().getSampleCode();
+            if (tc == null || sc == null) continue;
+            if (!tf.isEmpty() && !tf.contains(tc)) continue;
+            if (!sf.isEmpty() && !sf.contains(sc)) continue;
+            Double v = BlimsController.xlTrendNum(t.getResult());
+            if (v == null) continue;
+            LocalDate d = t.getSample().getDateOfSampling();
+            if (d == null && t.getEnteredAt() != null) d = t.getEnteredAt().toLocalDate();
+            if (d == null) continue;
+            if (fromD != null && d.isBefore(fromD)) continue;
+            if (toD != null && d.isAfter(toD)) continue;
+            java.util.Map<String, Object> r = new java.util.LinkedHashMap<>();
+            r.put("t", tc);
+            r.put("s", sc);
+            r.put("v", v);
+            r.put("u", t.getResultUnits() == null ? "" : t.getResultUnits());
+            r.put("d", d.toString());
+            rows.add(r);
+        }
+        rows.sort(java.util.Comparator.comparing(a -> (String)a.get("d")));
+        java.util.Map<String, Object> out = new java.util.LinkedHashMap<>();
+        out.put("rows", rows);
+        return out;
+    }
+
+    // ==== XL_OWNDASH_BEGIN (jangan hapus marker ini) ====
+    private static final int XL_MAX_DASH = 3;
+
+    private String xlUser(Principal p) {
+        return p != null && p.getName() != null && !p.getName().isBlank() ? p.getName() : "admin";
+    }
+
+    private java.util.List<BlimsMasterItem> xlMyDash(String u) {
+        return this.svc.masters("DASHBOARD").stream()
+                .filter(d -> u.equals(d.getC1())).collect(Collectors.toList());
+    }
+
+    private java.util.List<BlimsMasterItem> xlSharesTo(String u, String st) {
+        return this.svc.masters("DASHSHARE").stream()
+                .filter(x -> u.equals(x.getC1()) && st.equals(x.getStatus()))
+                .collect(Collectors.toList());
+    }
+
+    private java.util.List<BlimsMasterItem> xlReceived(String u) {
+        java.util.List<BlimsMasterItem> out = new java.util.ArrayList<>();
+        for (BlimsMasterItem x : this.xlSharesTo(u, "Approved")) {
+            BlimsMasterItem d = this.svc.master(x.getParentId());
+            if (d != null) out.add(d);
+        }
+        return out;
+    }
+
+    /* 3 slot tab: milik sendiri + hasil sharing, urut id, sisanya null (slot kosong) */
+    private java.util.List<BlimsMasterItem> xlSlots(String u) {
+        java.util.List<BlimsMasterItem> all = new java.util.ArrayList<>(this.xlMyDash(u));
+        all.addAll(this.xlReceived(u));
+        all.sort(java.util.Comparator.comparing(BlimsMasterItem::getId));
+        java.util.List<BlimsMasterItem> slots = new java.util.ArrayList<>();
+        for (int i = 0; i < XL_MAX_DASH; ++i) {
+            slots.add(i < all.size() ? all.get(i) : null);
+        }
+        return slots;
+    }
+
+    private int xlSlotOf(String u, Long dashId) {
+        java.util.List<BlimsMasterItem> slots = this.xlSlots(u);
+        for (int i = 0; i < slots.size(); ++i) {
+            if (slots.get(i) != null && java.util.Objects.equals(slots.get(i).getId(), dashId)) return i + 1;
+        }
+        return 1;
+    }
+
+    /* ---- geometri grid: c6 = "x,y,w,h" (x/y kosong = Gridstack yang menaruh otomatis) ---- */
+    private static Integer[] xlGeom(String c6) {
+        Integer[] g = new Integer[]{null, null, 6, 4};
+        if (c6 == null || c6.isBlank()) return g;
+        String[] p = c6.split(",", -1);
+        for (int i = 0; i < 4 && i < p.length; ++i) {
+            String v = p[i].trim();
+            if (v.isEmpty()) continue;
+            try { g[i] = Integer.valueOf(v); } catch (Exception e) { }
+        }
+        if (g[2] == null || g[2] < 1) g[2] = 6;
+        if (g[3] == null || g[3] < 1) g[3] = 4;
+        return g;
+    }
+
+    private static int xlDefW(String t) {
+        if ("kpi".equals(t) || "gauge".equals(t)) return 3;
+        if ("pie".equals(t) || "doughnut".equals(t)) return 4;
+        return 6;
+    }
+
+    private static int xlDefH(String t) {
+        if ("kpi".equals(t)) return 2;
+        if ("gauge".equals(t)) return 3;
+        return 4;
+    }
+
+    private static String xlOptsJson(String legend, String labels, String unit, String agg, String xmode) {
+        return "{\"legend\":" + (legend != null) + ",\"labels\":" + (labels != null)
+                + ",\"unit\":" + (unit != null)
+                + ",\"agg\":\"" + (agg == null || agg.isBlank() ? "avg" : agg) + "\""
+                + ",\"x\":\"" + (xmode == null || xmode.isBlank() ? "date" : xmode) + "\"}";
+    }
+
+    /* widget -> Map supaya template bisa membaca koordinat grid */
+    private java.util.List<java.util.Map<String, Object>> xlWidgetViews(Long dashId) {
+        java.util.List<java.util.Map<String, Object>> out = new java.util.ArrayList<>();
+        for (BlimsMasterItem x : this.svc.children("DASHWIDGET", dashId)) {
+            java.util.Map<String, Object> m = new java.util.LinkedHashMap<>();
+            m.put("id", x.getId());
+            m.put("name", x.getName());
+            m.put("c1", x.getC1());
+            m.put("c2", x.getC2());
+            m.put("c3", x.getC3());
+            m.put("c4", x.getC4());
+            m.put("c5", x.getC5());
+            m.put("description", x.getDescription() == null || x.getDescription().isBlank()
+                    ? "{}" : x.getDescription());
+            Integer[] g = BlimsController.xlGeom(x.getC6());
+            m.put("gx", g[0]);
+            m.put("gy", g[1]);
+            m.put("gw", g[2]);
+            m.put("gh", g[3]);
+            out.add(m);
+        }
+        return out;
+    }
+
+    /* kuota = dashboard yang BENAR-BENAR ada (sharing yatim tidak dihitung) */
+    private int xlQuota(String u) {
+        return this.xlMyDash(u).size() + this.xlReceived(u).size();
+    }
+
+    /* buang baris sharing yang dashboard-nya sudah dihapus, biar tidak jadi hantu */
+    private void xlCleanShares() {
+        for (BlimsMasterItem x : this.svc.masters("DASHSHARE")) {
+            if (x.getParentId() == null || this.svc.master(x.getParentId()) == null) {
+                this.svc.deleteMaster(x.getId());
+            }
+        }
+    }
+
+    private boolean xlCanView(BlimsMasterItem d, String u) {
+        if (d == null) return false;
+        if (u.equals(d.getC1())) return true;
+        return this.svc.masters("DASHSHARE").stream().anyMatch(x -> u.equals(x.getC1())
+                && "Approved".equals(x.getStatus())
+                && java.util.Objects.equals(x.getParentId(), d.getId()));
+    }
+
+    @GetMapping(value={"/my-dashboard"})
+    public String myDash(@RequestParam(required=false) Integer slot, Model model, Principal principal) {
+        String u = this.xlUser(principal);
+        this.xlCleanShares();
+        java.util.List<BlimsMasterItem> mine = this.xlMyDash(u);
+        java.util.List<BlimsMasterItem> received = this.xlReceived(u);
+        java.util.List<BlimsMasterItem> slots = this.xlSlots(u);
+        int sl = slot == null || slot < 1 ? 1 : (slot > XL_MAX_DASH ? XL_MAX_DASH : slot);
+        BlimsMasterItem sel = slots.get(sl - 1);
+
+        java.util.List<java.util.Map<String, Object>> widgets = sel == null
+                ? new java.util.ArrayList<>() : this.xlWidgetViews(sel.getId());
+
+        java.util.List<BlimsMasterItem> incoming = this.svc.masters("DASHSHARE").stream()
+                .filter(x -> u.equals(x.getC2()) && "Pending".equals(x.getStatus()))
+                .collect(Collectors.toList());
+        java.util.List<BlimsMasterItem> outgoing = this.svc.masters("DASHSHARE").stream()
+                .filter(x -> u.equals(x.getC1()) && "Pending".equals(x.getStatus()))
+                .collect(Collectors.toList());
+        java.util.List<Long> known = new java.util.ArrayList<>();
+        for (BlimsMasterItem d : mine) known.add(d.getId());
+        for (BlimsMasterItem d : received) known.add(d.getId());
+        for (BlimsMasterItem x : outgoing) known.add(x.getParentId());
+        java.util.List<BlimsMasterItem> others = this.svc.masters("DASHBOARD").stream()
+                .filter(d -> !u.equals(d.getC1()) && !known.contains(d.getId()))
+                .collect(Collectors.toList());
+
+        model.addAttribute("active", "my-dashboard");
+        model.addAttribute("me", u);
+        model.addAttribute("slot", sl);
+        model.addAttribute("slots", slots);
+        model.addAttribute("sel", sel);
+        model.addAttribute("owner", sel != null && u.equals(sel.getC1()));
+        model.addAttribute("widgets", widgets);
+        model.addAttribute("mine", mine);
+        model.addAttribute("received", received);
+        model.addAttribute("incoming", incoming);
+        model.addAttribute("outgoing", outgoing);
+        model.addAttribute("others", others);
+        model.addAttribute("quota", this.xlQuota(u));
+        model.addAttribute("maxDash", XL_MAX_DASH);
+        model.addAttribute("testCodes", this.trendTestCodes());
+        model.addAttribute("sampleCodes", this.trendSampleCodes());
+        return "blims/my-dashboard";
+    }
+
+    /* link lama -> arahkan ke tab slot yang sesuai */
+    @GetMapping(value={"/my-dashboard/view/{id}"})
+    public String dashView(@PathVariable Long id, Principal principal, RedirectAttributes ra) {
+        String u = this.xlUser(principal);
+        BlimsMasterItem d = this.svc.master(id);
+        if (d == null || !"DASHBOARD".equals(d.getModule()) || !this.xlCanView(d, u)) {
+            ra.addFlashAttribute("flashError", "Anda belum punya akses ke dashboard tersebut.");
+            return "redirect:/blims/my-dashboard";
+        }
+        return "redirect:/blims/my-dashboard?slot=" + this.xlSlotOf(u, id);
+    }
+
+    @PostMapping(value={"/my-dashboard/create"})
+    public String dashCreate(@RequestParam(required=false) String title, Principal principal, RedirectAttributes ra) {
+        String u = this.xlUser(principal);
+        if (this.xlQuota(u) >= XL_MAX_DASH) {
+            ra.addFlashAttribute("flashError", "Kuota penuh: maksimal " + XL_MAX_DASH + " dashboard (termasuk hasil sharing).");
+            return "redirect:/blims/my-dashboard";
+        }
+        BlimsMasterItem d = new BlimsMasterItem();
+        d.setModule("DASHBOARD");
+        d.setName(title == null || title.isBlank() ? "Dashboard Saya" : title.trim());
+        d.setC1(u);
+        d.setStatus("Active");
+        this.svc.save(d);
+        ra.addFlashAttribute("flash", "Dashboard berhasil dibuat.");
+        return "redirect:/blims/my-dashboard?slot=" + this.xlSlotOf(u, d.getId());
+    }
+
+    @PostMapping(value={"/my-dashboard/delete/{id}"})
+    public String dashDelete(@PathVariable Long id, Principal principal, RedirectAttributes ra) {
+        String u = this.xlUser(principal);
+        BlimsMasterItem d = this.svc.master(id);
+        if (d == null || !u.equals(d.getC1())) {
+            ra.addFlashAttribute("flashError", "Tidak diizinkan.");
+            return "redirect:/blims/my-dashboard";
+        }
+        for (BlimsMasterItem x : this.svc.children("DASHWIDGET", id)) this.svc.deleteMaster(x.getId());
+        for (BlimsMasterItem x : this.svc.masters("DASHSHARE")) {
+            if (java.util.Objects.equals(x.getParentId(), id)) this.svc.deleteMaster(x.getId());
+        }
+        this.svc.deleteMaster(id);
+        ra.addFlashAttribute("flash", "Dashboard dihapus. Slot kembali kosong.");
+        return "redirect:/blims/my-dashboard";
+    }
+
+    @PostMapping(value={"/my-dashboard/widget/add/{id}"})
+    public String widgetAdd(@PathVariable Long id, @RequestParam(required=false) String type,
+                            @RequestParam(required=false) String title, @RequestParam(required=false) String tests,
+                            @RequestParam(required=false) String samples, @RequestParam(required=false) String from,
+                            @RequestParam(required=false) String to, @RequestParam(required=false) String xmode,
+                            @RequestParam(required=false) String agg, @RequestParam(required=false) String legend,
+                            @RequestParam(required=false) String labels, @RequestParam(required=false) String unit,
+                            @RequestParam(required=false) Integer gx, @RequestParam(required=false) Integer gy,
+                            @RequestParam(required=false) Integer gw, @RequestParam(required=false) Integer gh,
+                            Principal principal, RedirectAttributes ra) {
+        String u = this.xlUser(principal);
+        BlimsMasterItem d = this.svc.master(id);
+        if (d == null || !u.equals(d.getC1())) {
+            ra.addFlashAttribute("flashError", "Hanya pemilik dashboard yang dapat menambah visualisasi.");
+            return "redirect:/blims/my-dashboard";
+        }
+        String t = type == null || type.isBlank() ? "line" : type.trim();
+        String tc = BlimsController.emptyToNull(tests);
+        BlimsMasterItem x = new BlimsMasterItem();
+        x.setModule("DASHWIDGET");
+        x.setParentId(id);
+        x.setName(title == null || title.isBlank()
+                ? (tc == null ? "Visualisasi" : tc.replace(",", ", ")) : title.trim());
+        x.setC1(t);
+        x.setC2(tc);
+        x.setC3(BlimsController.emptyToNull(samples));
+        x.setC4(BlimsController.emptyToNull(from));
+        x.setC5(BlimsController.emptyToNull(to));
+        int W = gw != null && gw > 0 ? gw : BlimsController.xlDefW(t);
+        int H = gh != null && gh > 0 ? gh : BlimsController.xlDefH(t);
+        x.setC6((gx == null ? "" : String.valueOf(gx)) + "," + (gy == null ? "" : String.valueOf(gy))
+                + "," + W + "," + H);
+        x.setDescription(BlimsController.xlOptsJson(legend, labels, unit, agg, xmode));
+        x.setOrderNo(this.svc.children("DASHWIDGET", id).size());
+        this.svc.save(x);
+        ra.addFlashAttribute("flash", "Visualisasi ditambahkan.");
+        return "redirect:/blims/my-dashboard?slot=" + this.xlSlotOf(u, id);
+    }
+
+    @PostMapping(value={"/my-dashboard/widget/update/{wid}"})
+    public String widgetUpdate(@PathVariable Long wid, @RequestParam(required=false) String type,
+                               @RequestParam(required=false) String title, @RequestParam(required=false) String tests,
+                               @RequestParam(required=false) String samples, @RequestParam(required=false) String from,
+                               @RequestParam(required=false) String to, @RequestParam(required=false) String xmode,
+                               @RequestParam(required=false) String agg, @RequestParam(required=false) String legend,
+                               @RequestParam(required=false) String labels, @RequestParam(required=false) String unit,
+                               Principal principal, RedirectAttributes ra) {
+        String u = this.xlUser(principal);
+        BlimsMasterItem x = this.svc.master(wid);
+        if (x == null || x.getParentId() == null || !"DASHWIDGET".equals(x.getModule())) {
+            return "redirect:/blims/my-dashboard";
+        }
+        BlimsMasterItem d = this.svc.master(x.getParentId());
+        if (d == null || !u.equals(d.getC1())) {
+            ra.addFlashAttribute("flashError", "Tidak diizinkan.");
+            return "redirect:/blims/my-dashboard";
+        }
+        String tc = BlimsController.emptyToNull(tests);
+        if (title != null && !title.isBlank()) {
+            x.setName(title.trim());
+        } else if (tc != null) {
+            x.setName(tc.replace(",", ", "));
+        }
+        if (type != null && !type.isBlank()) x.setC1(type.trim());
+        x.setC2(tc);
+        x.setC3(BlimsController.emptyToNull(samples));
+        x.setC4(BlimsController.emptyToNull(from));
+        x.setC5(BlimsController.emptyToNull(to));
+        x.setDescription(BlimsController.xlOptsJson(legend, labels, unit, agg, xmode));
+        this.svc.save(x);
+        ra.addFlashAttribute("flash", "Visualisasi diperbarui.");
+        return "redirect:/blims/my-dashboard?slot=" + this.xlSlotOf(u, d.getId());
+    }
+
+    /* simpan posisi & ukuran grid (auto-save dari browser) */
+    @PostMapping(value={"/my-dashboard/layout/{id}"})
+    @ResponseBody
+    public String dashLayout(@PathVariable Long id, @RequestParam String layout, Principal principal) {
+        String u = this.xlUser(principal);
+        BlimsMasterItem d = this.svc.master(id);
+        if (d == null || !u.equals(d.getC1())) return "denied";
+        try {
+            com.fasterxml.jackson.databind.JsonNode arr =
+                    new com.fasterxml.jackson.databind.ObjectMapper().readTree(layout);
+            for (com.fasterxml.jackson.databind.JsonNode n : arr) {
+                BlimsMasterItem x = this.svc.master(n.get("id").asLong());
+                if (x == null || !"DASHWIDGET".equals(x.getModule())
+                        || !java.util.Objects.equals(x.getParentId(), id)) continue;
+                x.setC6(n.get("x").asInt() + "," + n.get("y").asInt() + ","
+                        + n.get("w").asInt() + "," + n.get("h").asInt());
+                this.svc.save(x);
+            }
+        } catch (Exception e) {
+            return "error: " + e.getMessage();
+        }
+        return "ok";
+    }
+
+    @PostMapping(value={"/my-dashboard/widget/delete/{wid}"})
+    public String widgetDelete(@PathVariable Long wid, Principal principal, RedirectAttributes ra) {
+        String u = this.xlUser(principal);
+        BlimsMasterItem x = this.svc.master(wid);
+        if (x == null || x.getParentId() == null) return "redirect:/blims/my-dashboard";
+        BlimsMasterItem d = this.svc.master(x.getParentId());
+        if (d == null || !u.equals(d.getC1())) {
+            ra.addFlashAttribute("flashError", "Tidak diizinkan.");
+            return "redirect:/blims/my-dashboard";
+        }
+        Long did = d.getId();
+        this.svc.deleteMaster(wid);
+        ra.addFlashAttribute("flash", "Widget dihapus.");
+        return "redirect:/blims/my-dashboard?slot=" + this.xlSlotOf(u, did);
+    }
+
+    @PostMapping(value={"/my-dashboard/request/{id}"})
+    public String dashRequest(@PathVariable Long id, Principal principal, RedirectAttributes ra) {
+        String u = this.xlUser(principal);
+        BlimsMasterItem d = this.svc.master(id);
+        if (d == null || !"DASHBOARD".equals(d.getModule()) || u.equals(d.getC1())) {
+            ra.addFlashAttribute("flashError", "Request tidak valid.");
+            return "redirect:/blims/my-dashboard";
+        }
+        boolean dup = this.svc.masters("DASHSHARE").stream().anyMatch(x -> u.equals(x.getC1())
+                && java.util.Objects.equals(x.getParentId(), id) && !"Rejected".equals(x.getStatus()));
+        if (dup) {
+            ra.addFlashAttribute("flashError", "Request untuk dashboard ini sudah pernah dikirim.");
+            return "redirect:/blims/my-dashboard";
+        }
+        if (this.xlQuota(u) >= XL_MAX_DASH) {
+            ra.addFlashAttribute("flashError", "Kuota Anda penuh: maksimal " + XL_MAX_DASH + " dashboard.");
+            return "redirect:/blims/my-dashboard";
+        }
+        BlimsMasterItem x = new BlimsMasterItem();
+        x.setModule("DASHSHARE");
+        x.setParentId(id);
+        x.setName(d.getName());
+        x.setC1(u);
+        x.setC2(d.getC1());
+        x.setStatus("Pending");
+        this.svc.save(x);
+        ra.addFlashAttribute("flash", "Request access dikirim ke " + d.getC1() + ".");
+        return "redirect:/blims/my-dashboard";
+    }
+
+    @PostMapping(value={"/my-dashboard/approve/{sid}"})
+    public String dashApprove(@PathVariable Long sid, Principal principal, RedirectAttributes ra) {
+        String u = this.xlUser(principal);
+        BlimsMasterItem x = this.svc.master(sid);
+        if (x == null || !"DASHSHARE".equals(x.getModule()) || !u.equals(x.getC2())) {
+            ra.addFlashAttribute("flashError", "Tidak diizinkan.");
+            return "redirect:/blims/my-dashboard";
+        }
+        if (this.xlQuota(x.getC1()) >= XL_MAX_DASH) {
+            ra.addFlashAttribute("flashError", "Kuota " + x.getC1() + " sudah penuh (maks " + XL_MAX_DASH + " dashboard). Request belum dapat disetujui.");
+            return "redirect:/blims/my-dashboard";
+        }
+        x.setStatus("Approved");
+        this.svc.save(x);
+        ra.addFlashAttribute("flash", "Akses disetujui untuk " + x.getC1() + ".");
+        return "redirect:/blims/my-dashboard";
+    }
+
+    @PostMapping(value={"/my-dashboard/reject/{sid}"})
+    public String dashReject(@PathVariable Long sid, Principal principal, RedirectAttributes ra) {
+        String u = this.xlUser(principal);
+        BlimsMasterItem x = this.svc.master(sid);
+        if (x == null || !"DASHSHARE".equals(x.getModule()) || !u.equals(x.getC2())) {
+            ra.addFlashAttribute("flashError", "Tidak diizinkan.");
+            return "redirect:/blims/my-dashboard";
+        }
+        x.setStatus("Rejected");
+        this.svc.save(x);
+        ra.addFlashAttribute("flash", "Request ditolak.");
+        return "redirect:/blims/my-dashboard";
+    }
+
+    // ==== XL_OWNDASH_END ====
+
+    @GetMapping(value={"/modules"})
+    public String modules(Model model) {
+        model.addAttribute("active", "modules");
+        return "blims/modules";
+    }
+
+    @GetMapping(value={"/contact-person"})
+    public String contactPerson(Model model) {
+        model.addAttribute("active", "contact-person");
+        model.addAttribute("contacts", this.svc.masters("CONTACT"));
+        return "blims/contact-person";
+    }
+
+    @GetMapping(value={"/lab-layout"})
+    public String labLayout(Model model) {
+        model.addAttribute("active", "lab-layout");
+        return "blims/lab-layout";
+    }
+
+    @GetMapping(value={"/maintenance/{section}"})
+    public String maintenance(@PathVariable String section, @RequestParam(required=false) String tab, @RequestParam(required=false) Long selected, Model model) {
+        model.addAttribute("active", "maintenance-" + section);
+        model.addAttribute("section", section);
+        model.addAttribute("tab", tab);
+        model.addAttribute("selected", selected);
+        switch (section) {
+            case "general": {
+                model.addAttribute("tab", tab == null ? "tests" : tab);
+                model.addAttribute("tests", this.svc.masters("TEST"));
+                model.addAttribute("instruments", this.svc.masters("INSTRUMENT"));
+                model.addAttribute("substances", this.svc.masters("SUBSTANCE"));
+                model.addAttribute("submitters", this.svc.masters("SUBMITTER"));
+                model.addAttribute("testSuites", this.svc.masters("TESTSUITE"));
+                break;
+            }
+            case "locations": {
+                model.addAttribute("tab", tab == null ? "locations" : tab);
+                model.addAttribute("locations", this.svc.masters("LOCATION"));
+                model.addAttribute("sampleTypes", this.svc.masters("SAMPLETYPE"));
+                model.addAttribute("containers", this.svc.masters("CONTAINER"));
+                break;
+            }
+            case "inventory": {
+                model.addAttribute("tab", tab == null ? "suppliers" : tab);
+                model.addAttribute("suppliers", this.svc.masters("SUPPLIER"));
+                model.addAttribute("materials", this.svc.masters("MATERIAL"));
+                break;
+            }
+            case "staff": {
+                model.addAttribute("tab", tab == null ? "resources" : tab);
+                model.addAttribute("resources", this.svc.masters("RESOURCE"));
+                break;
+            }
+            case "workflows": {
+                model.addAttribute("tab", tab == null ? "templates" : tab);
+                List<BlimsMasterItem> wfs = this.svc.masters("WORKFLOW");
+                model.addAttribute("workflows", wfs);
+                Long sel = selected != null ? selected : (wfs.isEmpty() ? null : wfs.get(0).getId());
+                model.addAttribute("selected", sel);
+                model.addAttribute("steps", sel != null ? this.svc.children("WFSTEP", sel) : List.of());
+                break;
+            }
+            case "subcontracting": {
+                model.addAttribute("tab", tab == null ? "subcontractors" : tab);
+                model.addAttribute("subcontractors", this.svc.masters("SUBCONTRACTOR"));
+                break;
+            }
+            case "web-portal": {
+                model.addAttribute("tab", tab == null ? "test-assignment" : tab);
+                model.addAttribute("assignments", this.svc.masters("TESTASSIGN"));
+                model.addAttribute("substances", this.svc.masters("SUBSTANCE"));
+                break;
+            }
+            case "plating": {
+                model.addAttribute("tab", tab == null ? "plate-templates" : tab);
+                model.addAttribute("plates", this.svc.masters("PLATE"));
+                break;
+            }
+            case "quoting": {
+                model.addAttribute("tab", tab == null ? "price-list" : tab);
+                model.addAttribute("priceLists", this.svc.masters("PRICELIST"));
+                break;
+            }
+            case "technical": {
+                model.addAttribute("tab", tab == null ? "statuses" : tab);
+                model.addAttribute("statuses", this.svc.masters("STATUSDEF"));
+                break;
+            }
+            default: {
+                return "redirect:/blims/maintenance/general";
+            }
+        }
+        return "blims/maintenance-" + section;
+    }
+
+    @PostMapping(value={"/master/save"})
+    public String saveMaster(@RequestParam String module, @RequestParam(required=false) Long id, @RequestParam(required=false) String code, @RequestParam(required=false) String name, @RequestParam(required=false) String description, @RequestParam(required=false) String c1, @RequestParam(required=false) String c2, @RequestParam(required=false) String c3, @RequestParam(required=false) String c4, @RequestParam(required=false) String c5, @RequestParam(required=false) String c6, @RequestParam(required=false) Double num1, @RequestParam(required=false) Double num2, @RequestParam(required=false) Long parentId, @RequestParam(required=false) Integer orderNo, @RequestParam(required=false) String status, @RequestParam String back, RedirectAttributes ra) {
+        BlimsMasterItem m;
+        BlimsMasterItem blimsMasterItem = m = id != null ? this.svc.master(id) : new BlimsMasterItem();
+        if (m == null) {
+            m = new BlimsMasterItem();
+        }
+        m.setModule(module);
+        if (code != null) {
+            m.setCode(code);
+        }
+        if (name != null) {
+            m.setName(name);
+        }
+        if (description != null) {
+            m.setDescription(description);
+        }
+        if (c1 != null) {
+            m.setC1(BlimsController.emptyToNull(c1));
+        }
+        if (c2 != null) {
+            m.setC2(BlimsController.emptyToNull(c2));
+        }
+        if (c3 != null) {
+            m.setC3(BlimsController.emptyToNull(c3));
+        }
+        if (c4 != null) {
+            m.setC4(BlimsController.emptyToNull(c4));
+        }
+        if (c5 != null) {
+            m.setC5(BlimsController.emptyToNull(c5));
+        }
+        if (c6 != null) {
+            m.setC6(BlimsController.emptyToNull(c6));
+        }
+        if (num1 != null) {
+            m.setNum1(num1);
+        }
+        if (num2 != null) {
+            m.setNum2(num2);
+        }
+        if (parentId != null) {
+            m.setParentId(parentId);
+        }
+        if (orderNo != null) {
+            m.setOrderNo(orderNo);
+        }
+        if (status != null && !status.isBlank()) {
+            m.setStatus(status);
+        }
+        this.svc.save(m);
+        ra.addFlashAttribute("flash", (id == null ? "Added" : "Updated") + " successfully");
+        return "redirect:" + back;
+    }
+
+    @PostMapping(value={"/master/delete/{id}"})
+    public String deleteMaster(@PathVariable Long id, @RequestParam String back, RedirectAttributes ra) {
+        this.svc.deleteMaster(id);
+        ra.addFlashAttribute("flash", "Deleted successfully");
+        return "redirect:" + back;
+    }
+
+    @GetMapping(value={"/configuration"})
+    public String configuration(@RequestParam(defaultValue="counters") String tab, Model model) {
+        model.addAttribute("active", "configuration");
+        model.addAttribute("tab", tab);
+        model.addAttribute("counters", this.svc.masters("COUNTER"));
+        model.addAttribute("lists", this.svc.masters("LISTDEF"));
+        return "blims/configuration";
+    }
+
+    @GetMapping(value={"/access/password"})
+    public String password(Model model) {
+        model.addAttribute("active", "access-password");
+        return "blims/access-password";
+    }
+
+    @PostMapping(value={"/access/password"})
+    public String changePassword(@RequestParam String currentPassword, @RequestParam String newPassword, @RequestParam String confirmPassword, Principal principal, RedirectAttributes ra) {
+        if (principal == null) {
+            return "redirect:/blims/access/password";
+        }
+        Optional<User> u = this.userRepository.findByUsername(principal.getName());
+        if (u.isEmpty() || !this.passwordEncoder.matches(currentPassword, u.get().getPassword())) {
+            ra.addFlashAttribute("flashError", "Current password is incorrect");
+        } else if (!newPassword.equals(confirmPassword)) {
+            ra.addFlashAttribute("flashError", "New passwords do not match");
+        } else {
+            u.get().setPassword(this.passwordEncoder.encode(newPassword));
+            this.userRepository.save(u.get());
+            ra.addFlashAttribute("flash", "Password modified successfully");
+        }
+        return "redirect:/blims/access/password";
+    }
+
+    @GetMapping(value={"/access/change-system"})
+    public String changeSystem(Model model) {
+        model.addAttribute("active", "access-system");
+        model.addAttribute("sites", this.svc.masters("SITE"));
+        return "blims/access-system";
+    }
+
+    // Pastikan master Source Location (SITE) terisi 4 nilai standar bila masih kosong.
+    private void ensureSites() {
+        if (this.svc.masters("SITE").isEmpty()) {
+            String[] names = new String[]{"Process Train", "Utilities", "Storage, Loading & Marine", "Others"};
+            int i = 1;
+            for (String n : names) {
+                BlimsMasterItem m = new BlimsMasterItem();
+                m.setModule("SITE");
+                m.setName(n);
+                m.setOrderNo(Integer.valueOf(i++));
+                this.svc.save(m);
+            }
+        }
+    }
+
+    private void addMasters(Model model) {
+        model.addAttribute("substances", this.svc.masters("SUBSTANCE"));
+        model.addAttribute("submitters", this.svc.masters("SUBMITTER"));
+        model.addAttribute("sampleTypes", this.svc.masters("SAMPLETYPE"));
+        model.addAttribute("containers", this.svc.masters("CONTAINER"));
+        model.addAttribute("sites", this.svc.masters("SITE"));
+        model.addAttribute("tests", this.svc.masters("TEST"));
+        model.addAttribute("locations", this.svc.masters("LOCATION"));
+    }
+
+    private void addFilters(Model model, String sampleCode, String substance, String lotNumber, LocalDate from, LocalDate to) {
+        model.addAttribute("fSampleCode", sampleCode);
+        model.addAttribute("fSubstance", substance);
+        model.addAttribute("fLotNumber", lotNumber);
+        model.addAttribute("fFrom", from != null ? from : LocalDate.now().minusYears(1L));
+        model.addAttribute("fTo", to != null ? to : LocalDate.now());
+    }
+
+    private static String emptyToNull(String v) {
+        return v == null || v.isBlank() ? null : v;
+    }
+
+    private static String n(String v) {
+        return v == null ? "" : v.replace(",", " ");
+    }
+
+    public BlimsController(BlimsService svc, UserRepository userRepository, PasswordEncoder passwordEncoder, LdapService ldapService) {
+        this.svc = svc;
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.ldapService = ldapService;
+    }
+}
+

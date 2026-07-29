@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+    <div class="app-container">
+        <nav th:replace="~{layout :: sidebar}"></nav>
+        <main class="main-content">
+            <header th:replace="~{layout :: topbar}"></header>
+            <div class="page-content p-3 p-lg-4">
+                <div th:replace="~{layout :: flash-messages}"></div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="mb-0">Manajemen Barang</h4>
+                    <a th:href="@{/items/add}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Tambah Barang</a>
+                </div>
+
+                <!-- Search -->
+                <form class="row g-2 mb-3" th:action="@{/items}" method="get">
+                    <input type="hidden" name="tab" th:value="${tab}">
+                    <div class="col-md-8 col-lg-6">
+                        <div class="input-group">
+                            <input type="text" name="search" class="form-control" placeholder="Cari barang (nama/kode/barcode)..." th:value="${search}">
+                            <button class="btn btn-outline-secondary"><i class="bi bi-search"></i></button>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <a th:href="@{/items/low-stock}" class="btn btn-outline-danger"><i class="bi bi-exclamation-triangle"></i> Stok Minimum</a>
+                    </div>
+                </form>
+
+                <!-- Yours / Partners / Others tabs -->
+                <ul class="nav nav-tabs mb-3 inv-tabs">
+                    <li class="nav-item"><a class="nav-link" th:classappend="${tab == 'all' ? 'active' : ''}"
+                                            th:href="@{/items(tab='all', search=${search})}">
+                        <i class="bi bi-grid"></i> All <span class="badge bg-secondary ms-1" th:text="${tabCounts['all']}">0</span>
+                    </a></li>
+                    <li class="nav-item"><a class="nav-link" th:classappend="${tab == 'yours' ? 'active' : ''}"
+                                            th:href="@{/items(tab='yours', search=${search})}">
+                        <i class="bi bi-person-fill"></i> Yours <span class="badge bg-primary ms-1" th:text="${tabCounts['yours']}">0</span>
+                    </a></li>
+                    <li class="nav-item"><a class="nav-link" th:classappend="${tab == 'partners' ? 'active' : ''}"
+                                            th:href="@{/items(tab='partners', search=${search})}">
+                        <i class="bi bi-people-fill"></i> Partners <span class="badge bg-info ms-1" th:text="${tabCounts['partners']}">0</span>
+                    </a></li>
+                    <li class="nav-item"><a class="nav-link" th:classappend="${tab == 'others' ? 'active' : ''}"
+                                            th:href="@{/items(tab='others', search=${search})}">
+                        <i class="bi bi-three-dots"></i> Others <span class="badge bg-light text-dark ms-1" th:text="${tabCounts['others']}">0</span>
+                    </a></li>
+                </ul>
+
+                <div class="card">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Barcode</th>
+                                    <th>Nama Barang</th>
+                                    <th>Kategori</th>
+                                    <th>Stok</th>
+                                    <th>Lokasi (Rak/Shelf/Pos)</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="item, iter : ${items}">
+                                    <td th:text="${iter.index + 1}">1</td>
+                                    <td><code th:text="${item.barcode}">BARCODE</code></td>
+                                    <td>
+                                        <strong th:text="${item.itemName}">Item Name</strong>
+                                        <br><small class="text-muted" th:text="${item.itemCode}">Code</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info" th:text="${item.category != null ? item.category.name : '-'}">Cat</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge" th:classappend="${item.currentStock <= 0 ? 'bg-danger' : (item.currentStock <= item.minimumStock ? 'bg-warning text-dark' : 'bg-success')}"
+                                              th:text="${item.currentStock + ' ' + item.unit}">0</span>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            <span th:if="${item.rack != null}">
+                                                <span th:text="${item.rack.rackName}">Rack</span>
+                                                <span th:if="${item.shelfNumber != null}">/S<span th:text="${item.shelfNumber}">0</span></span>
+                                                <span th:if="${item.positionNumber != null}">/P<span th:text="${item.positionNumber}">0</span></span>
+                                            </span>
+                                            <span th:unless="${item.rack != null}" class="text-muted">-</span>
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <span class="badge" th:classappend="${item.isActive() ? 'bg-success' : 'bg-secondary'}"
+                                              th:text="${item.isActive() ? 'Aktif' : 'Nonaktif'}">Aktif</span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a th:href="@{/items/view/{id}(id=${item.id})}" class="btn btn-outline-info" title="Detail"><i class="bi bi-eye"></i></a>
+                                            <a th:href="@{/items/edit/{id}(id=${item.id})}" class="btn btn-outline-warning" title="Edit"><i class="bi bi-pencil"></i></a>
+                                            <form th:action="@{/items/delete/{id}(id=${item.id})}" method="post" style="display:inline"
+                                                  onsubmit="return confirm('Hapus barang ini?')">
+                                                <button type="submit" class="btn btn-outline-danger" title="Hapus"><i class="bi bi-trash"></i></button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr th:if="${items == null or items.isEmpty()}">
+                                    <td colspan="8" class="text-center text-muted py-3">
+                                        <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                        Tidak ada barang ditemukan
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

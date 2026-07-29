@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Reporting')}"></head>
+<body class="blims">
+<style th:replace="~{blims/layout :: styles}"></style>
+<div th:replace="~{blims/layout :: shell(${active})}"></div>
+<main class="ld-main">
+        <div class="xl-title">Reporting</div>
+
+        <div class="xl-tabs">
+            <a class="xl-tab" th:classappend="${tab=='reporting'}?'active'" th:href="@{/blims/reporting}">Reporting</a>
+            <a class="xl-tab" th:classappend="${tab=='invoicing'}?'active'" th:href="@{/blims/reporting(tab='invoicing')}">Invoicing</a>
+        </div>
+
+        <div class="xl-body" th:if="${tab=='reporting'}">
+            <form class="xl-filter" method="get" th:action="@{/blims/reporting}">
+                <h3>Filter Results</h3>
+                <label>Sample Code</label><input name="sampleCode" th:value="${fSampleCode}">
+                <label>Registered From</label><input type="date" name="from" th:value="${fFrom}">
+                <label>To</label><input type="date" name="to" th:value="${fTo}">
+                <label>Substance</label>
+                <select name="substance"><option value="*">*</option>
+                    <option th:each="s : ${substances}" th:value="${s.code}" th:text="${s.code}"
+                            th:selected="${s.code==fSubstance}"></option>
+                </select>
+                <label>Submitter</label>
+                <select><option>*</option>
+                    <option th:each="s : ${submitters}" th:text="${s.code}"></option></select>
+                <label>Batch (Completed Only)</label><select><option>*</option></select>
+                <label>Site</label>
+                <select><option th:each="s : ${sites}" th:text="${s.name}" th:selected="${s.name=='Lakeville'}"></option></select>
+                <div class="spacer"></div>
+                <button type="button" class="xl-reset" onclick="location.href=this.form.action">
+                    <span class="material-icons" style="font-size:16px">replay</span> Reset Filters</button>
+                <button class="xl-apply"><span class="material-icons" style="font-size:16px">filter_alt</span> Apply Filters</button>
+            </form>
+
+            <div class="xl-grid">
+                <div class="xl-tablewrap" style="max-height:520px">
+                    <table class="xl-table">
+                        <thead><tr>
+                            <th>Sample <span class="sort">⇅</span></th><th>Batch Code</th><th>Substance</th>
+                            <th>Submitter</th><th>Lot Number</th><th>Description</th>
+                            <th>Registered <span class="sort">⇅</span></th><th>Status</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr th:each="s : ${samples}" onclick="xlSelectRow(this)" th:attr="data-id=${s.id}">
+                            <td th:text="${s.sampleCode}"></td><td th:text="${s.batchCode}"></td>
+                            <td th:text="${s.substanceCode}"></td><td th:text="${s.submitterCode}"></td>
+                            <td th:text="${s.lotNumber}"></td><td th:text="${s.description}"></td>
+                            <td th:text="${s.registeredAt != null ? #temporals.format(s.registeredAt,'MM/dd/yyyy') : ''}"></td>
+                            <td th:text="${s.status}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="xl-actions">
+                <button class="xl-act primary" onclick="xlCoa()">
+                    <span class="material-icons">history_edu</span> Certificate of Analysis</button>
+                <button class="xl-act primary2" onclick="xlCoa()">
+                    <span class="material-icons">history_edu</span> Batch Report</button>
+                <a class="xl-act disabled"><span class="material-icons">visibility</span> View Sample</a>
+                <a class="xl-act plain disabled"><span class="material-icons">description</span> Sample Annotation</a>
+                <a class="xl-act plain disabled"><span class="material-icons">visibility</span> View Results</a>
+                <a class="xl-act plain disabled"><span class="material-icons">description</span> Sample Notes (Result Entry)</a>
+                <a class="xl-act plain disabled"><span class="material-icons">description</span> Sample Notes (General)</a>
+                <script>
+                    function xlCoa() {
+                        const sel = document.querySelector('.xl-table tbody tr.sel');
+                        if (!sel) { xlDialog('Reporting', 'Select a sample row first.'); return; }
+                        window.open('/blims/reporting/coa/' + sel.dataset.id, '_blank');
+                    }
+                </script>
+            </div>
+        </div>
+
+        <div class="xl-body" th:if="${tab=='invoicing'}">
+            <div class="xl-grid">
+                <div class="xl-panel-title" style="margin-top:0">Price Lists</div>
+                <div class="xl-tablewrap">
+                    <table class="xl-table">
+                        <thead><tr><th>Code <span class="sort">⇅</span></th><th>Description</th>
+                            <th>Display Version</th><th>Currency</th><th>Symbol</th></tr></thead>
+                        <tbody>
+                        <tr th:each="p : ${priceLists}" onclick="xlSelectRow(this)">
+                            <td th:text="${p.code}"></td><td th:text="${p.name}"></td>
+                            <td th:text="${p.c1}"></td><td th:text="${p.c2}"></td><td th:text="${p.c3}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p style="font-family:Arial;font-size:13px;color:#555">Invoices are generated from approved samples
+                    using the selected price list (see Maintenance &gt; Quoting and Invoicing).</p>
+            </div>
+        </div>
+    </main>
+<div th:replace="~{blims/layout :: flash}"></div>
+<script th:replace="~{blims/layout :: scripts}"></script>
+</body>
+</html>

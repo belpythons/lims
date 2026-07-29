@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Manpower - Manpower & Schedule')}"></head>
+<body class="blims">
+<style th:replace="~{blims/mps-layout :: styles}"></style>
+<div class="xl-app">
+    <nav th:replace="~{blims/mps-layout :: sidebar('mps-manpower')}"></nav>
+    <main class="xl-main">
+        <div th:replace="~{blims/mps-layout :: topbar}"></div>
+        <div class="xl-title">Manpower</div>
+
+        <div class="mps-page">
+
+            <div class="mps-flash ok" th:if="${msg}">
+                <span class="material-icons">check_circle</span><span th:text="${msg}">-</span></div>
+            <div class="mps-flash err" th:if="${err}">
+                <span class="material-icons">error_outline</span><span th:text="${err}">-</span></div>
+
+            <!-- ====== PENCARIAN & FILTER ====== -->
+            <div class="mps-card">
+                <div class="mps-cardhead">
+                    <div>
+                        <h3>Data Personel</h3>
+                        <p>Personel Laboratory &amp; Environment Control.</p>
+                    </div>
+                    <div class="mps-cardact">
+                        <span class="mps-count" id="mpsCount"></span>
+                        <div class="mps-search">
+                            <span class="material-icons">search</span>
+                            <input type="search" id="mpsSearch" placeholder="Cari nama, employee no, posisi...">
+                        </div>
+                        <button type="button" class="mps-btn" id="mpsReset">
+                            <span class="material-icons">refresh</span> Reset</button>
+                        <button type="button" class="mps-btn primary" th:if="${canWrite}"
+                                onclick="mpsOpen('pnBg', {status: 'Active', __title: 'Tambah Personel'})">
+                            <span class="material-icons">person_add</span> Tambah Personel</button>
+                    </div>
+                </div>
+
+                <!-- nilai filter diambil dari database, bukan hardcode di frontend -->
+                <div class="mps-cardbody">
+                    <div class="mps-filters">
+                        <label>Perusahaan
+                            <select id="fCompany" data-col="3">
+                                <option value="">Semua</option>
+                                <option th:each="o : ${refCompany}" th:value="${o}" th:text="${o}">-</option>
+                            </select>
+                        </label>
+                        <label>Posisi
+                            <select id="fPosition" data-col="2">
+                                <option value="">Semua</option>
+                                <option th:each="o : ${refPosition}" th:value="${o}" th:text="${o}">-</option>
+                            </select>
+                        </label>
+                        <label>Unit / Area
+                            <select id="fUnit" data-col="4">
+                                <option value="">Semua</option>
+                                <option th:each="o : ${refUnit}" th:value="${o}" th:text="${o}">-</option>
+                            </select>
+                        </label>
+                        <label>Crew
+                            <select id="fCrew" data-col="5">
+                                <option value="">Semua</option>
+                                <option th:each="o : ${refCrew}" th:value="${o}" th:text="${o}">-</option>
+                            </select>
+                        </label>
+                        <label>Work Time
+                            <select id="fWorkTime" data-col="6">
+                                <option value="">Semua</option>
+                                <option th:each="o : ${refWorkTime}" th:value="${o}" th:text="${o}">-</option>
+                            </select>
+                        </label>
+                        <label>Status
+                            <select id="fStatus" data-col="7">
+                                <option value="">Semua</option>
+                                <option th:each="o : ${refStatus}" th:value="${o}" th:text="${o}">-</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="mps-cardbody flush" th:if="${!#lists.isEmpty(people)}">
+                    <div class="mps-tablewrap">
+                        <table class="xl-table" id="mpsTable">
+                            <thead>
+                            <tr>
+                                <th>Personel</th><th>Employee No.</th><th>Posisi</th><th>Perusahaan</th>
+                                <th>Unit / Area</th><th>Crew</th><th>Work Time</th>
+                                <th>Status</th><th>Status Hari Ini</th><th>Supervisor</th>
+                                <th th:if="${canWrite}">Aksi</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="p : ${people}">
+                                <td>
+                                    <span class="mps-person">
+                                        <span class="mps-ava" th:text="${p.initials}">--</span>
+                                        <span>
+                                            <b th:text="${p.name}">-</b>
+                                            <small th:text="${p.position}">-</small>
+                                        </span>
+                                    </span>
+                                </td>
+                                <td th:text="${p.employeeNo}">—</td>
+                                <td th:text="${p.position}">-</td>
+                                <td th:text="${p.company}">-</td>
+                                <td th:text="${p.unit}">—</td>
+                                <td th:text="${p.crew}">-</td>
+                                <td th:text="${p.workTime}">-</td>
+                                <td th:text="${p.status}">-</td>
+                                <td><span class="mps-badge" th:classappend="${p.shiftClass}"><i></i>
+                                    <span th:text="${p.shiftLabel}">-</span></span></td>
+                                <td th:text="${p.supervisor}">—</td>
+                                <td th:if="${canWrite}">
+                                    <span class="mps-acts">
+                                        <button type="button" class="mps-act mps-editpn"
+                                                th:data-id="${p.id}" th:data-name="${p.name}"
+                                                th:data-employeeno="${p.rEmployeeNo}" th:data-position="${p.rPosition}"
+                                                th:data-company="${p.rCompany}" th:data-unit="${p.rUnit}"
+                                                th:data-crew="${p.rCrew}" th:data-worktime="${p.rWorkTime}"
+                                                th:data-supervisor="${p.rSupervisor}" th:data-status="${p.rStatus}">Ubah</button>
+                                        <form th:action="@{'/blims/mps/person/' + ${p.id} + '/delete'}" method="post"
+                                              style="display:inline"
+                                              onsubmit="return confirm('Hapus personel ini? Seluruh roster miliknya ikut terhapus.')">
+                                            <button type="submit" class="mps-act danger">Hapus</button>
+                                        </form>
+                                    </span>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- muncul bila pencarian/filter tidak menghasilkan apa pun -->
+                    <div class="mps-empty" id="mpsNoHit" style="display:none">
+                        <span class="material-icons">search_off</span>
+                        <b>Tidak ada personel yang cocok</b>
+                        <p>Ubah kata kunci pencarian atau kembalikan filter ke "Semua".</p>
+                    </div>
+                </div>
+
+                <div class="mps-empty" th:if="${#lists.isEmpty(people)}">
+                    <span class="material-icons">badge</span>
+                    <b>Belum ada data personel</b>
+                    <p>Sesuai kesepakatan, data asli tidak diisi otomatis. Tambahkan personel satu per satu
+                        lewat tombol di bawah — nama wajib diisi, sisanya boleh menyusul.</p>
+                    <button type="button" class="mps-btn primary" th:if="${canWrite}" style="margin-top:6px"
+                            onclick="mpsOpen('pnBg', {status: 'Active', __title: 'Tambah Personel'})">
+                        <span class="material-icons">person_add</span> Tambah Personel</button>
+                </div>
+            </div>
+
+            <!-- ====== NILAI REFERENSI (ISI DROPDOWN) ====== -->
+            <div class="mps-card" th:if="${canWrite}">
+                <div class="mps-cardhead">
+                    <div>
+                        <h3>Nilai Referensi</h3>
+                        <p>Isi pilihan Perusahaan, Posisi, Unit, Crew, Work Time, dan Status
+                            supaya form personel tinggal memilih — tidak perlu mengetik ulang.</p>
+                    </div>
+                </div>
+                <div class="mps-cardbody">
+                    <form th:action="@{/blims/mps/ref/save}" method="post"
+                          style="display:flex;gap:9px;align-items:flex-end;flex-wrap:wrap;margin-bottom:6px">
+                        <label style="display:flex;flex-direction:column;gap:4px;font-size:10.4px;font-weight:800;color:#9aa8a4;text-transform:uppercase;letter-spacing:.7px">
+                            Grup
+                            <select name="group" class="xl-field" required
+                                    style="border:1px solid #dfe4e3;border-radius:8px;padding:7px 8px;font-size:12.4px;font-family:inherit">
+                                <option th:each="g : ${refGroups}" th:value="${g}" th:text="${g}">-</option>
+                            </select>
+                        </label>
+                        <label style="display:flex;flex-direction:column;gap:4px;font-size:10.4px;font-weight:800;color:#9aa8a4;text-transform:uppercase;letter-spacing:.7px;flex:1;min-width:220px">
+                            Nilai
+                            <input name="value" required maxlength="80" placeholder="mis. Shift A / Gas Lab / PTB"
+                                   style="border:1px solid #dfe4e3;border-radius:8px;padding:7px 9px;font-size:12.4px;font-family:inherit">
+                        </label>
+                        <button type="submit" class="mps-btn primary">
+                            <span class="material-icons">add</span> Tambah Nilai</button>
+                    </form>
+
+                    <div th:each="g : ${refGroups}">
+                        <div class="mps-refgrp" th:text="${g}">GRUP</div>
+                        <div class="mps-chips">
+                            <span class="mps-chip" th:each="r : ${refs}" th:if="${#strings.equalsIgnoreCase(r.c1, g)}">
+                                <span th:text="${r.name}">-</span>
+                                <form th:action="@{'/blims/mps/ref/' + ${r.id} + '/delete'}" method="post"
+                                      onsubmit="return confirm('Hapus nilai referensi ini?')">
+                                    <button type="submit" title="Hapus"><span class="material-icons">close</span></button>
+                                </form>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mps-note">
+                <span class="material-icons">info</span>
+                <span>Halaman detail personel (jadwal terdekat, riwayat aktivitas &amp; training) dan
+                    import massal dari spreadsheet manning belum dibuat — untuk sekarang personel
+                    ditambahkan satu per satu lewat form.</span>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- ====== MODAL: TAMBAH / UBAH PERSONEL ====== -->
+<div class="mps-modalbg" id="pnBg" th:if="${canWrite}" onclick="mpsClose('pnBg', event)">
+    <div class="mps-modal" role="dialog" aria-modal="true" aria-labelledby="pnTitle">
+        <div class="mps-modalhead">
+            <b id="pnTitle" data-title="Tambah Personel">Tambah Personel</b>
+            <button type="button" class="mps-x" onclick="mpsClose('pnBg')" aria-label="Tutup">
+                <span class="material-icons">close</span></button>
+        </div>
+        <form class="mps-form" th:action="@{/blims/mps/person/save}" method="post">
+            <input type="hidden" name="id">
+
+            <div class="g2">
+                <label>Nama Personel *
+                    <input name="name" required maxlength="120" placeholder="Nama lengkap"></label>
+                <label>Employee No. <small>tidak boleh sama dengan personel lain</small>
+                    <input name="employeeNo" maxlength="30" placeholder="mis. 130257"></label>
+            </div>
+
+            <div class="g2">
+                <label>Posisi
+                    <input name="position" list="dlPosition" maxlength="80" placeholder="mis. Shift Analyst Gas">
+                    <datalist id="dlPosition">
+                        <option th:each="o : ${refPosition}" th:value="${o}"></option>
+                    </datalist>
+                </label>
+                <label>Perusahaan
+                    <input name="company" list="dlCompany" maxlength="80" placeholder="mis. PTB">
+                    <datalist id="dlCompany">
+                        <option th:each="o : ${refCompany}" th:value="${o}"></option>
+                    </datalist>
+                </label>
+            </div>
+
+            <div class="g3">
+                <label>Unit / Area
+                    <input name="unit" list="dlUnit" maxlength="80" placeholder="mis. Gas Lab">
+                    <datalist id="dlUnit">
+                        <option th:each="o : ${refUnit}" th:value="${o}"></option>
+                    </datalist>
+                </label>
+                <label>Crew
+                    <input name="crew" list="dlCrew" maxlength="40" placeholder="mis. Shift A">
+                    <datalist id="dlCrew">
+                        <option th:each="o : ${refCrew}" th:value="${o}"></option>
+                    </datalist>
+                </label>
+                <label>Work Time
+                    <input name="workTime" list="dlWorkTime" maxlength="40" placeholder="mis. Daily / Shift">
+                    <datalist id="dlWorkTime">
+                        <option th:each="o : ${refWorkTime}" th:value="${o}"></option>
+                    </datalist>
+                </label>
+            </div>
+
+            <div class="g2">
+                <label>Supervisor
+                    <input name="supervisor" maxlength="80" placeholder="mis. MYS"></label>
+                <label>Status
+                    <select name="status">
+                        <option th:each="s : ${personStatus}" th:value="${s}" th:text="${s}">-</option>
+                    </select>
+                </label>
+            </div>
+
+            <p class="mps-hint">Jadwal kerja harian tidak diisi di sini — roster diatur pada halaman
+                <b>Schedule</b> agar bisa dipilih per tanggal atau per rentang tanggal.</p>
+
+            <div class="mps-formact">
+                <button type="submit" class="mps-btn primary">
+                    <span class="material-icons">save</span> Simpan</button>
+                <button type="button" class="mps-btn" onclick="mpsClose('pnBg')">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script th:replace="~{blims/mps-layout :: scripts}"></script>
+<script>
+    document.addEventListener('click', function (ev) {
+        var b = ev.target.closest ? ev.target.closest('.mps-editpn') : null;
+        if (!b) return;
+        mpsOpen('pnBg', {
+            id: b.dataset.id, name: b.dataset.name, employeeNo: b.dataset.employeeno,
+            position: b.dataset.position, company: b.dataset.company, unit: b.dataset.unit,
+            crew: b.dataset.crew, workTime: b.dataset.worktime,
+            supervisor: b.dataset.supervisor, status: b.dataset.status, __title: 'Ubah Personel'
+        });
+    });
+</script>
+
+<script>
+    /* Pencarian dan keenam filter sebelumnya hanya berupa kotak kosong — tidak ada
+       kode yang menjalankannya. Sekarang menyaring baris tabel secara langsung. */
+    (function () {
+        var table = document.getElementById('mpsTable');
+        if (!table) return;
+        var search = document.getElementById('mpsSearch');
+        var reset = document.getElementById('mpsReset');
+        var count = document.getElementById('mpsCount');
+        var noHit = document.getElementById('mpsNoHit');
+        var selects = [].slice.call(document.querySelectorAll('.mps-filters select'));
+        var rows = [].slice.call(table.tBodies[0].rows);
+
+        function cell(row, i) {
+            var td = row.cells[i];
+            return td ? td.textContent.trim() : '';
+        }
+
+        /* teks pencarian tidak boleh memuat isi kolom Aksi ("Ubah"/"Hapus"),
+           supaya kata itu tidak ikut cocok saat pengguna mengetik. */
+        var haystack = rows.map(function (r) {
+            return [].slice.call(r.cells)
+                .filter(function (td) { return !td.querySelector('.mps-acts'); })
+                .map(function (td) { return td.textContent; })
+                .join(' ').toLowerCase();
+        });
+
+        function apply() {
+            var q = (search.value || '').trim().toLowerCase();
+            var shown = 0;
+            rows.forEach(function (r, idx) {
+                var ok = !q || haystack[idx].indexOf(q) !== -1;
+                if (ok) {
+                    for (var i = 0; i < selects.length; i++) {
+                        var s = selects[i];
+                        if (!s.value) continue;
+                        if (cell(r, parseInt(s.dataset.col, 10)) !== s.value) { ok = false; break; }
+                    }
+                }
+                r.style.display = ok ? '' : 'none';
+                if (ok) shown++;
+            });
+            count.textContent = shown === rows.length
+                ? rows.length + ' personel'
+                : shown + ' dari ' + rows.length + ' personel';
+            noHit.style.display = shown === 0 ? '' : 'none';
+        }
+
+        search.addEventListener('input', apply);
+        selects.forEach(function (s) { s.addEventListener('change', apply); });
+        reset.addEventListener('click', function () {
+            search.value = '';
+            selects.forEach(function (s) { s.value = ''; });
+            apply();
+        });
+        apply();
+    })();
+</script>
+</body>
+</html>

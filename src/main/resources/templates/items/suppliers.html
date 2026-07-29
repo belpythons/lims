@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+    <div class="app-container">
+        <nav th:replace="~{layout :: sidebar}"></nav>
+        <main class="main-content">
+            <header th:replace="~{layout :: topbar}"></header>
+            <div class="page-content p-3 p-lg-4">
+                <div th:replace="~{layout :: flash-messages}"></div>
+                <h4 class="mb-3">Supplier</h4>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="card"><div class="card-body">
+                            <h6>Tambah Supplier</h6>
+                            <form th:action="@{/items/suppliers/add}" method="post">
+                                <div class="mb-2"><input type="text" name="supplierCode" class="form-control" placeholder="Kode Supplier" required></div>
+                                <div class="mb-2"><input type="text" name="supplierName" class="form-control" placeholder="Nama Supplier" required></div>
+                                <div class="mb-2"><input type="text" name="contactPerson" class="form-control" placeholder="Kontak Person"></div>
+                                <div class="mb-2"><input type="text" name="phone" class="form-control" placeholder="Telepon"></div>
+                                <div class="mb-2"><input type="text" name="email" class="form-control" placeholder="Email"></div>
+                                <div class="mb-2"><input type="text" name="address" class="form-control" placeholder="Alamat"></div>
+                                <button class="btn btn-primary btn-sm">Simpan</button>
+                            </form>
+                        </div></div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="card"><div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead><tr><th>Kode</th><th>Nama Supplier</th><th>Kontak</th><th>Telepon</th><th>Email</th></tr></thead>
+                                <tbody>
+                                    <tr th:each="sup : ${suppliers}">
+                                        <td><code th:text="${sup.supplierCode}"></code></td>
+                                        <td th:text="${sup.supplierName}"></td>
+                                        <td th:text="${sup.contactPerson}"></td>
+                                        <td th:text="${sup.phone}"></td>
+                                        <td th:text="${sup.email}"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

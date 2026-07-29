@@ -1,0 +1,449 @@
+/*
+ * Decompiled with CFR 0.152.
+ */
+package com.badak.laboratory.blims;
+
+import com.badak.laboratory.blims.BlimsMasterItem;
+import com.badak.laboratory.blims.BlimsRunsheet;
+import com.badak.laboratory.blims.BlimsSample;
+import com.badak.laboratory.blims.BlimsSampleTest;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.TypedQuery;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+
+@Service
+@Transactional
+public class BlimsService {
+    @PersistenceContext
+    private EntityManager em;
+
+    public List<BlimsMasterItem> masters(String module) {
+        return this.em.createQuery("select m from BlimsMasterItem m where m.module = :mod order by m.orderNo, m.code, m.name", BlimsMasterItem.class).setParameter("mod", (Object)module).getResultList();
+    }
+
+    public List<BlimsMasterItem> children(String module, Long parentId) {
+        return this.em.createQuery("select m from BlimsMasterItem m where m.module = :mod and m.parentId = :pid order by m.orderNo, m.name", BlimsMasterItem.class).setParameter("mod", (Object)module).setParameter("pid", (Object)parentId).getResultList();
+    }
+
+    public BlimsMasterItem master(Long id) {
+        return this.em.find(BlimsMasterItem.class, id);
+    }
+
+    public BlimsMasterItem save(BlimsMasterItem item) {
+        if (item.getId() == null) {
+            this.em.persist(item);
+            return item;
+        }
+        return this.em.merge(item);
+    }
+
+    public void deleteMaster(Long id) {
+        BlimsMasterItem m = this.em.find(BlimsMasterItem.class, id);
+        if (m != null) {
+            this.em.remove(m);
+        }
+    }
+
+    public long countMasters() {
+        return this.em.createQuery("select count(m) from BlimsMasterItem m", Long.class).getSingleResult();
+    }
+
+    public String nextSampleCode() {
+        String prefix = LocalDate.now().format(DateTimeFormatter.ofPattern("yyMM"));
+        List latest = this.em.createQuery("select s.sampleCode from BlimsSample s where s.sampleCode like :p order by s.sampleCode desc", String.class).setParameter("p", (Object)(prefix + "-%")).setMaxResults(1).getResultList();
+        int next = 1;
+        if (!latest.isEmpty()) {
+            try {
+                next = Integer.parseInt(((String)latest.get(0)).substring(5)) + 1;
+            }
+            catch (Exception exception) {
+                // empty catch block
+            }
+        }
+        return String.format("%s-%04d", prefix, next);
+    }
+
+    /**
+     * Nomor RLS Non-Routine berikutnya, otomatis saat submit. Seri "NR-yyMM-####"
+     * SENGAJA dibedakan dari Routine/Preventive (nanti pakai prefix R-/P-),
+     * sesuai: "RLS No. Routine & Preventive dibedain dari Non-Routine".
+     */
+    public String nextRlsNumber() {
+        String prefix = "NR-" + LocalDate.now().format(DateTimeFormatter.ofPattern("yyMM")) + "-";
+        List latest = this.em.createQuery("select s.batchCode from BlimsSample s where s.batchCode like :p order by s.batchCode desc", String.class).setParameter("p", (Object)(prefix + "%")).setMaxResults(1).getResultList();
+        int next = 1;
+        if (!latest.isEmpty() && latest.get(0) != null) {
+            try {
+                next = Integer.parseInt(((String)latest.get(0)).substring(prefix.length())) + 1;
+            }
+            catch (Exception exception) {
+                // empty catch block
+            }
+        }
+        return String.format("%s%04d", prefix, next);
+    }
+
+    public String nextRunCode() {
+        Long n = this.em.createQuery("select count(r) from BlimsRunsheet r", Long.class).getSingleResult();
+        return String.format("RUN-%05d", n + 1L);
+    }
+
+    public BlimsSample sample(Long id) {
+        return this.em.find(BlimsSample.class, id);
+    }
+
+    public BlimsSample sampleByCode(String code) {
+        List l = this.em.createQuery("select s from BlimsSample s where s.sampleCode = :c", BlimsSample.class).setParameter("c", (Object)code).getResultList();
+        return l.isEmpty() ? null : (BlimsSample)l.get(0);
+    }
+
+    public BlimsSample save(BlimsSample s) {
+        if (s.getId() == null) {
+            this.em.persist(s);
+            return s;
+        }
+        return this.em.merge(s);
+    }
+
+    public void deleteSample(Long id) {
+        BlimsSample s = this.em.find(BlimsSample.class, id);
+        if (s == null) {
+            return;
+        }
+        this.em.createQuery("delete from BlimsSampleTest t where t.sample.id = :id").setParameter("id", (Object)id).executeUpdate();
+        this.em.remove(s);
+    }
+
+    public List<BlimsSample> findSamples(String codeLike, String substance, String status, List<String> statusIn, String lotNumber, LocalDate from, LocalDate to, String batchCode) {
+        StringBuilder q = new StringBuilder("select s from BlimsSample s where 1=1");
+        if (BlimsService.real(codeLike)) {
+            q.append(" and lower(s.sampleCode) like :code");
+        }
+        if (BlimsService.real(substance)) {
+            q.append(" and s.substanceCode = :sub");
+        }
+        if (BlimsService.real(status)) {
+            q.append(" and s.status = :st");
+        }
+        if (statusIn != null && !statusIn.isEmpty()) {
+            q.append(" and s.status in :stIn");
+        }
+        if (BlimsService.real(lotNumber)) {
+            q.append(" and lower(s.lotNumber) like :lot");
+        }
+        if (from != null) {
+            q.append(" and s.dateOfSampling >= :from");
+        }
+        if (to != null) {
+            q.append(" and s.dateOfSampling <= :to");
+        }
+        if (BlimsService.real(batchCode)) {
+            q.append(" and lower(s.batchCode) like :batch");
+        }
+        q.append(" order by s.sampleCode");
+        TypedQuery<BlimsSample> tq = this.em.createQuery(q.toString(), BlimsSample.class);
+        if (BlimsService.real(codeLike)) {
+            tq.setParameter("code", (Object)BlimsService.like(codeLike));
+        }
+        if (BlimsService.real(substance)) {
+            tq.setParameter("sub", (Object)substance);
+        }
+        if (BlimsService.real(status)) {
+            tq.setParameter("st", (Object)status);
+        }
+        if (statusIn != null && !statusIn.isEmpty()) {
+            tq.setParameter("stIn", statusIn);
+        }
+        if (BlimsService.real(lotNumber)) {
+            tq.setParameter("lot", (Object)BlimsService.like(lotNumber));
+        }
+        if (from != null) {
+            tq.setParameter("from", (Object)from);
+        }
+        if (to != null) {
+            tq.setParameter("to", (Object)to);
+        }
+        if (BlimsService.real(batchCode)) {
+            tq.setParameter("batch", (Object)BlimsService.like(batchCode));
+        }
+        return tq.getResultList();
+    }
+
+    public List<BlimsSample> samplesByBatch(String batchCode) {
+        return this.em.createQuery("select s from BlimsSample s where s.batchCode = :b order by s.sampleCode", BlimsSample.class).setParameter("b", (Object)batchCode).getResultList();
+    }
+
+    public BlimsSampleTest sampleTest(Long id) {
+        return this.em.find(BlimsSampleTest.class, id);
+    }
+
+    public BlimsSampleTest save(BlimsSampleTest t) {
+        if (t.getId() == null) {
+            this.em.persist(t);
+            return t;
+        }
+        return this.em.merge(t);
+    }
+
+    public void deleteSampleTest(Long id) {
+        BlimsSampleTest t = this.em.find(BlimsSampleTest.class, id);
+        if (t != null) {
+            this.em.remove(t);
+        }
+    }
+
+    public List<BlimsSampleTest> testsOf(Long sampleId) {
+        return this.em.createQuery("select t from BlimsSampleTest t where t.sample.id = :id order by t.orderNo, t.id", BlimsSampleTest.class).setParameter("id", (Object)sampleId).getResultList();
+    }
+
+    public List<BlimsSampleTest> testsByStatus(List<String> statuses) {
+        return this.em.createQuery("select t from BlimsSampleTest t where t.status in :st order by t.sample.sampleCode, t.orderNo", BlimsSampleTest.class).setParameter("st", statuses).getResultList();
+    }
+
+    public List<BlimsSampleTest> allTests() {
+        return this.em.createQuery("select t from BlimsSampleTest t order by t.sample.sampleCode, t.orderNo", BlimsSampleTest.class).getResultList();
+    }
+
+    public List<BlimsRunsheet> runsheets() {
+        return this.em.createQuery("select r from BlimsRunsheet r order by r.dateCreated desc, r.runCode desc", BlimsRunsheet.class).getResultList();
+    }
+
+    public BlimsRunsheet runsheet(Long id) {
+        return this.em.find(BlimsRunsheet.class, id);
+    }
+
+    public BlimsRunsheet save(BlimsRunsheet r) {
+        if (r.getId() == null) {
+            this.em.persist(r);
+            return r;
+        }
+        return this.em.merge(r);
+    }
+
+    public void deleteRunsheet(Long id) {
+        BlimsRunsheet r = this.em.find(BlimsRunsheet.class, id);
+        if (r != null) {
+            this.em.remove(r);
+        }
+    }
+
+    public void receive(Long sampleId, boolean undo) {
+        BlimsSample s = this.sample(sampleId);
+        if (s == null) {
+            return;
+        }
+        if (undo) {
+            s.setStatus("Registered");
+            s.setReceivedAt(null);
+        } else {
+            s.setStatus("Received");
+            s.setReceivedAt(LocalDateTime.now());
+        }
+    }
+
+    public void assignAnalyst(Long sampleId, String analyst) {
+        BlimsSample s = this.sample(sampleId);
+        if (s == null) {
+            return;
+        }
+        s.setAnalyst(analyst == null || analyst.isBlank() ? null : analyst.trim());
+        if (s.getAnalyst() != null && "Registered".equals(s.getStatus())) {
+            s.setStatus("Received");
+            s.setReceivedAt(LocalDateTime.now());
+        }
+        this.save(s);
+    }
+
+    public void prepare(Long sampleId) {
+        BlimsSample s = this.sample(sampleId);
+        if (s == null) {
+            return;
+        }
+        s.setStatus("Prepared");
+        s.setPreparedAt(LocalDateTime.now());
+    }
+
+    public void enterResult(Long testId, String result, String units, String user) {
+        BlimsSampleTest t = this.sampleTest(testId);
+        if (t == null) {
+            return;
+        }
+        if (StringUtils.hasText(t.getResult())) {
+            String hist = t.getRawDataHistory() == null ? "" : t.getRawDataHistory() + "\n";
+            t.setRawDataHistory(hist + t.getResult() + " " + (t.getResultUnits() == null ? "" : t.getResultUnits()) + " (" + t.getEnteredBy() + " " + String.valueOf(t.getEnteredAt()) + ")");
+        }
+        t.setResult(result);
+        t.setResultUnits(units);
+        t.setStatus("Tested");
+        t.setEnteredBy(user);
+        t.setEnteredAt(LocalDateTime.now());
+        this.refreshSampleStatus(t.getSample());
+    }
+
+    public void enterResultDual(Long testId, String initialValue, String resamplingValue, String remark, String user) {
+        BlimsSampleTest t = this.sampleTest(testId);
+        if (t == null) {
+            return;
+        }
+        if (StringUtils.hasText(initialValue) && !StringUtils.hasText(t.getResultInitial())) {
+            t.setResultInitial(initialValue.trim());
+        }
+        if (StringUtils.hasText(resamplingValue) && !StringUtils.hasText(t.getResultResampling())) {
+            t.setResultResampling(resamplingValue.trim());
+        }
+        if (remark != null) {
+            t.setRemark(StringUtils.hasText(remark) ? remark.trim() : null);
+        }
+        if (!StringUtils.hasText(t.getResultUnits())) {
+            String code = t.getTestCode();
+            this.masters("TEST").stream().filter(m -> java.util.Objects.equals(m.getCode(), code)).map(BlimsMasterItem::getC4).filter(u -> u != null && !u.isBlank()).findFirst().ifPresent(t::setResultUnits);
+        }
+        String eff = StringUtils.hasText(t.getResultResampling()) ? t.getResultResampling() : t.getResultInitial();
+        if (StringUtils.hasText(eff)) {
+            t.setResult(eff);
+            t.setStatus("Tested");
+            t.setEnteredBy(user);
+            t.setEnteredAt(LocalDateTime.now());
+        }
+        this.refreshSampleStatus(t.getSample());
+    }
+
+    public void appendSampleNote(Long sampleId, String text) {
+        BlimsSample s = this.sample(sampleId);
+        if (s == null) {
+            return;
+        }
+        String note = s.getNotes() == null ? "" : s.getNotes() + "\n";
+        s.setNotes(note + LocalDateTime.now() + " — " + text);
+        this.save(s);
+    }
+
+    public void syncSampleTests(Long sampleId, java.util.List<String> wantedCodes) {
+        BlimsSample s = this.sample(sampleId);
+        if (s == null) {
+            return;
+        }
+        java.util.LinkedHashSet<String> wanted = new java.util.LinkedHashSet<String>();
+        for (String c : wantedCodes) {
+            if (c != null && !c.trim().isEmpty()) wanted.add(c.trim());
+        }
+        if (wanted.isEmpty()) {
+            return;
+        }
+        java.util.List<BlimsSampleTest> existing = this.testsOf(sampleId);
+        java.util.HashSet<String> have = new java.util.HashSet<String>();
+        for (BlimsSampleTest t : existing) {
+            have.add(t.getTestCode());
+            if (!wanted.contains(t.getTestCode()) && !StringUtils.hasText(t.getResult())) {
+                this.deleteSampleTest(t.getId());
+            }
+        }
+        int order = existing.size() + 1;
+        for (String code : wanted) {
+            if (have.contains(code)) continue;
+            BlimsMasterItem tm = this.masters("TEST").stream().filter(m -> java.util.Objects.equals(m.getCode(), code)).findFirst().orElse(null);
+            String desc = tm != null ? tm.getName() : code;
+            String unit = tm != null ? tm.getC4() : null;
+            this.save(BlimsSampleTest.builder().sample(s).testCode(code).description(desc).resultUnits(unit).orderNo(order++).build());
+        }
+        this.refreshSampleStatus(s);
+    }
+
+    public void backToAnalyst(Long sampleId, String reason, String user) {
+        BlimsSample s = this.sample(sampleId);
+        if (s == null) {
+            return;
+        }
+        for (BlimsSampleTest t : this.testsOf(sampleId)) {
+            if (StringUtils.hasText(t.getResult())) {
+                String hist = t.getRawDataHistory() == null ? "" : t.getRawDataHistory() + "\n";
+                t.setRawDataHistory(hist + "REVISION requested (" + user + "): was " + t.getResult() + " " + (t.getResultUnits() == null ? "" : t.getResultUnits()) + " — " + (reason == null ? "" : reason));
+            }
+            t.setResult(null);
+            t.setResultInitial(null);
+            t.setResultResampling(null);
+            t.setStatus("Not Started");
+            this.save(t);
+        }
+        String note = s.getNotes() == null ? "" : s.getNotes() + "\n";
+        s.setNotes(note + LocalDateTime.now() + " — BACK TO ANALYST (revision) by " + user + ": " + (reason == null ? "" : reason));
+        s.setStatus("Prepared");
+        this.save(s);
+    }
+
+    public void validateTest(Long testId, boolean reject, String user) {
+        BlimsSampleTest t = this.sampleTest(testId);
+        if (t == null) {
+            return;
+        }
+        if (reject) {
+            t.setStatus("Not Started");
+            String hist = t.getRawDataHistory() == null ? "" : t.getRawDataHistory() + "\n";
+            t.setRawDataHistory(hist + "REJECTED by " + user + " at " + String.valueOf(LocalDateTime.now()));
+            t.setResult(null);
+        } else {
+            t.setStatus("Validated");
+            t.setValidatedBy(user);
+            t.setValidatedAt(LocalDateTime.now());
+        }
+        this.refreshSampleStatus(t.getSample());
+    }
+
+    public void approveSample(Long sampleId, String action, String user) {
+        BlimsSample s = this.sample(sampleId);
+        if (s == null) {
+            return;
+        }
+        if ("Accept".equalsIgnoreCase(action) || "Approve".equalsIgnoreCase(action)) {
+            s.setStatus("Approved");
+            s.setApprovedAt(LocalDateTime.now());
+            s.setApprovedBy(user);
+            for (BlimsSampleTest t : this.testsOf(sampleId)) {
+                if (!"Validated".equals(t.getStatus()) && !"Tested".equals(t.getStatus())) continue;
+                t.setStatus("Approved");
+            }
+        } else {
+            s.setStatus("Prepared");
+        }
+    }
+
+    public void markReported(Long sampleId) {
+        BlimsSample s = this.sample(sampleId);
+        if (s != null) {
+            s.setStatus("Reported");
+        }
+    }
+
+    private void refreshSampleStatus(BlimsSample s) {
+        List<BlimsSampleTest> tests = this.testsOf(s.getId());
+        if (tests.isEmpty()) {
+            return;
+        }
+        boolean allValidated = tests.stream().allMatch(t -> "Validated".equals(t.getStatus()) || "Approved".equals(t.getStatus()));
+        boolean allTested = tests.stream().allMatch(t -> "Tested".equals(t.getStatus()) || "Validated".equals(t.getStatus()) || "Approved".equals(t.getStatus()));
+        if ("Approved".equals(s.getStatus()) || "Reported".equals(s.getStatus())) {
+            return;
+        }
+        if (allValidated) {
+            s.setStatus("Validated");
+        } else if (allTested) {
+            s.setStatus("Tested");
+        }
+    }
+
+    private static boolean real(String v) {
+        return StringUtils.hasText(v) && !"*".equals(v.trim());
+    }
+
+    private static String like(String v) {
+        return "%" + v.trim().toLowerCase().replace('*', '%') + "%";
+    }
+}
+

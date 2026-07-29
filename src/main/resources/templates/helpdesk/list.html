@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+    <div class="app-container">
+        <nav th:replace="~{layout :: sidebar}"></nav>
+        <main class="main-content">
+            <header th:replace="~{layout :: topbar}"></header>
+            <div class="page-content p-3 p-lg-4">
+                <div th:replace="~{layout :: flash-messages}"></div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="mb-0">Help Desk</h4>
+                    <a th:href="@{/helpdesk/add}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Buat Ticket</a>
+                </div>
+                <div class="card"><div class="table-responsive">
+                <table class="table table-hover table-sm mb-0">
+                    <thead class="table-light"><tr><th>Code</th><th>Subject</th><th>Category</th><th>Priority</th><th>Status</th><th>Reporter</th><th>Date</th><th>Aksi</th></tr></thead>
+                    <tbody>
+                        <tr th:each="t : ${tickets}">
+                            <td><code th:text="${t.ticketCode}"></code></td><td th:text="${t.subject}"></td>
+                            <td><span class="badge bg-secondary" th:text="${t.category.name()}"></span></td>
+                            <td><span class="badge" th:classappend="${t.priority.name()=='URGENT'?'bg-danger':(t.priority.name()=='HIGH'?'bg-warning text-dark':'bg-info')}" th:text="${t.priority.name()}"></span></td>
+                            <td><span class="badge" th:classappend="${t.status.name()=='OPEN'?'bg-warning text-dark':(t.status.name()=='IN_PROGRESS'?'bg-primary':(t.status.name()=='RESOLVED'?'bg-success':'bg-secondary'))}" th:text="${t.status.name()}"></span></td>
+                            <td th:text="${t.reporter.fullName}"></td>
+                            <td><small th:text="${#temporals.format(t.createdAt,'dd/MM HH:mm')}"></small></td>
+                            <td><a th:href="@{/helpdesk/{id}(id=${t.id})}" class="btn btn-sm btn-outline-info"><i class="bi bi-eye"></i></a></td>
+                        </tr>
+                        <tr th:if="${tickets==null or tickets.isEmpty()}"><td colspan="8" class="text-center text-muted">No tickets</td></tr>
+                    </tbody>
+                </table>
+                </div></div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

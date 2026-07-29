@@ -1,0 +1,52 @@
+# ============================================================
+# JANGAN PERNAH di-commit
+# ============================================================
+
+# --- DATA CLIENT ASLI (H2). Ini data produksi, bukan kode. ---
+data/
+*.mv.db
+*.trace.db
+*.lock.db
+
+# --- Kredensial ---
+config/secrets.properties
+application-local.properties
+*.env
+
+# --- Berkas yang diunggah user (dokumen QMS, sertifikat, dll) ---
+uploads/
+
+# ============================================================
+# Hasil build — bisa dibuat ulang, tidak perlu disimpan
+# ============================================================
+target/
+out/
+stage/
+extracted/
+build/
+*.jar
+*.war
+*.class
+
+# ============================================================
+# Sisa cara kerja lama (file backup manual).
+# Sekarang digantikan riwayat git — lihat README.md
+# ============================================================
+*.bak
+*.bak-*
+*.bak.*
+*.claudebak*
+*.orig
+*~
+tpl-backups/
+
+# ============================================================
+# Editor / OS
+# ============================================================
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+nohup.out
+*.log

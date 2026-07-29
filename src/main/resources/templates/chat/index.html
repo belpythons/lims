@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+    <div class="app-container">
+        <nav th:replace="~{layout :: sidebar}"></nav>
+        <main class="main-content">
+            <header th:replace="~{layout :: topbar}"></header>
+            <div class="page-content p-3 p-lg-4">
+                <h4 class="mb-3"><i class="bi bi-robot text-primary"></i> Lab Assistant Chat</h4>
+                <div class="card" style="max-width: 900px;">
+                    <div class="card-header bg-primary text-white">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-robot fs-4 me-2"></i>
+                            <div>
+                                <strong>Lab Assistant</strong><br>
+                                <small>Asisten virtual laboratorium - Tanya lokasi & stok barang</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body" id="chatMessages" style="height: 400px; overflow-y: auto; background: #f8f9fa;">
+                        <div class="text-center text-muted py-5" id="welcomeMsg">
+                            <i class="bi bi-robot fs-1 d-block mb-2"></i>
+                            <h5>Selamat datang di Lab Assistant</h5>
+                            <p>Anda dapat bertanya tentang:</p>
+                            <div class="row g-2 justify-content-center">
+                                <div class="col-auto">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="quickAsk('Dimana lokasi Asam Sulfat?')">Dimana Asam Sulfat?</button>
+                                </div>
+                                <div class="col-auto">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="quickAsk('Stok HCl 37%')">Stok HCl 37%</button>
+                                </div>
+                                <div class="col-auto">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="quickAsk('Daftar barang di rak A1')">Daftar isi Rak A1</button>
+                                </div>
+                                <div class="col-auto">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="quickAsk('help')">Bantuan</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <form id="chatForm" onsubmit="sendMessage(event)">
+                            <div class="input-group">
+                                <input type="text" id="messageInput" class="form-control"
+                                       placeholder="Ketik pertanyaan Anda... (contoh: Dimana HCl 37%?)" autofocus>
+                                <button class="btn btn-primary" type="submit">
+                                    <i class="bi bi-send"></i> Kirim
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script>
+        function sendMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            // Hide welcome
+            const welcome = document.getElementById('welcomeMsg');
+            if (welcome) welcome.style.display = 'none';
+
+            // Add user message
+            const chatDiv = document.getElementById('chatMessages');
+            chatDiv.innerHTML += `
+                <div class="d-flex justify-content-end mb-2">
+                    <div class="bg-primary text-white p-2 rounded-3" style="max-width:75%">
+                        <small>${escapeHtml(message)}</small>
+                    </div>
+                </div>`;
+
+            input.value = '';
+            input.disabled = true;
+
+            // Add loading
+            const loadingId = 'loading_' + Date.now();
+            chatDiv.innerHTML += `<div id="${loadingId}" class="text-start mb-2"><small class="text-muted"><span class="spinner-border spinner-border-sm"></span> Lab Assistant mengetik...</small></div>`;
+            chatDiv.scrollTop = chatDiv.scrollHeight;
+
+            fetch('/chat/send', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({message: message})
+            })
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById(loadingId).remove();
+                const formattedResponse = data.response.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+                chatDiv.innerHTML += `
+                    <div class="d-flex justify-content-start mb-2">
+                        <div class="d-flex">
+                            <i class="bi bi-robot text-primary me-1"></i>
+                            <div class="bg-white border p-2 rounded-3" style="max-width:80%">
+                                <small>${formattedResponse}</small>
+                            </div>
+                        </div>
+                    </div>`;
+                chatDiv.scrollTop = chatDiv.scrollHeight;
+            })
+            .catch(err => {
+                document.getElementById(loadingId).remove();
+                chatDiv.innerHTML += `<div class="text-danger small mb-2">Error: ${err.message}</div>`;
+            })
+            .finally(() => { input.disabled = false; input.focus(); });
+        }
+
+        function quickAsk(question) {
+            document.getElementById('messageInput').value = question;
+            document.getElementById('chatForm').dispatchEvent(new Event('submit'));
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        document.getElementById('messageInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                document.getElementById('chatForm').dispatchEvent(new Event('submit'));
+            }
+        });
+    </script>
+</body>
+</html>

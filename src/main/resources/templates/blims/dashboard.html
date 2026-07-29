@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('User Dashboard')}"></head>
+<body class="blims">
+<style th:replace="~{blims/layout :: styles}"></style>
+<th:block th:replace="~{blims/trend :: styles}"></th:block>
+<div th:replace="~{blims/layout :: shell(${active})}"></div>
+<main class="ld-main">
+        <div class="xl-title">User Dashboard</div>
+        <p style="font-size:14.5px;margin:0;padding:2px 18px 0;color:var(--lc-ink)">Welcome back,
+            <b th:text="${displayName}">Administrator Account</b></p>
+
+        <div class="xl-body" style="padding-top:12px">
+            <div style="flex:1;min-width:0">
+                <div class="xl-widget" style="margin-bottom:16px">
+                    <div class="wtitle">Assigned Samples
+                        <span><span class="material-icons">view_week</span>
+                              <span class="material-icons" onclick="location.reload()">sync</span></span>
+                    </div>
+                    <div class="xl-tablewrap">
+                        <table class="xl-table">
+                            <thead><tr>
+                                <th>Sample Code <span class="sort">⇅</span></th>
+                                <th>Submitter Code <span class="sort">⇅</span></th>
+                                <th>Substance Code <span class="sort">⇅</span></th>
+                                <th>Test code <span class="sort">⇅</span></th>
+                                <th>Status <span class="sort">⇅</span></th>
+                            </tr></thead>
+                            <tbody>
+                            <tr th:each="t : ${assignedTests}" onclick="xlSelectRow(this)">
+                                <td th:text="${t.sample.sampleCode}"></td>
+                                <td th:text="${t.sample.submitterCode}"></td>
+                                <td th:text="${t.sample.substanceCode}"></td>
+                                <td th:text="${t.testCode}"></td>
+                                <td th:text="${t.status}"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div style="display:flex;gap:16px">
+                    <div class="xl-widget" style="flex:1;min-width:0">
+                        <div class="wtitle">Instrument Status
+                            <span><span class="material-icons">download</span>
+                                  <span class="material-icons" onclick="location.reload()">sync</span></span>
+                        </div>
+                        <div class="xl-tablewrap">
+                            <table class="xl-table">
+                                <thead><tr>
+                                    <th>Instrument code <span class="sort">⇅</span></th>
+                                    <th>Description <span class="sort">⇅</span></th>
+                                    <th>Status <span class="sort">⇅</span></th>
+                                </tr></thead>
+                                <tbody>
+                                <tr th:each="i : ${instruments}" onclick="xlSelectRow(this)">
+                                    <td th:text="${i.code}"></td>
+                                    <td th:text="${i.name}"></td>
+                                    <td th:text="${i.status}"></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="xl-widget" style="flex:1;min-width:0">
+                        <div class="wtitle">Inventory Stock
+                            <span><span class="material-icons">download</span>
+                                  <span class="material-icons" onclick="location.reload()">sync</span></span>
+                        </div>
+                        <div class="xl-tablewrap">
+                            <table class="xl-table">
+                                <thead><tr>
+                                    <th>Material <span class="sort">⇅</span></th>
+                                    <th>Supplier <span class="sort">⇅</span></th>
+                                    <th>Amount available <span class="sort">⇅</span></th>
+                                    <th>Status <span class="sort">⇅</span></th>
+                                </tr></thead>
+                                <tbody>
+                                <tr th:each="m : ${materials}" onclick="xlSelectRow(this)">
+                                    <td th:text="${m.name}"></td>
+                                    <td th:text="${m.c1}"></td>
+                                    <td th:text="${#numbers.formatDecimal(m.num1 ?: 0, 1, 0)}"></td>
+                                    <td th:text="${m.status}"></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="xl-legend" style="justify-content:flex-end;margin-top:18px">
+                    <span class="material-icons" style="color:#555;font-size:19px">settings</span>
+                    MIDAS import status good
+                </div>
+
+                <div style="margin-top:16px">
+                    <div th:replace="~{blims/trend :: panel('trd', 'Graphic Trend',
+                         'Tren hasil analisa — atur sesuai kebutuhan', ${testCodes}, ${sampleCodes}, 320)}"></div>
+                </div>
+            </div>
+
+            <div class="xl-quick">
+                <h5>Fast Track</h5>
+                <a th:href="@{/blims/lab-management(tab='adhoc')}"><span class="material-icons">search</span> Ad-Hoc Query</a>
+                <a th:href="@{/blims/lab-management(tab='reports')}"><span class="material-icons">print</span> Management Reports</a>
+                <a th:href="@{/blims/lab-management(tab='runsheets')}"><span class="material-icons">grid_on</span> Manage Runsheets</a>
+                <a th:href="@{/blims/lab-management}"><span class="material-icons">science</span> Manage Samples</a>
+                <a th:href="@{/blims/lab-management(tab='midas')}"><span class="material-icons">error</span> MIDAS Status</a>
+                <h5 style="margin-top:16px">Quick Tools</h5>
+                <a th:href="@{/blims/modules}"><span class="material-icons">extension</span> Procedure</a>
+                <a th:href="@{/blims/preparation(tab='aliquots')}"><span class="material-icons">colorize</span> Aliquot Samples</a>
+                <a th:href="@{/blims/modules}"><span class="material-icons">groups</span> Chain of Custody</a>
+                <a th:href="@{/blims/modules}"><span class="material-icons">inventory_2</span> Sample Storage</a>
+            </div>
+        </div>
+
+    </main>
+<div th:replace="~{blims/layout :: flash}"></div>
+<th:block th:replace="~{blims/trend :: scripts}"></th:block>
+<script>document.addEventListener('DOMContentLoaded', function () { XlTrend.init('trd'); });</script>
+<script th:replace="~{blims/layout :: scripts}"></script>
+</body>
+</html>

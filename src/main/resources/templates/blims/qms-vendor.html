@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Vendor Evaluation - QMS')}"></head>
+<body class="blims">
+<style th:replace="~{blims/qms-layout :: styles}"></style>
+<style>
+    .vd-kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:14px; }
+    .vd-card { border:1px solid #e2e9e7; border-radius:12px; padding:13px 15px; background:#fbfdfc; }
+    .vd-card b { font-size:1.5rem; line-height:1; display:block; color:#1f5f4f; }
+    .vd-card span { font-size:.78rem; color:#6c7a76; }
+    .vd-card.warn b { color:#b3261e; } .vd-card.ok b { color:#1a7f4b; } .vd-card.mid b { color:#8a6414; }
+    .q-badge { display:inline-block; padding:1px 9px; border-radius:999px; font-size:.72rem; font-weight:700; }
+    .q-approved { background:#e4f1ea; color:#1a7f4b; }
+    .q-conditional { background:#fdeecd; color:#8a6414; }
+    .q-rejected { background:#f7e0de; color:#b3261e; }
+</style>
+<div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/blims/qms/c/external-lab}">External Laboratory &amp; Vendor</a>
+        <span class="material-icons">chevron_right</span><span>Vendor Evaluation</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span>
+    </div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">error</span>
+    </div>
+
+    <div class="vd-kpi">
+        <div class="vd-card"><b th:text="${kTotal}">0</b><span>Total Vendor</span></div>
+        <div class="vd-card ok"><b th:text="${kApproved}">0</b><span>Approved</span></div>
+        <div class="vd-card mid"><b th:text="${kConditional}">0</b><span>Conditional</span></div>
+        <div class="vd-card warn"><b th:text="${kRejected}">0</b><span>Rejected</span></div>
+    </div>
+
+    <div class="qms-card">
+        <div class="qms-listhead">
+            <div>
+                <h3>Vendor Evaluation (Evaluasi Pemasok)</h3>
+                <p class="sub" th:text="${kTotal} + ' vendor terdaftar'">-</p>
+            </div>
+            <div class="qms-listact" th:if="${canWrite}">
+                <button type="button" class="qms-btn primary" onclick="vdAdd()">
+                    <span class="material-icons">add</span> Tambah Vendor
+                </button>
+            </div>
+        </div>
+
+        <form class="qms-filter" method="get" th:action="@{/blims/qms/p/vendor-evaluation}">
+            <select name="kategori" class="xl-field">
+                <option value="">Semua Kategori</option>
+                <option th:each="k : ${kategoriList}" th:value="${k}" th:text="${k}" th:selected="${k == fKategori}">-</option>
+            </select>
+            <select name="hasil" class="xl-field">
+                <option value="">Semua Kualifikasi</option>
+                <option th:each="h : ${hasilList}" th:value="${h}" th:text="${h}" th:selected="${h == fHasil}">-</option>
+            </select>
+            <button type="submit" class="qms-btn">Terapkan</button>
+            <a class="qms-btn" th:href="@{/blims/qms/p/vendor-evaluation}">Reset</a>
+        </form>
+
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
+            <table class="xl-table">
+                <thead>
+                <tr><th>Kode</th><th>Nama Vendor</th><th>Kategori</th><th>Produk / Jasa</th>
+                    <th>Kualifikasi</th><th>Skor Terakhir</th><th>Periode</th><th>Evaluasi</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${rows}">
+                    <td><a class="qms-link" th:href="@{'/blims/qms/vendor/' + ${r.id}}" th:text="${r.code}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/blims/qms/vendor/' + ${r.id}}" th:text="${r.name}">-</a></td>
+                    <td th:text="${r.kategori}">-</td>
+                    <td th:text="${r.produk}">-</td>
+                    <td><span class="q-badge"
+                              th:classappend="${r.hasil == 'Approved'} ? 'q-approved' : (${r.hasil == 'Conditional'} ? 'q-conditional' : (${r.hasil == 'Rejected'} ? 'q-rejected' : ''))"
+                              th:text="${r.hasil}">-</span></td>
+                    <td><b th:text="${#strings.isEmpty(r.score)} ? '-' : ${r.score}">-</b></td>
+                    <td th:text="${r.period}">-</td>
+                    <td th:text="${r.evals}">0</td>
+                    <td><span class="qms-badge" th:classappend="${r.status == 'Aktif'} ? 'ok' : 'plan'" th:text="${r.status}">-</span></td>
+                    <td><a class="qms-act" th:href="@{'/blims/qms/vendor/' + ${r.id}}">Detail</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="qms-empty" th:if="${#lists.isEmpty(rows)}">
+            <span class="material-icons">store</span>
+            <b>Belum ada vendor terdaftar</b>
+            <p th:if="${canWrite}">Daftarkan pemasok reagen, alat, kalibrasi, atau jasa beserta evaluasinya melalui tombol di atas.</p>
+            <p th:unless="${canWrite}">Hubungi QMS Administrator.</p>
+        </div>
+    </div>
+</main>
+
+<!-- ====== MODAL TAMBAH VENDOR ====== -->
+<div class="qms-modalbg" id="vdBg" th:if="${canWrite}" onclick="vdClose(event)">
+    <div class="qms-modal" role="dialog" aria-modal="true" aria-labelledby="vdTitle">
+        <div class="qms-modalhead">
+            <b id="vdTitle">Tambah Vendor</b>
+            <button type="button" class="qms-x" onclick="vdClose()" aria-label="Tutup">
+                <span class="material-icons">close</span></button>
+        </div>
+        <form th:action="@{/blims/qms/vendor/save}" method="post" class="qms-form">
+            <div class="qms-note"><span class="material-icons">info</span>
+                <span>Kode dibuat otomatis (mis. V-001) bila dikosongkan.</span></div>
+            <label>Nama Vendor * <input name="name" required class="xl-field"></label>
+            <div class="g2">
+                <label>Kode <input name="code" class="xl-field" placeholder="otomatis bila kosong"></label>
+                <label>Kategori
+                    <select name="kategori" class="xl-field">
+                        <option th:each="k : ${kategoriList}" th:value="${k}" th:text="${k}">-</option>
+                    </select>
+                </label>
+                <label>Produk / Jasa <input name="produk" class="xl-field"></label>
+                <label>Kontak <input name="kontak" class="xl-field" placeholder="telp / email / PIC"></label>
+                <label>Status
+                    <select name="status" class="xl-field">
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}">-</option>
+                    </select>
+                </label>
+            </div>
+            <label>Catatan <textarea name="notes" rows="2" class="xl-field"></textarea></label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary"><span class="material-icons">save</span> Simpan</button>
+                <button type="button" class="qms-btn" onclick="vdClose()">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script th:replace="~{blims/qms-layout :: scripts}"></script>
+<script>
+    function vdAdd() { document.getElementById('vdBg').classList.add('on'); }
+    function vdClose(e) {
+        if (e && e.target !== document.getElementById('vdBg')) return;
+        document.getElementById('vdBg').classList.remove('on');
+    }
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { var b = document.getElementById('vdBg'); if (b) b.classList.remove('on'); }
+    });
+</script>
+</body>
+</html>

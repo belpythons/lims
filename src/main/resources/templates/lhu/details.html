@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+    <div class="app-container">
+        <nav th:replace="~{layout :: sidebar}"></nav>
+        <main class="main-content">
+            <header th:replace="~{layout :: topbar}"></header>
+            <div class="page-content p-3 p-lg-4">
+                <div th:replace="~{layout :: flash-messages}"></div>
+                <h4 class="mb-3">Parameter Uji: <span th:text="${form.formNumber}"></span></h4>
+                <p class="text-muted mb-3">Sampel: <strong th:text="${form.sampleName}"></strong> | Kode: <strong th:text="${form.sampleCode}"></strong></p>
+
+                <div class="card">
+                    <div class="card-body">
+                        <form th:action="@{/lhu/{id}/details(id=${form.id})}" method="post" id="detailsForm">
+                            <div id="parametersContainer">
+                                <div th:each="d, iter : ${form.details}" class="parameter-row border rounded p-3 mb-3 bg-light">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <strong>Parameter #<span class="param-number" th:text="${iter.index + 1}">1</span></strong>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeParam(this)"><i class="bi bi-trash"></i></button>
+                                    </div>
+                                    <div class="row g-2">
+                                        <div class="col-md-3">
+                                            <label class="form-label small">Kode Parameter</label>
+                                            <input type="text" name="parameterCode" class="form-control form-control-sm" th:value="${d.parameterCode}" required>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label small">Nama Parameter</label>
+                                            <input type="text" name="parameterName" class="form-control form-control-sm" th:value="${d.parameterName}" required>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label small">Hasil Uji</label>
+                                            <input type="text" name="testResult" class="form-control form-control-sm" th:value="${d.testResult}">
+                                        </div>
+                                        <div class="col-md-1">
+                                            <label class="form-label small">Satuan</label>
+                                            <input type="text" name="unit" class="form-control form-control-sm" th:value="${d.unit}">
+                                        </div>
+                                        <div class="col-md-1">
+                                            <label class="form-label small">Nilai Min</label>
+                                            <input type="number" step="0.000001" name="minValue" class="form-control form-control-sm" th:value="${d.minValue}">
+                                        </div>
+                                        <div class="col-md-1">
+                                            <label class="form-label small">Nilai Max</label>
+                                            <input type="number" step="0.000001" name="maxValue" class="form-control form-control-sm" th:value="${d.maxValue}">
+                                        </div>
+                                        <div class="col-md-1">
+                                            <label class="form-label small">Standar</label>
+                                            <input type="text" name="standardValue" class="form-control form-control-sm" th:value="${d.standardValue}">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-outline-primary mb-3" onclick="addParameter()">
+                                <i class="bi bi-plus-lg"></i> Tambah Parameter
+                            </button>
+                            <hr>
+                            <button type="submit" class="btn btn-success"><i class="bi bi-save"></i> Simpan Parameter</button>
+                            <a th:href="@{/lhu/{id}(id=${form.id})}" class="btn btn-secondary">Kembali</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script>
+        let paramCount = document.querySelectorAll('.parameter-row').length || 1;
+
+        function addParameter() {
+            paramCount++;
+            const container = document.getElementById('parametersContainer');
+            const html = `
+                <div class="parameter-row border rounded p-3 mb-3 bg-light">
+                    <div class="d-flex justify-content-between mb-2">
+                        <strong>Parameter #${paramCount}</strong>
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeParam(this)"><i class="bi bi-trash"></i></button>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-md-3">
+                            <label class="form-label small">Kode Parameter</label>
+                            <input type="text" name="parameterCode" class="form-control form-control-sm" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">Nama Parameter</label>
+                            <input type="text" name="parameterName" class="form-control form-control-sm" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small">Hasil Uji</label>
+                            <input type="text" name="testResult" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label small">Satuan</label>
+                            <input type="text" name="unit" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label small">Nilai Min</label>
+                            <input type="number" step="0.000001" name="minValue" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label small">Nilai Max</label>
+                            <input type="number" step="0.000001" name="maxValue" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label small">Standar</label>
+                            <input type="text" name="standardValue" class="form-control form-control-sm">
+                        </div>
+                    </div>
+                </div>`;
+            container.insertAdjacentHTML('beforeend', html);
+            renumberParams();
+        }
+
+        function removeParam(btn) {
+            if (document.querySelectorAll('.parameter-row').length <= 1) {
+                alert('Minimal harus ada 1 parameter.');
+                return;
+            }
+            btn.closest('.parameter-row').remove();
+            renumberParams();
+        }
+
+        function renumberParams() {
+            document.querySelectorAll('.parameter-row').forEach((row, i) => {
+                row.querySelector('.param-number').textContent = i + 1;
+            });
+            paramCount = document.querySelectorAll('.parameter-row').length;
+        }
+
+        // Add first empty row if no details
+        if (document.querySelectorAll('.parameter-row').length === 0) {
+            addParameter();
+        }
+    </script>
+</body>
+</html>

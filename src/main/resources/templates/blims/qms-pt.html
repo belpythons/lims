@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Uji Banding & Profisiensi - QMS')}"></head>
+<body class="blims">
+<style th:replace="~{blims/qms-layout :: styles}"></style>
+<style>
+    .pt-kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:14px; }
+    .pt-card { border:1px solid #e2e9e7; border-radius:12px; padding:13px 15px; background:#fbfdfc; }
+    .pt-card b { font-size:1.5rem; line-height:1; display:block; color:#1f5f4f; }
+    .pt-card span { font-size:.78rem; color:#6c7a76; }
+    .pt-card.warn b { color:#b3261e; } .pt-card.ok b { color:#1a7f4b; }
+</style>
+<div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/blims/qms/c/uji}">Uji Banding &amp; Uji Profisiensi</a>
+        <span class="material-icons">chevron_right</span><span th:text="${jenis}">Jenis</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span>
+    </div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">error</span>
+    </div>
+
+    <div class="pt-kpi">
+        <div class="pt-card"><b th:text="${kTotal}">0</b><span th:text="'Total ' + ${jenis}">Total</span></div>
+        <div class="pt-card ok"><b th:text="${kEvaluated}">0</b><span>Sudah Dievaluasi</span></div>
+        <div class="pt-card warn"><b th:text="${kUnsat}">0</b><span>Hasil Unsatisfactory</span></div>
+    </div>
+
+    <div class="qms-card">
+        <div class="qms-listhead">
+            <div>
+                <h3 th:text="${pageTitle}">Judul</h3>
+                <p class="sub" th:text="${kTotal} + ' kegiatan terekam'">-</p>
+            </div>
+            <div class="qms-listact" th:if="${canWrite}">
+                <button type="button" class="qms-btn primary" onclick="ptOpen()">
+                    <span class="material-icons">add</span> Buat Kegiatan
+                </button>
+            </div>
+        </div>
+
+        <form class="qms-filter" method="get" th:action="@{'/blims/qms/p/' + ${slug}}">
+            <select name="year" class="xl-field">
+                <option value="">Semua Tahun</option>
+                <option th:each="y : ${years}" th:value="${y}" th:text="${y}" th:selected="${y == fYear}">-</option>
+            </select>
+            <select name="status" class="xl-field">
+                <option value="">Semua Status</option>
+                <option th:each="s : ${ptStatus}" th:value="${s}" th:text="${s}" th:selected="${s == fStatus}">-</option>
+            </select>
+            <button type="submit" class="qms-btn">Terapkan</button>
+            <a class="qms-btn" th:href="@{'/blims/qms/p/' + ${slug}}">Reset</a>
+        </form>
+
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
+            <table class="xl-table">
+                <thead>
+                <tr><th>No.</th><th>Judul / Skema</th><th>Tahun</th><th>Penyelenggara</th>
+                    <th>Matriks/Bidang</th><th>Periode</th><th>Hasil</th><th>Sertifikat</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${rows}">
+                    <td><a class="qms-link" th:href="@{'/blims/qms/pt/' + ${r.id}}" th:text="${r.code}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/blims/qms/pt/' + ${r.id}}" th:text="${r.title}">-</a></td>
+                    <td th:text="${r.year}">-</td>
+                    <td th:text="${r.provider}">-</td>
+                    <td th:text="${r.matrix}">-</td>
+                    <td th:text="${r.period}">-</td>
+                    <td>
+                        <span th:text="${r.results}">0</span>
+                        <span style="color:#b3261e;font-weight:700" th:if="${r.unsat > 0}" th:text="'· ' + ${r.unsat} + ' unsat'">-</span>
+                    </td>
+                    <td>
+                        <a class="qms-act" th:if="${r.certId != null}" th:href="@{'/blims/qms/docs/file/' + ${r.certId}}" target="_blank">Lihat</a>
+                        <span th:if="${r.certId == null}" style="color:#9aa8a4">-</span>
+                    </td>
+                    <td><span class="qms-badge" th:classappend="${r.status == 'Evaluated'} ? 'ok' : 'plan'" th:text="${r.status}">-</span></td>
+                    <td><a class="qms-act" th:href="@{'/blims/qms/pt/' + ${r.id}}">Detail</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="qms-empty" th:if="${#lists.isEmpty(rows)}">
+            <span class="material-icons">science</span>
+            <b th:text="'Belum ada kegiatan ' + ${jenis}">Belum ada kegiatan</b>
+            <p th:if="${canWrite}">Rekam kegiatan beserta hasil (z-score/En) dan sertifikatnya melalui tombol di atas.</p>
+            <p th:unless="${canWrite}">Hubungi QMS Administrator.</p>
+        </div>
+    </div>
+</main>
+
+<!-- ====== MODAL BUAT ====== -->
+<div class="qms-modalbg" id="ptBg" th:if="${canWrite}" onclick="ptClose(event)">
+    <div class="qms-modal" role="dialog" aria-modal="true" aria-labelledby="ptTitle">
+        <div class="qms-modalhead">
+            <b id="ptTitle" th:text="'Buat ' + ${jenis}">Buat Kegiatan</b>
+            <button type="button" class="qms-x" onclick="ptClose()" aria-label="Tutup">
+                <span class="material-icons">close</span></button>
+        </div>
+        <form th:action="@{/blims/qms/pt/create}" method="post" class="qms-form">
+            <input type="hidden" name="jenis" th:value="${jenis}">
+            <div class="qms-note">
+                <span class="material-icons">info</span>
+                <span>No. dibuat otomatis bila dikosongkan.</span>
+            </div>
+            <label>Judul / Skema *
+                <input name="title" required class="xl-field" placeholder="mis. Uji Profisiensi Air Limbah">
+            </label>
+            <div class="g2">
+                <label>No. <input name="code" class="xl-field" placeholder="otomatis bila kosong"></label>
+                <label>Tahun <input name="year" type="number" min="2000" max="2100" class="xl-field" th:value="${nextYear}"></label>
+                <label>Penyelenggara <input name="provider" class="xl-field" placeholder="mis. KAN / provider PT"></label>
+                <label>Matriks / Bidang <input name="matrix" class="xl-field" placeholder="mis. Air Limbah"></label>
+                <label>Periode / Tanggal <input name="period" class="xl-field" placeholder="mis. Semester 1 2026"></label>
+                <label>Status
+                    <select name="status" class="xl-field">
+                        <option th:each="s : ${ptStatus}" th:value="${s}" th:text="${s}">-</option>
+                    </select>
+                </label>
+            </div>
+            <label>Catatan <textarea name="notes" rows="2" class="xl-field"></textarea></label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary"><span class="material-icons">save</span> Buat</button>
+                <button type="button" class="qms-btn" onclick="ptClose()">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script th:replace="~{blims/qms-layout :: scripts}"></script>
+<script>
+    function ptOpen() { document.getElementById('ptBg').classList.add('on'); }
+    function ptClose(e) {
+        if (e && e.target !== document.getElementById('ptBg')) return;
+        document.getElementById('ptBg').classList.remove('on');
+    }
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { var b = document.getElementById('ptBg'); if (b) b.classList.remove('on'); }
+    });
+</script>
+</body>
+</html>

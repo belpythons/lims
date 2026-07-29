@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' | LIMS - Badak LNG'">LIMS - Badak LNG</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        /* LAB PODS dropdown — native HTML5 <details>/<summary>, zero JS dependency */
+        .pods-details { background: transparent; }
+        .pods-details > summary {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.625rem 1.25rem;
+            color: rgba(255,255,255,0.8);
+            font-size: 0.9rem;
+            cursor: pointer;
+            list-style: none;
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+        }
+        .pods-details > summary::-webkit-details-marker { display: none; }
+        .pods-details > summary::marker { content: ''; }
+        .pods-details > summary:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-left-color: rgba(255,255,255,0.3);
+        }
+        .pods-details > summary i.bi { width: 20px; text-align: center; }
+        .pods-details > summary .pods-chevron {
+            margin-left: auto;
+            transition: transform 0.2s;
+            font-size: 0.75rem;
+            opacity: 0.7;
+        }
+        .pods-details[open] > summary .pods-chevron { transform: rotate(180deg); }
+        .pods-details[open] > summary {
+            background: rgba(0,0,0,0.15);
+            color: white;
+        }
+        .pods-submenu-content { background: rgba(0,0,0,0.15); }
+        .pods-subitem {
+            display: flex !important;
+            align-items: center !important;
+            gap: 0.5rem !important;
+            padding: 0.4rem 1.25rem 0.4rem 3rem !important;
+            font-size: 0.82rem !important;
+            color: rgba(255,255,255,0.7) !important;
+            text-decoration: none !important;
+            border-left: 3px solid transparent !important;
+            transition: all 0.2s !important;
+        }
+        .pods-subitem:hover { background: rgba(255,255,255,0.08) !important; color: white !important; }
+        .pods-subitem.active { background: rgba(255,255,255,0.15) !important; color: white !important; border-left-color: #3498db !important; }
+        .pods-subitem i.bi-dot { font-size: 1.4rem; line-height: 0.8; opacity: 0.6; width: auto !important; }
+        .pods-subitem .badge { font-size: 0.6rem; }
+    </style>
+    <link rel="icon" type="image/png" href="/img/logo-badak-lng.png">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar" th:fragment="sidebar">
+            <div class="sidebar-header">
+                <div class="d-flex align-items-center">
+                    <img th:src="@{/img/badak-logo.png}" alt="Badak NGL" style="height: 50px; margin-right: 10px;">
+                    <div>
+                        <h5 class="text-white mb-0">LIMS</h5>
+                        <small class="text-white-50">Badak LNG</small>
+                    </div>
+                </div>
+                <button class="btn btn-link text-white d-lg-none" onclick="toggleSidebar()">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div class="sidebar-menu">
+                <!-- ===== Always-visible base menu ===== -->
+                <a th:href="@{/dashboard}" class="sidebar-item" th:classappend="${pageTitle == 'Dashboard' ? 'active' : ''}">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+                <a th:href="@{/chat}" class="sidebar-item" th:classappend="${pageTitle == 'Lab Assistant Chat' ? 'active' : ''}">
+                    <i class="bi bi-robot"></i> Lab Assistant Chat
+                </a>
+                <a th:href="@{/home}" class="sidebar-item">
+                    <i class="bi bi-grid-3x3-gap"></i> Menu Utama
+                </a>
+                <a th:href="@{/lab-data}" class="sidebar-item">
+                    <i class="bi bi-clipboard2-data"></i> Laboratory Data
+                </a>
+                <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/cms}" class="sidebar-item" th:classappend="${pageTitle == 'CMS Master Data' ? 'active' : ''}">
+                    <i class="bi bi-database-gear"></i> CMS Master Data
+                </a>
+                <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/user-settings}" class="sidebar-item" th:classappend="${pageTitle == 'Pengaturan User' ? 'active' : ''}">
+                    <i class="bi bi-people-fill"></i> Pengaturan User
+                </a>
+
+                <!-- Back to launcher (visible only while a category group is open) -->
+                <a href="#" id="menuBackLink" class="sidebar-item" style="display:none;" onclick="limsClearGroup(); return false;">
+                    <i class="bi bi-arrow-left-circle"></i> Menu Utama
+                </a>
+
+                <!-- ===== Category groups (hidden until launched from dashboard tiles) ===== -->
+                <div class="sidebar-group" data-group="lab-inventory">
+                <div class="sidebar-section-title">LAB INVENTORY</div>
+                <a th:href="@{/inventory/dashboard}" class="sidebar-item" th:classappend="${pageTitle == 'Inventory Dashboard' ? 'active' : ''}">
+                    <i class="bi bi-speedometer2"></i> Inventory Dashboard
+                </a>
+                <a th:href="@{/stock/in}" class="sidebar-item" th:classappend="${pageTitle == 'Stock In (Barcode)' ? 'active' : ''}">
+                    <i class="bi bi-box-arrow-in-down"></i> Stock In
+                </a>
+                <a th:href="@{/stock/out}" class="sidebar-item" th:classappend="${pageTitle == 'Stock Out (Barcode)' ? 'active' : ''}">
+                    <i class="bi bi-box-arrow-up"></i> Stock Out
+                </a>
+                <a th:href="@{/stock/history}" class="sidebar-item" th:classappend="${pageTitle == 'Riwayat Transaksi' ? 'active' : ''}">
+                    <i class="bi bi-clock-history"></i> Riwayat Transaksi
+                </a>
+                <a th:href="@{/items}" class="sidebar-item" th:classappend="${pageTitle == 'Manajemen Barang' ? 'active' : ''}">
+                    <i class="bi bi-box-seam"></i> Items
+                </a>
+                <a th:href="@{/items/low-stock}" class="sidebar-item" th:classappend="${pageTitle == 'Stok Minimum' ? 'active' : ''}">
+                    <i class="bi bi-exclamation-triangle"></i> Stok Minimum
+                </a>
+                <a th:href="@{/items/suppliers}" class="sidebar-item" th:classappend="${pageTitle == 'Supplier' ? 'active' : ''}">
+                    <i class="bi bi-people"></i> Partners
+                </a>
+                </div>
+
+                <div class="sidebar-group" data-group="rls">
+                <div class="sidebar-section-title">RLS</div>
+                <a th:href="@{/rls/create}" class="sidebar-item" th:classappend="${pageTitle == 'New RLS Request' ? 'active' : ''}">
+                    <i class="bi bi-file-earmark-plus"></i> New Request
+                </a>
+                <a th:href="@{/rls}" class="sidebar-item" th:classappend="${#strings.startsWith(pageTitle, 'RLS') ? 'active' : ''}">
+                    <i class="bi bi-list-ul"></i> RLS List
+                </a>
+                </div>
+
+                <div class="sidebar-group" data-group="lab-management">
+                <div class="sidebar-section-title">LAB MANAGEMENT</div>
+                <a th:href="@{/equipment}" class="sidebar-item" th:classappend="${pageTitle == 'Equipment Maintenance' ? 'active' : ''}">
+                    <i class="bi bi-tools"></i> Equipment
+                </a>
+                <a th:href="@{/equipment/maintenance}" class="sidebar-item" th:classappend="${pageTitle == 'Maintenance Logs' ? 'active' : ''}">
+                    <i class="bi bi-wrench-adjustable"></i> Maintenance Log
+                </a>
+                <a th:href="@{/procedures}" class="sidebar-item" th:classappend="${pageTitle == 'Prosedur & Dokumen ISO 17025' ? 'active' : ''}">
+                    <i class="bi bi-journal-check"></i> Prosedur ISO 17025
+                </a>
+                <a th:href="@{/helpdesk}" class="sidebar-item" th:classappend="${pageTitle == 'Help Desk' ? 'active' : ''}">
+                    <i class="bi bi-headset"></i> Help Desk
+                </a>
+                </div>
+
+                <div class="sidebar-group" data-group="tools">
+                <div class="sidebar-section-title">TOOLS</div>
+                <a th:href="@{/reports}" class="sidebar-item" th:classappend="${pageTitle == 'Laporan' ? 'active' : ''}">
+                    <i class="bi bi-graph-up"></i> Reports
+                </a>
+                <a th:href="@{/items/categories}" class="sidebar-item" th:classappend="${pageTitle == 'Kategori' ? 'active' : ''}">
+                    <i class="bi bi-tags"></i> Kategori & Rak
+                </a>
+                </div>
+
+                <div class="sidebar-group" data-group="lab-pods">
+                <div class="sidebar-section-title">LAB PODS</div>
+                <details class="pods-details" th:open="${#strings.contains(requestUri, '/lab/module/shiftlog-')}">
+                    <summary><i class="bi bi-journal-text"></i> Shift/Day Log <i class="bi bi-chevron-down pods-chevron"></i></summary>
+                    <div class="pods-submenu-content">
+                        <a th:href="@{/lab/module/shiftlog-entry}"         class="pods-subitem" th:classappend="${requestUri == '/lab/module/shiftlog-entry'         ? 'active' : ''}"><i class="bi bi-dot"></i><span>Log Entry</span></a>
+                        <a th:href="@{/lab/module/shiftlog-comments}"      class="pods-subitem" th:classappend="${requestUri == '/lab/module/shiftlog-comments'      ? 'active' : ''}"><i class="bi bi-dot"></i><span>Log Comments</span></a>
+                        <a th:href="@{/lab/module/shiftlog-specification}" class="pods-subitem" th:classappend="${requestUri == '/lab/module/shiftlog-specification' ? 'active' : ''}"><i class="bi bi-dot"></i><span>Log Specification</span></a>
+                    </div>
+                </details>
+                <details class="pods-details" th:open="${#strings.contains(requestUri, '/lab/module/water-') or #strings.startsWith(requestUri, '/lab/water/')}">
+                    <summary><i class="bi bi-droplet"></i> Water <i class="bi bi-chevron-down pods-chevron"></i></summary>
+                    <div class="pods-submenu-content">
+                        <a th:href="@{/lab/water/routine}" class="pods-subitem" th:classappend="${#strings.startsWith(requestUri, '/lab/water/routine') ? 'active' : ''}">
+                            <i class="bi bi-dot"></i><span>Water Routine <span class="badge bg-success ms-1">LIVE</span></span>
+                        </a>
+                        <a th:href="@{/lab/module/water-routine-extra}"     class="pods-subitem" th:classappend="${requestUri == '/lab/module/water-routine-extra'     ? 'active' : ''}"><i class="bi bi-dot"></i><span>Water Routine Extra</span></a>
+                        <a th:href="@{/lab/module/water-non-routine-extra}" class="pods-subitem" th:classappend="${requestUri == '/lab/module/water-non-routine-extra' ? 'active' : ''}"><i class="bi bi-dot"></i><span>Water Non Routine Extra</span></a>
+                        <a th:href="@{/lab/module/water-commwaste}"         class="pods-subitem" th:classappend="${requestUri == '/lab/module/water-commwaste'         ? 'active' : ''}"><i class="bi bi-dot"></i><span>Community &amp; PSF Waste Water</span></a>
+                        <a th:href="@{/lab/module/water-boiler-graph}"      class="pods-subitem" th:classappend="${requestUri == '/lab/module/water-boiler-graph'      ? 'active' : ''}"><i class="bi bi-dot"></i><span>Boiler Water Graph</span></a>
+                    </div>
+                </details>
+                <details class="pods-details" th:open="${#strings.contains(requestUri, '/lab/module/shipment-')}">
+                    <summary><i class="bi bi-truck"></i> Shipment <i class="bi bi-chevron-down pods-chevron"></i></summary>
+                    <div class="pods-submenu-content">
+                        <a th:href="@{/lab/module/shipment-lng-loading}" class="pods-subitem" th:classappend="${requestUri == '/lab/module/shipment-lng-loading' ? 'active' : ''}"><i class="bi bi-dot"></i><span>LNG Loading Analysis &amp; Operation</span></a>
+                        <a th:href="@{/lab/module/shipment-report}"      class="pods-subitem" th:classappend="${requestUri == '/lab/module/shipment-report'      ? 'active' : ''}"><i class="bi bi-dot"></i><span>Shipment Report</span></a>
+                    </div>
+                </details>
+                <details class="pods-details" th:open="${#strings.contains(requestUri, '/lab/module/amine-')}">
+                    <summary><i class="bi bi-eyedropper"></i> Amine <i class="bi bi-chevron-down pods-chevron"></i></summary>
+                    <div class="pods-submenu-content">
+                        <a th:href="@{/lab/module/amine-routine}"     class="pods-subitem" th:classappend="${requestUri == '/lab/module/amine-routine'     ? 'active' : ''}"><i class="bi bi-dot"></i><span>Routine Amine</span></a>
+                        <a th:href="@{/lab/module/amine-non-routine}" class="pods-subitem" th:classappend="${requestUri == '/lab/module/amine-non-routine' ? 'active' : ''}"><i class="bi bi-dot"></i><span>Non Routine Amine</span></a>
+                    </div>
+                </details>
+                <details class="pods-details" th:open="${#strings.contains(requestUri, '/lab/module/lube-')}">
+                    <summary><i class="bi bi-droplet-half"></i> Lube <i class="bi bi-chevron-down pods-chevron"></i></summary>
+                    <div class="pods-submenu-content">
+                        <a th:href="@{/lab/module/lube-routine}"           class="pods-subitem" th:classappend="${requestUri == '/lab/module/lube-routine'           ? 'active' : ''}"><i class="bi bi-dot"></i><span>Lube Oil</span></a>
+                        <a th:href="@{/lab/module/lube-routine-extra}"     class="pods-subitem" th:classappend="${requestUri == '/lab/module/lube-routine-extra'     ? 'active' : ''}"><i class="bi bi-dot"></i><span>Extra for Routine Sample</span></a>
+                        <a th:href="@{/lab/module/lube-non-routine-extra}" class="pods-subitem" th:classappend="${requestUri == '/lab/module/lube-non-routine-extra' ? 'active' : ''}"><i class="bi bi-dot"></i><span>Extra for Non Routine</span></a>
+                        <a th:href="@{/lab/module/lube-sample-location}"   class="pods-subitem" th:classappend="${requestUri == '/lab/module/lube-sample-location'   ? 'active' : ''}"><i class="bi bi-dot"></i><span>Sample Location</span></a>
+                    </div>
+                </details>
+                <details class="pods-details" th:open="${#strings.contains(requestUri, '/lab/module/condensate-')}">
+                    <summary><i class="bi bi-thermometer-half"></i> Condensate <i class="bi bi-chevron-down pods-chevron"></i></summary>
+                    <div class="pods-submenu-content">
+                        <a th:href="@{/lab/module/condensate-quality}" class="pods-subitem" th:classappend="${requestUri == '/lab/module/condensate-quality' ? 'active' : ''}"><i class="bi bi-dot"></i><span>Routine Condensate Quality</span></a>
+                    </div>
+                </details>
+                <details class="pods-details" th:open="${#strings.contains(requestUri, '/lab/module/activity-')}">
+                    <summary><i class="bi bi-activity"></i> Activities <i class="bi bi-chevron-down pods-chevron"></i></summary>
+                    <div class="pods-submenu-content">
+                        <a th:href="@{/lab/module/activity-wet-gas}"      class="pods-subitem" th:classappend="${requestUri == '/lab/module/activity-wet-gas'      ? 'active' : ''}"><i class="bi bi-dot"></i><span>Wet &amp; Gas Activities</span></a>
+                        <a th:href="@{/lab/module/activity-lab-comments}" class="pods-subitem" th:classappend="${requestUri == '/lab/module/activity-lab-comments' ? 'active' : ''}"><i class="bi bi-dot"></i><span>Lab Comments</span></a>
+                    </div>
+                </details>
+                <details class="pods-details" th:open="${#strings.contains(requestUri, '/lab/module/env-')}">
+                    <summary><i class="bi bi-tree"></i> Environment <i class="bi bi-chevron-down pods-chevron"></i></summary>
+                    <div class="pods-submenu-content">
+                        <a th:href="@{/lab/module/env-routine}"     class="pods-subitem" th:classappend="${requestUri == '/lab/module/env-routine'     ? 'active' : ''}"><i class="bi bi-dot"></i><span>Environment Routine Analysis</span></a>
+                        <a th:href="@{/lab/module/env-co2-vent}"    class="pods-subitem" th:classappend="${requestUri == '/lab/module/env-co2-vent'    ? 'active' : ''}"><i class="bi bi-dot"></i><span>Gas Emission - CO2 Vent Stacks</span></a>
+                        <a th:href="@{/lab/module/env-flare}"       class="pods-subitem" th:classappend="${requestUri == '/lab/module/env-flare'       ? 'active' : ''}"><i class="bi bi-dot"></i><span>Gas Emission - Flares</span></a>
+                        <a th:href="@{/lab/module/env-gas-turbine}" class="pods-subitem" th:classappend="${requestUri == '/lab/module/env-gas-turbine' ? 'active' : ''}"><i class="bi bi-dot"></i><span>Gas Emission - Gas Turbine</span></a>
+                        <a th:href="@{/lab/module/env-incinerator}" class="pods-subitem" th:classappend="${requestUri == '/lab/module/env-incinerator' ? 'active' : ''}"><i class="bi bi-dot"></i><span>Gas Emission - Incinerator</span></a>
+                        <a th:href="@{/lab/module/env-boiler}"      class="pods-subitem" th:classappend="${requestUri == '/lab/module/env-boiler'      ? 'active' : ''}"><i class="bi bi-dot"></i><span>Gas Emission - Boilers</span></a>
+                    </div>
+                </details>
+                <details class="pods-details" th:open="${#strings.contains(requestUri, '/lab/module/gas-')}">
+                    <summary><i class="bi bi-cloud"></i> Gas <i class="bi bi-chevron-down pods-chevron"></i></summary>
+                    <div class="pods-submenu-content">
+                        <a th:href="@{/lab/module/gas-routine}"          class="pods-subitem" th:classappend="${requestUri == '/lab/module/gas-routine'          ? 'active' : ''}"><i class="bi bi-dot"></i><span>Process Entry Routine</span></a>
+                        <a th:href="@{/lab/module/gas-extra}"            class="pods-subitem" th:classappend="${requestUri == '/lab/module/gas-extra'            ? 'active' : ''}"><i class="bi bi-dot"></i><span>Process Entry Extra</span></a>
+                        <a th:href="@{/lab/module/gas-routine-schedule}" class="pods-subitem" th:classappend="${requestUri == '/lab/module/gas-routine-schedule' ? 'active' : ''}"><i class="bi bi-dot"></i><span>Routine Schedule</span></a>
+                        <a th:href="@{/lab/module/gas-sample-points}"    class="pods-subitem" th:classappend="${requestUri == '/lab/module/gas-sample-points'    ? 'active' : ''}"><i class="bi bi-dot"></i><span>Sample Points</span></a>
+                        <a th:href="@{/lab/module/gas-fuel-gas}"         class="pods-subitem" th:classappend="${requestUri == '/lab/module/gas-fuel-gas'         ? 'active' : ''}"><i class="bi bi-dot"></i><span>Fuel Gas Parameters</span></a>
+                        <a th:href="@{/lab/module/gas-lng-lrsu}"         class="pods-subitem" th:classappend="${requestUri == '/lab/module/gas-lng-lrsu'         ? 'active' : ''}"><i class="bi bi-dot"></i><span>LNG LRSU</span></a>
+                        <a th:href="@{/lab/module/gas-lng-tanks}"        class="pods-subitem" th:classappend="${requestUri == '/lab/module/gas-lng-tanks'        ? 'active' : ''}"><i class="bi bi-dot"></i><span>LNG Tanks</span></a>
+                        <a th:href="@{/lab/module/gas-lpg-tanks}"        class="pods-subitem" th:classappend="${requestUri == '/lab/module/gas-lpg-tanks'        ? 'active' : ''}"><i class="bi bi-dot"></i><span>LPG Tanks</span></a>
+                        <a th:href="@{/lab/module/gas-lpg-mcr}"          class="pods-subitem" th:classappend="${requestUri == '/lab/module/gas-lpg-mcr'          ? 'active' : ''}"><i class="bi bi-dot"></i><span>LPG MCR</span></a>
+                        <a th:href="@{/lab/module/gas-btex}"             class="pods-subitem" th:classappend="${requestUri == '/lab/module/gas-btex'             ? 'active' : ''}"><i class="bi bi-dot"></i><span>BTEX Analysis</span></a>
+                    </div>
+                </details>
+                <details class="pods-details" th:open="${#strings.contains(requestUri, '/lab/module/rls-')}">
+                    <summary><i class="bi bi-clipboard-data"></i> RLS Online <i class="bi bi-chevron-down pods-chevron"></i></summary>
+                    <div class="pods-submenu-content">
+                        <a th:href="@{/lab/module/rls-request}"  class="pods-subitem" th:classappend="${requestUri == '/lab/module/rls-request'  ? 'active' : ''}"><i class="bi bi-dot"></i><span>Request Form</span></a>
+                        <a th:href="@{/lab/module/rls-list}"     class="pods-subitem" th:classappend="${requestUri == '/lab/module/rls-list'     ? 'active' : ''}"><i class="bi bi-dot"></i><span>RLS List</span></a>
+                        <a th:href="@{/lab/module/rls-evaluate}" class="pods-subitem" th:classappend="${requestUri == '/lab/module/rls-evaluate' ? 'active' : ''}"><i class="bi bi-dot"></i><span>Evaluate</span></a>
+                    </div>
+                </details>
+                <details class="pods-details" th:open="${#strings.contains(requestUri, '/lab/module/sampling-')}">
+                    <summary><i class="bi bi-droplet-fill"></i> Sampling <i class="bi bi-chevron-down pods-chevron"></i></summary>
+                    <div class="pods-submenu-content">
+                        <a th:href="@{/lab/module/sampling-lo-request}" class="pods-subitem" th:classappend="${requestUri == '/lab/module/sampling-lo-request' ? 'active' : ''}"><i class="bi bi-dot"></i><span>LO Request</span></a>
+                    </div>
+                </details>
+                </div>
+            </div>
+            <div class="sidebar-footer">
+                <span class="badge bg-success me-1">ISO 17025:2017</span>
+                <span class="text-white-50"><small>v1.0.0</small></span>
+            </div>
+            <!-- Category-group logic lives INSIDE the sidebar fragment so it is present on
+                 every page that renders the sidebar (incl. dashboard.html, which only pulls
+                 fragments and not the layout's bottom <script> block). -->
+            <script th:inline="none">
+            (function() {
+                var KEY = 'active-menu-group';
+                function groups() { return document.querySelectorAll('.sidebar-group'); }
+                function updateBack(active) {
+                    var b = document.getElementById('menuBackLink');
+                    if (b) b.style.display = active ? 'flex' : 'none';
+                }
+                function showGroup(name, persist) {
+                    groups().forEach(function(g) {
+                        g.classList.toggle('show', g.getAttribute('data-group') === name);
+                    });
+                    updateBack(!!name);
+                    if (persist !== false) {
+                        try { sessionStorage.setItem(KEY, name || ''); } catch (e) {}
+                    }
+                }
+                function clearGroup() {
+                    groups().forEach(function(g) { g.classList.remove('show'); });
+                    updateBack(false);
+                    try { sessionStorage.removeItem(KEY); } catch (e) {}
+                }
+                window.limsShowGroup = showGroup;
+                window.limsClearGroup = clearGroup;
+                window.limsTileClick = function(name) {
+                    showGroup(name);
+                    var sb = document.getElementById('sidebar');
+                    if (sb) {
+                        if (window.innerWidth < 992) sb.classList.add('show');
+                        var menu = sb.querySelector('.sidebar-menu');
+                        if (menu) menu.scrollTop = 0;
+                    }
+                };
+                function init() {
+                    // Page context wins: if the active link is inside a group, open that group.
+                    var ctx = null;
+                    groups().forEach(function(g) {
+                        if (g.querySelector('.sidebar-item.active, .pods-subitem.active')) {
+                            ctx = g.getAttribute('data-group');
+                        }
+                    });
+                    if (ctx) { showGroup(ctx, false); return; }
+                    var saved = '';
+                    try { saved = sessionStorage.getItem(KEY) || ''; } catch (e) {}
+                    if (saved) showGroup(saved, false);
+                    else updateBack(false);
+                }
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', init);
+                } else {
+                    init();
+                }
+            })();
+            </script>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Topbar -->
+            <header class="topbar" th:fragment="topbar">
+                <button class="btn btn-link text-dark d-lg-none me-2" onclick="toggleSidebar()">
+                    <i class="bi bi-list fs-4"></i>
+                </button>
+                <div class="ms-auto d-flex align-items-center gap-3">
+                    <span class="text-muted" sec:authentication="name"></span>
+                    <div style="position:relative;">
+                        <button type="button" class="btn btn-outline-secondary btn-sm"
+                                onclick="var d=document.getElementById('userDropdown');d.style.display=d.style.display==='block'?'none':'block';">
+                            <i class="bi bi-person-circle"></i> <span sec:authentication="principal.username"></span> ▾
+                        </button>
+                        <ul id="userDropdown" class="dropdown-menu dropdown-menu-end" style="display:none; position:absolute; right:0; top:100%;">
+                            <li><span class="dropdown-item-text" sec:authentication="principal.authorities"></span></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a th:href="@{/logout}" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <script>
+                document.addEventListener('click', function(e) {
+                    var dd = document.getElementById('userDropdown');
+                    if (dd && dd.style.display === 'block' && !e.target.closest('#userDropdown') && !e.target.closest('.btn-outline-secondary')) {
+                        dd.style.display = 'none';
+                    }
+                });
+                </script>
+            </header>
+
+            <!-- Page Content -->
+            <div class="page-content p-3 p-lg-4">
+                <!-- Flash Messages -->
+                <th:block th:fragment="flash-messages">
+                <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle"></i> <span th:text="${success}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-circle"></i> <span th:text="${error}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                <div th:if="${warning}" class="alert alert-warning alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle"></i> <span th:text="${warning}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                <div th:if="${message}" class="alert alert-info alert-dismissible fade show" role="alert">
+                    <i class="bi bi-info-circle"></i> <span th:text="${message}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                </th:block>
+
+                <!-- Page Title -->
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="mb-0" th:text="${pageTitle}">Page Title</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a th:href="@{/dashboard}">Home</a></li>
+                            <li class="breadcrumb-item active" th:text="${pageTitle}"></li>
+                        </ol>
+                    </nav>
+                </div>
+
+                <!-- Dynamic Content -->
+                <div th:replace="${content} ?: ~{}"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1.6.1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/quagga@0.12.1/dist/quagga.min.js"></script>
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('show');
+        }
+        // NOTE: category-group logic (limsShowGroup / limsClearGroup / limsTileClick) lives
+        // inside the sidebar fragment itself — see the <script> near the end of the sidebar.
+
+        // ===== LAB PODS sidebar state persistence (survives page navigation) =====
+        (function() {
+            var STATE_KEY  = 'labpods-open-state';
+            var SCROLL_KEY = 'labpods-scroll';
+
+            function saveState() {
+                var state = {};
+                document.querySelectorAll('.pods-details').forEach(function(d, i) {
+                    state['g' + i] = d.open;
+                });
+                try { sessionStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+            }
+
+            function restoreState() {
+                var raw, state;
+                try { raw = sessionStorage.getItem(STATE_KEY); state = raw ? JSON.parse(raw) : null; } catch (e) {}
+                if (!state) return;
+                document.querySelectorAll('.pods-details').forEach(function(d, i) {
+                    if (state['g' + i] === true)  d.setAttribute('open', '');
+                    else if (state['g' + i] === false) d.removeAttribute('open');
+                });
+            }
+
+            // Auto-open the group containing the currently active link,
+            // and mark the matching sub-item as .active.
+            function markActiveAndOpen() {
+                var path = window.location.pathname;
+                document.querySelectorAll('.pods-subitem').forEach(function(a) {
+                    var href = a.getAttribute('href');
+                    if (!href || href === '#') return;
+                    // Exact match OR path starts with href + '/' (so /lab/module/x matches /lab/module/x/edit/123 too)
+                    if (path === href || path.indexOf(href + '/') === 0) {
+                        a.classList.add('active');
+                        var parent = a.closest('.pods-details');
+                        if (parent) parent.setAttribute('open', '');
+                    }
+                });
+            }
+
+            function saveScroll() {
+                var menu = document.querySelector('.sidebar-menu');
+                if (!menu) return;
+                try { sessionStorage.setItem(SCROLL_KEY, menu.scrollTop); } catch (e) {}
+            }
+
+            function restoreScroll() {
+                var menu = document.querySelector('.sidebar-menu');
+                if (!menu) return;
+                try {
+                    var s = sessionStorage.getItem(SCROLL_KEY);
+                    if (s !== null) menu.scrollTop = parseInt(s, 10) || 0;
+                } catch (e) {}
+            }
+
+            function init() {
+                restoreState();
+                markActiveAndOpen();
+                restoreScroll();
+
+                document.querySelectorAll('.pods-details').forEach(function(d) {
+                    d.addEventListener('toggle', saveState);
+                });
+
+                // Save scroll on every click of sidebar links (before browser navigation)
+                document.querySelectorAll('.sidebar-item, .pods-subitem').forEach(function(a) {
+                    a.addEventListener('click', saveScroll);
+                });
+
+                // Also save while user scrolls (debounced)
+                var menu = document.querySelector('.sidebar-menu');
+                if (menu) {
+                    var t;
+                    menu.addEventListener('scroll', function() {
+                        clearTimeout(t);
+                        t = setTimeout(saveScroll, 120);
+                    });
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Authorization Record - QMS')}"></head>
+<body class="blims">
+<style th:replace="~{blims/qms-layout :: styles}"></style>
+<style>
+    .au-kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:14px; }
+    .au-card { border:1px solid #e2e9e7; border-radius:12px; padding:13px 15px; background:#fbfdfc; }
+    .au-card b { font-size:1.5rem; line-height:1; display:block; color:#1f5f4f; }
+    .au-card span { font-size:.78rem; color:#6c7a76; }
+    .au-card.ok b { color:#1a7f4b; } .au-card.warn b { color:#b3261e; }
+    .au-due { display:inline-block; margin-left:5px; padding:0 7px; border-radius:999px; font-size:.66rem; font-weight:700; background:#f7e0de; color:#b3261e; }
+    .s-aktif { background:#e4f1ea; color:#1a7f4b; }
+    .s-tangguh { background:#fdeecd; color:#8a6414; }
+    .s-cabut { background:#f7e0de; color:#b3261e; }
+    .s-kadaluarsa { background:#eef2f1; color:#5f6d69; }
+    .s-badge { display:inline-block; padding:1px 9px; border-radius:999px; font-size:.72rem; font-weight:700; }
+</style>
+<div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/blims/qms/c/personnel}">Personnel &amp; Competency</a>
+        <span class="material-icons">chevron_right</span><span>Authorization Record</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span>
+    </div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">error</span>
+    </div>
+
+    <div class="au-kpi">
+        <div class="au-card"><b th:text="${kTotal}">0</b><span>Total Otorisasi</span></div>
+        <div class="au-card ok"><b th:text="${kAktif}">0</b><span>Aktif</span></div>
+        <div class="au-card warn"><b th:text="${kReview}">0</b><span>Jatuh Tempo Review</span></div>
+    </div>
+
+    <div class="qms-card">
+        <div class="qms-listhead">
+            <div>
+                <h3>Authorization Record (Catatan Penunjukan)</h3>
+                <p class="sub" th:text="${kTotal} + ' otorisasi terdaftar'">-</p>
+            </div>
+            <div class="qms-listact" th:if="${canWrite}">
+                <button type="button" class="qms-btn primary" onclick="auAdd()" th:disabled="${#lists.isEmpty(persons)}">
+                    <span class="material-icons">add</span> Tambah Otorisasi
+                </button>
+            </div>
+        </div>
+
+        <div class="qms-note" th:if="${canWrite and #lists.isEmpty(persons)}">
+            <span class="material-icons">info</span>
+            <span>Belum ada data personil. Tambahkan personil di modul Manpower &amp; Schedule terlebih dahulu.</span>
+        </div>
+
+        <form class="qms-filter" method="get" th:action="@{/blims/qms/p/authorization}">
+            <select name="jenis" class="xl-field">
+                <option value="">Semua Jenis</option>
+                <option th:each="j : ${jenisList}" th:value="${j}" th:text="${j}" th:selected="${j == fJenis}">-</option>
+            </select>
+            <select name="status" class="xl-field">
+                <option value="">Semua Status</option>
+                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == fStatus}">-</option>
+            </select>
+            <button type="submit" class="qms-btn">Terapkan</button>
+            <a class="qms-btn" th:href="@{/blims/qms/p/authorization}">Reset</a>
+        </form>
+
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
+            <table class="xl-table">
+                <thead>
+                <tr><th>No.</th><th>Personil</th><th>Jenis</th><th>Ruang Lingkup</th>
+                    <th>Diberikan Oleh</th><th>Efektif</th><th>Review</th><th>SK</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${rows}">
+                    <td><a class="qms-link" th:href="@{'/blims/qms/auth/' + ${r.id}}" th:text="${r.code}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/blims/qms/auth/' + ${r.id}}" th:text="${r.name}">-</a>
+                        <div style="font-size:.72rem;color:#8a968f" th:text="${r.emp}">-</div></td>
+                    <td th:text="${r.jenis}">-</td>
+                    <td th:text="${r.scope}">-</td>
+                    <td th:text="${r.by}">-</td>
+                    <td th:text="${r.eff}">-</td>
+                    <td>
+                        <span th:text="${#strings.isEmpty(r.review)} ? '-' : ${r.review}">-</span>
+                        <span class="au-due" th:if="${r.due}">jatuh tempo</span>
+                    </td>
+                    <td>
+                        <a class="qms-act" th:if="${r.docId != null}" th:href="@{'/blims/qms/docs/file/' + ${r.docId}}" target="_blank">Lihat</a>
+                        <span th:if="${r.docId == null}" style="color:#9aa8a4">-</span>
+                    </td>
+                    <td><span class="s-badge"
+                              th:classappend="${r.status == 'Aktif'} ? 's-aktif' : (${r.status == 'Ditangguhkan'} ? 's-tangguh' : (${r.status == 'Dicabut'} ? 's-cabut' : 's-kadaluarsa'))"
+                              th:text="${r.status}">-</span></td>
+                    <td><a class="qms-act" th:href="@{'/blims/qms/auth/' + ${r.id}}">Detail</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="qms-empty" th:if="${#lists.isEmpty(rows)}">
+            <span class="material-icons">badge</span>
+            <b>Belum ada catatan otorisasi</b>
+            <p th:if="${canWrite and !#lists.isEmpty(persons)}">Terbitkan otorisasi/penunjukan personil untuk aktivitas laboratorium melalui tombol di atas.</p>
+            <p th:unless="${canWrite}">Hubungi QMS Administrator.</p>
+        </div>
+    </div>
+</main>
+
+<!-- ====== MODAL TAMBAH OTORISASI ====== -->
+<div class="qms-modalbg" id="auBg" th:if="${canWrite}" onclick="auClose(event)">
+    <div class="qms-modal" role="dialog" aria-modal="true">
+        <div class="qms-modalhead">
+            <b>Tambah Otorisasi</b>
+            <button type="button" class="qms-x" onclick="auClose()" aria-label="Tutup"><span class="material-icons">close</span></button>
+        </div>
+        <form th:action="@{/blims/qms/auth/save}" method="post" class="qms-form">
+            <div class="qms-note"><span class="material-icons">info</span>
+                <span>Nomor otorisasi dibuat otomatis (mis. AUTH-001) bila dikosongkan.</span></div>
+            <label>Personil *
+                <select name="emp" required class="xl-field">
+                    <option value="">-</option>
+                    <option th:each="p : ${persons}" th:value="${p.code}" th:text="${p.name} + ' (' + ${p.code} + ')'">-</option>
+                </select>
+            </label>
+            <div class="g2">
+                <label>Kode <input name="code" class="xl-field" placeholder="otomatis bila kosong"></label>
+                <label>Jenis
+                    <select name="jenis" class="xl-field">
+                        <option value="">-</option>
+                        <option th:each="j : ${jenisList}" th:value="${j}" th:text="${j}">-</option>
+                    </select>
+                </label>
+                <label>Diberikan Oleh <input name="by" class="xl-field" placeholder="Manajer Teknis / Kepala Lab"></label>
+                <label>Status
+                    <select name="status" class="xl-field">
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}">-</option>
+                    </select>
+                </label>
+                <label>Tgl Efektif <input type="date" name="eff" class="xl-field"></label>
+                <label>Tgl Review <input type="date" name="review" class="xl-field"></label>
+            </div>
+            <label>Ruang Lingkup / Aktivitas <input name="scope" class="xl-field" placeholder="mis. Pengujian pH, COD, TSS"></label>
+            <label>Dasar / Catatan <textarea name="notes" rows="2" class="xl-field"></textarea></label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary"><span class="material-icons">save</span> Simpan</button>
+                <button type="button" class="qms-btn" onclick="auClose()">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script th:replace="~{blims/qms-layout :: scripts}"></script>
+<script>
+    function auAdd() { document.getElementById('auBg').classList.add('on'); }
+    function auClose(e) {
+        if (e && e.target !== document.getElementById('auBg')) return;
+        document.getElementById('auBg').classList.remove('on');
+    }
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { var b = document.getElementById('auBg'); if (b) b.classList.remove('on'); }
+    });
+</script>
+</body>
+</html>

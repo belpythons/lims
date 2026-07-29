@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Detail Personil - QMS')}"></head>
+<body class="blims">
+<style th:replace="~{blims/qms-layout :: styles}"></style>
+<style>
+    .cm-cell { display:inline-flex; align-items:center; justify-content:center; min-width:30px; padding:2px 8px; border-radius:6px; font-weight:800; font-size:.7rem; color:#fff; }
+    .cm-l0 { background:#c0392b; } .cm-l1 { background:#e0872a; } .cm-l2 { background:#c9a227; }
+    .cm-l3 { background:#2e8b57; } .cm-l4 { background:#1f6f8b; } .cm-none { background:#f1f4f3; color:#b6c1bd; }
+    .s-aktif { background:#e4f1ea; color:#1a7f4b; }
+    .s-tangguh { background:#fdeecd; color:#8a6414; }
+    .s-cabut { background:#f7e0de; color:#b3261e; }
+    .s-badge { display:inline-block; padding:1px 9px; border-radius:999px; font-size:.72rem; font-weight:700; }
+</style>
+<div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/blims/qms/p/biodata}">Biodata Personil</a>
+        <span class="material-icons">chevron_right</span><span th:text="${d.name}">Personil</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span>
+    </div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">error</span>
+    </div>
+
+    <!-- ====== IDENTITAS (dari Manpower & Schedule) ====== -->
+    <div class="qms-card">
+        <div class="qms-listhead">
+            <div>
+                <h3 th:text="${d.name}">Nama</h3>
+                <p class="sub" th:text="'No. Pekerja ' + (${#strings.isEmpty(d.code)} ? '-' : ${d.code})">-</p>
+            </div>
+            <div class="qms-listact">
+                <span class="qms-badge" th:classappend="${d.status == 'Active' or d.status == 'Aktif'} ? 'ok' : 'plan'" th:text="${d.status}">-</span>
+            </div>
+        </div>
+        <div class="qms-metagrid">
+            <div><span>Posisi</span><b th:text="${#strings.isEmpty(d.c1)} ? '-' : ${d.c1}">-</b></div>
+            <div><span>Perusahaan</span><b th:text="${#strings.isEmpty(d.c2)} ? '-' : ${d.c2}">-</b></div>
+            <div><span>Unit / Area</span><b th:text="${#strings.isEmpty(d.c5)} ? '-' : ${d.c5}">-</b></div>
+            <div><span>Supervisor</span><b th:text="${#strings.isEmpty(d.c6)} ? '-' : ${d.c6}">-</b></div>
+        </div>
+        <div class="qms-note">
+            <span class="material-icons">info</span>
+            <span>Identitas dasar dikelola di modul Manpower &amp; Schedule (baca-saja di sini).</span>
+        </div>
+    </div>
+
+    <!-- ====== PROFIL PELENGKAP QMS ====== -->
+    <div class="qms-card" style="margin-top:12px">
+        <div class="qms-listhead">
+            <div><h3>Profil Pelengkap (QMS)</h3><p class="sub">Pendidikan, sertifikat kompetensi personel, dsb.</p></div>
+            <div class="qms-listact" th:if="${canWrite}">
+                <button type="button" class="qms-btn" onclick="show('exBg')">
+                    <span class="material-icons">edit</span> <span th:text="${ext != null} ? 'Ubah Profil' : 'Isi Profil'">Isi Profil</span></button>
+            </div>
+        </div>
+        <div class="qms-metagrid" th:if="${ext != null}">
+            <div><span>Pendidikan</span><b th:text="${#strings.isEmpty(ext.c1)} ? '-' : ${ext.c1}">-</b></div>
+            <div><span>Jurusan</span><b th:text="${#strings.isEmpty(ext.c2)} ? '-' : ${ext.c2}">-</b></div>
+            <div><span>Tgl Bergabung Lab</span><b th:text="${#strings.isEmpty(ext.c3)} ? '-' : ${ext.c3}">-</b></div>
+            <div><span>Jabatan Fungsional / Golongan</span><b th:text="${#strings.isEmpty(ext.c4)} ? '-' : ${ext.c4}">-</b></div>
+            <div><span>No. Sertifikat Kompetensi Personel</span><b th:text="${#strings.isEmpty(ext.c5)} ? '-' : ${ext.c5}">-</b></div>
+            <div><span>Kontak</span><b th:text="${#strings.isEmpty(ext.c6)} ? '-' : ${ext.c6}">-</b></div>
+        </div>
+        <div class="qms-note" th:if="${ext != null and !#strings.isEmpty(ext.description)}">
+            <span class="material-icons">notes</span><span th:text="${ext.description}">-</span>
+        </div>
+        <div class="qms-empty" th:if="${ext == null}">
+            <span class="material-icons">badge</span><b>Profil pelengkap belum diisi</b>
+            <p th:if="${canWrite}">Lengkapi data pendidikan dan sertifikat kompetensi personel.</p>
+        </div>
+    </div>
+
+    <!-- ====== KOMPETENSI ====== -->
+    <div class="qms-card" style="margin-top:12px">
+        <div class="qms-listhead">
+            <div><h3>Kompetensi</h3><p class="sub" th:text="${#lists.size(comps)} + ' kompetensi dinilai'">-</p></div>
+            <div class="qms-listact"><a class="qms-btn" th:href="@{/blims/qms/p/competency-matrix}">
+                <span class="material-icons">grid_view</span> Matriks</a></div>
+        </div>
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(comps)}">
+            <table class="xl-table">
+                <thead><tr><th>Kompetensi</th><th>Kategori</th><th>Tingkat</th><th>Tgl Nilai</th><th>Review</th><th>Asesor</th></tr></thead>
+                <tbody>
+                <tr th:each="c : ${comps}">
+                    <td><b th:text="${c.comp}">-</b></td>
+                    <td th:text="${#strings.isEmpty(c.kategori)} ? '-' : ${c.kategori}">-</td>
+                    <td><span class="cm-cell" th:classappend="${c.cls}" th:text="${#strings.isEmpty(c.level)} ? '-' : ${c.level}">-</span></td>
+                    <td th:text="${#strings.isEmpty(c.date)} ? '-' : ${c.date}">-</td>
+                    <td th:text="${#strings.isEmpty(c.review)} ? '-' : ${c.review}">-</td>
+                    <td th:text="${#strings.isEmpty(c.assessor)} ? '-' : ${c.assessor}">-</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="qms-empty" th:if="${#lists.isEmpty(comps)}">
+            <span class="material-icons">grid_view</span><b>Belum ada penilaian kompetensi</b>
+            <p>Penilaian dicatat pada Competency Matrix.</p>
+        </div>
+    </div>
+
+    <!-- ====== OTORISASI ====== -->
+    <div class="qms-card" style="margin-top:12px">
+        <div class="qms-listhead">
+            <div><h3>Otorisasi</h3><p class="sub" th:text="${#lists.size(auths)} + ' penunjukan'">-</p></div>
+            <div class="qms-listact"><a class="qms-btn" th:href="@{/blims/qms/p/authorization}">
+                <span class="material-icons">badge</span> Otorisasi</a></div>
+        </div>
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(auths)}">
+            <table class="xl-table">
+                <thead><tr><th>No.</th><th>Jenis</th><th>Ruang Lingkup</th><th>Efektif</th><th>Review</th><th>Status</th></tr></thead>
+                <tbody>
+                <tr th:each="a : ${auths}">
+                    <td><a class="qms-link" th:href="@{'/blims/qms/auth/' + ${a.id}}" th:text="${#strings.isEmpty(a.code)} ? '-' : ${a.code}">-</a></td>
+                    <td th:text="${#strings.isEmpty(a.jenis)} ? '-' : ${a.jenis}">-</td>
+                    <td th:text="${#strings.isEmpty(a.scope)} ? '-' : ${a.scope}">-</td>
+                    <td th:text="${#strings.isEmpty(a.eff)} ? '-' : ${a.eff}">-</td>
+                    <td th:text="${#strings.isEmpty(a.review)} ? '-' : ${a.review}">-</td>
+                    <td><span class="s-badge"
+                              th:classappend="${a.status == 'Aktif'} ? 's-aktif' : (${a.status == 'Ditangguhkan'} ? 's-tangguh' : 's-cabut')"
+                              th:text="${#strings.isEmpty(a.status)} ? '-' : ${a.status}">-</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="qms-empty" th:if="${#lists.isEmpty(auths)}">
+            <span class="material-icons">badge</span><b>Belum ada otorisasi</b>
+            <p>Penunjukan dicatat pada Authorization Record.</p>
+        </div>
+    </div>
+
+    <!-- ====== TRAINING ====== -->
+    <div class="qms-card" style="margin-top:12px">
+        <div class="qms-listhead">
+            <div><h3>Training</h3><p class="sub" th:text="${#lists.size(trainings)} + ' rekaman training'">-</p></div>
+            <div class="qms-listact"><a class="qms-btn" th:href="@{/blims/qms/p/training-record}">
+                <span class="material-icons">school</span> Training Record</a></div>
+        </div>
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(trainings)}">
+            <table class="xl-table">
+                <thead><tr><th>Judul</th><th>Topik</th><th>Rencana</th><th>Prioritas</th><th>Status</th></tr></thead>
+                <tbody>
+                <tr th:each="t : ${trainings}">
+                    <td><b th:text="${t.title}">-</b></td>
+                    <td th:text="${#strings.isEmpty(t.topic)} ? '-' : ${t.topic}">-</td>
+                    <td th:text="${#strings.isEmpty(t.plan)} ? '-' : ${t.plan}">-</td>
+                    <td th:text="${#strings.isEmpty(t.priority)} ? '-' : ${t.priority}">-</td>
+                    <td><span class="qms-badge plan" th:text="${#strings.isEmpty(t.status)} ? '-' : ${t.status}">-</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="qms-empty" th:if="${#lists.isEmpty(trainings)}">
+            <span class="material-icons">school</span><b>Belum ada rekaman training</b>
+            <p>Rekaman dari Training Record yang cocok dengan personil ini akan muncul di sini.</p>
+        </div>
+    </div>
+</main>
+
+<!-- ====== MODAL PROFIL PELENGKAP ====== -->
+<div class="qms-modalbg" id="exBg" th:if="${canWrite}" onclick="hide('exBg',event)">
+    <div class="qms-modal" role="dialog" aria-modal="true">
+        <div class="qms-modalhead">
+            <b>Profil Pelengkap Personil</b>
+            <button type="button" class="qms-x" onclick="hide('exBg')" aria-label="Tutup"><span class="material-icons">close</span></button>
+        </div>
+        <form th:action="@{'/blims/qms/biodata/' + ${d.id} + '/ext'}" method="post" class="qms-form">
+            <div class="g2">
+                <label>Pendidikan <input name="edu" class="xl-field" th:value="${ext != null} ? ${ext.c1} : ''" placeholder="mis. S1"></label>
+                <label>Jurusan <input name="major" class="xl-field" th:value="${ext != null} ? ${ext.c2} : ''"></label>
+                <label>Tgl Bergabung Lab <input type="date" name="joined" class="xl-field" th:value="${ext != null} ? ${ext.c3} : ''"></label>
+                <label>Jabatan Fungsional / Golongan <input name="grade" class="xl-field" th:value="${ext != null} ? ${ext.c4} : ''"></label>
+                <label>No. Sertifikat Kompetensi Personel <input name="certNo" class="xl-field" th:value="${ext != null} ? ${ext.c5} : ''"></label>
+                <label>Kontak (email / telp) <input name="contact" class="xl-field" th:value="${ext != null} ? ${ext.c6} : ''"></label>
+            </div>
+            <label>Catatan <textarea name="notes" rows="2" class="xl-field" th:text="${ext != null} ? ${ext.description} : ''"></textarea></label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary"><span class="material-icons">save</span> Simpan</button>
+                <button type="button" class="qms-btn" onclick="hide('exBg')">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script th:replace="~{blims/qms-layout :: scripts}"></script>
+<script>
+    function show(id){ var b=document.getElementById(id); if(b) b.classList.add('on'); }
+    function hide(id,e){ var b=document.getElementById(id); if(!b) return; if(e && e.target!==b) return; b.classList.remove('on'); }
+    document.addEventListener('keydown', function(e){
+        if(e.key==='Escape'){ var b=document.getElementById('exBg'); if(b) b.classList.remove('on'); }
+    });
+</script>
+</body>
+</html>

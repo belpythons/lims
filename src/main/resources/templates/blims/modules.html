@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Procedure')}"></head>
+<body class="blims">
+<style th:replace="~{blims/layout :: styles}"></style>
+<div th:replace="~{blims/layout :: shell(${active})}"></div>
+<main class="ld-main">
+        <div class="xl-title">Procedure</div>
+
+        <div class="xl-body">
+            <div class="xl-modules">
+                <div class="xl-modgrid">
+                    <a class="xl-mod" href="#" onclick="xlDialog('Sample Storage','Hierarchical storage: sites, freezers, racks and positions. Samples are stored and retrieved with full chain of custody.');return false;">
+                        <span class="material-icons">inventory_2</span> Sample Storage</a>
+                    <a class="xl-mod" th:href="@{/blims/maintenance/quoting}">
+                        <span class="material-icons">request_quote</span> Quotes</a>
+                    <a class="xl-mod" href="#" onclick="xlDialog('Electronic Laboratory Notebook','Structured experiment notebook with review and sign-off.');return false;">
+                        <span class="material-icons">book</span> Electronic Laboratory Notebook</a>
+                    <a class="xl-mod" href="#" onclick="xlDialog('Chain of Custody','Track every transfer of a sample between people and locations.');return false;">
+                        <span class="material-icons">play_circle</span> Chain of Custody</a>
+                    <a class="xl-mod" th:href="@{/blims/maintenance/subcontracting}">
+                        <span class="material-icons">local_shipping</span> Subcontractor Shipping</a>
+                    <a class="xl-mod" th:href="@{/blims/maintenance/workflows}">
+                        <span class="material-icons">account_tree</span> Workflow Steps</a>
+                    <a class="xl-mod" th:href="@{/blims/preparation}">
+                        <span class="material-icons">cleaning_services</span> Preparation Steps</a>
+                </div>
+
+                <div class="xl-mods-title">Optional Modules (Additional Cost)</div>
+                <div class="xl-modgrid">
+                    <a class="xl-mod opt" href="#" onclick="xlDialog('Corrective &amp; Preventive Actions','CAPA issue tracking with root-cause analysis and effectiveness checks.');return false;">
+                        <span class="material-icons">pest_control</span> Corrective &amp; Preventive Actions</a>
+                    <a class="xl-mod opt" href="#" onclick="xlDialog('Instrument Calibration and Maintenance','Schedules, certificates and out-of-service control for instruments.');return false;">
+                        <span class="material-icons">biotech</span> Instrument Calibration and Maintenance</a>
+                    <a class="xl-mod opt" th:href="@{/blims/maintenance/inventory}">
+                        <span class="material-icons">science</span> Inventory Manager</a>
+                    <a class="xl-mod opt" href="#" onclick="xlDialog('Controlled Documents','SOP distribution with version control and read acknowledgement.');return false;">
+                        <span class="material-icons">folder_open</span> Controlled Documents</a>
+                    <a class="xl-mod opt" th:href="@{/blims/maintenance/staff}">
+                        <span class="material-icons">person</span> Competency Management</a>
+                    <a class="xl-mod opt" href="#" onclick="xlDialog('Environmental Monitoring','Scheduled EM sampling points with limits and excursion workflows.');return false;">
+                        <span class="material-icons">language</span> Environmental Monitoring</a>
+                    <a class="xl-mod opt" th:href="@{/blims/maintenance/plating}">
+                        <span class="material-icons">grid_on</span> Plate Manager</a>
+                </div>
+            </div>
+        </div>
+    </main>
+<div th:replace="~{blims/layout :: flash}"></div>
+<script th:replace="~{blims/layout :: scripts}"></script>
+</body>
+</html>

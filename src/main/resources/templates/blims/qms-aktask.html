@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Akta & SK - QMS')}"></head>
+<body class="blims">
+<style th:replace="~{blims/qms-layout :: styles}"></style>
+<div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/blims/qms/c/governance}">Governance &amp; Management System</a>
+        <span class="material-icons">chevron_right</span><span>Akta &amp; SK</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span>
+    </div>
+
+    <div class="qms-card">
+        <h3>Akta &amp; SK</h3>
+        <p class="sub">Dokumen legal dan keputusan manajemen, dikelompokkan berdasarkan jenis dokumen.</p>
+
+        <div class="qms-catcards">
+            <a class="qms-catcard" th:each="c : ${cards}" th:href="@{'/blims/qms/docs/' + ${c.slug}}">
+                <div class="ic"><span class="material-icons"
+                     th:text="${c.slug == 'akta'} ? 'gavel' : (${c.slug == 'sk'} ? 'article' : (${c.slug == 'tdp'} ? 'business' : 'folder_open'))">folder</span></div>
+                <div class="bd">
+                    <b th:text="${c.name}">Kategori</b>
+                    <p th:text="${c.desc}">Deskripsi</p>
+                    <div class="meta">
+                        <span><b th:text="${c.count}">0</b> dokumen</span>
+                        <span>Terbaru: <b th:text="${c.year}">—</b></span>
+                    </div>
+                </div>
+                <span class="material-icons go">chevron_right</span>
+            </a>
+        </div>
+    </div>
+</main>
+<script th:replace="~{blims/qms-layout :: scripts}"></script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Quality Management System')}"></head>
+<body class="blims">
+<style th:replace="~{blims/qms-layout :: styles}"></style>
+<div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <span class="material-icons">home</span><span>Quality Management System</span>
+        <span class="material-icons">chevron_right</span><span>Dashboard</span>
+    </div>
+
+    <div class="qms-kpis">
+        <div class="qms-kpi" style="--qk:#0a3d62"><b th:text="${kpi.docActive}">0</b><span>Dokumen Aktif</span></div>
+        <div class="qms-kpi" style="--qk:#d97706"><b th:text="${kpi.docExpiring}">0</b><span>Perlu Revisi / Kedaluwarsa</span></div>
+        <div class="qms-kpi" style="--qk:#2563eb"><b th:text="${kpi.auditUpcoming}">0</b><span>Audit Akan Datang</span></div>
+        <div class="qms-kpi" style="--qk:#c02626"><b th:text="${kpi.findingOpen}">0</b><span>Temuan Audit Terbuka</span></div>
+        <div class="qms-kpi" style="--qk:#7c3aed"><b th:text="${kpi.capaOpen}">0</b><span>CAPA Belum Selesai</span></div>
+        <div class="qms-kpi" style="--qk:#0e9384"><b th:text="${kpi.feedback}">0</b><span>Customer Feedback</span></div>
+        <div class="qms-kpi" style="--qk:#8a6d09"><b th:text="${kpi.vendorDue}">0</b><span>Vendor Perlu Evaluasi</span></div>
+        <div class="qms-kpi" style="--qk:#16a34a"><b th:text="${kpi.ptUpcoming}">0</b><span>Uji Profisiensi</span></div>
+    </div>
+
+    <div class="qms-grid">
+        <div class="qms-card">
+            <h3>Upcoming Activities</h3><p class="sub">Jadwal kegiatan mutu berikutnya.</p>
+            <div class="qms-empty" th:if="${#lists.isEmpty(activities)}">
+                <span class="material-icons">event</span><b>Belum ada kegiatan</b>
+                <p>Jadwal kegiatan diisi melalui Governance &amp; Management System &rarr; Jadwal Kegiatan.</p>
+            </div>
+            <div class="qms-list" th:unless="${#lists.isEmpty(activities)}">
+                <a class="qms-li" th:each="r : ${activities}" th:href="@{${r.href}}">
+                    <span class="qms-litxt"><b th:text="${r.title}">-</b><small th:text="${r.meta}"></small></span>
+                    <span class="qms-liright">
+                        <span class="qms-badge" th:classappend="${r.tone}" th:text="${r.badge}" th:if="${!#strings.isEmpty(r.badge)}"></span>
+                        <span class="qms-lidate" th:text="${r.date}"></span>
+                    </span>
+                </a>
+                <a class="qms-more" th:href="@{/blims/qms/p/jadwal-kegiatan}">Lihat Jadwal Kegiatan &rarr;</a>
+            </div>
+        </div>
+
+        <div class="qms-card">
+            <h3>Recent Documents</h3><p class="sub">Dokumen sistem mutu terbaru.</p>
+            <div class="qms-empty" th:if="${#lists.isEmpty(documents)}">
+                <span class="material-icons">description</span><b>Belum ada dokumen</b>
+                <p>Dokumen dikelola pada Induk Dokumen, lengkap dengan version control dan riwayat revisi.</p>
+            </div>
+            <div class="qms-list" th:unless="${#lists.isEmpty(documents)}">
+                <a class="qms-li" th:each="r : ${documents}" th:href="@{${r.href}}">
+                    <span class="qms-litxt"><b th:text="${r.title}">-</b><small th:text="${r.meta}"></small></span>
+                    <span class="qms-liright">
+                        <span class="qms-badge" th:classappend="${r.tone}" th:text="${r.badge}" th:if="${!#strings.isEmpty(r.badge)}"></span>
+                    </span>
+                </a>
+                <!-- kartu ini menggabungkan dua sumber, jadi tautannya juga dua -->
+                <span class="qms-more">
+                    <a th:href="@{/blims/qms/p/akta-sk}">Akta &amp; SK</a>
+                    &nbsp;·&nbsp;
+                    <a th:href="@{/blims/qms/p/induk-dokumen}">Induk Dokumen &rarr;</a>
+                </span>
+            </div>
+        </div>
+
+        <div class="qms-card">
+            <h3>Open Audit Findings</h3><p class="sub">Temuan audit yang masih terbuka.</p>
+            <div class="qms-empty" th:if="${#lists.isEmpty(findings)}">
+                <span class="material-icons">fact_check</span><b>Belum ada temuan</b>
+                <p>Temuan muncul dari Internal Audit dan External Audit.</p>
+            </div>
+            <div class="qms-list" th:unless="${#lists.isEmpty(findings)}">
+                <a class="qms-li" th:each="r : ${findings}" th:href="@{${r.href}}">
+                    <span class="qms-litxt"><b th:text="${r.title}">-</b><small th:text="${r.meta}"></small></span>
+                    <span class="qms-liright">
+                        <span class="qms-badge" th:classappend="${r.tone}" th:text="${r.badge}" th:if="${!#strings.isEmpty(r.badge)}"></span>
+                        <span class="qms-lidate" th:text="${r.date}"></span>
+                    </span>
+                </a>
+                <a class="qms-more" th:href="@{/blims/qms/p/internal-audit}">Lihat Internal Audit &rarr;</a>
+            </div>
+        </div>
+
+        <div class="qms-card">
+            <h3>Open CAPA</h3><p class="sub">Corrective &amp; Preventive Action berjalan.</p>
+            <div class="qms-empty" th:if="${#lists.isEmpty(capas)}">
+                <span class="material-icons">build_circle</span><b>Belum ada CAPA</b>
+                <p>CAPA dapat terhubung ke audit, komplain pelanggan, dan uji profisiensi.</p>
+            </div>
+            <div class="qms-list" th:unless="${#lists.isEmpty(capas)}">
+                <a class="qms-li" th:each="r : ${capas}" th:href="@{${r.href}}">
+                    <span class="qms-litxt"><b th:text="${r.title}">-</b><small th:text="${r.meta}"></small></span>
+                    <span class="qms-liright">
+                        <span class="qms-badge" th:classappend="${r.tone}" th:text="${r.badge}" th:if="${!#strings.isEmpty(r.badge)}"></span>
+                        <span class="qms-lidate" th:text="${r.date}"></span>
+                    </span>
+                </a>
+                <a class="qms-more" th:href="@{/blims/qms/p/capa}">Lihat CAPA &rarr;</a>
+            </div>
+        </div>
+
+        <div class="qms-card">
+            <h3>Latest Customer Feedback</h3><p class="sub">Masukan pelanggan terbaru.</p>
+            <div class="qms-empty" th:if="${#lists.isEmpty(feedbacks)}">
+                <span class="material-icons">forum</span><b>Belum ada feedback</b>
+                <p>Feedback, komplain, dan survei kepuasan dicatat pada Quality Assurance.</p>
+            </div>
+            <div class="qms-list" th:unless="${#lists.isEmpty(feedbacks)}">
+                <a class="qms-li" th:each="r : ${feedbacks}" th:href="@{${r.href}}">
+                    <span class="qms-litxt"><b th:text="${r.title}">-</b><small th:text="${r.meta}"></small></span>
+                    <span class="qms-liright">
+                        <span class="qms-badge" th:classappend="${r.tone}" th:text="${r.badge}" th:if="${!#strings.isEmpty(r.badge)}"></span>
+                        <span class="qms-lidate" th:text="${r.date}"></span>
+                    </span>
+                </a>
+                <a class="qms-more" th:href="@{/blims/qms/p/customer-feedback}">Lihat Customer Feedback &rarr;</a>
+            </div>
+        </div>
+
+        <div class="qms-card">
+            <h3>Competency and Training Alerts</h3><p class="sub">Kompetensi/otorisasi yang perlu ditinjau dalam 90 hari.</p>
+            <div class="qms-empty" th:if="${#lists.isEmpty(alerts)}">
+                <span class="material-icons">school</span><b>Tidak ada yang jatuh tempo</b>
+                <p>Peringatan muncul dari tanggal tinjau pada Competency Matrix dan Authorization Record.
+                    Personel dibaca dari module Manpower &amp; Schedule — tidak dibuat master personel kedua.</p>
+            </div>
+            <div class="qms-list" th:unless="${#lists.isEmpty(alerts)}">
+                <a class="qms-li" th:each="r : ${alerts}" th:href="@{${r.href}}">
+                    <span class="qms-litxt"><b th:text="${r.title}">-</b><small th:text="${r.meta}"></small></span>
+                    <span class="qms-liright">
+                        <span class="qms-badge" th:classappend="${r.tone}" th:text="${r.badge}" th:if="${!#strings.isEmpty(r.badge)}"></span>
+                        <span class="qms-lidate" th:text="${r.date}"></span>
+                    </span>
+                </a>
+                <a class="qms-more" th:href="@{/blims/qms/p/competency-matrix}">Lihat Competency Matrix &rarr;</a>
+            </div>
+        </div>
+
+        <div class="qms-card">
+            <h3>Proficiency Testing Status</h3><p class="sub">Status uji profisiensi.</p>
+            <div class="qms-empty" th:if="${#lists.isEmpty(pts)}">
+                <span class="material-icons">science</span><b>Belum ada program</b>
+                <p>Program, Z-Score, dan sertifikat dikelola pada Uji Banding &amp; Uji Profisiensi.</p>
+            </div>
+            <div class="qms-list" th:unless="${#lists.isEmpty(pts)}">
+                <a class="qms-li" th:each="r : ${pts}" th:href="@{${r.href}}">
+                    <span class="qms-litxt"><b th:text="${r.title}">-</b><small th:text="${r.meta}"></small></span>
+                    <span class="qms-liright">
+                        <span class="qms-badge" th:classappend="${r.tone}" th:text="${r.badge}" th:if="${!#strings.isEmpty(r.badge)}"></span>
+                        <span class="qms-lidate" th:text="${r.date}"></span>
+                    </span>
+                </a>
+                <a class="qms-more" th:href="@{/blims/qms/p/uji-profisiensi}">Lihat Uji Profisiensi &rarr;</a>
+            </div>
+        </div>
+
+        <div class="qms-card">
+            <h3>Quick Access</h3><p class="sub">Pintasan yang sering dipakai.</p>
+            <div class="qms-quick">
+                <a th:href="@{/blims/qms/p/internal-audit}">Upcoming Audit</a>
+                <a th:href="@{/blims/qms/p/capa}">Open CAPA</a>
+                <a th:href="@{/blims/qms/p/induk-dokumen}">Latest Document</a>
+                <a th:href="@{/blims/qms/p/customer-feedback}">Customer Feedback</a>
+                <a th:href="@{/blims/qms/p/monthly-report}">Monthly Report</a>
+                <a th:href="@{/blims/qms/p/kaji-ulang}">Management Review</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="qms-note">
+        <span class="material-icons">info</span>
+        <span>Seluruh angka dan daftar di halaman ini dihitung langsung dari data yang tersimpan di
+            masing-masing halaman QMS — tidak ada data contoh. Bagian yang masih kosong berarti
+            modulnya memang belum diisi.</span>
+    </div>
+</main>
+<script th:replace="~{blims/qms-layout :: scripts}"></script>
+</body>
+</html>

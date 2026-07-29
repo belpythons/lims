@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<div class="app-container">
+    <nav th:replace="~{layout :: sidebar}"></nav>
+    <main class="main-content">
+        <header th:replace="~{layout :: topbar}"></header>
+        <div class="page-content p-3 p-lg-4">
+            <div th:replace="~{layout :: flash-messages}"></div>
+            <nav aria-label="breadcrumb"><ol class="breadcrumb mb-2">
+                <li class="breadcrumb-item"><a th:href="@{/admin/cms}">CMS</a></li>
+                <li class="breadcrumb-item active">Jadwal Routine Sample</li></ol></nav>
+
+            <div class="alert alert-light border small"><i class="bi bi-info-circle text-primary"></i>
+                Jadwal menentukan parameter apa yang dianalisa untuk tiap <strong>hari + shift</strong> pada sebuah substance.
+                Saat register Routine Sample, sistem otomatis memunculkan sampel & parameter sesuai jadwal hari tsb.</div>
+
+            <div class="card mb-3"><div class="card-header fw-bold">Tambah Jadwal</div><div class="card-body">
+                <form th:action="@{/admin/cms/schedules/save}" method="post" class="row g-2 align-items-end">
+                    <div class="col-md-2"><label class="form-label">Hari</label>
+                        <select name="dayOfWeek" class="form-select"><option th:each="d : ${days}" th:value="${d}" th:text="${d}"></option></select></div>
+                    <div class="col-md-2"><label class="form-label">Shift</label>
+                        <select name="shift" class="form-select"><option th:each="s : ${shifts}" th:value="${s}" th:text="${s.label}"></option></select></div>
+                    <div class="col-md-4"><label class="form-label">Substance</label>
+                        <select name="substanceId" id="substanceSel" class="form-select" onchange="loadParams()">
+                            <option value="">-- pilih --</option>
+                            <option th:each="s : ${substances}" th:value="${s.id}"
+                                    th:text="${s.detailArea.area.name} + ' / ' + ${s.detailArea.name} + ' / ' + ${s.name}"></option>
+                        </select></div>
+                    <div class="col-md-4"><label class="form-label">Parameter</label>
+                        <div id="paramBox" class="border rounded p-2" style="max-height:120px;overflow:auto">
+                            <span class="text-muted small">Pilih substance dulu…</span>
+                        </div></div>
+                    <div class="col-12"><button class="btn btn-primary"><i class="bi bi-plus-lg"></i> Simpan Jadwal</button></div>
+                </form>
+            </div></div>
+
+            <div class="card"><div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light"><tr><th>Hari</th><th>Shift</th><th>Substance</th><th>Parameter</th><th>Aksi</th></tr></thead>
+                    <tbody>
+                    <tr th:each="rs : ${items}">
+                        <td th:text="${rs.dayOfWeek}"></td>
+                        <td th:text="${rs.shift.label}"></td>
+                        <td th:text="${rs.substance.detailArea.area.name} + ' / ' + ${rs.substance.detailArea.name} + ' / ' + ${rs.substance.name}"></td>
+                        <td><span class="badge bg-secondary me-1" th:each="p : ${rs.parameters}" th:text="${p.name}"></span></td>
+                        <td>
+                            <form th:action="@{/admin/cms/schedules/{id}/delete(id=${rs.id})}" method="post" onsubmit="return confirm('Hapus jadwal?')">
+                                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(items)}"><td colspan="5" class="text-center text-muted">Belum ada jadwal.</td></tr>
+                    </tbody>
+                </table>
+            </div></div>
+        </div>
+    </main>
+</div>
+<script th:inline="none">
+function loadParams() {
+    var sel = document.getElementById('substanceSel').value;
+    var box = document.getElementById('paramBox');
+    if (!sel) { box.innerHTML = '<span class="text-muted small">Pilih substance dulu…</span>'; return; }
+    fetch('/admin/cms/schedules/params?substanceId=' + sel)
+        .then(function(r){return r.json();})
+        .then(function(list){
+            if (!list.length) { box.innerHTML = '<span class="text-muted small">Substance ini belum punya parameter.</span>'; return; }
+            box.innerHTML = list.map(function(p){
+                return '<div class="form-check"><input class="form-check-input" type="checkbox" name="paramIds" value="'+p.id+'" id="p'+p.id+'" checked>'
+                     + '<label class="form-check-label" for="p'+p.id+'">'+p.name+(p.unit?' ('+p.unit+')':'')+'</label></div>';
+            }).join('');
+        });
+}
+</script>
+</body>
+</html>

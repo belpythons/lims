@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Notifikasi — Quality Management System')}"></head>
+<body class="blims">
+<style th:replace="~{blims/qms-layout :: styles}"></style>
+<div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <span class="material-icons">home</span><span>Quality Management System</span>
+        <span class="material-icons">chevron_right</span><span>Notifikasi</span>
+    </div>
+
+    <div class="qms-card" style="margin-bottom:12px">
+        <h3>Notifikasi</h3>
+        <p class="sub" th:if="${total > 0}">
+            <span th:text="${total}">0</span> hal perlu perhatian,
+            <span th:text="${overdue}">0</span> di antaranya sudah lewat jatuh tempo.
+            Semuanya dihitung dari tanggal yang tersimpan pada masing-masing halaman QMS.
+        </p>
+        <p class="sub" th:if="${total == 0}">
+            Tidak ada yang perlu ditindaklanjuti saat ini.
+        </p>
+    </div>
+
+    <div class="qms-empty" th:if="${total == 0}" style="background:#fff;border:1px solid #e4e9e8;border-radius:10px">
+        <span class="material-icons">notifications_none</span>
+        <b>Tidak ada notifikasi</b>
+        <p>Peringatan muncul otomatis saat ada dokumen kedaluwarsa, audit atau training akan datang,
+            temuan dan CAPA lewat jatuh tempo, otorisasi atau kompetensi perlu ditinjau,
+            vendor belum dievaluasi tahun ini, atau uji profisiensi akan berlangsung.</p>
+    </div>
+
+    <div class="qms-grid" th:unless="${total == 0}">
+        <div class="qms-card" th:each="g : ${groups}">
+            <h3 th:text="${g.key}">Kelompok</h3>
+            <p class="sub"><span th:text="${#lists.size(g.value)}">0</span> item</p>
+            <div class="qms-list">
+                <a class="qms-li" th:each="r : ${g.value}" th:href="@{${r.href}}">
+                    <span class="material-icons" style="font-size:18px;color:#9aa8a4;margin-top:2px"
+                          th:text="${r.icon}">info</span>
+                    <span class="qms-litxt">
+                        <b th:text="${r.title}">-</b>
+                        <small th:text="${r.meta}"></small>
+                    </span>
+                    <span class="qms-liright">
+                        <span class="qms-badge" th:classappend="${r.tone}" th:text="${r.badge}">-</span>
+                        <span class="qms-lidate" th:text="${r.date}"></span>
+                    </span>
+                </a>
+            </div>
+        </div>
+    </div>
+</main>
+<script th:replace="~{blims/qms-layout :: scripts}"></script>
+</body>
+</html>

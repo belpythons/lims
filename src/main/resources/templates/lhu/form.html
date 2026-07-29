@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+    <div class="app-container">
+        <nav th:replace="~{layout :: sidebar}"></nav>
+        <main class="main-content">
+            <header th:replace="~{layout :: topbar}"></header>
+            <div class="page-content p-3 p-lg-4">
+                <div th:replace="~{layout :: flash-messages}"></div>
+                <h4 class="mb-3" th:text="${form.id == null ? 'Buat LHU Baru' : 'Edit LHU: ' + form.formNumber}">Form LHU</h4>
+
+                <div class="card">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0"><i class="bi bi-file-earmark-text"></i> Laporan Hasil Uji (ISO 17025:2017)</h6>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{${form.id == null ? '/lhu/create' : '/lhu/' + form.id + '/edit'}}" method="post" th:object="${form}">
+                            <h6 class="mb-3 text-primary">Informasi Sampel</h6>
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <label class="form-label">Kode Sampel *</label>
+                                    <input type="text" class="form-control" th:field="*{sampleCode}" required>
+                                </div>
+                                <div class="col-md-5">
+                                    <label class="form-label">Nama Sampel *</label>
+                                    <input type="text" class="form-control" th:field="*{sampleName}" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Tipe Sampel</label>
+                                    <input type="text" class="form-control" th:field="*{sampleType}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Sumber Sampel</label>
+                                    <input type="text" class="form-control" th:field="*{sampleSource}">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Titik Sampling</label>
+                                    <input type="text" class="form-control" th:field="*{samplingPoint}">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Di-sampling Oleh</label>
+                                    <input type="text" class="form-control" th:field="*{sampledBy}">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Tanggal Sampling</label>
+                                    <input type="date" class="form-control" th:field="*{samplingDate}">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Tanggal Diterima</label>
+                                    <input type="date" class="form-control" th:field="*{receivedDate}">
+                                </div>
+                            </div>
+
+                            <h6 class="mb-3 mt-4 text-primary">Informasi Pengujian</h6>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Metode Uji</label>
+                                    <input type="text" class="form-control" th:field="*{testMethod}" placeholder="SNI, ASTM, ISO, dll.">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Standar Uji</label>
+                                    <input type="text" class="form-control" th:field="*{testStandard}" placeholder="SNI XXXX:20XX, dll.">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Peralatan Digunakan</label>
+                                    <input type="text" class="form-control" th:field="*{equipmentUsed}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Kondisi Lingkungan</label>
+                                    <input type="text" class="form-control" th:field="*{environmentalCondition}" placeholder="Suhu, kelembaban...">
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Tgl Mulai Analisis</label>
+                                    <input type="date" class="form-control" th:field="*{analysisStartDate}">
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Tgl Selesai Analisis</label>
+                                    <input type="date" class="form-control" th:field="*{analysisEndDate}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Analis</label>
+                                    <select class="form-select" name="analystId">
+                                        <option value="">-- Pilih --</option>
+                                        <option th:each="a : ${analysts}" th:value="${a.id}"
+                                                th:text="${a.fullName}"
+                                                th:selected="${form.analyst != null && form.analyst.id == a.id}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Kesimpulan</label>
+                                    <textarea class="form-control" th:field="*{conclusion}" rows="2"></textarea>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Catatan</label>
+                                    <textarea class="form-control" th:field="*{notes}" rows="2"></textarea>
+                                </div>
+                            </div>
+
+                            <div class="mt-4">
+                                <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Simpan Form LHU</button>
+                                <a th:href="@{/lhu}" class="btn btn-secondary">Batal</a>
+                                <small class="text-muted ms-3">Form akan disimpan sebagai DRAFT. Parameter uji dapat diisi setelahnya.</small>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
