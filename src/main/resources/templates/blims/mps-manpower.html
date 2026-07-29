@@ -3,10 +3,8 @@
 <head th:replace="~{blims/layout :: head('Manpower - Manpower & Schedule')}"></head>
 <body class="blims">
 <style th:replace="~{blims/mps-layout :: styles}"></style>
-<div class="xl-app">
-    <nav th:replace="~{blims/mps-layout :: sidebar('mps-manpower')}"></nav>
-    <main class="xl-main">
-        <div th:replace="~{blims/mps-layout :: topbar}"></div>
+<div th:replace="~{blims/mps-layout :: shell('mps-manpower')}"></div>
+<main class="mps-main">
         <div class="xl-title">Manpower</div>
 
         <div class="mps-page">
@@ -199,8 +197,7 @@
                     ditambahkan satu per satu lewat form.</span>
             </div>
         </div>
-    </main>
-</div>
+</main>
 
 <!-- ====== MODAL: TAMBAH / UBAH PERSONEL ====== -->
 <div class="mps-modalbg" id="pnBg" th:if="${canWrite}" onclick="mpsClose('pnBg', event)">

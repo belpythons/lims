@@ -62,8 +62,9 @@ public class BlimsQmsController {
         Cat b = new Cat("qa", "Quality Assurance");
         b.items.add(new String[]{"internal-audit", "Internal Audit", "3"});
         b.items.add(new String[]{"external-audit", "External Audit", "3"});
-        b.items.add(new String[]{"customer-feedback", "Customer Related / Feedback", "3"});
-        b.items.add(new String[]{"customer-survey", "Survey Kepuasan Pelanggan", "3"});
+        /* Survey Kepuasan Pelanggan menyatu di halaman Customer Related
+           (kartu Form & Laporan) — bukan submenu terpisah lagi. */
+        b.items.add(new String[]{"customer-feedback", "Customer Related", "3"});
 
         Cat c = new Cat("personnel", "Personnel & Competency");
         c.items.add(new String[]{"biodata", "Biodata Personil Laboratorium", "4"});

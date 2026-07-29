@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{blims/layout :: head('Customer Feedback - QMS')}"></head>
+<head th:replace="~{blims/layout :: head('Customer Related - QMS')}"></head>
 <body class="blims">
 <style th:replace="~{blims/qms-layout :: styles}"></style>
 <style>
@@ -15,6 +15,24 @@
     .j-pujian  { background:#e4f1ea; color:#1a7f4b; }
     .j-survei  { background:#fdeecd; color:#8a6414; }
     .fb-stars { color:#e0a516; letter-spacing:1px; }
+    /* --- bagian Survey Kepuasan Pelanggan (Form & Laporan) --- */
+    .cr-two { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    @media (max-width:900px){ .cr-two { grid-template-columns:1fr; } }
+    .cr-box { border:1px solid #e2e9e7; border-radius:12px; padding:13px 15px; background:#fbfdfc;
+        display:flex; flex-direction:column; gap:9px; }
+    .cr-box h4 { margin:0; display:flex; align-items:center; gap:7px; font-size:.92rem; color:#0a3d62; }
+    .cr-box h4 .material-icons { font-size:19px; color:#0e9384; }
+    .cr-hint { margin:0; font-size:.78rem; color:#6c7a76; line-height:1.55; }
+    .cr-row { display:flex; align-items:center; gap:8px; font-size:.82rem; flex-wrap:wrap;
+        border:1px dashed #dfe4e3; border-radius:9px; padding:8px 10px; background:#fff; }
+    .cr-row .material-icons { font-size:17px; color:#9aa8a4; }
+    .cr-row a { color:#0b7a6d; word-break:break-all; }
+    .cr-row small { color:#9aa8a4; }
+    .cr-inline { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .cr-inline .xl-field { flex:1; min-width:180px; }
+    .cr-create { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .cr-create .xl-field { min-width:280px; }
+    .cr-create .cr-year { min-width:0; width:110px; }
 </style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
 
@@ -23,7 +41,7 @@
         <a th:href="@{/blims/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
         <a th:href="@{/blims/qms/c/qa}">Quality Assurance</a>
-        <span class="material-icons">chevron_right</span><span>Customer Related / Feedback</span>
+        <span class="material-icons">chevron_right</span><span>Customer Related</span>
     </div>
 
     <div class="qms-flash ok" th:if="${msg}" role="status">
@@ -40,10 +58,109 @@
         <div class="fb-card ok"><b th:text="${kAvg == null} ? '-' : ${kAvg} + ' / 5'">-</b><span>Rata-rata Kepuasan</span></div>
     </div>
 
+    <!-- ===== Survey Kepuasan Pelanggan — dua isi: Form & Laporan ===== -->
+    <div class="qms-card" style="margin-bottom:14px">
+        <div class="qms-listhead">
+            <div>
+                <h3>Survey Kepuasan Pelanggan</h3>
+                <p class="sub" th:if="${sv != null}">
+                    <span th:text="${sv.code}">-</span> &middot; <span th:text="${sv.name}">-</span>
+                    <span th:text="'(' + ${sv.c1} + ')'">-</span> &middot;
+                    <span th:text="${sv.status}">-</span>
+                </p>
+                <p class="sub" th:if="${sv == null}">Belum ada survei — buat dulu di bawah ini.</p>
+            </div>
+            <div class="qms-listact">
+                <form th:if="${svList != null and #lists.size(svList) > 1}" method="get"
+                      th:action="@{/blims/qms/p/customer-feedback}">
+                    <select name="survey" class="xl-field" onchange="this.form.submit()"
+                            aria-label="Pilih survei">
+                        <option th:each="s : ${svList}" th:value="${s.id}"
+                                th:text="${s.code} + ' — ' + ${s.name}"
+                                th:selected="${sv != null and s.id == sv.id}"></option>
+                    </select>
+                </form>
+                <a class="qms-btn" th:if="${sv != null}" th:href="@{'/blims/qms/survey/' + ${sv.id}}">
+                    <span class="material-icons">insights</span> Detail &amp; Visualisasi</a>
+            </div>
+        </div>
+
+        <form th:if="${sv == null and canWrite}" th:action="@{/blims/qms/survey/create}" method="post"
+              class="cr-create">
+            <input type="hidden" name="back" value="cr">
+            <input class="xl-field" type="text" name="title" required
+                   placeholder="Judul survei — mis. Survei Kepuasan Pelanggan 2026">
+            <input class="xl-field cr-year" type="number" name="year" th:value="${svNextYear}">
+            <button class="qms-btn primary" type="submit">
+                <span class="material-icons">add</span> Buat Survei</button>
+        </form>
+
+        <div class="cr-two" th:if="${sv != null}">
+            <!-- ---------- FORM ---------- -->
+            <div class="cr-box">
+                <h4><span class="material-icons">assignment</span> Form</h4>
+                <p class="cr-hint">Link Google Form yang dibagikan ke pelanggan, plus
+                    spreadsheet respons hasil ekspor GForm.</p>
+                <div class="cr-row" th:if="${!#strings.isEmpty(sv.c3)}">
+                    <span class="material-icons">link</span>
+                    <a th:href="${sv.c3}" target="_blank" rel="noopener" th:text="${sv.c3}">link</a>
+                </div>
+                <form th:if="${canWrite}" th:action="@{'/blims/qms/survey/' + ${sv.id} + '/form-link'}"
+                      method="post" class="cr-inline">
+                    <input type="hidden" name="back" value="cr">
+                    <input class="xl-field" type="url" name="link" th:value="${sv.c3}"
+                           placeholder="https://forms.gle/... (link Google Form)">
+                    <button class="qms-btn" type="submit">Simpan Link</button>
+                </form>
+                <div class="cr-row" th:if="${svSheet != null}">
+                    <span class="material-icons">table_chart</span>
+                    <span><b th:text="${svSheet.name}">-</b> &middot;
+                        <span th:text="${svSheet.c5}">0</span> baris respons
+                        <small th:text="'— ' + ${svSheet.c4} + ' oleh ' + ${svSheet.c3}"></small></span>
+                    <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${svSheet.id}(download=true)}">Download</a>
+                </div>
+                <div class="cr-row" th:if="${svSheet == null}">
+                    <span class="material-icons">info</span><span>Belum ada spreadsheet respons.</span>
+                </div>
+                <form th:if="${canWrite}" th:action="@{'/blims/qms/survey/' + ${sv.id} + '/sheet'}"
+                      method="post" enctype="multipart/form-data" class="cr-inline">
+                    <input type="hidden" name="back" value="cr">
+                    <input class="xl-field" type="file" name="file" accept=".xlsx,.xls,.csv" required>
+                    <button class="qms-btn" type="submit">
+                        <span class="material-icons">upload</span> Unggah Spreadsheet</button>
+                </form>
+            </div>
+            <!-- ---------- LAPORAN ---------- -->
+            <div class="cr-box">
+                <h4><span class="material-icons">description</span> Laporan</h4>
+                <p class="cr-hint">Laporan hasil survei kepuasan pelanggan (PDF/DOCX/XLSX).
+                    Versi lama tetap tersimpan saat unggah versi baru.</p>
+                <div class="cr-row" th:if="${svReport != null}">
+                    <span class="material-icons">picture_as_pdf</span>
+                    <span><b th:text="${svReport.name}">-</b>
+                        <small th:text="'— ' + ${svReport.c4} + ' oleh ' + ${svReport.c3}"></small></span>
+                    <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${svReport.id}}"
+                       target="_blank">Preview</a>
+                    <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${svReport.id}(download=true)}">Download</a>
+                </div>
+                <div class="cr-row" th:if="${svReport == null}">
+                    <span class="material-icons">info</span><span>Belum ada laporan diunggah.</span>
+                </div>
+                <form th:if="${canWrite}" th:action="@{'/blims/qms/survey/' + ${sv.id} + '/report'}"
+                      method="post" enctype="multipart/form-data" class="cr-inline">
+                    <input type="hidden" name="back" value="cr">
+                    <input class="xl-field" type="file" name="file" accept=".pdf,.docx,.xlsx" required>
+                    <button class="qms-btn" type="submit">
+                        <span class="material-icons">upload</span> Unggah Laporan</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <div class="qms-card">
         <div class="qms-listhead">
             <div>
-                <h3>Customer Related / Feedback</h3>
+                <h3>Feedback Pelanggan</h3>
                 <p class="sub" th:text="${kTotal} + ' catatan feedback'">-</p>
             </div>
             <div class="qms-listact" th:if="${canWrite}">

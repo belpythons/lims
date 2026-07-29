@@ -267,7 +267,9 @@ public class BlimsQmsDocController {
                 || "QMS_JDVER".equals(v.getModule())
                 || "QMS_FORMVER".equals(v.getModule())
                 || "QMS_TEMPLATEVER".equals(v.getModule())
-                || "QMS_RECFILE".equals(v.getModule())))
+                || "QMS_RECFILE".equals(v.getModule())
+                || "QMS_METODEFILE".equals(v.getModule())
+                || "QMS_METODEREG".equals(v.getModule())))
             return ResponseEntity.notFound().build();
 
         Path p = Paths.get(DIR).resolve(nz(v.getC1())).normalize();

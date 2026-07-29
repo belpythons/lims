@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Metode Uji - QMS')}"></head>
+<body class="blims">
+<style th:replace="~{blims/qms-layout :: styles}"></style>
+<style>
+    .mu-up { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+    .mu-up .xl-field { flex:1; min-width:180px; }
+</style>
+<div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/blims/qms/p/metode-uji}">Metode Uji</a>
+        <span class="material-icons">chevron_right</span>
+        <span th:text="${jenis} + ' — ' + ${jenisNama}">TKO</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <div class="qms-card">
+        <h3 th:text="${jenis} + ' · ' + ${jenisNama}">TKO</h3>
+        <p class="sub">Berkas TKO diunggah langsung di sini (tanpa folder laboratorium).</p>
+
+        <form class="mu-up" th:if="${canWrite}" th:action="@{/blims/qms/metode/tko/upload}"
+              method="post" enctype="multipart/form-data">
+            <input class="xl-field" type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx" required>
+            <input class="xl-field" type="text" name="ket" placeholder="Keterangan (opsional)">
+            <button class="qms-btn primary" type="submit">
+                <span class="material-icons">upload</span> Unggah Berkas</button>
+        </form>
+
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(files)}">
+            <table class="xl-table">
+                <thead><tr>
+                    <th>Nama Berkas</th><th>Keterangan</th>
+                    <th style="width:130px">Diunggah Oleh</th>
+                    <th style="width:130px">Waktu</th>
+                    <th style="width:210px">Aksi</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="f : ${files}">
+                    <td th:text="${f.name}">-</td>
+                    <td th:text="${f.description} ?: '-'">-</td>
+                    <td th:text="${f.c3}">-</td>
+                    <td th:text="${f.c4}">-</td>
+                    <td>
+                        <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${f.id}}" target="_blank">Preview</a>
+                        <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${f.id}(download=true)}">Download</a>
+                        <form style="display:inline" th:if="${canWrite}"
+                              th:action="@{'/blims/qms/metode/file/' + ${f.id} + '/delete'}" method="post"
+                              onsubmit="return confirm('Hapus berkas ini?')">
+                            <button class="qms-act" type="submit" style="color:#c02626">Hapus</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="qms-empty" th:if="${#lists.isEmpty(files)}">
+            <span class="material-icons">upload_file</span>
+            <b>Belum ada berkas TKO</b>
+            <p>Unggah dokumen Tata Kerja Organisasi lewat formulir di atas.</p>
+        </div>
+    </div>
+</main>
+<script th:replace="~{blims/qms-layout :: scripts}"></script>
+</body>
+</html>

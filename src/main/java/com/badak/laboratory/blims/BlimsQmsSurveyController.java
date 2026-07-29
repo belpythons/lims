@@ -100,56 +100,20 @@ public class BlimsQmsSurveyController {
         return best;
     }
 
-    /* ---------------- daftar (kartu per tahun) ---------------- */
+    /* ---------------- daftar lama -> kini bagian "Customer Related" ----------------
+       Survey Kepuasan Pelanggan tidak lagi punya halaman daftar sendiri: kartu
+       Form & Laporan-nya tampil di halaman Customer Related (customer-feedback).
+       Rute lama dipertahankan sebagai redirect supaya tautan/bookmark tetap jalan. */
     @GetMapping({"/blims/qms/p/customer-survey"})
-    public String list(@RequestParam(required = false) String year,
-                       @RequestParam(required = false) String status,
-                       Model model, Authentication auth) {
-        shell(model, auth);
-        LinkedHashSet<String> years = new LinkedHashSet<>();
-        List<Map<String, Object>> rows = new ArrayList<>();
-        int totSurvey = 0, totActive = 0;
+    public String list(@RequestParam(required = false) Long survey) {
+        return "redirect:/blims/qms/p/customer-feedback" + (survey == null ? "" : "?survey=" + survey);
+    }
 
-        for (BlimsMasterItem d : surveys()) {
-            if (!nz(d.getC1()).isEmpty()) years.add(nz(d.getC1()));
-            totSurvey++;
-            if (!"Selesai".equalsIgnoreCase(nz(d.getStatus()))) totActive++;
-
-            if (year != null && !year.isEmpty() && !year.equals(nz(d.getC1()))) continue;
-            if (status != null && !status.isEmpty() && !status.equalsIgnoreCase(nz(d.getStatus()))) continue;
-
-            BlimsMasterItem sheetRow = currentFile(d.getId(), "QMS_SURVEYSHEET");
-
-            Map<String, Object> m = new LinkedHashMap<>();
-            m.put("id", d.getId());
-            m.put("code", blank(d.getCode()));
-            m.put("title", blank(d.getName()));
-            m.put("year", blank(d.getC1()));
-            m.put("period", blank(d.getC2()));
-            m.put("status", blank(d.getStatus()));
-            m.put("hasForm", !nz(d.getC3()).isEmpty());
-            m.put("hasSheet", sheetRow != null);
-            m.put("hasReport", currentFile(d.getId(), "QMS_SURVEYREPORT") != null);
-            m.put("responses", sheetRow == null ? 0 : parseInt(sheetRow.getC5()));
-            rows.add(m);
-        }
-
-        LinkedHashMap<String, List<Map<String, Object>>> groups = new LinkedHashMap<>();
-        for (Map<String, Object> m : rows) {
-            String y = (String) m.get("year");
-            groups.computeIfAbsent(y.isEmpty() ? "-" : y, k -> new ArrayList<>()).add(m);
-        }
-
-        model.addAttribute("rows", rows);
-        model.addAttribute("groups", groups);
-        model.addAttribute("years", years);
-        model.addAttribute("fYear", year == null ? "" : year);
-        model.addAttribute("fStatus", status == null ? "" : status);
-        model.addAttribute("statuses", STATUS);
-        model.addAttribute("nextYear", LocalDate.now().getYear());
-        model.addAttribute("kTotal", totSurvey);
-        model.addAttribute("kActive", totActive);
-        return "blims/qms-survey";
+    /* Redirect balik: form di halaman Customer Related mengirim back=cr. */
+    private static String backTo(String back, Long id) {
+        return "cr".equals(nz(back))
+                ? "redirect:/blims/qms/p/customer-feedback?survey=" + id
+                : "redirect:/blims/qms/survey/" + id;
     }
 
     /* ---------------- buat survei ---------------- */
@@ -159,9 +123,10 @@ public class BlimsQmsSurveyController {
                          @RequestParam(required = false) String year,
                          @RequestParam(required = false) String period,
                          @RequestParam(required = false) String notes,
+                         @RequestParam(required = false) String back,
                          Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/p/customer-survey"; }
-        if (nz(title).isEmpty()) { ra.addFlashAttribute("err", "Judul survei wajib diisi."); return "redirect:/blims/qms/p/customer-survey"; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/p/customer-feedback"; }
+        if (nz(title).isEmpty()) { ra.addFlashAttribute("err", "Judul survei wajib diisi."); return "redirect:/blims/qms/p/customer-feedback"; }
         int y = LocalDate.now().getYear();
         try { if (!nz(year).isEmpty()) y = Integer.parseInt(year.trim()); } catch (Exception ignored) { }
 
@@ -179,7 +144,7 @@ public class BlimsQmsSurveyController {
                 .build();
         this.svc.save(it);
         ra.addFlashAttribute("msg", "Survei \"" + it.getName() + "\" dibuat.");
-        return "redirect:/blims/qms/survey/" + it.getId();
+        return backTo(back, it.getId());
     }
 
     /* ---------------- detail ---------------- */
@@ -236,50 +201,53 @@ public class BlimsQmsSurveyController {
     /* ---------------- status ---------------- */
     @PostMapping({"/blims/qms/survey/{id}/status"})
     public String status(@PathVariable Long id, @RequestParam String status,
+                         @RequestParam(required = false) String back,
                          Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/survey/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backTo(back, id); }
         BlimsMasterItem d = this.svc.master(id);
         if (d == null || !"QMS_SURVEY".equals(d.getModule())) return "redirect:/blims/qms/p/customer-survey";
         d.setStatus(nz(status));
         this.svc.save(d);
         log(id, "Status", p, "Status diubah menjadi " + status);
         ra.addFlashAttribute("msg", "Status diperbarui.");
-        return "redirect:/blims/qms/survey/" + id;
+        return backTo(back, id);
     }
 
     /* ---------------- link Google Form (kartu Form) ---------------- */
     @PostMapping({"/blims/qms/survey/{id}/form-link"})
     public String saveFormLink(@PathVariable Long id, @RequestParam(required = false) String link,
+                               @RequestParam(required = false) String back,
                                Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/survey/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backTo(back, id); }
         BlimsMasterItem d = this.svc.master(id);
         if (d == null || !"QMS_SURVEY".equals(d.getModule())) return "redirect:/blims/qms/p/customer-survey";
         String l = nz(link);
         if (!l.isEmpty() && !(l.startsWith("http://") || l.startsWith("https://"))) {
             ra.addFlashAttribute("err", "Link harus diawali http:// atau https://");
-            return "redirect:/blims/qms/survey/" + id;
+            return backTo(back, id);
         }
         d.setC3(l);
         this.svc.save(d);
         log(id, "Form", p, l.isEmpty() ? "Link Google Form dihapus" : "Link Google Form disimpan");
         ra.addFlashAttribute("msg", "Link Google Form disimpan.");
-        return "redirect:/blims/qms/survey/" + id;
+        return backTo(back, id);
     }
 
     /* ---------------- unggah spreadsheet respons (kartu Form) ---------------- */
     @PostMapping({"/blims/qms/survey/{id}/sheet"})
     public String uploadSheet(@PathVariable Long id, @RequestParam("file") MultipartFile file,
+                              @RequestParam(required = false) String back,
                               Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/survey/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backTo(back, id); }
         BlimsMasterItem d = this.svc.master(id);
         if (d == null || !"QMS_SURVEY".equals(d.getModule())) return "redirect:/blims/qms/p/customer-survey";
-        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return "redirect:/blims/qms/survey/" + id; }
-        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return "redirect:/blims/qms/survey/" + id; }
+        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return backTo(back, id); }
+        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return backTo(back, id); }
         String orig = file.getOriginalFilename();
         String fn = orig == null ? "" : orig.toLowerCase(Locale.ROOT);
         if (!(fn.endsWith(".xlsx") || fn.endsWith(".xls") || fn.endsWith(".csv"))) {
             ra.addFlashAttribute("err", "Format tidak didukung. Gunakan Excel (.xlsx/.xls) atau CSV.");
-            return "redirect:/blims/qms/survey/" + id;
+            return backTo(back, id);
         }
 
         String stored;
@@ -291,7 +259,7 @@ public class BlimsQmsSurveyController {
             file.transferTo(new File(DIR + stored));
         } catch (IOException e) {
             ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage());
-            return "redirect:/blims/qms/survey/" + id;
+            return backTo(back, id);
         }
 
         int rowCount;
@@ -301,7 +269,7 @@ public class BlimsQmsSurveyController {
         } catch (Exception e) {
             new File(DIR + stored).delete();
             ra.addFlashAttribute("err", "Berkas tidak dapat dibaca: " + e.getMessage());
-            return "redirect:/blims/qms/survey/" + id;
+            return backTo(back, id);
         }
 
         for (BlimsMasterItem f : this.svc.children("QMS_SURVEYSHEET", id)) {
@@ -316,24 +284,25 @@ public class BlimsQmsSurveyController {
                 .c6("Y").status("Active").build());
         log(id, "Sheet", p, "Spreadsheet respons diunggah (" + rowCount + " baris)");
         ra.addFlashAttribute("msg", "Spreadsheet diunggah: " + rowCount + " baris data. Versi sebelumnya tetap tersimpan.");
-        return "redirect:/blims/qms/survey/" + id;
+        return backTo(back, id);
     }
 
     /* ---------------- unggah laporan hasil survei (kartu Laporan) ---------------- */
     @PostMapping({"/blims/qms/survey/{id}/report"})
     public String uploadReport(@PathVariable Long id, @RequestParam(required = false) String notes,
                                @RequestParam("file") MultipartFile file,
+                               @RequestParam(required = false) String back,
                                Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/survey/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backTo(back, id); }
         BlimsMasterItem d = this.svc.master(id);
         if (d == null || !"QMS_SURVEY".equals(d.getModule())) return "redirect:/blims/qms/p/customer-survey";
-        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return "redirect:/blims/qms/survey/" + id; }
-        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return "redirect:/blims/qms/survey/" + id; }
+        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return backTo(back, id); }
+        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return backTo(back, id); }
         String orig = file.getOriginalFilename();
         String fn = orig == null ? "" : orig.toLowerCase(Locale.ROOT);
         if (!(fn.endsWith(".pdf") || fn.endsWith(".docx") || fn.endsWith(".xlsx"))) {
             ra.addFlashAttribute("err", "Tipe berkas tidak didukung. Gunakan PDF, DOCX, atau XLSX.");
-            return "redirect:/blims/qms/survey/" + id;
+            return backTo(back, id);
         }
         String stored;
         try {
@@ -344,7 +313,7 @@ public class BlimsQmsSurveyController {
             file.transferTo(new File(DIR + stored));
         } catch (IOException e) {
             ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage());
-            return "redirect:/blims/qms/survey/" + id;
+            return backTo(back, id);
         }
         for (BlimsMasterItem f : this.svc.children("QMS_SURVEYREPORT", id)) {
             if ("Y".equalsIgnoreCase(nz(f.getC6()))) { f.setC6("N"); f.setStatus("Superseded"); this.svc.save(f); }
@@ -358,7 +327,7 @@ public class BlimsQmsSurveyController {
                 .c6("Y").description(nz(notes)).status("Active").build());
         log(id, "Report", p, "Laporan survei diunggah");
         ra.addFlashAttribute("msg", "Laporan diunggah. Versi sebelumnya tetap tersimpan.");
-        return "redirect:/blims/qms/survey/" + id;
+        return backTo(back, id);
     }
 
     private void log(Long id, String action, Principal p, String desc) {

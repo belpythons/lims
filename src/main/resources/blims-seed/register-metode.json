@@ -1,0 +1,1438 @@
+{
+ "TKI|Gas Laboratory": [
+  {
+   "no": 1,
+   "docno": "C4.1.1-001/BP32/2024-S9",
+   "judul": "TATA CARA MENGIKUTI UJI PROFISIENSI",
+   "rev": "0",
+   "tanggal": "03/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 2,
+   "docno": "C4.1.1-002/BP32/2024-S9",
+   "judul": "PENETAPAN ASTM COLOR DARI PRODUK PETROLEUM",
+   "rev": "0",
+   "tanggal": "25/03/2024",
+   "ket": ""
+  },
+  {
+   "no": 3,
+   "docno": "C4.1.1-003/BP32/2024-S9",
+   "judul": "PENETAPAN TITIK NYALA DAN TITIK API DENGAN CLEVELAND OPEN CUP",
+   "rev": "0",
+   "tanggal": "03/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 4,
+   "docno": "C4.1.1-004/BP32/2024-S9",
+   "judul": "PENGAMBILAN SAMPEL SELAMA PENGOPERASIAN PENGAPALAN DAN PEMBONGKARAN LNG",
+   "rev": "0",
+   "tanggal": "03/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 5,
+   "docno": "C4.1.1-006/BP32/2024-S9",
+   "judul": "PENGUJIAN KOROSI LEMPENG TEMBAGA OLEH SAMPEL LPG",
+   "rev": "0",
+   "tanggal": "03/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 6,
+   "docno": "C4.1.1-007/BP32/2024-S9",
+   "judul": "PENETAPAN DENSITAS LNG (LIQUIFIED NATURAL GAS)",
+   "rev": "0",
+   "tanggal": "14/08/2025",
+   "ket": ""
+  },
+  {
+   "no": 7,
+   "docno": "C4.1.1-008/BP32/2024-S9",
+   "judul": "PERHITUNGAN BESARAN BEBERAPA SIFAT FISIK LPG BERDASARKAN ANALISIS KOMPOSISI",
+   "rev": "0",
+   "tanggal": "15/08/2025",
+   "ket": ""
+  },
+  {
+   "no": 8,
+   "docno": "C4.1.1-009/BP32/2024-S9",
+   "judul": "PENETAPAN KOMPOSISI GAS ALAM DAN CAMPURAN GAS SERUPA DENGAN KROMATOGRAFI GAS",
+   "rev": "0",
+   "tanggal": "06/11/2024",
+   "ket": ""
+  },
+  {
+   "no": 9,
+   "docno": "C4.1.1-010/BP32/2024-S9",
+   "judul": "PENETAPAN VISKOSITAS KINEMATIK",
+   "rev": "0",
+   "tanggal": "06/11/2024",
+   "ket": ""
+  },
+  {
+   "no": 10,
+   "docno": "C4.1.1-011/BP32/2024-S9",
+   "judul": "PENGAMBILAN SAMPEL LPG",
+   "rev": "0",
+   "tanggal": "06/11/2024",
+   "ket": ""
+  },
+  {
+   "no": 11,
+   "docno": "C4.1.1-012/BP32/2024-S9",
+   "judul": "PENETAPAN TITIK NYALA DENGAN PENSKY-MARTENS CLOSED TESTER",
+   "rev": "0",
+   "tanggal": "06/11/2024",
+   "ket": ""
+  },
+  {
+   "no": 12,
+   "docno": "C4.1.1-013/BP32/2024-S9",
+   "judul": "PENETAPAN VAPOR PRESSURE DALAM MINYAK BUMI DENGAN METODE REID PENETAPAN KOMPOSISI LIQUIFIED PETROLEUM GAS (LPG)",
+   "rev": "0",
+   "tanggal": "06/11/2024",
+   "ket": ""
+  },
+  {
+   "no": 13,
+   "docno": "C4.1.1-014/BP32/2024-S9",
+   "judul": "PROPANA DAN BUTANA DENGAN METODA KROMATOGRAFI",
+   "rev": "0",
+   "tanggal": "06/11/2024",
+   "ket": ""
+  },
+  {
+   "no": 14,
+   "docno": "C4.1.1-015/BP32/2024-S9",
+   "judul": "PENETAPAN KADAR AIR DALAM PRODUK MINYAK BUMI GAS DENGAN TITRASI KARL FISCHER",
+   "rev": "0",
+   "tanggal": "28/11/2024",
+   "ket": ""
+  },
+  {
+   "no": 15,
+   "docno": "C4.1.1-016/BP32/2024-S9",
+   "judul": "PENETAPAN BESARAN KONSENTRASI HIDROKARBON DI DALAM NITROGEN (GAS/LIQUID PLANT-39)",
+   "rev": "0",
+   "tanggal": "28/11/2024",
+   "ket": ""
+  },
+  {
+   "no": 16,
+   "docno": "C4.1.1-017/BP32/2024-S9",
+   "judul": "PENETAPAN TINGKAT KEKERINGAN PROPANA (VALVE FREEZE METHOD)",
+   "rev": "0",
+   "tanggal": "28/11/2024",
+   "ket": ""
+  },
+  {
+   "no": 17,
+   "docno": "C4.1.1-018/BP32/2024-S9",
+   "judul": "PENETAPAN TEKANAN UAP DAN RELATIVE DENSITY LPG SECARA PERHITUNGAN KOMPOSISI",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 18,
+   "docno": "C4.1.1-019/BP32/2024-S9",
+   "judul": "PETUNJUK PENANGANAN GAS STANDAR KEDALUWARSA",
+   "rev": "0",
+   "tanggal": "28/11/2024",
+   "ket": ""
+  },
+  {
+   "no": 19,
+   "docno": "C4.1.1-020/BP32/2025-S9",
+   "judul": "PENGAMBILAN SAMPEL GAS ALAM (NATURAL GAS SAMPLING)",
+   "rev": "0",
+   "tanggal": "28/09/2025",
+   "ket": ""
+  },
+  {
+   "no": 20,
+   "docno": "C4.1.1-021/BP32/2025-S9",
+   "judul": "ALL TERMINAL CORRELATION TEST",
+   "rev": "0",
+   "tanggal": "17/01/2025",
+   "ket": ""
+  },
+  {
+   "no": 21,
+   "docno": "C4.1.1-022/BP32/2025-S9",
+   "judul": "UJI BANDING ANTAR ANALIS GAS LAB",
+   "rev": "0",
+   "tanggal": "17/01/2025",
+   "ket": ""
+  },
+  {
+   "no": 22,
+   "docno": "C4.1.1-023/BP32/2025-S9",
+   "judul": "MENGGUNAKAN GAS MURNI SERTA LINEARITAS DAN PENETAPAN FAKTOR RESPON DARI DETEKTOR DENGAN KOMPOSISI GAS STANDAR REFERENSI (STANDARDISASI GAS STANDAR REFERENSI) PENETAPAN SPECIFIC GRAVITY (SG) ATAU API",
+   "rev": "0",
+   "tanggal": "17/01/2025",
+   "ket": ""
+  },
+  {
+   "no": 23,
+   "docno": "C4.1.1-024/BP32/2025-S9",
+   "judul": "GRAVITY PRODUK MINYAK MENTAH DAN",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 24,
+   "docno": "C4.1.1-025/BP32/2025-S9",
+   "judul": "PROSEDUR PENGUJIAN ZAT-ZAT YANG TERSISA DARI LPG MINYAK BUMI CAIR (MASS ANALYSIS METHOD)",
+   "rev": "0",
+   "tanggal": "15/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 25,
+   "docno": "C4.1.1-026/BP32/2025-S9",
+   "judul": "PENETAPAN GROSS HEATING VALUE, SPECIFIC GRAVITY, DAN KOMPRESIBILITAS GAS ALAM SECARA KALKULASI PRAKTEK STANDAR UNTUK KONVERSI ANALISIS C5 DAN GAS",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 26,
+   "docno": "C4.1.1-027/BP32/2025-S9",
+   "judul": "HIDROKARBON YANG LEBIH RINGAN BERDASARKAN",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 27,
+   "docno": "C4.1.1-028/BP32/2025-S9",
+   "judul": "PENETAPAN HIDROKARBON SULFIDA DALAM GAS ALAM PERHITUNGAN VOLUME (GAS ATAU CAIRAN) ATAU MASSA SECARA GC",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 28,
+   "docno": "C4.1.1-029/BP32/2025-S9",
+   "judul": "PROSEDUR PENGENDALIAN MUTU PENERIMAAN ETILEN (C2H4)",
+   "rev": "0",
+   "tanggal": "15/12/2025",
+   "ket": ""
+  },
+  {
+   "no": 29,
+   "docno": "C4.1.1-030/BP32/2025-S9",
+   "judul": "PENGAMBILAN SAMPEL ETILEN FASE GAS",
+   "rev": "0",
+   "tanggal": "15/12/2025",
+   "ket": ""
+  },
+  {
+   "no": 30,
+   "docno": "C4.1.2-042/BP32/2024-S9",
+   "judul": "SPESIFIKASI PENGAPALAN LIQUIFIED NATURAL GAS (LNG) BERDASARKAN KONTRAK PENJUALAN",
+   "rev": "0",
+   "tanggal": "15/12/2025",
+   "ket": ""
+  }
+ ],
+ "TKI|Wet Laboratory": [
+  {
+   "no": 1,
+   "docno": "C4.1.2-001/BP32/2024-S9",
+   "judul": "PENETAPAN NILAI pH SECARA ELECTROMETRIC METHOD",
+   "rev": "0",
+   "tanggal": "25/03/2024",
+   "ket": ""
+  },
+  {
+   "no": 2,
+   "docno": "C4.1.2-002/BP32/2024-S9",
+   "judul": "PENETAPAN KADAR PADATAN TERLARUT TOTAL SECARA GRAVIMETRI PADA 180°C PENETAPAN KADAR KLORIN DAN AIR DI DALAM KALSIUM HIPOKLORIT",
+   "rev": "0",
+   "tanggal": "25/03/2024",
+   "ket": ""
+  },
+  {
+   "no": 3,
+   "docno": "C4.1.2-003/BP32/2024-S9",
+   "judul": "SECARA TITRASI IODOMETRI PENETAPAN KADAR ALKALINITAS TOTAL, NATRIUM HIDROKSIDA, DAN",
+   "rev": "0",
+   "tanggal": "03/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 4,
+   "docno": "C4.1.2-004/BP32/2024-S9",
+   "judul": "KARBONAT DALAM SODA KAUSTIK PENETAPAN SKALA WARNA PADA SAMPEL AIR DENGAN METODE",
+   "rev": "0",
+   "tanggal": "03/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 5,
+   "docno": "C4.1.2-005/BP32/2024-S9",
+   "judul": "APHA PLATINUM COBALT (15 - 500 UNIT)",
+   "rev": "0",
+   "tanggal": "03/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 6,
+   "docno": "C4.1.2-006/BP32/2024-S9",
+   "judul": "PENETAPAN DAYA HANTAR LISTRIK PADA SAMPEL AIR",
+   "rev": "0",
+   "tanggal": "03/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 7,
+   "docno": "C4.12-007/BP32/2024-S9",
+   "judul": "PENETAPAN KADAR CHEMICAL OXYGEN DEMAND (COD) DENGAN REFLUKS TERTUTUP PENETAPAN KADAR FOSFAT SECARA ASAM ASKORBAT DALAM SAMPEL",
+   "rev": "0",
+   "tanggal": "03/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 8,
+   "docno": "C4.12-008/BP32/2024-S9",
+   "judul": "AIR PENETAPAN KADAR OKSIGEN TERLARUT (SENSOR OPTIKAL) DALAM",
+   "rev": "0",
+   "tanggal": "03/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 9,
+   "docno": "C4.1.2-009/BP32/2024-S9",
+   "judul": "SAMPEL AIR PENETAPAN HIDROGEN SULFIDA DAN SULFUR MERKAPTAN DALAM",
+   "rev": "0",
+   "tanggal": "03/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 10,
+   "docno": "C4.12-010/BP32/2024-S9",
+   "judul": "GAS ALAM (METODE TITRASI IODOMETRIK - KADMIUM SULFAT)",
+   "rev": "0",
+   "tanggal": "03/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 11,
+   "docno": "C4.12-011/BP32/2024-S9",
+   "judul": "PENETAPAN KADAR MINYAK DAN LEMAK DALAM AIR",
+   "rev": "0",
+   "tanggal": "03/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 12,
+   "docno": "C4.12-012/BP32/2024-S9",
+   "judul": "PENETAPAN KADAR KLORIN BEBAS METODE DPD (0 - 2,00 MG/L)",
+   "rev": "0",
+   "tanggal": "03/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 13,
+   "docno": "C4.12-013/BP32/2024-S9",
+   "judul": "PENETAPAN KADAR AMONIA DENGAN SPEKTROFOTOMETER (METODE FENAT)",
+   "rev": "0",
+   "tanggal": "06/08/2024",
+   "ket": ""
+  },
+  {
+   "no": 14,
+   "docno": "C4.12-014/BP32/2024-S9",
+   "judul": "PENGUJIAN KINERJA SPEKTROFOTOMETER UV-VIS",
+   "rev": "0",
+   "tanggal": "06/08/2024",
+   "ket": ""
+  },
+  {
+   "no": 15,
+   "docno": "C4.12-015/BP32/2024-S9",
+   "judul": "PENGAMBILAN CONTOH AIR LIMBAH UNTUK PENGUJIAN FISIKA DAN KIMIA ANALISIS CO2 CONTENT DAN CO2 LOADING PADA SAMPEL AMINE",
+   "rev": "0",
+   "tanggal": "06/08/2024",
+   "ket": ""
+  },
+  {
+   "no": 16,
+   "docno": "C4.12-016/BP32/2024-S9",
+   "judul": "(AMDEA) SECARA TITRASI BEBAS AIR",
+   "rev": "0",
+   "tanggal": "18/09/2024",
+   "ket": ""
+  },
+  {
+   "no": 17,
+   "docno": "C4.12-017/BP32/2024-S9",
+   "judul": "CARA UJI KINERJA SPEKTROFOTOMETER SERAPAN ATOM",
+   "rev": "0",
+   "tanggal": "06/11/2024",
+   "ket": ""
+  },
+  {
+   "no": 18,
+   "docno": "C4.12-018/BP32/2024-S9",
+   "judul": "PENETAPAN KANDUNGAN MERKURI DENGAN METODE SPEKTROMETER SERAPAN ATOM",
+   "rev": "0",
+   "tanggal": "06/11/2024",
+   "ket": ""
+  },
+  {
+   "no": 19,
+   "docno": "C4.12-019/BP32/2024-S9",
+   "judul": "PENETAPAN SULFIDA DALAM AIR (METODE BIRU METILEN)",
+   "rev": "0",
+   "tanggal": "06/11/2024",
+   "ket": ""
+  },
+  {
+   "no": 20,
+   "docno": "C4.12-020/BP32/2024-S9",
+   "judul": "SISTEM LAPORAN HASIL TITRASI",
+   "rev": "0",
+   "tanggal": "06/11/2024",
+   "ket": ""
+  },
+  {
+   "no": 21,
+   "docno": "C4.12-021/BP32/2024-S9",
+   "judul": "ANALISIS TOTAL AMINE DAN PIPERAZINE DALAM LARUTAN AMDEA",
+   "rev": "0",
+   "tanggal": "06/11/2024",
+   "ket": ""
+  },
+  {
+   "no": 22,
+   "docno": "C4.12-022/BP32/2024-S9",
+   "judul": "PENETAPAN NITRAT (0,01-0,50 MG/L (NO3-N) DENGAN METODE REDUKSI CADMIUM PENETAPAN PHOSPHATE (ORTHOPHOSPHATE)",
+   "rev": "0",
+   "tanggal": "28/11/2024",
+   "ket": ""
+  },
+  {
+   "no": 23,
+   "docno": "C4.12-023/BP32/2024-S9",
+   "judul": "(VANADOMOLYODOPHOSPHORIC ACID COLORIMETRIC METHOD)",
+   "rev": "0",
+   "tanggal": "28/11/2024",
+   "ket": ""
+  },
+  {
+   "no": 24,
+   "docno": "C4.12-024/BP32/2024-S9",
+   "judul": "PENETAPAN SILIKA REAKTIF",
+   "rev": "0",
+   "tanggal": "28/11/2024",
+   "ket": ""
+  },
+  {
+   "no": 25,
+   "docno": "C4.12-025/BP32/2024-S9",
+   "judul": "PENENTUAN KADAR SULFAT DALAM AIR DAN AIR LIMBAH SECARA TURBIDIMETRI",
+   "rev": "0",
+   "tanggal": "28/11/2024",
+   "ket": ""
+  },
+  {
+   "no": 26,
+   "docno": "C4.12-026/BP32/2024-S9",
+   "judul": "PENETAPAN TEMPERATUR SECARA INSITU",
+   "rev": "0",
+   "tanggal": "28/11/2024",
+   "ket": ""
+  },
+  {
+   "no": 27,
+   "docno": "C4.12-027/BP32/2024-S9",
+   "judul": "PENETAPAN CO2 CONTENT DAN CO2 LOADING DALAM LARUTAN AMINE DENGAN METODE TITRASI PENETAPAN PADATAN TERSUSPENSI TOTAL DENGAN METODA",
+   "rev": "0",
+   "tanggal": "26/11/2024",
+   "ket": ""
+  },
+  {
+   "no": 28,
+   "docno": "C4.1.2-028/BP32/2025-S9",
+   "judul": "GRAVIMETRI",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 29,
+   "docno": "C4.1.2-029/BP32/2025-S9",
+   "judul": "PENENTUAN MOST PROBABLE NUMBER (MPN) COLIFORM",
+   "rev": "0",
+   "tanggal": "28/09/2025",
+   "ket": ""
+  },
+  {
+   "no": 30,
+   "docno": "C4.1.2-030/BP32/2025-S9",
+   "judul": "PENETAPAN FOAM TENDENCY DAN FOAM BREAKTIME LARUTAN AMDEA PENETAPAN KANDUNGAN LOGAM DALAM AIR DENGAN METODE",
+   "rev": "0",
+   "tanggal": "28/09/2025",
+   "ket": ""
+  },
+  {
+   "no": 31,
+   "docno": "C4.1.2-031/BP32/2025-S9",
+   "judul": "SPEKTROFOTOMETRI SERAPAN ATOM PENETAPAN OIL-GREASE DAN PETROLEUM HYDROCARBON DI DALAM",
+   "rev": "0",
+   "tanggal": "28/09/2025",
+   "ket": ""
+  },
+  {
+   "no": 32,
+   "docno": "C4.1.2-032/BP32/2025-S9",
+   "judul": "AIR DENGAN INFRARED SPECTROPHOTOMETER",
+   "rev": "0",
+   "tanggal": "28/09/2025",
+   "ket": ""
+  },
+  {
+   "no": 33,
+   "docno": "C4.1.2-033/BP32/2025-S9",
+   "judul": "PENETAPAN KEBUTUHAN OKSIGEN BIOKIMIA (BIOCHEMICAL OXYGEN",
+   "rev": "0",
+   "tanggal": "28/09/2025",
+   "ket": ""
+  },
+  {
+   "no": 34,
+   "docno": "C4.1.2-034/BP32/2024-S9",
+   "judul": "DEMAND - BOD) CARA PEMBUATAN DIAGRAM KONTROL PRESISI",
+   "rev": "0",
+   "tanggal": "15/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 35,
+   "docno": "C4.1.2-035/BP32/2024-S9",
+   "judul": "CARA PEMBUATAN DIAGRAM KONTROL AKURASI",
+   "rev": "0",
+   "tanggal": "25/10/2025",
+   "ket": ""
+  },
+  {
+   "no": 36,
+   "docno": "C4.1.2-036/BP32/2024-S9",
+   "judul": "PROSEDUR EVALUASI SERTIFIKAT HASIL KALIBRASI ALAT",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 37,
+   "docno": "C4.1.2-037/BP32/2024-S9",
+   "judul": "PANDUAN UJI PROFISIENSI ANTAR ANALIS",
+   "rev": "0",
+   "tanggal": "15/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 38,
+   "docno": "C4.1.2-038/BP32/2024-S9",
+   "judul": "VERIFIKASI METODE ANALISIS",
+   "rev": "0",
+   "tanggal": "15/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 39,
+   "docno": "C4.1.2-039/BP32/2024-S9",
+   "judul": "ANALISIS KANDUNGAN LOGAM DALAM LARUTAN aMDEA",
+   "rev": "0",
+   "tanggal": "15/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 40,
+   "docno": "C4.1.2-040/BP32/2024-S9",
+   "judul": "ANALISIS CHLORIDE (MERCURIC NITRATE METHOD)",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 41,
+   "docno": "C4.1.2-041/BP32/2024-S9",
+   "judul": "PENETAPAN PADATAN TERSUSPENSI DENGAN METODE FOTOMETRI",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 42,
+   "docno": "C4.1.2-042/BP32/2024-S9",
+   "judul": "PENETAPAN OKSIGEN TERLARUT TINGKAT RENDAH DI DALAM AIR",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 43,
+   "docno": "C4.1.2-043/BP32/2024-S9",
+   "judul": "PENETAPAN Ca(OH)2 DI DALAM BATU KAPUR (HYDRATED LIME)",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 44,
+   "docno": "C4.1.2-044/BP32/2024-S9",
+   "judul": "PENETAPAN KEMURNIAN ASAM SULFAT TEKNIS PEKAT",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 45,
+   "docno": "C4.1.2-045/BP32/2024-S9",
+   "judul": "PENETAPAN KESADAHAN TOTAL DENGAN METODE TITRIMETRI",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 46,
+   "docno": "C4.1.2-046/BP32/2024-S9",
+   "judul": "PENETAPAN TOTAL ORGANIC CARBON (TOC) DI DALAM AIR DAN AIR BUANGAN",
+   "rev": "0",
+   "tanggal": "15/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 47,
+   "docno": "C6.1.1-001/BP32/2025-S9",
+   "judul": "PETUNJUK KESELAMATAN KERJA DI LABORATORIUM",
+   "rev": "0",
+   "tanggal": "04/10/2025",
+   "ket": ""
+  },
+  {
+   "no": 48,
+   "docno": "C10.2.2-001/BP32/2025-S9",
+   "judul": "PERAWATAN PREVENTIF CONDUCTIVITY METER",
+   "rev": "0",
+   "tanggal": "28/09/2025",
+   "ket": ""
+  },
+  {
+   "no": 49,
+   "docno": "C10.2.2-003/BP32/2025-S9",
+   "judul": "PERAWATAN PREVENTIF AUTOTITRATOR METTLER DL70 ES",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 50,
+   "docno": "C10.2.2-004/BP32/2025-S9",
+   "judul": "KALIBRASI PERALATAN GELAS KIMIA",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 51,
+   "docno": "C10.2.2-005/BP32/2025-S9",
+   "judul": "PERAWATAN PREVENTIF DISSOLVED OXYGEN METER YSI",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 52,
+   "docno": "C10.2.2-007/BP32/2025-S9",
+   "judul": "PERAWATAN PREVENTIF SPECTROPHOTOMETER DR2800",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 53,
+   "docno": "C10.2.2-002/BP32/2025-S9",
+   "judul": "KALIBRASI AAS VARIAN AA - 880",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 54,
+   "docno": "C4.1.1-025/BP32/2025-S9",
+   "judul": "PENETAPAN SULFIT (SO3) DAN SULFAT (SO4) DI DALAM AIR DAN AIR BUANGAN",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  }
+ ],
+ "TKI|Environment Control": [
+  {
+   "no": 1,
+   "docno": "C6.3.2-001/BP32/2024-S9",
+   "judul": "PENANGGULANGAN BOCORAN ATAU TUMPAHAN BAHAN KIMIA CAIR",
+   "rev": "0",
+   "tanggal": "08/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 2,
+   "docno": "C6.3.2-002/BP32/2024-S9",
+   "judul": "PENANGGULANGAN BOCORAN ATAU TUMPAHAN OLI",
+   "rev": "0",
+   "tanggal": "08/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 3,
+   "docno": "C6.3.2-003/BP32/2024-S9",
+   "judul": "PENGELOLAAN LIMBAH B3 OLI BEKAS",
+   "rev": "0",
+   "tanggal": "08/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 4,
+   "docno": "C6.3.2-004/BP32/2024-S9",
+   "judul": "PENGELOLAAN LIMBAH B3 CAIR & AIR BEKAS CUCIAN",
+   "rev": "0",
+   "tanggal": "08/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 5,
+   "docno": "C6.3.2-005/BP32/2024-S9",
+   "judul": "PENGELOLAAN DRUM BEKAS KEMASAN BAHAN KIMIA ATAU OLI",
+   "rev": "0",
+   "tanggal": "08/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 6,
+   "docno": "C6.3.2-006/BP32/2024-S9",
+   "judul": "PENGELOLAAN LIMBAH B3 CAIR DAN SLUDGE KOD (PLANT 21)",
+   "rev": "0",
+   "tanggal": "08/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 7,
+   "docno": "C6.3.2-007/BP32/2024-S9",
+   "judul": "PENGELOLAAN LIMBAH B3 ELEMEN FILTER",
+   "rev": "0",
+   "tanggal": "08/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 8,
+   "docno": "C6.3.2-008/BP32/2024-S9",
+   "judul": "PENGELOLAAN LIMBAH B3 CHARCOAL",
+   "rev": "0",
+   "tanggal": "08/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 9,
+   "docno": "C6.3.2-009/BP32/2024-S9",
+   "judul": "PENGELOLAAN LIMBAH B3 MOLECULAR SIEVE",
+   "rev": "0",
+   "tanggal": "08/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 10,
+   "docno": "C6.3.2-010/BP32/2024-S9",
+   "judul": "PENGELOLAAN LIMBAH B3 HIDROCARBON CONDENSATE",
+   "rev": "0",
+   "tanggal": "08/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 11,
+   "docno": "C6.3.2-011/BP32/2024-S9",
+   "judul": "PENGELOLAAN LIMBAH SOLAR BEKAS",
+   "rev": "0",
+   "tanggal": "08/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 12,
+   "docno": "C6.3.2-012/BP32/2024-S9",
+   "judul": "CHECKLIST KENDARAAN PENGANGKUT LIMBAH B3",
+   "rev": "0",
+   "tanggal": "08/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 13,
+   "docno": "C6.3.2-013/BP32/2024-S9",
+   "judul": "PEMANFAATAN LIMBAH B3 DROSS SLAG",
+   "rev": "0",
+   "tanggal": "08/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 14,
+   "docno": "C6.3.1-001/BP32/2024-S9",
+   "judul": "PENGUKURAN GAS NITROGEN OKSIDA (NO) EMISI GAS",
+   "rev": "0",
+   "tanggal": "14/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 15,
+   "docno": "C6.3.1-002/BP32/2024-S9",
+   "judul": "PENGUKURAN PARTIKULAT EMISI GAS BUANG",
+   "rev": "0",
+   "tanggal": "14/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 16,
+   "docno": "C6.3.1-003/BP32/2024-S9",
+   "judul": "PROSEDUR MEMPERSIAPKAN LAPORAN UKL-UPL PT BADAK NGL",
+   "rev": "0",
+   "tanggal": "14/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 17,
+   "docno": "C6.3.2-014/BP32/2024-S9",
+   "judul": "PEMBUATAN LAPORAN INCINERATOR MEDIK",
+   "rev": "0",
+   "tanggal": "14/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 18,
+   "docno": "C6.3.8-001/BP32/2024-S9",
+   "judul": "PROSEDUR PENGENDALIAN KONDISI EMERGENCY DI TPS LIMBAH B3 AREA IX",
+   "rev": "0",
+   "tanggal": "14/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 19,
+   "docno": "C6.3.2-015/BP32/2024-S9",
+   "judul": "PENYIMPANAN DAN PENGUMPULAN LIMBAH B3",
+   "rev": "0",
+   "tanggal": "14/07/2024",
+   "ket": ""
+  },
+  {
+   "no": 20,
+   "docno": "C6.3.1-013/BP32/2025-S9",
+   "judul": "PENGAMBILAN SAMPEL EMISI GAS BUANG PADA CEROBONG BOILER SECARA MANUAL",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 21,
+   "docno": "C6.3.2-022/BP32/2025-S9",
+   "judul": "PENGELOLAAN TIMBULAN LIMBAH AVTUR",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 22,
+   "docno": "C6.3.2-045/BP32/2025-S9",
+   "judul": "PETUNJUK PENANGANAN BAHAN ACUAN KEDALUWARSA",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 23,
+   "docno": "C6.3.7-002/BP32/2025-S9",
+   "judul": "PEMBUATAN LAPORAN PELAKSANAAN RENCANA PENGELOLAAN",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 24,
+   "docno": "C6.3.7-003/BP32/2025-S9",
+   "judul": "HIDUP (RPL) PT BADAK NGL LINGKUNGAN HIDUP (RKL) DAN RENCANA PEMANTAUAN LINGKUNGAN PENGUKURAN TINGKAT KEBISINGAN LINGKUNGAN",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 25,
+   "docno": "C6.3.1-014/BP32/2025-S9",
+   "judul": "PROSEDUR MEMPERSIAPKAN LAPORAN PEMANTAUAN EMISI BOILER-28 DENGAN ALAT CONTINUOUS EMISSION MONITORING SYSTEM (CEMS) PEMBUATAN LAPORAN DOKUMEN MANIFEST PENGANGKUTAN LIMBAH",
+   "rev": "0",
+   "tanggal": "15/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 26,
+   "docno": "C6.3.2-019/BP32/2025-S9",
+   "judul": "BAHAN BERBAHAYA DAN BERACUN (B3) PT BADAK NGL",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 27,
+   "docno": "C6.3.2-020/BP32/2025-S9",
+   "judul": "PEMENUHAN KETENTUAN PEMBUANGAN AIR LIMBAH KE LAUT",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 28,
+   "docno": "C6.3.2-021/BP32/2025-S9",
+   "judul": "PENGELOLAAN LIMBAH BAHAN BERBAHAYA & BERACUN (B3) ABU DARI PROSES INSENERASI SECARA TERMAL (INSINERATOR) PENGELOLAAN LIMBAH BAHAN BERBAHAYA & BERACUN (B3) BATERAI ATAU",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 29,
+   "docno": "C6.3.2-023/BP32/2025-S9",
+   "judul": "AKI BEKAS PENGELOLAAN LIMBAH BAHAN BERBAHAYA & BERACUN (B3) CARTRIDGES",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 30,
+   "docno": "C6.3.2-024/BP32/2025-S9",
+   "judul": "DAN TONER PENGELOLAAN LIMBAH BAHAN BERBAHAYA & BERACUN (B3) KEMASAN",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 31,
+   "docno": "C6.3.2-025/BP32/2025-S9",
+   "judul": "KALENG BEKAS CAT/THINNER PENGELOLAAN LIMBAH BAHAN BERBAHAYA & BERACUN (B3) SULFUR",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 32,
+   "docno": "C6.3.2-026/BP32/2025-S9",
+   "judul": "IMPREGNATED ACTIVATED CARBON (SIAC) PENGELOLAAN LIMBAH SLUDGE DARI WWTP #34 & FASILITAS PENDUKUNG",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 33,
+   "docno": "C6.3.2-027/BP32/2025-S9",
+   "judul": "KILANG LAINYA",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 34,
+   "docno": "C6.3.2-028/BP32/2025-S9",
+   "judul": "PENGEMASAN LIMBAH BAHAN BERBAHAYA & BERACUN (B3)",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 35,
+   "docno": "C6.3.2-031/BP32/2025-S9",
+   "judul": "PENGELOLAAN LIMBAH B3 CAIR GLYCOL DARI PLANT-21",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 36,
+   "docno": "C6.3.2-038/BP32/2025-S9",
+   "judul": "PETUNJUK PENCUCIAN PERALATAN KONTAMINASI MERKURI",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 37,
+   "docno": "C6.3.2-039/BP32/2025-S9",
+   "judul": "PENANGANAN ABU INCINERATOR INFEKSIUS",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 38,
+   "docno": "C6.3.2-040/BP32/2025-S9",
+   "judul": "PENGELOLAAN LIMBAH B3 KAIN LAP BEKAS/MAJUN",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 39,
+   "docno": "C6.3.2-041/BP32/2025-S9",
+   "judul": "PENGAMBILAN SAMPEL EMISI INSINERATOR MEDIK",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 40,
+   "docno": "C6.3.2-042/BP32/2025-S9",
+   "judul": "PROSEDUR MEMPERSIAPKAN LAPORAN PEMANTAUAN KUALITAS AIR LIMBAH",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 41,
+   "docno": "C6.3.2-043/BP32/2025-S9",
+   "judul": "PEMBUANGAN SISA SAMPEL B3",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 42,
+   "docno": "C6.3.2-044/BP32/2025-S9",
+   "judul": "PROSEDUR MEMPERSIAPKAN LAPORAN NERACA LIMBAH BAHAN BERBAHAYA DAN BERACUN (B3) PENANGANAN AIR LIMBAH DI OXYGESTER PSF (SAMPLING PLANT 21) PADA",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 43,
+   "docno": "C6.3.8-006/BP32/2025-S9",
+   "judul": "SAAT KONDISI DARURAT PENANGANAN AIR LIMBAH DI SWAMP AREA PADA SAAT KONDISI",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 44,
+   "docno": "C6.3.8-007/BP32/2025-S9",
+   "judul": "EMERGENCY PENANGGULANGAN BAHAN BERBAHAYA DAN BERACUN DALAM KONDISI",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 45,
+   "docno": "C6.3.8-008/BP32/2025-S9",
+   "judul": "KEADAAN DARURAT",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 46,
+   "docno": "C6.3.8-009/BP32/2025-S9",
+   "judul": "PENGOPERASIAN EMERGENCY SAFETY SHOWER",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 47,
+   "docno": "C6.3.8-010/BP32/2025-S9",
+   "judul": "PENGENDALIAN KONDISI DARURAT DI FASILITAS PEMANFAATAN LIMBAH B3",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 48,
+   "docno": "C6.3.1-003/BP32/2025-S9",
+   "judul": "PENGUKURAN GAS KARBON MONOKSIDA (CO) EMISI GAS BUANG MENGGUNAKAN FLUE GAS ANALYZER ECOM-D (ELEKTROKIMIA) PENGUKURAN GAS SULFUR DIOKSIDA (SO2) EMISI GAS BUANG",
+   "rev": "0",
+   "tanggal": "17/01/2025",
+   "ket": ""
+  },
+  {
+   "no": 49,
+   "docno": "C6.3.1-004/BP32/2025-S9",
+   "judul": "MENGGUNAKAN FLUE GAS ANALYZER SEITRONE-INSTRUMENT PENGUKURAN GAS NITROGEN OKSIDA (NO) EMISI GAS BUANG",
+   "rev": "0",
+   "tanggal": "16/06/2025",
+   "ket": ""
+  },
+  {
+   "no": 50,
+   "docno": "C6.3.1-005/BP32/2025-S9",
+   "judul": "MENGGUNAKAN FLUE GAS ANALYZER ECOM-D PENGUKURAN GAS NITROGEN OKSIDA (NO) EMISI GAS BUANG",
+   "rev": "0",
+   "tanggal": "16/06/2025",
+   "ket": ""
+  },
+  {
+   "no": 51,
+   "docno": "C6.3.1-006/BP32/2025-S9",
+   "judul": "MENGGUNAKAN FLUE GAS ANALYZER SEITRONE-INSTRUMENT PENGUKURAN GAS NITROGEN DIOKSIDA (NO2) EMISI GAS BUANG",
+   "rev": "0",
+   "tanggal": "09/06/2025",
+   "ket": ""
+  },
+  {
+   "no": 52,
+   "docno": "C6.3.1-007/BP32/2025-S9",
+   "judul": "MENGGUNAKAN FLUE GAS ANALYZER ECOM-D PENGUKURAN GAS NITROGEN DIOKSIDA (NO2) EMISI GAS BUANG",
+   "rev": "0",
+   "tanggal": "09/06/2025",
+   "ket": ""
+  },
+  {
+   "no": 53,
+   "docno": "C6.3.1-008/BP32/2025-S9",
+   "judul": "MENGGUNAKAN FLUE GAS ANALYZER SEITRONE-INSTRUMENT PENGUKURAN GAS KARBON MONOKSIDA (CO) EMISI GAS BUANG",
+   "rev": "0",
+   "tanggal": "09/06/2025",
+   "ket": ""
+  },
+  {
+   "no": 54,
+   "docno": "C6.3.1-009/BP32/2025-S9",
+   "judul": "MENGGUNAKAN FLUE GAS ANALYZER SEITRONE-INSTRUMENT PENGUKURAN GAS OKSIGEN (O2) EMISI GAS BUANG MENGGUNAKAN FLUE",
+   "rev": "0",
+   "tanggal": "09/06/2025",
+   "ket": ""
+  },
+  {
+   "no": 55,
+   "docno": "C6.3.1-010/BP32/2025-S9",
+   "judul": "GAS ANALYZER ECOM-D PENGUKURAN GAS OKSIGEN (O2) EMISI GAS BUANG MENGGUNAKAN FLUE",
+   "rev": "0",
+   "tanggal": "09/06/2025",
+   "ket": ""
+  },
+  {
+   "no": 56,
+   "docno": "C6.3.1-011/BP32/2025-S9",
+   "judul": "GAS ANALYZER SEITRONE-INSTRUMENT PENGUKURAN GAS SULFUR DIOKSIDA (SO2) EMISI GAS BUANG",
+   "rev": "0",
+   "tanggal": "09/06/2025",
+   "ket": ""
+  },
+  {
+   "no": 57,
+   "docno": "C6.3.1-012/BP32/2025-S9",
+   "judul": "MENGGUNAKAN FLUE GAS ANALYZER ECOM-D PENGUKUR CHECKLIST KENDARAAN PENGANGKUT LIMBAH BAHAN",
+   "rev": "0",
+   "tanggal": "09/06/2025",
+   "ket": ""
+  },
+  {
+   "no": 58,
+   "docno": "C6.3.2-016/BP32/2025-S9",
+   "judul": "BERBAHAYA & BERACUN (B3) AREA PK 38",
+   "rev": "0",
+   "tanggal": "03/02/2025",
+   "ket": ""
+  },
+  {
+   "no": 59,
+   "docno": "C6.3.2-017/BP32/2025-S9",
+   "judul": "PENGEMASAN LIMBAH BAHAN BERBAHAYA & BERACUN (B3) AREA PK 38",
+   "rev": "0",
+   "tanggal": "03/02/2025",
+   "ket": ""
+  },
+  {
+   "no": 60,
+   "docno": "C6.3.2-018/BP32/2025-S9",
+   "judul": "PROSEDUR PENGELOLAAN LIMBAH BAHAN BERBAHAYA & BERACUN (B3) AREA PK 38",
+   "rev": "0",
+   "tanggal": "03/02/2025",
+   "ket": ""
+  },
+  {
+   "no": 61,
+   "docno": "C6.3.2-019/BP32/2025-S9",
+   "judul": "PENANGANAN AIR LIMBAH DI WWTP #34 PADA SAAT KONDISI EMERGENCY",
+   "rev": "0",
+   "tanggal": "03/02/2025",
+   "ket": ""
+  },
+  {
+   "no": 62,
+   "docno": "C6.3.8-003/BP32/2025-S9",
+   "judul": "PROSEDUR PENGENDALIAN KONDISI EMERGENCY DI TPS LIMBAH BAHAN BERBAHAYA & BERACUN (B3) AREA PK 38",
+   "rev": "0",
+   "tanggal": "03/02/2025",
+   "ket": ""
+  },
+  {
+   "no": 63,
+   "docno": "C6.3.2-034/BP32/2025-S9",
+   "judul": "PEMBUANGAN SISA SAMPEL aMDEA (LARUTAN AMINE BASF)",
+   "rev": "0",
+   "tanggal": "28/09/2025",
+   "ket": ""
+  },
+  {
+   "no": 64,
+   "docno": "C6.3.2-035/BP32/2025-S9",
+   "judul": "PENANGANAN BAHAN KIMIA BEKAS PAKAI DAN BAHAN KIMIA YANG TELAH KADALUARSA",
+   "rev": "0",
+   "tanggal": "28/09/2025",
+   "ket": ""
+  },
+  {
+   "no": 65,
+   "docno": "C6.3.2-036/BP32/2025-S9",
+   "judul": "PEMBUANGAN SAMPEL BEKAS ANALISIS COD",
+   "rev": "0",
+   "tanggal": "28/09/2025",
+   "ket": ""
+  },
+  {
+   "no": 66,
+   "docno": "C6.3.2-037/BP32/2025-S9",
+   "judul": "PENANGANAN SISA SAMPEL DAN REAGEN UNTUK ANALISIS SERTA PEMBUANGAN AIR CUCIAN ALAT-ALAT BEKAS BAHAN KIMIA",
+   "rev": "0",
+   "tanggal": "28/09/2025",
+   "ket": ""
+  },
+  {
+   "no": 67,
+   "docno": "C6.3.2-032/BP32/2025-S9",
+   "judul": "PENGELOLAAN LIMBAH B3 CAIR LABORATORUM",
+   "rev": "0",
+   "tanggal": "28/09/2025",
+   "ket": ""
+  },
+  {
+   "no": 68,
+   "docno": "C6.3.2-029/BP32/2025-S9",
+   "judul": "PROSEDUR PENGELOLAAN LIMBAH BAHAN BERBAHAYA & BERACUN (B3)",
+   "rev": "0",
+   "tanggal": "28/09/2025",
+   "ket": ""
+  },
+  {
+   "no": 69,
+   "docno": "C6.3.2-030/BP32/2025-S9",
+   "judul": "PEMBUANGAN SISA SAMPEL LUBE OIL, HIDROKARBON KONDENSAT DAN MINYAK SOLAR",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 70,
+   "docno": "C6.3.2-033/BP32/2025-S9",
+   "judul": "CHECKLIST TEMPAT PENYIMPANAN SEMENTARA (TPS) LIMBAH B3",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 71,
+   "docno": "C6.3.2-045/BP32/2025-S9",
+   "judul": "PROSEDUR PEMBUANGAN SISA SAMPEL GAS",
+   "rev": "0",
+   "tanggal": "25/12/2025",
+   "ket": ""
+  },
+  {
+   "no": 72,
+   "docno": "C6.3.7-004/BP32/2025-S9",
+   "judul": "PROSEDUR MEMPERSIAPKAN LAPORAN PEMANTAUAN SECARA MANUAL EMISI SUMBER TIDAK BERGERAK BAGI USAHA DAN/ATAU KEGIATAN",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 73,
+   "docno": "C6.3.8-005/BP32/2025-S9",
+   "judul": "MINYAK DAN GAS BUMI PENGECEKAN EMERGENCY SPILL KIT",
+   "rev": "0",
+   "tanggal": "03/02/2025",
+   "ket": ""
+  },
+  {
+   "no": 74,
+   "docno": "C6.3.8-002/BP32/2025-S9",
+   "judul": "PENANGANAN AIR LIMBAH DI WWTP #34 PADA SAAT KONDISI EMERGENCY",
+   "rev": "0",
+   "tanggal": "03/02/2025",
+   "ket": ""
+  }
+ ],
+ "TKPA|Gas Laboratory": [
+  {
+   "no": 1,
+   "docno": "D4.1.1-001/BP32/2024-S9",
+   "judul": "PENGOPERASIAN MOISTURE MONITOR AMETEK 303B",
+   "rev": "0",
+   "tanggal": "06/08/2024",
+   "ket": ""
+  },
+  {
+   "no": 2,
+   "docno": "D4.1.1-002/BP32/2024-S9",
+   "judul": "PENGOPERASIAN GAS CHROMATOGRAPH AGILENT 8890 – AC CONTROL BY PAC (GC 39)",
+   "rev": "0",
+   "tanggal": "07/11/2024",
+   "ket": ""
+  },
+  {
+   "no": 3,
+   "docno": "D4.1.1-004/BP32/2024-S9",
+   "judul": "PROSEDUR PENGOPERASIAN 870KF V, KF DL38 V, DAN KF COULOMETER C30SD",
+   "rev": "0",
+   "tanggal": "28/11/2024",
+   "ket": ""
+  },
+  {
+   "no": 4,
+   "docno": "D4.1.1-005/BP32/2024-S9",
+   "judul": "PENGOPERASIAN FLOATING PISTON CYLINDER (FPC) WELKER SAMPLING SYSTEM",
+   "rev": "0",
+   "tanggal": "28/11/2024",
+   "ket": ""
+  },
+  {
+   "no": 5,
+   "docno": "D4.1.1-006/BP32/2024-S9",
+   "judul": "PENGOPERASIAN HIGROMETER PORTABEL PM880",
+   "rev": "0",
+   "tanggal": "28/11/2024",
+   "ket": ""
+  },
+  {
+   "no": 6,
+   "docno": "D4.1.1-013/BP32/2025-S9",
+   "judul": "PENGOPERASIAN GAS CHROMATOGRAPH AGILENT 7890A/7890B DENGAN SOFTWARE OPENLAB CDS",
+   "rev": "0",
+   "tanggal": "23/10/2025",
+   "ket": ""
+  },
+  {
+   "no": 7,
+   "docno": "D4.1.1-014/BP32/2025-S9",
+   "judul": "PENGOPERASIAN GAS CHROMATOGRAPH AGILENT ACQUISITION 7890A/7890B DENGAN SOFTWARE OPENLAB CDS",
+   "rev": "0",
+   "tanggal": "23/10/2025",
+   "ket": ""
+  },
+  {
+   "no": 8,
+   "docno": "D4.1.1-008/BP32/2025-S9",
+   "judul": "PROSEDUR PENGOPERASIAN LNG SAMPLING SYSTEM SKID #1/2 (DOCK #1)",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 9,
+   "docno": "D4.1.1-009/BP32/2025-S9",
+   "judul": "PROSEDUR PENGOPERASIAN LNG SAMPLING SYSTEM SKID #3/4 (DOCK #2)",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  },
+  {
+   "no": 10,
+   "docno": "D4.1.1-010/BP32/2025-S9",
+   "judul": "PROSEDUR PENGOPERASIAN ROSEMOUNT CO2 ANALYZER MODEL 880A",
+   "rev": "0",
+   "tanggal": "25/11/2025",
+   "ket": ""
+  }
+ ],
+ "TKPA|Wet Laboratory": [
+  {
+   "no": 1,
+   "docno": "D4.12-001/BP32/2024-S9",
+   "judul": "PERAWATAN BERKALA SPEKTROFOTOMETER SERAPAN ATOM",
+   "rev": "0",
+   "tanggal": "06/08/2024",
+   "ket": ""
+  },
+  {
+   "no": 2,
+   "docno": "D4.12-002/BP32/2024-S9",
+   "judul": "PENGOPERASIAN RUANG ASAM",
+   "rev": "0",
+   "tanggal": "06/08/2024",
+   "ket": ""
+  },
+  {
+   "no": 3,
+   "docno": "D4.12-003/BP32/2024-S9",
+   "judul": "PROSEDUR PENGOPERASIAN PASTEL-UV SECOMAM",
+   "rev": "0",
+   "tanggal": "14/08/2025",
+   "ket": ""
+  },
+  {
+   "no": 4,
+   "docno": "D4.12-004/BP32/2024-S9",
+   "judul": "PROSEDUR PENGOPERASIAN XRF SPECTROPHOTOMETER SHIMADZU EDX-900HS",
+   "rev": "0",
+   "tanggal": "14/08/2025",
+   "ket": ""
+  },
+  {
+   "no": 5,
+   "docno": "D4.12-005/BP32/2024-S9",
+   "judul": "PROSEDUR PENGOPERASIAN AUTOTITRATOR METLER DL70ES",
+   "rev": "0",
+   "tanggal": "14/08/2025",
+   "ket": ""
+  },
+  {
+   "no": 6,
+   "docno": "D4.12-006/BP32/2024-S9",
+   "judul": "PROSEDUR PENGOPERASIAN SPECTROPHOTOMETER DU650",
+   "rev": "0",
+   "tanggal": "14/08/2025",
+   "ket": ""
+  },
+  {
+   "no": 7,
+   "docno": "D4.12-007/BP32/2024-S9",
+   "judul": "PENGOPERASIAN ALAT MERKURI SP-3D",
+   "rev": "0",
+   "tanggal": "14/08/2025",
+   "ket": ""
+  },
+  {
+   "no": 8,
+   "docno": "D10.2.2-001/BP32/2025-S9",
+   "judul": "KALIBRASI CORNING PH ION METER 450",
+   "rev": "0",
+   "tanggal": "28/09/2025",
+   "ket": ""
+  },
+  {
+   "no": 9,
+   "docno": "D10.2.2-002/BP32/2025-S9",
+   "judul": "KALIBRASI TIMBANGAN METTLER TOLEDO AT 200",
+   "rev": "0",
+   "tanggal": "28/09/2025",
+   "ket": ""
+  }
+ ],
+ "TKPA|Environment Control": [
+  {
+   "no": 1,
+   "docno": "D4.1.1-003/BP32/2024-S9",
+   "judul": "PENGOPERASIAN HAND PALLET TRUCK ESR20",
+   "rev": "0",
+   "tanggal": "08/07/2024",
+   "ket": ""
+  }
+ ]
+}

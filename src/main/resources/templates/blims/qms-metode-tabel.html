@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Metode Uji - QMS')}"></head>
+<body class="blims">
+<style th:replace="~{blims/qms-layout :: styles}"></style>
+<style>
+    .mu-add { display:grid; grid-template-columns:150px 1fr 90px 130px 1fr auto; gap:8px;
+        align-items:end; margin-bottom:12px; }
+    @media (max-width:1000px){ .mu-add { grid-template-columns:1fr 1fr; } }
+    .mu-add label { display:flex; flex-direction:column; gap:4px; font-size:10.6px; font-weight:800;
+        color:#9aa8a4; text-transform:uppercase; letter-spacing:.6px; }
+    .mu-fileform { display:inline-flex; gap:5px; align-items:center; }
+    .mu-fileform input[type=file] { max-width:170px; font-size:11px; }
+    .xl-table td.jdl { max-width:420px; }
+</style>
+<div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/blims/qms/p/metode-uji}">Metode Uji</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{'/blims/qms/metode/' + ${jenis}}" th:text="${jenis}">TKI</a>
+        <span class="material-icons">chevron_right</span>
+        <span th:text="${labNama}">Gas Laboratory</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <div class="qms-card">
+        <h3 th:text="'Daftar ' + ${jenis} + ' — ' + ${labNama}">Daftar TKI</h3>
+        <p class="sub" th:text="${jenisNama} + ' · ' + ${#lists.size(rows)} + ' dokumen terdaftar'">-</p>
+
+        <!-- tambah entri (opsional; register utama berasal dari PDF resmi client) -->
+        <form class="mu-add" th:if="${canWrite}"
+              th:action="@{'/blims/qms/metode/' + ${jenis} + '/' + ${labSlug} + '/add'}" method="post">
+            <label>No. Dokumen<input class="xl-field" type="text" name="docno" required
+                                     placeholder="C4.1.1-.../BP32/..."></label>
+            <label>Judul<input class="xl-field" type="text" name="judul" required
+                               placeholder="Judul dokumen"></label>
+            <label>Revisi<input class="xl-field" type="text" name="rev" placeholder="0"></label>
+            <label>Tgl Terbit<input class="xl-field" type="text" name="terbit" placeholder="dd/mm/yyyy"></label>
+            <label>Keterangan<input class="xl-field" type="text" name="ket"></label>
+            <button class="qms-btn primary" type="submit"><span class="material-icons">add</span> Tambah</button>
+        </form>
+
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
+            <table class="xl-table">
+                <thead><tr>
+                    <th style="width:44px">No.</th>
+                    <th style="width:200px">No. Dokumen</th>
+                    <th>Judul Dokumen</th>
+                    <th style="width:56px">Revisi</th>
+                    <th style="width:106px">Tgl Terbit</th>
+                    <th style="width:120px">Keterangan</th>
+                    <th style="width:230px">Berkas</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="r : ${rows}">
+                    <td th:text="${r.no}">1</td>
+                    <td th:text="${r.docno}">-</td>
+                    <td class="jdl" th:text="${r.judul}">-</td>
+                    <td th:text="${r.rev}">0</td>
+                    <td th:text="${r.terbit}">-</td>
+                    <td th:text="${r.ket} ?: '-'">-</td>
+                    <td>
+                        <span th:if="${r.file != null}">
+                            <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${r.file.id}}"
+                               target="_blank">Preview</a>
+                            <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${r.file.id}(download=true)}">Download</a>
+                        </span>
+                        <form class="mu-fileform" th:if="${canWrite}"
+                              th:action="@{'/blims/qms/metode/entry/' + ${r.id} + '/file'}"
+                              method="post" enctype="multipart/form-data">
+                            <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx" required>
+                            <button class="qms-act" type="submit" title="Unggah berkas dokumen ini">
+                                Unggah</button>
+                        </form>
+                        <form style="display:inline" th:if="${canWrite}"
+                              th:action="@{'/blims/qms/metode/entry/' + ${r.id} + '/delete'}" method="post"
+                              onsubmit="return confirm('Hapus entri ini dari register?')">
+                            <button class="qms-act" type="submit" style="color:#c02626">Hapus</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="qms-empty" th:if="${#lists.isEmpty(rows)}">
+            <span class="material-icons">folder_open</span>
+            <b>Belum ada dokumen terdaftar</b>
+            <p>Register untuk laboratorium ini belum diisi. Tambahkan entri lewat formulir di atas,
+                atau hubungi Document Controller bila daftar resminya sudah ada.</p>
+        </div>
+
+        <p class="qms-note"><span class="material-icons">info</span>
+            <span>Isi tabel ini berasal dari PDF register resmi (REG/BP32/...). Versi PDF yang sudah
+            ditandatangani tersimpan di <a th:href="@{/blims/qms/metode/register}">Register</a>.</span></p>
+    </div>
+</main>
+<script th:replace="~{blims/qms-layout :: scripts}"></script>
+</body>
+</html>

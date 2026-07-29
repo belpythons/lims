@@ -3,10 +3,8 @@
 <head th:replace="~{blims/layout :: head('Dashboard - Manpower & Schedule')}"></head>
 <body class="blims" th:attr="data-today=${todayIso}">
 <style th:replace="~{blims/mps-layout :: styles}"></style>
-<div class="xl-app">
-    <nav th:replace="~{blims/mps-layout :: sidebar('mps-dashboard')}"></nav>
-    <main class="xl-main">
-        <div th:replace="~{blims/mps-layout :: topbar}"></div>
+<div th:replace="~{blims/mps-layout :: shell('mps-dashboard')}"></div>
+<main class="mps-main">
         <div class="xl-title">Dashboard</div>
 
         <div class="mps-page">
@@ -281,8 +279,7 @@
                     Shift A selalu Morning. Selama roster belum diisi, angkanya 0 dan tidak ada data contoh.</span>
             </div>
         </div>
-    </main>
-</div>
+</main>
 
 <!-- ====== MODAL: TAMBAH / UBAH AGENDA ====== -->
 <div class="mps-modalbg" id="evBg" th:if="${canWrite}" onclick="mpsClose('evBg', event)">

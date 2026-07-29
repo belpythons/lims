@@ -10,43 +10,39 @@
 <head th:fragment="head(title)" th:replace="~{blims/layout :: head(${title})}"></head>
 <body>
 
-<!-- ================= SIDEBAR (khusus modul ini) ================= -->
-<nav class="xl-side" th:fragment="sidebar(active)">
-    <div class="xl-logo">
-        <div class="mark">
+<!-- ================= HEADER + NAV HORIZONTAL =================
+     Mengikuti pola bar-atas QMS (qms-layout.html): header putih berisi
+     brand + aksi akun, lalu nav navy horizontal. Sidebar lama dihapus
+     atas permintaan client supaya MPS konsisten dengan QMS & Lab Data. -->
+<div th:fragment="shell(active)">
+    <header class="mps-head">
+        <a class="mps-brand" th:href="@{/blims/mps}">
             <img th:src="@{/img/logo-badak-lng.png}" alt="Badak LNG">
+            <span><b>LIMS</b><small>Manpower &amp; Schedule</small></span>
+        </a>
+        <div class="mps-headact">
+            <a class="xl-modbtn" th:href="@{/blims/modules-select}" title="Kembali ke pemilihan module">
+                <span class="material-icons">apps</span>Pilih Module</a>
+            <a th:href="@{/blims/access/password}" title="My Account">
+                <span class="material-icons">account_circle</span></a>
+            <a th:href="@{/logout}" title="Sign out">
+                <span class="material-icons">logout</span></a>
         </div>
-        <div class="brand"><b>LIMS</b><small>Laboratory Information Management System</small></div>
-    </div>
-    <div class="xl-menu">
-        <div class="xl-navlabel">Manpower &amp; Schedule</div>
+        <button class="mps-burger" type="button" id="mpsBurger"
+                aria-label="Buka menu" aria-expanded="false" aria-controls="mpsNav">
+            <span class="material-icons">menu</span>
+        </button>
+    </header>
+    <nav class="mps-nav" id="mpsNav" aria-label="Menu Manpower &amp; Schedule">
         <a th:href="@{/blims/mps}" th:classappend="${active=='mps-dashboard'}?'active'">
-            <span class="material-icons">home</span> Dashboard</a>
+            <span class="material-icons">home</span>Dashboard</a>
         <a th:href="@{/blims/mps/manpower}" th:classappend="${active=='mps-manpower'}?'active'">
-            <span class="material-icons">groups</span> Manpower</a>
+            <span class="material-icons">groups</span>Manpower</a>
         <a th:href="@{/blims/mps/schedule}" th:classappend="${active=='mps-schedule'}?'active'">
-            <span class="material-icons">calendar_month</span> Schedule</a>
+            <span class="material-icons">calendar_month</span>Schedule</a>
         <a th:href="@{/blims/mps/training}" th:classappend="${active=='mps-training'}?'active'">
-            <span class="material-icons">school</span> Training</a>
-
-        <div class="xl-navlabel">Lainnya</div>
-        <a th:href="@{/blims/modules-select}">
-            <span class="material-icons">apps</span> Pilih Module</a>
-    </div>
-    <div class="xl-foot">LIMS<small>PT Badak NGL &middot; v2.0.0</small></div>
-</nav>
-
-<!-- ================= TOPBAR (khusus modul ini) ================= -->
-<div class="xl-topbar" th:fragment="topbar">
-    <span class="lead"><b>LIMS</b> &middot; Manpower &amp; Schedule</span>
-    <!-- Tombol kembali ke halaman pemilihan module (tanpa logout) -->
-    <a class="xl-modbtn" th:href="@{/blims/modules-select}" title="Kembali ke pemilihan module">
-        <span class="material-icons">apps</span>Pilih Module</a>
-    <span class="material-icons" title="Help">help</span>
-    <a th:href="@{/blims/access/password}" title="My Account" style="display:flex;color:inherit">
-        <span class="material-icons">account_circle</span></a>
-    <a th:href="@{/logout}" title="Sign out" style="display:flex;color:inherit">
-        <span class="material-icons">logout</span></a>
+            <span class="material-icons">school</span>Training</a>
+    </nav>
 </div>
 
 <!-- ================= GAYA TAMBAHAN MODUL ================= -->
@@ -63,6 +59,47 @@
        ================================================================ */
     .mps-page { padding: 12px 28px 28px; display: flex; flex-direction: column; gap: 14px; }
     @media (max-width: 720px) { .mps-page { padding: 12px 14px 22px; } }
+
+    /* ---------- header + nav horizontal (pengganti sidebar) ---------- */
+    .mps-head {
+        display: flex; align-items: center; gap: 16px; padding: 10px 18px;
+        background: #fff; border-bottom: 1px solid #e4e9e8; position: sticky; top: 0; z-index: 60;
+    }
+    .mps-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0; }
+    .mps-brand img { width: 34px; height: 34px; object-fit: contain; }
+    .mps-brand span { display: flex; flex-direction: column; line-height: 1.15; }
+    .mps-brand b { font-size: 14px; color: var(--xl-navy, #0a3d62); font-weight: 800; }
+    .mps-brand small { font-size: 10.5px; color: #6b7a76; }
+    .mps-headact { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+    .mps-headact a { display: flex; color: #6b7a76; }
+    .mps-headact a:hover { color: #0e9384; }
+    .mps-headact .xl-modbtn { color: #0e9384; }
+    .mps-headact .xl-modbtn .material-icons { font-size: 17px; }
+    .mps-headact .material-icons { font-size: 21px; }
+    .mps-burger { display: none; border: 1px solid #dfe4e3; background: #fff; border-radius: 8px;
+        padding: 5px 8px; cursor: pointer; color: var(--xl-navy, #0a3d62); }
+    .mps-nav {
+        background: var(--xl-navy, #0a3d62); position: sticky; top: 55px; z-index: 55;
+        display: flex; flex-wrap: wrap; padding: 0 10px;
+    }
+    .mps-nav a {
+        display: flex; align-items: center; gap: 6px; color: rgba(255, 255, 255, .82);
+        font-size: 12.6px; font-weight: 600; text-decoration: none; padding: 12px 14px;
+        border-bottom: 3px solid transparent; transition: color .2s, background .2s;
+    }
+    .mps-nav a .material-icons { font-size: 16px; }
+    .mps-nav a:hover { color: #fff; background: rgba(255, 255, 255, .07); }
+    .mps-nav a.active { color: #fff; border-bottom-color: #2dd4bf; }
+    .mps-main { max-width: 1440px; margin: 0 auto; }
+    .mps-main > .xl-title { padding: 14px 28px 0; }
+    @media (max-width: 840px) {
+        .mps-burger { display: inline-flex; }
+        .mps-head .xl-modbtn { display: none; }
+        .mps-nav { display: none; flex-direction: column; padding: 6px; }
+        .mps-nav.open { display: flex; }
+        .mps-nav a { border-bottom: none; border-left: 3px solid transparent; border-radius: 6px; }
+        .mps-nav a.active { border-left-color: #2dd4bf; }
+    }
 
     .mps-card {
         background: #fff; border: 1px solid #e4e9e8; border-radius: 12px;
@@ -363,6 +400,17 @@
             b.classList.remove('on');
         });
     });
+
+    /* Burger menu untuk layar kecil (nav horizontal pengganti sidebar). */
+    (function () {
+        var burger = document.getElementById('mpsBurger');
+        var nav = document.getElementById('mpsNav');
+        if (!burger || !nav) return;
+        burger.addEventListener('click', function () {
+            var on = nav.classList.toggle('open');
+            burger.setAttribute('aria-expanded', on ? 'true' : 'false');
+        });
+    })();
 </script>
 </body>
 </html>

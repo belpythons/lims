@@ -3,10 +3,8 @@
 <head th:replace="~{blims/layout :: head('Training - Manpower & Schedule')}"></head>
 <body class="blims">
 <style th:replace="~{blims/mps-layout :: styles}"></style>
-<div class="xl-app">
-    <nav th:replace="~{blims/mps-layout :: sidebar('mps-training')}"></nav>
-    <main class="xl-main">
-        <div th:replace="~{blims/mps-layout :: topbar}"></div>
+<div th:replace="~{blims/mps-layout :: shell('mps-training')}"></div>
+<main class="mps-main">
         <div class="xl-title">Training</div>
 
         <div class="mps-page">
@@ -182,8 +180,7 @@
                     masa berlaku sudah disiapkan dan akan aktif begitu datanya tersedia.</span>
             </div>
         </div>
-    </main>
-</div>
+</main>
 
 <!-- ====== MODAL: TAMBAH / UBAH TRAINING ====== -->
 <div class="mps-modalbg" id="trBg" th:if="${canWrite}" onclick="mpsClose('trBg', event)">

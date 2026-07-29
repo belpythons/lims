@@ -60,6 +60,16 @@ public class BlimsQmsFeedbackController {
         return l;
     }
 
+    /** Berkas ber-tanda aktif (c6=Y); kalau tidak ada, versi pertama. */
+    private BlimsMasterItem firstActive(String module, Long parentId) {
+        BlimsMasterItem best = null;
+        for (BlimsMasterItem f : this.svc.children(module, parentId)) {
+            if ("Y".equalsIgnoreCase(nz(f.getC6()))) return f;
+            if (best == null) best = f;
+        }
+        return best;
+    }
+
     private static Double score(String s) {
         try { double v = Double.parseDouble(nz(s)); return (v >= 1 && v <= 5) ? v : null; }
         catch (Exception e) { return null; }
@@ -76,6 +86,7 @@ public class BlimsQmsFeedbackController {
     @GetMapping({"/blims/qms/p/customer-feedback"})
     public String list(@RequestParam(required = false) String jenis,
                        @RequestParam(required = false) String status,
+                       @RequestParam(required = false) Long survey,
                        Model model, Authentication auth) {
         shell(model, auth);
         List<Map<String, Object>> rows = new ArrayList<>();
@@ -117,6 +128,24 @@ public class BlimsQmsFeedbackController {
         model.addAttribute("kComplaints", complaints);
         model.addAttribute("kOpen", open);
         model.addAttribute("kAvg", nScore == 0 ? null : Math.round(sumScore / nScore * 10.0) / 10.0);
+
+        /* ---- Survey Kepuasan Pelanggan: kartu Form & Laporan (Customer Related) ----
+           Data survei dimiliki BlimsQmsSurveyController (QMS_SURVEY dkk); halaman ini
+           hanya menampilkannya supaya semua urusan pelanggan berkumpul di satu tempat. */
+        List<BlimsMasterItem> svList = new ArrayList<>(this.svc.masters("QMS_SURVEY"));
+        svList.sort(Comparator.comparing((BlimsMasterItem x) -> x.getOrderNo() == null ? 0 : x.getOrderNo()).reversed());
+        BlimsMasterItem sv = null;
+        if (survey != null) for (BlimsMasterItem s : svList) if (s.getId().equals(survey)) { sv = s; break; }
+        if (sv == null && !svList.isEmpty()) sv = svList.get(0);
+        model.addAttribute("svList", svList);
+        model.addAttribute("sv", sv);
+        model.addAttribute("svNextYear", LocalDate.now().getYear());
+        if (sv != null) {
+            model.addAttribute("svSheet", firstActive("QMS_SURVEYSHEET", sv.getId()));
+            model.addAttribute("svReport", firstActive("QMS_SURVEYREPORT", sv.getId()));
+            model.addAttribute("svSheetCount", this.svc.children("QMS_SURVEYSHEET", sv.getId()).size());
+            model.addAttribute("svReportCount", this.svc.children("QMS_SURVEYREPORT", sv.getId()).size());
+        }
         return "blims/qms-feedback";
     }
 

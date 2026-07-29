@@ -3,10 +3,8 @@
 <head th:replace="~{blims/layout :: head('Schedule - Manpower & Schedule')}"></head>
 <body class="blims">
 <style th:replace="~{blims/mps-layout :: styles}"></style>
-<div class="xl-app">
-    <nav th:replace="~{blims/mps-layout :: sidebar('mps-schedule')}"></nav>
-    <main class="xl-main">
-        <div th:replace="~{blims/mps-layout :: topbar}"></div>
+<div th:replace="~{blims/mps-layout :: shell('mps-schedule')}"></div>
+<main class="mps-main">
         <div class="xl-title">Schedule</div>
 
         <!-- tab benar-benar berpindah tampilan (dulu href="#" alias mati) -->
@@ -176,8 +174,7 @@
                     dipasangkan tetap. Kategori selalu ditampilkan dengan label teks, tidak hanya warna.</span>
             </div>
         </div>
-    </main>
-</div>
+</main>
 
 <!-- ====== MODAL: ISI ROSTER ====== -->
 <div class="mps-modalbg" id="rsBg" th:if="${canWrite}" onclick="mpsClose('rsBg', event)">
