@@ -8,7 +8,7 @@ Dulu ada 3 folder di server tanpa penjelasan, dan gampang tertukar. Ini peta jel
 |---|---|---|
 | `/home/alfian/labcore/` | **Tempat aplikasi BERJALAN.** Isinya jar yang sudah jadi + folder `data/` berisi database client asli. Ibarat "ruang server". | **JANGAN.** Hanya diisi hasil deploy. |
 | `/home/alfian/blims-live/` | **Tempat KERJA — repo git ini.** Semua source code ada di sini. Ibarat "meja kerja". | **YA.** Semua perubahan dimulai di sini. |
-| `/home/alfian/xlims-work/` | **Cara kerja LAMA** (decompile + edit jar + backup manual). Dipertahankan sementara sebagai jaring pengaman, akan dipensiunkan. | Tidak perlu lagi. |
+| `/home/alfian/blims-work-lama/` | **Cara kerja LAMA** (decompile + edit jar + backup manual). Dipertahankan sementara sebagai jaring pengaman, akan dipensiunkan. | Tidak perlu lagi. |
 
 **Aturan sederhana: edit di `blims-live`, hasilnya masuk ke `labcore`. Titik.**
 
@@ -99,3 +99,39 @@ yang salah selama berminggu-minggu.
 
 `ddl-auto=update` → Hibernate menyesuaikan struktur tabel otomatis saat aplikasi start.
 Artinya **mengubah kelas entity akan mengubah tabel di database produksi.** Hati-hati.
+
+## 5. Sisa nama "xlims" — yang mana boleh diganti, yang mana JANGAN
+
+Aplikasi ini dulu bernama **xLIMS**, lalu berganti jadi **BLIMS**. Nama folder sudah
+diseragamkan (29 Juli 2026), tapi ada 3 tempat yang **sengaja masih memakai `xlims`**.
+Jangan diganti — mengganti justru merusak.
+
+| Lokasi | Contoh | Kenapa WAJIB tetap |
+|---|---|---|
+| `LaboratoryInventoryApplication.java` (8 kemunculan) | `{"xlims_master_item", "blims_master_item"}` | Ini fungsi **migrasi** yang mengganti nama tabel lama `xlims_*` jadi `blims_*`. Kalau sisi kirinya diubah jadi `blims`, migrasinya jadi `blims -> blims` alias tidak ada artinya, dan database lama tidak akan pernah ikut termigrasi. |
+| `scripts/deploy.sh` | `xlims-8103.service` | Nama unit systemd. Menggantinya butuh `sudo`, yang tidak tersedia. Kalau nilainya diubah, skrip deploy tidak akan menemukan service dan gagal restart. |
+| `docs/DEPLOY.md` | `xlims-test` | Nama folder instance 8104 yang sedang berjalan. Diganti = service 8104 mati. |
+
+### Status migrasi tabel (sudah selesai)
+
+Sudah dikonfirmasi dari log aplikasi dan isi database produksi — semua tabel sudah `blims_*`:
+
+```
+blims_master_item   295 baris
+blims_sample         34 baris
+blims_sample_test    56 baris
+blims_runsheet        0 baris
+```
+
+Fungsi migrasinya **idempotent** (aman dijalankan berulang kali; sekali selesai jadi no-op),
+jadi biarkan saja di kode — dia yang menjamin database lama mana pun ikut ter-upgrade.
+
+### Nama folder di server sesudah dirapikan
+
+| Sekarang | Dulu |
+|---|---|
+| `blims-live/` | *(baru)* |
+| `blims-work-lama/` | `xlims-work/` |
+| `blims-my-changes-lama/` | `xlims-my-changes/` |
+| `blims-pub-lama/` | `xlims-pub/` |
+| `xlims-test/` | **tidak diubah** — dipakai service 8104 yang berjalan |

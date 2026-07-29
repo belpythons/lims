@@ -41,7 +41,7 @@ ldap.service-password=<nilai asli>
 pengembangan lokal). Berkas ini sudah masuk `.gitignore` — pastikan tetap begitu.
 
 > Nilai asli saat ini masih ada di
-> `/home/alfian/xlims-work/extracted/BOOT-INF/classes/application.properties`.
+> `/home/alfian/blims-work-lama/extracted/BOOT-INF/classes/application.properties`.
 > Salin dari sana saat menyiapkan `secrets.properties`, **jangan** ditempel ke repo.
 
 ## 2. Temuan audit yang BELUM ditindaklanjuti

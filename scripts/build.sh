@@ -6,7 +6,7 @@
 #   src/main/resources  -> disalin apa adanya
 #   hasil               -> build/blims.jar
 #
-# Menggantikan xlims-work/build.sh yang lama. Bedanya: source diambil dari
+# Menggantikan blims-work-lama/build.sh yang lama. Bedanya: source diambil dari
 # repo git (bukan folder hasil decompile), dan tidak ada langkah backup manual
 # -- riwayat git yang menggantikannya.
 # ============================================================================
