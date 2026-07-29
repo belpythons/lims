@@ -74,15 +74,25 @@ bash scripts/build.sh && bash scripts/deploy.sh
 
 ## Konfigurasi di luar jar (mudah terlewat)
 
-Selain yang ada di dalam jar, aplikasi membaca
- — berkas di sebelah jar, dibaca karena
-systemd memakai . Setelan di situ **menimpa** yang
-di dalam jar, dan isinya **tidak ikut ke git**.
+Selain yang ada di dalam jar, aplikasi juga membaca
+`/home/alfian/labcore/application.properties` — berkas yang terletak **di sebelah** jar.
+Spring Boot membacanya karena systemd menjalankan aplikasi dengan
+`WorkingDirectory=/home/alfian/labcore`. Setelan di berkas itu **menimpa** yang ada di
+dalam jar, dan isinya **tidak ikut tersimpan di git**.
 
-Isinya: konfigurasi LDAP, , dan batas unggah 25 MB. Kalau server
-dibangun ulang tanpa berkas ini, login LDAP mati dan unggah dokumen QMS >1 MB gagal.
+Isinya: konfigurasi LDAP, `app.blims-only=true`, dan batas unggah 25 MB. Kalau server
+dibangun ulang hanya dari repo ini tanpa berkas tersebut, **login LDAP mati** dan
+**unggah dokumen QMS di atas 1 MB gagal**.
 
-Contoh lengkapnya: .
+Contoh lengkapnya: `docs/config-produksi-contoh.properties`.
+
+Urutan prioritas konfigurasi (yang paling atas menang):
+
+```
+1. labcore/application.properties          ← di luar jar
+2. labcore/config/secrets.properties       ← kredensial (spring.config.import)
+3. application.properties di dalam jar     ← dari repo ini
+```
 
 ## Hal yang mudah keliru
 
