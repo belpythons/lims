@@ -136,7 +136,27 @@
         block: '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',
         arrow_upward: '<path d="M12 20V4"/><path d="m5 11 7-7 7 7"/>',
         arrow_downward: '<path d="M12 4v16"/><path d="m5 13 7 7 7-7"/>',
-        filter_alt: '<path d="M3 5h18l-7 8v5.5L10 21v-8Z"/>'
+        filter_alt: '<path d="M3 5h18l-7 8v5.5L10 21v-8Z"/>',
+
+        /* 2026-07-29: nama ikon yang dipakai halaman Metode Uji, Standar Acuan,
+           Validasi & Verifikasi, Standar Eksternal, dan module Maintenance &
+           Calibration. Tanpa entri di sini, ikonnya jatuh ke FALLBACK (bulatan
+           bergaris) — itu yang bikin ikon tampak "rusak". */
+        arrow_back: '<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
+        assignment: '<path d="M9 4H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M8.5 12h7M8.5 16h4.5"/>',
+        assignment_late: '<path d="M9 4H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M12 10v4"/><path d="M12 17.5h.01"/>',
+        event_busy: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="m9.5 13.5 5 5M14.5 13.5l-5 5"/>',
+        folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
+        handyman: '<path d="M17.5 3 21 6.5l-3 3L14.5 6z"/><path d="M14.5 7.5 4 18a2.1 2.1 0 0 0 3 3l10.5-10.5"/>',
+        health_and_safety: '<path d="M12 3 4.5 5.5v6c0 4.2 3 7.7 7.5 9.5 4.5-1.8 7.5-5.3 7.5-9.5v-6z"/><path d="M12 8.5v6M9 11.5h6"/>',
+        link: '<path d="M10 13a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 4.3l-1.5 1.5"/><path d="M14 11a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 19.7l1.5-1.5"/>',
+        list: '<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+        menu_book: '<path d="M12 6.5C10.5 4.8 8.4 4 6 4H3v14h4c2 0 3.8.7 5 2 1.2-1.3 3-2 5-2h4V4h-3c-2.4 0-4.5.8-6 2.5Z"/><path d="M12 6.5V20"/><path d="M6 8h3M6 11.5h3M15 8h3M15 11.5h3"/>',
+        precision_manufacturing: '<path d="M3 21h18"/><rect x="5" y="16" width="8" height="4" rx="1"/><path d="M9 16v-5l5.5-2.7"/><circle cx="9" cy="11" r="1.6"/><rect x="14" y="4" width="6" height="5" rx="1.5"/>',
+        report_problem: '<path d="M10.3 3.9 2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0"/><path d="M12 9v4M12 17h.01"/>',
+        rule_folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="m6.5 13.5 1.6 1.6 2.9-3.1"/><path d="m14.5 12.5 3 3M17.5 12.5l-3 3"/>',
+        sticky_note_2: '<path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9l-6 6H6a2 2 0 0 1-2-2z"/><path d="M20 14h-4a2 2 0 0 0-2 2v4"/><path d="M8 8h8M8 11.5h6"/>',
+        straighten: '<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v3M14 8v3M18 8v3"/>'
     };
 
     var FALLBACK = '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>';
