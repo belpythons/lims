@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head(${judul} + ' - QMS')}"></head>
+<body class="blims">
+<style th:replace="~{blims/qms-layout :: styles}"></style>
+<style>
+    .vv-kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:11px;
+        margin-bottom:14px; }
+    .vv-kpi > div { border:1px solid #e2e9e7; border-radius:12px; padding:12px 14px; background:#fff; }
+    .vv-kpi b { display:block; font-size:22px; color:#0a3d62; line-height:1.2; }
+    .vv-kpi span { font-size:11.3px; color:#6b7a76; font-weight:600; }
+    .vv-search { display:flex; gap:8px; align-items:center; margin-bottom:12px; flex-wrap:wrap; }
+    .vv-search .xl-field { max-width:320px; }
+    .vv-none { color:#9aa8a4; }
+    .vv-badge { display:inline-block; padding:2px 8px; border-radius:20px; font-size:11px;
+        font-weight:700; background:#eef2f1; color:#5c6b67; }
+    .vv-badge.ada { background:#e7f5f3; color:#0b7a6d; }
+</style>
+<div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/blims/qms/c/method}">Method &amp; Standard</a>
+        <span class="material-icons">chevron_right</span><span th:text="${judul}">-</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <div class="vv-kpi">
+        <div><b th:text="${totalParam}">0</b><span>Parameter Uji</span></div>
+        <div><b th:text="${paramBerekaman}">0</b><span>Parameter Sudah Ada Rekaman</span></div>
+        <div><b th:text="${totalRekaman}">0</b><span>Total Rekaman</span></div>
+    </div>
+
+    <div class="qms-card">
+        <h3 th:text="${judul}">-</h3>
+        <p class="sub" th:text="${subJudul}">-</p>
+
+        <form class="vv-search" method="get" th:action="@{'/blims/qms/p/' + ${slug}}">
+            <input class="xl-field" type="search" name="q" th:value="${q}"
+                   placeholder="Cari kode atau nama parameter...">
+            <button class="qms-btn" type="submit"><span class="material-icons">search</span> Cari</button>
+            <a class="qms-act" th:if="${!#strings.isEmpty(q)}" th:href="@{'/blims/qms/p/' + ${slug}}">Reset</a>
+        </form>
+
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
+            <table class="xl-table">
+                <thead><tr>
+                    <th style="width:150px">Kode Parameter</th>
+                    <th>Nama Parameter</th>
+                    <th style="width:88px">Satuan</th>
+                    <th style="width:92px">Rekaman</th>
+                    <th style="width:112px">Terakhir</th>
+                    <th style="width:150px" th:text="${j.ringkasLabel}">Ringkasan</th>
+                    <th style="width:96px">Aksi</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="r : ${rows}">
+                    <td><b th:text="${r.kode}">-</b></td>
+                    <td th:text="${r.nama}">-</td>
+                    <td th:text="${#strings.isEmpty(r.satuan)} ? '-' : ${r.satuan}">-</td>
+                    <td><span class="vv-badge" th:classappend="${r.jumlah > 0} ? ' ada' : ''"
+                              th:text="${r.jumlah}">0</span></td>
+                    <td th:text="${#strings.isEmpty(r.tglTerbaru)} ? '-' : ${r.tglTerbaru}">-</td>
+                    <td th:text="${#strings.isEmpty(r.ringkas)} ? '-' : ${r.ringkas}">-</td>
+                    <td><a class="qms-act" th:href="@{'/blims/qms/vv/' + ${kunci} + '/' + ${r.kode}}">Buka</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="qms-empty" th:if="${#lists.isEmpty(rows)}">
+            <span class="material-icons">search_off</span>
+            <b>Parameter tidak ditemukan</b>
+            <p th:if="${!#strings.isEmpty(q)}">Tidak ada parameter yang cocok dengan pencarian.</p>
+            <p th:if="${#strings.isEmpty(q)}">Master parameter uji belum terisi. Parameter diambil dari
+                master parameter module Laboratory Data.</p>
+        </div>
+
+        <p class="qms-note"><span class="material-icons">info</span>
+            <span>Daftar parameter mengikuti master parameter uji Laboratory Data, jadi tidak perlu
+            didaftarkan ulang di sini. Rekaman untuk tiap parameter mulai kosong — isinya hanya
+            boleh dimasukkan oleh laboratorium, tidak ada nilai contoh.</span></p>
+    </div>
+</main>
+<script th:replace="~{blims/qms-layout :: scripts}"></script>
+</body>
+</html>
