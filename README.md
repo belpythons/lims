@@ -63,3 +63,18 @@ Modul yang aktif dipakai ada di package `com.badak.laboratory.blims` (38 berkas)
    (systemd akan menghidupkannya kembali) — lihat `docs/DEPLOY.md`.
 5. Ada rekan kerja lain memakai akun server yang sama. **Selalu `git pull` sebelum mulai**
    dan `git push` setelah selesai, supaya perubahan tidak saling tertimpa seperti dulu.
+
+---
+
+## Hubungan dengan repo lain di Gitea
+
+| Repo | Isi | Status |
+|---|---|---|
+| **`B-LIMS`** (repo ini) | Source aplikasi yang **berjalan di produksi** 8103. Spring Boot 3.2.5 / Java 17, package `com.badak.laboratory`. | **Aktif dipakai** |
+| `BLIMS-old` | Porting ke pustaka `platform` (Spring Boot 2.7.18, package `com.badaklng.blims`) untuk mendapat role management berbasis database. ±60% selesai. | **Belum pernah di-deploy** |
+
+Keduanya **bukan duplikat**: yang ini hidup tapi hak aksesnya kaku (hardcode di 25 berkas),
+yang satu rapi tapi belum jalan di mana pun. Rencana penyatuannya ada di `docs/ROADMAP.md`.
+
+> Repo `BLIMS-old` dulu bernama `BLIMS` dan di-rename pada 29 Juli 2026. URL lama masih
+> redirect, tapi pakai nama baru untuk menghindari kebingungan.
