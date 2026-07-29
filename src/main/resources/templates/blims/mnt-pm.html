@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/mnt-layout :: head('Preventive Maintenance - Maintenance & Calibration')}"></head>
+<body class="blims">
+<style th:replace="~{blims/mnt-layout :: styles}"></style>
+<div th:replace="~{blims/mnt-layout :: shell(${active})}"></div>
+
+<div class="mnt-page">
+    <div class="mnt-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="mnt-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <div class="mnt-mini">
+        <div class="mnt-minicard" style="--c:#c02626">
+            <b th:text="${pOver}">0</b><span>Terlewat (Overdue)</span></div>
+        <div class="mnt-minicard" style="--c:#b45309">
+            <b th:text="${pKritis}">0</b><span>Jatuh Tempo ≤ 7 Hari</span></div>
+        <div class="mnt-minicard" style="--c:#c8a20b">
+            <b th:text="${pSegera}">0</b><span>Jatuh Tempo ≤ 30 Hari</span></div>
+        <div class="mnt-minicard" style="--c:#1d6fd0">
+            <b th:text="${pAman}">0</b><span>Terjadwal &gt; 30 Hari</span></div>
+        <div class="mnt-minicard" style="--c:#1f7a34">
+            <b th:text="${pSelesai}">0</b><span>Selesai / Dibatalkan</span></div>
+    </div>
+
+    <!-- ================= tambah jadwal ================= -->
+    <div class="mnt-card" th:if="${canWrite}">
+        <div class="mnt-cardhead">
+            <div><h3>Tambah Jadwal PM</h3>
+                <p>Pekerjaan preventive maintenance beserta frekuensi dan jadwal berikutnya.</p></div>
+            <div class="mnt-cardact">
+                <button class="mnt-btn" type="button" onclick="mntToggle('formPm', this)"
+                        aria-expanded="false" aria-controls="formPm">
+                    <span class="material-icons">add</span> Formulir PM</button>
+            </div>
+        </div>
+        <div class="mnt-cardbody" id="formPm" hidden>
+            <div class="mnt-empty" th:if="${#lists.isEmpty(assets)}">
+                <span class="material-icons">precision_manufacturing</span>
+                <b>Register alat masih kosong</b>
+                <p>Daftarkan alatnya lebih dulu di <a th:href="@{/blims/mnt/asset}">Register Alat</a>.</p>
+            </div>
+            <form class="mnt-form" method="post" th:action="@{/blims/mnt/pm/save}"
+                  th:if="${!#lists.isEmpty(assets)}">
+                <label class="wide">Alat *
+                    <select name="assetId" required>
+                        <option value="">— pilih alat —</option>
+                        <option th:each="x : ${assets}" th:value="${x.id}"
+                                th:text="${x.code} + ' — ' + ${x.name}"></option>
+                    </select></label>
+                <label>No. Order / Kode<input type="text" name="order"></label>
+                <label>Uraian Pekerjaan *<input type="text" name="uraian" required></label>
+                <label>Frekuensi
+                    <select name="frek">
+                        <option value="">— pilih —</option>
+                        <option th:each="f : ${frekuensi}" th:value="${f}" th:text="${f}"></option>
+                    </select></label>
+                <label>Jadwal Berikutnya<input type="date" name="jadwal"></label>
+                <label>Tanggal Pelaksanaan<input type="date" name="pelaksanaan"></label>
+                <label>Pelaksana<input type="text" name="pelaksana"></label>
+                <label>Status
+                    <select name="status">
+                        <option th:each="s : ${statusPm}" th:value="${s}" th:text="${s}"></option>
+                    </select></label>
+                <label>Hasil<input type="text" name="hasil"></label>
+                <label class="wide">Catatan<input type="text" name="ket"></label>
+                <div><button class="mnt-btn primary" type="submit">
+                    <span class="material-icons">save</span> Simpan Jadwal</button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= daftar ================= -->
+    <div class="mnt-card">
+        <div class="mnt-cardhead">
+            <div><h3>Jadwal &amp; Riwayat PM</h3>
+                <p th:text="${#lists.size(rows)} + ' pekerjaan ditampilkan, jadwal terdekat di atas.'">-</p></div>
+            <div class="mnt-cardact">
+                <form class="mnt-filters" method="get" th:action="@{/blims/mnt/pm}">
+                    <label>Cari<input type="search" name="q" th:value="${q}"
+                                      placeholder="alat, order, uraian" style="min-width:180px"></label>
+                    <label>Jatuh Tempo
+                        <select name="kelas">
+                            <option value="">Semua</option>
+                            <option value="over" th:selected="${kelas == 'over'}">Terlewat</option>
+                            <option value="kritis" th:selected="${kelas == 'kritis'}">≤ 7 hari</option>
+                            <option value="segera" th:selected="${kelas == 'segera'}">≤ 30 hari</option>
+                            <option value="aman" th:selected="${kelas == 'aman'}">&gt; 30 hari</option>
+                            <option value="belum" th:selected="${kelas == 'belum'}">Tanpa jadwal</option>
+                            <option value="selesai" th:selected="${kelas == 'selesai'}">Sudah selesai</option>
+                        </select></label>
+                    <label>Status
+                        <select name="status">
+                            <option value="">Semua</option>
+                            <option th:each="s : ${statusPm}" th:value="${s}" th:text="${s}"
+                                    th:selected="${status == s}"></option>
+                        </select></label>
+                    <button class="mnt-btn" type="submit">
+                        <span class="material-icons">filter_alt</span> Terapkan</button>
+                    <a class="mnt-act" th:if="${!#strings.isEmpty(q) or !#strings.isEmpty(kelas) or !#strings.isEmpty(status)}"
+                       th:href="@{/blims/mnt/pm}">Reset</a>
+                </form>
+            </div>
+        </div>
+        <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(rows)}">
+            <div class="mnt-tablewrap">
+                <table>
+                    <thead><tr>
+                        <th>Alat</th><th>Lokasi</th><th>Uraian Pekerjaan</th><th>Frekuensi</th>
+                        <th>Jadwal</th><th>Jatuh Tempo</th><th>Pelaksanaan</th><th>Pelaksana</th>
+                        <th>Status</th><th>Aksi</th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${rows}">
+                        <td><b><a th:href="@{'/blims/mnt/asset/' + ${p.assetId}}" style="text-decoration:none"
+                                  th:text="${p.asetKode}">-</a></b>
+                            <small th:text="${p.asetNama}">-</small></td>
+                        <td th:text="${#strings.isEmpty(p.lokasi)} ? '-' : ${p.lokasi}">-</td>
+                        <td><b th:text="${p.uraian}">-</b>
+                            <small th:if="${!#strings.isEmpty(p.order)}" th:text="'Order ' + ${p.order}">-</small></td>
+                        <td th:text="${#strings.isEmpty(p.frekuensi)} ? '-' : ${p.frekuensi}">-</td>
+                        <td th:text="${#strings.isEmpty(p.jadwal)} ? '-' : ${p.jadwal}">-</td>
+                        <td><span class="mnt-badge" th:classappend="'mnt-b-' + ${p.tempo.kelas}"
+                                  th:text="${p.selesai} ? 'Selesai' : ${p.tempo.label}">-</span></td>
+                        <td th:text="${#strings.isEmpty(p.pelaksanaan)} ? '-' : ${p.pelaksanaan}">-</td>
+                        <td th:text="${#strings.isEmpty(p.pelaksana)} ? '-' : ${p.pelaksana}">-</td>
+                        <td><span class="mnt-badge"
+                                  th:classappend="'mnt-b-' + ${#strings.replace(#strings.toLowerCase(p.status),' ','')}"
+                                  th:text="${p.status}">-</span>
+                            <small th:if="${!#strings.isEmpty(p.hasil)}" th:text="${p.hasil}">-</small></td>
+                        <td>
+                            <div class="mnt-acts">
+                                <form style="display:inline" th:if="${canWrite and !p.selesai}"
+                                      th:action="@{'/blims/mnt/pm/' + ${p.id} + '/complete'}" method="post"
+                                      onsubmit="return confirm('Tandai PM ini selesai hari ini dan buat jadwal siklus berikutnya?')">
+                                    <input type="hidden" name="lanjut" value="on">
+                                    <button class="mnt-act" type="submit">Tandai Selesai</button>
+                                </form>
+                                <a class="mnt-act" th:href="@{'/blims/mnt/asset/' + ${p.assetId}}">Detail Alat</a>
+                                <form style="display:inline" th:if="${canWrite}"
+                                      th:action="@{'/blims/mnt/pm/' + ${p.id} + '/delete'}" method="post"
+                                      onsubmit="return confirm('Hapus jadwal PM ini?')">
+                                    <button class="mnt-act danger" type="submit">Hapus</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="mnt-cardbody" th:if="${#lists.isEmpty(rows)}">
+            <div class="mnt-empty">
+                <span class="material-icons">build</span>
+                <b>Belum ada jadwal PM</b>
+                <p th:if="${!#strings.isEmpty(q) or !#strings.isEmpty(kelas) or !#strings.isEmpty(status)}">
+                    Tidak ada yang cocok dengan filter — coba reset filternya.</p>
+                <p th:if="${#strings.isEmpty(q) and #strings.isEmpty(kelas) and #strings.isEmpty(status)}">
+                    Tambahkan jadwal lewat formulir di atas. Saat sebuah PM ditandai selesai, jadwal
+                    siklus berikutnya dibuat otomatis dari frekuensinya.</p>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:replace="~{blims/mnt-layout :: scripts}"></script>
+</body>
+</html>

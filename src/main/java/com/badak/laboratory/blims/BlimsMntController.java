@@ -1,0 +1,1096 @@
+package com.badak.laboratory.blims;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.security.Principal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+/**
+ * Module Maintenance &amp; Calibration — pemeliharaan &amp; kalibrasi peralatan lab.
+ *
+ * Module BERDIRI SENDIRI seperti QMS dan Manpower &amp; Schedule: bar atas + nav
+ * sendiri (mnt-layout.html), dan kartunya di halaman Module Selection diaktifkan
+ * (sebelumnya "Coming Soon").
+ *
+ * Isi (permintaan client, 29 Jul 2026): jadwal PM &amp; kalibrasi, hasil kalibrasi,
+ * data kerusakan alat, PM yang terlewat (overdue), dengan status dan informasi
+ * pengingat yang cukup rinci — semuanya berpusat pada aset/alat.
+ *
+ * Semua daftar mulai KOSONG. Register alat, sertifikat kalibrasi, jadwal PM, dan
+ * catatan kerusakan adalah data milik client — tidak ada satu baris contoh pun
+ * yang dibuat sendiri di sini.
+ *
+ * TANPA tabel baru — memakai blims_master_item:
+ *   MNT_ASSET  : code=kode alat, name=nama alat, c1=merk/tipe, c2=no seri,
+ *                c3=lokasi, c4=penanggung jawab, c5=status alat,
+ *                c6=tanggal perolehan, description=keterangan
+ *   MNT_CAL    : parentId=aset. code=no sertifikat, name=pelaksana kalibrasi,
+ *                c1=tanggal kalibrasi, c2=berlaku sampai, c3=hasil,
+ *                c4=nilai/ketidakpastian, c5=metode/standar acuan,
+ *                c6=status siklus, description=catatan
+ *   MNT_PM     : parentId=aset. code=no order, name=uraian pekerjaan,
+ *                c1=frekuensi, c2=jadwal berikutnya, c3=tanggal pelaksanaan,
+ *                c4=pelaksana, c5=status, c6=hasil, description=catatan
+ *   MNT_DAMAGE : parentId=aset. code=no laporan, name=uraian kerusakan,
+ *                c1=tanggal lapor, c2=tanggal selesai, c3=status,
+ *                c4=pelapor, c5=tindakan perbaikan, c6=teknisi/vendor,
+ *                description=catatan
+ *   MNT_FILE   : parentId=id rekaman induk, code=jenis induk
+ *                (ASSET/CAL/PM/DAMAGE), c1=berkas tersimpan, name=berkas asli,
+ *                c3=diunggah oleh, c4=waktu
+ */
+@Controller
+public class BlimsMntController {
+
+    private static final String DIR = System.getProperty("user.home") + "/labcore/uploads/blims/mnt/";
+    private static final long MAX_BYTES = 25L * 1024 * 1024;
+
+    static final String M_ASSET = "MNT_ASSET";
+    static final String M_CAL = "MNT_CAL";
+    static final String M_PM = "MNT_PM";
+    static final String M_DMG = "MNT_DAMAGE";
+    static final String M_FILE = "MNT_FILE";
+
+    static final List<String> STATUS_ASET = List.of("Aktif", "Dalam Perbaikan", "Rusak", "Non-aktif");
+    static final List<String> HASIL_CAL = List.of("Laik Pakai", "Laik dengan Catatan", "Tidak Laik Pakai");
+    static final List<String> SIKLUS_CAL = List.of("Selesai", "Dijadwalkan");
+    static final List<String> STATUS_PM = List.of("Terjadwal", "Selesai", "Ditunda", "Dibatalkan");
+    static final List<String> STATUS_DMG = List.of("Terbuka", "Dalam Perbaikan", "Selesai");
+
+    /** frekuensi PM -> jumlah bulan (0 berarti mingguan / 7 hari) */
+    static final Map<String, Integer> FREKUENSI = new LinkedHashMap<>();
+    static {
+        FREKUENSI.put("Mingguan", 0);
+        FREKUENSI.put("Bulanan", 1);
+        FREKUENSI.put("2 Bulan", 2);
+        FREKUENSI.put("3 Bulan", 3);
+        FREKUENSI.put("6 Bulan", 6);
+        FREKUENSI.put("Tahunan", 12);
+        FREKUENSI.put("2 Tahun", 24);
+    }
+
+    private static final DateTimeFormatter ISO = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+
+    private final BlimsService svc;
+
+    public BlimsMntController(BlimsService svc) {
+        this.svc = svc;
+    }
+
+    private boolean canWrite(Authentication auth) {
+        if (auth == null) return false;
+        return auth.getAuthorities().stream().anyMatch(a ->
+                a.getAuthority().equals("ROLE_ADMIN")
+                        || a.getAuthority().equals("ROLE_MANAGER")
+                        || a.getAuthority().equals("ROLE_REVIEWER"));
+    }
+
+    private void shell(Model model, Authentication auth, String active) {
+        model.addAttribute("active", active);
+        model.addAttribute("canWrite", canWrite(auth));
+        model.addAttribute("statusAset", STATUS_ASET);
+        model.addAttribute("hasilCal", HASIL_CAL);
+        model.addAttribute("siklusCal", SIKLUS_CAL);
+        model.addAttribute("statusPm", STATUS_PM);
+        model.addAttribute("statusDmg", STATUS_DMG);
+        model.addAttribute("frekuensi", new ArrayList<>(FREKUENSI.keySet()));
+        model.addAttribute("lokasiOpsi", new ArrayList<>(BlimsQmsMetodeController.LABS.values()));
+    }
+
+    /* ==================================================================
+       pengambilan data dasar
+       ================================================================== */
+
+    private List<BlimsMasterItem> assets() {
+        List<BlimsMasterItem> out = new ArrayList<>(this.svc.masters(M_ASSET));
+        out.sort(Comparator.comparing((BlimsMasterItem x) -> nz(x.getCode()).toUpperCase(Locale.ROOT)));
+        return out;
+    }
+
+    /** anak satu aset pada module tertentu; kalau assetId null, ambil semua */
+    private List<BlimsMasterItem> anak(String module, Long assetId) {
+        List<BlimsMasterItem> out = new ArrayList<>();
+        for (BlimsMasterItem r : this.svc.masters(module)) {
+            if (assetId != null && !assetId.equals(r.getParentId())) continue;
+            out.add(r);
+        }
+        return out;
+    }
+
+    /** kalibrasi satu aset, terbaru di atas (berdasarkan tanggal kalibrasi) */
+    private List<BlimsMasterItem> kalibrasi(Long assetId) {
+        List<BlimsMasterItem> out = anak(M_CAL, assetId);
+        out.sort(Comparator.comparing((BlimsMasterItem x) -> nz(x.getC1())).reversed());
+        return out;
+    }
+
+    /** PM satu aset, jadwal terdekat di atas */
+    private List<BlimsMasterItem> pm(Long assetId) {
+        List<BlimsMasterItem> out = anak(M_PM, assetId);
+        out.sort(Comparator.comparing((BlimsMasterItem x) -> {
+            String d = nz(x.getC2());
+            return d.isEmpty() ? "9999-99-99" : d;
+        }));
+        return out;
+    }
+
+    /** kerusakan satu aset, laporan terbaru di atas */
+    private List<BlimsMasterItem> kerusakan(Long assetId) {
+        List<BlimsMasterItem> out = anak(M_DMG, assetId);
+        out.sort(Comparator.comparing((BlimsMasterItem x) -> nz(x.getC1())).reversed());
+        return out;
+    }
+
+    private List<BlimsMasterItem> berkas(String jenis, Long indukId) {
+        List<BlimsMasterItem> out = new ArrayList<>();
+        for (BlimsMasterItem f : this.svc.masters(M_FILE)) {
+            if (jenis != null && !jenis.equalsIgnoreCase(nz(f.getCode()))) continue;
+            if (indukId != null && !indukId.equals(f.getParentId())) continue;
+            out.add(f);
+        }
+        out.sort(Comparator.comparing((BlimsMasterItem x) -> nz(x.getC4())).reversed());
+        return out;
+    }
+
+    /* ==================================================================
+       hitung status / pengingat
+       ================================================================== */
+
+    /** status jatuh tempo: label yang informatif + kelas warna + sisa hari */
+    static Map<String, Object> tempo(String tanggal, String jenis) {
+        Map<String, Object> u = new LinkedHashMap<>();
+        LocalDate due = tgl(tanggal);
+        u.put("tanggal", nz(tanggal));
+        if (due == null) {
+            u.put("kelas", "belum");
+            u.put("sisa", null);
+            u.put("label", "kalibrasi".equals(jenis) ? "Belum pernah dikalibrasi" : "Belum dijadwalkan");
+            return u;
+        }
+        long sisa = ChronoUnit.DAYS.between(LocalDate.now(), due);
+        u.put("sisa", sisa);
+        if (sisa < 0) {
+            u.put("kelas", "over");
+            u.put("label", ("kalibrasi".equals(jenis) ? "Kedaluwarsa " : "Terlewat ") + (-sisa) + " hari");
+        } else if (sisa == 0) {
+            u.put("kelas", "kritis");
+            u.put("label", "Jatuh tempo hari ini");
+        } else if (sisa <= 7) {
+            u.put("kelas", "kritis");
+            u.put("label", sisa + " hari lagi");
+        } else if (sisa <= 30) {
+            u.put("kelas", "segera");
+            u.put("label", sisa + " hari lagi");
+        } else {
+            u.put("kelas", "aman");
+            u.put("label", sisa + " hari lagi");
+        }
+        return u;
+    }
+
+    /** rangkuman satu aset: kalibrasi terakhir, PM terdekat, kerusakan terbuka */
+    private Map<String, Object> ringkas(BlimsMasterItem a) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", a.getId());
+        m.put("kode", nz(a.getCode()));
+        m.put("nama", nz(a.getName()));
+        m.put("merk", nz(a.getC1()));
+        m.put("seri", nz(a.getC2()));
+        m.put("lokasi", nz(a.getC3()));
+        m.put("pic", nz(a.getC4()));
+        m.put("status", nz(a.getC5()).isEmpty() ? "Aktif" : nz(a.getC5()));
+        m.put("perolehan", nz(a.getC6()));
+        m.put("ket", nz(a.getDescription()));
+
+        List<BlimsMasterItem> cs = kalibrasi(a.getId());
+        BlimsMasterItem calAkhir = null;
+        for (BlimsMasterItem c : cs) {
+            if ("Dijadwalkan".equalsIgnoreCase(nz(c.getC6()))) continue;
+            calAkhir = c;
+            break;
+        }
+        m.put("calJumlah", cs.size());
+        m.put("calAkhir", calAkhir);
+        m.put("calTgl", calAkhir == null ? "" : nz(calAkhir.getC1()));
+        m.put("calHasil", calAkhir == null ? "" : nz(calAkhir.getC3()));
+        m.put("calSertifikat", calAkhir == null ? "" : nz(calAkhir.getCode()));
+        m.put("calTempo", tempo(calAkhir == null ? "" : nz(calAkhir.getC2()), "kalibrasi"));
+
+        BlimsMasterItem pmBerikut = null;
+        int pmSelesai = 0;
+        List<BlimsMasterItem> ps = pm(a.getId());
+        for (BlimsMasterItem p : ps) {
+            if ("Selesai".equalsIgnoreCase(nz(p.getC5()))) { pmSelesai++; continue; }
+            if ("Dibatalkan".equalsIgnoreCase(nz(p.getC5()))) continue;
+            if (pmBerikut == null && !nz(p.getC2()).isEmpty()) pmBerikut = p;
+        }
+        m.put("pmJumlah", ps.size());
+        m.put("pmSelesai", pmSelesai);
+        m.put("pmBerikut", pmBerikut);
+        m.put("pmUraian", pmBerikut == null ? "" : nz(pmBerikut.getName()));
+        m.put("pmTempo", tempo(pmBerikut == null ? "" : nz(pmBerikut.getC2()), "pm"));
+
+        int dmgTerbuka = 0;
+        List<BlimsMasterItem> ds = kerusakan(a.getId());
+        for (BlimsMasterItem d : ds) if (!"Selesai".equalsIgnoreCase(nz(d.getC3()))) dmgTerbuka++;
+        m.put("dmgJumlah", ds.size());
+        m.put("dmgTerbuka", dmgTerbuka);
+        return m;
+    }
+
+    /* ==================================================================
+       dashboard
+       ================================================================== */
+    @GetMapping({"/blims/mnt", "/blims/mnt/"})
+    public String dashboard(Model model, Authentication auth, Principal p) {
+        shell(model, auth, "dashboard");
+        model.addAttribute("displayName", p != null ? p.getName() : "Pengguna");
+        model.addAttribute("hariIni", LocalDate.now().format(ISO));
+
+        List<Map<String, Object>> rk = new ArrayList<>();
+        for (BlimsMasterItem a : assets()) rk.add(ringkas(a));
+
+        int aktif = 0, perbaikan = 0, rusak = 0, nonAktif = 0;
+        int calBerlaku = 0, calSegera = 0, calKedaluwarsa = 0, calBelum = 0;
+        int pmTerjadwal = 0, pmDekat = 0, pmOverdue = 0, pmBelum = 0;
+        int dmgTerbuka = 0;
+        for (Map<String, Object> r : rk) {
+            String st = String.valueOf(r.get("status"));
+            if ("Aktif".equalsIgnoreCase(st)) aktif++;
+            else if ("Dalam Perbaikan".equalsIgnoreCase(st)) perbaikan++;
+            else if ("Rusak".equalsIgnoreCase(st)) rusak++;
+            else nonAktif++;
+
+            String ck = String.valueOf(kelas(r.get("calTempo")));
+            if ("belum".equals(ck)) calBelum++;
+            else if ("over".equals(ck)) calKedaluwarsa++;
+            else if ("kritis".equals(ck) || "segera".equals(ck)) calSegera++;
+            else calBerlaku++;
+
+            String pk = String.valueOf(kelas(r.get("pmTempo")));
+            if ("belum".equals(pk)) pmBelum++;
+            else if ("over".equals(pk)) pmOverdue++;
+            else if ("kritis".equals(pk)) pmDekat++;
+            else pmTerjadwal++;
+
+            dmgTerbuka += (Integer) r.get("dmgTerbuka");
+        }
+        Map<String, Object> k = new LinkedHashMap<>();
+        k.put("aset", rk.size());
+        k.put("aktif", aktif);
+        k.put("perbaikan", perbaikan);
+        k.put("rusak", rusak);
+        k.put("nonAktif", nonAktif);
+        k.put("calBerlaku", calBerlaku);
+        k.put("calSegera", calSegera);
+        k.put("calKedaluwarsa", calKedaluwarsa);
+        k.put("calBelum", calBelum);
+        k.put("pmTerjadwal", pmTerjadwal);
+        k.put("pmDekat", pmDekat);
+        k.put("pmOverdue", pmOverdue);
+        k.put("pmBelum", pmBelum);
+        k.put("dmgTerbuka", dmgTerbuka);
+        model.addAttribute("k", k);
+
+        /* pengingat: kalibrasi & PM yang sudah terlewat atau jatuh tempo <= 90 hari,
+           yang paling mendesak di atas. Aset non-aktif tidak diingatkan. */
+        List<Map<String, Object>> ingat = new ArrayList<>();
+        for (Map<String, Object> r : rk) {
+            if ("Non-aktif".equalsIgnoreCase(String.valueOf(r.get("status")))) continue;
+            tambahIngat(ingat, r, "Kalibrasi", "calTempo", String.valueOf(r.get("calSertifikat")));
+            tambahIngat(ingat, r, "Preventive Maintenance", "pmTempo", String.valueOf(r.get("pmUraian")));
+        }
+        ingat.sort(Comparator.comparingLong(x -> (Long) x.get("urut")));
+        model.addAttribute("ingat", ingat);
+
+        /* kalibrasi terbaru & kerusakan yang belum selesai */
+        List<Map<String, Object>> calBaru = new ArrayList<>();
+        for (BlimsMasterItem c : kalibrasi(null)) {
+            if (calBaru.size() >= 8) break;
+            if ("Dijadwalkan".equalsIgnoreCase(nz(c.getC6()))) continue;
+            calBaru.add(barisCal(c));
+        }
+        model.addAttribute("calBaru", calBaru);
+
+        List<Map<String, Object>> dmgBuka = new ArrayList<>();
+        for (BlimsMasterItem d : kerusakan(null))
+            if (!"Selesai".equalsIgnoreCase(nz(d.getC3()))) dmgBuka.add(barisDmg(d));
+        model.addAttribute("dmgBuka", dmgBuka);
+
+        return "blims/mnt-dashboard";
+    }
+
+    /** satu baris pengingat kalau memang perlu diingatkan */
+    private void tambahIngat(List<Map<String, Object>> ingat, Map<String, Object> r,
+                             String jenis, String kunciTempo, String uraian) {
+        Object t = r.get(kunciTempo);
+        String kls = String.valueOf(kelas(t));
+        Object sisaO = ((Map<?, ?>) t).get("sisa");
+        if (sisaO == null) return;                       /* belum ada jadwal: bukan pengingat */
+        long sisa = (Long) sisaO;
+        if (sisa > 90) return;                           /* masih jauh */
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("assetId", r.get("id"));
+        m.put("kode", r.get("kode"));
+        m.put("nama", r.get("nama"));
+        m.put("lokasi", r.get("lokasi"));
+        m.put("pic", r.get("pic"));
+        m.put("statusAset", r.get("status"));
+        m.put("jenis", jenis);
+        m.put("uraian", uraian == null || "null".equals(uraian) ? "" : uraian);
+        m.put("tempo", t);
+        m.put("kelas", kls);
+        m.put("urut", sisa);
+        ingat.add(m);
+    }
+
+    private Map<String, Object> barisCal(BlimsMasterItem c) {
+        BlimsMasterItem a = c.getParentId() == null ? null : this.svc.master(c.getParentId());
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", c.getId());
+        m.put("assetId", c.getParentId());
+        m.put("asetKode", a == null ? "-" : nz(a.getCode()));
+        m.put("asetNama", a == null ? "(aset terhapus)" : nz(a.getName()));
+        m.put("lokasi", a == null ? "" : nz(a.getC3()));
+        m.put("sertifikat", nz(c.getCode()));
+        m.put("pelaksana", nz(c.getName()));
+        m.put("tglKal", nz(c.getC1()));
+        m.put("berlaku", nz(c.getC2()));
+        m.put("hasil", nz(c.getC3()));
+        m.put("nilai", nz(c.getC4()));
+        m.put("acuan", nz(c.getC5()));
+        m.put("siklus", nz(c.getC6()).isEmpty() ? "Selesai" : nz(c.getC6()));
+        m.put("ket", nz(c.getDescription()));
+        m.put("tempo", tempo(nz(c.getC2()), "kalibrasi"));
+        m.put("berkas", berkas("CAL", c.getId()));
+        return m;
+    }
+
+    private Map<String, Object> barisPm(BlimsMasterItem p) {
+        BlimsMasterItem a = p.getParentId() == null ? null : this.svc.master(p.getParentId());
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", p.getId());
+        m.put("assetId", p.getParentId());
+        m.put("asetKode", a == null ? "-" : nz(a.getCode()));
+        m.put("asetNama", a == null ? "(aset terhapus)" : nz(a.getName()));
+        m.put("lokasi", a == null ? "" : nz(a.getC3()));
+        m.put("order", nz(p.getCode()));
+        m.put("uraian", nz(p.getName()));
+        m.put("frekuensi", nz(p.getC1()));
+        m.put("jadwal", nz(p.getC2()));
+        m.put("pelaksanaan", nz(p.getC3()));
+        m.put("pelaksana", nz(p.getC4()));
+        m.put("status", nz(p.getC5()).isEmpty() ? "Terjadwal" : nz(p.getC5()));
+        m.put("hasil", nz(p.getC6()));
+        m.put("ket", nz(p.getDescription()));
+        boolean selesai = "Selesai".equalsIgnoreCase(nz(p.getC5()))
+                || "Dibatalkan".equalsIgnoreCase(nz(p.getC5()));
+        m.put("selesai", selesai);
+        m.put("tempo", selesai ? tempo("", "pm") : tempo(nz(p.getC2()), "pm"));
+        m.put("berkas", berkas("PM", p.getId()));
+        return m;
+    }
+
+    private Map<String, Object> barisDmg(BlimsMasterItem d) {
+        BlimsMasterItem a = d.getParentId() == null ? null : this.svc.master(d.getParentId());
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", d.getId());
+        m.put("assetId", d.getParentId());
+        m.put("asetKode", a == null ? "-" : nz(a.getCode()));
+        m.put("asetNama", a == null ? "(aset terhapus)" : nz(a.getName()));
+        m.put("lokasi", a == null ? "" : nz(a.getC3()));
+        m.put("laporan", nz(d.getCode()));
+        m.put("uraian", nz(d.getName()));
+        m.put("tglLapor", nz(d.getC1()));
+        m.put("tglSelesai", nz(d.getC2()));
+        m.put("status", nz(d.getC3()).isEmpty() ? "Terbuka" : nz(d.getC3()));
+        m.put("pelapor", nz(d.getC4()));
+        m.put("tindakan", nz(d.getC5()));
+        m.put("teknisi", nz(d.getC6()));
+        m.put("ket", nz(d.getDescription()));
+        /* berapa lama alat sudah bermasalah */
+        LocalDate mulai = tgl(nz(d.getC1()));
+        LocalDate akhir = tgl(nz(d.getC2()));
+        Long hari = null;
+        if (mulai != null) hari = ChronoUnit.DAYS.between(mulai, akhir == null ? LocalDate.now() : akhir);
+        m.put("lamaHari", hari);
+        m.put("berkas", berkas("DAMAGE", d.getId()));
+        return m;
+    }
+
+    /* ==================================================================
+       register aset
+       ================================================================== */
+    @GetMapping({"/blims/mnt/asset"})
+    public String assetList(@RequestParam(required = false) String q,
+                            @RequestParam(required = false) String lokasi,
+                            @RequestParam(required = false) String status,
+                            @RequestParam(required = false) Long edit,
+                            Model model, Authentication auth) {
+        shell(model, auth, "asset");
+        String cari = nz(q).toLowerCase(Locale.ROOT);
+        List<Map<String, Object>> rows = new ArrayList<>();
+        List<String> lokasiAda = new ArrayList<>();
+        BlimsMasterItem sedangEdit = null;
+        for (BlimsMasterItem a : assets()) {
+            if (!nz(a.getC3()).isEmpty() && !lokasiAda.contains(nz(a.getC3()))) lokasiAda.add(nz(a.getC3()));
+            if (edit != null && edit.equals(a.getId())) sedangEdit = a;
+            if (!nz(lokasi).isEmpty() && !nz(lokasi).equalsIgnoreCase(nz(a.getC3()))) continue;
+            if (!nz(status).isEmpty() && !nz(status).equalsIgnoreCase(nz(a.getC5()))) continue;
+            if (!cari.isEmpty()
+                    && !nz(a.getCode()).toLowerCase(Locale.ROOT).contains(cari)
+                    && !nz(a.getName()).toLowerCase(Locale.ROOT).contains(cari)
+                    && !nz(a.getC1()).toLowerCase(Locale.ROOT).contains(cari)
+                    && !nz(a.getC2()).toLowerCase(Locale.ROOT).contains(cari)) continue;
+            rows.add(ringkas(a));
+        }
+        lokasiAda.sort(Comparator.naturalOrder());
+        model.addAttribute("rows", rows);
+        model.addAttribute("q", nz(q));
+        model.addAttribute("lokasi", nz(lokasi));
+        model.addAttribute("status", nz(status));
+        model.addAttribute("lokasiAda", lokasiAda);
+        model.addAttribute("totalAset", this.svc.masters(M_ASSET).size());
+        model.addAttribute("edit", sedangEdit);
+        return "blims/mnt-asset";
+    }
+
+    @GetMapping({"/blims/mnt/asset/{id}"})
+    public String assetDetail(@PathVariable Long id, Model model, Authentication auth) {
+        BlimsMasterItem a = this.svc.master(id);
+        if (a == null || !M_ASSET.equals(a.getModule())) return "redirect:/blims/mnt/asset";
+        shell(model, auth, "asset");
+        model.addAttribute("a", ringkas(a));
+        model.addAttribute("aset", a);
+        model.addAttribute("berkasAset", berkas("ASSET", id));
+
+        List<Map<String, Object>> cs = new ArrayList<>();
+        for (BlimsMasterItem c : kalibrasi(id)) cs.add(barisCal(c));
+        model.addAttribute("cals", cs);
+
+        List<Map<String, Object>> ps = new ArrayList<>();
+        for (BlimsMasterItem x : pm(id)) ps.add(barisPm(x));
+        model.addAttribute("pms", ps);
+
+        List<Map<String, Object>> ds = new ArrayList<>();
+        for (BlimsMasterItem d : kerusakan(id)) ds.add(barisDmg(d));
+        model.addAttribute("dmgs", ds);
+        return "blims/mnt-asset-detail";
+    }
+
+    @PostMapping({"/blims/mnt/asset/save"})
+    public String assetSave(@RequestParam(required = false) Long id,
+                            @RequestParam String kode,
+                            @RequestParam(required = false) String nama,
+                            @RequestParam(required = false) String merk,
+                            @RequestParam(required = false) String seri,
+                            @RequestParam(required = false) String lokasi,
+                            @RequestParam(required = false) String pic,
+                            @RequestParam(required = false) String status,
+                            @RequestParam(required = false) String perolehan,
+                            @RequestParam(required = false) String ket,
+                            Authentication auth, RedirectAttributes ra) {
+        String backUrl = "redirect:/blims/mnt/asset";
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
+        if (nz(kode).isEmpty()) { ra.addFlashAttribute("err", "Kode alat wajib diisi."); return backUrl; }
+        BlimsMasterItem a;
+        if (id != null) {
+            a = this.svc.master(id);
+            if (a == null || !M_ASSET.equals(a.getModule())) {
+                ra.addFlashAttribute("err", "Aset tidak ditemukan.");
+                return backUrl;
+            }
+        } else {
+            for (BlimsMasterItem x : assets())
+                if (nz(kode).equalsIgnoreCase(nz(x.getCode()))) {
+                    ra.addFlashAttribute("err", "Kode alat " + nz(kode) + " sudah terdaftar.");
+                    return backUrl;
+                }
+            a = BlimsMasterItem.builder().module(M_ASSET).status("Active").build();
+        }
+        a.setCode(nz(kode));
+        a.setName(nz(nama));
+        a.setC1(nz(merk));
+        a.setC2(nz(seri));
+        a.setC3(nz(lokasi));
+        a.setC4(nz(pic));
+        a.setC5(nz(status).isEmpty() ? "Aktif" : nz(status));
+        a.setC6(nz(perolehan));
+        a.setDescription(nz(ket));
+        BlimsMasterItem tersimpan = this.svc.save(a);
+        ra.addFlashAttribute("msg", id != null
+                ? "Aset " + nz(kode) + " diperbarui."
+                : "Aset " + nz(kode) + " ditambahkan ke register.");
+        /* aset baru langsung dibuka detailnya supaya kalibrasi/PM bisa segera diisi;
+           hasil pengubahan kembali ke register tempat formulirnya berada. */
+        return id == null && tersimpan != null
+                ? "redirect:/blims/mnt/asset/" + tersimpan.getId()
+                : backUrl;
+    }
+
+    @PostMapping({"/blims/mnt/asset/{id}/delete"})
+    public String assetDelete(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
+        String backUrl = "redirect:/blims/mnt/asset";
+        BlimsMasterItem a = this.svc.master(id);
+        if (a == null || !M_ASSET.equals(a.getModule())) return backUrl;
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
+        /* rekaman anak ikut terhapus supaya tidak ada baris menggantung */
+        for (BlimsMasterItem c : kalibrasi(id)) { hapusBerkas("CAL", c.getId()); this.svc.deleteMaster(c.getId()); }
+        for (BlimsMasterItem x : pm(id)) { hapusBerkas("PM", x.getId()); this.svc.deleteMaster(x.getId()); }
+        for (BlimsMasterItem d : kerusakan(id)) { hapusBerkas("DAMAGE", d.getId()); this.svc.deleteMaster(d.getId()); }
+        hapusBerkas("ASSET", id);
+        this.svc.deleteMaster(id);
+        ra.addFlashAttribute("msg", "Aset " + nz(a.getCode()) + " beserta rekamannya dihapus.");
+        return backUrl;
+    }
+
+    private void hapusBerkas(String jenis, Long indukId) {
+        for (BlimsMasterItem f : berkas(jenis, indukId)) this.svc.deleteMaster(f.getId());
+    }
+
+    /* ==================================================================
+       kalibrasi
+       ================================================================== */
+    @GetMapping({"/blims/mnt/calibration"})
+    public String calList(@RequestParam(required = false) String q,
+                          @RequestParam(required = false) String kelas,
+                          @RequestParam(required = false) String hasil,
+                          Model model, Authentication auth) {
+        shell(model, auth, "calibration");
+        String cari = nz(q).toLowerCase(Locale.ROOT);
+        List<Map<String, Object>> rows = new ArrayList<>();
+        int over = 0, kritis = 0, segera = 0, aman = 0;
+        for (BlimsMasterItem c : kalibrasi(null)) {
+            Map<String, Object> m = barisCal(c);
+            String kls = String.valueOf(kelas(m.get("tempo")));
+            if ("over".equals(kls)) over++;
+            else if ("kritis".equals(kls)) kritis++;
+            else if ("segera".equals(kls)) segera++;
+            else if ("aman".equals(kls)) aman++;
+            if (!nz(kelas).isEmpty() && !nz(kelas).equals(kls)) continue;
+            if (!nz(hasil).isEmpty() && !nz(hasil).equalsIgnoreCase(String.valueOf(m.get("hasil")))) continue;
+            if (!cari.isEmpty()
+                    && !String.valueOf(m.get("asetKode")).toLowerCase(Locale.ROOT).contains(cari)
+                    && !String.valueOf(m.get("asetNama")).toLowerCase(Locale.ROOT).contains(cari)
+                    && !String.valueOf(m.get("sertifikat")).toLowerCase(Locale.ROOT).contains(cari)
+                    && !String.valueOf(m.get("pelaksana")).toLowerCase(Locale.ROOT).contains(cari)) continue;
+            rows.add(m);
+        }
+        model.addAttribute("rows", rows);
+        model.addAttribute("q", nz(q));
+        model.addAttribute("kelas", nz(kelas));
+        model.addAttribute("hasil", nz(hasil));
+        model.addAttribute("cOver", over);
+        model.addAttribute("cKritis", kritis);
+        model.addAttribute("cSegera", segera);
+        model.addAttribute("cAman", aman);
+        model.addAttribute("assets", assets());
+        return "blims/mnt-calibration";
+    }
+
+    @PostMapping({"/blims/mnt/cal/save"})
+    public String calSave(@RequestParam(required = false) Long id,
+                          @RequestParam Long assetId,
+                          @RequestParam(required = false) String sertifikat,
+                          @RequestParam(required = false) String pelaksana,
+                          @RequestParam(required = false) String tglKal,
+                          @RequestParam(required = false) String berlaku,
+                          @RequestParam(required = false) String hasil,
+                          @RequestParam(required = false) String nilai,
+                          @RequestParam(required = false) String acuan,
+                          @RequestParam(required = false) String siklus,
+                          @RequestParam(required = false) String ket,
+                          @RequestParam(required = false) String back,
+                          Authentication auth, RedirectAttributes ra) {
+        String backUrl = kembali(back, assetId, "/blims/mnt/calibration");
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
+        BlimsMasterItem a = this.svc.master(assetId);
+        if (a == null || !M_ASSET.equals(a.getModule())) {
+            ra.addFlashAttribute("err", "Aset tidak ditemukan.");
+            return backUrl;
+        }
+        BlimsMasterItem c;
+        if (id != null) {
+            c = this.svc.master(id);
+            if (c == null || !M_CAL.equals(c.getModule())) {
+                ra.addFlashAttribute("err", "Rekaman kalibrasi tidak ditemukan.");
+                return backUrl;
+            }
+        } else {
+            c = BlimsMasterItem.builder().module(M_CAL).status("Active").build();
+        }
+        c.setParentId(assetId);
+        c.setCode(nz(sertifikat));
+        c.setName(nz(pelaksana));
+        c.setC1(nz(tglKal));
+        c.setC2(nz(berlaku));
+        c.setC3(nz(hasil));
+        c.setC4(nz(nilai));
+        c.setC5(nz(acuan));
+        c.setC6(nz(siklus).isEmpty() ? "Selesai" : nz(siklus));
+        c.setDescription(nz(ket));
+        this.svc.save(c);
+        ra.addFlashAttribute("msg", id != null
+                ? "Rekaman kalibrasi diperbarui."
+                : "Kalibrasi " + nz(a.getCode()) + " dicatat.");
+        return backUrl;
+    }
+
+    @PostMapping({"/blims/mnt/cal/{id}/delete"})
+    public String calDelete(@PathVariable Long id, @RequestParam(required = false) String back,
+                            Authentication auth, RedirectAttributes ra) {
+        BlimsMasterItem c = this.svc.master(id);
+        if (c == null || !M_CAL.equals(c.getModule())) return "redirect:/blims/mnt/calibration";
+        String backUrl = kembali(back, c.getParentId(), "/blims/mnt/calibration");
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
+        hapusBerkas("CAL", id);
+        this.svc.deleteMaster(id);
+        ra.addFlashAttribute("msg", "Rekaman kalibrasi dihapus.");
+        return backUrl;
+    }
+
+    /* ==================================================================
+       preventive maintenance
+       ================================================================== */
+    @GetMapping({"/blims/mnt/pm"})
+    public String pmList(@RequestParam(required = false) String q,
+                         @RequestParam(required = false) String kelas,
+                         @RequestParam(required = false) String status,
+                         Model model, Authentication auth) {
+        shell(model, auth, "pm");
+        String cari = nz(q).toLowerCase(Locale.ROOT);
+        List<Map<String, Object>> rows = new ArrayList<>();
+        int over = 0, kritis = 0, segera = 0, aman = 0, selesai = 0;
+        for (BlimsMasterItem x : pm(null)) {
+            Map<String, Object> m = barisPm(x);
+            if ((Boolean) m.get("selesai")) selesai++;
+            else {
+                String kls = String.valueOf(kelas(m.get("tempo")));
+                if ("over".equals(kls)) over++;
+                else if ("kritis".equals(kls)) kritis++;
+                else if ("segera".equals(kls)) segera++;
+                else if ("aman".equals(kls)) aman++;
+            }
+            if (!nz(kelas).isEmpty()) {
+                if ("selesai".equals(nz(kelas))) {
+                    if (!(Boolean) m.get("selesai")) continue;
+                } else if ((Boolean) m.get("selesai")
+                        || !nz(kelas).equals(String.valueOf(kelas(m.get("tempo"))))) continue;
+            }
+            if (!nz(status).isEmpty() && !nz(status).equalsIgnoreCase(String.valueOf(m.get("status")))) continue;
+            if (!cari.isEmpty()
+                    && !String.valueOf(m.get("asetKode")).toLowerCase(Locale.ROOT).contains(cari)
+                    && !String.valueOf(m.get("asetNama")).toLowerCase(Locale.ROOT).contains(cari)
+                    && !String.valueOf(m.get("order")).toLowerCase(Locale.ROOT).contains(cari)
+                    && !String.valueOf(m.get("uraian")).toLowerCase(Locale.ROOT).contains(cari)) continue;
+            rows.add(m);
+        }
+        model.addAttribute("rows", rows);
+        model.addAttribute("q", nz(q));
+        model.addAttribute("kelas", nz(kelas));
+        model.addAttribute("status", nz(status));
+        model.addAttribute("pOver", over);
+        model.addAttribute("pKritis", kritis);
+        model.addAttribute("pSegera", segera);
+        model.addAttribute("pAman", aman);
+        model.addAttribute("pSelesai", selesai);
+        model.addAttribute("assets", assets());
+        return "blims/mnt-pm";
+    }
+
+    @PostMapping({"/blims/mnt/pm/save"})
+    public String pmSave(@RequestParam(required = false) Long id,
+                         @RequestParam Long assetId,
+                         @RequestParam(required = false) String order,
+                         @RequestParam(required = false) String uraian,
+                         @RequestParam(required = false) String frek,
+                         @RequestParam(required = false) String jadwal,
+                         @RequestParam(required = false) String pelaksanaan,
+                         @RequestParam(required = false) String pelaksana,
+                         @RequestParam(required = false) String status,
+                         @RequestParam(required = false) String hasil,
+                         @RequestParam(required = false) String ket,
+                         @RequestParam(required = false) String back,
+                         Authentication auth, RedirectAttributes ra) {
+        String backUrl = kembali(back, assetId, "/blims/mnt/pm");
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
+        BlimsMasterItem a = this.svc.master(assetId);
+        if (a == null || !M_ASSET.equals(a.getModule())) {
+            ra.addFlashAttribute("err", "Aset tidak ditemukan.");
+            return backUrl;
+        }
+        if (nz(uraian).isEmpty()) {
+            ra.addFlashAttribute("err", "Uraian pekerjaan PM wajib diisi.");
+            return backUrl;
+        }
+        BlimsMasterItem p;
+        if (id != null) {
+            p = this.svc.master(id);
+            if (p == null || !M_PM.equals(p.getModule())) {
+                ra.addFlashAttribute("err", "Rekaman PM tidak ditemukan.");
+                return backUrl;
+            }
+        } else {
+            p = BlimsMasterItem.builder().module(M_PM).status("Active").build();
+        }
+        p.setParentId(assetId);
+        p.setCode(nz(order));
+        p.setName(nz(uraian));
+        p.setC1(nz(frek));
+        p.setC2(nz(jadwal));
+        p.setC3(nz(pelaksanaan));
+        p.setC4(nz(pelaksana));
+        p.setC5(nz(status).isEmpty() ? "Terjadwal" : nz(status));
+        p.setC6(nz(hasil));
+        p.setDescription(nz(ket));
+        this.svc.save(p);
+        ra.addFlashAttribute("msg", id != null ? "Jadwal PM diperbarui." : "Jadwal PM ditambahkan.");
+        return backUrl;
+    }
+
+    /**
+     * Tandai satu PM selesai. Bila diminta, jadwal siklus berikutnya langsung
+     * dibuat dari frekuensinya — supaya jadwal PM tidak pernah kosong setelah
+     * pekerjaan dikerjakan.
+     */
+    @PostMapping({"/blims/mnt/pm/{id}/complete"})
+    public String pmComplete(@PathVariable Long id,
+                             @RequestParam(required = false) String tanggal,
+                             @RequestParam(required = false) String pelaksana,
+                             @RequestParam(required = false) String hasil,
+                             @RequestParam(required = false) String lanjut,
+                             @RequestParam(required = false) String back,
+                             Authentication auth, RedirectAttributes ra) {
+        BlimsMasterItem p = this.svc.master(id);
+        if (p == null || !M_PM.equals(p.getModule())) return "redirect:/blims/mnt/pm";
+        String backUrl = kembali(back, p.getParentId(), "/blims/mnt/pm");
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
+
+        String tglSelesai = nz(tanggal).isEmpty() ? LocalDate.now().format(ISO) : nz(tanggal);
+        p.setC3(tglSelesai);
+        p.setC5("Selesai");
+        if (!nz(pelaksana).isEmpty()) p.setC4(nz(pelaksana));
+        if (!nz(hasil).isEmpty()) p.setC6(nz(hasil));
+        this.svc.save(p);
+
+        String pesan = "PM \"" + nz(p.getName()) + "\" ditandai selesai " + tglSelesai + ".";
+        if ("on".equalsIgnoreCase(nz(lanjut)) || "true".equalsIgnoreCase(nz(lanjut))) {
+            String berikut = jadwalBerikut(nz(p.getC2()).isEmpty() ? tglSelesai : nz(p.getC2()), nz(p.getC1()));
+            if (berikut == null) {
+                pesan += " Jadwal berikutnya belum dibuat — frekuensinya belum diisi.";
+            } else {
+                this.svc.save(BlimsMasterItem.builder()
+                        .module(M_PM).status("Active").parentId(p.getParentId())
+                        .code(nz(p.getCode())).name(nz(p.getName()))
+                        .c1(nz(p.getC1())).c2(berikut).c3("")
+                        .c4(nz(p.getC4())).c5("Terjadwal").c6("")
+                        .description(nz(p.getDescription()))
+                        .build());
+                pesan += " Jadwal berikutnya dibuat: " + berikut + ".";
+            }
+        }
+        ra.addFlashAttribute("msg", pesan);
+        return backUrl;
+    }
+
+    /** tanggal jadwal berikutnya dari tanggal acuan + frekuensi; null bila tak bisa dihitung */
+    static String jadwalBerikut(String acuan, String frek) {
+        LocalDate d = tgl(acuan);
+        Integer bulan = FREKUENSI.get(nz(frek));
+        if (d == null || bulan == null) return null;
+        LocalDate next = bulan == 0 ? d.plusDays(7L) : d.plusMonths(bulan.longValue());
+        return next.format(ISO);
+    }
+
+    @PostMapping({"/blims/mnt/pm/{id}/delete"})
+    public String pmDelete(@PathVariable Long id, @RequestParam(required = false) String back,
+                           Authentication auth, RedirectAttributes ra) {
+        BlimsMasterItem p = this.svc.master(id);
+        if (p == null || !M_PM.equals(p.getModule())) return "redirect:/blims/mnt/pm";
+        String backUrl = kembali(back, p.getParentId(), "/blims/mnt/pm");
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
+        hapusBerkas("PM", id);
+        this.svc.deleteMaster(id);
+        ra.addFlashAttribute("msg", "Jadwal PM dihapus.");
+        return backUrl;
+    }
+
+    /* ==================================================================
+       kerusakan alat
+       ================================================================== */
+    @GetMapping({"/blims/mnt/damage"})
+    public String dmgList(@RequestParam(required = false) String q,
+                          @RequestParam(required = false) String status,
+                          Model model, Authentication auth) {
+        shell(model, auth, "damage");
+        String cari = nz(q).toLowerCase(Locale.ROOT);
+        List<Map<String, Object>> rows = new ArrayList<>();
+        int terbuka = 0, perbaikan = 0, selesai = 0;
+        for (BlimsMasterItem d : kerusakan(null)) {
+            Map<String, Object> m = barisDmg(d);
+            String st = String.valueOf(m.get("status"));
+            if ("Terbuka".equalsIgnoreCase(st)) terbuka++;
+            else if ("Dalam Perbaikan".equalsIgnoreCase(st)) perbaikan++;
+            else selesai++;
+            if (!nz(status).isEmpty() && !nz(status).equalsIgnoreCase(st)) continue;
+            if (!cari.isEmpty()
+                    && !String.valueOf(m.get("asetKode")).toLowerCase(Locale.ROOT).contains(cari)
+                    && !String.valueOf(m.get("asetNama")).toLowerCase(Locale.ROOT).contains(cari)
+                    && !String.valueOf(m.get("laporan")).toLowerCase(Locale.ROOT).contains(cari)
+                    && !String.valueOf(m.get("uraian")).toLowerCase(Locale.ROOT).contains(cari)) continue;
+            rows.add(m);
+        }
+        model.addAttribute("rows", rows);
+        model.addAttribute("q", nz(q));
+        model.addAttribute("status", nz(status));
+        model.addAttribute("dTerbuka", terbuka);
+        model.addAttribute("dPerbaikan", perbaikan);
+        model.addAttribute("dSelesai", selesai);
+        model.addAttribute("assets", assets());
+        return "blims/mnt-damage";
+    }
+
+    @PostMapping({"/blims/mnt/damage/save"})
+    public String dmgSave(@RequestParam(required = false) Long id,
+                          @RequestParam Long assetId,
+                          @RequestParam(required = false) String laporan,
+                          @RequestParam(required = false) String uraian,
+                          @RequestParam(required = false) String tglLapor,
+                          @RequestParam(required = false) String tglSelesai,
+                          @RequestParam(required = false) String status,
+                          @RequestParam(required = false) String pelapor,
+                          @RequestParam(required = false) String tindakan,
+                          @RequestParam(required = false) String teknisi,
+                          @RequestParam(required = false) String ket,
+                          @RequestParam(required = false) String ubahStatusAset,
+                          @RequestParam(required = false) String back,
+                          Authentication auth, RedirectAttributes ra) {
+        String backUrl = kembali(back, assetId, "/blims/mnt/damage");
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
+        BlimsMasterItem a = this.svc.master(assetId);
+        if (a == null || !M_ASSET.equals(a.getModule())) {
+            ra.addFlashAttribute("err", "Aset tidak ditemukan.");
+            return backUrl;
+        }
+        if (nz(uraian).isEmpty()) {
+            ra.addFlashAttribute("err", "Uraian kerusakan wajib diisi.");
+            return backUrl;
+        }
+        BlimsMasterItem d;
+        if (id != null) {
+            d = this.svc.master(id);
+            if (d == null || !M_DMG.equals(d.getModule())) {
+                ra.addFlashAttribute("err", "Catatan kerusakan tidak ditemukan.");
+                return backUrl;
+            }
+        } else {
+            d = BlimsMasterItem.builder().module(M_DMG).status("Active").build();
+        }
+        String st = nz(status).isEmpty() ? "Terbuka" : nz(status);
+        d.setParentId(assetId);
+        d.setCode(nz(laporan));
+        d.setName(nz(uraian));
+        d.setC1(nz(tglLapor).isEmpty() ? LocalDate.now().format(ISO) : nz(tglLapor));
+        d.setC2(nz(tglSelesai));
+        d.setC3(st);
+        d.setC4(nz(pelapor));
+        d.setC5(nz(tindakan));
+        d.setC6(nz(teknisi));
+        d.setDescription(nz(ket));
+        this.svc.save(d);
+
+        String pesan = id != null ? "Catatan kerusakan diperbarui." : "Kerusakan dicatat.";
+        /* status alat boleh ikut disesuaikan — dibuat opsional, bukan otomatis,
+           supaya tidak mengubah data aset tanpa sepengetahuan pengguna. */
+        if ("on".equalsIgnoreCase(nz(ubahStatusAset)) || "true".equalsIgnoreCase(nz(ubahStatusAset))) {
+            String stAset = "Selesai".equalsIgnoreCase(st) ? "Aktif"
+                    : ("Dalam Perbaikan".equalsIgnoreCase(st) ? "Dalam Perbaikan" : "Rusak");
+            a.setC5(stAset);
+            this.svc.save(a);
+            pesan += " Status alat diubah menjadi " + stAset + ".";
+        }
+        ra.addFlashAttribute("msg", pesan);
+        return backUrl;
+    }
+
+    @PostMapping({"/blims/mnt/damage/{id}/delete"})
+    public String dmgDelete(@PathVariable Long id, @RequestParam(required = false) String back,
+                            Authentication auth, RedirectAttributes ra) {
+        BlimsMasterItem d = this.svc.master(id);
+        if (d == null || !M_DMG.equals(d.getModule())) return "redirect:/blims/mnt/damage";
+        String backUrl = kembali(back, d.getParentId(), "/blims/mnt/damage");
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
+        hapusBerkas("DAMAGE", id);
+        this.svc.deleteMaster(id);
+        ra.addFlashAttribute("msg", "Catatan kerusakan dihapus.");
+        return backUrl;
+    }
+
+    /* ==================================================================
+       berkas lampiran
+       ================================================================== */
+    @PostMapping({"/blims/mnt/{jenis}/{id}/file"})
+    public String fileUpload(@PathVariable String jenis, @PathVariable Long id,
+                             @RequestParam("file") MultipartFile file,
+                             @RequestParam(required = false) String back,
+                             Principal p, Authentication auth, RedirectAttributes ra) {
+        String j = nz(jenis).toUpperCase(Locale.ROOT);
+        String module = moduleDari(j);
+        if (module == null) return "redirect:/blims/mnt";
+        BlimsMasterItem induk = this.svc.master(id);
+        if (induk == null || !module.equals(induk.getModule())) return "redirect:/blims/mnt";
+        Long assetId = "ASSET".equals(j) ? id : induk.getParentId();
+        String backUrl = kembali(back, assetId, halamanDari(j));
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
+        String stored = simpan(file, "mnt-" + j.toLowerCase(Locale.ROOT), ra);
+        if (stored == null) return backUrl;
+        this.svc.save(BlimsMasterItem.builder()
+                .module(M_FILE).parentId(id).code(j)
+                .name(file.getOriginalFilename()).c1(stored)
+                .c3(p != null ? p.getName() : "system")
+                .c4(LocalDateTime.now().format(STAMP))
+                .status("Active").build());
+        ra.addFlashAttribute("msg", "Berkas diunggah.");
+        return backUrl;
+    }
+
+    @PostMapping({"/blims/mnt/file/{id}/delete"})
+    public String fileDelete(@PathVariable Long id, @RequestParam(required = false) String back,
+                             Authentication auth, RedirectAttributes ra) {
+        BlimsMasterItem f = this.svc.master(id);
+        if (f == null || !M_FILE.equals(f.getModule())) return "redirect:/blims/mnt";
+        String j = nz(f.getCode()).toUpperCase(Locale.ROOT);
+        Long assetId = null;
+        BlimsMasterItem induk = f.getParentId() == null ? null : this.svc.master(f.getParentId());
+        if (induk != null) assetId = "ASSET".equals(j) ? induk.getId() : induk.getParentId();
+        String backUrl = kembali(back, assetId, halamanDari(j));
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
+        this.svc.deleteMaster(id);
+        ra.addFlashAttribute("msg", "Berkas dihapus.");
+        return backUrl;
+    }
+
+    /** penyajian berkas module ini — folder unggahannya terpisah dari QMS */
+    @GetMapping({"/blims/mnt/file/{id}"})
+    public ResponseEntity<?> fileServe(@PathVariable Long id,
+                                       @RequestParam(required = false, defaultValue = "false") boolean download,
+                                       Authentication auth) {
+        if (auth == null) return ResponseEntity.status(401).build();
+        BlimsMasterItem f = this.svc.master(id);
+        if (f == null || !M_FILE.equals(f.getModule())) return ResponseEntity.notFound().build();
+        Path p = Paths.get(DIR).resolve(nz(f.getC1())).normalize();
+        /* jangan biarkan nama berkas keluar dari folder unggahan */
+        if (!p.startsWith(Paths.get(DIR).normalize()) || !Files.exists(p)) return ResponseEntity.notFound().build();
+        String fn = nz(f.getName()).isEmpty() ? p.getFileName().toString() : nz(f.getName());
+        MediaType mt = fn.toLowerCase(Locale.ROOT).endsWith(".pdf")
+                ? MediaType.APPLICATION_PDF : MediaType.APPLICATION_OCTET_STREAM;
+        String disp = (download ? "attachment" : "inline") + "; filename=\"" + fn.replace("\"", "") + "\"";
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, disp)
+                .contentType(mt)
+                .body(new FileSystemResource(p.toFile()));
+    }
+
+    private static String moduleDari(String jenis) {
+        switch (jenis) {
+            case "ASSET":  return M_ASSET;
+            case "CAL":    return M_CAL;
+            case "PM":     return M_PM;
+            case "DAMAGE": return M_DMG;
+            default:       return null;
+        }
+    }
+
+    private static String halamanDari(String jenis) {
+        switch (jenis) {
+            case "CAL":    return "/blims/mnt/calibration";
+            case "PM":     return "/blims/mnt/pm";
+            case "DAMAGE": return "/blims/mnt/damage";
+            default:       return "/blims/mnt/asset";
+        }
+    }
+
+    /* ==================================================================
+       util
+       ================================================================== */
+
+    /** back=asset -> kembali ke halaman detail aset, selain itu ke halaman daftar */
+    private static String kembali(String back, Long assetId, String daftar) {
+        if ("asset".equalsIgnoreCase(nz(back)) && assetId != null)
+            return "redirect:/blims/mnt/asset/" + assetId;
+        return "redirect:" + daftar;
+    }
+
+    private static Object kelas(Object tempo) {
+        return tempo instanceof Map ? ((Map<?, ?>) tempo).get("kelas") : "belum";
+    }
+
+    /** terima yyyy-MM-dd (input type=date) maupun dd/MM/yyyy; null bila tidak terbaca */
+    static LocalDate tgl(String s) {
+        String v = nz(s);
+        if (v.isEmpty()) return null;
+        try {
+            if (v.length() >= 10 && v.charAt(4) == '-') return LocalDate.parse(v.substring(0, 10));
+            if (v.contains("/")) {
+                String[] b = v.split("/");
+                if (b.length == 3) return LocalDate.of(Integer.parseInt(b[2].trim()),
+                        Integer.parseInt(b[1].trim()), Integer.parseInt(b[0].trim()));
+            }
+        } catch (RuntimeException e) {
+            return null;
+        }
+        return null;
+    }
+
+    private static String simpan(MultipartFile file, String prefix, RedirectAttributes ra) {
+        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return null; }
+        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return null; }
+        String orig = file.getOriginalFilename();
+        String fn = orig == null ? "" : orig.toLowerCase(Locale.ROOT);
+        if (!(fn.endsWith(".pdf") || fn.endsWith(".docx") || fn.endsWith(".xlsx")
+                || fn.endsWith(".doc") || fn.endsWith(".xls")
+                || fn.endsWith(".jpg") || fn.endsWith(".jpeg") || fn.endsWith(".png"))) {
+            ra.addFlashAttribute("err", "Tipe berkas tidak didukung. Gunakan PDF, DOC(X), XLS(X), atau gambar.");
+            return null;
+        }
+        try {
+            Files.createDirectories(Paths.get(DIR));
+            String ext = orig != null && orig.contains(".") ? orig.substring(orig.lastIndexOf('.')) : "";
+            ext = ext.replaceAll("[^A-Za-z0-9.]", "");
+            String stored = prefix + "-" + System.currentTimeMillis() + ext;
+            file.transferTo(new File(DIR + stored));
+            return stored;
+        } catch (IOException e) {
+            ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage());
+            return null;
+        }
+    }
+
+    private static String nz(String s) { return s == null ? "" : s.trim(); }
+}

@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/mnt-layout :: head('Detail Alat - Maintenance & Calibration')}"></head>
+<body class="blims">
+<style th:replace="~{blims/mnt-layout :: styles}"></style>
+<style>
+    .mnt-crumb { display:flex; align-items:center; gap:6px; font-size:12px; color:#9aa8a4; }
+    .mnt-crumb a { color:#0b7a6d; text-decoration:none; }
+    .mnt-crumb .material-icons { font-size:15px; }
+</style>
+<div th:replace="~{blims/mnt-layout :: shell(${active})}"></div>
+
+<div class="mnt-page">
+    <div class="mnt-crumb">
+        <a th:href="@{/blims/mnt}">Maintenance &amp; Calibration</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/blims/mnt/asset}">Register Alat</a>
+        <span class="material-icons">chevron_right</span>
+        <span th:text="${a.kode}">-</span>
+    </div>
+
+    <div class="mnt-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="mnt-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <!-- ================= identitas alat ================= -->
+    <div class="mnt-card">
+        <div class="mnt-cardhead">
+            <div>
+                <h3 th:text="${a.kode} + ' · ' + (${#strings.isEmpty(a.nama)} ? '(nama belum diisi)' : ${a.nama})">-</h3>
+                <p>
+                    <span class="mnt-badge"
+                          th:classappend="'mnt-b-' + ${#strings.replace(#strings.replace(#strings.toLowerCase(a.status),' ',''),'-','')}"
+                          th:text="${a.status}">-</span>
+                    <span class="mnt-badge" th:classappend="'mnt-b-' + ${a.calTempo.kelas}"
+                          th:text="'Kalibrasi: ' + ${a.calTempo.label}">-</span>
+                    <span class="mnt-badge" th:classappend="'mnt-b-' + ${a.pmTempo.kelas}"
+                          th:text="'PM: ' + ${a.pmTempo.label}">-</span>
+                    <span class="mnt-badge mnt-b-terbuka" th:if="${a.dmgTerbuka > 0}"
+                          th:text="${a.dmgTerbuka} + ' kerusakan terbuka'">-</span>
+                </p>
+            </div>
+            <div class="mnt-cardact">
+                <a class="mnt-btn" th:if="${canWrite}" th:href="@{/blims/mnt/asset(edit=${a.id})}">
+                    <span class="material-icons">edit</span> Ubah Data Alat</a>
+                <a class="mnt-btn" th:href="@{/blims/mnt/asset}">
+                    <span class="material-icons">arrow_back</span> Register</a>
+            </div>
+        </div>
+        <div class="mnt-cardbody">
+            <div class="mnt-info">
+                <div><span>Merk / Tipe</span><b th:text="${#strings.isEmpty(a.merk)} ? '-' : ${a.merk}">-</b></div>
+                <div><span>No. Seri</span><b th:text="${#strings.isEmpty(a.seri)} ? '-' : ${a.seri}">-</b></div>
+                <div><span>Lokasi</span><b th:text="${#strings.isEmpty(a.lokasi)} ? '-' : ${a.lokasi}">-</b></div>
+                <div><span>Penanggung Jawab</span><b th:text="${#strings.isEmpty(a.pic)} ? '-' : ${a.pic}">-</b></div>
+                <div><span>Tanggal Perolehan</span><b th:text="${#strings.isEmpty(a.perolehan)} ? '-' : ${a.perolehan}">-</b></div>
+                <div><span>Sertifikat Kalibrasi Terakhir</span>
+                    <b th:text="${#strings.isEmpty(a.calSertifikat)} ? '-' : ${a.calSertifikat}">-</b></div>
+                <div><span>Hasil Kalibrasi Terakhir</span>
+                    <b th:text="${#strings.isEmpty(a.calHasil)} ? '-' : ${a.calHasil}">-</b></div>
+                <div><span>Rekaman</span>
+                    <b th:text="${a.calJumlah} + ' kalibrasi · ' + ${a.pmJumlah} + ' PM · ' + ${a.dmgJumlah} + ' kerusakan'">-</b></div>
+            </div>
+            <p class="mnt-note" style="margin-top:12px" th:if="${!#strings.isEmpty(a.ket)}">
+                <span class="material-icons">sticky_note_2</span><span th:text="${a.ket}">-</span></p>
+
+            <!-- berkas alat (manual, foto, dokumen serah terima) -->
+            <div style="margin-top:13px">
+                <p class="mnt-sub" style="margin:0 0 6px;font-weight:800;letter-spacing:.6px;text-transform:uppercase">
+                    Berkas Alat</p>
+                <div class="mnt-files" th:if="${!#lists.isEmpty(berkasAset)}">
+                    <span th:each="f : ${berkasAset}">
+                        <a th:href="@{'/blims/mnt/file/' + ${f.id}}" target="_blank" th:text="${f.name}">berkas</a>
+                        <span class="mnt-sub" th:text="' — ' + ${f.c4} + ' oleh ' + ${f.c3}"></span>
+                        <a class="mnt-act" th:href="@{'/blims/mnt/file/' + ${f.id}(download=true)}">Download</a>
+                        <form style="display:inline" th:if="${canWrite}"
+                              th:action="@{'/blims/mnt/file/' + ${f.id} + '/delete'}" method="post"
+                              onsubmit="return confirm('Hapus berkas ini?')">
+                            <input type="hidden" name="back" value="asset">
+                            <button class="mnt-act danger" type="submit">Hapus</button>
+                        </form>
+                    </span>
+                </div>
+                <p class="mnt-sub" th:if="${#lists.isEmpty(berkasAset)}" style="margin:0 0 7px">
+                    Belum ada berkas (manual alat, foto, dokumen serah terima).</p>
+                <form class="mnt-fileform" th:if="${canWrite}" method="post" enctype="multipart/form-data"
+                      th:action="@{'/blims/mnt/ASSET/' + ${a.id} + '/file'}">
+                    <input type="hidden" name="back" value="asset">
+                    <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" required>
+                    <button class="mnt-act" type="submit">Unggah Berkas</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= kalibrasi ================= -->
+    <div class="mnt-card">
+        <div class="mnt-cardhead">
+            <div><h3>Riwayat &amp; Jadwal Kalibrasi</h3>
+                <p>Sertifikat, hasil, dan masa berlaku kalibrasi alat ini.</p></div>
+            <div class="mnt-cardact">
+                <button class="mnt-btn primary" type="button" th:if="${canWrite}"
+                        onclick="mntToggle('formCal', this)" aria-expanded="false" aria-controls="formCal">
+                    <span class="material-icons">add</span> Catat Kalibrasi</button>
+            </div>
+        </div>
+        <div class="mnt-cardbody" id="formCal" hidden th:if="${canWrite}">
+            <form class="mnt-form" method="post" th:action="@{/blims/mnt/cal/save}">
+                <input type="hidden" name="assetId" th:value="${a.id}">
+                <input type="hidden" name="back" value="asset">
+                <label>No. Sertifikat<input type="text" name="sertifikat"></label>
+                <label>Pelaksana / Lab Kalibrasi<input type="text" name="pelaksana"></label>
+                <label>Tanggal Kalibrasi<input type="date" name="tglKal"></label>
+                <label>Berlaku Sampai<input type="date" name="berlaku"></label>
+                <label>Hasil
+                    <select name="hasil">
+                        <option value="">— pilih —</option>
+                        <option th:each="h : ${hasilCal}" th:value="${h}" th:text="${h}"></option>
+                    </select></label>
+                <label>Nilai / Ketidakpastian<input type="text" name="nilai"></label>
+                <label>Metode / Standar Acuan<input type="text" name="acuan"></label>
+                <label>Status Siklus
+                    <select name="siklus">
+                        <option th:each="s : ${siklusCal}" th:value="${s}" th:text="${s}"></option>
+                    </select></label>
+                <label class="wide">Catatan<input type="text" name="ket"></label>
+                <div><button class="mnt-btn primary" type="submit">
+                    <span class="material-icons">save</span> Simpan Kalibrasi</button></div>
+            </form>
+        </div>
+        <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(cals)}">
+            <div class="mnt-tablewrap">
+                <table>
+                    <thead><tr>
+                        <th>No. Sertifikat</th><th>Pelaksana</th><th>Tgl Kalibrasi</th>
+                        <th>Berlaku Sampai</th><th>Keberlakuan</th><th>Hasil</th>
+                        <th>Nilai / Ketidakpastian</th><th>Acuan</th><th>Siklus</th>
+                        <th>Berkas</th><th>Aksi</th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="c : ${cals}">
+                        <td><b th:text="${#strings.isEmpty(c.sertifikat)} ? '-' : ${c.sertifikat}">-</b>
+                            <small th:if="${!#strings.isEmpty(c.ket)}" th:text="${c.ket}">-</small></td>
+                        <td th:text="${#strings.isEmpty(c.pelaksana)} ? '-' : ${c.pelaksana}">-</td>
+                        <td th:text="${#strings.isEmpty(c.tglKal)} ? '-' : ${c.tglKal}">-</td>
+                        <td th:text="${#strings.isEmpty(c.berlaku)} ? '-' : ${c.berlaku}">-</td>
+                        <td><span class="mnt-badge" th:classappend="'mnt-b-' + ${c.tempo.kelas}"
+                                  th:text="${c.tempo.label}">-</span></td>
+                        <td><span class="mnt-badge" th:if="${!#strings.isEmpty(c.hasil)}"
+                                  th:classappend="'mnt-b-' + ${#strings.replace(#strings.replace(#strings.toLowerCase(c.hasil),' ',''),'-','')}"
+                                  th:text="${c.hasil}">-</span>
+                            <span th:if="${#strings.isEmpty(c.hasil)}">-</span></td>
+                        <td th:text="${#strings.isEmpty(c.nilai)} ? '-' : ${c.nilai}">-</td>
+                        <td th:text="${#strings.isEmpty(c.acuan)} ? '-' : ${c.acuan}">-</td>
+                        <td><span class="mnt-badge"
+                                  th:classappend="'mnt-b-' + ${#strings.toLowerCase(c.siklus)}"
+                                  th:text="${c.siklus}">-</span></td>
+                        <td>
+                            <div class="mnt-files">
+                                <span th:each="f : ${c.berkas}">
+                                    <a th:href="@{'/blims/mnt/file/' + ${f.id}}" target="_blank"
+                                       th:text="${f.name}">berkas</a>
+                                    <form style="display:inline" th:if="${canWrite}"
+                                          th:action="@{'/blims/mnt/file/' + ${f.id} + '/delete'}" method="post"
+                                          onsubmit="return confirm('Hapus berkas ini?')">
+                                        <input type="hidden" name="back" value="asset">
+                                        <button class="mnt-act danger" type="submit">×</button>
+                                    </form>
+                                </span>
+                                <form class="mnt-fileform" th:if="${canWrite}" method="post"
+                                      enctype="multipart/form-data"
+                                      th:action="@{'/blims/mnt/CAL/' + ${c.id} + '/file'}">
+                                    <input type="hidden" name="back" value="asset">
+                                    <input type="file" name="file"
+                                           accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" required>
+                                    <button class="mnt-act" type="submit">Unggah</button>
+                                </form>
+                            </div>
+                        </td>
+                        <td>
+                            <form style="display:inline" th:if="${canWrite}"
+                                  th:action="@{'/blims/mnt/cal/' + ${c.id} + '/delete'}" method="post"
+                                  onsubmit="return confirm('Hapus rekaman kalibrasi ini?')">
+                                <input type="hidden" name="back" value="asset">
+                                <button class="mnt-act danger" type="submit">Hapus</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="mnt-cardbody" th:if="${#lists.isEmpty(cals)}">
+            <div class="mnt-empty">
+                <span class="material-icons">straighten</span>
+                <b>Belum ada rekaman kalibrasi</b>
+                <p>Catat kalibrasi yang sudah dilaksanakan, atau daftarkan yang masih dijadwalkan
+                    dengan status siklus "Dijadwalkan".</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= preventive maintenance ================= -->
+    <div class="mnt-card">
+        <div class="mnt-cardhead">
+            <div><h3>Preventive Maintenance</h3>
+                <p th:text="${a.pmSelesai} + ' dari ' + ${a.pmJumlah} + ' pekerjaan PM sudah selesai.'">-</p></div>
+            <div class="mnt-cardact">
+                <button class="mnt-btn primary" type="button" th:if="${canWrite}"
+                        onclick="mntToggle('formPm', this)" aria-expanded="false" aria-controls="formPm">
+                    <span class="material-icons">add</span> Tambah Jadwal PM</button>
+            </div>
+        </div>
+        <div class="mnt-cardbody" id="formPm" hidden th:if="${canWrite}">
+            <form class="mnt-form" method="post" th:action="@{/blims/mnt/pm/save}">
+                <input type="hidden" name="assetId" th:value="${a.id}">
+                <input type="hidden" name="back" value="asset">
+                <label>No. Order / Kode<input type="text" name="order"></label>
+                <label>Uraian Pekerjaan *<input type="text" name="uraian" required></label>
+                <label>Frekuensi
+                    <select name="frek">
+                        <option value="">— pilih —</option>
+                        <option th:each="f : ${frekuensi}" th:value="${f}" th:text="${f}"></option>
+                    </select></label>
+                <label>Jadwal Berikutnya<input type="date" name="jadwal"></label>
+                <label>Tanggal Pelaksanaan<input type="date" name="pelaksanaan"></label>
+                <label>Pelaksana<input type="text" name="pelaksana"></label>
+                <label>Status
+                    <select name="status">
+                        <option th:each="s : ${statusPm}" th:value="${s}" th:text="${s}"></option>
+                    </select></label>
+                <label>Hasil<input type="text" name="hasil"></label>
+                <label class="wide">Catatan<input type="text" name="ket"></label>
+                <div><button class="mnt-btn primary" type="submit">
+                    <span class="material-icons">save</span> Simpan Jadwal</button></div>
+            </form>
+        </div>
+        <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(pms)}">
+            <div class="mnt-tablewrap">
+                <table>
+                    <thead><tr>
+                        <th>Uraian Pekerjaan</th><th>Frekuensi</th><th>Jadwal</th><th>Jatuh Tempo</th>
+                        <th>Pelaksanaan</th><th>Pelaksana</th><th>Status</th><th>Hasil</th>
+                        <th>Berkas</th><th>Aksi</th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${pms}">
+                        <td><b th:text="${p.uraian}">-</b>
+                            <small th:if="${!#strings.isEmpty(p.order)}" th:text="'Order ' + ${p.order}">-</small>
+                            <small th:if="${!#strings.isEmpty(p.ket)}" th:text="${p.ket}">-</small></td>
+                        <td th:text="${#strings.isEmpty(p.frekuensi)} ? '-' : ${p.frekuensi}">-</td>
+                        <td th:text="${#strings.isEmpty(p.jadwal)} ? '-' : ${p.jadwal}">-</td>
+                        <td><span class="mnt-badge" th:classappend="'mnt-b-' + ${p.tempo.kelas}"
+                                  th:text="${p.selesai} ? 'Selesai' : ${p.tempo.label}">-</span></td>
+                        <td th:text="${#strings.isEmpty(p.pelaksanaan)} ? '-' : ${p.pelaksanaan}">-</td>
+                        <td th:text="${#strings.isEmpty(p.pelaksana)} ? '-' : ${p.pelaksana}">-</td>
+                        <td><span class="mnt-badge"
+                                  th:classappend="'mnt-b-' + ${#strings.replace(#strings.toLowerCase(p.status),' ','')}"
+                                  th:text="${p.status}">-</span></td>
+                        <td th:text="${#strings.isEmpty(p.hasil)} ? '-' : ${p.hasil}">-</td>
+                        <td>
+                            <div class="mnt-files">
+                                <span th:each="f : ${p.berkas}">
+                                    <a th:href="@{'/blims/mnt/file/' + ${f.id}}" target="_blank"
+                                       th:text="${f.name}">berkas</a>
+                                    <form style="display:inline" th:if="${canWrite}"
+                                          th:action="@{'/blims/mnt/file/' + ${f.id} + '/delete'}" method="post"
+                                          onsubmit="return confirm('Hapus berkas ini?')">
+                                        <input type="hidden" name="back" value="asset">
+                                        <button class="mnt-act danger" type="submit">×</button>
+                                    </form>
+                                </span>
+                                <form class="mnt-fileform" th:if="${canWrite}" method="post"
+                                      enctype="multipart/form-data"
+                                      th:action="@{'/blims/mnt/PM/' + ${p.id} + '/file'}">
+                                    <input type="hidden" name="back" value="asset">
+                                    <input type="file" name="file"
+                                           accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" required>
+                                    <button class="mnt-act" type="submit">Unggah</button>
+                                </form>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="mnt-acts">
+                                <form style="display:inline" th:if="${canWrite and !p.selesai}"
+                                      th:action="@{'/blims/mnt/pm/' + ${p.id} + '/complete'}" method="post"
+                                      onsubmit="return confirm('Tandai PM ini selesai hari ini dan buat jadwal siklus berikutnya?')">
+                                    <input type="hidden" name="back" value="asset">
+                                    <input type="hidden" name="lanjut" value="on">
+                                    <button class="mnt-act" type="submit">Tandai Selesai</button>
+                                </form>
+                                <form style="display:inline" th:if="${canWrite}"
+                                      th:action="@{'/blims/mnt/pm/' + ${p.id} + '/delete'}" method="post"
+                                      onsubmit="return confirm('Hapus jadwal PM ini?')">
+                                    <input type="hidden" name="back" value="asset">
+                                    <button class="mnt-act danger" type="submit">Hapus</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="mnt-cardbody" th:if="${#lists.isEmpty(pms)}">
+            <div class="mnt-empty">
+                <span class="material-icons">build</span>
+                <b>Belum ada jadwal PM</b>
+                <p>Tambahkan pekerjaan preventive maintenance beserta frekuensinya. Saat pekerjaan
+                    ditandai selesai, jadwal siklus berikutnya dibuat otomatis dari frekuensi itu.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= kerusakan ================= -->
+    <div class="mnt-card">
+        <div class="mnt-cardhead">
+            <div><h3>Catatan Kerusakan</h3>
+                <p>Laporan kerusakan/breakdown alat ini beserta tindakan perbaikannya.</p></div>
+            <div class="mnt-cardact">
+                <button class="mnt-btn primary" type="button" th:if="${canWrite}"
+                        onclick="mntToggle('formDmg', this)" aria-expanded="false" aria-controls="formDmg">
+                    <span class="material-icons">add</span> Catat Kerusakan</button>
+            </div>
+        </div>
+        <div class="mnt-cardbody" id="formDmg" hidden th:if="${canWrite}">
+            <form class="mnt-form" method="post" th:action="@{/blims/mnt/damage/save}">
+                <input type="hidden" name="assetId" th:value="${a.id}">
+                <input type="hidden" name="back" value="asset">
+                <label>No. Laporan<input type="text" name="laporan"></label>
+                <label>Uraian Kerusakan *<input type="text" name="uraian" required></label>
+                <label>Tanggal Lapor<input type="date" name="tglLapor"></label>
+                <label>Tanggal Selesai<input type="date" name="tglSelesai"></label>
+                <label>Status
+                    <select name="status">
+                        <option th:each="s : ${statusDmg}" th:value="${s}" th:text="${s}"></option>
+                    </select></label>
+                <label>Pelapor<input type="text" name="pelapor"></label>
+                <label>Teknisi / Vendor<input type="text" name="teknisi"></label>
+                <label class="wide">Tindakan Perbaikan<input type="text" name="tindakan"></label>
+                <label class="wide">Catatan<input type="text" name="ket"></label>
+                <label class="cek wide">
+                    <input type="checkbox" name="ubahStatusAset" value="on">
+                    Sesuaikan status alat mengikuti status kerusakan ini</label>
+                <div><button class="mnt-btn primary" type="submit">
+                    <span class="material-icons">save</span> Simpan Catatan</button></div>
+            </form>
+        </div>
+        <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(dmgs)}">
+            <div class="mnt-tablewrap">
+                <table>
+                    <thead><tr>
+                        <th>Uraian Kerusakan</th><th>No. Laporan</th><th>Tgl Lapor</th><th>Tgl Selesai</th>
+                        <th>Lama</th><th>Status</th><th>Pelapor</th><th>Teknisi / Vendor</th>
+                        <th>Tindakan</th><th>Berkas</th><th>Aksi</th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="d : ${dmgs}">
+                        <td><b th:text="${d.uraian}">-</b>
+                            <small th:if="${!#strings.isEmpty(d.ket)}" th:text="${d.ket}">-</small></td>
+                        <td th:text="${#strings.isEmpty(d.laporan)} ? '-' : ${d.laporan}">-</td>
+                        <td th:text="${#strings.isEmpty(d.tglLapor)} ? '-' : ${d.tglLapor}">-</td>
+                        <td th:text="${#strings.isEmpty(d.tglSelesai)} ? '-' : ${d.tglSelesai}">-</td>
+                        <td th:text="${d.lamaHari == null} ? '-' : (${d.lamaHari} + ' hari')">-</td>
+                        <td><span class="mnt-badge"
+                                  th:classappend="'mnt-b-' + ${#strings.replace(#strings.toLowerCase(d.status),' ','')}"
+                                  th:text="${d.status}">-</span></td>
+                        <td th:text="${#strings.isEmpty(d.pelapor)} ? '-' : ${d.pelapor}">-</td>
+                        <td th:text="${#strings.isEmpty(d.teknisi)} ? '-' : ${d.teknisi}">-</td>
+                        <td th:text="${#strings.isEmpty(d.tindakan)} ? '-' : ${d.tindakan}">-</td>
+                        <td>
+                            <div class="mnt-files">
+                                <span th:each="f : ${d.berkas}">
+                                    <a th:href="@{'/blims/mnt/file/' + ${f.id}}" target="_blank"
+                                       th:text="${f.name}">berkas</a>
+                                    <form style="display:inline" th:if="${canWrite}"
+                                          th:action="@{'/blims/mnt/file/' + ${f.id} + '/delete'}" method="post"
+                                          onsubmit="return confirm('Hapus berkas ini?')">
+                                        <input type="hidden" name="back" value="asset">
+                                        <button class="mnt-act danger" type="submit">×</button>
+                                    </form>
+                                </span>
+                                <form class="mnt-fileform" th:if="${canWrite}" method="post"
+                                      enctype="multipart/form-data"
+                                      th:action="@{'/blims/mnt/DAMAGE/' + ${d.id} + '/file'}">
+                                    <input type="hidden" name="back" value="asset">
+                                    <input type="file" name="file"
+                                           accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" required>
+                                    <button class="mnt-act" type="submit">Unggah</button>
+                                </form>
+                            </div>
+                        </td>
+                        <td>
+                            <form style="display:inline" th:if="${canWrite}"
+                                  th:action="@{'/blims/mnt/damage/' + ${d.id} + '/delete'}" method="post"
+                                  onsubmit="return confirm('Hapus catatan kerusakan ini?')">
+                                <input type="hidden" name="back" value="asset">
+                                <button class="mnt-act danger" type="submit">Hapus</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="mnt-cardbody" th:if="${#lists.isEmpty(dmgs)}">
+            <div class="mnt-empty">
+                <span class="material-icons">verified</span>
+                <b>Belum ada catatan kerusakan</b>
+                <p>Alat ini belum pernah dilaporkan rusak.</p>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:replace="~{blims/mnt-layout :: scripts}"></script>
+</body>
+</html>

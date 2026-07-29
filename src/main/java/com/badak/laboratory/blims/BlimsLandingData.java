@@ -97,8 +97,8 @@ public class BlimsLandingData {
                 "Registrasi contoh uji, hasil analisa, validasi, approval, dan pelaporan (LIMS).",
                 true, "/blims", "Tersedia"));
         l.add(mod("Maintenance & Calibration", "mod-maintenance.webp",
-                "Pemeliharaan dan kalibrasi peralatan laboratorium.",
-                false, null, "Coming Soon"));
+                "Jadwal kalibrasi & preventive maintenance, hasil kalibrasi, dan data kerusakan alat.",
+                true, "/blims/mnt", "Available"));
         l.add(mod("Inventory Management", "mod-inventory.webp",
                 "Pengelolaan bahan kimia, reagent, dan persediaan laboratorium.",
                 false, null, "In Development"));
