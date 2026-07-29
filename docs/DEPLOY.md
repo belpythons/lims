@@ -72,6 +72,18 @@ git revert <hash>                 # batalkan satu perubahan
 bash scripts/build.sh && bash scripts/deploy.sh
 ```
 
+## Konfigurasi di luar jar (mudah terlewat)
+
+Selain yang ada di dalam jar, aplikasi membaca
+ — berkas di sebelah jar, dibaca karena
+systemd memakai . Setelan di situ **menimpa** yang
+di dalam jar, dan isinya **tidak ikut ke git**.
+
+Isinya: konfigurasi LDAP, , dan batas unggah 25 MB. Kalau server
+dibangun ulang tanpa berkas ini, login LDAP mati dan unggah dokumen QMS >1 MB gagal.
+
+Contoh lengkapnya: .
+
 ## Hal yang mudah keliru
 
 1. **Verifikasi jar-nya, bukan cuma halaman web.** Boot Spring Boot butuh ±20–30 detik.
