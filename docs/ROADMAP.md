@@ -57,6 +57,26 @@ orang penggantinya, cabut lagi saat yang bersangkutan kembali.
 *Nilainya: berhenti kehilangan pekerjaan karena tertimpa, dan porting berikutnya membaca
 dari source yang bersih, bukan hasil bongkaran.*
 
+### Tahap 1b — Fitur baru atas permintaan client ✅ *(29 Juli 2026)*
+
+Dikerjakan langsung di repo ini dan sudah ter-deploy ke 8103:
+
+| Permintaan | Hasil |
+|---|---|
+| MPS pakai bar atas seperti QMS & Lab Data | Sidebar dihapus, `mps-layout` kini menyediakan fragment `shell(active)` |
+| Survey Kepuasan Pelanggan masuk ke Customer Related, isinya Form + Laporan | Halaman `customer-survey` jadi redirect; kartu Form (link GForm + spreadsheet respons) dan Laporan digabung ke `customer-feedback` |
+| Metode Uji: TKI, TKPA, TKO, TRA + folder per laboratorium + Register | Kartu per jenis; TKI/TKPA/TRA berisi folder Gas/Wet/Oil/LNG/Environment Control dengan tabel register; TKO unggah berkas langsung; Register menyimpan PDF bertanda tangan per jenis+lab |
+| Standar Acuan: folder SNI, ASTM, SM, GPA, ISO | Lima folder, unggah/unduh berkas di dalamnya |
+| Validasi & Verifikasi Metode per parameter | Daftar parameter diambil dari master parameter uji Lab Data (kunci `TEST`), rekaman per parameter |
+| Estimasi Ketidakpastian | Pola sama, kolom u / U / faktor cakupan k |
+| Daftar Standar Eksternal | Kendali dokumen asal luar: edisi, status keberlakuan, verifikasi terakhir, lokasi, PIC |
+| Module baru Maintenance & Calibration | Dashboard pengingat + register alat + kalibrasi + PM (tandai selesai → jadwal siklus berikutnya otomatis) + kerusakan alat |
+
+Tabel register Metode Uji di-seed dari **6 PDF register resmi client** (TKI & TKPA untuk Gas,
+Wet, dan Environment Control) — 178 entri, diparse apa adanya. Selain itu **tidak ada data
+contoh**: Standar Acuan, Validasi & Verifikasi, Ketidakpastian, Standar Eksternal, dan
+seluruh module Maintenance mulai kosong karena isinya milik laboratorium.
+
 ### Tahap 2 — Selesaikan porting ke standar `platform`
 
 Sisa di `blims-gitea`: Governance & Management System, Quality Assurance, CAPA

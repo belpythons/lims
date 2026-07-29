@@ -52,8 +52,9 @@ proyek Java melakukannya.
 src/main/java/com/badak/laboratory/
 ├── LaboratoryInventoryApplication.java   ← titik mulai aplikasi
 │
-├── blims/          (38)  ← MODUL YANG AKTIF DIPAKAI
-│                          Laboratory Data, QMS, MPS
+├── blims/          (44)  ← MODUL YANG AKTIF DIPAKAI
+│                          Laboratory Data, QMS, MPS,
+│                          Maintenance & Calibration
 ├── controller/     (22)  ← controller modul lama + auth
 ├── service/        (19)  ← logika bisnis
 ├── repository/     (35)  ← akses database
@@ -62,7 +63,7 @@ src/main/java/com/badak/laboratory/
 └── dto/             (4)
 
 src/main/resources/
-├── templates/     (164)  ← halaman web (Thymeleaf)
+├── templates/     (181)  ← halaman web (Thymeleaf)
 ├── static/         (41)  ← css / js / gambar
 └── application.properties
 ```
@@ -86,8 +87,46 @@ yang salah selama berminggu-minggu.
 | `BlimsController`, `BlimsService` | Alur sampel: register → terima → preparasi → input hasil → validasi → approval → laporan |
 | `BlimsQms*Controller` (±25 berkas) | Quality Management System: dokumen, audit, CAPA, training, kompetensi, dsb |
 | `BlimsMpsController` | Manpower & Schedule — jadwal kerja / roster |
+| `BlimsMntController` | Maintenance & Calibration — register alat, kalibrasi, PM, kerusakan alat |
 | `BlimsMasterItem` | Satu tabel generik (`blims_master_item`) dipakai bersama banyak modul lewat kolom `module` + `c1`–`c6`. Sengaja begitu sejak awal, supaya tidak perlu bikin tabel baru tiap fitur. |
-| `BlimsLandingController` | Halaman depan sebelum login |
+| `BlimsLandingController` | Halaman depan sebelum login. `BlimsLandingData.modules()` juga yang menentukan kartu mana yang aktif di halaman Module Selection |
+
+### Empat module yang bisa dibuka pengguna
+
+Kartunya ada di `/blims/modules-select`. Masing-masing punya bar atas + nav sendiri.
+
+| Module | URL | Layout | Keterangan |
+|---|---|---|---|
+| Laboratory Data | `/blims` | `layout.html` | Alur sampel lengkap |
+| Manpower & Schedule | `/blims/mps` | `mps-layout.html` | Sejak 29 Jul 2026 pakai bar atas, bukan sidebar |
+| Quality Management System | `/blims/qms` | `qms-layout.html` | 7 kategori, ±28 halaman |
+| Maintenance & Calibration | `/blims/mnt` | `mnt-layout.html` | Baru 29 Jul 2026 |
+
+Sisa kartu (Inventory, Environment Control, Library) masih `available=false`.
+
+### Kunci module di `blims_master_item`
+
+Tabel generik itu dipakai bersama; yang membedakan adalah kolom `module`. Daftar kunci yang
+dipakai fitur-fitur baru:
+
+| Kunci | Isi |
+|---|---|
+| `QMS_METODE` / `QMS_METODEFILE` / `QMS_METODEREG` | Metode Uji: entri register TKI/TKPA/TKO/TRA per laboratorium, berkas dokumen, PDF register bertanda tangan |
+| `QMS_ACUANFILE` | Standar Acuan — berkas per badan penerbit (SNI/ASTM/SM/GPA/ISO) |
+| `QMS_VV` / `QMS_VVFILE` | Validasi & Verifikasi Metode per parameter uji |
+| `QMS_KP` / `QMS_KPFILE` | Estimasi Ketidakpastian per parameter uji |
+| `QMS_EXTSTD` / `QMS_EXTSTDFILE` | Daftar Standar Eksternal (kendali dokumen asal luar) |
+| `MNT_ASSET` | Register alat |
+| `MNT_CAL` | Rekaman kalibrasi (anak dari aset) |
+| `MNT_PM` | Jadwal & riwayat preventive maintenance (anak dari aset) |
+| `MNT_DAMAGE` | Catatan kerusakan alat (anak dari aset) |
+| `MNT_FILE` | Berkas lampiran module Maintenance |
+
+**Catatan penting soal berkas:** berkas QMS disajikan lewat `/blims/qms/docs/file/{id}` di
+`BlimsQmsDocController`, dan endpoint itu punya **allowlist kunci module**. Menambah fitur
+berkas QMS baru berarti kunci module-nya **wajib** ditambahkan ke allowlist itu, kalau tidak
+berkasnya selalu 404. Module Maintenance sengaja memakai endpoint sendiri
+(`/blims/mnt/file/{id}`) karena folder unggahannya terpisah (`uploads/blims/mnt`).
 
 ## 4. Database
 
