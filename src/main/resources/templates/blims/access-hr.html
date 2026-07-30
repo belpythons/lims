@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Data Karyawan (HR)')}"></head>
+<body class="blims">
+<style th:replace="~{blims/layout :: styles}"></style>
+<style>
+    .hr-note { display:flex; gap:9px; align-items:flex-start; border-radius:10px; padding:12px 14px;
+        font-size:12.5px; line-height:1.65; margin-bottom:14px; }
+    .hr-note.ok  { background:#eaf7ec; color:#1f6b31; border:1px solid #c7e9ce; }
+    .hr-note.bad { background:#fdeaea; color:#8f2020; border:1px solid #f8c9c9; }
+    .hr-note.info { background:#f7f9fb; color:#5a6b78; border:1px solid #e3e8ec; }
+    .hr-note code { background:rgba(0,0,0,.06); padding:1px 5px; border-radius:4px; font-size:11.6px; }
+    .hr-kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:11px;
+        margin-bottom:14px; }
+    .hr-kpi > div { background:#fff; border:1px solid #e3e8ec; border-radius:11px; padding:12px 14px; }
+    .hr-kpi b { display:block; font-size:22px; line-height:1.15; color:#11283c; }
+    .hr-kpi span { font-size:11.3px; color:#6b7a86; font-weight:600; }
+    .hr-bar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+    .hr-bar input { border:1px solid #dfe4e3; border-radius:8px; padding:7px 10px; font-size:12.4px;
+        font-family:inherit; min-width:260px; flex:none; }
+    .hr-bar .xl-apply { flex:none; }
+    .hr-wrap { background:#fff; border:1px solid #e3e8ec; border-radius:12px; overflow:auto; }
+    .hr-tbl { width:100%; border-collapse:collapse; font-size:12.3px; }
+    .hr-tbl th { background:#f6f9fa; text-align:left; font-size:10.6px; font-weight:800; color:#6b7a86;
+        text-transform:uppercase; letter-spacing:.6px; padding:9px 12px; border-bottom:1px solid #e3e8ec;
+        white-space:nowrap; }
+    .hr-tbl td { padding:9px 12px; border-bottom:1px solid #f0f4f6; color:#2a3a45; vertical-align:top; }
+    .hr-tbl tr:last-child td { border-bottom:none; }
+    .hr-tbl tr:hover td { background:#fbfdfe; }
+    .hr-tbl td small { display:block; font-size:10.7px; color:#9aa6b0; }
+    .hr-atasan { color:#0b5f8a; }
+    .hr-none { color:#9aa6b0; }
+    .hr-page { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:12px;
+        font-size:12.3px; color:#5a6b78; }
+    .hr-page a, .hr-page span.cur { display:inline-flex; align-items:center; padding:5px 11px;
+        border:1px solid #dfe4e3; border-radius:7px; text-decoration:none; color:#2a3a45;
+        font-weight:600; font-size:12px; }
+    .hr-page a:hover { border-color:#0e9384; background:#f3fbf9; color:#0b7a6d; }
+    .hr-page span.cur { background:#0e9384; border-color:#0e9384; color:#fff; }
+    .hr-dept { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:14px; }
+    .hr-dept a { display:inline-flex; align-items:center; gap:6px; border:1px solid #e3e8ec;
+        border-radius:999px; padding:5px 12px; font-size:11.8px; color:#2a3a45; background:#fff;
+        text-decoration:none; }
+    .hr-dept a:hover { border-color:#0e9384; background:#f3fbf9; color:#0b7a6d; }
+    .hr-dept a i { font-style:normal; color:#9aa6b0; font-size:11px; }
+</style>
+<div th:replace="~{blims/layout :: shell(${active})}"></div>
+<main class="ld-main">
+    <div class="xl-title">Data Karyawan (Oracle HR)</div>
+    <div class="xl-body">
+        <div style="max-width:1300px;width:100%">
+
+            <div class="hr-note bad" th:unless="${ok}">
+                <span class="material-icons">error</span>
+                <span>
+                    <b>Oracle HR tidak bisa dihubungi.</b><br>
+                    URL <code th:text="${d.url}">-</code>, user <code th:text="${d.username}">-</code>.<br>
+                    Pesan: <code th:text="${d.pesan}">-</code><br>
+                    Kalau pesannya memuat <code>ORA-01882 timezone region not found</code>, JVM
+                    perlu <code>oracle.jdbc.timezoneAsRegion=false</code> — aplikasi sudah
+                    memasangnya di <code>main()</code>, jadi jangan dihapus.
+                </span>
+            </div>
+
+            <div class="hr-note ok" th:if="${ok}">
+                <span class="material-icons">check_circle</span>
+                <span>
+                    <b>Tersambung ke Oracle HR.</b>
+                    View <code th:text="${d.view}">-</code> berisi
+                    <b th:text="${d.jumlah}">0</b> karyawan aktif.
+                    <span th:if="${!#strings.isEmpty(d.pesanView)}">
+                        <br>Catatan: <code th:text="${d.pesanView}">-</code></span>
+                </span>
+            </div>
+
+            <div class="hr-note info">
+                <span class="material-icons">info</span>
+                <span>
+                    Ini <b>sumber data untuk hak akses, approval, dan penentuan pengganti</b>
+                    (dikonfirmasi client 30 Juli 2026). LDAP dipakai <b>hanya untuk login</b>.
+                    Kolom <b>Atasan</b> di tabel bawah adalah hasil resolusi
+                    <code>POS_REPORT_TO</code> — jabatan atasan orang tersebut — dan itulah dasar
+                    rantai approval serta siapa yang bisa menggantikan siapa.
+                    <br>Halaman ini <b>hanya membaca</b>: tidak ada apa pun yang ditulis ke Oracle
+                    maupun ke database aplikasi. Hanya bisa dibuka ROLE_ADMIN.
+                </span>
+            </div>
+
+            <div class="hr-kpi" th:if="${ok}">
+                <div><b th:text="${d.jumlah}">0</b><span>Karyawan Aktif</span></div>
+                <div><b th:text="${#lists.size(departemen)}">0</b><span>Department</span></div>
+                <div><b th:text="${total}">0</b><span>Cocok Pencarian</span></div>
+            </div>
+
+            <form class="hr-bar" method="get" th:action="@{/blims/access/hr}" th:if="${ok}">
+                <input type="search" name="q" th:value="${q}"
+                       placeholder="cari NIK, nama, department, section, atau jabatan">
+                <button class="xl-apply" type="submit">
+                    <span class="material-icons" style="font-size:16px">search</span> Cari</button>
+                <a class="hr-page" style="margin:0" th:if="${!#strings.isEmpty(q)}"
+                   th:href="@{/blims/access/hr}"><span>Reset</span></a>
+            </form>
+
+            <div class="hr-dept" th:if="${ok and #strings.isEmpty(q)}">
+                <a th:each="dp : ${departemen}" th:href="@{/blims/access/hr(q=${dp.nama})}">
+                    <span th:text="${dp.nama}">-</span><i th:text="${dp.jumlah}">0</i></a>
+            </div>
+
+            <div class="hr-wrap" th:if="${!#lists.isEmpty(rows)}">
+                <table class="hr-tbl">
+                    <thead><tr>
+                        <th style="width:90px">NIK</th>
+                        <th>Nama</th>
+                        <th style="width:150px">Department</th>
+                        <th style="width:150px">Section</th>
+                        <th style="width:200px">Jabatan</th>
+                        <th style="width:210px">Atasan (POS_REPORT_TO)</th>
+                        <th style="width:190px">E-mail</th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="r : ${rows}">
+                        <td><b th:text="${r.nik}">-</b></td>
+                        <td th:text="${r.nama}">-</td>
+                        <td th:text="${#strings.isEmpty(r.dept)} ? '-' : ${r.dept}">-
+                            <small th:if="${!#strings.isEmpty(r.deptId)}" th:text="${r.deptId}"></small></td>
+                        <td th:text="${#strings.isEmpty(r.section)} ? '-' : ${r.section}">-
+                            <small th:if="${!#strings.isEmpty(r.sectionId)}" th:text="${r.sectionId}"></small></td>
+                        <td th:text="${#strings.isEmpty(r.jabatan)} ? '-' : ${r.jabatan}">-
+                            <small th:if="${!#strings.isEmpty(r.posId)}" th:text="${r.posId}"></small></td>
+                        <td>
+                            <span class="hr-atasan" th:if="${!#strings.isEmpty(r.atasanNama)}"
+                                  th:text="${r.atasanNama}">-</span>
+                            <span class="hr-none" th:if="${#strings.isEmpty(r.atasanNama) and !#strings.isEmpty(r.atasanPosId)}">
+                                jabatan atasan terdaftar, orangnya tidak ditemukan</span>
+                            <span class="hr-none" th:if="${#strings.isEmpty(r.atasanPosId)}">
+                                tidak punya atasan terdaftar</span>
+                            <small th:if="${!#strings.isEmpty(r.atasanJabatan)}" th:text="${r.atasanJabatan}"></small>
+                            <small th:if="${!#strings.isEmpty(r.atasanPosId)}" th:text="${r.atasanPosId}"></small>
+                        </td>
+                        <td th:text="${#strings.isEmpty(r.email)} ? '-' : ${r.email}">-</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="hr-page" th:if="${ok and total > 0}">
+                <span th:text="'Menampilkan ' + ${dari} + '–' + ${sampai} + ' dari ' + ${total}">-</span>
+                <a th:if="${page > 0}" th:href="@{/blims/access/hr(q=${q},page=${page - 1})}">&larr; Sebelumnya</a>
+                <span class="cur" th:text="'Halaman ' + (${page} + 1) + ' / ' + (${halamanTerakhir} + 1)">-</span>
+                <a th:if="${page < halamanTerakhir}" th:href="@{/blims/access/hr(q=${q},page=${page + 1})}">Berikutnya &rarr;</a>
+            </div>
+
+            <div class="hr-note info" th:if="${ok and total == 0}" style="margin-top:14px">
+                <span class="material-icons">search_off</span>
+                <span th:if="${!#strings.isEmpty(q)}">Tidak ada karyawan yang cocok dengan pencarian.</span>
+                <span th:if="${#strings.isEmpty(q)}">View HR terbaca tetapi tidak berisi baris apa pun.</span>
+            </div>
+        </div>
+    </div>
+</main>
+<div th:replace="~{blims/layout :: flash}"></div>
+<script th:replace="~{blims/layout :: scripts}"></script>
+</body>
+</html>
