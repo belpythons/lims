@@ -271,7 +271,7 @@ public class User {
         }
 
         public String toString() {
-            return "User.UserBuilder(id=" + this.id + ", username=" + this.username + ", password=" + this.password + ", fullName=" + this.fullName + ", email=" + this.email + ", employeeId=" + this.employeeId + ", department=" + this.department + ", phone=" + this.phone + ", enabled$value=" + this.enabled$value + ", createdAt$value=" + String.valueOf(this.createdAt$value) + ", roles$value=" + String.valueOf(this.roles$value) + ")";
+            return "User.UserBuilder(id=" + this.id + ", username=" + this.username + ", password=" + (this.password == null ? "null" : "***DISENSOR***") + ", fullName=" + this.fullName + ", email=" + this.email + ", employeeId=" + this.employeeId + ", department=" + this.department + ", phone=" + this.phone + ", enabled$value=" + this.enabled$value + ", createdAt$value=" + String.valueOf(this.createdAt$value) + ", roles$value=" + String.valueOf(this.roles$value) + ")";
         }
     }
 }

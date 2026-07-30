@@ -44,21 +44,21 @@ pengembangan lokal). Berkas ini sudah masuk `.gitignore` — pastikan tetap begi
 > `/home/alfian/blims-work-lama/extracted/BOOT-INF/classes/application.properties`.
 > Salin dari sana saat menyiapkan `secrets.properties`, **jangan** ditempel ke repo.
 
-## 2. Temuan audit yang BELUM ditindaklanjuti
+## 2. Temuan audit — status per 30 Juli 2026
 
-Hasil pemeriksaan aplikasi 8103, diurutkan dari yang paling mendesak. Semua ini masih
-berlaku sampai sekarang:
-
-| # | Temuan | Dampak |
+| # | Temuan | Status |
 |---|---|---|
-| 1 | `/h2-console/**` ber-status `permitAll` **dan** `frameOptions` dimatikan | **Konsol database terbuka tanpa login.** Siapa pun yang bisa menjangkau server bisa membaca/mengubah seluruh data client. Paling mendesak. |
-| 2 | Akun bawaan `admin` / `admin123` aktif di produksi (di-seed `DataInitializer`) | Password bisa ditebak siapa saja |
-| 3 | CSRF dimatikan (`csrf.disable()`) | Rentan serangan lintas situs |
-| 4 | Tidak ada timeout sesi, tidak ada kontrol sesi ganda | Sesi menganggur tidak pernah kedaluwarsa |
-| 5 | `toString()` pada `model/User` ikut mencetak field `password` | Password bisa bocor ke berkas log |
+| 1 | `/h2-console/**` ber-status `permitAll` **dan** `frameOptions` dimatikan | **SUDAH DITUTUP** (commit `2ee5764`). `/h2-console/**` dikeluarkan dari `permitAll` dan digabung ke aturan `ROLE_ADMIN`; konsolnya tidak dimatikan, hanya perlu login admin. `frameOptions` jadi `sameOrigin()`. |
+| 2 | Akun bawaan `admin` / `admin123` aktif di produksi (di-seed `DataInitializer`) | **DIBIARKAN ATAS PERMINTAAN USER** — dipakai untuk pengembangan. Harus ditinjau lagi sebelum aplikasi dianggap siap produksi penuh. |
+| 3 | CSRF dimatikan (`csrf.disable()`) | **BELUM** — sengaja ditunda. Menyalakannya membuat setiap POST tanpa token gagal, dan aplikasi ini punya ratusan form; perlu inventarisasi seluruh POST (termasuk yang lewat JavaScript) lebih dulu. |
+| 4 | Tidak ada timeout sesi | **SUDAH** (commit `2ee5764`): `server.servlet.session.timeout=60m`. Kontrol sesi ganda belum dipasang — belum jelas apakah diinginkan, karena bisa mengganggu orang yang membuka aplikasi di dua perangkat. |
+| 5 | `toString()` pada `model/User` ikut mencetak field `password` | **SUDAH** — nilainya diganti penanda `***DISENSOR***`. |
 
-Nomor 1 dan 2 sebaiknya diperbaiki lebih dulu — keduanya perubahan kecil di
-`config/SecurityConfig.java` dan `DataInitializer`.
+### Yang perlu diketahui rekan kerja
+
+Konsol H2 di `/h2-console` **sekarang minta login dan hanya bisa dibuka akun ber-role
+ADMIN**. Sebelumnya bisa langsung dibuka tanpa login. Kalau ada yang biasa memakainya,
+beri tahu supaya login dulu.
 
 ## 3. Hak akses (role) — keterbatasan saat ini
 
