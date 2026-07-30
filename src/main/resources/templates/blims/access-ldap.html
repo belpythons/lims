@@ -44,26 +44,37 @@
     <div class="xl-body" style="flex-direction:column;gap:14px">
 
         <!-- kesimpulan paling atas: apa yang sedang terjadi -->
+        <div class="lp-verdict ok" th:if="${bisaBaca}">
+            <span class="material-icons">check_circle</span>
+            <span>
+                <b>Direktori LDAP bisa dibaca.</b>
+                Percobaan langsung mengembalikan data
+                (<span th:text="${pakaiAkunService}">false</span> = memakai akun service;
+                <code>false</code> berarti cukup dengan bind anonim).<br>
+                <b>Catatan penting yang jangan dilupakan:</b> pada eDirectory ini, filter yang
+                memuat <code>cn</code>, <code>displayName</code>, <code>title</code>,
+                <code>ou</code>, <code>employeeNumber</code>, <code>workforceID</code>, atau
+                <code>departmentNumber</code> membuat <b>seluruh</b> pencarian mengembalikan nol —
+                bukan hanya cabang itu yang diabaikan. Yang aman: <code>sn</code>,
+                <code>givenName</code>, <code>mail</code>, <code>uid</code>,
+                <code>badgeUser</code>. Nama lengkap karyawan ada di <code>sn</code>.
+            </span>
+        </div>
         <div class="lp-verdict bad" th:unless="${bisaBaca}">
             <span class="material-icons">error</span>
             <span>
-                <b>Direktori LDAP belum bisa dibaca aplikasi.</b><br>
-                Login karyawan lewat LDAP tetap berjalan (bind memakai password orang yang login),
-                tetapi <b>pencarian pegawai selalu mengembalikan daftar kosong</b> karena
-                <code>ldap.service-dn</code> dan/atau <code>ldap.service-password</code> belum diisi.
-                Tanpa keduanya, aplikasi melakukan bind anonim — dan eDirectory tidak mengizinkan
-                anonim membaca entri orang. Kegagalan ini tidak memunculkan error, jadi di layar
-                tampak seolah "tidak ada pegawai yang cocok".<br>
-                <b>Yang dibutuhkan:</b> DN + password satu akun service LDAP yang punya hak baca di
-                <code th:text="${cfg['Base DN']}">o=users</code>, dari pengelola LDAP. Isikan ke
-                <code>labcore/config/secrets.properties</code>, lalu restart aplikasi dan buka
-                halaman ini lagi untuk memastikan.
+                <b>Percobaan baca direktori mengembalikan nol entri.</b><br>
+                Login karyawan lewat LDAP tetap berjalan (bind memakai password orang yang login).
+                <b>Periksa FILTER-nya lebih dulu, bukan kredensialnya.</b> Pada eDirectory ini,
+                filter yang memuat <code>cn</code>, <code>displayName</code>, <code>title</code>,
+                <code>ou</code>, <code>employeeNumber</code>, <code>workforceID</code>, atau
+                <code>departmentNumber</code> membuat seluruh pencarian nol. Pakai
+                <code>sn</code> / <code>givenName</code> / <code>mail</code> / <code>uid</code>.
+                Setelan yang dipakai sekarang ada di baris "Filter pencarian" di bawah.<br>
+                Kalau filternya sudah benar dan tetap nol, baru pertimbangkan akun service:
+                DN + password dengan hak baca di <code th:text="${cfg['Base DN']}">o=users</code>,
+                diisikan ke <code>labcore/config/secrets.properties</code>.
             </span>
-        </div>
-        <div class="lp-verdict ok" th:if="${bisaBaca}">
-            <span class="material-icons">check_circle</span>
-            <span><b>Akun service LDAP sudah terkonfigurasi.</b>
-                Periksa hasil pemeriksaan di bawah untuk memastikan hak bacanya benar.</span>
         </div>
 
         <div class="lp-grid">

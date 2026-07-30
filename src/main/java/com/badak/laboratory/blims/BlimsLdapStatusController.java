@@ -69,7 +69,25 @@ public class BlimsLdapStatusController {
 
         boolean adaDn = !nz(serviceDn).isEmpty();
         boolean adaPw = !nz(servicePassword).isEmpty();
-        boolean bisaBaca = adaDn && adaPw;   /* syarat LdapService memakai bind terautentikasi */
+
+        /* Kesimpulan diambil dari PERCOBAAN NYATA, bukan dari ada/tidaknya
+           kredensial akun service.
+           Pelajaran 30 Juli 2026: sempat disimpulkan direktori tidak bisa dibaca
+           hanya karena service-dn/password kosong. Itu KELIRU — bind anonim bisa
+           membaca 977 entri; yang membuat hasil nol adalah filter yang memuat
+           atribut peracun (cn, displayName, title, ou, employeeNumber,
+           workforceID, departmentNumber). Akun service TIDAK dibutuhkan untuk
+           membaca direktori di sini. */
+        int probe = -1;
+        try {
+            probe = hitung(adaDn && adaPw ? serviceDn : null, adaDn && adaPw ? servicePassword : null, 5);
+        } catch (Exception e) {
+            probe = -1;
+        }
+        boolean bisaBacaNyata = probe > 0;
+        boolean bisaBaca = bisaBacaNyata;
+        model.addAttribute("probe", probe);
+        model.addAttribute("pakaiAkunService", adaDn && adaPw);
 
         Map<String, String> cfg = new LinkedHashMap<>();
         cfg.put("Host", nz(host).isEmpty() ? "(belum diset)" : host + ":" + port);
@@ -133,8 +151,10 @@ public class BlimsLdapStatusController {
             }
             uji.add(hasil("3. Baca direktori tanpa login (anonim)", anonEntri > 0, detil,
                     anonEntri > 0 ? ""
-                            : "Ini WAJAR dan aman: eDirectory tidak mengizinkan [Public] membaca "
-                            + "entri orang. Karena itu akun service diperlukan."));
+                            : "Kalau nol, periksa FILTER-nya lebih dulu (bukan kredensial): "
+                            + "filter yang memuat cn/displayName/title/ou/employeeNumber/"
+                            + "workforceID/departmentNumber membuat seluruh pencarian nol pada "
+                            + "eDirectory ini. Pakai sn/givenName/mail/uid."));
         }
 
         /* 4. bind akun service + pencarian */
