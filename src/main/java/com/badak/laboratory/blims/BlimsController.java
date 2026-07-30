@@ -82,6 +82,7 @@ public class BlimsController {
         administration.items.add(new String[]{"contact-person", "Contact Person", "/blims/contact-person"});
         administration.items.add(new String[]{"lab-layout", "Laboratory Layout", "/blims/lab-layout"});
         administration.items.add(new String[]{"access-ldap", "LDAP Directory", "/blims/access/ldap"});
+        administration.items.add(new String[]{"access-parameter", "Master Parameter", "/blims/access/parameter"});
 
         NAV_MENU.add(overview);
         NAV_MENU.add(workflow);
@@ -656,7 +657,8 @@ public class BlimsController {
         model.addAttribute("runs", this.svc.runsheets());
         model.addAttribute("analysts", this.svc.masters("RESOURCE"));
         model.addAttribute("instruments", this.svc.masters("INSTRUMENT"));
-        model.addAttribute("tests", this.svc.masters("TEST"));
+        /* daftar pilihan: parameter nonaktif disembunyikan */
+        model.addAttribute("tests", this.svc.masters("TEST").stream().filter(BlimsParamAdminController::aktif).collect(Collectors.toList()));
         return "blims/runsheets";
     }
 
@@ -1678,7 +1680,9 @@ public class BlimsController {
         model.addAttribute("sampleTypes", this.svc.masters("SAMPLETYPE"));
         model.addAttribute("containers", this.svc.masters("CONTAINER"));
         model.addAttribute("sites", this.svc.masters("SITE"));
-        model.addAttribute("tests", this.svc.masters("TEST"));
+        /* daftar pilihan: parameter nonaktif disembunyikan. Halaman kelola
+           master (/maintenance/general) sengaja TIDAK disaring. */
+        model.addAttribute("tests", this.svc.masters("TEST").stream().filter(BlimsParamAdminController::aktif).collect(Collectors.toList()));
         model.addAttribute("locations", this.svc.masters("LOCATION"));
     }
 

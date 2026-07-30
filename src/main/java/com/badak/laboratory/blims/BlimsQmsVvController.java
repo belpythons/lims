@@ -188,6 +188,10 @@ public class BlimsQmsVvController {
         for (BlimsMasterItem t : this.svc.masters("TEST")) {
             String kode = nz(t.getCode());
             if (kode.isEmpty()) continue;
+            /* Parameter yang dinonaktifkan lewat Administration > Master Parameter
+               tidak ikut ditampilkan di daftar ini. Rekaman yang sudah ada TIDAK
+               hilang -- halaman detailnya tetap bisa dibuka lewat kodenya. */
+            if (!BlimsParamAdminController.aktif(t)) continue;
             if (!cari.isEmpty()
                     && !kode.toLowerCase(Locale.ROOT).contains(cari)
                     && !nz(t.getName()).toLowerCase(Locale.ROOT).contains(cari)) continue;

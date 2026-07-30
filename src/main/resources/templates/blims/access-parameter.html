@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Master Parameter Uji')}"></head>
+<body class="blims">
+<style th:replace="~{blims/layout :: styles}"></style>
+<style>
+    .pm-kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:11px;
+        margin-bottom:14px; }
+    .pm-kpi > div { background:#fff; border:1px solid #e3e8ec; border-radius:11px; padding:12px 14px; }
+    .pm-kpi b { display:block; font-size:22px; line-height:1.15; color:#11283c; }
+    .pm-kpi span { font-size:11.3px; color:#6b7a86; font-weight:600; }
+    .pm-kpi .off b { color:#6b7a86; }
+    .pm-bar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+    .pm-bar input, .pm-bar select { border:1px solid #dfe4e3; border-radius:8px; padding:7px 10px;
+        font-size:12.4px; font-family:inherit; }
+    .pm-bar input { min-width:220px; }
+    .pm-bar .xl-apply { flex:none; }
+    .pm-wrap { background:#fff; border:1px solid #e3e8ec; border-radius:12px; overflow:auto; }
+    .pm-tbl { width:100%; border-collapse:collapse; font-size:12.4px; }
+    .pm-tbl th { background:#f6f9fa; text-align:left; font-size:10.6px; font-weight:800; color:#6b7a86;
+        text-transform:uppercase; letter-spacing:.6px; padding:9px 12px; border-bottom:1px solid #e3e8ec;
+        white-space:nowrap; }
+    .pm-tbl td { padding:9px 12px; border-bottom:1px solid #f0f4f6; color:#2a3a45; vertical-align:top; }
+    .pm-tbl tr:last-child td { border-bottom:none; }
+    .pm-tbl tr.off td { background:#fbfcfd; color:#8b98a3; }
+    .pm-tbl tr.off td b { color:#8b98a3; }
+    .pm-tbl td small { display:block; font-size:10.8px; color:#9aa6b0; }
+    .pm-st { display:inline-block; padding:3px 9px; border-radius:20px; font-size:10.8px; font-weight:700; }
+    .pm-st.on  { background:#eaf7ec; color:#1f7a34; border:1px solid #c7e9ce; }
+    .pm-st.off { background:#f1f3f5; color:#6b7a86; border:1px solid #dfe4e6; }
+    .pm-use { display:inline-block; padding:2px 8px; border-radius:20px; font-size:10.6px; font-weight:700;
+        background:#e8f1fd; color:#1d6fd0; border:1px solid #c5dcf8; }
+    .pm-free { font-size:11.2px; color:#9aa6b0; }
+    .pm-act { display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border:1px solid #dfe4e3;
+        border-radius:6px; background:#fff; font-size:11.4px; font-weight:600; color:#2a3a45;
+        cursor:pointer; font-family:inherit; white-space:nowrap; }
+    .pm-act:hover { border-color:#0e9384; background:#f3fbf9; color:#0b7a6d; }
+    .pm-note { display:flex; gap:9px; align-items:flex-start; background:#f7f9fb; border:1px solid #e3e8ec;
+        border-radius:10px; padding:12px 14px; font-size:12.5px; color:#5a6b78; line-height:1.65;
+        margin-bottom:14px; }
+    .pm-note .material-icons { font-size:18px; color:#9aa6b0; }
+    .pm-note code { background:rgba(0,0,0,.05); padding:1px 5px; border-radius:4px; font-size:11.6px; }
+</style>
+<div th:replace="~{blims/layout :: shell(${active})}"></div>
+<main class="ld-main">
+    <div class="xl-title">Master Parameter Uji</div>
+    <div class="xl-body">
+        <div style="max-width:1180px;width:100%">
+
+            <!-- pesan hasil aksi memakai fragment flash Lab Data (toast di kanan atas),
+                 lewat model attribute flash / flashError -->
+
+            <div class="pm-note">
+                <span class="material-icons">info</span>
+                <span>
+                    Halaman ini <b>tidak punya tombol hapus</b>, dan itu disengaja. Parameter yang
+                    tidak dipakai cukup <b>dinonaktifkan</b>: barisnya tetap tersimpan di database,
+                    hanya disembunyikan dari daftar pilihan (Validasi &amp; Verifikasi, Estimasi
+                    Ketidakpastian, dropdown Runsheet), dan bisa diaktifkan kembali kapan saja dari
+                    sini. Pencarian nama/satuan/batas spesifikasi di seluruh aplikasi bekerja
+                    berdasarkan <b>kode</b>, jadi sampel lama tetap menampilkan keterangannya
+                    seperti semula walau parameternya nonaktif.
+                    <br>Kolom <b>Pemakaian</b> menunjukkan berapa hasil uji sampel memakai parameter
+                    itu dan substance mana yang mendaftarkannya — parameter yang terpakai
+                    <b>sebaiknya jangan dinonaktifkan</b>.
+                </span>
+            </div>
+
+            <div class="pm-kpi">
+                <div><b th:text="${total}">0</b><span>Total Parameter</span></div>
+                <div><b th:text="${jmlAktif}">0</b><span>Aktif</span></div>
+                <div class="off"><b th:text="${jmlNonaktif}">0</b><span>Nonaktif</span></div>
+                <div><b th:text="${jmlTerpakai}">0</b><span>Terpakai Data Nyata</span></div>
+                <div><b th:text="${jmlBebas}">0</b><span>Belum Terpakai</span></div>
+            </div>
+
+            <form class="pm-bar" method="get" th:action="@{/blims/access/parameter}">
+                <input type="search" name="q" th:value="${q}" placeholder="cari kode atau nama parameter">
+                <select name="saring">
+                    <option value="" th:selected="${saring == ''}">Semua</option>
+                    <option value="aktif" th:selected="${saring == 'aktif'}">Hanya aktif</option>
+                    <option value="nonaktif" th:selected="${saring == 'nonaktif'}">Hanya nonaktif</option>
+                    <option value="terpakai" th:selected="${saring == 'terpakai'}">Hanya yang terpakai</option>
+                    <option value="bebas" th:selected="${saring == 'bebas'}">Hanya yang belum terpakai</option>
+                </select>
+                <button class="xl-apply" type="submit">
+                    <span class="material-icons" style="font-size:16px">filter_alt</span> Terapkan</button>
+                <a class="pm-act" th:if="${!#strings.isEmpty(q) or !#strings.isEmpty(saring)}"
+                   th:href="@{/blims/access/parameter}">Reset</a>
+            </form>
+
+            <div class="pm-wrap">
+                <table class="pm-tbl">
+                    <thead><tr>
+                        <th style="width:170px">Kode</th>
+                        <th>Nama Parameter</th>
+                        <th style="width:90px">Satuan</th>
+                        <th style="width:120px">Spesifikasi</th>
+                        <th style="width:230px">Pemakaian</th>
+                        <th style="width:100px">Status</th>
+                        <th style="width:130px">Aksi</th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="r : ${rows}" th:classappend="${r.aktif} ? '' : 'off'">
+                        <td><b th:text="${r.kode}">-</b></td>
+                        <td th:text="${#strings.isEmpty(r.nama)} ? '-' : ${r.nama}">-</td>
+                        <td th:text="${#strings.isEmpty(r.satuan)} ? '-' : ${r.satuan}">-</td>
+                        <td th:text="${#strings.isEmpty(r.spec)} ? '-' : ${r.spec}">-</td>
+                        <td>
+                            <span class="pm-use" th:if="${r.pakaiSampel > 0}"
+                                  th:text="${r.pakaiSampel} + ' hasil uji'">-</span>
+                            <small th:if="${!#lists.isEmpty(r.substance)}"
+                                   th:text="'Substance: ' + ${#strings.listJoin(r.substance, ', ')}">-</small>
+                            <span class="pm-free" th:if="${!r.terpakai}">belum dipakai data mana pun</span>
+                        </td>
+                        <td><span class="pm-st" th:classappend="${r.aktif} ? 'on' : 'off'"
+                                  th:text="${r.aktif} ? 'Aktif' : 'Nonaktif'">-</span></td>
+                        <td>
+                            <form method="post" style="display:inline"
+                                  th:action="@{'/blims/access/parameter/' + ${r.id} + '/toggle'}"
+                                  th:onsubmit="${r.aktif and r.terpakai}
+                                      ? 'return confirm(&quot;Parameter ini DIPAKAI data nyata. Menonaktifkannya hanya menyembunyikannya dari daftar pilihan dan tidak menghapus apa pun, tapi sebaiknya jangan. Tetap lanjutkan?&quot;)'
+                                      : null">
+                                <input type="hidden" name="ke" th:value="${r.aktif} ? 'nonaktif' : 'aktif'">
+                                <button class="pm-act" type="submit"
+                                        th:text="${r.aktif} ? 'Nonaktifkan' : 'Aktifkan'">-</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p style="color:#9aa6b0;font-size:12px;margin-top:12px" th:if="${#lists.isEmpty(rows)}">
+                Tidak ada parameter yang cocok dengan pencarian/saringan.
+            </p>
+        </div>
+    </div>
+</main>
+<div th:replace="~{blims/layout :: flash}"></div>
+<script th:replace="~{blims/layout :: scripts}"></script>
+</body>
+</html>
