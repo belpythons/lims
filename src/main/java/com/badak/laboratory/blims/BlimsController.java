@@ -538,6 +538,41 @@ public class BlimsController {
         model.addAttribute("sampleCodes", this.trendSampleCodes());
         model.addAttribute("instruments", this.svc.masters("INSTRUMENT"));
         model.addAttribute("materials", this.svc.masters("MATERIAL"));
+
+        /* ---- ringkasan angka untuk kartu KPI dashboard ----
+           SEMUANYA dihitung dari data nyata yang sudah ada (sampel, instrumen,
+           bahan). Tidak ada angka contoh yang dikarang di sini. */
+        List<BlimsSample> semuaSampel = this.svc.findSamples(null, null, null, null, null, null, null, null);
+        int aktif = 0;
+        for (BlimsSample sp : semuaSampel) {
+            if (!sampelSelesai(sp.getStatus())) aktif++;
+        }
+        List<Map<String, Object>> dl = this.deadlineSamples(0L);
+        int terlewat = 0;
+        int segera = 0;
+        for (Map<String, Object> d : dl) {
+            if ("over".equals(d.get("kelas"))) terlewat++;
+            else segera++;
+        }
+        int instrumenMati = 0;
+        for (BlimsMasterItem it : this.svc.masters("INSTRUMENT")) {
+            String st = it.getStatus() == null ? "" : it.getStatus().toLowerCase(java.util.Locale.ROOT);
+            if (st.contains("out of service") || st.contains("rusak")) instrumenMati++;
+        }
+        int bahanReorder = 0;
+        for (BlimsMasterItem mt : this.svc.masters("MATERIAL")) {
+            String st = mt.getStatus() == null ? "" : mt.getStatus().toLowerCase(java.util.Locale.ROOT);
+            if (st.contains("re-order") || st.contains("reorder")) bahanReorder++;
+        }
+        model.addAttribute("kpiTotal", semuaSampel.size());
+        model.addAttribute("kpiAktif", aktif);
+        model.addAttribute("kpiTerlewat", terlewat);
+        model.addAttribute("kpiSegera", segera);
+        model.addAttribute("kpiInstrumenMati", instrumenMati);
+        model.addAttribute("kpiBahanReorder", bahanReorder);
+        model.addAttribute("deadlineTop", dl.size() > 5 ? dl.subList(0, 5) : dl);
+        model.addAttribute("todayLabel", LocalDate.now().format(
+                java.time.format.DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy", new java.util.Locale("id", "ID"))));
         return "blims/dashboard";
     }
 

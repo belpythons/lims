@@ -17,7 +17,7 @@
 <div th:fragment="shell(active)">
     <header class="mps-head">
         <a class="mps-brand" th:href="@{/blims/mps}">
-            <img th:src="@{/img/logo-badak-lng.png}" alt="Badak LNG">
+            <img th:src="@{/img/logo-badak-lng-white.png}" alt="Badak LNG">
             <span><b>LIMS</b><small>Manpower &amp; Schedule</small></span>
         </a>
         <div class="mps-headact">
@@ -46,6 +46,7 @@
 <!-- ================= GAYA TAMBAHAN MODUL ================= -->
 <!-- Hanya pelengkap; token warna/spacing tetap dari /css/blims.css -->
 <style th:fragment="styles">
+    /* onebar-30jul */
     /* twobar-30jul */
     /* headact-account-30jul */
     /* topbar-gradasi-30jul */
@@ -65,35 +66,35 @@
 
     /* ---------- header + nav horizontal (pengganti sidebar) ---------- */
     .mps-head {
-        display: flex; align-items: center; gap: 14px; padding: 9px 24px;
-        background:#fff; border-bottom: 1px solid #e8edec; position: sticky; top: 0; z-index: 60;
+        display: flex; align-items: center; gap: 16px; padding: 6px 26px;
+        background:linear-gradient(180deg,#1e5047 0%,#1a463d 100%); border-bottom: none; position: sticky; top: 0; z-index: 60;
     }
     .mps-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0; }
-    .mps-brand img { width: 36px; height: 36px; object-fit: contain; }
+    .mps-brand img { width: 42px; height: 42px; object-fit: contain; }
     .mps-brand span { display: flex; flex-direction: column; line-height: 1.15; }
-    .mps-brand b { font-size: 15px; color: var(--xl-navy, #14312c); font-weight: 800; }
-    .mps-brand small { font-size: 10.5px; color: #6b7a76; }
+    .mps-brand b { font-size: 16px; color: #fff; font-weight: 800; }
+    .mps-brand small { font-size: 11px; color: rgba(255,255,255,.72); }
     .mps-headact { margin-left: auto; display: flex; align-items: center; gap: 12px; }
-    .mps-headact a { display: flex; align-items: center; justify-content: center; color: #5a6b66;
-        padding: 7px; border-radius: 9px; transition: background .15s, color .15s; }
-    .mps-headact a:hover { color: #0b7a6d; background: #eef6f5; }
-    .mps-headact .xl-modbtn { color: #0b7a6d; background: #eaf5f3; border: 1px solid #cfe6e1;
-        padding: 6px 13px; border-radius: 8px; gap: 6px; font-weight: 700; }
+    .mps-headact a { display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.85);
+        padding: 8px; border-radius: 10px; transition: background .15s, color .15s; }
+    .mps-headact a:hover { color: #fff; background: rgba(255,255,255,.15); }
+    .mps-headact .xl-modbtn { color: #fff; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.28);
+        padding: 7px 14px; border-radius: 9px; gap: 7px; font-weight: 700; }
     .mps-headact .xl-modbtn:hover { background: #0e9384; border-color: #0e9384; color: #fff; }
     .mps-headact .xl-modbtn .material-icons { font-size: 17px; }
     .mps-headact .material-icons { font-size: 21px; }
-    .mps-burger { display: none; border: 1px solid #dfe4e3; background: #fff; border-radius: 8px;
-        padding: 5px 8px; cursor: pointer; color: var(--xl-navy, #0a3d62); }
+    .mps-burger { display: none; border: 1px solid rgba(255,255,255,.32); background: rgba(255,255,255,.1); border-radius: 8px;
+        padding: 5px 8px; cursor: pointer; color: #fff; }
     .mps-nav {
-        background:linear-gradient(180deg,#17423a 0%,#14312c 100%); box-shadow:0 3px 12px rgba(9,32,28,.16); position: sticky; top: 55px; z-index: 55;
+        background:linear-gradient(180deg,#1a463d 0%,#14312c 100%); box-shadow:0 3px 12px rgba(9,32,28,.16); position: sticky; top: 54px; z-index: 55;
         display: flex; flex-wrap: wrap; justify-content: center; padding: 0 10px;
     }
     .mps-nav a {
-        display: flex; align-items: center; gap: 7px; color: rgba(255, 255, 255, .85);
-        font-size: 14px; font-weight: 600; text-decoration: none; padding: 13px 22px;
+        display: flex; align-items: center; gap: 8px; color: rgba(255, 255, 255, .85);
+        font-size: 15px; font-weight: 600; text-decoration: none; padding: 12px 22px;
         border-bottom: 3px solid transparent; transition: color .2s, background .2s;
     }
-    .mps-nav a .material-icons { font-size: 19px; }
+    .mps-nav a .material-icons { font-size: 20px; }
     .mps-nav a:hover { color: #fff; background: rgba(255, 255, 255, .07); }
     .mps-nav a.active { color: #fff; border-bottom-color: #2dd4bf; background: rgba(255,255,255,.07); }
     .mps-main { max-width: 1440px; margin: 0 auto; }
