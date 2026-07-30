@@ -46,6 +46,9 @@ public class BlimsController {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final LdapService ldapService;
+    /** Data karyawan Oracle HR — SUMBER UTAMA pencarian karyawan.
+     *  LDAP hanya untuk login, dan pembacaan direktorinya belum aktif. */
+    private final com.badak.laboratory.service.HrEmployeeService hrEmployeeService;
     private static final List<String> MENU_STATUSES = List.of("Registered", "Received", "Prepared", "Tested", "Validated", "Approved", "Reported");
 
     /*
@@ -111,10 +114,60 @@ public class BlimsController {
         return "";
     }
 
+    /**
+     * Pencarian karyawan untuk kotak Submitter (Register), pemilih submitter, dan
+     * pemilih analis (Reception).
+     *
+     * SUMBER UTAMA: Oracle HR (view HR_USER.PS_EMPL_ACTV_SIMPLE_V) — sesuai
+     * konfirmasi client bahwa data karyawan & jabatan berasal dari Oracle,
+     * sedangkan LDAP hanya dipakai untuk login.
+     *
+     * Sebelumnya endpoint ini hanya memakai LdapService, dan karena akun service
+     * LDAP belum diisi hasilnya SELALU kosong — itulah sebab mencari nama
+     * karyawan tidak memunculkan apa pun.
+     *
+     * LDAP tetap dipakai sebagai pelengkap: begitu akun service-nya diisi, nomor
+     * telepon (yang tidak ada di view HR) ikut terisi, dan orang yang hanya ada
+     * di LDAP ikut ditambahkan. Penggabungan memakai NIK supaya tidak dobel.
+     */
     @GetMapping(value={"/api/employees"})
     @ResponseBody
     public List<Map<String, String>> employees(@RequestParam(value="q") String q) {
-        return this.ldapService.searchUsers(q);
+        java.util.List<Map<String, String>> out = new java.util.ArrayList<>();
+        java.util.Map<String, Map<String, String>> perNik = new java.util.LinkedHashMap<>();
+
+        for (Map<String, String> h : this.hrEmployeeService.searchByName(q)) {
+            Map<String, String> m = new java.util.LinkedHashMap<>(h);
+            m.putIfAbsent("phone", "");
+            m.put("sumber", "HR");
+            out.add(m);
+            String nik = m.get("nik");
+            if (nik != null && !nik.isBlank()) perNik.put(nik.trim().toUpperCase(), m);
+        }
+
+        /* pelengkap dari LDAP — tidak berpengaruh apa pun selama akun service
+           LDAP belum diisi, karena searchUsers() mengembalikan daftar kosong */
+        for (Map<String, String> l : this.ldapService.searchUsers(q)) {
+            String nik = l.get("nik");
+            String kunci = nik == null ? "" : nik.trim().toUpperCase();
+            Map<String, String> sudah = kunci.isEmpty() ? null : perNik.get(kunci);
+            if (sudah != null) {
+                /* hanya mengisi yang kosong; data HR tetap yang menang */
+                for (String k : new String[]{"phone", "email", "jabatan", "dept", "section"}) {
+                    String v = l.get(k);
+                    if (v != null && !v.isBlank()
+                            && (sudah.get(k) == null || sudah.get(k).isBlank())) {
+                        sudah.put(k, v);
+                    }
+                }
+            } else {
+                Map<String, String> m = new java.util.LinkedHashMap<>(l);
+                m.put("sumber", "LDAP");
+                out.add(m);
+                if (!kunci.isEmpty()) perNik.put(kunci, m);
+            }
+        }
+        return out;
     }
 
     @GetMapping(value={"/api/notifications"})
@@ -1703,11 +1756,12 @@ public class BlimsController {
         return v == null ? "" : v.replace(",", " ");
     }
 
-    public BlimsController(BlimsService svc, UserRepository userRepository, PasswordEncoder passwordEncoder, LdapService ldapService) {
+    public BlimsController(BlimsService svc, UserRepository userRepository, PasswordEncoder passwordEncoder, LdapService ldapService, com.badak.laboratory.service.HrEmployeeService hrEmployeeService) {
         this.svc = svc;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.ldapService = ldapService;
+        this.hrEmployeeService = hrEmployeeService;
     }
 }
 
