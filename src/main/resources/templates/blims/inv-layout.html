@@ -20,7 +20,7 @@
 <div th:fragment="shell(active)">
     <header class="inv-head">
         <a class="inv-brand" th:href="@{/blims/inv}">
-            <img th:src="@{/img/logo-badak-lng-white.png}" alt="Badak LNG">
+            <img th:src="@{/img/logo-badak-lng.png}" alt="Badak LNG">
             <span><b>LIMS</b><small>Laboratory Inventory</small></span>
         </a>
         <div class="inv-headact">
@@ -49,35 +49,38 @@
 </div>
 
 <style th:fragment="styles">
+    /* twobar-30jul */
     /* headact-account-30jul */
     /* topbar-gradasi-30jul */
     /* shrink-topbar-30jul-2 */
     /* center-enlarge-30jul */
     /* Hanya bar atas + nav. Sisanya memakai .mnt-* dari mnt-layout :: styles. */
-    .inv-head { display: flex; align-items: center; gap: 14px; padding: 14px 24px; background: linear-gradient(180deg, #1c483f 0%, #14312c 100%);
-        border-bottom: none; position: sticky; top: 0; z-index: 60; }
+    .inv-head { display: flex; align-items: center; gap: 14px; padding: 9px 24px; background:#fff;
+        border-bottom: 1px solid #e8edec; position: sticky; top: 0; z-index: 60; }
     .inv-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0; }
-    .inv-brand img { width: 38px; height: 38px; object-fit: contain; }
+    .inv-brand img { width: 36px; height: 36px; object-fit: contain; }
     .inv-brand span { display: flex; flex-direction: column; line-height: 1.15; }
-    .inv-brand b { font-size: 15.5px; color: #fff; font-weight: 800; }
-    .inv-brand small { font-size: 11px; color: rgba(255,255,255,.72); }
+    .inv-brand b { font-size: 15px; color: var(--xl-navy, #14312c); font-weight: 800; }
+    .inv-brand small { font-size: 10.5px; color: #6b7a76; }
     .inv-headact { margin-left: auto; display: flex; align-items: center; gap: 12px; }
-    .inv-headact a { display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.82);
+    .inv-headact a { display: flex; align-items: center; justify-content: center; color: #5a6b66;
         text-decoration: none; padding: 7px; border-radius: 9px; transition: background .15s, color .15s; }
-    .inv-headact a:hover { color: #2dd4bf; background: rgba(255,255,255,.12); }
-    .inv-headact .xl-modbtn { color: #fff; background: rgba(255,255,255,.14); padding: 6px 12px; border-radius: 8px; gap: 6px; }
+    .inv-headact a:hover { color: #0b7a6d; background: #eef6f5; }
+    .inv-headact .xl-modbtn { color: #0b7a6d; background: #eaf5f3; border: 1px solid #cfe6e1;
+        padding: 6px 13px; border-radius: 8px; gap: 6px; font-weight: 700; }
+    .inv-headact .xl-modbtn:hover { background: #0e9384; border-color: #0e9384; color: #fff; }
     .inv-headact .xl-modbtn .material-icons { font-size: 17px; }
     .inv-headact .material-icons { font-size: 21px; }
     .inv-burger { display: none; border: 1px solid #dfe4e3; background: #fff; border-radius: 8px;
         padding: 5px 8px; cursor: pointer; color: var(--xl-navy, #0a3d62); }
-    .inv-nav { background: var(--xl-navy, #0a3d62); position: sticky; top: 68px; z-index: 55;
+    .inv-nav { background:linear-gradient(180deg,#17423a 0%,#14312c 100%); box-shadow:0 3px 12px rgba(9,32,28,.16); position: sticky; top: 55px; z-index: 55;
         display: flex; flex-wrap: wrap; justify-content: center; padding: 0 10px; }
-    .inv-nav a { display: flex; align-items: center; gap: 5px; color: rgba(255,255,255,.82);
-        font-size: 12.2px; font-weight: 600; text-decoration: none; padding: 10px 12px;
+    .inv-nav a { display: flex; align-items: center; gap: 7px; color: rgba(255,255,255,.85);
+        font-size: 14px; font-weight: 600; text-decoration: none; padding: 13px 22px;
         border-bottom: 3px solid transparent; transition: color .2s, background .2s; }
-    .inv-nav a .material-icons { font-size: 15px; }
+    .inv-nav a .material-icons { font-size: 19px; }
     .inv-nav a:hover { color: #fff; background: rgba(255,255,255,.07); }
-    .inv-nav a.active { color: #fff; border-bottom-color: #2dd4bf; }
+    .inv-nav a.active { color: #fff; border-bottom-color: #2dd4bf; background: rgba(255,255,255,.07); }
     @media (max-width: 900px) {
         .inv-burger { display: inline-flex; }
         .inv-head .xl-modbtn { display: none; }
