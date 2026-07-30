@@ -134,9 +134,9 @@
      Urutan & label diambil dari BlimsController.workflowStep(active), yang
      membaca langsung dari kategori "workflow" di NAV_MENU -- satu sumber
      kebenaran dengan topbar, tidak ada urutan terpisah yang bisa berbeda. -->
-<div class="xl-wfnav no-print" th:fragment="workflowNav(active)"
-     th:with="wf=${T(com.badak.laboratory.blims.BlimsController).workflowStep(active)}"
-     th:if="${wf.dalamAlur}">
+<th:block th:fragment="workflowNav(active)"
+    th:with="wf=${T(com.badak.laboratory.blims.BlimsController).workflowStep(active)}">
+<div class="xl-wfnav no-print" th:if="${wf.dalamAlur}">
     <a class="xl-wfbtn" th:if="${wf.prevUrl} != null" th:href="@{${wf.prevUrl}}">
         <span class="material-icons">arrow_back</span>
         <span>Kembali ke <b th:text="${wf.prevNama}">-</b></span>
@@ -147,6 +147,7 @@
         <span class="material-icons">arrow_forward</span>
     </a>
 </div>
+</th:block>
 
 <div th:fragment="shell(active)"
      th:with="menu=${T(com.badak.laboratory.blims.BlimsController).navMenu()}, activeCat=${T(com.badak.laboratory.blims.BlimsController).activeCategoryFor(active)}">
