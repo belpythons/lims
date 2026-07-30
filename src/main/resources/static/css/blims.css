@@ -105,13 +105,14 @@ body.blims {
 }
 .xl-topbar .lead { margin-right: auto; font-size: 12.5px; color: var(--lc-ink-soft); font-weight: 500; }
 .xl-topbar .lead b { color: var(--xl-navy); font-weight: 700; }
+/* center-enlarge-30jul */
 .xl-topbar .material-icons, .xl-topbar a {
     font-size: 18px; cursor: pointer; color: var(--lc-ink-soft);
     padding: 7px; border-radius: 8px;
 }
 .xl-topbar .material-icons:hover, .xl-topbar a:hover { background: var(--lc-bg); color: var(--xl-blue); }
 .xl-topbar a .material-icons { padding: 0; }
-.xl-title { font-size: 22px; font-weight: 700; color: var(--xl-navy); padding: 20px 18px 4px; letter-spacing: -.2px; }
+.xl-title { font-size: 24px; font-weight: 700; color: var(--xl-navy); padding: 20px 18px 4px; letter-spacing: -.2px; }
 
 .xl-tabs { display: flex; gap: 4px; padding: 10px 18px 0; flex-wrap: wrap; }
 .xl-tab {
@@ -160,7 +161,7 @@ body.blims {
     border: 1px solid var(--lc-line); border-radius: var(--lc-radius); overflow: auto;
     max-height: 440px; background: var(--lc-card); box-shadow: var(--lc-shadow);
 }
-.xl-table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+.xl-table { width: 100%; border-collapse: collapse; font-size: 13.4px; }
 .xl-table th {
     position: sticky; top: 0; z-index: 1; background: #f6f9f8; color: var(--lc-ink-soft); text-align: left;
     padding: 9px 9px; border-bottom: 1px solid var(--lc-line); font-weight: 700; white-space: nowrap;
@@ -180,10 +181,10 @@ body.blims {
 /* ---------- action column ---------- */
 .xl-actions { width: 184px; min-width: 184px; display: flex; flex-direction: column; gap: 8px; }
 .xl-act {
-    display: flex; align-items: center; gap: 9px; padding: 10px 13px; width: 100%;
+    display: flex; align-items: center; gap: 9px; padding: 11px 15px; width: 100%;
     background: var(--lc-card); border: 1px solid var(--lc-line); border-radius: 9px;
     box-shadow: var(--lc-shadow);
-    color: var(--lc-ink); font-family: inherit; font-size: 12.7px; font-weight: 600;
+    color: var(--lc-ink); font-family: inherit; font-size: 13.4px; font-weight: 600;
     cursor: pointer; text-decoration: none; text-align: left; transition: .12s;
 }
 .xl-act:hover { border-color: var(--xl-blue); color: var(--xl-blue); transform: translateY(-1px); }
@@ -216,9 +217,9 @@ body.blims {
     text-transform: uppercase; letter-spacing: 1.5px;
 }
 .xl-field { display: flex; align-items: center; margin-bottom: 9px; gap: 10px; }
-.xl-field label { width: 150px; min-width: 150px; font-size: 12.3px; color: var(--lc-ink-soft); font-weight: 500; }
+.xl-field label { width: 150px; min-width: 150px; font-size: 13px; color: var(--lc-ink-soft); font-weight: 500; }
 .xl-field input, .xl-field select, .xl-field textarea {
-    flex: 1; padding: 7px 9px; font-size: 12.8px; border: 1px solid #ccd7d4; border-radius: 8px;
+    flex: 1; padding: 7px 9px; font-size: 13.4px; border: 1px solid #ccd7d4; border-radius: 8px;
     font-family: inherit; min-width: 0; background: #fbfdfc; color: var(--lc-ink); outline: none;
 }
 .xl-field input:focus, .xl-field select:focus, .xl-field textarea:focus {
@@ -236,7 +237,7 @@ body.blims {
     box-shadow: var(--lc-shadow); overflow: hidden;
 }
 .xl-widget .wtitle {
-    background: var(--lc-card); color: var(--xl-navy); font-size: 13px; font-weight: 700;
+    background: var(--lc-card); color: var(--xl-navy); font-size: 14.2px; font-weight: 700;
     padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;
     border-bottom: 2px solid var(--xl-blue);
 }
