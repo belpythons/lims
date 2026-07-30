@@ -230,7 +230,16 @@ public class BlimsLdapStatusController {
             String f = nz(searchFilter).isEmpty() ? "(&(objectClass=inetOrgPerson)(cn=*))" : searchFilter;
             NamingEnumeration<SearchResult> r = ctx.search(baseDn, f, c);
             int n = 0;
-            while (r.hasMore()) { Attributes ignored = r.next().getAttributes(); n++; }
+            try {
+                while (r.hasMore()) { Attributes ignored = r.next().getAttributes(); n++; }
+            } catch (javax.naming.SizeLimitExceededException batas) {
+                /* WAJAR, bukan kegagalan: JNDI melempar ini begitu countLimit
+                   tercapai padahal masih ada entri lain. Jumlah yang sudah
+                   terkumpul tetap sah -- artinya "minimal n entri terbaca".
+                   Kalau ini ikut dianggap error, direktori yang sehat justru
+                   terbaca sebagai nol (pernah terjadi). */
+                return n;
+            }
             return n;
         } finally {
             try { ctx.close(); } catch (Exception ignored) { }
