@@ -83,7 +83,17 @@ public class LdapService {
             String kw = keyword.trim().replace("*", "\\2a").replace("(", "\\28").replace(")", "\\29");
             // Cari lintas atribut termasuk Employee Number (employeeNumber/workforceID),
             // bukan hanya badgeUser — memperbaiki cari-by-Employee-Number yang dulu tidak ketemu.
-            String filter = "(&(objectClass=inetOrgPerson)(|(sn=*" + kw + "*)(givenName=*" + kw + "*)(cn=*" + kw + "*)(displayName=*" + kw + "*)(mail=*" + kw + "*)(uid=*" + kw + "*)(badgeUser=*" + kw + "*)(employeeNumber=*" + kw + "*)(workforceID=*" + kw + "*)(departmentNumber=*" + kw + "*)(ou=*" + kw + "*)(title=*" + kw + "*)))";
+            /* ATRIBUT YANG MERACUNI FILTER (jangan dimasukkan ke OR ini):
+                 cn, displayName, title, ou, employeeNumber, workforceID,
+                 departmentNumber.
+               Pada eDirectory ini, satu saja predikat atas atribut tersebut
+               membuat SELURUH pencarian mengembalikan nol entri -- bukan hanya
+               cabang itu yang diabaikan. Terbukti:
+                 (|(sn=*arya*))              -> 10 entri
+                 (|(sn=*arya*)(cn=*arya*))   ->  0 entri
+               Yang aman: sn, givenName, mail, uid, badgeUser. Nama lengkap
+               karyawan ada di 'sn', jadi pencarian nama tetap tepat. */
+            String filter = "(&(objectClass=inetOrgPerson)(|(sn=*" + kw + "*)(givenName=*" + kw + "*)(mail=*" + kw + "*)(uid=*" + kw + "*)(badgeUser=*" + kw + "*)))";
             SearchControls controls = new SearchControls();
             controls.setSearchScope(2);
             controls.setCountLimit(50L);
@@ -147,7 +157,13 @@ public class LdapService {
             LinkedHashMap<String, String> m = new LinkedHashMap<String, String>();
             m.put("name", username);
             try {
-                String filter = "(&(objectClass=inetOrgPerson)(cn=" + username + "))";
+                /* 'cn' adalah RDN tetapi TIDAK dikembalikan sebagai atribut, jadi
+                   (cn=...) cocok nol. Nilai uid sama dengan nilai cn pada
+                   direktori ini (dn: cn=itproject -> uid: itproject), sehingga
+                   uid dipakai untuk mengambil detail orang yang baru login.
+                   Tetap di dalam try/catch: kalau gagal, login tidak terganggu
+                   karena yang mengautentikasi adalah bind-nya, bukan pencarian ini. */
+                String filter = "(&(objectClass=inetOrgPerson)(uid=" + username + "))";
                 SearchControls c = new SearchControls();
                 c.setSearchScope(2);
                 c.setCountLimit(1L);
