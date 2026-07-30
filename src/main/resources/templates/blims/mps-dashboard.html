@@ -91,6 +91,183 @@
                 </div>
             </div>
 
+            <!-- ====== CUTI & PENGGANTI ======
+                 Yang paling penting di sini bukan berapa orang cuti, tetapi
+                 mana ketidakhadiran yang BELUM ada penggantinya. Itu yang
+                 ditandai merah dan ditaruh paling atas. -->
+            <div class="mps-card">
+                <div class="mps-cardhead">
+                    <div>
+                        <h3>Cuti &amp; Pengganti Hari Ini</h3>
+                        <p>Siapa tidak hadir, berapa lama, dan siapa yang menggantikan.
+                            Kalau pengganti belum ditentukan, ditampilkan usulan dari atasannya
+                            (berdasarkan data jabatan Oracle HR).</p>
+                    </div>
+                    <div class="mps-cardact">
+                        <button type="button" class="mps-btn primary" th:if="${canWrite}"
+                                onclick="mpsOpen('gtBg', {mulai: document.body.dataset.today, jenis: 'Cuti', __title: 'Catat Ketidakhadiran'})">
+                            <span class="material-icons">event_busy</span> Catat Ketidakhadiran</button>
+                    </div>
+                </div>
+
+                <div class="mps-cardbody">
+                    <div class="mps-mini">
+                        <div class="mps-minicard" style="--c:#1d6fd0">
+                            <b th:text="${kpi.absenHariIni}">0</b><span>Tidak Hadir Hari Ini</span></div>
+                        <div class="mps-minicard" style="--c:#1f7a34">
+                            <b th:text="${kpi.adaPengganti}">0</b><span>Sudah Ada Pengganti</span></div>
+                        <div class="mps-minicard" style="--c:#c02626">
+                            <b th:text="${kpi.tanpaPengganti}">0</b><span>BELUM Ada Pengganti</span></div>
+                        <div class="mps-minicard" style="--c:#c9a227">
+                            <b th:text="${kpi.absenMendatang}">0</b><span>Akan Tidak Hadir (30 hari)</span></div>
+                    </div>
+                </div>
+
+                <div class="mps-cardbody flush" th:if="${!#lists.isEmpty(absenHariIni)}">
+                    <div class="mps-tablewrap">
+                        <table class="xl-table">
+                            <thead><tr>
+                                <th>Personel</th><th style="width:110px">Jenis</th>
+                                <th style="width:190px">Periode</th>
+                                <th>Pengganti</th><th style="width:110px">Status</th>
+                                <th style="width:90px">Aksi</th>
+                            </tr></thead>
+                            <tbody>
+                            <tr th:each="a : ${absenHariIni}">
+                                <td>
+                                    <div class="mps-person">
+                                        <span class="mps-ava" th:text="${a.initials}">--</span>
+                                        <span><b th:text="${a.nama}">-</b>
+                                            <small th:text="${a.jabatan}">-</small></span>
+                                    </div>
+                                </td>
+                                <td><span class="mps-badge mps-b-leave" th:text="${a.jenis}">-</span></td>
+                                <td>
+                                    <span th:text="${a.mulai} + ' s/d ' + ${a.selesai}">-</span>
+                                    <small style="display:block;color:#9aa8a4"
+                                           th:text="${a.lama} + ' hari'">-</small>
+                                </td>
+                                <td>
+                                    <span th:if="${a.adaPengganti}">
+                                        <b th:text="${a.pengganti}">-</b>
+                                        <small style="display:block;color:#9aa8a4"
+                                               th:text="${a.penggantiJabatan}">-</small>
+                                    </span>
+                                    <span th:unless="${a.adaPengganti}" style="color:#c02626;font-weight:600">
+                                        Belum ditentukan
+                                        <small style="display:block;color:#8a6a08;font-weight:500"
+                                               th:if="${!#strings.isEmpty(a.usulan)}"
+                                               th:text="'Usulan: ' + ${a.usulan} + ' (atasannya)'">-</small>
+                                        <small style="display:block;color:#9aa8a4"
+                                               th:if="${#strings.isEmpty(a.usulan)}">
+                                            Atasannya belum terdata — tarik data dari HR di menu Manpower.</small>
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="mps-badge mps-b-train" th:if="${a.adaPengganti}">Tertangani</span>
+                                    <span class="mps-badge mps-b-med" th:unless="${a.adaPengganti}">Perlu tindakan</span>
+                                </td>
+                                <td>
+                                    <span class="mps-acts" th:if="${canWrite}">
+                                        <button type="button" class="mps-act" th:if="${a.id == null}"
+                                                th:attr="onclick=|mpsOpen('gtBg', {personId: '${a.personId}', jenis: 'Cuti', mulai: '${a.mulai}', selesai: '${a.selesai}', __title: 'Catat Pengganti'})|">
+                                            Tentukan</button>
+                                        <form style="display:inline" th:if="${a.id != null}"
+                                              th:action="@{'/blims/mps/ganti/' + ${a.id} + '/delete'}" method="post"
+                                              onsubmit="return confirm('Hapus catatan ketidakhadiran ini?')">
+                                            <button class="mps-act danger" type="submit">Hapus</button>
+                                        </form>
+                                    </span>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="mps-cardbody" th:if="${#lists.isEmpty(absenHariIni)}">
+                    <div class="mps-empty">
+                        <span class="material-icons">event_available</span>
+                        <b>Semua personel hadir hari ini</b>
+                        <p th:if="${kpi.total > 0}">Tidak ada cuti, dinas, atau ketidakhadiran lain
+                            yang tercatat untuk hari ini.</p>
+                        <p th:if="${kpi.total == 0}">Data personel masih kosong — tarik dari Oracle HR
+                            lewat menu <b>Manpower</b> &rarr; <b>Ambil dari HR</b>.</p>
+                    </div>
+                </div>
+
+                <!-- akan tidak hadir dalam 30 hari -->
+                <div class="mps-cardbody" th:if="${!#lists.isEmpty(absenMendatang)}">
+                    <p class="mps-count" style="margin:0 0 8px;font-weight:800;letter-spacing:.5px;text-transform:uppercase">
+                        Akan Tidak Hadir (30 Hari ke Depan)</p>
+                    <div class="mps-tablewrap">
+                        <table class="xl-table">
+                            <thead><tr>
+                                <th>Personel</th><th style="width:104px">Jenis</th>
+                                <th style="width:180px">Periode</th><th style="width:96px">Mulai Dalam</th>
+                                <th>Pengganti</th><th style="width:90px">Aksi</th>
+                            </tr></thead>
+                            <tbody>
+                            <tr th:each="a : ${absenMendatang}">
+                                <td><b th:text="${a.nama}">-</b>
+                                    <small style="display:block;color:#9aa8a4" th:text="${a.jabatan}">-</small></td>
+                                <td><span class="mps-badge mps-b-off" th:text="${a.jenis}">-</span></td>
+                                <td th:text="${a.mulai} + ' s/d ' + ${a.selesai}">-</td>
+                                <td th:text="${a.mulaiDalam} + ' hari'">-</td>
+                                <td>
+                                    <span th:if="${a.adaPengganti}" th:text="${a.pengganti}">-</span>
+                                    <span th:unless="${a.adaPengganti}" style="color:#c02626">Belum ditentukan</span>
+                                </td>
+                                <td>
+                                    <form style="display:inline" th:if="${canWrite and a.id != null}"
+                                          th:action="@{'/blims/mps/ganti/' + ${a.id} + '/delete'}" method="post"
+                                          onsubmit="return confirm('Hapus catatan ini?')">
+                                        <button class="mps-act danger" type="submit">Hapus</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== KETERSEDIAAN PER CREW / SHIFT ====== -->
+            <div class="mps-card" th:if="${!#lists.isEmpty(crewRows)}">
+                <div class="mps-cardhead">
+                    <div>
+                        <h3>Ketersediaan per Crew / Shift</h3>
+                        <p>Pembagian personel hari ini menurut crew. "Tanpa roster" berarti belum
+                            ada kode jadwal untuk hari ini, jadi belum bisa dihitung tersedia atau tidak.</p>
+                    </div>
+                </div>
+                <div class="mps-cardbody flush">
+                    <div class="mps-tablewrap">
+                        <table class="xl-table">
+                            <thead><tr>
+                                <th>Crew / Shift</th><th style="width:90px">Total</th>
+                                <th style="width:110px">Bertugas</th>
+                                <th style="width:130px">Tidak Tersedia</th>
+                                <th style="width:120px">Tanpa Roster</th>
+                            </tr></thead>
+                            <tbody>
+                            <tr th:each="c : ${crewRows}">
+                                <td><b th:text="${c.crew}">-</b></td>
+                                <td th:text="${c.total}">0</td>
+                                <td><span class="mps-badge mps-b-morning" th:text="${c.bertugas}">0</span></td>
+                                <td><span class="mps-badge mps-b-med" th:if="${c.tidakTersedia > 0}"
+                                          th:text="${c.tidakTersedia}">0</span>
+                                    <span th:if="${c.tidakTersedia == 0}" style="color:#9aa8a4">0</span></td>
+                                <td><span class="mps-badge mps-b-off" th:if="${c.tanpaRoster > 0}"
+                                          th:text="${c.tanpaRoster}">0</span>
+                                    <span th:if="${c.tanpaRoster == 0}" style="color:#9aa8a4">0</span></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
             <!-- ====== AGENDA BERIKUTNYA ====== -->
             <div class="mps-card">
                 <div class="mps-cardhead">
@@ -336,6 +513,54 @@
                 <button type="submit" class="mps-btn primary">
                     <span class="material-icons">save</span> Simpan</button>
                 <button type="button" class="mps-btn" onclick="mpsClose('evBg')">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ====== MODAL: catat ketidakhadiran + pengganti ====== -->
+<div class="mps-modalbg" id="gtBg" onclick="mpsClose('gtBg', event)" th:if="${canWrite}">
+    <div class="mps-modal">
+        <div class="mps-modalhead">
+            <b id="gtTitle" data-title="Catat Ketidakhadiran">Catat Ketidakhadiran</b>
+            <button class="mps-x" type="button" onclick="mpsClose('gtBg')">
+                <span class="material-icons">close</span></button>
+        </div>
+        <form class="mps-form" method="post" th:action="@{/blims/mps/ganti/save}">
+            <input type="hidden" name="id">
+            <label>Personel yang tidak hadir <small>wajib</small>
+                <select name="personId" required>
+                    <option value="">— pilih personel —</option>
+                    <option th:each="p : ${semuaPersonel}" th:value="${p.id}"
+                            th:text="${p.name} + (${#strings.isEmpty(p.c1)} ? '' : ' — ' + ${p.c1})"></option>
+                </select></label>
+            <div class="g2">
+                <label>Jenis
+                    <select name="jenis">
+                        <option th:each="j : ${absenJenis}" th:value="${j}" th:text="${j}"></option>
+                    </select></label>
+                <label>Pengganti <small>boleh dikosongkan</small>
+                    <select name="penggantiId">
+                        <option value="">— belum ditentukan —</option>
+                        <option th:each="p : ${semuaPersonel}" th:value="${p.id}"
+                                th:text="${p.name} + (${#strings.isEmpty(p.c1)} ? '' : ' — ' + ${p.c1})"></option>
+                    </select></label>
+            </div>
+            <div class="g2">
+                <label>Tanggal mulai <small>wajib</small>
+                    <input type="date" name="mulai" required></label>
+                <label>Tanggal selesai <small>kosong = satu hari</small>
+                    <input type="date" name="selesai"></label>
+            </div>
+            <label>Catatan
+                <input type="text" name="catatan" placeholder="mis. cuti tahunan, dinas ke Jakarta"></label>
+            <p class="mps-hint">Kalau pengganti dibiarkan kosong, dashboard menandainya
+                <b>BELUM ada pengganti</b> dan menampilkan usulan atasannya. Usulan itu tidak
+                pernah disimpan otomatis — penentuan pengganti tetap keputusan Anda.</p>
+            <div class="mps-formact">
+                <button class="mps-btn primary" type="submit">
+                    <span class="material-icons">save</span> Simpan</button>
+                <button class="mps-btn" type="button" onclick="mpsClose('gtBg')">Batal</button>
             </div>
         </form>
     </div>

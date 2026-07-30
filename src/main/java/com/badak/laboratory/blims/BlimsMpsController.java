@@ -74,6 +74,8 @@ public class BlimsMpsController {
             "Kalibrasi", "Kunjungan", "Lainnya");
     static final List<String> EVENT_STATUS = List.of("Planned", "Ongoing", "Completed", "Cancelled");
     static final List<String> PERSON_STATUS = List.of("Active", "Inactive");
+    /** jenis ketidakhadiran yang bisa dicatat beserta penggantinya */
+    static final List<String> ABSEN_JENIS = List.of("Cuti", "Dinas", "Medical", "Training", "Lainnya");
     static final List<String> TRAIN_STATUS = List.of("Planned", "Completed", "Cancelled");
     /** grup nilai referensi yang boleh dikelola dari halaman Manpower */
     static final List<String> REF_GROUP = List.of("COMPANY", "POSITION", "UNIT", "CREW", "WORKTIME", "STATUS");
@@ -208,6 +210,136 @@ public class BlimsMpsController {
         kpi.put("nextEvent", events.isEmpty() ? "Belum ada agenda" : events.get(0).get("title"));
         kpi.put("nextEventWhen", events.isEmpty()
                 ? "Tambahkan lewat menu Schedule" : events.get(0).get("dateLabel"));
+
+        /* ================= ketidakhadiran & pengganti =================
+           Dua sumber digabung supaya tidak ada yang terlewat:
+             1. catatan MPS_GANTI yang rentang tanggalnya mencakup hari ini,
+             2. kode roster hari ini yang berarti tidak hadir (cuti/dinas/
+                medical/training/lainnya) tetapi BELUM punya catatan pengganti.
+           Yang kedua inilah yang biasanya jadi masalah di lapangan: orangnya
+           tidak ada, dan tidak ada yang tahu siapa yang menggantikan. */
+        Map<Long, BlimsMasterItem> perId = new LinkedHashMap<>();
+        for (BlimsMasterItem p : ppl) perId.put(p.getId(), p);
+
+        List<Map<String, Object>> absenHariIni = new ArrayList<>();
+        List<Map<String, Object>> absenMendatang = new ArrayList<>();
+        java.util.Set<Long> sudahDicatat = new LinkedHashSet<>();
+        int adaPengganti = 0, tanpaPengganti = 0;
+
+        for (BlimsMasterItem g : this.svc.masters("MPS_GANTI")) {
+            LocalDate m = parse(nz(g.getC3()));
+            LocalDate sd = parse(nz(g.getC4()));
+            if (m == null) continue;
+            if (sd == null) sd = m;
+            boolean berlangsung = !today.isBefore(m) && !today.isAfter(sd);
+            boolean nanti = m.isAfter(today) && !m.isAfter(today.plusDays(30L));
+            if (!berlangsung && !nanti) continue;
+
+            BlimsMasterItem orang = g.getParentId() == null ? null : perId.get(g.getParentId());
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("id", g.getId());
+            row.put("personId", g.getParentId());
+            row.put("nama", orang != null ? nz(orang.getName()) : "(personel terhapus)");
+            row.put("initials", initials(orang != null ? orang.getName() : "?"));
+            row.put("jabatan", orang != null ? blank(orang.getC1()) : "\u2014");
+            row.put("crew", orang != null ? nz(orang.getC3()) : "");
+            row.put("jenis", blank(g.getC2()));
+            row.put("mulai", nz(g.getC3()));
+            row.put("selesai", nz(g.getC4()));
+            row.put("catatan", nz(g.getDescription()));
+            row.put("dicatatOleh", nz(g.getC6()));
+
+            /* pengganti: yang tercatat, atau usulan dari atasan (POS_REPORT_TO) */
+            BlimsMasterItem peng = null;
+            try {
+                if (!nz(g.getC1()).isEmpty()) peng = perId.get(Long.valueOf(nz(g.getC1())));
+            } catch (NumberFormatException ignored) { }
+            String namaPeng = peng != null ? nz(peng.getName()) : nz(g.getC5());
+            row.put("pengganti", namaPeng);
+            row.put("penggantiJabatan", peng != null ? blank(peng.getC1()) : "\u2014");
+            boolean punya = !namaPeng.isEmpty();
+            row.put("adaPengganti", punya);
+            row.put("usulan", punya ? "" : (orang != null ? nz(orang.getC6()) : ""));
+            row.put("lama", java.time.temporal.ChronoUnit.DAYS.between(m, sd) + 1);
+
+            if (berlangsung) {
+                if (g.getParentId() != null) sudahDicatat.add(g.getParentId());
+                if (punya) adaPengganti++; else tanpaPengganti++;
+                absenHariIni.add(row);
+            } else {
+                row.put("mulaiDalam", java.time.temporal.ChronoUnit.DAYS.between(today, m));
+                absenMendatang.add(row);
+            }
+        }
+
+        /* roster hari ini menandai tidak hadir, tapi belum ada catatan penggantinya */
+        for (Map<String, Object> u : unavailable) {
+            Long pid = (Long) u.get("id");
+            if (pid == null || sudahDicatat.contains(pid)) continue;
+            BlimsMasterItem p = perId.get(pid);
+            String label = String.valueOf(u.get("shiftLabel"));
+            if ("Off".equalsIgnoreCase(label)) continue;   /* Off bukan ketidakhadiran yang perlu pengganti */
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("id", null);
+            row.put("personId", pid);
+            row.put("nama", u.get("name"));
+            row.put("initials", u.get("initials"));
+            row.put("jabatan", p != null ? blank(p.getC1()) : "\u2014");
+            row.put("crew", p != null ? nz(p.getC3()) : "");
+            row.put("jenis", label);
+            row.put("mulai", iso);
+            row.put("selesai", iso);
+            row.put("catatan", "Dari kode roster hari ini, belum ada catatan pengganti.");
+            row.put("dicatatOleh", "");
+            row.put("pengganti", "");
+            row.put("penggantiJabatan", "\u2014");
+            row.put("adaPengganti", false);
+            row.put("usulan", p != null ? nz(p.getC6()) : "");
+            row.put("lama", 1L);
+            tanpaPengganti++;
+            absenHariIni.add(row);
+        }
+
+        absenHariIni.sort((a, b) -> Boolean.compare(
+                Boolean.TRUE.equals(a.get("adaPengganti")), Boolean.TRUE.equals(b.get("adaPengganti"))));
+        absenMendatang.sort((a, b) -> String.valueOf(a.get("mulai")).compareTo(String.valueOf(b.get("mulai"))));
+
+        kpi.put("absenHariIni", absenHariIni.size());
+        kpi.put("adaPengganti", adaPengganti);
+        kpi.put("tanpaPengganti", tanpaPengganti);
+        kpi.put("absenMendatang", absenMendatang.size());
+
+        model.addAttribute("absenHariIni", absenHariIni);
+        model.addAttribute("absenMendatang", absenMendatang);
+        model.addAttribute("absenJenis", ABSEN_JENIS);
+        model.addAttribute("semuaPersonel", ppl);
+
+        /* ---------- ketersediaan per crew/shift ---------- */
+        Map<String, int[]> perCrew = new java.util.TreeMap<>();
+        for (BlimsMasterItem p : ppl) {
+            if ("Inactive".equalsIgnoreCase(p.getStatus())) continue;
+            String crew = nz(p.getC3()).isEmpty() ? "(belum diatur)" : nz(p.getC3());
+            String kode = null;
+            for (BlimsMasterItem sc : this.svc.children("MPS_SCHED", p.getId())) {
+                if (iso.equals(sc.getCode())) { kode = sc.getC1(); break; }
+            }
+            String kel = decode(kode)[2];
+            int[] c = perCrew.computeIfAbsent(crew, k -> new int[3]);
+            c[0]++;                                    /* total */
+            if ("duty".equals(kel)) c[1]++;            /* bertugas */
+            else if (!"unknown".equals(kel)) c[2]++;   /* tidak tersedia */
+        }
+        List<Map<String, Object>> crewRows = new ArrayList<>();
+        for (Map.Entry<String, int[]> e : perCrew.entrySet()) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("crew", e.getKey());
+            m.put("total", e.getValue()[0]);
+            m.put("bertugas", e.getValue()[1]);
+            m.put("tidakTersedia", e.getValue()[2]);
+            m.put("tanpaRoster", e.getValue()[0] - e.getValue()[1] - e.getValue()[2]);
+            crewRows.add(m);
+        }
+        model.addAttribute("crewRows", crewRows);
 
         model.addAttribute("kpi", kpi);
         model.addAttribute("onDuty", onDuty);
@@ -818,6 +950,97 @@ public class BlimsMpsController {
     /* Endpoint tulis untuk Training sudah dihapus bersama section-nya. */
 
     /* ---------------- nilai referensi (isi dropdown) ---------------- */
+
+    /* ---------------- ketidakhadiran & pengganti ---------------- */
+
+    /**
+     * Catat ketidakhadiran seseorang beserta penggantinya.
+     *
+     * Penggantinya boleh dibiarkan kosong — dashboard akan menampilkannya sebagai
+     * "belum ada pengganti" beserta USULAN atasannya (dari POS_REPORT_TO di Oracle
+     * HR). Usulan itu tidak pernah disimpan otomatis: menentukan pengganti adalah
+     * keputusan orang, bukan sistem.
+     */
+    @PostMapping({"/blims/mps/ganti/save"})
+    public String saveGanti(@RequestParam(required = false) Long id,
+                            @RequestParam Long personId,
+                            @RequestParam(required = false) Long penggantiId,
+                            @RequestParam(required = false) String jenis,
+                            @RequestParam String mulai,
+                            @RequestParam(required = false) String selesai,
+                            @RequestParam(required = false) String catatan,
+                            Authentication auth, java.security.Principal principal,
+                            RedirectAttributes ra) {
+        String back = "/blims/mps";
+        if (!canWrite(auth)) return deny(ra, back);
+
+        BlimsMasterItem orang = this.svc.master(personId);
+        if (orang == null || !"MPS_PERSON".equals(orang.getModule())) {
+            ra.addFlashAttribute("err", "Personel tidak ditemukan.");
+            return "redirect:" + back;
+        }
+        LocalDate m = parse(nz(mulai));
+        if (m == null) {
+            ra.addFlashAttribute("err", "Tanggal mulai wajib diisi dan harus berupa tanggal yang benar.");
+            return "redirect:" + back;
+        }
+        LocalDate sd = parse(nz(selesai));
+        if (sd != null && sd.isBefore(m)) {
+            ra.addFlashAttribute("err", "Tanggal selesai tidak boleh sebelum tanggal mulai.");
+            return "redirect:" + back;
+        }
+        BlimsMasterItem peng = null;
+        if (penggantiId != null) {
+            peng = this.svc.master(penggantiId);
+            if (peng == null || !"MPS_PERSON".equals(peng.getModule())) {
+                ra.addFlashAttribute("err", "Personel pengganti tidak ditemukan.");
+                return "redirect:" + back;
+            }
+            if (peng.getId().equals(orang.getId())) {
+                ra.addFlashAttribute("err", "Pengganti tidak boleh orang yang sama.");
+                return "redirect:" + back;
+            }
+        }
+
+        BlimsMasterItem g;
+        boolean isNew = id == null;
+        if (isNew) {
+            g = BlimsMasterItem.builder().module("MPS_GANTI").build();
+        } else {
+            g = this.svc.master(id);
+            if (g == null || !"MPS_GANTI".equals(g.getModule())) return "redirect:" + back;
+        }
+        String jn = nz(jenis).trim().isEmpty() ? "Cuti" : nz(jenis).trim();
+        g.setParentId(orang.getId());
+        g.setName(jn + " \u2014 " + nz(orang.getName()));
+        g.setC1(peng == null ? "" : String.valueOf(peng.getId()));
+        g.setC2(jn);
+        g.setC3(nz(mulai).trim());
+        g.setC4(sd == null ? nz(mulai).trim() : nz(selesai).trim());
+        g.setC5(peng == null ? "" : nz(peng.getName()));
+        g.setC6(principal != null ? principal.getName() : "");
+        g.setDescription(nz(catatan).trim());
+        g.setStatus("Active");
+        this.svc.save(g);
+
+        ra.addFlashAttribute("msg", (isNew ? "Ketidakhadiran " : "Catatan ")
+                + nz(orang.getName()) + " (" + jn + ") "
+                + (isNew ? "dicatat" : "diperbarui") + "."
+                + (peng == null ? " Pengganti belum ditentukan." : " Pengganti: " + nz(peng.getName()) + "."));
+        return "redirect:" + back;
+    }
+
+    @PostMapping({"/blims/mps/ganti/{id}/delete"})
+    public String deleteGanti(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
+        String back = "/blims/mps";
+        if (!canWrite(auth)) return deny(ra, back);
+        BlimsMasterItem g = this.svc.master(id);
+        if (g == null || !"MPS_GANTI".equals(g.getModule())) return "redirect:" + back;
+        String nm = nz(g.getName());
+        this.svc.deleteMaster(id);
+        ra.addFlashAttribute("msg", "Catatan \"" + nm + "\" dihapus.");
+        return "redirect:" + back;
+    }
 
     @PostMapping({"/blims/mps/ref/save"})
     public String saveRef(@RequestParam String group,
