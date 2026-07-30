@@ -6,6 +6,7 @@
 <div th:replace="~{blims/layout :: shell(${active})}"></div>
 <main class="ld-main">
         <div class="xl-title">Register Sample</div>
+        <div th:replace="~{blims/layout :: workflowNav(${active})}"></div>
 
         <div class="xl-tabs">
             <a class="xl-tab" th:classappend="${tab=='single'}?'active'" th:href="@{/blims/register}">Register Non-Routine Sample</a>

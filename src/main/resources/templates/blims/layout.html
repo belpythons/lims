@@ -129,6 +129,25 @@
      tiap handler ke sidebar(active) selama ini, jadi tidak perlu ubah
      controller per-halaman. Kategori & item ada di BlimsController.NAV_MENU.
      ================================================================= -->
+<!-- ================= TOMBOL BACK/NEXT TAHAP SAMPLE WORKFLOW =================
+     Ditaruh di bawah judul (.xl-title) tiap halaman Register -> ... -> Reporting.
+     Urutan & label diambil dari BlimsController.workflowStep(active), yang
+     membaca langsung dari kategori "workflow" di NAV_MENU -- satu sumber
+     kebenaran dengan topbar, tidak ada urutan terpisah yang bisa berbeda. -->
+<div class="xl-wfnav no-print" th:fragment="workflowNav(active)"
+     th:with="wf=${T(com.badak.laboratory.blims.BlimsController).workflowStep(active)}"
+     th:if="${wf.dalamAlur}">
+    <a class="xl-wfbtn" th:if="${wf.prevUrl} != null" th:href="@{${wf.prevUrl}}">
+        <span class="material-icons">arrow_back</span>
+        <span>Kembali ke <b th:text="${wf.prevNama}">-</b></span>
+    </a>
+    <span class="xl-wfstep" th:text="'Tahap ' + ${wf.posisi} + ' dari ' + ${wf.total}">-</span>
+    <a class="xl-wfbtn primary" th:if="${wf.nextUrl} != null" th:href="@{${wf.nextUrl}}">
+        <span>Lanjut ke <b th:text="${wf.nextNama}">-</b></span>
+        <span class="material-icons">arrow_forward</span>
+    </a>
+</div>
+
 <div th:fragment="shell(active)"
      th:with="menu=${T(com.badak.laboratory.blims.BlimsController).navMenu()}, activeCat=${T(com.badak.laboratory.blims.BlimsController).activeCategoryFor(active)}">
     <header class="ld-head">

@@ -99,6 +99,50 @@ public class BlimsController {
         return NAV_MENU;
     }
 
+    /**
+     * Info tombol Back/Next untuk kategori "Sample Workflow" (Register Sample -&gt;
+     * ... -&gt; Reporting and Invoicing), dipakai fragment layout.html ::
+     * workflowNav(active) di bawah judul tiap halaman tahap.
+     *
+     * Urutannya diambil langsung dari kategori "workflow" di {@link #NAV_MENU} --
+     * tidak ada urutan terpisah yang harus disinkronkan manual. Mengembalikan
+     * peta dengan "dalamAlur"=false kalau {@code active} bukan bagian dari
+     * kategori ini (mis. halaman Overview/Laboratory/Administration), sehingga
+     * fragment-nya tahu harus menyembunyikan tombol.
+     */
+    public static Map<String, Object> workflowStep(String active) {
+        java.util.LinkedHashMap<String, Object> out = new java.util.LinkedHashMap<String, Object>();
+        out.put("dalamAlur", Boolean.FALSE);
+        if (active == null || active.isEmpty()) return out;
+
+        BlimsQmsController.Cat workflow = null;
+        for (BlimsQmsController.Cat c : NAV_MENU) {
+            if ("workflow".equals(c.slug)) { workflow = c; break; }
+        }
+        if (workflow == null) return out;
+
+        int idx = -1;
+        for (int i = 0; i < workflow.items.size(); i++) {
+            if (workflow.items.get(i)[0].equals(active)) { idx = i; break; }
+        }
+        if (idx < 0) return out;
+
+        out.put("dalamAlur", Boolean.TRUE);
+        out.put("posisi", idx + 1);
+        out.put("total", workflow.items.size());
+        if (idx > 0) {
+            String[] p = workflow.items.get(idx - 1);
+            out.put("prevUrl", p[2]);
+            out.put("prevNama", p[1]);
+        }
+        if (idx < workflow.items.size() - 1) {
+            String[] n = workflow.items.get(idx + 1);
+            out.put("nextUrl", n[2]);
+            out.put("nextNama", n[1]);
+        }
+        return out;
+    }
+
     /** cari slug kategori yang memuat item {@code active}; dipakai untuk highlight tab kategori di topbar. */
     public static String activeCategoryFor(String active) {
         if (active == null) {

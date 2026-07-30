@@ -6,6 +6,7 @@
 <div th:replace="~{blims/layout :: shell(${active})}"></div>
 <main class="ld-main">
         <div class="xl-title">Reporting</div>
+        <div th:replace="~{blims/layout :: workflowNav(${active})}"></div>
 
         <div class="xl-tabs">
             <a class="xl-tab" th:classappend="${tab=='reporting'}?'active'" th:href="@{/blims/reporting}">Reporting</a>
