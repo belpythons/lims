@@ -1,5 +1,6 @@
 package com.badak.laboratory.blims;
 
+import java.security.Principal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -111,8 +112,9 @@ public class BlimsQmsController {
     }
 
     @GetMapping({"/blims/qms"})
-    public String dashboard(Model model) {
+    public String dashboard(Model model, Principal p) {
         shell(model, "");
+        model.addAttribute("displayName", p != null ? p.getName() : "Pengguna");
         LocalDate today = LocalDate.now();
         model.addAttribute("todayLabel",
                 today.format(DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy", new Locale("id", "ID"))));

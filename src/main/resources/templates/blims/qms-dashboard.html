@@ -5,26 +5,92 @@
 <style th:replace="~{blims/qms-layout :: styles}"></style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
 
+<!-- ================= Dashboard-only polish (hero + kartu KPI berikon) =================
+     Diberi class sendiri (qd-*) dan style di sini SENGAJA tidak diletakkan di
+     qms-layout :: styles supaya tidak menyentuh .qms-kpi/.qms-card yang dipakai
+     40+ halaman QMS lain — halaman ini satu-satunya yang memuat style block ini. -->
+<style>
+    .qms-hero { display: flex; align-items: center; gap: 14px; padding: 18px 20px; border-radius: 12px;
+        color: #fff; background: linear-gradient(115deg, #0a3d62 0%, #0d6b62 58%, #0e9384 100%);
+        box-shadow: 0 6px 18px rgba(10,61,98,.18); flex-wrap: wrap; margin-bottom: 14px; }
+    .qms-hero .ic { width: 46px; height: 46px; border-radius: 13px; flex-shrink: 0;
+        background: rgba(255,255,255,.16); display: grid; place-items: center; }
+    .qms-hero .ic .material-icons { font-size: 23px; }
+    .qms-hero .tx b { display: block; font-size: 19px; font-weight: 700; letter-spacing: -.2px; }
+    .qms-hero .tx > span { display: block; margin-top: 3px; font-size: 13.4px; opacity: .9;
+        max-width: 640px; line-height: 1.55; }
+    .qms-heroright { margin-left: auto; text-align: right; font-size: 12.4px; opacity: .92; line-height: 1.7; }
+    @media (max-width: 720px) { .qms-heroright { margin-left: 0; text-align: left; } }
+
+    /* kartu KPI dashboard dapat ikon + latar warna, tanpa mengubah .qms-kpi dasar */
+    .qd-kpi { flex-direction: row !important; align-items: center; gap: 12px; padding: 13px 15px !important; }
+    .qd-kpi::before { display: none; }
+    .qms-kpis .qd-kpi .qd-kpi-ic { width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0;
+        display: grid; place-items: center; background: var(--qk-bg, #eef6f5); }
+    .qms-kpis .qd-kpi .qd-kpi-ic .material-icons { font-size: 20px; color: var(--qk, #0e9384); }
+    .qms-kpis .qd-kpi .qd-kpi-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .qms-grid .qms-card { transition: box-shadow .18s, transform .18s; }
+    .qms-grid .qms-card:hover { box-shadow: 0 8px 20px rgba(9,32,28,.08); transform: translateY(-2px); }
+    .qms-card h3 .qd-cardic { font-size: 17px; vertical-align: -3px; margin-right: 6px; color: #0e9384; }
+</style>
+
 <main class="qms-main">
     <div class="qms-crumb">
         <span class="material-icons">home</span><span>Quality Management System</span>
         <span class="material-icons">chevron_right</span><span>Dashboard</span>
     </div>
 
+    <div class="qms-hero">
+        <span class="ic"><span class="material-icons">verified</span></span>
+        <span class="tx">
+            <b>Quality Management System</b>
+            <span>Dokumen, audit internal &amp; eksternal, CAPA, kompetensi personel, hingga kepuasan
+                pelanggan — satu sistem manajemen mutu laboratorium sesuai ISO/IEC 17025 &amp; PM/008.</span>
+        </span>
+        <span class="qms-heroright">
+            <span th:text="${todayLabel}">-</span><br>
+            <span th:text="${displayName}">-</span>
+        </span>
+    </div>
+
     <div class="qms-kpis">
-        <div class="qms-kpi" style="--qk:#0a3d62"><b th:text="${kpi.docActive}">0</b><span>Dokumen Aktif</span></div>
-        <div class="qms-kpi" style="--qk:#d97706"><b th:text="${kpi.docExpiring}">0</b><span>Perlu Revisi / Kedaluwarsa</span></div>
-        <div class="qms-kpi" style="--qk:#2563eb"><b th:text="${kpi.auditUpcoming}">0</b><span>Audit Akan Datang</span></div>
-        <div class="qms-kpi" style="--qk:#c02626"><b th:text="${kpi.findingOpen}">0</b><span>Temuan Audit Terbuka</span></div>
-        <div class="qms-kpi" style="--qk:#7c3aed"><b th:text="${kpi.capaOpen}">0</b><span>CAPA Belum Selesai</span></div>
-        <div class="qms-kpi" style="--qk:#0e9384"><b th:text="${kpi.feedback}">0</b><span>Customer Feedback</span></div>
-        <div class="qms-kpi" style="--qk:#8a6d09"><b th:text="${kpi.vendorDue}">0</b><span>Vendor Perlu Evaluasi</span></div>
-        <div class="qms-kpi" style="--qk:#16a34a"><b th:text="${kpi.ptUpcoming}">0</b><span>Uji Profisiensi</span></div>
+        <div class="qms-kpi qd-kpi" style="--qk:#0a3d62;--qk-bg:#e7edf3">
+            <span class="qd-kpi-ic"><span class="material-icons">description</span></span>
+            <span class="qd-kpi-txt"><b th:text="${kpi.docActive}">0</b><span>Dokumen Aktif</span></span>
+        </div>
+        <div class="qms-kpi qd-kpi" style="--qk:#d97706;--qk-bg:#fdf1e0">
+            <span class="qd-kpi-ic"><span class="material-icons">event_busy</span></span>
+            <span class="qd-kpi-txt"><b th:text="${kpi.docExpiring}">0</b><span>Perlu Revisi / Kedaluwarsa</span></span>
+        </div>
+        <div class="qms-kpi qd-kpi" style="--qk:#2563eb;--qk-bg:#e8f0fe">
+            <span class="qd-kpi-ic"><span class="material-icons">fact_check</span></span>
+            <span class="qd-kpi-txt"><b th:text="${kpi.auditUpcoming}">0</b><span>Audit Akan Datang</span></span>
+        </div>
+        <div class="qms-kpi qd-kpi" style="--qk:#c02626;--qk-bg:#fdeaea">
+            <span class="qd-kpi-ic"><span class="material-icons">report_problem</span></span>
+            <span class="qd-kpi-txt"><b th:text="${kpi.findingOpen}">0</b><span>Temuan Audit Terbuka</span></span>
+        </div>
+        <div class="qms-kpi qd-kpi" style="--qk:#7c3aed;--qk-bg:#f1ebfc">
+            <span class="qd-kpi-ic"><span class="material-icons">build_circle</span></span>
+            <span class="qd-kpi-txt"><b th:text="${kpi.capaOpen}">0</b><span>CAPA Belum Selesai</span></span>
+        </div>
+        <div class="qms-kpi qd-kpi" style="--qk:#0e9384;--qk-bg:#e7f6f4">
+            <span class="qd-kpi-ic"><span class="material-icons">forum</span></span>
+            <span class="qd-kpi-txt"><b th:text="${kpi.feedback}">0</b><span>Customer Feedback</span></span>
+        </div>
+        <div class="qms-kpi qd-kpi" style="--qk:#8a6d09;--qk-bg:#f7f1de">
+            <span class="qd-kpi-ic"><span class="material-icons">local_shipping</span></span>
+            <span class="qd-kpi-txt"><b th:text="${kpi.vendorDue}">0</b><span>Vendor Perlu Evaluasi</span></span>
+        </div>
+        <div class="qms-kpi qd-kpi" style="--qk:#16a34a;--qk-bg:#e8f7ee">
+            <span class="qd-kpi-ic"><span class="material-icons">science</span></span>
+            <span class="qd-kpi-txt"><b th:text="${kpi.ptUpcoming}">0</b><span>Uji Profisiensi</span></span>
+        </div>
     </div>
 
     <div class="qms-grid">
         <div class="qms-card">
-            <h3>Upcoming Activities</h3><p class="sub">Jadwal kegiatan mutu berikutnya.</p>
+            <h3><span class="material-icons qd-cardic">event</span>Upcoming Activities</h3><p class="sub">Jadwal kegiatan mutu berikutnya.</p>
             <div class="qms-empty" th:if="${#lists.isEmpty(activities)}">
                 <span class="material-icons">event</span><b>Belum ada kegiatan</b>
                 <p>Jadwal kegiatan diisi melalui Governance &amp; Management System &rarr; Jadwal Kegiatan.</p>
@@ -42,7 +108,7 @@
         </div>
 
         <div class="qms-card">
-            <h3>Recent Documents</h3><p class="sub">Dokumen sistem mutu terbaru.</p>
+            <h3><span class="material-icons qd-cardic">description</span>Recent Documents</h3><p class="sub">Dokumen sistem mutu terbaru.</p>
             <div class="qms-empty" th:if="${#lists.isEmpty(documents)}">
                 <span class="material-icons">description</span><b>Belum ada dokumen</b>
                 <p>Dokumen dikelola pada Induk Dokumen, lengkap dengan version control dan riwayat revisi.</p>
@@ -64,7 +130,7 @@
         </div>
 
         <div class="qms-card">
-            <h3>Open Audit Findings</h3><p class="sub">Temuan audit yang masih terbuka.</p>
+            <h3><span class="material-icons qd-cardic">fact_check</span>Open Audit Findings</h3><p class="sub">Temuan audit yang masih terbuka.</p>
             <div class="qms-empty" th:if="${#lists.isEmpty(findings)}">
                 <span class="material-icons">fact_check</span><b>Belum ada temuan</b>
                 <p>Temuan muncul dari Internal Audit dan External Audit.</p>
@@ -82,7 +148,7 @@
         </div>
 
         <div class="qms-card">
-            <h3>Open CAPA</h3><p class="sub">Corrective &amp; Preventive Action berjalan.</p>
+            <h3><span class="material-icons qd-cardic">build_circle</span>Open CAPA</h3><p class="sub">Corrective &amp; Preventive Action berjalan.</p>
             <div class="qms-empty" th:if="${#lists.isEmpty(capas)}">
                 <span class="material-icons">build_circle</span><b>Belum ada CAPA</b>
                 <p>CAPA dapat terhubung ke audit, komplain pelanggan, dan uji profisiensi.</p>
@@ -100,7 +166,7 @@
         </div>
 
         <div class="qms-card">
-            <h3>Latest Customer Feedback</h3><p class="sub">Masukan pelanggan terbaru.</p>
+            <h3><span class="material-icons qd-cardic">forum</span>Latest Customer Feedback</h3><p class="sub">Masukan pelanggan terbaru.</p>
             <div class="qms-empty" th:if="${#lists.isEmpty(feedbacks)}">
                 <span class="material-icons">forum</span><b>Belum ada feedback</b>
                 <p>Feedback, komplain, dan survei kepuasan dicatat pada Quality Assurance.</p>
@@ -118,7 +184,7 @@
         </div>
 
         <div class="qms-card">
-            <h3>Competency and Training Alerts</h3><p class="sub">Kompetensi/otorisasi yang perlu ditinjau dalam 90 hari.</p>
+            <h3><span class="material-icons qd-cardic">school</span>Competency and Training Alerts</h3><p class="sub">Kompetensi/otorisasi yang perlu ditinjau dalam 90 hari.</p>
             <div class="qms-empty" th:if="${#lists.isEmpty(alerts)}">
                 <span class="material-icons">school</span><b>Tidak ada yang jatuh tempo</b>
                 <p>Peringatan muncul dari tanggal tinjau pada Competency Matrix dan Authorization Record.
@@ -137,7 +203,7 @@
         </div>
 
         <div class="qms-card">
-            <h3>Proficiency Testing Status</h3><p class="sub">Status uji profisiensi.</p>
+            <h3><span class="material-icons qd-cardic">science</span>Proficiency Testing Status</h3><p class="sub">Status uji profisiensi.</p>
             <div class="qms-empty" th:if="${#lists.isEmpty(pts)}">
                 <span class="material-icons">science</span><b>Belum ada program</b>
                 <p>Program, Z-Score, dan sertifikat dikelola pada Uji Banding &amp; Uji Profisiensi.</p>
@@ -155,7 +221,7 @@
         </div>
 
         <div class="qms-card">
-            <h3>Quick Access</h3><p class="sub">Pintasan yang sering dipakai.</p>
+            <h3><span class="material-icons qd-cardic">widgets</span>Quick Access</h3><p class="sub">Pintasan yang sering dipakai.</p>
             <div class="qms-quick">
                 <a th:href="@{/blims/qms/p/internal-audit}">Upcoming Audit</a>
                 <a th:href="@{/blims/qms/p/capa}">Open CAPA</a>
