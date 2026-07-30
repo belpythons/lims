@@ -24,10 +24,10 @@
             <div>
                 <h3 th:text="${d.name}">Judul Dokumen</h3>
                 <p class="sub" style="margin-bottom:4px">
-                    Kode: <b th:text="${#strings.isEmpty(d.code)} ? '-' : d.code">-</b>
-                    &middot; Kategori: <b th:text="${#strings.isEmpty(d.c1)} ? '-' : d.c1">-</b>
+                    Kode: <b th:text="${#strings.isEmpty(d.code)} ? '-' : ${d.code}">-</b>
+                    &middot; Kategori: <b th:text="${#strings.isEmpty(d.c1)} ? '-' : ${d.c1}">-</b>
                 </p>
-                <p class="sub" th:if="${!#strings.isEmpty(d.description)}" th:text="d.description">Deskripsi</p>
+                <p class="sub" th:if="${!#strings.isEmpty(d.description)}" th:text="${d.description}">Deskripsi</p>
             </div>
             <span class="env-badge" style="font-size:12px;padding:5px 12px"
                   th:classappend="${d.status=='Approved' ? 'ok' : (d.status=='Obsolete' or d.status=='Superseded') ? 'mute' : (d.status=='Draft') ? 'warn' : 'plan'}"
@@ -47,7 +47,7 @@
     <div class="env-card" th:if="${cur} != null">
         <h3 style="font-size:13.5px">Versi Aktif Saat Ini</h3>
         <p class="sub">
-            Rev. <b th:text="${#strings.isEmpty(cur.code)} ? '-' : cur.code">-</b> &middot;
+            Rev. <b th:text="${#strings.isEmpty(cur.code)} ? '-' : ${cur.code}">-</b> &middot;
             <span th:text="${cur.name}">nama-berkas.pdf</span> &middot;
             diunggah oleh <b th:text="${cur.c4}">-</b> pada <span th:text="${cur.c5}">-</span>
         </p>

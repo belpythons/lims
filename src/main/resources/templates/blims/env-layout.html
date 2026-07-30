@@ -168,7 +168,14 @@
         if (buka) el.removeAttribute('hidden'); else el.setAttribute('hidden', '');
         if (buka) {
             var f = el.querySelector('input:not([type=hidden]):not([type=checkbox]), select, textarea');
-            if (f) setTimeout(function () { f.focus(); }, 30);
+            /* jangan rebut fokus kalau pengguna (atau pengisian otomatis) sudah
+               pindah ke field lain di dalam form ini sebelum timeout ini jalan --
+               kalau tidak, karakter yang sedang diketik di field lain bisa
+               "lompat" balik ke field pertama ini di tengah jalan. */
+            if (f) setTimeout(function () {
+                if (el.contains(document.activeElement)) return;
+                f.focus();
+            }, 30);
         }
     }
 </script>

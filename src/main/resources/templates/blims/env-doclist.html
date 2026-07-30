@@ -19,7 +19,7 @@
 
     <div class="env-card">
         <h3 th:text="${folder.name}">Nama Folder</h3>
-        <p class="sub" th:text="(${#strings.isEmpty(folder.description)} ? 'Tidak ada keterangan.' : folder.description)
+        <p class="sub" th:text="(${#strings.isEmpty(folder.description)} ? 'Tidak ada keterangan.' : ${folder.description})
             + ' &middot; ' + ${total} + ' dokumen.'">-</p>
 
         <form th:action="@{'/blims/env/' + ${folder.id}}" method="get"
