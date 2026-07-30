@@ -124,12 +124,125 @@ public class BlimsController {
     @GetMapping(value={"/notifications"})
     public String notificationsPage(Model model) {
         model.addAttribute("active", "notifications");
-        model.addAttribute("notifications", this.collectNotifications(200L));
+        /* hanya catatan REJECT / BACK TO ANALYST di sini; baris batas waktu
+           dikirim terpisah sebagai "deadlines" supaya tidak tampil dua kali. */
+        model.addAttribute("notifications", this.rejectNotes(200L));
+        /* daftar batas waktu dikirim terpisah dalam bentuk terstruktur supaya
+           halamannya bisa menampilkan tabel, bukan hanya baris teks. */
+        List<Map<String, Object>> dl = this.deadlineSamples(200L);
+        model.addAttribute("deadlines", dl);
+        int over = 0, today = 0;
+        for (Map<String, Object> d : dl) {
+            if ("over".equals(d.get("kelas"))) ++over;
+            else if ("today".equals(d.get("kelas"))) ++today;
+        }
+        model.addAttribute("dlOver", over);
+        model.addAttribute("dlToday", today);
+        model.addAttribute("dlTotal", dl.size());
         return "blims/notifications";
     }
 
+    /**
+     * Isi lonceng notifikasi Laboratory Data.
+     *
+     * Dua sumber, batas waktu lebih dulu karena paling mendesak:
+     *   1. sampel yang batas penyelesaiannya terlewat / tinggal <= 7 hari,
+     *   2. catatan REJECT / BACK TO ANALYST pada kolom notes (perilaku lama).
+     *
+     * Balikannya tetap List<String>: lonceng di layout.html hanya memakai
+     * list.length untuk badge, jadi bentuk ini TIDAK boleh diubah.
+     */
     private List<String> collectNotifications(long limit) {
-        return this.svc.findSamples(null, null, null, null, null, null, null, null).stream().filter(s -> s.getNotes() != null && (s.getNotes().contains("REJECT") || s.getNotes().contains("BACK TO ANALYST"))).flatMap(s -> java.util.Arrays.stream(s.getNotes().split("\n")).filter(ln -> ln.contains("REJECT") || ln.contains("BACK TO ANALYST")).map(ln -> s.getSampleCode() + " — " + ln.trim())).limit(limit).collect(Collectors.toList());
+        java.util.ArrayList<String> out = new java.util.ArrayList<String>();
+        for (Map<String, Object> d : this.deadlineSamples(limit)) {
+            if ((long)out.size() >= limit) break;
+            out.add(String.valueOf(d.get("label")) + " \u2014 " + String.valueOf(d.get("sampleCode"))
+                    + " (" + String.valueOf(d.get("status")) + ")"
+                    + (Boolean.TRUE.equals(d.get("prioritas")) ? " [PRIORITAS]" : "")
+                    + ", target " + String.valueOf(d.get("target")));
+        }
+        for (String ln : this.rejectNotes(limit)) {
+            if ((long)out.size() >= limit) break;
+            out.add(ln);
+        }
+        return out;
+    }
+
+    /** perilaku lama: baris catatan yang memuat REJECT / BACK TO ANALYST */
+    private List<String> rejectNotes(long limit) {
+        return this.svc.findSamples(null, null, null, null, null, null, null, null).stream().filter(s -> s.getNotes() != null && (s.getNotes().contains("REJECT") || s.getNotes().contains("BACK TO ANALYST"))).flatMap(s -> java.util.Arrays.stream(s.getNotes().split("\n")).filter(ln -> ln.contains("REJECT") || ln.contains("BACK TO ANALYST")).map(ln -> s.getSampleCode() + " \u2014 " + ln.trim())).limit(limit).collect(Collectors.toList());
+    }
+
+    /* ==================================================================
+       Peringatan batas waktu penyelesaian sampel.
+
+       Sampel menyimpan Target Completion Date (dan Due Date) sejak lama, tetapi
+       sebelum ini tidak ada satu pun tempat yang mengingatkan kalau batasnya
+       terlewat -- lonceng hanya berisi catatan REJECT. Akibatnya keterlambatan
+       baru ketahuan saat orang membuka sampelnya satu per satu.
+       ================================================================== */
+
+    /** Reported = akhir siklus; sesudah itu tidak perlu diingatkan lagi. */
+    private static boolean sampelSelesai(String status) {
+        return status != null && status.trim().equalsIgnoreCase("Reported");
+    }
+
+    /**
+     * Sampel yang batas waktunya terlewat atau tinggal <= 7 hari, paling
+     * mendesak di atas. Batas waktu diambil dari Target Completion Date; kalau
+     * kosong dipakai Due Date (ditandai lewat flag dariDueDate supaya jelas
+     * angkanya berasal dari mana).
+     */
+    private List<Map<String, Object>> deadlineSamples(long limit) {
+        java.util.ArrayList<Map<String, Object>> out = new java.util.ArrayList<Map<String, Object>>();
+        LocalDate hariIni = LocalDate.now();
+        for (BlimsSample s : this.svc.findSamples(null, null, null, null, null, null, null, null)) {
+            if (sampelSelesai(s.getStatus())) continue;
+            LocalDate target = s.getTargetCompletionDate() != null ? s.getTargetCompletionDate() : s.getDueDate();
+            if (target == null) continue;
+            long sisa = java.time.temporal.ChronoUnit.DAYS.between(hariIni, target);
+            if (sisa > 7L) continue;
+            String kelas;
+            String label;
+            if (sisa < 0L) {
+                kelas = "over";
+                label = "Terlewat " + -sisa + " hari";
+            } else if (sisa == 0L) {
+                kelas = "today";
+                label = "Jatuh tempo hari ini";
+            } else if (sisa <= 3L) {
+                kelas = "soon";
+                label = sisa + " hari lagi";
+            } else {
+                kelas = "week";
+                label = sisa + " hari lagi";
+            }
+            java.util.LinkedHashMap<String, Object> m = new java.util.LinkedHashMap<String, Object>();
+            m.put("sampleCode", txt(s.getSampleCode()));
+            m.put("batchCode", txt(s.getBatchCode()));
+            m.put("substance", txt(s.getSubstanceCode()));
+            m.put("submitter", txt(s.getSubmitterCode()));
+            m.put("status", txt(s.getStatus()));
+            m.put("analyst", txt(s.getAnalyst()));
+            m.put("target", target.toString());
+            m.put("targetTime", txt(s.getTargetCompletionTime()));
+            m.put("dariDueDate", s.getTargetCompletionDate() == null);
+            m.put("prioritas", s.isHighPriority());
+            m.put("sisa", sisa);
+            m.put("kelas", kelas);
+            m.put("label", label);
+            out.add(m);
+        }
+        /* paling mendesak di atas; kalau sisa harinya sama, prioritas tinggi dulu */
+        out.sort(java.util.Comparator.comparingLong((Map<String, Object> x) -> (Long)x.get("sisa")).thenComparingInt(x -> Boolean.TRUE.equals(x.get("prioritas")) ? 0 : 1));
+        if ((long)out.size() > limit && limit > 0L) {
+            return new java.util.ArrayList<Map<String, Object>>(out.subList(0, (int)limit));
+        }
+        return out;
+    }
+
+    private static String txt(String v) {
+        return v == null ? "" : v.trim();
     }
 
     @GetMapping(value={"/api/substance-params"})
