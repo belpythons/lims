@@ -13,7 +13,7 @@
 <div th:fragment="shell(activeCat, menu)">
     <header class="qms-head">
         <a class="qms-brand" th:href="@{/blims/qms}">
-            <img th:src="@{/img/logo-badak-lng.png}" alt="Badak LNG">
+            <img th:src="@{/img/logo-badak-lng-white.png}" alt="Badak LNG">
             <span><b>LIMS</b><small>Quality Management System</small></span>
         </a>
 
@@ -77,16 +77,17 @@
 
 <!-- ================= GAYA MODULE ================= -->
 <style th:fragment="styles">
+    /* topbar-gradasi-30jul */
     /* warna & radius mengikuti design token Laboratory Data */
     .qms-head {
-        display: flex; align-items: center; gap: 16px; padding: 10px 18px;
-        background: #fff; border-bottom: 1px solid #e4e9e8; position: sticky; top: 0; z-index: 60;
+        display: flex; align-items: center; gap: 16px; padding: 18px 28px;
+        background: linear-gradient(180deg, #1c483f 0%, #14312c 100%); border-bottom: none; position: sticky; top: 0; z-index: 60;
     }
     .qms-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0; }
-    .qms-brand img { width: 34px; height: 34px; object-fit: contain; }
+    .qms-brand img { width: 46px; height: 46px; object-fit: contain; }
     .qms-brand span { display: flex; flex-direction: column; line-height: 1.15; }
-    .qms-brand b { font-size: 14px; color: var(--xl-navy, #0a3d62); font-weight: 800; }
-    .qms-brand small { font-size: 10.5px; color: #6b7a76; }
+    .qms-brand b { font-size: 17px; color: #fff; font-weight: 800; }
+    .qms-brand small { font-size: 12px; color: rgba(255,255,255,.72); }
 
     .qms-search {
         flex: 1; max-width: 520px; display: flex; align-items: center; gap: 8px;
@@ -97,9 +98,9 @@
     .qms-search input { border: none; outline: none; background: transparent; width: 100%; font-size: 12.8px; }
 
     .qms-headact { margin-left: auto; display: flex; align-items: center; gap: 12px; }
-    .qms-headact a { display: flex; color: #6b7a76; }
-    .qms-headact a:hover { color: #0e9384; }
-    .qms-headact .xl-modbtn { color: #0e9384; }
+    .qms-headact a { display: flex; color: rgba(255,255,255,.82); }
+    .qms-headact a:hover { color: #2dd4bf; }
+    .qms-headact .xl-modbtn { color: #fff; background: rgba(255,255,255,.14); padding: 6px 12px; border-radius: 8px; gap: 6px; }
     .qms-headact .xl-modbtn .material-icons { font-size: 17px; }
     .qms-headact .material-icons { font-size: 21px; }
 
@@ -107,7 +108,7 @@
         padding: 5px 8px; cursor: pointer; color: var(--xl-navy, #0a3d62); }
 
     /* ---- navigasi horizontal ---- */
-    .qms-nav { background: var(--xl-navy, #0a3d62); position: sticky; top: 55px; z-index: 55; }
+    .qms-nav { background: var(--xl-navy, #0a3d62); position: sticky; top: 82px; z-index: 55; }
     .qms-cats { display: flex; flex-wrap: wrap; list-style: none; margin: 0; padding: 0 10px; }
     .qms-cat { position: relative; }
     .qms-catbtn {
