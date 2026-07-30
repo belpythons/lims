@@ -119,8 +119,10 @@
 
     /* ---------- kartu folder ---------- */
     .env-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .env-fcard-wrap { position: relative; display: flex; }
+    .env-fcard-del { position: absolute; top: 10px; right: 10px; margin: 0; }
     .env-fcard { display: flex; flex-direction: column; gap: 8px; border: 1px solid #e2e9e7; border-radius: 13px;
-        padding: 16px; background: #fff; text-decoration: none;
+        padding: 16px; background: #fff; text-decoration: none; flex: 1; min-width: 0;
         transition: border-color .2s, transform .2s, box-shadow .2s; position: relative; }
     .env-fcard:hover { border-color: #0e9384; transform: translateY(-3px); box-shadow: 0 10px 24px rgba(9,32,28,.09); }
     .env-fcard .ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;

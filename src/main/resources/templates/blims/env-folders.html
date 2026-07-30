@@ -21,13 +21,21 @@
         <p class="sub" th:text="${totalFolder} + ' folder &middot; ' + ${totalDoc} + ' dokumen tersimpan.'">-</p>
 
         <div class="env-grid">
-            <a class="env-fcard" th:each="f : ${folders}" th:href="@{'/blims/env/' + ${f.id}}">
-                <span class="ic"><span class="material-icons">folder</span></span>
-                <b th:text="${f.name}">Nama Folder</b>
-                <span class="kt" th:text="${f.desc} == '-' ? '' : ${f.desc}">Keterangan</span>
-                <span class="cnt" th:text="${f.count} + ' dokumen'">0 dokumen</span>
-                <span class="by" th:if="${f.by} != '-'" th:text="'Dibuat oleh ' + ${f.by}">-</span>
-            </a>
+            <div class="env-fcard-wrap" th:each="f : ${folders}">
+                <a class="env-fcard" th:href="@{'/blims/env/' + ${f.id}}">
+                    <span class="ic"><span class="material-icons">folder</span></span>
+                    <b th:text="${f.name}">Nama Folder</b>
+                    <span class="kt" th:text="${f.desc} == '-' ? '' : ${f.desc}">Keterangan</span>
+                    <span class="cnt" th:text="${f.count} + ' dokumen'">0 dokumen</span>
+                    <span class="by" th:if="${f.by} != '-'" th:text="'Dibuat oleh ' + ${f.by}">-</span>
+                </a>
+                <!-- form ini SENGAJA di luar <a> -- <form>/<button> di dalam <a> adalah HTML tidak
+                     valid (konten interaktif bersarang) dan bisa membuat browser salah parse DOM. -->
+                <form th:if="${canWrite} and ${f.count} == 0" th:action="@{'/blims/env/folder/' + ${f.id} + '/delete'}"
+                      method="post" class="env-fcard-del" onsubmit="return confirm('Hapus folder ini? Tindakan ini tidak bisa dibatalkan.')">
+                    <button class="env-act" type="submit" style="color:#c02626;background:#fff;border:1px solid #f5c4c4">Hapus</button>
+                </form>
+            </div>
 
             <button type="button" class="env-newf" th:if="${canWrite}" onclick="envToggle('envNewFolder')">
                 <span class="material-icons">create_new_folder</span>

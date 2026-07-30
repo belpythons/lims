@@ -42,6 +42,12 @@
             </select>
             <button class="env-btn" type="submit">Terapkan</button>
         </form>
+
+        <form th:if="${canWrite}" th:action="@{'/blims/env/doc/' + ${d.id} + '/delete'}" method="post"
+              style="margin-top:10px" onsubmit="return confirm('Hapus dokumen ini beserta seluruh riwayat revisinya? Tindakan ini tidak bisa dibatalkan.')">
+            <button class="env-btn" type="submit" style="color:#c02626;border-color:#f5c4c4">
+                <span class="material-icons">delete</span>Hapus Dokumen</button>
+        </form>
     </div>
 
     <div class="env-card" th:if="${cur} != null">

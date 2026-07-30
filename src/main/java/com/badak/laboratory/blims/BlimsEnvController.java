@@ -174,6 +174,21 @@ public class BlimsEnvController {
         return "redirect:/blims/env";
     }
 
+    @PostMapping({"/blims/env/folder/{id}/delete"})
+    public String deleteFolder(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin menghapus folder."); return "redirect:/blims/env"; }
+        BlimsMasterItem f = this.svc.master(id);
+        if (f == null || !M_FOLDER.equals(f.getModule())) return "redirect:/blims/env";
+        if (!docsOf(id).isEmpty()) {
+            ra.addFlashAttribute("err", "Folder '" + f.getName() + "' tidak kosong -- arsipkan saja, atau hapus dulu semua dokumen di dalamnya.");
+            return "redirect:/blims/env";
+        }
+        String nama = f.getName();
+        this.svc.deleteMaster(id);
+        ra.addFlashAttribute("msg", "Folder '" + nama + "' dihapus.");
+        return "redirect:/blims/env";
+    }
+
     /* ==================================================================
        halaman: daftar dokumen dalam satu folder
        ================================================================== */
@@ -395,6 +410,24 @@ public class BlimsEnvController {
         log(id, "Status", principal, "Status: " + old + " -> " + status);
         ra.addFlashAttribute("msg", "Status dokumen diubah menjadi " + status + ".");
         return "redirect:/blims/env/doc/" + id;
+    }
+
+    /** hapus dokumen + seluruh riwayat versi + log-nya (berkas fisik ikut dihapus, best-effort). */
+    @PostMapping({"/blims/env/doc/{id}/delete"})
+    public String deleteDoc(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin menghapus dokumen."); return "redirect:/blims/env"; }
+        BlimsMasterItem d = this.svc.master(id);
+        if (d == null || !M_DOC.equals(d.getModule())) return "redirect:/blims/env";
+        Long folderId = d.getParentId();
+        String nama = d.getName();
+        for (BlimsMasterItem v : versions(id)) {
+            try { Files.deleteIfExists(Paths.get(DIR).resolve(nz(v.getC1()))); } catch (IOException ignored) { }
+            this.svc.deleteMaster(v.getId());
+        }
+        for (BlimsMasterItem l : this.svc.children(M_DOCLOG, id)) this.svc.deleteMaster(l.getId());
+        this.svc.deleteMaster(id);
+        ra.addFlashAttribute("msg", "Dokumen '" + nama + "' dihapus.");
+        return "redirect:/blims/env/" + folderId;
     }
 
     /* ---------------- util ---------------- */
