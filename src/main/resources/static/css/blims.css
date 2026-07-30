@@ -248,10 +248,11 @@ body.blims {
     width: 235px; min-width: 235px; background: var(--lc-card); border: 1px solid var(--lc-line);
     border-radius: var(--lc-radius); padding: 14px 16px; box-shadow: var(--lc-shadow);
 }
+/* shrink-topbar-30jul-2 */
 /* rail-sticky-30jul -- panel kanan (Fast Track/Actions/Filter) nempel saat
    discroll supaya tidak jadi latar kosong panjang di sebelah konten kiri
    yang lebih tinggi (form/tabel). Dimatikan lagi di layar kecil di bawah. */
-.xl-quick, .xl-actions, .xl-filter { position: sticky; top: 132px; }
+.xl-quick, .xl-actions, .xl-filter { position: sticky; top: 112px; }
 .xl-quick h5 {
     color: var(--xl-blue); font-size: 11px; margin: 4px 0 8px; font-weight: 700;
     text-transform: uppercase; letter-spacing: 1.5px;
