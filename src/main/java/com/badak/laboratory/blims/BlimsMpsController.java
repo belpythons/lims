@@ -451,61 +451,21 @@ public class BlimsMpsController {
     }
 
     /**
-     * Training modul ini menyimpan pelaksanaannya (jadwal, peserta, sertifikat).
-     * Rencana kebutuhan training tahunan (TNA) tetap di QMS supaya tidak ada
-     * dua daftar yang berbeda.
-     *   MPS_TRAINING : name=judul, c1=penyelenggara, c2=tgl mulai, c3=tgl selesai,
-     *                  c4=lokasi, c5=peserta, c6=no. sertifikat, description=catatan,
-     *                  status=Planned/Completed/Cancelled
+     * Section Training DIHAPUS dari module ini atas permintaan client
+     * (30 Juli 2026). Rute ini dibiarkan hidup sebagai PENGALIHAN saja supaya
+     * tautan atau bookmark lama tidak berujung 404.
+     *
+     * Data lamanya (blims_master_item module "MPS_TRAINING") TIDAK dihapus --
+     * hanya tidak ada lagi halaman yang menampilkannya. Kalau ternyata masih
+     * dibutuhkan, halaman + template-nya bisa dipulihkan dari riwayat git.
+     *
+     * Catatan: kode roster "T" (Training) pada Schedule beserta hitungannya di
+     * dashboard TETAP ADA -- itu status ketersediaan orang pada hari tertentu,
+     * bukan bagian dari section ini.
      */
     @GetMapping({"/blims/mps/training"})
-    public String training(Model model, Authentication auth) {
-        common(model, "mps-training");
-        model.addAttribute("canWrite", canWrite(auth));
-        model.addAttribute("trainStatus", TRAIN_STATUS);
-        model.addAttribute("todayIso", LocalDate.now().toString());
-
-        LocalDate today = LocalDate.now();
-        List<Map<String, Object>> upcoming = new ArrayList<>();
-        List<Map<String, Object>> history = new ArrayList<>();
-        int cert = 0;
-
-        for (BlimsMasterItem t : this.svc.masters("MPS_TRAINING")) {
-            LocalDate start = parse(t.getC2());
-            Map<String, Object> m = new LinkedHashMap<>();
-            m.put("id", t.getId());
-            m.put("title", nz(t.getName()));
-            m.put("organizer", blank(t.getC1()));
-            m.put("startIso", nz(t.getC2()));
-            m.put("endIso", nz(t.getC3()));
-            m.put("dateLabel", start == null ? "—" : start.format(DateTimeFormatter.ofPattern("dd MMM yyyy", ID)));
-            m.put("location", blank(t.getC4()));
-            m.put("people", blank(t.getC5()));
-            m.put("cert", blank(t.getC6()));
-            m.put("certRaw", nz(t.getC6()));
-            m.put("note", blank(t.getDescription()));
-            m.put("noteRaw", nz(t.getDescription()));
-            m.put("organizerRaw", nz(t.getC1()));
-            m.put("locationRaw", nz(t.getC4()));
-            m.put("peopleRaw", nz(t.getC5()));
-            m.put("status", nz(t.getStatus()));
-            if (!nz(t.getC6()).isEmpty()) cert++;
-
-            boolean done = "Completed".equalsIgnoreCase(nz(t.getStatus()))
-                    || (start != null && start.isBefore(today) && !"Cancelled".equalsIgnoreCase(nz(t.getStatus())));
-            if (done) history.add(m); else upcoming.add(m);
-        }
-        upcoming.sort((a, b) -> String.valueOf(a.get("startIso")).compareTo(String.valueOf(b.get("startIso"))));
-        history.sort((a, b) -> String.valueOf(b.get("startIso")).compareTo(String.valueOf(a.get("startIso"))));
-
-        model.addAttribute("upcoming", upcoming);
-        model.addAttribute("history", history);
-        Map<String, Object> ts = new LinkedHashMap<>();
-        ts.put("planned", upcoming.size());
-        ts.put("done", history.size());
-        ts.put("cert", cert);
-        model.addAttribute("ts", ts);
-        return "blims/mps-training";
+    public String training() {
+        return "redirect:/blims/mps";
     }
 
     /* ================================================================
@@ -722,69 +682,7 @@ public class BlimsMpsController {
         return "redirect:" + to;
     }
 
-    /* ---------------- training ---------------- */
-
-    @PostMapping({"/blims/mps/training/save"})
-    public String saveTraining(@RequestParam(required = false) Long id,
-                               @RequestParam String title,
-                               @RequestParam(required = false) String organizer,
-                               @RequestParam(required = false) String start,
-                               @RequestParam(required = false) String end,
-                               @RequestParam(required = false) String location,
-                               @RequestParam(required = false) String people,
-                               @RequestParam(required = false) String cert,
-                               @RequestParam(required = false) String note,
-                               @RequestParam(required = false) String status,
-                               Authentication auth, RedirectAttributes ra) {
-        String back = "/blims/mps/training";
-        if (!canWrite(auth)) return deny(ra, back);
-        if (nz(title).trim().isEmpty()) {
-            ra.addFlashAttribute("err", "Judul training wajib diisi.");
-            return "redirect:" + back;
-        }
-        if (parse(start) == null) {
-            ra.addFlashAttribute("err", "Tanggal mulai wajib diisi dan harus berupa tanggal yang benar.");
-            return "redirect:" + back;
-        }
-        LocalDate e1 = parse(start), e2 = parse(end);
-        if (e2 != null && e2.isBefore(e1)) {
-            ra.addFlashAttribute("err", "Tanggal selesai tidak boleh sebelum tanggal mulai.");
-            return "redirect:" + back;
-        }
-        BlimsMasterItem t;
-        boolean isNew = id == null;
-        if (isNew) {
-            t = BlimsMasterItem.builder().module("MPS_TRAINING").build();
-        } else {
-            t = this.svc.master(id);
-            if (t == null || !"MPS_TRAINING".equals(t.getModule())) return "redirect:" + back;
-        }
-        t.setName(nz(title).trim());
-        t.setC1(nz(organizer).trim());
-        t.setC2(nz(start).trim());
-        t.setC3(nz(end).trim());
-        t.setC4(nz(location).trim());
-        t.setC5(nz(people).trim());
-        t.setC6(nz(cert).trim());
-        t.setDescription(nz(note).trim());
-        t.setStatus(nz(status).trim().isEmpty() ? "Planned" : status.trim());
-        this.svc.save(t);
-        ra.addFlashAttribute("msg", isNew ? "Training \"" + t.getName() + "\" ditambahkan."
-                                          : "Training \"" + t.getName() + "\" diperbarui.");
-        return "redirect:" + back;
-    }
-
-    @PostMapping({"/blims/mps/training/{id}/delete"})
-    public String deleteTraining(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        String back = "/blims/mps/training";
-        if (!canWrite(auth)) return deny(ra, back);
-        BlimsMasterItem t = this.svc.master(id);
-        if (t == null || !"MPS_TRAINING".equals(t.getModule())) return "redirect:" + back;
-        String nm = nz(t.getName());
-        this.svc.deleteMaster(id);
-        ra.addFlashAttribute("msg", "Training \"" + nm + "\" dihapus.");
-        return "redirect:" + back;
-    }
+    /* Endpoint tulis untuk Training sudah dihapus bersama section-nya. */
 
     /* ---------------- nilai referensi (isi dropdown) ---------------- */
 
