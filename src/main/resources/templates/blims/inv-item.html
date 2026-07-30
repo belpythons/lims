@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/inv-layout :: head('Master Bahan - Laboratory Inventory')}"></head>
+<body class="blims">
+<style th:replace="~{blims/mnt-layout :: styles}"></style>
+<style th:replace="~{blims/inv-layout :: styles}"></style>
+<div th:replace="~{blims/inv-layout :: shell(${active})}"></div>
+
+<div class="mnt-page">
+    <div class="mnt-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="mnt-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <div class="mnt-card" th:if="${canWrite}">
+        <div class="mnt-cardhead">
+            <div><h3 th:text="${edit != null} ? 'Ubah Data Bahan' : 'Tambah Bahan'">Tambah Bahan</h3>
+                <p th:text="${edit != null}
+                    ? 'Sedang mengubah data bahan ' + ${edit.code} + '.'
+                    : 'Daftarkan bahan/reagen beserta satuan, lokasi simpan, dan stok minimumnya.'">-</p></div>
+            <div class="mnt-cardact">
+                <button class="mnt-btn" type="button" th:if="${edit == null}"
+                        onclick="invToggle('formItem', this)" aria-expanded="false" aria-controls="formItem">
+                    <span class="material-icons">add</span> Formulir Bahan</button>
+                <a class="mnt-btn" th:if="${edit != null}" th:href="@{/blims/inv/item}">
+                    <span class="material-icons">close</span> Batal</a>
+            </div>
+        </div>
+        <div class="mnt-cardbody" id="formItem" th:attr="hidden=${edit != null} ? null : true"
+             th:classappend="${edit != null} ? 'mnt-editing' : ''">
+            <form class="mnt-form" method="post" th:action="@{/blims/inv/item/save}">
+                <input type="hidden" name="id" th:if="${edit != null}" th:value="${edit.id}">
+                <label>Kode Bahan *
+                    <input type="text" name="kode" required th:value="${edit != null} ? ${edit.code} : ''"
+                           placeholder="mis. RGN-001"></label>
+                <label>Nama Bahan
+                    <input type="text" name="nama" th:value="${edit != null} ? ${edit.name} : ''"></label>
+                <label>Kategori
+                    <select name="kat">
+                        <option value="">— pilih —</option>
+                        <option th:each="c : ${kategori}" th:value="${c}" th:text="${c}"
+                                th:selected="${edit != null and edit.c1 == c}"></option>
+                    </select></label>
+                <label>Satuan
+                    <input type="text" name="satuan" th:value="${edit != null} ? ${edit.c2} : ''"
+                           placeholder="mL, g, pcs"></label>
+                <label>Stok Minimum
+                    <input type="text" name="stokMin" inputmode="decimal"
+                           th:value="${edit != null and edit.num1 != null} ? ${edit.num1} : ''"
+                           placeholder="0 = tidak dipantau"></label>
+                <label>Lokasi Simpan
+                    <input type="text" name="lokasi" th:value="${edit != null} ? ${edit.c3} : ''"></label>
+                <label>Pemasok
+                    <input type="text" name="pemasok" th:value="${edit != null} ? ${edit.c4} : ''"></label>
+                <label>CAS / Spesifikasi
+                    <input type="text" name="spesifikasi" th:value="${edit != null} ? ${edit.c5} : ''"></label>
+                <label>Penanggung Jawab
+                    <input type="text" name="pic" th:value="${edit != null} ? ${edit.c6} : ''"></label>
+                <label class="wide">Keterangan
+                    <input type="text" name="ket" th:value="${edit != null} ? ${edit.description} : ''"></label>
+                <div>
+                    <button class="mnt-btn primary" type="submit">
+                        <span class="material-icons" th:text="${edit != null} ? 'save' : 'add'">add</span>
+                        <span th:text="${edit != null} ? 'Simpan Perubahan' : 'Tambah Bahan'">Tambah</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="mnt-card">
+        <div class="mnt-cardhead">
+            <div><h3>Master Bahan</h3>
+                <p th:text="${#lists.size(rows)} + ' dari ' + ${total} + ' bahan ditampilkan.'">-</p></div>
+            <div class="mnt-cardact">
+                <form class="mnt-filters" method="get" th:action="@{/blims/inv/item}">
+                    <label>Cari<input type="search" name="q" th:value="${q}"
+                                      placeholder="kode, nama, spesifikasi" style="min-width:190px"></label>
+                    <label>Kategori
+                        <select name="kat">
+                            <option value="">Semua</option>
+                            <option th:each="c : ${kategori}" th:value="${c}" th:text="${c}"
+                                    th:selected="${kat == c}"></option>
+                        </select></label>
+                    <label>Kondisi
+                        <select name="saring">
+                            <option value="">Semua</option>
+                            <option value="habis" th:selected="${saring == 'habis'}">Stok habis</option>
+                            <option value="dibawah" th:selected="${saring == 'dibawah'}">Di bawah minimum</option>
+                        </select></label>
+                    <button class="mnt-btn" type="submit">
+                        <span class="material-icons">filter_alt</span> Terapkan</button>
+                    <a class="mnt-act" th:if="${!#strings.isEmpty(q) or !#strings.isEmpty(kat) or !#strings.isEmpty(saring)}"
+                       th:href="@{/blims/inv/item}">Reset</a>
+                </form>
+            </div>
+        </div>
+
+        <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(rows)}">
+            <div class="mnt-tablewrap">
+                <table>
+                    <thead><tr>
+                        <th>Bahan</th><th>Kategori</th><th>Satuan</th><th>Stok</th><th>Minimum</th>
+                        <th>Status</th><th>Lokasi</th><th>Batch</th><th>Kedaluwarsa Terdekat</th><th>Aksi</th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="r : ${rows}">
+                        <td><b><a th:href="@{'/blims/inv/item/' + ${r.id}}" style="text-decoration:none"
+                                  th:text="${r.kode}">-</a></b>
+                            <small th:text="${#strings.isEmpty(r.nama)} ? '(nama belum diisi)' : ${r.nama}">-</small></td>
+                        <td th:text="${#strings.isEmpty(r.kategori)} ? '-' : ${r.kategori}">-</td>
+                        <td th:text="${#strings.isEmpty(r.satuan)} ? '-' : ${r.satuan}">-</td>
+                        <td><b th:text="${r.stok}">0</b></td>
+                        <td th:text="${r.adaMin} ? ${r.min} : '-'">-</td>
+                        <td><span class="mnt-badge"
+                                  th:classappend="'mnt-b-' + ${#strings.replace(#strings.toLowerCase(r.statusStok),' ','')}"
+                                  th:text="${r.statusStok}">-</span></td>
+                        <td th:text="${#strings.isEmpty(r.lokasi)} ? '-' : ${r.lokasi}">-</td>
+                        <td th:text="${r.jumlahBatch}">0</td>
+                        <td><span class="mnt-badge" th:classappend="'mnt-b-' + ${r.tempo.kelas}"
+                                  th:text="${r.tempo.label}">-</span>
+                            <small th:if="${!#strings.isEmpty(r.lotTerdekat)}"
+                                   th:text="'lot ' + ${r.lotTerdekat}">-</small></td>
+                        <td>
+                            <span class="mnt-acts">
+                                <a class="mnt-act" th:href="@{'/blims/inv/item/' + ${r.id}}">Detail</a>
+                                <a class="mnt-act" th:if="${canWrite}"
+                                   th:href="@{/blims/inv/item(edit=${r.id})}">Ubah</a>
+                                <form style="display:inline" th:if="${canWrite}"
+                                      th:action="@{'/blims/inv/item/' + ${r.id} + '/delete'}" method="post"
+                                      onsubmit="return confirm('Hapus bahan ini beserta SELURUH batch dan transaksinya? Riwayat stoknya akan hilang.')">
+                                    <button class="mnt-act danger" type="submit">Hapus</button>
+                                </form>
+                            </span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="mnt-cardbody" th:if="${#lists.isEmpty(rows)}">
+            <div class="mnt-empty">
+                <span class="material-icons">science</span>
+                <b th:text="${total > 0} ? 'Tidak ada bahan yang cocok' : 'Master bahan masih kosong'">-</b>
+                <p th:if="${total > 0}">Coba reset filter atau ubah kata pencarian.</p>
+                <p th:if="${total == 0}">Daftarkan bahan laboratorium lewat formulir di atas. Data bahan
+                    adalah milik laboratorium, jadi tidak ada contoh yang diisi otomatis.</p>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:replace="~{blims/inv-layout :: scripts}"></script>
+</body>
+</html>

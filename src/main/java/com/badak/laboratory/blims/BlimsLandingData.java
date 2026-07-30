@@ -99,9 +99,9 @@ public class BlimsLandingData {
         l.add(mod("Maintenance & Calibration", "mod-maintenance.webp",
                 "Jadwal kalibrasi & preventive maintenance, hasil kalibrasi, dan data kerusakan alat.",
                 true, "/blims/mnt", "Available"));
-        l.add(mod("Inventory Management", "mod-inventory.webp",
-                "Pengelolaan bahan kimia, reagent, dan persediaan laboratorium.",
-                false, null, "In Development"));
+        l.add(mod("Laboratory Inventory", "mod-inventory.webp",
+                "Stok bahan, reagen, dan consumable: master bahan, batch & kedaluwarsa, transaksi.",
+                true, "/blims/inv", "Available"));
         l.add(mod("Environment Control", "mod-environment.webp",
                 "Pemantauan parameter lingkungan.",
                 false, null, "Coming Soon"));

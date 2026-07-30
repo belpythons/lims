@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/inv-layout :: head('Dashboard - Laboratory Inventory')}"></head>
+<body class="blims">
+<style th:replace="~{blims/mnt-layout :: styles}"></style>
+<style th:replace="~{blims/inv-layout :: styles}"></style>
+<div th:replace="~{blims/inv-layout :: shell(${active})}"></div>
+
+<div class="mnt-page">
+    <div class="mnt-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="mnt-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <div class="mnt-hero">
+        <span class="ic"><span class="material-icons">inventory_2</span></span>
+        <span>
+            <b>Laboratory Inventory</b>
+            <span>Stok bahan, reagen, dan consumable — beserta batch, kedaluwarsa, dan riwayat pemakaiannya.</span>
+        </span>
+        <span class="mnt-heroright">
+            <span th:text="'Hari ini: ' + ${hariIni}">-</span><br>
+            <span th:text="${displayName}">-</span>
+        </span>
+    </div>
+
+    <div class="mnt-stats">
+        <div class="mnt-stat">
+            <span class="ic"><span class="material-icons">science</span></span>
+            <span><b th:text="${k.bahan}">0</b><span>Bahan Terdaftar</span></span>
+        </div>
+        <div class="mnt-stat" style="--c:#c02626;--c-bg:#fdeaea">
+            <span class="ic"><span class="material-icons">production_quantity_limits</span></span>
+            <span><b th:text="${k.habis}">0</b><span>Stok Habis</span></span>
+        </div>
+        <div class="mnt-stat" style="--c:#b45309;--c-bg:#fff2e0">
+            <span class="ic"><span class="material-icons">trending_down</span></span>
+            <span><b th:text="${k.dibawah}">0</b><span>Di Bawah Minimum</span></span>
+        </div>
+        <div class="mnt-stat" style="--c:#c02626;--c-bg:#fdeaea">
+            <span class="ic"><span class="material-icons">event_busy</span></span>
+            <span><b th:text="${k.kedaluwarsa}">0</b><span>Ada Batch Kedaluwarsa</span></span>
+        </div>
+        <div class="mnt-stat" style="--c:#b45309;--c-bg:#fff2e0">
+            <span class="ic"><span class="material-icons">schedule</span></span>
+            <span><b th:text="${k.segera}">0</b><span>Kedaluwarsa ≤ 90 Hari</span></span>
+        </div>
+    </div>
+
+    <div class="mnt-card">
+        <div class="mnt-cardhead">
+            <div><h3>Perlu Perhatian</h3>
+                <p>Bahan yang stoknya habis, di bawah minimum, atau batch-nya sudah/hampir kedaluwarsa.
+                    Yang habis diletakkan paling atas.</p></div>
+            <div class="mnt-cardact">
+                <a class="mnt-btn" th:href="@{/blims/inv/item}">
+                    <span class="material-icons">science</span> Master Bahan</a>
+                <a class="mnt-btn" th:href="@{/blims/inv/stock}">
+                    <span class="material-icons">inventory_2</span> Stok &amp; Batch</a>
+            </div>
+        </div>
+        <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(ingat)}">
+            <div class="mnt-tablewrap">
+                <table>
+                    <thead><tr>
+                        <th>Bahan</th><th>Kategori</th><th>Lokasi</th>
+                        <th>Stok</th><th>Minimum</th><th>Status Stok</th>
+                        <th>Batch Terdekat</th><th>Kedaluwarsa</th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="r : ${ingat}">
+                        <td><b><a th:href="@{'/blims/inv/item/' + ${r.id}}" style="text-decoration:none"
+                                  th:text="${r.kode}">-</a></b>
+                            <small th:text="${r.nama}">-</small></td>
+                        <td th:text="${#strings.isEmpty(r.kategori)} ? '-' : ${r.kategori}">-</td>
+                        <td th:text="${#strings.isEmpty(r.lokasi)} ? '-' : ${r.lokasi}">-</td>
+                        <td><b th:text="${r.stok} + ' ' + ${r.satuan}">-</b></td>
+                        <td th:text="${r.adaMin} ? (${r.min} + ' ' + ${r.satuan}) : 'belum diatur'">-</td>
+                        <td><span class="mnt-badge"
+                                  th:classappend="'mnt-b-' + ${#strings.replace(#strings.toLowerCase(r.statusStok),' ','')}"
+                                  th:text="${r.statusStok}">-</span></td>
+                        <td th:text="${#strings.isEmpty(r.lotTerdekat)} ? '-' : ${r.lotTerdekat}">-</td>
+                        <td><span class="mnt-badge" th:classappend="'mnt-b-' + ${r.tempo.kelas}"
+                                  th:text="${r.tempo.label}">-</span>
+                            <small th:if="${!#strings.isEmpty(r.tempo.tanggal)}"
+                                   th:text="${r.tempo.tanggal}">-</small></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="mnt-cardbody" th:if="${#lists.isEmpty(ingat)}">
+            <div class="mnt-empty">
+                <span class="material-icons">check_circle</span>
+                <b>Tidak ada yang perlu perhatian</b>
+                <p th:if="${k.bahan > 0}">Semua bahan stoknya cukup dan tidak ada batch yang
+                    mendekati kedaluwarsa.</p>
+                <p th:if="${k.bahan == 0}">Master bahan masih kosong. Daftarkan bahan di
+                    <a th:href="@{/blims/inv/item}">Master Bahan</a>, lalu catat penerimaannya
+                    di <a th:href="@{/blims/inv/stock}">Stok &amp; Batch</a>.</p>
+            </div>
+        </div>
+        <div class="mnt-cardbody" th:if="${k.tanpaMin > 0}">
+            <p class="mnt-note"><span class="material-icons">info</span>
+                <span><b th:text="${k.tanpaMin}">0</b> bahan belum punya <b>stok minimum</b>.
+                Selama minimumnya belum diatur, peringatan "di bawah minimum" tidak bisa dihitung
+                untuk bahan tersebut — hanya "habis" yang terdeteksi.</span></p>
+        </div>
+    </div>
+
+    <div class="mnt-card">
+        <div class="mnt-cardhead">
+            <div><h3>Transaksi Terakhir</h3>
+                <p>Sepuluh pergerakan stok terbaru. Stok selalu dihitung dari transaksi,
+                    jadi daftar ini adalah sumber angkanya.</p></div>
+            <div class="mnt-cardact">
+                <a class="mnt-btn" th:href="@{/blims/inv/trx}">
+                    <span class="material-icons">swap_vert</span> Semua Transaksi</a>
+            </div>
+        </div>
+        <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(trxBaru)}">
+            <div class="mnt-tablewrap">
+                <table>
+                    <thead><tr>
+                        <th>Tanggal</th><th>Bahan</th><th>Jenis</th><th>Jumlah</th>
+                        <th>Lot</th><th>Keperluan</th><th>Oleh</th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="t : ${trxBaru}">
+                        <td th:text="${t.tanggal}">-</td>
+                        <td><b><a th:href="@{'/blims/inv/item/' + ${t.itemId}}" style="text-decoration:none"
+                                  th:text="${t.kode}">-</a></b>
+                            <small th:text="${t.nama}">-</small></td>
+                        <td><span class="mnt-badge"
+                                  th:classappend="'mnt-b-' + ${#strings.toLowerCase(t.jenis)}"
+                                  th:text="${t.jenis}">-</span></td>
+                        <td><b th:text="${t.naik} ? ('+' + ${t.efek}) : ${t.efek}">-</b>
+                            <small th:text="${t.satuan}">-</small></td>
+                        <td th:text="${#strings.isEmpty(t.lot)} ? '-' : ${t.lot}">-</td>
+                        <td th:text="${#strings.isEmpty(t.keperluan)} ? '-' : ${t.keperluan}">-</td>
+                        <td th:text="${#strings.isEmpty(t.oleh)} ? '-' : ${t.oleh}">-</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="mnt-cardbody" th:if="${#lists.isEmpty(trxBaru)}">
+            <div class="mnt-empty">
+                <span class="material-icons">swap_vert</span>
+                <b>Belum ada transaksi</b>
+                <p>Penerimaan batch otomatis mencatat transaksi Masuk. Pengeluaran dicatat
+                    dari halaman Transaksi atau dari detail bahannya.</p>
+            </div>
+        </div>
+    </div>
+
+    <p class="mnt-note"><span class="material-icons">info</span>
+        <span><b>Stok tidak pernah diisi sebagai angka bebas.</b> Nilainya selalu dihitung dari
+        transaksi masuk/keluar/penyesuaian/pembuangan, sehingga angka di layar selalu bisa
+        ditelusuri ke riwayatnya. Kalau ada selisih dengan hitungan fisik, catat sebagai
+        <b>Penyesuaian</b> dengan keterangan — jangan mengubah angka stok secara langsung,
+        karena memang tidak ada jalannya.</span></p>
+</div>
+<script th:replace="~{blims/inv-layout :: scripts}"></script>
+</body>
+</html>

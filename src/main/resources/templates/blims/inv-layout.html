@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Layout module "Laboratory Inventory".
+
+  CATATAN PENTING SOAL GAYA: module ini SENGAJA memakai ulang design system
+  module Maintenance & Calibration (fragment `blims/mnt-layout :: styles`) untuk
+  kartu, tabel, badge, tombol, dan formulir. Alasannya agar tidak menduplikasi
+  ~250 baris CSS yang identik. Yang didefinisikan di sini hanya bar atas + nav
+  milik module ini sendiri.
+
+  Konsekuensinya: setiap halaman inv-*.html WAJIB menyertakan DUA fragment gaya —
+    <style th:replace="~{blims/mnt-layout :: styles}"></style>
+    <style th:replace="~{blims/inv-layout :: styles}"></style>
+  dan jangan menghapus mnt-layout.html tanpa memindahkan gayanya lebih dulu.
+-->
+<head th:fragment="head(title)" th:replace="~{blims/layout :: head(${title})}"></head>
+<body>
+
+<div th:fragment="shell(active)">
+    <header class="inv-head">
+        <a class="inv-brand" th:href="@{/blims/inv}">
+            <img th:src="@{/img/logo-badak-lng.png}" alt="Badak LNG">
+            <span><b>LIMS</b><small>Laboratory Inventory</small></span>
+        </a>
+        <div class="inv-headact">
+            <a class="xl-modbtn" th:href="@{/blims/modules-select}" title="Kembali ke pemilihan module">
+                <span class="material-icons">apps</span>Pilih Module</a>
+            <a th:href="@{/blims/access/password}" title="My Account">
+                <span class="material-icons">account_circle</span></a>
+            <a th:href="@{/logout}" title="Sign out">
+                <span class="material-icons">logout</span></a>
+        </div>
+        <button class="inv-burger" type="button" id="invBurger"
+                aria-label="Buka menu" aria-expanded="false" aria-controls="invNav">
+            <span class="material-icons">menu</span>
+        </button>
+    </header>
+    <nav class="inv-nav" id="invNav" aria-label="Menu Laboratory Inventory">
+        <a th:href="@{/blims/inv}" th:classappend="${active=='dashboard'}?'active'">
+            <span class="material-icons">home</span>Dashboard</a>
+        <a th:href="@{/blims/inv/item}" th:classappend="${active=='item'}?'active'">
+            <span class="material-icons">science</span>Master Bahan</a>
+        <a th:href="@{/blims/inv/stock}" th:classappend="${active=='stock'}?'active'">
+            <span class="material-icons">inventory_2</span>Stok &amp; Batch</a>
+        <a th:href="@{/blims/inv/trx}" th:classappend="${active=='trx'}?'active'">
+            <span class="material-icons">swap_vert</span>Transaksi</a>
+    </nav>
+</div>
+
+<style th:fragment="styles">
+    /* Hanya bar atas + nav. Sisanya memakai .mnt-* dari mnt-layout :: styles. */
+    .inv-head { display: flex; align-items: center; gap: 16px; padding: 10px 18px; background: #fff;
+        border-bottom: 1px solid #e4e9e8; position: sticky; top: 0; z-index: 60; }
+    .inv-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0; }
+    .inv-brand img { width: 34px; height: 34px; object-fit: contain; }
+    .inv-brand span { display: flex; flex-direction: column; line-height: 1.15; }
+    .inv-brand b { font-size: 14px; color: var(--xl-navy, #0a3d62); font-weight: 800; }
+    .inv-brand small { font-size: 10.5px; color: #6b7a76; }
+    .inv-headact { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+    .inv-headact a { display: flex; color: #6b7a76; text-decoration: none; }
+    .inv-headact a:hover { color: #0e9384; }
+    .inv-headact .xl-modbtn { color: #0e9384; }
+    .inv-headact .xl-modbtn .material-icons { font-size: 17px; }
+    .inv-headact .material-icons { font-size: 21px; }
+    .inv-burger { display: none; border: 1px solid #dfe4e3; background: #fff; border-radius: 8px;
+        padding: 5px 8px; cursor: pointer; color: var(--xl-navy, #0a3d62); }
+    .inv-nav { background: var(--xl-navy, #0a3d62); position: sticky; top: 55px; z-index: 55;
+        display: flex; flex-wrap: wrap; padding: 0 10px; }
+    .inv-nav a { display: flex; align-items: center; gap: 6px; color: rgba(255,255,255,.82);
+        font-size: 12.6px; font-weight: 600; text-decoration: none; padding: 12px 14px;
+        border-bottom: 3px solid transparent; transition: color .2s, background .2s; }
+    .inv-nav a .material-icons { font-size: 16px; }
+    .inv-nav a:hover { color: #fff; background: rgba(255,255,255,.07); }
+    .inv-nav a.active { color: #fff; border-bottom-color: #2dd4bf; }
+    @media (max-width: 900px) {
+        .inv-burger { display: inline-flex; }
+        .inv-head .xl-modbtn { display: none; }
+        .inv-nav { display: none; flex-direction: column; padding: 6px; }
+        .inv-nav.open { display: flex; }
+        .inv-nav a { border-bottom: none; border-left: 3px solid transparent; border-radius: 6px; }
+        .inv-nav a.active { border-left-color: #2dd4bf; }
+    }
+    /* badge status stok */
+    .mnt-b-habis    { background: #fdeaea; color: #c02626; border-color: #f8c9c9; }
+    .mnt-b-dibawahminimum { background: #fff2e0; color: #b45309; border-color: #fadcb3; }
+    .mnt-b-cukup    { background: #e7f5f3; color: #0b7a6d; border-color: #b9e2dc; }
+    .mnt-b-masuk    { background: #eaf7ec; color: #1f7a34; border-color: #c7e9ce; }
+    .mnt-b-keluar   { background: #e8f1fd; color: #1d6fd0; border-color: #c5dcf8; }
+    .mnt-b-penyesuaian { background: #fff8db; color: #8a6d09; border-color: #f2e3a4; }
+    .mnt-b-pembuangan  { background: #f1f3f3; color: #6b7a76; border-color: #dfe4e3; }
+</style>
+
+<script th:fragment="scripts">
+    (function () {
+        var burger = document.getElementById('invBurger');
+        var nav = document.getElementById('invNav');
+        if (!burger || !nav) return;
+        burger.addEventListener('click', function () {
+            var on = nav.classList.toggle('open');
+            burger.setAttribute('aria-expanded', on ? 'true' : 'false');
+        });
+    })();
+
+    function invToggle(id, btn) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        var buka = el.hasAttribute('hidden');
+        if (buka) el.removeAttribute('hidden'); else el.setAttribute('hidden', '');
+        if (btn) btn.setAttribute('aria-expanded', buka ? 'true' : 'false');
+        if (buka) {
+            var f = el.querySelector('input:not([type=hidden]):not([type=checkbox]), select');
+            if (f) setTimeout(function () { f.focus(); }, 30);
+        }
+    }
+</script>
+</body>
+</html>
