@@ -25,6 +25,23 @@ import org.springframework.stereotype.Service;
 @Service
 public class LdapService {
     private static final Logger log = LoggerFactory.getLogger(LdapService.class);
+    /* Dicatat SEKALI saja: tanpa kredensial akun service, bind jatuh ke anonim dan
+       eDirectory tidak mengizinkan anonim membaca entri orang, sehingga pencarian
+       pegawai selalu KOSONG tanpa exception apa pun. Tanpa log ini, gejalanya tidak
+       bisa dibedakan dari "tidak ada pegawai yang cocok".
+       Diagnosa lengkap ada di halaman /blims/access/ldap. */
+    private static boolean anonimSudahDicatat = false;
+
+    private void catatAnonim(String operasi) {
+        if (anonimSudahDicatat) {
+            return;
+        }
+        anonimSudahDicatat = true;
+        log.warn("LDAP {}: ldap.service-dn / ldap.service-password kosong, bind dilakukan ANONIM. "
+                + "Direktori tidak akan terbaca dan hasil pencarian selalu kosong tanpa error. "
+                + "Isi keduanya di labcore/config/secrets.properties lalu restart. "
+                + "Diagnosa: /blims/access/ldap", operasi);
+    }
     @Value(value="${ldap.host:ldap1.badaklng.com}")
     private String ldapHost;
     @Value(value="${ldap.port:389}")
@@ -58,6 +75,7 @@ public class LdapService {
             env.put("java.naming.security.credentials", this.ldapServicePassword);
         } else {
             env.put("java.naming.security.authentication", "none");
+            this.catatAnonim("searchUsers");
         }
         InitialDirContext ctx = null;
         try {
@@ -182,6 +200,7 @@ public class LdapService {
             env.put("java.naming.security.credentials", this.ldapServicePassword == null ? "" : this.ldapServicePassword);
         } else {
             env.put("java.naming.security.authentication", "none");
+            this.catatAnonim("fetchAll");
         }
         InitialDirContext ctx = null;
         try {

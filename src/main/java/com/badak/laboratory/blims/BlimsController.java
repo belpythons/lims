@@ -81,6 +81,7 @@ public class BlimsController {
         administration.items.add(new String[]{"access-password", "Modify Password", "/blims/access/password"});
         administration.items.add(new String[]{"contact-person", "Contact Person", "/blims/contact-person"});
         administration.items.add(new String[]{"lab-layout", "Laboratory Layout", "/blims/lab-layout"});
+        administration.items.add(new String[]{"access-ldap", "LDAP Directory", "/blims/access/ldap"});
 
         NAV_MENU.add(overview);
         NAV_MENU.add(workflow);
