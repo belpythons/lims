@@ -183,6 +183,45 @@ public class BlimsHrService {
     }
 
     /**
+     * Seluruh karyawan pada satu section, mis. laboratorium.
+     *
+     * Section laboratorium PT Badak NGL adalah <b>"LAB &amp; ENVIRONMENT CONT"</b>
+     * di department TECHNICAL — 19 orang, dikonfirmasi client 30 Juli 2026.
+     * Konstanta {@link #SECTION_LAB} dipakai supaya nilainya tidak berserakan.
+     *
+     * Pencocokannya LIKE pada beberapa kolom (lihat {@link #cari}), jadi kata
+     * kunci harus cukup khas. Batas 500 baris cukup untuk satu section dan
+     * mencegah kueri lepas kendali kalau kata kuncinya terlalu umum.
+     */
+    public List<Map<String, String>> personilSection(String sectionLike) {
+        String kw = kosong(sectionLike) ? SECTION_LAB : sectionLike.trim();
+        List<Map<String, String>> semua = cari(kw, 0, 500);
+        /* cari() mencocokkan lintas kolom, jadi hasilnya disaring lagi supaya
+           benar-benar hanya orang di section tersebut. */
+        List<Map<String, String>> out = new ArrayList<>();
+        String cocok = kw.toUpperCase();
+        for (Map<String, String> m : semua) {
+            String sec = nz(m.get("section")).toUpperCase();
+            if (!sec.isEmpty() && sec.contains(cocok)) out.add(m);
+        }
+        return out;
+    }
+
+    /**
+     * Kata kunci pencocokan section laboratorium di HR.
+     *
+     * Nama lengkapnya di kolom {@code section_desc} adalah
+     * "LAB &amp; ENVIRONMENT CONT" (department TECHNICAL). Yang dipakai di sini
+     * SENGAJA hanya potongan khasnya, bukan nama penuh: potongan ini sudah
+     * terbukti mengembalikan tepat 19 orang, sedangkan mencocokkan nama penuh
+     * rapuh terhadap beda spasi di sekitar tanda "&".
+     */
+    public static final String SECTION_LAB = "ENVIRONMENT CONT";
+
+    /** nama section apa adanya, untuk ditampilkan ke pengguna */
+    public static final String SECTION_LAB_NAMA = "LAB & ENVIRONMENT CONT";
+
+    /**
      * Satu karyawan berdasarkan NIK (empl_id). Dipakai untuk menampilkan jabatan
      * dan atasan seseorang, mis. saat menentukan siapa yang berhak approve.
      */
