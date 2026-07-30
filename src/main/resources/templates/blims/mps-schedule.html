@@ -99,6 +99,7 @@
                         <span class="mps-badge mps-b-off"><i></i> Off / Daily</span>
                         <span class="mps-badge mps-b-leave"><i></i> Leave</span>
                         <span class="mps-badge mps-b-trip"><i></i> Business Trip</span>
+                        <span class="mps-badge mps-b-info"><i></i> Informasi Umum</span>
                         <span class="mps-badge mps-b-med"><i></i> Medical</span>
                         <span class="mps-badge mps-b-train"><i></i> Training</span>
                     </div>
@@ -299,6 +300,118 @@
     </div>
 </div>
 
+<!-- ====== INFORMASI UMUM DI KALENDER ======
+     Berbeda dari Agenda: tidak melekat ke personel, dan boleh diisi SIAPA SAJA
+     yang sudah login (permintaan client). Yang boleh mengubah/menghapus hanya
+     pembuatnya atau Manager/Admin, dan nama pengisi selalu ditampilkan. -->
+<div class="mps-page" style="padding-top:0">
+    <div class="mps-card">
+        <div class="mps-cardhead">
+            <div>
+                <h3>Informasi Umum</h3>
+                <p>Pemberitahuan yang tampil di kalender untuk semua orang — libur bersama,
+                    audit, kalibrasi massal, rapat. <b>Siapa saja yang login boleh menambah.</b>
+                    Yang bisa mengubah atau menghapus hanya pembuatnya atau Manager/Admin.</p>
+            </div>
+            <div class="mps-cardact">
+                <button type="button" class="mps-btn primary"
+                        onclick="mpsOpen('infoBg', {mulai: document.body.dataset.today, kategori: 'Pengumuman', __title: 'Tambah Informasi Umum'})">
+                    <span class="material-icons">campaign</span> Tambah Informasi</button>
+            </div>
+        </div>
+
+        <div class="mps-cardbody flush" th:if="${!#lists.isEmpty(infoList)}">
+            <div class="mps-tablewrap">
+                <table class="xl-table">
+                    <thead><tr>
+                        <th>Judul</th><th style="width:120px">Kategori</th>
+                        <th style="width:190px">Periode</th><th style="width:100px">Status</th>
+                        <th>Isi</th><th style="width:150px">Diisi Oleh</th>
+                        <th style="width:120px">Aksi</th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="i : ${infoList}">
+                        <td><b th:text="${i.judul}">-</b></td>
+                        <td><span class="mps-badge mps-b-info" th:text="${i.kategori}">-</span></td>
+                        <td><span th:text="${i.mulai} + ' s/d ' + ${i.selesai}">-</span>
+                            <small style="display:block;color:#9aa8a4" th:text="${i.lama} + ' hari'">-</small></td>
+                        <td>
+                            <span class="mps-badge mps-b-train" th:if="${i.berlangsung}">Berlangsung</span>
+                            <span class="mps-badge mps-b-off" th:if="${i.lewat}">Sudah lewat</span>
+                            <span class="mps-badge mps-b-morning"
+                                  th:if="${!i.berlangsung and !i.lewat}">Akan datang</span>
+                        </td>
+                        <td th:text="${#strings.isEmpty(i.isi)} ? '—' : ${i.isi}">-</td>
+                        <td><span th:text="${#strings.isEmpty(i.oleh)} ? '—' : ${i.oleh}">-</span>
+                            <small style="display:block;color:#9aa8a4" th:text="${i.waktu}">-</small></td>
+                        <td>
+                            <span class="mps-acts" th:if="${i.bolehUbah}">
+                                <button type="button" class="mps-act mps-editinfo"
+                                        th:attr="data-id=${i.id},data-judul=${i.judul},data-kategori=${i.kategori},data-mulai=${i.mulai},data-selesai=${i.selesai},data-isi=${i.isi}">
+                                    Ubah</button>
+                                <form style="display:inline"
+                                      th:action="@{'/blims/mps/info/' + ${i.id} + '/delete'}" method="post"
+                                      onsubmit="return confirm('Hapus informasi ini dari kalender?')">
+                                    <button class="mps-act danger" type="submit">Hapus</button>
+                                </form>
+                            </span>
+                            <small th:unless="${i.bolehUbah}" style="color:#9aa8a4">
+                                hanya pembuatnya</small>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="mps-cardbody" th:if="${#lists.isEmpty(infoList)}">
+            <div class="mps-empty">
+                <span class="material-icons">campaign</span>
+                <b>Belum ada informasi umum</b>
+                <p>Tambahkan pemberitahuan yang perlu dilihat semua orang di kalender —
+                    misalnya libur bersama, jadwal audit, atau kalibrasi massal.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL: informasi umum ====== -->
+<div class="mps-modalbg" id="infoBg" onclick="mpsClose('infoBg', event)">
+    <div class="mps-modal">
+        <div class="mps-modalhead">
+            <b id="infoTitle" data-title="Tambah Informasi Umum">Tambah Informasi Umum</b>
+            <button class="mps-x" type="button" onclick="mpsClose('infoBg')">
+                <span class="material-icons">close</span></button>
+        </div>
+        <form class="mps-form" method="post" th:action="@{/blims/mps/info/save}">
+            <input type="hidden" name="id">
+            <label>Judul <small>wajib</small>
+                <input type="text" name="judul" required
+                       placeholder="mis. Libur Bersama Idul Fitri"></label>
+            <div class="g3">
+                <label>Kategori
+                    <select name="kategori">
+                        <option th:each="k : ${infoKategori}" th:value="${k}" th:text="${k}"></option>
+                    </select></label>
+                <label>Tanggal mulai <small>wajib</small>
+                    <input type="date" name="mulai" required></label>
+                <label>Tanggal selesai <small>kosong = satu hari</small>
+                    <input type="date" name="selesai"></label>
+            </div>
+            <label>Isi informasi
+                <textarea name="isi" rows="3"
+                          placeholder="Keterangan yang perlu diketahui semua orang"></textarea></label>
+            <p class="mps-hint">Informasi ini tampil di kalender pada seluruh tanggal dalam
+                rentangnya, dan bisa dilihat semua pengguna. Nama Anda dicatat sebagai pengisi.</p>
+            <div class="mps-formact">
+                <button class="mps-btn primary" type="submit">
+                    <span class="material-icons">save</span> Simpan</button>
+                <button class="mps-btn" type="button" onclick="mpsClose('infoBg')">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script th:replace="~{blims/mps-layout :: scripts}"></script>
 <script>
     /* tombol "+" pada sel tanggal: buka form roster dengan tanggal itu terisi */
@@ -334,4 +447,16 @@
     });
 </script>
 </body>
+<script>
+    /* tombol "Ubah" pada tabel informasi umum: isi modal dari data-* baris tersebut */
+    document.addEventListener('click', function (ev) {
+        var b = ev.target.closest ? ev.target.closest('.mps-editinfo') : null;
+        if (!b) return;
+        mpsOpen('infoBg', {
+            id: b.dataset.id, judul: b.dataset.judul, kategori: b.dataset.kategori,
+            mulai: b.dataset.mulai, selesai: b.dataset.selesai, isi: b.dataset.isi,
+            __title: 'Ubah Informasi Umum'
+        });
+    });
+</script>
 </html>

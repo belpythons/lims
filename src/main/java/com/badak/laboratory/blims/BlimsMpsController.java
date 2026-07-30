@@ -76,6 +76,24 @@ public class BlimsMpsController {
     static final List<String> PERSON_STATUS = List.of("Active", "Inactive");
     /** jenis ketidakhadiran yang bisa dicatat beserta penggantinya */
     static final List<String> ABSEN_JENIS = List.of("Cuti", "Dinas", "Medical", "Training", "Lainnya");
+
+    /** kategori informasi umum di kalender */
+    static final List<String> INFO_KATEGORI = List.of(
+            "Pengumuman", "Hari Libur", "Audit", "Kalibrasi", "Rapat", "Kunjungan", "Lainnya");
+
+    /**
+     * Informasi umum boleh DIISI siapa saja yang login (itu yang diminta client),
+     * tetapi hanya PEMBUATNYA atau ADMIN/MANAGER yang boleh mengubah/menghapus,
+     * supaya tulisan orang lain tidak bisa dihapus sembarangan.
+     */
+    private boolean bolehUbahInfo(BlimsMasterItem info, java.security.Principal p, Authentication auth) {
+        if (info == null) return false;
+        String pemilik = nz(info.getC4()).trim();
+        String saya = p == null ? "" : nz(p.getName()).trim();
+        if (!saya.isEmpty() && saya.equalsIgnoreCase(pemilik)) return true;
+        return auth != null && auth.getAuthorities().stream().anyMatch(a ->
+                a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_MANAGER"));
+    }
     static final List<String> TRAIN_STATUS = List.of("Planned", "Completed", "Cancelled");
     /** grup nilai referensi yang boleh dikelola dari halaman Manpower */
     static final List<String> REF_GROUP = List.of("COMPANY", "POSITION", "UNIT", "CREW", "WORKTIME", "STATUS");
@@ -458,7 +476,7 @@ public class BlimsMpsController {
      * kerangka kalendernya tetap tampil supaya bentuknya jelas.
      */
     @GetMapping({"/blims/mps/schedule"})
-    public String schedule(Model model, Authentication auth,
+    public String schedule(Model model, Authentication auth, java.security.Principal principal,
                            @RequestParam(required = false) String view,
                            @RequestParam(required = false) String date) {
         common(model, "mps-schedule");
@@ -519,6 +537,60 @@ public class BlimsMpsController {
             byDate.computeIfAbsent(iso, k -> new ArrayList<>()).add(e);
             agenda.add(e);
         }
+
+        /* ---------- informasi umum (MPS_INFO) ----------
+           Berbeda dari agenda: tidak melekat ke personel, dan boleh diisi siapa
+           saja yang login. Info berdurasi lebih dari sehari ditempelkan ke SETIAP
+           tanggal dalam rentangnya supaya terlihat di kalender, dengan batas 120
+           hari sebagai pengaman kalau ada rentang yang salah isi. */
+        List<Map<String, Object>> infoList = new ArrayList<>();
+        for (BlimsMasterItem in : this.svc.masters("MPS_INFO")) {
+            LocalDate m = parse(nz(in.getC1()));
+            if (m == null) continue;
+            LocalDate sd = parse(nz(in.getC2()));
+            if (sd == null || sd.isBefore(m)) sd = m;
+
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("id", in.getId());
+            row.put("judul", nz(in.getName()));
+            row.put("kategori", nz(in.getC3()).isEmpty() ? "Pengumuman" : nz(in.getC3()));
+            row.put("mulai", nz(in.getC1()));
+            row.put("selesai", sd.toString());
+            row.put("isi", nz(in.getDescription()));
+            row.put("oleh", nz(in.getC4()));
+            row.put("waktu", nz(in.getC5()));
+            row.put("bolehUbah", bolehUbahInfo(in, principal, auth));
+            long lama = java.time.temporal.ChronoUnit.DAYS.between(m, sd) + 1;
+            row.put("lama", lama);
+            row.put("berlangsung", !today.isBefore(m) && !today.isAfter(sd));
+            row.put("lewat", sd.isBefore(today));
+            infoList.add(row);
+
+            LocalDate d = m;
+            int pengaman = 0;
+            while (!d.isAfter(sd) && pengaman++ < 120) {
+                Map<String, Object> e = new LinkedHashMap<>();
+                e.put("kind", "info");
+                e.put("id", in.getId());
+                e.put("name", nz(in.getName()));
+                e.put("label", String.valueOf(row.get("kategori")));
+                /* kelas sendiri supaya tidak tertukar dengan Business Trip di legenda */
+                e.put("cls", "mps-b-info");
+                e.put("note", nz(in.getDescription()));
+                e.put("oleh", nz(in.getC4()));
+                byDate.computeIfAbsent(d.toString(), k -> new ArrayList<>()).add(e);
+                d = d.plusDays(1L);
+            }
+        }
+        /* yang sedang berlangsung dulu, lalu yang paling dekat */
+        infoList.sort((a, b) -> {
+            int ba = Boolean.TRUE.equals(a.get("berlangsung")) ? 0 : (Boolean.TRUE.equals(a.get("lewat")) ? 2 : 1);
+            int bb = Boolean.TRUE.equals(b.get("berlangsung")) ? 0 : (Boolean.TRUE.equals(b.get("lewat")) ? 2 : 1);
+            if (ba != bb) return Integer.compare(ba, bb);
+            return String.valueOf(a.get("mulai")).compareTo(String.valueOf(b.get("mulai")));
+        });
+        model.addAttribute("infoList", infoList);
+        model.addAttribute("infoKategori", INFO_KATEGORI);
 
         LocalDate from, to;
         String title;
@@ -950,6 +1022,84 @@ public class BlimsMpsController {
     /* Endpoint tulis untuk Training sudah dihapus bersama section-nya. */
 
     /* ---------------- nilai referensi (isi dropdown) ---------------- */
+
+    /* ---------------- informasi umum di kalender ---------------- */
+
+    /**
+     * Tambah/ubah informasi umum. SENGAJA hanya butuh login, bukan canWrite:
+     * client meminta "bebas siapa aja bisa isi". Pengubahan dibatasi ke pembuatnya
+     * atau ADMIN/MANAGER lewat {@link #bolehUbahInfo}.
+     */
+    @PostMapping({"/blims/mps/info/save"})
+    public String saveInfo(@RequestParam(required = false) Long id,
+                           @RequestParam String judul,
+                           @RequestParam(required = false) String kategori,
+                           @RequestParam String mulai,
+                           @RequestParam(required = false) String selesai,
+                           @RequestParam(required = false) String isi,
+                           Authentication auth, java.security.Principal principal,
+                           RedirectAttributes ra) {
+        String back = "/blims/mps/schedule";
+        if (auth == null) return deny(ra, back);
+        if (nz(judul).trim().isEmpty()) {
+            ra.addFlashAttribute("err", "Judul informasi wajib diisi.");
+            return "redirect:" + back;
+        }
+        LocalDate m = parse(nz(mulai));
+        if (m == null) {
+            ra.addFlashAttribute("err", "Tanggal mulai wajib diisi dan harus berupa tanggal yang benar.");
+            return "redirect:" + back;
+        }
+        LocalDate sd = parse(nz(selesai));
+        if (sd != null && sd.isBefore(m)) {
+            ra.addFlashAttribute("err", "Tanggal selesai tidak boleh sebelum tanggal mulai.");
+            return "redirect:" + back;
+        }
+        BlimsMasterItem in;
+        boolean isNew = id == null;
+        if (isNew) {
+            in = BlimsMasterItem.builder().module("MPS_INFO").build();
+            in.setC4(principal != null ? principal.getName() : "");
+            in.setC5(java.time.LocalDateTime.now()
+                    .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")));
+        } else {
+            in = this.svc.master(id);
+            if (in == null || !"MPS_INFO".equals(in.getModule())) return "redirect:" + back;
+            if (!bolehUbahInfo(in, principal, auth)) {
+                ra.addFlashAttribute("err", "Informasi ini dibuat " + blank(in.getC4())
+                        + ", jadi hanya dia atau Manager/Admin yang boleh mengubahnya.");
+                return "redirect:" + back;
+            }
+        }
+        in.setName(nz(judul).trim());
+        in.setC1(nz(mulai).trim());
+        in.setC2(sd == null ? nz(mulai).trim() : nz(selesai).trim());
+        in.setC3(nz(kategori).trim().isEmpty() ? "Pengumuman" : nz(kategori).trim());
+        in.setDescription(nz(isi).trim());
+        in.setStatus("Active");
+        this.svc.save(in);
+        ra.addFlashAttribute("msg", "Informasi \"" + in.getName() + "\" "
+                + (isNew ? "ditambahkan ke kalender." : "diperbarui."));
+        return "redirect:" + back;
+    }
+
+    @PostMapping({"/blims/mps/info/{id}/delete"})
+    public String deleteInfo(@PathVariable Long id, Authentication auth,
+                             java.security.Principal principal, RedirectAttributes ra) {
+        String back = "/blims/mps/schedule";
+        if (auth == null) return deny(ra, back);
+        BlimsMasterItem in = this.svc.master(id);
+        if (in == null || !"MPS_INFO".equals(in.getModule())) return "redirect:" + back;
+        if (!bolehUbahInfo(in, principal, auth)) {
+            ra.addFlashAttribute("err", "Informasi ini dibuat " + blank(in.getC4())
+                    + ", jadi hanya dia atau Manager/Admin yang boleh menghapusnya.");
+            return "redirect:" + back;
+        }
+        String nm = nz(in.getName());
+        this.svc.deleteMaster(id);
+        ra.addFlashAttribute("msg", "Informasi \"" + nm + "\" dihapus.");
+        return "redirect:" + back;
+    }
 
     /* ---------------- ketidakhadiran & pengganti ---------------- */
 
