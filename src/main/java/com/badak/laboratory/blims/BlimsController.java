@@ -1740,6 +1740,36 @@ public class BlimsController {
         return "blims/access-password";
     }
 
+    /* Halaman akun bersama, netral terhadap module manapun (perbaikan bug: "My
+       Account" dari module lain sebelumnya selalu membawa masuk ke Laboratory
+       Data karena memakai shell Lab Data). Semua data personal diambil
+       langsung dari baris User yang login -- tidak ada yang dikarang. */
+    @GetMapping(value={"/account"})
+    public String account(Model model, Principal principal) {
+        Optional<User> u = principal == null ? Optional.empty() : this.userRepository.findByUsername(principal.getName());
+        model.addAttribute("u", u.orElse(null));
+        return "blims/account";
+    }
+
+    @PostMapping(value={"/account/password"})
+    public String accountChangePassword(@RequestParam String currentPassword, @RequestParam String newPassword,
+                                        @RequestParam String confirmPassword, Principal principal, RedirectAttributes ra) {
+        if (principal == null) {
+            return "redirect:/blims/account";
+        }
+        Optional<User> u = this.userRepository.findByUsername(principal.getName());
+        if (u.isEmpty() || !this.passwordEncoder.matches(currentPassword, u.get().getPassword())) {
+            ra.addFlashAttribute("err", "Kata sandi saat ini salah.");
+        } else if (!newPassword.equals(confirmPassword)) {
+            ra.addFlashAttribute("err", "Konfirmasi kata sandi baru tidak cocok.");
+        } else {
+            u.get().setPassword(this.passwordEncoder.encode(newPassword));
+            this.userRepository.save(u.get());
+            ra.addFlashAttribute("msg", "Kata sandi berhasil diubah.");
+        }
+        return "redirect:/blims/account";
+    }
+
     @PostMapping(value={"/access/password"})
     public String changePassword(@RequestParam String currentPassword, @RequestParam String newPassword, @RequestParam String confirmPassword, Principal principal, RedirectAttributes ra) {
         if (principal == null) {

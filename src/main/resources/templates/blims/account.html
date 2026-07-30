@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('My Account')}"></head>
+<body class="blims">
+<style>
+    /* Halaman akun BERDIRI SENDIRI -- sengaja tidak memakai shell module
+       manapun (bug lama: My Account dari module lain selalu masuk ke
+       Laboratory Data). Header di sini netral, ukurannya mengikuti gaya
+       header Module Selection (ms-top): logo 36px, judul 14.5px. */
+    .acct-head { display: flex; align-items: center; gap: 12px; padding: 12px 26px;
+        background: linear-gradient(180deg, #1c483f 0%, #14312c 100%); }
+    .acct-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .acct-brand img { width: 36px; height: 36px; object-fit: contain; }
+    .acct-brand span { display: flex; flex-direction: column; line-height: 1.15; }
+    .acct-brand b { font-size: 14.5px; color: #fff; font-weight: 800; }
+    .acct-brand small { font-size: 10.5px; color: rgba(255,255,255,.72); }
+    .acct-back { margin-left: auto; display: inline-flex; align-items: center; gap: 6px;
+        color: rgba(255,255,255,.85); text-decoration: none; font-size: 12.6px; font-weight: 700;
+        border: 1px solid rgba(255,255,255,.3); border-radius: 8px; padding: 7px 13px; }
+    .acct-back:hover { background: rgba(255,255,255,.12); color: #fff; }
+    .acct-back .material-icons { font-size: 16px; }
+
+    .acct-main { padding: 26px 22px 40px; max-width: 900px; margin: 0 auto; }
+    .acct-title { font-size: 20px; font-weight: 700; color: var(--xl-navy); margin: 0 0 4px; }
+    .acct-sub { font-size: 12.6px; color: #6b7a76; margin: 0 0 20px; }
+    .acct-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 760px) { .acct-grid { grid-template-columns: 1fr; } }
+    .acct-card { background: #fff; border: 1px solid #e4e9e8; border-radius: 12px; padding: 18px 20px; }
+    .acct-card h3 { margin: 0 0 14px; font-size: 14.5px; color: var(--xl-navy); font-weight: 700;
+        display: flex; align-items: center; gap: 8px; }
+    .acct-card h3 .material-icons { font-size: 19px; color: #0e9384; }
+
+    .acct-ava { width: 62px; height: 62px; border-radius: 50%; background: #e7f5f3; color: #0b7a6d;
+        display: grid; place-items: center; font-size: 22px; font-weight: 800; margin-bottom: 12px; }
+    .acct-fields dl { margin: 0; }
+    .acct-fields .row { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0;
+        border-bottom: 1px solid #f1f4f3; font-size: 12.8px; }
+    .acct-fields .row:last-child { border-bottom: none; }
+    .acct-fields dt { color: #9aa8a4; font-weight: 600; }
+    .acct-fields dd { margin: 0; color: #33403d; font-weight: 600; text-align: right; }
+    .acct-roles { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; }
+    .acct-role { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 20px;
+        background: #e8f1fd; color: #1d6fd0; border: 1px solid #c5dcf8; }
+
+    .acct-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .acct-field label { font-size: 11px; font-weight: 800; color: #9aa8a4; text-transform: uppercase; letter-spacing: .6px; }
+    .acct-field input { padding: 9px 11px; font-size: 13px; border: 1px solid #dfe4e3; border-radius: 8px;
+        font-family: inherit; outline: none; }
+    .acct-field input:focus { border-color: #0e9384; box-shadow: 0 0 0 3px rgba(14,147,132,.12); }
+    .acct-btn { display: inline-flex; align-items: center; gap: 7px; background: #0e9384; color: #fff;
+        border: none; border-radius: 8px; padding: 10px 18px; font-size: 13.3px; font-weight: 700;
+        cursor: pointer; font-family: inherit; margin-top: 4px; }
+    .acct-btn:hover { background: #0b7a6d; }
+
+    .acct-flash { display: flex; align-items: center; gap: 8px; border-radius: 9px;
+        padding: 10px 14px; margin-bottom: 16px; font-size: 12.8px; font-weight: 600; }
+    .acct-flash.ok  { background: #eaf7ec; color: #1f7a34; border: 1px solid #c7e9ce; }
+    .acct-flash.err { background: #fdeaea; color: #c02626; border: 1px solid #f8c9c9; }
+</style>
+
+<header class="acct-head">
+    <a class="acct-brand" th:href="@{/blims/modules-select}">
+        <img th:src="@{/img/logo-badak-lng-white.png}" alt="Badak LNG">
+        <span><b>LIMS</b><small>My Account</small></span>
+    </a>
+    <a class="acct-back" th:href="@{/blims/modules-select}">
+        <span class="material-icons">arrow_back</span>Kembali ke Pilih Module</a>
+</header>
+
+<main class="acct-main">
+    <h1 class="acct-title">My Account</h1>
+    <p class="acct-sub">Informasi akun Anda dan pengaturan kata sandi.</p>
+
+    <div class="acct-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="acct-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <div class="acct-grid">
+        <div class="acct-card">
+            <h3><span class="material-icons">badge</span>Informasi Akun</h3>
+            <div class="acct-ava" th:text="${u != null and !#strings.isEmpty(u.fullName)} ? ${#strings.substring(u.fullName,0,1)} : '?'">?</div>
+            <div class="acct-fields">
+                <div class="row"><dt>Nama Lengkap</dt><dd th:text="${u != null and !#strings.isEmpty(u.fullName)} ? ${u.fullName} : '-'">-</dd></div>
+                <div class="row"><dt>Username</dt><dd th:text="${u != null} ? ${u.username} : '-'">-</dd></div>
+                <div class="row"><dt>Email</dt><dd th:text="${u != null and !#strings.isEmpty(u.email)} ? ${u.email} : '-'">-</dd></div>
+                <div class="row"><dt>ID Karyawan</dt><dd th:text="${u != null and !#strings.isEmpty(u.employeeId)} ? ${u.employeeId} : '-'">-</dd></div>
+                <div class="row"><dt>Departemen</dt><dd th:text="${u != null and !#strings.isEmpty(u.department)} ? ${u.department} : '-'">-</dd></div>
+                <div class="row"><dt>Telepon</dt><dd th:text="${u != null and !#strings.isEmpty(u.phone)} ? ${u.phone} : '-'">-</dd></div>
+                <div class="row"><dt>Bergabung Sejak</dt><dd th:text="${u != null and u.createdAt != null} ? ${#temporals.format(u.createdAt,'dd MMM yyyy')} : '-'">-</dd></div>
+                <div class="row" th:if="${u != null and !#lists.isEmpty(u.roles)}">
+                    <dt>Peran</dt>
+                    <dd><span class="acct-roles">
+                        <span class="acct-role" th:each="r : ${u.roles}" th:text="${r.name}">ROLE</span>
+                    </span></dd>
+                </div>
+            </div>
+        </div>
+
+        <div class="acct-card">
+            <h3><span class="material-icons">key</span>Ubah Kata Sandi</h3>
+            <form th:action="@{/blims/account/password}" method="post">
+                <div class="acct-field"><label>Kata Sandi Saat Ini</label>
+                    <input type="password" name="currentPassword" required></div>
+                <div class="acct-field"><label>Kata Sandi Baru</label>
+                    <input type="password" name="newPassword" required minlength="6"></div>
+                <div class="acct-field"><label>Konfirmasi Kata Sandi Baru</label>
+                    <input type="password" name="confirmPassword" required minlength="6"></div>
+                <button class="acct-btn" type="submit">
+                    <span class="material-icons" style="font-size:17px">key</span>Ubah Kata Sandi</button>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

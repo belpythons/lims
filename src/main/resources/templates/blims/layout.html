@@ -162,13 +162,12 @@
                 <span class="material-icons">notifications</span>
                 <span id="ldNotifBadge" class="ld-notif-badge"></span>
             </a>
-            <span class="material-icons" title="History">history</span>
             <a href="#" title="Help"
                onclick="xlDialog('About','LIMS — Laboratory Information Management System\nPT Badak NGL Laboratory\nVersion 2.0.0');return false;">
                 <span class="material-icons">contact_support</span></a>
             <a class="xl-modbtn" th:href="@{/blims/modules-select}" title="Kembali ke pemilihan module">
                 <span class="material-icons">apps</span>Pilih Module</a>
-            <a th:href="@{/blims/access/password}" title="My Account"><span class="material-icons">account_circle</span></a>
+            <a th:href="@{/blims/account}" title="My Account"><span class="material-icons">account_circle</span></a>
             <a th:href="@{/logout}" title="Sign out"><span class="material-icons">logout</span></a>
         </div>
 
@@ -199,20 +198,22 @@
 </div>
 
 <style th:fragment="styles">
+    /* headact-account-30jul */
     /* topbar-gradasi-30jul */
     /* shrink-topbar-30jul-2 */
     /* center-enlarge-30jul */
     .ld-head { display:flex; align-items:center; gap:14px; padding:14px 24px; background:linear-gradient(180deg, #1c483f 0%, #14312c 100%);
         border-bottom:none; position:sticky; top:0; z-index:60; }
     .ld-brand { display:flex; align-items:center; gap:10px; text-decoration:none; flex-shrink:0; }
-    .ld-brand img { width:40px; height:40px; object-fit:contain; }
+    .ld-brand img { width:38px; height:38px; object-fit:contain; }
     .ld-brand span { display:flex; flex-direction:column; line-height:1.15; }
     .ld-brand b { font-size:15.5px; color:#fff; font-weight:800; }
     .ld-brand small { font-size:11px; color:rgba(255,255,255,.72); }
 
     .ld-headact { margin-left:auto; display:flex; align-items:center; gap:12px; }
-    .ld-headact a { display:flex; color:rgba(255,255,255,.82); }
-    .ld-headact a:hover { color:#2dd4bf; }
+    .ld-headact a { display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,.82);
+        padding:7px; border-radius:9px; transition:background .15s, color .15s; }
+    .ld-headact a:hover { color:#2dd4bf; background:rgba(255,255,255,.12); }
     .ld-headact .xl-modbtn { color:#fff; background:rgba(255,255,255,.14); padding:6px 12px; border-radius:8px; gap:6px; }
     .ld-headact .xl-modbtn .material-icons { font-size:17px; }
     .ld-headact .material-icons { font-size:21px; }

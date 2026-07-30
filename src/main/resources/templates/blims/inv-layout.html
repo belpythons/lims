@@ -26,7 +26,7 @@
         <div class="inv-headact">
             <a class="xl-modbtn" th:href="@{/blims/modules-select}" title="Kembali ke pemilihan module">
                 <span class="material-icons">apps</span>Pilih Module</a>
-            <a th:href="@{/blims/access/password}" title="My Account">
+            <a th:href="@{/blims/account}" title="My Account">
                 <span class="material-icons">account_circle</span></a>
             <a th:href="@{/logout}" title="Sign out">
                 <span class="material-icons">logout</span></a>
@@ -49,6 +49,7 @@
 </div>
 
 <style th:fragment="styles">
+    /* headact-account-30jul */
     /* topbar-gradasi-30jul */
     /* shrink-topbar-30jul-2 */
     /* center-enlarge-30jul */
@@ -56,13 +57,14 @@
     .inv-head { display: flex; align-items: center; gap: 14px; padding: 14px 24px; background: linear-gradient(180deg, #1c483f 0%, #14312c 100%);
         border-bottom: none; position: sticky; top: 0; z-index: 60; }
     .inv-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0; }
-    .inv-brand img { width: 40px; height: 40px; object-fit: contain; }
+    .inv-brand img { width: 38px; height: 38px; object-fit: contain; }
     .inv-brand span { display: flex; flex-direction: column; line-height: 1.15; }
     .inv-brand b { font-size: 15.5px; color: #fff; font-weight: 800; }
     .inv-brand small { font-size: 11px; color: rgba(255,255,255,.72); }
     .inv-headact { margin-left: auto; display: flex; align-items: center; gap: 12px; }
-    .inv-headact a { display: flex; color: rgba(255,255,255,.82); text-decoration: none; }
-    .inv-headact a:hover { color: #2dd4bf; }
+    .inv-headact a { display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.82);
+        text-decoration: none; padding: 7px; border-radius: 9px; transition: background .15s, color .15s; }
+    .inv-headact a:hover { color: #2dd4bf; background: rgba(255,255,255,.12); }
     .inv-headact .xl-modbtn { color: #fff; background: rgba(255,255,255,.14); padding: 6px 12px; border-radius: 8px; gap: 6px; }
     .inv-headact .xl-modbtn .material-icons { font-size: 17px; }
     .inv-headact .material-icons { font-size: 21px; }

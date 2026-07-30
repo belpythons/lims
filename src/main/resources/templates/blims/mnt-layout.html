@@ -21,7 +21,7 @@
         <div class="mnt-headact">
             <a class="xl-modbtn" th:href="@{/blims/modules-select}" title="Kembali ke pemilihan module">
                 <span class="material-icons">apps</span>Pilih Module</a>
-            <a th:href="@{/blims/access/password}" title="My Account">
+            <a th:href="@{/blims/account}" title="My Account">
                 <span class="material-icons">account_circle</span></a>
             <a th:href="@{/logout}" title="Sign out">
                 <span class="material-icons">logout</span></a>
@@ -47,6 +47,7 @@
 
 <!-- ================= GAYA MODUL ================= -->
 <style th:fragment="styles">
+    /* headact-account-30jul */
     /* topbar-gradasi-30jul */
     /* shrink-topbar-30jul-2 */
     /* center-enlarge-30jul */
@@ -58,13 +59,14 @@
     .mnt-head { display: flex; align-items: center; gap: 14px; padding: 14px 24px; background: linear-gradient(180deg, #1c483f 0%, #14312c 100%);
         border-bottom: none; position: sticky; top: 0; z-index: 60; }
     .mnt-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0; }
-    .mnt-brand img { width: 40px; height: 40px; object-fit: contain; }
+    .mnt-brand img { width: 38px; height: 38px; object-fit: contain; }
     .mnt-brand span { display: flex; flex-direction: column; line-height: 1.15; }
     .mnt-brand b { font-size: 15.5px; color: #fff; font-weight: 800; }
     .mnt-brand small { font-size: 11px; color: rgba(255,255,255,.72); }
     .mnt-headact { margin-left: auto; display: flex; align-items: center; gap: 12px; }
-    .mnt-headact a { display: flex; color: rgba(255,255,255,.82); text-decoration: none; }
-    .mnt-headact a:hover { color: #2dd4bf; }
+    .mnt-headact a { display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.82);
+        text-decoration: none; padding: 7px; border-radius: 9px; transition: background .15s, color .15s; }
+    .mnt-headact a:hover { color: #2dd4bf; background: rgba(255,255,255,.12); }
     .mnt-headact .xl-modbtn { color: #fff; background: rgba(255,255,255,.14); padding: 6px 12px; border-radius: 8px; gap: 6px; }
     .mnt-headact .xl-modbtn .material-icons { font-size: 17px; }
     .mnt-headact .material-icons { font-size: 21px; }
