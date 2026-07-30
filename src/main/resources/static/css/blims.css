@@ -253,8 +253,8 @@ body.blims {
    discroll supaya tidak jadi latar kosong panjang di sebelah konten kiri
    yang lebih tinggi (form/tabel). Dimatikan lagi di layar kecil di bawah. */
 /* onebar-30jul */
-/* brand-enlarge-31jul: header Lab Data jadi lebih tinggi (74px), rail kanan disesuaikan */
-.xl-quick, .xl-actions, .xl-filter { position: sticky; top: 130px; }
+/* brand-enlarge-31jul + tighten-nav-31jul: header Lab Data 54px->74px->62px, rail kanan disesuaikan */
+.xl-quick, .xl-actions, .xl-filter { position: sticky; top: 118px; }
 .xl-quick h5 {
     color: var(--xl-blue); font-size: 11px; margin: 4px 0 8px; font-weight: 700;
     text-transform: uppercase; letter-spacing: 1.5px;
