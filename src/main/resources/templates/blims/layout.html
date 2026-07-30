@@ -329,6 +329,19 @@
         .ld-drop a:hover { background: rgba(255, 255, 255, .1); color: #fff; }
         .ld-drop .material-icons { color: rgba(255, 255, 255, .5); }
     }
+
+    /* brand-enlarge-31jul: layar sangat sempit -- brand+headact yang diperbesar
+       bisa meluber kalau tidak dikecilkan lagi khusus di sini (additive-only). */
+    @media (max-width: 480px) {
+        .ld-head { padding: 12px 14px; gap: 8px; }
+        .ld-brand { gap: 8px; }
+        .ld-brand img { width: 40px; height: 40px; }
+        .ld-brand b { font-size: 16px; }
+        .ld-brand small { font-size: 11px; }
+        .ld-headact { gap: 4px; }
+        .ld-headact a { padding: 7px; }
+        .ld-headact .material-icons { font-size: 20px; }
+    }
 </style>
 
 <script th:fragment="scripts">

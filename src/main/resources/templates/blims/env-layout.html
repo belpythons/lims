@@ -77,6 +77,19 @@
         .env-nav a.active { border-left-color: #2dd4bf; }
     }
 
+    /* brand-enlarge-31jul: layar sangat sempit -- brand+headact yang diperbesar
+       bisa meluber kalau tidak dikecilkan lagi khusus di sini (additive-only). */
+    @media (max-width: 480px) {
+        .env-head { padding: 12px 14px; gap: 8px; }
+        .env-brand { gap: 8px; }
+        .env-brand img { width: 40px; height: 40px; }
+        .env-brand b { font-size: 16px; }
+        .env-brand small { font-size: 11px; }
+        .env-headact { gap: 4px; }
+        .env-headact a { padding: 7px; }
+        .env-headact .material-icons { font-size: 20px; }
+    }
+
     /* ---------- isi halaman ---------- */
     .env-main { padding: 18px; max-width: 1320px; margin: 0 auto; }
     .env-crumb { display: flex; align-items: center; gap: 6px; font-size: 11.8px; color: #9aa8a4; margin-bottom: 10px; }

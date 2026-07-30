@@ -94,6 +94,19 @@
         .mnt-nav a.active { border-left-color: #2dd4bf; }
     }
 
+    /* brand-enlarge-31jul: layar sangat sempit -- brand+headact yang diperbesar
+       bisa meluber kalau tidak dikecilkan lagi khusus di sini (additive-only). */
+    @media (max-width: 480px) {
+        .mnt-head { padding: 12px 14px; gap: 8px; }
+        .mnt-brand { gap: 8px; }
+        .mnt-brand img { width: 40px; height: 40px; }
+        .mnt-brand b { font-size: 16px; }
+        .mnt-brand small { font-size: 11px; }
+        .mnt-headact { gap: 4px; }
+        .mnt-headact a { padding: 7px; }
+        .mnt-headact .material-icons { font-size: 20px; }
+    }
+
     /* ---------- hero ---------- */
     .mnt-hero { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 12px;
         color: #fff; background: linear-gradient(115deg, #0a3d62 0%, #0d6b62 58%, #0e9384 100%);

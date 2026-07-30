@@ -91,6 +91,18 @@
         .inv-nav a { border-bottom: none; border-left: 3px solid transparent; border-radius: 6px; }
         .inv-nav a.active { border-left-color: #2dd4bf; }
     }
+    /* brand-enlarge-31jul: layar sangat sempit -- brand+headact yang diperbesar
+       bisa meluber kalau tidak dikecilkan lagi khusus di sini (additive-only). */
+    @media (max-width: 480px) {
+        .inv-head { padding: 12px 14px; gap: 8px; }
+        .inv-brand { gap: 8px; }
+        .inv-brand img { width: 40px; height: 40px; }
+        .inv-brand b { font-size: 16px; }
+        .inv-brand small { font-size: 11px; }
+        .inv-headact { gap: 4px; }
+        .inv-headact a { padding: 7px; }
+        .inv-headact .material-icons { font-size: 20px; }
+    }
     /* badge status stok */
     .mnt-b-habis    { background: #fdeaea; color: #c02626; border-color: #f8c9c9; }
     .mnt-b-dibawahminimum { background: #fff2e0; color: #b45309; border-color: #fadcb3; }
