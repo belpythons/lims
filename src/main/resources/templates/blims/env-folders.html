@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Environment Control')}"></head>
+<body class="blims">
+<style th:replace="~{blims/env-layout :: styles}"></style>
+<div th:replace="~{blims/env-layout :: shell(${active})}"></div>
+
+<main class="env-main">
+    <div class="env-crumb">
+        <span class="material-icons">eco</span>
+        <span>Environment Control</span>
+    </div>
+
+    <div class="env-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="env-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <div class="env-card">
+        <h3>Folder Dokumen</h3>
+        <p class="sub" th:text="${totalFolder} + ' folder &middot; ' + ${totalDoc} + ' dokumen tersimpan.'">-</p>
+
+        <div class="env-grid">
+            <a class="env-fcard" th:each="f : ${folders}" th:href="@{'/blims/env/' + ${f.id}}">
+                <span class="ic"><span class="material-icons">folder</span></span>
+                <b th:text="${f.name}">Nama Folder</b>
+                <span class="kt" th:text="${f.desc} == '-' ? '' : ${f.desc}">Keterangan</span>
+                <span class="cnt" th:text="${f.count} + ' dokumen'">0 dokumen</span>
+                <span class="by" th:if="${f.by} != '-'" th:text="'Dibuat oleh ' + ${f.by}">-</span>
+            </a>
+
+            <button type="button" class="env-newf" th:if="${canWrite}" onclick="envToggle('envNewFolder')">
+                <span class="material-icons">create_new_folder</span>
+                <span>Tambah Folder</span>
+            </button>
+        </div>
+
+        <div class="env-empty" th:if="${#lists.isEmpty(folders)}">
+            <span class="material-icons">folder_off</span>
+            <b>Belum ada folder</b>
+            <p>Buat folder pertama untuk mulai menyimpan dokumen &amp; data laboratory
+                (mis. hasil pemantauan lingkungan, laporan, sertifikat).</p>
+        </div>
+
+        <div id="envNewFolder" class="env-card" style="margin:16px 0 0;background:#f7f9fb" hidden
+             th:if="${canWrite}">
+            <h3 style="font-size:13px">Folder Baru</h3>
+            <form th:action="@{/blims/env/folder}" method="post">
+                <div class="env-form">
+                    <label class="full">Nama Folder
+                        <input type="text" name="name" placeholder="mis. Pemantauan Limbah Cair 2026" required maxlength="120"></label>
+                    <label class="full">Keterangan (opsional)
+                        <textarea name="description" placeholder="Isi singkat folder ini"></textarea></label>
+                </div>
+                <div style="display:flex;gap:8px;margin-top:10px">
+                    <button class="env-btn primary" type="submit">
+                        <span class="material-icons">add</span> Buat Folder</button>
+                    <button class="env-btn" type="button" onclick="envToggle('envNewFolder')">Batal</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="env-note">
+            <span class="material-icons">info</span>
+            <span>Setiap folder bisa diisi berkas oleh siapa pun yang berwenang, dan setiap unggahan
+                baru tercatat sebagai revisi baru — berkas versi sebelumnya tidak pernah terhapus.
+                Dokumen yang perlu ditandatangani bisa diunduh, ditandatangani lewat B-Sign, lalu
+                hasilnya diunggah kembali sebagai versi resmi.</span>
+        </div>
+    </div>
+</main>
+<script th:replace="~{blims/env-layout :: scripts}"></script>
+</body>
+</html>

@@ -103,8 +103,8 @@ public class BlimsLandingData {
                 "Stok bahan, reagen, dan consumable: master bahan, batch & kedaluwarsa, transaksi.",
                 true, "/blims/inv", "Available"));
         l.add(mod("Environment Control", "mod-environment.webp",
-                "Pemantauan parameter lingkungan.",
-                false, null, "Coming Soon"));
+                "Penyimpanan dokumen & data laboratory per folder -- unggah berkas, riwayat revisi, dan tanda tangan digital (B-Sign).",
+                true, "/blims/env", "Available"));
         l.add(mod("Manpower & Schedule", "mod-manpower.webp",
                 "Personel, jadwal kerja, dan kompetensi/training.",
                 true, "/blims/mps", "Available"));
