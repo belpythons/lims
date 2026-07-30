@@ -519,12 +519,20 @@ public class BlimsMpsController {
 
         /* indeks personel MPS berdasarkan NIK */
         Map<String, BlimsMasterItem> perNik = new LinkedHashMap<>();
+        /* indeks cadangan: nama -> baris yang NIK-nya KOSONG. Dipakai supaya baris
+           yang kehilangan NIK tidak berubah jadi duplikat saat sinkron. */
+        Map<String, BlimsMasterItem> perNama = new LinkedHashMap<>();
         for (BlimsMasterItem p : people()) {
             String k = nz(p.getCode()).trim().toUpperCase(Locale.ROOT);
-            if (!k.isEmpty()) perNik.put(k, p);
+            if (!k.isEmpty()) {
+                perNik.put(k, p);
+            } else {
+                String n = nz(p.getName()).trim().toUpperCase(Locale.ROOT);
+                if (!n.isEmpty()) perNama.putIfAbsent(n, p);
+            }
         }
 
-        int baru = 0, diperbarui = 0, samaSaja = 0;
+        int baru = 0, diperbarui = 0, samaSaja = 0, dipulihkan = 0;
         for (Map<String, String> h : hrRows) {
             String nik = nz(h.get("nik")).trim();
             if (nik.isEmpty()) continue;
@@ -534,6 +542,19 @@ public class BlimsMpsController {
             String atasan = nz(h.get("atasanNama")).trim();
 
             BlimsMasterItem p = perNik.get(nik.toUpperCase(Locale.ROOT));
+            boolean diangkat = false;
+            if (p == null) {
+                /* belum cocok lewat NIK: coba nama persis di antara baris tanpa NIK,
+                   supaya baris yang NIK-nya terhapus dipulihkan, bukan diduplikasi. */
+                BlimsMasterItem tanpaNik = perNama.get(nama.toUpperCase(Locale.ROOT));
+                if (tanpaNik != null) {
+                    p = tanpaNik;
+                    p.setCode(nik);
+                    perNik.put(nik.toUpperCase(Locale.ROOT), p);
+                    perNama.remove(nama.toUpperCase(Locale.ROOT));
+                    diangkat = true;
+                }
+            }
             if (p == null) {
                 p = BlimsMasterItem.builder().module("MPS_PERSON")
                         .orderNo(people().size() + 1).status("Active").build();
@@ -545,7 +566,8 @@ public class BlimsMpsController {
                 this.svc.save(p);
                 baru++;
             } else {
-                boolean ubah = !nama.equals(nz(p.getName()).trim())
+                boolean ubah = diangkat
+                        || !nama.equals(nz(p.getName()).trim())
                         || !posisi.equals(nz(p.getC1()).trim())
                         || !section.equals(nz(p.getC5()).trim())
                         || !atasan.equals(nz(p.getC6()).trim());
@@ -556,7 +578,7 @@ public class BlimsMpsController {
                     p.setC6(atasan);
                     /* c2 company, c3 crew, c4 work time, dan status SENGAJA tidak disentuh */
                     this.svc.save(p);
-                    diperbarui++;
+                    if (diangkat) dipulihkan++; else diperbarui++;
                 } else {
                     samaSaja++;
                 }
@@ -577,6 +599,11 @@ public class BlimsMpsController {
              .append(" selesai: ").append(baru).append(" personel baru, ")
              .append(diperbarui).append(" diperbarui, ")
              .append(samaSaja).append(" sudah sama.");
+        if (dipulihkan > 0) {
+            pesan.append(" ").append(dipulihkan)
+                 .append(" baris yang NIK-nya kosong dipulihkan dan disambungkan kembali ke HR")
+                 .append(" (bukan dibuat duplikat).");
+        }
         if (diluarHr > 0) {
             pesan.append(" ").append(diluarHr)
                  .append(" personel di MPS tidak ada di HR — dibiarkan, tidak ada yang dihapus.");
