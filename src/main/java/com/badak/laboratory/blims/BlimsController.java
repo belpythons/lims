@@ -130,6 +130,14 @@ public class BlimsController {
         out.put("dalamAlur", Boolean.TRUE);
         out.put("posisi", idx + 1);
         out.put("total", workflow.items.size());
+        // Selalu isi keempat key ini (null kalau tidak berlaku) -- kalau key
+        // sama sekali tidak ada, Spring MapAccessor.canRead() (yang memeriksa
+        // containsKey) menyerah dan jatuh ke ReflectivePropertyAccessor yang
+        // melempar EL1008E untuk "wf.prevUrl"/"wf.nextUrl" di template.
+        out.put("prevUrl", null);
+        out.put("prevNama", null);
+        out.put("nextUrl", null);
+        out.put("nextNama", null);
         if (idx > 0) {
             String[] p = workflow.items.get(idx - 1);
             out.put("prevUrl", p[2]);
