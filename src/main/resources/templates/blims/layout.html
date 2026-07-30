@@ -200,6 +200,7 @@
 
 <style th:fragment="styles">
     /* topbar-gradasi-30jul */
+    /* center-enlarge-30jul */
     .ld-head { display:flex; align-items:center; gap:16px; padding:18px 28px; background:linear-gradient(180deg, #1c483f 0%, #14312c 100%);
         border-bottom:none; position:sticky; top:0; z-index:60; }
     .ld-brand { display:flex; align-items:center; gap:10px; text-decoration:none; flex-shrink:0; }
@@ -220,14 +221,14 @@
 
     /* ---- navigasi horizontal ---- */
     .ld-nav { background:var(--xl-navy,#0a3d62); position:sticky; top:82px; z-index:55; }
-    .ld-cats { display:flex; flex-wrap:wrap; list-style:none; margin:0; padding:0 10px; }
+    .ld-cats { display:flex; flex-wrap:wrap; justify-content:center; list-style:none; margin:0; padding:0 10px; }
     .ld-cat { position:relative; }
     .ld-catbtn {
-        display:flex; align-items:center; gap:4px; background:none; border:none; cursor:pointer;
-        color:rgba(255,255,255,.82); font-size:12.6px; font-weight:600; font-family:inherit;
-        padding:12px 14px; border-bottom:3px solid transparent; transition:color .2s, background .2s;
+        display:flex; align-items:center; gap:7px; background:none; border:none; cursor:pointer;
+        color:rgba(255,255,255,.82); font-size:14px; font-weight:600; font-family:inherit;
+        padding:16px 22px; border-bottom:3px solid transparent; transition:color .2s, background .2s;
     }
-    .ld-catbtn .caret { font-size:16px; transition:transform .25s; }
+    .ld-catbtn .caret { font-size:18px; transition:transform .25s; }
     .ld-cat:hover .ld-catbtn, .ld-catbtn:focus-visible { color:#fff; background:rgba(255,255,255,.07); }
     .ld-cat.open .ld-catbtn { color:#fff; background:rgba(255,255,255,.1); }
     .ld-cat.open .caret { transform:rotate(180deg); }
