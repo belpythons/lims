@@ -404,6 +404,24 @@
         .qms-dropall { color: #fff !important; border-bottom-color: rgba(255, 255, 255, .15); }
         .qms-drop .material-icons { color: rgba(255, 255, 255, .5); }
     }
+
+    /* ================= TAMBAHAN responsif tambahan QMS (30 Juli 2026) =================
+       Hanya @media, aturan desktop tidak diubah. Grid berkolom tetap dan dropdown
+       berlebar tetap dibatalkan di layar kecil supaya halaman tidak meluber. */
+    @media (max-width: 900px) {
+        .qms-kpis { grid-template-columns: repeat(2, 1fr); }
+        .qms-grid, .qms-catcards, .qms-detail { grid-template-columns: 1fr; }
+        .qms-form .g2, .qms-form .g3 { grid-template-columns: 1fr; }
+        .qms-metagrid { grid-template-columns: repeat(2, 1fr); }
+        .qms-belldrop { width: min(330px, calc(100vw - 20px)); }
+        .qms-drop { min-width: 0; width: 100%; }
+        .qms-card, .qms-main { min-width: 0; }
+    }
+    @media (max-width: 560px) {
+        .qms-kpis, .qms-metagrid { grid-template-columns: 1fr; }
+        .qms-main { padding-left: 12px; padding-right: 12px; }
+        .qms-listhead, .qms-listact { flex-wrap: wrap; }
+    }
 </style>
 
 <!-- ================= SCRIPT NAV ================= -->

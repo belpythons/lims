@@ -328,3 +328,45 @@ body.blims {
 .xl-topbar a.xl-modbtn:hover { color: var(--xl-blue, #0e9384); background: rgba(14,147,132,.10); border-color: var(--xl-blue, #0e9384); }
 .xl-modbtn .material-icons { font-size: 17px; padding: 0; }
 @media (max-width: 720px) { .xl-modbtn { font-size: 0; gap: 0; padding: 7px; } }
+
+/* =====================================================================
+   TAMBAHAN responsif layar kecil (30 Juli 2026)
+
+   SEMUANYA di dalam @media, jadi tampilan desktop TIDAK berubah sedikit pun.
+   Yang dibatalkan di sini adalah lebar tetap yang bikin badan halaman meluber
+   ke samping di ponsel/tablet: .xl-filter 186px, .xl-actions 184px,
+   .xl-quick 235px, .xl-field label 150px, dan .xl-modal min-width 420px.
+
+   Catatan: tabel LEBAR memang dibiarkan bisa di-scroll di dalam .xl-tablewrap
+   -- itu perilaku yang disengaja, bukan kerusakan. Yang tidak boleh adalah
+   BADAN halaman yang ikut meluber.
+   ===================================================================== */
+
+/* gambar/ikon tidak boleh lebih lebar dari layar, di lebar berapa pun */
+img, svg, canvas, video { max-width: 100%; }
+
+@media (max-width: 900px) {
+    /* .xl-body aslinya flex HORIZONTAL (panel filter di kiri + tabel di kanan).
+       Di layar kecil dijadikan bertumpuk supaya keduanya dapat lebar penuh. */
+    .xl-body { flex-direction: column; }
+    .xl-body > * { min-width: 0; max-width: 100%; }
+    .xl-filter, .xl-actions, .xl-quick { width: 100%; min-width: 0; }
+    .xl-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 620px) {
+    /* label formulir aslinya kolom tetap 150px di sebelah kiri input;
+       di layar sempit dipindah ke atas input. */
+    .xl-field { flex-wrap: wrap; align-items: flex-start; }
+    .xl-field label { width: 100%; min-width: 0; }
+    .xl-field input, .xl-field select, .xl-field textarea { width: 100%; min-width: 0; }
+    /* daftar centang parameter di halaman Register */
+    .xl-checks label { min-width: 0; }
+    /* modal 420px lebih lebar dari layar 390px */
+    .xl-modal { min-width: 0; width: calc(100vw - 24px); }
+}
+
+@media (max-width: 480px) {
+    .xl-main, .ld-main { padding-left: 10px; padding-right: 10px; }
+    .xl-title { font-size: 15px; }
+}
