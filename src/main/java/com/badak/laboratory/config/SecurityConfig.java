@@ -32,9 +32,26 @@ public class SecurityConfig {
         return p;
     }
 
+    /**
+     * Catatan perubahan keamanan 30 Juli 2026 -- JANGAN dikembalikan tanpa alasan:
+     *
+     *  - "/h2-console/**" DIKELUARKAN dari daftar permitAll dan digabung ke aturan
+     *    ROLE_ADMIN. Sebelumnya konsol database yang berisi data client asli bisa
+     *    dibuka siapa saja di jaringan tanpa login. Konsolnya TIDAK dimatikan,
+     *    hanya perlu login sebagai admin lebih dulu.
+     *
+     *  - frameOptions: disable() -> sameOrigin(). Pratinjau dokumen QMS memakai
+     *    <iframe> ke "/blims/qms/docs/file/..." yang same-origin, dan konsol H2
+     *    juga memakai frame, jadi keduanya tetap jalan; yang ditutup adalah
+     *    kemungkinan situs lain membungkus aplikasi ini (clickjacking).
+     *
+     * csrf().disable() SENGAJA masih dibiarkan di sini. Menyalakannya membuat
+     * setiap POST tanpa token gagal, dan aplikasi ini punya ratusan form; itu
+     * dikerjakan terpisah setelah semua POST diinventarisasi.
+     */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, DaoAuthenticationProvider daoAuthenticationProvider, LdapAuthenticationProvider ldapAuthenticationProvider) throws Exception {
-        http.authenticationProvider(daoAuthenticationProvider).authenticationProvider(ldapAuthenticationProvider).authorizeHttpRequests(auth -> ((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)auth.requestMatchers("/css/**", "/js/**", "/img/**", "/webjars/**")).permitAll().requestMatchers("/", "/login", "/feedback", "/h2-console/**", "/wet-laboratory", "/lng-laboratory", "/gas-laboratory", "/oil-laboratory")).permitAll().requestMatchers("/admin/**")).hasRole("ADMIN").requestMatchers("/lab-data/shift-routine", "/lab-data/shift-routine/**")).hasAnyRole("ADMIN", "MANAGER", "SUPERVISOR", "REVIEWER").requestMatchers("/lhu/review/**")).hasAnyRole("ADMIN", "REVIEWER", "MANAGER").anyRequest()).authenticated()).formLogin(form -> ((FormLoginConfigurer)((FormLoginConfigurer)((FormLoginConfigurer)form.loginPage("/login").loginProcessingUrl("/login")).defaultSuccessUrl(this.loginSuccessUrl, true)).failureUrl("/login?error=true")).permitAll()).logout(logout -> logout.logoutUrl("/logout").logoutSuccessUrl("/login?logout=true").invalidateHttpSession(true).deleteCookies("JSESSIONID").permitAll()).headers(headers -> headers.frameOptions(frame -> frame.disable())).csrf(csrf -> csrf.disable());
+        http.authenticationProvider(daoAuthenticationProvider).authenticationProvider(ldapAuthenticationProvider).authorizeHttpRequests(auth -> ((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)auth.requestMatchers("/css/**", "/js/**", "/img/**", "/webjars/**")).permitAll().requestMatchers("/", "/login", "/feedback", "/wet-laboratory", "/lng-laboratory", "/gas-laboratory", "/oil-laboratory")).permitAll().requestMatchers("/admin/**", "/h2-console/**")).hasRole("ADMIN").requestMatchers("/lab-data/shift-routine", "/lab-data/shift-routine/**")).hasAnyRole("ADMIN", "MANAGER", "SUPERVISOR", "REVIEWER").requestMatchers("/lhu/review/**")).hasAnyRole("ADMIN", "REVIEWER", "MANAGER").anyRequest()).authenticated()).formLogin(form -> ((FormLoginConfigurer)((FormLoginConfigurer)((FormLoginConfigurer)form.loginPage("/login").loginProcessingUrl("/login")).defaultSuccessUrl(this.loginSuccessUrl, true)).failureUrl("/login?error=true")).permitAll()).logout(logout -> logout.logoutUrl("/logout").logoutSuccessUrl("/login?logout=true").invalidateHttpSession(true).deleteCookies("JSESSIONID").permitAll()).headers(headers -> headers.frameOptions(frame -> frame.sameOrigin())).csrf(csrf -> csrf.disable());
         return (SecurityFilterChain)http.build();
     }
 
