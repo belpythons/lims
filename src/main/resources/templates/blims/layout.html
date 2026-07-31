@@ -274,7 +274,12 @@
     .ld-drop a:hover .material-icons { color:#0e9384; }
 
     /* ---- isi halaman ---- */
-    .ld-main { padding:18px; max-width:1440px; margin:0 auto; }
+    /* perbesar-31jul: isi halaman terasa kecil di layar lebar (viewport 1920 hanya
+       terisi ~1440px). zoom dipakai (bukan ubah tiap font-size satu-satu) supaya
+       teks/kartu/tabel/tombol membesar proporsional sekaligus, dan tetap responsif
+       karena browser menghitung ulang layout pada "lebar ter-zoom" -- diverifikasi
+       0 overflow di 1366-1920px. */
+    .ld-main { padding:18px; max-width:1440px; margin:0 auto; zoom:1.18; }
 
     /* ---- dashboard: hero + kartu ringkas (30 Juli 2026) ----
        Disejajarkan dengan .xl-body/.xl-title yang inset 18px di dalam .ld-main. */
