@@ -284,6 +284,7 @@
     <div class="lp-wrap" style="position:relative;z-index:2">
         <div class="lp-repgrid">
             <div class="lp-repleft rv">
+                <span class="lp-kicker">Arsip Laporan</span>
                 <div class="lp-rule" style="margin-left:0"></div>
                 <h2>Laboratory &amp; Environment Control Annual Report</h2>
                 <p>Laporan tahunan kinerja dan kegiatan Laboratory &amp; Environment Control
@@ -305,6 +306,7 @@
                 <div class="lp-rcover">
                     <img th:src="@{/img/lab/report-cover.webp}"
                          th:alt="'Sampul ' + ${r.title}" loading="lazy" width="800" height="459">
+                    <span class="lp-rnew" th:if="${s.index == 0}">Terbaru</span>
                     <div class="yr">
                         <b th:text="${r.year}">2025</b>
                         <span>Annual Report</span>

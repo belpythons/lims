@@ -43,15 +43,22 @@
         .ms-head { text-align: center; color: #fff; margin-bottom: 20px; padding: 0 20px; }
         /* judul besar -- efek "bernafas": sapuan gradient kiri-ke-kanan + glow berdenyut */
         .ms-title {
-            font-size: clamp(26px, 3.6vw, 42px); margin: 0 0 12px; font-weight: 800; letter-spacing: -.6px;
-            background: linear-gradient(92deg, #ffffff 10%, #5ee9d6 30%, #ffffff 50%, #5ee9d6 70%, #ffffff 90%);
-            background-size: 220% auto; -webkit-background-clip: text; background-clip: text; color: transparent;
-            animation: msTitleSweep 7s linear infinite, msTitleBreathe 3.6s ease-in-out infinite;
+            display: inline-block;
+            font-size: clamp(28px, 3.9vw, 46px); margin: 0 0 12px; font-weight: 800; letter-spacing: -.6px;
+            background: linear-gradient(92deg, #ffffff 4%, #a6fff0 22%, #ffffff 46%, #2dd4bf 66%, #ffffff 90%);
+            background-size: 260% auto; -webkit-background-clip: text; background-clip: text; color: transparent;
+            animation: msTitleSweep 5s linear infinite, msTitleBreathe 2.6s ease-in-out infinite;
         }
-        @keyframes msTitleSweep { 0% { background-position: 0% center; } 100% { background-position: -220% center; } }
+        @keyframes msTitleSweep { 0% { background-position: 0% center; } 100% { background-position: -260% center; } }
         @keyframes msTitleBreathe {
-            0%, 100% { filter: drop-shadow(0 0 8px rgba(94, 233, 214, .22)); }
-            50% { filter: drop-shadow(0 0 20px rgba(94, 233, 214, .5)); }
+            0%, 100% {
+                filter: drop-shadow(0 0 10px rgba(94, 233, 214, .4)) drop-shadow(0 0 28px rgba(45, 212, 191, .22));
+                transform: scale(1);
+            }
+            50% {
+                filter: drop-shadow(0 0 22px rgba(94, 233, 214, .85)) drop-shadow(0 0 54px rgba(45, 212, 191, .5));
+                transform: scale(1.018);
+            }
         }
         .ms-head p {
             margin: 0 auto; max-width: 620px; color: rgba(255, 255, 255, .66); font-size: 13.5px; line-height: 1.6;
@@ -85,6 +92,13 @@
             transform: scale(1); opacity: 1; border-color: transparent;
             box-shadow: 0 28px 66px rgba(0, 0, 0, .58), 0 0 46px -8px rgba(45, 212, 191, .5),
                         inset 0 1px 0 rgba(255, 255, 255, .10);
+        }
+        /* tilt ikut cursor -- pola sama persis seperti kartu News (.lp-ncard.hot) di landing
+           page -- hanya diterapkan pada kartu aktif/besar (.on), kartu kecil di sisi carousel
+           tetap diam supaya tidak terlihat aneh di skala .82 */
+        .ms-card.on.hot {
+            transform: perspective(1000px) rotateX(var(--mtx, 0deg)) rotateY(var(--mty, 0deg)) scale(1.015);
+            transition: transform .12s ease-out, box-shadow .5s, border-color .5s;
         }
         /* cincin border gradien (hanya kartu aktif) */
         .ms-card.on::after {

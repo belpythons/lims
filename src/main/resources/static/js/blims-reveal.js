@@ -1,12 +1,27 @@
-/* BLIMS REVEAL — animasi masuk & keluar viewport untuk section/card di
-   semua modul (QMS, MPS, Environment, Maintenance, Inventory, Lab Data).
-   Menandai otomatis lewat pola nama class "<prefix>-card/-kpi/-panel/-stat/
-   -widget/-box/-tile" yang dipakai konsisten di seluruh template, jadi tidak
-   perlu menandai satu-satu di tiap halaman. Elemen di dalam tabel/form/nav
-   sengaja dikecualikan supaya tidak mengganggu Result Entry/Validation/
-   Approval atau navigasi. */
+/* BLIMS REVEAL — animasi masuk & keluar viewport + interaksi hover (sorotan
+   cursor + tilt/lift) untuk section/card di semua modul (QMS, MPS,
+   Environment, Maintenance, Inventory, Lab Data). Menandai otomatis lewat
+   pola nama class "<prefix>-card/-kpi/-panel/-stat/-widget/-box/-tile" yang
+   dipakai konsisten di seluruh template, jadi tidak perlu menandai satu-satu
+   di tiap halaman. Elemen di dalam tabel/form/nav sengaja dikecualikan
+   supaya tidak mengganggu Result Entry/Validation/Approval atau navigasi.
+
+   Dua tingkat efek, dipilih otomatis per elemen:
+   - .blv       : opacity-only (semua elemen tertandai). Elemen yang MEMBUNGKUS
+                  <table> (mis. .xl-panel/.xl-box di Result Entry) tetap di
+                  tingkat ini saja -- transform/filter/will-change:transform
+                  pada wrapper akan membentuk containing block baru dan
+                  merusak thead position:sticky di .xl-table.
+   - .blv-fx    : + gerak masuk/keluar (translateY+scale), hanya utk elemen
+                  TANPA <table> bersarang.
+   - .blv-lift  : + tilt & naik saat hover (transform), subset dari blv-fx.
+   - .blv-glow  : + sorotan mengikuti cursor (::before), hanya jika elemen
+                  SUDAH punya positioning context (position != static) --
+                  supaya tidak menambah position:relative baru yang bisa
+                  mengubah konteks penempatan elemen absolute di dalamnya. */
 (function () {
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var noHover = window.matchMedia && window.matchMedia('(hover: none)').matches;
     var SUFFIXES = ['card', 'kpi', 'panel', 'stat', 'widget', 'tile', 'box'];
 
     function hasSuffixClass(el) {
@@ -29,7 +44,7 @@
         var candidates = pool.filter(function (el) {
             if (el.closest('table, thead, tbody, tr, td, th, form')) return false;
             if (el.closest('nav, header')) return false;
-            if (el.matches('input, select, textarea, button, a, svg, path, span, i, label')) return false;
+            if (el.matches('input, select, textarea, svg, path, span, i, label')) return false;
             return true;
         });
 
@@ -39,7 +54,37 @@
         });
         if (!els.length) return;
 
-        els.forEach(function (el) { el.classList.add('blv'); });
+        els.forEach(function (el) {
+            el.classList.add('blv');
+            var hasTable = !!el.querySelector('table');
+            if (!hasTable) {
+                el.classList.add('blv-fx');
+                if (!noHover && !reduce) el.classList.add('blv-lift');
+            }
+            if (!noHover && !reduce && getComputedStyle(el).position !== 'static') {
+                el.classList.add('blv-glow');
+            }
+        });
+
+        /* hover: sorotan cursor + tilt, pola sama seperti kartu berita di landing page */
+        if (!noHover && !reduce) {
+            els.forEach(function (el) {
+                if (!el.classList.contains('blv-lift') && !el.classList.contains('blv-glow')) return;
+                el.addEventListener('mousemove', function (e) {
+                    var r = el.getBoundingClientRect();
+                    var px = (e.clientX - r.left) / r.width;
+                    var py = (e.clientY - r.top) / r.height;
+                    el.style.setProperty('--bmx', (px * 100) + '%');
+                    el.style.setProperty('--bmy', (py * 100) + '%');
+                    if (el.classList.contains('blv-lift')) {
+                        el.style.setProperty('--btx', ((.5 - py) * 5) + 'deg');
+                        el.style.setProperty('--bty', ((px - .5) * 5) + 'deg');
+                    }
+                    el.classList.add('blv-hot');
+                });
+                el.addEventListener('mouseleave', function () { el.classList.remove('blv-hot'); });
+            });
+        }
 
         if (reduce || !('IntersectionObserver' in window)) {
             els.forEach(function (el) { el.classList.add('in'); });
@@ -54,13 +99,23 @@
             if (idx > 0 && idx < 6) el.classList.add('bd' + (idx + 1));
         });
 
+        function mark(el) {
+            var r = el.getBoundingClientRect();
+            var above = r.top + r.height / 2 < window.innerHeight / 2;
+            el.classList.toggle('above', above);
+        }
+
         var io = new IntersectionObserver(function (entries) {
             entries.forEach(function (en) {
-                if (en.isIntersecting) en.target.classList.add('in');
-                else en.target.classList.remove('in');
+                if (en.isIntersecting) {
+                    en.target.classList.add('in');
+                } else {
+                    mark(en.target);
+                    en.target.classList.remove('in');
+                }
             });
         }, { threshold: 0, rootMargin: '0px 0px -10% 0px' });
 
-        els.forEach(function (el) { io.observe(el); });
+        els.forEach(function (el) { mark(el); io.observe(el); });
     });
 })();

@@ -173,8 +173,14 @@
         cards.forEach(function (c) {
             c.addEventListener('mousemove', function (e) {
                 var r = c.getBoundingClientRect();
-                c.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
-                c.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+                var px = (e.clientX - r.left) / r.width;
+                var py = (e.clientY - r.top) / r.height;
+                c.style.setProperty('--mx', (px * 100) + '%');
+                c.style.setProperty('--my', (py * 100) + '%');
+                /* tilt sama seperti kartu News (--tx/--ty) -- hanya berdampak visual pada
+                   kartu yang sedang aktif/besar (.on), lihat aturan .ms-card.on.hot di CSS */
+                c.style.setProperty('--mtx', ((0.5 - py) * 6).toFixed(2) + 'deg');
+                c.style.setProperty('--mty', ((px - 0.5) * 6).toFixed(2) + 'deg');
                 c.classList.add('hot');
             });
             c.addEventListener('mouseleave', function () { c.classList.remove('hot'); });
