@@ -245,7 +245,7 @@
                th:attr="data-idx=${s.index}, data-available=${m.available}, data-name=${m.name}"
                role="group" th:aria-label="${m.name} + ' — ' + ${m.badge}">
                 <div class="ms-img">
-                    <img th:src="@{'/img/lab/' + ${m.image}}" th:alt="${m.name}" width="700" height="437"
+                    <img th:src="@{${m.image}}" th:alt="${m.name}" width="700" height="437"
                          draggable="false">
                 </div>
                 <div class="ms-scrim"></div>

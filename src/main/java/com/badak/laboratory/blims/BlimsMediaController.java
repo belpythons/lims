@@ -9,8 +9,11 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -38,6 +41,39 @@ public class BlimsMediaController {
     private static final String DIR = System.getProperty("user.home") + "/labcore/uploads/blims/media/";
     private static final long MAX_BYTES = 25L * 1024 * 1024;
 
+    static final String M_SLOT = "MEDIA_SLOT";
+
+    /** Direktori foto/media yang bisa diganti admin -- permintaan client 31 Jul 2026:
+        "semua foto foto atau media, kek di card module, yang di login page, itu
+        semuanya bisa diganti/diedit di Media Center". Key -> {label, nama file default
+        di static/img/lab/, grup tampilan}. Logo perusahaan SENGAJA tidak dimasukkan --
+        itu identitas merek, bukan "media" konten seperti yang dimaksud, dan dipakai di
+        puluhan tempat lain di luar login/module-selection. */
+    private static final LinkedHashMap<String, String[]> SLOTS = new LinkedHashMap<>();
+    static {
+        SLOTS.put("mod-laboratory-data", new String[]{"Card Module: Laboratory Data", "mod-laboratory-data.webp", "Card Module Selection"});
+        SLOTS.put("mod-maintenance", new String[]{"Card Module: Maintenance & Calibration", "mod-maintenance.webp", "Card Module Selection"});
+        SLOTS.put("mod-inventory", new String[]{"Card Module: Laboratory Inventory", "mod-inventory.webp", "Card Module Selection"});
+        SLOTS.put("mod-environment", new String[]{"Card Module: Environment Control", "mod-environment.webp", "Card Module Selection"});
+        SLOTS.put("mod-manpower", new String[]{"Card Module: Manpower & Schedule", "mod-manpower.webp", "Card Module Selection"});
+        SLOTS.put("mod-qms", new String[]{"Card Module: Quality Management System", "mod-qms.webp", "Card Module Selection"});
+        SLOTS.put("mod-library", new String[]{"Card Module: Library", "mod-library.webp", "Card Module Selection"});
+
+        SLOTS.put("hero-1", new String[]{"Hero Slide 1 (Fasilitas)", "hero-1-facility.webp", "Halaman Login"});
+        SLOTS.put("hero-2", new String[]{"Hero Slide 2 (Pengujian)", "hero-2-testing.webp", "Halaman Login"});
+        SLOTS.put("hero-3", new String[]{"Hero Slide 3 (Kendali Mutu)", "hero-3-quality.webp", "Halaman Login"});
+        SLOTS.put("about-lab", new String[]{"Foto Tentang Kami", "about-lab.webp", "Halaman Login"});
+        SLOTS.put("vm-vision", new String[]{"Latar Visi", "vm-vision.webp", "Halaman Login"});
+        SLOTS.put("vm-mission", new String[]{"Latar Misi", "vm-mission.webp", "Halaman Login"});
+        SLOTS.put("report-bg", new String[]{"Latar Section Annual Report", "report-bg-badak.webp", "Halaman Login"});
+        SLOTS.put("report-cover", new String[]{"Sampul Annual Report (dipakai semua tahun)", "report-cover.webp", "Halaman Login"});
+
+        SLOTS.put("lab-wet", new String[]{"Fasilitas: Wet Laboratory", "lab-wet.webp", "Fasilitas Laboratorium"});
+        SLOTS.put("lab-lng", new String[]{"Fasilitas: LNG Laboratory", "lab-lng.webp", "Fasilitas Laboratorium"});
+        SLOTS.put("lab-gas", new String[]{"Fasilitas: Gas Laboratory", "lab-gas.webp", "Fasilitas Laboratorium"});
+        SLOTS.put("lab-oil", new String[]{"Fasilitas: Oil Laboratory", "lab-oil.webp", "Fasilitas Laboratorium"});
+    }
+
     private final BlimsService svc;
     private final NewsItemRepository newsRepo;
 
@@ -60,7 +96,106 @@ public class BlimsMediaController {
         reports.sort((a, b) -> nz(b.getCode()).compareTo(nz(a.getCode())));
         model.addAttribute("news", news);
         model.addAttribute("reports", reports);
+        model.addAttribute("slotGroups", slotGroupsForView());
         return "blims/media-center";
+    }
+
+    /* ================= Foto & Media Situs (card module + halaman login) ================= */
+
+    private BlimsMasterItem findSlot(String key) {
+        for (BlimsMasterItem it : this.svc.masters(M_SLOT)) if (key.equals(it.getCode())) return it;
+        return null;
+    }
+
+    private Map<String, List<Map<String, Object>>> slotGroupsForView() {
+        Map<String, List<Map<String, Object>>> groups = new LinkedHashMap<>();
+        for (Map.Entry<String, String[]> e : SLOTS.entrySet()) {
+            String key = e.getKey();
+            BlimsMasterItem slot = findSlot(key);
+            boolean custom = slot != null && slot.getC1() != null && !slot.getC1().isEmpty();
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("key", key);
+            m.put("label", e.getValue()[0]);
+            m.put("custom", custom);
+            m.put("url", "/blims/media-slot/" + key);
+            groups.computeIfAbsent(e.getValue()[2], g -> new ArrayList<>()).add(m);
+        }
+        return groups;
+    }
+
+    @PostMapping({"/blims/media/slot/{key}"})
+    public String slotUpload(@PathVariable String key, @RequestParam("file") MultipartFile file,
+                              Authentication auth, RedirectAttributes ra) {
+        if (!isAdmin(auth)) return "redirect:/blims/modules-select";
+        String[] def = SLOTS.get(key);
+        if (def == null) return "redirect:/blims/media";
+        if (file == null || file.isEmpty()) {
+            ra.addFlashAttribute("err", "Gambar wajib dipilih.");
+            return "redirect:/blims/media";
+        }
+        String err = validateImage(file);
+        if (err != null) { ra.addFlashAttribute("err", err); return "redirect:/blims/media"; }
+        BlimsMasterItem slot = findSlot(key);
+        try {
+            String old = slot != null ? slot.getC1() : null;
+            String stored = store(file, "slots");
+            if (slot == null) {
+                slot = BlimsMasterItem.builder().module(M_SLOT).code(key).name(def[0]).status("Active").build();
+            }
+            slot.setC1(stored);
+            this.svc.save(slot);
+            if (old != null && !old.isEmpty()) {
+                try { Files.deleteIfExists(Paths.get(DIR + "slots/" + old)); } catch (IOException ignored) { }
+            }
+        } catch (IOException e) {
+            ra.addFlashAttribute("err", "Gagal menyimpan gambar: " + e.getMessage());
+            return "redirect:/blims/media";
+        }
+        ra.addFlashAttribute("msg", "Foto '" + def[0] + "' diganti.");
+        return "redirect:/blims/media";
+    }
+
+    @PostMapping({"/blims/media/slot/{key}/reset"})
+    public String slotReset(@PathVariable String key, Authentication auth, RedirectAttributes ra) {
+        if (!isAdmin(auth)) return "redirect:/blims/modules-select";
+        BlimsMasterItem slot = findSlot(key);
+        if (slot != null && slot.getC1() != null && !slot.getC1().isEmpty()) {
+            try { Files.deleteIfExists(Paths.get(DIR + "slots/" + slot.getC1())); } catch (IOException ignored) { }
+            slot.setC1(null);
+            this.svc.save(slot);
+        }
+        ra.addFlashAttribute("msg", "Dikembalikan ke foto default.");
+        return "redirect:/blims/media";
+    }
+
+    /** foto module/login -- PUBLIK tanpa login (dipakai landing.html sebelum login &
+        modules-select.html). Selalu mengembalikan sesuatu: versi unggahan admin kalau
+        ada, kalau tidak jatuh ke berkas default bawaan aplikasi (classpath). */
+    @GetMapping({"/blims/media-slot/{key}"})
+    public ResponseEntity<?> mediaSlot(@PathVariable String key) {
+        String[] def = SLOTS.get(key);
+        if (def == null) return ResponseEntity.notFound().build();
+        BlimsMasterItem slot = findSlot(key);
+        if (slot != null && slot.getC1() != null && !slot.getC1().isEmpty()) {
+            Path p = Paths.get(DIR + "slots/" + slot.getC1()).normalize();
+            if (Files.exists(p)) {
+                return ResponseEntity.ok().contentType(imageTypeFor(p.getFileName().toString()))
+                        .header(HttpHeaders.CACHE_CONTROL, "public, max-age=3600")
+                        .body(new FileSystemResource(p.toFile()));
+            }
+        }
+        ClassPathResource res = new ClassPathResource("static/img/lab/" + def[1]);
+        if (!res.exists()) return ResponseEntity.notFound().build();
+        return ResponseEntity.ok().contentType(imageTypeFor(def[1]))
+                .header(HttpHeaders.CACHE_CONTROL, "public, max-age=86400")
+                .body(res);
+    }
+
+    private static MediaType imageTypeFor(String filename) {
+        String low = filename.toLowerCase(Locale.ROOT);
+        return low.endsWith(".png") ? MediaType.IMAGE_PNG
+                : low.endsWith(".webp") ? MediaType.parseMediaType("image/webp")
+                : MediaType.IMAGE_JPEG;
     }
 
     /* ================= News: tambah/ubah (satu form, id kosong = baru) ================= */

@@ -32,20 +32,24 @@ public class BlimsLandingData {
         return x;
     }
 
-    /* ---------------- Area laboratorium ---------------- */
+    /* ---------------- Area laboratorium ----------------
+     * "image" sejak 31 Jul 2026 berupa URL /blims/media-slot/{key} (bukan lagi nama
+     * file statis langsung) -- supaya bisa diganti admin lewat Media Center. Endpoint
+     * itu (BlimsMediaController) yang menjatuhkan ke berkas default kalau belum pernah
+     * diganti, jadi di sini cukup tulis URL-nya saja. */
     public List<Map<String, Object>> labAreas() {
         List<Map<String, Object>> l = new ArrayList<Map<String, Object>>();
         l.add(m("slug", "wet-laboratory", "name", "Wet Laboratory", "url", "/wet-laboratory",
-                "image", "lab-wet.webp",
+                "image", "/blims/media-slot/lab-wet",
                 "tagline", "Analisis kimia basah dan preparasi contoh uji."));
         l.add(m("slug", "lng-laboratory", "name", "LNG Laboratory", "url", "/lng-laboratory",
-                "image", "lab-lng.webp",
+                "image", "/blims/media-slot/lab-lng",
                 "tagline", "Pengujian terkait produk LNG dan proses pencairan gas."));
         l.add(m("slug", "gas-laboratory", "name", "Gas Laboratory", "url", "/gas-laboratory",
-                "image", "lab-gas.webp",
+                "image", "/blims/media-slot/lab-gas",
                 "tagline", "Analisis komposisi gas dan pengujian terkait."));
         l.add(m("slug", "oil-laboratory", "name", "Oil Laboratory", "url", "/oil-laboratory",
-                "image", "lab-oil.webp",
+                "image", "/blims/media-slot/lab-oil",
                 "tagline", "Pengujian minyak, pelumas, dan produk terkait."));
         return l;
     }
@@ -97,34 +101,36 @@ public class BlimsLandingData {
     /* ---------------- Modul (module selection) ----------------
      * available HANYA true bila route-nya benar-benar ada & bisa diakses pada instance ini.
      * Instance 8103 dikunci BLIMS-only, sehingga modul lain ditandai TBC.
+     * "image" sejak 31 Jul 2026 berupa URL /blims/media-slot/{key} (lihat catatan sama
+     * di labAreas()) -- foto kartu module bisa diganti admin lewat Media Center.
      */
-    private static Map<String, Object> mod(String name, String image, String desc, boolean available,
+    private static Map<String, Object> mod(String name, String slotKey, String desc, boolean available,
                                            String url, String badge) {
-        return m("name", name, "image", image, "description", desc,
+        return m("name", name, "image", "/blims/media-slot/" + slotKey, "description", desc,
                 "available", available, "url", url, "badge", badge);
     }
 
     public List<Map<String, Object>> modules() {
         List<Map<String, Object>> l = new ArrayList<Map<String, Object>>();
-        l.add(mod("Laboratory Data", "mod-laboratory-data.webp",
+        l.add(mod("Laboratory Data", "mod-laboratory-data",
                 "Registrasi contoh uji, hasil analisa, validasi, approval, dan pelaporan (LIMS).",
                 true, "/blims", "Available"));
-        l.add(mod("Maintenance & Calibration", "mod-maintenance.webp",
+        l.add(mod("Maintenance & Calibration", "mod-maintenance",
                 "Jadwal kalibrasi & preventive maintenance, hasil kalibrasi, dan data kerusakan alat.",
                 true, "/blims/mnt", "Available"));
-        l.add(mod("Laboratory Inventory", "mod-inventory.webp",
+        l.add(mod("Laboratory Inventory", "mod-inventory",
                 "Stok bahan, reagen, dan consumable: master bahan, batch & kedaluwarsa, transaksi.",
                 true, "/blims/inv", "Available"));
-        l.add(mod("Environment Control", "mod-environment.webp",
+        l.add(mod("Environment Control", "mod-environment",
                 "Penyimpanan dokumen & data laboratory per folder -- unggah berkas, riwayat revisi, dan tanda tangan digital (B-Sign).",
                 true, "/blims/env", "Available"));
-        l.add(mod("Manpower & Schedule", "mod-manpower.webp",
+        l.add(mod("Manpower & Schedule", "mod-manpower",
                 "Personel, jadwal kerja, dan kompetensi/training.",
                 true, "/blims/mps", "Available"));
-        l.add(mod("Quality Management System", "mod-qms.webp",
+        l.add(mod("Quality Management System", "mod-qms",
                 "Dokumen mutu, prosedur, dan pengendalian kualitas.",
                 true, "/blims/qms", "Available"));
-        l.add(mod("Library", "mod-library.webp",
+        l.add(mod("Library", "mod-library",
                 "Koleksi buku, soft file digital yang bisa dicari, dan peminjaman buku laboratorium.",
                 true, "/blims/library", "Available"));
         return l;

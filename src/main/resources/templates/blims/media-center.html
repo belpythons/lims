@@ -92,7 +92,7 @@
 
 <main class="mc-main">
     <h1 class="mc-title">Media Center</h1>
-    <p class="mc-sub">Kelola News &amp; Annual Report yang tampil di halaman login publik — khusus admin.</p>
+    <p class="mc-sub">Kelola News, Annual Report, dan foto/media yang tampil di halaman login &amp; kartu module — khusus admin.</p>
 
     <div class="mc-flash ok" th:if="${msg}" role="status">
         <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
@@ -103,7 +103,7 @@
     <div class="mc-card">
         <div class="mc-cardhead">
             <div class="txt">
-                <h2><span class="material-icons">campaign</span>News &amp; Pengumuman</h2>
+                <h2><span class="material-icons">forum</span>News &amp; Pengumuman</h2>
                 <p class="sub">Tampil di section "News &amp; Pengumuman" halaman login. Maksimal 4 yang terbaru (aktif) yang ditampilkan di sana.</p>
             </div>
             <button type="button" class="mc-btn primary" onclick="mcNewNews()">
@@ -140,7 +140,7 @@
             <div class="mc-row" th:each="n : ${news}"
                  th:attr="data-title=${n.title},data-summary=${n.summary},data-body=${n.body},data-category=${n.category},data-sort=${n.sortOrder}">
                 <img class="mc-thumb" th:if="${n.imageUrl}" th:src="${n.imageUrl}" alt="">
-                <span class="mc-thumb ph" th:unless="${n.imageUrl}"><span class="material-icons">image</span></span>
+                <span class="mc-thumb ph" th:unless="${n.imageUrl}"><span class="material-icons">grid_view</span></span>
                 <div class="mc-rowtxt">
                     <b th:text="${n.title}">Judul</b>
                     <small>
@@ -218,6 +218,39 @@
             </div>
         </div>
         <div class="mc-empty" th:if="${#lists.isEmpty(reports)}">Belum ada Annual Report.</div>
+    </div>
+
+    <!-- ================= FOTO & MEDIA SITUS ================= -->
+    <div class="mc-card" th:each="grp : ${slotGroups}">
+        <div class="mc-cardhead">
+            <div class="txt">
+                <h2><span class="material-icons">grid_view</span><span th:text="${grp.key}">Grup</span></h2>
+                <p class="sub" th:if="${grp.key == 'Card Module Selection'}">Foto pada kartu module di halaman Pilih Module (setelah login).</p>
+                <p class="sub" th:if="${grp.key == 'Halaman Login'}">Foto/latar pada halaman login publik (sebelum masuk).</p>
+                <p class="sub" th:if="${grp.key == 'Fasilitas Laboratorium'}">Foto section "Fasilitas Laboratorium" di halaman login.</p>
+            </div>
+        </div>
+        <div class="mc-list">
+            <div class="mc-row" th:each="s : ${grp.value}">
+                <img class="mc-thumb" th:src="${s.url}" alt="">
+                <div class="mc-rowtxt">
+                    <b th:text="${s.label}">Label</b>
+                </div>
+                <span class="mc-badge" th:classappend="${s.custom} ? 'ok' : 'mute'"
+                      th:text="${s.custom} ? 'Kustom' : 'Default'">Default</span>
+                <div class="mc-rowact">
+                    <form class="mc-uploadmini" th:action="@{'/blims/media/slot/' + ${s.key}}"
+                          method="post" enctype="multipart/form-data">
+                        <input type="file" name="file" accept=".jpg,.jpeg,.png,.webp" required>
+                        <button class="mc-mini" type="submit">Ganti Foto</button>
+                    </form>
+                    <form th:if="${s.custom}" th:action="@{'/blims/media/slot/' + ${s.key} + '/reset'}" method="post"
+                          onsubmit="return confirm('Kembalikan foto ini ke default bawaan aplikasi?')">
+                        <button class="mc-mini danger" type="submit">Kembalikan Default</button>
+                    </form>
+                </div>
+            </div>
+        </div>
     </div>
 </main>
 
