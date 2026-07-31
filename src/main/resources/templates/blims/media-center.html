@@ -143,7 +143,11 @@
                 <span class="mc-thumb ph" th:unless="${n.imageUrl}"><span class="material-icons">image</span></span>
                 <div class="mc-rowtxt">
                     <b th:text="${n.title}">Judul</b>
-                    <small th:text="(${n.category} ?: 'Tanpa kategori') + ' &middot; ' + (${n.publishedAt} != null ? #temporals.format(n.publishedAt,'dd MMM yyyy') : '-')">-</small>
+                    <small>
+                        <span th:text="${n.category != null} ? ${n.category} : 'Tanpa kategori'">-</span>
+                        &middot;
+                        <span th:text="${n.publishedAt != null} ? ${#temporals.format(n.publishedAt,'dd MMM yyyy')} : '-'">-</span>
+                    </small>
                 </div>
                 <span class="mc-badge" th:classappend="${n.active} ? 'ok' : 'mute'"
                       th:text="${n.active} ? 'Tampil' : 'Disembunyikan'">Tampil</span>
