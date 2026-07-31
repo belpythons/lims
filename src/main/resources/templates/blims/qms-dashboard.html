@@ -23,7 +23,11 @@
     @media (max-width: 720px) { .qms-heroright { margin-left: 0; text-align: left; } }
 
     /* kartu KPI dashboard dapat ikon + latar warna, tanpa mengubah .qms-kpi dasar */
-    .qd-kpi { flex-direction: row !important; align-items: center; gap: 12px; padding: 13px 15px !important; }
+    /* kpi-clickable-31jul: KPI sekarang <a> supaya klik langsung ke halaman terkait */
+    .qd-kpi { flex-direction: row !important; align-items: center; gap: 12px; padding: 13px 15px !important;
+        text-decoration: none; color: inherit; cursor: pointer;
+        transition: box-shadow .18s, transform .18s, border-color .18s; }
+    .qd-kpi:hover { box-shadow: 0 8px 20px rgba(9,32,28,.1); transform: translateY(-2px); border-color: var(--qk, #0e9384); }
     .qd-kpi::before { display: none; }
     .qms-kpis .qd-kpi .qd-kpi-ic { width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0;
         display: grid; place-items: center; background: var(--qk-bg, #eef6f5); }
@@ -54,38 +58,38 @@
     </div>
 
     <div class="qms-kpis">
-        <div class="qms-kpi qd-kpi" style="--qk:#0a3d62;--qk-bg:#e7edf3">
+        <a class="qms-kpi qd-kpi" th:href="@{/blims/qms/p/induk-dokumen}" style="--qk:#0a3d62;--qk-bg:#e7edf3">
             <span class="qd-kpi-ic"><span class="material-icons">description</span></span>
             <span class="qd-kpi-txt"><b th:text="${kpi.docActive}">0</b><span>Dokumen Aktif</span></span>
-        </div>
-        <div class="qms-kpi qd-kpi" style="--qk:#d97706;--qk-bg:#fdf1e0">
+        </a>
+        <a class="qms-kpi qd-kpi" th:href="@{/blims/qms/p/induk-dokumen}" style="--qk:#d97706;--qk-bg:#fdf1e0">
             <span class="qd-kpi-ic"><span class="material-icons">event_busy</span></span>
             <span class="qd-kpi-txt"><b th:text="${kpi.docExpiring}">0</b><span>Perlu Revisi / Kedaluwarsa</span></span>
-        </div>
-        <div class="qms-kpi qd-kpi" style="--qk:#2563eb;--qk-bg:#e8f0fe">
+        </a>
+        <a class="qms-kpi qd-kpi" th:href="@{/blims/qms/p/internal-audit}" style="--qk:#2563eb;--qk-bg:#e8f0fe">
             <span class="qd-kpi-ic"><span class="material-icons">fact_check</span></span>
             <span class="qd-kpi-txt"><b th:text="${kpi.auditUpcoming}">0</b><span>Audit Akan Datang</span></span>
-        </div>
-        <div class="qms-kpi qd-kpi" style="--qk:#c02626;--qk-bg:#fdeaea">
+        </a>
+        <a class="qms-kpi qd-kpi" th:href="@{/blims/qms/p/internal-audit}" style="--qk:#c02626;--qk-bg:#fdeaea">
             <span class="qd-kpi-ic"><span class="material-icons">report_problem</span></span>
             <span class="qd-kpi-txt"><b th:text="${kpi.findingOpen}">0</b><span>Temuan Audit Terbuka</span></span>
-        </div>
-        <div class="qms-kpi qd-kpi" style="--qk:#7c3aed;--qk-bg:#f1ebfc">
+        </a>
+        <a class="qms-kpi qd-kpi" th:href="@{/blims/qms/p/capa}" style="--qk:#7c3aed;--qk-bg:#f1ebfc">
             <span class="qd-kpi-ic"><span class="material-icons">build_circle</span></span>
             <span class="qd-kpi-txt"><b th:text="${kpi.capaOpen}">0</b><span>CAPA Belum Selesai</span></span>
-        </div>
-        <div class="qms-kpi qd-kpi" style="--qk:#0e9384;--qk-bg:#e7f6f4">
+        </a>
+        <a class="qms-kpi qd-kpi" th:href="@{/blims/qms/p/customer-feedback}" style="--qk:#0e9384;--qk-bg:#e7f6f4">
             <span class="qd-kpi-ic"><span class="material-icons">forum</span></span>
             <span class="qd-kpi-txt"><b th:text="${kpi.feedback}">0</b><span>Customer Feedback</span></span>
-        </div>
-        <div class="qms-kpi qd-kpi" style="--qk:#8a6d09;--qk-bg:#f7f1de">
+        </a>
+        <a class="qms-kpi qd-kpi" th:href="@{/blims/qms/p/vendor-evaluation}" style="--qk:#8a6d09;--qk-bg:#f7f1de">
             <span class="qd-kpi-ic"><span class="material-icons">local_shipping</span></span>
             <span class="qd-kpi-txt"><b th:text="${kpi.vendorDue}">0</b><span>Vendor Perlu Evaluasi</span></span>
-        </div>
-        <div class="qms-kpi qd-kpi" style="--qk:#16a34a;--qk-bg:#e8f7ee">
+        </a>
+        <a class="qms-kpi qd-kpi" th:href="@{/blims/qms/p/uji-profisiensi}" style="--qk:#16a34a;--qk-bg:#e8f7ee">
             <span class="qd-kpi-ic"><span class="material-icons">science</span></span>
             <span class="qd-kpi-txt"><b th:text="${kpi.ptUpcoming}">0</b><span>Uji Profisiensi</span></span>
-        </div>
+        </a>
     </div>
 
     <div class="qms-grid">
