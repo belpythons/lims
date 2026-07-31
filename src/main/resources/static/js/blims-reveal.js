@@ -1,27 +1,30 @@
-/* BLIMS REVEAL — animasi masuk & keluar viewport + interaksi hover (sorotan
-   cursor + tilt/lift) untuk section/card di semua modul (QMS, MPS,
-   Environment, Maintenance, Inventory, Lab Data). Menandai otomatis lewat
-   pola nama class "<prefix>-card/-kpi/-panel/-stat/-widget/-box/-tile" yang
-   dipakai konsisten di seluruh template, jadi tidak perlu menandai satu-satu
-   di tiap halaman. Elemen di dalam tabel/form/nav sengaja dikecualikan
-   supaya tidak mengganggu Result Entry/Validation/Approval atau navigasi.
+/* BLIMS REVEAL — animasi masuk & keluar viewport untuk section/card di semua
+   modul (QMS, MPS, Environment, Maintenance, Inventory, Lab Data). Menandai
+   otomatis lewat pola nama class "<prefix>-card/-kpi/-panel/-stat/-widget/
+   -box/-tile" yang dipakai konsisten di seluruh template, jadi tidak perlu
+   menandai satu-satu di tiap halaman. Elemen di dalam tabel/form/nav sengaja
+   dikecualikan supaya tidak mengganggu Result Entry/Validation/Approval atau
+   navigasi.
+
+   SENGAJA HANYA scroll-reveal (masuk & keluar viewport) -- TIDAK ada efek
+   hover sorotan cursor/tilt di sini (client minta itu dihapus dari isi
+   module, dinilai tidak cocok untuk bar/section kerja; efek hover semacam
+   itu tetap ada khusus di kartu berita landing page dan carousel Module
+   Selection, bukan di sini).
 
    Dua tingkat efek, dipilih otomatis per elemen:
-   - .blv       : opacity-only (semua elemen tertandai). Elemen yang MEMBUNGKUS
-                  <table> (mis. .xl-panel/.xl-box di Result Entry) tetap di
-                  tingkat ini saja -- transform/filter/will-change:transform
-                  pada wrapper akan membentuk containing block baru dan
-                  merusak thead position:sticky di .xl-table.
-   - .blv-fx    : + gerak masuk/keluar (translateY+scale), hanya utk elemen
-                  TANPA <table> bersarang.
-   - .blv-lift  : + tilt & naik saat hover (transform), subset dari blv-fx.
-   - .blv-glow  : + sorotan mengikuti cursor (::before), hanya jika elemen
-                  SUDAH punya positioning context (position != static) --
-                  supaya tidak menambah position:relative baru yang bisa
-                  mengubah konteks penempatan elemen absolute di dalamnya. */
+   - .blv    : opacity-only (semua elemen tertandai). Elemen yang MEMBUNGKUS
+               <table> (mis. .xl-panel/.xl-box di Result Entry, atau panel
+               "detail sample" yang diisi async lewat fetch) tetap di tingkat
+               ini saja -- transform/filter/will-change:transform pada
+               wrapper akan membentuk containing block baru dan merusak
+               thead position:sticky di .xl-table.
+   - .blv-fx : + gerak masuk/keluar yang terasa (translateY+scale+blur),
+               hanya utk elemen TANPA <table> bersarang saat ditandai --
+               dan diturunkan lagi ke .blv polos lewat MutationObserver
+               kalau ternyata belakangan diisi <table> secara async. */
 (function () {
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var noHover = window.matchMedia && window.matchMedia('(hover: none)').matches;
     var SUFFIXES = ['card', 'kpi', 'panel', 'stat', 'widget', 'tile', 'box'];
 
     function hasSuffixClass(el) {
@@ -56,57 +59,28 @@
 
         els.forEach(function (el) {
             el.classList.add('blv');
-            var hasTable = !!el.querySelector('table');
-            if (!hasTable) {
-                el.classList.add('blv-fx');
-                if (!noHover && !reduce) el.classList.add('blv-lift');
-            }
-            if (!noHover && !reduce && getComputedStyle(el).position !== 'static') {
-                el.classList.add('blv-glow');
-            }
+            if (!el.querySelector('table')) el.classList.add('blv-fx');
         });
 
         /* JARING PENGAMAN: sebagian panel (mis. #xlSubCard "detail sample" di
            layout.html) KOSONG saat DOMContentLoaded (display:none, tanpa <table>)
-           dan baru diisi lewat JS halaman itu sendiri belakangan saat user klik.
-           Kalau tabel baru itu ternyata punya thead position:sticky, blv-fx/
-           blv-lift yang sudah kadung terpasang akan merusaknya. MutationObserver
-           ini menurunkan elemen ke opacity-only begitu <table> muncul di
-           dalamnya, kapan pun itu terjadi -- bukan cuma dicek sekali di awal. */
+           dan baru diisi lewat JS halaman itu sendiri belakangan (fetch async).
+           Kalau tabel baru itu ternyata punya thead position:sticky, .blv-fx
+           yang sudah kadung terpasang akan merusaknya. MutationObserver ini
+           menurunkan elemen ke opacity-only begitu <table> muncul di dalamnya,
+           kapan pun itu terjadi -- bukan cuma dicek sekali di awal. */
         if (('MutationObserver' in window)) {
-            var watched = els.filter(function (el) {
-                return el.classList.contains('blv-fx') || el.classList.contains('blv-lift');
-            });
+            var watched = els.filter(function (el) { return el.classList.contains('blv-fx'); });
             if (watched.length) {
                 var mo = new MutationObserver(function () {
                     watched.forEach(function (el) {
                         if (el.classList.contains('blv-fx') && el.querySelector('table')) {
-                            el.classList.remove('blv-fx', 'blv-lift', 'blv-hot');
+                            el.classList.remove('blv-fx');
                         }
                     });
                 });
                 mo.observe(document.body, { childList: true, subtree: true });
             }
-        }
-
-        /* hover: sorotan cursor + tilt, pola sama seperti kartu berita di landing page */
-        if (!noHover && !reduce) {
-            els.forEach(function (el) {
-                if (!el.classList.contains('blv-lift') && !el.classList.contains('blv-glow')) return;
-                el.addEventListener('mousemove', function (e) {
-                    var r = el.getBoundingClientRect();
-                    var px = (e.clientX - r.left) / r.width;
-                    var py = (e.clientY - r.top) / r.height;
-                    el.style.setProperty('--bmx', (px * 100) + '%');
-                    el.style.setProperty('--bmy', (py * 100) + '%');
-                    if (el.classList.contains('blv-lift')) {
-                        el.style.setProperty('--btx', ((.5 - py) * 5) + 'deg');
-                        el.style.setProperty('--bty', ((px - .5) * 5) + 'deg');
-                    }
-                    el.classList.add('blv-hot');
-                });
-                el.addEventListener('mouseleave', function () { el.classList.remove('blv-hot'); });
-            });
         }
 
         if (reduce || !('IntersectionObserver' in window)) {
@@ -137,7 +111,7 @@
                     en.target.classList.remove('in');
                 }
             });
-        }, { threshold: 0, rootMargin: '0px 0px -10% 0px' });
+        }, { threshold: 0, rootMargin: '0px 0px -12% 0px' });
 
         els.forEach(function (el) { mark(el); io.observe(el); });
     });

@@ -409,51 +409,42 @@ img, svg, canvas, video { max-width: 100%; }
     .xl-wfstep { order: -1; }
 }
 
-/* ===== BLIMS REVEAL — animasi masuk & keluar viewport + hover, semua modul =====
+/* ===== BLIMS REVEAL — animasi masuk & keluar viewport, semua modul =====
+   HANYA scroll-reveal -- SENGAJA TIDAK ada efek hover (sorotan cursor/tilt)
+   di sini, itu dinilai tidak cocok untuk bar/section isi kerja module dan
+   sudah dihapus dari sini (tetap ada khusus di kartu berita landing page &
+   carousel Module Selection, konteks yang berbeda).
    .blv dasar SENGAJA hanya opacity (tanpa transform/filter/will-change:transform):
    panel yang membungkus .xl-table (mis. Result Entry, Validation, Approval) ada
    theadnya position:sticky. transform/filter pada wrapper membentuk containing
    block baru dan MERUSAK sticky header itu -- jadi elemen yang membungkus <table>
    sengaja ditahan di tingkat ini saja (lihat blims-reveal.js). Elemen lain (kartu/
-   KPI/panel tanpa tabel) dapat lapisan tambahan .blv-fx (gerak masuk/keluar) dan
-   opsional .blv-lift/.blv-glow (hover) -- lihat blims-reveal.js untuk kriterianya. */
-.blv { opacity: 0; transition: opacity .55s ease; }
+   KPI/panel tanpa tabel) dapat lapisan tambahan .blv-fx supaya gerak masuk/
+   keluarnya BENAR-BENAR TERASA (bukan cuma opacity halus). */
+.blv { opacity: 0; transition: opacity .6s ease; }
 .blv.in { opacity: 1; }
-.blv.bd2 { transition-delay: .06s; }
-.blv.bd3 { transition-delay: .12s; }
-.blv.bd4 { transition-delay: .18s; }
-.blv.bd5 { transition-delay: .24s; }
-.blv.bd6 { transition-delay: .3s; }
+.blv.bd2 { transition-delay: .07s; }
+.blv.bd3 { transition-delay: .14s; }
+.blv.bd4 { transition-delay: .21s; }
+.blv.bd5 { transition-delay: .28s; }
+.blv.bd6 { transition-delay: .35s; }
 
-/* elemen tanpa tabel bersarang -- boleh pakai transform dengan aman */
+/* elemen tanpa tabel bersarang -- boleh pakai transform dengan aman.
+   Jarak & durasi dinaikkan supaya jelas terasa (sebelumnya 26px/.97 hampir
+   tak terlihat) -- disamakan skalanya dengan .rv landing page. */
 .blv-fx {
-    transform: translate3d(0, 26px, 0) scale(.97);
-    transition: opacity .55s ease, transform .6s cubic-bezier(.22, .61, .36, 1);
+    transform: translate3d(0, 46px, 0) scale(.94);
+    filter: blur(3px);
+    transition: opacity .6s cubic-bezier(.22, .61, .36, 1),
+                transform .72s cubic-bezier(.22, .61, .36, 1),
+                filter .6s ease;
     will-change: opacity, transform;
 }
-.blv-fx.above { transform: translate3d(0, -26px, 0) scale(.97); }
-.blv-fx.in { transform: none; }
-
-/* hover "lift": tilt ikut cursor + naik, dipakai di atas .blv-fx (subset aman-transform) */
-.blv-lift { transition: opacity .55s ease, transform .35s cubic-bezier(.22, .61, .36, 1), box-shadow .35s ease; }
-.blv-lift.blv-hot {
-    transform: perspective(900px) rotateX(var(--btx, 0deg)) rotateY(var(--bty, 0deg)) translateY(-6px) scale(1.012) !important;
-    box-shadow: 0 22px 44px rgba(9, 32, 28, .16);
-}
-
-/* hover "glow": sorotan mengikuti cursor -- hanya ditambahkan lewat JS pada elemen
-   yang SUDAH punya positioning context (position != static), jadi tidak pernah
-   menyuntik position:relative baru yang bisa mengubah tata letak child absolute. */
-.blv-glow::before {
-    content: ''; position: absolute; inset: 0; z-index: 3; border-radius: inherit;
-    pointer-events: none; opacity: 0; transition: opacity .3s ease;
-    background: radial-gradient(280px circle at var(--bmx, 50%) var(--bmy, 50%),
-                rgba(45, 212, 191, .18), transparent 62%);
-}
-.blv-glow.blv-hot::before { opacity: 1; }
+.blv-fx.above { transform: translate3d(0, -46px, 0) scale(.94); }
+.blv-fx.in { transform: none; filter: none; }
 
 @media (prefers-reduced-motion: reduce) {
-    .blv, .blv-fx, .blv-fx.above { opacity: 1 !important; transform: none !important; transition: none !important; }
-    .blv-lift.blv-hot { transform: none !important; box-shadow: none !important; }
-    .blv-glow.blv-hot::before { opacity: 0 !important; }
+    .blv, .blv-fx, .blv-fx.above {
+        opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important;
+    }
 }
