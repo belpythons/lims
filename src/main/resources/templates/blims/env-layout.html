@@ -145,26 +145,77 @@
         color: #56635f; line-height: 1.6; margin-top: 12px; }
     .env-note .material-icons { font-size: 17px; color: #0e9384; flex-shrink: 0; }
 
-    /* ---------- kartu folder ---------- */
+    /* ---------- hero + KPI (gaya "My Drive", permintaan client 31 Jul 2026) ---------- */
+    .env-hero { display: flex; align-items: center; gap: 14px; padding: 18px 20px; border-radius: 12px;
+        color: #fff; background: linear-gradient(115deg, #0a3d62 0%, #0d6b62 58%, #0e9384 100%);
+        box-shadow: 0 6px 18px rgba(10,61,98,.18); flex-wrap: wrap; margin-bottom: 14px; }
+    .env-hero .ic { width: 46px; height: 46px; border-radius: 13px; flex-shrink: 0;
+        background: rgba(255,255,255,.16); display: grid; place-items: center; }
+    .env-hero .ic .material-icons { font-size: 23px; }
+    .env-hero .tx b { display: block; font-size: 19px; font-weight: 700; letter-spacing: -.2px; }
+    .env-hero .tx > span { display: block; margin-top: 3px; font-size: 13.4px; opacity: .9;
+        max-width: 640px; line-height: 1.55; }
+    .env-heroright { margin-left: auto; text-align: right; font-size: 12.4px; opacity: .92; line-height: 1.7; }
+    @media (max-width: 720px) { .env-heroright { margin-left: 0; text-align: left; } }
+
+    .env-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 900px) { .env-kpis { grid-template-columns: repeat(2, 1fr); } }
+    .env-kpi { background: #fff; border: 1px solid #e4e9e8; border-radius: 10px; padding: 13px 15px;
+        display: flex; align-items: center; gap: 12px; }
+    .env-kpi .ic { width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0;
+        display: grid; place-items: center; background: var(--k-bg, #eef6f5); }
+    .env-kpi .ic .material-icons { font-size: 20px; color: var(--k, #0e9384); }
+    .env-kpi .tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .env-kpi b { font-size: 24px; color: var(--xl-navy, #0a3d62); font-weight: 700; line-height: 1.1; }
+    .env-kpi .tx span { font-size: 11.8px; color: #6b7a76; font-weight: 600; }
+
+    /* ---------- toolbar: cari + urutkan + folder baru ---------- */
+    .env-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+    .env-search { display: flex; align-items: center; gap: 7px; border: 1px solid #dfe4e3; border-radius: 9px;
+        padding: 8px 12px; min-width: 220px; background: #fbfdfc; }
+    .env-search .material-icons { font-size: 18px; color: #9aa8a4; }
+    .env-search input { border: none; outline: none; background: transparent; font-size: 12.8px;
+        font-family: inherit; color: #33403d; width: 100%; }
+    .env-sort { font-size: 12.6px; padding: 8px 10px; border: 1px solid #dfe4e3; border-radius: 9px;
+        font-family: inherit; color: #33403d; background: #fff; }
+
+    /* ---------- kartu folder, gaya Google Drive ---------- */
     .env-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
     .env-fcard-wrap { position: relative; display: flex; }
-    .env-fcard-del { position: absolute; top: 10px; right: 10px; margin: 0; }
     .env-fcard { display: flex; flex-direction: column; gap: 8px; border: 1px solid #e2e9e7; border-radius: 13px;
         padding: 16px; background: #fff; text-decoration: none; flex: 1; min-width: 0;
         transition: border-color .2s, transform .2s, box-shadow .2s; position: relative; }
     .env-fcard:hover { border-color: #0e9384; transform: translateY(-3px); box-shadow: 0 10px 24px rgba(9,32,28,.09); }
-    .env-fcard .ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
-        background: #e7f5f3; color: #0b7a6d; }
-    .env-fcard .ic .material-icons { font-size: 22px; }
-    .env-fcard b { font-size: 15.5px; color: #0a3d62; }
+    .env-fcard .ic { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center;
+        background: linear-gradient(140deg, #0e9384 0%, #0a3d62 100%); color: #fff;
+        box-shadow: 0 4px 10px rgba(14,147,132,.28); }
+    .env-fcard .ic .material-icons { font-size: 26px; }
+    .env-fcard b { font-size: 15.5px; color: #0a3d62; overflow: hidden; text-overflow: ellipsis;
+        white-space: nowrap; }
     .env-fcard .kt { font-size: 12.4px; color: #6b7a76; line-height: 1.5; min-height: 17px; }
     .env-fcard .cnt { margin-top: auto; font-size: 11.6px; color: #0b7a6d; font-weight: 700; }
     .env-fcard .by { font-size: 10.5px; color: #9aa8a4; }
-    .env-newf { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-        border: 2px dashed #cfe0dc; border-radius: 13px; padding: 16px; min-height: 130px; background: #fbfdfc;
-        color: #0b7a6d; font-size: 12.6px; font-weight: 700; cursor: pointer; text-align: center; }
-    .env-newf:hover { border-color: #0e9384; background: #f3fbf9; }
-    .env-newf .material-icons { font-size: 28px; }
+    .env-fcard-actions { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px;
+        opacity: 0; transition: opacity .15s; }
+    .env-fcard-wrap:hover .env-fcard-actions { opacity: 1; }
+    .env-fmini { font-size: 10.8px; font-weight: 700; padding: 5px 9px; border-radius: 7px;
+        border: 1px solid #dfe4e3; background: #fff; color: #56635f; cursor: pointer; }
+    .env-fmini:hover { background: #f1f6f5; border-color: #0e9384; color: #0b7a6d; }
+    .env-fmini.danger:hover { background: #fdeaea; border-color: #f5c4c4; color: #c02626; }
+
+    /* ---------- aktivitas terbaru ---------- */
+    .env-alist { display: flex; flex-direction: column; }
+    .env-aitem { display: flex; align-items: flex-start; gap: 10px; padding: 9px 4px;
+        border-top: 1px solid #eef2f1; text-decoration: none; color: inherit; transition: background .16s; }
+    .env-aitem:first-child { border-top: 0; }
+    .env-aitem:hover { background: #f7faf9; }
+    .env-aitem .material-icons { font-size: 17px; color: #9aa8a4; margin-top: 2px; flex-shrink: 0; }
+    .env-aitem .tx { flex: 1; min-width: 0; }
+    .env-aitem b { display: block; font-size: 13px; font-weight: 600; color: var(--xl-navy, #0a3d62); }
+    .env-aitem small { display: block; font-size: 11.8px; color: #9aa8a4; margin-top: 1px;
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .env-adate { font-size: 11px; color: #6b7a76; font-weight: 600; text-align: right; flex-shrink: 0;
+        white-space: nowrap; line-height: 1.5; }
 
     /* ---------- form ---------- */
     .env-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin-bottom: 4px; }

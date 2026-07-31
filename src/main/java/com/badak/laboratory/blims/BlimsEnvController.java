@@ -112,19 +112,64 @@ public class BlimsEnvController {
         return all.isEmpty() ? null : all.get(0);
     }
 
+    private static final DateTimeFormatter LOG_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+
+    private boolean recentlyUpdated(BlimsMasterItem version, LocalDateTime cutoff) {
+        try { return LocalDateTime.parse(nz(version.getC5()), LOG_FMT).isAfter(cutoff); }
+        catch (Exception e) { return false; }
+    }
+
+    /** aktivitas terbaru lintas folder (dari ENV_DOCLOG semua dokumen), untuk panel
+        "Aktivitas Terbaru" di halaman folder -- data asli dari log yang sudah ada,
+        tidak ada satu baris pun dikarang. */
+    private List<Map<String, Object>> recentActivity(List<BlimsMasterItem> allFolders, int limit) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (BlimsMasterItem f : allFolders) {
+            for (BlimsMasterItem d : docsOf(f.getId())) {
+                for (BlimsMasterItem l : this.svc.children(M_DOCLOG, d.getId())) {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("action", blank(l.getName()));
+                    m.put("by", blank(l.getC1()));
+                    m.put("at", blank(l.getC2()));
+                    m.put("desc", blank(l.getDescription()));
+                    m.put("docId", d.getId());
+                    m.put("docTitle", blank(d.getName()));
+                    m.put("folderName", blank(f.getName()));
+                    out.add(m);
+                }
+            }
+        }
+        out.sort((a, b) -> String.valueOf(b.get("at")).compareTo(String.valueOf(a.get("at"))));
+        return out.size() > limit ? out.subList(0, limit) : out;
+    }
+
     /* ==================================================================
-       halaman: kartu-kartu folder
+       halaman: kartu-kartu folder (gaya "My Drive" -- permintaan client 31 Jul 2026:
+       tampilan sebelumnya dinilai "polos banget cuma folder dokumen", diminta
+       dikembangkan supaya mirip Google Drive)
        ================================================================== */
     @GetMapping({"/blims/env", "/blims/env/"})
-    public String folderGrid(Model model, Authentication auth) {
+    public String folderGrid(Model model, Authentication auth, Principal p) {
         shell(model, auth, "dashboard");
+        model.addAttribute("displayName", p != null ? p.getName() : "Pengguna");
+        model.addAttribute("todayLabel",
+                LocalDateTime.now().format(DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy", new Locale("id", "ID"))));
+
         List<BlimsMasterItem> all = folders();
+        all.sort(Comparator.comparing((BlimsMasterItem f) -> nz(f.getName()).toLowerCase(Locale.ROOT)));
         List<Map<String, Object>> cards = new ArrayList<>();
-        int totalDoc = 0;
+        int totalDoc = 0, draftCount = 0, recentCount = 0;
+        LocalDateTime cutoff = LocalDateTime.now().minusDays(7);
         for (BlimsMasterItem f : all) {
             if ("Archived".equalsIgnoreCase(nz(f.getStatus()))) continue;
-            int n = docsOf(f.getId()).size();
+            List<BlimsMasterItem> docs = docsOf(f.getId());
+            int n = docs.size();
             totalDoc += n;
+            for (BlimsMasterItem d : docs) {
+                if ("Draft".equalsIgnoreCase(nz(d.getStatus()))) draftCount++;
+                BlimsMasterItem cur = currentVersion(d.getId());
+                if (cur != null && recentlyUpdated(cur, cutoff)) recentCount++;
+            }
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("id", f.getId());
             m.put("name", blank(f.getName()));
@@ -136,6 +181,9 @@ public class BlimsEnvController {
         model.addAttribute("folders", cards);
         model.addAttribute("totalFolder", cards.size());
         model.addAttribute("totalDoc", totalDoc);
+        model.addAttribute("draftCount", draftCount);
+        model.addAttribute("recentCount", recentCount);
+        model.addAttribute("activity", recentActivity(all, 8));
         return "blims/env-folders";
     }
 
