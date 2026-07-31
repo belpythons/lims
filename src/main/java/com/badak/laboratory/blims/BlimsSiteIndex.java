@@ -92,24 +92,40 @@ final class BlimsSiteIndex {
         ENTRIES.add(new Entry(MC, "Annual Report", "/blims/media", "picture_as_pdf", true));
     }
 
-    /** cari lintas module berdasar kata kunci pada judul halaman (dan nama module). */
+    /** cari lintas module berdasar kata kunci pada judul halaman (dan nama module).
+        Judul yang DIAWALI kata kunci diranking lebih dulu daripada yang cuma
+        mengandungnya di tengah -- supaya ketik satu huruf pun langsung terasa
+        relevan (mis. "a" -> "Akta & SK"/"Annual Report" tampil duluan, bukan
+        tenggelam di antara puluhan halaman yang cuma kebetulan mengandung "a"). */
     static List<Map<String, Object>> search(String q, boolean admin) {
         List<Map<String, Object>> out = new ArrayList<>();
         if (q == null || q.isBlank()) return out;
         String needle = q.trim().toLowerCase(java.util.Locale.ROOT);
+        List<Entry> matched = new ArrayList<>();
         for (Entry e : ENTRIES) {
             if (e.adminOnly && !admin) continue;
             if (e.title.toLowerCase(java.util.Locale.ROOT).contains(needle)
                     || e.module.toLowerCase(java.util.Locale.ROOT).contains(needle)) {
-                Map<String, Object> m = new LinkedHashMap<>();
-                m.put("pageResult", true);
-                m.put("module", e.module);
-                m.put("title", e.title);
-                m.put("url", e.url);
-                m.put("icon", e.icon);
-                out.add(m);
+                matched.add(e);
             }
         }
+        matched.sort(java.util.Comparator.comparingInt(e -> rank(e, needle)));
+        for (Entry e : matched) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("pageResult", true);
+            m.put("module", e.module);
+            m.put("title", e.title);
+            m.put("url", e.url);
+            m.put("icon", e.icon);
+            out.add(m);
+        }
         return out;
+    }
+
+    private static int rank(Entry e, String needle) {
+        String t = e.title.toLowerCase(java.util.Locale.ROOT);
+        if (t.startsWith(needle)) return 0;
+        if (t.contains(needle)) return 1;
+        return 2; // hanya nama module yang cocok
     }
 }
