@@ -1,0 +1,256 @@
+package com.badak.laboratory.blims;
+
+import com.badak.laboratory.model.NewsItem;
+import com.badak.laboratory.repository.NewsItemRepository;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+/**
+ * Media Center -- admin-only, permintaan client 31 Jul 2026. Mengelola News dan Annual
+ * Report yang tampil di halaman login publik (landing.html). Kartunya di Module
+ * Selection HANYA muncul untuk ROLE_ADMIN (lihat BlimsLandingController), dan setiap
+ * endpoint di sini mengulang pengecekan yang sama -- akses langsung lewat URL pun
+ * tetap ditolak untuk non-admin.
+ */
+@Controller
+public class BlimsMediaController {
+
+    private static final String DIR = System.getProperty("user.home") + "/labcore/uploads/blims/media/";
+    private static final long MAX_BYTES = 25L * 1024 * 1024;
+
+    private final BlimsService svc;
+    private final NewsItemRepository newsRepo;
+
+    public BlimsMediaController(BlimsService svc, NewsItemRepository newsRepo) {
+        this.svc = svc;
+        this.newsRepo = newsRepo;
+    }
+
+    private boolean isAdmin(Authentication auth) {
+        return auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+    }
+
+    /* ================= halaman utama ================= */
+    @GetMapping({"/blims/media"})
+    public String page(Model model, Authentication auth) {
+        if (!isAdmin(auth)) return "redirect:/blims/modules-select";
+        List<NewsItem> news = this.newsRepo.findAllByOrderBySortOrderAscPublishedAtDesc();
+        List<BlimsMasterItem> reports = new ArrayList<>(this.svc.masters(BlimsLandingData.M_REPORT));
+        reports.sort((a, b) -> nz(b.getCode()).compareTo(nz(a.getCode())));
+        model.addAttribute("news", news);
+        model.addAttribute("reports", reports);
+        return "blims/media-center";
+    }
+
+    /* ================= News: tambah/ubah (satu form, id kosong = baru) ================= */
+    @PostMapping({"/blims/media/news"})
+    public String newsSave(@RequestParam(required = false) Long id,
+                            @RequestParam String title,
+                            @RequestParam(required = false) String summary,
+                            @RequestParam(required = false) String body,
+                            @RequestParam(required = false) String category,
+                            @RequestParam(required = false) Integer sortOrder,
+                            @RequestParam(required = false) MultipartFile image,
+                            Authentication auth, RedirectAttributes ra) {
+        if (!isAdmin(auth)) return "redirect:/blims/modules-select";
+        if (title == null || title.trim().isEmpty()) {
+            ra.addFlashAttribute("err", "Judul news wajib diisi.");
+            return "redirect:/blims/media";
+        }
+        boolean isNew = id == null;
+        NewsItem n = isNew ? null : this.newsRepo.findById(id).orElse(null);
+        if (n == null) n = new NewsItem();
+
+        if (image != null && !image.isEmpty()) {
+            String err = validateImage(image);
+            if (err != null) { ra.addFlashAttribute("err", err); return "redirect:/blims/media"; }
+            try { n.setImageUrl("/blims/media-file/news/" + store(image, "news")); }
+            catch (IOException e) {
+                ra.addFlashAttribute("err", "Gagal menyimpan gambar: " + e.getMessage());
+                return "redirect:/blims/media";
+            }
+        }
+        n.setTitle(title.trim());
+        n.setSummary(summary == null ? "" : summary.trim());
+        n.setBody(body == null ? "" : body.trim());
+        n.setCategory(category == null || category.trim().isEmpty() ? null : category.trim());
+        n.setSortOrder(sortOrder == null ? 0 : sortOrder);
+        if (isNew) { n.setPublishedAt(LocalDateTime.now()); n.setActive(true); }
+        this.newsRepo.save(n);
+        ra.addFlashAttribute("msg", "News '" + title.trim() + "' " + (isNew ? "ditambahkan." : "diperbarui."));
+        return "redirect:/blims/media";
+    }
+
+    @PostMapping({"/blims/media/news/{id}/toggle"})
+    public String newsToggle(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
+        if (!isAdmin(auth)) return "redirect:/blims/modules-select";
+        NewsItem n = this.newsRepo.findById(id).orElse(null);
+        if (n == null) return "redirect:/blims/media";
+        n.setActive(!n.isActive());
+        this.newsRepo.save(n);
+        ra.addFlashAttribute("msg", "News " + (n.isActive() ? "ditampilkan" : "disembunyikan") + " di halaman login.");
+        return "redirect:/blims/media";
+    }
+
+    @PostMapping({"/blims/media/news/{id}/delete"})
+    public String newsDelete(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
+        if (!isAdmin(auth)) return "redirect:/blims/modules-select";
+        this.newsRepo.deleteById(id);
+        ra.addFlashAttribute("msg", "News dihapus.");
+        return "redirect:/blims/media";
+    }
+
+    /* ================= Annual Report: tambah/ubah metadata ================= */
+    @PostMapping({"/blims/media/report"})
+    public String reportSave(@RequestParam(required = false) Long id,
+                              @RequestParam String year,
+                              @RequestParam(required = false) String description,
+                              Authentication auth, RedirectAttributes ra) {
+        if (!isAdmin(auth)) return "redirect:/blims/modules-select";
+        String y = year == null ? "" : year.trim();
+        if (!y.matches("\\d{4}")) {
+            ra.addFlashAttribute("err", "Tahun harus 4 digit angka, mis. 2027.");
+            return "redirect:/blims/media";
+        }
+        if (id == null) {
+            for (BlimsMasterItem it : this.svc.masters(BlimsLandingData.M_REPORT)) {
+                if (y.equals(it.getCode())) {
+                    ra.addFlashAttribute("err", "Annual Report tahun " + y + " sudah ada.");
+                    return "redirect:/blims/media";
+                }
+            }
+        }
+        BlimsMasterItem it = id != null ? this.svc.master(id) : null;
+        if (it == null || !BlimsLandingData.M_REPORT.equals(it.getModule())) {
+            it = BlimsMasterItem.builder().module(BlimsLandingData.M_REPORT).status("Draft").build();
+        }
+        it.setCode(y);
+        it.setName("Annual Report " + y);
+        it.setDescription(description == null ? "" : description.trim());
+        this.svc.save(it);
+        ra.addFlashAttribute("msg", "Annual Report " + y + " disimpan.");
+        return "redirect:/blims/media";
+    }
+
+    /** unggah PDF -> otomatis jadi Published (tampil di halaman login). */
+    @PostMapping({"/blims/media/report/{id}/file"})
+    public String reportFile(@PathVariable Long id, @RequestParam("file") MultipartFile file,
+                              Authentication auth, RedirectAttributes ra) {
+        if (!isAdmin(auth)) return "redirect:/blims/modules-select";
+        BlimsMasterItem it = this.svc.master(id);
+        if (it == null || !BlimsLandingData.M_REPORT.equals(it.getModule())) return "redirect:/blims/media";
+        if (file == null || file.isEmpty()) {
+            ra.addFlashAttribute("err", "Berkas PDF wajib dipilih.");
+            return "redirect:/blims/media";
+        }
+        if (file.getSize() > MAX_BYTES) {
+            ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB.");
+            return "redirect:/blims/media";
+        }
+        String fn = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase(Locale.ROOT);
+        if (!fn.endsWith(".pdf")) {
+            ra.addFlashAttribute("err", "Berkas Annual Report harus PDF.");
+            return "redirect:/blims/media";
+        }
+        try {
+            String old = it.getC1();
+            it.setC1(store(file, "reports"));
+            it.setStatus("Published");
+            this.svc.save(it);
+            if (old != null && !old.isEmpty()) {
+                try { Files.deleteIfExists(Paths.get(DIR + "reports/" + old)); } catch (IOException ignored) { }
+            }
+        } catch (IOException e) {
+            ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage());
+            return "redirect:/blims/media";
+        }
+        ra.addFlashAttribute("msg", "Berkas Annual Report " + it.getCode() + " diunggah dan otomatis tampil di halaman login.");
+        return "redirect:/blims/media";
+    }
+
+    @PostMapping({"/blims/media/report/{id}/hide"})
+    public String reportHide(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
+        if (!isAdmin(auth)) return "redirect:/blims/modules-select";
+        BlimsMasterItem it = this.svc.master(id);
+        if (it == null || !BlimsLandingData.M_REPORT.equals(it.getModule())) return "redirect:/blims/media";
+        boolean nowDraft = !"Draft".equalsIgnoreCase(nz(it.getStatus()));
+        it.setStatus(nowDraft ? "Draft" : "Published");
+        this.svc.save(it);
+        ra.addFlashAttribute("msg", "Annual Report " + it.getCode() + " " + (nowDraft ? "disembunyikan" : "ditampilkan") + ".");
+        return "redirect:/blims/media";
+    }
+
+    @PostMapping({"/blims/media/report/{id}/delete"})
+    public String reportDelete(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
+        if (!isAdmin(auth)) return "redirect:/blims/modules-select";
+        BlimsMasterItem it = this.svc.master(id);
+        if (it == null || !BlimsLandingData.M_REPORT.equals(it.getModule())) return "redirect:/blims/media";
+        if (it.getC1() != null && !it.getC1().isEmpty()) {
+            try { Files.deleteIfExists(Paths.get(DIR + "reports/" + it.getC1())); } catch (IOException ignored) { }
+        }
+        String y = it.getCode();
+        this.svc.deleteMaster(id);
+        ra.addFlashAttribute("msg", "Annual Report " + y + " dihapus.");
+        return "redirect:/blims/media";
+    }
+
+    /* ================= berkas PUBLIK (tanpa login) -- dipakai landing.html ================= */
+    @GetMapping({"/blims/media-file/{sub}/{filename}"})
+    public ResponseEntity<?> file(@PathVariable String sub, @PathVariable String filename) {
+        if (!sub.equals("reports") && !sub.equals("news")) return ResponseEntity.notFound().build();
+        Path base = Paths.get(DIR + sub + "/").normalize();
+        Path p = base.resolve(filename).normalize();
+        if (!p.startsWith(base) || !Files.exists(p)) return ResponseEntity.notFound().build();
+        String low = p.getFileName().toString().toLowerCase(Locale.ROOT);
+        MediaType mt = low.endsWith(".pdf") ? MediaType.APPLICATION_PDF
+                : low.endsWith(".png") ? MediaType.IMAGE_PNG
+                : low.endsWith(".webp") ? MediaType.parseMediaType("image/webp")
+                : (low.endsWith(".jpg") || low.endsWith(".jpeg")) ? MediaType.IMAGE_JPEG
+                : MediaType.APPLICATION_OCTET_STREAM;
+        return ResponseEntity.ok().contentType(mt)
+                .header(HttpHeaders.CACHE_CONTROL, "public, max-age=86400")
+                .body(new FileSystemResource(p.toFile()));
+    }
+
+    /* ---------------- util ---------------- */
+    private String validateImage(MultipartFile file) {
+        if (file.getSize() > MAX_BYTES) return "Ukuran gambar melebihi 25 MB.";
+        String fn = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase(Locale.ROOT);
+        if (!(fn.endsWith(".jpg") || fn.endsWith(".jpeg") || fn.endsWith(".png") || fn.endsWith(".webp")))
+            return "Gambar harus JPG, PNG, atau WEBP.";
+        return null;
+    }
+
+    private String store(MultipartFile file, String sub) throws IOException {
+        Files.createDirectories(Paths.get(DIR + sub + "/"));
+        String orig = file.getOriginalFilename() == null ? "file" : file.getOriginalFilename();
+        String ext = orig.contains(".") ? orig.substring(orig.lastIndexOf('.')) : "";
+        ext = ext.replaceAll("[^A-Za-z0-9.]", "");
+        String safe = "media-" + System.currentTimeMillis() + ext;
+        file.transferTo(new File(DIR + sub + "/" + safe));
+        return safe;
+    }
+
+    private static String nz(String s) { return s == null ? "" : s.trim(); }
+}

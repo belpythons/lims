@@ -2,6 +2,7 @@ package com.badak.laboratory.blims;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -35,9 +36,13 @@ public class BlimsLandingController {
 
     /** Module selection — di bawah /blims sehingga tetap wajib login (aturan security existing). */
     @GetMapping(value={"/blims/modules-select"})
-    public String modulesSelect(Model model, java.security.Principal principal) {
+    public String modulesSelect(Model model, Authentication auth, java.security.Principal principal) {
         model.addAttribute("modules", this.data.modules());
         model.addAttribute("displayName", principal != null ? principal.getName() : "Pengguna");
+        /* kartu Media Center HANYA muncul untuk ROLE_ADMIN (permintaan client 31 Jul 2026) */
+        boolean isAdmin = auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        model.addAttribute("isAdmin", isAdmin);
         return "blims/modules-select";
     }
 }

@@ -20,11 +20,13 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class AuthController {
     private final NewsItemRepository newsRepo;
     private final FeedbackRepository feedbackRepo;
-    private final com.badak.laboratory.blims.BlimsLandingData landingData = new com.badak.laboratory.blims.BlimsLandingData();
+    private final com.badak.laboratory.blims.BlimsLandingData landingData;
 
-    public AuthController(NewsItemRepository newsRepo, FeedbackRepository feedbackRepo) {
+    public AuthController(NewsItemRepository newsRepo, FeedbackRepository feedbackRepo,
+                           com.badak.laboratory.blims.BlimsLandingData landingData) {
         this.newsRepo = newsRepo;
         this.feedbackRepo = feedbackRepo;
+        this.landingData = landingData;
     }
 
     @GetMapping(value={"/"})

@@ -14,6 +14,16 @@ import org.springframework.stereotype.Component;
 @Component
 public class BlimsLandingData {
 
+    static final String M_REPORT = "MEDIA_REPORT";
+
+    private final BlimsService svc;
+
+    public BlimsLandingData(BlimsService svc) {
+        this.svc = svc;
+    }
+
+    private static String nz(String s) { return s == null ? "" : s.trim(); }
+
     private static Map<String, Object> m(Object... kv) {
         Map<String, Object> x = new LinkedHashMap<String, Object>();
         for (int i = 0; i + 1 < kv.length; i += 2) {
@@ -64,20 +74,23 @@ public class BlimsLandingData {
     }
 
     /* ---------------- Annual Report ----------------
-     * available=false selama file PDF resmi belum diberikan client.
-     * Menambah tahun baru: tambahkan satu baris report(...) dan taruh PDF-nya di static/docs/.
+     * Sejak 31 Jul 2026: disimpan di blims_master_item (module MEDIA_REPORT), dikelola
+     * lewat halaman admin Media Center (/blims/media) -- bukan lagi hardcode di sini.
+     * Seed awal (2026 & 2025, sama persis dengan data lama) ada di BlimsMediaSeeder.
+     *   code=tahun, name=judul, description=deskripsi, c1=nama berkas tersimpan (kosong
+     *   bila belum ada), status=Published (tersedia) / Draft (belum tersedia).
      */
-    private static Map<String, Object> report(int year, boolean available, String file, String desc) {
-        return m("year", year, "title", "Annual Report " + year, "available", available,
-                "file", file, "description", desc);
-    }
-
     public List<Map<String, Object>> reports() {
         List<Map<String, Object>> l = new ArrayList<Map<String, Object>>();
-        l.add(report(2026, false, null,
-                "Laporan tahunan Laboratory & Environment Control periode 2026. Dokumen resmi belum tersedia."));
-        l.add(report(2025, false, null,
-                "Laporan tahunan Laboratory & Environment Control periode 2025. Dokumen resmi belum tersedia."));
+        List<BlimsMasterItem> items = new ArrayList<BlimsMasterItem>(this.svc.masters(M_REPORT));
+        items.sort((a, b) -> nz(b.getCode()).compareTo(nz(a.getCode())));
+        for (BlimsMasterItem it : items) {
+            boolean available = "Published".equalsIgnoreCase(nz(it.getStatus())) && !nz(it.getC1()).isEmpty();
+            l.add(m("id", it.getId(), "year", it.getCode(), "title", it.getName(),
+                    "available", available,
+                    "file", available ? "/blims/media-file/reports/" + it.getC1() : null,
+                    "description", nz(it.getDescription())));
+        }
         return l;
     }
 
