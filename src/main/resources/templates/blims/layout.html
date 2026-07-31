@@ -215,23 +215,25 @@
        ditumpuk -- terlihat seperti 2 bar terpisah "saling nindis" begitu header
        dikecilkan lebih pendek dari nav). Nav sekarang flex:1 di TENGAH header,
        tanpa sticky/background sendiri (mewarisi gradient header). */
-    .ld-head { display:flex; align-items:center; gap:20px; padding:4px 26px; background:linear-gradient(180deg,#1e5047 0%,#1a463d 100%);
+    /* besarkan-31jul: client minta topbar dibesarkan lagi (mendekati ukuran QMS,
+       tak perlu sama persis) setelah sempat terlalu kecil pasca digabung jadi 1 bar. */
+    .ld-head { display:flex; align-items:center; gap:22px; padding:10px 26px; background:linear-gradient(180deg,#1e5047 0%,#1a463d 100%);
         border-bottom:none; position:sticky; top:0; z-index:60; }
     .ld-brand { display:flex; align-items:center; gap:12px; text-decoration:none; flex-shrink:0; }
-    .ld-brand img { width:34px; height:34px; object-fit:contain; }
+    .ld-brand img { width:46px; height:46px; object-fit:contain; }
     .ld-brand span { display:flex; flex-direction:column; line-height:1.2; }
-    .ld-brand b { font-size:14px; color:#fff; font-weight:800; }
-    .ld-brand small { font-size:10.5px; color:rgba(255,255,255,.72); }
+    .ld-brand b { font-size:17px; color:#fff; font-weight:800; }
+    .ld-brand small { font-size:12.5px; color:rgba(255,255,255,.72); }
 
     .ld-headact { margin-left:auto; flex-shrink:0; display:flex; align-items:center; gap:10px; }
     .ld-headact a { display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,.85);
-        padding:6px; border-radius:9px; transition:background .15s, color .15s; }
+        padding:8px; border-radius:9px; transition:background .15s, color .15s; }
     .ld-headact a:hover { color:#fff; background:rgba(255,255,255,.15); }
     .ld-headact .xl-modbtn { color:#fff; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.28);
-        padding:6px 12px; border-radius:8px; gap:6px; font-weight:700; font-size:12px; }
+        padding:7px 14px; border-radius:8px; gap:6px; font-weight:700; font-size:13px; }
     .ld-headact .xl-modbtn:hover { background:#0e9384; border-color:#0e9384; color:#fff; }
-    .ld-headact .xl-modbtn .material-icons { font-size:15px; }
-    .ld-headact .material-icons { font-size:19px; }
+    .ld-headact .xl-modbtn .material-icons { font-size:16px; }
+    .ld-headact .material-icons { font-size:22px; }
 
     .ld-burger { display:none; border:1px solid rgba(255,255,255,.32); background:rgba(255,255,255,.1); border-radius:8px;
         padding:5px 8px; cursor:pointer; color:#fff; flex-shrink:0; }
@@ -242,10 +244,10 @@
     .ld-cat { position:relative; }
     .ld-catbtn {
         display:flex; align-items:center; gap:6px; background:none; border:none; cursor:pointer;
-        color:rgba(255,255,255,.85); font-size:13.5px; font-weight:600; font-family:inherit;
-        padding:9px 14px; border-bottom:3px solid transparent; transition:color .2s, background .2s;
+        color:rgba(255,255,255,.85); font-size:14.5px; font-weight:600; font-family:inherit;
+        padding:11px 18px; border-bottom:3px solid transparent; transition:color .2s, background .2s;
     }
-    .ld-catbtn .caret { font-size:17px; transition:transform .25s; }
+    .ld-catbtn .caret { font-size:19px; transition:transform .25s; }
     .ld-cat:hover .ld-catbtn, .ld-catbtn:focus-visible { color:#fff; background:rgba(255,255,255,.07); }
     .ld-cat.open .ld-catbtn { color:#fff; background:rgba(255,255,255,.1); }
     .ld-cat.open .caret { transform:rotate(180deg); }
@@ -349,14 +351,14 @@
     /* brand-enlarge-31jul: layar sangat sempit -- brand+headact yang diperbesar
        bisa meluber kalau tidak dikecilkan lagi khusus di sini (additive-only). */
     @media (max-width: 480px) {
-        .ld-head { padding: 2px 14px; gap: 6px; }
-        .ld-brand { gap: 6px; }
-        .ld-brand img { width: 30px; height: 30px; }
-        .ld-brand b { font-size: 13px; }
-        .ld-brand small { font-size: 10px; }
-        .ld-headact { gap: 2px; }
-        .ld-headact a { padding: 5px; }
-        .ld-headact .material-icons { font-size: 17px; }
+        .ld-head { padding: 6px 14px; gap: 8px; }
+        .ld-brand { gap: 8px; }
+        .ld-brand img { width: 36px; height: 36px; }
+        .ld-brand b { font-size: 14.5px; }
+        .ld-brand small { font-size: 11px; }
+        .ld-headact { gap: 3px; }
+        .ld-headact a { padding: 6px; }
+        .ld-headact .material-icons { font-size: 19px; }
     }
 </style>
 

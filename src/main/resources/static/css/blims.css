@@ -253,8 +253,8 @@ body.blims {
    discroll supaya tidak jadi latar kosong panjang di sebelah konten kiri
    yang lebih tinggi (form/tabel). Dimatikan lagi di layar kecil di bawah. */
 /* onebar-30jul */
-/* satu-bar-31jul: header+nav digabung jadi satu baris tunggal (~47px), rail kanan disesuaikan */
-.xl-quick, .xl-actions, .xl-filter { position: sticky; top: 56px; }
+/* satu-bar-31jul + besarkan-31jul: satu baris tunggal, dibesarkan lagi ke ~66px */
+.xl-quick, .xl-actions, .xl-filter { position: sticky; top: 75px; }
 .xl-quick h5 {
     color: var(--xl-blue); font-size: 11px; margin: 4px 0 8px; font-weight: 700;
     text-transform: uppercase; letter-spacing: 1.5px;
