@@ -208,7 +208,7 @@
     /* tighten-nav-31jul: padding header dikembalikan ke 6px -- 12px kemarin membuat
        nav (menu Dashboard/dst) terasa "tenggelam" dengan banyak spasi kosong di
        atasnya. Logo/teks brand TETAP besar, cuma padding-nya yang dikurangi. */
-    .ld-head { display:flex; align-items:center; gap:16px; padding:6px 26px; background:linear-gradient(180deg,#1e5047 0%,#1a463d 100%);
+    .ld-head { display:flex; align-items:center; gap:16px; padding:2px 26px; background:linear-gradient(180deg,#1e5047 0%,#1a463d 100%);
         border-bottom:none; position:sticky; top:0; z-index:60; }
     .ld-brand { display:flex; align-items:center; gap:12px; text-decoration:none; flex-shrink:0; }
     .ld-brand img { width:44px; height:44px; object-fit:contain; }
@@ -230,7 +230,7 @@
         padding:5px 8px; cursor:pointer; color:#fff; }
 
     /* ---- navigasi horizontal ---- */
-    .ld-nav { background:linear-gradient(180deg,#1a463d 0%,#14312c 100%); box-shadow:0 3px 12px rgba(9,32,28,.16); position:sticky; top:56px; z-index:55; }
+    .ld-nav { background:linear-gradient(180deg,#1a463d 0%,#14312c 100%); box-shadow:0 3px 12px rgba(9,32,28,.16); position:sticky; top:48px; z-index:55; }
     .ld-cats { display:flex; flex-wrap:wrap; justify-content:center; list-style:none; margin:0; padding:0 10px; }
     .ld-cat { position:relative; }
     .ld-catbtn {
@@ -336,7 +336,7 @@
     /* brand-enlarge-31jul: layar sangat sempit -- brand+headact yang diperbesar
        bisa meluber kalau tidak dikecilkan lagi khusus di sini (additive-only). */
     @media (max-width: 480px) {
-        .ld-head { padding: 6px 14px; gap: 8px; }
+        .ld-head { padding: 2px 14px; gap: 8px; }
         .ld-brand { gap: 8px; }
         .ld-brand img { width: 40px; height: 40px; }
         .ld-brand b { font-size: 16px; }
