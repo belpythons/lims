@@ -18,6 +18,19 @@
             <img th:src="@{/img/logo-badak-lng-white.png}" alt="Badak LNG">
             <span><b>LIMS</b><small>Maintenance &amp; Calibration</small></span>
         </a>
+        <!-- satu-bar-31jul: nav dipindah ke dalam header -> satu baris tunggal -->
+        <nav class="mnt-nav" id="mntNav" aria-label="Menu Maintenance &amp; Calibration">
+            <a th:href="@{/blims/mnt}" th:classappend="${active=='dashboard'}?'active'">
+                <span class="material-icons">home</span>Dashboard</a>
+            <a th:href="@{/blims/mnt/asset}" th:classappend="${active=='asset'}?'active'">
+                <span class="material-icons">precision_manufacturing</span>Register Alat</a>
+            <a th:href="@{/blims/mnt/calibration}" th:classappend="${active=='calibration'}?'active'">
+                <span class="material-icons">straighten</span>Kalibrasi</a>
+            <a th:href="@{/blims/mnt/pm}" th:classappend="${active=='pm'}?'active'">
+                <span class="material-icons">build</span>Preventive Maintenance</a>
+            <a th:href="@{/blims/mnt/damage}" th:classappend="${active=='damage'}?'active'">
+                <span class="material-icons">report_problem</span>Kerusakan Alat</a>
+        </nav>
         <div class="mnt-headact">
             <a class="xl-modbtn" th:href="@{/blims/modules-select}" title="Kembali ke pemilihan module">
                 <span class="material-icons">apps</span>Pilih Module</a>
@@ -31,18 +44,6 @@
             <span class="material-icons">menu</span>
         </button>
     </header>
-    <nav class="mnt-nav" id="mntNav" aria-label="Menu Maintenance &amp; Calibration">
-        <a th:href="@{/blims/mnt}" th:classappend="${active=='dashboard'}?'active'">
-            <span class="material-icons">home</span>Dashboard</a>
-        <a th:href="@{/blims/mnt/asset}" th:classappend="${active=='asset'}?'active'">
-            <span class="material-icons">precision_manufacturing</span>Register Alat</a>
-        <a th:href="@{/blims/mnt/calibration}" th:classappend="${active=='calibration'}?'active'">
-            <span class="material-icons">straighten</span>Kalibrasi</a>
-        <a th:href="@{/blims/mnt/pm}" th:classappend="${active=='pm'}?'active'">
-            <span class="material-icons">build</span>Preventive Maintenance</a>
-        <a th:href="@{/blims/mnt/damage}" th:classappend="${active=='damage'}?'active'">
-            <span class="material-icons">report_problem</span>Kerusakan Alat</a>
-    </nav>
 </div>
 
 <!-- ================= GAYA MODUL ================= -->
@@ -59,14 +60,15 @@
 
     /* ---------- header + nav ---------- */
     /* brand-enlarge-31jul (semua module kecuali QMS) */
-    .mnt-head { display: flex; align-items: center; gap: 16px; padding: 2px 26px; background:linear-gradient(180deg,#1e5047 0%,#1a463d 100%);
+    /* satu-bar-31jul: header+nav digabung jadi satu baris tunggal */
+    .mnt-head { display: flex; align-items: center; gap: 20px; padding: 4px 26px; background:linear-gradient(180deg,#1e5047 0%,#1a463d 100%);
         border-bottom: none; position: sticky; top: 0; z-index: 60; }
     .mnt-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; flex-shrink: 0; }
     .mnt-brand img { width: 34px; height: 34px; object-fit: contain; }
     .mnt-brand span { display: flex; flex-direction: column; line-height: 1.2; }
     .mnt-brand b { font-size: 14px; color: #fff; font-weight: 800; }
     .mnt-brand small { font-size: 10.5px; color: rgba(255,255,255,.72); }
-    .mnt-headact { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    .mnt-headact { margin-left: auto; flex-shrink: 0; display: flex; align-items: center; gap: 10px; }
     .mnt-headact a { display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.85);
         text-decoration: none; padding: 6px; border-radius: 9px; transition: background .15s, color .15s; }
     .mnt-headact a:hover { color: #fff; background: rgba(255,255,255,.15); }
@@ -76,19 +78,21 @@
     .mnt-headact .xl-modbtn .material-icons { font-size: 15px; }
     .mnt-headact .material-icons { font-size: 19px; }
     .mnt-burger { display: none; border: 1px solid rgba(255,255,255,.32); background: rgba(255,255,255,.1); border-radius: 8px;
-        padding: 5px 8px; cursor: pointer; color: #fff; }
-    .mnt-nav { background:linear-gradient(180deg,#1a463d 0%,#14312c 100%); box-shadow:0 3px 12px rgba(9,32,28,.16); position: sticky; top: 38px; z-index: 55;
-        display: flex; flex-wrap: wrap; justify-content: center; padding: 0 10px; }
-    .mnt-nav a { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,.85);
-        font-size: 15px; font-weight: 600; text-decoration: none; padding: 12px 22px;
+        padding: 5px 8px; cursor: pointer; color: #fff; flex-shrink: 0; }
+    .mnt-nav { flex: 1; min-width: 0;
+        display: flex; flex-wrap: wrap; justify-content: center; }
+    .mnt-nav a { display: flex; align-items: center; gap: 6px; color: rgba(255,255,255,.85);
+        font-size: 13.5px; font-weight: 600; text-decoration: none; padding: 9px 14px;
         border-bottom: 3px solid transparent; transition: color .2s, background .2s; }
-    .mnt-nav a .material-icons { font-size: 20px; }
+    .mnt-nav a .material-icons { font-size: 17px; }
     .mnt-nav a:hover { color: #fff; background: rgba(255,255,255,.07); }
     .mnt-nav a.active { color: #fff; border-bottom-color: #2dd4bf; background: rgba(255,255,255,.07); }
     @media (max-width: 900px) {
+        .mnt-head { position: relative; }
         .mnt-burger { display: inline-flex; }
         .mnt-head .xl-modbtn { display: none; }
-        .mnt-nav { display: none; flex-direction: column; padding: 6px; }
+        .mnt-nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; padding: 6px;
+            background: linear-gradient(180deg,#1a463d 0%,#14312c 100%); box-shadow: 0 10px 24px rgba(9,32,28,.28); z-index: 65; }
         .mnt-nav.open { display: flex; }
         .mnt-nav a { border-bottom: none; border-left: 3px solid transparent; border-radius: 6px; }
         .mnt-nav a.active { border-left-color: #2dd4bf; }

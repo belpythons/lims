@@ -23,6 +23,17 @@
             <img th:src="@{/img/logo-badak-lng-white.png}" alt="Badak LNG">
             <span><b>LIMS</b><small>Laboratory Inventory</small></span>
         </a>
+        <!-- satu-bar-31jul: nav dipindah ke dalam header -> satu baris tunggal -->
+        <nav class="inv-nav" id="invNav" aria-label="Menu Laboratory Inventory">
+            <a th:href="@{/blims/inv}" th:classappend="${active=='dashboard'}?'active'">
+                <span class="material-icons">home</span>Dashboard</a>
+            <a th:href="@{/blims/inv/item}" th:classappend="${active=='item'}?'active'">
+                <span class="material-icons">science</span>Master Bahan</a>
+            <a th:href="@{/blims/inv/stock}" th:classappend="${active=='stock'}?'active'">
+                <span class="material-icons">inventory_2</span>Stok &amp; Batch</a>
+            <a th:href="@{/blims/inv/trx}" th:classappend="${active=='trx'}?'active'">
+                <span class="material-icons">swap_vert</span>Transaksi</a>
+        </nav>
         <div class="inv-headact">
             <a class="xl-modbtn" th:href="@{/blims/modules-select}" title="Kembali ke pemilihan module">
                 <span class="material-icons">apps</span>Pilih Module</a>
@@ -36,16 +47,6 @@
             <span class="material-icons">menu</span>
         </button>
     </header>
-    <nav class="inv-nav" id="invNav" aria-label="Menu Laboratory Inventory">
-        <a th:href="@{/blims/inv}" th:classappend="${active=='dashboard'}?'active'">
-            <span class="material-icons">home</span>Dashboard</a>
-        <a th:href="@{/blims/inv/item}" th:classappend="${active=='item'}?'active'">
-            <span class="material-icons">science</span>Master Bahan</a>
-        <a th:href="@{/blims/inv/stock}" th:classappend="${active=='stock'}?'active'">
-            <span class="material-icons">inventory_2</span>Stok &amp; Batch</a>
-        <a th:href="@{/blims/inv/trx}" th:classappend="${active=='trx'}?'active'">
-            <span class="material-icons">swap_vert</span>Transaksi</a>
-    </nav>
 </div>
 
 <style th:fragment="styles">
@@ -57,14 +58,15 @@
     /* center-enlarge-30jul */
     /* Hanya bar atas + nav. Sisanya memakai .mnt-* dari mnt-layout :: styles. */
     /* brand-enlarge-31jul (semua module kecuali QMS) */
-    .inv-head { display: flex; align-items: center; gap: 16px; padding: 2px 26px; background:linear-gradient(180deg,#1e5047 0%,#1a463d 100%);
+    /* satu-bar-31jul: header+nav digabung jadi satu baris tunggal */
+    .inv-head { display: flex; align-items: center; gap: 20px; padding: 4px 26px; background:linear-gradient(180deg,#1e5047 0%,#1a463d 100%);
         border-bottom: none; position: sticky; top: 0; z-index: 60; }
     .inv-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; flex-shrink: 0; }
     .inv-brand img { width: 34px; height: 34px; object-fit: contain; }
     .inv-brand span { display: flex; flex-direction: column; line-height: 1.2; }
     .inv-brand b { font-size: 14px; color: #fff; font-weight: 800; }
     .inv-brand small { font-size: 10.5px; color: rgba(255,255,255,.72); }
-    .inv-headact { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    .inv-headact { margin-left: auto; flex-shrink: 0; display: flex; align-items: center; gap: 10px; }
     .inv-headact a { display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.85);
         text-decoration: none; padding: 6px; border-radius: 9px; transition: background .15s, color .15s; }
     .inv-headact a:hover { color: #fff; background: rgba(255,255,255,.15); }
@@ -74,19 +76,21 @@
     .inv-headact .xl-modbtn .material-icons { font-size: 15px; }
     .inv-headact .material-icons { font-size: 19px; }
     .inv-burger { display: none; border: 1px solid rgba(255,255,255,.32); background: rgba(255,255,255,.1); border-radius: 8px;
-        padding: 5px 8px; cursor: pointer; color: #fff; }
-    .inv-nav { background:linear-gradient(180deg,#1a463d 0%,#14312c 100%); box-shadow:0 3px 12px rgba(9,32,28,.16); position: sticky; top: 38px; z-index: 55;
-        display: flex; flex-wrap: wrap; justify-content: center; padding: 0 10px; }
-    .inv-nav a { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,.85);
-        font-size: 15px; font-weight: 600; text-decoration: none; padding: 12px 22px;
+        padding: 5px 8px; cursor: pointer; color: #fff; flex-shrink: 0; }
+    .inv-nav { flex: 1; min-width: 0;
+        display: flex; flex-wrap: wrap; justify-content: center; }
+    .inv-nav a { display: flex; align-items: center; gap: 6px; color: rgba(255,255,255,.85);
+        font-size: 13.5px; font-weight: 600; text-decoration: none; padding: 9px 14px;
         border-bottom: 3px solid transparent; transition: color .2s, background .2s; }
-    .inv-nav a .material-icons { font-size: 20px; }
+    .inv-nav a .material-icons { font-size: 17px; }
     .inv-nav a:hover { color: #fff; background: rgba(255,255,255,.07); }
     .inv-nav a.active { color: #fff; border-bottom-color: #2dd4bf; background: rgba(255,255,255,.07); }
     @media (max-width: 900px) {
+        .inv-head { position: relative; }
         .inv-burger { display: inline-flex; }
         .inv-head .xl-modbtn { display: none; }
-        .inv-nav { display: none; flex-direction: column; padding: 6px; }
+        .inv-nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; padding: 6px;
+            background: linear-gradient(180deg,#1a463d 0%,#14312c 100%); box-shadow: 0 10px 24px rgba(9,32,28,.28); z-index: 65; }
         .inv-nav.open { display: flex; }
         .inv-nav a { border-bottom: none; border-left: 3px solid transparent; border-radius: 6px; }
         .inv-nav a.active { border-left-color: #2dd4bf; }

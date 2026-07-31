@@ -20,6 +20,15 @@
             <img th:src="@{/img/logo-badak-lng-white.png}" alt="Badak LNG">
             <span><b>LIMS</b><small>Manpower &amp; Schedule</small></span>
         </a>
+        <!-- satu-bar-31jul: nav dipindah ke dalam header -> satu baris tunggal -->
+        <nav class="mps-nav" id="mpsNav" aria-label="Menu Manpower &amp; Schedule">
+            <a th:href="@{/blims/mps}" th:classappend="${active=='mps-dashboard'}?'active'">
+                <span class="material-icons">home</span>Dashboard</a>
+            <a th:href="@{/blims/mps/manpower}" th:classappend="${active=='mps-manpower'}?'active'">
+                <span class="material-icons">groups</span>Manpower</a>
+            <a th:href="@{/blims/mps/schedule}" th:classappend="${active=='mps-schedule'}?'active'">
+                <span class="material-icons">calendar_month</span>Schedule</a>
+        </nav>
         <div class="mps-headact">
             <a class="xl-modbtn" th:href="@{/blims/modules-select}" title="Kembali ke pemilihan module">
                 <span class="material-icons">apps</span>Pilih Module</a>
@@ -33,14 +42,6 @@
             <span class="material-icons">menu</span>
         </button>
     </header>
-    <nav class="mps-nav" id="mpsNav" aria-label="Menu Manpower &amp; Schedule">
-        <a th:href="@{/blims/mps}" th:classappend="${active=='mps-dashboard'}?'active'">
-            <span class="material-icons">home</span>Dashboard</a>
-        <a th:href="@{/blims/mps/manpower}" th:classappend="${active=='mps-manpower'}?'active'">
-            <span class="material-icons">groups</span>Manpower</a>
-        <a th:href="@{/blims/mps/schedule}" th:classappend="${active=='mps-schedule'}?'active'">
-            <span class="material-icons">calendar_month</span>Schedule</a>
-    </nav>
 </div>
 
 <!-- ================= GAYA TAMBAHAN MODUL ================= -->
@@ -66,8 +67,9 @@
 
     /* ---------- header + nav horizontal (pengganti sidebar) ---------- */
     /* brand-enlarge-31jul (semua module kecuali QMS) */
+    /* satu-bar-31jul: header+nav digabung jadi satu baris tunggal */
     .mps-head {
-        display: flex; align-items: center; gap: 16px; padding: 2px 26px;
+        display: flex; align-items: center; gap: 20px; padding: 4px 26px;
         background:linear-gradient(180deg,#1e5047 0%,#1a463d 100%); border-bottom: none; position: sticky; top: 0; z-index: 60;
     }
     .mps-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; flex-shrink: 0; }
@@ -75,7 +77,7 @@
     .mps-brand span { display: flex; flex-direction: column; line-height: 1.2; }
     .mps-brand b { font-size: 14px; color: #fff; font-weight: 800; }
     .mps-brand small { font-size: 10.5px; color: rgba(255,255,255,.72); }
-    .mps-headact { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    .mps-headact { margin-left: auto; flex-shrink: 0; display: flex; align-items: center; gap: 10px; }
     .mps-headact a { display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.85);
         padding: 6px; border-radius: 9px; transition: background .15s, color .15s; }
     .mps-headact a:hover { color: #fff; background: rgba(255,255,255,.15); }
@@ -85,25 +87,27 @@
     .mps-headact .xl-modbtn .material-icons { font-size: 15px; }
     .mps-headact .material-icons { font-size: 19px; }
     .mps-burger { display: none; border: 1px solid rgba(255,255,255,.32); background: rgba(255,255,255,.1); border-radius: 8px;
-        padding: 5px 8px; cursor: pointer; color: #fff; }
+        padding: 5px 8px; cursor: pointer; color: #fff; flex-shrink: 0; }
     .mps-nav {
-        background:linear-gradient(180deg,#1a463d 0%,#14312c 100%); box-shadow:0 3px 12px rgba(9,32,28,.16); position: sticky; top: 38px; z-index: 55;
-        display: flex; flex-wrap: wrap; justify-content: center; padding: 0 10px;
+        flex: 1; min-width: 0;
+        display: flex; flex-wrap: wrap; justify-content: center;
     }
     .mps-nav a {
-        display: flex; align-items: center; gap: 8px; color: rgba(255, 255, 255, .85);
-        font-size: 15px; font-weight: 600; text-decoration: none; padding: 12px 22px;
+        display: flex; align-items: center; gap: 6px; color: rgba(255, 255, 255, .85);
+        font-size: 13.5px; font-weight: 600; text-decoration: none; padding: 9px 14px;
         border-bottom: 3px solid transparent; transition: color .2s, background .2s;
     }
-    .mps-nav a .material-icons { font-size: 20px; }
+    .mps-nav a .material-icons { font-size: 17px; }
     .mps-nav a:hover { color: #fff; background: rgba(255, 255, 255, .07); }
     .mps-nav a.active { color: #fff; border-bottom-color: #2dd4bf; background: rgba(255,255,255,.07); }
     .mps-main { max-width: 1440px; margin: 0 auto; }
     .mps-main > .xl-title { padding: 14px 28px 0; }
     @media (max-width: 840px) {
+        .mps-head { position: relative; }
         .mps-burger { display: inline-flex; }
         .mps-head .xl-modbtn { display: none; }
-        .mps-nav { display: none; flex-direction: column; padding: 6px; }
+        .mps-nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; padding: 6px;
+            background: linear-gradient(180deg,#1a463d 0%,#14312c 100%); box-shadow: 0 10px 24px rgba(9,32,28,.28); z-index: 65; }
         .mps-nav.open { display: flex; }
         .mps-nav a { border-bottom: none; border-left: 3px solid transparent; border-radius: 6px; }
         .mps-nav a.active { border-left-color: #2dd4bf; }

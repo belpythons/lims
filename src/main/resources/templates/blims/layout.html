@@ -157,6 +157,28 @@
             <span><b>LIMS</b><small>Laboratory Data</small></span>
         </a>
 
+        <!-- satu-bar-31jul: nav dipindah ke DALAM header supaya jadi satu baris
+             tunggal (dulu baris terpisah di bawah header, terlihat seperti 2 bar
+             ditumpuk saat header dikecilkan). -->
+        <nav class="ld-nav" id="ldNav" aria-label="Kategori Laboratory Data">
+            <ul class="ld-cats">
+                <li class="ld-cat" th:each="c : ${menu}"
+                    th:classappend="${activeCat == c.slug} ? 'active' : ''">
+                    <button type="button" class="ld-catbtn" aria-haspopup="true" aria-expanded="false">
+                        <span th:text="${c.name}">Kategori</span>
+                        <span class="material-icons caret">expand_more</span>
+                    </button>
+                    <div class="ld-drop">
+                        <a th:each="it : ${c.items}" th:href="@{${it[2]}}"
+                           th:classappend="${it[0]==active} ? 'cur' : ''">
+                            <span class="material-icons">chevron_right</span>
+                            <span th:text="${it[1]}">Submenu</span>
+                        </a>
+                    </div>
+                </li>
+            </ul>
+        </nav>
+
         <div class="ld-headact">
             <a class="ld-notifwrap" th:href="@{/blims/notifications}" title="Personal Notification">
                 <span class="material-icons">notifications</span>
@@ -176,25 +198,6 @@
             <span class="material-icons">menu</span>
         </button>
     </header>
-
-    <nav class="ld-nav" id="ldNav" aria-label="Kategori Laboratory Data">
-        <ul class="ld-cats">
-            <li class="ld-cat" th:each="c : ${menu}"
-                th:classappend="${activeCat == c.slug} ? 'active' : ''">
-                <button type="button" class="ld-catbtn" aria-haspopup="true" aria-expanded="false">
-                    <span th:text="${c.name}">Kategori</span>
-                    <span class="material-icons caret">expand_more</span>
-                </button>
-                <div class="ld-drop">
-                    <a th:each="it : ${c.items}" th:href="@{${it[2]}}"
-                       th:classappend="${it[0]==active} ? 'cur' : ''">
-                        <span class="material-icons">chevron_right</span>
-                        <span th:text="${it[1]}">Submenu</span>
-                    </a>
-                </div>
-            </li>
-        </ul>
-    </nav>
 </div>
 
 <style th:fragment="styles">
@@ -208,7 +211,11 @@
     /* tighten-nav-31jul: padding header dikembalikan ke 6px -- 12px kemarin membuat
        nav (menu Dashboard/dst) terasa "tenggelam" dengan banyak spasi kosong di
        atasnya. Logo/teks brand TETAP besar, cuma padding-nya yang dikurangi. */
-    .ld-head { display:flex; align-items:center; gap:16px; padding:2px 26px; background:linear-gradient(180deg,#1e5047 0%,#1a463d 100%);
+    /* satu-bar-31jul: header+nav DIGABUNG jadi satu baris tunggal (dulu 2 baris
+       ditumpuk -- terlihat seperti 2 bar terpisah "saling nindis" begitu header
+       dikecilkan lebih pendek dari nav). Nav sekarang flex:1 di TENGAH header,
+       tanpa sticky/background sendiri (mewarisi gradient header). */
+    .ld-head { display:flex; align-items:center; gap:20px; padding:4px 26px; background:linear-gradient(180deg,#1e5047 0%,#1a463d 100%);
         border-bottom:none; position:sticky; top:0; z-index:60; }
     .ld-brand { display:flex; align-items:center; gap:12px; text-decoration:none; flex-shrink:0; }
     .ld-brand img { width:34px; height:34px; object-fit:contain; }
@@ -216,7 +223,7 @@
     .ld-brand b { font-size:14px; color:#fff; font-weight:800; }
     .ld-brand small { font-size:10.5px; color:rgba(255,255,255,.72); }
 
-    .ld-headact { margin-left:auto; display:flex; align-items:center; gap:10px; }
+    .ld-headact { margin-left:auto; flex-shrink:0; display:flex; align-items:center; gap:10px; }
     .ld-headact a { display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,.85);
         padding:6px; border-radius:9px; transition:background .15s, color .15s; }
     .ld-headact a:hover { color:#fff; background:rgba(255,255,255,.15); }
@@ -227,18 +234,18 @@
     .ld-headact .material-icons { font-size:19px; }
 
     .ld-burger { display:none; border:1px solid rgba(255,255,255,.32); background:rgba(255,255,255,.1); border-radius:8px;
-        padding:5px 8px; cursor:pointer; color:#fff; }
+        padding:5px 8px; cursor:pointer; color:#fff; flex-shrink:0; }
 
-    /* ---- navigasi horizontal ---- */
-    .ld-nav { background:linear-gradient(180deg,#1a463d 0%,#14312c 100%); box-shadow:0 3px 12px rgba(9,32,28,.16); position:sticky; top:38px; z-index:55; }
-    .ld-cats { display:flex; flex-wrap:wrap; justify-content:center; list-style:none; margin:0; padding:0 10px; }
+    /* ---- navigasi (sekarang inline di dalam header, bukan baris terpisah) ---- */
+    .ld-nav { flex:1; min-width:0; }
+    .ld-cats { display:flex; flex-wrap:wrap; justify-content:center; list-style:none; margin:0; padding:0; }
     .ld-cat { position:relative; }
     .ld-catbtn {
-        display:flex; align-items:center; gap:7px; background:none; border:none; cursor:pointer;
-        color:rgba(255,255,255,.85); font-size:15px; font-weight:600; font-family:inherit;
-        padding:12px 22px; border-bottom:3px solid transparent; transition:color .2s, background .2s;
+        display:flex; align-items:center; gap:6px; background:none; border:none; cursor:pointer;
+        color:rgba(255,255,255,.85); font-size:13.5px; font-weight:600; font-family:inherit;
+        padding:9px 14px; border-bottom:3px solid transparent; transition:color .2s, background .2s;
     }
-    .ld-catbtn .caret { font-size:19px; transition:transform .25s; }
+    .ld-catbtn .caret { font-size:17px; transition:transform .25s; }
     .ld-cat:hover .ld-catbtn, .ld-catbtn:focus-visible { color:#fff; background:rgba(255,255,255,.07); }
     .ld-cat.open .ld-catbtn { color:#fff; background:rgba(255,255,255,.1); }
     .ld-cat.open .caret { transform:rotate(180deg); }
@@ -313,9 +320,14 @@
 
     /* ---- layar kecil: nav jadi accordion di dalam drawer ---- */
     @media (max-width: 980px) {
-        .ld-head { flex-wrap: wrap; }
+        /* satu-bar-31jul: nav sekarang anak header (bukan baris terpisah), jadi di
+           layar sempit ia jadi PANEL DROPDOWN yang menggantung di bawah header
+           (position:absolute), bukan lagi block statis yang mendorong konten turun. */
+        .ld-head { position: relative; }
         .ld-burger { display: block; }
-        .ld-nav { display: none; position: static; }
+        .ld-nav { display: none; position: absolute; top: 100%; left: 0; right: 0;
+            background: linear-gradient(180deg,#1a463d 0%,#14312c 100%); box-shadow: 0 10px 24px rgba(9,32,28,.28);
+            z-index: 65; max-height: calc(100vh - 60px); overflow-y: auto; }
         .ld-nav.open { display: block; }
         .ld-cats { flex-direction: column; padding: 6px; }
         .ld-cat { width: 100%; }
