@@ -467,6 +467,18 @@
         document.addEventListener('mouseenter', function () { el.classList.add('on'); });
     })();
 
+    /* ================= Annual Report: "Lihat Semua Laporan" ================= */
+    (function reportsShowMore() {
+        var wrap = document.getElementById('lpReports');
+        var btn = document.getElementById('lpReportsMore');
+        if (!wrap || !btn) return;
+        var collapsedLabel = btn.textContent;
+        btn.addEventListener('click', function () {
+            var expanded = wrap.classList.toggle('expanded');
+            btn.textContent = expanded ? 'Sembunyikan Laporan Lama' : collapsedLabel;
+        });
+    })();
+
     /* ================= toggle password ================= */
     var eye = document.getElementById('lpEye');
     if (eye) {

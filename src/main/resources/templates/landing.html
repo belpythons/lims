@@ -299,8 +299,9 @@
                         setelah berkas laporan diberikan.</span>
                 </div>
             </div>
-            <div class="lp-reports">
-            <article class="lp-rcard rv d1" th:each="r, s : ${reports}" th:classappend="'d' + ${s.index + 1}">
+            <div class="lp-reports" id="lpReports">
+            <article class="lp-rcard rv d1" th:each="r, s : ${reports}" th:classappend="'d' + ${s.index + 1}"
+                      th:attr="data-extra=${s.index >= 4}">
                 <div class="lp-rcover">
                     <img th:src="@{/img/lab/report-cover.webp}"
                          th:alt="'Sampul ' + ${r.title}" loading="lazy" width="800" height="459">
@@ -333,6 +334,8 @@
                 </div>
             </article>
             </div>
+            <button type="button" class="lp-showmore" id="lpReportsMore" th:if="${#lists.size(reports) > 4}"
+                    th:text="'Lihat Semua Laporan (' + ${#lists.size(reports)} + ')'">Lihat Semua Laporan</button>
         </div>
     </div>
 </section>

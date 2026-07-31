@@ -484,6 +484,23 @@ a { color: var(--lp-teal); }
     .lp-repgrid { grid-template-columns: 1fr; gap: 32px; }
     .lp-reports { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 }
+/* skalabilitas: begitu tahun bertambah, laporan lama disembunyikan lebih dulu
+   (4 terbaru tampil default) supaya section ini tidak makin tinggi tak terbatas. */
+.lp-rcard[data-extra="true"] { display: none; }
+.lp-reports.expanded .lp-rcard[data-extra="true"] { display: flex; }
+.lp-showmore {
+    display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+    margin-top: 20px; padding: 12px 20px; border-radius: 12px; cursor: pointer; font-family: inherit;
+    font-size: 12.6px; font-weight: 700; letter-spacing: .3px; color: rgba(255, 255, 255, .82);
+    background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .18);
+    transition: background .25s, border-color .25s, color .25s;
+}
+.lp-showmore:hover { background: rgba(45, 212, 191, .14); border-color: rgba(45, 212, 191, .5); color: #fff; }
+.lp-showmore::after {
+    content: ''; width: 9px; height: 9px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+    transform: rotate(45deg); margin-top: -3px; transition: transform .25s;
+}
+.lp-reports.expanded ~ .lp-showmore::after { transform: rotate(-135deg); margin-top: 3px; }
 .lp-rcard {
     position: relative; background: rgba(255, 255, 255, .055); border: 1px solid rgba(255, 255, 255, .14);
     border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
