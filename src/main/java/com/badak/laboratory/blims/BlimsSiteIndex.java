@@ -1,0 +1,105 @@
+package com.badak.laboratory.blims;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Direktori halaman/fitur di seluruh BLIMS -- dipakai oleh pencarian global di
+ * dashboard Library (permintaan client 31 Jul 2026: "saya ingin bisa search apa
+ * aja yang ada di BLIMS ini, kek mau register samples - Laboratory Data").
+ *
+ * Bukan pencarian data (sample/dokumen/dst, itu domain masing-masing module),
+ * tapi pencarian NAMA HALAMAN/FITUR supaya pengguna bisa langsung diarahkan ke
+ * halaman yang dimaksud dari mana saja lewat satu kotak cari, tanpa harus tahu
+ * dulu ada di module mana. Daftar ini SATU SUMBER KEBENARAN diambil dari
+ * navigasi nyata tiap module (bukan dikarang) -- untuk QMS malah dipakai ULANG
+ * {@link BlimsQmsController#menu()} yang sudah jadi sumber tunggal nav+stub+
+ * search QMS, supaya tidak ada dua daftar yang bisa saling tidak sinkron.
+ */
+final class BlimsSiteIndex {
+
+    private BlimsSiteIndex() { }
+
+    static final class Entry {
+        final String module, title, url, icon;
+        Entry(String module, String title, String url, String icon) {
+            this.module = module; this.title = title; this.url = url; this.icon = icon;
+        }
+    }
+
+    private static final List<Entry> ENTRIES = new ArrayList<>();
+    static {
+        String LD = "Laboratory Data";
+        ENTRIES.add(new Entry(LD, "Dashboard", "/blims", "home"));
+        ENTRIES.add(new Entry(LD, "Trending Data", "/blims/trending", "insights"));
+        ENTRIES.add(new Entry(LD, "Your Own Dashboard", "/blims/my-dashboard", "dashboard_customize"));
+        ENTRIES.add(new Entry(LD, "Register Sample", "/blims/register", "add_circle"));
+        ENTRIES.add(new Entry(LD, "Reception and Allocation", "/blims/reception", "apps"));
+        ENTRIES.add(new Entry(LD, "Preparation", "/blims/preparation", "cleaning_services"));
+        ENTRIES.add(new Entry(LD, "Result Entry", "/blims/result-entry", "table_chart"));
+        ENTRIES.add(new Entry(LD, "Validation", "/blims/validation", "verified_user"));
+        ENTRIES.add(new Entry(LD, "Approval", "/blims/approval", "approval"));
+        ENTRIES.add(new Entry(LD, "Reporting and Invoicing", "/blims/reporting", "receipt_long"));
+        ENTRIES.add(new Entry(LD, "Fast Track", "/blims/lab-management", "science"));
+        ENTRIES.add(new Entry(LD, "Procedure", "/blims/modules", "extension"));
+        ENTRIES.add(new Entry(LD, "Contact Person", "/blims/contact-person", "contacts"));
+        ENTRIES.add(new Entry(LD, "Laboratory Layout", "/blims/lab-layout", "map"));
+
+        String MPS = "Manpower & Schedule";
+        ENTRIES.add(new Entry(MPS, "Dashboard", "/blims/mps", "home"));
+        ENTRIES.add(new Entry(MPS, "Manpower", "/blims/mps/manpower", "groups"));
+        ENTRIES.add(new Entry(MPS, "Schedule", "/blims/mps/schedule", "calendar_month"));
+
+        String ENV = "Environment Control";
+        ENTRIES.add(new Entry(ENV, "Folder Dokumen", "/blims/env", "folder_open"));
+
+        String MNT = "Maintenance & Calibration";
+        ENTRIES.add(new Entry(MNT, "Dashboard", "/blims/mnt", "home"));
+        ENTRIES.add(new Entry(MNT, "Register Alat", "/blims/mnt/asset", "precision_manufacturing"));
+        ENTRIES.add(new Entry(MNT, "Kalibrasi", "/blims/mnt/calibration", "straighten"));
+        ENTRIES.add(new Entry(MNT, "Preventive Maintenance", "/blims/mnt/pm", "build"));
+        ENTRIES.add(new Entry(MNT, "Kerusakan Alat", "/blims/mnt/damage", "report_problem"));
+
+        String INV = "Laboratory Inventory";
+        ENTRIES.add(new Entry(INV, "Dashboard", "/blims/inv", "home"));
+        ENTRIES.add(new Entry(INV, "Master Bahan", "/blims/inv/item", "science"));
+        ENTRIES.add(new Entry(INV, "Stok & Batch", "/blims/inv/stock", "inventory_2"));
+        ENTRIES.add(new Entry(INV, "Transaksi", "/blims/inv/trx", "sync_alt"));
+
+        String LIB = "Library";
+        ENTRIES.add(new Entry(LIB, "Dashboard", "/blims/library", "auto_stories"));
+        ENTRIES.add(new Entry(LIB, "Katalog Buku", "/blims/library/books", "menu_book"));
+        ENTRIES.add(new Entry(LIB, "Soft File", "/blims/library/files", "description"));
+        ENTRIES.add(new Entry(LIB, "Pinjaman Saya", "/blims/library/loans", "assignment_turned_in"));
+
+        String QMS = "Quality Management System";
+        ENTRIES.add(new Entry(QMS, "Dashboard", "/blims/qms", "home"));
+        for (BlimsQmsController.Cat cat : BlimsQmsController.menu()) {
+            for (String[] it : cat.items) {
+                ENTRIES.add(new Entry(QMS, it[1], "/blims/qms/p/" + it[0], "topic"));
+            }
+        }
+    }
+
+    /** cari lintas module berdasar kata kunci pada judul halaman (dan nama module). */
+    static List<Map<String, Object>> search(String q) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        if (q == null || q.isBlank()) return out;
+        String needle = q.trim().toLowerCase(java.util.Locale.ROOT);
+        for (Entry e : ENTRIES) {
+            if (e.title.toLowerCase(java.util.Locale.ROOT).contains(needle)
+                    || e.module.toLowerCase(java.util.Locale.ROOT).contains(needle)) {
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("pageResult", true);
+                m.put("module", e.module);
+                m.put("title", e.title);
+                m.put("url", e.url);
+                m.put("icon", e.icon);
+                out.add(m);
+            }
+        }
+        return out;
+    }
+}

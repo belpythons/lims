@@ -224,11 +224,14 @@ public class BlimsLibraryController {
 
         model.addAttribute("q", nz(q));
         List<Map<String, Object>> results = new ArrayList<>();
+        List<Map<String, Object>> pageResults = new ArrayList<>();
         if (q != null && !q.isBlank()) {
             for (BlimsMasterItem b : books) if (matches(b, q)) results.add(bookMap(b, catNames));
             for (BlimsMasterItem f : files) if (matches(f, q)) results.add(fileMap(f, catNames));
+            pageResults = BlimsSiteIndex.search(q);
         }
         model.addAttribute("results", results);
+        model.addAttribute("pageResults", pageResults);
         return "blims/library-dashboard";
     }
 

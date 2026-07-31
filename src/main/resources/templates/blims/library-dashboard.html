@@ -30,12 +30,36 @@
 
     <form class="lib-searchbig" th:action="@{/blims/library}" method="get">
         <span class="material-icons">search</span>
-        <input type="text" name="q" th:value="${q}" placeholder="Cari judul buku, penulis, atau soft file..." autocomplete="off">
+        <input type="text" name="q" th:value="${q}" placeholder="Cari apa saja di BLIMS -- judul buku, soft file, atau nama halaman/fitur (mis. Register Sample)..." autocomplete="off">
         <button class="lib-btn primary" type="submit">Cari</button>
     </form>
 
     <div th:if="${q != null and !#strings.isEmpty(q)}" class="lib-card">
-        <h3>Hasil pencarian untuk "<span th:text="${q}"></span>"</h3>
+        <h3 style="display:flex;align-items:center;gap:8px">
+            <span class="material-icons" style="font-size:18px;color:#0e9384">apps</span>
+            Halaman &amp; Fitur BLIMS untuk "<span th:text="${q}"></span>"</h3>
+        <p class="sub" th:text="${#lists.size(pageResults)} + ' halaman ditemukan di seluruh module.'">0 hasil</p>
+        <div class="lib-empty" th:if="${#lists.isEmpty(pageResults)}">
+            <span class="material-icons">search_off</span>
+            <b>Tidak ada halaman yang cocok</b>
+            <p>Coba kata kunci lain, mis. nama fitur atau nama module (Result Entry, QMS, Kalibrasi, dst.).</p>
+        </div>
+        <div class="lib-flist" th:unless="${#lists.isEmpty(pageResults)}">
+            <a class="lib-fitem" th:each="r : ${pageResults}" th:href="@{${r.url}}">
+                <span class="ic"><span class="material-icons" th:text="${r.icon}">topic</span></span>
+                <span class="tx">
+                    <b th:text="${r.title}">Judul</b>
+                    <small th:text="${r.module}">Module</small>
+                </span>
+                <span class="material-icons" style="color:#cfd8d6">chevron_right</span>
+            </a>
+        </div>
+    </div>
+
+    <div th:if="${q != null and !#strings.isEmpty(q)}" class="lib-card">
+        <h3 style="display:flex;align-items:center;gap:8px">
+            <span class="material-icons" style="font-size:18px;color:#0e9384">menu_book</span>
+            Buku &amp; Soft File untuk "<span th:text="${q}"></span>"</h3>
         <p class="sub" th:text="${#lists.size(results)} + ' hasil ditemukan.'">0 hasil</p>
         <div class="lib-empty" th:if="${#lists.isEmpty(results)}">
             <span class="material-icons">search_off</span>
