@@ -63,23 +63,33 @@
         'void main(){',
         '  vec2 uv=gl_FragCoord.xy/u_res;',
         '  float asp=u_res.x/u_res.y;',
-        '  vec2 p=vec2((uv.x-0.5)*asp, uv.y-0.5)*1.7;',
+        '  vec2 p=vec2((uv.x-0.5)*asp, uv.y-0.5)*1.5;',
         '  float t=u_time;',
-        /* domain warp tipis -- gerakan organik ala "neural noise", bukan sekadar noise statis bergeser */
-        '  vec2 warp=vec2(fbm(p+vec2(0.0,t*0.6)), fbm(p+vec2(5.2,t*0.5)))*0.55;',
-        '  float n=fbm(p*1.15+warp+vec2(t*0.12,-t*0.09));',
+        /* domain warp lebih dalam -- alur mengalir besar & anggun ala sutra/marmer,
+           bukan noise kecil-kecil yang ramai (kesan lebih "mewah") */
+        '  vec2 warp=vec2(fbm(p+vec2(0.0,t*0.6)), fbm(p+vec2(5.2,t*0.5)))*0.75;',
+        '  float n=fbm(p*1.0+warp+vec2(t*0.12,-t*0.09));',
         '  n=n*0.5+0.5;',
-        /* palet: hijau gelap dasar -> teal -> cyan lembut di puncak noise, semua gelap/lembut */
-        '  vec3 cDark=vec3(0.031,0.094,0.082);',
-        '  vec3 cGreen=vec3(0.055,0.161,0.137);',
-        '  vec3 cTeal=vec3(0.055,0.353,0.322);',
-        '  vec3 cCyan=vec3(0.145,0.470,0.435);',
-        '  vec3 col=mix(cDark,cGreen,smoothstep(0.15,0.55,n));',
-        '  col=mix(col,cTeal,smoothstep(0.45,0.75,n));',
-        '  col=mix(col,cCyan,smoothstep(0.72,0.95,n));',
-        /* vignette lembut -- pusat/atas (area judul & card) sedikit lebih gelap supaya kontras teks terjaga */
+        /* palet lebih kontras/dalam: hijau nyaris hitam -> hijau -> teal jenuh ->
+           cyan -> kilau cyan-putih tipis di puncak noise saja (efek "sheen" mewah,
+           bukan wash rata) */
+        '  vec3 cDark=vec3(0.010,0.032,0.027);',
+        '  vec3 cGreen=vec3(0.035,0.110,0.093);',
+        '  vec3 cTeal=vec3(0.047,0.322,0.290);',
+        '  vec3 cCyan=vec3(0.145,0.560,0.505);',
+        '  vec3 cGlow=vec3(0.56,0.95,0.88);',
+        '  vec3 col=mix(cDark,cGreen,smoothstep(0.12,0.50,n));',
+        '  col=mix(col,cTeal,smoothstep(0.42,0.72,n));',
+        '  col=mix(col,cCyan,smoothstep(0.68,0.90,n));',
+        '  float hot=smoothstep(0.87,0.99,n);',
+        '  col=mix(col,cGlow,hot*0.8);',
+        /* kilau halus (fine sparkle) -- hanya muncul di zona terang, bukan di seluruh
+           kanvas, supaya area gelap tetap bersih */
+        '  float sparkle=snoise(p*7.0+t*0.35)*0.05*hot;',
+        '  col+=sparkle*vec3(0.4,0.95,0.85);',
+        /* vignette -- pusat/atas (area judul & card) lebih gelap supaya kontras teks terjaga */
         '  float vig=smoothstep(1.05,0.25,length((uv-vec2(0.5,0.38))*vec2(asp,1.0)));',
-        '  col*=mix(0.82,1.0,vig);',
+        '  col*=mix(0.72,1.0,vig);',
         '  gl_FragColor=vec4(col,1.0);',
         '}'
     ].join('\n');
