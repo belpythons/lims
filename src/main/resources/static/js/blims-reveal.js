@@ -66,6 +66,29 @@
             }
         });
 
+        /* JARING PENGAMAN: sebagian panel (mis. #xlSubCard "detail sample" di
+           layout.html) KOSONG saat DOMContentLoaded (display:none, tanpa <table>)
+           dan baru diisi lewat JS halaman itu sendiri belakangan saat user klik.
+           Kalau tabel baru itu ternyata punya thead position:sticky, blv-fx/
+           blv-lift yang sudah kadung terpasang akan merusaknya. MutationObserver
+           ini menurunkan elemen ke opacity-only begitu <table> muncul di
+           dalamnya, kapan pun itu terjadi -- bukan cuma dicek sekali di awal. */
+        if (('MutationObserver' in window)) {
+            var watched = els.filter(function (el) {
+                return el.classList.contains('blv-fx') || el.classList.contains('blv-lift');
+            });
+            if (watched.length) {
+                var mo = new MutationObserver(function () {
+                    watched.forEach(function (el) {
+                        if (el.classList.contains('blv-fx') && el.querySelector('table')) {
+                            el.classList.remove('blv-fx', 'blv-lift', 'blv-hot');
+                        }
+                    });
+                });
+                mo.observe(document.body, { childList: true, subtree: true });
+            }
+        }
+
         /* hover: sorotan cursor + tilt, pola sama seperti kartu berita di landing page */
         if (!noHover && !reduce) {
             els.forEach(function (el) {
