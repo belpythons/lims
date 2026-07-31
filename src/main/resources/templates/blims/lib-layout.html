@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Layout module "Library" (Perpustakaan) -- koleksi buku fisik, soft file digital,
+  peminjaman/pengembalian, kategori. Berdiri sendiri seperti QMS/MPS/Environment/
+  Maintenance/Inventory: bar atas + nav sendiri, gaya kartu/tabel/badge sendiri.
+-->
+<head th:fragment="head(title)" th:replace="~{blims/layout :: head(${title})}"></head>
+<body>
+
+<div th:fragment="shell(active)">
+    <header class="lib-head">
+        <a class="lib-brand" th:href="@{/blims/library}">
+            <img th:src="@{/img/logo-badak-lng-white.png}" alt="Badak LNG">
+            <span><b>LIMS</b><small>Library</small></span>
+        </a>
+        <nav class="lib-nav" id="libNav" aria-label="Menu Library">
+            <a th:href="@{/blims/library}" th:classappend="${active=='dashboard'}?'active'">
+                <span class="material-icons">home</span>Dashboard</a>
+            <a th:href="@{/blims/library/books}" th:classappend="${active=='books'}?'active'">
+                <span class="material-icons">menu_book</span>Katalog Buku</a>
+            <a th:href="@{/blims/library/files}" th:classappend="${active=='files'}?'active'">
+                <span class="material-icons">description</span>Soft File</a>
+            <a th:href="@{/blims/library/loans}" th:classappend="${active=='loans'}?'active'">
+                <span class="material-icons">assignment_turned_in</span>Pinjaman Saya</a>
+            <a th:if="${isAdmin}" th:href="@{/blims/library/categories}" th:classappend="${active=='categories'}?'active'">
+                <span class="material-icons">tag</span>Kategori</a>
+        </nav>
+        <div class="lib-headact">
+            <a class="xl-modbtn" th:href="@{/blims/modules-select}" title="Kembali ke pemilihan module">
+                <span class="material-icons">apps</span>Pilih Module</a>
+            <a th:href="@{/blims/account}" title="My Account">
+                <span class="material-icons">account_circle</span></a>
+            <a th:href="@{/logout}" title="Sign out">
+                <span class="material-icons">logout</span></a>
+        </div>
+        <button class="lib-burger" type="button" id="libBurger"
+                aria-label="Buka menu" aria-expanded="false" aria-controls="libNav">
+            <span class="material-icons">menu</span>
+        </button>
+    </header>
+</div>
+
+<style th:fragment="styles">
+    .lib-head { display: flex; align-items: center; gap: 22px; padding: 10px 26px;
+        background: linear-gradient(180deg, #1e5047 0%, #1a463d 100%);
+        border-bottom: none; position: sticky; top: 0; z-index: 60; }
+    .lib-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; flex-shrink: 0; }
+    .lib-brand img { width: 46px; height: 46px; object-fit: contain; }
+    .lib-brand span { display: flex; flex-direction: column; line-height: 1.2; }
+    .lib-brand b { font-size: 17px; color: #fff; font-weight: 800; }
+    .lib-brand small { font-size: 12.5px; color: rgba(255,255,255,.72); }
+    .lib-headact { margin-left: auto; flex-shrink: 0; display: flex; align-items: center; gap: 10px; }
+    .lib-headact a { display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.85);
+        text-decoration: none; padding: 8px; border-radius: 9px; transition: background .15s, color .15s; }
+    .lib-headact a:hover { color: #fff; background: rgba(255,255,255,.15); }
+    .lib-headact .xl-modbtn { color: #fff; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.28);
+        padding: 7px 14px; border-radius: 8px; gap: 6px; font-weight: 700; font-size: 13px; }
+    .lib-headact .xl-modbtn:hover { background: #0e9384; border-color: #0e9384; color: #fff; }
+    .lib-headact .xl-modbtn .material-icons { font-size: 16px; }
+    .lib-headact .material-icons { font-size: 22px; }
+    .lib-burger { display: none; border: 1px solid rgba(255,255,255,.32); background: rgba(255,255,255,.1); border-radius: 8px;
+        padding: 5px 8px; cursor: pointer; color: #fff; flex-shrink: 0; }
+    .lib-nav { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; justify-content: center; }
+    .lib-nav a { display: flex; align-items: center; gap: 6px; color: rgba(255,255,255,.85);
+        font-size: 14.5px; font-weight: 600; text-decoration: none; padding: 11px 18px;
+        border-bottom: 3px solid transparent; transition: color .2s, background .2s; }
+    .lib-nav a .material-icons { font-size: 19px; }
+    .lib-nav a:hover { color: #fff; background: rgba(255,255,255,.07); }
+    .lib-nav a.active { color: #fff; border-bottom-color: #2dd4bf; background: rgba(255,255,255,.07); }
+    @media (max-width: 900px) {
+        .lib-head { position: relative; }
+        .lib-burger { display: inline-flex; }
+        .lib-head .xl-modbtn { display: none; }
+        .lib-nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; padding: 6px;
+            background: linear-gradient(180deg, #1a463d 0%, #14312c 100%); box-shadow: 0 10px 24px rgba(9,32,28,.28); z-index: 65; }
+        .lib-nav.open { display: flex; }
+        .lib-nav a { border-bottom: none; border-left: 3px solid transparent; border-radius: 6px; }
+        .lib-nav a.active { border-left-color: #2dd4bf; }
+    }
+    @media (max-width: 480px) {
+        .lib-head { padding: 6px 14px; gap: 8px; }
+        .lib-brand { gap: 8px; }
+        .lib-brand img { width: 36px; height: 36px; }
+        .lib-brand b { font-size: 14.5px; }
+        .lib-brand small { font-size: 11px; }
+        .lib-headact { gap: 3px; }
+        .lib-headact a { padding: 6px; }
+        .lib-headact .material-icons { font-size: 19px; }
+    }
+
+    /* ---------- isi halaman ---------- */
+    .lib-main { padding: 18px; max-width: 1320px; margin: 0 auto; zoom: 1.18; }
+    .lib-crumb { display: flex; align-items: center; gap: 6px; font-size: 11.8px; color: #9aa8a4; margin-bottom: 10px; }
+    .lib-crumb a { color: #6b7a76; text-decoration: none; }
+    .lib-crumb a:hover { color: #0e9384; }
+    .lib-crumb .material-icons { font-size: 14px; }
+
+    .lib-flash { display: flex; align-items: center; gap: 8px; border-radius: 9px;
+        padding: 10px 14px; margin-bottom: 14px; font-size: 12.8px; font-weight: 600; }
+    .lib-flash .material-icons { font-size: 18px; }
+    .lib-flash.ok  { background: #eaf7ec; color: #1f7a34; border: 1px solid #c7e9ce; }
+    .lib-flash.err { background: #fdeaea; color: #c02626; border: 1px solid #f8c9c9; }
+
+    .lib-empty { display: flex; flex-direction: column; align-items: center; gap: 6px;
+        padding: 40px 16px; text-align: center; }
+    .lib-empty .material-icons { font-size: 34px; color: #cfd8d6; }
+    .lib-empty b { font-size: 12.8px; color: #6b7a76; }
+    .lib-empty p { margin: 0; font-size: 11.8px; line-height: 1.6; max-width: 400px; color: #9aa8a4; }
+
+    .lib-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #dfe4e3;
+        background: #fff; color: #33403d; font-size: 13.3px; font-weight: 700; padding: 9px 16px;
+        border-radius: 8px; cursor: pointer; text-decoration: none; font-family: inherit; }
+    .lib-btn:hover { border-color: #c3cbc9; background: #f7f9fb; }
+    .lib-btn .material-icons { font-size: 17px; }
+    .lib-btn.primary { background: #0e9384; border-color: #0e9384; color: #fff; }
+    .lib-btn.primary:hover { background: #0b7a6d; border-color: #0b7a6d; }
+    .lib-btn.danger { color: #c02626; border-color: #f5c4c4; }
+    .lib-btn.danger:hover { background: #fdeaea; }
+    .lib-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+    .lib-card { background: #fff; border: 1px solid #e4e9e8; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+    .lib-card h3 { margin: 0 0 4px; font-size: 16.5px; color: #0a3d62; }
+    .lib-card .sub { margin: 0 0 14px; font-size: 12.8px; color: #6b7a76; }
+
+    .lib-badge { display: inline-block; font-size: 11.2px; font-weight: 700; letter-spacing: .2px;
+        padding: 3px 8px; border-radius: 20px; border: 1px solid transparent; }
+    .lib-badge.ok   { background: #e8f6f1; color: #0b7a6d; border-color: #b9e4da; }
+    .lib-badge.warn { background: #fef4e6; color: #9a6207; border-color: #f6dcae; }
+    .lib-badge.bad  { background: #fdecec; color: #b32020; border-color: #f5c4c4; }
+    .lib-badge.mute { background: #f2f5f4; color: #6b7a76; border-color: #e0e7e5; }
+
+    /* ---------- hero + KPI ---------- */
+    .lib-hero { display: flex; align-items: center; gap: 14px; padding: 20px 24px; border-radius: 14px;
+        color: #fff; background: linear-gradient(115deg, #0a3d62 0%, #0d6b62 58%, #0e9384 100%);
+        box-shadow: 0 6px 18px rgba(10,61,98,.18); flex-wrap: wrap; margin-bottom: 16px; }
+    .lib-hero .ic { width: 50px; height: 50px; border-radius: 14px; flex-shrink: 0;
+        background: rgba(255,255,255,.16); display: grid; place-items: center; }
+    .lib-hero .ic .material-icons { font-size: 25px; }
+    .lib-hero .tx b { display: block; font-size: 20px; font-weight: 700; letter-spacing: -.2px; }
+    .lib-hero .tx > span { display: block; margin-top: 3px; font-size: 13.4px; opacity: .9;
+        max-width: 640px; line-height: 1.55; }
+    .lib-heroright { margin-left: auto; text-align: right; font-size: 12.4px; opacity: .92; line-height: 1.7; }
+    @media (max-width: 720px) { .lib-heroright { margin-left: 0; text-align: left; } }
+
+    /* ---------- pencarian besar, pusat dashboard ---------- */
+    .lib-searchbig { display: flex; align-items: center; gap: 10px; background: #fff;
+        border: 1px solid #dfe4e3; border-radius: 14px; padding: 14px 18px; margin-bottom: 16px;
+        box-shadow: 0 8px 24px rgba(9,32,28,.06); }
+    .lib-searchbig .material-icons { font-size: 22px; color: #0e9384; flex-shrink: 0; }
+    .lib-searchbig input { border: none; outline: none; background: transparent; font-size: 15px;
+        font-family: inherit; color: #17252f; width: 100%; }
+    .lib-searchbig button { flex-shrink: 0; }
+
+    .lib-kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 16px; }
+    @media (max-width: 1080px) { .lib-kpis { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 640px) { .lib-kpis { grid-template-columns: repeat(2, 1fr); } }
+    .lib-kpi { background: #fff; border: 1px solid #e4e9e8; border-radius: 10px; padding: 13px 15px;
+        display: flex; align-items: center; gap: 12px; }
+    .lib-kpi .ic { width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0;
+        display: grid; place-items: center; background: var(--k-bg, #eef6f5); }
+    .lib-kpi .ic .material-icons { font-size: 20px; color: var(--k, #0e9384); }
+    .lib-kpi .tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .lib-kpi b { font-size: 22px; color: var(--xl-navy, #0a3d62); font-weight: 700; line-height: 1.1; }
+    .lib-kpi .tx span { font-size: 11.4px; color: #6b7a76; font-weight: 600; }
+
+    .lib-catchips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .lib-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.4px; font-weight: 700;
+        color: #0b7a6d; background: #eef6f5; border: 1px solid #d3e9e5; padding: 7px 13px;
+        border-radius: 20px; text-decoration: none; transition: background .15s, border-color .15s; }
+    .lib-chip:hover { background: #dff2ee; border-color: #0e9384; }
+    .lib-chip .material-icons { font-size: 15px; }
+
+    /* ---------- toolbar cari + filter ---------- */
+    .lib-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .lib-search { display: flex; align-items: center; gap: 7px; border: 1px solid #dfe4e3; border-radius: 9px;
+        padding: 8px 12px; min-width: 220px; background: #fbfdfc; flex: 1; }
+    .lib-search .material-icons { font-size: 18px; color: #9aa8a4; }
+    .lib-search input { border: none; outline: none; background: transparent; font-size: 12.8px;
+        font-family: inherit; color: #33403d; width: 100%; }
+    .lib-toolbar select { font-size: 12.6px; padding: 8px 10px; border: 1px solid #dfe4e3; border-radius: 9px;
+        font-family: inherit; color: #33403d; background: #fff; }
+
+    /* ---------- grid buku ---------- */
+    .lib-bgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+    .lib-bcard { display: flex; flex-direction: column; border: 1px solid #e2e9e7; border-radius: 13px;
+        background: #fff; text-decoration: none; overflow: hidden;
+        transition: border-color .2s, transform .2s, box-shadow .2s; }
+    .lib-bcard:hover { border-color: #0e9384; transform: translateY(-3px); box-shadow: 0 10px 24px rgba(9,32,28,.09); }
+    .lib-bcover { aspect-ratio: 3/4; background: linear-gradient(140deg, #0e9384 0%, #0a3d62 100%);
+        display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+    .lib-bcover img { width: 100%; height: 100%; object-fit: cover; }
+    .lib-bcover .material-icons { font-size: 40px; color: rgba(255,255,255,.85); }
+    .lib-bcover .lib-stat { position: absolute; top: 8px; right: 8px; }
+    .lib-btx { padding: 12px 13px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
+    .lib-btx b { font-size: 13.6px; color: #0a3d62; line-height: 1.35;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .lib-btx .auth { font-size: 11.6px; color: #6b7a76; }
+    .lib-btx .cat { margin-top: 4px; }
+
+    /* ---------- daftar file ---------- */
+    .lib-flist { display: flex; flex-direction: column; }
+    .lib-fitem { display: flex; align-items: center; gap: 12px; padding: 12px 6px;
+        border-top: 1px solid #eef2f1; text-decoration: none; color: inherit; }
+    .lib-fitem:first-child { border-top: 0; }
+    .lib-fitem:hover { background: #f7faf9; }
+    .lib-fitem .ic { width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+        background: #eef6f5; display: grid; place-items: center; color: #0e9384; }
+    .lib-fitem .tx { flex: 1; min-width: 0; }
+    .lib-fitem b { display: block; font-size: 13.6px; font-weight: 700; color: var(--xl-navy, #0a3d62); }
+    .lib-fitem small { display: block; font-size: 11.6px; color: #9aa8a4; margin-top: 2px; }
+    .lib-fmeta { font-size: 11.2px; color: #6b7a76; text-align: right; flex-shrink: 0; line-height: 1.6; }
+
+    /* ---------- form ---------- */
+    .lib-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin-bottom: 4px; }
+    .lib-form.wide { grid-template-columns: 1fr; }
+    .lib-form label { display: flex; flex-direction: column; gap: 4px; font-size: 10.6px; font-weight: 800;
+        color: #9aa8a4; text-transform: uppercase; letter-spacing: .6px; }
+    .lib-form input, .lib-form select, .lib-form textarea { font-size: 12.8px; padding: 8px 10px;
+        border: 1px solid #dfe4e3; border-radius: 8px; font-family: inherit; color: #33403d; background: #fff; }
+    .lib-form input:focus, .lib-form select:focus, .lib-form textarea:focus {
+        outline: none; border-color: #0e9384; box-shadow: 0 0 0 3px rgba(14,147,132,.12); }
+    .lib-form textarea { resize: vertical; min-height: 54px; }
+    .lib-form .full { grid-column: 1 / -1; }
+    @media (max-width: 760px) { .lib-form { grid-template-columns: 1fr; } }
+
+    /* ---------- tabel pinjaman ---------- */
+    .lib-table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+    .lib-table th { position: sticky; top: 0; z-index: 1; text-align: left; background: #f6f9f8;
+        color: #4a5966; padding: 9px 12px; border-bottom: 1px solid #dde5eb; font-weight: 700; }
+    .lib-table td { padding: 9px 12px; border-bottom: 1px solid #f0f3f6; color: #2a3a45; }
+    .lib-table tr:last-child td { border-bottom: none; }
+</style>
+
+<script th:fragment="scripts">
+    (function () {
+        var burger = document.getElementById('libBurger');
+        var nav = document.getElementById('libNav');
+        if (!burger || !nav) return;
+        burger.addEventListener('click', function () {
+            var on = nav.classList.toggle('open');
+            burger.setAttribute('aria-expanded', on ? 'true' : 'false');
+        });
+    })();
+
+    function libToggle(id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        var buka = el.hasAttribute('hidden');
+        if (buka) el.removeAttribute('hidden'); else el.setAttribute('hidden', '');
+        if (buka) {
+            var f = el.querySelector('input:not([type=hidden]):not([type=checkbox]), select, textarea');
+            if (f) setTimeout(function () {
+                if (el.contains(document.activeElement)) return;
+                f.focus();
+            }, 30);
+        }
+    }
+</script>
+</body>
+</html>

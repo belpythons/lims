@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Pinjaman Saya - Library')}"></head>
+<body class="blims">
+<style th:replace="~{blims/lib-layout :: styles}"></style>
+<div th:replace="~{blims/lib-layout :: shell(${active})}"></div>
+
+<main class="lib-main">
+    <div class="lib-crumb">
+        <a th:href="@{/blims/library}">Library</a>
+        <span class="material-icons">chevron_right</span>
+        <span>Pinjaman Saya</span>
+    </div>
+
+    <div class="lib-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="lib-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <div class="lib-card">
+        <h3 style="font-size:14.5px">Pinjaman Saya</h3>
+        <p class="sub">Buku yang sedang atau pernah Anda pinjam.</p>
+
+        <div class="lib-empty" th:if="${#lists.isEmpty(myLoans)}">
+            <span class="material-icons">assignment_turned_in</span>
+            <b>Belum pernah meminjam</b>
+            <p>Cari buku lewat Katalog Buku, lalu klik "Pinjam Buku Ini" di halaman detail.</p>
+        </div>
+
+        <div style="overflow-x:auto" th:unless="${#lists.isEmpty(myLoans)}">
+            <table class="lib-table">
+                <thead><tr><th>Buku</th><th>Tanggal Pinjam</th><th>Jatuh Tempo</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="l : ${myLoans}">
+                    <td><a th:href="@{'/blims/library/books/' + ${l.bookId}}" th:text="${l.bookTitle}" style="color:#0a3d62;font-weight:700;text-decoration:none">-</a></td>
+                    <td th:text="${l.borrowDate}">-</td>
+                    <td th:text="${l.dueDate}">-</td>
+                    <td>
+                        <span class="lib-badge bad" th:if="${l.overdue}">Terlambat</span>
+                        <span class="lib-badge warn" th:if="${l.status == 'Active' and !l.overdue}">Dipinjam</span>
+                        <span class="lib-badge mute" th:if="${l.status == 'Returned'}">Dikembalikan <span th:text="${l.returnDate}"></span></span>
+                    </td>
+                    <td>
+                        <form th:if="${l.status == 'Active'}" th:action="@{'/blims/library/loans/' + ${l.id} + '/return'}" method="post">
+                            <button class="lib-btn" type="submit" style="padding:6px 12px;font-size:11.8px">
+                                <span class="material-icons" style="font-size:15px">undo</span> Kembalikan</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="lib-card" th:if="${isAdmin}">
+        <h3 style="font-size:14.5px">Semua Pinjaman Aktif</h3>
+        <p class="sub">Seluruh buku yang sedang dipinjam oleh siapa pun (tampilan admin).</p>
+
+        <div class="lib-empty" th:if="${#lists.isEmpty(activeLoans)}">
+            <span class="material-icons">check_circle</span>
+            <b>Tidak ada pinjaman aktif</b>
+            <p>Semua buku dalam koleksi sedang tersedia.</p>
+        </div>
+
+        <div style="overflow-x:auto" th:unless="${#lists.isEmpty(activeLoans)}">
+            <table class="lib-table">
+                <thead><tr><th>Buku</th><th>Peminjam</th><th>Tanggal Pinjam</th><th>Jatuh Tempo</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="l : ${activeLoans}">
+                    <td><a th:href="@{'/blims/library/books/' + ${l.bookId}}" th:text="${l.bookTitle}" style="color:#0a3d62;font-weight:700;text-decoration:none">-</a></td>
+                    <td th:text="${l.borrower}">-</td>
+                    <td th:text="${l.borrowDate}">-</td>
+                    <td th:text="${l.dueDate}">-</td>
+                    <td><span class="lib-badge" th:classappend="${l.overdue} ? 'bad' : 'warn'"
+                              th:text="${l.overdue} ? 'Terlambat' : 'Dipinjam'">-</span></td>
+                    <td>
+                        <form th:action="@{'/blims/library/loans/' + ${l.id} + '/return'}" method="post">
+                            <button class="lib-btn" type="submit" style="padding:6px 12px;font-size:11.8px">
+                                <span class="material-icons" style="font-size:15px">undo</span> Proses Kembali</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<script th:replace="~{blims/lib-layout :: scripts}"></script>
+</body>
+</html>

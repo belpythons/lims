@@ -125,8 +125,8 @@ public class BlimsLandingData {
                 "Dokumen mutu, prosedur, dan pengendalian kualitas.",
                 true, "/blims/qms", "Available"));
         l.add(mod("Library", "mod-library.webp",
-                "Dokumen, SOP, dan referensi digital laboratorium.",
-                false, null, "TBC"));
+                "Koleksi buku, soft file digital yang bisa dicari, dan peminjaman buku laboratorium.",
+                true, "/blims/library", "Available"));
         return l;
     }
 }

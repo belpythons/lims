@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head(${book.title} + ' - Library')}"></head>
+<body class="blims">
+<style th:replace="~{blims/lib-layout :: styles}"></style>
+<div th:replace="~{blims/lib-layout :: shell(${active})}"></div>
+
+<main class="lib-main">
+    <div class="lib-crumb">
+        <a th:href="@{/blims/library}">Library</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/blims/library/books}">Katalog Buku</a>
+        <span class="material-icons">chevron_right</span>
+        <span th:text="${book.title}">Judul</span>
+    </div>
+
+    <div class="lib-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="lib-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <div class="lib-card" style="display:flex;gap:22px;flex-wrap:wrap">
+        <span class="lib-bcover" style="width:180px;height:240px;border-radius:10px;flex-shrink:0">
+            <img th:if="${book.cover}" th:src="${book.cover}" th:alt="${book.title}">
+            <span th:unless="${book.cover}" class="material-icons" style="font-size:56px">menu_book</span>
+        </span>
+        <div style="flex:1;min-width:240px">
+            <span class="lib-badge" style="margin-bottom:8px" th:classappend="${book.borrowed} ? 'bad' : 'ok'"
+                  th:text="${book.borrowed} ? 'Semua Eksemplar Dipinjam' : 'Tersedia'">-</span>
+            <h2 style="margin:2px 0 6px;font-size:22px;color:#0a3d62" th:text="${book.title}">Judul</h2>
+            <p style="margin:0 0 4px;font-size:13.5px;color:#56635f" th:if="${!#strings.isEmpty(book.author)}">
+                oleh <b th:text="${book.author}">Penulis</b></p>
+            <p style="margin:0 0 14px;font-size:12.4px;color:#9aa8a4">
+                <span th:if="${!#strings.isEmpty(book.publisher)}" th:text="${book.publisher}">Penerbit</span>
+                <span th:if="${!#strings.isEmpty(book.year)}"> &middot; <span th:text="${book.year}">Tahun</span></span>
+                <span th:if="${book.categoryId != null}"> &middot; <span th:text="${book.categoryName}">Kategori</span></span>
+            </p>
+            <p style="margin:0 0 16px;font-size:13.3px;line-height:1.7;color:#33403d" th:if="${!#strings.isEmpty(book.description)}"
+               th:text="${book.description}">Sinopsis</p>
+
+            <div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:16px;font-size:12.6px;color:#6b7a76">
+                <span><b th:text="${book.availableCopies}">0</b> / <span th:text="${book.totalCopies}">0</span> eksemplar tersedia</span>
+                <span th:if="${!#strings.isEmpty(book.shelf)}">Lokasi rak: <b th:text="${book.shelf}">-</b></span>
+                <span th:if="${!#strings.isEmpty(book.code)}">Kode: <b th:text="${book.code}">-</b></span>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <form th:if="${!book.borrowed and !myActiveLoan}" th:action="@{'/blims/library/books/' + ${book.id} + '/borrow'}" method="post">
+                    <button class="lib-btn primary" type="submit"><span class="material-icons">book</span> Pinjam Buku Ini</button>
+                </form>
+                <span class="lib-badge ok" th:if="${myActiveLoan}" style="padding:9px 16px;font-size:12.8px">
+                    <span class="material-icons" style="font-size:14px;vertical-align:-2px">check_circle</span>
+                    Sedang Anda Pinjam -- kembalikan lewat "Pinjaman Saya"</span>
+                <button class="lib-btn" type="button" th:if="${isAdmin}" onclick="libToggle('libEditBook')">
+                    <span class="material-icons">edit</span> Edit</button>
+                <form th:if="${isAdmin}" th:action="@{'/blims/library/books/' + ${book.id} + '/delete'}" method="post"
+                      onsubmit="return confirm('Hapus buku ini? Tindakan ini tidak bisa dibatalkan.')">
+                    <button class="lib-btn danger" type="submit"><span class="material-icons">delete</span> Hapus</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="libEditBook" class="lib-card" hidden th:if="${isAdmin}">
+        <h3 style="font-size:13px">Edit Buku</h3>
+        <form th:action="@{/blims/library/books/save}" method="post" enctype="multipart/form-data">
+            <input type="hidden" name="id" th:value="${book.id}">
+            <div class="lib-form">
+                <label class="full">Judul
+                    <input type="text" name="title" th:value="${book.title}" required maxlength="250"></label>
+                <label>Penulis
+                    <input type="text" name="author" th:value="${book.author}" maxlength="120"></label>
+                <label>Penerbit
+                    <input type="text" name="publisher" th:value="${book.publisher}" maxlength="120"></label>
+                <label>Tahun Terbit
+                    <input type="text" name="year" th:value="${book.year}" maxlength="4"></label>
+                <label>Kode/ISBN
+                    <input type="text" name="code" th:value="${book.code}" maxlength="120"></label>
+                <label>Kategori
+                    <select name="categoryId">
+                        <option value="">- Pilih -</option>
+                        <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"
+                                th:selected="${book.categoryId != null and book.categoryId == c.id}">Kategori</option>
+                    </select></label>
+                <label>Lokasi Rak
+                    <input type="text" name="shelf" th:value="${book.shelf}" maxlength="120"></label>
+                <label>Jumlah Eksemplar
+                    <input type="number" name="totalCopies" min="1" th:value="${book.totalCopies}"></label>
+                <label class="full">Sinopsis / Keterangan
+                    <textarea name="description" th:text="${book.description}"></textarea></label>
+                <label class="full">Ganti Sampul (opsional)
+                    <input type="file" name="cover" accept="image/jpeg,image/png,image/webp"></label>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+                <button class="lib-btn primary" type="submit"><span class="material-icons">save</span> Simpan Perubahan</button>
+                <button class="lib-btn" type="button" onclick="libToggle('libEditBook')">Batal</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="lib-card" th:if="${isAdmin and !#lists.isEmpty(history)}">
+        <h3 style="font-size:13.5px">Riwayat Peminjaman</h3>
+        <div style="overflow-x:auto">
+            <table class="lib-table">
+                <thead><tr><th>Peminjam</th><th>Tanggal Pinjam</th><th>Jatuh Tempo</th><th>Tanggal Kembali</th><th>Status</th></tr></thead>
+                <tbody>
+                <tr th:each="h : ${history}">
+                    <td th:text="${h.c1}">-</td>
+                    <td th:text="${h.c2}">-</td>
+                    <td th:text="${h.c3}">-</td>
+                    <td th:text="${#strings.isEmpty(h.c4)} ? '-' : ${h.c4}">-</td>
+                    <td><span class="lib-badge" th:classappend="${h.status == 'Active'} ? 'warn' : 'mute'" th:text="${h.status}">-</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<script th:replace="~{blims/lib-layout :: scripts}"></script>
+</body>
+</html>
