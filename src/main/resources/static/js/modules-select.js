@@ -165,6 +165,22 @@
         tt = setTimeout(function () { toastEl.classList.remove('show'); }, 3800);
     }
 
+    /* ---------- sorotan mengikuti cursor (pola sama seperti kartu News landing page) ---------- */
+    (function cardGlow() {
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce) return;
+        if (window.matchMedia && window.matchMedia('(hover: none)').matches) return;
+        cards.forEach(function (c) {
+            c.addEventListener('mousemove', function (e) {
+                var r = c.getBoundingClientRect();
+                c.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+                c.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+                c.classList.add('hot');
+            });
+            c.addEventListener('mouseleave', function () { c.classList.remove('hot'); });
+        });
+    })();
+
     var rt = null;
     window.addEventListener('resize', function () {
         clearTimeout(rt);
