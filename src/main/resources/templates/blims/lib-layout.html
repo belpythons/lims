@@ -144,13 +144,32 @@
     @media (max-width: 720px) { .lib-heroright { margin-left: 0; text-align: left; } }
 
     /* ---------- pencarian besar, pusat dashboard ---------- */
+    .lib-searchwrap { position: relative; margin-bottom: 16px; }
     .lib-searchbig { display: flex; align-items: center; gap: 10px; background: #fff;
-        border: 1px solid #dfe4e3; border-radius: 14px; padding: 14px 18px; margin-bottom: 16px;
+        border: 1px solid #dfe4e3; border-radius: 14px; padding: 14px 18px; margin-bottom: 0;
         box-shadow: 0 8px 24px rgba(9,32,28,.06); }
     .lib-searchbig .material-icons { font-size: 22px; color: #0e9384; flex-shrink: 0; }
     .lib-searchbig input { border: none; outline: none; background: transparent; font-size: 15px;
         font-family: inherit; color: #17252f; width: 100%; }
     .lib-searchbig button { flex-shrink: 0; }
+
+    /* saran/autocomplete sambil mengetik -- posisi relatif terhadap .lib-searchwrap
+       (kotak cari kecil, aman diberi position:relative, tidak membungkus tabel apa pun). */
+    .lib-suggest { position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 50;
+        background: #fff; border: 1px solid #dfe4e3; border-radius: 12px;
+        box-shadow: 0 16px 40px rgba(9,32,28,.16); padding: 6px; max-height: 360px; overflow-y: auto; }
+    .lib-sitem { display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 8px;
+        text-decoration: none; color: inherit; }
+    .lib-sitem .ic { width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0; display: grid;
+        place-items: center; background: #eef6f5; color: #0e9384; }
+    .lib-sitem .ic .material-icons { font-size: 17px; }
+    .lib-sitem .tx { min-width: 0; }
+    .lib-sitem .tx b { display: block; font-size: 13px; font-weight: 700; color: #0a3d62;
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lib-sitem .tx small { display: block; font-size: 11.4px; color: #9aa8a4; margin-top: 1px;
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lib-sitem:hover, .lib-sitem.active { background: #f1f6f5; }
+    .lib-sitem.active .tx b { color: #0b7a6d; }
 
     .lib-kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 16px; }
     @media (max-width: 1080px) { .lib-kpis { grid-template-columns: repeat(3, 1fr); } }

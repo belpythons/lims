@@ -28,11 +28,16 @@
         </span>
     </div>
 
-    <form class="lib-searchbig" th:action="@{/blims/library}" method="get">
-        <span class="material-icons">search</span>
-        <input type="text" name="q" th:value="${q}" placeholder="Cari apa saja di BLIMS -- judul buku, soft file, atau nama halaman/fitur (mis. Register Sample)..." autocomplete="off">
-        <button class="lib-btn primary" type="submit">Cari</button>
-    </form>
+    <div class="lib-searchwrap">
+        <form class="lib-searchbig" id="libSearchForm" th:action="@{/blims/library}" method="get">
+            <span class="material-icons">search</span>
+            <input type="text" name="q" id="libSearchInput" th:value="${q}"
+                   placeholder="Cari apa saja di BLIMS -- judul buku, soft file, atau nama halaman/fitur (mis. Register Sample)..."
+                   autocomplete="off" role="combobox" aria-expanded="false" aria-controls="libSuggest">
+            <button class="lib-btn primary" type="submit">Cari</button>
+        </form>
+        <div class="lib-suggest" id="libSuggest" hidden role="listbox"></div>
+    </div>
 
     <div th:if="${q != null and !#strings.isEmpty(q)}" class="lib-card">
         <h3 style="display:flex;align-items:center;gap:8px">
@@ -143,5 +148,84 @@
     </div>
 </main>
 <script th:replace="~{blims/lib-layout :: scripts}"></script>
+<script th:inline="none">
+    /* Saran pencarian langsung sambil mengetik -- dropdown di bawah kotak cari besar,
+       mengambil data dari /blims/library/api/suggest (JSON), bukan reload halaman.
+       Pencarian-lengkap (submit form) tetap ada sebagai fallback/Enter. */
+    (function () {
+        var input = document.getElementById('libSearchInput');
+        var box = document.getElementById('libSuggest');
+        var wrap = input ? input.closest('.lib-searchwrap') : null;
+        if (!input || !box || !wrap) return;
+
+        var timer = null, current = [], activeIdx = -1, lastQ = '';
+
+        function icon(name) { return '<span class="material-icons">' + name + '</span>'; }
+
+        function render(items) {
+            current = items; activeIdx = -1;
+            if (!items.length) { box.hidden = true; box.innerHTML = ''; input.setAttribute('aria-expanded', 'false'); return; }
+            box.innerHTML = items.map(function (it, i) {
+                return '<a class="lib-sitem" href="' + it.url + '" data-idx="' + i + '" role="option">' +
+                    '<span class="ic">' + icon(it.icon || 'search') + '</span>' +
+                    '<span class="tx"><b></b><small></small></span></a>';
+            }).join('');
+            // isi teks lewat textContent (bukan innerHTML) supaya aman dari karakter aneh di judul
+            var rows = box.querySelectorAll('.lib-sitem');
+            rows.forEach(function (row, i) {
+                row.querySelector('b').textContent = items[i].title;
+                row.querySelector('small').textContent = items[i].subtitle;
+            });
+            box.hidden = false;
+            input.setAttribute('aria-expanded', 'true');
+        }
+
+        function fetchSuggest(q) {
+            fetch('/blims/library/api/suggest?q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' } })
+                .then(function (r) { return r.ok ? r.json() : []; })
+                .then(function (items) { if (input.value.trim() === q) render(items || []); })
+                .catch(function () { /* diam -- pencarian submit biasa tetap jalan */ });
+        }
+
+        input.addEventListener('input', function () {
+            var q = input.value.trim();
+            lastQ = q;
+            if (timer) clearTimeout(timer);
+            if (!q) { render([]); return; }
+            timer = setTimeout(function () { fetchSuggest(q); }, 180);
+        });
+
+        input.addEventListener('keydown', function (e) {
+            if (box.hidden || !current.length) return;
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                activeIdx = Math.min(activeIdx + 1, current.length - 1);
+                highlight();
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                activeIdx = Math.max(activeIdx - 1, 0);
+                highlight();
+            } else if (e.key === 'Enter' && activeIdx >= 0) {
+                e.preventDefault();
+                window.location.href = current[activeIdx].url;
+            } else if (e.key === 'Escape') {
+                render([]);
+            }
+        });
+
+        function highlight() {
+            var rows = box.querySelectorAll('.lib-sitem');
+            rows.forEach(function (r, i) { r.classList.toggle('active', i === activeIdx); });
+            if (rows[activeIdx]) rows[activeIdx].scrollIntoView({ block: 'nearest' });
+        }
+
+        document.addEventListener('click', function (e) {
+            if (!wrap.contains(e.target)) render([]);
+        });
+        input.addEventListener('blur', function () {
+            setTimeout(function () { render([]); }, 150); /* biar klik pada saran sempat kena dulu */
+        });
+    })();
+</script>
 </body>
 </html>

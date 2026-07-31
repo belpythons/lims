@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -228,11 +229,56 @@ public class BlimsLibraryController {
         if (q != null && !q.isBlank()) {
             for (BlimsMasterItem b : books) if (matches(b, q)) results.add(bookMap(b, catNames));
             for (BlimsMasterItem f : files) if (matches(f, q)) results.add(fileMap(f, catNames));
-            pageResults = BlimsSiteIndex.search(q);
+            pageResults = BlimsSiteIndex.search(q, isAdmin(auth));
         }
         model.addAttribute("results", results);
         model.addAttribute("pageResults", pageResults);
         return "blims/library-dashboard";
+    }
+
+    /** Saran pencarian langsung sambil mengetik (dropdown di kotak cari dashboard) --
+        gabungan halaman/fitur BLIMS + buku + soft file, dibatasi supaya ringkas. */
+    @GetMapping(value = {"/blims/library/api/suggest"}, produces = "application/json")
+    @ResponseBody
+    public List<Map<String, Object>> suggest(@RequestParam(name = "q", required = false) String q, Authentication auth) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        if (q == null || q.isBlank()) return out;
+
+        int n = 0;
+        for (Map<String, Object> pr : BlimsSiteIndex.search(q, isAdmin(auth))) {
+            if (n >= 5) break;
+            out.add(suggestion("page", (String) pr.get("title"), (String) pr.get("module"),
+                    (String) pr.get("url"), (String) pr.get("icon")));
+            n++;
+        }
+        n = 0;
+        for (BlimsMasterItem b : allBooks()) {
+            if (n >= 3) break;
+            if ("Archived".equalsIgnoreCase(nz(b.getStatus())) || !matches(b, q)) continue;
+            out.add(suggestion("book", blank(b.getName()),
+                    nz(b.getC1()).isEmpty() ? "Buku" : "Buku · " + b.getC1(),
+                    "/blims/library/books/" + b.getId(), "menu_book"));
+            n++;
+        }
+        n = 0;
+        for (BlimsMasterItem f : allFiles()) {
+            if (n >= 2) break;
+            if (!matches(f, q)) continue;
+            out.add(suggestion("file", blank(f.getName()), "Soft File",
+                    "/blims/library/files", "description"));
+            n++;
+        }
+        return out;
+    }
+
+    private static Map<String, Object> suggestion(String type, String title, String subtitle, String url, String icon) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("type", type);
+        m.put("title", title);
+        m.put("subtitle", subtitle);
+        m.put("url", url);
+        m.put("icon", icon);
+        return m;
     }
 
     /* ==================================================================

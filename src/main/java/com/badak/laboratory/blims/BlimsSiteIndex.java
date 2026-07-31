@@ -24,8 +24,10 @@ final class BlimsSiteIndex {
 
     static final class Entry {
         final String module, title, url, icon;
-        Entry(String module, String title, String url, String icon) {
-            this.module = module; this.title = title; this.url = url; this.icon = icon;
+        final boolean adminOnly;
+        Entry(String module, String title, String url, String icon) { this(module, title, url, icon, false); }
+        Entry(String module, String title, String url, String icon, boolean adminOnly) {
+            this.module = module; this.title = title; this.url = url; this.icon = icon; this.adminOnly = adminOnly;
         }
     }
 
@@ -81,14 +83,22 @@ final class BlimsSiteIndex {
                 ENTRIES.add(new Entry(QMS, it[1], "/blims/qms/p/" + it[0], "topic"));
             }
         }
+
+        /* admin-only: dikelola lewat Media Center (/blims/media), tidak ada halaman
+           terpisah untuk non-admin melihatnya selagi login -- disembunyikan dari
+           pencarian untuk pengguna biasa supaya tidak jadi jalan buntu. */
+        String MC = "Media Center";
+        ENTRIES.add(new Entry(MC, "News & Pengumuman", "/blims/media", "notes", true));
+        ENTRIES.add(new Entry(MC, "Annual Report", "/blims/media", "picture_as_pdf", true));
     }
 
     /** cari lintas module berdasar kata kunci pada judul halaman (dan nama module). */
-    static List<Map<String, Object>> search(String q) {
+    static List<Map<String, Object>> search(String q, boolean admin) {
         List<Map<String, Object>> out = new ArrayList<>();
         if (q == null || q.isBlank()) return out;
         String needle = q.trim().toLowerCase(java.util.Locale.ROOT);
         for (Entry e : ENTRIES) {
+            if (e.adminOnly && !admin) continue;
             if (e.title.toLowerCase(java.util.Locale.ROOT).contains(needle)
                     || e.module.toLowerCase(java.util.Locale.ROOT).contains(needle)) {
                 Map<String, Object> m = new LinkedHashMap<>();
