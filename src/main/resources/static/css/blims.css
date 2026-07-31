@@ -448,20 +448,3 @@ img, svg, canvas, video { max-width: 100%; }
         opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important;
     }
 }
-
-/* ===== BLIMS PAGE TRANSITION -- fade masuk/keluar antar halaman module =====
-   Dipicu lewat CSS ANIMATION (bukan transition+JS-toggle) supaya selesai
-   SENDIRI walau blims-transition.js gagal dimuat -- halaman tidak akan
-   pernah "nyangkut" tak terlihat. Kelas "pt-enter" ditambahkan SINKRON di
-   <head> (blims/layout.html) sebelum cat pertama, "pt-exit" ditambahkan oleh
-   blims-transition.js sesaat sebelum navigasi ke halaman lain.
-   SENGAJA HANYA opacity -- <body> adalah leluhur semua header/nav
-   position:sticky di setiap module, transform/filter/will-change:transform
-   di sini akan merusak sticky itu di SELURUH halaman sekaligus. */
-html.pt-enter body { animation: ptFadeIn .38s ease both; }
-html.pt-exit body { animation: ptFadeOut .17s ease forwards; }
-@keyframes ptFadeIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes ptFadeOut { from { opacity: 1; } to { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) {
-    html.pt-enter body, html.pt-exit body { animation: none !important; opacity: 1 !important; }
-}

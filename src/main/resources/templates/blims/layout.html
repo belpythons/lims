@@ -6,13 +6,8 @@
     <title th:text="${title} + ' - LIMS'">LIMS</title>
     <link rel="icon" type="image/png" th:href="@{/img/logo-badak-lng.png}">
     <link rel="stylesheet" th:href="@{/css/blims.css}">
-    <!-- sinkron & sengaja TIDAK defer: menandai <html> "pt-enter" SEBELUM cat pertama
-         supaya halaman mulai tak-terlihat tanpa kedipan (flash), lalu blims-transition.js
-         (defer) melepas kelas ini begitu parsing selesai untuk memicu fade-in. -->
-    <script>document.documentElement.classList.add('pt-enter');</script>
     <script defer th:src="@{/js/blims-icons.js}"></script>
     <script defer th:src="@{/js/blims-reveal.js}"></script>
-    <script defer th:src="@{/js/blims-transition.js}"></script>
 </head>
 <body>
 
