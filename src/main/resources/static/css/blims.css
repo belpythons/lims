@@ -408,3 +408,20 @@ img, svg, canvas, video { max-width: 100%; }
     .xl-wfbtn { justify-content: center; }
     .xl-wfstep { order: -1; }
 }
+
+/* ===== BLIMS REVEAL — animasi masuk & keluar viewport, semua modul =====
+   Sengaja HANYA opacity (tanpa transform/filter/will-change:transform):
+   banyak card/panel di sini (xl-panel, xl-box, dst) membungkus .xl-table
+   yang theadnya position:sticky. transform/filter pada wrapper membentuk
+   containing block baru dan akan MERUSAK sticky header itu -- jadi dihindari
+   sama sekali, bukan cuma di kasus yang kelihatan berisiko. */
+.blv { opacity: 0; transition: opacity .55s ease; }
+.blv.in { opacity: 1; }
+.blv.bd2 { transition-delay: .06s; }
+.blv.bd3 { transition-delay: .12s; }
+.blv.bd4 { transition-delay: .18s; }
+.blv.bd5 { transition-delay: .24s; }
+.blv.bd6 { transition-delay: .3s; }
+@media (prefers-reduced-motion: reduce) {
+    .blv { opacity: 1 !important; transition: none !important; }
+}
