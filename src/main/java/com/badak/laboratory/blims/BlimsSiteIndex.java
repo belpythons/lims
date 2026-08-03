@@ -46,6 +46,7 @@ final class BlimsSiteIndex {
         ENTRIES.add(new Entry(LD, "Reporting and Invoicing", "/blims/reporting", "receipt_long"));
         ENTRIES.add(new Entry(LD, "Fast Track", "/blims/lab-management", "science"));
         ENTRIES.add(new Entry(LD, "Procedure", "/blims/modules", "extension"));
+        ENTRIES.add(new Entry(LD, "Shift Report", "/blims/shift-report", "schedule"));
         ENTRIES.add(new Entry(LD, "Contact Person", "/blims/contact-person", "contacts"));
         ENTRIES.add(new Entry(LD, "Laboratory Layout", "/blims/lab-layout", "map"));
 

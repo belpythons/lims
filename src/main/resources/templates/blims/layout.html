@@ -49,6 +49,8 @@
             <span class="material-icons">science</span> Fast Track</a>
         <a th:href="@{/blims/modules}" th:classappend="${active=='modules'}?'active'">
             <span class="material-icons">extension</span> Procedure</a>
+        <a th:href="@{/blims/shift-report}" th:classappend="${active=='shift-report'}?'active'">
+            <span class="material-icons">schedule</span> Shift Report</a>
 
         <div class="xl-navlabel">Administration</div>
         <details th:open="${#strings.startsWith(active,'access')}">

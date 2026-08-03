@@ -78,6 +78,7 @@ public class BlimsController {
         BlimsQmsController.Cat laboratory = new BlimsQmsController.Cat("laboratory", "Laboratory");
         laboratory.items.add(new String[]{"lab-management", "Fast Track", "/blims/lab-management"});
         laboratory.items.add(new String[]{"modules", "Procedure", "/blims/modules"});
+        laboratory.items.add(new String[]{"shift-report", "Shift Report", "/blims/shift-report"});
 
         BlimsQmsController.Cat administration = new BlimsQmsController.Cat("administration", "Administration");
         administration.items.add(new String[]{"access-system", "Change System", "/blims/access/change-system"});
