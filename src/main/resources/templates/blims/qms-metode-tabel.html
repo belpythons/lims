@@ -9,9 +9,19 @@
     @media (max-width:1000px){ .mu-add { grid-template-columns:1fr 1fr; } }
     .mu-add label { display:flex; flex-direction:column; gap:4px; font-size:10.6px; font-weight:800;
         color:#9aa8a4; text-transform:uppercase; letter-spacing:.6px; }
-    .mu-fileform { display:inline-flex; gap:5px; align-items:center; }
-    .mu-fileform input[type=file] { max-width:170px; font-size:11px; }
-    .xl-table td.jdl { max-width:420px; }
+    .mu-fileform { display:flex; gap:5px; align-items:center; }
+    .mu-fileform input[type=file] { flex:1; min-width:0; font-size:11px; }
+    /* full-view-3aug: tabel register (Daftar TKI/TKPA/TRA per lab) dulu memakai
+       .jdl{max-width:420px} di atas white-space:nowrap warisan .xl-table td —
+       judul dokumen yang panjang jadi TIDAK terpotong dan malah tercat menimpa
+       kolom Revisi/Tgl Terbit di sebelahnya (bukan cuma perlu di-scroll).
+       table-layout:fixed + lebar kolom persen (lihat colgroup) + white-space:normal
+       membuat tabel ini selalu pas di lebar container tanpa scroll horizontal,
+       dan judul panjang membungkus ke baris berikutnya, bukan menimpa kolom lain. */
+    .mu-table { table-layout: fixed; width: 100%; }
+    .mu-table th, .mu-table td { white-space: normal; overflow-wrap: break-word; word-break: break-word; vertical-align: top; }
+    .mu-table td.aksi > * { display: block; margin-bottom: 5px; }
+    .mu-table td.aksi > *:last-child { margin-bottom: 0; }
 </style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
 
@@ -48,16 +58,25 @@
             <button class="qms-btn primary" type="submit"><span class="material-icons">add</span> Tambah</button>
         </form>
 
-        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
-            <table class="xl-table">
+        <div class="xl-tablewrap" style="max-height:none;overflow-x:hidden" th:if="${!#lists.isEmpty(rows)}">
+            <table class="xl-table mu-table">
+                <colgroup>
+                    <col style="width:4%">
+                    <col style="width:15%">
+                    <col style="width:29%">
+                    <col style="width:6%">
+                    <col style="width:9%">
+                    <col style="width:14%">
+                    <col style="width:23%">
+                </colgroup>
                 <thead><tr>
-                    <th style="width:44px">No.</th>
-                    <th style="width:200px">No. Dokumen</th>
+                    <th>No.</th>
+                    <th>No. Dokumen</th>
                     <th>Judul Dokumen</th>
-                    <th style="width:56px">Revisi</th>
-                    <th style="width:106px">Tgl Terbit</th>
-                    <th style="width:120px">Keterangan</th>
-                    <th style="width:230px">Berkas</th>
+                    <th>Revisi</th>
+                    <th>Tgl Terbit</th>
+                    <th>Keterangan</th>
+                    <th>Berkas</th>
                 </tr></thead>
                 <tbody>
                 <tr th:each="r : ${rows}">
@@ -67,7 +86,7 @@
                     <td th:text="${r.rev}">0</td>
                     <td th:text="${r.terbit}">-</td>
                     <td th:text="${r.ket} ?: '-'">-</td>
-                    <td>
+                    <td class="aksi">
                         <span th:if="${r.file != null}">
                             <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${r.file.id}}"
                                target="_blank">Preview</a>
@@ -80,7 +99,7 @@
                             <button class="qms-act" type="submit" title="Unggah berkas dokumen ini">
                                 Unggah</button>
                         </form>
-                        <form style="display:inline" th:if="${canWrite}"
+                        <form th:if="${canWrite}"
                               th:action="@{'/blims/qms/metode/entry/' + ${r.id} + '/delete'}" method="post"
                               onsubmit="return confirm('Hapus entri ini dari register?')">
                             <button class="qms-act" type="submit" style="color:#c02626">Hapus</button>

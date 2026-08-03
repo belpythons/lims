@@ -26,10 +26,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 /**
  * Metode Uji (Test Method) — kategori Method &amp; Standard.
  *
- * Struktur (permintaan client, 29 Jul 2026):
+ * Struktur (permintaan client, 29 Jul 2026; folder Oil/LNG Laboratory dihapus
+ * 3 Agustus 2026 -- tidak pernah punya dokumen terisi di TKI/TKPA/TRA manapun,
+ * lihat catatan pada LABS di bawah):
  *   - 4 kartu jenis dokumen: TKI, TKPA, TKO, TRA — sejajar dengan tab Register.
- *   - TKI / TKPA / TRA: folder per laboratorium (Gas, Wet, Oil, LNG, Environment
- *     Control) berisi TABEL register dokumen (No. Dokumen, Judul, Revisi, Tanggal
+ *   - TKI / TKPA / TRA: folder per laboratorium (Gas, Wet, Environment Control)
+ *     berisi TABEL register dokumen (No. Dokumen, Judul, Revisi, Tanggal
  *     Terbit, Keterangan) — isinya di-seed dari PDF register resmi client
  *     (REG/BP32/..., diparse apa adanya, bukan dikarang).
  *   - TKO: langsung unggah/unduh berkas, tanpa folder lab.
@@ -56,7 +58,11 @@ public class BlimsQmsMetodeController {
 
     /** jenis dokumen: kode -> nama panjang */
     static final Map<String, String> JENIS = new LinkedHashMap<>();
-    /** folder laboratorium: slug -> nama tampil */
+    /** folder laboratorium: slug -> nama tampil.
+     *  Oil Laboratory &amp; LNG Laboratory dihapus 3 Agustus 2026: diverifikasi
+     *  kosong (0 entri QMS_METODE, 0 berkas QMS_METODEFILE/QMS_METODEREG) di
+     *  SETIAP kombinasi TKI/TKPA/TRA sebelum dihapus, jadi bukan penghapusan
+     *  data client. Jangan tambahkan lagi tanpa permintaan client ulang. */
     static final Map<String, String> LABS = new LinkedHashMap<>();
     static {
         JENIS.put("TKI",  "Tata Kerja Individu");
@@ -65,8 +71,6 @@ public class BlimsQmsMetodeController {
         JENIS.put("TRA",  "Task Risk Assessment");
         LABS.put("gas",    "Gas Laboratory");
         LABS.put("wet",    "Wet Laboratory");
-        LABS.put("oil",    "Oil Laboratory");
-        LABS.put("lng",    "LNG Laboratory");
         LABS.put("enviro", "Environment Control");
     }
 

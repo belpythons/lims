@@ -4,10 +4,16 @@
 <body class="blims">
 <style th:replace="~{blims/qms-layout :: styles}"></style>
 <style>
-    .mu-regform { display:inline-flex; gap:5px; align-items:center; }
-    .mu-regform input[type=file] { max-width:180px; font-size:11px; }
-    .mu-signed { display:inline-flex; align-items:center; gap:5px; color:#0b7a6d; font-weight:600; }
+    .mu-regform { display:flex; gap:5px; align-items:center; }
+    .mu-regform input[type=file] { flex:1; min-width:0; font-size:11px; }
+    .mu-signed { display:flex; align-items:center; gap:5px; color:#0b7a6d; font-weight:600; flex-wrap:wrap; }
     .mu-signed .material-icons { font-size:16px; }
+    /* full-view-3aug: sama seperti Daftar TKI/TKPA/TRA — table-layout:fixed +
+       lebar kolom persen supaya tabel Register selalu pas tanpa scroll horizontal. */
+    .mu-table { table-layout: fixed; width: 100%; }
+    .mu-table th, .mu-table td { white-space: normal; overflow-wrap: break-word; word-break: break-word; vertical-align: top; }
+    .mu-table td.aksi > * { display: block; margin-bottom: 5px; }
+    .mu-table td.aksi > *:last-child { margin-bottom: 0; }
 </style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
 
@@ -45,14 +51,21 @@
                 <span class="material-icons">upload</span> Unggah Register Signed</button>
         </form>
 
-        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
-            <table class="xl-table">
+        <div class="xl-tablewrap" style="max-height:none;overflow-x:hidden" th:if="${!#lists.isEmpty(rows)}">
+            <table class="xl-table mu-table">
+                <colgroup>
+                    <col style="width:8%">
+                    <col style="width:16%">
+                    <col style="width:38%">
+                    <col style="width:10%">
+                    <col style="width:28%">
+                </colgroup>
                 <thead><tr>
-                    <th style="width:70px">Jenis</th>
-                    <th style="width:190px">Laboratorium</th>
+                    <th>Jenis</th>
+                    <th>Laboratorium</th>
                     <th>Berkas Signed Aktif</th>
-                    <th style="width:88px">Riwayat</th>
-                    <th style="width:300px">Aksi</th>
+                    <th>Riwayat</th>
+                    <th>Aksi</th>
                 </tr></thead>
                 <tbody>
                 <tr th:each="r : ${rows}">
@@ -68,7 +81,7 @@
                         <span th:if="${r.aktif == null}" style="color:#9aa8a4">Belum ada berkas signed.</span>
                     </td>
                     <td th:text="${r.riwayat} + ' versi'">0</td>
-                    <td>
+                    <td class="aksi">
                         <span th:if="${r.aktif != null}">
                             <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${r.aktif.id}}"
                                target="_blank">Preview</a>

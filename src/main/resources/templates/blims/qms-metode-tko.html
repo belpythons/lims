@@ -6,6 +6,12 @@
 <style>
     .mu-up { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
     .mu-up .xl-field { flex:1; min-width:180px; }
+    /* full-view-3aug: sama seperti Daftar TKI/TKPA/TRA — table-layout:fixed +
+       lebar kolom persen supaya tabel berkas TKO selalu pas tanpa scroll horizontal. */
+    .mu-table { table-layout: fixed; width: 100%; }
+    .mu-table th, .mu-table td { white-space: normal; overflow-wrap: break-word; word-break: break-word; vertical-align: top; }
+    .mu-table td.aksi > * { display: block; margin-bottom: 5px; }
+    .mu-table td.aksi > *:last-child { margin-bottom: 0; }
 </style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
 
@@ -35,13 +41,20 @@
                 <span class="material-icons">upload</span> Unggah Berkas</button>
         </form>
 
-        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(files)}">
-            <table class="xl-table">
+        <div class="xl-tablewrap" style="max-height:none;overflow-x:hidden" th:if="${!#lists.isEmpty(files)}">
+            <table class="xl-table mu-table">
+                <colgroup>
+                    <col style="width:30%">
+                    <col style="width:26%">
+                    <col style="width:14%">
+                    <col style="width:12%">
+                    <col style="width:18%">
+                </colgroup>
                 <thead><tr>
                     <th>Nama Berkas</th><th>Keterangan</th>
-                    <th style="width:130px">Diunggah Oleh</th>
-                    <th style="width:130px">Waktu</th>
-                    <th style="width:210px">Aksi</th>
+                    <th>Diunggah Oleh</th>
+                    <th>Waktu</th>
+                    <th>Aksi</th>
                 </tr></thead>
                 <tbody>
                 <tr th:each="f : ${files}">
@@ -49,10 +62,12 @@
                     <td th:text="${f.description} ?: '-'">-</td>
                     <td th:text="${f.c3}">-</td>
                     <td th:text="${f.c4}">-</td>
-                    <td>
-                        <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${f.id}}" target="_blank">Preview</a>
-                        <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${f.id}(download=true)}">Download</a>
-                        <form style="display:inline" th:if="${canWrite}"
+                    <td class="aksi">
+                        <span>
+                            <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${f.id}}" target="_blank">Preview</a>
+                            <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${f.id}(download=true)}">Download</a>
+                        </span>
+                        <form th:if="${canWrite}"
                               th:action="@{'/blims/qms/metode/file/' + ${f.id} + '/delete'}" method="post"
                               onsubmit="return confirm('Hapus berkas ini?')">
                             <button class="qms-act" type="submit" style="color:#c02626">Hapus</button>
