@@ -56,9 +56,18 @@
     .shd-hobody textarea:focus{outline:none;border-color:var(--xl-blue);box-shadow:0 0 0 3px rgba(14,147,132,.13)}
     .shd-hohint{font-size:11.5px;color:#9aa8a4;margin:7px 0 0;line-height:1.5}
     @media print{
-        .ld-head,.shd-act,.shd-btn,.xl-legend{display:none !important}
-        .shd-ho,.xl-widget,.shd-st,.shd-top{break-inside:avoid}
+        /* Catatan penjelas SENGAJA ikut tercetak — lembar handover yang dibawa ke
+           shift berikutnya harus menjelaskan sendiri dari mana angkanya. */
+        .ld-head,.shd-act,.shd-btn{display:none !important}
+        .shd-ho,.xl-widget,.shd-st,.shd-top,.shr-legend{break-inside:avoid}
     }
+    /* Catatan prosa. TIDAK memakai .xl-legend: kelas itu display:flex -- dirancang
+       untuk deretan lencana kecil, sehingga setiap <b>/<span> di dalam paragraf
+       berubah jadi kolom flex dan kalimatnya pecah berantakan. */
+    .shr-legend{font-size:11.8px;color:var(--lc-ink-soft);line-height:1.65;margin-top:14px;
+        background:#fff;border:1px solid var(--lc-line);border-radius:10px;padding:12px 14px}
+    .shr-legend b{color:var(--xl-navy)}
+    .shr-legend.inline{margin:0 0 9px;padding:9px 11px;background:#fffaf0;border-color:#f0e4b0}
 </style>
 <div th:replace="~{blims/layout :: shell(${active})}"></div>
 <main class="ld-main" th:style="'--c:' + (${kode} == 'P' ? '#b45309' : (${kode} == 'S' ? '#0e9384' : '#4338ca'))">
@@ -105,7 +114,7 @@
     <div class="xl-widget" style="margin-bottom:14px">
         <div class="wtitle">Personel Bertugas
             <span class="wsub" th:text="'Supervisor: ' + ${s.spvText}">Supervisor</span></div>
-        <div class="xl-legend" th:if="${s.spvDariAtasan}" style="margin:0 0 8px">
+        <div class="shr-legend inline" th:if="${s.spvDariAtasan}">
             Tidak ada personel berjabatan Supervisor pada roster shift ini, jadi yang ditampilkan adalah
             <b>atasan</b> dari personel yang bertugas (hasil sinkronisasi Oracle HR) — bukan orang yang
             benar-benar terjadwal di shift ini.
@@ -243,7 +252,7 @@
         </div>
     </div>
 
-    <div class="xl-legend" style="margin-top:14px">
+    <div class="shr-legend">
         Sebuah hasil masuk shift ini kalau <b>waktu pemasukan hasilnya</b> jatuh di rentang
         <span th:text="${s.jam}">jam shift</span>; sebuah sample dihitung milik shift ini kalau
         <b>waktu samplingnya</b> jatuh di rentang yang sama (memakai Date &amp; Time of Sampling,
