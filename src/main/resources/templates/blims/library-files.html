@@ -3,6 +3,12 @@
 <head th:replace="~{blims/layout :: head('Soft File - Library')}"></head>
 <body class="blims">
 <style th:replace="~{blims/lib-layout :: styles}"></style>
+<style>
+    .lib-empty .lib-elsewhere{margin-top:10px;padding:10px 12px;background:#f7faf9;
+        border:1px solid #e2e8e6;border-radius:9px;font-size:12px;line-height:1.6;max-width:52ch}
+    .lib-empty .lib-elsewhere a{display:inline-block;margin-top:4px;font-weight:700;color:#0e9384;text-decoration:none}
+    .lib-empty .lib-elsewhere a:hover{text-decoration:underline}
+</style>
 <div th:replace="~{blims/lib-layout :: shell(${active})}"></div>
 
 <main class="lib-main">
@@ -63,7 +69,12 @@
         <div class="lib-empty" th:if="${#lists.isEmpty(files)}">
             <span class="material-icons">description</span>
             <b>Belum ada soft file</b>
-            <p th:if="${#strings.isEmpty(q) and cat == null}">Admin bisa mengunggah soft file pertama (SOP, referensi, dokumen digital) lewat tombol "Unggah Soft File".</p>
+            <p th:if="${#strings.isEmpty(q) and cat == null}">Admin bisa mengunggah soft file pertama (SOP, referensi, dokumen digital) lewat tombol &ldquo;Unggah Soft File&rdquo;.</p>
+        <p th:if="${#strings.isEmpty(q) and cat == null}" class="lib-elsewhere">
+            Mencari <b>Akta, SK, TDP, atau dokumen mutu</b>? Dokumen legal &amp; mutu tidak disimpan di
+            sini &mdash; tempatnya di module <b>Quality Management System</b>.
+            <a th:href="@{/blims/qms/p/akta-sk}">Buka Akta &amp; SK di QMS &rarr;</a>
+        </p>
             <p th:unless="${#strings.isEmpty(q) and cat == null}">Tidak ada soft file yang cocok dengan pencarian/filter ini.</p>
         </div>
 

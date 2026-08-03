@@ -230,6 +230,100 @@ body.blims {
 .xl-checks label { font-size: 12.4px; display: flex; gap: 6px; align-items: center; color: var(--lc-ink-soft); }
 .xl-checks input { accent-color: var(--xl-blue); }
 
+/* ============================================================================
+   KONTROL FORM DASAR — berlaku di SELURUH BLIMS
+   ----------------------------------------------------------------------------
+   Sebelum ini tidak ada satu pun aturan untuk elemen <select>/<button> polos.
+   Akibatnya 253 dropdown di aplikasi ini mayoritas tampil sebagai kotak bawaan
+   sistem operasi: 115 di antaranya memang tanpa kelas sama sekali, dan 129 lagi
+   memakai class="xl-field" LANGSUNG pada <select> — padahal .xl-field adalah
+   kelas PEMBUNGKUS (display:flex) dan yang menata kontrolnya adalah selector
+   turunan ".xl-field select". Dipasang di elemennya sendiri, tidak ada border,
+   radius, padding, maupun font yang kena.
+
+   Specificity SENGAJA dijaga rendah (0,1,1) supaya aturan modul yang sudah ada
+   tetap menang — khususnya kotak pencarian yang memang DISENGAJA tanpa border
+   (.mps-search input, .qms-search input, .env-search input, .lib-search input).
+   Karena itu <input> teks umum TIDAK disapu di sini; yang disapu hanya jenis
+   kontrol yang tidak pernah sengaja dibuat polos.
+   ============================================================================ */
+.blims select,
+.blims input[type=date], .blims input[type=time],
+.blims input[type=datetime-local], .blims input[type=month] {
+    padding: 7px 9px; font-size: 12.8px; font-family: inherit;
+    border: 1px solid #cfd8d6; border-radius: 8px;
+    background-color: #fbfdfc; color: var(--lc-ink);
+    outline: none; max-width: 100%;
+}
+.blims select:focus,
+.blims input[type=date]:focus, .blims input[type=time]:focus,
+.blims input[type=datetime-local]:focus, .blims input[type=month]:focus {
+    border-color: var(--xl-blue); box-shadow: 0 0 0 3px rgba(14,147,132,.13);
+}
+.blims select:hover:not(:disabled) { border-color: #b6c5c1; }
+.blims select:disabled,
+.blims input:disabled, .blims textarea:disabled {
+    background-color: #f1f3f2; color: #96a19d; cursor: not-allowed;
+}
+
+/* Panah dropdown digambar sendiri supaya seragam lintas OS/browser — panah
+   bawaan Windows/Chrome itu justru yang membuat kotaknya terlihat "mentah". */
+.blims select:not([multiple]):not([size]) {
+    -webkit-appearance: none; -moz-appearance: none; appearance: none;
+    padding-right: 30px;
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%235b6f69' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' d='M1 1.6 6 6.4 11 1.6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+}
+.blims select:not([multiple]):not([size]):disabled { background-image: none; }
+
+/* .xl-field / .ei dipakai LANGSUNG pada kontrol (bukan sebagai pembungkus) —
+   pola yang sudah terlanjur tersebar di ~30 template QMS. Ditata di sini supaya
+   tidak perlu menyunting ratusan berkas satu per satu. */
+select.xl-field, input.xl-field, textarea.xl-field,
+select.ei, input.ei, textarea.ei {
+    display: block; flex: none; margin-bottom: 0; gap: 0;
+    padding: 7px 9px; font-size: 12.8px; font-family: inherit;
+    border: 1px solid #cfd8d6; border-radius: 8px;
+    background-color: #fbfdfc; color: var(--lc-ink); outline: none; max-width: 100%;
+}
+select.xl-field:focus, input.xl-field:focus, textarea.xl-field:focus,
+select.ei:focus, input.ei:focus, textarea.ei:focus {
+    border-color: var(--xl-blue); box-shadow: 0 0 0 3px rgba(14,147,132,.13);
+}
+textarea.xl-field, textarea.ei { resize: vertical; min-height: 54px; }
+input.ei, select.ei, textarea.ei { width: 100%; }
+
+/* Tombol TANPA kelas apa pun. :not([class]) menjaga agar tombol yang sudah
+   punya kelas sendiri (.qms-btn, .mps-btn, .xl-act, dst) tidak pernah tersentuh. */
+.blims button:not([class]) {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 7px 13px; font-family: inherit; font-size: 12.6px; font-weight: 600;
+    color: var(--lc-ink-soft); background: #fff;
+    border: 1px solid #cfd8d6; border-radius: 8px; cursor: pointer;
+    transition: border-color .15s, color .15s, background .15s;
+}
+.blims button:not([class]):hover {
+    border-color: var(--xl-blue); color: var(--xl-blue); background: rgba(14,147,132,.06);
+}
+.blims button:not([class]):disabled { opacity: .5; cursor: not-allowed; }
+
+/* Berkas & checkbox/radio: jangan diberi kotak, cukup diseragamkan warnanya. */
+.blims input[type=checkbox], .blims input[type=radio] { accent-color: var(--xl-blue); }
+.blims input[type=file] {
+    font-family: inherit; font-size: 12.4px; color: var(--lc-ink-soft);
+    padding: 6px 8px; border: 1px dashed #cfd8d6; border-radius: 8px; background: #fbfdfc;
+    max-width: 100%;
+}
+.blims input[type=file]::file-selector-button {
+    font-family: inherit; font-size: 12.2px; font-weight: 600; cursor: pointer;
+    color: var(--lc-ink-soft); background: #fff;
+    border: 1px solid #cfd8d6; border-radius: 6px; padding: 5px 11px; margin-right: 10px;
+}
+.blims input[type=file]::file-selector-button:hover {
+    border-color: var(--xl-blue); color: var(--xl-blue);
+}
+
 /* ---------- dashboard ---------- */
 .xl-dash { flex: 1; display: grid; grid-template-columns: 3fr 2fr; grid-template-rows: auto auto; gap: 16px; min-width: 0; }
 .xl-widget {

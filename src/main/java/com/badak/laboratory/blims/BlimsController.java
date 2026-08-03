@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.MediaType;
@@ -87,7 +88,9 @@ public class BlimsController {
         administration.items.add(new String[]{"lab-layout", "Laboratory Layout", "/blims/lab-layout"});
         administration.items.add(new String[]{"access-ldap", "LDAP Directory", "/blims/access/ldap"});
         administration.items.add(new String[]{"access-parameter", "Master Parameter", "/blims/access/parameter"});
-        administration.items.add(new String[]{"access-hr", "Data Karyawan (HR)", "/blims/access/hr"});
+        // "Data Karyawan (HR)" SENGAJA tidak ada di sini lagi (3 Agu 2026): datanya
+        // bukan data laboratorium, jadi dipindah ke module Media Center yang memang
+        // admin-only. Rutenya (/blims/access/hr) tetap hidup dan tetap ROLE_ADMIN.
 
         NAV_MENU.add(overview);
         NAV_MENU.add(workflow);
@@ -95,9 +98,46 @@ public class BlimsController {
         NAV_MENU.add(administration);
     }
 
+    /**
+     * Submenu yang hanya boleh DILIHAT oleh ROLE_ADMIN.
+     *
+     * <p>Halaman-halamannya sendiri sudah menolak non-admin sejak awal
+     * ({@code BlimsLdapStatusController} dan {@code BlimsParamAdminController}
+     * mengembalikan {@code redirect:/blims}) — jadi ini bukan kontrol keamanan
+     * baru, melainkan supaya menunya tidak lagi memancing klik yang pasti ditolak.
+     * Keamanan tetap ditegakkan di controller, bukan di menu.
+     */
+    private static final Set<String> NAV_ADMIN_ONLY = Set.of("access-ldap", "access-parameter");
+
     /** dipakai template layout.html :: shell(active) untuk merender navigasi topbar. */
     public static List<BlimsQmsController.Cat> navMenu() {
-        return NAV_MENU;
+        if (adminSekarang()) return NAV_MENU;
+        List<BlimsQmsController.Cat> out = new ArrayList<BlimsQmsController.Cat>();
+        for (BlimsQmsController.Cat c : NAV_MENU) {
+            BlimsQmsController.Cat salinan = new BlimsQmsController.Cat(c.slug, c.name);
+            for (String[] it : c.items) {
+                if (!NAV_ADMIN_ONLY.contains(it[0])) salinan.items.add(it);
+            }
+            // kategori yang jadi kosong seluruhnya tidak perlu ditampilkan
+            if (!salinan.items.isEmpty()) out.add(salinan);
+        }
+        return out;
+    }
+
+    /**
+     * Peran pengguna yang sedang login, dibaca dari SecurityContextHolder.
+     *
+     * <p>Sengaja dibaca di sini, bukan lewat atribut model: fragment
+     * {@code layout.html :: shell(active)} dipakai oleh PULUHAN handler di banyak
+     * controller, dan menambah {@code model.addAttribute("isAdmin", ...)} di semua
+     * tempat itu berarti satu handler yang terlupa langsung membuat menunya salah
+     * secara senyap.
+     */
+    private static boolean adminSekarang() {
+        org.springframework.security.core.Authentication a =
+                org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        return a != null && a.isAuthenticated() && a.getAuthorities().stream()
+                .anyMatch(x -> "ROLE_ADMIN".equals(x.getAuthority()));
     }
 
     /**

@@ -99,6 +99,22 @@
     <div class="mc-flash err" th:if="${err}" role="alert">
         <span class="material-icons">error</span><span th:text="${err}">err</span></div>
 
+    <!-- ================= DATA KARYAWAN (HR) =================
+         Dipindah ke sini 3 Agu 2026 dari nav Laboratory Data: data kepegawaian
+         bukan data laboratorium, dan halamannya memang ROLE_ADMIN sejak awal. -->
+    <div class="mc-card">
+        <div class="mc-cardhead">
+            <div class="txt">
+                <h2><span class="material-icons">badge</span>Data Karyawan (HR)</h2>
+                <p class="sub">Data kepegawaian dari Oracle HR &mdash; NIK, jabatan, departemen/section,
+                    dan atasan langsung hasil resolusi <code>POS_REPORT_TO</code>. Halaman ini
+                    <b>murni baca</b>: tidak ada satu pun operasi tulis ke Oracle.</p>
+            </div>
+            <a class="mc-btn primary" th:href="@{/blims/access/hr}">
+                <span class="material-icons">open_in_new</span> Buka Data Karyawan</a>
+        </div>
+    </div>
+
     <!-- ================= NEWS ================= -->
     <div class="mc-card">
         <div class="mc-cardhead">

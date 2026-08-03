@@ -58,6 +58,11 @@ public class BlimsMediaController {
         SLOTS.put("mod-manpower", new String[]{"Card Module: Manpower & Schedule", "mod-manpower.webp", "Card Module Selection"});
         SLOTS.put("mod-qms", new String[]{"Card Module: Quality Management System", "mod-qms.webp", "Card Module Selection"});
         SLOTS.put("mod-library", new String[]{"Card Module: Library", "mod-library.webp", "Card Module Selection"});
+        // Media Center dulu satu-satunya card tanpa foto (cuma gradient + ikon) sehingga
+        // terlihat berbeda sendiri di antara 7 card lain. Foto default-nya kolase dari
+        // foto milik situs ini sendiri -- pas karena modul inilah yang mengelolanya --
+        // dan kini bisa diganti admin lewat Media Center seperti slot lainnya.
+        SLOTS.put("mod-media-center", new String[]{"Card Module: Media Center", "mod-media-center.webp", "Card Module Selection"});
 
         SLOTS.put("hero-1", new String[]{"Hero Slide 1 (Fasilitas)", "hero-1-facility.webp", "Halaman Login"});
         SLOTS.put("hero-2", new String[]{"Hero Slide 2 (Pengujian)", "hero-2-testing.webp", "Halaman Login"});

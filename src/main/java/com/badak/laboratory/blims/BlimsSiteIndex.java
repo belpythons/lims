@@ -91,6 +91,10 @@ final class BlimsSiteIndex {
         String MC = "Media Center";
         ENTRIES.add(new Entry(MC, "News & Pengumuman", "/blims/media", "notes", true));
         ENTRIES.add(new Entry(MC, "Annual Report", "/blims/media", "picture_as_pdf", true));
+        ENTRIES.add(new Entry(MC, "Foto & Media Situs", "/blims/media", "grid_view", true));
+        // Dipindah dari Laboratory Data ke sini 3 Agu 2026 -- data kepegawaian bukan
+        // data laboratorium, dan halamannya memang sudah ROLE_ADMIN sejak awal.
+        ENTRIES.add(new Entry(MC, "Data Karyawan (HR)", "/blims/access/hr", "badge", true));
     }
 
     /** cari lintas module berdasar kata kunci pada judul halaman (dan nama module).
