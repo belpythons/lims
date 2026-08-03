@@ -8,11 +8,11 @@
         <div class="xl-title">Location Maintenance</div>
 
         <div class="xl-tabs">
-            <a class="xl-tab" th:classappend="${tab=='locations'}?'active'" th:href="@{/blims/maintenance/locations}">Locations</a>
-            <a class="xl-tab" th:classappend="${tab=='storage-containers'}?'active'" th:href="@{/blims/maintenance/locations(tab='storage-containers')}">Storage Containers</a>
-            <a class="xl-tab" th:classappend="${tab=='sample-types'}?'active'" th:href="@{/blims/maintenance/locations(tab='sample-types')}">Sample Types</a>
-            <a class="xl-tab" th:classappend="${tab=='location-types'}?'active'" th:href="@{/blims/maintenance/locations(tab='location-types')}">Location Types</a>
-            <a class="xl-tab" th:classappend="${tab=='storage-layouts'}?'active'" th:href="@{/blims/maintenance/locations(tab='storage-layouts')}">Storage Layouts</a>
+            <a class="xl-tab" th:classappend="${tab=='locations'}?'active'" th:href="@{/blims/laboratory/maintenance/locations}">Locations</a>
+            <a class="xl-tab" th:classappend="${tab=='storage-containers'}?'active'" th:href="@{/blims/laboratory/maintenance/locations(tab='storage-containers')}">Storage Containers</a>
+            <a class="xl-tab" th:classappend="${tab=='sample-types'}?'active'" th:href="@{/blims/laboratory/maintenance/locations(tab='sample-types')}">Sample Types</a>
+            <a class="xl-tab" th:classappend="${tab=='location-types'}?'active'" th:href="@{/blims/laboratory/maintenance/locations(tab='location-types')}">Location Types</a>
+            <a class="xl-tab" th:classappend="${tab=='storage-layouts'}?'active'" th:href="@{/blims/laboratory/maintenance/locations(tab='storage-layouts')}">Storage Layouts</a>
         </div>
 
         <!-- locations tree -->
@@ -42,7 +42,7 @@
                 </script>
             </div>
             <div class="xl-actions">
-                <button class="xl-act primary" onclick="xlOpenAdd('LOCATION','/blims/maintenance/locations')">
+                <button class="xl-act primary" onclick="xlOpenAdd('LOCATION','/blims/laboratory/maintenance/locations')">
                     <span class="material-icons">add</span> Add</button>
                 <button class="xl-act" onclick="xlTreeEdit()"><span class="material-icons">edit</span> Edit</button>
                 <button class="xl-act" onclick="xlTreeView()"><span class="material-icons">visibility</span> View</button>
@@ -63,7 +63,7 @@
                         document.getElementById('cId').value = sel.dataset.id;
                         document.getElementById('cName').value = sel.dataset.name || '';
                         document.getElementById('cC1').value = sel.dataset.c1 || '';
-                        xlPrepModal('LOCATION', '/blims/maintenance/locations', 'Edit');
+                        xlPrepModal('LOCATION', '/blims/laboratory/maintenance/locations', 'Edit');
                     }
                     function xlTreeView() {
                         const sel = xlTreeSelected(); if (!sel) return;
@@ -73,8 +73,8 @@
                         const sel = xlTreeSelected(); if (!sel) return;
                         if (!confirm('Delete selected location?')) return;
                         const f = document.getElementById('xlDelMasterForm');
-                        document.getElementById('dBack').value = '/blims/maintenance/locations';
-                        f.action = '/blims/master/delete/' + sel.dataset.id;
+                        document.getElementById('dBack').value = '/blims/laboratory/maintenance/locations';
+                        f.action = '/blims/laboratory/master/delete/' + sel.dataset.id;
                         f.submit();
                     }
                 </script>
@@ -97,7 +97,7 @@
                 </div>
             </div>
             <div class="xl-actions">
-                <div th:replace="~{blims/crud :: actions('SAMPLETYPE','/blims/maintenance/locations?tab=sample-types')}"></div>
+                <div th:replace="~{blims/crud :: actions('SAMPLETYPE','/blims/laboratory/maintenance/locations?tab=sample-types')}"></div>
             </div>
         </div>
 
@@ -117,7 +117,7 @@
                 </div>
             </div>
             <div class="xl-actions">
-                <div th:replace="~{blims/crud :: actions('CONTAINER','/blims/maintenance/locations?tab=storage-containers')}"></div>
+                <div th:replace="~{blims/crud :: actions('CONTAINER','/blims/laboratory/maintenance/locations?tab=storage-containers')}"></div>
             </div>
         </div>
 

@@ -8,7 +8,7 @@
         <div class="xl-title">Sample Runsheet</div>
 
         <div class="xl-body">
-            <form class="xl-filter" method="get" th:action="@{/blims/runsheets}">
+            <form class="xl-filter" method="get" th:action="@{/blims/laboratory/runsheets}">
                 <h3>Filter Results</h3>
                 <label>Runsheet Type</label>
                 <select><option>*</option><option>Manual</option><option>Template</option></select>
@@ -51,7 +51,7 @@
             </div>
 
             <div class="xl-actions">
-                <a class="xl-act primary" th:href="@{/blims/result-entry}">
+                <a class="xl-act primary" th:href="@{/blims/laboratory/result-entry}">
                     <span class="material-icons">table_view</span> Enter Results</a>
                 <button class="xl-act" onclick="document.getElementById('newRun').classList.add('show')">
                     <span class="material-icons">person</span> Manual Run Build/Edit</button>
@@ -72,7 +72,7 @@
                         const sel = document.querySelector('.xl-table tbody tr.sel');
                         if (!sel) { xlDialog('Delete Runsheet', 'Select a runsheet row first.'); return; }
                         const f = document.getElementById('xlDelForm');
-                        f.action = '/blims/runsheets/delete/' + sel.dataset.id;
+                        f.action = '/blims/laboratory/runsheets/delete/' + sel.dataset.id;
                         f.submit();
                     }
                 </script>
@@ -85,7 +85,7 @@
                 <div class="mhead">Create New Run
                     <span class="material-icons" onclick="document.getElementById('newRun').classList.remove('show')">close</span></div>
                 <div class="mbody">
-                    <form th:action="@{/blims/runsheets/create}" method="post">
+                    <form th:action="@{/blims/laboratory/runsheets/create}" method="post">
                         <div class="xl-field"><label>Assigned Analyst</label>
                             <select name="analyst"><option value="">(me)</option>
                                 <option th:each="a : ${analysts}" th:value="${a.code}" th:text="${a.code + ' — ' + a.name}"></option>

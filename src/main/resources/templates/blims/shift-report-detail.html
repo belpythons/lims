@@ -87,10 +87,10 @@
             </div>
         </div>
         <div class="shd-act">
-            <a class="shd-btn" th:href="@{/blims/shift-report(date=${tanggalIso})}">
+            <a class="shd-btn" th:href="@{/blims/laboratory/shift-report(date=${tanggalIso})}">
                 <span class="material-icons">arrow_back</span> Semua Shift</a>
-            <a class="shd-btn" th:href="@{'/blims/shift-report/' + ${kode}(date=${prevDate})}">Hari Sebelumnya</a>
-            <a class="shd-btn" th:href="@{'/blims/shift-report/' + ${kode}(date=${nextDate})}">Hari Berikutnya</a>
+            <a class="shd-btn" th:href="@{'/blims/laboratory/shift-report/' + ${kode}(date=${prevDate})}">Hari Sebelumnya</a>
+            <a class="shd-btn" th:href="@{'/blims/laboratory/shift-report/' + ${kode}(date=${nextDate})}">Hari Berikutnya</a>
             <button type="button" class="shd-btn" onclick="window.print()">
                 <span class="material-icons">print</span> Cetak</button>
         </div>
@@ -235,7 +235,7 @@
                   th:text="'Terakhir disimpan ' + ${handoverAt} + ' oleh ' + ${handoverBy}">—</span>
         </div>
         <div class="shd-hobody">
-            <form method="post" th:action="@{/blims/shift-report/handover}">
+            <form method="post" th:action="@{/blims/laboratory/shift-report/handover}">
                 <input type="hidden" name="kode" th:value="${kode}">
                 <input type="hidden" name="date" th:value="${tanggalIso}">
                 <textarea name="catatan" th:text="${handoverText}"

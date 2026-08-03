@@ -116,10 +116,10 @@
             <div class="xl-panel-title" style="margin-top:0">Uji Pencarian Pegawai</div>
             <p class="xl-hint" style="margin:0 0 10px">
                 Memanggil jalur yang sama dengan kotak cari personel
-                (<code>/blims/api/employees</code> &rarr; <code>LdapService.searchUsers</code>),
+                (<code>/blims/laboratory/api/employees</code> &rarr; <code>LdapService.searchUsers</code>),
                 jadi hasil di sini persis seperti yang dilihat pengguna. Minimal 2 karakter.
             </p>
-            <form class="lp-search" method="get" th:action="@{/blims/access/ldap}">
+            <form class="lp-search" method="get" th:action="@{/blims/laboratory/access/ldap}">
                 <input type="search" name="q" th:value="${q}" minlength="2"
                        placeholder="nama, NIK, e-mail, atau bagian">
                 <button class="xl-apply" type="submit">

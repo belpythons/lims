@@ -2,7 +2,7 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{blims/layout :: head('Data Karyawan (HR)')}"></head>
 <body class="blims">
-<style th:replace="~{blims/layout :: styles}"></style>
+<th:block th:replace="~{blims/mc-layout :: styles}"></th:block>
 <style>
     .hr-note { display:flex; gap:9px; align-items:flex-start; border-radius:10px; padding:12px 14px;
         font-size:12.5px; line-height:1.65; margin-bottom:14px; }
@@ -44,17 +44,11 @@
     .hr-dept a:hover { border-color:#0e9384; background:#f3fbf9; color:#0b7a6d; }
     .hr-dept a i { font-style:normal; color:#9aa6b0; font-size:11px; }
 </style>
-<div th:replace="~{blims/layout :: shell(${active})}"></div>
-<main class="ld-main">
-    <div class="xl-title">Data Karyawan (Oracle HR)</div>
-    <!-- Halaman ini tidak lagi ada di nav Laboratory Data (dipindah ke Media Center
-         3 Agu 2026), jadi tanpa tautan ini pengguna mendarat di halaman yang tidak
-         punya jalan kembali ke tempat asalnya. -->
-    <a th:href="@{/blims/media}"
-       style="display:inline-flex;align-items:center;gap:6px;margin:-4px 0 12px;padding:7px 12px;
-              border:1px solid var(--lc-line);background:#fff;border-radius:8px;font-size:12px;
-              font-weight:600;color:var(--lc-ink-soft);text-decoration:none">
-        <span class="material-icons" style="font-size:15px">arrow_back</span> Kembali ke Media Center</a>
+<div th:replace="~{blims/mc-layout :: shell('hr')}"></div>
+<main class="mc-main wide">
+    <h1 class="mc-title">Data Karyawan (Oracle HR)</h1>
+    <p class="mc-sub">Sumber: Oracle HR (PeopleSoft). Halaman ini murni baca &mdash; tidak ada operasi tulis ke Oracle.</p>
+    
     <div class="xl-body">
         <div style="max-width:1300px;width:100%">
 
@@ -100,17 +94,17 @@
                 <div><b th:text="${total}">0</b><span>Cocok Pencarian</span></div>
             </div>
 
-            <form class="hr-bar" method="get" th:action="@{/blims/access/hr}" th:if="${ok}">
+            <form class="hr-bar" method="get" th:action="@{/blims/media/hr}" th:if="${ok}">
                 <input type="search" name="q" th:value="${q}"
                        placeholder="cari NIK, nama, department, section, atau jabatan">
                 <button class="xl-apply" type="submit">
                     <span class="material-icons" style="font-size:16px">search</span> Cari</button>
                 <a class="hr-page" style="margin:0" th:if="${!#strings.isEmpty(q)}"
-                   th:href="@{/blims/access/hr}"><span>Reset</span></a>
+                   th:href="@{/blims/media/hr}"><span>Reset</span></a>
             </form>
 
             <div class="hr-dept" th:if="${ok and #strings.isEmpty(q)}">
-                <a th:each="dp : ${departemen}" th:href="@{/blims/access/hr(q=${dp.nama})}">
+                <a th:each="dp : ${departemen}" th:href="@{/blims/media/hr(q=${dp.nama})}">
                     <span th:text="${dp.nama}">-</span><i th:text="${dp.jumlah}">0</i></a>
             </div>
 
@@ -153,9 +147,9 @@
 
             <div class="hr-page" th:if="${ok and total > 0}">
                 <span th:text="'Menampilkan ' + ${dari} + '–' + ${sampai} + ' dari ' + ${total}">-</span>
-                <a th:if="${page > 0}" th:href="@{/blims/access/hr(q=${q},page=${page - 1})}">&larr; Sebelumnya</a>
+                <a th:if="${page > 0}" th:href="@{/blims/media/hr(q=${q},page=${page - 1})}">&larr; Sebelumnya</a>
                 <span class="cur" th:text="'Halaman ' + (${page} + 1) + ' / ' + (${halamanTerakhir} + 1)">-</span>
-                <a th:if="${page < halamanTerakhir}" th:href="@{/blims/access/hr(q=${q},page=${page + 1})}">Berikutnya &rarr;</a>
+                <a th:if="${page < halamanTerakhir}" th:href="@{/blims/media/hr(q=${q},page=${page + 1})}">Berikutnya &rarr;</a>
             </div>
 
             <div class="hr-note info" th:if="${ok and total == 0}" style="margin-top:14px">

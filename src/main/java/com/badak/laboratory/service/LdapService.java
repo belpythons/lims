@@ -29,7 +29,7 @@ public class LdapService {
        eDirectory tidak mengizinkan anonim membaca entri orang, sehingga pencarian
        pegawai selalu KOSONG tanpa exception apa pun. Tanpa log ini, gejalanya tidak
        bisa dibedakan dari "tidak ada pegawai yang cocok".
-       Diagnosa lengkap ada di halaman /blims/access/ldap. */
+       Diagnosa lengkap ada di halaman /blims/laboratory/access/ldap. */
     private static boolean anonimSudahDicatat = false;
 
     private void catatAnonim(String operasi) {
@@ -40,7 +40,7 @@ public class LdapService {
         log.warn("LDAP {}: ldap.service-dn / ldap.service-password kosong, bind dilakukan ANONIM. "
                 + "Direktori tidak akan terbaca dan hasil pencarian selalu kosong tanpa error. "
                 + "Isi keduanya di labcore/config/secrets.properties lalu restart. "
-                + "Diagnosa: /blims/access/ldap", operasi);
+                + "Diagnosa: /blims/laboratory/access/ldap", operasi);
     }
     @Value(value="${ldap.host:ldap1.badaklng.com}")
     private String ldapHost;

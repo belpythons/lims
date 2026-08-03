@@ -25,16 +25,16 @@
         </div>
 
         <div class="ld-kpis">
-            <a class="ld-kpi" style="--c:#0e9384" th:href="@{/blims/lab-management}">
+            <a class="ld-kpi" style="--c:#0e9384" th:href="@{/blims/laboratory/lab-management}">
                 <span class="material-icons">science</span>
                 <b th:text="${kpiTotal}">0</b><span class="lbl">Total Sampel</span></a>
-            <a class="ld-kpi" style="--c:#1d6fd0" th:href="@{/blims/lab-management}">
+            <a class="ld-kpi" style="--c:#1d6fd0" th:href="@{/blims/laboratory/lab-management}">
                 <span class="material-icons">pending_actions</span>
                 <b th:text="${kpiAktif}">0</b><span class="lbl">Sedang Diproses</span></a>
-            <a class="ld-kpi" style="--c:#c02626" th:href="@{/blims/notifications}">
+            <a class="ld-kpi" style="--c:#c02626" th:href="@{/blims/laboratory/notifications}">
                 <span class="material-icons">event_busy</span>
                 <b th:text="${kpiTerlewat}">0</b><span class="lbl">Melewati Batas Waktu</span></a>
-            <a class="ld-kpi" style="--c:#b45309" th:href="@{/blims/notifications}">
+            <a class="ld-kpi" style="--c:#b45309" th:href="@{/blims/laboratory/notifications}">
                 <span class="material-icons">schedule</span>
                 <b th:text="${kpiSegera}">0</b><span class="lbl">Jatuh Tempo &le; 7 Hari</span></a>
             <a class="ld-kpi" style="--c:#6b7a76" th:href="@{/blims/mnt}">
@@ -177,17 +177,17 @@
 
         <div class="xl-quick">
             <h5>Fast Track</h5>
-            <a th:href="@{/blims/lab-management(tab='adhoc')}"><span class="material-icons">search</span> Ad-Hoc Query</a>
-            <a th:href="@{/blims/lab-management(tab='reports')}"><span class="material-icons">print</span> Management Reports</a>
-            <a th:href="@{/blims/lab-management(tab='runsheets')}"><span class="material-icons">grid_on</span> Manage Runsheets</a>
-            <a th:href="@{/blims/lab-management}"><span class="material-icons">science</span> Manage Samples</a>
-            <a th:href="@{/blims/lab-management(tab='midas')}"><span class="material-icons">error</span> MIDAS Status</a>
+            <a th:href="@{/blims/laboratory/lab-management(tab='adhoc')}"><span class="material-icons">search</span> Ad-Hoc Query</a>
+            <a th:href="@{/blims/laboratory/lab-management(tab='reports')}"><span class="material-icons">print</span> Management Reports</a>
+            <a th:href="@{/blims/laboratory/lab-management(tab='runsheets')}"><span class="material-icons">grid_on</span> Manage Runsheets</a>
+            <a th:href="@{/blims/laboratory/lab-management}"><span class="material-icons">science</span> Manage Samples</a>
+            <a th:href="@{/blims/laboratory/lab-management(tab='midas')}"><span class="material-icons">error</span> MIDAS Status</a>
             <h5 style="margin-top:16px">Quick Tools</h5>
-            <a th:href="@{/blims/shift-report}"><span class="material-icons">schedule</span> Shift Report</a>
-            <a th:href="@{/blims/modules}"><span class="material-icons">extension</span> Procedure</a>
-            <a th:href="@{/blims/preparation(tab='aliquots')}"><span class="material-icons">colorize</span> Aliquot Samples</a>
-            <a th:href="@{/blims/modules}"><span class="material-icons">groups</span> Chain of Custody</a>
-            <a th:href="@{/blims/modules}"><span class="material-icons">inventory_2</span> Sample Storage</a>
+            <a th:href="@{/blims/laboratory/shift-report}"><span class="material-icons">schedule</span> Shift Report</a>
+            <a th:href="@{/blims/laboratory/modules}"><span class="material-icons">extension</span> Procedure</a>
+            <a th:href="@{/blims/laboratory/preparation(tab='aliquots')}"><span class="material-icons">colorize</span> Aliquot Samples</a>
+            <a th:href="@{/blims/laboratory/modules}"><span class="material-icons">groups</span> Chain of Custody</a>
+            <a th:href="@{/blims/laboratory/modules}"><span class="material-icons">inventory_2</span> Sample Storage</a>
         </div>
     </div>
 

@@ -8,11 +8,11 @@
         <div class="xl-title">Resource Maintenance</div>
 
         <div class="xl-tabs">
-            <a class="xl-tab" th:classappend="${tab=='resources'}?'active'" th:href="@{/blims/maintenance/staff}">Resources</a>
-            <a class="xl-tab" th:classappend="${tab=='competency-levels'}?'active'" th:href="@{/blims/maintenance/staff(tab='competency-levels')}">Competency Levels</a>
-            <a class="xl-tab" th:classappend="${tab=='competencies'}?'active'" th:href="@{/blims/maintenance/staff(tab='competencies')}">Competencies</a>
-            <a class="xl-tab" th:classappend="${tab=='competency-assignments'}?'active'" th:href="@{/blims/maintenance/staff(tab='competency-assignments')}">Competency Assignments</a>
-            <a class="xl-tab" th:classappend="${tab=='document-control'}?'active'" th:href="@{/blims/maintenance/staff(tab='document-control')}">Document Control</a>
+            <a class="xl-tab" th:classappend="${tab=='resources'}?'active'" th:href="@{/blims/laboratory/maintenance/staff}">Resources</a>
+            <a class="xl-tab" th:classappend="${tab=='competency-levels'}?'active'" th:href="@{/blims/laboratory/maintenance/staff(tab='competency-levels')}">Competency Levels</a>
+            <a class="xl-tab" th:classappend="${tab=='competencies'}?'active'" th:href="@{/blims/laboratory/maintenance/staff(tab='competencies')}">Competencies</a>
+            <a class="xl-tab" th:classappend="${tab=='competency-assignments'}?'active'" th:href="@{/blims/laboratory/maintenance/staff(tab='competency-assignments')}">Competency Assignments</a>
+            <a class="xl-tab" th:classappend="${tab=='document-control'}?'active'" th:href="@{/blims/laboratory/maintenance/staff(tab='document-control')}">Document Control</a>
         </div>
 
         <div class="xl-body" th:if="${tab=='resources'}">
@@ -65,13 +65,13 @@
                 <div class="xl-legend"><i style="background:#f44336"></i> Unapproved</div>
             </div>
             <div class="xl-actions">
-                <button class="xl-act primary" onclick="xlOpenAdd('RESOURCE','/blims/maintenance/staff')">
+                <button class="xl-act primary" onclick="xlOpenAdd('RESOURCE','/blims/laboratory/maintenance/staff')">
                     <span class="material-icons">add</span> Add</button>
-                <button class="xl-act" onclick="xlOpenEdit('RESOURCE','/blims/maintenance/staff')">
+                <button class="xl-act" onclick="xlOpenEdit('RESOURCE','/blims/laboratory/maintenance/staff')">
                     <span class="material-icons">edit</span> Edit</button>
                 <a class="xl-act" href="#" onclick="xlDialog('Approve','Marks the resource as approved.');return false;">
                     <span class="material-icons">approval</span> Approve</a>
-                <button class="xl-act danger" onclick="xlDeleteSel('/blims/maintenance/staff')">
+                <button class="xl-act danger" onclick="xlDeleteSel('/blims/laboratory/maintenance/staff')">
                     <span class="material-icons">delete</span> Delete</button>
                 <button class="xl-act" onclick="xlViewSel()"><span class="material-icons">visibility</span> View</button>
                 <a class="xl-act plain" href="#" onclick="xlDialog('Restore','Restores a deleted resource.');return false;">

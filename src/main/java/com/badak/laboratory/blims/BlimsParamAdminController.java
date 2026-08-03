@@ -69,11 +69,11 @@ public class BlimsParamAdminController {
         return t == null || !"Inactive".equalsIgnoreCase(nz(t.getStatus()));
     }
 
-    @GetMapping({"/blims/access/parameter"})
+    @GetMapping({"/blims/laboratory/access/parameter"})
     public String index(@RequestParam(required = false) String q,
                         @RequestParam(required = false) String saring,
                         Model model, Authentication auth) {
-        if (!isAdmin(auth)) return "redirect:/blims";
+        if (!isAdmin(auth)) return "redirect:/blims/laboratory";
         model.addAttribute("active", "access-parameter");
 
         /* berapa hasil uji sampel memakai tiap kode parameter */
@@ -151,11 +151,11 @@ public class BlimsParamAdminController {
      * ini — itu memang disengaja, supaya tidak ada jalan untuk menghilangkan
      * data master milik client dari halaman ini.
      */
-    @PostMapping({"/blims/access/parameter/{id}/toggle"})
+    @PostMapping({"/blims/laboratory/access/parameter/{id}/toggle"})
     public String toggle(@PathVariable Long id, @RequestParam(required = false) String ke,
                          Authentication auth, RedirectAttributes ra) {
-        String back = "redirect:/blims/access/parameter";
-        if (!isAdmin(auth)) return "redirect:/blims";
+        String back = "redirect:/blims/laboratory/access/parameter";
+        if (!isAdmin(auth)) return "redirect:/blims/laboratory";
         BlimsMasterItem t = this.svc.master(id);
         if (t == null || !MOD.equals(t.getModule())) {
             ra.addFlashAttribute("flashError", "Parameter tidak ditemukan.");

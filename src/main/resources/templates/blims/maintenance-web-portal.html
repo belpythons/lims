@@ -8,8 +8,8 @@
         <div class="xl-title">Test Assignment</div>
 
         <div class="xl-tabs">
-            <a class="xl-tab" th:classappend="${tab=='test-assignment'}?'active'" th:href="@{/blims/maintenance/web-portal}">Test Assignment</a>
-            <a class="xl-tab" th:classappend="${tab=='substance-assignment'}?'active'" th:href="@{/blims/maintenance/web-portal(tab='substance-assignment')}">Substance Assignment</a>
+            <a class="xl-tab" th:classappend="${tab=='test-assignment'}?'active'" th:href="@{/blims/laboratory/maintenance/web-portal}">Test Assignment</a>
+            <a class="xl-tab" th:classappend="${tab=='substance-assignment'}?'active'" th:href="@{/blims/laboratory/maintenance/web-portal(tab='substance-assignment')}">Substance Assignment</a>
         </div>
 
         <div class="xl-body" th:if="${tab=='test-assignment'}">
@@ -39,9 +39,9 @@
                 </div>
             </div>
             <div class="xl-actions">
-                <button class="xl-act primary" onclick="xlOpenAdd('TESTASSIGN','/blims/maintenance/web-portal')">
+                <button class="xl-act primary" onclick="xlOpenAdd('TESTASSIGN','/blims/laboratory/maintenance/web-portal')">
                     <span class="material-icons">add</span> Add</button>
-                <button class="xl-act danger" onclick="xlDeleteSel('/blims/maintenance/web-portal')">
+                <button class="xl-act danger" onclick="xlDeleteSel('/blims/laboratory/maintenance/web-portal')">
                     <span class="material-icons">delete</span> Delete</button>
             </div>
         </div>

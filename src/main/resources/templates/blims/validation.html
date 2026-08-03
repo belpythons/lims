@@ -9,12 +9,12 @@
         <div th:replace="~{blims/layout :: workflowNav(${active})}"></div>
 
         <div class="xl-tabs">
-            <a class="xl-tab" th:classappend="${tab=='by-sample'}?'active'" th:href="@{/blims/validation}">By Sample</a>
-            <a class="xl-tab" th:classappend="${tab=='by-test'}?'active'" th:href="@{/blims/validation(tab='by-test')}">By Test</a>
+            <a class="xl-tab" th:classappend="${tab=='by-sample'}?'active'" th:href="@{/blims/laboratory/validation}">By Sample</a>
+            <a class="xl-tab" th:classappend="${tab=='by-test'}?'active'" th:href="@{/blims/laboratory/validation(tab='by-test')}">By Test</a>
         </div>
 
         <div class="xl-body" th:if="${tab=='by-sample'}">
-            <form class="xl-filter" method="get" th:action="@{/blims/validation}">
+            <form class="xl-filter" method="get" th:action="@{/blims/laboratory/validation}">
                 <h3>Filter Results</h3>
                 <label>Sample Code</label><input name="sampleCode" th:value="${fSampleCode}">
                 <label>From</label><input type="date" name="from" th:value="${fFrom}">
@@ -46,7 +46,7 @@
                         <tbody>
                         <tr th:each="s : ${samples}" th:classappend="${s.id==selectedId}?'sel'" style="cursor:pointer"
                             th:attr="data-id=${s.id},data-sub=${s.substanceCode},data-code=${s.sampleCode}"
-                            th:onclick="'location.href=\'/blims/validation?selected=' + ${s.id} + '\''">
+                            th:onclick="'location.href=\'/blims/laboratory/validation?selected=' + ${s.id} + '\''">
                             <td th:text="${s.sampleCode}"></td><td th:text="${s.batchCode}"></td>
                             <td th:text="${s.substanceCode}"></td><td th:text="${s.submitterCode}"></td>
                             <td th:text="${s.lotNumber}"></td><td th:text="${s.description}"></td>
@@ -88,12 +88,12 @@
                     <span class="material-icons">replay</span> Reject (Retest)</button>
                 <button class="xl-act" onclick="xlOpenModal('xlRevModal')">
                     <span class="material-icons">undo</span> Back to Analyst for Revision</button>
-                <form id="xlValForm" method="post" th:action="@{'/blims/validation/validate/' + ${selectedId}}"></form>
+                <form id="xlValForm" method="post" th:action="@{'/blims/laboratory/validation/validate/' + ${selectedId}}"></form>
             </div>
         </div>
 
         <div id="xlRejectModal" class="xl-modal-bg">
-            <form method="post" class="xl-modal" th:action="@{'/blims/validation/validate/' + ${selectedId}}">
+            <form method="post" class="xl-modal" th:action="@{'/blims/laboratory/validation/validate/' + ${selectedId}}">
                 <input type="hidden" name="reject" value="1">
                 <h3 style="margin:0 0 8px;font-family:Ubuntu">Reject (Retest) — alasan</h3>
                 <p style="font-size:12px;color:#888;margin:0 0 8px">Kenapa perlu re-test? Data pertama akan <b>terkunci</b>, analyst melakukan resampling.</p>
@@ -105,7 +105,7 @@
             </form>
         </div>
         <div id="xlRevModal" class="xl-modal-bg">
-            <form method="post" class="xl-modal" th:action="@{'/blims/validation/back-to-analyst/' + ${selectedId}}">
+            <form method="post" class="xl-modal" th:action="@{'/blims/laboratory/validation/back-to-analyst/' + ${selectedId}}">
                 <h3 style="margin:0 0 8px;font-family:Ubuntu">Back to Analyst for Revision</h3>
                 <p style="font-size:12px;color:#888;margin:0 0 8px">Untuk <b>revisi data</b> (mis. salah ketik), <b>bukan</b> re-test. Notifikasi dikirim ke chemist/manager.</p>
                 <textarea name="reason" required rows="3" style="width:100%;padding:8px;border:1px solid #b9b9b9" placeholder="Alasan revisi (typo, dll)..."></textarea>
@@ -139,10 +139,10 @@
                             <td th:text="${t.result != null ? t.result + ' ' + (t.resultUnits ?: '') : ''}"></td>
                             <td th:text="${t.enteredBy}"></td><td th:text="${t.status}"></td>
                             <td style="display:flex;gap:6px">
-                                <form th:action="@{'/blims/validation/validate-test/' + ${t.id}}" method="post" style="margin:0">
+                                <form th:action="@{'/blims/laboratory/validation/validate-test/' + ${t.id}}" method="post" style="margin:0">
                                     <button class="xl-apply" style="width:auto;padding:3px 9px;font-size:12px">Validate</button>
                                 </form>
-                                <form th:action="@{'/blims/validation/validate-test/' + ${t.id}}" method="post" style="margin:0">
+                                <form th:action="@{'/blims/laboratory/validation/validate-test/' + ${t.id}}" method="post" style="margin:0">
                                     <input type="hidden" name="reject" value="1">
                                     <button class="xl-apply" style="width:auto;padding:3px 9px;font-size:12px;background:#f44336">Reject</button>
                                 </form>

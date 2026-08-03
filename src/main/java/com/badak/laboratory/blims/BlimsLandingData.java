@@ -114,7 +114,7 @@ public class BlimsLandingData {
         List<Map<String, Object>> l = new ArrayList<Map<String, Object>>();
         l.add(mod("Laboratory Data", "mod-laboratory-data",
                 "Registrasi contoh uji, hasil analisa, validasi, approval, dan pelaporan (LIMS).",
-                true, "/blims", "Available"));
+                true, "/blims/laboratory", "Available"));
         l.add(mod("Maintenance & Calibration", "mod-maintenance",
                 "Jadwal kalibrasi & preventive maintenance, hasil kalibrasi, dan data kerusakan alat.",
                 true, "/blims/mnt", "Available"));

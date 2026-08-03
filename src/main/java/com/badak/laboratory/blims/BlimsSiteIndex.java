@@ -34,21 +34,21 @@ final class BlimsSiteIndex {
     private static final List<Entry> ENTRIES = new ArrayList<>();
     static {
         String LD = "Laboratory Data";
-        ENTRIES.add(new Entry(LD, "Dashboard", "/blims", "home"));
-        ENTRIES.add(new Entry(LD, "Trending Data", "/blims/trending", "insights"));
-        ENTRIES.add(new Entry(LD, "Your Own Dashboard", "/blims/my-dashboard", "dashboard_customize"));
-        ENTRIES.add(new Entry(LD, "Register Sample", "/blims/register", "add_circle"));
-        ENTRIES.add(new Entry(LD, "Reception and Allocation", "/blims/reception", "apps"));
-        ENTRIES.add(new Entry(LD, "Preparation", "/blims/preparation", "cleaning_services"));
-        ENTRIES.add(new Entry(LD, "Result Entry", "/blims/result-entry", "table_chart"));
-        ENTRIES.add(new Entry(LD, "Validation", "/blims/validation", "verified_user"));
-        ENTRIES.add(new Entry(LD, "Approval", "/blims/approval", "approval"));
-        ENTRIES.add(new Entry(LD, "Reporting and Invoicing", "/blims/reporting", "receipt_long"));
-        ENTRIES.add(new Entry(LD, "Fast Track", "/blims/lab-management", "science"));
-        ENTRIES.add(new Entry(LD, "Procedure", "/blims/modules", "extension"));
-        ENTRIES.add(new Entry(LD, "Shift Report", "/blims/shift-report", "schedule"));
-        ENTRIES.add(new Entry(LD, "Contact Person", "/blims/contact-person", "contacts"));
-        ENTRIES.add(new Entry(LD, "Laboratory Layout", "/blims/lab-layout", "map"));
+        ENTRIES.add(new Entry(LD, "Dashboard", "/blims/laboratory", "home"));
+        ENTRIES.add(new Entry(LD, "Trending Data", "/blims/laboratory/trending", "insights"));
+        ENTRIES.add(new Entry(LD, "Your Own Dashboard", "/blims/laboratory/my-dashboard", "dashboard_customize"));
+        ENTRIES.add(new Entry(LD, "Register Sample", "/blims/laboratory/register", "add_circle"));
+        ENTRIES.add(new Entry(LD, "Reception and Allocation", "/blims/laboratory/reception", "apps"));
+        ENTRIES.add(new Entry(LD, "Preparation", "/blims/laboratory/preparation", "cleaning_services"));
+        ENTRIES.add(new Entry(LD, "Result Entry", "/blims/laboratory/result-entry", "table_chart"));
+        ENTRIES.add(new Entry(LD, "Validation", "/blims/laboratory/validation", "verified_user"));
+        ENTRIES.add(new Entry(LD, "Approval", "/blims/laboratory/approval", "approval"));
+        ENTRIES.add(new Entry(LD, "Reporting and Invoicing", "/blims/laboratory/reporting", "receipt_long"));
+        ENTRIES.add(new Entry(LD, "Fast Track", "/blims/laboratory/lab-management", "science"));
+        ENTRIES.add(new Entry(LD, "Procedure", "/blims/laboratory/modules", "extension"));
+        ENTRIES.add(new Entry(LD, "Shift Report", "/blims/laboratory/shift-report", "schedule"));
+        ENTRIES.add(new Entry(LD, "Contact Person", "/blims/laboratory/contact-person", "contacts"));
+        ENTRIES.add(new Entry(LD, "Laboratory Layout", "/blims/laboratory/lab-layout", "map"));
 
         String MPS = "Manpower & Schedule";
         ENTRIES.add(new Entry(MPS, "Dashboard", "/blims/mps", "home"));
@@ -94,7 +94,7 @@ final class BlimsSiteIndex {
         ENTRIES.add(new Entry(MC, "Foto & Media Situs", "/blims/media", "grid_view", true));
         // Dipindah dari Laboratory Data ke sini 3 Agu 2026 -- data kepegawaian bukan
         // data laboratorium, dan halamannya memang sudah ROLE_ADMIN sejak awal.
-        ENTRIES.add(new Entry(MC, "Data Karyawan (HR)", "/blims/access/hr", "badge", true));
+        ENTRIES.add(new Entry(MC, "Data Karyawan (HR)", "/blims/media/hr", "badge", true));
     }
 
     /** cari lintas module berdasar kata kunci pada judul halaman (dan nama module).

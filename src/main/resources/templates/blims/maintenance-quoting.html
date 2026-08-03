@@ -8,8 +8,8 @@
         <div class="xl-title">Price List Maintenance</div>
 
         <div class="xl-tabs">
-            <a class="xl-tab" th:classappend="${tab=='price-list'}?'active'" th:href="@{/blims/maintenance/quoting}">Price List</a>
-            <a class="xl-tab" th:classappend="${tab=='tax-rates'}?'active'" th:href="@{/blims/maintenance/quoting(tab='tax-rates')}">Tax Rates</a>
+            <a class="xl-tab" th:classappend="${tab=='price-list'}?'active'" th:href="@{/blims/laboratory/maintenance/quoting}">Price List</a>
+            <a class="xl-tab" th:classappend="${tab=='tax-rates'}?'active'" th:href="@{/blims/laboratory/maintenance/quoting(tab='tax-rates')}">Tax Rates</a>
         </div>
 
         <div class="xl-body" th:if="${tab=='price-list'}">
@@ -42,7 +42,7 @@
                 <div class="xl-legend"><i style="background:#f44336"></i> Unapproved</div>
             </div>
             <div class="xl-actions">
-                <div th:replace="~{blims/crud :: actions('PRICELIST','/blims/maintenance/quoting')}"></div>
+                <div th:replace="~{blims/crud :: actions('PRICELIST','/blims/laboratory/maintenance/quoting')}"></div>
                 <a class="xl-act plain" href="#" onclick="xlDialog('Approve','Approve the price list.');return false;">
                     <span class="material-icons">approval</span> Approve</a>
                 <a class="xl-act plain" href="#" onclick="xlDialog('Copy','Copy the price list to a new code.');return false;">

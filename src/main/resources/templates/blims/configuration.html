@@ -8,13 +8,13 @@
         <div class="xl-title">Counter Editor</div>
 
         <div class="xl-tabs" style="flex-wrap:wrap">
-            <a class="xl-tab" th:classappend="${tab=='counters'}?'active'" th:href="@{/blims/configuration}"># Counters</a>
-            <a class="xl-tab" th:classappend="${tab=='lists'}?'active'" th:href="@{/blims/configuration(tab='lists')}">Lists</a>
-            <a class="xl-tab" th:classappend="${tab=='menus'}?'active'" th:href="@{/blims/configuration(tab='menus')}">Menus</a>
-            <a class="xl-tab" th:classappend="${tab=='reports'}?'active'" th:href="@{/blims/configuration(tab='reports')}">Reports</a>
-            <a class="xl-tab" th:classappend="${tab=='translations'}?'active'" th:href="@{/blims/configuration(tab='translations')}">Translations</a>
-            <a class="xl-tab" th:classappend="${tab=='rules'}?'active'" th:href="@{/blims/configuration(tab='rules')}">Rule Based Actions</a>
-            <a class="xl-tab" th:classappend="${tab=='advanced'}?'active'" th:href="@{/blims/configuration(tab='advanced')}">Advanced Configuration</a>
+            <a class="xl-tab" th:classappend="${tab=='counters'}?'active'" th:href="@{/blims/laboratory/configuration}"># Counters</a>
+            <a class="xl-tab" th:classappend="${tab=='lists'}?'active'" th:href="@{/blims/laboratory/configuration(tab='lists')}">Lists</a>
+            <a class="xl-tab" th:classappend="${tab=='menus'}?'active'" th:href="@{/blims/laboratory/configuration(tab='menus')}">Menus</a>
+            <a class="xl-tab" th:classappend="${tab=='reports'}?'active'" th:href="@{/blims/laboratory/configuration(tab='reports')}">Reports</a>
+            <a class="xl-tab" th:classappend="${tab=='translations'}?'active'" th:href="@{/blims/laboratory/configuration(tab='translations')}">Translations</a>
+            <a class="xl-tab" th:classappend="${tab=='rules'}?'active'" th:href="@{/blims/laboratory/configuration(tab='rules')}">Rule Based Actions</a>
+            <a class="xl-tab" th:classappend="${tab=='advanced'}?'active'" th:href="@{/blims/laboratory/configuration(tab='advanced')}">Advanced Configuration</a>
         </div>
 
         <div class="xl-body" th:if="${tab=='counters'}">
@@ -42,11 +42,11 @@
                 </div>
             </div>
             <div class="xl-actions">
-                <button class="xl-act primary" onclick="xlOpenAdd('COUNTER','/blims/configuration')">
+                <button class="xl-act primary" onclick="xlOpenAdd('COUNTER','/blims/laboratory/configuration')">
                     <span class="material-icons">add</span> Add</button>
-                <button class="xl-act" onclick="xlOpenEdit('COUNTER','/blims/configuration')">
+                <button class="xl-act" onclick="xlOpenEdit('COUNTER','/blims/laboratory/configuration')">
                     <span class="material-icons">edit_note</span> Update</button>
-                <button class="xl-act danger" onclick="xlDeleteSel('/blims/configuration')">
+                <button class="xl-act danger" onclick="xlDeleteSel('/blims/laboratory/configuration')">
                     <span class="material-icons">delete</span> Delete</button>
             </div>
         </div>

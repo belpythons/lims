@@ -22,7 +22,7 @@
             <div class="mhead"><span id="xlCrudTitle">Add</span>
                 <span class="material-icons" onclick="document.getElementById('xlCrud').classList.remove('show')">close</span></div>
             <div class="mbody">
-                <form th:action="@{/blims/master/save}" method="post" id="xlCrudForm">
+                <form th:action="@{/blims/laboratory/master/save}" method="post" id="xlCrudForm">
                     <input type="hidden" name="module" id="cModule">
                     <input type="hidden" name="id" id="cId" disabled>
                     <input type="hidden" name="back" id="cBack">
@@ -101,7 +101,7 @@
             if (!confirm('Delete selected record?')) return;
             const f = document.getElementById('xlDelMasterForm');
             document.getElementById('dBack').value = back;
-            f.action = '/blims/master/delete/' + sel.dataset.id;
+            f.action = '/blims/laboratory/master/delete/' + sel.dataset.id;
             f.submit();
         }
     </script>

@@ -8,8 +8,8 @@
         <div class="xl-title">Workflow Template Maintenance</div>
 
         <div class="xl-tabs">
-            <a class="xl-tab" th:classappend="${tab=='templates'}?'active'" th:href="@{/blims/maintenance/workflows}">Templates</a>
-            <a class="xl-tab" th:classappend="${tab=='actions'}?'active'" th:href="@{/blims/maintenance/workflows(tab='actions')}">Actions</a>
+            <a class="xl-tab" th:classappend="${tab=='templates'}?'active'" th:href="@{/blims/laboratory/maintenance/workflows}">Templates</a>
+            <a class="xl-tab" th:classappend="${tab=='actions'}?'active'" th:href="@{/blims/laboratory/maintenance/workflows(tab='actions')}">Actions</a>
         </div>
 
         <div class="xl-body" th:if="${tab=='templates'}">
@@ -21,7 +21,7 @@
                         <tbody>
                         <tr th:each="w : ${workflows}" th:classappend="${w.id==selected}?'sel'"
                             th:attr="data-id=${w.id},data-name=${w.name},data-c1=${w.c1},data-c2=${w.c2},data-c3=${w.c3}"
-                            onclick="location.href='/blims/maintenance/workflows?selected='+this.dataset.id">
+                            onclick="location.href='/blims/laboratory/maintenance/workflows?selected='+this.dataset.id">
                             <td th:text="${w.name}"></td><td th:text="${w.c1}"></td>
                             <td th:text="${w.c2}"></td><td th:text="${w.c3}"></td>
                         </tr>
@@ -69,22 +69,22 @@
                         let p = f.querySelector('input[name=parentId]');
                         if (!p) { p = document.createElement('input'); p.type = 'hidden'; p.name = 'parentId'; f.appendChild(p); }
                         p.value = XL_SELECTED_WF;
-                        xlPrepModal('WFSTEP', '/blims/maintenance/workflows?selected=' + XL_SELECTED_WF, 'Add Step');
+                        xlPrepModal('WFSTEP', '/blims/laboratory/maintenance/workflows?selected=' + XL_SELECTED_WF, 'Add Step');
                     }
                     function xlDelStep() {
                         const sel = document.querySelectorAll('.xl-tablewrap')[1].querySelector('tbody tr.sel');
                         if (!sel) { xlDialog('Delete Step', 'Select a step row first.'); return; }
                         if (!confirm('Delete selected step?')) return;
                         const f = document.getElementById('xlDelMasterForm');
-                        document.getElementById('dBack').value = '/blims/maintenance/workflows?selected=' + XL_SELECTED_WF;
-                        f.action = '/blims/master/delete/' + sel.dataset.id;
+                        document.getElementById('dBack').value = '/blims/laboratory/maintenance/workflows?selected=' + XL_SELECTED_WF;
+                        f.action = '/blims/laboratory/master/delete/' + sel.dataset.id;
                         f.submit();
                     }
                 </script>
             </div>
 
             <div class="xl-actions">
-                <div th:replace="~{blims/crud :: actions('WORKFLOW','/blims/maintenance/workflows')}"></div>
+                <div th:replace="~{blims/crud :: actions('WORKFLOW','/blims/laboratory/maintenance/workflows')}"></div>
                 <a class="xl-act plain" href="#" onclick="xlDialog('Approve','Approve the workflow template.');return false;">
                     <span class="material-icons">approval</span> Approve</a>
                 <a class="xl-act plain" href="#" onclick="xlDialog('Restore','Restore a deleted template.');return false;">

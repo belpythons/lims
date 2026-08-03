@@ -8,9 +8,9 @@
         <div class="xl-title">Supplier Maintenance</div>
 
         <div class="xl-tabs">
-            <a class="xl-tab" th:classappend="${tab=='suppliers'}?'active'" th:href="@{/blims/maintenance/inventory}">Suppliers</a>
-            <a class="xl-tab" th:classappend="${tab=='materials'}?'active'" th:href="@{/blims/maintenance/inventory(tab='materials')}">Materials</a>
-            <a class="xl-tab" th:classappend="${tab=='recipes'}?'active'" th:href="@{/blims/maintenance/inventory(tab='recipes')}">Recipes</a>
+            <a class="xl-tab" th:classappend="${tab=='suppliers'}?'active'" th:href="@{/blims/laboratory/maintenance/inventory}">Suppliers</a>
+            <a class="xl-tab" th:classappend="${tab=='materials'}?'active'" th:href="@{/blims/laboratory/maintenance/inventory(tab='materials')}">Materials</a>
+            <a class="xl-tab" th:classappend="${tab=='recipes'}?'active'" th:href="@{/blims/laboratory/maintenance/inventory(tab='recipes')}">Recipes</a>
         </div>
 
         <div class="xl-body" th:if="${tab=='suppliers'}">
@@ -64,7 +64,7 @@
                 </div>
             </div>
             <div class="xl-actions">
-                <div th:replace="~{blims/crud :: actions('SUPPLIER','/blims/maintenance/inventory')}"></div>
+                <div th:replace="~{blims/crud :: actions('SUPPLIER','/blims/laboratory/maintenance/inventory')}"></div>
                 <a class="xl-act plain" href="#" onclick="xlDialog('Approve','Marks the supplier as approved.');return false;">
                     <span class="material-icons">approval</span> Approve</a>
                 <a class="xl-act plain" href="#" onclick="xlDialog('Restore','Restores a deleted supplier.');return false;">
@@ -94,7 +94,7 @@
                 </div>
             </div>
             <div class="xl-actions">
-                <div th:replace="~{blims/crud :: actions('MATERIAL','/blims/maintenance/inventory?tab=materials')}"></div>
+                <div th:replace="~{blims/crud :: actions('MATERIAL','/blims/laboratory/maintenance/inventory?tab=materials')}"></div>
             </div>
         </div>
 

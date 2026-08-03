@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RequestParam;
  *
  * KENAPA HALAMAN INI ADA
  * ---------------------
- * Pencarian pegawai (<code>/blims/api/employees</code>, dipakai kotak cari
+ * Pencarian pegawai (<code>/blims/laboratory/api/employees</code>, dipakai kotak cari
  * personel) memanggil {@link LdapService#searchUsers}. Kalau kredensial akun
  * service LDAP tidak diset, JNDI melakukan bind ANONIM — bind-nya BERHASIL,
  * tetapi eDirectory tidak mengizinkan [Public] membaca entri orang, jadi
@@ -61,10 +61,10 @@ public class BlimsLdapStatusController {
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
     }
 
-    @GetMapping({"/blims/access/ldap"})
+    @GetMapping({"/blims/laboratory/access/ldap"})
     public String status(@RequestParam(required = false) String q,
                          Model model, Authentication auth) {
-        if (!isAdmin(auth)) return "redirect:/blims";
+        if (!isAdmin(auth)) return "redirect:/blims/laboratory";
         model.addAttribute("active", "access-ldap");
 
         boolean adaDn = !nz(serviceDn).isEmpty();

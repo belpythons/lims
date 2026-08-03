@@ -8,8 +8,8 @@
         <div class="xl-title">Plate Templates</div>
 
         <div class="xl-tabs">
-            <a class="xl-tab" th:classappend="${tab=='plate-templates'}?'active'" th:href="@{/blims/maintenance/plating}">Plate Templates</a>
-            <a class="xl-tab" th:classappend="${tab=='component-blocks'}?'active'" th:href="@{/blims/maintenance/plating(tab='component-blocks')}">Component Blocks</a>
+            <a class="xl-tab" th:classappend="${tab=='plate-templates'}?'active'" th:href="@{/blims/laboratory/maintenance/plating}">Plate Templates</a>
+            <a class="xl-tab" th:classappend="${tab=='component-blocks'}?'active'" th:href="@{/blims/laboratory/maintenance/plating(tab='component-blocks')}">Component Blocks</a>
         </div>
 
         <div class="xl-body" th:if="${tab=='plate-templates'}">
@@ -45,15 +45,15 @@
                 <div class="xl-legend"><i style="background:#f44336"></i> Unapproved Records</div>
             </div>
             <div class="xl-actions">
-                <button class="xl-act primary" onclick="xlOpenAdd('PLATE','/blims/maintenance/plating')">
+                <button class="xl-act primary" onclick="xlOpenAdd('PLATE','/blims/laboratory/maintenance/plating')">
                     <span class="material-icons">add</span> Add Plate Template</button>
-                <button class="xl-act primary2" onclick="xlOpenAdd('PLATE','/blims/maintenance/plating')">
+                <button class="xl-act primary2" onclick="xlOpenAdd('PLATE','/blims/laboratory/maintenance/plating')">
                     <span class="material-icons">add</span> Add Blank Plate Template</button>
-                <button class="xl-act" onclick="xlOpenEdit('PLATE','/blims/maintenance/plating')">
+                <button class="xl-act" onclick="xlOpenEdit('PLATE','/blims/laboratory/maintenance/plating')">
                     <span class="material-icons">edit</span> Edit Plate Template</button>
                 <a class="xl-act plain" href="#" onclick="xlDialog('Approve','Approve the plate template.');return false;">
                     <span class="material-icons">approval</span> Approve</a>
-                <button class="xl-act danger" onclick="xlDeleteSel('/blims/maintenance/plating')">
+                <button class="xl-act danger" onclick="xlDeleteSel('/blims/laboratory/maintenance/plating')">
                     <span class="material-icons">delete</span> Delete Plate Template</button>
                 <a class="xl-act plain" href="#" onclick="xlDialog('Restore','Restore a deleted plate template.');return false;">
                     <span class="material-icons">restore_from_trash</span> Restore Plate Template</a>

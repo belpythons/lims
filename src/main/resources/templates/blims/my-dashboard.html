@@ -135,7 +135,7 @@
         <!-- ===== TAB SLOT ===== -->
         <div class="xl-tabs">
             <a th:each="i : ${#numbers.sequence(1, maxDash)}" class="xl-tab"
-               th:classappend="${slot == i}?'active'" th:href="@{/blims/my-dashboard(slot=${i})}">
+               th:classappend="${slot == i}?'active'" th:href="@{/blims/laboratory/my-dashboard(slot=${i})}">
                 <span class="slotdot" th:classappend="${slots[i-1] != null}?'filled'"></span>
                 <span th:text="'Dashboard ' + ${i}">Dashboard 1</span>
             </a>
@@ -149,7 +149,7 @@
                     <h4 th:text="'Dashboard ' + ${slot} + ' masih kosong'">Slot kosong</h4>
                     <p>Buat dashboard monitoring Anda sendiri di slot ini. Tersimpan di akun
                         <b th:text="${me}">user</b> dan tidak terlihat user lain tanpa persetujuan Anda.</p>
-                    <form method="post" th:action="@{/blims/my-dashboard/create}" class="xl-newf">
+                    <form method="post" th:action="@{/blims/laboratory/my-dashboard/create}" class="xl-newf">
                         <input type="text" name="title" required maxlength="60" placeholder="cth. Monitoring Harian GC">
                         <button type="submit" class="xl-btn pri" style="padding:8px 15px">
                             <span class="material-icons">add</span> Buat Dashboard</button>
@@ -171,7 +171,7 @@
                     <span class="qn" th:text="${quota} + '/' + ${maxDash} + ' slot'">1/3</span>
                     <span id="xlSaveStat" th:if="${owner}">Layout tersimpan otomatis</span>
                     <span style="margin-left:auto;display:flex;gap:6px" th:if="${owner}">
-                        <form method="post" th:action="@{'/blims/my-dashboard/delete/' + ${sel.id}}"
+                        <form method="post" th:action="@{'/blims/laboratory/my-dashboard/delete/' + ${sel.id}}"
                               onsubmit="return confirm('Hapus dashboard ini beserta seluruh visualisasinya?')">
                             <button type="submit" class="xl-btn dgr">
                                 <span class="material-icons">delete</span> Hapus Dashboard</button>
@@ -190,13 +190,13 @@
                 </div>
 
                 <div class="grid-stack" id="xlGrid"
-                     th:attr="data-save=@{'/blims/my-dashboard/layout/' + ${sel.id}}">
+                     th:attr="data-save=@{'/blims/laboratory/my-dashboard/layout/' + ${sel.id}}">
                     <div th:each="w : ${widgets}" class="grid-stack-item"
                          th:attr="gs-x=${w.gx}, gs-y=${w.gy}, gs-w=${w.gw}, gs-h=${w.gh}">
                         <div class="grid-stack-item-content">
                             <div class="xl-w"
                                  th:attr="data-wid=${w.id},
-                                          data-api=@{/blims/api/trend},
+                                          data-api=@{/blims/laboratory/api/trend},
                                           data-type=${w.c1} ?: 'line',
                                           data-tests=${w.c2} ?: '',
                                           data-samples=${w.c3} ?: '',
@@ -242,7 +242,7 @@
                 <div class="xl-card">
                     <h4><span class="material-icons">add_chart</span> Tambah Visualisasi</h4>
                     <p class="h">Atur sendiri jenis, parameter, sample, periode, dan tampilannya.</p>
-                    <form method="post" th:action="@{'/blims/my-dashboard/widget/add/' + ${sel.id}}" class="xl-f">
+                    <form method="post" th:action="@{'/blims/laboratory/my-dashboard/widget/add/' + ${sel.id}}" class="xl-f">
                         <label>Jenis Visualisasi
                             <select name="type">
                                 <option value="line">Line Chart</option>
@@ -311,9 +311,9 @@
                         <span><b th:text="${r.c1}">user</b> minta akses
                             <b th:text="${r.name}">dash</b></span>
                         <span class="ra">
-                            <form method="post" th:action="@{'/blims/my-dashboard/approve/' + ${r.id}}">
+                            <form method="post" th:action="@{'/blims/laboratory/my-dashboard/approve/' + ${r.id}}">
                                 <button type="submit" class="xl-btn pri" style="padding:4px 9px">Setujui</button></form>
-                            <form method="post" th:action="@{'/blims/my-dashboard/reject/' + ${r.id}}">
+                            <form method="post" th:action="@{'/blims/laboratory/my-dashboard/reject/' + ${r.id}}">
                                 <button type="submit" class="xl-btn dgr" style="padding:4px 9px">Tolak</button></form>
                         </span>
                     </div>
@@ -326,7 +326,7 @@
                         <span><b th:text="${d.name}">dash</b>
                             <span th:text="'· ' + ${d.c1}"></span></span>
                         <span class="ra">
-                            <form method="post" th:action="@{'/blims/my-dashboard/request/' + ${d.id}}">
+                            <form method="post" th:action="@{'/blims/laboratory/my-dashboard/request/' + ${d.id}}">
                                 <button type="submit" class="xl-btn" style="padding:4px 9px">Request</button></form>
                         </span>
                     </div>
@@ -344,7 +344,7 @@
 
         <!-- form tersembunyi: drop parameter -> buat widget -->
         <form th:if="${sel != null and owner}" id="dropForm" method="post" style="display:none"
-              th:action="@{'/blims/my-dashboard/widget/add/' + ${sel.id}}">
+              th:action="@{'/blims/laboratory/my-dashboard/widget/add/' + ${sel.id}}">
             <input type="hidden" name="type" value="line">
             <input type="hidden" name="tests" value="">
             <input type="hidden" name="xmode" value="date">
@@ -360,7 +360,7 @@
 
         <!-- form tersembunyi: hapus widget -->
         <form th:if="${sel != null and owner}" id="delForm" method="post" style="display:none"
-              th:attr="data-base=@{/blims/my-dashboard/widget/delete/}"></form>
+              th:attr="data-base=@{/blims/laboratory/my-dashboard/widget/delete/}"></form>
     </main>
 
 <!-- ===== MODAL PENGATURAN WIDGET ===== -->
@@ -370,7 +370,7 @@
             <b>Pengaturan Visualisasi</b>
             <span class="material-icons" onclick="wClose()">close</span>
         </div>
-        <form method="post" id="wForm" th:attr="data-base=@{/blims/my-dashboard/widget/update/}">
+        <form method="post" id="wForm" th:attr="data-base=@{/blims/laboratory/my-dashboard/widget/update/}">
             <div class="mb xl-f">
                 <label>Judul
                     <input type="text" name="title" id="e-title" maxlength="60"></label>

@@ -34,6 +34,29 @@ public class BlimsLandingController {
         return "lab-area";
     }
 
+    /**
+     * Pintu depan BLIMS.
+     *
+     * <p>Sampai 3 Agu 2026 alamat ini adalah dashboard module Laboratory Data,
+     * sehingga Laboratory Data terlihat sebagai INDUK dari module lain
+     * (bandingkan {@code /blims/qms}, {@code /blims/mps}, …) padahal seharusnya
+     * sejajar. Sekarang Laboratory Data punya foldernya sendiri
+     * ({@code /blims/laboratory}) dan alamat ini jadi pintu masuk aplikasi.
+     *
+     * <p>Sengaja mengarah ke Module Selection, BUKAN langsung ke {@code /login}:
+     * {@code /login} tidak diizinkan bagi pengguna yang SUDAH login
+     * ({@code BlimsOnlyFilter.ANONYMOUS_ALLOWED}), dan filter itu melempar semua
+     * request tak diizinkan kembali ke {@code /blims} — mengarahkan langsung ke
+     * {@code /login} akan membuat pengguna yang sudah login terjebak putaran
+     * tanpa henti. Lewat Module Selection, Spring Security sendiri yang melempar
+     * pengguna yang BELUM login ke halaman login, jadi hasilnya tetap sama:
+     * ketik {@code /blims} sebelum login → mendarat di halaman login.
+     */
+    @GetMapping(value={"/blims", "/blims/"})
+    public String blimsRoot() {
+        return "redirect:/blims/modules-select";
+    }
+
     /** Module selection — di bawah /blims sehingga tetap wajib login (aturan security existing). */
     @GetMapping(value={"/blims/modules-select"})
     public String modulesSelect(Model model, Authentication auth, java.security.Principal principal) {

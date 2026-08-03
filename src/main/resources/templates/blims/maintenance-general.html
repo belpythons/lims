@@ -8,21 +8,21 @@
         <div class="xl-title">Test Maintenance</div>
 
         <div class="xl-tabs" style="flex-wrap:wrap">
-            <a class="xl-tab" th:classappend="${tab=='tests'}?'active'" th:href="@{/blims/maintenance/general}">Tests</a>
-            <a class="xl-tab" th:classappend="${tab=='instruments'}?'active'" th:href="@{/blims/maintenance/general(tab='instruments')}">Instruments</a>
-            <a class="xl-tab" th:classappend="${tab=='instrument-types'}?'active'" th:href="@{/blims/maintenance/general(tab='instrument-types')}">Instrument Types</a>
-            <a class="xl-tab" th:classappend="${tab=='substances'}?'active'" th:href="@{/blims/maintenance/general(tab='substances')}">Substances</a>
-            <a class="xl-tab" th:classappend="${tab=='test-suites'}?'active'" th:href="@{/blims/maintenance/general(tab='test-suites')}">Test Suites</a>
-            <a class="xl-tab" th:classappend="${tab=='submitters'}?'active'" th:href="@{/blims/maintenance/general(tab='submitters')}">Submitters</a>
-            <a class="xl-tab" th:classappend="${tab=='reports'}?'active'" th:href="@{/blims/maintenance/general(tab='reports')}">Reports</a>
-            <a class="xl-tab" th:classappend="${tab=='bsr'}?'active'" th:href="@{/blims/maintenance/general(tab='bsr')}">BSR Templates</a>
-            <a class="xl-tab" th:classappend="${tab=='runsheet-templates'}?'active'" th:href="@{/blims/maintenance/general(tab='runsheet-templates')}">Runsheet Templates</a>
-            <a class="xl-tab" th:classappend="${tab=='aliquot-templates'}?'active'" th:href="@{/blims/maintenance/general(tab='aliquot-templates')}">Aliquot Templates</a>
+            <a class="xl-tab" th:classappend="${tab=='tests'}?'active'" th:href="@{/blims/laboratory/maintenance/general}">Tests</a>
+            <a class="xl-tab" th:classappend="${tab=='instruments'}?'active'" th:href="@{/blims/laboratory/maintenance/general(tab='instruments')}">Instruments</a>
+            <a class="xl-tab" th:classappend="${tab=='instrument-types'}?'active'" th:href="@{/blims/laboratory/maintenance/general(tab='instrument-types')}">Instrument Types</a>
+            <a class="xl-tab" th:classappend="${tab=='substances'}?'active'" th:href="@{/blims/laboratory/maintenance/general(tab='substances')}">Substances</a>
+            <a class="xl-tab" th:classappend="${tab=='test-suites'}?'active'" th:href="@{/blims/laboratory/maintenance/general(tab='test-suites')}">Test Suites</a>
+            <a class="xl-tab" th:classappend="${tab=='submitters'}?'active'" th:href="@{/blims/laboratory/maintenance/general(tab='submitters')}">Submitters</a>
+            <a class="xl-tab" th:classappend="${tab=='reports'}?'active'" th:href="@{/blims/laboratory/maintenance/general(tab='reports')}">Reports</a>
+            <a class="xl-tab" th:classappend="${tab=='bsr'}?'active'" th:href="@{/blims/laboratory/maintenance/general(tab='bsr')}">BSR Templates</a>
+            <a class="xl-tab" th:classappend="${tab=='runsheet-templates'}?'active'" th:href="@{/blims/laboratory/maintenance/general(tab='runsheet-templates')}">Runsheet Templates</a>
+            <a class="xl-tab" th:classappend="${tab=='aliquot-templates'}?'active'" th:href="@{/blims/laboratory/maintenance/general(tab='aliquot-templates')}">Aliquot Templates</a>
         </div>
 
         <!-- ================= TESTS ================= -->
         <div class="xl-body" th:if="${tab=='tests'}">
-            <form class="xl-filter" method="get" th:action="@{/blims/maintenance/general}">
+            <form class="xl-filter" method="get" th:action="@{/blims/laboratory/maintenance/general}">
                 <h3>Filter Results</h3>
                 <label>Test Code</label><input placeholder="*">
                 <label>Description</label><input placeholder="*">
@@ -57,7 +57,7 @@
             </div>
 
             <div class="xl-actions">
-                <div th:replace="~{blims/crud :: actions('TEST','/blims/maintenance/general')}"></div>
+                <div th:replace="~{blims/crud :: actions('TEST','/blims/laboratory/maintenance/general')}"></div>
                 <a class="xl-act plain" href="#" onclick="xlDialog('Copy Test','Duplicates the selected test with a new code.');return false;">
                     <span class="material-icons">content_copy</span> Copy Test</a>
                 <a class="xl-act plain" href="#" onclick="xlDialog('Approve','Marks the selected record as approved for use.');return false;">
@@ -89,7 +89,7 @@
                 </div>
             </div>
             <div class="xl-actions">
-                <div th:replace="~{blims/crud :: actions('INSTRUMENT','/blims/maintenance/general?tab=instruments')}"></div>
+                <div th:replace="~{blims/crud :: actions('INSTRUMENT','/blims/laboratory/maintenance/general?tab=instruments')}"></div>
             </div>
         </div>
 
@@ -111,7 +111,7 @@
                 </div>
             </div>
             <div class="xl-actions">
-                <div th:replace="~{blims/crud :: actions('SUBSTANCE','/blims/maintenance/general?tab=substances')}"></div>
+                <div th:replace="~{blims/crud :: actions('SUBSTANCE','/blims/laboratory/maintenance/general?tab=substances')}"></div>
             </div>
         </div>
 
@@ -131,7 +131,7 @@
                 </div>
             </div>
             <div class="xl-actions">
-                <div th:replace="~{blims/crud :: actions('TESTSUITE','/blims/maintenance/general?tab=test-suites')}"></div>
+                <div th:replace="~{blims/crud :: actions('TESTSUITE','/blims/laboratory/maintenance/general?tab=test-suites')}"></div>
             </div>
         </div>
 
@@ -152,7 +152,7 @@
                 </div>
             </div>
             <div class="xl-actions">
-                <div th:replace="~{blims/crud :: actions('SUBMITTER','/blims/maintenance/general?tab=submitters')}"></div>
+                <div th:replace="~{blims/crud :: actions('SUBMITTER','/blims/laboratory/maintenance/general?tab=submitters')}"></div>
             </div>
         </div>
 

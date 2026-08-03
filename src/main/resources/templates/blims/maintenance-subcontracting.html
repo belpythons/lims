@@ -8,8 +8,8 @@
         <div class="xl-title">Subcontractor Maintenance</div>
 
         <div class="xl-tabs">
-            <a class="xl-tab" th:classappend="${tab=='subcontractors'}?'active'" th:href="@{/blims/maintenance/subcontracting}">Subcontractors</a>
-            <a class="xl-tab" th:classappend="${tab=='subcontracted-tests'}?'active'" th:href="@{/blims/maintenance/subcontracting(tab='subcontracted-tests')}">Subcontracted Tests</a>
+            <a class="xl-tab" th:classappend="${tab=='subcontractors'}?'active'" th:href="@{/blims/laboratory/maintenance/subcontracting}">Subcontractors</a>
+            <a class="xl-tab" th:classappend="${tab=='subcontracted-tests'}?'active'" th:href="@{/blims/laboratory/maintenance/subcontracting(tab='subcontracted-tests')}">Subcontracted Tests</a>
         </div>
 
         <div class="xl-body" th:if="${tab=='subcontractors'}">
@@ -55,7 +55,7 @@
                 <div class="xl-legend"><i style="background:#f44336"></i> Unapproved</div>
             </div>
             <div class="xl-actions">
-                <div th:replace="~{blims/crud :: actions('SUBCONTRACTOR','/blims/maintenance/subcontracting')}"></div>
+                <div th:replace="~{blims/crud :: actions('SUBCONTRACTOR','/blims/laboratory/maintenance/subcontracting')}"></div>
                 <a class="xl-act plain" href="#" onclick="xlDialog('Approve','Approve the subcontractor.');return false;">
                     <span class="material-icons">approval</span> Approve</a>
                 <a class="xl-act plain" href="#" onclick="xlDialog('Restore','Restore a deleted subcontractor.');return false;">
