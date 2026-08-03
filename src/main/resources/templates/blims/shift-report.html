@@ -102,7 +102,7 @@
     <div class="ld-kpis" style="margin-bottom:16px">
         <a class="ld-kpi" style="--c:#0e9384" th:href="@{/blims/register}">
             <span class="material-icons">science</span>
-            <b th:text="${totSample}">0</b><span class="lbl">Sample Diambil Hari Ini</span></a>
+            <b th:text="${totSample}">0</b><span class="lbl">Sample Diambil</span></a>
         <a class="ld-kpi" style="--c:#1d6fd0" th:href="@{/blims/result-entry}">
             <span class="material-icons">assignment_turned_in</span>
             <b th:text="${totHasil}">0</b><span class="lbl">Hasil Analisa Dimasukkan</span></a>
@@ -191,8 +191,8 @@
     <!-- ===== off-spec / on-spec seharian ===== -->
     <div class="shr-2col">
         <div class="xl-widget" id="offspec">
-            <div class="wtitle">Hasil Off-Spec Hari Ini
-                <span class="wsub" th:text="${offSpecCount} + ' hasil di luar batas'">0</span></div>
+            <div class="wtitle">Hasil Off-Spec
+                <span class="wsub" th:text="${offSpecCount} + ' hasil di luar batas &middot; ' + ${periodeLabel}">0</span></div>
             <div class="xl-tablewrap">
                 <table class="xl-table">
                     <thead><tr><th>Sample</th><th>Parameter</th><th>Hasil</th><th>Batas Spec</th><th>Jam</th></tr></thead>
@@ -214,8 +214,8 @@
         </div>
 
         <div class="xl-widget" id="onspec">
-            <div class="wtitle">Hasil On-Spec Hari Ini
-                <span class="wsub" th:text="${onSpecCount} + ' hasil sesuai batas'">0</span></div>
+            <div class="wtitle">Hasil On-Spec
+                <span class="wsub" th:text="${onSpecCount} + ' hasil sesuai batas &middot; ' + ${periodeLabel}">0</span></div>
             <div class="xl-tablewrap">
                 <table class="xl-table">
                     <thead><tr><th>Sample</th><th>Parameter</th><th>Hasil</th><th>Batas Spec</th><th>Jam</th></tr></thead>
@@ -238,7 +238,7 @@
     </div>
 
     <div class="xl-legend" style="margin-top:14px">
-        Batas jam shift mengikuti roster MPS (P = Morning, S = Evening, M = Night). On Time Completion dihitung
+        Satu &ldquo;hari&rdquo; di halaman ini = gabungan ketiga shift (<span th:text="${periodeLabel}">—</span>), bukan kalender 00:00&ndash;24:00 &mdash; supaya angka KPI selalu cocok dengan penjumlahan per shift. Batas jam shift mengikuti roster MPS (P = Morning, S = Evening, M = Night). On Time Completion dihitung
         hanya dari sample yang punya Target Completion <b>dan</b> seluruh parameternya sudah diisi — bila belum ada
         yang bisa dinilai, ditampilkan &ldquo;—&rdquo;, bukan 0%. Batas on/off-spec berasal dari Master Parameter
         (nilai minimum &amp; maksimum) — parameter yang belum punya batas dihitung sebagai &ldquo;Tanpa Batas Spec&rdquo;.

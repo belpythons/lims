@@ -111,9 +111,20 @@ public class BlimsShiftReportController {
         }
         model.addAttribute("shifts", shifts);
 
-        // Rekap spec SEHARIAN (bukan per shift) — permintaan client: "offspec sample
+        // Rekap spec untuk SELURUH HARI KERJA — permintaan client: "offspec sample
         // hari itu apa aja dan on spec nya apa aja".
-        Map<String, Object> spec = this.rekapSpec(tests, testMaster, day.atStartOfDay(), day.plusDays(1).atStartOfDay());
+        //
+        // "Sehari" di sini = GABUNGAN KETIGA SHIFT (mulai Morning 07:00 sampai Night
+        // berakhir 07:00 keesokan hari), BUKAN kalender 00:00-24:00. Kalau memakai
+        // kalender, angkanya tidak akan pernah cocok dengan penjumlahan per shift:
+        // hasil yang dimasukkan pukul 00:00-07:00 masuk hitungan kalender hari ini
+        // tapi secara shift milik Night KEMARIN. Sempat terlihat nyata saat
+        // verifikasi (17 Jul 2026: KPI "8 hasil" vs rincian spec 4+10+4=18).
+        LocalDateTime[] wPagi = window(day, "P");
+        LocalDateTime[] wMalam = window(day, "M");
+        model.addAttribute("periodeLabel",
+                wPagi[0].format(JAM) + " hari ini s/d " + wMalam[1].format(JAM) + " besok (3 shift)");
+        Map<String, Object> spec = this.rekapSpec(tests, testMaster, wPagi[0], wMalam[1]);
         model.addAttribute("offSpecRows", spec.get("off"));
         model.addAttribute("onSpecRows",  spec.get("on"));
         model.addAttribute("offSpecCount", spec.get("offCount"));
