@@ -503,39 +503,69 @@ img, svg, canvas, video { max-width: 100%; }
     .xl-wfstep { order: -1; }
 }
 
-/* ===== BLIMS REVEAL — animasi masuk & keluar viewport, semua modul =====
+/* ===== BLIMS REVEAL — fade in & fade out isi section module, semua modul =====
    HANYA scroll-reveal -- SENGAJA TIDAK ada efek hover (sorotan cursor/tilt)
    di sini, itu dinilai tidak cocok untuk bar/section isi kerja module dan
    sudah dihapus dari sini (tetap ada khusus di kartu berita landing page &
    carousel Module Selection, konteks yang berbeda).
+
    .blv dasar SENGAJA hanya opacity (tanpa transform/filter/will-change:transform):
    panel yang membungkus .xl-table (mis. Result Entry, Validation, Approval) ada
-   theadnya position:sticky. transform/filter pada wrapper membentuk containing
-   block baru dan MERUSAK sticky header itu -- jadi elemen yang membungkus <table>
-   sengaja ditahan di tingkat ini saja (lihat blims-reveal.js). Elemen lain (kartu/
-   KPI/panel tanpa tabel) dapat lapisan tambahan .blv-fx supaya gerak masuk/
-   keluarnya BENAR-BENAR TERASA (bukan cuma opacity halus). */
-.blv { opacity: 0; transition: opacity .6s ease; }
-.blv.in { opacity: 1; }
-.blv.bd2 { transition-delay: .07s; }
-.blv.bd3 { transition-delay: .14s; }
-.blv.bd4 { transition-delay: .21s; }
-.blv.bd5 { transition-delay: .28s; }
-.blv.bd6 { transition-delay: .35s; }
+   theadnya position:sticky, dan .xl-filter/.xl-actions/.xl-quick sendiri
+   position:sticky (baris ~351). transform/filter pada elemen semacam itu
+   membentuk containing block baru dan MERUSAK sticky -- jadi elemen tersebut
+   ditahan di tingkat ini saja (pemilihannya di blims-reveal.js). Elemen lain
+   (kartu/KPI/panel biasa) dapat lapisan tambahan .blv-fx.
 
-/* elemen tanpa tabel bersarang -- boleh pakai transform dengan aman.
-   Jarak & durasi dinaikkan supaya jelas terasa (sebelumnya 26px/.97 hampir
-   tak terlihat) -- disamakan skalanya dengan .rv landing page. */
+   Yang diubah dari versi sebelumnya, dan alasannya:
+   - blur(3px) DIHAPUS. Pada panel padat teks/angka (tabel hasil uji, KPI) blur
+     membuat huruf tampak rusak/berbayang selama transisi, dan memaksa repaint
+     area besar tiap frame. Fade-nya justru terlihat lebih bersih tanpa itu.
+   - scale(.94) DIHAPUS. Menskala teks bikin rendering sub-pixel goyang
+     ("teks bergetar") saat transisi. Gerak vertikal saja sudah cukup terasa.
+   - Jarak 46px -> 34px, durasi 0.72s -> 0.52s. Yang lama terasa lambat dan
+     berlebihan untuk halaman kerja yang sering di-scroll.
+   - will-change DIHAPUS dari state diam. Dulu terpasang permanen di SETIAP
+     kartu -- pada halaman dengan belasan kartu itu memaksa browser menahan
+     belasan layer GPU terus-menerus. Sekarang hanya dipasang saat elemen
+     memang sedang tersembunyi/bergerak (.blv-fx:not(.in)).
+   - transition-delay (stagger) sekarang HANYA saat MASUK. Dulu delay juga
+     berlaku saat keluar, jadi kartu hilang satu-satu tidak beraturan dan
+     terasa nyangkut kalau user scroll balik. */
+.blv { opacity: 0; transition: opacity .45s ease; transition-delay: 0s; }
+.blv.in { opacity: 1; }
+
+/* stagger dipasang di state .in saja -> berurutan saat muncul, serentak saat hilang */
+.blv.bd2.in { transition-delay: .06s; }
+.blv.bd3.in { transition-delay: .12s; }
+.blv.bd4.in { transition-delay: .18s; }
+.blv.bd5.in { transition-delay: .24s; }
+.blv.bd6.in { transition-delay: .30s; }
+
+/* elemen yang aman dari transform -- tambah gerak vertikal supaya fade-nya terasa */
 .blv-fx {
-    transform: translate3d(0, 46px, 0) scale(.94);
-    filter: blur(3px);
-    transition: opacity .6s cubic-bezier(.22, .61, .36, 1),
-                transform .72s cubic-bezier(.22, .61, .36, 1),
-                filter .6s ease;
-    will-change: opacity, transform;
+    transform: translate3d(0, 34px, 0);
+    transition: opacity .45s cubic-bezier(.22, .61, .36, 1),
+                transform .52s cubic-bezier(.22, .61, .36, 1);
 }
-.blv-fx.above { transform: translate3d(0, -46px, 0) scale(.94); }
-.blv-fx.in { transform: none; filter: none; }
+.blv-fx.above { transform: translate3d(0, -34px, 0); }
+.blv-fx.in { transform: none; }
+
+/* layer GPU hanya selama elemen tersembunyi/bergerak, tidak permanen */
+.blv-fx:not(.in) { will-change: opacity, transform; }
+
+/* CETAK: tanpa ini, kartu yang belum sempat ter-reveal ikut tercetak KOSONG
+   (terbukti 6 dari 16 kartu di dashboard QMS). Halaman cetak tidak pernah
+   di-scroll, jadi IntersectionObserver tidak akan pernah memunculkannya. */
+@media print {
+    .blv, .blv-fx, .blv-fx.above, .blv:not(.in), .blv-fx:not(.in) {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+        transition: none !important;
+        will-change: auto !important;
+    }
+}
 
 @media (prefers-reduced-motion: reduce) {
     .blv, .blv-fx, .blv-fx.above {
