@@ -173,7 +173,19 @@ public class BlimsShiftReportController {
         String[] def = defOf(kode);
         if (def == null) return "redirect:/blims/shift-report";
 
+        String isi = catatan != null ? catatan.trim() : "";
         BlimsMasterItem h = this.handoverItem(date, def[0]);
+
+        // Mengosongkan catatan = MENGHAPUS barisnya, bukan menyimpan baris kosong.
+        // Kalau tidak, baris sisa itu tetap memunculkan jejak "Terakhir disimpan
+        // <waktu> oleh <orang>" padahal isinya sudah tidak ada — terbaca seolah
+        // shift itu menyerahkan catatan kosong, bukan tidak punya catatan.
+        if (isi.isEmpty()) {
+            if (h != null) this.svc.deleteMaster(h.getId());
+            ra.addFlashAttribute("flash", "Catatan handover shift " + def[1] + " dikosongkan.");
+            return "redirect:/blims/shift-report/" + def[0] + "?date=" + date;
+        }
+
         if (h == null) {
             h = BlimsMasterItem.builder()
                     .module(MOD_HANDOVER)
@@ -184,7 +196,7 @@ public class BlimsShiftReportController {
         h.setC1(def[0]);
         h.setC2(principal != null ? principal.getName() : "admin");
         h.setC3(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")));
-        h.setDescription(catatan != null ? catatan.trim() : "");
+        h.setDescription(isi);
         h.setStatus("Active");
         this.svc.save(h);
 
