@@ -47,6 +47,14 @@
 <div th:replace="~{blims/layout :: shell(${active})}"></div>
 <main class="ld-main">
     <div class="xl-title">Data Karyawan (Oracle HR)</div>
+    <!-- Halaman ini tidak lagi ada di nav Laboratory Data (dipindah ke Media Center
+         3 Agu 2026), jadi tanpa tautan ini pengguna mendarat di halaman yang tidak
+         punya jalan kembali ke tempat asalnya. -->
+    <a th:href="@{/blims/media}"
+       style="display:inline-flex;align-items:center;gap:6px;margin:-4px 0 12px;padding:7px 12px;
+              border:1px solid var(--lc-line);background:#fff;border-radius:8px;font-size:12px;
+              font-weight:600;color:var(--lc-ink-soft);text-decoration:none">
+        <span class="material-icons" style="font-size:15px">arrow_back</span> Kembali ke Media Center</a>
     <div class="xl-body">
         <div style="max-width:1300px;width:100%">
 
