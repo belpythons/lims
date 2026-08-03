@@ -275,9 +275,14 @@
     .qms-badge.plan { background: #e8f1fd; color: #1d6fd0; border-color: #c5dcf8; }
 
     /* tombol */
+    /* text-decoration:none WAJIB: .qms-btn dipakai juga pada <a> (mis. tombol "Reset"
+       di ~30 halaman filter QMS), dan tanpa ini tombolnya tampil bergaris bawah
+       seperti link biasa. Empat module lain (.mps-btn/.mnt-btn/.env-btn/.lib-btn)
+       sudah punya aturan ini sejak awal -- QMS satu-satunya yang terlewat. */
     .qms-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #dfe4e3;
         background: #fff; color: #33403d; border-radius: 8px; padding: 9px 16px; font-size: 13.4px;
-        font-weight: 700; cursor: pointer; font-family: inherit; transition: border-color .2s, background .2s; }
+        font-weight: 700; cursor: pointer; font-family: inherit; text-decoration: none;
+        transition: border-color .2s, background .2s; }
     .qms-btn:hover { border-color: #c3cbc9; background: #f7f9fb; }
     .qms-btn .material-icons { font-size: 17px; }
     .qms-btn.primary { background: #0e9384; border-color: #0e9384; color: #fff; }
