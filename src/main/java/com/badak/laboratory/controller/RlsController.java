@@ -49,13 +49,10 @@ public class RlsController {
     @GetMapping
     public String list(Model model, @RequestParam(required=false) String code, @RequestParam(required=false) String status, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate fromDate, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate toDate, @RequestParam(required=false) String source, @RequestParam(required=false) String keyword, @RequestParam(defaultValue="issuedDate") String sortBy, @RequestParam(defaultValue="desc") String sortDir, @RequestParam(defaultValue="0") int page) {
         RlsRequest.RlsStatus statusEnum = null;
-        if (status != null && !status.isBlank()) {
+        if (status != null && !status.trim().isEmpty()) {
             statusEnum = RlsRequest.RlsStatus.valueOf(status);
         }
-        String sortField = switch (sortBy == null ? "" : sortBy) {
-            case "code" -> "requestCode";
-            default -> "requestDate";
-        };
+        String sortField = "code".equals(sortBy) ? "requestCode" : "requestDate";
         Sort.Direction dir = "asc".equalsIgnoreCase(sortDir) ? Sort.Direction.ASC : Sort.Direction.DESC;
         Sort sort = Sort.by(dir, sortField).and(Sort.by(Sort.Direction.DESC, "createdAt"));
         Page<RlsRequest> requests = this.rlsService.searchRls(code, statusEnum, fromDate, toDate, source, keyword, PageRequest.of(page, 20, sort));
@@ -304,11 +301,11 @@ public class RlsController {
             return null;
         }
         String val = list.get(index);
-        return val != null && !val.isBlank() ? val : null;
+        return val != null && !val.trim().isEmpty() ? val : null;
     }
 
     private BigDecimal parseBigDecimal(String val) {
-        if (val == null || val.isBlank()) {
+        if (val == null || val.trim().isEmpty()) {
             return null;
         }
         try {

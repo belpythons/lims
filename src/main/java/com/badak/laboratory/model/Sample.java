@@ -12,18 +12,18 @@ import com.badak.laboratory.model.SampleTest;
 import com.badak.laboratory.model.SampleType;
 import com.badak.laboratory.model.Substance;
 import com.badak.laboratory.model.User;
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
+import javax.persistence.CascadeType;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.OneToMany;
+import javax.persistence.Table;
+import javax.persistence.Transient;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -124,7 +124,7 @@ public class Sample {
     public void setSubUnit(SubUnit subUnit) { this.subUnit = subUnit; }
     public Integer getAmountOfSample() { return this.amountOfSample; }
     public void setAmountOfSample(Integer amountOfSample) { this.amountOfSample = amountOfSample; }
-    @jakarta.persistence.Column(name="attachment_path", length=300)
+    @javax.persistence.Column(name="attachment_path", length=300)
     private String attachmentPath;
     public String getAttachmentPath() { return this.attachmentPath; }
     public void setAttachmentPath(String attachmentPath) { this.attachmentPath = attachmentPath; }

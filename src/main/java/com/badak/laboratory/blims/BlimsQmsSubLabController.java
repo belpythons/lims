@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.Arrays;
 
 /**
  * Laboratorium Subkontrak — daftar laboratorium eksternal untuk subkontrak pengujian.
@@ -45,9 +46,9 @@ public class BlimsQmsSubLabController {
     private static final String DIR = System.getProperty("user.home") + "/labcore/uploads/blims/qms/";
     private static final long MAX_BYTES = 25L * 1024 * 1024;
 
-    static final List<String> AKREDITASI = List.of("Terakreditasi", "Belum Terakreditasi", "Kadaluarsa");
-    static final List<String> HASIL = List.of("Layak", "Bersyarat", "Tidak Layak");
-    private static final List<String> STATUS = List.of("Aktif", "Nonaktif", "Suspended");
+    static final List<String> AKREDITASI = Arrays.asList("Terakreditasi", "Belum Terakreditasi", "Kadaluarsa");
+    static final List<String> HASIL = Arrays.asList("Layak", "Bersyarat", "Tidak Layak");
+    private static final List<String> STATUS = Arrays.asList("Aktif", "Nonaktif", "Suspended");
 
     private final BlimsService svc;
 

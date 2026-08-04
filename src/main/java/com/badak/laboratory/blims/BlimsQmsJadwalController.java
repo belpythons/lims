@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.Arrays;
 
 /**
  * Jadwal Kegiatan Mutu — Tahap 1.
@@ -57,7 +58,7 @@ public class BlimsQmsJadwalController {
     static final String[] MONTHS = {"Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
                                     "Jul", "Agt", "Sep", "Okt", "Nov", "Des"};
 
-    private static final List<String> ACT_STATUS = List.of(
+    private static final List<String> ACT_STATUS = Arrays.asList(
             "Planned", "In Progress", "Completed", "Delayed", "Cancelled");
 
     private final BlimsService svc;

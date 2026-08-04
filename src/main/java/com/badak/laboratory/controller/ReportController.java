@@ -50,7 +50,7 @@ public class ReportController {
         if (endDate == null) {
             endDate = LocalDate.now();
         }
-        if (type != null && !type.isBlank()) {
+        if (type != null && !type.trim().isEmpty()) {
             StockTransaction.TransactionType txType = StockTransaction.TransactionType.valueOf(type.toUpperCase());
             transactions = this.stockService.findByTypeAndDateRange(txType, startDate, endDate);
         } else {

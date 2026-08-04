@@ -52,7 +52,7 @@ public class ChatBotService {
 
     private String handleLocationQuery(String message, String lowerMsg) {
         String itemName = this.extractItemName(message);
-        if (itemName == null || itemName.isBlank()) {
+        if (itemName == null || itemName.trim().isEmpty()) {
             return "Silakan sebutkan nama atau kode barang yang ingin Anda cari lokasinya.\n\nContoh: \"Dimana lokasi HCl 37%?\" atau \"Rak berapa Asam Sulfat?\"";
         }
         List<Item> items = this.itemRepository.searchItems(itemName);
@@ -96,7 +96,7 @@ public class ChatBotService {
 
     private String handleStockQuery(String message, String lowerMsg) {
         String itemName = this.extractItemName(message);
-        if (itemName == null || itemName.isBlank()) {
+        if (itemName == null || itemName.trim().isEmpty()) {
             return "Silakan sebutkan nama atau kode barang yang ingin Anda cek stoknya.\n\nContoh: \"Stok HCl 37% tinggal berapa?\"";
         }
         List<Item> items = this.itemRepository.searchItems(itemName);

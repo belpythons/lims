@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.Arrays;
 
 /**
  * Induk Dokumen — daftar induk dokumen terkendali (Master List of Controlled Documents).
@@ -50,11 +51,11 @@ public class BlimsQmsIndukController {
     private static final long MAX_BYTES = 25L * 1024 * 1024;
 
     /** jenis dokumen sesuai hierarki dokumen mutu */
-    static final List<String> JENIS = List.of(
+    static final List<String> JENIS = Arrays.asList(
             "Manual Mutu", "Prosedur", "Instruksi Kerja", "Formulir",
             "Standar / Acuan", "Dokumen Eksternal");
 
-    private static final List<String> STATUSES = List.of(
+    private static final List<String> STATUSES = Arrays.asList(
             "Draft", "Dalam Peninjauan", "Berlaku", "Kadaluarsa", "Ditarik");
 
     private final BlimsService svc;

@@ -69,7 +69,7 @@ public class LdapService {
         env.put("java.naming.referral", "ignore");
         env.put("com.sun.jndi.ldap.connect.timeout", "3000");
         env.put("com.sun.jndi.ldap.read.timeout", "5000");
-        if (this.ldapServiceDn != null && !this.ldapServiceDn.isBlank() && this.ldapServicePassword != null && !this.ldapServicePassword.isBlank()) {
+        if (this.ldapServiceDn != null && !this.ldapServiceDn.trim().isEmpty() && this.ldapServicePassword != null && !this.ldapServicePassword.trim().isEmpty()) {
             env.put("java.naming.security.authentication", "simple");
             env.put("java.naming.security.principal", this.ldapServiceDn);
             env.put("java.naming.security.credentials", this.ldapServicePassword);
@@ -106,10 +106,10 @@ public class LdapService {
                 String gn = this.attr(a, "givenName", "");
                 String snv = this.attr(a, "sn", "");
                 String name = (gn + " " + snv).trim();
-                if (name.isBlank()) {
+                if (name.trim().isEmpty()) {
                     name = this.attr(a, "displayName", this.attr(a, "cn", uid));
                 }
-                String email = this.attr(a, "mail", uid.isBlank() ? "" : uid + "@badaklng.com");
+                String email = this.attr(a, "mail", uid.trim().isEmpty() ? "" : uid + "@badaklng.com");
                 m.put("nik", this.attr(a, "badgeUser", this.attr(a, "employeeNumber", this.attr(a, "workforceID", uid))));
                 m.put("name", name);
                 m.put("dept", this.attr(a, "departmentNumber", this.attr(a, "ou", "")));
@@ -117,7 +117,7 @@ public class LdapService {
                 m.put("section", this.attr(a, "ou", ""));
                 m.put("email", email);
                 m.put("phone", this.attr(a, "telephoneNumber", this.attr(a, "mobile", "")));
-                if (name.isBlank()) continue;
+                if (name.trim().isEmpty()) continue;
                 out.add(m);
             }
         }
@@ -139,7 +139,7 @@ public class LdapService {
      * WARNING - Removed try catching itself - possible behaviour change.
      */
     public Map<String, String> authenticate(String username, String password) {
-        if (username == null || username.isBlank() || password == null || password.isEmpty()) {
+        if (username == null || username.trim().isEmpty() || password == null || password.isEmpty()) {
             return null;
         }
         String bindDn = MessageFormat.format(this.bindDnPattern, username);
@@ -210,7 +210,7 @@ public class LdapService {
         env.put("java.naming.provider.url", "ldap://" + this.ldapHost + ":" + this.ldapPort);
         env.put("com.sun.jndi.ldap.connect.timeout", "3000");
         env.put("com.sun.jndi.ldap.read.timeout", "8000");
-        if (this.ldapServiceDn != null && !this.ldapServiceDn.isBlank()) {
+        if (this.ldapServiceDn != null && !this.ldapServiceDn.trim().isEmpty()) {
             env.put("java.naming.security.authentication", "simple");
             env.put("java.naming.security.principal", this.ldapServiceDn);
             env.put("java.naming.security.credentials", this.ldapServicePassword == null ? "" : this.ldapServicePassword);
@@ -229,7 +229,7 @@ public class LdapService {
             while (results.hasMore()) {
                 Attributes a = results.next().getAttributes();
                 String name = this.attr(a, "displayName", this.attr(a, "cn", ""));
-                if (name.isBlank()) continue;
+                if (name.trim().isEmpty()) continue;
                 LinkedHashMap<String, String> m = new LinkedHashMap<String, String>();
                 m.put("nik", this.attr(a, "employeeNumber", this.attr(a, "uid", "")));
                 m.put("name", name);

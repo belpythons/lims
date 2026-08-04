@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.Arrays;
+import java.util.Collections;
 
 /**
  * Customer Related / Feedback — keluhan, saran, pujian, dan survei kepuasan pelanggan.
@@ -30,9 +32,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class BlimsQmsFeedbackController {
 
-    static final List<String> JENIS = List.of("Keluhan", "Saran", "Pujian", "Survei Kepuasan");
-    static final List<String> KANAL = List.of("Email", "Telepon", "Surat", "Langsung", "Survei", "Lainnya");
-    private static final List<String> STATUS = List.of("Baru", "Diproses", "Selesai");
+    static final List<String> JENIS = Arrays.asList("Keluhan", "Saran", "Pujian", "Survei Kepuasan");
+    static final List<String> KANAL = Arrays.asList("Email", "Telepon", "Surat", "Langsung", "Survei", "Lainnya");
+    private static final List<String> STATUS = Arrays.asList("Baru", "Diproses", "Selesai");
 
     private final BlimsService svc;
 
@@ -79,7 +81,7 @@ public class BlimsQmsFeedbackController {
         if (sc == null) return "";
         int n = (int) Math.round(sc);
         if (n < 0) n = 0; if (n > 5) n = 5;
-        return "★".repeat(n) + "☆".repeat(5 - n);
+        return String.join("", Collections.nCopies(n, "★")) + String.join("", Collections.nCopies(5 - n, "☆"));
     }
 
     /* ---------------- daftar ---------------- */

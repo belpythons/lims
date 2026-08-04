@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.Arrays;
 
 /**
  * Records — daftar rekaman mutu & pengendalian retensi (Form & Record).
@@ -45,11 +46,11 @@ public class BlimsQmsRecordController {
     private static final String DIR = System.getProperty("user.home") + "/labcore/uploads/blims/qms/";
     private static final long MAX_BYTES = 25L * 1024 * 1024;
 
-    static final List<String> JENIS = List.of(
+    static final List<String> JENIS = Arrays.asList(
             "Rekaman Pengujian", "Rekaman Kalibrasi", "Rekaman Pemeliharaan",
             "Rekaman Pelatihan", "Rekaman Sistem Mutu", "Lainnya");
-    static final List<String> MEDIA = List.of("Fisik", "Digital", "Fisik & Digital");
-    private static final List<String> STATUS = List.of("Aktif", "Diarsipkan", "Dimusnahkan");
+    static final List<String> MEDIA = Arrays.asList("Fisik", "Digital", "Fisik & Digital");
+    private static final List<String> STATUS = Arrays.asList("Aktif", "Diarsipkan", "Dimusnahkan");
 
     private final BlimsService svc;
 

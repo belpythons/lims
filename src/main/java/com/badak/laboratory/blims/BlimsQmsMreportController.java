@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.Arrays;
 
 /**
  * Monthly Report — laporan bulanan laboratorium, per (tahun, bulan).
@@ -54,7 +55,7 @@ public class BlimsQmsMreportController {
     static final String[] MONTHS = {"Januari", "Februari", "Maret", "April", "Mei", "Juni",
             "Juli", "Agustus", "September", "Oktober", "November", "Desember"};
 
-    private static final List<String> STATUSES = List.of("Draft", "Final", "Approved", "Ditarik");
+    private static final List<String> STATUSES = Arrays.asList("Draft", "Final", "Approved", "Ditarik");
 
     private final BlimsService svc;
 

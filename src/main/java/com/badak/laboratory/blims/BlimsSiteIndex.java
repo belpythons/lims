@@ -105,7 +105,7 @@ final class BlimsSiteIndex {
         tenggelam di antara puluhan halaman yang cuma kebetulan mengandung "a"). */
     static List<Map<String, Object>> search(String q, boolean admin) {
         List<Map<String, Object>> out = new ArrayList<>();
-        if (q == null || q.isBlank()) return out;
+        if (q == null || q.trim().isEmpty()) return out;
         String needle = q.trim().toLowerCase(java.util.Locale.ROOT);
         List<Entry> matched = new ArrayList<>();
         for (Entry e : ENTRIES) {

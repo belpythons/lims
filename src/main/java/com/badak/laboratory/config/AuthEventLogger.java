@@ -4,7 +4,7 @@
 package com.badak.laboratory.config;
 
 import com.badak.laboratory.service.ActivityLogService;
-import jakarta.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletRequest;
 import org.springframework.context.event.EventListener;
 import org.springframework.security.authentication.event.AuthenticationFailureBadCredentialsEvent;
 import org.springframework.security.authentication.event.AuthenticationSuccessEvent;
@@ -47,7 +47,7 @@ public class AuthEventLogger {
             ServletRequestAttributes attrs = (ServletRequestAttributes)RequestContextHolder.currentRequestAttributes();
             HttpServletRequest request = attrs.getRequest();
             String xForwardedFor = request.getHeader("X-Forwarded-For");
-            if (xForwardedFor != null && !xForwardedFor.isBlank()) {
+            if (xForwardedFor != null && !xForwardedFor.trim().isEmpty()) {
                 return xForwardedFor.split(",")[0].trim();
             }
             return request.getRemoteAddr();

@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.Arrays;
 
 /**
  * External Audit — audit/asesmen dari pihak luar (mis. KAN, badan sertifikasi).
@@ -59,10 +60,10 @@ public class BlimsQmsExtAuditController {
     private static final String DIR = System.getProperty("user.home") + "/labcore/uploads/blims/qms/";
     private static final long MAX_BYTES = 25L * 1024 * 1024;
 
-    private static final List<String> AUDIT_STATUS = List.of("Planned", "In Progress", "Completed", "Closed");
-    static final List<String> FINDING_CLASS = List.of(
+    private static final List<String> AUDIT_STATUS = Arrays.asList("Planned", "In Progress", "Completed", "Closed");
+    static final List<String> FINDING_CLASS = Arrays.asList(
             "Ketidaksesuaian Major", "Ketidaksesuaian Minor", "Observasi", "Peluang Perbaikan (OFI)");
-    private static final List<String> FINDING_STATUS = List.of("Open", "In Progress", "Closed");
+    private static final List<String> FINDING_STATUS = Arrays.asList("Open", "In Progress", "Closed");
 
     /** default siklus asesmen ulang (tahun) bila belum diatur — dapat disesuaikan per audit. */
     private static final int DEFAULT_CYCLE_YEARS = 2;

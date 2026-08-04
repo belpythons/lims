@@ -14,12 +14,14 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.Arrays;
+import java.util.NoSuchElementException;
 
 @Service
 public class LabModuleService {
-    public static final List<String> SHIFTS = List.of("PAGI", "SORE", "MALAM");
-    public static final List<String> TRAINS = List.of("Train A", "Train B", "Train C", "Train D", "Train E", "Train F", "Train G", "Train H");
-    public static final List<String> VALUE_UNITS = List.of("mg/L", "ppm", "ppb", "\u00b5S/cm", "pH", "\u00b0C", "%", "mol%", "wt%", "mg/Nm\u00b3", "cSt", "kg/m\u00b3", "BTU/SCF", "MJ/m\u00b3", "psi", "psig", "ppmv", "ppbv", "\u00b5g/Nm\u00b3", "mg KOH/g", "lb/MMSCF", "count", "rating", "code");
+    public static final List<String> SHIFTS = Arrays.asList("PAGI", "SORE", "MALAM");
+    public static final List<String> TRAINS = Arrays.asList("Train A", "Train B", "Train C", "Train D", "Train E", "Train F", "Train G", "Train H");
+    public static final List<String> VALUE_UNITS = Arrays.asList("mg/L", "ppm", "ppb", "\u00b5S/cm", "pH", "\u00b0C", "%", "mol%", "wt%", "mg/Nm\u00b3", "cSt", "kg/m\u00b3", "BTU/SCF", "MJ/m\u00b3", "psi", "psig", "ppmv", "ppbv", "\u00b5g/Nm\u00b3", "mg KOH/g", "lb/MMSCF", "count", "rating", "code");
     private static final DateTimeFormatter SAMPLE_DATE = DateTimeFormatter.ofPattern("yyyyMMdd");
     private final LabModuleRecordRepository repository;
 
@@ -71,7 +73,7 @@ public class LabModuleService {
         if (r.getId() == null) {
             r.setCreatedBy(createdBy);
             r.setCreatedAt(LocalDateTime.now());
-            if (r.getSampleCode() == null || r.getSampleCode().isBlank()) {
+            if (r.getSampleCode() == null || r.getSampleCode().trim().isEmpty()) {
                 r.setSampleCode(this.generateSampleCode(r.getModuleSlug(), r.getShiftDate()));
             }
             if (r.getStatus() == null) {
@@ -84,7 +86,7 @@ public class LabModuleService {
     @Transactional
     public LabModuleRecord update(Long id, LabModuleRecord updated) {
         LabModuleRecord r = (LabModuleRecord)this.repository.findById(id).orElseThrow(() -> new RuntimeException("Record tidak ditemukan: id=" + id));
-        if (updated.getSampleCode() != null && !updated.getSampleCode().isBlank()) {
+        if (updated.getSampleCode() != null && !updated.getSampleCode().trim().isEmpty()) {
             r.setSampleCode(updated.getSampleCode());
         }
         r.setSampleSource(updated.getSampleSource());
@@ -106,7 +108,7 @@ public class LabModuleService {
         r.setMeasurementUncertainty(updated.getMeasurementUncertainty());
         r.setNotes(updated.getNotes());
         r.setAnalyst(updated.getAnalyst());
-        if (r.getAnalyst() != null && !r.getAnalyst().isBlank() && r.getAnalyzedAt() == null) {
+        if (r.getAnalyst() != null && !r.getAnalyst().trim().isEmpty() && r.getAnalyzedAt() == null) {
             r.setAnalyzedAt(LocalDateTime.now());
             if (r.getStatus() == LabModuleRecord.Status.DRAFT) {
                 r.setStatus(LabModuleRecord.Status.ANALYZED);
@@ -117,7 +119,7 @@ public class LabModuleService {
 
     @Transactional
     public LabModuleRecord submitForReview(Long id) {
-        LabModuleRecord r = (LabModuleRecord)this.repository.findById(id).orElseThrow();
+        LabModuleRecord r = (LabModuleRecord)this.repository.findById(id).orElseThrow(NoSuchElementException::new);
         if (r.getStatus() != LabModuleRecord.Status.DRAFT && r.getStatus() != LabModuleRecord.Status.ANALYZED) {
             throw new IllegalStateException("Hanya record DRAFT/ANALYZED yang bisa di-submit untuk review");
         }
@@ -130,7 +132,7 @@ public class LabModuleService {
 
     @Transactional
     public LabModuleRecord approve(Long id, String approver) {
-        LabModuleRecord r = (LabModuleRecord)this.repository.findById(id).orElseThrow();
+        LabModuleRecord r = (LabModuleRecord)this.repository.findById(id).orElseThrow(NoSuchElementException::new);
         if (r.getStatus() != LabModuleRecord.Status.REVIEWED) {
             throw new IllegalStateException("Hanya record REVIEWED yang bisa di-approve");
         }
@@ -142,7 +144,7 @@ public class LabModuleService {
 
     @Transactional
     public LabModuleRecord reject(Long id, String reviewer, String reason) {
-        LabModuleRecord r = (LabModuleRecord)this.repository.findById(id).orElseThrow();
+        LabModuleRecord r = (LabModuleRecord)this.repository.findById(id).orElseThrow(NoSuchElementException::new);
         if (r.getStatus() != LabModuleRecord.Status.REVIEWED && r.getStatus() != LabModuleRecord.Status.ANALYZED) {
             throw new IllegalStateException("Hanya record ANALYZED/REVIEWED yang bisa di-reject");
         }
@@ -155,7 +157,7 @@ public class LabModuleService {
 
     @Transactional
     public LabModuleRecord markReported(Long id) {
-        LabModuleRecord r = (LabModuleRecord)this.repository.findById(id).orElseThrow();
+        LabModuleRecord r = (LabModuleRecord)this.repository.findById(id).orElseThrow(NoSuchElementException::new);
         if (r.getStatus() != LabModuleRecord.Status.APPROVED) {
             throw new IllegalStateException("Hanya record APPROVED yang bisa di-mark REPORTED");
         }
@@ -169,7 +171,7 @@ public class LabModuleService {
     }
 
     private static String emptyToNull(String s) {
-        return s == null || s.isBlank() ? null : s;
+        return s == null || s.trim().isEmpty() ? null : s;
     }
 }
 

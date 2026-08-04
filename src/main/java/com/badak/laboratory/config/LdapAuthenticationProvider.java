@@ -25,6 +25,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.Arrays;
 
 @Component
 public class LdapAuthenticationProvider
@@ -55,7 +56,7 @@ implements AuthenticationProvider {
         User user = this.userRepo.findByUsername(username).orElse(null);
         if (user == null) {
             Role role = this.roleRepo.findByName("CUSTOMER").orElseGet(() -> this.roleRepo.save(Role.builder().name("CUSTOMER").description("User/Customer").build()));
-            user = User.builder().username(username).password(this.passwordEncoder.encode(UUID.randomUUID().toString())).fullName(info.getOrDefault("name", username)).employeeId(this.blankToNull(info.get("nik"))).department(info.get("dept")).enabled(true).roles(new HashSet<Role>(Set.of(role))).build();
+            user = User.builder().username(username).password(this.passwordEncoder.encode(UUID.randomUUID().toString())).fullName(info.getOrDefault("name", username)).employeeId(this.blankToNull(info.get("nik"))).department(info.get("dept")).enabled(true).roles(new HashSet<Role>(Arrays.asList(role))).build();
             user = this.userRepo.save(user);
             this.upsertWorker(info);
         }
@@ -66,22 +67,22 @@ implements AuthenticationProvider {
 
     private void upsertWorker(Map<String, String> info) {
         String nik = info.get("nik");
-        Worker w = nik != null && !nik.isBlank() ? this.workerRepo.findFirstByNopeg(nik).orElseGet(Worker::new) : new Worker();
+        Worker w = nik != null && !nik.trim().isEmpty() ? this.workerRepo.findFirstByNopeg(nik).orElseGet(Worker::new) : new Worker();
         w.setName(info.getOrDefault("name", ""));
-        if (nik != null && !nik.isBlank()) {
+        if (nik != null && !nik.trim().isEmpty()) {
             w.setNopeg(nik);
         }
         w.setSection(info.get("section"));
         w.setDepartment(info.get("dept"));
         w.setJabatan(info.get("jabatan"));
         w.setActive(true);
-        if (w.getName() != null && !w.getName().isBlank()) {
+        if (w.getName() != null && !w.getName().trim().isEmpty()) {
             this.workerRepo.save(w);
         }
     }
 
     private String blankToNull(String s) {
-        return s == null || s.isBlank() ? null : s;
+        return s == null || s.trim().isEmpty() ? null : s;
     }
 
     @Override

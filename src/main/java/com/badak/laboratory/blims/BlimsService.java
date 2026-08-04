@@ -7,9 +7,9 @@ import com.badak.laboratory.blims.BlimsMasterItem;
 import com.badak.laboratory.blims.BlimsRunsheet;
 import com.badak.laboratory.blims.BlimsSample;
 import com.badak.laboratory.blims.BlimsSampleTest;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
-import jakarta.persistence.TypedQuery;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import javax.persistence.TypedQuery;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -253,7 +253,7 @@ public class BlimsService {
         if (s == null) {
             return;
         }
-        s.setAnalyst(analyst == null || analyst.isBlank() ? null : analyst.trim());
+        s.setAnalyst(analyst == null || analyst.trim().isEmpty() ? null : analyst.trim());
         if (s.getAnalyst() != null && "Registered".equals(s.getStatus())) {
             s.setStatus("Received");
             s.setReceivedAt(LocalDateTime.now());
@@ -303,7 +303,7 @@ public class BlimsService {
         }
         if (!StringUtils.hasText(t.getResultUnits())) {
             String code = t.getTestCode();
-            this.masters("TEST").stream().filter(m -> java.util.Objects.equals(m.getCode(), code)).map(BlimsMasterItem::getC4).filter(u -> u != null && !u.isBlank()).findFirst().ifPresent(t::setResultUnits);
+            this.masters("TEST").stream().filter(m -> java.util.Objects.equals(m.getCode(), code)).map(BlimsMasterItem::getC4).filter(u -> u != null && !u.trim().isEmpty()).findFirst().ifPresent(t::setResultUnits);
         }
         String eff = StringUtils.hasText(t.getResultResampling()) ? t.getResultResampling() : t.getResultInitial();
         if (StringUtils.hasText(eff)) {

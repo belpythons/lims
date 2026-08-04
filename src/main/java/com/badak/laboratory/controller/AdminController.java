@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.Arrays;
 
 @Controller
 @RequestMapping(value={"/admin"})
@@ -52,7 +53,7 @@ public class AdminController {
                 return "redirect:/admin/users/add";
             }
             Role userRole = this.roleRepository.findByName(role.toUpperCase()).orElseGet(() -> this.roleRepository.save(Role.builder().name(role.toUpperCase()).build()));
-            this.userService.createUser(user, new HashSet<Role>(Set.of(userRole)));
+            this.userService.createUser(user, new HashSet<Role>(Arrays.asList(userRole)));
             ra.addFlashAttribute("success", "User berhasil ditambahkan");
         }
         catch (Exception e) {

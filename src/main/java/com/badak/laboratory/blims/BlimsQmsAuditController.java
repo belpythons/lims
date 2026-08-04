@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.Arrays;
 
 /**
  * Internal Audit — audit mutu internal beserta temuannya.
@@ -53,10 +54,10 @@ public class BlimsQmsAuditController {
     private static final String DIR = System.getProperty("user.home") + "/labcore/uploads/blims/qms/";
     private static final long MAX_BYTES = 25L * 1024 * 1024;
 
-    private static final List<String> AUDIT_STATUS = List.of("Planned", "In Progress", "Completed", "Closed");
-    static final List<String> FINDING_CLASS = List.of(
+    private static final List<String> AUDIT_STATUS = Arrays.asList("Planned", "In Progress", "Completed", "Closed");
+    static final List<String> FINDING_CLASS = Arrays.asList(
             "Ketidaksesuaian Major", "Ketidaksesuaian Minor", "Observasi", "Peluang Perbaikan (OFI)");
-    private static final List<String> FINDING_STATUS = List.of("Open", "In Progress", "Closed");
+    private static final List<String> FINDING_STATUS = Arrays.asList("Open", "In Progress", "Closed");
 
     /** 5 dokumen wajib Internal Audit, sesuai PM/008 §4.2 &amp; §5 Lampiran. {slot, label, referensi FL} */
     static final String[][] SLOTS = {

@@ -3,18 +3,18 @@
  */
 package com.badak.laboratory.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Index;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Index;
+import javax.persistence.Table;
+import javax.persistence.Transient;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -118,14 +118,15 @@ public class LabModuleRecord {
         if (this.status == null) {
             return "bg-secondary";
         }
-        return switch (this.status) {
-            case DRAFT -> "bg-secondary";
-            case ANALYZED -> "bg-info text-dark";
-            case REVIEWED -> "bg-primary";
-            case APPROVED -> "bg-success";
-            case REPORTED -> "bg-dark";
-            case REJECTED -> "bg-danger";
-        };
+        switch (this.status) {
+            case DRAFT:    return "bg-secondary";
+            case ANALYZED: return "bg-info text-dark";
+            case REVIEWED: return "bg-primary";
+            case APPROVED: return "bg-success";
+            case REPORTED: return "bg-dark";
+            case REJECTED: return "bg-danger";
+            default:       return "bg-secondary";
+        }
     }
 
     private static Status $default$status() {

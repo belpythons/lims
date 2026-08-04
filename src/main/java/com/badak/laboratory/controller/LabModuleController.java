@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.LinkedHashMap;
 
 @Controller
 @RequestMapping(value={"/lab/module"})
@@ -44,7 +45,12 @@ public class LabModuleController {
             return "lab/module_not_found";
         }
         Page<LabModuleRecord> results = this.service.search(slug, start, end, shift, status, keyword, page, size);
-        Map<String, Long> statusCounts = Map.of("DRAFT", this.service.countByStatus(slug, LabModuleRecord.Status.DRAFT), "ANALYZED", this.service.countByStatus(slug, LabModuleRecord.Status.ANALYZED), "REVIEWED", this.service.countByStatus(slug, LabModuleRecord.Status.REVIEWED), "APPROVED", this.service.countByStatus(slug, LabModuleRecord.Status.APPROVED), "REPORTED", this.service.countByStatus(slug, LabModuleRecord.Status.REPORTED), "REJECTED", this.service.countByStatus(slug, LabModuleRecord.Status.REJECTED));
+        // Map.of tidak ada di Java 8. LinkedHashMap dipakai (bukan HashMap) supaya
+        // urutannya tetap: Map.of sendiri tidak menjamin urutan apa pun.
+        Map<String, Long> statusCounts = new LinkedHashMap<>();
+        for (LabModuleRecord.Status s : LabModuleRecord.Status.values()) {
+            statusCounts.put(s.name(), this.service.countByStatus(slug, s));
+        }
         model.addAttribute("module", info);
         model.addAttribute("results", results);
         model.addAttribute("statusCounts", statusCounts);
@@ -217,7 +223,7 @@ public class LabModuleController {
 
     private void applyMethodReference(String slug, LabModuleRecord rec) {
         TestMethodRegistry.TestMethod tm;
-        if (rec.getTestMethod() != null && !rec.getTestMethod().isBlank() && (rec.getMethodReference() == null || rec.getMethodReference().isBlank()) && (tm = this.methodRegistry.findByCode(slug, rec.getTestMethod())) != null) {
+        if (rec.getTestMethod() != null && !rec.getTestMethod().trim().isEmpty() && (rec.getMethodReference() == null || rec.getMethodReference().trim().isEmpty()) && (tm = this.methodRegistry.findByCode(slug, rec.getTestMethod())) != null) {
             rec.setMethodReference(tm.reference());
         }
     }

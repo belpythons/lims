@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.Arrays;
 
 /**
  * Kaji Ulang Dokumen (Document Review) — paket per TAHUN, tampilan kartu.
@@ -55,7 +56,7 @@ public class BlimsQmsKrdController {
             {"bukti",    "Bukti Kegiatan",                 ""},
     };
 
-    private static final List<String> STATUSES = List.of("Draft", "Final", "Approved");
+    private static final List<String> STATUSES = Arrays.asList("Draft", "Final", "Approved");
 
     private final BlimsService svc;
 

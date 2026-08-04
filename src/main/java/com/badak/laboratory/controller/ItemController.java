@@ -11,7 +11,7 @@ import com.badak.laboratory.model.User;
 import com.badak.laboratory.service.BarcodeService;
 import com.badak.laboratory.service.ItemService;
 import com.badak.laboratory.service.UserService;
-import jakarta.validation.Valid;
+import javax.validation.Valid;
 import java.security.Principal;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -48,7 +48,7 @@ public class ItemController {
         tabCounts.put("yours", Long.valueOf(this.itemService.findItemsByTab("yours", currentUserId, search).size()));
         tabCounts.put("partners", Long.valueOf(this.itemService.findItemsByTab("partners", currentUserId, search).size()));
         tabCounts.put("others", Long.valueOf(this.itemService.findItemsByTab("others", currentUserId, search).size()));
-        if (search != null && !search.isBlank()) {
+        if (search != null && !search.trim().isEmpty()) {
             model.addAttribute("search", search);
         }
         model.addAttribute("items", items);

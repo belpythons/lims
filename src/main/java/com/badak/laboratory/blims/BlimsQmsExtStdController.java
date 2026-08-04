@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.Arrays;
 
 /**
  * Daftar Standar Eksternal — kategori Method &amp; Standard.
@@ -51,7 +52,7 @@ public class BlimsQmsExtStdController {
     private static final String MOD_FILE = "QMS_EXTSTDFILE";
 
     /** status keberlakuan yang dipakai (urutan tampil) */
-    static final List<String> STATUS = List.of("Berlaku", "Digantikan", "Ditarik");
+    static final List<String> STATUS = Arrays.asList("Berlaku", "Digantikan", "Ditarik");
 
     private final BlimsService svc;
 

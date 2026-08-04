@@ -33,6 +33,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.Arrays;
 
 /**
  * Survey Kepuasan Pelanggan — Quality Assurance / Customer Related.
@@ -59,7 +60,7 @@ public class BlimsQmsSurveyController {
 
     private static final String DIR = System.getProperty("user.home") + "/labcore/uploads/blims/qms/";
     private static final long MAX_BYTES = 25L * 1024 * 1024;
-    private static final List<String> STATUS = List.of("Draft", "Berjalan", "Selesai");
+    private static final List<String> STATUS = Arrays.asList("Draft", "Berjalan", "Selesai");
     /** kolom dengan lebih dari ini jumlah nilai berbeda dianggap teks bebas — tidak divisualisasikan */
     private static final int MAX_DISTINCT = 20;
     /** baris mentah maksimum yang ditampilkan sebagai tabel di halaman detail */
@@ -353,7 +354,7 @@ public class BlimsQmsSurveyController {
             if (lines.isEmpty()) throw new IllegalStateException("Berkas kosong.");
             s.headers.addAll(parseCsvLine(lines.get(0)));
             for (int i = 1; i < lines.size(); i++) {
-                if (lines.get(i).isBlank()) continue;
+                if (lines.get(i).trim().isEmpty()) continue;
                 List<String> cells = parseCsvLine(lines.get(i));
                 Map<String, String> m = new LinkedHashMap<>();
                 boolean any = false;

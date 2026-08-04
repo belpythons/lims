@@ -29,6 +29,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.Arrays;
 
 /**
  * Module Laboratory Inventory — stok bahan, reagen, dan consumable.
@@ -71,10 +72,10 @@ public class BlimsInvController {
     static final String M_TRX = "INV_TRX";
     static final String M_FILE = "INV_FILE";
 
-    static final List<String> KATEGORI = List.of(
+    static final List<String> KATEGORI = Arrays.asList(
             "Reagen", "Bahan Kimia", "Gas", "Consumable", "Glassware", "Standar/CRM", "Lainnya");
     /** jenis transaksi; tandanya menentukan arah perubahan stok */
-    static final List<String> TRX_JENIS = List.of("Masuk", "Keluar", "Penyesuaian", "Pembuangan");
+    static final List<String> TRX_JENIS = Arrays.asList("Masuk", "Keluar", "Penyesuaian", "Pembuangan");
 
     private static final DateTimeFormatter ISO = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");

@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.Arrays;
 
 /**
  * Module "Manpower & Schedule" — TERPISAH dari Laboratory Data.
@@ -69,16 +70,16 @@ public class BlimsMpsController {
     private static final Locale ID = new Locale("id", "ID");
 
     /* ---------- pilihan yang dipakai form input ---------- */
-    static final List<String> EVENT_CAT = List.of(
+    static final List<String> EVENT_CAT = Arrays.asList(
             "Meeting", "Training", "Audit", "Sampling", "Maintenance",
             "Kalibrasi", "Kunjungan", "Lainnya");
-    static final List<String> EVENT_STATUS = List.of("Planned", "Ongoing", "Completed", "Cancelled");
-    static final List<String> PERSON_STATUS = List.of("Active", "Inactive");
+    static final List<String> EVENT_STATUS = Arrays.asList("Planned", "Ongoing", "Completed", "Cancelled");
+    static final List<String> PERSON_STATUS = Arrays.asList("Active", "Inactive");
     /** jenis ketidakhadiran yang bisa dicatat beserta penggantinya */
-    static final List<String> ABSEN_JENIS = List.of("Cuti", "Dinas", "Medical", "Training", "Lainnya");
+    static final List<String> ABSEN_JENIS = Arrays.asList("Cuti", "Dinas", "Medical", "Training", "Lainnya");
 
     /** kategori informasi umum di kalender */
-    static final List<String> INFO_KATEGORI = List.of(
+    static final List<String> INFO_KATEGORI = Arrays.asList(
             "Pengumuman", "Hari Libur", "Audit", "Kalibrasi", "Rapat", "Kunjungan", "Lainnya");
 
     /**
@@ -94,9 +95,9 @@ public class BlimsMpsController {
         return auth != null && auth.getAuthorities().stream().anyMatch(a ->
                 a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_MANAGER"));
     }
-    static final List<String> TRAIN_STATUS = List.of("Planned", "Completed", "Cancelled");
+    static final List<String> TRAIN_STATUS = Arrays.asList("Planned", "Completed", "Cancelled");
     /** grup nilai referensi yang boleh dikelola dari halaman Manpower */
-    static final List<String> REF_GROUP = List.of("COMPANY", "POSITION", "UNIT", "CREW", "WORKTIME", "STATUS");
+    static final List<String> REF_GROUP = Arrays.asList("COMPANY", "POSITION", "UNIT", "CREW", "WORKTIME", "STATUS");
 
     /** Hak tulis mengikuti pola module lain; peran laboratorium ikut disertakan. */
     private boolean canWrite(Authentication auth) {
@@ -653,7 +654,7 @@ public class BlimsMpsController {
         model.addAttribute("nextDate", next.toString());
         model.addAttribute("todayIso", today.toString());
         model.addAttribute("hasRoster", !byDate.isEmpty());
-        model.addAttribute("dow", List.of("Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"));
+        model.addAttribute("dow", Arrays.asList("Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"));
         return "blims/mps-schedule";
     }
 

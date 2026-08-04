@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.NoSuchElementException;
 
 @Controller
 @RequestMapping(value={"/lab-data/shift-routine"})
@@ -94,7 +95,7 @@ public class ShiftRoutineController {
 
     @PostMapping(value={"/add"})
     public String add(@RequestParam Shift shift, @RequestParam Long substanceId, @RequestParam(required=false) List<Long> paramIds, RedirectAttributes ra) {
-        Substance sub = (Substance)this.substanceRepo.findById(substanceId).orElseThrow();
+        Substance sub = (Substance)this.substanceRepo.findById(substanceId).orElseThrow(NoSuchElementException::new);
         ShiftRoutine sr = this.shiftRoutineRepo.findFirstByShiftAndSubstanceId(shift, substanceId).orElseGet(() -> ShiftRoutine.builder().shift(shift).substance(sub).active(true).build());
         HashSet<Parameter> params = new HashSet<Parameter>();
         if (paramIds != null) {

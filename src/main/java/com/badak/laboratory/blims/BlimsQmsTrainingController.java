@@ -10,7 +10,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import jakarta.servlet.http.HttpSession;
+import javax.servlet.http.HttpSession;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -283,7 +283,7 @@ public class BlimsQmsTrainingController {
     private static String norm(String s) {
         if (s == null) return "";
         return s.toUpperCase(Locale.ROOT).replace(".", " ").replace("_", " ")
-                .replaceAll("\s+", " ").trim();
+                .replaceAll(" +", " ").trim();
     }
     /** Cari nama kolom asli pada berkas yang cocok dengan kolom yang diharapkan. */
     private static String resolve(List<String> headers, String expected) {

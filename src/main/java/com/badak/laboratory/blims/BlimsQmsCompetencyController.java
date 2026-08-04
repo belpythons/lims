@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.Arrays;
 
 /**
  * Competency Matrix — matriks kompetensi personil laboratorium (Personnel & Competency).
@@ -37,7 +38,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class BlimsQmsCompetencyController {
 
-    static final List<String> KATEGORI = List.of(
+    static final List<String> KATEGORI = Arrays.asList(
             "Metode Uji", "Peralatan", "Sistem Mutu", "K3 / Keselamatan", "Umum");
     /** 5 tingkat kompetensi laboratorium (urut naik). label, kode singkat, kelas warna, nilai. */
     static final String[][] LEVELS = {
@@ -47,7 +48,7 @@ public class BlimsQmsCompetencyController {
             {"Mandiri",            "M",  "cm-l3", "3"},
             {"Dapat Melatih",      "DM", "cm-l4", "4"}
     };
-    private static final List<String> STATUS = List.of("Aktif", "Nonaktif");
+    private static final List<String> STATUS = Arrays.asList("Aktif", "Nonaktif");
 
     private final BlimsService svc;
 

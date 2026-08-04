@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.Arrays;
 
 /**
  * Uji Banding & Uji Profisiensi (Interlaboratory Comparison / Proficiency Testing).
@@ -55,8 +56,8 @@ public class BlimsQmsPtController {
 
     static final String UB = "Uji Banding";
     static final String UP = "Uji Profisiensi";
-    private static final List<String> PT_STATUS = List.of("Planned", "Ongoing", "Completed", "Evaluated");
-    static final List<String> EVAL = List.of("Satisfactory", "Questionable", "Unsatisfactory");
+    private static final List<String> PT_STATUS = Arrays.asList("Planned", "Ongoing", "Completed", "Evaluated");
+    static final List<String> EVAL = Arrays.asList("Satisfactory", "Questionable", "Unsatisfactory");
 
     private final BlimsService svc;
 

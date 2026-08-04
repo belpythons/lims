@@ -105,7 +105,7 @@ public class BlimsLibraryController {
     }
 
     private boolean matches(BlimsMasterItem it, String q) {
-        if (q == null || q.isBlank()) return true;
+        if (q == null || q.trim().isEmpty()) return true;
         String needle = q.trim().toLowerCase(Locale.ROOT);
         return nz(it.getName()).toLowerCase(Locale.ROOT).contains(needle)
                 || nz(it.getDescription()).toLowerCase(Locale.ROOT).contains(needle)
@@ -248,7 +248,7 @@ public class BlimsLibraryController {
         model.addAttribute("q", nz(q));
         List<Map<String, Object>> pageResults = new ArrayList<>();
         List<Map<String, Object>> fileResults = new ArrayList<>();
-        if (q != null && !q.isBlank()) {
+        if (q != null && !q.trim().isEmpty()) {
             pageResults = BlimsSiteIndex.search(q, isAdmin(auth));
             for (BlimsMasterItem f : allFiles()) if (matches(f, q)) fileResults.add(fileMap(f));
         }
@@ -282,7 +282,7 @@ public class BlimsLibraryController {
     public List<Map<String, Object>> suggest(@RequestParam(name = "q", required = false) String q,
                                              Authentication auth) {
         List<Map<String, Object>> out = new ArrayList<>();
-        if (q == null || q.isBlank()) return out;
+        if (q == null || q.trim().isEmpty()) return out;
 
         int n = 0;
         for (Map<String, Object> pr : BlimsSiteIndex.search(q, isAdmin(auth))) {

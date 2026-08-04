@@ -41,10 +41,10 @@ public class StockService {
         int stockBefore = item.getCurrentStock();
         int stockAfter = stockBefore + request.getQuantity();
         item.setCurrentStock(stockAfter);
-        if (request.getBatchNumber() != null && !request.getBatchNumber().isBlank()) {
+        if (request.getBatchNumber() != null && !request.getBatchNumber().trim().isEmpty()) {
             item.setBatchNumber(request.getBatchNumber());
         }
-        if (request.getExpiryDate() != null && !request.getExpiryDate().isBlank()) {
+        if (request.getExpiryDate() != null && !request.getExpiryDate().trim().isEmpty()) {
             item.setExpiryDate(LocalDate.parse(request.getExpiryDate()));
         }
         this.itemRepository.save(item);
@@ -52,7 +52,7 @@ public class StockService {
         if (request.getSupplierId() != null) {
             supplier = this.supplierRepository.findById(request.getSupplierId()).orElse(null);
         }
-        StockTransaction transaction = StockTransaction.builder().transactionCode(this.generateTransactionCode("IN")).transactionType(StockTransaction.TransactionType.IN).item(item).quantity(request.getQuantity()).stockBefore(stockBefore).stockAfter(stockAfter).user(user).referenceNumber(request.getReferenceNumber()).notes(request.getNotes()).supplier(supplier).batchNumber(request.getBatchNumber()).expiryDate(request.getExpiryDate() != null && !request.getExpiryDate().isBlank() ? LocalDate.parse(request.getExpiryDate()) : null).transactionDate(LocalDateTime.now()).build();
+        StockTransaction transaction = StockTransaction.builder().transactionCode(this.generateTransactionCode("IN")).transactionType(StockTransaction.TransactionType.IN).item(item).quantity(request.getQuantity()).stockBefore(stockBefore).stockAfter(stockAfter).user(user).referenceNumber(request.getReferenceNumber()).notes(request.getNotes()).supplier(supplier).batchNumber(request.getBatchNumber()).expiryDate(request.getExpiryDate() != null && !request.getExpiryDate().trim().isEmpty() ? LocalDate.parse(request.getExpiryDate()) : null).transactionDate(LocalDateTime.now()).build();
         return this.transactionRepository.save(transaction);
     }
 
@@ -75,17 +75,17 @@ public class StockService {
     }
 
     public List<StockTransaction> findByTab(String tab, Long userId, String type, LocalDate start, LocalDate end) {
-        String t = tab == null || tab.isBlank() ? "all" : tab.toLowerCase();
+        String t = tab == null || tab.trim().isEmpty() ? "all" : tab.toLowerCase();
         Long uid = userId == null ? -1L : userId;
-        String typeStr = type == null || type.isBlank() || "ALL".equalsIgnoreCase(type) ? "ALL" : type.toUpperCase();
+        String typeStr = type == null || type.trim().isEmpty() || "ALL".equalsIgnoreCase(type) ? "ALL" : type.toUpperCase();
         StockTransaction.TransactionType typeEnum = "ALL".equals(typeStr) ? null : StockTransaction.TransactionType.valueOf(typeStr);
         return this.transactionRepository.findByTabAndType(t, uid, typeStr, typeEnum, start.atStartOfDay(), end.atTime(LocalTime.MAX));
     }
 
     public long countByTab(String tab, Long userId, String type, LocalDate start, LocalDate end) {
-        String t = tab == null || tab.isBlank() ? "all" : tab.toLowerCase();
+        String t = tab == null || tab.trim().isEmpty() ? "all" : tab.toLowerCase();
         Long uid = userId == null ? -1L : userId;
-        String typeStr = type == null || type.isBlank() || "ALL".equalsIgnoreCase(type) ? "ALL" : type.toUpperCase();
+        String typeStr = type == null || type.trim().isEmpty() || "ALL".equalsIgnoreCase(type) ? "ALL" : type.toUpperCase();
         StockTransaction.TransactionType typeEnum = "ALL".equals(typeStr) ? null : StockTransaction.TransactionType.valueOf(typeStr);
         return this.transactionRepository.countByTabAndType(t, uid, typeStr, typeEnum, start.atStartOfDay(), end.atTime(LocalTime.MAX));
     }

@@ -7,6 +7,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import java.util.Collections;
 
 /**
  * Data Karyawan (Oracle HR) — Administration &rarr; Data Karyawan (HR).
@@ -62,7 +63,7 @@ public class BlimsHrController {
 
         List<Map<String, String>> rows = ok
                 ? this.hr.cari(kw, page * PER_HALAMAN, PER_HALAMAN)
-                : List.of();
+                : Collections.emptyList();
 
         model.addAttribute("rows", rows);
         model.addAttribute("q", kw);
@@ -72,7 +73,7 @@ public class BlimsHrController {
         model.addAttribute("halamanTerakhir", halamanTerakhir);
         model.addAttribute("dari", total == 0 ? 0 : page * PER_HALAMAN + 1);
         model.addAttribute("sampai", Math.min((page + 1) * PER_HALAMAN, total));
-        model.addAttribute("departemen", ok ? this.hr.departemen() : List.of());
+        model.addAttribute("departemen", ok ? this.hr.departemen() : Collections.emptyList());
         return "blims/access-hr";
     }
 }

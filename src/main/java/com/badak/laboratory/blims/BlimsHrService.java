@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import java.util.Collections;
 
 /**
  * Akses data kepegawaian Oracle HR untuk module BLIMS.
@@ -160,7 +161,7 @@ public class BlimsHrService {
             }, arg.toArray());
         } catch (Exception e) {
             log.warn("HR cari gagal: {}", akar(e));
-            return List.of();
+            return Collections.emptyList();
         }
     }
 
@@ -178,7 +179,7 @@ public class BlimsHrService {
                     });
         } catch (Exception e) {
             log.warn("HR departemen gagal: {}", akar(e));
-            return List.of();
+            return Collections.emptyList();
         }
     }
 
@@ -226,12 +227,12 @@ public class BlimsHrService {
      * dan atasan seseorang, mis. saat menentukan siapa yang berhak approve.
      */
     public Map<String, String> perNik(String nik) {
-        if (kosong(nik)) return Map.of();
+        if (kosong(nik)) return Collections.emptyMap();
         List<Map<String, String>> l = cari(nik.trim(), 0, 25);
         for (Map<String, String> m : l) {
             if (nik.trim().equalsIgnoreCase(m.get("nik"))) return m;
         }
-        return Map.of();
+        return Collections.emptyMap();
     }
 
     /* ================= util ================= */

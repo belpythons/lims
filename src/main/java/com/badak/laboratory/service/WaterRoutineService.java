@@ -13,13 +13,14 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.Arrays;
 
 @Service
 public class WaterRoutineService {
-    public static final List<String> SHIFTS = List.of("PAGI", "SORE", "MALAM");
-    public static final List<String> PLANTS = List.of("Train A", "Train B", "Train C", "Train D", "Train E", "Train F", "Train G", "Train H", "Utility", "Effluent");
-    public static final List<String> COMMON_UNITS = List.of("Boiler", "Cooling Tower", "Demin Water", "Polished Water", "Condensate", "Process Water");
-    public static final List<String> VALUE_UNITS = List.of("mg/L", "ppm", "ppb", "\u00b5S/cm", "pH", "\u00b0C", "%");
+    public static final List<String> SHIFTS = Arrays.asList("PAGI", "SORE", "MALAM");
+    public static final List<String> PLANTS = Arrays.asList("Train A", "Train B", "Train C", "Train D", "Train E", "Train F", "Train G", "Train H", "Utility", "Effluent");
+    public static final List<String> COMMON_UNITS = Arrays.asList("Boiler", "Cooling Tower", "Demin Water", "Polished Water", "Condensate", "Process Water");
+    public static final List<String> VALUE_UNITS = Arrays.asList("mg/L", "ppm", "ppb", "\u00b5S/cm", "pH", "\u00b0C", "%");
     private final WaterRoutineRepository repository;
 
     public WaterRoutineService(WaterRoutineRepository repository) {
@@ -73,7 +74,7 @@ public class WaterRoutineService {
     }
 
     private static String emptyToNull(String s) {
-        return s == null || s.isBlank() ? null : s;
+        return s == null || s.trim().isEmpty() ? null : s;
     }
 }
 

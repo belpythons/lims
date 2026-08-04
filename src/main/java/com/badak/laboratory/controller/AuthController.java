@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.stream.Collectors;
 
 @Controller
 public class AuthController {
@@ -49,7 +50,7 @@ public class AuthController {
     }
 
     private List<NewsItem> topNews() {
-        return this.newsRepo.findByActiveTrueOrderBySortOrderAscPublishedAtDesc().stream().limit(4L).toList();
+        return this.newsRepo.findByActiveTrueOrderBySortOrderAscPublishedAtDesc().stream().limit(4L).collect(Collectors.toList());
     }
 
     @GetMapping(value={"/login"})

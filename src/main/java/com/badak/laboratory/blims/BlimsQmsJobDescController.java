@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.Arrays;
 
 /**
  * Job Description — uraian jabatan personil laboratorium (Personnel & Competency).
@@ -46,9 +47,9 @@ public class BlimsQmsJobDescController {
     private static final String DIR = System.getProperty("user.home") + "/labcore/uploads/blims/qms/";
     private static final long MAX_BYTES = 25L * 1024 * 1024;
 
-    static final List<String> JENIS = List.of(
+    static final List<String> JENIS = Arrays.asList(
             "Tugas & Tanggung Jawab", "Wewenang", "Persyaratan / Kualifikasi");
-    private static final List<String> STATUS = List.of("Draft", "Berlaku", "Ditarik");
+    private static final List<String> STATUS = Arrays.asList("Draft", "Berlaku", "Ditarik");
 
     private final BlimsService svc;
 

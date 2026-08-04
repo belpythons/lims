@@ -13,6 +13,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import java.util.Collections;
 
 @Service
 public class HrEmployeeService {
@@ -37,7 +38,7 @@ public class HrEmployeeService {
 
     public List<Map<String, String>> searchByName(String keyword) {
         if (keyword == null || keyword.trim().length() < 2) {
-            return List.of();
+            return Collections.emptyList();
         }
         try {
             // Cari lintas kolom: Employee Number (empl_id), Nama, Department,
@@ -49,7 +50,7 @@ public class HrEmployeeService {
         }
         catch (Exception e) {
             log.warn("HR searchByName failed: {}", (Object)e.toString());
-            return List.of();
+            return Collections.emptyList();
         }
     }
 
@@ -59,12 +60,12 @@ public class HrEmployeeService {
             return this.hr.query(sql, (rs, i) -> this.map(rs), offset + limit, offset);
         }
         catch (Exception e) {
-            return List.of();
+            return Collections.emptyList();
         }
     }
 
     public List<Map<String, String>> findAllSearch(String keyword, int offset, int limit) {
-        if (keyword == null || keyword.isBlank()) {
+        if (keyword == null || keyword.trim().isEmpty()) {
             return this.findAll(offset, limit);
         }
         try {
@@ -73,13 +74,13 @@ public class HrEmployeeService {
             return this.hr.query(sql, (rs, i) -> this.map(rs), like, like, like, like, like, offset + limit, offset);
         }
         catch (Exception e) {
-            return List.of();
+            return Collections.emptyList();
         }
     }
 
     public int count(String keyword) {
         try {
-            if (keyword == null || keyword.isBlank()) {
+            if (keyword == null || keyword.trim().isEmpty()) {
                 Integer c = this.hr.queryForObject("SELECT COUNT(*) FROM HR_USER.PS_EMPL_ACTV_SIMPLE_V", Integer.class);
                 return c != null ? c : 0;
             }

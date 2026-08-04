@@ -41,6 +41,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.NoSuchElementException;
 
 @Controller
 @RequestMapping(value={"/lab-data"})
@@ -153,7 +154,7 @@ public class LabDataController {
     @PostMapping(value={"/register/routine"})
     public String registerRoutine(@RequestParam(required=false) Long submitterId, @RequestParam(required=false) String submitterNik, @RequestParam(required=false) String submitterName, @RequestParam(required=false) String submitterDept, @RequestParam(required=false) String submitterSection, @RequestParam(required=false) String submitterJabatan, @RequestParam Shift shift, @RequestParam(required=false) String sampleDate, Authentication auth, RedirectAttributes ra) {
         Worker submitter;
-        LocalDate date = sampleDate == null || sampleDate.isBlank() ? LocalDate.now() : LocalDate.parse(sampleDate);
+        LocalDate date = sampleDate == null || sampleDate.trim().isEmpty() ? LocalDate.now() : LocalDate.parse(sampleDate);
         SampleBatch b = this.service.generateRoutineBatch(date, shift, (submitter = this.service.resolveSubmitter(submitterId, submitterNik, submitterName, submitterDept, submitterSection, submitterJabatan)) != null ? submitter.getId() : null, auth.getName());
         if (b.getSamples().isEmpty()) {
             ra.addFlashAttribute("error", "Tidak ada jadwal routine untuk " + String.valueOf(date.getDayOfWeek()) + " shift " + shift.getLabel() + ". Atur jadwal di CMS \u2192 Jadwal Routine.");
@@ -189,7 +190,7 @@ public class LabDataController {
         }
     }
 
-    private static final java.util.Set<String> ALLOWED_ATTACH_EXT = java.util.Set.of("pdf", "jpg", "jpeg", "png", "doc", "docx", "xls", "xlsx", "csv", "txt");
+    private static final java.util.Set<String> ALLOWED_ATTACH_EXT = new java.util.HashSet<>(Arrays.asList("pdf", "jpg", "jpeg", "png", "doc", "docx", "xls", "xlsx", "csv", "txt"));
     private static final long MAX_ATTACH_BYTES = 0x1900000L; // 25 MB
     private static final String LAB_UPLOAD_DIR = System.getProperty("user.home") + "/lims/uploads/rls-nr/";
 
@@ -219,7 +220,7 @@ public class LabDataController {
     @GetMapping(value={"/batch/{id}"})
     public String batchDetail(@PathVariable Long id, Model model) {
         model.addAttribute("active", "register");
-        model.addAttribute("batch", this.batchRepo.findById(id).orElseThrow());
+        model.addAttribute("batch", this.batchRepo.findById(id).orElseThrow(NoSuchElementException::new));
         return "labdata/batch";
     }
 
@@ -274,7 +275,7 @@ public class LabDataController {
     public String dataEntryList(Model model) {
         model.addAttribute("active", "data-entry");
         ArrayList<Sample> list = new ArrayList<Sample>();
-        for (String st : List.of("ALLOCATED", "PREPARED", "DATA_ENTRY")) {
+        for (String st : Arrays.asList("ALLOCATED", "PREPARED", "DATA_ENTRY")) {
             list.addAll(this.sampleRepo.findByStatusOrderByCreatedAtDesc(st));
         }
         model.addAttribute("samples", list);
@@ -284,7 +285,7 @@ public class LabDataController {
     @GetMapping(value={"/data-entry/{id}"})
     public String dataEntry(@PathVariable Long id, Model model) {
         model.addAttribute("active", "data-entry");
-        model.addAttribute("sample", this.sampleRepo.findById(id).orElseThrow());
+        model.addAttribute("sample", this.sampleRepo.findById(id).orElseThrow(NoSuchElementException::new));
         return "labdata/data_entry";
     }
 
@@ -336,7 +337,7 @@ public class LabDataController {
     @GetMapping(value={"/report/{id}"})
     public String reportView(@PathVariable Long id, Model model) {
         model.addAttribute("active", "report");
-        model.addAttribute("sample", this.sampleRepo.findById(id).orElseThrow());
+        model.addAttribute("sample", this.sampleRepo.findById(id).orElseThrow(NoSuchElementException::new));
         return "labdata/report_view";
     }
 

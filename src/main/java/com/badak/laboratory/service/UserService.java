@@ -60,7 +60,7 @@ implements UserDetailsService {
         user.setPhone(updatedUser.getPhone());
         user.setEmployeeId(updatedUser.getEmployeeId());
         user.setEnabled(updatedUser.isEnabled());
-        if (updatedUser.getPassword() != null && !updatedUser.getPassword().isBlank()) {
+        if (updatedUser.getPassword() != null && !updatedUser.getPassword().trim().isEmpty()) {
             user.setPassword(this.passwordEncoder.encode(updatedUser.getPassword()));
         }
         return this.userRepository.save(user);

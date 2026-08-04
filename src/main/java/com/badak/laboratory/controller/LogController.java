@@ -25,9 +25,9 @@ public class LogController {
     @GetMapping
     public String list(@RequestParam(defaultValue="0") int page, @RequestParam(required=false) String username, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate startDate, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate endDate, Model model) {
         boolean hasFilter;
-        boolean bl = hasFilter = username != null && !username.isBlank() || startDate != null && endDate != null;
+        boolean bl = hasFilter = username != null && !username.trim().isEmpty() || startDate != null && endDate != null;
         if (hasFilter) {
-            if (username != null && !username.isBlank() && startDate != null && endDate != null) {
+            if (username != null && !username.trim().isEmpty() && startDate != null && endDate != null) {
                 model.addAttribute("logs", this.logService.findByUserAndDateRange(username, startDate, endDate));
             } else if (startDate != null && endDate != null) {
                 model.addAttribute("logs", this.logService.findByDateRange(startDate, endDate));

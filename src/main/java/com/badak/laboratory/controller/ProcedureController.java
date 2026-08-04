@@ -31,7 +31,7 @@ public class ProcedureController {
 
     @GetMapping
     public String list(Model model, @RequestParam(required=false) String type) {
-        if (type != null && !type.isBlank()) {
+        if (type != null && !type.trim().isEmpty()) {
             model.addAttribute("procedures", this.procedureService.findByType(Procedure.DocType.valueOf(type)));
         } else {
             model.addAttribute("procedures", this.procedureService.findAllActive());

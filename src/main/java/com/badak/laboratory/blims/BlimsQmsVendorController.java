@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.Arrays;
 
 /**
  * Vendor Evaluation — evaluasi pemasok/penyedia (reagen, alat, kalibrasi, jasa, subkontrak).
@@ -34,10 +35,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class BlimsQmsVendorController {
 
-    static final List<String> KATEGORI = List.of(
+    static final List<String> KATEGORI = Arrays.asList(
             "Reagen / Bahan", "Peralatan", "Kalibrasi", "Jasa", "Subkontrak Lab", "Lainnya");
-    static final List<String> HASIL = List.of("Approved", "Conditional", "Rejected");
-    private static final List<String> STATUS = List.of("Aktif", "Nonaktif");
+    static final List<String> HASIL = Arrays.asList("Approved", "Conditional", "Rejected");
+    private static final List<String> STATUS = Arrays.asList("Aktif", "Nonaktif");
 
     private final BlimsService svc;
 

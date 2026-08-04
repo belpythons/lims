@@ -29,6 +29,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.Arrays;
 
 /**
  * Akta & SK — pengelolaan dokumen legal pada Quality Management System.
@@ -59,7 +60,7 @@ public class BlimsQmsDocController {
             {"all",  "Semua Dokumen",         "Seluruh dokumen legal pada Akta & SK."},
     };
 
-    private static final List<String> STATUSES = List.of(
+    private static final List<String> STATUSES = Arrays.asList(
             "Draft", "Under Review", "Active", "Superseded", "Obsolete", "Expired", "Archived");
 
     private final BlimsService svc;

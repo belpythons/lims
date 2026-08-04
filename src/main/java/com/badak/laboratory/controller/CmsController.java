@@ -36,6 +36,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.NoSuchElementException;
 
 @Controller
 @RequestMapping(value={"/admin/cms"})
@@ -121,7 +122,7 @@ public class CmsController {
         da.setName(name);
         da.setSortOrder(sortOrder);
         da.setActive(true);
-        da.setArea((Area)this.areaRepo.findById(areaId).orElseThrow());
+        da.setArea((Area)this.areaRepo.findById(areaId).orElseThrow(NoSuchElementException::new));
         DetailArea saved = this.detailAreaRepo.save(da);
         ra.addFlashAttribute("success", "Detail Area tersimpan.");
         return "redirect:/admin/cms/hierarchy?areaId=" + areaId + "&detailAreaId=" + saved.getId();
@@ -139,7 +140,7 @@ public class CmsController {
         s.setName(name);
         s.setSortOrder(sortOrder);
         s.setActive(true);
-        s.setDetailArea((DetailArea)this.detailAreaRepo.findById(detailAreaId).orElseThrow());
+        s.setDetailArea((DetailArea)this.detailAreaRepo.findById(detailAreaId).orElseThrow(NoSuchElementException::new));
         Substance saved = this.substanceRepo.save(s);
         ra.addFlashAttribute("success", "Substance tersimpan.");
         return "redirect:/admin/cms/hierarchy?areaId=" + areaId + "&detailAreaId=" + detailAreaId + "&substanceId=" + saved.getId();
@@ -161,7 +162,7 @@ public class CmsController {
         p.setTestMethod(testMethod);
         p.setSortOrder(sortOrder);
         p.setActive(true);
-        p.setSubstance((Substance)this.substanceRepo.findById(substanceId).orElseThrow());
+        p.setSubstance((Substance)this.substanceRepo.findById(substanceId).orElseThrow(NoSuchElementException::new));
         this.parameterRepo.save(p);
         ra.addFlashAttribute("success", "Parameter tersimpan.");
         return "redirect:/admin/cms/hierarchy?areaId=" + areaId + "&detailAreaId=" + detailAreaId + "&substanceId=" + substanceId;
@@ -250,7 +251,7 @@ public class CmsController {
 
     @PostMapping(value={"/schedules/save"})
     public String saveSchedule(@RequestParam DayOfWeek dayOfWeek, @RequestParam Shift shift, @RequestParam Long substanceId, @RequestParam(required=false) List<Long> paramIds, RedirectAttributes ra) {
-        RoutineSchedule rs = RoutineSchedule.builder().dayOfWeek(dayOfWeek).shift(shift).substance((Substance)this.substanceRepo.findById(substanceId).orElseThrow()).active(true).build();
+        RoutineSchedule rs = RoutineSchedule.builder().dayOfWeek(dayOfWeek).shift(shift).substance((Substance)this.substanceRepo.findById(substanceId).orElseThrow(NoSuchElementException::new)).active(true).build();
         HashSet<Parameter> params = new HashSet<Parameter>();
         if (paramIds != null) {
             for (Long pid : paramIds) {

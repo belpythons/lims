@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.Arrays;
 
 /**
  * CAPA — Corrective & Preventive Action (Tindakan Korektif & Preventif).
@@ -38,12 +39,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class BlimsQmsCapaController {
 
-    static final List<String> SOURCES = List.of(
+    static final List<String> SOURCES = Arrays.asList(
             "Audit Internal", "Audit Eksternal", "Keluhan Customer",
             "Uji Banding / Profisiensi", "Kaji Ulang Manajemen", "Lainnya");
-    static final List<String> JENIS = List.of("Korektif", "Preventif");
-    private static final List<String> CAPA_STATUS = List.of("Open", "In Progress", "Verifikasi", "Closed");
-    private static final List<String> STEP_STATUS = List.of("Open", "In Progress", "Done", "Cancelled");
+    static final List<String> JENIS = Arrays.asList("Korektif", "Preventif");
+    private static final List<String> CAPA_STATUS = Arrays.asList("Open", "In Progress", "Verifikasi", "Closed");
+    private static final List<String> STEP_STATUS = Arrays.asList("Open", "In Progress", "Done", "Cancelled");
 
     private final BlimsService svc;
 

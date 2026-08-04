@@ -114,7 +114,7 @@ public class LhuController {
         try {
             ArrayList<LhuDetail> details = new ArrayList<LhuDetail>();
             for (int i = 0; i < parameterCode.size(); ++i) {
-                LhuDetail detail = LhuDetail.builder().parameterCode(parameterCode.get(i)).parameterName(parameterName.get(i)).testResult(testResult.size() > i ? testResult.get(i) : null).unit(unit.size() > i ? unit.get(i) : null).standardValue(standardValue != null && standardValue.size() > i ? standardValue.get(i) : null).minValue(minValue != null && minValue.size() > i && !minValue.get(i).isBlank() ? new BigDecimal(minValue.get(i)) : null).maxValue(maxValue != null && maxValue.size() > i && !maxValue.get(i).isBlank() ? new BigDecimal(maxValue.get(i)) : null).sortOrder(i + 1).build();
+                LhuDetail detail = LhuDetail.builder().parameterCode(parameterCode.get(i)).parameterName(parameterName.get(i)).testResult(testResult.size() > i ? testResult.get(i) : null).unit(unit.size() > i ? unit.get(i) : null).standardValue(standardValue != null && standardValue.size() > i ? standardValue.get(i) : null).minValue(minValue != null && minValue.size() > i && !minValue.get(i).trim().isEmpty() ? new BigDecimal(minValue.get(i)) : null).maxValue(maxValue != null && maxValue.size() > i && !maxValue.get(i).trim().isEmpty() ? new BigDecimal(maxValue.get(i)) : null).sortOrder(i + 1).build();
                 details.add(detail);
             }
             this.lhuService.updateDetails(id, details);

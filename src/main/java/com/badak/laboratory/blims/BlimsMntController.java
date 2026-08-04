@@ -29,6 +29,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.Arrays;
 
 /**
  * Module Maintenance &amp; Calibration — pemeliharaan &amp; kalibrasi peralatan lab.
@@ -76,11 +77,11 @@ public class BlimsMntController {
     static final String M_DMG = "MNT_DAMAGE";
     static final String M_FILE = "MNT_FILE";
 
-    static final List<String> STATUS_ASET = List.of("Aktif", "Dalam Perbaikan", "Rusak", "Non-aktif");
-    static final List<String> HASIL_CAL = List.of("Laik Pakai", "Laik dengan Catatan", "Tidak Laik Pakai");
-    static final List<String> SIKLUS_CAL = List.of("Selesai", "Dijadwalkan");
-    static final List<String> STATUS_PM = List.of("Terjadwal", "Selesai", "Ditunda", "Dibatalkan");
-    static final List<String> STATUS_DMG = List.of("Terbuka", "Dalam Perbaikan", "Selesai");
+    static final List<String> STATUS_ASET = Arrays.asList("Aktif", "Dalam Perbaikan", "Rusak", "Non-aktif");
+    static final List<String> HASIL_CAL = Arrays.asList("Laik Pakai", "Laik dengan Catatan", "Tidak Laik Pakai");
+    static final List<String> SIKLUS_CAL = Arrays.asList("Selesai", "Dijadwalkan");
+    static final List<String> STATUS_PM = Arrays.asList("Terjadwal", "Selesai", "Ditunda", "Dibatalkan");
+    static final List<String> STATUS_DMG = Arrays.asList("Terbuka", "Dalam Perbaikan", "Selesai");
 
     /** frekuensi PM -> jumlah bulan (0 berarti mingguan / 7 hari) */
     static final Map<String, Integer> FREKUENSI = new LinkedHashMap<>();

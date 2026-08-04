@@ -39,6 +39,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.Arrays;
 
 @Component
 @Order(value=20)
@@ -107,12 +108,12 @@ public class LimsDataInitializer {
 
     private void ensureCustomerRoleAndUser() {
         Role customer = this.roleRepo.findByName("CUSTOMER").orElseGet(() -> this.roleRepo.save(Role.builder().name("CUSTOMER").description("Customer/Submitter, request layanan & lihat hasil").build()));
-        if (this.userRepo.findByUsername("customer1").isEmpty()) {
-            this.userRepo.save(User.builder().username("customer1").password(this.passwordEncoder.encode("customer123")).fullName("Operator Plant 48").email("operator48@badakngl.co.id").employeeId("EMP-101").department("Operation").enabled(true).roles(new HashSet<Role>(Set.of(customer))).build());
+        if (!this.userRepo.findByUsername("customer1").isPresent()) {
+            this.userRepo.save(User.builder().username("customer1").password(this.passwordEncoder.encode("customer123")).fullName("Operator Plant 48").email("operator48@badakngl.co.id").employeeId("EMP-101").department("Operation").enabled(true).roles(new HashSet<Role>(Arrays.asList(customer))).build());
         }
         Role supervisor = this.roleRepo.findByName("SUPERVISOR").orElseGet(() -> this.roleRepo.save(Role.builder().name("SUPERVISOR").description("Supervisor lab, validasi & approval (menu sama dgn Manager)").build()));
-        if (this.userRepo.findByUsername("supervisor1").isEmpty()) {
-            this.userRepo.save(User.builder().username("supervisor1").password(this.passwordEncoder.encode("supervisor123")).fullName("Supervisor Lab PTB").email("supervisor@badakngl.co.id").employeeId("EMP-102").department("Laboratory Operations").enabled(true).roles(new HashSet<Role>(Set.of(supervisor))).build());
+        if (!this.userRepo.findByUsername("supervisor1").isPresent()) {
+            this.userRepo.save(User.builder().username("supervisor1").password(this.passwordEncoder.encode("supervisor123")).fullName("Supervisor Lab PTB").email("supervisor@badakngl.co.id").employeeId("EMP-102").department("Laboratory Operations").enabled(true).roles(new HashSet<Role>(Arrays.asList(supervisor))).build());
         }
     }
 

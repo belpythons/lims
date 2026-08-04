@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.Arrays;
 
 /**
  * Forms — register formulir terkendali laboratorium (Form & Record).
@@ -44,10 +45,10 @@ public class BlimsQmsFormController {
     private static final String DIR = System.getProperty("user.home") + "/labcore/uploads/blims/qms/";
     private static final long MAX_BYTES = 25L * 1024 * 1024;
 
-    static final List<String> KATEGORI = List.of(
+    static final List<String> KATEGORI = Arrays.asList(
             "Pengambilan Sampel", "Pengujian / Worksheet", "Kalibrasi",
             "Pemeliharaan Alat", "Rekaman Mutu", "Lainnya");
-    private static final List<String> STATUS = List.of("Draft", "Berlaku", "Ditarik");
+    private static final List<String> STATUS = Arrays.asList("Draft", "Berlaku", "Ditarik");
 
     private final BlimsService svc;
 

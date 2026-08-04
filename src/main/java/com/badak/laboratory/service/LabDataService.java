@@ -165,7 +165,7 @@ public class LabDataService {
             s.setSubUnit((SubUnit)this.subUnitRepo.findById(f.getSubUnitId()).orElse(null));
         }
         s.setAmountOfSample(f.getAmountOfSample());
-        if (f.getAttachmentPath() != null && !f.getAttachmentPath().isBlank()) {
+        if (f.getAttachmentPath() != null && !f.getAttachmentPath().trim().isEmpty()) {
             s.setAttachmentPath(f.getAttachmentPath());
         }
         if (f.isAutoPrepare()) {
@@ -185,7 +185,7 @@ public class LabDataService {
     }
 
     private LocalDateTime parseDateTime(String s) {
-        if (s == null || s.isBlank()) {
+        if (s == null || s.trim().isEmpty()) {
             return null;
         }
         String v = s.trim().replace(' ', 'T');
@@ -204,19 +204,19 @@ public class LabDataService {
 
     @Transactional
     public Worker resolveSubmitter(Long fallbackId, String nik, String name, String dept, String section, String jabatan) {
-        if (name != null && !name.isBlank()) {
-            Worker w = nik != null && !nik.isBlank() ? this.workerRepo.findFirstByNopeg(nik).orElseGet(Worker::new) : new Worker();
+        if (name != null && !name.trim().isEmpty()) {
+            Worker w = nik != null && !nik.trim().isEmpty() ? this.workerRepo.findFirstByNopeg(nik).orElseGet(Worker::new) : new Worker();
             w.setName(name);
-            if (nik != null && !nik.isBlank()) {
+            if (nik != null && !nik.trim().isEmpty()) {
                 w.setNopeg(nik);
             }
-            if (dept != null && !dept.isBlank()) {
+            if (dept != null && !dept.trim().isEmpty()) {
                 w.setDepartment(dept);
             }
-            if (section != null && !section.isBlank()) {
+            if (section != null && !section.trim().isEmpty()) {
                 w.setSection(section);
             }
-            if (jabatan != null && !jabatan.isBlank()) {
+            if (jabatan != null && !jabatan.trim().isEmpty()) {
                 w.setJabatan(jabatan);
             }
             w.setActive(true);
@@ -226,7 +226,7 @@ public class LabDataService {
     }
 
     private LocalDate parseDate(String s, LocalDate dflt) {
-        if (s == null || s.isBlank()) {
+        if (s == null || s.trim().isEmpty()) {
             return dflt;
         }
         try {
@@ -238,7 +238,7 @@ public class LabDataService {
     }
 
     private LocalTime parseTime(String s) {
-        if (s == null || s.isBlank()) {
+        if (s == null || s.trim().isEmpty()) {
             return null;
         }
         try {
@@ -250,7 +250,7 @@ public class LabDataService {
     }
 
     private Shift parseShift(String s) {
-        if (s == null || s.isBlank()) {
+        if (s == null || s.trim().isEmpty()) {
             return null;
         }
         try {
@@ -282,7 +282,7 @@ public class LabDataService {
     @Transactional
     public void allocate(Long sampleId, String instrument) {
         this.sampleRepo.findById(sampleId).ifPresent(s -> {
-            if (instrument != null && !instrument.isBlank()) {
+            if (instrument != null && !instrument.trim().isEmpty()) {
                 s.setInstrument(instrument);
             }
             s.setStatus("ALLOCATED");

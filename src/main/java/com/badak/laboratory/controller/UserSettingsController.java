@@ -25,11 +25,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.Arrays;
+import java.util.NoSuchElementException;
 
 @Controller
 @RequestMapping(value={"/admin/user-settings"})
 public class UserSettingsController {
-    public static final List<String> LEVELS = List.of("User", "Analyst", "Manager", "Supervisor");
+    public static final List<String> LEVELS = Arrays.asList("User", "Analyst", "Manager", "Supervisor");
     private final HrEmployeeService hrEmployeeService;
     private final WorkerRepository workerRepo;
     private final UserRepository userRepo;
@@ -117,7 +119,7 @@ public class UserSettingsController {
         try {
             User u;
             if (id != null) {
-                u = (User)this.userRepo.findById(id).orElseThrow();
+                u = (User)this.userRepo.findById(id).orElseThrow(NoSuchElementException::new);
             } else {
                 if (this.userRepo.existsByUsername(username)) {
                     ra.addFlashAttribute("error", "Username sudah dipakai.");
@@ -126,15 +128,15 @@ public class UserSettingsController {
                 u = new User();
                 u.setUsername(username);
                 u.setEnabled(true);
-                u.setPassword(this.passwordEncoder.encode(password != null && !password.isBlank() ? password : "badak123"));
+                u.setPassword(this.passwordEncoder.encode(password != null && !password.trim().isEmpty() ? password : "badak123"));
             }
             u.setFullName(fullName);
             u.setEmployeeId(this.emptyToNull(employeeId));
             u.setDepartment(department);
-            if (id != null && password != null && !password.isBlank()) {
+            if (id != null && password != null && !password.trim().isEmpty()) {
                 u.setPassword(this.passwordEncoder.encode(password));
             }
-            u.setRoles(new HashSet<Role>(Set.of(this.roleFor(level))));
+            u.setRoles(new HashSet<Role>(new HashSet<>(Arrays.asList(this.roleFor(level)))));
             this.userRepo.save(u);
             this.upsertWorker(fullName, employeeId, section, department, jabatan);
             ra.addFlashAttribute("success", "User '" + username + "' (" + level + ") tersimpan.");
@@ -160,7 +162,7 @@ public class UserSettingsController {
     @PostMapping(value={"/import"})
     public String importLdap(@RequestParam String name, @RequestParam(required=false) String nopeg, @RequestParam(required=false) String section, @RequestParam(required=false) String department, @RequestParam(required=false) String jabatan, @RequestParam(defaultValue="User") String level, RedirectAttributes ra) {
         try {
-            String username = nopeg != null && !nopeg.isBlank() ? nopeg : name.trim().toLowerCase().replaceAll("[^a-z0-9]+", ".");
+            String username = nopeg != null && !nopeg.trim().isEmpty() ? nopeg : name.trim().toLowerCase().replaceAll("[^a-z0-9]+", ".");
             this.upsertWorker(name, nopeg, section, department, jabatan);
             if (!this.userRepo.existsByUsername(username)) {
                 User u = new User();
@@ -170,7 +172,7 @@ public class UserSettingsController {
                 u.setEmployeeId(this.emptyToNull(nopeg));
                 u.setDepartment(department);
                 u.setEnabled(true);
-                u.setRoles(new HashSet<Role>(Set.of(this.roleFor(level))));
+                u.setRoles(new HashSet<Role>(new HashSet<>(Arrays.asList(this.roleFor(level)))));
                 this.userRepo.save(u);
                 ra.addFlashAttribute("success", "User LDAP '" + name + "' diimpor sebagai " + level + " (username & password awal: " + username + ").");
             } else {
@@ -184,9 +186,9 @@ public class UserSettingsController {
     }
 
     private void upsertWorker(String name, String nopeg, String section, String department, String jabatan) {
-        Worker w = nopeg != null && !nopeg.isBlank() ? this.workerRepo.findFirstByNopeg(nopeg).orElseGet(Worker::new) : new Worker();
+        Worker w = nopeg != null && !nopeg.trim().isEmpty() ? this.workerRepo.findFirstByNopeg(nopeg).orElseGet(Worker::new) : new Worker();
         w.setName(name);
-        if (nopeg != null && !nopeg.isBlank()) {
+        if (nopeg != null && !nopeg.trim().isEmpty()) {
             w.setNopeg(nopeg);
         }
         w.setSection(section);
@@ -197,7 +199,7 @@ public class UserSettingsController {
     }
 
     private String emptyToNull(String s) {
-        return s == null || s.isBlank() ? null : s;
+        return s == null || s.trim().isEmpty() ? null : s;
     }
 }
 

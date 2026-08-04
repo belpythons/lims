@@ -209,7 +209,7 @@ public class BlimsLdapStatusController {
         env.put(Context.REFERRAL, "ignore");
         env.put("com.sun.jndi.ldap.connect.timeout", "4000");
         env.put("com.sun.jndi.ldap.read.timeout", "8000");
-        if (dn != null && !dn.isBlank() && pw != null && !pw.isEmpty()) {
+        if (dn != null && !dn.trim().isEmpty() && pw != null && !pw.isEmpty()) {
             env.put(Context.SECURITY_AUTHENTICATION, "simple");
             env.put(Context.SECURITY_PRINCIPAL, dn);
             env.put(Context.SECURITY_CREDENTIALS, pw);

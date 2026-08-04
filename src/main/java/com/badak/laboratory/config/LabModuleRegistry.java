@@ -69,7 +69,64 @@ public class LabModuleRegistry {
         LabModuleRegistry.add("Sampling", "sampling-lo-request", "LO Request", "bi-droplet-fill", false, false, false, "LO Code", "");
     }
 
-    public record ModuleInfo(String slug, String label, String icon, String group, boolean hasPlant, boolean hasTrain, boolean hasSubUnit, String parameterLabel, String defaultUnit) {
+    public static final class ModuleInfo {
+        private final String slug;
+        private final String label;
+        private final String icon;
+        private final String group;
+        private final boolean hasPlant;
+        private final boolean hasTrain;
+        private final boolean hasSubUnit;
+        private final String parameterLabel;
+        private final String defaultUnit;
+
+        public ModuleInfo(String slug, String label, String icon, String group, boolean hasPlant, boolean hasTrain, boolean hasSubUnit, String parameterLabel, String defaultUnit) {
+            this.slug = slug;
+            this.label = label;
+            this.icon = icon;
+            this.group = group;
+            this.hasPlant = hasPlant;
+            this.hasTrain = hasTrain;
+            this.hasSubUnit = hasSubUnit;
+            this.parameterLabel = parameterLabel;
+            this.defaultUnit = defaultUnit;
+        }
+
+        public String slug() { return this.slug; }
+        public String label() { return this.label; }
+        public String icon() { return this.icon; }
+        public String group() { return this.group; }
+        public boolean hasPlant() { return this.hasPlant; }
+        public boolean hasTrain() { return this.hasTrain; }
+        public boolean hasSubUnit() { return this.hasSubUnit; }
+        public String parameterLabel() { return this.parameterLabel; }
+        public String defaultUnit() { return this.defaultUnit; }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) return true;
+            if (!(o instanceof ModuleInfo)) return false;
+            ModuleInfo that = (ModuleInfo) o;
+            return java.util.Objects.equals(this.slug, that.slug)
+                && java.util.Objects.equals(this.label, that.label)
+                && java.util.Objects.equals(this.icon, that.icon)
+                && java.util.Objects.equals(this.group, that.group)
+                && this.hasPlant == that.hasPlant
+                && this.hasTrain == that.hasTrain
+                && this.hasSubUnit == that.hasSubUnit
+                && java.util.Objects.equals(this.parameterLabel, that.parameterLabel)
+                && java.util.Objects.equals(this.defaultUnit, that.defaultUnit);
+        }
+
+        @Override
+        public int hashCode() {
+            return java.util.Objects.hash(slug, label, icon, group, hasPlant, hasTrain, hasSubUnit, parameterLabel, defaultUnit);
+        }
+
+        @Override
+        public String toString() {
+            return "ModuleInfo[" + "slug=" + this.slug + ", " + "label=" + this.label + ", " + "icon=" + this.icon + ", " + "group=" + this.group + ", " + "hasPlant=" + this.hasPlant + ", " + "hasTrain=" + this.hasTrain + ", " + "hasSubUnit=" + this.hasSubUnit + ", " + "parameterLabel=" + this.parameterLabel + ", " + "defaultUnit=" + this.defaultUnit + "]";
+        }
     }
 }
 

@@ -60,14 +60,14 @@ public class ItemService {
     }
 
     public List<Item> findItemsByTab(String tab, Long userId, String keyword) {
-        String t = tab == null || tab.isBlank() ? "all" : tab.toLowerCase();
+        String t = tab == null || tab.trim().isEmpty() ? "all" : tab.toLowerCase();
         Long uid = userId == null ? -1L : userId;
         String kw = keyword == null ? "" : keyword;
         return this.itemRepository.findItemsByTab(t, uid, kw);
     }
 
     public List<Item> findLowStockItemsByTab(String tab, Long userId) {
-        String t = tab == null || tab.isBlank() ? "all" : tab.toLowerCase();
+        String t = tab == null || tab.trim().isEmpty() ? "all" : tab.toLowerCase();
         Long uid = userId == null ? -1L : userId;
         return this.itemRepository.findLowStockItemsByTab(t, uid);
     }
@@ -86,7 +86,7 @@ public class ItemService {
 
     @Transactional
     public Item createItem(Item item, Long categoryId, Long rackId, Long supplierId, User createdBy) {
-        if (item.getBarcode() == null || item.getBarcode().isBlank()) {
+        if (item.getBarcode() == null || item.getBarcode().trim().isEmpty()) {
             item.setBarcode(this.barcodeService.generateUniqueBarcode("ITM"));
         }
         if (categoryId != null) {

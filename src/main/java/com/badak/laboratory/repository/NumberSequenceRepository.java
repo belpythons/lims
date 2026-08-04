@@ -1,7 +1,7 @@
 package com.badak.laboratory.repository;
 
 import com.badak.laboratory.model.NumberSequence;
-import jakarta.persistence.LockModeType;
+import javax.persistence.LockModeType;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;

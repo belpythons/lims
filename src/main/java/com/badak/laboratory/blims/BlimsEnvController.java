@@ -27,6 +27,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.Arrays;
 
 /**
  * Module Environment Control — penyimpanan dokumen &amp; data laboratory per
@@ -70,7 +71,7 @@ public class BlimsEnvController {
     static final String M_DOCVER = "ENV_DOCVER";
     static final String M_DOCLOG = "ENV_DOCLOG";
 
-    static final List<String> STATUSES = List.of(
+    static final List<String> STATUSES = Arrays.asList(
             "Draft", "Under Review", "Active", "Approved", "Superseded", "Obsolete", "Archived");
 
     private final BlimsService svc;
