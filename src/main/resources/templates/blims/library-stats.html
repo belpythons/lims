@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Library > Data & Statistik.
+  SEMUA angka di halaman ini dihitung saat halaman dibuka, langsung dari database
+  (blims_master_item / tabel sample) dan dari Oracle HR. Tidak ada satu angka pun
+  yang ditulis tetap di template. Kalau Oracle HR tidak tersambung, nilainya
+  ditampilkan sebagai "—", bukan diganti angka tebakan.
+-->
+<head th:replace="~{blims/layout :: head('Data &amp; Statistik B-LIMS')}"></head>
+<body class="blims">
+<style th:replace="~{blims/lib-layout :: styles}"></style>
+<div th:replace="~{blims/lib-layout :: shell(${active})}"></div>
+
+<main class="lib-main">
+    <div class="lib-crumb">
+        <a th:href="@{/blims/library}">Library</a>
+        <span class="material-icons">chevron_right</span>
+        <span>Data &amp; Statistik</span>
+    </div>
+
+    <section class="lib-herobig">
+        <span class="eyebrow"><span class="material-icons">insights</span>Data Sistem</span>
+        <h1>B-LIMS dalam angka</h1>
+        <p>Gambaran isi sistem saat ini. Semua angka dihitung langsung dari database pada saat
+            halaman ini Anda buka — bukan rekap manual, jadi selalu mengikuti keadaan terbaru.</p>
+    </section>
+
+    <!-- ================= kelompok statistik ================= -->
+    <th:block th:each="g : ${statGroups}">
+        <div class="lib-sec">
+            <span class="material-icons" th:text="${g.icon}">insights</span>
+            <h2 th:text="${g.title}">Kelompok</h2>
+        </div>
+        <div class="lib-statgrid">
+            <div class="lib-stat" th:each="s : ${g.items}" th:style="'--c:' + ${s.color}">
+                <div class="top">
+                    <span class="ic"><span class="material-icons" th:text="${s.icon}">info</span></span>
+                    <span class="lbl" th:text="${s.label}">Label</span>
+                </div>
+                <span class="val" th:text="${s.value}">0</span>
+                <span class="hint" th:text="${s.hint}">-</span>
+            </div>
+        </div>
+    </th:block>
+
+    <!-- ================= sebaran status contoh uji ================= -->
+    <div class="lib-sec">
+        <span class="material-icons">science</span>
+        <h2>Sebaran status contoh uji</h2>
+        <span class="sub" th:text="'Total ' + ${totalSample} + ' contoh uji'">-</span>
+    </div>
+    <div class="lib-card">
+        <div class="lib-empty" th:if="${#lists.isEmpty(statusRows)}">
+            <span class="material-icons">science</span>
+            <b>Belum ada contoh uji terdaftar</b>
+            <p>Begitu contoh uji pertama didaftarkan di Laboratory Data, sebarannya muncul di sini.</p>
+        </div>
+        <div class="lib-bars" th:unless="${#lists.isEmpty(statusRows)}">
+            <div class="lib-barrow" th:each="r : ${statusRows}">
+                <div class="top">
+                    <b th:text="${r.label}">Status</b>
+                    <span class="n"><span th:text="${r.count}">0</span>
+                        (<span th:text="${r.pct}">0</span>%)</span>
+                </div>
+                <div class="track">
+                    <div class="fill" th:style="'width:' + ${r.pct} + '%'"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= catatan sumber ================= -->
+    <div class="lib-note">
+        <span class="material-icons">info</span>
+        <span>
+            Angka pengujian, mutu, alat, dan bahan dibaca dari database B-LIMS.
+            <span th:if="${hrConnected}">Jumlah karyawan dibaca langsung dari
+                <b>Oracle HR (PeopleSoft)</b> secara hanya-baca.</span>
+            <span th:unless="${hrConnected}"><b>Oracle HR sedang tidak tersambung</b>, jadi angka
+                karyawan ditampilkan sebagai &ldquo;—&rdquo; dan bukan angka perkiraan.</span>
+            Angka yang bernilai 0 berarti modulnya memang belum diisi data, bukan gagal dibaca.
+        </span>
+    </div>
+
+    <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+        <a class="lib-btn primary" th:href="@{/blims/library/about}">
+            <span class="material-icons">info</span>Tentang B-LIMS</a>
+        <a class="lib-btn" th:href="@{/blims/library/faq}">
+            <span class="material-icons">help_outline</span>FAQ</a>
+    </div>
+</main>
+<script th:replace="~{blims/lib-layout :: scripts}"></script>
+</body>
+</html>

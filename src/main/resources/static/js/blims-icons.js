@@ -156,7 +156,21 @@
         report_problem: '<path d="M10.3 3.9 2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0"/><path d="M12 9v4M12 17h.01"/>',
         rule_folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="m6.5 13.5 1.6 1.6 2.9-3.1"/><path d="m14.5 12.5 3 3M17.5 12.5l-3 3"/>',
         sticky_note_2: '<path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9l-6 6H6a2 2 0 0 1-2-2z"/><path d="M20 14h-4a2 2 0 0 0-2 2v4"/><path d="M8 8h8M8 11.5h6"/>',
-        straighten: '<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v3M14 8v3M18 8v3"/>'
+        straighten: '<rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v3M14 8v3M18 8v3"/>',
+
+        /* 2026-08-04: dipakai module Library (pusat informasi B-LIMS). Ditambahkan
+           karena aplikasi TIDAK memuat webfont Material Icons -- nama ikon yang
+           tidak ada di sini akan tampil sebagai FALLBACK (lingkaran bergaris),
+           bukan ikon yang dimaksud. */
+        help_outline: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.6c0 1.7-2.4 2-2.4 3.6"/><path d="M12 17h.01"/>',
+        shield: '<path d="M12 3 4.5 5.8v5.6c0 4.3 3.1 8 7.5 9.6 4.4-1.6 7.5-5.3 7.5-9.6V5.8z"/>',
+        article: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+        category: '<path d="m12 3 4.2 6.4H7.8z"/><rect x="3.6" y="13" width="7" height="7" rx="1.2"/><circle cx="17.2" cy="16.5" r="3.6"/>',
+        eco: '<path d="M20 4.5c.4 9-4.2 14.5-10 14.5a5 5 0 0 1-5-5C5 7.8 11.5 4.2 20 4.5Z"/><path d="M4 20.5c1.8-5.6 5.6-8.8 10.5-10.8"/>',
+        campaign: '<path d="M3 10.2v3.6a1 1 0 0 0 1 1h3l6 3.7V5.5L7 9.2H4a1 1 0 0 0-1 1Z"/><path d="M16.8 9.6a3.6 3.6 0 0 1 0 4.8"/><path d="M19.4 7a7.2 7.2 0 0 1 0 10"/>',
+        support_agent: '<path d="M4.2 13v-1a7.8 7.8 0 0 1 15.6 0v1"/><rect x="2.2" y="12.6" width="4" height="6" rx="1.6"/><rect x="17.8" y="12.6" width="4" height="6" rx="1.6"/><path d="M19.8 18.6v.6a2.8 2.8 0 0 1-2.8 2.8h-2.6"/>',
+        event_repeat: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="M14.6 15.6a2.8 2.8 0 1 1-.9-2.3"/><path d="M15 12.4v2.6h-2.6"/>',
+        quiz: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9.6 9.2a2.4 2.4 0 0 1 4.8.4c0 1.6-2.4 1.9-2.4 3.4"/><path d="M12 16.6h.01"/>'
     };
 
     var FALLBACK = '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>';
@@ -171,12 +185,20 @@
             + (I[name] || FALLBACK) + '</svg>';
     }
 
-    function run() {
-        document.querySelectorAll('.material-icons').forEach(swap);
+    function run(root) {
+        (root || document).querySelectorAll('.material-icons').forEach(swap);
     }
 
+    /* API kecil untuk elemen yang DIBUAT SETELAH halaman selesai dimuat.
+       Sebelum ini, run() hanya dipanggil sekali saat DOMContentLoaded, jadi ikon
+       pada elemen yang disisipkan belakangan lewat innerHTML (mis. baris saran
+       pencarian di Library) TIDAK PERNAH diganti SVG -- yang terlihat hanya kotak
+       kosong. swap() sudah idempoten (dilewati kalau data-xi sudah ada), jadi
+       memanggil ini berulang aman dan murah. */
+    window.blimsIcons = { refresh: run };
+
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', run);
+        document.addEventListener('DOMContentLoaded', function () { run(); });
     } else {
         run();
     }

@@ -1,152 +1,159 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Library > Beranda -- pintu masuk pusat informasi B-LIMS untuk departemen pengguna.
+  Isi: hero + pencarian ke SELURUH halaman B-LIMS + ringkasan angka nyata + peta module.
+  Halaman Katalog Buku / Pinjaman / Kategori sudah dihapus (4 Agu 2026).
+-->
 <head th:replace="~{blims/layout :: head('Library')}"></head>
 <body class="blims">
 <style th:replace="~{blims/lib-layout :: styles}"></style>
 <div th:replace="~{blims/lib-layout :: shell(${active})}"></div>
 
 <main class="lib-main">
-    <div class="lib-crumb">
-        <span class="material-icons">auto_stories</span>
-        <span>Library</span>
-    </div>
-
     <div class="lib-flash ok" th:if="${msg}" role="status">
         <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
     <div class="lib-flash err" th:if="${err}" role="alert">
         <span class="material-icons">error</span><span th:text="${err}">err</span></div>
 
-    <div class="lib-hero">
-        <span class="ic"><span class="material-icons">auto_stories</span></span>
-        <span class="tx">
-            <b>Library</b>
-            <span>Koleksi buku &amp; referensi laboratorium, soft file digital yang bisa dicari
-                langsung, serta peminjaman/pengembalian buku secara mandiri.</span>
-        </span>
-        <span class="lib-heroright">
-            <span th:text="${displayName}">-</span>
-        </span>
-    </div>
+    <section class="lib-herobig">
+        <span class="eyebrow"><span class="material-icons">auto_stories</span>Pusat Informasi</span>
+        <h1>Selamat datang di B-LIMS</h1>
+        <p>Halaman ini dibuat untuk <b>departemen pengguna layanan laboratorium</b>. Di sini Anda bisa
+            mencari halaman atau fitur apa pun di B-LIMS, memahami cara kerja laboratorium dari contoh
+            uji masuk sampai laporan terbit, membaca pertanyaan yang sering diajukan, dan melihat
+            angka-angka nyata dari sistem.</p>
+        <div class="lib-heroquick">
+            <a th:href="@{/blims/library/about}"><span class="material-icons">info</span>Tentang B-LIMS</a>
+            <a th:href="@{/blims/library/faq}"><span class="material-icons">help_outline</span>FAQ</a>
+            <a th:href="@{/blims/library/stats}"><span class="material-icons">insights</span>Data &amp; Statistik</a>
+            <a th:href="@{/blims/library/files}"><span class="material-icons">description</span>Panduan &amp; Dokumen</a>
+        </div>
+    </section>
 
     <div class="lib-searchwrap">
         <form class="lib-searchbig" id="libSearchForm" th:action="@{/blims/library}" method="get">
             <span class="material-icons">search</span>
             <input type="text" name="q" id="libSearchInput" th:value="${q}"
-                   placeholder="Cari apa saja di BLIMS -- judul buku, soft file, atau nama halaman/fitur (mis. Register Sample)..."
+                   placeholder="Cari halaman atau fitur di seluruh B-LIMS -- mis. Register Sample, Kalibrasi, CAPA, Shift Report..."
                    autocomplete="off" role="combobox" aria-expanded="false" aria-controls="libSuggest">
             <button class="lib-btn primary" type="submit">Cari</button>
         </form>
         <div class="lib-suggest" id="libSuggest" hidden role="listbox"></div>
     </div>
 
-    <div th:if="${q != null and !#strings.isEmpty(q)}" class="lib-card">
-        <h3 style="display:flex;align-items:center;gap:8px">
-            <span class="material-icons" style="font-size:18px;color:#0e9384">apps</span>
-            Halaman &amp; Fitur BLIMS untuk "<span th:text="${q}"></span>"</h3>
-        <p class="sub" th:text="${#lists.size(pageResults)} + ' halaman ditemukan di seluruh module.'">0 hasil</p>
-        <div class="lib-empty" th:if="${#lists.isEmpty(pageResults)}">
-            <span class="material-icons">search_off</span>
-            <b>Tidak ada halaman yang cocok</b>
-            <p>Coba kata kunci lain, mis. nama fitur atau nama module (Result Entry, QMS, Kalibrasi, dst.).</p>
-        </div>
-        <div class="lib-flist" th:unless="${#lists.isEmpty(pageResults)}">
-            <a class="lib-fitem" th:each="r : ${pageResults}" th:href="@{${r.url}}">
-                <span class="ic"><span class="material-icons" th:text="${r.icon}">topic</span></span>
-                <span class="tx">
-                    <b th:text="${r.title}">Judul</b>
-                    <small th:text="${r.module}">Module</small>
-                </span>
-                <span class="material-icons" style="color:#cfd8d6">chevron_right</span>
-            </a>
-        </div>
-    </div>
-
-    <div th:if="${q != null and !#strings.isEmpty(q)}" class="lib-card">
-        <h3 style="display:flex;align-items:center;gap:8px">
-            <span class="material-icons" style="font-size:18px;color:#0e9384">menu_book</span>
-            Buku &amp; Soft File untuk "<span th:text="${q}"></span>"</h3>
-        <p class="sub" th:text="${#lists.size(results)} + ' hasil ditemukan.'">0 hasil</p>
-        <div class="lib-empty" th:if="${#lists.isEmpty(results)}">
-            <span class="material-icons">search_off</span>
-            <b>Tidak ada hasil</b>
-            <p>Coba kata kunci lain, atau jelajahi lewat Katalog Buku / Soft File di menu atas.</p>
-        </div>
-        <div class="lib-flist" th:unless="${#lists.isEmpty(results)}">
-            <th:block th:each="r : ${results}">
-                <a class="lib-fitem" th:if="${r.containsKey('borrowed')}" th:href="@{'/blims/library/books/' + ${r.id}}">
-                    <span class="ic"><span class="material-icons">menu_book</span></span>
+    <!-- ================= hasil pencarian ================= -->
+    <th:block th:if="${q != null and !#strings.isEmpty(q)}">
+        <div class="lib-card">
+            <h3 style="display:flex;align-items:center;gap:8px">
+                <span class="material-icons" style="font-size:18px;color:#0e9384">apps</span>
+                Halaman &amp; fitur untuk &ldquo;<span th:text="${q}"></span>&rdquo;</h3>
+            <p class="sub" th:text="${#lists.size(pageResults)} + ' halaman ditemukan di seluruh module.'">0</p>
+            <div class="lib-empty" th:if="${#lists.isEmpty(pageResults)}">
+                <span class="material-icons">search_off</span>
+                <b>Tidak ada halaman yang cocok</b>
+                <p>Coba kata kunci lain, mis. nama fitur atau nama module
+                    (Result Entry, QMS, Kalibrasi, Inventory).</p>
+            </div>
+            <div class="lib-flist" th:unless="${#lists.isEmpty(pageResults)}">
+                <a class="lib-fitem" th:each="r : ${pageResults}" th:href="@{${r.url}}">
+                    <span class="ic"><span class="material-icons" th:text="${r.icon}">topic</span></span>
                     <span class="tx">
                         <b th:text="${r.title}">Judul</b>
-                        <small>Buku &middot; <span th:text="${r.author}">Penulis</span></small>
+                        <small th:text="${r.module}">Module</small>
                     </span>
-                    <span class="lib-badge" th:classappend="${r.borrowed} ? 'bad' : 'ok'"
-                          th:text="${r.borrowed} ? 'Dipinjam' : 'Tersedia'">-</span>
+                    <span class="material-icons" style="color:#cfd8d6">chevron_right</span>
                 </a>
-                <a class="lib-fitem" th:unless="${r.containsKey('borrowed')}" th:href="@{/blims/library/files}">
+            </div>
+        </div>
+
+        <div class="lib-card" th:unless="${#lists.isEmpty(fileResults)}">
+            <h3 style="display:flex;align-items:center;gap:8px">
+                <span class="material-icons" style="font-size:18px;color:#0e9384">description</span>
+                Panduan &amp; dokumen untuk &ldquo;<span th:text="${q}"></span>&rdquo;</h3>
+            <p class="sub" th:text="${#lists.size(fileResults)} + ' dokumen ditemukan.'">0</p>
+            <div class="lib-flist">
+                <a class="lib-fitem" th:each="f : ${fileResults}" th:href="@{${f.url}}">
                     <span class="ic"><span class="material-icons">description</span></span>
                     <span class="tx">
-                        <b th:text="${r.title}">Judul</b>
-                        <small>Soft File &middot; <span th:text="${r.categoryName}">Kategori</span></small>
+                        <b th:text="${f.title}">Judul</b>
+                        <small th:text="${f.type} + ' &middot; ' + ${f.sizeKb} + ' KB'">-</small>
                     </span>
+                    <span class="material-icons" style="color:#cfd8d6">download</span>
                 </a>
-            </th:block>
+            </div>
+        </div>
+    </th:block>
+
+    <!-- ================= ringkasan angka ================= -->
+    <div class="lib-sec">
+        <span class="material-icons">insights</span>
+        <h2>B-LIMS dalam angka</h2>
+        <span class="sub">Dihitung langsung dari database saat halaman dibuka</span>
+    </div>
+    <div class="lib-statgrid">
+        <div class="lib-stat" th:each="k : ${kpis}" th:style="'--c:' + ${k.color}">
+            <div class="top">
+                <span class="ic"><span class="material-icons" th:text="${k.icon}">info</span></span>
+                <span class="lbl" th:text="${k.label}">Label</span>
+            </div>
+            <span class="val" th:text="${k.value}">0</span>
+            <span class="hint" th:text="${k.hint}">-</span>
         </div>
     </div>
-
-    <div class="lib-kpis">
-        <div class="lib-kpi" style="--k:#0a3d62;--k-bg:#e7edf3">
-            <span class="ic"><span class="material-icons">menu_book</span></span>
-            <span class="tx"><b th:text="${totalBooks}">0</b><span>Judul Buku</span></span>
-        </div>
-        <div class="lib-kpi" style="--k:#0e9384;--k-bg:#e7f6f4">
-            <span class="ic"><span class="material-icons">inventory_2</span></span>
-            <span class="tx"><b><span th:text="${availCopies}">0</span>/<span th:text="${totalCopies}">0</span></b><span>Eksemplar Tersedia</span></span>
-        </div>
-        <div class="lib-kpi" style="--k:#2563eb;--k-bg:#e8f0fe">
-            <span class="ic"><span class="material-icons">description</span></span>
-            <span class="tx"><b th:text="${totalFiles}">0</b><span>Soft File</span></span>
-        </div>
-        <div class="lib-kpi" style="--k:#d97706;--k-bg:#fdf1e0">
-            <span class="ic"><span class="material-icons">assignment_turned_in</span></span>
-            <span class="tx"><b th:text="${activeLoanCount}">0</b><span>Sedang Dipinjam</span></span>
-        </div>
-        <div class="lib-kpi" style="--k:#c02626;--k-bg:#fdecec">
-            <span class="ic"><span class="material-icons">warning</span></span>
-            <span class="tx"><b th:text="${overdueCount}">0</b><span>Terlambat Dikembalikan</span></span>
-        </div>
+    <div style="margin-top:10px">
+        <a class="lib-btn" th:href="@{/blims/library/stats}">
+            <span class="material-icons">insights</span>Lihat data selengkapnya</a>
     </div>
 
-    <div class="lib-card" th:if="${!#lists.isEmpty(categories)}">
-        <h3 style="font-size:13.5px">Jelajahi Kategori</h3>
-        <div class="lib-catchips">
-            <a class="lib-chip" th:each="c : ${categories}" th:href="@{'/blims/library/books'(cat=${c.id})}">
-                <span class="material-icons">tag</span><span th:text="${c.name}">Kategori</span></a>
-        </div>
+    <!-- ================= peta module ================= -->
+    <div class="lib-sec">
+        <span class="material-icons">apps</span>
+        <h2>Module di B-LIMS</h2>
+        <span class="sub">Klik untuk membuka</span>
+    </div>
+    <div class="lib-modgrid">
+        <a class="lib-modcard" th:each="m : ${modules}" th:href="@{${m.url}}" th:style="'--c:' + ${m.color}">
+            <span class="top">
+                <span class="ic"><span class="material-icons" th:text="${m.icon}">apps</span></span>
+                <b th:text="${m.name}">Module</b>
+            </span>
+            <p th:text="${m.desc}">Keterangan</p>
+        </a>
     </div>
 
-    <div class="lib-card">
-        <h3 style="font-size:13.5px">Buku Terbaru Ditambahkan</h3>
-        <div class="lib-empty" th:if="${#lists.isEmpty(recentBooks)}">
-            <span class="material-icons">menu_book</span>
-            <b>Koleksi masih kosong</b>
-            <p>Admin bisa menambah buku pertama lewat halaman Katalog Buku.</p>
-        </div>
-        <div class="lib-bgrid" th:unless="${#lists.isEmpty(recentBooks)}">
-            <a class="lib-bcard" th:each="b : ${recentBooks}" th:href="@{'/blims/library/books/' + ${b.id}}">
-                <span class="lib-bcover">
-                    <img th:if="${b.cover}" th:src="${b.cover}" th:alt="${b.title}">
-                    <span th:unless="${b.cover}" class="material-icons">menu_book</span>
-                    <span class="lib-badge lib-stat" th:classappend="${b.borrowed} ? 'bad' : 'ok'"
-                          th:text="${b.borrowed} ? 'Dipinjam' : 'Tersedia'">-</span>
-                </span>
-                <span class="lib-btx">
-                    <b th:text="${b.title}">Judul</b>
-                    <span class="auth" th:if="${!#strings.isEmpty(b.author)}" th:text="${b.author}">Penulis</span>
-                </span>
-            </a>
-        </div>
+    <!-- ================= arahan ================= -->
+    <div class="lib-sec">
+        <span class="material-icons">help_outline</span>
+        <h2>Masih ada yang ingin ditanyakan?</h2>
+    </div>
+    <div class="lib-modgrid">
+        <a class="lib-modcard" th:href="@{/blims/library/faq}" style="--c:#2563eb">
+            <span class="top">
+                <span class="ic"><span class="material-icons">quiz</span></span>
+                <b>Pertanyaan yang sering diajukan</b>
+            </span>
+            <p>Alur pengujian, beda Validation dan Approval, sumber data karyawan, hak akses,
+                dan pertanyaan umum lainnya.</p>
+        </a>
+        <a class="lib-modcard" th:href="@{/blims/laboratory/contact-person}" style="--c:#0e9384">
+            <span class="top">
+                <span class="ic"><span class="material-icons">support_agent</span></span>
+                <b>Hubungi laboratorium</b>
+            </span>
+            <p>Daftar kontak resmi laboratorium ada di module Laboratory Data, halaman
+                Contact Person — selalu versi terbaru.</p>
+        </a>
+        <a class="lib-modcard" th:href="@{/blims/library/files}" style="--c:#d97706">
+            <span class="top">
+                <span class="ic"><span class="material-icons">description</span></span>
+                <b>Panduan &amp; dokumen</b>
+            </span>
+            <p th:text="${totalFiles} + ' dokumen tersedia untuk diunduh.'">0 dokumen</p>
+        </a>
     </div>
 </main>
+
 <script th:replace="~{blims/lib-layout :: scripts}"></script>
 <script th:inline="none">
     /* Saran pencarian langsung sambil mengetik -- dropdown di bawah kotak cari besar,
@@ -158,24 +165,32 @@
         var wrap = input ? input.closest('.lib-searchwrap') : null;
         if (!input || !box || !wrap) return;
 
-        var timer = null, current = [], activeIdx = -1, lastQ = '';
-
-        function icon(name) { return '<span class="material-icons">' + name + '</span>'; }
+        var timer = null, current = [], activeIdx = -1;
 
         function render(items) {
             current = items; activeIdx = -1;
-            if (!items.length) { box.hidden = true; box.innerHTML = ''; input.setAttribute('aria-expanded', 'false'); return; }
+            if (!items.length) {
+                box.hidden = true; box.innerHTML = '';
+                input.setAttribute('aria-expanded', 'false');
+                return;
+            }
             box.innerHTML = items.map(function (it, i) {
                 return '<a class="lib-sitem" href="' + it.url + '" data-idx="' + i + '" role="option">' +
-                    '<span class="ic">' + icon(it.icon || 'search') + '</span>' +
+                    '<span class="ic"><span class="material-icons"></span></span>' +
                     '<span class="tx"><b></b><small></small></span></a>';
             }).join('');
-            // isi teks lewat textContent (bukan innerHTML) supaya aman dari karakter aneh di judul
+            /* isi teks lewat textContent (bukan innerHTML) supaya aman dari karakter aneh */
             var rows = box.querySelectorAll('.lib-sitem');
             rows.forEach(function (row, i) {
+                row.querySelector('.material-icons').textContent = items[i].icon || 'search';
                 row.querySelector('b').textContent = items[i].title;
                 row.querySelector('small').textContent = items[i].subtitle;
             });
+            /* ikon di aplikasi ini digambar oleh blims-icons.js saat DOMContentLoaded;
+               baris saran dibuat SETELAH itu, jadi harus digambar ulang manual. */
+            if (window.blimsIcons && typeof window.blimsIcons.refresh === 'function') {
+                window.blimsIcons.refresh(box);
+            }
             box.hidden = false;
             input.setAttribute('aria-expanded', 'true');
         }
@@ -189,7 +204,6 @@
 
         input.addEventListener('input', function () {
             var q = input.value.trim();
-            lastQ = q;
             if (timer) clearTimeout(timer);
             if (!q) { render([]); return; }
             timer = setTimeout(function () { fetchSuggest(q); }, 180);

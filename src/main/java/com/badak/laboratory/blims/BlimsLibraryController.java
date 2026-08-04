@@ -6,9 +6,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.Principal;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -31,54 +28,60 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
- * Module Library (Perpustakaan) -- permintaan client 31 Jul 2026: tempat mengoleksi
- * buku fisik, mencari soft file digital, dan fitur umum perpustakaan lain (kategori,
- * peminjaman/pengembalian), dengan dashboard yang mempermudah pencarian.
+ * Module <b>Library</b> — pusat informasi B-LIMS untuk DEPARTEMEN LAIN
+ * (pengguna/"customer" laboratorium), bukan untuk tim lab sendiri.
  *
- * Berdiri sendiri seperti QMS/MPS/Environment/Maintenance/Inventory: bar atas + nav
- * sendiri (lib-layout.html). Kartunya di Module Selection sudah punya slot "Library"
- * (sebelumnya badge TBC) -- diaktifkan lewat BlimsLandingData.
+ * <h3>Perubahan besar 4 Agu 2026 — dari perpustakaan buku menjadi pusat informasi</h3>
+ * Versi pertama (31 Jul 2026) dibuat sebagai perpustakaan sungguhan: katalog buku
+ * fisik, peminjaman/pengembalian, kategori. Client menilai itu tidak relevan —
+ * <b>laboratorium ini tidak punya koleksi buku</b>. Yang dibutuhkan departemen lain
+ * adalah: memahami B-LIMS itu apa, mencari fitur/halaman, membaca FAQ, dan melihat
+ * angka-angka nyata sistem.
  *
- * Kelola koleksi (tambah/ubah/hapus buku, unggah soft file, kelola kategori) HANYA
- * admin -- pola sama seperti Media Center. Cari/lihat/pinjam/kembalikan buku milik
- * sendiri bisa oleh SEMUA pengguna yang login (perpustakaan bersama).
+ * Maka DIHAPUS: Katalog Buku, Pinjaman, Kategori (beserta rute, template, dan
+ * penanganan sampul buku). Nama module tetap "Library" atas permintaan client.
  *
- * TANPA tabel baru -- memakai blims_master_item:
- *   LIB_CATEGORY : name=nama kategori, description=keterangan, status=Active
- *   LIB_BOOK     : code=kode/ISBN (opsional), name=judul, description=sinopsis,
- *                  c1=penulis, c2=penerbit, c3=tahun terbit, c4=lokasi rak,
- *                  c5=nama file sampul tersimpan (opsional), num1=total eksemplar,
- *                  num2=eksemplar tersedia, parentId=kategori, status=Active|Archived
- *   LIB_FILE     : code=opsional, name=judul, description=deskripsi,
- *                  c1=nama file tersimpan, c2=nama file asli, c3=tipe/ekstensi,
- *                  c4=diunggah oleh, num1=ukuran (bytes), parentId=kategori, status=Active
- *   LIB_LOAN     : parentId=bookId, name=nama peminjam, c1=username peminjam,
- *                  c2=tanggal pinjam (ISO yyyy-MM-dd), c3=jatuh tempo (ISO),
- *                  c4=tanggal kembali (ISO, kosong bila masih dipinjam),
- *                  status=Active|Returned
+ * Saat dihapus, koleksi memang kosong — 0 buku, 0 kategori, 0 soft file — jadi tidak
+ * ada data client yang hilang. Yang tersisa hanya 2 baris LIB_LOAN bekas uji coba
+ * 31 Jul 2026 yang bukunya sudah tidak ada; baris itu SENGAJA dibiarkan di database
+ * (tidak dihapus borongan), hanya tidak lagi punya halaman.
  *
- * Semua koleksi mulai KOSONG -- data buku/file/kategori milik client, tidak ada satu
- * baris contoh pun dibuat sendiri di sini.
+ * <h3>Isi sekarang</h3>
+ * <ul>
+ *   <li>{@code /blims/library}        — Beranda: pencarian besar + ringkasan + peta module</li>
+ *   <li>{@code /blims/library/about}  — Tentang B-LIMS: apa, siapa, alur kerja 7 tahap</li>
+ *   <li>{@code /blims/library/faq}    — Pertanyaan yang sering diajukan</li>
+ *   <li>{@code /blims/library/stats}  — Data &amp; Statistik, angka LANGSUNG dari database</li>
+ *   <li>{@code /blims/library/files}  — Panduan &amp; Dokumen (unduhan), dikelola admin</li>
+ * </ul>
+ *
+ * <h3>Aturan isi: tidak ada satu angka pun yang dikarang</h3>
+ * Seluruh angka di halaman Statistik dihitung saat itu juga dari
+ * {@code blims_master_item} / tabel sample lewat {@link BlimsService}, dan jumlah
+ * karyawan dari Oracle HR lewat {@link BlimsHrService}. Kalau Oracle HR tidak
+ * tersambung, angkanya ditampilkan sebagai "—", BUKAN diganti angka tebakan.
+ * Isi FAQ &amp; Tentang hanya menjelaskan hal yang benar-benar ada di aplikasi
+ * (alur, module, sumber data, peran) — tidak ada nomor telepon, email, target
+ * waktu penyelesaian, atau tarif yang dikarang.
+ *
+ * Penyimpanan tetap TANPA tabel baru — hanya {@code LIB_FILE} yang masih dipakai:
+ *   name=judul, description=deskripsi, c1=nama berkas tersimpan, c2=nama asli,
+ *   c3=ekstensi, c4=diunggah oleh, num1=ukuran (bytes), status=Active
  */
 @Controller
 public class BlimsLibraryController {
 
     private static final String DIR = System.getProperty("user.home") + "/labcore/uploads/blims/library/";
-    private static final long MAX_COVER_BYTES = 8L * 1024 * 1024;
     private static final long MAX_FILE_BYTES = 60L * 1024 * 1024;
-    private static final int LOAN_DAYS = 14;
 
-    static final String M_CATEGORY = "LIB_CATEGORY";
-    static final String M_BOOK = "LIB_BOOK";
     static final String M_FILE = "LIB_FILE";
-    static final String M_LOAN = "LIB_LOAN";
-
-    private static final DateTimeFormatter ISO = DateTimeFormatter.ISO_LOCAL_DATE;
 
     private final BlimsService svc;
+    private final BlimsHrService hr;
 
-    public BlimsLibraryController(BlimsService svc) {
+    public BlimsLibraryController(BlimsService svc, BlimsHrService hr) {
         this.svc = svc;
+        this.hr = hr;
     }
 
     private boolean isAdmin(Authentication auth) {
@@ -95,43 +98,10 @@ public class BlimsLibraryController {
     private static String nz(String s) { return s == null ? "" : s.trim(); }
     private static String blank(String s) { return s == null ? "" : s; }
 
-    /* ==================================================================
-       data dasar
-       ================================================================== */
-
-    private List<BlimsMasterItem> categories() {
-        List<BlimsMasterItem> c = new ArrayList<>(this.svc.masters(M_CATEGORY));
-        c.sort(Comparator.comparing((BlimsMasterItem x) -> nz(x.getName()).toLowerCase(Locale.ROOT)));
-        return c;
-    }
-
-    private Map<Long, String> categoryNames() {
-        Map<Long, String> m = new LinkedHashMap<>();
-        for (BlimsMasterItem c : categories()) m.put(c.getId(), blank(c.getName()));
-        return m;
-    }
-
-    private List<BlimsMasterItem> allBooks() {
-        List<BlimsMasterItem> b = new ArrayList<>(this.svc.masters(M_BOOK));
-        b.sort(Comparator.comparing((BlimsMasterItem x) -> nz(x.getName()).toLowerCase(Locale.ROOT)));
-        return b;
-    }
-
     private List<BlimsMasterItem> allFiles() {
         List<BlimsMasterItem> f = new ArrayList<>(this.svc.masters(M_FILE));
         f.sort(Comparator.comparing((BlimsMasterItem x) -> nz(x.getName()).toLowerCase(Locale.ROOT)));
         return f;
-    }
-
-    private List<BlimsMasterItem> allLoans() {
-        return new ArrayList<>(this.svc.masters(M_LOAN));
-    }
-
-    private BlimsMasterItem activeLoanOf(Long bookId) {
-        for (BlimsMasterItem l : allLoans()) {
-            if (bookId.equals(l.getParentId()) && "Active".equalsIgnoreCase(nz(l.getStatus()))) return l;
-        }
-        return null;
     }
 
     private boolean matches(BlimsMasterItem it, String q) {
@@ -143,31 +113,7 @@ public class BlimsLibraryController {
                 || nz(it.getCode()).toLowerCase(Locale.ROOT).contains(needle);
     }
 
-    private Map<String, Object> bookMap(BlimsMasterItem b, Map<Long, String> catNames) {
-        Map<String, Object> m = new LinkedHashMap<>();
-        BlimsMasterItem loan = activeLoanOf(b.getId());
-        int total = b.getNum1() == null ? 0 : b.getNum1().intValue();
-        int avail = b.getNum2() == null ? 0 : b.getNum2().intValue();
-        m.put("id", b.getId());
-        m.put("code", blank(b.getCode()));
-        m.put("title", blank(b.getName()));
-        m.put("description", blank(b.getDescription()));
-        m.put("author", blank(b.getC1()));
-        m.put("publisher", blank(b.getC2()));
-        m.put("year", blank(b.getC3()));
-        m.put("shelf", blank(b.getC4()));
-        m.put("cover", nz(b.getC5()).isEmpty() ? null : "/blims/library/file-cover/" + b.getC5());
-        m.put("categoryId", b.getParentId());
-        m.put("categoryName", b.getParentId() != null ? catNames.getOrDefault(b.getParentId(), "-") : "-");
-        m.put("totalCopies", total);
-        m.put("availableCopies", avail);
-        m.put("borrowed", avail <= 0);
-        m.put("status", blank(b.getStatus()));
-        m.put("activeLoan", loan);
-        return m;
-    }
-
-    private Map<String, Object> fileMap(BlimsMasterItem f, Map<Long, String> catNames) {
+    private Map<String, Object> fileMap(BlimsMasterItem f) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", f.getId());
         m.put("title", blank(f.getName()));
@@ -175,103 +121,189 @@ public class BlimsLibraryController {
         m.put("type", blank(f.getC3()).toUpperCase(Locale.ROOT));
         m.put("uploadedBy", blank(f.getC4()));
         m.put("sizeKb", f.getNum1() == null ? 0 : Math.round(f.getNum1() / 1024.0));
-        m.put("categoryId", f.getParentId());
-        m.put("categoryName", f.getParentId() != null ? catNames.getOrDefault(f.getParentId(), "-") : "-");
         m.put("url", "/blims/library/file/" + f.getId());
         return m;
     }
 
     /* ==================================================================
-       Dashboard -- KPI + pencarian gabungan (buku & soft file sekaligus)
+       hitungan nyata dari database — dipakai Beranda & halaman Statistik
+       ================================================================== */
+
+    private int count(String module) {
+        try {
+            return this.svc.masters(module).size();
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    /** jumlah karyawan aktif di Oracle HR; null kalau HR tidak tersambung */
+    private Integer hrCount() {
+        try {
+            Map<String, Object> d = this.hr.diagnosa();
+            if (!Boolean.TRUE.equals(d.get("tersambung"))) return null;
+            Object n = d.get("jumlah");
+            return n instanceof Number ? ((Number) n).intValue() : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private List<BlimsSample> allSamples() {
+        try {
+            return this.svc.findSamples(null, null, null, null, null, null, null, null);
+        } catch (Exception e) {
+            return new ArrayList<>();
+        }
+    }
+
+    private static Map<String, Object> stat(String icon, String label, Object value,
+                                            String hint, String color) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("icon", icon);
+        m.put("label", label);
+        m.put("value", value == null ? "—" : value);
+        m.put("hint", hint);
+        m.put("color", color);
+        return m;
+    }
+
+    private static Map<String, Object> mod(String name, String desc, String url,
+                                           String icon, String color) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("name", name);
+        m.put("desc", desc);
+        m.put("url", url);
+        m.put("icon", icon);
+        m.put("color", color);
+        return m;
+    }
+
+    /** peta module B-LIMS — nama & tujuan, dipakai Beranda dan halaman Tentang */
+    private List<Map<String, Object>> modules() {
+        List<Map<String, Object>> l = new ArrayList<>();
+        l.add(mod("Laboratory Data", "Inti B-LIMS: pendaftaran contoh uji sampai penerbitan hasil, "
+                + "lengkap dengan tahapan validasi dan approval.",
+                "/blims/laboratory", "science", "#0e9384"));
+        l.add(mod("Quality Management System", "Dokumen mutu, audit internal & eksternal, temuan dan "
+                + "tindakan perbaikan (CAPA), kompetensi serta pelatihan personel.",
+                "/blims/qms", "verified", "#2563eb"));
+        l.add(mod("Manpower & Schedule", "Data personel laboratorium, pembagian crew/shift, "
+                + "dan jadwal kegiatan.",
+                "/blims/mps", "groups", "#7c3aed"));
+        l.add(mod("Maintenance & Calibration", "Register alat laboratorium, jadwal kalibrasi, "
+                + "preventive maintenance, dan pencatatan kerusakan alat.",
+                "/blims/mnt", "build", "#d97706"));
+        l.add(mod("Inventory", "Master bahan/reagen, stok per batch beserta tanggal kedaluwarsa, "
+                + "dan transaksi pemakaian.",
+                "/blims/inv", "inventory_2", "#0891b2"));
+        l.add(mod("Environment Control", "Folder dan dokumen pengendalian lingkungan.",
+                "/blims/env", "eco", "#16a34a"));
+        l.add(mod("Media Center", "Berita, pengumuman, laporan tahunan, dan galeri foto laboratorium.",
+                "/blims/media", "campaign", "#db2777"));
+        l.add(mod("Library", "Halaman yang sedang Anda buka: penjelasan B-LIMS, FAQ, data sistem, "
+                + "dan panduan yang bisa diunduh.",
+                "/blims/library", "auto_stories", "#0a3d62"));
+        return l;
+    }
+
+    /** tujuh tahap alur kerja contoh uji — sesuai urutan nyata di module Laboratory Data */
+    private List<Map<String, Object>> workflow() {
+        List<Map<String, Object>> l = new ArrayList<>();
+        String[][] w = {
+            {"1", "Register Sample", "Contoh uji didaftarkan: asal, jenis bahan, parameter yang diminta, "
+                    + "jumlah, dan target penyelesaian.", "/blims/laboratory/register"},
+            {"2", "Reception and Allocation", "Contoh uji diterima secara resmi oleh laboratorium dan "
+                    + "dialokasikan ke analis.", "/blims/laboratory/reception"},
+            {"3", "Preparation", "Preparasi contoh uji sebelum dianalisa — pembagian aliquot, "
+                    + "perlakuan awal, dan penandaan wadah.", "/blims/laboratory/preparation"},
+            {"4", "Result Entry", "Analis memasukkan hasil pengujian per parameter.",
+                    "/blims/laboratory/result-entry"},
+            {"5", "Validation", "Hasil diperiksa terhadap spesifikasi dan kewajaran data sebelum "
+                    + "diteruskan.", "/blims/laboratory/validation"},
+            {"6", "Approval", "Persetujuan akhir oleh pemegang kewenangan sebelum hasil dinyatakan sah.",
+                    "/blims/laboratory/approval"},
+            {"7", "Reporting and Invoicing", "Penerbitan laporan hasil uji dan rekap penagihannya.",
+                    "/blims/laboratory/reporting"},
+        };
+        for (String[] r : w) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("no", r[0]);
+            m.put("title", r[1]);
+            m.put("desc", r[2]);
+            m.put("url", r[3]);
+            l.add(m);
+        }
+        return l;
+    }
+
+    /* ==================================================================
+       Beranda
        ================================================================== */
     @GetMapping({"/blims/library", "/blims/library/"})
-    public String dashboard(@RequestParam(required = false) String q, Model model, Authentication auth, Principal p) {
+    public String dashboard(@RequestParam(required = false) String q,
+                            Model model, Authentication auth, Principal p) {
         shell(model, auth, p, "dashboard");
-        Map<Long, String> catNames = categoryNames();
-        List<BlimsMasterItem> books = allBooks();
-        List<BlimsMasterItem> files = allFiles();
-        List<BlimsMasterItem> loans = allLoans();
-
-        int totalBooks = books.size();
-        int totalCopies = 0, availCopies = 0;
-        for (BlimsMasterItem b : books) {
-            totalCopies += b.getNum1() == null ? 0 : b.getNum1().intValue();
-            availCopies += b.getNum2() == null ? 0 : b.getNum2().intValue();
-        }
-        int activeLoanCount = 0, overdueCount = 0;
-        LocalDate today = LocalDate.now();
-        for (BlimsMasterItem l : loans) {
-            if (!"Active".equalsIgnoreCase(nz(l.getStatus()))) continue;
-            activeLoanCount++;
-            LocalDate due = parseDate(l.getC3());
-            if (due != null && due.isBefore(today)) overdueCount++;
-        }
-
-        model.addAttribute("totalBooks", totalBooks);
-        model.addAttribute("totalCopies", totalCopies);
-        model.addAttribute("availCopies", availCopies);
-        model.addAttribute("totalFiles", files.size());
-        model.addAttribute("activeLoanCount", activeLoanCount);
-        model.addAttribute("overdueCount", overdueCount);
-        model.addAttribute("categories", categories());
-
-        List<BlimsMasterItem> recentBooks = new ArrayList<>(books);
-        java.util.Collections.reverse(recentBooks);
-        List<Map<String, Object>> recent = new ArrayList<>();
-        for (BlimsMasterItem b : recentBooks.subList(0, Math.min(6, recentBooks.size()))) {
-            recent.add(bookMap(b, catNames));
-        }
-        model.addAttribute("recentBooks", recent);
 
         model.addAttribute("q", nz(q));
-        List<Map<String, Object>> results = new ArrayList<>();
         List<Map<String, Object>> pageResults = new ArrayList<>();
+        List<Map<String, Object>> fileResults = new ArrayList<>();
         if (q != null && !q.isBlank()) {
-            for (BlimsMasterItem b : books) if (matches(b, q)) results.add(bookMap(b, catNames));
-            for (BlimsMasterItem f : files) if (matches(f, q)) results.add(fileMap(f, catNames));
             pageResults = BlimsSiteIndex.search(q, isAdmin(auth));
+            for (BlimsMasterItem f : allFiles()) if (matches(f, q)) fileResults.add(fileMap(f));
         }
-        model.addAttribute("results", results);
         model.addAttribute("pageResults", pageResults);
+        model.addAttribute("fileResults", fileResults);
+
+        /* ringkasan singkat di beranda — angka nyata, bukan hiasan */
+        List<BlimsSample> samples = allSamples();
+        List<Map<String, Object>> kpis = new ArrayList<>();
+        kpis.add(stat("science", "Contoh uji terdaftar", samples.size(),
+                "Total sample di Laboratory Data", "#0e9384"));
+        kpis.add(stat("checklist", "Parameter uji tersedia", count("TEST"),
+                "Jenis pengujian yang bisa diminta", "#2563eb"));
+        kpis.add(stat("category", "Jenis bahan (substance)", count("SUBSTANCE"),
+                "Bahan yang biasa diuji", "#7c3aed"));
+        Integer hrN = hrCount();
+        kpis.add(stat("groups", "Personel laboratorium", count("MPS_PERSON"),
+                hrN == null ? "Section LAB & ENVIRONMENT CONTROL"
+                            : "Dari " + hrN + " karyawan aktif di Oracle HR", "#d97706"));
+        model.addAttribute("kpis", kpis);
+
+        model.addAttribute("modules", modules());
+        model.addAttribute("totalFiles", allFiles().size());
         return "blims/library-dashboard";
     }
 
-    /** Saran pencarian langsung sambil mengetik (dropdown di kotak cari dashboard) --
-        gabungan halaman/fitur BLIMS + buku + soft file, dibatasi supaya ringkas. */
+    /** Saran pencarian langsung sambil mengetik (dropdown di kotak cari Beranda) —
+        halaman/fitur B-LIMS + panduan yang bisa diunduh. */
     @GetMapping(value = {"/blims/library/api/suggest"}, produces = "application/json")
     @ResponseBody
-    public List<Map<String, Object>> suggest(@RequestParam(name = "q", required = false) String q, Authentication auth) {
+    public List<Map<String, Object>> suggest(@RequestParam(name = "q", required = false) String q,
+                                             Authentication auth) {
         List<Map<String, Object>> out = new ArrayList<>();
         if (q == null || q.isBlank()) return out;
 
         int n = 0;
         for (Map<String, Object> pr : BlimsSiteIndex.search(q, isAdmin(auth))) {
-            if (n >= 5) break;
+            if (n >= 6) break;
             out.add(suggestion("page", (String) pr.get("title"), (String) pr.get("module"),
                     (String) pr.get("url"), (String) pr.get("icon")));
             n++;
         }
         n = 0;
-        for (BlimsMasterItem b : allBooks()) {
-            if (n >= 3) break;
-            if ("Archived".equalsIgnoreCase(nz(b.getStatus())) || !matches(b, q)) continue;
-            out.add(suggestion("book", blank(b.getName()),
-                    nz(b.getC1()).isEmpty() ? "Buku" : "Buku · " + b.getC1(),
-                    "/blims/library/books/" + b.getId(), "menu_book"));
-            n++;
-        }
-        n = 0;
         for (BlimsMasterItem f : allFiles()) {
-            if (n >= 2) break;
+            if (n >= 3) break;
             if (!matches(f, q)) continue;
-            out.add(suggestion("file", blank(f.getName()), "Soft File",
+            out.add(suggestion("file", blank(f.getName()), "Panduan & Dokumen",
                     "/blims/library/files", "description"));
             n++;
         }
         return out;
     }
 
-    private static Map<String, Object> suggestion(String type, String title, String subtitle, String url, String icon) {
+    private static Map<String, Object> suggestion(String type, String title, String subtitle,
+                                                  String url, String icon) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("type", type);
         m.put("title", title);
@@ -282,248 +314,245 @@ public class BlimsLibraryController {
     }
 
     /* ==================================================================
-       Katalog buku
+       Tentang B-LIMS
        ================================================================== */
-    @GetMapping({"/blims/library/books"})
-    public String books(@RequestParam(required = false) String q,
-                         @RequestParam(required = false) Long cat,
-                         @RequestParam(required = false) String avail,
-                         Model model, Authentication auth, Principal p) {
-        shell(model, auth, p, "books");
-        Map<Long, String> catNames = categoryNames();
-        List<Map<String, Object>> out = new ArrayList<>();
-        for (BlimsMasterItem b : allBooks()) {
-            if ("Archived".equalsIgnoreCase(nz(b.getStatus()))) continue;
-            if (!matches(b, q)) continue;
-            if (cat != null && !cat.equals(b.getParentId())) continue;
-            Map<String, Object> mp = bookMap(b, catNames);
-            if ("1".equals(avail) && (Boolean) mp.get("borrowed")) continue;
-            out.add(mp);
-        }
-        model.addAttribute("books", out);
-        model.addAttribute("categories", categories());
-        model.addAttribute("q", nz(q));
-        model.addAttribute("cat", cat);
-        model.addAttribute("avail", nz(avail));
-        return "blims/library-books";
-    }
-
-    @GetMapping({"/blims/library/books/{id}"})
-    public String bookDetail(@PathVariable Long id, Model model, Authentication auth, Principal p) {
-        shell(model, auth, p, "books");
-        BlimsMasterItem b = this.svc.master(id);
-        if (b == null || !M_BOOK.equals(b.getModule())) return "redirect:/blims/library/books";
-        Map<Long, String> catNames = categoryNames();
-        model.addAttribute("book", bookMap(b, catNames));
-        model.addAttribute("categories", categories());
-
-        List<BlimsMasterItem> history = new ArrayList<>();
-        for (BlimsMasterItem l : allLoans()) if (id.equals(l.getParentId())) history.add(l);
-        history.sort((a, c) -> nz(c.getC2()).compareTo(nz(a.getC2())));
-        model.addAttribute("history", history);
-
-        String me = p != null ? p.getName() : null;
-        boolean myActiveLoan = history.stream().anyMatch(l ->
-                "Active".equalsIgnoreCase(nz(l.getStatus())) && nz(l.getC1()).equals(me));
-        model.addAttribute("myActiveLoan", myActiveLoan);
-        return "blims/library-book-detail";
-    }
-
-    @PostMapping({"/blims/library/books/save"})
-    public String bookSave(@RequestParam(required = false) Long id,
-                            @RequestParam String title,
-                            @RequestParam(required = false) String code,
-                            @RequestParam(required = false) String author,
-                            @RequestParam(required = false) String publisher,
-                            @RequestParam(required = false) String year,
-                            @RequestParam(required = false) String shelf,
-                            @RequestParam(required = false) String description,
-                            @RequestParam(required = false) Long categoryId,
-                            @RequestParam(required = false) Integer totalCopies,
-                            @RequestParam(required = false) MultipartFile cover,
-                            Authentication auth, RedirectAttributes ra) {
-        if (!isAdmin(auth)) return "redirect:/blims/library/books";
-        if (title == null || title.trim().isEmpty()) {
-            ra.addFlashAttribute("err", "Judul buku wajib diisi.");
-            return "redirect:/blims/library/books";
-        }
-        boolean isNew = id == null;
-        BlimsMasterItem b = isNew ? null : this.svc.master(id);
-        int newTotal = totalCopies == null || totalCopies < 1 ? 1 : totalCopies;
-        if (b == null || !M_BOOK.equals(b.getModule())) {
-            b = BlimsMasterItem.builder().module(M_BOOK).status("Active")
-                    .num1((double) newTotal).num2((double) newTotal).build();
-        } else {
-            int oldTotal = b.getNum1() == null ? 0 : b.getNum1().intValue();
-            int oldAvail = b.getNum2() == null ? 0 : b.getNum2().intValue();
-            int diff = newTotal - oldTotal;
-            b.setNum1((double) newTotal);
-            b.setNum2((double) Math.max(0, oldAvail + diff));
-        }
-        b.setName(title.trim());
-        b.setCode(nz(code));
-        b.setC1(nz(author));
-        b.setC2(nz(publisher));
-        b.setC3(nz(year));
-        b.setC4(nz(shelf));
-        b.setDescription(nz(description));
-        b.setParentId(categoryId);
-        if (cover != null && !cover.isEmpty()) {
-            String err = validateImage(cover, MAX_COVER_BYTES);
-            if (err != null) { ra.addFlashAttribute("err", err); return "redirect:/blims/library/books"; }
-            try {
-                String old = b.getC5();
-                b.setC5(store(cover, "covers"));
-                if (old != null && !old.isEmpty()) {
-                    try { Files.deleteIfExists(Paths.get(DIR + "covers/" + old)); } catch (IOException ignored) { }
-                }
-            } catch (IOException e) {
-                ra.addFlashAttribute("err", "Gagal menyimpan sampul: " + e.getMessage());
-                return "redirect:/blims/library/books";
-            }
-        }
-        this.svc.save(b);
-        ra.addFlashAttribute("msg", "Buku '" + title.trim() + "' " + (isNew ? "ditambahkan." : "diperbarui."));
-        return "redirect:/blims/library/books";
-    }
-
-    @PostMapping({"/blims/library/books/{id}/delete"})
-    public String bookDelete(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        if (!isAdmin(auth)) return "redirect:/blims/library/books";
-        BlimsMasterItem b = this.svc.master(id);
-        if (b == null || !M_BOOK.equals(b.getModule())) return "redirect:/blims/library/books";
-        if (activeLoanOf(id) != null) {
-            ra.addFlashAttribute("err", "Buku sedang dipinjam, tidak bisa dihapus.");
-            return "redirect:/blims/library/books";
-        }
-        if (b.getC5() != null && !b.getC5().isEmpty()) {
-            try { Files.deleteIfExists(Paths.get(DIR + "covers/" + b.getC5())); } catch (IOException ignored) { }
-        }
-        String title = b.getName();
-        this.svc.deleteMaster(id);
-        ra.addFlashAttribute("msg", "Buku '" + title + "' dihapus.");
-        return "redirect:/blims/library/books";
-    }
-
-    /* ---------------- pinjam / kembalikan (self-service semua pengguna) ---------------- */
-    @PostMapping({"/blims/library/books/{id}/borrow"})
-    public String borrow(@PathVariable Long id, Authentication auth, Principal p, RedirectAttributes ra) {
-        if (auth == null || p == null) return "redirect:/blims/library/books";
-        BlimsMasterItem b = this.svc.master(id);
-        if (b == null || !M_BOOK.equals(b.getModule())) return "redirect:/blims/library/books";
-        int avail = b.getNum2() == null ? 0 : b.getNum2().intValue();
-        if (avail <= 0) {
-            ra.addFlashAttribute("err", "Semua eksemplar buku ini sedang dipinjam.");
-            return "redirect:/blims/library/books/" + id;
-        }
-        String me = p.getName();
-        for (BlimsMasterItem l : allLoans()) {
-            if (id.equals(l.getParentId()) && "Active".equalsIgnoreCase(nz(l.getStatus())) && me.equals(nz(l.getC1()))) {
-                ra.addFlashAttribute("err", "Anda sudah meminjam buku ini.");
-                return "redirect:/blims/library/books/" + id;
-            }
-        }
-        LocalDate today = LocalDate.now();
-        this.svc.save(BlimsMasterItem.builder()
-                .module(M_LOAN).parentId(id).name(me)
-                .c1(me).c2(today.format(ISO)).c3(today.plusDays(LOAN_DAYS).format(ISO))
-                .status("Active").build());
-        b.setNum2((double) (avail - 1));
-        this.svc.save(b);
-        ra.addFlashAttribute("msg", "Buku '" + b.getName() + "' berhasil dipinjam. Jatuh tempo "
-                + today.plusDays(LOAN_DAYS).format(ISO) + ".");
-        return "redirect:/blims/library/books/" + id;
-    }
-
-    @PostMapping({"/blims/library/loans/{loanId}/return"})
-    public String returnLoan(@PathVariable Long loanId, Authentication auth, Principal p, RedirectAttributes ra) {
-        if (auth == null || p == null) return "redirect:/blims/library/loans";
-        BlimsMasterItem l = this.svc.master(loanId);
-        if (l == null || !M_LOAN.equals(l.getModule())) return "redirect:/blims/library/loans";
-        boolean owner = nz(l.getC1()).equals(p.getName());
-        if (!owner && !isAdmin(auth)) return "redirect:/blims/library/loans";
-        if (!"Active".equalsIgnoreCase(nz(l.getStatus()))) return "redirect:/blims/library/loans";
-        l.setStatus("Returned");
-        l.setC4(LocalDate.now().format(ISO));
-        this.svc.save(l);
-        BlimsMasterItem b = this.svc.master(l.getParentId());
-        if (b != null && M_BOOK.equals(b.getModule())) {
-            int avail = b.getNum2() == null ? 0 : b.getNum2().intValue();
-            int total = b.getNum1() == null ? 0 : b.getNum1().intValue();
-            b.setNum2((double) Math.min(total, avail + 1));
-            this.svc.save(b);
-        }
-        ra.addFlashAttribute("msg", "Buku dikembalikan. Terima kasih.");
-        return "redirect:/blims/library/loans";
+    @GetMapping({"/blims/library/about"})
+    public String about(Model model, Authentication auth, Principal p) {
+        shell(model, auth, p, "about");
+        model.addAttribute("modules", modules());
+        model.addAttribute("workflow", workflow());
+        model.addAttribute("hrCount", hrCount());
+        model.addAttribute("labPeople", count("MPS_PERSON"));
+        model.addAttribute("sectionName", BlimsHrService.SECTION_LAB_NAMA);
+        return "blims/library-about";
     }
 
     /* ==================================================================
-       Pinjaman -- "Pinjaman Saya" (semua pengguna) + "Semua Pinjaman Aktif" (admin)
+       FAQ
        ================================================================== */
-    @GetMapping({"/blims/library/loans"})
-    public String loans(Model model, Authentication auth, Principal p) {
-        shell(model, auth, p, "loans");
-        Map<Long, String> bookTitles = new LinkedHashMap<>();
-        for (BlimsMasterItem b : allBooks()) bookTitles.put(b.getId(), blank(b.getName()));
+    @GetMapping({"/blims/library/faq"})
+    public String faq(Model model, Authentication auth, Principal p) {
+        shell(model, auth, p, "faq");
 
-        String me = p != null ? p.getName() : null;
-        LocalDate today = LocalDate.now();
-        List<Map<String, Object>> mine = new ArrayList<>();
-        List<Map<String, Object>> allActive = new ArrayList<>();
-        List<BlimsMasterItem> loanList = new ArrayList<>(allLoans());
-        loanList.sort((a, c) -> nz(c.getC2()).compareTo(nz(a.getC2())));
-        for (BlimsMasterItem l : loanList) {
-            Map<String, Object> mp = new LinkedHashMap<>();
-            mp.put("id", l.getId());
-            mp.put("bookId", l.getParentId());
-            mp.put("bookTitle", bookTitles.getOrDefault(l.getParentId(), "(buku dihapus)"));
-            mp.put("borrower", blank(l.getC1()));
-            mp.put("borrowDate", blank(l.getC2()));
-            mp.put("dueDate", blank(l.getC3()));
-            mp.put("returnDate", blank(l.getC4()));
-            mp.put("status", blank(l.getStatus()));
-            LocalDate due = parseDate(l.getC3());
-            boolean overdue = "Active".equalsIgnoreCase(nz(l.getStatus())) && due != null && due.isBefore(today);
-            mp.put("overdue", overdue);
-            if (me != null && me.equals(nz(l.getC1()))) mine.add(mp);
-            if ("Active".equalsIgnoreCase(nz(l.getStatus()))) allActive.add(mp);
+        Integer hrN = hrCount();
+        String hrTxt = hrN == null ? "seluruh karyawan aktif" : hrN + " karyawan aktif";
+
+        List<Map<String, Object>> groups = new ArrayList<>();
+
+        groups.add(faqGroup("Dasar", "help_outline", new String[][]{
+            {"Apa itu B-LIMS?",
+             "B-LIMS (Badak Laboratory Information Management System) adalah aplikasi yang dipakai "
+             + "Laboratorium PT Badak NGL untuk mencatat dan mengelola seluruh pekerjaan laboratorium "
+             + "secara elektronik — mulai dari contoh uji didaftarkan, dianalisa, divalidasi, disetujui, "
+             + "sampai laporan hasil ujinya terbit. Selain data pengujian, B-LIMS juga menampung sistem "
+             + "mutu, data alat, bahan, dan personel laboratorium."},
+            {"Siapa yang memakai B-LIMS?",
+             "Tim Laboratorium sebagai pelaksana, dan departemen lain sebagai pengguna layanan "
+             + "laboratorium. Halaman Library ini memang disiapkan untuk departemen pengguna: "
+             + "berisi penjelasan, FAQ, data sistem, dan panduan yang bisa diunduh."},
+            {"Module apa saja yang ada di B-LIMS?",
+             "Ada delapan: Laboratory Data, Quality Management System (QMS), Manpower & Schedule, "
+             + "Maintenance & Calibration, Inventory, Environment Control, Media Center, dan Library. "
+             + "Rincian tiap module ada di halaman Tentang B-LIMS."},
+            {"Bagaimana cara berpindah antar module?",
+             "Lewat tombol \"Pilih Module\" di kanan atas setiap halaman. Halaman itu menampilkan "
+             + "seluruh module yang bisa Anda akses."},
+        }));
+
+        groups.add(faqGroup("Alur pengujian", "science", new String[][]{
+            {"Bagaimana alur contoh uji dari masuk sampai keluar hasilnya?",
+             "Tujuh tahap berurutan: Register Sample, Reception and Allocation, Preparation, "
+             + "Result Entry, Validation, Approval, lalu Reporting and Invoicing. Setiap tahap "
+             + "tercatat di sistem, jadi posisi sebuah contoh uji selalu bisa dilihat. Penjelasan "
+             + "tiap tahap ada di halaman Tentang B-LIMS."},
+            {"Apa bedanya Validation dan Approval?",
+             "Validation adalah pemeriksaan teknis: hasil uji diperiksa terhadap spesifikasi dan "
+             + "kewajaran datanya. Approval adalah persetujuan akhir oleh pemegang kewenangan yang "
+             + "menyatakan hasil tersebut sah untuk diterbitkan. Keduanya tahap terpisah dan tercatat "
+             + "sendiri-sendiri."},
+            {"Di mana saya melihat hasil uji dan laporannya?",
+             "Di module Laboratory Data pada tahap Reporting and Invoicing. Perkembangan contoh uji "
+             + "yang sedang berjalan bisa dilihat di Dashboard, dan pergerakan angka antar waktu di "
+             + "Trending Data."},
+            {"Apakah hasil yang belum di-approve bisa dilihat?",
+             "Hasil yang belum melewati Validation dan Approval masih berstatus belum sah dan memang "
+             + "sengaja dibedakan di sistem. Yang dipakai sebagai acuan resmi adalah hasil yang sudah "
+             + "melewati kedua tahap tersebut."},
+        }));
+
+        groups.add(faqGroup("Akses & data", "shield", new String[][]{
+            {"Bagaimana cara login ke B-LIMS?",
+             "Login memakai akun jaringan perusahaan melalui LDAP. B-LIMS tidak membuat kata sandi "
+             + "sendiri untuk akun LDAP — yang dipakai adalah kredensial yang sama dengan sistem "
+             + "perusahaan lainnya."},
+            {"Dari mana B-LIMS mengambil data karyawan?",
+             "Dari Oracle HR (PeopleSoft) dan sifatnya HANYA BACA — B-LIMS tidak pernah menulis "
+             + "apa pun ke Oracle HR. Saat ini terbaca " + hrTxt + ". Data itu dipakai untuk "
+             + "menentukan hak akses, rantai approval, dan siapa yang bisa menggantikan siapa "
+             + "(dari kolom atasan/POS_REPORT_TO)."},
+            {"Kenapa jumlah personel di Manpower jauh lebih sedikit daripada jumlah karyawan?",
+             "Karena Manpower hanya menampilkan personel section LAB & ENVIRONMENT CONTROL "
+             + "(department TECHNICAL), bukan seluruh perusahaan. Jadi keduanya bersumber dari "
+             + "Oracle HR yang sama — yang satu adalah bagian dari yang lain."},
+            {"Apakah semua orang bisa melihat semua module?",
+             "Tidak. Ada pembedaan peran: administrator, manajer, dan reviewer punya kewenangan "
+             + "berbeda, dan sebagian menu hanya muncul untuk administrator. Menu yang Anda lihat "
+             + "menyesuaikan peran akun Anda."},
+        }));
+
+        groups.add(faqGroup("Mutu, alat & bahan", "verified", new String[][]{
+            {"Apa yang dikelola di module QMS?",
+             "Dokumen mutu beserta riwayat revisinya, audit internal dan eksternal, temuan audit, "
+             + "tindakan perbaikan dan pencegahan (CAPA), kaji ulang, uji profisiensi dan uji banding, "
+             + "kompetensi serta pelatihan personel, umpan balik pelanggan, dan evaluasi pemasok."},
+            {"Di mana data alat laboratorium dan kalibrasinya?",
+             "Di module Maintenance & Calibration: register alat, jadwal kalibrasi, preventive "
+             + "maintenance, dan pencatatan kerusakan alat."},
+            {"Di mana data bahan kimia dan reagen?",
+             "Di module Inventory: master bahan, stok per batch beserta tanggal kedaluwarsanya, "
+             + "dan transaksi pemakaian."},
+            {"Bagaimana jadwal kerja dan shift personel laboratorium?",
+             "Di module Manpower & Schedule — berisi data personel, pembagian crew/shift, dan "
+             + "jadwal kegiatan."},
+        }));
+
+        groups.add(faqGroup("Bantuan", "support_agent", new String[][]{
+            {"Saya tidak menemukan halaman yang saya cari.",
+             "Gunakan kotak pencarian di Beranda Library. Kotak itu mencari ke seluruh halaman dan "
+             + "fitur B-LIMS di semua module, dan memberi saran langsung sambil Anda mengetik."},
+            {"Saya perlu menghubungi laboratorium.",
+             "Daftar kontak resmi laboratorium ada di module Laboratory Data pada halaman "
+             + "Contact Person. Sengaja tidak disalin ke sini supaya tidak ada dua daftar kontak "
+             + "yang bisa berbeda isinya."},
+            {"Ada data yang menurut saya keliru, harus lapor ke mana?",
+             "Sampaikan ke tim Laboratorium melalui kontak pada halaman Contact Person. Untuk hal "
+             + "yang menyangkut data karyawan, perbaikannya dilakukan di Oracle HR — B-LIMS hanya "
+             + "membacanya, jadi perubahan di HR akan otomatis terbawa."},
+        }));
+
+        model.addAttribute("faqGroups", groups);
+        return "blims/library-faq";
+    }
+
+    private static Map<String, Object> faqGroup(String title, String icon, String[][] qa) {
+        List<Map<String, String>> items = new ArrayList<>();
+        for (String[] r : qa) {
+            Map<String, String> m = new LinkedHashMap<>();
+            m.put("q", r[0]);
+            m.put("a", r[1]);
+            items.add(m);
         }
-        model.addAttribute("myLoans", mine);
-        model.addAttribute("activeLoans", allActive);
-        return "blims/library-loans";
+        Map<String, Object> g = new LinkedHashMap<>();
+        g.put("title", title);
+        g.put("icon", icon);
+        g.put("items", items);
+        return g;
     }
 
     /* ==================================================================
-       Soft file (dokumen digital)
+       Data & Statistik — semua angka dihitung saat halaman dibuka
+       ================================================================== */
+    @GetMapping({"/blims/library/stats"})
+    public String stats(Model model, Authentication auth, Principal p) {
+        shell(model, auth, p, "stats");
+
+        List<BlimsSample> samples = allSamples();
+        int totalSample = samples.size();
+
+        /* sebaran status contoh uji — apa adanya dari kolom status */
+        Map<String, Integer> byStatus = new LinkedHashMap<>();
+        for (BlimsSample s : samples) {
+            String st = nz(s.getStatus());
+            if (st.isEmpty()) st = "(tanpa status)";
+            byStatus.merge(st, 1, Integer::sum);
+        }
+        List<Map<String, Object>> statusRows = new ArrayList<>();
+        byStatus.entrySet().stream()
+                .sorted((a, b) -> b.getValue() - a.getValue())
+                .forEach(e -> {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("label", e.getKey());
+                    m.put("count", e.getValue());
+                    m.put("pct", totalSample == 0 ? 0 : Math.round(e.getValue() * 1000.0 / totalSample) / 10.0);
+                    statusRows.add(m);
+                });
+        model.addAttribute("statusRows", statusRows);
+        model.addAttribute("totalSample", totalSample);
+
+        int totalTest = 0;
+        try { totalTest = this.svc.allTests().size(); } catch (Exception ignored) { }
+
+        List<Map<String, Object>> groups = new ArrayList<>();
+
+        List<Map<String, Object>> g1 = new ArrayList<>();
+        g1.add(stat("science", "Contoh uji terdaftar", totalSample, "Seluruh sample di Laboratory Data", "#0e9384"));
+        g1.add(stat("table_chart", "Baris hasil pengujian", totalTest, "Parameter yang diuji pada seluruh contoh", "#2563eb"));
+        g1.add(stat("checklist", "Parameter uji tersedia", count("TEST"), "Jenis pengujian yang bisa diminta", "#7c3aed"));
+        g1.add(stat("category", "Jenis bahan (substance)", count("SUBSTANCE"), "Bahan yang biasa diuji", "#0891b2"));
+        groups.add(group("Pengujian", "science", g1));
+
+        List<Map<String, Object>> g2 = new ArrayList<>();
+        g2.add(stat("description", "Dokumen mutu", count("QMS_DOC"), "Dokumen terkendali di QMS", "#2563eb"));
+        g2.add(stat("fact_check", "Audit tercatat", count("QMS_AUDIT") + count("QMS_EXTAUDIT"), "Audit internal + eksternal", "#0e9384"));
+        g2.add(stat("build_circle", "Tindakan perbaikan (CAPA)", count("QMS_CAPA"), "Temuan yang ditindaklanjuti", "#d97706"));
+        g2.add(stat("school", "Catatan pelatihan", count("QMS_TRAINING"), "Riwayat pelatihan personel", "#7c3aed"));
+        groups.add(group("Sistem Mutu", "verified", g2));
+
+        List<Map<String, Object>> g3 = new ArrayList<>();
+        g3.add(stat("precision_manufacturing", "Alat terdaftar", count("MNT_ASSET"), "Register alat laboratorium", "#d97706"));
+        g3.add(stat("straighten", "Catatan kalibrasi", count("MNT_CAL"), "Riwayat kalibrasi alat", "#0891b2"));
+        g3.add(stat("event_repeat", "Preventive maintenance", count("MNT_PM"), "Jadwal perawatan alat", "#16a34a"));
+        g3.add(stat("inventory_2", "Master bahan", count("INV_ITEM"), "Bahan & reagen di Inventory", "#2563eb"));
+        groups.add(group("Alat & Bahan", "build", g3));
+
+        Integer hrN = hrCount();
+        List<Map<String, Object>> g4 = new ArrayList<>();
+        g4.add(stat("groups", "Personel laboratorium", count("MPS_PERSON"),
+                "Section " + BlimsHrService.SECTION_LAB_NAMA, "#7c3aed"));
+        g4.add(stat("badge", "Karyawan aktif di Oracle HR", hrN,
+                hrN == null ? "Oracle HR sedang tidak tersambung" : "Sumber data identitas & approval", "#0a3d62"));
+        g4.add(stat("calendar_month", "Jadwal kegiatan", count("MPS_SCHED"), "Entri jadwal di Manpower & Schedule", "#0e9384"));
+        g4.add(stat("folder_open", "Dokumen lingkungan", count("ENV_DOC"), "Environment Control", "#16a34a"));
+        groups.add(group("Personel & Lainnya", "groups", g4));
+
+        model.addAttribute("statGroups", groups);
+        model.addAttribute("hrConnected", hrN != null);
+        return "blims/library-stats";
+    }
+
+    private static Map<String, Object> group(String title, String icon, List<Map<String, Object>> items) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("title", title);
+        m.put("icon", icon);
+        m.put("items", items);
+        return m;
+    }
+
+    /* ==================================================================
+       Panduan & Dokumen (dulu "Soft File")
        ================================================================== */
     @GetMapping({"/blims/library/files"})
     public String files(@RequestParam(required = false) String q,
-                         @RequestParam(required = false) Long cat,
-                         Model model, Authentication auth, Principal p) {
+                        Model model, Authentication auth, Principal p) {
         shell(model, auth, p, "files");
-        Map<Long, String> catNames = categoryNames();
         List<Map<String, Object>> out = new ArrayList<>();
         for (BlimsMasterItem f : allFiles()) {
             if (!matches(f, q)) continue;
-            if (cat != null && !cat.equals(f.getParentId())) continue;
-            out.add(fileMap(f, catNames));
+            out.add(fileMap(f));
         }
         model.addAttribute("files", out);
-        model.addAttribute("categories", categories());
         model.addAttribute("q", nz(q));
-        model.addAttribute("cat", cat);
         return "blims/library-files";
     }
 
     @PostMapping({"/blims/library/files/save"})
     public String fileSave(@RequestParam String title,
-                            @RequestParam(required = false) String description,
-                            @RequestParam(required = false) Long categoryId,
-                            @RequestParam("file") MultipartFile file,
-                            Authentication auth, Principal p, RedirectAttributes ra) {
+                           @RequestParam(required = false) String description,
+                           @RequestParam("file") MultipartFile file,
+                           Authentication auth, Principal p, RedirectAttributes ra) {
         if (!isAdmin(auth)) return "redirect:/blims/library/files";
         if (title == null || title.trim().isEmpty()) {
-            ra.addFlashAttribute("err", "Judul soft file wajib diisi.");
+            ra.addFlashAttribute("err", "Judul dokumen wajib diisi.");
             return "redirect:/blims/library/files";
         }
         if (file == null || file.isEmpty()) {
@@ -543,12 +572,12 @@ public class BlimsLibraryController {
                     .c1(stored).c2(orig).c3(ext.toLowerCase(Locale.ROOT))
                     .c4(p != null ? p.getName() : "system")
                     .num1((double) file.getSize())
-                    .parentId(categoryId).status("Active").build());
+                    .status("Active").build());
         } catch (IOException e) {
             ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage());
             return "redirect:/blims/library/files";
         }
-        ra.addFlashAttribute("msg", "Soft file '" + title.trim() + "' diunggah.");
+        ra.addFlashAttribute("msg", "Dokumen '" + title.trim() + "' diunggah.");
         return "redirect:/blims/library/files";
     }
 
@@ -562,11 +591,11 @@ public class BlimsLibraryController {
         }
         String title = f.getName();
         this.svc.deleteMaster(id);
-        ra.addFlashAttribute("msg", "Soft file '" + title + "' dihapus.");
+        ra.addFlashAttribute("msg", "Dokumen '" + title + "' dihapus.");
         return "redirect:/blims/library/files";
     }
 
-    /** unduh soft file -- BUTUH LOGIN (bukan publik seperti Media Center), lewat
+    /** unduh dokumen — BUTUH LOGIN (bukan publik seperti Media Center), lewat
         Spring Security default (/blims/** perlu autentikasi) tanpa perlu permitAll. */
     @GetMapping({"/blims/library/file/{id}"})
     public ResponseEntity<?> downloadFile(@PathVariable Long id) {
@@ -582,104 +611,17 @@ public class BlimsLibraryController {
                 .body(new FileSystemResource(p.toFile()));
     }
 
-    /** sampul buku -- gambar, aman ditampilkan inline, tetap butuh login. */
-    @GetMapping({"/blims/library/file-cover/{filename}"})
-    public ResponseEntity<?> cover(@PathVariable String filename) {
-        Path base = Paths.get(DIR + "covers/").normalize();
-        Path p = base.resolve(filename).normalize();
-        if (!p.startsWith(base) || !Files.exists(p)) return ResponseEntity.notFound().build();
-        String low = p.getFileName().toString().toLowerCase(Locale.ROOT);
-        MediaType mt = low.endsWith(".png") ? MediaType.IMAGE_PNG
-                : low.endsWith(".webp") ? MediaType.parseMediaType("image/webp")
-                : MediaType.IMAGE_JPEG;
-        return ResponseEntity.ok().contentType(mt)
-                .header(HttpHeaders.CACHE_CONTROL, "private, max-age=86400")
-                .body(new FileSystemResource(p.toFile()));
-    }
-
     /* ==================================================================
-       Kategori -- admin
+       util penyimpanan berkas
        ================================================================== */
-    @GetMapping({"/blims/library/categories"})
-    public String categoriesPage(Model model, Authentication auth, Principal p) {
-        if (!isAdmin(auth)) return "redirect:/blims/library";
-        shell(model, auth, p, "categories");
-        List<BlimsMasterItem> cats = categories();
-        List<BlimsMasterItem> books = allBooks();
-        List<BlimsMasterItem> files = allFiles();
-        List<Map<String, Object>> out = new ArrayList<>();
-        for (BlimsMasterItem c : cats) {
-            long bookCount = books.stream().filter(b -> c.getId().equals(b.getParentId())).count();
-            long fileCount = files.stream().filter(f -> c.getId().equals(f.getParentId())).count();
-            Map<String, Object> mp = new LinkedHashMap<>();
-            mp.put("id", c.getId());
-            mp.put("name", blank(c.getName()));
-            mp.put("description", blank(c.getDescription()));
-            mp.put("bookCount", bookCount);
-            mp.put("fileCount", fileCount);
-            out.add(mp);
-        }
-        model.addAttribute("categories", out);
-        return "blims/library-categories";
-    }
-
-    @PostMapping({"/blims/library/categories/save"})
-    public String categorySave(@RequestParam(required = false) Long id,
-                                @RequestParam String name,
-                                @RequestParam(required = false) String description,
-                                Authentication auth, RedirectAttributes ra) {
-        if (!isAdmin(auth)) return "redirect:/blims/library";
-        if (name == null || name.trim().isEmpty()) {
-            ra.addFlashAttribute("err", "Nama kategori wajib diisi.");
-            return "redirect:/blims/library/categories";
-        }
-        BlimsMasterItem c = id != null ? this.svc.master(id) : null;
-        if (c == null || !M_CATEGORY.equals(c.getModule())) {
-            c = BlimsMasterItem.builder().module(M_CATEGORY).status("Active").build();
-        }
-        c.setName(name.trim());
-        c.setDescription(nz(description));
-        this.svc.save(c);
-        ra.addFlashAttribute("msg", "Kategori '" + name.trim() + "' disimpan.");
-        return "redirect:/blims/library/categories";
-    }
-
-    @PostMapping({"/blims/library/categories/{id}/delete"})
-    public String categoryDelete(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        if (!isAdmin(auth)) return "redirect:/blims/library";
-        boolean used = allBooks().stream().anyMatch(b -> id.equals(b.getParentId()))
-                || allFiles().stream().anyMatch(f -> id.equals(f.getParentId()));
-        if (used) {
-            ra.addFlashAttribute("err", "Kategori masih dipakai buku/soft file, tidak bisa dihapus.");
-            return "redirect:/blims/library/categories";
-        }
-        this.svc.deleteMaster(id);
-        ra.addFlashAttribute("msg", "Kategori dihapus.");
-        return "redirect:/blims/library/categories";
-    }
-
-    /* ---------------- util ---------------- */
-    private static LocalDate parseDate(String s) {
-        if (s == null || s.isBlank()) return null;
-        try { return LocalDate.parse(s.trim(), ISO); } catch (DateTimeParseException e) { return null; }
-    }
-
-    private String validateImage(MultipartFile file, long maxBytes) {
-        if (file.getSize() > maxBytes) return "Ukuran gambar melebihi batas.";
-        String fn = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase(Locale.ROOT);
-        if (!(fn.endsWith(".jpg") || fn.endsWith(".jpeg") || fn.endsWith(".png") || fn.endsWith(".webp")))
-            return "Gambar harus JPG, PNG, atau WEBP.";
-        return null;
-    }
-
     private String store(MultipartFile file, String sub) throws IOException {
-        Files.createDirectories(Paths.get(DIR + sub + "/"));
+        File dir = new File(DIR + sub + "/");
+        if (!dir.exists() && !dir.mkdirs()) throw new IOException("tidak bisa membuat folder " + dir);
         String orig = file.getOriginalFilename() == null ? "file" : file.getOriginalFilename();
         String ext = orig.contains(".") ? orig.substring(orig.lastIndexOf('.')) : "";
-        ext = ext.replaceAll("[^A-Za-z0-9.]", "");
-        String safe = "lib-" + System.currentTimeMillis() + "-" + Math.abs(orig.hashCode() % 10000) + ext;
-        Files.createDirectories(Paths.get(DIR + sub + "/"));
-        file.transferTo(new File(DIR + sub + "/" + safe));
-        return safe;
+        String name = System.currentTimeMillis() + "-" + Math.abs(orig.hashCode()) + ext;
+        Path target = Paths.get(dir.getAbsolutePath(), name);
+        Files.copy(file.getInputStream(), target);
+        return name;
     }
 }

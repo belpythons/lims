@@ -72,10 +72,11 @@ final class BlimsSiteIndex {
         ENTRIES.add(new Entry(INV, "Transaksi", "/blims/inv/trx", "sync_alt"));
 
         String LIB = "Library";
-        ENTRIES.add(new Entry(LIB, "Dashboard", "/blims/library", "auto_stories"));
-        ENTRIES.add(new Entry(LIB, "Katalog Buku", "/blims/library/books", "menu_book"));
-        ENTRIES.add(new Entry(LIB, "Soft File", "/blims/library/files", "description"));
-        ENTRIES.add(new Entry(LIB, "Pinjaman Saya", "/blims/library/loans", "assignment_turned_in"));
+        ENTRIES.add(new Entry(LIB, "Beranda", "/blims/library", "auto_stories"));
+        ENTRIES.add(new Entry(LIB, "Tentang B-LIMS", "/blims/library/about", "info"));
+        ENTRIES.add(new Entry(LIB, "FAQ", "/blims/library/faq", "help_outline"));
+        ENTRIES.add(new Entry(LIB, "Data & Statistik", "/blims/library/stats", "insights"));
+        ENTRIES.add(new Entry(LIB, "Panduan & Dokumen", "/blims/library/files", "description"));
 
         String QMS = "Quality Management System";
         ENTRIES.add(new Entry(QMS, "Dashboard", "/blims/qms", "home"));

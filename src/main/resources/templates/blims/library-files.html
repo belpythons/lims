@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{blims/layout :: head('Soft File - Library')}"></head>
+<!--
+  Library > Panduan & Dokumen (dulu "Soft File").
+  Kategori DIHAPUS bersama halaman Kategori (4 Agu 2026) -- dokumen di sini sedikit
+  dan bisa dicari lewat kotak cari, jadi kategori hanya menambah langkah tanpa manfaat.
+-->
+<head th:replace="~{blims/layout :: head('Panduan &amp; Dokumen - Library')}"></head>
 <body class="blims">
 <style th:replace="~{blims/lib-layout :: styles}"></style>
 <style>
@@ -15,7 +20,7 @@
     <div class="lib-crumb">
         <a th:href="@{/blims/library}">Library</a>
         <span class="material-icons">chevron_right</span>
-        <span>Soft File</span>
+        <span>Panduan &amp; Dokumen</span>
     </div>
 
     <div class="lib-flash ok" th:if="${msg}" role="status">
@@ -23,23 +28,27 @@
     <div class="lib-flash err" th:if="${err}" role="alert">
         <span class="material-icons">error</span><span th:text="${err}">err</span></div>
 
+    <section class="lib-herobig" style="padding:26px 30px 24px">
+        <span class="eyebrow"><span class="material-icons">description</span>Unduhan</span>
+        <h1 style="font-size:25px">Panduan &amp; Dokumen</h1>
+        <p>Dokumen yang bisa diunduh oleh pengguna B-LIMS &mdash; panduan pemakaian, formulir,
+            dan berkas pendukung lain yang disiapkan tim Laboratorium.</p>
+    </section>
+
     <div class="lib-card">
         <form class="lib-toolbar" th:action="@{/blims/library/files}" method="get">
             <div class="lib-search">
                 <span class="material-icons">search</span>
-                <input type="text" name="q" th:value="${q}" placeholder="Cari judul atau deskripsi soft file..." autocomplete="off">
+                <input type="text" name="q" th:value="${q}"
+                       placeholder="Cari judul atau deskripsi dokumen..." autocomplete="off">
             </div>
-            <select name="cat" onchange="this.form.submit()">
-                <option value="">Semua Kategori</option>
-                <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"
-                        th:selected="${cat != null and cat == c.id}">Kategori</option>
-            </select>
-            <button class="lib-btn" type="submit">Terapkan</button>
-            <button class="lib-btn primary" type="button" th:if="${isAdmin}" onclick="libToggle('libNewFile')" style="margin-left:auto">
-                <span class="material-icons">upload_file</span> Unggah Soft File</button>
+            <button class="lib-btn" type="submit">Cari</button>
+            <button class="lib-btn primary" type="button" th:if="${isAdmin}"
+                    onclick="libToggle('libNewFile')" style="margin-left:auto">
+                <span class="material-icons">upload_file</span> Unggah Dokumen</button>
         </form>
 
-        <p class="sub" style="margin-top:10px" th:text="${#lists.size(files)} + ' berkas ditemukan.'">0 berkas</p>
+        <p class="sub" style="margin-top:10px" th:text="${#lists.size(files)} + ' dokumen ditemukan.'">0</p>
 
         <div class="lib-flist" th:unless="${#lists.isEmpty(files)}">
             <!-- form/button di dalam <a> HTML tidak valid -- aksi hapus SENGAJA
@@ -55,11 +64,11 @@
                     </span>
                 </a>
                 <span class="lib-fmeta">
-                    <span th:if="${f.categoryId != null}" th:text="${f.categoryName}">Kategori</span><br>
+                    <span th:text="${f.type}">PDF</span><br>
                     <span th:text="${f.sizeKb} + ' KB'">0 KB</span>
                 </span>
                 <form th:if="${isAdmin}" th:action="@{'/blims/library/files/' + ${f.id} + '/delete'}" method="post"
-                      onsubmit="return confirm('Hapus soft file ini?')">
+                      onsubmit="return confirm('Hapus dokumen ini?')">
                     <button class="lib-btn danger" type="submit" style="padding:6px 10px">
                         <span class="material-icons" style="font-size:15px">delete</span></button>
                 </form>
@@ -68,27 +77,23 @@
 
         <div class="lib-empty" th:if="${#lists.isEmpty(files)}">
             <span class="material-icons">description</span>
-            <b>Belum ada soft file</b>
-            <p th:if="${#strings.isEmpty(q) and cat == null}">Admin bisa mengunggah soft file pertama (SOP, referensi, dokumen digital) lewat tombol &ldquo;Unggah Soft File&rdquo;.</p>
-        <p th:if="${#strings.isEmpty(q) and cat == null}" class="lib-elsewhere">
-            Mencari <b>Akta, SK, TDP, atau dokumen mutu</b>? Dokumen legal &amp; mutu tidak disimpan di
-            sini &mdash; tempatnya di module <b>Quality Management System</b>.
-            <a th:href="@{/blims/qms/p/akta-sk}">Buka Akta &amp; SK di QMS &rarr;</a>
-        </p>
-            <p th:unless="${#strings.isEmpty(q) and cat == null}">Tidak ada soft file yang cocok dengan pencarian/filter ini.</p>
+            <b>Belum ada dokumen</b>
+            <p th:if="${#strings.isEmpty(q)}">Admin bisa mengunggah dokumen pertama (panduan
+                pemakaian, formulir, berkas pendukung) lewat tombol &ldquo;Unggah Dokumen&rdquo;.</p>
+            <p th:if="${#strings.isEmpty(q)}" class="lib-elsewhere">
+                Mencari <b>Akta, SK, TDP, atau dokumen mutu</b>? Dokumen legal &amp; mutu tidak disimpan di
+                sini &mdash; tempatnya di module <b>Quality Management System</b>.
+                <a th:href="@{/blims/qms/p/akta-sk}">Buka Akta &amp; SK di QMS &rarr;</a>
+            </p>
+            <p th:unless="${#strings.isEmpty(q)}">Tidak ada dokumen yang cocok dengan pencarian ini.</p>
         </div>
 
         <div id="libNewFile" class="lib-card" style="margin:16px 0 0;background:#f7f9fb" hidden th:if="${isAdmin}">
-            <h3 style="font-size:13px">Unggah Soft File</h3>
+            <h3 style="font-size:13px">Unggah Dokumen</h3>
             <form th:action="@{/blims/library/files/save}" method="post" enctype="multipart/form-data">
                 <div class="lib-form">
                     <label class="full">Judul
-                        <input type="text" name="title" placeholder="Judul soft file" required maxlength="250"></label>
-                    <label class="full">Kategori
-                        <select name="categoryId">
-                            <option value="">- Pilih -</option>
-                            <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}">Kategori</option>
-                        </select></label>
+                        <input type="text" name="title" placeholder="Judul dokumen" required maxlength="250"></label>
                     <label class="full">Deskripsi (opsional)
                         <textarea name="description"></textarea></label>
                     <label class="full">Berkas (maks 60 MB)

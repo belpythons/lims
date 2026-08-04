@@ -131,7 +131,7 @@ public class BlimsLandingData {
                 "Dokumen mutu, prosedur, dan pengendalian kualitas.",
                 true, "/blims/qms", "Available"));
         l.add(mod("Library", "mod-library",
-                "Koleksi buku, soft file digital yang bisa dicari, dan peminjaman buku laboratorium.",
+                "Pusat informasi B-LIMS untuk departemen pengguna: pencarian, FAQ, data sistem, dan panduan.",
                 true, "/blims/library", "Available"));
         return l;
     }
