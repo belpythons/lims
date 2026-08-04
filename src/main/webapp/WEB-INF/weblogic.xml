@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<weblogic-web-app
+    xmlns="http://xmlns.oracle.com/weblogic/weblogic-web-app"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://xmlns.oracle.com/weblogic/weblogic-web-app
+        http://xmlns.oracle.com/weblogic/weblogic-web-app/1.9/weblogic-web-app.xsd">
+
+    <!--
+        Only used if this application is ever deployed to WebLogic. The instance on
+        port 8103 runs the war standalone (`java -jar`), where this file is ignored
+        and server.servlet.context-path=/ from application.properties applies instead.
+
+        Note the mismatch risk: BLIMS routes already start with /blims, so the context
+        root here is "/" rather than "/blims" — otherwise every URL would become
+        /blims/blims/... Do not "fix" this to /blims without also stripping the prefix
+        from every @RequestMapping.
+    -->
+    <context-root>/</context-root>
+
+    <container-descriptor>
+        <!--
+            Force WebLogic to load Spring, Hibernate, Jackson and logging from the
+            war's WEB-INF/lib rather than from the server's shared libraries, which
+            ship older copies. This application runs Spring Boot 3.2.5 / Spring 6.1.6,
+            considerably newer than anything WebLogic bundles.
+        -->
+        <prefer-application-packages>
+            <package-name>org.springframework.*</package-name>
+            <package-name>org.hibernate.*</package-name>
+            <package-name>com.fasterxml.jackson.*</package-name>
+            <package-name>org.slf4j.*</package-name>
+            <package-name>ch.qos.logback.*</package-name>
+            <package-name>org.apache.commons.logging.*</package-name>
+            <package-name>io.micrometer.*</package-name>
+            <package-name>org.apache.poi.*</package-name>
+            <package-name>org.apache.xmlbeans.*</package-name>
+            <package-name>com.google.zxing.*</package-name>
+        </prefer-application-packages>
+        <prefer-application-resources>
+            <resource-name>META-INF/services/*</resource-name>
+            <resource-name>META-INF/spring/*</resource-name>
+        </prefer-application-resources>
+    </container-descriptor>
+
+</weblogic-web-app>

@@ -9,7 +9,7 @@ edit kode di src/
    ↓
 git add + git commit          ← ini menggantikan bikin file .bak
    ↓
-bash scripts/build.sh         ← compile → menghasilkan build/blims.jar
+bash scripts/build.sh         ← mvn clean package → menghasilkan target/blims.war
    ↓
 bash scripts/deploy.sh        ← pasang ke 8103 + restart + verifikasi
    ↓
@@ -30,9 +30,9 @@ bash scripts/build.sh
 ```
 
 Yang dilakukan:
-1. Compile seluruh `src/main/java` (167 berkas) dengan `javac`.
+1. Compile seluruh `src/main/java` (185 berkas) dengan Maven — lihat docs/BUILD.md.
 2. Gabungkan hasil compile + `src/main/resources` ke dalam salinan jar dasar.
-3. Hasil: `build/blims.jar`.
+3. Hasil: `target/blims.war` (tetap bisa dijalankan `java -jar`).
 
 Butuh dua hal di luar repo (tidak disimpan di git karena besar & bisa dibuat ulang):
 
@@ -50,7 +50,7 @@ bash scripts/deploy.sh
 ```
 
 Yang dilakukan:
-1. Salin `build/blims.jar` → `/home/alfian/labcore/laboratory-inventory-1.0.0.jar`
+1. Salin `target/blims.war` → `/home/alfian/labcore/laboratory-inventory-1.0.0.jar`
 2. Ambil PID lewat `systemctl show blims-8103.service -p MainPID`
 3. `kill -9 <PID>` — systemd (`Restart=on-failure`) menyalakan ulang otomatis
 4. Tunggu ±32 detik, lalu `curl` untuk memastikan HTTP 200

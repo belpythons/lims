@@ -10,7 +10,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
 
-JAR_BARU="$ROOT/build/blims.jar"
+JAR_BARU="$ROOT/target/blims.war"
 TUJUAN=${BLIMS_DEPLOY_TARGET:-/home/alfian/labcore/laboratory-inventory-1.0.0.jar}
 # Nama unit systemd masih "xlims-*" sejak sebelum aplikasi berganti nama jadi
 # BLIMS. Mengganti nama unit butuh sudo, yang tidak tersedia -- jadi dibiarkan.
@@ -18,7 +18,7 @@ SERVICE=${BLIMS_SERVICE:-xlims-8103.service}
 URL=${BLIMS_HEALTH_URL:-http://localhost:8103/login}
 TUNGGU=${BLIMS_BOOT_WAIT:-32}
 
-[ -f "$JAR_BARU" ] || { echo "GAGAL: $JAR_BARU tidak ada. Jalankan scripts/build.sh dulu." >&2; exit 1; }
+[ -f "$JAR_BARU" ] || { echo "GAGAL: $JAR_BARU tidak ada. Jalankan scripts/build.sh dulu (mvn clean package)." >&2; exit 1; }
 
 # Peringatkan kalau ada perubahan yang belum di-commit -- supaya yang ter-deploy
 # selalu bisa ditelusuri ke satu commit.
