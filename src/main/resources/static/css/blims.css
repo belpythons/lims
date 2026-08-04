@@ -503,72 +503,25 @@ img, svg, canvas, video { max-width: 100%; }
     .xl-wfstep { order: -1; }
 }
 
-/* ===== BLIMS REVEAL — fade in & fade out isi section module, semua modul =====
-   HANYA scroll-reveal -- SENGAJA TIDAK ada efek hover (sorotan cursor/tilt)
-   di sini, itu dinilai tidak cocok untuk bar/section isi kerja module dan
-   sudah dihapus dari sini (tetap ada khusus di kartu berita landing page &
-   carousel Module Selection, konteks yang berbeda).
+/* ===== ANIMASI SCROLL ISI MODULE — DICABUT TOTAL (4 Agu 2026) =====
+   Dulu di sini ada sistem "BLIMS REVEAL" (.blv/.blv-fx + static/js/blims-reveal.js):
+   isi module fade in saat masuk viewport dan fade out saat keluar.
 
-   .blv dasar SENGAJA hanya opacity (tanpa transform/filter/will-change:transform):
-   panel yang membungkus .xl-table (mis. Result Entry, Validation, Approval) ada
-   theadnya position:sticky, dan .xl-filter/.xl-actions/.xl-quick sendiri
-   position:sticky (baris ~351). transform/filter pada elemen semacam itu
-   membentuk containing block baru dan MERUSAK sticky -- jadi elemen tersebut
-   ditahan di tingkat ini saja (pemilihannya di blims-reveal.js). Elemen lain
-   (kartu/KPI/panel biasa) dapat lapisan tambahan .blv-fx.
+   Client menilai efek itu mengganggu untuk halaman kerja (dicontohkan di module
+   Maintenance & Calibration) dan minta DIHAPUS TOTAL dari semua module —
+   Laboratory Data, QMS, MPS, Environment, Maintenance, Inventory, Library,
+   Media Center. Isi halaman sekarang langsung tampil apa adanya, tidak ada yang
+   muncul/menghilang saat di-scroll.
 
-   Yang diubah dari versi sebelumnya, dan alasannya:
-   - blur(3px) DIHAPUS. Pada panel padat teks/angka (tabel hasil uji, KPI) blur
-     membuat huruf tampak rusak/berbayang selama transisi, dan memaksa repaint
-     area besar tiap frame. Fade-nya justru terlihat lebih bersih tanpa itu.
-   - scale(.94) DIHAPUS. Menskala teks bikin rendering sub-pixel goyang
-     ("teks bergetar") saat transisi. Gerak vertikal saja sudah cukup terasa.
-   - Jarak 46px -> 34px, durasi 0.72s -> 0.52s. Yang lama terasa lambat dan
-     berlebihan untuk halaman kerja yang sering di-scroll.
-   - will-change DIHAPUS dari state diam. Dulu terpasang permanen di SETIAP
-     kartu -- pada halaman dengan belasan kartu itu memaksa browser menahan
-     belasan layer GPU terus-menerus. Sekarang hanya dipasang saat elemen
-     memang sedang tersembunyi/bergerak (.blv-fx:not(.in)).
-   - transition-delay (stagger) sekarang HANYA saat MASUK. Dulu delay juga
-     berlaku saat keluar, jadi kartu hilang satu-satu tidak beraturan dan
-     terasa nyangkut kalau user scroll balik. */
-.blv { opacity: 0; transition: opacity .45s ease; transition-delay: 0s; }
-.blv.in { opacity: 1; }
+   Yang dihapus: seluruh blok .blv*, dan berkas static/js/blims-reveal.js beserta
+   tag <script>-nya di templates/blims/layout.html. Sudah dipastikan TIDAK ADA
+   template yang menulis class "blv" secara manual, jadi tidak ada sisa elemen
+   yang tertinggal transparan.
 
-/* stagger dipasang di state .in saja -> berurutan saat muncul, serentak saat hilang */
-.blv.bd2.in { transition-delay: .06s; }
-.blv.bd3.in { transition-delay: .12s; }
-.blv.bd4.in { transition-delay: .18s; }
-.blv.bd5.in { transition-delay: .24s; }
-.blv.bd6.in { transition-delay: .30s; }
+   JANGAN dihidupkan lagi tanpa permintaan client.
 
-/* elemen yang aman dari transform -- tambah gerak vertikal supaya fade-nya terasa */
-.blv-fx {
-    transform: translate3d(0, 34px, 0);
-    transition: opacity .45s cubic-bezier(.22, .61, .36, 1),
-                transform .52s cubic-bezier(.22, .61, .36, 1);
-}
-.blv-fx.above { transform: translate3d(0, -34px, 0); }
-.blv-fx.in { transform: none; }
-
-/* layer GPU hanya selama elemen tersembunyi/bergerak, tidak permanen */
-.blv-fx:not(.in) { will-change: opacity, transform; }
-
-/* CETAK: tanpa ini, kartu yang belum sempat ter-reveal ikut tercetak KOSONG
-   (terbukti 6 dari 16 kartu di dashboard QMS). Halaman cetak tidak pernah
-   di-scroll, jadi IntersectionObserver tidak akan pernah memunculkannya. */
-@media print {
-    .blv, .blv-fx, .blv-fx.above, .blv:not(.in), .blv-fx:not(.in) {
-        opacity: 1 !important;
-        transform: none !important;
-        filter: none !important;
-        transition: none !important;
-        will-change: auto !important;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .blv, .blv-fx, .blv-fx.above {
-        opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important;
-    }
-}
+   Ini TIDAK menyentuh:
+   - landing/login page — punya sistem sendiri (.rv di landing.js + landing.css),
+     dan landing.html memang tidak memuat blims.css;
+   - carousel + efek hover di halaman Module Selection (modules-select.js), yang
+     juga tidak memuat berkas ini. */
