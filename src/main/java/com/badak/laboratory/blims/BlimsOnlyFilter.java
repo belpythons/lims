@@ -19,7 +19,17 @@ import org.springframework.web.filter.OncePerRequestFilter;
 @ConditionalOnProperty(name={"app.blims-only"}, havingValue="true")
 public class BlimsOnlyFilter
 extends OncePerRequestFilter {
-    private static final String[] ALLOWED_PREFIXES = new String[]{"/blims", "/css/", "/js/", "/img/", "/webjars/", "/error", "/favicon", "/logout", "/h2-console", "/wet-laboratory", "/lng-laboratory", "/gas-laboratory", "/oil-laboratory"};
+    // Tahap 2b: "/admin" untuk layar administrasi (user/role/page/menu/parameter/
+    // katalog/log/job) milik pustaka com.badaklng:platform, plus "/vendor/" dan
+    // "/image/" -- dua folder static milik platform yang dipakai layout admin
+    // (bootstrap, datatables, ikon, logo). Tanpa keduanya halaman admin tampil
+    // tanpa gaya sama sekali.
+    // Akses /admin tetap dijaga SecurityConfig: antMatchers("/admin/**").hasRole("ADMIN").
+    //
+    // "/profile" milik platform SENGAJA tidak dibuka: halamannya menulis ke
+    // app_user, sedangkan sumber kebenaran login aplikasi ini adalah tabel
+    // users. Ganti sandi di situ tidak akan mengubah sandi login yang sebenarnya.
+    private static final String[] ALLOWED_PREFIXES = new String[]{"/blims", "/admin", "/vendor/", "/image/", "/css/", "/js/", "/img/", "/webjars/", "/error", "/favicon", "/logout", "/h2-console", "/wet-laboratory", "/lng-laboratory", "/gas-laboratory", "/oil-laboratory"};
     private static final String[] ANONYMOUS_ALLOWED = new String[]{"/", "/login", "/feedback"};
 
     @Override

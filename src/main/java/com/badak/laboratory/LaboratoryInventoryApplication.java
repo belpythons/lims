@@ -11,8 +11,15 @@ import java.sql.Statement;
 import java.util.Properties;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.autoconfigure.domain.EntityScan;
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 @SpringBootApplication
+// Tahap 2b: entity + repository platform ikut di-scan. Component scan platform
+// diatur terpisah di config/PlatformIntegrationConfig (dengan pengecualian kelas
+// yang bentrok) — jangan digabung ke sini.
+@EntityScan(basePackages = {"com.badak.laboratory", "com.badaklng.platform"})
+@EnableJpaRepositories(basePackages = {"com.badak.laboratory", "com.badaklng.platform"})
 public class LaboratoryInventoryApplication {
     public static void main(String[] args) {
         System.setProperty("oracle.jdbc.timezoneAsRegion", "false");

@@ -32,6 +32,7 @@
         cannot coexist with jakarta.
     -->
     <properties>
+        <platform.version>1.2.1</platform.version>
         <java.version>1.8</java.version>
         <!-- Diturunkan dari 17 pada Tahap 2a: platform berjalan di Java 8. -->
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -44,6 +45,24 @@
     </properties>
 
     <dependencies>
+        <!-- PLATFORM-DEPS -->
+        <!-- Pustaka bersama perusahaan: layar admin user/role/page/menu, tabel app_*,
+             PageAccessGuard. Tahap 2b standarisasi. -->
+        <dependency>
+            <groupId>com.badaklng</groupId>
+            <artifactId>platform</artifactId>
+            <version>${platform.version}</version>
+        </dependency>
+        <!-- Dibutuhkan scheduler + antrean surel milik platform -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-quartz</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+
         <!-- Web / MVC / Thymeleaf -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

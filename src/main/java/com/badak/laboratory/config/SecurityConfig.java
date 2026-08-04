@@ -8,6 +8,7 @@ import com.badak.laboratory.service.UserService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -52,6 +53,38 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, DaoAuthenticationProvider daoAuthenticationProvider, LdapAuthenticationProvider ldapAuthenticationProvider) throws Exception {
         http.authenticationProvider(daoAuthenticationProvider).authenticationProvider(ldapAuthenticationProvider).authorizeHttpRequests(auth -> ((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)auth.antMatchers("/css/**", "/js/**", "/img/**", "/webjars/**")).permitAll().antMatchers("/", "/login", "/feedback", "/wet-laboratory", "/lng-laboratory", "/gas-laboratory", "/oil-laboratory", "/blims/media-file/**", "/blims/media-slot/**")).permitAll().antMatchers("/admin/**", "/h2-console/**")).hasRole("ADMIN").antMatchers("/lab-data/shift-routine", "/lab-data/shift-routine/**")).hasAnyRole("ADMIN", "MANAGER", "SUPERVISOR", "REVIEWER").antMatchers("/lhu/review/**")).hasAnyRole("ADMIN", "REVIEWER", "MANAGER").anyRequest()).authenticated()).formLogin(form -> ((FormLoginConfigurer)((FormLoginConfigurer)((FormLoginConfigurer)form.loginPage("/login").loginProcessingUrl("/login")).defaultSuccessUrl(this.loginSuccessUrl, true)).failureUrl("/login?error=true")).permitAll()).logout(logout -> logout.logoutUrl("/logout").logoutSuccessUrl("/login?logout=true").invalidateHttpSession(true).deleteCookies("JSESSIONID").permitAll()).headers(headers -> headers.frameOptions(frame -> frame.sameOrigin())).csrf(csrf -> csrf.disable());
+        return (SecurityFilterChain)http.build();
+    }
+
+    /**
+     * Tahap 2b -- rantai filter TERPISAH khusus /admin/**, satu-satunya tempat
+     * CSRF dinyalakan.
+     *
+     * Layar administrasi datang dari pustaka com.badaklng:platform dan
+     * layout-nya (layout/base) menulis <meta name="_csrf" content="${_csrf.token}">.
+     * Dengan csrf().disable() atribut _csrf tidak pernah ada, sehingga SETIAP
+     * halaman /admin gagal render (EL1007E: Property or field 'token' cannot be
+     * found on null). Menyalakan CSRF secara global bukan pilihan: ratusan form
+     * lama aplikasi ini belum mengirim token dan semuanya akan patah.
+     *
+     * Rantai ini @Order(1) sehingga hanya /admin/** yang lewat sini; seluruh
+     * URL lain tetap ditangani securityFilterChain di bawah, apa adanya --
+     * termasuk csrf().disable(). Perilaku halaman lama tidak berubah sama sekali.
+     *
+     * Form dan AJAX milik platform sudah membawa token (hidden field di
+     * templat form, dan static/js/app.js memasangnya di header setiap request
+     * non-GET), jadi tidak ada yang perlu ditambal di sisi platform.
+     */
+    @Bean
+    @Order(1)
+    public SecurityFilterChain adminSecurityFilterChain(HttpSecurity http, DaoAuthenticationProvider daoAuthenticationProvider, LdapAuthenticationProvider ldapAuthenticationProvider) throws Exception {
+        http.antMatcher("/admin/**")
+                .authenticationProvider(daoAuthenticationProvider)
+                .authenticationProvider(ldapAuthenticationProvider)
+                .authorizeHttpRequests(auth -> auth.anyRequest().hasRole("ADMIN"))
+                .formLogin(form -> form.loginPage("/login").loginProcessingUrl("/login").defaultSuccessUrl(this.loginSuccessUrl, true).failureUrl("/login?error=true").permitAll())
+                .logout(logout -> logout.logoutUrl("/logout").logoutSuccessUrl("/login?logout=true").invalidateHttpSession(true).deleteCookies("JSESSIONID").permitAll())
+                .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));
         return (SecurityFilterChain)http.build();
     }
 
