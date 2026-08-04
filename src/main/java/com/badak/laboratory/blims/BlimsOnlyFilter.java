@@ -31,6 +31,17 @@ extends OncePerRequestFilter {
     // users. Ganti sandi di situ tidak akan mengubah sandi login yang sebenarnya.
     private static final String[] ALLOWED_PREFIXES = new String[]{"/blims", "/admin", "/vendor/", "/image/", "/css/", "/js/", "/img/", "/webjars/", "/error", "/favicon", "/logout", "/h2-console", "/wet-laboratory", "/lng-laboratory", "/gas-laboratory", "/oil-laboratory"};
     private static final String[] ANONYMOUS_ALLOWED = new String[]{"/", "/login", "/feedback"};
+    /**
+     * Dua halaman lama yang kebetulan juga berawalan "/admin" tapi MILIK APLIKASI
+     * INI, bukan platform: CmsController ("/admin/cms", master data area/plant)
+     * dan UserSettingsController ("/admin/user-settings", manajemen pengguna
+     * versi lama). Keduanya sudah tidak bisa dibuka di produksi sejak
+     * app.blims-only dinyalakan, dan tetap dibiarkan tertutup: manajemen
+     * pengguna sekarang ada di "/admin/user" milik platform, dan master data
+     * tidak boleh punya dua pintu masuk. Daftar ini diperiksa LEBIH DULU
+     * daripada ALLOWED_PREFIXES supaya awalan "/admin" tidak ikut membukanya.
+     */
+    private static final String[] BLOCKED_PREFIXES = new String[]{"/admin/cms", "/admin/user-settings"};
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws ServletException, IOException {
@@ -43,6 +54,10 @@ extends OncePerRequestFilter {
     }
 
     private boolean isAllowed(String path) {
+        for (String p : BLOCKED_PREFIXES) {
+            if (!path.startsWith(p)) continue;
+            return false;
+        }
         for (String p : ALLOWED_PREFIXES) {
             if (!path.startsWith(p)) continue;
             return true;
