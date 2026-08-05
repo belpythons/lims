@@ -13,11 +13,10 @@ import javax.sql.DataSource;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.ApplicationArguments;
-import org.springframework.boot.ApplicationRunner;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.core.annotation.Order;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -50,8 +49,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
  * SecurityConfig sebagai lapisan kedua.
  */
 @Component
-@Order(50)
-public class PlatformRbacBridge implements ApplicationRunner {
+public class PlatformRbacBridge {
 
     private static final Logger log = LoggerFactory.getLogger(PlatformRbacBridge.class);
 
@@ -126,8 +124,19 @@ public class PlatformRbacBridge implements ApplicationRunner {
         this.handlerMappingProvider = handlerMappingProvider;
     }
 
-    @Override
-    public void run(ApplicationArguments args) {
+    /**
+     * Dijalankan pada ApplicationReadyEvent, BUKAN sebagai ApplicationRunner.
+     *
+     * DataInitializer -- yang menyemai tabel users/roles -- adalah CommandLineRunner
+     * tanpa @Order, jadi urutannya paling belakang. Ketika jembatan ini masih
+     * ApplicationRunner @Order(50), ia berjalan LEBIH DULU: pada database yang
+     * benar-benar baru, app_role masih kosong sehingga role ADMIN tidak pernah
+     * dapat hibah layar admin, dan /admin/** membalas 403 sampai aplikasi
+     * di-restart sekali lagi. ApplicationReadyEvent terbit setelah SEMUA runner
+     * selesai, jadi tabel sumbernya dijamin sudah terisi.
+     */
+    @EventListener(ApplicationReadyEvent.class)
+    public void jalankan() {
         try {
             seedParameters();
             seedCatalogs();

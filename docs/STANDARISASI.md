@@ -97,6 +97,25 @@ beserta seluruh asetnya; POST tanpa token CSRF ditolak 403.
 8103; pengguna uji ber-role CUSTOMER 200 di Laboratory Data & Library, **403** di
 QMS/MPS/Maintenance/Inventory dan di layar administrasi akses.
 
+### Dijalankan dari nol
+
+Yang selama ini belum pernah diuji: menjalankan artefaknya di folder kosong
+dengan database kosong — persis yang akan dilakukan orang lain yang menerima
+repo ini. Ternyata **gagal boot**, dan dua sebabnya diperbaiki:
+
+1. Migrasi pra-Spring membaca `application.properties` dengan `Properties.load()`,
+   yang tidak menyentuh placeholder, sehingga sandi terbaca harfiah
+   `${BLIMS_DB_PASSWORD:}`. Pada database baru koneksi itu **membuat** database
+   dengan sandi harfiah tersebut, lalu HikariCP ditolak
+   (`Wrong user name or password [28000]`). Di 8103 efeknya berbeda dan juga
+   salah: migrasinya gagal autentikasi dan diam-diam tidak pernah berjalan.
+2. `PlatformRbacBridge` berjalan sebelum `DataInitializer` menyemai tabel
+   `users`/`roles`, sehingga role ADMIN tidak dapat hibah layar admin dan
+   `/admin/**` membalas 403 sampai restart kedua.
+
+Sesudah diperbaiki, di folder kosong: boot 200, login `admin` berhasil, halaman
+module 200, dan `/admin/user` + `/admin/role` **200 pada boot pertama**.
+
 ### Kelengkapan struktur
 
 | Item standar | Status |

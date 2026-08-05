@@ -48,12 +48,22 @@ public class LaboratoryInventoryApplication {
             System.out.println("[BlimsMigration] could not read application.properties, skipping: " + e.getMessage());
             return;
         }
-        String url = props.getProperty("spring.datasource.url");
-        String user = props.getProperty("spring.datasource.username", "sa");
-        String pass = props.getProperty("spring.datasource.password", "");
+        String url = resolvePlaceholders(props.getProperty("spring.datasource.url"));
+        String user = resolvePlaceholders(props.getProperty("spring.datasource.username", "sa"));
+        String pass = resolvePlaceholders(props.getProperty("spring.datasource.password", ""));
         if (url == null) {
             System.out.println("[BlimsMigration] no spring.datasource.url configured, skipping");
             return;
+        }
+        // IFEXISTS=TRUE: rename tabel lama hanya masuk akal pada database yang SUDAH ada.
+        // Tanpa ini koneksi di bawah MEMBUAT file database baru memakai sandi apa pun
+        // yang terbaca di sini -- dan pada lingkungan yang benar-benar baru itu bikin
+        // aplikasi gagal boot: databasenya terlanjur dibuat dengan sandi hasil bacaan
+        // mentah, lalu HikariCP menyambung dengan sandi hasil resolve dan ditolak
+        // ("Wrong user name or password [28000]"). Migrasi ini tidak pernah boleh
+        // membuat database; itu tugas Hibernate ddl-auto sesudah Spring hidup.
+        if (url.startsWith("jdbc:h2:file:") && !url.toUpperCase().contains("IFEXISTS")) {
+            url = url + ";IFEXISTS=TRUE";
         }
         try {
             Class.forName("org.h2.Driver");
@@ -81,6 +91,51 @@ public class LaboratoryInventoryApplication {
         } catch (Exception e) {
             System.out.println("[BlimsMigration] migration connection failed, app will continue with existing schema: " + e.getMessage());
         }
+    }
+
+
+    /**
+     * Mengganti placeholder gaya Spring "${NAMA:bawaan}" dengan nilai sebenarnya.
+     *
+     * Properties.load() TIDAK menyentuh placeholder, sehingga tanpa ini
+     * spring.datasource.password terbaca sebagai teks harfiah
+     * "${BLIMS_DB_PASSWORD:}" -- bukan sandi kosong. Akibatnya migrasi gagal
+     * autentikasi diam-diam di database yang sudah ada, dan pada database baru
+     * malah membuat database ber-sandi aneh yang tidak bisa dibuka Spring.
+     *
+     * Sumber nilai: environment variable dulu, lalu system property, lalu bawaan
+     * setelah tanda titik dua -- urutan yang sama dengan Spring.
+     */
+    static String resolvePlaceholders(String value) {
+        if (value == null || value.indexOf("${") < 0) {
+            return value;
+        }
+        StringBuilder out = new StringBuilder();
+        int i = 0;
+        while (i < value.length()) {
+            int mulai = value.indexOf("${", i);
+            if (mulai < 0) {
+                out.append(value.substring(i));
+                break;
+            }
+            int akhir = value.indexOf('}', mulai);
+            if (akhir < 0) {
+                out.append(value.substring(i));
+                break;
+            }
+            out.append(value, i, mulai);
+            String isi = value.substring(mulai + 2, akhir);
+            int pisah = isi.indexOf(':');
+            String nama = pisah < 0 ? isi : isi.substring(0, pisah);
+            String bawaan = pisah < 0 ? "" : isi.substring(pisah + 1);
+            String nilai = System.getenv(nama);
+            if (nilai == null) {
+                nilai = System.getProperty(nama, bawaan);
+            }
+            out.append(nilai);
+            i = akhir + 1;
+        }
+        return out.toString();
     }
 
     private static void migrateOneTable(Statement st, String oldName, String newName) {
