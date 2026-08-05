@@ -18,6 +18,10 @@ hilang tertimpa. Repo ini menggantikan semua itu — **riwayat git adalah backup
 | `src/main/resources/templates/` | 164 halaman Thymeleaf |
 | `src/main/resources/static/` | CSS, JS, gambar |
 | `src/main/resources/application.properties` | Konfigurasi (**tanpa kredensial** — lihat `docs/KEAMANAN.md`) |
+| `src/main/resources/application-dev.properties` | Selisih konfigurasi untuk pengembangan lokal (`mvn spring-boot:run -Pdev`) |
+| `src/main/webapp/WEB-INF/weblogic.xml` | Deskriptor WAR untuk WebLogic (standar perusahaan) |
+| `src/test/java/` | Uji asap konteks Spring |
+| `sql/` | Skema database — **dihasilkan** dari pemetaan JPA, lihat `sql/README.md` |
 | `scripts/` | Skrip build & deploy |
 | `docs/` | Dokumentasi teknis |
 
@@ -29,10 +33,18 @@ boleh masuk git (lihat `.gitignore`).
 
 | | |
 |---|---|
-| Framework | Spring Boot 3.2.5, Java 17 |
+| Framework | Spring Boot 2.7.18, Java 8 |
+| Pustaka bersama | `com.badaklng:platform` 1.2.1 — layar admin, tabel `app_*`, `PageAccessGuard` |
+| Build | Maven (`mvn clean package`) → `target/blims.war` |
 | Database | H2 file (`data/laboratory_db`) + Oracle HR (baca-saja) + LDAP untuk login |
 | Package utama | `com.badak.laboratory` |
 | Kelas utama | `LaboratoryInventoryApplication` |
+
+Versi kerangka kerja **diturunkan** dari Spring Boot 3.2.5 / Java 17 pada
+standarisasi Tahap 2a. Itu prasyarat, bukan selera: `com.badaklng:platform`
+berjalan di Spring Boot 2.7.18 / `javax`, dan `javax` tidak bisa hidup
+berdampingan dengan `jakarta`. Seluruh halaman dibuktikan tetap identik
+byte-per-byte dengan produksi setelah penurunan itu.
 
 Modul yang aktif dipakai ada di package `com.badak.laboratory.blims` (38 berkas):
 **Laboratory Data**, **QMS** (Quality Management System), dan **MPS** (Manpower & Schedule).
@@ -46,6 +58,7 @@ Modul yang aktif dipakai ada di package `com.badak.laboratory.blims` (38 berkas)
 ## Mulai dari mana
 
 - **Mau paham susunan kode** → `docs/STRUKTUR.md`
+- **Mau tahu apa yang berubah karena standarisasi** → `docs/STANDARISASI.md`
 - **Mau build & deploy** → `docs/DEPLOY.md`
 - **Soal kredensial / keamanan** → `docs/KEAMANAN.md`
 - **Rencana ke depan (role management, dll)** → `docs/ROADMAP.md`
@@ -70,11 +83,11 @@ Modul yang aktif dipakai ada di package `com.badak.laboratory.blims` (38 berkas)
 
 | Repo | Isi | Status |
 |---|---|---|
-| **`B-LIMS`** (repo ini) | Source aplikasi yang **berjalan di produksi** 8103. Spring Boot 3.2.5 / Java 17, package `com.badak.laboratory`. | **Aktif dipakai** |
-| `BLIMS-old` | Porting ke pustaka `platform` (Spring Boot 2.7.18, package `com.badaklng.blims`) untuk mendapat role management berbasis database. ±60% selesai. | **Belum pernah di-deploy** |
+| **`B-LIMS`** (repo ini) | Source aplikasi yang **berjalan di produksi** 8103. Spring Boot 2.7.18 / Java 8, package `com.badak.laboratory`, memakai pustaka `platform`. | **Aktif dipakai** |
+| `BLIMS-old` | Percobaan porting terpisah ke pustaka `platform` (package `com.badaklng.blims`). Tampilan dan fiturnya jauh berbeda dari produksi. | **Ditinggalkan** |
 
-Keduanya **bukan duplikat**: yang ini hidup tapi hak aksesnya kaku (hardcode di 25 berkas),
-yang satu rapi tapi belum jalan di mana pun. Rencana penyatuannya ada di `docs/ROADMAP.md`.
+Sejak standarisasi Tahap 2b, repo inilah yang memakai `platform`, jadi tidak ada lagi
+alasan menyatukan keduanya — `BLIMS-old` tidak dipakai. Lihat `docs/STANDARISASI.md`.
 
 > Repo `BLIMS-old` dulu bernama `BLIMS` dan di-rename pada 29 Juli 2026. URL lama masih
 > redirect, tapi pakai nama baru untuk menghindari kebingungan.

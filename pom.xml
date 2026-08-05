@@ -26,10 +26,29 @@
         shipping. The dependency set below was derived from the 100 jars in
         blims-deps/lib and verified against the imports in src/main/java.
 
-        Framework versions match production exactly (Spring Boot 3.2.5 / Java 17) so
-        this build is a like-for-like replacement. Moving onto the com.badaklng:platform
-        library is a separate, later step - platform is Spring Boot 2.7.18 / javax and
-        cannot coexist with jakarta.
+        Riwayat versi kerangka kerja:
+          Tahap 1  Spring Boot 3.2.5 / Java 17 — sama persis dengan produksi saat itu,
+                   supaya penggantian javac -> Maven bisa dibuktikan setara.
+          Tahap 2a turun ke Spring Boot 2.7.18 / Java 8 / javax. Bukan pilihan gaya:
+                   com.badaklng:platform berjalan di 2.7.18/javax dan tidak bisa hidup
+                   berdampingan dengan jakarta.
+          Tahap 2b pustaka com.badaklng:platform dipasang (layar admin, tabel app_*,
+                   PageAccessGuard).
+
+        Susunannya mengikuti repo template perusahaan (engineering portal): parent
+        spring-boot-starter-parent 2.7.18, groupId com.badaklng, packaging war,
+        finalName = artifactId, profil dev/prod, dan registry Maven Gitea PTB_IT.
+
+        Yang sengaja TIDAK diambil dari template engineering, dengan alasannya:
+          spring-boot-starter-data-ldap  aplikasi ini memakai javax.naming (JNDI)
+                                         bawaan JDK di service/LdapService, bukan
+                                         LdapTemplate.
+          actuator + micrometer-prometheus  belum ada sistem pemantauan yang menunjuk
+                                         instance ini, dan BlimsOnlyFilter menutup
+                                         /actuator. Ditambahkan kalau nanti dipantau.
+          lombok                         tidak ada satu pun kelas aplikasi yang
+                                         memakainya (platform memakainya, tapi itu
+                                         sudah ter-compile di dalam jar-nya).
     -->
     <properties>
         <platform.version>1.2.1</platform.version>

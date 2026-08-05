@@ -4,6 +4,7 @@
 
 # --- DATA CLIENT ASLI (H2). Ini data produksi, bukan kode. ---
 data/
+data-dev/
 *.mv.db
 *.trace.db
 *.lock.db

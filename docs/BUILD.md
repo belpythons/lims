@@ -9,8 +9,15 @@ bash scripts/build.sh        # = mvn clean package, hasil: target/blims.war
 bash scripts/deploy.sh       # pasang ke 8103 + restart + verifikasi
 ```
 
-Butuh **JDK 17** (`JAVA_HOME_DIR`, default `/usr/lib/jvm/java-17-openjdk-amd64`) dan
-Maven 3.6+.
+Butuh **JDK 8** (`JAVA_HOME_DIR`, default `/usr/lib/jvm/java-8-openjdk-amd64`) dan
+Maven 3.6+. JDK 8 sejak Tahap 2a — lihat `docs/STANDARISASI.md`.
+
+Menjalankan lokal dan menguji:
+
+```bash
+mvn spring-boot:run -Pdev     # profil dev: database ./data-dev, port 8080
+mvn test                      # uji asap konteks Spring (H2 di memori)
+```
 
 ## Apa yang berubah, dan kenapa
 
@@ -30,8 +37,10 @@ Tiga masalah nyata dari cara itu:
 
 ## Yang TIDAK berubah
 
-**Desain, tampilan, dan fitur sama persis.** Kerangka framework juga tidak disentuh —
-tetap Spring Boot 3.2.5 / Java 17. Yang berubah hanya cara artefak dirakit.
+**Desain, tampilan, dan fitur sama persis.** Pada Tahap 1 kerangka framework juga
+belum disentuh — masih Spring Boot 3.2.5 / Java 17 — supaya perbandingannya adil dan
+yang berubah hanya cara artefak dirakit. (Penurunan ke 2.7.18 / Java 8 baru terjadi
+di Tahap 2a, dan dibuktikan ulang dengan cara yang sama.)
 
 Sudah dibuktikan, bukan diasumsikan:
 
@@ -57,30 +66,9 @@ Dua kelompok jar ada di `blims-deps/lib` tapi tidak dipakai satu baris pun — n
 LDAP juga tidak butuh dependensi apa pun: `service/LdapService` memakai `javax.naming`
 (JNDI) yang sudah ada di dalam JDK.
 
-## Langkah berikutnya (belum dikerjakan)
+## Langkah berikutnya
 
-Standar perusahaan juga menuntut aplikasi memakai pustaka bersama
-`com.badaklng:platform`, terutama supaya hak akses berbasis database (`app_role_page`,
-`app_user_role`) menggantikan pengecekan yang sekarang di-hardcode.
-
-Itu **belum** dilakukan dan bukan pekerjaan kecil: `platform` berjalan di Spring Boot
-2.7.18 / Java 8 / `javax.*`, sedangkan aplikasi ini Spring Boot 3.2.5 / Java 17 /
-`jakarta.*` di 51 berkas. Keduanya tidak bisa hidup berdampingan, jadi mengadopsi
-`platform` berarti menurunkan versi framework. Biayanya sudah diukur:
-
-| Yang harus dibongkar | Jumlah |
-|---|---|
-| `List.of` / `Map.of` / `Set.of` | 135 |
-| `String.isBlank` / `strip` / `repeat` | 116 |
-| `Stream.toList()` | 18 |
-| `Optional.orElseThrow()` tanpa argumen | 13 |
-| `record` | 6 |
-| `switch ->` | 7 |
-| berkas `jakarta.*` → `javax.*` | 51 |
-
-Yang belum bisa diangkakan: penyesuaian API Spring 6→5 dan Hibernate 6→5.
-
-**Desain dan tampilan tetap tidak berubah walau nanti pindah ke `platform`** — pustaka
-itu mengizinkan aplikasi memakai template sendiri (template aplikasi menang atas
-template pustaka lewat urutan classpath). Yang diambil dari `platform` adalah
-manajemen user/peran/halaman, bukan tampilannya.
+Kelanjutannya — penurunan ke Spring Boot 2.7.18 / Java 8 dan pemasangan pustaka
+`com.badaklng:platform` — **sudah dikerjakan** di cabang `standarisasi/platform`.
+Riwayat lengkap tiap tahap, bukti kesetaraan halaman, dan daftar penyimpangan yang
+disengaja ada di **`docs/STANDARISASI.md`**.

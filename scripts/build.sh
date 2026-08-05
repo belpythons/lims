@@ -25,14 +25,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-JAVA_HOME_DIR=${JAVA_HOME_DIR:-/usr/lib/jvm/java-17-openjdk-amd64}
+JAVA_HOME_DIR=${JAVA_HOME_DIR:-/usr/lib/jvm/java-8-openjdk-amd64}
 [ -x "$JAVA_HOME_DIR/bin/javac" ] || {
-  echo "GAGAL: JDK 17 tidak ada di $JAVA_HOME_DIR" >&2
-  echo "       Set JAVA_HOME_DIR ke lokasi JDK 17." >&2
+  echo "GAGAL: JDK 8 tidak ada di $JAVA_HOME_DIR" >&2
+  echo "       Set JAVA_HOME_DIR ke lokasi JDK 8." >&2
   exit 1
 }
 
-echo "==> mvn clean package (JDK 17)"
+echo "==> mvn clean package (JDK 8)"
 JAVA_HOME="$JAVA_HOME_DIR" mvn -B clean package "$@"
 
 echo
