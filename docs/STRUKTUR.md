@@ -59,14 +59,34 @@ src/main/java/com/badak/laboratory/
 ├── service/        (19)  ← logika bisnis
 ├── repository/     (35)  ← akses database
 ├── model/          (36)  ← struktur tabel (entity)
-├── config/         (12)  ← keamanan, LDAP, dll
+├── config/         (15)  ← keamanan, LDAP, integrasi platform, hak akses halaman
 └── dto/             (4)
 
 src/main/resources/
-├── templates/     (181)  ← halaman web (Thymeleaf)
+├── templates/     (182)  ← halaman web (Thymeleaf), termasuk error/403.html
 ├── static/         (41)  ← css / js / gambar
-└── application.properties
+├── application.properties       ← dipakai semua lingkungan
+└── application-dev.properties   ← selisih untuk pengembangan lokal
+
+src/test/java/com/badak/laboratory/     ← uji otomatis (mvn test)
+sql/01_ddl.sql                          ← skema, DIHASILKAN dari pemetaan JPA
+src/main/webapp/WEB-INF/weblogic.xml    ← deskriptor WAR untuk WebLogic
 ```
+
+Empat kelas di `config/` yang datang dari standarisasi dan sering ditanyakan:
+
+| Kelas | Perannya |
+|---|---|
+| `PlatformIntegrationConfig` | Menyalakan pustaka `com.badaklng:platform` (layar admin, tabel `app_*`), dengan tiga kelas platform yang sengaja tidak di-scan |
+| `PlatformRbacBridge` | Mengisi tabel `app_*` saat boot dan mendaftarkan halaman module ke `app_page` |
+| `PageAccessInterceptor` | Menegakkan hak akses halaman dari `app_role_page` |
+| `HrDataSourceConfig` | Dua DataSource: H2 aplikasi (`dataSource`) dan Oracle HR baca-saja (`hrDataSource`) |
+
+> **Jebakan yang sudah pernah memakan waktu:** karena `hrJdbcTemplate` sudah ada,
+> Spring Boot tidak membuat `JdbcTemplate` untuk database aplikasi. Meminta
+> `JdbcTemplate` menurut tipe berarti diam-diam menyambung ke **Oracle HR**.
+> `PlatformIntegrationConfig` menyediakan bean `@Primary` yang menutup lubang itu,
+> dan ada uji regresinya di `src/test/java`.
 
 ### Mana modul yang benar-benar dipakai?
 

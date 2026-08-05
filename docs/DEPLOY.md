@@ -29,19 +29,14 @@ cd /home/alfian/blims-live
 bash scripts/build.sh
 ```
 
-Yang dilakukan:
-1. Compile seluruh `src/main/java` (185 berkas) dengan Maven — lihat docs/BUILD.md.
-2. Gabungkan hasil compile + `src/main/resources` ke dalam salinan jar dasar.
-3. Hasil: `target/blims.war` (tetap bisa dijalankan `java -jar`).
+Yang dilakukan: `mvn clean package` dengan **JDK 8**, menghasilkan
+`target/blims.war` (tetap bisa dijalankan `java -jar`). Uji otomatis ikut
+dijalankan; kalau ada yang gagal, artefaknya tidak jadi dibuat.
 
-Butuh dua hal di luar repo (tidak disimpan di git karena besar & bisa dibuat ulang):
-
-| Kebutuhan | Lokasi default | Keterangan |
-|---|---|---|
-| Jar dependency (100 berkas) | `/home/alfian/blims-deps/lib/` | Pustaka pihak ketiga (Spring, Thymeleaf, POI, …) |
-| Jar dasar | `/home/alfian/blims-deps/pristine.jar` | Kerangka jar Spring Boot yang isinya di-update |
-
-Bisa ditimpa lewat env var `BLIMS_LIB_DIR` dan `BLIMS_PRISTINE_JAR`.
+Folder `/home/alfian/blims-deps/lib/` dan `pristine.jar` **sudah tidak dipakai**.
+Itu peninggalan cara lama (`javac` + `jar uf` ke jar jadi). Maven mengunduh
+dependensinya sendiri; `com.badaklng:platform` diambil dari registry Gitea PTB_IT
+yang sudah tertulis di `pom.xml`.
 
 ### Deploy
 
@@ -54,6 +49,21 @@ Yang dilakukan:
 2. Ambil PID lewat `systemctl show blims-8103.service -p MainPID`
 3. `kill -9 <PID>` — systemd (`Restart=on-failure`) menyalakan ulang otomatis
 4. Tunggu ±32 detik, lalu `curl` untuk memastikan HTTP 200
+
+Sesudah deploy versi ber-`platform` (cabang `standarisasi/platform`), periksa juga
+baris ini di log — kalau tidak muncul, hak akses tidak tersinkron:
+
+```
+[PlatformRbacBridge] halaman module: 96 dikenal, ... baru didaftarkan
+[PlatformRbacBridge] selesai: N app_user, N app_role, N app_page
+```
+
+Kalau hak akses ternyata bermasalah setelah deploy, **tidak perlu build ulang**.
+Tambahkan baris ini di `/home/alfian/labcore/application.properties` lalu restart:
+
+```properties
+app.page-access.enforce=false
+```
 
 > **Kenapa `kill -9`, bukan `systemctl restart`?**
 > Akun server tidak punya `sudo`, jadi `systemctl restart` tidak bisa dijalankan.

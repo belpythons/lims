@@ -1,113 +1,95 @@
 # Roadmap — ke mana aplikasi ini dibawa
 
-## Keadaan sekarang: ada DUA basis kode
+> **Ditulis ulang 5 Agustus 2026.** Versi sebelumnya merencanakan pemindahan ke
+> repo terpisah `BLIMS-old` (dulu `blims-gitea`) yang porting-nya ±60% jadi.
+> Rencana itu **dibatalkan**: yang distandarkan justru repo ini, yaitu source
+> yang benar-benar berjalan di produksi. Alasannya di bagian 1.
 
-| | **BLIMS 8103** (repo ini) | **blims-gitea** (repo `Fijarsatria07/BLIMS`) |
-|---|---|---|
-| Status | **Berjalan di produksi**, dipakai setiap hari | Kode saja, **belum pernah di-deploy** |
-| Fitur | **Lengkap** — semua modul yang dibangun | ±60% (Governance, QA, CAPA belum) |
-| Spring Boot | 3.2.5 / Java 17 | 2.7.18 / Java 8 |
-| Package | `com.badak.laboratory` | `com.badaklng.blims` |
-| Pustaka bersama | tidak ada | `com.badaklng:platform:1.2.1` |
-| **Manajemen hak akses** | **hardcode di 25 berkas** | **berbasis database + UI admin** |
-| Data | H2 produksi berisi data client | hanya H2 uji sekali pakai |
+## 1. Kenapa rencana lama dibatalkan
 
-Keduanya bukan duplikat: yang satu **hidup tapi kaku**, yang satu **rapi tapi belum hidup**.
+Rencana lama: selesaikan porting di repo terpisah, jalankan berdampingan, lalu
+pindah kalau terbukti setara.
 
-## Kebutuhan yang mendorong perubahan
+Kenyataannya, repo terpisah itu **tampilan dan fiturnya sudah jauh berbeda** dari
+yang dipakai client sehari-hari, sementara aplikasi di 8103 terus berkembang.
+Jaraknya melebar, bukan menyempit — dan bagian yang paling banyak dipakai client
+justru yang paling banyak berubah. Menyelesaikannya berarti mengejar sasaran yang
+bergerak, dengan risiko akhirnya client menerima aplikasi yang "mirip tapi tidak
+sama".
 
-Kebutuhan yang disampaikan:
+Yang dikerjakan sebagai gantinya adalah yang di dokumen lama disebut sebagai
+"alternatif yang juga masuk akal": **membawa standar perusahaan ke source yang
+hidup**, bukan sebaliknya. Ternyata bisa sekaligus — pustaka `com.badaklng:platform`
+tetap dipasang, jadi standarnya diikuti penuh tanpa memindahkan siapa pun.
 
-> Manajer / supervisor bisa mengakses menu tertentu, analis tidak. Kalau supervisor cuti,
-> wewenangnya bisa digantikan orang lain sementara.
+`BLIMS-old` **tidak dipakai lagi**.
 
-Ini **tidak bisa dipenuhi oleh 8103 apa adanya**:
+## 2. Yang sudah tercapai
 
-```
-8103 sekarang:
-   Mau ubah hak akses  →  edit Java  →  compile  →  deploy ulang  →  aplikasi restart
-   Supervisor cuti     →  TIDAK BISA digantikan tanpa ubah kode
-```
+Semuanya di cabang `standarisasi/platform`. Rincian dan buktinya di
+`STANDARISASI.md`; hak aksesnya di `RENCANA-RBAC.md`.
 
-Pustaka `platform` sudah menyediakan persis yang dibutuhkan:
-
-| Tabel | Fungsi |
+| Kebutuhan yang mendorong perubahan | Status |
 |---|---|
-| `app_role` | Daftar peran (Admin, Manager, Supervisor, Analyst, …) |
-| `app_page` | Daftar halaman yang bisa dikontrol |
-| `app_role_page` | Peran X boleh aksi apa di halaman Y — **per aksi**, bukan cuma buka/tidak (`READ`, `SUBMIT`, `DELETE`, …) |
-| `app_user_role` | **Satu user boleh punya beberapa peran** ← inilah yang menyelesaikan kasus "supervisor cuti" |
-| `app_menu` | Menu sidebar mengikuti hak akses otomatis |
+| Build yang bisa diulang siapa saja, dependensi terdeklarasi | **Selesai** — `pom.xml` menggantikan `javac` + tempel ke jar |
+| Mengikuti bentuk proyek standar perusahaan | **Selesai** — Spring Boot 2.7.18 / Java 8, war + `weblogic.xml`, profil dev/prod, registry Gitea PTB_IT |
+| Memakai pustaka bersama `com.badaklng:platform` | **Selesai** — layar admin, tabel `app_*`, `PageAccessGuard` |
+| "Manajer/supervisor bisa akses menu tertentu, analis tidak" | **Selesai** — `app_role_page`, diatur lewat `/admin/role` tanpa build ulang |
+| "Dept lain hanya Laboratory Data dan Library" | **Selesai** — role `CUSTOMER` dibatasi, terbukti 403 di module lain |
+| "Supervisor cuti bisa digantikan sementara" | **Belum** — butuh delegasi peran; tabel `app_user_role` sudah mendukung banyak peran per user, tinggal alurnya |
 
-Ditambah layar admin siap pakai (`/admin/role`, `/admin/user`, `/admin/page`, `/admin/menu`)
-— **ubah hak akses cukup lewat web, tanpa sentuh kode, tanpa deploy ulang.**
+## 3. Yang berikutnya
 
-Kasus "supervisor cuti" jadi sesederhana: buka `/admin/user`, tambahkan peran Supervisor ke
-orang penggantinya, cabut lagi saat yang bersangkutan kembali.
+### Sekarang — menunggu review
 
-## Rencana bertahap
+Cabang `standarisasi/platform` menunggu review system analyst. **8103 masih
+menjalankan jar lama.** Sebelum deploy: baca `STANDARISASI.md`, lalu `DEPLOY.md`.
 
-### Tahap 1 — Amankan & rapikan yang berjalan ✅ *(repo ini)*
+### Berikutnya — hak akses per aksi
 
-- Source code masuk git, tidak ada lagi backup jar manual.
-- Struktur folder jelas, ada dokumentasi.
-- Kredensial keluar dari kode.
-- **Tidak ada perubahan pada aplikasi yang berjalan** — murni merapikan.
+Sekarang penjagaan masih di tingkat halaman: boleh buka atau tidak. Yang belum:
 
-*Nilainya: berhenti kehilangan pekerjaan karena tertimpa, dan porting berikutnya membaca
-dari source yang bersih, bukan hasil bongkaran.*
+- `requireAction(url, "CREATE"/"UPDATE"/"DELETE"/"SUBMIT")` supaya bisa
+  "boleh melihat hasil uji, tidak boleh mengubahnya".
+- `hasAction(...)` di template supaya tombol yang tidak berhak ikut disembunyikan.
+- Menyembunyikan module yang tidak boleh dibuka dari sidebar — **mengubah
+  tampilan**, jadi perlu persetujuan client lebih dulu.
 
-### Tahap 1b — Fitur baru atas permintaan client ✅ *(29 Juli 2026)*
+Perlu keputusan client soal siapa boleh melakukan apa di dalam satu halaman.
 
-Dikerjakan langsung di repo ini dan sudah ter-deploy ke 8103:
+### Berikutnya — alur approval untuk permintaan dept lain
 
-| Permintaan | Hasil |
-|---|---|
-| MPS pakai bar atas seperti QMS & Lab Data | Sidebar dihapus, `mps-layout` kini menyediakan fragment `shell(active)` |
-| Survey Kepuasan Pelanggan masuk ke Customer Related, isinya Form + Laporan | Halaman `customer-survey` jadi redirect; kartu Form (link GForm + spreadsheet respons) dan Laporan digabung ke `customer-feedback` |
-| Metode Uji: TKI, TKPA, TKO, TRA + folder per laboratorium + Register | Kartu per jenis; TKI/TKPA/TRA berisi folder Gas/Wet/Oil/LNG/Environment Control dengan tabel register; TKO unggah berkas langsung; Register menyimpan PDF bertanda tangan per jenis+lab |
-| Standar Acuan: folder SNI, ASTM, SM, GPA, ISO | Lima folder, unggah/unduh berkas di dalamnya |
-| Validasi & Verifikasi Metode per parameter | Daftar parameter diambil dari master parameter uji Lab Data (kunci `TEST`), rekaman per parameter |
-| Estimasi Ketidakpastian | Pola sama, kolom u / U / faktor cakupan k |
-| Daftar Standar Eksternal | Kendali dokumen asal luar: edisi, status keberlakuan, verifikasi terakhir, lokasi, PIC |
-| Module baru Maintenance & Calibration | Dashboard pengingat + register alat + kalibrasi + PM (tandai selesai → jadwal siklus berikutnya otomatis) + kerusakan alat |
+Client: permintaan dari dept lain "butuh approval atasnya, entah itu manager nya
+atau spv nya". Atasan bisa diambil dari `POS_REPORT_TO` di Oracle HR (lihat
+`STRUKTUR.md`), jadi tidak perlu didaftarkan manual. Yang masih harus diputuskan:
+approval-nya di titik mana, status apa saja yang ada, dan siapa yang boleh
+mem-bypass.
 
-Tabel register Metode Uji di-seed dari **6 PDF register resmi client** (TKI & TKPA untuk Gas,
-Wet, dan Environment Control) — 178 entri, diparse apa adanya. Selain itu **tidak ada data
-contoh**: Standar Acuan, Validasi & Verifikasi, Ketidakpastian, Standar Eksternal, dan
-seluruh module Maintenance mulai kosong karena isinya milik laboratorium.
+### Berikutnya — delegasi peran (kasus "supervisor cuti")
 
-### Tahap 2 — Selesaikan porting ke standar `platform`
+`app_user_role` sudah mengizinkan satu orang punya beberapa peran, jadi secara
+teknis tinggal: tambahkan peran Supervisor ke penggantinya lewat `/admin/user`,
+cabut lagi saat yang bersangkutan kembali. Yang belum ada: masa berlaku otomatis
+supaya tidak perlu diingat mencabutnya.
 
-Sisa di `blims-gitea`: Governance & Management System, Quality Assurance, CAPA
-(±4.800 baris). Sumbernya dibaca dari repo ini.
+## 4. Hal yang harus jujur diakui
 
-### Tahap 3 — Jalankan versi standar di VM
+1. **Standar perusahaan memakai Spring Boot yang lebih lama** (2.7.18, dukungan
+   resminya sudah berakhir) daripada versi aplikasi ini sebelumnya (3.2.5).
+   Penurunan versi di Tahap 2a adalah konsekuensi mengikuti standar, **bukan**
+   peningkatan teknis. Layak ditanyakan ke pemilik `platform` apakah ada rencana
+   naik versi.
 
-Ini yang **belum pernah dilakukan** dan justru paling menentukan:
+2. **Belum pernah dijalankan di WebLogic.** `weblogic.xml` sudah ada dan
+   `packaging` sudah `war`, tapi 8103 masih dijalankan sebagai `java -jar`.
+   Kalau nanti benar-benar dipindah ke WebLogic, itu harus diuji tersendiri.
 
-1. Deploy `blims-gitea` di **port terpisah** (mis. 8105) — 8103 tetap jalan normal.
-2. Sambungkan ke **salinan** database produksi (jangan yang asli).
-3. Bandingkan fitur satu per satu dengan 8103.
-4. Susun peran & hak akses sungguhan lewat layar admin.
+3. **Database masih H2**, sedangkan standar perusahaan memakai Oracle. Skema
+   sudah didokumentasikan di `sql/01_ddl.sql` dan seluruh SQL yang kami tulis
+   sengaja portabel, tapi perpindahannya sendiri belum direncanakan dan bukan
+   pekerjaan kecil — data client ada di dalamnya.
 
-### Tahap 4 — Pindah, kalau sudah terbukti
-
-Pindah hanya kalau Tahap 3 terbukti setara. Kalau tidak, 8103 tetap dipakai dan tidak ada
-yang dirugikan.
-
-## Hal yang harus jujur diakui
-
-1. **`platform` justru pakai Spring Boot lebih lama** (2.7.18, dukungan resminya sudah
-   berakhir) dibanding 8103 (3.2.5). Ini konsekuensi mengikuti standar perusahaan, bukan
-   peningkatan teknis. Perlu ditanyakan ke pemilik `platform` apakah ada rencana naik versi.
-
-2. **Kesesuaian skema database belum diuji.** `blims-gitea` memang dirancang memakai tabel
-   generik `blims_master_item` yang sama, tapi belum pernah diadu dengan data produksi
-   sungguhan. Ini risiko terbesar Tahap 3 dan harus diuji pakai salinan database.
-
-3. **Alternatif yang juga masuk akal:** menambahkan RBAC berbasis database **langsung ke
-   8103** tanpa pindah platform. Lebih cepat, tidak perlu porting sisa 4.800 baris, dan
-   tetap di Spring Boot 3.2.5 — tapi tidak mengikuti standar perusahaan dan tidak dapat
-   layar admin gratis. Layak dipertimbangkan kalau kebutuhan role management ternyata
-   mendesak.
+4. **Hak akses awal disalin dari perilaku hari ini**, bukan dari kebijakan
+   tertulis. Role laboratorium mendapat semua halaman module karena memang begitu
+   keadaannya sekarang, bukan karena ada yang menyatakan itu benar. Pengetatannya
+   menunggu client.
