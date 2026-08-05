@@ -1,7 +1,12 @@
 package com.badak.laboratory.config;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import javax.sql.DataSource;
@@ -10,10 +15,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.annotation.Order;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 /**
  * Jembatan RBAC — menghidupkan tabel platform (app_*) di database aplikasi ini.
@@ -99,8 +108,22 @@ public class PlatformRbacBridge implements ApplicationRunner {
      * nama di sini membuat sambungan tidak bisa salah lagi, terlepas dari bean
      * JdbcTemplate mana yang kebetulan @Primary.
      */
-    public PlatformRbacBridge(@Qualifier("dataSource") DataSource dataSource) {
+    /**
+     * Diminta lewat ObjectProvider, BUKAN disuntik langsung.
+     *
+     * RequestMappingHandlerMapping dibuat oleh konfigurasi Spring MVC, yang juga
+     * membutuhkan WebMvcConfig -> PageAccessInterceptor -> kelas ini. Menyuntiknya
+     * langsung membentuk lingkaran dan aplikasi menolak boot
+     * ("Relying upon circular references is discouraged"). ObjectProvider hanya
+     * pegangan; bean-nya baru diambil di dalam run(), yaitu setelah seluruh
+     * konteks selesai dibangun.
+     */
+    private final ObjectProvider<RequestMappingHandlerMapping> handlerMappingProvider;
+
+    public PlatformRbacBridge(@Qualifier("dataSource") DataSource dataSource,
+            ObjectProvider<RequestMappingHandlerMapping> handlerMappingProvider) {
         this.jdbc = new JdbcTemplate(dataSource);
+        this.handlerMappingProvider = handlerMappingProvider;
     }
 
     @Override
@@ -113,6 +136,7 @@ public class PlatformRbacBridge implements ApplicationRunner {
             syncRoles();
             syncUsers();
             grantAdmin();
+            registerModulePages();
             advanceSequences();
             log.info("[PlatformRbacBridge] selesai: {} app_user, {} app_role, {} app_page",
                     count("app_user"), count("app_role"), count("app_page"));
@@ -208,6 +232,13 @@ public class PlatformRbacBridge implements ApplicationRunner {
                 jdbc.update("INSERT INTO app_role (role_id, role_name, role_desc, active_flag, "
                         + "created_by, created_date) VALUES (?, ?, ?, 'Y', 'system', CURRENT_TIMESTAMP)",
                         next, name, (String) r.get("description"));
+                // Role yang BARU pertama kali terlihat langsung diberi halaman module
+                // sesuai jangkauannya (lihat ROLE_SCOPE). Tanpa ini, role yang lahir
+                // belakangan -- misalnya CUSTOMER yang dibuat LdapAuthenticationProvider
+                // saat orang dept lain login pertama kali -- akan terkunci dari semua
+                // halaman. Pencabutan oleh admin lewat /admin/role TIDAK pernah ditimpa,
+                // karena hibah hanya diberikan saat baris role-nya pertama kali dibuat.
+                grantRoleAllModulePages(next, name);
             }
         }
     }
@@ -283,6 +314,271 @@ public class PlatformRbacBridge implements ApplicationRunner {
         } catch (Exception e) {
             log.warn("[PlatformRbacBridge] tidak bisa memajukan {}: {}", seq, e.getMessage());
         }
+    }
+
+    /* ---------------- pendaftaran halaman module (Tahap 2c) ---------------- */
+
+    /**
+     * URL yang TIDAK pernah didaftarkan sebagai halaman berhak-akses. Semuanya
+     * pintu masuk yang harus bisa dibuka siapa pun yang sudah login;
+     * mendaftarkannya berisiko mengunci orang dari halaman pertamanya sendiri.
+     */
+    private static final Set<String> PAGE_NEVER = new LinkedHashSet<String>(Arrays.asList(
+            "/blims", "/blims/modules-select", "/blims/account"));
+
+    /** Potongan URL yang menandakan endpoint data/berkas, bukan halaman. */
+    private static final String[] PAGE_SKIP_PARTS = {
+            "/api", "/export", "/download", "/print", "/file", "/media-file", "/media-slot",
+            "/suggest", "/search-json", "/json", "/chart"
+    };
+
+    /**
+     * Mendaftarkan halaman module B-LIMS ke app_page supaya hak aksesnya bisa
+     * diatur dari /admin/role tanpa build ulang.
+     *
+     * Daftarnya TIDAK ditulis tangan: diambil dari RequestMappingHandlerMapping,
+     * yaitu rute yang benar-benar dikenal aplikasi saat itu. Rute baru otomatis
+     * muncul di layar admin pada boot berikutnya, dan tidak ada URL karangan.
+     *
+     * Yang diambil: GET, di bawah /blims, tanpa path variable, bukan endpoint
+     * data/berkas. Halaman dengan path variable (mis. /blims/qms/docs/{id})
+     * sengaja belum didaftarkan -- pencocokannya harus per pola, bukan per URL,
+     * dan itu langkah tersendiri.
+     *
+     * Hibah awal: SETIAP role yang ada saat halaman itu pertama didaftarkan
+     * mendapat seluruh aksi. Itu membuat pemasangan ini TIDAK mengubah perilaku
+     * apa pun -- hari ini semua orang yang login memang bisa membuka semua
+     * module. Pengetatan dilakukan client lewat /admin/role, dan karena hibah
+     * hanya diberikan sekali (saat baris halamannya dibuat), pencabutan tidak
+     * akan dikembalikan lagi oleh boot berikutnya.
+     */
+    private void registerModulePages() {
+        List<String> urls = discoverModulePageUrls();
+        int baru = 0;
+        for (String url : urls) {
+            if (exists("SELECT COUNT(*) FROM app_page WHERE page_url = ?", url)) {
+                continue;
+            }
+            Long pageId = jdbc.queryForObject(
+                    "SELECT COALESCE(MAX(page_id), 0) + 1 FROM app_page", Long.class);
+            jdbc.update("INSERT INTO app_page (page_id, page_name, page_url, page_desc, active_flag, "
+                    + "created_by, created_date) VALUES (?, ?, ?, ?, 'Y', 'system', CURRENT_TIMESTAMP)",
+                    pageId, pageName(url), url, "Halaman module B-LIMS");
+            grantAllRoles(pageId, url);
+            baru++;
+        }
+        log.info("[PlatformRbacBridge] halaman module: {} dikenal, {} baru didaftarkan",
+                urls.size(), baru);
+    }
+
+    /** Rute GET yang layak jadi halaman, dibaca dari pemetaan Spring MVC sendiri. */
+    private List<String> discoverModulePageUrls() {
+        Set<String> urls = new LinkedHashSet<String>();
+        RequestMappingHandlerMapping handlerMapping = handlerMappingProvider.getIfAvailable();
+        if (handlerMapping == null) {
+            log.warn("[PlatformRbacBridge] RequestMappingHandlerMapping tidak tersedia — "
+                    + "pendaftaran halaman module dilewati");
+            return java.util.Collections.emptyList();
+        }
+        for (RequestMappingInfo info : handlerMapping.getHandlerMethods().keySet()) {
+            Set<RequestMethod> methods = info.getMethodsCondition().getMethods();
+            if (!methods.isEmpty() && !methods.contains(RequestMethod.GET)) {
+                continue;
+            }
+            for (String pattern : patternsOf(info)) {
+                String url = rapikan(pattern);
+                if (isModulePage(url)) {
+                    urls.add(url);
+                }
+            }
+        }
+        List<String> sorted = new ArrayList<String>(urls);
+        Collections.sort(sorted);
+        return sorted;
+    }
+
+    /**
+     * Spring Boot 2.7 bisa memakai PatternsRequestCondition (AntPathMatcher) atau
+     * PathPatternsRequestCondition tergantung konfigurasi, jadi keduanya dibaca.
+     */
+    private static List<String> patternsOf(RequestMappingInfo info) {
+        List<String> out = new ArrayList<String>();
+        if (info.getPatternsCondition() != null) {
+            out.addAll(info.getPatternsCondition().getPatterns());
+        }
+        if (info.getPathPatternsCondition() != null) {
+            for (Object pattern : info.getPathPatternsCondition().getPatterns()) {
+                out.add(pattern.toString());
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Buang garis miring di ujung. Controller sering memetakan {"", "/"} untuk
+     * URL yang sama, dan tanpa ini app_page akan berisi dua baris kembar
+     * (/blims/library dan /blims/library/) yang membingungkan di layar admin.
+     */
+    private static String rapikan(String pattern) {
+        if (pattern != null && pattern.length() > 1 && pattern.endsWith("/")) {
+            return pattern.substring(0, pattern.length() - 1);
+        }
+        return pattern;
+    }
+
+    private static boolean isModulePage(String pattern) {
+        if (pattern == null || !pattern.startsWith("/blims")) {
+            return false;
+        }
+        if (pattern.indexOf('{') >= 0 || pattern.indexOf('*') >= 0) {
+            return false;
+        }
+        if (PAGE_NEVER.contains(pattern)) {
+            return false;
+        }
+        for (String part : PAGE_SKIP_PARTS) {
+            if (pattern.contains(part + "/") || pattern.endsWith(part)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Nama halaman diturunkan mekanis dari URL-nya (bukan dikarang): ruas setelah
+     * /blims, ruas satu huruf seperti "p" dibuang, tanda hubung jadi spasi, tiap
+     * kata berhuruf besar di depan. Admin bebas menggantinya lewat /admin/page --
+     * nama tidak pernah ditimpa lagi setelah barisnya ada.
+     */
+    static String pageName(String url) {
+        StringBuilder sb = new StringBuilder();
+        for (String seg : url.substring("/blims".length()).split("/")) {
+            if (seg.isEmpty() || seg.length() == 1) {
+                continue;
+            }
+            if (sb.length() > 0) {
+                sb.append(" / ");
+            }
+            String[] kata = seg.split("-");
+            for (int i = 0; i < kata.length; i++) {
+                if (kata[i].isEmpty()) {
+                    continue;
+                }
+                if (i > 0) {
+                    sb.append(' ');
+                }
+                sb.append(Character.toUpperCase(kata[i].charAt(0))).append(kata[i].substring(1));
+            }
+        }
+        return sb.length() == 0 ? "B-LIMS" : sb.toString();
+    }
+
+    /* ---------------- jangkauan per role ---------------- */
+
+    /**
+     * Jangkauan halaman per role, sejauh yang SUDAH diputuskan client
+     * (5 Agustus 2026):
+     *
+     *   Dari Lab      : Admin, Analyst, Supervisor/Chemist, Manager
+     *   Dari dept lain: berperan sebagai customer, dan "hanya bisa akses
+     *                   Laboratory Data dan Library"
+     *
+     * Jadi hanya CUSTOMER yang dibatasi di sini. Role lain (ADMIN, ANALYST,
+     * SUPERVISOR, MANAGER, dan dua role lama REVIEWER + VIEWER yang belum
+     * disebut client) untuk sementara tetap mendapat seluruh halaman module,
+     * yaitu persis perilaku hari ini -- sisa hak aksesnya "masih ditunggu".
+     *
+     * Ini hanya HIBAH AWAL saat baris role/halaman pertama kali dibuat. Setelah
+     * itu semua penyesuaian dilakukan client lewat /admin/role tanpa build ulang,
+     * dan tidak pernah ditimpa oleh boot berikutnya.
+     */
+    private static final String[] CUSTOMER_BOLEH = {"/blims/laboratory", "/blims/library"};
+
+    /**
+     * Bagian Laboratory Data yang TETAP tertutup untuk customer: layar
+     * administrasi akses (ganti sistem login, LDAP, parameter, sandi). Ini
+     * kesimpulan kami, bukan kalimat client -- kalau ternyata salah, cukup ubah
+     * lewat /admin/role.
+     */
+    private static final String[] CUSTOMER_KECUALI = {"/blims/laboratory/access"};
+
+    private static boolean roleBolehHalaman(String roleName, String pageUrl) {
+        if (!"CUSTOMER".equalsIgnoreCase(roleName)) {
+            return true;
+        }
+        for (String kecuali : CUSTOMER_KECUALI) {
+            if (pageUrl.equals(kecuali) || pageUrl.startsWith(kecuali + "/")) {
+                return false;
+            }
+        }
+        for (String boleh : CUSTOMER_BOLEH) {
+            if (pageUrl.equals(boleh) || pageUrl.startsWith(boleh + "/")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void grantAllRoles(long pageId, String pageUrl) {
+        List<Map<String, Object>> roles = jdbc.queryForList("SELECT role_id, role_name FROM app_role");
+        for (Map<String, Object> r : roles) {
+            String name = String.valueOf(r.get("role_name"));
+            if (roleBolehHalaman(name, pageUrl)) {
+                insertGrant(((Number) r.get("role_id")).longValue(), pageId);
+            }
+        }
+    }
+
+    private void grantRoleAllModulePages(long roleId, String roleName) {
+        List<Map<String, Object>> pages = jdbc.queryForList(
+                "SELECT page_id, page_url FROM app_page WHERE page_url LIKE '/blims%'");
+        for (Map<String, Object> p : pages) {
+            if (roleBolehHalaman(roleName, String.valueOf(p.get("page_url")))) {
+                insertGrant(roleId, ((Number) p.get("page_id")).longValue());
+            }
+        }
+    }
+
+    private void insertGrant(long roleId, long pageId) {
+        if (!exists("SELECT COUNT(*) FROM app_role_page WHERE role_id = ? AND page_id = ?",
+                roleId, pageId)) {
+            jdbc.update("INSERT INTO app_role_page (role_id, page_id, action_code, added_by, added_date) "
+                    + "VALUES (?, ?, ?, 'system', CURRENT_TIMESTAMP)", roleId, pageId, ALL_ACTIONS);
+        }
+    }
+
+    /* ---------------- dipakai PageAccessInterceptor ---------------- */
+
+    /**
+     * Memastikan satu pengguna punya baris di app_user beserta role-nya.
+     *
+     * Dibutuhkan karena LdapAuthenticationProvider membuat baris `users` baru saat
+     * orang login pertama kali. Tanpa ini pengguna semacam itu tidak punya baris
+     * app_user sampai aplikasi di-restart, dan semua halaman akan tertutup
+     * baginya. Mengembalikan false kalau memang tidak ada di tabel users.
+     */
+    public boolean ensureUser(String username) {
+        try {
+            if (exists("SELECT COUNT(*) FROM app_user WHERE username = ?", username)) {
+                return true;
+            }
+            if (!exists("SELECT COUNT(*) FROM users WHERE username = ?", username)) {
+                return false;
+            }
+            syncRoles();
+            syncUsers();
+            return exists("SELECT COUNT(*) FROM app_user WHERE username = ?", username);
+        } catch (Exception e) {
+            log.warn("[PlatformRbacBridge] gagal menyinkronkan pengguna {}: {}", username, e.getMessage());
+            return false;
+        }
+    }
+
+    /** URL halaman module yang terdaftar dan aktif — dipakai interceptor. */
+    public Set<String> registeredPageUrls() {
+        return new LinkedHashSet<String>(jdbc.queryForList(
+                "SELECT page_url FROM app_page WHERE active_flag = 'Y' AND page_url LIKE '/blims%'",
+                String.class));
     }
 
     private long count(String table) {

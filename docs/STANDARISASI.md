@@ -78,6 +78,25 @@ persis), switch expression (2), `Map.of` berargumen→`LinkedHashMap`,
 pengalihan `/`, `/login`, `/blims` sama persis; 11 layar `/admin` HTTP 200
 beserta seluruh asetnya; POST tanpa token CSRF ditolak 403.
 
+### Tahap 2c — hak akses halaman pindah ke database
+
+- `PlatformRbacBridge.registerModulePages()` mendaftarkan **96 halaman module**
+  ke `app_page`, diambil dari `RequestMappingHandlerMapping` (rute yang benar-benar
+  dikenal aplikasi), bukan daftar tulisan tangan.
+- `PageAccessInterceptor` menegakkan `app_role_page` pada setiap GET `/blims/**`
+  yang URL-nya terdaftar. Bisa dimatikan tanpa build ulang lewat
+  `app.page-access.enforce=false`.
+- Hibah awal mengikuti **keputusan client 5 Agustus 2026**: role laboratorium
+  (Admin, Analyst, Supervisor/Chemist, Manager) mendapat seluruh halaman module;
+  role `CUSTOMER` untuk orang dept lain hanya **Laboratory Data + Library**.
+  Rinciannya di `docs/RENCANA-RBAC.md`.
+- `templates/error/403.html` — halaman "Akses ditolak" bergaya aplikasi,
+  menggantikan halaman error bawaan Spring Boot.
+
+**Bukti:** 15 halaman + login sebagai admin tetap identik byte-per-byte dengan
+8103; pengguna uji ber-role CUSTOMER 200 di Laboratory Data & Library, **403** di
+QMS/MPS/Maintenance/Inventory dan di layar administrasi akses.
+
 ### Kelengkapan struktur
 
 | Item standar | Status |
@@ -117,10 +136,11 @@ lokal).
 
 ## 6. Yang belum
 
-1. **Tahap 2c — hak akses ke `PageAccessGuard`.** Halaman BLIMS didaftarkan ke
-   `app_page`, hibah per role ke `app_role_page`, lalu pengecekan hardcode
-   diganti. Ini **mengubah kontrol akses**, jadi butuh keputusan client soal
-   role mana boleh apa. Data role tidak boleh dikarang.
-2. **Deploy ke 8103.** Masih menjalankan jar lama. Menunggu review.
-3. Temuan keamanan lama yang belum ditutup: `/h2-console` masih dapat dibuka
+1. **Penjagaan aksi tulis (POST)** dengan `requireAction(url, "CREATE"/...)`,
+   plus penyembunyian tombol di template dengan `hasAction(...)`. Halaman
+   berparameter (`/blims/qms/docs/{id}`) juga belum terdaftar.
+2. **Alur approval atasan** untuk permintaan dari dept lain, dan keputusan
+   client untuk role `REVIEWER` + `VIEWER` — lihat `docs/RENCANA-RBAC.md`.
+3. **Deploy ke 8103.** Masih menjalankan jar lama. Menunggu review.
+4. Temuan keamanan lama yang belum ditutup: `/h2-console` masih dapat dibuka
    admin, akun bawaan `admin/admin123`, CSRF global. Lihat `docs/KEAMANAN.md`.

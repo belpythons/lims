@@ -1,96 +1,101 @@
-# Rencana Tahap 2c — hak akses pindah ke database
+# Hak akses halaman (Tahap 2c)
 
-Belum dikerjakan. Dokumen ini rencananya, supaya bisa direview lebih dulu —
-langkah ini **mengubah kontrol akses**, jadi tidak boleh dikerjakan diam-diam.
+Sejak Tahap 2c, siapa boleh membuka halaman apa **ditentukan database**
+(`app_role_page`), bukan kode. Mengubahnya cukup lewat `/admin/role` — tanpa
+build ulang, tanpa restart.
 
-## 1. Keadaan sekarang
+## 1. Keputusan client (5 Agustus 2026)
 
-Hak akses aplikasi ini hampir seluruhnya ditentukan di satu tempat,
-`SecurityConfig`, berdasarkan URL:
+> Dari Lab: Admin, Analyst, Supervisor/Chemist, Manager.
+> Dari dept lain: kalau dia me-request, dia sebagai customer — butuh approval
+> atasannya, entah manager atau spv-nya. Dept lain hanya bisa akses
+> **Laboratory Data** dan **Library**. Hak akses lain masih ditunggu.
 
-| Aturan | Berlaku untuk |
+Yang dijalankan sekarang:
+
+| Role di database | Hibah awal | Catatan |
+|---|---|---|
+| `ADMIN` | 114 halaman (96 module + 18 layar admin) | — |
+| `ANALYST`, `SUPERVISOR`, `MANAGER` | 96 halaman module | Role laboratorium menurut client |
+| `REVIEWER`, `VIEWER` | 96 halaman module | **Belum disebut client.** Dibiarkan seperti perilaku hari ini sampai ada keputusan. `REVIEWER` dipakai 2 pengguna, `VIEWER` 0 pengguna |
+| `CUSTOMER` | 23 halaman: seluruh Laboratory Data + Library | Peran untuk orang dept lain |
+
+Dua hal yang **kami putuskan sendiri** dan mudah diubah kalau keliru — cukup
+lewat `/admin/role`, tidak perlu menyentuh kode:
+
+1. `/blims/laboratory/access/**` (ganti sistem login, LDAP, parameter, sandi)
+   **tidak** diberikan ke `CUSTOMER`. Itu layar administrasi, bukan bagian
+   Laboratory Data yang dipakai pemohon.
+2. Sisa Laboratory Data diberikan **seluruhnya** ke `CUSTOMER`, termasuk
+   `result-entry`, `validation`, dan `approval`, karena kalimat client adalah
+   "hanya bisa akses Laboratory Data dan Library" tanpa perincian di dalamnya.
+   **Perlu dikonfirmasi**: apakah pemohon dari dept lain memang boleh membuka
+   halaman pengisian hasil dan validasi, atau cukup register + lihat hasil?
+
+Yang **belum** dikerjakan dari kalimat client: alur *approval atasan* untuk
+permintaan dari dept lain. Itu fitur alur kerja, bukan hak akses halaman, dan
+butuh keputusan lanjutan (siapa atasannya diambil dari mana — Oracle HR punya
+`POS_REPORT_TO`, lihat `docs/STRUKTUR.md`).
+
+## 2. Cara kerjanya
+
+**Pendaftaran halaman.** `PlatformRbacBridge.registerModulePages()` membaca
+`RequestMappingHandlerMapping` — rute yang benar-benar dikenal aplikasi — lalu
+memasukkan yang layak jadi halaman ke `app_page`. Tidak ada daftar URL yang
+ditulis tangan, jadi halaman baru muncul sendiri di `/admin/page` pada boot
+berikutnya. Kriterianya: GET, di bawah `/blims`, tanpa path variable, bukan
+endpoint data/berkas (`/api`, `/export`, `/download`, `/print`, `/file`, dst).
+Hasilnya **96 halaman**.
+
+Tiga URL sengaja tidak pernah didaftarkan supaya tidak ada yang terkunci dari
+pintu masuknya sendiri: `/blims`, `/blims/modules-select`, `/blims/account`.
+
+**Penegakan.** `PageAccessInterceptor` memeriksa setiap GET ke `/blims/**`.
+Halaman yang tidak terdaftar dilewatkan apa adanya — termasuk semua halaman
+berparameter seperti `/blims/qms/docs/{id}`, yang penjagaannya perlu pencocokan
+per pola dan jadi langkah tersendiri.
+
+Dipasang sebagai satu interceptor, bukan `pageAccessGuard.require()` di tiap
+controller: aplikasi ini punya 514 pemetaan di 64 controller, dan setiap baris
+penjaga yang lupa dipasang adalah lubang yang senyap. Tabel dan kelas penjaga
+yang dipakai sama persis dengan cara platform.
+
+**Sakelar darurat**, tanpa build ulang — di `labcore/application.properties`:
+
+```properties
+app.page-access.enforce=false
+```
+
+**Pengguna baru.** `LdapAuthenticationProvider` membuat baris `users` saat orang
+dept lain login pertama kali (role `CUSTOMER`). Interceptor menyinkronkan orang
+itu ke `app_user` saat itu juga; kalau gagal, permintaannya **dilewatkan**, tidak
+ditolak.
+
+**Hibah hanya sekali.** Baris `app_role_page` dibuat saat halaman atau role
+pertama kali terlihat. Setelah itu boot berikutnya tidak pernah menimpanya —
+pencabutan yang dilakukan admin lewat UI tetap bertahan.
+
+## 3. Bukti
+
+Diuji di port 8127 terhadap **salinan** database produksi:
+
+| Diuji | Hasil |
 |---|---|
-| `permitAll` | `/css/**`, `/js/**`, `/img/**`, `/webjars/**`, `/`, `/login`, `/feedback`, empat halaman laboratorium publik, `/blims/media-file/**`, `/blims/media-slot/**` |
-| `hasRole("ADMIN")` | `/admin/**`, `/h2-console/**` |
-| `hasAnyRole("ADMIN","MANAGER","SUPERVISOR","REVIEWER")` | `/lab-data/shift-routine`, `/lab-data/shift-routine/**` |
-| `hasAnyRole("ADMIN","REVIEWER","MANAGER")` | `/lhu/review/**` |
-| `authenticated` | **semua sisanya** |
+| 15 halaman + login sebagai `admin`, diadu dengan 8103 | identik byte-per-byte |
+| `admin` membuka QMS, MPS, Maintenance, Inventory, layar admin | 200 semua |
+| Pengguna uji ber-role `CUSTOMER` — Laboratory Data, Library, register | 200 |
+| Pengguna uji ber-role `CUSTOMER` — QMS, MPS, Maintenance, Inventory | **403** |
+| Pengguna uji ber-role `CUSTOMER` — `/blims/laboratory/access/parameter` | **403** |
+| Halaman 403 | template aplikasi (`templates/error/403.html`), bukan whitelabel |
 
-Artinya: **seluruh module BLIMS (Laboratory Data, QMS, MPS, Maintenance,
-Library, dst) terbuka untuk siapa pun yang berhasil login**, tanpa membedakan
-peran. Dua aturan berperan di tengah tabel itu menunjuk `/lab-data/**` dan
-`/lhu/**` — keduanya stack lama yang sudah tidak dipakai.
+Baris uji dibuat dengan awalan `UJI` di database salinan, sesuai aturan kerja.
 
-Menambah peran baru atau mengubah siapa boleh apa hari ini berarti **mengubah
-kode dan build ulang**. Itulah yang mau dihilangkan.
+## 4. Yang belum
 
-## 2. Yang sudah tersedia setelah Tahap 2b
-
-- Tabel `app_page`, `app_role`, `app_role_page`, `app_user`, `app_user_role`
-  sudah ada dan terisi (18 halaman admin, 7 role, 7 user hasil sinkron).
-- `PageAccessGuard` siap dipakai:
-  - `require("/url/halaman")` — untuk handler GET; melempar `AccessDeniedException`
-    kalau user tidak punya hibah apa pun, dan mengembalikan `page_name` yang bisa
-    langsung dipakai sebagai judul halaman.
-  - `requireAction("/url/halaman", "UPDATE")` — untuk handler POST.
-  - `hasAction(...)` — untuk menyembunyikan tombol di template.
-- Kode aksi yang tersedia: `READ`, `CREATE`, `UPDATE`, `DELETE`, `ADD`,
-  `REMOVE`, `SUBMIT` (katalog `PAGE_ACTION`).
-- Layar `/admin/role` dan `/admin/page` sudah hidup, jadi setelah langkah ini
-  selesai **perubahan hak akses tidak perlu build ulang lagi** — cukup lewat UI.
-
-## 3. Langkah, dengan urutan yang menjaga perilaku tetap sama
-
-**Langkah 1 — daftar halaman, diambil dari kode.**
-`scripts/daftar-halaman.py` membaca anotasi `@RequestMapping`/`@GetMapping` di
-seluruh controller dan mencetak daftar URL sebenarnya. Daftar itu yang masuk
-`app_page`. **Tidak ada URL yang dikarang.**
-
-**Langkah 2 — hibah awal = persis sama dengan hari ini.**
-Karena hari ini semua user yang login bisa membuka semua halaman module, hibah
-awalnya: **setiap role mendapat semua aksi pada semua halaman module**, kecuali
-halaman `/admin/**` yang tetap hanya untuk ADMIN. Dengan begitu penambahan
-`PageAccessGuard` **tidak mengubah apa pun** — dan itu bisa diuji dengan cara
-yang sama seperti tahap sebelumnya (halaman diadu byte-per-byte).
-
-**Langkah 3 — pasang `PageAccessGuard` di controller.**
-Satu baris `guard.require(...)` di setiap handler GET halaman, dan
-`guard.requireAction(..., "CREATE"/"UPDATE"/"DELETE")` di handler POST.
-Dikerjakan per module supaya bisa diuji sepotong-sepotong.
-
-**Langkah 4 — pengetatan, oleh client.**
-Setelah mekanismenya jalan, client menentukan siapa boleh apa lewat
-`/admin/role`. Tidak ada kode yang berubah lagi.
-
-**Langkah 5 — bersih-bersih.**
-Aturan `hasAnyRole(...)` untuk `/lab-data/**` dan `/lhu/**` di `SecurityConfig`
-ditinjau: stack itu sudah tidak dipakai, tetapi penghapusannya dipisah dari
-langkah ini supaya tidak bercampur.
-
-## 4. Yang harus diputuskan client (bukan oleh kami)
-
-Matriks role × halaman. Ini **tidak boleh ditebak** — sama seperti data Plant,
-Unit, Substance, dan personel, hak akses adalah keputusan client.
-
-Yang perlu dijawab, minimal:
-
-1. Role apa saja yang benar-benar dipakai, dan artinya apa? Saat ini ada 7 baris
-   di tabel `roles`.
-2. Untuk tiap module (Laboratory Data, QMS, MPS, Maintenance, Library,
-   Chain of Custody, Sample Storage, Procedure): role mana yang boleh
-   **melihat**, mana yang boleh **mengisi**, mana yang boleh
-   **memvalidasi/menyetujui**?
-3. Apakah pemisahan sudah cukup di tingkat halaman, atau perlu sampai tingkat
-   tombol (mis. boleh melihat hasil uji tetapi tidak boleh mengubah)?
-
-Sebelum jawaban itu ada, Langkah 1–3 tetap bisa dikerjakan karena hibah awalnya
-menyalin perilaku yang sekarang.
-
-## 5. Risiko dan cara mundur
-
-| Risiko | Penanganan |
-|---|---|
-| Salah hibah membuat user kehilangan akses | Hibah awal = semua role dapat semua; pengetatan menyusul lewat UI dan bisa dibatalkan lewat UI juga |
-| `PageAccessGuard` melempar `AccessDeniedException` yang belum ada halamannya | Sediakan halaman 403 aplikasi lebih dulu (platform punya `GlobalExceptionHandler`, tetapi sengaja tidak di-scan — lihat `docs/STANDARISASI.md`) |
-| Tabel `app_*` kosong di database produksi saat pertama deploy | `PlatformRbacBridge` mengisinya saat boot, idempoten, dan dibungkus try/catch sehingga kegagalannya tidak menghentikan aplikasi |
-| Sinkron user berhenti berjalan | `users` tetap sumber kebenaran login; kalau `app_user` tertinggal, yang gagal hanya pengecekan halaman, bukan login |
+1. **Aksi tulis (POST) belum dijaga** oleh hak akses halaman. Langkah
+   berikutnya memakai `requireAction(url, "CREATE"/"UPDATE"/"DELETE")`, dan
+   menyembunyikan tombolnya di template dengan `hasAction(...)`.
+2. **Halaman berparameter** (`/blims/qms/docs/{id}`) belum terdaftar.
+3. **Alur approval atasan** untuk permintaan dari dept lain.
+4. Keputusan client untuk `REVIEWER` dan `VIEWER`, serta perincian isi
+   Laboratory Data untuk `CUSTOMER` (poin 1 dan 2 di bagian atas).
