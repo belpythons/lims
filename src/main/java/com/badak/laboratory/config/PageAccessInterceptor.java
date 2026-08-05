@@ -9,7 +9,6 @@ import javax.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -27,21 +26,37 @@ import com.badaklng.platform.security.PageAccessGuard;
  * penjaga di setiap handler berarti diff raksasa pada aplikasi yang sedang
  * dipakai client, dan setiap baris yang lupa dipasang jadi lubang yang senyap.
  * Interceptor ini memakai PageAccessGuard yang sama dan tabel yang sama, hanya
- * dipasang di satu tempat, sehingga tidak ada halaman yang terlewat dan bisa
+ * dipasang di satu tempat, sehingga tidak ada URL yang terlewat dan bisa
  * dimatikan lagi tanpa menyentuh controller mana pun.
  *
- * ATURAN — dibuat supaya tidak mungkin mengunci orang tanpa sengaja:
+ * PENCOCOKAN: RUAS TERPANJANG, bukan sama persis
  *
- * 1. Hanya GET. Aksi tulis (POST) belum dijaga di sini; itu langkah berikutnya
- *    memakai requireAction(..., "CREATE"/"UPDATE"/"DELETE").
- * 2. Hanya URL yang PERSIS terdaftar di app_page. URL yang tidak terdaftar --
- *    termasuk seluruh halaman berparameter seperti /blims/qms/docs/{id} --
- *    dilewatkan apa adanya.
- * 3. Pengguna anonim dilewatkan; yang mengurus login tetap Spring Security.
- * 4. Pengguna yang belum punya baris app_user disinkronkan dulu (orang dept lain
+ * URL dicocokkan dengan menaiki ruas-nya sampai ketemu halaman terdaftar:
+ *
+ *     /blims/qms/docs/12/revision  ->  /blims/qms/docs/12  ->  /blims/qms/docs
+ *                                                              ^ terdaftar
+ *
+ * Ini menutup tiga lubang yang tidak tertutup kalau hanya URL persis:
+ *   - halaman berparameter, mis. /blims/qms/docs/{id}
+ *   - endpoint data (/api, /export, /download) yang sengaja tidak didaftarkan
+ *     sebagai halaman, tetapi isinya milik halaman induknya
+ *   - permintaan tulis (POST/PUT/DELETE/PATCH) ke halaman yang sama
+ *
+ * Pencocokan sadar-ruas: "/blims/media-file/9" TIDAK dianggap milik halaman
+ * "/blims/media", karena "media-file" ruas yang berbeda.
+ *
+ * Untuk permintaan tulis, yang diperiksa baru hak akses HALAMAN-nya. Pemisahan
+ * per aksi (CREATE / UPDATE / DELETE / SUBMIT lewat requireAction) menunggu
+ * keputusan client soal siapa boleh melakukan apa di dalam satu halaman.
+ *
+ * ATURAN LAIN — supaya tidak mungkin mengunci orang tanpa sengaja:
+ *
+ * 1. URL yang tidak berada di bawah halaman terdaftar mana pun dilewatkan.
+ * 2. Pengguna anonim dilewatkan; yang mengurus login tetap Spring Security.
+ * 3. Pengguna yang belum punya baris app_user disinkronkan dulu (orang dept lain
  *    yang baru pertama login lewat LDAP baru dibuatkan barisnya saat itu juga).
  *    Kalau tetap tidak ada, permintaannya DILEWATKAN, bukan ditolak.
- * 5. Baru setelah itu app_role_page yang menentukan.
+ * 4. Baru setelah itu app_role_page yang menentukan.
  *
  * Bisa dimatikan total tanpa build ulang lewat labcore/application.properties:
  *
@@ -56,6 +71,9 @@ public class PageAccessInterceptor implements HandlerInterceptor {
     private static final Logger log = LoggerFactory.getLogger(PageAccessInterceptor.class);
 
     private static final long CACHE_MS = 60_000L;
+
+    /** Akar yang tidak pernah dinaiki lebih jauh saat mencari halaman induk. */
+    private static final String AKAR = "/blims";
 
     private final PageAccessGuard guard;
     private final PlatformRbacBridge bridge;
@@ -75,14 +93,15 @@ public class PageAccessInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
-        if (!enforce || !"GET".equals(request.getMethod())) {
+        if (!enforce) {
             return true;
         }
         String uri = request.getRequestURI();
-        if (uri == null || !uri.startsWith("/blims")) {
+        if (uri == null || !uri.startsWith(AKAR)) {
             return true;
         }
-        if (!daftarHalaman().contains(uri)) {
+        String pageUrl = cariHalaman(daftarHalaman(), uri);
+        if (pageUrl == null) {
             return true;
         }
         String username = usernameSekarang();
@@ -95,9 +114,36 @@ public class PageAccessInterceptor implements HandlerInterceptor {
             return true;
         }
         // Melempar AccessDeniedException kalau tidak ada satu pun aksi yang dihibahkan.
-        // Spring Security yang mengubahnya jadi 403 lewat ExceptionTranslationFilter.
-        guard.require(uri);
+        // Spring Security yang mengubahnya jadi 403 lewat ExceptionTranslationFilter,
+        // dan halamannya dirender templates/error/403.html.
+        guard.require(pageUrl);
         return true;
+    }
+
+    /**
+     * Halaman terdaftar terdekat yang menaungi URL ini, atau null kalau tidak ada.
+     * Menaiki satu ruas sekaligus supaya "/blims/media-file" tidak pernah dikira
+     * bagian dari "/blims/media".
+     */
+    static String cariHalaman(Set<String> halaman, String uri) {
+        if (uri == null || halaman.isEmpty()) {
+            return null;
+        }
+        String kandidat = uri;
+        while (kandidat.length() > 1 && kandidat.endsWith("/")) {
+            kandidat = kandidat.substring(0, kandidat.length() - 1);
+        }
+        while (kandidat.length() >= AKAR.length()) {
+            if (halaman.contains(kandidat)) {
+                return kandidat;
+            }
+            int potong = kandidat.lastIndexOf('/');
+            if (potong <= 0) {
+                return null;
+            }
+            kandidat = kandidat.substring(0, potong);
+        }
+        return null;
     }
 
     private Set<String> daftarHalaman() {

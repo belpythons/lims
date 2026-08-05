@@ -282,8 +282,17 @@ public class PlatformRbacBridge implements ApplicationRunner {
     }
 
     private void grantAdmin() {
-        Long adminRole = jdbc.queryForObject(
+        // queryForObject melempar EmptyResultDataAccessException kalau role ADMIN
+        // belum ada -- terjadi pada database yang benar-benar kosong (mis. saat uji
+        // otomatis, sebelum DataInitializer sempat mengisi). Itu keadaan wajar,
+        // bukan kegagalan, jadi jangan dilempar sebagai error.
+        List<Long> adminRoles = jdbc.queryForList(
                 "SELECT role_id FROM app_role WHERE role_name = 'ADMIN'", Long.class);
+        if (adminRoles.isEmpty()) {
+            log.info("[PlatformRbacBridge] role ADMIN belum ada — hibah layar admin dilewati");
+            return;
+        }
+        Long adminRole = adminRoles.get(0);
         for (String[] p : ADMIN_PAGES) {
             long pageId = Long.parseLong(p[0]);
             if (!exists("SELECT COUNT(*) FROM app_role_page WHERE role_id = ? AND page_id = ?", adminRole, pageId)) {

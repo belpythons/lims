@@ -50,10 +50,25 @@ Hasilnya **96 halaman**.
 Tiga URL sengaja tidak pernah didaftarkan supaya tidak ada yang terkunci dari
 pintu masuknya sendiri: `/blims`, `/blims/modules-select`, `/blims/account`.
 
-**Penegakan.** `PageAccessInterceptor` memeriksa setiap GET ke `/blims/**`.
-Halaman yang tidak terdaftar dilewatkan apa adanya — termasuk semua halaman
-berparameter seperti `/blims/qms/docs/{id}`, yang penjagaannya perlu pencocokan
-per pola dan jadi langkah tersendiri.
+**Penegakan.** `PageAccessInterceptor` memeriksa setiap permintaan ke
+`/blims/**` — GET maupun tulis (POST/PUT/DELETE/PATCH).
+
+URL dicocokkan dengan **menaiki ruas** sampai ketemu halaman terdaftar:
+
+```
+/blims/qms/docs/12/revision  ->  /blims/qms/docs/12  ->  /blims/qms/docs
+                                                         ^ terdaftar
+```
+
+Itu menutup tiga lubang sekaligus: halaman berparameter (`/blims/qms/docs/{id}`),
+endpoint data (`/api`, `/export`, `/download`) yang bukan halaman tetapi isinya
+milik halaman induknya, dan permintaan tulis ke halaman yang sama. Pencocokannya
+sadar-ruas, jadi `/blims/media-file/9` **tidak** dianggap bagian dari halaman
+`/blims/media`.
+
+Untuk permintaan tulis yang diperiksa baru hak akses **halamannya**. Pemisahan
+per aksi (`requireAction(url, "CREATE"/"UPDATE"/"DELETE")`) menunggu keputusan
+client soal siapa boleh melakukan apa di dalam satu halaman.
 
 Dipasang sebagai satu interceptor, bukan `pageAccessGuard.require()` di tiap
 controller: aplikasi ini punya 514 pemetaan di 64 controller, dan setiap baris
@@ -86,16 +101,22 @@ Diuji di port 8127 terhadap **salinan** database produksi:
 | Pengguna uji ber-role `CUSTOMER` — Laboratory Data, Library, register | 200 |
 | Pengguna uji ber-role `CUSTOMER` — QMS, MPS, Maintenance, Inventory | **403** |
 | Pengguna uji ber-role `CUSTOMER` — `/blims/laboratory/access/parameter` | **403** |
+| Pengguna uji ber-role `CUSTOMER` — endpoint data `/blims/qms/api/...` | **403** |
+| Pengguna uji ber-role `CUSTOMER` — POST `/blims/qms/p/akta-sk/save`, POST `/blims/mnt/asset/save` | **403** |
+| Pengguna uji ber-role `CUSTOMER` — `/blims/media-file/1`, `/blims/modules-select`, `/blims/account` | lewat (bukan 403) |
+| `mvn clean package` di JDK 8 | Tests run: 9, Failures: 0 |
 | Halaman 403 | template aplikasi (`templates/error/403.html`), bukan whitelabel |
 
 Baris uji dibuat dengan awalan `UJI` di database salinan, sesuai aturan kerja.
 
 ## 4. Yang belum
 
-1. **Aksi tulis (POST) belum dijaga** oleh hak akses halaman. Langkah
-   berikutnya memakai `requireAction(url, "CREATE"/"UPDATE"/"DELETE")`, dan
-   menyembunyikan tombolnya di template dengan `hasAction(...)`.
-2. **Halaman berparameter** (`/blims/qms/docs/{id}`) belum terdaftar.
+1. **Pemisahan per aksi**: `requireAction(url, "CREATE"/"UPDATE"/"DELETE")` dan
+   menyembunyikan tombolnya di template dengan `hasAction(...)`. Sekarang
+   permintaan tulis baru dijaga di tingkat halaman.
+2. **Menyembunyikan module yang tidak boleh dibuka** dari sidebar. Sekarang
+   CUSTOMER masih melihat kartu QMS/MPS/Maintenance dan baru ditolak setelah
+   diklik. Menyembunyikannya mengubah tampilan, jadi menunggu persetujuan.
 3. **Alur approval atasan** untuk permintaan dari dept lain.
 4. Keputusan client untuk `REVIEWER` dan `VIEWER`, serta perincian isi
    Laboratory Data untuk `CUSTOMER` (poin 1 dan 2 di bagian atas).
