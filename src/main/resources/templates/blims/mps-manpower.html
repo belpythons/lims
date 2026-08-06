@@ -33,7 +33,7 @@
                              Kolom yang dikelola lokal (shift/crew, work time, company,
                              status) TIDAK ditimpa, dan tidak ada personel yang dihapus. -->
                         <form method="post" th:if="${canWrite}" style="display:inline"
-                              th:action="@{/blims/mps/person/sync-hr}"
+                              th:action="@{/mps/person/sync-hr}"
                               onsubmit="return confirm('Tarik data personel laboratorium dari Oracle HR?
 
 Yang disegarkan: nama, NIK, jabatan, section, dan atasan.
@@ -130,7 +130,7 @@ Tidak ada personel yang dihapus.')">
                                                 th:data-company="${p.rCompany}" th:data-unit="${p.rUnit}"
                                                 th:data-crew="${p.rCrew}" th:data-worktime="${p.rWorkTime}"
                                                 th:data-supervisor="${p.rSupervisor}" th:data-status="${p.rStatus}">Ubah</button>
-                                        <form th:action="@{'/blims/mps/person/' + ${p.id} + '/delete'}" method="post"
+                                        <form th:action="@{'/mps/person/' + ${p.id} + '/delete'}" method="post"
                                               style="display:inline"
                                               onsubmit="return confirm('Hapus personel ini? Seluruh roster miliknya ikut terhapus.')">
                                             <button type="submit" class="mps-act danger">Hapus</button>
@@ -170,7 +170,7 @@ Tidak ada personel yang dihapus.')">
                     </div>
                 </div>
                 <div class="mps-cardbody">
-                    <form th:action="@{/blims/mps/ref/save}" method="post"
+                    <form th:action="@{/mps/ref/save}" method="post"
                           style="display:flex;gap:9px;align-items:flex-end;flex-wrap:wrap;margin-bottom:6px">
                         <label style="display:flex;flex-direction:column;gap:4px;font-size:10.4px;font-weight:800;color:#9aa8a4;text-transform:uppercase;letter-spacing:.7px">
                             Grup
@@ -193,7 +193,7 @@ Tidak ada personel yang dihapus.')">
                         <div class="mps-chips">
                             <span class="mps-chip" th:each="r : ${refs}" th:if="${#strings.equalsIgnoreCase(r.c1, g)}">
                                 <span th:text="${r.name}">-</span>
-                                <form th:action="@{'/blims/mps/ref/' + ${r.id} + '/delete'}" method="post"
+                                <form th:action="@{'/mps/ref/' + ${r.id} + '/delete'}" method="post"
                                       onsubmit="return confirm('Hapus nilai referensi ini?')">
                                     <button type="submit" title="Hapus"><span class="material-icons">close</span></button>
                                 </form>
@@ -220,7 +220,7 @@ Tidak ada personel yang dihapus.')">
             <button type="button" class="mps-x" onclick="mpsClose('pnBg')" aria-label="Tutup">
                 <span class="material-icons">close</span></button>
         </div>
-        <form class="mps-form" th:action="@{/blims/mps/person/save}" method="post">
+        <form class="mps-form" th:action="@{/mps/person/save}" method="post">
             <input type="hidden" name="id">
 
             <div class="g2">

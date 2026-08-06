@@ -12,9 +12,9 @@
 
 <div class="mnt-page">
     <div class="mnt-crumb">
-        <a th:href="@{/blims/mnt}">Maintenance &amp; Calibration</a>
+        <a th:href="@{/mnt}">Maintenance &amp; Calibration</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/mnt/asset}">Register Alat</a>
+        <a th:href="@{/mnt/asset}">Register Alat</a>
         <span class="material-icons">chevron_right</span>
         <span th:text="${a.kode}">-</span>
     </div>
@@ -42,9 +42,9 @@
                 </p>
             </div>
             <div class="mnt-cardact">
-                <a class="mnt-btn" th:if="${canWrite}" th:href="@{/blims/mnt/asset(edit=${a.id})}">
+                <a class="mnt-btn" th:if="${canWrite}" th:href="@{/mnt/asset(edit=${a.id})}">
                     <span class="material-icons">edit</span> Ubah Data Alat</a>
-                <a class="mnt-btn" th:href="@{/blims/mnt/asset}">
+                <a class="mnt-btn" th:href="@{/mnt/asset}">
                     <span class="material-icons">arrow_back</span> Register</a>
             </div>
         </div>
@@ -71,11 +71,11 @@
                     Berkas Alat</p>
                 <div class="mnt-files" th:if="${!#lists.isEmpty(berkasAset)}">
                     <span th:each="f : ${berkasAset}">
-                        <a th:href="@{'/blims/mnt/file/' + ${f.id}}" target="_blank" th:text="${f.name}">berkas</a>
+                        <a th:href="@{'/mnt/file/' + ${f.id}}" target="_blank" th:text="${f.name}">berkas</a>
                         <span class="mnt-sub" th:text="' — ' + ${f.c4} + ' oleh ' + ${f.c3}"></span>
-                        <a class="mnt-act" th:href="@{'/blims/mnt/file/' + ${f.id}(download=true)}">Download</a>
+                        <a class="mnt-act" th:href="@{'/mnt/file/' + ${f.id}(download=true)}">Download</a>
                         <form style="display:inline" th:if="${canWrite}"
-                              th:action="@{'/blims/mnt/file/' + ${f.id} + '/delete'}" method="post"
+                              th:action="@{'/mnt/file/' + ${f.id} + '/delete'}" method="post"
                               onsubmit="return confirm('Hapus berkas ini?')">
                             <input type="hidden" name="back" value="asset">
                             <button class="mnt-act danger" type="submit">Hapus</button>
@@ -85,7 +85,7 @@
                 <p class="mnt-sub" th:if="${#lists.isEmpty(berkasAset)}" style="margin:0 0 7px">
                     Belum ada berkas (manual alat, foto, dokumen serah terima).</p>
                 <form class="mnt-fileform" th:if="${canWrite}" method="post" enctype="multipart/form-data"
-                      th:action="@{'/blims/mnt/ASSET/' + ${a.id} + '/file'}">
+                      th:action="@{'/mnt/ASSET/' + ${a.id} + '/file'}">
                     <input type="hidden" name="back" value="asset">
                     <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" required>
                     <button class="mnt-act" type="submit">Unggah Berkas</button>
@@ -106,7 +106,7 @@
             </div>
         </div>
         <div class="mnt-cardbody" id="formCal" hidden th:if="${canWrite}">
-            <form class="mnt-form" method="post" th:action="@{/blims/mnt/cal/save}">
+            <form class="mnt-form" method="post" th:action="@{/mnt/cal/save}">
                 <input type="hidden" name="assetId" th:value="${a.id}">
                 <input type="hidden" name="back" value="asset">
                 <label>No. Sertifikat<input type="text" name="sertifikat"></label>
@@ -159,10 +159,10 @@
                         <td>
                             <div class="mnt-files">
                                 <span th:each="f : ${c.berkas}">
-                                    <a th:href="@{'/blims/mnt/file/' + ${f.id}}" target="_blank"
+                                    <a th:href="@{'/mnt/file/' + ${f.id}}" target="_blank"
                                        th:text="${f.name}">berkas</a>
                                     <form style="display:inline" th:if="${canWrite}"
-                                          th:action="@{'/blims/mnt/file/' + ${f.id} + '/delete'}" method="post"
+                                          th:action="@{'/mnt/file/' + ${f.id} + '/delete'}" method="post"
                                           onsubmit="return confirm('Hapus berkas ini?')">
                                         <input type="hidden" name="back" value="asset">
                                         <button class="mnt-act danger" type="submit">×</button>
@@ -170,7 +170,7 @@
                                 </span>
                                 <form class="mnt-fileform" th:if="${canWrite}" method="post"
                                       enctype="multipart/form-data"
-                                      th:action="@{'/blims/mnt/CAL/' + ${c.id} + '/file'}">
+                                      th:action="@{'/mnt/CAL/' + ${c.id} + '/file'}">
                                     <input type="hidden" name="back" value="asset">
                                     <input type="file" name="file"
                                            accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" required>
@@ -180,7 +180,7 @@
                         </td>
                         <td>
                             <form style="display:inline" th:if="${canWrite}"
-                                  th:action="@{'/blims/mnt/cal/' + ${c.id} + '/delete'}" method="post"
+                                  th:action="@{'/mnt/cal/' + ${c.id} + '/delete'}" method="post"
                                   onsubmit="return confirm('Hapus rekaman kalibrasi ini?')">
                                 <input type="hidden" name="back" value="asset">
                                 <button class="mnt-act danger" type="submit">Hapus</button>
@@ -213,7 +213,7 @@
             </div>
         </div>
         <div class="mnt-cardbody" id="formPm" hidden th:if="${canWrite}">
-            <form class="mnt-form" method="post" th:action="@{/blims/mnt/pm/save}">
+            <form class="mnt-form" method="post" th:action="@{/mnt/pm/save}">
                 <input type="hidden" name="assetId" th:value="${a.id}">
                 <input type="hidden" name="back" value="asset">
                 <label>No. Order / Kode<input type="text" name="order"></label>
@@ -262,10 +262,10 @@
                         <td>
                             <div class="mnt-files">
                                 <span th:each="f : ${p.berkas}">
-                                    <a th:href="@{'/blims/mnt/file/' + ${f.id}}" target="_blank"
+                                    <a th:href="@{'/mnt/file/' + ${f.id}}" target="_blank"
                                        th:text="${f.name}">berkas</a>
                                     <form style="display:inline" th:if="${canWrite}"
-                                          th:action="@{'/blims/mnt/file/' + ${f.id} + '/delete'}" method="post"
+                                          th:action="@{'/mnt/file/' + ${f.id} + '/delete'}" method="post"
                                           onsubmit="return confirm('Hapus berkas ini?')">
                                         <input type="hidden" name="back" value="asset">
                                         <button class="mnt-act danger" type="submit">×</button>
@@ -273,7 +273,7 @@
                                 </span>
                                 <form class="mnt-fileform" th:if="${canWrite}" method="post"
                                       enctype="multipart/form-data"
-                                      th:action="@{'/blims/mnt/PM/' + ${p.id} + '/file'}">
+                                      th:action="@{'/mnt/PM/' + ${p.id} + '/file'}">
                                     <input type="hidden" name="back" value="asset">
                                     <input type="file" name="file"
                                            accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" required>
@@ -284,14 +284,14 @@
                         <td>
                             <div class="mnt-acts">
                                 <form style="display:inline" th:if="${canWrite and !p.selesai}"
-                                      th:action="@{'/blims/mnt/pm/' + ${p.id} + '/complete'}" method="post"
+                                      th:action="@{'/mnt/pm/' + ${p.id} + '/complete'}" method="post"
                                       onsubmit="return confirm('Tandai PM ini selesai hari ini dan buat jadwal siklus berikutnya?')">
                                     <input type="hidden" name="back" value="asset">
                                     <input type="hidden" name="lanjut" value="on">
                                     <button class="mnt-act" type="submit">Tandai Selesai</button>
                                 </form>
                                 <form style="display:inline" th:if="${canWrite}"
-                                      th:action="@{'/blims/mnt/pm/' + ${p.id} + '/delete'}" method="post"
+                                      th:action="@{'/mnt/pm/' + ${p.id} + '/delete'}" method="post"
                                       onsubmit="return confirm('Hapus jadwal PM ini?')">
                                     <input type="hidden" name="back" value="asset">
                                     <button class="mnt-act danger" type="submit">Hapus</button>
@@ -325,7 +325,7 @@
             </div>
         </div>
         <div class="mnt-cardbody" id="formDmg" hidden th:if="${canWrite}">
-            <form class="mnt-form" method="post" th:action="@{/blims/mnt/damage/save}">
+            <form class="mnt-form" method="post" th:action="@{/mnt/damage/save}">
                 <input type="hidden" name="assetId" th:value="${a.id}">
                 <input type="hidden" name="back" value="asset">
                 <label>No. Laporan<input type="text" name="laporan"></label>
@@ -372,10 +372,10 @@
                         <td>
                             <div class="mnt-files">
                                 <span th:each="f : ${d.berkas}">
-                                    <a th:href="@{'/blims/mnt/file/' + ${f.id}}" target="_blank"
+                                    <a th:href="@{'/mnt/file/' + ${f.id}}" target="_blank"
                                        th:text="${f.name}">berkas</a>
                                     <form style="display:inline" th:if="${canWrite}"
-                                          th:action="@{'/blims/mnt/file/' + ${f.id} + '/delete'}" method="post"
+                                          th:action="@{'/mnt/file/' + ${f.id} + '/delete'}" method="post"
                                           onsubmit="return confirm('Hapus berkas ini?')">
                                         <input type="hidden" name="back" value="asset">
                                         <button class="mnt-act danger" type="submit">×</button>
@@ -383,7 +383,7 @@
                                 </span>
                                 <form class="mnt-fileform" th:if="${canWrite}" method="post"
                                       enctype="multipart/form-data"
-                                      th:action="@{'/blims/mnt/DAMAGE/' + ${d.id} + '/file'}">
+                                      th:action="@{'/mnt/DAMAGE/' + ${d.id} + '/file'}">
                                     <input type="hidden" name="back" value="asset">
                                     <input type="file" name="file"
                                            accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" required>
@@ -393,7 +393,7 @@
                         </td>
                         <td>
                             <form style="display:inline" th:if="${canWrite}"
-                                  th:action="@{'/blims/mnt/damage/' + ${d.id} + '/delete'}" method="post"
+                                  th:action="@{'/mnt/damage/' + ${d.id} + '/delete'}" method="post"
                                   onsubmit="return confirm('Hapus catatan kerusakan ini?')">
                                 <input type="hidden" name="back" value="asset">
                                 <button class="mnt-act danger" type="submit">Hapus</button>

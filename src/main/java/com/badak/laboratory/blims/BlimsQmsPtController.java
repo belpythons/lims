@@ -104,13 +104,13 @@ public class BlimsQmsPtController {
     }
 
     /* ---------------- daftar (Uji Banding / Uji Profisiensi) ---------------- */
-    @GetMapping({"/blims/qms/p/uji-banding"})
+    @GetMapping({"/qms/p/uji-banding"})
     public String listUB(@RequestParam(required = false) String year, @RequestParam(required = false) String status,
                          Model model, Authentication auth) {
         return listByType(UB, "Uji Banding (Interlaboratory Comparison)", "uji-banding", year, status, model, auth);
     }
 
-    @GetMapping({"/blims/qms/p/uji-profisiensi"})
+    @GetMapping({"/qms/p/uji-profisiensi"})
     public String listUP(@RequestParam(required = false) String year, @RequestParam(required = false) String status,
                          Model model, Authentication auth) {
         return listByType(UP, "Uji Profisiensi (Proficiency Testing)", "uji-profisiensi", year, status, model, auth);
@@ -166,7 +166,7 @@ public class BlimsQmsPtController {
     }
 
     /* ---------------- daftar sertifikat ---------------- */
-    @GetMapping({"/blims/qms/p/sertifikat-pt"})
+    @GetMapping({"/qms/p/sertifikat-pt"})
     public String certs(Model model, Authentication auth) {
         shell(model, auth);
         List<Map<String, Object>> rows = new ArrayList<>();
@@ -190,11 +190,11 @@ public class BlimsQmsPtController {
     }
 
     /* ---------------- detail ---------------- */
-    @GetMapping({"/blims/qms/pt/{id}"})
+    @GetMapping({"/qms/pt/{id}"})
     public String detail(@PathVariable Long id, Model model, Authentication auth) {
         shell(model, auth);
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_PT".equals(d.getModule())) return "redirect:/blims/qms/p/uji-profisiensi";
+        if (d == null || !"QMS_PT".equals(d.getModule())) return "redirect:/qms/p/uji-profisiensi";
 
         List<Map<String, Object>> rr = new ArrayList<>();
         int sat = 0, quest = 0, unsat = 0;
@@ -232,7 +232,7 @@ public class BlimsQmsPtController {
     }
 
     /* ---------------- buat ---------------- */
-    @PostMapping({"/blims/qms/pt/create"})
+    @PostMapping({"/qms/pt/create"})
     public String create(@RequestParam String title, @RequestParam String jenis,
                          @RequestParam(required = false) String code,
                          @RequestParam(required = false) String year,
@@ -243,8 +243,8 @@ public class BlimsQmsPtController {
                          @RequestParam(required = false) String notes,
                          Principal p, Authentication auth, RedirectAttributes ra) {
         String slug = UB.equalsIgnoreCase(nz(jenis)) ? "uji-banding" : "uji-profisiensi";
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/p/" + slug; }
-        if (nz(title).isEmpty()) { ra.addFlashAttribute("err", "Judul/skema wajib diisi."); return "redirect:/blims/qms/p/" + slug; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/p/" + slug; }
+        if (nz(title).isEmpty()) { ra.addFlashAttribute("err", "Judul/skema wajib diisi."); return "redirect:/qms/p/" + slug; }
         int y;
         try { y = Integer.parseInt(nz(year)); } catch (Exception e) { y = LocalDate.now().getYear(); }
         String prefix = UB.equalsIgnoreCase(nz(jenis)) ? "UB" : "PT";
@@ -262,26 +262,26 @@ public class BlimsQmsPtController {
                 .orderNo(y * 100 + seq).build());
         log(d.getId(), "Create", p, "Kegiatan dibuat: " + autoCode);
         ra.addFlashAttribute("msg", jenis + " " + autoCode + " dibuat.");
-        return "redirect:/blims/qms/pt/" + d.getId();
+        return "redirect:/qms/pt/" + d.getId();
     }
 
     /* ---------------- ubah status ---------------- */
-    @PostMapping({"/blims/qms/pt/{id}/status"})
+    @PostMapping({"/qms/pt/{id}/status"})
     public String status(@PathVariable Long id, @RequestParam String status,
                          Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/pt/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/pt/" + id; }
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null) return "redirect:/blims/qms/p/uji-profisiensi";
+        if (d == null) return "redirect:/qms/p/uji-profisiensi";
         String old = nz(d.getStatus());
         d.setStatus(status);
         this.svc.save(d);
         log(id, "Status", p, "Status: " + old + " -> " + status);
         ra.addFlashAttribute("msg", "Status diubah menjadi " + status + ".");
-        return "redirect:/blims/qms/pt/" + id;
+        return "redirect:/qms/pt/" + id;
     }
 
     /* ---------------- tambah/ubah hasil ---------------- */
-    @PostMapping({"/blims/qms/pt/{id}/result"})
+    @PostMapping({"/qms/pt/{id}/result"})
     public String saveResult(@PathVariable Long id,
                              @RequestParam(required = false) Long resultId,
                              @RequestParam String param,
@@ -293,10 +293,10 @@ public class BlimsQmsPtController {
                              @RequestParam(required = false) String method,
                              @RequestParam(required = false) String notes,
                              Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/pt/" + id; }
-        if (nz(param).isEmpty()) { ra.addFlashAttribute("err", "Parameter wajib diisi."); return "redirect:/blims/qms/pt/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/pt/" + id; }
+        if (nz(param).isEmpty()) { ra.addFlashAttribute("err", "Parameter wajib diisi."); return "redirect:/qms/pt/" + id; }
         BlimsMasterItem it;
-        if (resultId != null) { it = this.svc.master(resultId); if (it == null) return "redirect:/blims/qms/pt/" + id; }
+        if (resultId != null) { it = this.svc.master(resultId); if (it == null) return "redirect:/qms/pt/" + id; }
         else {
             int n = this.svc.children("QMS_PTRESULT", id).size();
             it = BlimsMasterItem.builder().module("QMS_PTRESULT").parentId(id).orderNo(n + 1).build();
@@ -306,31 +306,31 @@ public class BlimsQmsPtController {
         it.setC5(nz(method)); it.setDescription(nz(notes));
         this.svc.save(it);
         ra.addFlashAttribute("msg", resultId != null ? "Hasil diperbarui." : "Hasil ditambahkan.");
-        return "redirect:/blims/qms/pt/" + id;
+        return "redirect:/qms/pt/" + id;
     }
 
-    @PostMapping({"/blims/qms/pt/{id}/result/{resultId}/delete"})
+    @PostMapping({"/qms/pt/{id}/result/{resultId}/delete"})
     public String deleteResult(@PathVariable Long id, @PathVariable Long resultId,
                                Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/pt/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/pt/" + id; }
         this.svc.deleteMaster(resultId);
         ra.addFlashAttribute("msg", "Hasil dihapus.");
-        return "redirect:/blims/qms/pt/" + id;
+        return "redirect:/qms/pt/" + id;
     }
 
     /* ---------------- unggah sertifikat (versi) ---------------- */
-    @PostMapping({"/blims/qms/pt/{id}/cert"})
+    @PostMapping({"/qms/pt/{id}/cert"})
     public String uploadCert(@PathVariable Long id,
                              @RequestParam(required = false) String certDate,
                              @RequestParam("file") MultipartFile file,
                              Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/pt/" + id; }
-        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return "redirect:/blims/qms/pt/" + id; }
-        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return "redirect:/blims/qms/pt/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/pt/" + id; }
+        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return "redirect:/qms/pt/" + id; }
+        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return "redirect:/qms/pt/" + id; }
         String fn = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase(Locale.ROOT);
         if (!(fn.endsWith(".pdf") || fn.endsWith(".docx") || fn.endsWith(".xlsx"))) {
             ra.addFlashAttribute("err", "Tipe berkas tidak didukung. Gunakan PDF, DOCX, atau XLSX.");
-            return "redirect:/blims/qms/pt/" + id;
+            return "redirect:/qms/pt/" + id;
         }
         String stored;
         try {
@@ -342,7 +342,7 @@ public class BlimsQmsPtController {
             file.transferTo(new File(DIR + stored));
         } catch (IOException e) {
             ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage());
-            return "redirect:/blims/qms/pt/" + id;
+            return "redirect:/qms/pt/" + id;
         }
         for (BlimsMasterItem v : this.svc.children("QMS_PTCERT", id)) {
             if ("Y".equalsIgnoreCase(nz(v.getC6()))) { v.setC6("N"); v.setStatus("Superseded"); this.svc.save(v); }
@@ -356,7 +356,7 @@ public class BlimsQmsPtController {
                 .c6("Y").status("Active").build());
         log(id, "Certificate", p, "Sertifikat diunggah");
         ra.addFlashAttribute("msg", "Sertifikat diunggah. Versi sebelumnya tetap tersimpan.");
-        return "redirect:/blims/qms/pt/" + id;
+        return "redirect:/qms/pt/" + id;
     }
 
     private void log(Long id, String action, Principal p, String desc) {

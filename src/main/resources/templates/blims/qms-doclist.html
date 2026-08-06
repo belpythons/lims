@@ -7,9 +7,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/p/akta-sk}">Akta &amp; SK</a>
+        <a th:href="@{/qms/p/akta-sk}">Akta &amp; SK</a>
         <span class="material-icons">chevron_right</span><span th:text="${catName}">Kategori</span>
     </div>
 
@@ -34,7 +34,7 @@
         </div>
 
         <!-- filter -->
-        <form class="qms-filter" method="get" th:action="@{'/blims/qms/docs/' + ${cat}}">
+        <form class="qms-filter" method="get" th:action="@{'/qms/docs/' + ${cat}}">
             <div class="qms-search" style="max-width:260px">
                 <span class="material-icons">search</span>
                 <input type="search" name="q" th:value="${q}" placeholder="Cari nomor atau judul...">
@@ -61,7 +61,7 @@
                 <option value="year"  th:selected="${sort == 'year'}">Urut: Tahun terbaru</option>
             </select>
             <button type="submit" class="qms-btn">Terapkan</button>
-            <a class="qms-btn" th:href="@{'/blims/qms/docs/' + ${cat}}">Reset</a>
+            <a class="qms-btn" th:href="@{'/qms/docs/' + ${cat}}">Reset</a>
         </form>
 
         <!-- tabel: TANPA kolom Halaman; Edisi hanya di detail -->
@@ -77,8 +77,8 @@
                 <tbody>
                 <tr th:each="r, s : ${rows}">
                     <td th:text="${(page - 1) * 10 + s.index + 1}">1</td>
-                    <td><a class="qms-link" th:href="@{'/blims/qms/docs/detail/' + ${r.id}}" th:text="${r.code}">-</a></td>
-                    <td><a class="qms-link" th:href="@{'/blims/qms/docs/detail/' + ${r.id}}" th:text="${r.title}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/qms/docs/detail/' + ${r.id}}" th:text="${r.code}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/qms/docs/detail/' + ${r.id}}" th:text="${r.title}">-</a></td>
                     <td th:text="${r.type}">-</td>
                     <td th:text="${r.year}">-</td>
                     <td><b th:text="${r.rev}">-</b></td>
@@ -90,10 +90,10 @@
                     <td>
                         <span class="qms-acts">
                             <a class="qms-act" th:if="${r.verId != null}"
-                               th:href="@{'/blims/qms/docs/file/' + ${r.verId}}" target="_blank">Preview</a>
+                               th:href="@{'/qms/docs/file/' + ${r.verId}}" target="_blank">Preview</a>
                             <a class="qms-act" th:if="${r.verId != null}"
-                               th:href="@{'/blims/qms/docs/file/' + ${r.verId}(download=true)}">Download</a>
-                            <a class="qms-act" th:href="@{'/blims/qms/docs/detail/' + ${r.id}}">Detail</a>
+                               th:href="@{'/qms/docs/file/' + ${r.verId}(download=true)}">Download</a>
+                            <a class="qms-act" th:href="@{'/qms/docs/detail/' + ${r.id}}">Detail</a>
                         </span>
                     </td>
                 </tr>
@@ -104,7 +104,7 @@
         <!-- pagination -->
         <div class="qms-pager" th:if="${pages > 1}">
             <a th:each="p : ${#numbers.sequence(1, pages)}"
-               th:href="@{'/blims/qms/docs/' + ${cat}(q=${q},year=${fYear},type=${fType},status=${fStatus},rev=${fRev},sort=${sort},page=${p})}"
+               th:href="@{'/qms/docs/' + ${cat}(q=${q},year=${fYear},type=${fType},status=${fStatus},rev=${fRev},sort=${sort},page=${p})}"
                th:text="${p}" th:classappend="${p == page} ? 'on' : ''">1</a>
         </div>
 
@@ -129,7 +129,7 @@
             <button type="button" class="qms-x" onclick="qmsCloseUpload()" aria-label="Tutup">
                 <span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{/blims/qms/docs/upload}" method="post" enctype="multipart/form-data" class="qms-form">
+        <form th:action="@{/qms/docs/upload}" method="post" enctype="multipart/form-data" class="qms-form">
             <div class="g2">
                 <label>Kategori *
                     <select name="category" required class="xl-field">

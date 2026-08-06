@@ -7,9 +7,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/p/training-record}">Training Record</a>
+        <a th:href="@{/qms/p/training-record}">Training Record</a>
         <span class="material-icons">chevron_right</span><span>Preview Import</span>
     </div>
 
@@ -86,14 +86,14 @@
         </div>
 
         <div class="qms-actions">
-            <form th:action="@{/blims/qms/p/training-record/confirm}" method="post"
+            <form th:action="@{/qms/p/training-record/confirm}" method="post"
                   onsubmit="return confirm('Simpan ' + [[${cOk}]] + ' baris ke database?');">
                 <button type="submit" class="qms-btn primary" th:disabled="${cOk == 0}">
                     <span class="material-icons">check_circle</span>
                     <span th:text="'Konfirmasi &amp; Simpan (' + ${cOk} + ' baris)'">Konfirmasi</span>
                 </button>
             </form>
-            <form th:action="@{/blims/qms/p/training-record/cancel}" method="post">
+            <form th:action="@{/qms/p/training-record/cancel}" method="post">
                 <button type="submit" class="qms-btn">
                     <span class="material-icons">close</span> Batalkan
                 </button>

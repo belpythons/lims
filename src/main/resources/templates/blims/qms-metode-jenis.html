@@ -17,9 +17,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/p/metode-uji}">Metode Uji</a>
+        <a th:href="@{/qms/p/metode-uji}">Metode Uji</a>
         <span class="material-icons">chevron_right</span>
         <span th:text="${jenis} + ' — ' + ${jenisNama}">TKI</span>
     </div>
@@ -29,7 +29,7 @@
         <p class="sub">Pilih laboratorium untuk melihat tabel register dokumennya.</p>
         <div class="mu-folders">
             <a class="mu-folder" th:each="f : ${folders}"
-               th:href="@{'/blims/qms/metode/' + ${jenis} + '/' + ${f.slug}}">
+               th:href="@{'/qms/metode/' + ${jenis} + '/' + ${f.slug}}">
                 <span class="material-icons">folder</span>
                 <span><b th:text="${f.nama}">Gas Laboratory</b>
                     <small th:text="${f.count} + ' dokumen'">0 dokumen</small></span>

@@ -63,7 +63,7 @@
                     <span class="material-icons" id="cpFormIcon">add_circle</span>
                     <b id="cpFormTitle">Tambah Kontak Baru</b>
                 </div>
-                <form method="post" th:action="@{/blims/laboratory/master/save}" id="cpForm">
+                <form method="post" th:action="@{/laboratory/master/save}" id="cpForm">
                     <input type="hidden" name="module" value="CONTACT">
                     <input type="hidden" name="back" value="/blims/laboratory/contact-person">
                     <input type="hidden" name="id" id="cpId">
@@ -149,7 +149,7 @@
         </div>
 
         <!-- form tersembunyi untuk hapus -->
-        <form method="post" id="cpDelForm" style="display:none" th:attr="data-base=@{/blims/laboratory/master/delete/}">
+        <form method="post" id="cpDelForm" style="display:none" th:attr="data-base=@{/laboratory/master/delete/}">
             <input type="hidden" name="back" value="/blims/laboratory/contact-person">
         </form>
     </main>

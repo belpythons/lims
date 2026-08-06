@@ -17,9 +17,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/p/metode-uji}">Metode Uji</a>
+        <a th:href="@{/qms/p/metode-uji}">Metode Uji</a>
         <span class="material-icons">chevron_right</span>
         <span th:text="${jenis} + ' — ' + ${jenisNama}">TKO</span>
     </div>
@@ -33,7 +33,7 @@
         <h3 th:text="${jenis} + ' · ' + ${jenisNama}">TKO</h3>
         <p class="sub">Berkas TKO diunggah langsung di sini (tanpa folder laboratorium).</p>
 
-        <form class="mu-up" th:if="${canWrite}" th:action="@{/blims/qms/metode/tko/upload}"
+        <form class="mu-up" th:if="${canWrite}" th:action="@{/qms/metode/tko/upload}"
               method="post" enctype="multipart/form-data">
             <input class="xl-field" type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx" required>
             <input class="xl-field" type="text" name="ket" placeholder="Keterangan (opsional)">
@@ -64,11 +64,11 @@
                     <td th:text="${f.c4}">-</td>
                     <td class="aksi">
                         <span>
-                            <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${f.id}}" target="_blank">Preview</a>
-                            <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${f.id}(download=true)}">Download</a>
+                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${f.id}}" target="_blank">Preview</a>
+                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${f.id}(download=true)}">Download</a>
                         </span>
                         <form th:if="${canWrite}"
-                              th:action="@{'/blims/qms/metode/file/' + ${f.id} + '/delete'}" method="post"
+                              th:action="@{'/qms/metode/file/' + ${f.id} + '/delete'}" method="post"
                               onsubmit="return confirm('Hapus berkas ini?')">
                             <button class="qms-act" type="submit" style="color:#c02626">Hapus</button>
                         </form>

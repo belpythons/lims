@@ -14,7 +14,7 @@
 
 <main class="lib-main">
     <div class="lib-crumb">
-        <a th:href="@{/blims/library}">Library</a>
+        <a th:href="@{/library}">Library</a>
         <span class="material-icons">chevron_right</span>
         <span>Tentang B-LIMS</span>
     </div>
@@ -126,7 +126,7 @@
             <p>Administrator, manajer, dan reviewer punya kewenangan berbeda. Sebagian menu hanya
                 muncul untuk administrator, jadi tampilan tiap orang bisa berbeda.</p>
         </div>
-        <a class="lib-modcard" th:href="@{/blims/laboratory/contact-person}" style="--c:#d97706">
+        <a class="lib-modcard" th:href="@{/laboratory/contact-person}" style="--c:#d97706">
             <span class="top">
                 <span class="ic"><span class="material-icons">support_agent</span></span>
                 <b>Kontak laboratorium</b>
@@ -137,9 +137,9 @@
     </div>
 
     <div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap">
-        <a class="lib-btn primary" th:href="@{/blims/library/faq}">
+        <a class="lib-btn primary" th:href="@{/library/faq}">
             <span class="material-icons">help_outline</span>Baca FAQ</a>
-        <a class="lib-btn" th:href="@{/blims/library/stats}">
+        <a class="lib-btn" th:href="@{/library/stats}">
             <span class="material-icons">insights</span>Lihat Data &amp; Statistik</a>
     </div>
 </main>

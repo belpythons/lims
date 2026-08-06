@@ -18,9 +18,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/c/personnel}">Personnel &amp; Competency</a>
+        <a th:href="@{/qms/c/personnel}">Personnel &amp; Competency</a>
         <span class="material-icons">chevron_right</span><span>Job Description</span>
     </div>
 
@@ -49,7 +49,7 @@
             </div>
         </div>
 
-        <form class="qms-filter" method="get" th:action="@{/blims/qms/p/job-description}">
+        <form class="qms-filter" method="get" th:action="@{/qms/p/job-description}">
             <select name="departemen" class="xl-field">
                 <option value="">Semua Departemen/Seksi</option>
                 <option th:each="d : ${deptList}" th:value="${d}" th:text="${d}" th:selected="${d == fDept}">-</option>
@@ -59,7 +59,7 @@
                 <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == fStatus}">-</option>
             </select>
             <button type="submit" class="qms-btn">Terapkan</button>
-            <a class="qms-btn" th:href="@{/blims/qms/p/job-description}">Reset</a>
+            <a class="qms-btn" th:href="@{/qms/p/job-description}">Reset</a>
         </form>
 
         <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
@@ -70,21 +70,21 @@
                 </thead>
                 <tbody>
                 <tr th:each="r : ${rows}">
-                    <td><a class="qms-link" th:href="@{'/blims/qms/jobdesc/' + ${r.id}}" th:text="${r.code}">-</a></td>
-                    <td><a class="qms-link" th:href="@{'/blims/qms/jobdesc/' + ${r.id}}" th:text="${r.name}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/qms/jobdesc/' + ${r.id}}" th:text="${r.code}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/qms/jobdesc/' + ${r.id}}" th:text="${r.name}">-</a></td>
                     <td th:text="${r.dept}">-</td>
                     <td th:text="${r.reportsTo}">-</td>
                     <td th:text="${r.edu}">-</td>
                     <td th:text="${r.eff}">-</td>
                     <td th:text="${r.items}">0</td>
                     <td>
-                        <a class="qms-act" th:if="${r.docId != null}" th:href="@{'/blims/qms/docs/file/' + ${r.docId}}" target="_blank">Lihat</a>
+                        <a class="qms-act" th:if="${r.docId != null}" th:href="@{'/qms/docs/file/' + ${r.docId}}" target="_blank">Lihat</a>
                         <span th:if="${r.docId == null}" style="color:#9aa8a4">-</span>
                     </td>
                     <td><span class="st-badge"
                               th:classappend="${r.status == 'Berlaku'} ? 'st-berlaku' : (${r.status == 'Ditarik'} ? 'st-ditarik' : 'st-draft')"
                               th:text="${r.status}">-</span></td>
-                    <td><a class="qms-act" th:href="@{'/blims/qms/jobdesc/' + ${r.id}}">Detail</a></td>
+                    <td><a class="qms-act" th:href="@{'/qms/jobdesc/' + ${r.id}}">Detail</a></td>
                 </tr>
                 </tbody>
             </table>
@@ -106,7 +106,7 @@
             <b>Tambah Job Description</b>
             <button type="button" class="qms-x" onclick="jdClose()" aria-label="Tutup"><span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{/blims/qms/jobdesc/save}" method="post" class="qms-form">
+        <form th:action="@{/qms/jobdesc/save}" method="post" class="qms-form">
             <div class="qms-note"><span class="material-icons">info</span>
                 <span>No. dokumen dibuat otomatis (mis. JD-01) bila dikosongkan. Butir tugas &amp; persyaratan ditambah di halaman detail.</span></div>
             <label>Posisi / Jabatan * <input name="name" required class="xl-field" placeholder="mis. Analis Laboratorium"></label>

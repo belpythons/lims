@@ -23,35 +23,35 @@
     </div>
     <div class="xl-menu">
         <div class="xl-navlabel">Overview</div>
-        <a th:href="@{/blims/laboratory}" th:classappend="${active=='dashboard'}?'active'">
+        <a th:href="@{/laboratory}" th:classappend="${active=='dashboard'}?'active'">
             <span class="material-icons">home</span> Dashboard</a>
-        <a th:href="@{/blims/laboratory/trending}" th:classappend="${active=='trending'}?'active'">
+        <a th:href="@{/laboratory/trending}" th:classappend="${active=='trending'}?'active'">
             <span class="material-icons">insights</span> Trending Data</a>
-        <a th:href="@{/blims/laboratory/my-dashboard}" th:classappend="${active=='my-dashboard'}?'active'">
+        <a th:href="@{/laboratory/my-dashboard}" th:classappend="${active=='my-dashboard'}?'active'">
             <span class="material-icons">dashboard_customize</span> Your Own Dashboard</a>
 
         <div class="xl-navlabel">Sample Workflow</div>
-        <a th:href="@{/blims/laboratory/register}" th:classappend="${active=='register'}?'active'">
+        <a th:href="@{/laboratory/register}" th:classappend="${active=='register'}?'active'">
             <span class="material-icons">add_circle</span> Register Sample</a>
-        <a th:href="@{/blims/laboratory/reception}" th:classappend="${active=='reception'}?'active'">
+        <a th:href="@{/laboratory/reception}" th:classappend="${active=='reception'}?'active'">
             <span class="material-icons">apps</span> Reception and Allocation</a>
-        <a th:href="@{/blims/laboratory/preparation}" th:classappend="${active=='preparation'}?'active'">
+        <a th:href="@{/laboratory/preparation}" th:classappend="${active=='preparation'}?'active'">
             <span class="material-icons">cleaning_services</span> Preparation</a>
-        <a th:href="@{/blims/laboratory/result-entry}" th:classappend="${active=='result-entry'}?'active'">
+        <a th:href="@{/laboratory/result-entry}" th:classappend="${active=='result-entry'}?'active'">
             <span class="material-icons">table_chart</span> Result Entry</a>
-        <a th:href="@{/blims/laboratory/validation}" th:classappend="${active=='validation'}?'active'">
+        <a th:href="@{/laboratory/validation}" th:classappend="${active=='validation'}?'active'">
             <span class="material-icons">verified_user</span> Validation</a>
-        <a th:href="@{/blims/laboratory/approval}" th:classappend="${active=='approval'}?'active'">
+        <a th:href="@{/laboratory/approval}" th:classappend="${active=='approval'}?'active'">
             <span class="material-icons">approval</span> Approval</a>
-        <a th:href="@{/blims/laboratory/reporting}" th:classappend="${active=='reporting'}?'active'">
+        <a th:href="@{/laboratory/reporting}" th:classappend="${active=='reporting'}?'active'">
             <span class="material-icons">receipt_long</span> Reporting and Invoicing</a>
 
         <div class="xl-navlabel">Laboratory</div>
-        <a th:href="@{/blims/laboratory/lab-management}" th:classappend="${active=='lab-management'}?'active'">
+        <a th:href="@{/laboratory/lab-management}" th:classappend="${active=='lab-management'}?'active'">
             <span class="material-icons">science</span> Fast Track</a>
-        <a th:href="@{/blims/laboratory/modules}" th:classappend="${active=='modules'}?'active'">
+        <a th:href="@{/laboratory/modules}" th:classappend="${active=='modules'}?'active'">
             <span class="material-icons">extension</span> Procedure</a>
-        <a th:href="@{/blims/laboratory/shift-report}" th:classappend="${active=='shift-report'}?'active'">
+        <a th:href="@{/laboratory/shift-report}" th:classappend="${active=='shift-report'}?'active'">
             <span class="material-icons">schedule</span> Shift Report</a>
 
         <div class="xl-navlabel">Administration</div>
@@ -61,8 +61,8 @@
                 <span class="material-icons arr">arrow_drop_down</span>
             </summary>
             <div class="xl-sub">
-                <a th:href="@{/blims/laboratory/access/change-system}" th:classappend="${active=='access-system'}?'active'">Change System</a>
-                <a th:href="@{/blims/laboratory/access/password}" th:classappend="${active=='access-password'}?'active'">Modify Password</a>
+                <a th:href="@{/laboratory/access/change-system}" th:classappend="${active=='access-system'}?'active'">Change System</a>
+                <a th:href="@{/laboratory/access/password}" th:classappend="${active=='access-password'}?'active'">Modify Password</a>
             </div>
         </details>
 
@@ -78,9 +78,9 @@
             </div>
         </details>
 
-        <a th:href="@{/blims/laboratory/contact-person}" th:classappend="${active=='contact-person'}?'active'">
+        <a th:href="@{/laboratory/contact-person}" th:classappend="${active=='contact-person'}?'active'">
             <span class="material-icons">contacts</span> Contact Person</a>
-        <a th:href="@{/blims/laboratory/lab-layout}" th:classappend="${active=='lab-layout'}?'active'">
+        <a th:href="@{/laboratory/lab-layout}" th:classappend="${active=='lab-layout'}?'active'">
             <span class="material-icons">map</span> Laboratory Layout</a>
     </div>
     <div class="xl-foot">LIMS<small>PT Badak NGL &middot; v2.0.0</small></div>
@@ -90,16 +90,16 @@
 <div class="xl-topbar" th:fragment="topbar">
     <span class="lead"><b>LIMS</b> &middot; Laboratory Data</span>
     <!-- Tombol kembali ke halaman pemilihan module (tanpa logout) -->
-    <a class="xl-modbtn" th:href="@{/blims/modules-select}" title="Kembali ke pemilihan module">
+    <a class="xl-modbtn" th:href="@{/modules-select}" title="Kembali ke pemilihan module">
         <span class="material-icons">apps</span>Pilih Module</a>
-    <a class="xl-notifwrap" th:href="@{/blims/laboratory/notifications}" title="Personal Notification"
+    <a class="xl-notifwrap" th:href="@{/laboratory/notifications}" title="Personal Notification"
        style="position:relative;display:flex;align-items:center;color:inherit">
         <span class="material-icons" style="cursor:pointer">notifications</span>
         <span id="xlNotifBadge" class="xl-notif-badge"></span>
     </a>
     <span class="material-icons" title="History">history</span>
     <span class="material-icons" title="Help">help</span>
-    <a th:href="@{/blims/laboratory/access/password}" title="My Account" style="display:flex;color:inherit">
+    <a th:href="@{/laboratory/access/password}" title="My Account" style="display:flex;color:inherit">
         <span class="material-icons">account_circle</span></a>
     <a th:href="@{/logout}" title="Sign out" style="display:flex;color:inherit">
         <span class="material-icons">logout</span></a>
@@ -157,7 +157,7 @@
 <div th:fragment="shell(active)"
      th:with="menu=${T(com.badak.laboratory.blims.BlimsController).navMenu()}, activeCat=${T(com.badak.laboratory.blims.BlimsController).activeCategoryFor(active)}">
     <header class="ld-head">
-        <a class="ld-brand" th:href="@{/blims/laboratory}">
+        <a class="ld-brand" th:href="@{/laboratory}">
             <img th:src="@{/img/logo-badak-lng-white.png}" alt="Badak LNG">
             <span><b>LIMS</b><small>Laboratory Data</small></span>
         </a>
@@ -185,16 +185,16 @@
         </nav>
 
         <div class="ld-headact">
-            <a class="ld-notifwrap" th:href="@{/blims/laboratory/notifications}" title="Personal Notification">
+            <a class="ld-notifwrap" th:href="@{/laboratory/notifications}" title="Personal Notification">
                 <span class="material-icons">notifications</span>
                 <span id="ldNotifBadge" class="ld-notif-badge"></span>
             </a>
             <a href="#" title="Help"
                onclick="xlDialog('About','LIMS — Laboratory Information Management System\nPT Badak NGL Laboratory\nVersion 2.0.0');return false;">
                 <span class="material-icons">contact_support</span></a>
-            <a class="xl-modbtn" th:href="@{/blims/modules-select}" title="Kembali ke pemilihan module">
+            <a class="xl-modbtn" th:href="@{/modules-select}" title="Kembali ke pemilihan module">
                 <span class="material-icons">apps</span>Pilih Module</a>
-            <a th:href="@{/blims/account}" title="My Account"><span class="material-icons">account_circle</span></a>
+            <a th:href="@{/account}" title="My Account"><span class="material-icons">account_circle</span></a>
             <a th:href="@{/logout}" title="Sign out"><span class="material-icons">logout</span></a>
         </div>
 

@@ -13,9 +13,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/p/records}">Records</a>
+        <a th:href="@{/qms/p/records}">Records</a>
         <span class="material-icons">chevron_right</span><span th:text="${d.code}">Rekaman</span>
     </div>
 
@@ -75,9 +75,9 @@
                     <td th:text="${v.c4}">-</td>
                     <td th:text="${v.c5}">-</td>
                     <td><span class="qms-acts">
-                        <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${v.id}}" target="_blank">Preview</a>
-                        <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${v.id}(download=true)}">Download</a>
-                        <form th:if="${canWrite}" th:action="@{'/blims/qms/record/' + ${d.id} + '/file/' + ${v.id} + '/delete'}"
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}}" target="_blank">Preview</a>
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}(download=true)}">Download</a>
+                        <form th:if="${canWrite}" th:action="@{'/qms/record/' + ${d.id} + '/file/' + ${v.id} + '/delete'}"
                               method="post" style="display:inline" onsubmit="return confirm('Hapus berkas ini?');">
                             <button type="submit" class="qms-act">Hapus</button>
                         </form>
@@ -116,7 +116,7 @@
             <b>Ubah Rekaman</b>
             <button type="button" class="qms-x" onclick="hide('edBg')" aria-label="Tutup"><span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{/blims/qms/record/save}" method="post" class="qms-form">
+        <form th:action="@{/qms/record/save}" method="post" class="qms-form">
             <input type="hidden" name="id" th:value="${d.id}">
             <label>Nama Rekaman * <input name="name" required class="xl-field" th:value="${d.name}"></label>
             <div class="g2">
@@ -159,7 +159,7 @@
             <b>Ubah Status Rekaman</b>
             <button type="button" class="qms-x" onclick="hide('stBg')" aria-label="Tutup"><span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{'/blims/qms/record/' + ${d.id} + '/status'}" method="post" class="qms-form">
+        <form th:action="@{'/qms/record/' + ${d.id} + '/status'}" method="post" class="qms-form">
             <div class="qms-note"><span class="material-icons">info</span>
                 <span>Gunakan untuk mengarsipkan atau mencatat pemusnahan rekaman setelah masa retensi.</span></div>
             <label>Status Baru
@@ -183,7 +183,7 @@
             <b>Tambah Berkas Bukti</b>
             <button type="button" class="qms-x" onclick="hide('flBg')" aria-label="Tutup"><span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{'/blims/qms/record/' + ${d.id} + '/file'}" method="post" enctype="multipart/form-data" class="qms-form">
+        <form th:action="@{'/qms/record/' + ${d.id} + '/file'}" method="post" enctype="multipart/form-data" class="qms-form">
             <div class="g2">
                 <label>Periode / Keterangan <input name="periode" class="xl-field" placeholder="mis. Triwulan I 2026"></label>
                 <label>Tanggal <input type="date" name="fileDate" class="xl-field"></label>

@@ -24,15 +24,15 @@
             uji masuk sampai laporan terbit, membaca pertanyaan yang sering diajukan, dan melihat
             angka-angka nyata dari sistem.</p>
         <div class="lib-heroquick">
-            <a th:href="@{/blims/library/about}"><span class="material-icons">info</span>Tentang B-LIMS</a>
-            <a th:href="@{/blims/library/faq}"><span class="material-icons">help_outline</span>FAQ</a>
-            <a th:href="@{/blims/library/stats}"><span class="material-icons">insights</span>Data &amp; Statistik</a>
-            <a th:href="@{/blims/library/files}"><span class="material-icons">description</span>Panduan &amp; Dokumen</a>
+            <a th:href="@{/library/about}"><span class="material-icons">info</span>Tentang B-LIMS</a>
+            <a th:href="@{/library/faq}"><span class="material-icons">help_outline</span>FAQ</a>
+            <a th:href="@{/library/stats}"><span class="material-icons">insights</span>Data &amp; Statistik</a>
+            <a th:href="@{/library/files}"><span class="material-icons">description</span>Panduan &amp; Dokumen</a>
         </div>
     </section>
 
     <div class="lib-searchwrap">
-        <form class="lib-searchbig" id="libSearchForm" th:action="@{/blims/library}" method="get">
+        <form class="lib-searchbig" id="libSearchForm" th:action="@{/library}" method="get">
             <span class="material-icons">search</span>
             <input type="text" name="q" id="libSearchInput" th:value="${q}"
                    placeholder="Cari halaman atau fitur di seluruh B-LIMS -- mis. Register Sample, Kalibrasi, CAPA, Shift Report..."
@@ -102,7 +102,7 @@
         </div>
     </div>
     <div style="margin-top:10px">
-        <a class="lib-btn" th:href="@{/blims/library/stats}">
+        <a class="lib-btn" th:href="@{/library/stats}">
             <span class="material-icons">insights</span>Lihat data selengkapnya</a>
     </div>
 
@@ -128,7 +128,7 @@
         <h2>Masih ada yang ingin ditanyakan?</h2>
     </div>
     <div class="lib-modgrid">
-        <a class="lib-modcard" th:href="@{/blims/library/faq}" style="--c:#2563eb">
+        <a class="lib-modcard" th:href="@{/library/faq}" style="--c:#2563eb">
             <span class="top">
                 <span class="ic"><span class="material-icons">quiz</span></span>
                 <b>Pertanyaan yang sering diajukan</b>
@@ -136,7 +136,7 @@
             <p>Alur pengujian, beda Validation dan Approval, sumber data karyawan, hak akses,
                 dan pertanyaan umum lainnya.</p>
         </a>
-        <a class="lib-modcard" th:href="@{/blims/laboratory/contact-person}" style="--c:#0e9384">
+        <a class="lib-modcard" th:href="@{/laboratory/contact-person}" style="--c:#0e9384">
             <span class="top">
                 <span class="ic"><span class="material-icons">support_agent</span></span>
                 <b>Hubungi laboratorium</b>
@@ -144,7 +144,7 @@
             <p>Daftar kontak resmi laboratorium ada di module Laboratory Data, halaman
                 Contact Person — selalu versi terbaru.</p>
         </a>
-        <a class="lib-modcard" th:href="@{/blims/library/files}" style="--c:#d97706">
+        <a class="lib-modcard" th:href="@{/library/files}" style="--c:#d97706">
             <span class="top">
                 <span class="ic"><span class="material-icons">description</span></span>
                 <b>Panduan &amp; dokumen</b>

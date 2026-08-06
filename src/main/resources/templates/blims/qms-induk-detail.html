@@ -7,9 +7,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/p/induk-dokumen}">Induk Dokumen</a>
+        <a th:href="@{/qms/p/induk-dokumen}">Induk Dokumen</a>
         <span class="material-icons">chevron_right</span><span th:text="${d.code}">Dokumen</span>
     </div>
 
@@ -50,15 +50,15 @@
             </table>
 
             <div class="qms-actions" th:if="${curId != null}">
-                <a class="qms-btn primary" th:href="@{'/blims/qms/docs/file/' + ${curId}(download=true)}">
+                <a class="qms-btn primary" th:href="@{'/qms/docs/file/' + ${curId}(download=true)}">
                     <span class="material-icons">download</span> Download</a>
-                <a class="qms-btn" th:href="@{'/blims/qms/docs/file/' + ${curId}}" target="_blank">
+                <a class="qms-btn" th:href="@{'/qms/docs/file/' + ${curId}}" target="_blank">
                     <span class="material-icons">open_in_new</span> Buka di tab baru</a>
                 <button type="button" class="qms-btn" th:if="${canWrite}" onclick="idOpenRev()">
                     <span class="material-icons">upload_file</span> Upload Revisi</button>
             </div>
 
-            <form th:if="${canWrite}" th:action="@{'/blims/qms/induk/' + ${d.id} + '/status'}" method="post"
+            <form th:if="${canWrite}" th:action="@{'/qms/induk/' + ${d.id} + '/status'}" method="post"
                   class="qms-statusform" onsubmit="return confirm('Ubah status dokumen ini?');">
                 <label>Ubah Status
                     <select name="status" class="xl-field">
@@ -75,7 +75,7 @@
             <h3>Preview Dokumen</h3>
             <p class="sub" th:text="${cur == null} ? 'Tidak ada berkas' : ${cur.name}">-</p>
             <div class="qms-pdf" th:if="${curId != null}">
-                <iframe th:src="@{'/blims/qms/docs/file/' + ${curId}}" title="Preview dokumen"></iframe>
+                <iframe th:src="@{'/qms/docs/file/' + ${curId}}" title="Preview dokumen"></iframe>
             </div>
             <div class="qms-empty" th:if="${curId == null}">
                 <span class="material-icons">picture_as_pdf</span>
@@ -117,8 +117,8 @@
                         <span class="qms-badge bad" th:unless="${h.current}" th:text="${h.status}">Superseded</span>
                     </td>
                     <td style="white-space:nowrap">
-                        <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${h.id}}" target="_blank" th:title="${h.file}">Preview</a>
-                        <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${h.id}(download=true)}" th:title="${h.file}">Download</a>
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${h.id}}" target="_blank" th:title="${h.file}">Preview</a>
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${h.id}(download=true)}" th:title="${h.file}">Download</a>
                     </td>
                 </tr>
                 </tbody>
@@ -151,7 +151,7 @@
             <button type="button" class="qms-x" onclick="idCloseRev()" aria-label="Tutup">
                 <span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{'/blims/qms/induk/' + ${d.id} + '/revision'}" method="post"
+        <form th:action="@{'/qms/induk/' + ${d.id} + '/revision'}" method="post"
               enctype="multipart/form-data" class="qms-form">
             <div class="qms-note">
                 <span class="material-icons">info</span>

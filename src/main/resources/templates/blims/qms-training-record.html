@@ -7,7 +7,7 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span><span>Personnel &amp; Competency</span>
         <span class="material-icons">chevron_right</span><span>Training Record</span>
     </div>
@@ -24,7 +24,7 @@
         <h3>Import Training Record</h3>
         <p class="sub">Unggah berkas, periksa hasilnya, lalu konfirmasi. Tidak ada data yang tersimpan sebelum Anda menekan tombol konfirmasi.</p>
 
-        <form th:action="@{/blims/qms/p/training-record/upload}" method="post" enctype="multipart/form-data"
+        <form th:action="@{/qms/p/training-record/upload}" method="post" enctype="multipart/form-data"
               class="qms-uploader">
             <input type="file" name="file" accept=".xlsx,.xls" required aria-label="Pilih berkas Excel">
             <button type="submit" class="qms-btn primary">

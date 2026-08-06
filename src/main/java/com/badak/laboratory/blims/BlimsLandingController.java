@@ -52,13 +52,13 @@ public class BlimsLandingController {
      * pengguna yang BELUM login ke halaman login, jadi hasilnya tetap sama:
      * ketik {@code /blims} sebelum login → mendarat di halaman login.
      */
-    @GetMapping(value={"/blims", "/blims/"})
+    @GetMapping(value={"", "/"})
     public String blimsRoot() {
-        return "redirect:/blims/modules-select";
+        return "redirect:/modules-select";
     }
 
     /** Module selection — di bawah /blims sehingga tetap wajib login (aturan security existing). */
-    @GetMapping(value={"/blims/modules-select"})
+    @GetMapping(value={"/modules-select"})
     public String modulesSelect(Model model, Authentication auth, java.security.Principal principal) {
         model.addAttribute("modules", this.data.modules());
         model.addAttribute("displayName", principal != null ? principal.getName() : "Pengguna");

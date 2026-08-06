@@ -58,7 +58,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  * {@code description}=isi catatan.
  */
 @Controller
-@RequestMapping(value={"/blims/laboratory/shift-report"})
+@RequestMapping(value={"/laboratory/shift-report"})
 public class BlimsShiftReportController {
 
     /**
@@ -150,7 +150,7 @@ public class BlimsShiftReportController {
                          @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate date,
                          Model model) {
         String[] def = defOf(kode);
-        if (def == null) return "redirect:/blims/laboratory/shift-report";
+        if (def == null) return "redirect:/laboratory/shift-report";
         LocalDate day = date != null ? date : LocalDate.now();
         this.addCommon(model, day);
 
@@ -182,7 +182,7 @@ public class BlimsShiftReportController {
                                @RequestParam(required=false) String catatan,
                                Principal principal, RedirectAttributes ra) {
         String[] def = defOf(kode);
-        if (def == null) return "redirect:/blims/laboratory/shift-report";
+        if (def == null) return "redirect:/laboratory/shift-report";
 
         String isi = catatan != null ? catatan.trim() : "";
         BlimsMasterItem h = this.handoverItem(date, def[0]);
@@ -194,7 +194,7 @@ public class BlimsShiftReportController {
         if (isi.isEmpty()) {
             if (h != null) this.svc.deleteMaster(h.getId());
             ra.addFlashAttribute("flash", "Catatan handover shift " + def[1] + " dikosongkan.");
-            return "redirect:/blims/laboratory/shift-report/" + def[0] + "?date=" + date;
+            return "redirect:/laboratory/shift-report/" + def[0] + "?date=" + date;
         }
 
         if (h == null) {
@@ -212,7 +212,7 @@ public class BlimsShiftReportController {
         this.svc.save(h);
 
         ra.addFlashAttribute("flash", "Catatan handover shift " + def[1] + " tersimpan.");
-        return "redirect:/blims/laboratory/shift-report/" + def[0] + "?date=" + date;
+        return "redirect:/laboratory/shift-report/" + def[0] + "?date=" + date;
     }
 
     /* ===================== inti perhitungan ===================== */

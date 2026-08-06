@@ -13,9 +13,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/p/vendor-evaluation}">Vendor Evaluation</a>
+        <a th:href="@{/qms/p/vendor-evaluation}">Vendor Evaluation</a>
         <span class="material-icons">chevron_right</span><span th:text="${d.code}">Vendor</span>
     </div>
 
@@ -85,7 +85,7 @@
                             <button type="button" class="qms-act"
                                     th:attr="data-id=${e.id},data-period=${e.period},data-score=${e.score},data-hasil=${e.hasil},data-evaluator=${e.evaluator},data-summary=${e.summary},data-notes=${e.notes}"
                                     onclick="evEdit(this)">Edit</button>
-                            <form th:action="@{'/blims/qms/vendor/' + ${d.id} + '/eval/' + ${e.id} + '/delete'}"
+                            <form th:action="@{'/qms/vendor/' + ${d.id} + '/eval/' + ${e.id} + '/delete'}"
                                   method="post" style="display:inline" onsubmit="return confirm('Hapus evaluasi ini?');">
                                 <button type="submit" class="qms-act">Hapus</button>
                             </form>
@@ -125,7 +125,7 @@
             <b>Ubah Vendor</b>
             <button type="button" class="qms-x" onclick="vdClose()" aria-label="Tutup"><span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{/blims/qms/vendor/save}" method="post" class="qms-form">
+        <form th:action="@{/qms/vendor/save}" method="post" class="qms-form">
             <input type="hidden" name="id" th:value="${d.id}">
             <label>Nama Vendor * <input name="name" required class="xl-field" th:value="${d.name}"></label>
             <div class="g2">
@@ -159,7 +159,7 @@
             <b id="evTitle">Tambah Evaluasi</b>
             <button type="button" class="qms-x" onclick="evClose()" aria-label="Tutup"><span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{'/blims/qms/vendor/' + ${d.id} + '/eval'}" method="post" class="qms-form" id="evForm">
+        <form th:action="@{'/qms/vendor/' + ${d.id} + '/eval'}" method="post" class="qms-form" id="evForm">
             <input type="hidden" name="evalId" id="evId">
             <div class="g2">
                 <label>Periode * <input name="period" id="evPeriod" required class="xl-field" placeholder="mis. 2026"></label>

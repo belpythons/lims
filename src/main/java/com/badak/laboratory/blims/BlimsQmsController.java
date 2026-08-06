@@ -111,7 +111,7 @@ public class BlimsQmsController {
         model.addAttribute("activeCat", activeCat == null ? "" : activeCat);
     }
 
-    @GetMapping({"/blims/qms"})
+    @GetMapping({"/qms"})
     public String dashboard(Model model, Principal p) {
         shell(model, "");
         model.addAttribute("displayName", p != null ? p.getName() : "Pengguna");
@@ -232,7 +232,7 @@ public class BlimsQmsController {
             String pic = nz(a.getC1());
             buf.add(new Object[]{d, row(a.getName(), pic.isEmpty() ? "" : "PIC: " + pic,
                     nz(a.getC5()), isAny(a.getC5(), "Delayed") ? "bad" : "ok",
-                    d, "/blims/qms/p/jadwal-kegiatan")});
+                    d, "/qms/p/jadwal-kegiatan")});
         }
         return take(buf, true);
     }
@@ -240,8 +240,8 @@ public class BlimsQmsController {
     /* --- Recent Documents: gabungan Akta & SK + Induk Dokumen, terbaru di atas --- */
     private List<Map<String, Object>> recentDocuments() {
         List<Object[]> buf = new ArrayList<>();
-        collectDocs(buf, "QMS_DOC", "/blims/qms/p/akta-sk");
-        collectDocs(buf, "QMS_INDUK", "/blims/qms/p/induk-dokumen");
+        collectDocs(buf, "QMS_DOC", "/qms/p/akta-sk");
+        collectDocs(buf, "QMS_INDUK", "/qms/p/induk-dokumen");
         // dokumen tidak selalu punya tanggal; urutkan dari yang terakhir dibuat
         buf.sort((x, y) -> Long.compare((Long) x[2], (Long) y[2]) * -1);
         List<Map<String, Object>> out = new ArrayList<>();
@@ -275,8 +275,8 @@ public class BlimsQmsController {
 
     private List<Map<String, Object>> openFindingRows() {
         List<Object[]> buf = new ArrayList<>();
-        addFindings(buf, "QMS_FINDING", "/blims/qms/p/internal-audit");
-        addFindings(buf, "QMS_EXTFINDING", "/blims/qms/p/external-audit");
+        addFindings(buf, "QMS_FINDING", "/qms/p/internal-audit");
+        addFindings(buf, "QMS_EXTFINDING", "/qms/p/external-audit");
         return take(buf, true);
     }
 
@@ -306,7 +306,7 @@ public class BlimsQmsController {
             boolean overdue = target != null && target.isBefore(today);
             buf.add(new Object[]{target, row(c.getName(), meta,
                     overdue ? "Overdue" : nz(c.getStatus()),
-                    overdue ? "bad" : "warn", target, "/blims/qms/p/capa")});
+                    overdue ? "bad" : "warn", target, "/qms/p/capa")});
         }
         return take(buf, true);
     }
@@ -322,7 +322,7 @@ public class BlimsQmsController {
             String st = nz(f.getStatus());
             buf.add(new Object[]{d, row(f.getName(), meta, st,
                     isAny(st, "Selesai") ? "ok" : isAny(st, "Baru") ? "warn" : "mute",
-                    d, "/blims/qms/p/customer-feedback")});
+                    d, "/qms/p/customer-feedback")});
         }
         return take(buf, false);
     }
@@ -340,7 +340,7 @@ public class BlimsQmsController {
             boolean over = d.isBefore(today);
             buf.add(new Object[]{d, row(nz(a.getC2()), "Penilaian kompetensi perlu ditinjau",
                     over ? "Lewat jatuh tempo" : "Segera ditinjau",
-                    over ? "bad" : "warn", d, "/blims/qms/p/competency-matrix")});
+                    over ? "bad" : "warn", d, "/qms/p/competency-matrix")});
         }
         for (BlimsMasterItem a : all("QMS_AUTH")) {
             if (!isAny(a.getStatus(), "Aktif")) continue;
@@ -351,7 +351,7 @@ public class BlimsQmsController {
             buf.add(new Object[]{d, row(a.getName(),
                     lingkup.isEmpty() ? "Otorisasi perlu ditinjau" : "Otorisasi: " + lingkup,
                     over ? "Lewat jatuh tempo" : "Segera ditinjau",
-                    over ? "bad" : "warn", d, "/blims/qms/p/authorization")});
+                    over ? "bad" : "warn", d, "/qms/p/authorization")});
         }
         return take(buf, true);
     }
@@ -369,7 +369,7 @@ public class BlimsQmsController {
                     row(p.getName(), meta, st,
                         isAny(st, "Evaluated", "Completed") ? "ok" : "warn",
                         d, isAny(p.getC2(), "Uji Banding")
-                            ? "/blims/qms/p/uji-banding" : "/blims/qms/p/uji-profisiensi")});
+                            ? "/qms/p/uji-banding" : "/qms/p/uji-profisiensi")});
         }
         return take(buf, false);
     }
@@ -386,23 +386,23 @@ public class BlimsQmsController {
     }
 
     /** Halaman kategori: menampilkan daftar submenu di dalamnya. */
-    @GetMapping({"/blims/qms/c/{cat}"})
+    @GetMapping({"/qms/c/{cat}"})
     public String category(@PathVariable String cat, Model model) {
         Cat found = null;
         for (Cat c : MENU) if (c.slug.equals(cat)) found = c;
-        if (found == null) return "redirect:/blims/qms";
+        if (found == null) return "redirect:/qms";
         shell(model, cat);
         model.addAttribute("cat", found);
         return "blims/qms-category";
     }
 
     /** Halaman submenu. Tahap 1: kerangka + keterangan tahap pengerjaannya. */
-    @GetMapping({"/blims/qms/p/{slug}"})
+    @GetMapping({"/qms/p/{slug}"})
     public String page(@PathVariable String slug, Model model) {
         // Catatan: /p/training-record dan /p/akta-sk punya controller sendiri (path persis).
         // Spring memilih path persis di atas pola {slug}, jadi tidak perlu penanganan khusus.
         String[] meta = INDEX.get(slug);
-        if (meta == null) return "redirect:/blims/qms";
+        if (meta == null) return "redirect:/qms";
         shell(model, meta[3]);
         model.addAttribute("pageTitle", meta[0]);
         model.addAttribute("pageCat", meta[1]);
@@ -411,7 +411,7 @@ public class BlimsQmsController {
     }
 
     /** Global search: Tahap 1 mencari nama halaman/menu; sumber data menyusul per tahap. */
-    @GetMapping({"/blims/qms/search"})
+    @GetMapping({"/qms/search"})
     public String search(@RequestParam(name = "q", required = false) String q, Model model) {
         shell(model, "");
         String needle = q == null ? "" : q.trim().toLowerCase(Locale.ROOT);

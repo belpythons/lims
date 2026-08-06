@@ -10,11 +10,11 @@
         <!-- tab benar-benar berpindah tampilan (dulu href="#" alias mati) -->
         <div class="xl-tabs">
             <a class="xl-tab" th:classappend="${view == 'month'} ? 'active'"
-               th:href="@{/blims/mps/schedule(view='month')}">Monthly</a>
+               th:href="@{/mps/schedule(view='month')}">Monthly</a>
             <a class="xl-tab" th:classappend="${view == 'week'} ? 'active'"
-               th:href="@{/blims/mps/schedule(view='week')}">Weekly</a>
+               th:href="@{/mps/schedule(view='week')}">Weekly</a>
             <a class="xl-tab" th:classappend="${view == 'day'} ? 'active'"
-               th:href="@{/blims/mps/schedule(view='day')}">Daily</a>
+               th:href="@{/mps/schedule(view='day')}">Daily</a>
         </div>
 
         <div class="mps-page">
@@ -32,13 +32,13 @@
                     </div>
                     <div class="mps-cardact">
                         <div class="mps-calnav">
-                            <a class="mps-btn" th:href="@{/blims/mps/schedule(view=${view},date=${prevDate})}"
+                            <a class="mps-btn" th:href="@{/mps/schedule(view=${view},date=${prevDate})}"
                                title="Sebelumnya"><span class="material-icons">chevron_left</span></a>
                             <b th:text="${calTitle}">-</b>
-                            <a class="mps-btn" th:href="@{/blims/mps/schedule(view=${view},date=${nextDate})}"
+                            <a class="mps-btn" th:href="@{/mps/schedule(view=${view},date=${nextDate})}"
                                title="Berikutnya"><span class="material-icons">chevron_right</span></a>
                         </div>
-                        <a class="mps-btn" th:href="@{/blims/mps/schedule(view=${view},date=${todayIso})}">
+                        <a class="mps-btn" th:href="@{/mps/schedule(view=${view},date=${todayIso})}">
                             <span class="material-icons">today</span> Hari Ini</a>
                         <button type="button" class="mps-btn" th:if="${canWrite}"
                                 onclick="mpsOpen('rsBg', {__title: 'Isi Roster'})">
@@ -142,7 +142,7 @@
                                                 th:data-start="${a.start}" th:data-end="${a.end}"
                                                 th:data-location="${a.location}" th:data-people="${a.people}"
                                                 th:data-note="${a.note}" th:data-status="${a.status}">Ubah</button>
-                                        <form th:action="@{'/blims/mps/event/' + ${a.id} + '/delete'}" method="post"
+                                        <form th:action="@{'/mps/event/' + ${a.id} + '/delete'}" method="post"
                                               style="display:inline"
                                               onsubmit="return confirm('Hapus agenda ini? Tindakan ini tidak dapat dibatalkan.')">
                                             <input type="hidden" name="back"
@@ -186,7 +186,7 @@
                 <span class="material-icons">close</span></button>
         </div>
 
-        <form class="mps-form" th:action="@{/blims/mps/roster/save}" method="post"
+        <form class="mps-form" th:action="@{/mps/roster/save}" method="post"
               th:if="${!#lists.isEmpty(pickPeople)}">
             <input type="hidden" name="view" th:value="${view}">
 
@@ -226,7 +226,7 @@
             <span class="material-icons">badge</span>
             <b>Belum ada personel</b>
             <p>Roster diisikan kepada personel, jadi tambahkan dulu datanya pada menu Manpower.</p>
-            <a class="mps-btn primary" th:href="@{/blims/mps/manpower}" style="margin-top:6px">
+            <a class="mps-btn primary" th:href="@{/mps/manpower}" style="margin-top:6px">
                 <span class="material-icons">person_add</span> Buka Manpower</a>
         </div>
     </div>
@@ -240,7 +240,7 @@
             <button type="button" class="mps-x" onclick="mpsClose('evBg')" aria-label="Tutup">
                 <span class="material-icons">close</span></button>
         </div>
-        <form class="mps-form" th:action="@{/blims/mps/event/save}" method="post">
+        <form class="mps-form" th:action="@{/mps/event/save}" method="post">
             <input type="hidden" name="id">
             <input type="hidden" name="back" th:value="'/blims/mps/schedule?view=' + ${view} + '&date=' + ${anchorIso}">
 
@@ -350,7 +350,7 @@
                                         th:attr="data-id=${i.id},data-judul=${i.judul},data-kategori=${i.kategori},data-mulai=${i.mulai},data-selesai=${i.selesai},data-isi=${i.isi}">
                                     Ubah</button>
                                 <form style="display:inline"
-                                      th:action="@{'/blims/mps/info/' + ${i.id} + '/delete'}" method="post"
+                                      th:action="@{'/mps/info/' + ${i.id} + '/delete'}" method="post"
                                       onsubmit="return confirm('Hapus informasi ini dari kalender?')">
                                     <button class="mps-act danger" type="submit">Hapus</button>
                                 </form>
@@ -383,7 +383,7 @@
             <button class="mps-x" type="button" onclick="mpsClose('infoBg')">
                 <span class="material-icons">close</span></button>
         </div>
-        <form class="mps-form" method="post" th:action="@{/blims/mps/info/save}">
+        <form class="mps-form" method="post" th:action="@{/mps/info/save}">
             <input type="hidden" name="id">
             <label>Judul <small>wajib</small>
                 <input type="text" name="judul" required

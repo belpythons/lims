@@ -14,9 +14,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/p/standar-acuan}">Standar Acuan</a>
+        <a th:href="@{/qms/p/standar-acuan}">Standar Acuan</a>
         <span class="material-icons">chevron_right</span>
         <span th:text="${kode} + ' — ' + ${nama}">SNI</span>
     </div>
@@ -30,7 +30,7 @@
         <h3 th:text="${kode} + ' · ' + ${nama}">SNI</h3>
         <p class="sub" th:text="${ket}">-</p>
 
-        <form class="ac-up" th:if="${canWrite}" th:action="@{'/blims/qms/acuan/' + ${kode} + '/upload'}"
+        <form class="ac-up" th:if="${canWrite}" th:action="@{'/qms/acuan/' + ${kode} + '/upload'}"
               method="post" enctype="multipart/form-data">
             <label>No. Standar
                 <input class="xl-field" type="text" name="nomor" th:placeholder="${kode} + ' ...'"></label>
@@ -60,10 +60,10 @@
                     <td th:text="${f.c3}">-</td>
                     <td th:text="${f.c4}">-</td>
                     <td>
-                        <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${f.id}}" target="_blank">Preview</a>
-                        <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${f.id}(download=true)}">Download</a>
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${f.id}}" target="_blank">Preview</a>
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${f.id}(download=true)}">Download</a>
                         <form style="display:inline" th:if="${canWrite}"
-                              th:action="@{'/blims/qms/acuan/file/' + ${f.id} + '/delete'}" method="post"
+                              th:action="@{'/qms/acuan/file/' + ${f.id} + '/delete'}" method="post"
                               onsubmit="return confirm('Hapus berkas ini?')">
                             <button class="qms-act" type="submit" style="color:#c02626">Hapus</button>
                         </form>

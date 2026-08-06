@@ -89,7 +89,7 @@ public class BlimsQmsSubLabController {
     }
 
     /* ---------------- daftar ---------------- */
-    @GetMapping({"/blims/qms/p/subkontrak"})
+    @GetMapping({"/qms/p/subkontrak"})
     public String list(@RequestParam(required = false) String akreditasi,
                        @RequestParam(required = false) String status,
                        Model model, Authentication auth) {
@@ -132,11 +132,11 @@ public class BlimsQmsSubLabController {
     }
 
     /* ---------------- detail ---------------- */
-    @GetMapping({"/blims/qms/sublab/{id}"})
+    @GetMapping({"/qms/sublab/{id}"})
     public String detail(@PathVariable Long id, Model model, Authentication auth) {
         shell(model, auth);
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_SUBLAB".equals(d.getModule())) return "redirect:/blims/qms/p/subkontrak";
+        if (d == null || !"QMS_SUBLAB".equals(d.getModule())) return "redirect:/qms/p/subkontrak";
 
         List<Map<String, Object>> er = new ArrayList<>();
         for (BlimsMasterItem e : evals(id)) {
@@ -163,7 +163,7 @@ public class BlimsQmsSubLabController {
     }
 
     /* ---------------- buat / ubah ---------------- */
-    @PostMapping({"/blims/qms/sublab/save"})
+    @PostMapping({"/qms/sublab/save"})
     public String save(@RequestParam(required = false) Long id,
                        @RequestParam String name,
                        @RequestParam(required = false) String code,
@@ -175,13 +175,13 @@ public class BlimsQmsSubLabController {
                        @RequestParam(required = false) String status,
                        @RequestParam(required = false) String notes,
                        Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/p/subkontrak"; }
-        if (nz(name).isEmpty()) { ra.addFlashAttribute("err", "Nama laboratorium wajib diisi."); return "redirect:/blims/qms/p/subkontrak"; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/p/subkontrak"; }
+        if (nz(name).isEmpty()) { ra.addFlashAttribute("err", "Nama laboratorium wajib diisi."); return "redirect:/qms/p/subkontrak"; }
         BlimsMasterItem d;
         boolean isNew = id == null;
         if (!isNew) {
             d = this.svc.master(id);
-            if (d == null || !"QMS_SUBLAB".equals(d.getModule())) return "redirect:/blims/qms/p/subkontrak";
+            if (d == null || !"QMS_SUBLAB".equals(d.getModule())) return "redirect:/qms/p/subkontrak";
         } else {
             int seq = this.svc.masters("QMS_SUBLAB").size() + 1;
             String autoCode = nz(code).isEmpty() ? ("SL-" + String.format("%02d", seq)) : code.trim();
@@ -197,11 +197,11 @@ public class BlimsQmsSubLabController {
         d = this.svc.save(d);
         log(d.getId(), isNew ? "Create" : "Update", p, isNew ? "Lab subkontrak dibuat: " + d.getName() : "Data lab diperbarui");
         ra.addFlashAttribute("msg", isNew ? "Laboratorium " + d.getName() + " ditambahkan." : "Data diperbarui.");
-        return "redirect:/blims/qms/sublab/" + d.getId();
+        return "redirect:/qms/sublab/" + d.getId();
     }
 
     /* ---------------- tambah/ubah evaluasi kompetensi ---------------- */
-    @PostMapping({"/blims/qms/sublab/{id}/eval"})
+    @PostMapping({"/qms/sublab/{id}/eval"})
     public String addEval(@PathVariable Long id,
                           @RequestParam(required = false) Long evalId,
                           @RequestParam String period,
@@ -211,10 +211,10 @@ public class BlimsQmsSubLabController {
                           @RequestParam(required = false) String summary,
                           @RequestParam(required = false) String notes,
                           Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/sublab/" + id; }
-        if (nz(period).isEmpty()) { ra.addFlashAttribute("err", "Periode evaluasi wajib diisi."); return "redirect:/blims/qms/sublab/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/sublab/" + id; }
+        if (nz(period).isEmpty()) { ra.addFlashAttribute("err", "Periode evaluasi wajib diisi."); return "redirect:/qms/sublab/" + id; }
         BlimsMasterItem it;
-        if (evalId != null) { it = this.svc.master(evalId); if (it == null) return "redirect:/blims/qms/sublab/" + id; }
+        if (evalId != null) { it = this.svc.master(evalId); if (it == null) return "redirect:/qms/sublab/" + id; }
         else {
             int n = this.svc.children("QMS_SUBLABEVAL", id).size();
             it = BlimsMasterItem.builder().module("QMS_SUBLABEVAL").parentId(id).orderNo(n + 1).build();
@@ -224,31 +224,31 @@ public class BlimsQmsSubLabController {
         this.svc.save(it);
         log(id, "Eval", p, "Evaluasi kompetensi " + nz(period));
         ra.addFlashAttribute("msg", evalId != null ? "Evaluasi diperbarui." : "Evaluasi ditambahkan.");
-        return "redirect:/blims/qms/sublab/" + id;
+        return "redirect:/qms/sublab/" + id;
     }
 
-    @PostMapping({"/blims/qms/sublab/{id}/eval/{evalId}/delete"})
+    @PostMapping({"/qms/sublab/{id}/eval/{evalId}/delete"})
     public String deleteEval(@PathVariable Long id, @PathVariable Long evalId,
                              Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/sublab/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/sublab/" + id; }
         this.svc.deleteMaster(evalId);
         ra.addFlashAttribute("msg", "Evaluasi dihapus.");
-        return "redirect:/blims/qms/sublab/" + id;
+        return "redirect:/qms/sublab/" + id;
     }
 
     /* ---------------- unggah sertifikat akreditasi ---------------- */
-    @PostMapping({"/blims/qms/sublab/{id}/cert"})
+    @PostMapping({"/qms/sublab/{id}/cert"})
     public String uploadCert(@PathVariable Long id,
                              @RequestParam(required = false) String certDate,
                              @RequestParam("file") MultipartFile file,
                              Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/sublab/" + id; }
-        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return "redirect:/blims/qms/sublab/" + id; }
-        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return "redirect:/blims/qms/sublab/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/sublab/" + id; }
+        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return "redirect:/qms/sublab/" + id; }
+        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return "redirect:/qms/sublab/" + id; }
         String fn = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase(Locale.ROOT);
         if (!(fn.endsWith(".pdf") || fn.endsWith(".docx") || fn.endsWith(".xlsx"))) {
             ra.addFlashAttribute("err", "Tipe berkas tidak didukung. Gunakan PDF, DOCX, atau XLSX.");
-            return "redirect:/blims/qms/sublab/" + id;
+            return "redirect:/qms/sublab/" + id;
         }
         String stored;
         try {
@@ -260,7 +260,7 @@ public class BlimsQmsSubLabController {
             file.transferTo(new File(DIR + stored));
         } catch (IOException e) {
             ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage());
-            return "redirect:/blims/qms/sublab/" + id;
+            return "redirect:/qms/sublab/" + id;
         }
         for (BlimsMasterItem v : this.svc.children("QMS_SUBLABCERT", id)) {
             if ("Y".equalsIgnoreCase(nz(v.getC6()))) { v.setC6("N"); v.setStatus("Superseded"); this.svc.save(v); }
@@ -274,7 +274,7 @@ public class BlimsQmsSubLabController {
                 .c6("Y").status("Active").build());
         log(id, "Certificate", p, "Sertifikat akreditasi diunggah");
         ra.addFlashAttribute("msg", "Sertifikat diunggah. Versi sebelumnya tetap tersimpan.");
-        return "redirect:/blims/qms/sublab/" + id;
+        return "redirect:/qms/sublab/" + id;
     }
 
     private void log(Long id, String action, Principal p, String desc) {

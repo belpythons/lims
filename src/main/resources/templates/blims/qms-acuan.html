@@ -21,9 +21,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/c/method}">Method &amp; Standard</a>
+        <a th:href="@{/qms/c/method}">Method &amp; Standard</a>
         <span class="material-icons">chevron_right</span><span>Standar Acuan (Reference Standard)</span>
     </div>
 
@@ -37,7 +37,7 @@
         <p class="sub" th:text="'Dokumen standar acuan dikelompokkan per badan penerbit — '
             + ${total} + ' berkas tersimpan.'">-</p>
         <div class="ac-grid">
-            <a class="ac-card" th:each="f : ${folders}" th:href="@{'/blims/qms/acuan/' + ${f.kode}}">
+            <a class="ac-card" th:each="f : ${folders}" th:href="@{'/qms/acuan/' + ${f.kode}}">
                 <span class="ic"><span class="material-icons">menu_book</span></span>
                 <b th:text="${f.kode}">SNI</b>
                 <span class="nm" th:text="${f.nama}">Standar Nasional Indonesia</span>

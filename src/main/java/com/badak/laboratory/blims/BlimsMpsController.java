@@ -148,7 +148,7 @@ public class BlimsMpsController {
         model.addAttribute("active", active);
     }
 
-    @GetMapping({"/blims/mps"})
+    @GetMapping({"/mps"})
     public String dashboard(Model model, Authentication auth) {
         common(model, "mps-dashboard");
         model.addAttribute("canWrite", canWrite(auth));
@@ -417,7 +417,7 @@ public class BlimsMpsController {
     private static String nz(String s) { return s == null ? "" : s; }
     private static String blank(String s) { return (s == null || s.trim().isEmpty()) ? "—" : s; }
 
-    @GetMapping({"/blims/mps/manpower"})
+    @GetMapping({"/mps/manpower"})
     public String manpower(Model model, Authentication auth) {
         common(model, "mps-manpower");
         model.addAttribute("canWrite", canWrite(auth));
@@ -476,7 +476,7 @@ public class BlimsMpsController {
      * Isi tiap tanggal dibaca dari roster MPS_SCHED; selama roster kosong,
      * kerangka kalendernya tetap tampil supaya bentuknya jelas.
      */
-    @GetMapping({"/blims/mps/schedule"})
+    @GetMapping({"/mps/schedule"})
     public String schedule(Model model, Authentication auth, java.security.Principal principal,
                            @RequestParam(required = false) String view,
                            @RequestParam(required = false) String date) {
@@ -671,9 +671,9 @@ public class BlimsMpsController {
      * dashboard TETAP ADA -- itu status ketersediaan orang pada hari tertentu,
      * bukan bagian dari section ini.
      */
-    @GetMapping({"/blims/mps/training"})
+    @GetMapping({"/mps/training"})
     public String training() {
-        return "redirect:/blims/mps";
+        return "redirect:/mps";
     }
 
     /* ================================================================
@@ -703,9 +703,9 @@ public class BlimsMpsController {
      * TIDAK dihapus — hanya dihitung dan dilaporkan, karena bisa jadi personel
      * kontrak/pihak ketiga yang memang tidak ada di HR.
      */
-    @PostMapping({"/blims/mps/person/sync-hr"})
+    @PostMapping({"/mps/person/sync-hr"})
     public String syncHr(Authentication auth, RedirectAttributes ra) {
-        String back = "/blims/mps/manpower";
+        String back = "/mps/manpower";
         if (!canWrite(auth)) return deny(ra, back);
 
         Map<String, Object> diag = this.hr.diagnosa();
@@ -818,7 +818,7 @@ public class BlimsMpsController {
         return "redirect:" + back;
     }
 
-    @PostMapping({"/blims/mps/person/save"})
+    @PostMapping({"/mps/person/save"})
     public String savePerson(@RequestParam(required = false) Long id,
                              @RequestParam String name,
                              @RequestParam(required = false) String employeeNo,
@@ -830,7 +830,7 @@ public class BlimsMpsController {
                              @RequestParam(required = false) String supervisor,
                              @RequestParam(required = false) String status,
                              Authentication auth, RedirectAttributes ra) {
-        String back = "/blims/mps/manpower";
+        String back = "/mps/manpower";
         if (!canWrite(auth)) return deny(ra, back);
         if (nz(name).trim().isEmpty()) {
             ra.addFlashAttribute("err", "Nama personel wajib diisi.");
@@ -870,9 +870,9 @@ public class BlimsMpsController {
         return "redirect:" + back;
     }
 
-    @PostMapping({"/blims/mps/person/{id}/delete"})
+    @PostMapping({"/mps/person/{id}/delete"})
     public String deletePerson(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        String back = "/blims/mps/manpower";
+        String back = "/mps/manpower";
         if (!canWrite(auth)) return deny(ra, back);
         BlimsMasterItem p = this.svc.master(id);
         if (p == null || !"MPS_PERSON".equals(p.getModule())) return "redirect:" + back;
@@ -888,7 +888,7 @@ public class BlimsMpsController {
 
     /* ---------------- agenda / event ---------------- */
 
-    @PostMapping({"/blims/mps/event/save"})
+    @PostMapping({"/mps/event/save"})
     public String saveEvent(@RequestParam(required = false) Long id,
                             @RequestParam String title,
                             @RequestParam(required = false) String category,
@@ -901,7 +901,7 @@ public class BlimsMpsController {
                             @RequestParam(required = false) String status,
                             @RequestParam(required = false) String back,
                             Authentication auth, RedirectAttributes ra) {
-        String to = nz(back).isEmpty() ? "/blims/mps" : back;
+        String to = nz(back).isEmpty() ? "/mps" : back;
         if (!canWrite(auth)) return deny(ra, to);
         if (nz(title).trim().isEmpty()) {
             ra.addFlashAttribute("err", "Judul agenda wajib diisi.");
@@ -939,11 +939,11 @@ public class BlimsMpsController {
         return "redirect:" + to;
     }
 
-    @PostMapping({"/blims/mps/event/{id}/delete"})
+    @PostMapping({"/mps/event/{id}/delete"})
     public String deleteEvent(@PathVariable Long id,
                               @RequestParam(required = false) String back,
                               Authentication auth, RedirectAttributes ra) {
-        String to = nz(back).isEmpty() ? "/blims/mps" : back;
+        String to = nz(back).isEmpty() ? "/mps" : back;
         if (!canWrite(auth)) return deny(ra, to);
         BlimsMasterItem e = this.svc.master(id);
         if (e == null || !"MPS_EVENT".equals(e.getModule())) return "redirect:" + to;
@@ -960,14 +960,14 @@ public class BlimsMpsController {
      * Kode kosong berarti menghapus roster pada tanggal tersebut, sehingga
      * pengguna bisa membatalkan tanpa perlu menu terpisah.
      */
-    @PostMapping({"/blims/mps/roster/save"})
+    @PostMapping({"/mps/roster/save"})
     public String saveRoster(@RequestParam Long personId,
                              @RequestParam String date,
                              @RequestParam(required = false) String dateTo,
                              @RequestParam(required = false) String code,
                              @RequestParam(required = false) String view,
                              Authentication auth, RedirectAttributes ra) {
-        String to = "/blims/mps/schedule?view=" + (nz(view).isEmpty() ? "month" : view) + "&date=" + nz(date);
+        String to = "/mps/schedule?view=" + (nz(view).isEmpty() ? "month" : view) + "&date=" + nz(date);
         if (!canWrite(auth)) return deny(ra, to);
 
         BlimsMasterItem person = this.svc.master(personId);
@@ -1031,7 +1031,7 @@ public class BlimsMpsController {
      * client meminta "bebas siapa aja bisa isi". Pengubahan dibatasi ke pembuatnya
      * atau ADMIN/MANAGER lewat {@link #bolehUbahInfo}.
      */
-    @PostMapping({"/blims/mps/info/save"})
+    @PostMapping({"/mps/info/save"})
     public String saveInfo(@RequestParam(required = false) Long id,
                            @RequestParam String judul,
                            @RequestParam(required = false) String kategori,
@@ -1040,7 +1040,7 @@ public class BlimsMpsController {
                            @RequestParam(required = false) String isi,
                            Authentication auth, java.security.Principal principal,
                            RedirectAttributes ra) {
-        String back = "/blims/mps/schedule";
+        String back = "/mps/schedule";
         if (auth == null) return deny(ra, back);
         if (nz(judul).trim().isEmpty()) {
             ra.addFlashAttribute("err", "Judul informasi wajib diisi.");
@@ -1084,10 +1084,10 @@ public class BlimsMpsController {
         return "redirect:" + back;
     }
 
-    @PostMapping({"/blims/mps/info/{id}/delete"})
+    @PostMapping({"/mps/info/{id}/delete"})
     public String deleteInfo(@PathVariable Long id, Authentication auth,
                              java.security.Principal principal, RedirectAttributes ra) {
-        String back = "/blims/mps/schedule";
+        String back = "/mps/schedule";
         if (auth == null) return deny(ra, back);
         BlimsMasterItem in = this.svc.master(id);
         if (in == null || !"MPS_INFO".equals(in.getModule())) return "redirect:" + back;
@@ -1112,7 +1112,7 @@ public class BlimsMpsController {
      * HR). Usulan itu tidak pernah disimpan otomatis: menentukan pengganti adalah
      * keputusan orang, bukan sistem.
      */
-    @PostMapping({"/blims/mps/ganti/save"})
+    @PostMapping({"/mps/ganti/save"})
     public String saveGanti(@RequestParam(required = false) Long id,
                             @RequestParam Long personId,
                             @RequestParam(required = false) Long penggantiId,
@@ -1122,7 +1122,7 @@ public class BlimsMpsController {
                             @RequestParam(required = false) String catatan,
                             Authentication auth, java.security.Principal principal,
                             RedirectAttributes ra) {
-        String back = "/blims/mps";
+        String back = "/mps";
         if (!canWrite(auth)) return deny(ra, back);
 
         BlimsMasterItem orang = this.svc.master(personId);
@@ -1181,9 +1181,9 @@ public class BlimsMpsController {
         return "redirect:" + back;
     }
 
-    @PostMapping({"/blims/mps/ganti/{id}/delete"})
+    @PostMapping({"/mps/ganti/{id}/delete"})
     public String deleteGanti(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        String back = "/blims/mps";
+        String back = "/mps";
         if (!canWrite(auth)) return deny(ra, back);
         BlimsMasterItem g = this.svc.master(id);
         if (g == null || !"MPS_GANTI".equals(g.getModule())) return "redirect:" + back;
@@ -1193,11 +1193,11 @@ public class BlimsMpsController {
         return "redirect:" + back;
     }
 
-    @PostMapping({"/blims/mps/ref/save"})
+    @PostMapping({"/mps/ref/save"})
     public String saveRef(@RequestParam String group,
                           @RequestParam String value,
                           Authentication auth, RedirectAttributes ra) {
-        String back = "/blims/mps/manpower";
+        String back = "/mps/manpower";
         if (!canWrite(auth)) return deny(ra, back);
         String g = nz(group).trim().toUpperCase(Locale.ROOT);
         String v = nz(value).trim();
@@ -1216,9 +1216,9 @@ public class BlimsMpsController {
         return "redirect:" + back;
     }
 
-    @PostMapping({"/blims/mps/ref/{id}/delete"})
+    @PostMapping({"/mps/ref/{id}/delete"})
     public String deleteRef(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        String back = "/blims/mps/manpower";
+        String back = "/mps/manpower";
         if (!canWrite(auth)) return deny(ra, back);
         BlimsMasterItem r = this.svc.master(id);
         if (r == null || !"MPS_REF".equals(r.getModule())) return "redirect:" + back;

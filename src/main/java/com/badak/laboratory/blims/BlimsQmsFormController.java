@@ -85,7 +85,7 @@ public class BlimsQmsFormController {
     }
 
     /* ---------------- daftar ---------------- */
-    @GetMapping({"/blims/qms/p/forms"})
+    @GetMapping({"/qms/p/forms"})
     public String list(@RequestParam(required = false) String kategori,
                        @RequestParam(required = false) String status,
                        @RequestParam(required = false) String q,
@@ -129,11 +129,11 @@ public class BlimsQmsFormController {
     }
 
     /* ---------------- detail ---------------- */
-    @GetMapping({"/blims/qms/form/{id}"})
+    @GetMapping({"/qms/form/{id}"})
     public String detail(@PathVariable Long id, Model model, Authentication auth) {
         shell(model, auth);
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_FORM".equals(d.getModule())) return "redirect:/blims/qms/p/forms";
+        if (d == null || !"QMS_FORM".equals(d.getModule())) return "redirect:/qms/p/forms";
         model.addAttribute("d", d);
         model.addAttribute("file", currentFile(id));
         model.addAttribute("files", this.svc.children("QMS_FORMVER", id));
@@ -142,7 +142,7 @@ public class BlimsQmsFormController {
     }
 
     /* ---------------- buat / ubah ---------------- */
-    @PostMapping({"/blims/qms/form/save"})
+    @PostMapping({"/qms/form/save"})
     public String save(@RequestParam(required = false) Long id,
                        @RequestParam String name,
                        @RequestParam(required = false) String code,
@@ -155,13 +155,13 @@ public class BlimsQmsFormController {
                        @RequestParam(required = false) String notes,
                        @RequestParam(required = false) String status,
                        Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/p/forms"; }
-        if (nz(name).isEmpty()) { ra.addFlashAttribute("err", "Judul formulir wajib diisi."); return "redirect:/blims/qms/p/forms"; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/p/forms"; }
+        if (nz(name).isEmpty()) { ra.addFlashAttribute("err", "Judul formulir wajib diisi."); return "redirect:/qms/p/forms"; }
         BlimsMasterItem d;
         boolean isNew = id == null;
         if (!isNew) {
             d = this.svc.master(id);
-            if (d == null || !"QMS_FORM".equals(d.getModule())) return "redirect:/blims/qms/p/forms";
+            if (d == null || !"QMS_FORM".equals(d.getModule())) return "redirect:/qms/p/forms";
         } else {
             int seq = this.svc.masters("QMS_FORM").size() + 1;
             String autoCode = nz(code).isEmpty() ? ("FRM-" + String.format("%03d", seq)) : code.trim();
@@ -177,22 +177,22 @@ public class BlimsQmsFormController {
         d = this.svc.save(d);
         log(d.getId(), isNew ? "Create" : "Update", p, isNew ? "Formulir dibuat: " + d.getName() : "Data formulir diperbarui");
         ra.addFlashAttribute("msg", isNew ? "Formulir " + d.getCode() + " dibuat." : "Data diperbarui.");
-        return "redirect:/blims/qms/form/" + d.getId();
+        return "redirect:/qms/form/" + d.getId();
     }
 
     /* ---------------- unggah formulir kosong ---------------- */
-    @PostMapping({"/blims/qms/form/{id}/file"})
+    @PostMapping({"/qms/form/{id}/file"})
     public String uploadFile(@PathVariable Long id,
                              @RequestParam(required = false) String fileDate,
                              @RequestParam("file") MultipartFile file,
                              Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/form/" + id; }
-        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return "redirect:/blims/qms/form/" + id; }
-        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return "redirect:/blims/qms/form/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/form/" + id; }
+        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return "redirect:/qms/form/" + id; }
+        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return "redirect:/qms/form/" + id; }
         String fn = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase(Locale.ROOT);
         if (!(fn.endsWith(".pdf") || fn.endsWith(".docx") || fn.endsWith(".xlsx"))) {
             ra.addFlashAttribute("err", "Tipe berkas tidak didukung. Gunakan PDF, DOCX, atau XLSX.");
-            return "redirect:/blims/qms/form/" + id;
+            return "redirect:/qms/form/" + id;
         }
         String stored;
         try {
@@ -204,7 +204,7 @@ public class BlimsQmsFormController {
             file.transferTo(new File(DIR + stored));
         } catch (IOException e) {
             ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage());
-            return "redirect:/blims/qms/form/" + id;
+            return "redirect:/qms/form/" + id;
         }
         int rev = this.svc.children("QMS_FORMVER", id).size() + 1;
         for (BlimsMasterItem v : this.svc.children("QMS_FORMVER", id)) {
@@ -220,7 +220,7 @@ public class BlimsQmsFormController {
                 .c6("Y").status("Active").build());
         log(id, "Document", p, "Formulir kosong diunggah (rev " + rev + ")");
         ra.addFlashAttribute("msg", "Formulir diunggah. Versi sebelumnya tetap tersimpan.");
-        return "redirect:/blims/qms/form/" + id;
+        return "redirect:/qms/form/" + id;
     }
 
     private void log(Long id, String action, Principal p, String desc) {

@@ -93,9 +93,9 @@ public class BlimsMediaController {
     }
 
     /* ================= halaman utama ================= */
-    @GetMapping({"/blims/media"})
+    @GetMapping({"/media"})
     public String page(Model model, Authentication auth) {
-        if (!isAdmin(auth)) return "redirect:/blims/modules-select";
+        if (!isAdmin(auth)) return "redirect:/modules-select";
         List<NewsItem> news = this.newsRepo.findAllByOrderBySortOrderAscPublishedAtDesc();
         List<BlimsMasterItem> reports = new ArrayList<>(this.svc.masters(BlimsLandingData.M_REPORT));
         reports.sort((a, b) -> nz(b.getCode()).compareTo(nz(a.getCode())));
@@ -122,24 +122,24 @@ public class BlimsMediaController {
             m.put("key", key);
             m.put("label", e.getValue()[0]);
             m.put("custom", custom);
-            m.put("url", "/blims/media-slot/" + key);
+            m.put("url", "/media-slot/" + key);
             groups.computeIfAbsent(e.getValue()[2], g -> new ArrayList<>()).add(m);
         }
         return groups;
     }
 
-    @PostMapping({"/blims/media/slot/{key}"})
+    @PostMapping({"/media/slot/{key}"})
     public String slotUpload(@PathVariable String key, @RequestParam("file") MultipartFile file,
                               Authentication auth, RedirectAttributes ra) {
-        if (!isAdmin(auth)) return "redirect:/blims/modules-select";
+        if (!isAdmin(auth)) return "redirect:/modules-select";
         String[] def = SLOTS.get(key);
-        if (def == null) return "redirect:/blims/media";
+        if (def == null) return "redirect:/media";
         if (file == null || file.isEmpty()) {
             ra.addFlashAttribute("err", "Gambar wajib dipilih.");
-            return "redirect:/blims/media";
+            return "redirect:/media";
         }
         String err = validateImage(file);
-        if (err != null) { ra.addFlashAttribute("err", err); return "redirect:/blims/media"; }
+        if (err != null) { ra.addFlashAttribute("err", err); return "redirect:/media"; }
         BlimsMasterItem slot = findSlot(key);
         try {
             String old = slot != null ? slot.getC1() : null;
@@ -154,15 +154,15 @@ public class BlimsMediaController {
             }
         } catch (IOException e) {
             ra.addFlashAttribute("err", "Gagal menyimpan gambar: " + e.getMessage());
-            return "redirect:/blims/media";
+            return "redirect:/media";
         }
         ra.addFlashAttribute("msg", "Foto '" + def[0] + "' diganti.");
-        return "redirect:/blims/media";
+        return "redirect:/media";
     }
 
-    @PostMapping({"/blims/media/slot/{key}/reset"})
+    @PostMapping({"/media/slot/{key}/reset"})
     public String slotReset(@PathVariable String key, Authentication auth, RedirectAttributes ra) {
-        if (!isAdmin(auth)) return "redirect:/blims/modules-select";
+        if (!isAdmin(auth)) return "redirect:/modules-select";
         BlimsMasterItem slot = findSlot(key);
         if (slot != null && slot.getC1() != null && !slot.getC1().isEmpty()) {
             try { Files.deleteIfExists(Paths.get(DIR + "slots/" + slot.getC1())); } catch (IOException ignored) { }
@@ -170,13 +170,13 @@ public class BlimsMediaController {
             this.svc.save(slot);
         }
         ra.addFlashAttribute("msg", "Dikembalikan ke foto default.");
-        return "redirect:/blims/media";
+        return "redirect:/media";
     }
 
     /** foto module/login -- PUBLIK tanpa login (dipakai landing.html sebelum login &
         modules-select.html). Selalu mengembalikan sesuatu: versi unggahan admin kalau
         ada, kalau tidak jatuh ke berkas default bawaan aplikasi (classpath). */
-    @GetMapping({"/blims/media-slot/{key}"})
+    @GetMapping({"/media-slot/{key}"})
     public ResponseEntity<?> mediaSlot(@PathVariable String key) {
         String[] def = SLOTS.get(key);
         if (def == null) return ResponseEntity.notFound().build();
@@ -204,7 +204,7 @@ public class BlimsMediaController {
     }
 
     /* ================= News: tambah/ubah (satu form, id kosong = baru) ================= */
-    @PostMapping({"/blims/media/news"})
+    @PostMapping({"/media/news"})
     public String newsSave(@RequestParam(required = false) Long id,
                             @RequestParam String title,
                             @RequestParam(required = false) String summary,
@@ -213,10 +213,10 @@ public class BlimsMediaController {
                             @RequestParam(required = false) Integer sortOrder,
                             @RequestParam(required = false) MultipartFile image,
                             Authentication auth, RedirectAttributes ra) {
-        if (!isAdmin(auth)) return "redirect:/blims/modules-select";
+        if (!isAdmin(auth)) return "redirect:/modules-select";
         if (title == null || title.trim().isEmpty()) {
             ra.addFlashAttribute("err", "Judul news wajib diisi.");
-            return "redirect:/blims/media";
+            return "redirect:/media";
         }
         boolean isNew = id == null;
         NewsItem n = isNew ? null : this.newsRepo.findById(id).orElse(null);
@@ -224,11 +224,11 @@ public class BlimsMediaController {
 
         if (image != null && !image.isEmpty()) {
             String err = validateImage(image);
-            if (err != null) { ra.addFlashAttribute("err", err); return "redirect:/blims/media"; }
-            try { n.setImageUrl("/blims/media-file/news/" + store(image, "news")); }
+            if (err != null) { ra.addFlashAttribute("err", err); return "redirect:/media"; }
+            try { n.setImageUrl("/media-file/news/" + store(image, "news")); }
             catch (IOException e) {
                 ra.addFlashAttribute("err", "Gagal menyimpan gambar: " + e.getMessage());
-                return "redirect:/blims/media";
+                return "redirect:/media";
             }
         }
         n.setTitle(title.trim());
@@ -239,45 +239,45 @@ public class BlimsMediaController {
         if (isNew) { n.setPublishedAt(LocalDateTime.now()); n.setActive(true); }
         this.newsRepo.save(n);
         ra.addFlashAttribute("msg", "News '" + title.trim() + "' " + (isNew ? "ditambahkan." : "diperbarui."));
-        return "redirect:/blims/media";
+        return "redirect:/media";
     }
 
-    @PostMapping({"/blims/media/news/{id}/toggle"})
+    @PostMapping({"/media/news/{id}/toggle"})
     public String newsToggle(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        if (!isAdmin(auth)) return "redirect:/blims/modules-select";
+        if (!isAdmin(auth)) return "redirect:/modules-select";
         NewsItem n = this.newsRepo.findById(id).orElse(null);
-        if (n == null) return "redirect:/blims/media";
+        if (n == null) return "redirect:/media";
         n.setActive(!n.isActive());
         this.newsRepo.save(n);
         ra.addFlashAttribute("msg", "News " + (n.isActive() ? "ditampilkan" : "disembunyikan") + " di halaman login.");
-        return "redirect:/blims/media";
+        return "redirect:/media";
     }
 
-    @PostMapping({"/blims/media/news/{id}/delete"})
+    @PostMapping({"/media/news/{id}/delete"})
     public String newsDelete(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        if (!isAdmin(auth)) return "redirect:/blims/modules-select";
+        if (!isAdmin(auth)) return "redirect:/modules-select";
         this.newsRepo.deleteById(id);
         ra.addFlashAttribute("msg", "News dihapus.");
-        return "redirect:/blims/media";
+        return "redirect:/media";
     }
 
     /* ================= Annual Report: tambah/ubah metadata ================= */
-    @PostMapping({"/blims/media/report"})
+    @PostMapping({"/media/report"})
     public String reportSave(@RequestParam(required = false) Long id,
                               @RequestParam String year,
                               @RequestParam(required = false) String description,
                               Authentication auth, RedirectAttributes ra) {
-        if (!isAdmin(auth)) return "redirect:/blims/modules-select";
+        if (!isAdmin(auth)) return "redirect:/modules-select";
         String y = year == null ? "" : year.trim();
         if (!y.matches("\\d{4}")) {
             ra.addFlashAttribute("err", "Tahun harus 4 digit angka, mis. 2027.");
-            return "redirect:/blims/media";
+            return "redirect:/media";
         }
         if (id == null) {
             for (BlimsMasterItem it : this.svc.masters(BlimsLandingData.M_REPORT)) {
                 if (y.equals(it.getCode())) {
                     ra.addFlashAttribute("err", "Annual Report tahun " + y + " sudah ada.");
-                    return "redirect:/blims/media";
+                    return "redirect:/media";
                 }
             }
         }
@@ -290,28 +290,28 @@ public class BlimsMediaController {
         it.setDescription(description == null ? "" : description.trim());
         this.svc.save(it);
         ra.addFlashAttribute("msg", "Annual Report " + y + " disimpan.");
-        return "redirect:/blims/media";
+        return "redirect:/media";
     }
 
     /** unggah PDF -> otomatis jadi Published (tampil di halaman login). */
-    @PostMapping({"/blims/media/report/{id}/file"})
+    @PostMapping({"/media/report/{id}/file"})
     public String reportFile(@PathVariable Long id, @RequestParam("file") MultipartFile file,
                               Authentication auth, RedirectAttributes ra) {
-        if (!isAdmin(auth)) return "redirect:/blims/modules-select";
+        if (!isAdmin(auth)) return "redirect:/modules-select";
         BlimsMasterItem it = this.svc.master(id);
-        if (it == null || !BlimsLandingData.M_REPORT.equals(it.getModule())) return "redirect:/blims/media";
+        if (it == null || !BlimsLandingData.M_REPORT.equals(it.getModule())) return "redirect:/media";
         if (file == null || file.isEmpty()) {
             ra.addFlashAttribute("err", "Berkas PDF wajib dipilih.");
-            return "redirect:/blims/media";
+            return "redirect:/media";
         }
         if (file.getSize() > MAX_BYTES) {
             ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB.");
-            return "redirect:/blims/media";
+            return "redirect:/media";
         }
         String fn = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase(Locale.ROOT);
         if (!fn.endsWith(".pdf")) {
             ra.addFlashAttribute("err", "Berkas Annual Report harus PDF.");
-            return "redirect:/blims/media";
+            return "redirect:/media";
         }
         try {
             String old = it.getC1();
@@ -323,40 +323,40 @@ public class BlimsMediaController {
             }
         } catch (IOException e) {
             ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage());
-            return "redirect:/blims/media";
+            return "redirect:/media";
         }
         ra.addFlashAttribute("msg", "Berkas Annual Report " + it.getCode() + " diunggah dan otomatis tampil di halaman login.");
-        return "redirect:/blims/media";
+        return "redirect:/media";
     }
 
-    @PostMapping({"/blims/media/report/{id}/hide"})
+    @PostMapping({"/media/report/{id}/hide"})
     public String reportHide(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        if (!isAdmin(auth)) return "redirect:/blims/modules-select";
+        if (!isAdmin(auth)) return "redirect:/modules-select";
         BlimsMasterItem it = this.svc.master(id);
-        if (it == null || !BlimsLandingData.M_REPORT.equals(it.getModule())) return "redirect:/blims/media";
+        if (it == null || !BlimsLandingData.M_REPORT.equals(it.getModule())) return "redirect:/media";
         boolean nowDraft = !"Draft".equalsIgnoreCase(nz(it.getStatus()));
         it.setStatus(nowDraft ? "Draft" : "Published");
         this.svc.save(it);
         ra.addFlashAttribute("msg", "Annual Report " + it.getCode() + " " + (nowDraft ? "disembunyikan" : "ditampilkan") + ".");
-        return "redirect:/blims/media";
+        return "redirect:/media";
     }
 
-    @PostMapping({"/blims/media/report/{id}/delete"})
+    @PostMapping({"/media/report/{id}/delete"})
     public String reportDelete(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        if (!isAdmin(auth)) return "redirect:/blims/modules-select";
+        if (!isAdmin(auth)) return "redirect:/modules-select";
         BlimsMasterItem it = this.svc.master(id);
-        if (it == null || !BlimsLandingData.M_REPORT.equals(it.getModule())) return "redirect:/blims/media";
+        if (it == null || !BlimsLandingData.M_REPORT.equals(it.getModule())) return "redirect:/media";
         if (it.getC1() != null && !it.getC1().isEmpty()) {
             try { Files.deleteIfExists(Paths.get(DIR + "reports/" + it.getC1())); } catch (IOException ignored) { }
         }
         String y = it.getCode();
         this.svc.deleteMaster(id);
         ra.addFlashAttribute("msg", "Annual Report " + y + " dihapus.");
-        return "redirect:/blims/media";
+        return "redirect:/media";
     }
 
     /* ================= berkas PUBLIK (tanpa login) -- dipakai landing.html ================= */
-    @GetMapping({"/blims/media-file/{sub}/{filename}"})
+    @GetMapping({"/media-file/{sub}/{filename}"})
     public ResponseEntity<?> file(@PathVariable String sub, @PathVariable String filename) {
         if (!sub.equals("reports") && !sub.equals("news")) return ResponseEntity.notFound().build();
         Path base = Paths.get(DIR + sub + "/").normalize();

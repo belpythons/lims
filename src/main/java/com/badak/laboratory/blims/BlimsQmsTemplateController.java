@@ -83,7 +83,7 @@ public class BlimsQmsTemplateController {
     }
 
     /* ---------------- daftar ---------------- */
-    @GetMapping({"/blims/qms/p/templates"})
+    @GetMapping({"/qms/p/templates"})
     public String list(@RequestParam(required = false) String jenis,
                        @RequestParam(required = false) String status,
                        @RequestParam(required = false) String q,
@@ -127,11 +127,11 @@ public class BlimsQmsTemplateController {
     }
 
     /* ---------------- detail ---------------- */
-    @GetMapping({"/blims/qms/template/{id}"})
+    @GetMapping({"/qms/template/{id}"})
     public String detail(@PathVariable Long id, Model model, Authentication auth) {
         shell(model, auth);
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_TEMPLATE".equals(d.getModule())) return "redirect:/blims/qms/p/templates";
+        if (d == null || !"QMS_TEMPLATE".equals(d.getModule())) return "redirect:/qms/p/templates";
         model.addAttribute("d", d);
         model.addAttribute("file", currentFile(id));
         model.addAttribute("files", this.svc.children("QMS_TEMPLATEVER", id));
@@ -140,7 +140,7 @@ public class BlimsQmsTemplateController {
     }
 
     /* ---------------- buat / ubah ---------------- */
-    @PostMapping({"/blims/qms/template/save"})
+    @PostMapping({"/qms/template/save"})
     public String save(@RequestParam(required = false) Long id,
                        @RequestParam String name,
                        @RequestParam(required = false) String code,
@@ -152,13 +152,13 @@ public class BlimsQmsTemplateController {
                        @RequestParam(required = false) String notes,
                        @RequestParam(required = false) String status,
                        Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/p/templates"; }
-        if (nz(name).isEmpty()) { ra.addFlashAttribute("err", "Nama template wajib diisi."); return "redirect:/blims/qms/p/templates"; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/p/templates"; }
+        if (nz(name).isEmpty()) { ra.addFlashAttribute("err", "Nama template wajib diisi."); return "redirect:/qms/p/templates"; }
         BlimsMasterItem d;
         boolean isNew = id == null;
         if (!isNew) {
             d = this.svc.master(id);
-            if (d == null || !"QMS_TEMPLATE".equals(d.getModule())) return "redirect:/blims/qms/p/templates";
+            if (d == null || !"QMS_TEMPLATE".equals(d.getModule())) return "redirect:/qms/p/templates";
         } else {
             int seq = this.svc.masters("QMS_TEMPLATE").size() + 1;
             String autoCode = nz(code).isEmpty() ? ("TPL-" + String.format("%03d", seq)) : code.trim();
@@ -174,22 +174,22 @@ public class BlimsQmsTemplateController {
         d = this.svc.save(d);
         log(d.getId(), isNew ? "Create" : "Update", p, isNew ? "Template dibuat: " + d.getName() : "Data template diperbarui");
         ra.addFlashAttribute("msg", isNew ? "Template " + d.getCode() + " dibuat." : "Data diperbarui.");
-        return "redirect:/blims/qms/template/" + d.getId();
+        return "redirect:/qms/template/" + d.getId();
     }
 
     /* ---------------- unggah berkas template ---------------- */
-    @PostMapping({"/blims/qms/template/{id}/file"})
+    @PostMapping({"/qms/template/{id}/file"})
     public String uploadFile(@PathVariable Long id,
                              @RequestParam(required = false) String fileDate,
                              @RequestParam("file") MultipartFile file,
                              Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/template/" + id; }
-        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return "redirect:/blims/qms/template/" + id; }
-        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return "redirect:/blims/qms/template/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/template/" + id; }
+        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return "redirect:/qms/template/" + id; }
+        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return "redirect:/qms/template/" + id; }
         String fn = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase(Locale.ROOT);
         if (!(fn.endsWith(".pdf") || fn.endsWith(".docx") || fn.endsWith(".xlsx"))) {
             ra.addFlashAttribute("err", "Tipe berkas tidak didukung. Gunakan PDF, DOCX, atau XLSX.");
-            return "redirect:/blims/qms/template/" + id;
+            return "redirect:/qms/template/" + id;
         }
         String stored;
         try {
@@ -201,7 +201,7 @@ public class BlimsQmsTemplateController {
             file.transferTo(new File(DIR + stored));
         } catch (IOException e) {
             ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage());
-            return "redirect:/blims/qms/template/" + id;
+            return "redirect:/qms/template/" + id;
         }
         int rev = this.svc.children("QMS_TEMPLATEVER", id).size() + 1;
         for (BlimsMasterItem v : this.svc.children("QMS_TEMPLATEVER", id)) {
@@ -217,7 +217,7 @@ public class BlimsQmsTemplateController {
                 .c6("Y").status("Active").build());
         log(id, "Document", p, "Berkas template diunggah (rev " + rev + ")");
         ra.addFlashAttribute("msg", "Template diunggah. Versi sebelumnya tetap tersimpan.");
-        return "redirect:/blims/qms/template/" + id;
+        return "redirect:/qms/template/" + id;
     }
 
     private void log(Long id, String action, Principal p, String desc) {

@@ -27,9 +27,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/p/jadwal-kegiatan}">Jadwal Kegiatan</a>
+        <a th:href="@{/qms/p/jadwal-kegiatan}">Jadwal Kegiatan</a>
         <span class="material-icons">chevron_right</span><span th:text="'Tahun ' + ${d.c1}">Tahun</span>
     </div>
 
@@ -71,10 +71,10 @@
 
         <div class="qms-actions">
             <a class="qms-btn primary" th:if="${ver != null}"
-               th:href="@{'/blims/qms/docs/file/' + ${ver.id}}" target="_blank">
+               th:href="@{'/qms/docs/file/' + ${ver.id}}" target="_blank">
                 <span class="material-icons">visibility</span> Preview Berkas</a>
             <a class="qms-btn" th:if="${ver != null}"
-               th:href="@{'/blims/qms/docs/file/' + ${ver.id}(download=true)}">
+               th:href="@{'/qms/docs/file/' + ${ver.id}(download=true)}">
                 <span class="material-icons">download</span> Download</a>
             <button type="button" class="qms-btn" th:if="${canWrite and !locked}" onclick="jkFile()">
                 <span class="material-icons">upload_file</span> Unggah Berkas</button>
@@ -124,7 +124,7 @@
         </div>
 
         <form th:if="${canWrite and !#lists.isEmpty(actions)}" class="jk-wf" method="post"
-              th:action="@{'/blims/qms/jadwal/' + ${d.id} + '/workflow'}">
+              th:action="@{'/qms/jadwal/' + ${d.id} + '/workflow'}">
             <label>Catatan / Alasan <small>(wajib untuk "Minta Revisi" &amp; "Tolak")</small>
                 <textarea name="note" rows="2" class="xl-field" id="wfNote"
                           placeholder="Tuliskan catatan reviewer / alasan penolakan bila diperlukan"></textarea>
@@ -156,7 +156,7 @@
             <div class="qms-listact" th:if="${canWrite and !locked}">
                 <!-- Mengisi 20 baris kegiatan sesuai formulir resmi FL/ACT.03.
                      Bulan pelaksanaan sengaja dibiarkan kosong agar tidak mengarang jadwal. -->
-                <form th:action="@{'/blims/qms/jadwal/' + ${d.id} + '/seed-standard'}" method="post"
+                <form th:action="@{'/qms/jadwal/' + ${d.id} + '/seed-standard'}" method="post"
                       style="display:inline"
                       onsubmit="return confirm('Tambahkan daftar kegiatan mutu standar FL/ACT.03? Kegiatan yang sudah ada tidak akan digandakan, dan bulan pelaksanaan tetap kosong untuk Anda isi sendiri.')">
                     <button type="submit" class="qms-btn" title="Isi dari formulir resmi FL/ACT.03">
@@ -197,7 +197,7 @@
                             <button type="button" class="qms-act"
                                     th:attr="data-id=${it.id},data-name=${it.name},data-ref=${it.ref},data-pic=${it.pic},data-start=${it.start},data-end=${it.end},data-months=${it.monthCsv},data-status=${it.status},data-notes=${it.notes}"
                                     onclick="jkEdit(this)">Edit</button>
-                            <form th:action="@{'/blims/qms/jadwal/' + ${d.id} + '/item/' + ${it.id} + '/delete'}"
+                            <form th:action="@{'/qms/jadwal/' + ${d.id} + '/item/' + ${it.id} + '/delete'}"
                                   method="post" style="display:inline"
                                   onsubmit="return confirm('Hapus kegiatan ini?');">
                                 <button type="submit" class="qms-act">Hapus</button>
@@ -240,8 +240,8 @@
                               th:text="${v.c6 == 'Y'} ? 'Current' : ${v.status}">-</span></td>
                     <td>
                         <span class="qms-acts">
-                            <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${v.id}}" target="_blank">Preview</a>
-                            <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${v.id}(download=true)}">Download</a>
+                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}}" target="_blank">Preview</a>
+                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}(download=true)}">Download</a>
                         </span>
                     </td>
                 </tr>
@@ -283,7 +283,7 @@
             <button type="button" class="qms-x" onclick="itClose()" aria-label="Tutup">
                 <span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{'/blims/qms/jadwal/' + ${d.id} + '/item'}" method="post" class="qms-form" id="itForm">
+        <form th:action="@{'/qms/jadwal/' + ${d.id} + '/item'}" method="post" class="qms-form" id="itForm">
             <input type="hidden" name="itemId" id="itId">
             <label>Nama Kegiatan *
                 <input name="name" id="itName" required class="xl-field">
@@ -337,7 +337,7 @@
             <button type="button" class="qms-x" onclick="flClose()" aria-label="Tutup">
                 <span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{'/blims/qms/jadwal/' + ${d.id} + '/file'}" method="post"
+        <form th:action="@{'/qms/jadwal/' + ${d.id} + '/file'}" method="post"
               enctype="multipart/form-data" class="qms-form">
             <div class="qms-note">
                 <span class="material-icons">info</span>

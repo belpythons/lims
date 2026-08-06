@@ -53,7 +53,7 @@
             <div><h3>Rincian Status</h3>
                 <p>Pembagian kondisi alat, keberlakuan kalibrasi, dan jadwal PM.</p></div>
             <div class="mnt-cardact">
-                <a class="mnt-btn" th:href="@{/blims/mnt/asset}">
+                <a class="mnt-btn" th:href="@{/mnt/asset}">
                     <span class="material-icons">list</span> Register Alat</a>
             </div>
         </div>
@@ -114,7 +114,7 @@
                 <div class="mnt-ingatrow" th:each="g : ${ingat}" th:classappend="${g.kelas}">
                     <span class="bar"></span>
                     <span class="who">
-                        <b><a th:href="@{'/blims/mnt/asset/' + ${g.assetId}}"
+                        <b><a th:href="@{'/mnt/asset/' + ${g.assetId}}"
                               style="text-decoration:none;color:inherit"
                               th:text="${g.kode} + ' — ' + ${g.nama}">-</a></b>
                         <span th:text="${#strings.isEmpty(g.lokasi)} ? 'Lokasi belum diisi'
@@ -142,7 +142,7 @@
                 <p th:if="${k.aset > 0}">Tidak ada kalibrasi atau PM yang terlewat maupun jatuh tempo
                     dalam 90 hari ke depan.</p>
                 <p th:if="${k.aset == 0}">Register alat masih kosong. Tambahkan alat di
-                    <a th:href="@{/blims/mnt/asset}">Register Alat</a> lebih dulu, lalu catat jadwal
+                    <a th:href="@{/mnt/asset}">Register Alat</a> lebih dulu, lalu catat jadwal
                     kalibrasi dan PM-nya.</p>
             </div>
         </div>
@@ -154,7 +154,7 @@
             <div><h3>Kalibrasi Terbaru</h3>
                 <p>Delapan hasil kalibrasi terakhir yang sudah dilaksanakan.</p></div>
             <div class="mnt-cardact">
-                <a class="mnt-btn" th:href="@{/blims/mnt/calibration}">
+                <a class="mnt-btn" th:href="@{/mnt/calibration}">
                     <span class="material-icons">straighten</span> Semua Kalibrasi</a>
             </div>
         </div>
@@ -167,7 +167,7 @@
                     </tr></thead>
                     <tbody>
                     <tr th:each="c : ${calBaru}">
-                        <td><b><a th:href="@{'/blims/mnt/asset/' + ${c.assetId}}"
+                        <td><b><a th:href="@{'/mnt/asset/' + ${c.assetId}}"
                                   style="text-decoration:none" th:text="${c.asetKode}">-</a></b>
                             <small th:text="${c.asetNama}">-</small></td>
                         <td th:text="${#strings.isEmpty(c.sertifikat)} ? '-' : ${c.sertifikat}">-</td>
@@ -199,7 +199,7 @@
             <div><h3>Kerusakan Belum Selesai</h3>
                 <p>Laporan kerusakan yang masih terbuka atau sedang dalam perbaikan.</p></div>
             <div class="mnt-cardact">
-                <a class="mnt-btn" th:href="@{/blims/mnt/damage}">
+                <a class="mnt-btn" th:href="@{/mnt/damage}">
                     <span class="material-icons">report_problem</span> Semua Kerusakan</a>
             </div>
         </div>
@@ -212,7 +212,7 @@
                     </tr></thead>
                     <tbody>
                     <tr th:each="d : ${dmgBuka}">
-                        <td><b><a th:href="@{'/blims/mnt/asset/' + ${d.assetId}}"
+                        <td><b><a th:href="@{'/mnt/asset/' + ${d.assetId}}"
                                   style="text-decoration:none" th:text="${d.asetKode}">-</a></b>
                             <small th:text="${d.asetNama}">-</small></td>
                         <td th:text="${#strings.isEmpty(d.laporan)} ? '-' : ${d.laporan}">-</td>

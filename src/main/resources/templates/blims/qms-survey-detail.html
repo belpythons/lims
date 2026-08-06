@@ -25,9 +25,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/p/customer-survey}">Survey Kepuasan Pelanggan</a>
+        <a th:href="@{/qms/p/customer-survey}">Survey Kepuasan Pelanggan</a>
         <span class="material-icons">chevron_right</span><span th:text="${d.code}">Survei</span>
     </div>
 
@@ -58,7 +58,7 @@
             <span class="material-icons">info</span><span th:text="${d.description}">-</span>
         </div>
 
-        <form th:if="${canWrite}" th:action="@{'/blims/qms/survey/' + ${d.id} + '/status'}" method="post"
+        <form th:if="${canWrite}" th:action="@{'/qms/survey/' + ${d.id} + '/status'}" method="post"
               class="qms-statusform" onsubmit="return confirm('Ubah status survei ini?');">
             <label>Ubah Status
                 <select name="status" class="xl-field">
@@ -76,7 +76,7 @@
             <p class="sub">Link Google Form &amp; spreadsheet respons</p>
 
             <div class="sv-sub">Link Google Form</div>
-            <form th:if="${canWrite}" th:action="@{'/blims/qms/survey/' + ${d.id} + '/form-link'}" method="post" class="sv-linkrow">
+            <form th:if="${canWrite}" th:action="@{'/qms/survey/' + ${d.id} + '/form-link'}" method="post" class="sv-linkrow">
                 <input type="url" name="link" class="xl-field" th:value="${d.c3}" placeholder="https://forms.gle/...">
                 <button type="submit" class="qms-btn">Simpan</button>
             </form>
@@ -97,8 +97,8 @@
                     <small th:if="${sheet != null}"
                            th:text="${sheet.c5} + ' baris · diunggah ' + ${sheet.c3} + ', ' + ${sheet.c4}">-</small>
                 </div>
-                <a class="qms-act" th:if="${sheet != null}" th:href="@{'/blims/qms/docs/file/' + ${sheet.id}}" target="_blank">Preview</a>
-                <a class="qms-act" th:if="${sheet != null}" th:href="@{'/blims/qms/docs/file/' + ${sheet.id}(download=true)}">Download</a>
+                <a class="qms-act" th:if="${sheet != null}" th:href="@{'/qms/docs/file/' + ${sheet.id}}" target="_blank">Preview</a>
+                <a class="qms-act" th:if="${sheet != null}" th:href="@{'/qms/docs/file/' + ${sheet.id}(download=true)}">Download</a>
                 <button type="button" class="qms-btn" th:if="${canWrite}" onclick="show('shBg')">
                     <span class="material-icons">upload_file</span> Unggah</button>
             </div>
@@ -144,8 +144,8 @@
                     <b th:unless="${report != null}">Belum ada laporan</b>
                     <small th:if="${report != null}" th:text="'diunggah ' + ${report.c3} + ', ' + ${report.c4}">-</small>
                 </div>
-                <a class="qms-act" th:if="${report != null}" th:href="@{'/blims/qms/docs/file/' + ${report.id}}" target="_blank">Preview</a>
-                <a class="qms-act" th:if="${report != null}" th:href="@{'/blims/qms/docs/file/' + ${report.id}(download=true)}">Download</a>
+                <a class="qms-act" th:if="${report != null}" th:href="@{'/qms/docs/file/' + ${report.id}}" target="_blank">Preview</a>
+                <a class="qms-act" th:if="${report != null}" th:href="@{'/qms/docs/file/' + ${report.id}(download=true)}">Download</a>
                 <button type="button" class="qms-btn" th:if="${canWrite}" onclick="show('rpBg')">
                     <span class="material-icons">upload_file</span> Unggah</button>
             </div>
@@ -165,8 +165,8 @@
                             <td th:text="${v.c4}">-</td>
                             <td><span class="qms-badge" th:classappend="${v.status == 'Active'} ? 'ok' : 'mute'" th:text="${v.status}">-</span></td>
                             <td>
-                                <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${v.id}}" target="_blank">Preview</a>
-                                <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${v.id}(download=true)}">Download</a>
+                                <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}}" target="_blank">Preview</a>
+                                <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}(download=true)}">Download</a>
                             </td>
                         </tr>
                         </tbody>
@@ -206,7 +206,7 @@
             <b>Unggah Spreadsheet Respons</b>
             <button type="button" class="qms-x" onclick="hide('shBg')" aria-label="Tutup"><span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{'/blims/qms/survey/' + ${d.id} + '/sheet'}" method="post" enctype="multipart/form-data" class="qms-form">
+        <form th:action="@{'/qms/survey/' + ${d.id} + '/sheet'}" method="post" enctype="multipart/form-data" class="qms-form">
             <div class="qms-note"><span class="material-icons">info</span>
                 <span>Ekspor dari Google Sheets sebagai .xlsx atau .csv. Versi sebelumnya tetap tersimpan.</span></div>
             <label>Berkas * <small>(.xlsx, .xls, .csv — maks 25 MB)</small>
@@ -226,7 +226,7 @@
             <b>Unggah Laporan Survei</b>
             <button type="button" class="qms-x" onclick="hide('rpBg')" aria-label="Tutup"><span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{'/blims/qms/survey/' + ${d.id} + '/report'}" method="post" enctype="multipart/form-data" class="qms-form">
+        <form th:action="@{'/qms/survey/' + ${d.id} + '/report'}" method="post" enctype="multipart/form-data" class="qms-form">
             <div class="qms-note"><span class="material-icons">info</span>
                 <span>Versi sebelumnya tetap tersimpan dan dapat dibuka.</span></div>
             <label>Catatan <textarea name="notes" rows="2" class="xl-field"></textarea></label>

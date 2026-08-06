@@ -29,7 +29,30 @@ extends OncePerRequestFilter {
     // "/profile" milik platform SENGAJA tidak dibuka: halamannya menulis ke
     // app_user, sedangkan sumber kebenaran login aplikasi ini adalah tabel
     // users. Ganti sandi di situ tidak akan mengubah sandi login yang sebenarnya.
-    private static final String[] ALLOWED_PREFIXES = new String[]{"/blims", "/admin", "/vendor/", "/image/", "/css/", "/js/", "/img/", "/webjars/", "/error", "/favicon", "/logout", "/h2-console", "/wet-laboratory", "/lng-laboratory", "/gas-laboratory", "/oil-laboratory"};
+    //
+    // Fase C: baris pertama dulu cukup satu "" karena doFilterInternal() masih
+    // memakai getRequestURI() (path LENGKAP termasuk context-path) -- context-path
+    // waktu itu masih "" jadi "" adalah literal yang ditulis di depan setiap
+    // @RequestMapping module ini sendiri. Sekarang context-path SUDAH "" dan
+    // filter ini memakai getServletPath() (path SETELAH context-path dibuang, sama
+    // seperti PageAccessInterceptor) -- akibatnya "" tidak pernah lagi muncul
+    // di awal path yang dicek di sini (context-path yang menyediakannya, bukan
+    // mapping-nya sendiri). Baris ini harus diganti daftar tiap segmen tingkat-1
+    // yang dipakai module ini sendiri (paket com.badak.laboratory.blims) SUPAYA
+    // TETAP SAMA CAKUPANNYA -- salah satu prinsipnya, kalau menambah module baru
+    // di paket blims, tambahkan juga segmennya di sini.
+    private static final String[] ALLOWED_PREFIXES = new String[]{
+            "/account", "/allocation", "/api", "/approval", "/attachment",
+            "/configuration", "/contact-person", "/env", "/inv", "/lab-layout",
+            "/lab-management", "/laboratory", "/library", "/maintenance", "/master",
+            "/media", "/media-file", "/media-slot", "/mnt", "/modules",
+            "/modules-select", "/mps", "/my-dashboard", "/notifications",
+            "/preparation", "/qms", "/reception", "/register", "/report",
+            "/reporting", "/result-entry", "/runsheets", "/sample", "/shift-report",
+            "/test-attachment", "/trending", "/validation", "/access",
+            "/admin", "/vendor/", "/image/", "/css/", "/js/", "/img/", "/webjars/",
+            "/error", "/favicon", "/logout", "/h2-console",
+            "/wet-laboratory", "/lng-laboratory", "/gas-laboratory", "/oil-laboratory"};
     private static final String[] ANONYMOUS_ALLOWED = new String[]{"/", "/login", "/feedback"};
     /**
      * Dua halaman lama yang kebetulan juga berawalan "/admin" tapi MILIK APLIKASI
@@ -40,14 +63,32 @@ extends OncePerRequestFilter {
      * pengguna sekarang ada di "/admin/user" milik platform, dan master data
      * tidak boleh punya dua pintu masuk. Daftar ini diperiksa LEBIH DULU
      * daripada ALLOWED_PREFIXES supaya awalan "/admin" tidak ikut membukanya.
+     *
+     * Fase C: TIDAK diubah. CmsController/UserSettingsController tidak pernah
+     * berawalan /blims (paket controller lama, bukan paket blims), jadi
+     * getServletPath()-nya tetap "/admin/cms" / "/admin/user-settings" apa
+     * adanya sebelum maupun sesudah context-path pindah.
      */
     private static final String[] BLOCKED_PREFIXES = new String[]{"/admin/cms", "/admin/user-settings"};
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws ServletException, IOException {
-        String path = request.getRequestURI();
+        // Fase C: getServletPath() (path SETELAH context-path /blims dibuang), bukan
+        // getRequestURI() (path LENGKAP). Sejak context-path universal mencakup
+        // SELURUH aplikasi ini (termasuk paket controller lama yang sengaja ditutup
+        // filter ini), getRequestURI() akan SELALU berawalan "" untuk request
+        // apa pun yang sampai ke filter ini -- membuat seluruh pemeriksaan di bawah
+        // jadi tidak berarti (semua request akan "lolos" lewat cocokan trivial itu,
+        // termasuk yang harusnya diblokir). getServletPath() memulihkan makna
+        // aslinya: path RELATIF terhadap aplikasi ini, sama seperti sebelum
+        // context-path dipasang.
+        String path = request.getServletPath();
         if (!this.isAllowed(path)) {
-            response.sendRedirect(request.getContextPath() + "/blims");
+            // Fase C: context-path sekarang /blims, jadi getContextPath() saja sudah
+            // persis "" -- dulu di sini ditulis eksplisit karena context-path
+            // masih "" (root). sendRedirect() bukan konvensi "redirect:" Spring MVC,
+            // path "/" tidak otomatis diprefiks context-path, harus manual di sini.
+            response.sendRedirect(request.getContextPath());
             return;
         }
         chain.doFilter(request, response);
@@ -57,6 +98,13 @@ extends OncePerRequestFilter {
         for (String p : BLOCKED_PREFIXES) {
             if (!path.startsWith(p)) continue;
             return false;
+        }
+        // Halaman landing module ini sendiri: BlimsLandingController memetakan
+        // {"","/"} -- setelah context-path dibuang, getServletPath()
+        // untuk keduanya jadi "" dan "/" (bukan diawali segmen apa pun di
+        // ALLOWED_PREFIXES, jadi perlu dicek eksplisit di sini).
+        if (path.isEmpty() || path.equals("/")) {
+            return true;
         }
         for (String p : ALLOWED_PREFIXES) {
             if (!path.startsWith(p)) continue;

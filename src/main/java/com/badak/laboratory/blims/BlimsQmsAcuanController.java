@@ -88,7 +88,7 @@ public class BlimsQmsAcuanController {
     }
 
     /* ================= halaman utama: 5 folder ================= */
-    @GetMapping({"/blims/qms/p/standar-acuan"})
+    @GetMapping({"/qms/p/standar-acuan"})
     public String index(Model model, Authentication auth) {
         shell(model, auth);
         List<Map<String, Object>> folders = new ArrayList<>();
@@ -106,10 +106,10 @@ public class BlimsQmsAcuanController {
     }
 
     /* ================= isi satu folder ================= */
-    @GetMapping({"/blims/qms/acuan/{kode}"})
+    @GetMapping({"/qms/acuan/{kode}"})
     public String folder(@PathVariable String kode, Model model, Authentication auth) {
         String k = nz(kode).toUpperCase(Locale.ROOT);
-        if (!BADAN.containsKey(k)) return "redirect:/blims/qms/p/standar-acuan";
+        if (!BADAN.containsKey(k)) return "redirect:/qms/p/standar-acuan";
         shell(model, auth);
         model.addAttribute("kode", k);
         model.addAttribute("nama", BADAN.get(k)[0]);
@@ -119,14 +119,14 @@ public class BlimsQmsAcuanController {
     }
 
     /* ================= unggah / hapus berkas ================= */
-    @PostMapping({"/blims/qms/acuan/{kode}/upload"})
+    @PostMapping({"/qms/acuan/{kode}/upload"})
     public String upload(@PathVariable String kode, @RequestParam("file") MultipartFile file,
                         @RequestParam(required = false) String nomor,
                         @RequestParam(required = false) String judul,
                         Principal p, Authentication auth, RedirectAttributes ra) {
         String k = nz(kode).toUpperCase(Locale.ROOT);
-        if (!BADAN.containsKey(k)) return "redirect:/blims/qms/p/standar-acuan";
-        String backUrl = "redirect:/blims/qms/acuan/" + k;
+        if (!BADAN.containsKey(k)) return "redirect:/qms/p/standar-acuan";
+        String backUrl = "redirect:/qms/acuan/" + k;
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
         String stored = simpan(file, "acuan", ra);
         if (stored == null) return backUrl;
@@ -142,11 +142,11 @@ public class BlimsQmsAcuanController {
         return backUrl;
     }
 
-    @PostMapping({"/blims/qms/acuan/file/{id}/delete"})
+    @PostMapping({"/qms/acuan/file/{id}/delete"})
     public String delete(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
         BlimsMasterItem f = this.svc.master(id);
-        if (f == null || !"QMS_ACUANFILE".equals(f.getModule())) return "redirect:/blims/qms/p/standar-acuan";
-        String backUrl = "redirect:/blims/qms/acuan/" + nz(f.getCode());
+        if (f == null || !"QMS_ACUANFILE".equals(f.getModule())) return "redirect:/qms/p/standar-acuan";
+        String backUrl = "redirect:/qms/acuan/" + nz(f.getCode());
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
         this.svc.deleteMaster(id);
         ra.addFlashAttribute("msg", "Berkas dihapus.");

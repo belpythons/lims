@@ -53,9 +53,9 @@
                 <p>Bahan yang stoknya habis, di bawah minimum, atau batch-nya sudah/hampir kedaluwarsa.
                     Yang habis diletakkan paling atas.</p></div>
             <div class="mnt-cardact">
-                <a class="mnt-btn" th:href="@{/blims/inv/item}">
+                <a class="mnt-btn" th:href="@{/inv/item}">
                     <span class="material-icons">science</span> Master Bahan</a>
-                <a class="mnt-btn" th:href="@{/blims/inv/stock}">
+                <a class="mnt-btn" th:href="@{/inv/stock}">
                     <span class="material-icons">inventory_2</span> Stok &amp; Batch</a>
             </div>
         </div>
@@ -69,7 +69,7 @@
                     </tr></thead>
                     <tbody>
                     <tr th:each="r : ${ingat}">
-                        <td><b><a th:href="@{'/blims/inv/item/' + ${r.id}}" style="text-decoration:none"
+                        <td><b><a th:href="@{'/inv/item/' + ${r.id}}" style="text-decoration:none"
                                   th:text="${r.kode}">-</a></b>
                             <small th:text="${r.nama}">-</small></td>
                         <td th:text="${#strings.isEmpty(r.kategori)} ? '-' : ${r.kategori}">-</td>
@@ -96,8 +96,8 @@
                 <p th:if="${k.bahan > 0}">Semua bahan stoknya cukup dan tidak ada batch yang
                     mendekati kedaluwarsa.</p>
                 <p th:if="${k.bahan == 0}">Master bahan masih kosong. Daftarkan bahan di
-                    <a th:href="@{/blims/inv/item}">Master Bahan</a>, lalu catat penerimaannya
-                    di <a th:href="@{/blims/inv/stock}">Stok &amp; Batch</a>.</p>
+                    <a th:href="@{/inv/item}">Master Bahan</a>, lalu catat penerimaannya
+                    di <a th:href="@{/inv/stock}">Stok &amp; Batch</a>.</p>
             </div>
         </div>
         <div class="mnt-cardbody" th:if="${k.tanpaMin > 0}">
@@ -114,7 +114,7 @@
                 <p>Sepuluh pergerakan stok terbaru. Stok selalu dihitung dari transaksi,
                     jadi daftar ini adalah sumber angkanya.</p></div>
             <div class="mnt-cardact">
-                <a class="mnt-btn" th:href="@{/blims/inv/trx}">
+                <a class="mnt-btn" th:href="@{/inv/trx}">
                     <span class="material-icons">swap_vert</span> Semua Transaksi</a>
             </div>
         </div>
@@ -128,7 +128,7 @@
                     <tbody>
                     <tr th:each="t : ${trxBaru}">
                         <td th:text="${t.tanggal}">-</td>
-                        <td><b><a th:href="@{'/blims/inv/item/' + ${t.itemId}}" style="text-decoration:none"
+                        <td><b><a th:href="@{'/inv/item/' + ${t.itemId}}" style="text-decoration:none"
                                   th:text="${t.kode}">-</a></b>
                             <small th:text="${t.nama}">-</small></td>
                         <td><span class="mnt-badge"

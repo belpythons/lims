@@ -107,30 +107,30 @@ public class BlimsQmsNotifController {
             if (isAny(d.getStatus(), "Expired", "Obsolete"))
                 out.add(n("Dokumen", "description", d.getName(),
                         nz(d.getCode()) + " · berstatus " + nz(d.getStatus()), null, today,
-                        "/blims/qms/p/akta-sk"));
+                        "/qms/p/akta-sk"));
             else if (isAny(d.getStatus(), "Under Review"))
                 out.add(n("Dokumen", "description", d.getName(),
                         nz(d.getCode()) + " · menunggu peninjauan", null, today,
-                        "/blims/qms/p/akta-sk"));
+                        "/qms/p/akta-sk"));
         }
         for (BlimsMasterItem d : all("QMS_INDUK")) {
             if (isAny(d.getStatus(), "Kadaluarsa", "Ditarik"))
                 out.add(n("Dokumen", "description", d.getName(),
                         nz(d.getCode()) + " · berstatus " + nz(d.getStatus()), null, today,
-                        "/blims/qms/p/induk-dokumen"));
+                        "/qms/p/induk-dokumen"));
             else if (isAny(d.getStatus(), "Dalam Peninjauan"))
                 out.add(n("Dokumen", "description", d.getName(),
                         nz(d.getCode()) + " · menunggu peninjauan", null, today,
-                        "/blims/qms/p/induk-dokumen"));
+                        "/qms/p/induk-dokumen"));
         }
 
         /* 2. Audit akan datang / terlewat tetapi masih Planned */
-        audits(out, today, soon, "QMS_AUDIT", "Audit Internal", "/blims/qms/p/internal-audit");
-        audits(out, today, soon, "QMS_EXTAUDIT", "Audit Eksternal", "/blims/qms/p/external-audit");
+        audits(out, today, soon, "QMS_AUDIT", "Audit Internal", "/qms/p/internal-audit");
+        audits(out, today, soon, "QMS_EXTAUDIT", "Audit Eksternal", "/qms/p/external-audit");
 
         /* 3. Temuan audit belum ditutup */
-        findings(out, today, soon, "QMS_FINDING", "/blims/qms/p/internal-audit");
-        findings(out, today, soon, "QMS_EXTFINDING", "/blims/qms/p/external-audit");
+        findings(out, today, soon, "QMS_FINDING", "/qms/p/internal-audit");
+        findings(out, today, soon, "QMS_EXTFINDING", "/qms/p/external-audit");
 
         /* 4. CAPA */
         for (BlimsMasterItem c : all("QMS_CAPA")) {
@@ -140,7 +140,7 @@ public class BlimsQmsNotifController {
             String pic = nz(c.getC3());
             out.add(n("CAPA", "build_circle", c.getName(),
                     nz(c.getCode()) + (pic.isEmpty() ? "" : " · PIC: " + pic), t, today,
-                    "/blims/qms/p/capa"));
+                    "/qms/p/capa"));
         }
 
         /* 5. Training yang direncanakan (hanya bila tanggalnya memang tanggal) */
@@ -150,7 +150,7 @@ public class BlimsQmsNotifController {
             if (d == null || d.isBefore(today) || d.isAfter(soon)) continue;
             out.add(n("Training", "school", t.getName(),
                     nz(t.getC1()) + (nz(t.getC5()).isEmpty() ? "" : " · " + nz(t.getC5())), d, today,
-                    "/blims/qms/p/training-record"));
+                    "/qms/p/training-record"));
         }
 
         /* 6. Otorisasi personil menjelang tanggal tinjau */
@@ -161,7 +161,7 @@ public class BlimsQmsNotifController {
             String lingkup = nz(a.getC2());
             out.add(n("Otorisasi", "verified_user", a.getName(),
                     lingkup.isEmpty() ? "Perlu ditinjau" : lingkup, d, today,
-                    "/blims/qms/p/authorization"));
+                    "/qms/p/authorization"));
         }
 
         /* 7. Kompetensi menjelang tanggal tinjau */
@@ -170,7 +170,7 @@ public class BlimsQmsNotifController {
             if (d == null || d.isAfter(soonLong)) continue;
             out.add(n("Kompetensi", "workspace_premium", nz(a.getC2()),
                     "Penilaian kompetensi perlu ditinjau", d, today,
-                    "/blims/qms/p/competency-matrix"));
+                    "/qms/p/competency-matrix"));
         }
 
         /* 8. Vendor belum dievaluasi tahun berjalan */
@@ -182,7 +182,7 @@ public class BlimsQmsNotifController {
             out.add(n("Vendor", "inventory_2", v.getName(),
                     last.isEmpty() ? "Belum pernah dievaluasi"
                                    : "Evaluasi terakhir: " + last, null, today,
-                    "/blims/qms/p/vendor-evaluation"));
+                    "/qms/p/vendor-evaluation"));
         }
 
         /* 9. Uji profisiensi akan datang */
@@ -193,7 +193,7 @@ public class BlimsQmsNotifController {
             out.add(n("Uji Profisiensi", "science", p.getName(),
                     nz(p.getCode()) + (nz(p.getC3()).isEmpty() ? "" : " · " + nz(p.getC3())), d, today,
                     isAny(p.getC2(), "Uji Banding")
-                            ? "/blims/qms/p/uji-banding" : "/blims/qms/p/uji-profisiensi"));
+                            ? "/qms/p/uji-banding" : "/qms/p/uji-profisiensi"));
         }
 
         /* terlambat dulu, lalu jatuh tempo terdekat */
@@ -231,7 +231,7 @@ public class BlimsQmsNotifController {
     /* ---------------- endpoint ---------------- */
 
     /** dipakai lonceng pada header — hanya angka + 8 teratas. */
-    @GetMapping({"/blims/qms/api/notifications"})
+    @GetMapping({"/qms/api/notifications"})
     @ResponseBody
     public Map<String, Object> api() {
         List<Map<String, Object>> items = build();
@@ -243,7 +243,7 @@ public class BlimsQmsNotifController {
     }
 
     /** halaman penuh, dikelompokkan per jenis. */
-    @GetMapping({"/blims/qms/notifications"})
+    @GetMapping({"/qms/notifications"})
     public String page(Model model) {
         model.addAttribute("menu", BlimsQmsController.menu());
         model.addAttribute("activeCat", "");

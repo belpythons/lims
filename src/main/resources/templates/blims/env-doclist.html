@@ -7,7 +7,7 @@
 
 <main class="env-main">
     <div class="env-crumb">
-        <a th:href="@{/blims/env}">Environment Control</a>
+        <a th:href="@{/env}">Environment Control</a>
         <span class="material-icons">chevron_right</span>
         <span th:text="${folder.name}">Folder</span>
     </div>
@@ -22,7 +22,7 @@
         <p class="sub" th:text="(${#strings.isEmpty(folder.description)} ? 'Tidak ada keterangan.' : ${folder.description})
             + ' &middot; ' + ${total} + ' dokumen.'">-</p>
 
-        <form th:action="@{'/blims/env/' + ${folder.id}}" method="get"
+        <form th:action="@{'/env/' + ${folder.id}}" method="get"
               style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
             <input type="text" name="q" th:value="${q}" placeholder="Cari kode / judul..."
                    style="flex:1;min-width:180px;font-size:12.6px;padding:8px 10px;border:1px solid #dfe4e3;border-radius:8px">
@@ -39,7 +39,7 @@
 
         <div id="envNewDoc" class="env-card" style="margin:0 0 16px;background:#f7f9fb" hidden th:if="${canWrite}">
             <h3 style="font-size:13px">Unggah Dokumen Baru</h3>
-            <form th:action="@{'/blims/env/' + ${folder.id} + '/upload'}" method="post" enctype="multipart/form-data">
+            <form th:action="@{'/env/' + ${folder.id} + '/upload'}" method="post" enctype="multipart/form-data">
                 <div class="env-form">
                     <label>Nomor / Kode (opsional)
                         <input type="text" name="code" placeholder="mis. ENV-2026-001"></label>
@@ -76,7 +76,7 @@
                 <tbody>
                 <tr th:each="r : ${rows}">
                     <td th:text="${r.code}">-</td>
-                    <td><a th:href="@{'/blims/env/doc/' + ${r.id}}" th:text="${r.title}"
+                    <td><a th:href="@{'/env/doc/' + ${r.id}}" th:text="${r.title}"
                            style="color:#0b7a6d;font-weight:600;text-decoration:none">Judul</a></td>
                     <td th:text="${r.type}">-</td>
                     <td th:text="${r.rev}">-</td>
@@ -87,9 +87,9 @@
                     </td>
                     <td th:text="${r.at}">-</td>
                     <td>
-                        <a class="env-act" th:if="${r.verId} != null" th:href="@{'/blims/env/file/' + ${r.verId}}" target="_blank">Preview</a>
-                        <a class="env-act" th:if="${r.verId} != null" th:href="@{'/blims/env/file/' + ${r.verId}(download=true)}">Unduh</a>
-                        <a class="env-act" th:href="@{'/blims/env/doc/' + ${r.id}}">Detail</a>
+                        <a class="env-act" th:if="${r.verId} != null" th:href="@{'/env/file/' + ${r.verId}}" target="_blank">Preview</a>
+                        <a class="env-act" th:if="${r.verId} != null" th:href="@{'/env/file/' + ${r.verId}(download=true)}">Unduh</a>
+                        <a class="env-act" th:href="@{'/env/doc/' + ${r.id}}">Detail</a>
                     </td>
                 </tr>
                 </tbody>

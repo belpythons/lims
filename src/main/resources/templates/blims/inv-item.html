@@ -22,13 +22,13 @@
                 <button class="mnt-btn" type="button" th:if="${edit == null}"
                         onclick="invToggle('formItem', this)" aria-expanded="false" aria-controls="formItem">
                     <span class="material-icons">add</span> Formulir Bahan</button>
-                <a class="mnt-btn" th:if="${edit != null}" th:href="@{/blims/inv/item}">
+                <a class="mnt-btn" th:if="${edit != null}" th:href="@{/inv/item}">
                     <span class="material-icons">close</span> Batal</a>
             </div>
         </div>
         <div class="mnt-cardbody" id="formItem" th:attr="hidden=${edit != null} ? null : true"
              th:classappend="${edit != null} ? 'mnt-editing' : ''">
-            <form class="mnt-form" method="post" th:action="@{/blims/inv/item/save}">
+            <form class="mnt-form" method="post" th:action="@{/inv/item/save}">
                 <input type="hidden" name="id" th:if="${edit != null}" th:value="${edit.id}">
                 <label>Kode Bahan *
                     <input type="text" name="kode" required th:value="${edit != null} ? ${edit.code} : ''"
@@ -73,7 +73,7 @@
             <div><h3>Master Bahan</h3>
                 <p th:text="${#lists.size(rows)} + ' dari ' + ${total} + ' bahan ditampilkan.'">-</p></div>
             <div class="mnt-cardact">
-                <form class="mnt-filters" method="get" th:action="@{/blims/inv/item}">
+                <form class="mnt-filters" method="get" th:action="@{/inv/item}">
                     <label>Cari<input type="search" name="q" th:value="${q}"
                                       placeholder="kode, nama, spesifikasi" style="min-width:190px"></label>
                     <label>Kategori
@@ -91,7 +91,7 @@
                     <button class="mnt-btn" type="submit">
                         <span class="material-icons">filter_alt</span> Terapkan</button>
                     <a class="mnt-act" th:if="${!#strings.isEmpty(q) or !#strings.isEmpty(kat) or !#strings.isEmpty(saring)}"
-                       th:href="@{/blims/inv/item}">Reset</a>
+                       th:href="@{/inv/item}">Reset</a>
                 </form>
             </div>
         </div>
@@ -105,7 +105,7 @@
                     </tr></thead>
                     <tbody>
                     <tr th:each="r : ${rows}">
-                        <td><b><a th:href="@{'/blims/inv/item/' + ${r.id}}" style="text-decoration:none"
+                        <td><b><a th:href="@{'/inv/item/' + ${r.id}}" style="text-decoration:none"
                                   th:text="${r.kode}">-</a></b>
                             <small th:text="${#strings.isEmpty(r.nama)} ? '(nama belum diisi)' : ${r.nama}">-</small></td>
                         <td th:text="${#strings.isEmpty(r.kategori)} ? '-' : ${r.kategori}">-</td>
@@ -123,11 +123,11 @@
                                    th:text="'lot ' + ${r.lotTerdekat}">-</small></td>
                         <td>
                             <span class="mnt-acts">
-                                <a class="mnt-act" th:href="@{'/blims/inv/item/' + ${r.id}}">Detail</a>
+                                <a class="mnt-act" th:href="@{'/inv/item/' + ${r.id}}">Detail</a>
                                 <a class="mnt-act" th:if="${canWrite}"
-                                   th:href="@{/blims/inv/item(edit=${r.id})}">Ubah</a>
+                                   th:href="@{/inv/item(edit=${r.id})}">Ubah</a>
                                 <form style="display:inline" th:if="${canWrite}"
-                                      th:action="@{'/blims/inv/item/' + ${r.id} + '/delete'}" method="post"
+                                      th:action="@{'/inv/item/' + ${r.id} + '/delete'}" method="post"
                                       onsubmit="return confirm('Hapus bahan ini beserta SELURUH batch dan transaksinya? Riwayat stoknya akan hilang.')">
                                     <button class="mnt-act danger" type="submit">Hapus</button>
                                 </form>

@@ -7,9 +7,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/c/governance}">Governance &amp; Management System</a>
+        <a th:href="@{/qms/c/governance}">Governance &amp; Management System</a>
         <span class="material-icons">chevron_right</span><span>Jadwal Kegiatan</span>
     </div>
 
@@ -33,7 +33,7 @@
             </div>
         </div>
 
-        <form class="qms-filter" method="get" th:action="@{/blims/qms/p/jadwal-kegiatan}">
+        <form class="qms-filter" method="get" th:action="@{/qms/p/jadwal-kegiatan}">
             <select name="year" class="xl-field">
                 <option value="">Semua Tahun</option>
                 <option th:each="y : ${years}" th:value="${y}" th:text="${y}" th:selected="${y == fYear}">-</option>
@@ -49,7 +49,7 @@
                         th:value="${s}" th:text="${s}" th:selected="${s == fLife}">-</option>
             </select>
             <button type="submit" class="qms-btn">Terapkan</button>
-            <a class="qms-btn" th:href="@{/blims/qms/p/jadwal-kegiatan}">Reset</a>
+            <a class="qms-btn" th:href="@{/qms/p/jadwal-kegiatan}">Reset</a>
         </form>
 
         <!-- tabel: TANPA kolom Halaman; No. Terbit & No. Revisi ditampilkan -->
@@ -65,9 +65,9 @@
                 <tbody>
                 <tr th:each="r : ${rows}">
                     <td><b th:text="${r.year}">-</b></td>
-                    <td><a class="qms-link" th:href="@{'/blims/qms/jadwal/' + ${r.id}}" th:text="${r.code}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/qms/jadwal/' + ${r.id}}" th:text="${r.code}">-</a></td>
                     <td th:text="${r.form}">-</td>
-                    <td><a class="qms-link" th:href="@{'/blims/qms/jadwal/' + ${r.id}}" th:text="${r.title}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/qms/jadwal/' + ${r.id}}" th:text="${r.title}">-</a></td>
                     <td><b th:text="${r.terbit}">-</b></td>
                     <td><b th:text="${r.revisi}">-</b></td>
                     <td th:text="${r.issue}">-</td>
@@ -81,11 +81,11 @@
                               th:text="${r.life}">-</span></td>
                     <td>
                         <span class="qms-acts">
-                            <a class="qms-act" th:href="@{'/blims/qms/jadwal/' + ${r.id}}">Detail</a>
+                            <a class="qms-act" th:href="@{'/qms/jadwal/' + ${r.id}}">Detail</a>
                             <a class="qms-act" th:if="${r.verId != null}"
-                               th:href="@{'/blims/qms/docs/file/' + ${r.verId}}" target="_blank">Preview</a>
+                               th:href="@{'/qms/docs/file/' + ${r.verId}}" target="_blank">Preview</a>
                             <a class="qms-act" th:if="${r.verId != null}"
-                               th:href="@{'/blims/qms/docs/file/' + ${r.verId}(download=true)}">Download</a>
+                               th:href="@{'/qms/docs/file/' + ${r.verId}(download=true)}">Download</a>
                         </span>
                     </td>
                 </tr>
@@ -110,7 +110,7 @@
             <button type="button" class="qms-x" onclick="jkClose()" aria-label="Tutup">
                 <span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{/blims/qms/jadwal/create}" method="post" class="qms-form">
+        <form th:action="@{/qms/jadwal/create}" method="post" class="qms-form">
             <div class="qms-note">
                 <span class="material-icons">info</span>
                 <span>Tahun bersifat dinamis — tahun berapa pun dapat dibuat tanpa mengubah kode.</span>

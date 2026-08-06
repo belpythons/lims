@@ -6,7 +6,7 @@
     <title>Laboratory PT Badak NGL — Laboratory Information Management System</title>
     <meta name="description" content="Laboratorium PT Badak NGL — laboratorium pengujian terakreditasi ISO/IEC 17025 yang mendukung operasional industri energi.">
     <link rel="icon" th:href="@{/img/logo-badak-lng.png}">
-    <link rel="preload" as="image" th:href="@{/blims/media-slot/hero-1}">
+    <link rel="preload" as="image" th:href="@{/media-slot/hero-1}">
     <link rel="stylesheet" th:href="@{/css/landing.css}">
 </head>
 <body class="lp">
@@ -37,13 +37,13 @@
 <header class="lp-hero" id="lpHero" tabindex="-1" role="region" aria-roledescription="carousel" aria-label="Galeri laboratorium">
     <div class="lp-slides">
         <div class="lp-slide active" role="group" aria-roledescription="slide" aria-label="1 dari 3: Fasilitas laboratorium">
-            <img th:src="@{/blims/media-slot/hero-1}" alt="Pandangan udara kilang LNG PT Badak NGL di Bontang" fetchpriority="high" width="1920" height="1078">
+            <img th:src="@{/media-slot/hero-1}" alt="Pandangan udara kilang LNG PT Badak NGL di Bontang" fetchpriority="high" width="1920" height="1078">
         </div>
         <div class="lp-slide" role="group" aria-roledescription="slide" aria-label="2 dari 3: Aktivitas pengujian">
-            <img th:src="@{/blims/media-slot/hero-2}" alt="Dua pekerja PT Badak NGL memeriksa komponen peralatan di meja kerja" loading="lazy" width="1620" height="1080">
+            <img th:src="@{/media-slot/hero-2}" alt="Dua pekerja PT Badak NGL memeriksa komponen peralatan di meja kerja" loading="lazy" width="1620" height="1080">
         </div>
         <div class="lp-slide" role="group" aria-roledescription="slide" aria-label="3 dari 3: Quality Commitment">
-            <img th:src="@{/blims/media-slot/hero-3}" alt="Operator PT Badak NGL memantau proses dari ruang kendali" loading="lazy" width="1620" height="1080">
+            <img th:src="@{/media-slot/hero-3}" alt="Operator PT Badak NGL memantau proses dari ruang kendali" loading="lazy" width="1620" height="1080">
         </div>
     </div>
 
@@ -192,7 +192,7 @@
             </div>
         </div>
         <div class="lp-figure rv d2">
-            <img th:src="@{/blims/media-slot/about-lab}" alt="Analis laboratorium sedang bekerja dengan peralatan analisis"
+            <img th:src="@{/media-slot/about-lab}" alt="Analis laboratorium sedang bekerja dengan peralatan analisis"
                  loading="lazy" width="1200" height="800">
             <div class="lp-badge-float">
                 <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5.1 3.4 9.9 8 11 4.6-1.1 8-5.9 8-11V5l-8-3z"/></svg></span>
@@ -212,7 +212,7 @@
         </div>
         <div class="lp-vm">
             <article class="lp-vmcard glow rv d1" tabindex="0">
-                <img class="lp-vmbg" th:src="@{/blims/media-slot/vm-vision}" alt="" aria-hidden="true" loading="lazy">
+                <img class="lp-vmbg" th:src="@{/media-slot/vm-vision}" alt="" aria-hidden="true" loading="lazy">
                 <span class="lp-vmglow" aria-hidden="true"></span>
                 <div class="lp-vmin">
                     <span class="lp-vmicon">
@@ -223,7 +223,7 @@
                 </div>
             </article>
             <article class="lp-vmcard glow rv d2" tabindex="0">
-                <img class="lp-vmbg" th:src="@{/blims/media-slot/vm-mission}" alt="" aria-hidden="true" loading="lazy">
+                <img class="lp-vmbg" th:src="@{/media-slot/vm-mission}" alt="" aria-hidden="true" loading="lazy">
                 <span class="lp-vmglow" aria-hidden="true"></span>
                 <div class="lp-vmin">
                     <span class="lp-vmicon">
@@ -278,7 +278,7 @@
 
 <!-- ============ ANNUAL REPORT ============ -->
 <section class="lp-sec lp-repsec" id="report">
-    <img class="lp-repbg" th:src="@{/blims/media-slot/report-bg}"
+    <img class="lp-repbg" th:src="@{/media-slot/report-bg}"
          alt="" aria-hidden="true" loading="lazy" width="1357" height="564">
     <span class="lp-repveil" aria-hidden="true"></span>
     <div class="lp-wrap" style="position:relative;z-index:2">
@@ -304,7 +304,7 @@
             <article class="lp-rcard rv d1" th:each="r, s : ${reports}" th:classappend="'d' + ${s.index + 1}"
                       th:attr="data-extra=${s.index >= 4}">
                 <div class="lp-rcover">
-                    <img th:src="@{/blims/media-slot/report-cover}"
+                    <img th:src="@{/media-slot/report-cover}"
                          th:alt="'Sampul ' + ${r.title}" loading="lazy" width="800" height="459">
                     <span class="lp-rnew" th:if="${s.index == 0}">Terbaru</span>
                     <div class="yr">

@@ -71,7 +71,7 @@ public class BlimsQmsBiodataController {
     }
 
     /* ---------------- roster ---------------- */
-    @GetMapping({"/blims/qms/p/biodata"})
+    @GetMapping({"/qms/p/biodata"})
     public String list(@RequestParam(required = false) String unit,
                        @RequestParam(required = false) String status,
                        @RequestParam(required = false) String q,
@@ -130,11 +130,11 @@ public class BlimsQmsBiodataController {
     }
 
     /* ---------------- detail (pusat data personil) ---------------- */
-    @GetMapping({"/blims/qms/biodata/{id}"})
+    @GetMapping({"/qms/biodata/{id}"})
     public String detail(@PathVariable Long id, Model model, Authentication auth) {
         shell(model, auth);
         BlimsMasterItem person = this.svc.master(id);
-        if (person == null || !"MPS_PERSON".equals(person.getModule())) return "redirect:/blims/qms/p/biodata";
+        if (person == null || !"MPS_PERSON".equals(person.getModule())) return "redirect:/qms/p/biodata";
         String emp = nz(person.getCode());
         String name = nz(person.getName());
 
@@ -196,7 +196,7 @@ public class BlimsQmsBiodataController {
     }
 
     /* ---------------- simpan profil pelengkap QMS ---------------- */
-    @PostMapping({"/blims/qms/biodata/{id}/ext"})
+    @PostMapping({"/qms/biodata/{id}/ext"})
     public String saveExt(@PathVariable Long id,
                           @RequestParam(required = false) String edu,
                           @RequestParam(required = false) String major,
@@ -206,9 +206,9 @@ public class BlimsQmsBiodataController {
                           @RequestParam(required = false) String contact,
                           @RequestParam(required = false) String notes,
                           Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/biodata/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/biodata/" + id; }
         BlimsMasterItem person = this.svc.master(id);
-        if (person == null || !"MPS_PERSON".equals(person.getModule())) return "redirect:/blims/qms/p/biodata";
+        if (person == null || !"MPS_PERSON".equals(person.getModule())) return "redirect:/qms/p/biodata";
         BlimsMasterItem e = ext(id);
         if (e == null) {
             e = BlimsMasterItem.builder().module("QMS_BIOEXT").parentId(id)
@@ -219,7 +219,7 @@ public class BlimsQmsBiodataController {
         e.setDescription(nz(notes));
         this.svc.save(e);
         ra.addFlashAttribute("msg", "Profil pelengkap personil disimpan.");
-        return "redirect:/blims/qms/biodata/" + id;
+        return "redirect:/qms/biodata/" + id;
     }
 
     private String levelClass(String label) {

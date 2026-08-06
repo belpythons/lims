@@ -20,9 +20,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/c/method}">Method &amp; Standard</a>
+        <a th:href="@{/qms/c/method}">Method &amp; Standard</a>
         <span class="material-icons">chevron_right</span><span th:text="${judul}">-</span>
     </div>
 
@@ -41,11 +41,11 @@
         <h3 th:text="${judul}">-</h3>
         <p class="sub" th:text="${subJudul}">-</p>
 
-        <form class="vv-search" method="get" th:action="@{'/blims/qms/p/' + ${slug}}">
+        <form class="vv-search" method="get" th:action="@{'/qms/p/' + ${slug}}">
             <input class="xl-field" type="search" name="q" th:value="${q}"
                    placeholder="Cari kode atau nama parameter...">
             <button class="qms-btn" type="submit"><span class="material-icons">search</span> Cari</button>
-            <a class="qms-act" th:if="${!#strings.isEmpty(q)}" th:href="@{'/blims/qms/p/' + ${slug}}">Reset</a>
+            <a class="qms-act" th:if="${!#strings.isEmpty(q)}" th:href="@{'/qms/p/' + ${slug}}">Reset</a>
         </form>
 
         <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
@@ -68,7 +68,7 @@
                               th:text="${r.jumlah}">0</span></td>
                     <td th:text="${#strings.isEmpty(r.tglTerbaru)} ? '-' : ${r.tglTerbaru}">-</td>
                     <td th:text="${#strings.isEmpty(r.ringkas)} ? '-' : ${r.ringkas}">-</td>
-                    <td><a class="qms-act" th:href="@{'/blims/qms/vv/' + ${kunci} + '/' + ${r.kode}}">Buka</a></td>
+                    <td><a class="qms-act" th:href="@{'/qms/vv/' + ${kunci} + '/' + ${r.kode}}">Buka</a></td>
                 </tr>
                 </tbody>
             </table>

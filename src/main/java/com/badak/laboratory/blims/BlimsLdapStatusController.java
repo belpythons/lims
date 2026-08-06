@@ -61,10 +61,10 @@ public class BlimsLdapStatusController {
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
     }
 
-    @GetMapping({"/blims/laboratory/access/ldap"})
+    @GetMapping({"/laboratory/access/ldap"})
     public String status(@RequestParam(required = false) String q,
                          Model model, Authentication auth) {
-        if (!isAdmin(auth)) return "redirect:/blims/laboratory";
+        if (!isAdmin(auth)) return "redirect:/laboratory";
         model.addAttribute("active", "access-ldap");
 
         boolean adaDn = !nz(serviceDn).isEmpty();

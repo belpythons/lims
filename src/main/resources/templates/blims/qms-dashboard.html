@@ -58,35 +58,35 @@
     </div>
 
     <div class="qms-kpis">
-        <a class="qms-kpi qd-kpi" th:href="@{/blims/qms/p/induk-dokumen}" style="--qk:#0a3d62;--qk-bg:#e7edf3">
+        <a class="qms-kpi qd-kpi" th:href="@{/qms/p/induk-dokumen}" style="--qk:#0a3d62;--qk-bg:#e7edf3">
             <span class="qd-kpi-ic"><span class="material-icons">description</span></span>
             <span class="qd-kpi-txt"><b th:text="${kpi.docActive}">0</b><span>Dokumen Aktif</span></span>
         </a>
-        <a class="qms-kpi qd-kpi" th:href="@{/blims/qms/p/induk-dokumen}" style="--qk:#d97706;--qk-bg:#fdf1e0">
+        <a class="qms-kpi qd-kpi" th:href="@{/qms/p/induk-dokumen}" style="--qk:#d97706;--qk-bg:#fdf1e0">
             <span class="qd-kpi-ic"><span class="material-icons">event_busy</span></span>
             <span class="qd-kpi-txt"><b th:text="${kpi.docExpiring}">0</b><span>Perlu Revisi / Kedaluwarsa</span></span>
         </a>
-        <a class="qms-kpi qd-kpi" th:href="@{/blims/qms/p/internal-audit}" style="--qk:#2563eb;--qk-bg:#e8f0fe">
+        <a class="qms-kpi qd-kpi" th:href="@{/qms/p/internal-audit}" style="--qk:#2563eb;--qk-bg:#e8f0fe">
             <span class="qd-kpi-ic"><span class="material-icons">fact_check</span></span>
             <span class="qd-kpi-txt"><b th:text="${kpi.auditUpcoming}">0</b><span>Audit Akan Datang</span></span>
         </a>
-        <a class="qms-kpi qd-kpi" th:href="@{/blims/qms/p/internal-audit}" style="--qk:#c02626;--qk-bg:#fdeaea">
+        <a class="qms-kpi qd-kpi" th:href="@{/qms/p/internal-audit}" style="--qk:#c02626;--qk-bg:#fdeaea">
             <span class="qd-kpi-ic"><span class="material-icons">report_problem</span></span>
             <span class="qd-kpi-txt"><b th:text="${kpi.findingOpen}">0</b><span>Temuan Audit Terbuka</span></span>
         </a>
-        <a class="qms-kpi qd-kpi" th:href="@{/blims/qms/p/capa}" style="--qk:#7c3aed;--qk-bg:#f1ebfc">
+        <a class="qms-kpi qd-kpi" th:href="@{/qms/p/capa}" style="--qk:#7c3aed;--qk-bg:#f1ebfc">
             <span class="qd-kpi-ic"><span class="material-icons">build_circle</span></span>
             <span class="qd-kpi-txt"><b th:text="${kpi.capaOpen}">0</b><span>CAPA Belum Selesai</span></span>
         </a>
-        <a class="qms-kpi qd-kpi" th:href="@{/blims/qms/p/customer-feedback}" style="--qk:#0e9384;--qk-bg:#e7f6f4">
+        <a class="qms-kpi qd-kpi" th:href="@{/qms/p/customer-feedback}" style="--qk:#0e9384;--qk-bg:#e7f6f4">
             <span class="qd-kpi-ic"><span class="material-icons">forum</span></span>
             <span class="qd-kpi-txt"><b th:text="${kpi.feedback}">0</b><span>Customer Feedback</span></span>
         </a>
-        <a class="qms-kpi qd-kpi" th:href="@{/blims/qms/p/vendor-evaluation}" style="--qk:#8a6d09;--qk-bg:#f7f1de">
+        <a class="qms-kpi qd-kpi" th:href="@{/qms/p/vendor-evaluation}" style="--qk:#8a6d09;--qk-bg:#f7f1de">
             <span class="qd-kpi-ic"><span class="material-icons">local_shipping</span></span>
             <span class="qd-kpi-txt"><b th:text="${kpi.vendorDue}">0</b><span>Vendor Perlu Evaluasi</span></span>
         </a>
-        <a class="qms-kpi qd-kpi" th:href="@{/blims/qms/p/uji-profisiensi}" style="--qk:#16a34a;--qk-bg:#e8f7ee">
+        <a class="qms-kpi qd-kpi" th:href="@{/qms/p/uji-profisiensi}" style="--qk:#16a34a;--qk-bg:#e8f7ee">
             <span class="qd-kpi-ic"><span class="material-icons">science</span></span>
             <span class="qd-kpi-txt"><b th:text="${kpi.ptUpcoming}">0</b><span>Uji Profisiensi</span></span>
         </a>
@@ -107,7 +107,7 @@
                         <span class="qms-lidate" th:text="${r.date}"></span>
                     </span>
                 </a>
-                <a class="qms-more" th:href="@{/blims/qms/p/jadwal-kegiatan}">Lihat Jadwal Kegiatan &rarr;</a>
+                <a class="qms-more" th:href="@{/qms/p/jadwal-kegiatan}">Lihat Jadwal Kegiatan &rarr;</a>
             </div>
         </div>
 
@@ -126,9 +126,9 @@
                 </a>
                 <!-- kartu ini menggabungkan dua sumber, jadi tautannya juga dua -->
                 <span class="qms-more">
-                    <a th:href="@{/blims/qms/p/akta-sk}">Akta &amp; SK</a>
+                    <a th:href="@{/qms/p/akta-sk}">Akta &amp; SK</a>
                     &nbsp;·&nbsp;
-                    <a th:href="@{/blims/qms/p/induk-dokumen}">Induk Dokumen &rarr;</a>
+                    <a th:href="@{/qms/p/induk-dokumen}">Induk Dokumen &rarr;</a>
                 </span>
             </div>
         </div>
@@ -147,7 +147,7 @@
                         <span class="qms-lidate" th:text="${r.date}"></span>
                     </span>
                 </a>
-                <a class="qms-more" th:href="@{/blims/qms/p/internal-audit}">Lihat Internal Audit &rarr;</a>
+                <a class="qms-more" th:href="@{/qms/p/internal-audit}">Lihat Internal Audit &rarr;</a>
             </div>
         </div>
 
@@ -165,7 +165,7 @@
                         <span class="qms-lidate" th:text="${r.date}"></span>
                     </span>
                 </a>
-                <a class="qms-more" th:href="@{/blims/qms/p/capa}">Lihat CAPA &rarr;</a>
+                <a class="qms-more" th:href="@{/qms/p/capa}">Lihat CAPA &rarr;</a>
             </div>
         </div>
 
@@ -183,7 +183,7 @@
                         <span class="qms-lidate" th:text="${r.date}"></span>
                     </span>
                 </a>
-                <a class="qms-more" th:href="@{/blims/qms/p/customer-feedback}">Lihat Customer Feedback &rarr;</a>
+                <a class="qms-more" th:href="@{/qms/p/customer-feedback}">Lihat Customer Feedback &rarr;</a>
             </div>
         </div>
 
@@ -202,7 +202,7 @@
                         <span class="qms-lidate" th:text="${r.date}"></span>
                     </span>
                 </a>
-                <a class="qms-more" th:href="@{/blims/qms/p/competency-matrix}">Lihat Competency Matrix &rarr;</a>
+                <a class="qms-more" th:href="@{/qms/p/competency-matrix}">Lihat Competency Matrix &rarr;</a>
             </div>
         </div>
 
@@ -220,19 +220,19 @@
                         <span class="qms-lidate" th:text="${r.date}"></span>
                     </span>
                 </a>
-                <a class="qms-more" th:href="@{/blims/qms/p/uji-profisiensi}">Lihat Uji Profisiensi &rarr;</a>
+                <a class="qms-more" th:href="@{/qms/p/uji-profisiensi}">Lihat Uji Profisiensi &rarr;</a>
             </div>
         </div>
 
         <div class="qms-card">
             <h3><span class="material-icons qd-cardic">widgets</span>Quick Access</h3><p class="sub">Pintasan yang sering dipakai.</p>
             <div class="qms-quick">
-                <a th:href="@{/blims/qms/p/internal-audit}">Upcoming Audit</a>
-                <a th:href="@{/blims/qms/p/capa}">Open CAPA</a>
-                <a th:href="@{/blims/qms/p/induk-dokumen}">Latest Document</a>
-                <a th:href="@{/blims/qms/p/customer-feedback}">Customer Feedback</a>
-                <a th:href="@{/blims/qms/p/monthly-report}">Monthly Report</a>
-                <a th:href="@{/blims/qms/p/kaji-ulang}">Management Review</a>
+                <a th:href="@{/qms/p/internal-audit}">Upcoming Audit</a>
+                <a th:href="@{/qms/p/capa}">Open CAPA</a>
+                <a th:href="@{/qms/p/induk-dokumen}">Latest Document</a>
+                <a th:href="@{/qms/p/customer-feedback}">Customer Feedback</a>
+                <a th:href="@{/qms/p/monthly-report}">Monthly Report</a>
+                <a th:href="@{/qms/p/kaji-ulang}">Management Review</a>
             </div>
         </div>
     </div>

@@ -16,23 +16,23 @@
      atas permintaan client supaya MPS konsisten dengan QMS & Lab Data. -->
 <div th:fragment="shell(active)">
     <header class="mps-head">
-        <a class="mps-brand" th:href="@{/blims/mps}">
+        <a class="mps-brand" th:href="@{/mps}">
             <img th:src="@{/img/logo-badak-lng-white.png}" alt="Badak LNG">
             <span><b>LIMS</b><small>Manpower &amp; Schedule</small></span>
         </a>
         <!-- satu-bar-31jul: nav dipindah ke dalam header -> satu baris tunggal -->
         <nav class="mps-nav" id="mpsNav" aria-label="Menu Manpower &amp; Schedule">
-            <a th:href="@{/blims/mps}" th:classappend="${active=='mps-dashboard'}?'active'">
+            <a th:href="@{/mps}" th:classappend="${active=='mps-dashboard'}?'active'">
                 <span class="material-icons">home</span>Dashboard</a>
-            <a th:href="@{/blims/mps/manpower}" th:classappend="${active=='mps-manpower'}?'active'">
+            <a th:href="@{/mps/manpower}" th:classappend="${active=='mps-manpower'}?'active'">
                 <span class="material-icons">groups</span>Manpower</a>
-            <a th:href="@{/blims/mps/schedule}" th:classappend="${active=='mps-schedule'}?'active'">
+            <a th:href="@{/mps/schedule}" th:classappend="${active=='mps-schedule'}?'active'">
                 <span class="material-icons">calendar_month</span>Schedule</a>
         </nav>
         <div class="mps-headact">
-            <a class="xl-modbtn" th:href="@{/blims/modules-select}" title="Kembali ke pemilihan module">
+            <a class="xl-modbtn" th:href="@{/modules-select}" title="Kembali ke pemilihan module">
                 <span class="material-icons">apps</span>Pilih Module</a>
-            <a th:href="@{/blims/account}" title="My Account">
+            <a th:href="@{/account}" title="My Account">
                 <span class="material-icons">account_circle</span></a>
             <a th:href="@{/logout}" title="Sign out">
                 <span class="material-icons">logout</span></a>

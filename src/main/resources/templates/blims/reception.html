@@ -9,13 +9,13 @@
         <div th:replace="~{blims/layout :: workflowNav(${active})}"></div>
 
         <div class="xl-tabs">
-            <a class="xl-tab" th:classappend="${tab=='receive'}?'active'" th:href="@{/blims/laboratory/reception}">Receive</a>
-            <a class="xl-tab" th:classappend="${tab=='scan'}?'active'" th:href="@{/blims/laboratory/reception(tab='scan')}">Scan Samples</a>
-            <a class="xl-tab" th:classappend="${tab=='allocation'}?'active'" th:href="@{/blims/laboratory/reception(tab='allocation')}">Allocation</a>
+            <a class="xl-tab" th:classappend="${tab=='receive'}?'active'" th:href="@{/laboratory/reception}">Receive</a>
+            <a class="xl-tab" th:classappend="${tab=='scan'}?'active'" th:href="@{/laboratory/reception(tab='scan')}">Scan Samples</a>
+            <a class="xl-tab" th:classappend="${tab=='allocation'}?'active'" th:href="@{/laboratory/reception(tab='allocation')}">Allocation</a>
         </div>
 
         <div class="xl-body">
-            <form class="xl-filter" method="get" th:action="@{/blims/laboratory/reception}">
+            <form class="xl-filter" method="get" th:action="@{/laboratory/reception}">
                 <input type="hidden" name="tab" th:value="${tab}">
                 <h3>Filter Results</h3>
                 <label>Sample Code</label><input name="sampleCode" th:value="${fSampleCode}" placeholder="*">
@@ -68,7 +68,7 @@
             </div>
 
             <div class="xl-actions">
-                <a class="xl-act primary" th:if="${tab=='receive'}" th:href="@{/blims/laboratory/reception(tab='allocation')}">
+                <a class="xl-act primary" th:if="${tab=='receive'}" th:href="@{/laboratory/reception(tab='allocation')}">
                     <span class="material-icons">assignment_turned_in</span> Allocate &amp; Receive</a>
                 <a class="xl-act primary" th:if="${tab=='allocation'}" href="#" onclick="xlOpenAnalyst();return false;">
                     <span class="material-icons">person_add</span> Assign Analyst &amp; Receive</a>
@@ -84,7 +84,7 @@
                         var code = sel.children[0] ? sel.children[0].textContent.trim() : '';
                         if (!confirm('Ubah status sample ' + code + ' menjadi Received?')) return;
                         const f = document.getElementById('xlReceiveForm');
-                        f.action = /*[[@{/blims/laboratory/reception/receive/}]]*/ '/blims/laboratory/reception/receive/' + sel.dataset.id;
+                        f.action = /*[[@{/laboratory/reception/receive/}]]*/ '/blims/laboratory/reception/receive/' + sel.dataset.id;
                         f.submit();
                     }
                 </script>

@@ -108,7 +108,7 @@ public class BlimsQmsKrdController {
     }
 
     /* ---------------- daftar: kartu per TAHUN ---------------- */
-    @GetMapping({"/blims/qms/p/kaji-ulang-dokumen"})
+    @GetMapping({"/qms/p/kaji-ulang-dokumen"})
     public String list(Model model, Authentication auth) {
         shell(model, auth);
         Map<String, BlimsMasterItem> byYear = new LinkedHashMap<>();
@@ -149,27 +149,27 @@ public class BlimsQmsKrdController {
     }
 
     /* ---------------- tambah tahun (paket kosong) ---------------- */
-    @PostMapping({"/blims/qms/krd/add-year"})
+    @PostMapping({"/qms/krd/add-year"})
     public String addYear(@RequestParam String year, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin menambah tahun."); return "redirect:/blims/qms/p/kaji-ulang-dokumen"; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin menambah tahun."); return "redirect:/qms/p/kaji-ulang-dokumen"; }
         int yv;
         try { yv = Integer.parseInt(nz(year)); if (yv < 2000 || yv > 2100) throw new NumberFormatException(); }
-        catch (Exception e) { ra.addFlashAttribute("err", "Tahun tidak valid."); return "redirect:/blims/qms/p/kaji-ulang-dokumen"; }
+        catch (Exception e) { ra.addFlashAttribute("err", "Tahun tidak valid."); return "redirect:/qms/p/kaji-ulang-dokumen"; }
         for (BlimsMasterItem d : all()) {
             if (nz(year).equals(nz(d.getC1()))) {
                 ra.addFlashAttribute("msg", "Paket tahun " + year + " sudah ada.");
-                return "redirect:/blims/qms/krd/" + d.getId();
+                return "redirect:/qms/krd/" + d.getId();
             }
         }
         BlimsMasterItem d = this.svc.save(BlimsMasterItem.builder()
                 .module("QMS_KRD").code("").name("Kaji Ulang Dokumen " + year)
                 .c1(nz(year)).status("Draft").orderNo(yv).build());
         ra.addFlashAttribute("msg", "Paket Kaji Ulang Dokumen " + year + " dibuat. Lengkapi 5 dokumen wajib.");
-        return "redirect:/blims/qms/krd/" + d.getId();
+        return "redirect:/qms/krd/" + d.getId();
     }
 
     /* ---------------- buat paket (lengkap) ---------------- */
-    @PostMapping({"/blims/qms/krd/create"})
+    @PostMapping({"/qms/krd/create"})
     public String create(@RequestParam String year, @RequestParam String title,
                          @RequestParam(required = false) String code,
                          @RequestParam(required = false) String form,
@@ -178,14 +178,14 @@ public class BlimsQmsKrdController {
                          @RequestParam(required = false) String chair,
                          @RequestParam(required = false) String notes,
                          Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin membuat paket."); return "redirect:/blims/qms/p/kaji-ulang-dokumen"; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin membuat paket."); return "redirect:/qms/p/kaji-ulang-dokumen"; }
         if (nz(year).isEmpty() || nz(title).isEmpty()) {
-            ra.addFlashAttribute("err", "Tahun dan judul wajib diisi."); return "redirect:/blims/qms/p/kaji-ulang-dokumen";
+            ra.addFlashAttribute("err", "Tahun dan judul wajib diisi."); return "redirect:/qms/p/kaji-ulang-dokumen";
         }
         for (BlimsMasterItem d : all()) {
             if (nz(year).equals(nz(d.getC1()))) {
                 ra.addFlashAttribute("err", "Kaji Ulang Dokumen tahun " + year + " sudah ada.");
-                return "redirect:/blims/qms/p/kaji-ulang-dokumen";
+                return "redirect:/qms/p/kaji-ulang-dokumen";
             }
         }
         int ord; try { ord = Integer.parseInt(nz(year)); } catch (Exception e) { ord = 0; }
@@ -194,15 +194,15 @@ public class BlimsQmsKrdController {
                 .c1(nz(year)).c2(nz(meetDate)).c3(nz(form)).c4(nz(place)).c5(nz(chair))
                 .description(nz(notes)).status("Draft").orderNo(ord).build());
         ra.addFlashAttribute("msg", "Paket Kaji Ulang Dokumen " + year + " dibuat. Lengkapi 5 dokumen wajib.");
-        return "redirect:/blims/qms/krd/" + d.getId();
+        return "redirect:/qms/krd/" + d.getId();
     }
 
     /* ---------------- detail ---------------- */
-    @GetMapping({"/blims/qms/krd/{id}"})
+    @GetMapping({"/qms/krd/{id}"})
     public String detail(@PathVariable Long id, Model model, Authentication auth) {
         shell(model, auth);
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_KRD".equals(d.getModule())) return "redirect:/blims/qms/p/kaji-ulang-dokumen";
+        if (d == null || !"QMS_KRD".equals(d.getModule())) return "redirect:/qms/p/kaji-ulang-dokumen";
 
         List<Map<String, Object>> checklist = new ArrayList<>();
         int h = 0;
@@ -248,23 +248,23 @@ public class BlimsQmsKrdController {
     }
 
     /* ---------------- unggah berkas ke slot ---------------- */
-    @PostMapping({"/blims/qms/krd/{id}/file"})
+    @PostMapping({"/qms/krd/{id}/file"})
     public String uploadFile(@PathVariable Long id, @RequestParam String slot,
                              @RequestParam("file") MultipartFile file,
                              Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengunggah berkas."); return "redirect:/blims/qms/krd/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengunggah berkas."); return "redirect:/qms/krd/" + id; }
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_KRD".equals(d.getModule())) return "redirect:/blims/qms/p/kaji-ulang-dokumen";
+        if (d == null || !"QMS_KRD".equals(d.getModule())) return "redirect:/qms/p/kaji-ulang-dokumen";
         String fl = null;
         for (String[] s : SLOTS) if (s[0].equals(slot)) fl = s[2];
-        if (fl == null) { ra.addFlashAttribute("err", "Slot dokumen tidak dikenal."); return "redirect:/blims/qms/krd/" + id; }
-        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return "redirect:/blims/qms/krd/" + id; }
-        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return "redirect:/blims/qms/krd/" + id; }
+        if (fl == null) { ra.addFlashAttribute("err", "Slot dokumen tidak dikenal."); return "redirect:/qms/krd/" + id; }
+        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return "redirect:/qms/krd/" + id; }
+        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return "redirect:/qms/krd/" + id; }
         String fn = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase(Locale.ROOT);
         if (!(fn.endsWith(".pdf") || fn.endsWith(".docx") || fn.endsWith(".xlsx")
                 || fn.endsWith(".pptx") || fn.endsWith(".jpg") || fn.endsWith(".jpeg") || fn.endsWith(".png"))) {
             ra.addFlashAttribute("err", "Tipe berkas tidak didukung. Gunakan PDF, DOCX, XLSX, PPTX, atau gambar.");
-            return "redirect:/blims/qms/krd/" + id;
+            return "redirect:/qms/krd/" + id;
         }
         String stored;
         try {
@@ -276,7 +276,7 @@ public class BlimsQmsKrdController {
             file.transferTo(new File(DIR + stored));
         } catch (IOException e) {
             ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage());
-            return "redirect:/blims/qms/krd/" + id;
+            return "redirect:/qms/krd/" + id;
         }
         for (BlimsMasterItem f : this.svc.children("QMS_KRDFILE", id)) {
             if (slot.equalsIgnoreCase(nz(f.getCode())) && "Y".equalsIgnoreCase(nz(f.getC6()))) {
@@ -290,20 +290,20 @@ public class BlimsQmsKrdController {
                 .c4(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")))
                 .c6("Y").status("Active").build());
         ra.addFlashAttribute("msg", "Berkas \"" + slotLabel(slot) + "\" diunggah. Versi sebelumnya tetap tersimpan.");
-        return "redirect:/blims/qms/krd/" + id;
+        return "redirect:/qms/krd/" + id;
     }
 
     /* ---------------- ubah status ---------------- */
-    @PostMapping({"/blims/qms/krd/{id}/status"})
+    @PostMapping({"/qms/krd/{id}/status"})
     public String status(@PathVariable Long id, @RequestParam String status,
                          Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengubah status."); return "redirect:/blims/qms/krd/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengubah status."); return "redirect:/qms/krd/" + id; }
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_KRD".equals(d.getModule())) return "redirect:/blims/qms/p/kaji-ulang-dokumen";
-        if (!STATUSES.contains(status)) { ra.addFlashAttribute("err", "Status tidak valid."); return "redirect:/blims/qms/krd/" + id; }
+        if (d == null || !"QMS_KRD".equals(d.getModule())) return "redirect:/qms/p/kaji-ulang-dokumen";
+        if (!STATUSES.contains(status)) { ra.addFlashAttribute("err", "Status tidak valid."); return "redirect:/qms/krd/" + id; }
         d.setStatus(status); this.svc.save(d);
         ra.addFlashAttribute("msg", "Status diubah menjadi " + status + ".");
-        return "redirect:/blims/qms/krd/" + id;
+        return "redirect:/qms/krd/" + id;
     }
 
     private static String nz(String s) { return s == null ? "" : s.trim(); }

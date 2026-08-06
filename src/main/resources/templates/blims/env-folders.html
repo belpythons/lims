@@ -68,7 +68,7 @@
         <div class="env-grid" id="envFolderGrid">
             <div class="env-fcard-wrap" th:each="f : ${folders}"
                  th:attr="data-name=${#strings.toLowerCase(f.name)},data-count=${f.count}">
-                <a class="env-fcard" th:href="@{'/blims/env/' + ${f.id}}">
+                <a class="env-fcard" th:href="@{'/env/' + ${f.id}}">
                     <span class="ic"><span class="material-icons">folder</span></span>
                     <b th:text="${f.name}">Nama Folder</b>
                     <span class="kt" th:text="${f.desc} == '-' ? '' : ${f.desc}">Keterangan</span>
@@ -78,10 +78,10 @@
                 <!-- aksi di luar <a> SENGAJA -- <form>/<button> di dalam <a> HTML tidak valid.
                      Muncul saat hover (bukan selalu tampil) supaya kartu tetap bersih ala Drive. -->
                 <div class="env-fcard-actions" th:if="${canWrite}">
-                    <form th:action="@{'/blims/env/folder/' + ${f.id} + '/archive'}" method="post">
+                    <form th:action="@{'/env/folder/' + ${f.id} + '/archive'}" method="post">
                         <button class="env-fmini" type="submit" title="Arsipkan folder">Arsipkan</button>
                     </form>
-                    <form th:if="${f.count} == 0" th:action="@{'/blims/env/folder/' + ${f.id} + '/delete'}"
+                    <form th:if="${f.count} == 0" th:action="@{'/env/folder/' + ${f.id} + '/delete'}"
                           method="post" onsubmit="return confirm('Hapus folder ini? Tindakan ini tidak bisa dibatalkan.')">
                         <button class="env-fmini danger" type="submit" title="Hapus folder">Hapus</button>
                     </form>
@@ -99,7 +99,7 @@
         <div id="envNewFolder" class="env-card" style="margin:16px 0 0;background:#f7f9fb" hidden
              th:if="${canWrite}">
             <h3 style="font-size:13px">Folder Baru</h3>
-            <form th:action="@{/blims/env/folder}" method="post">
+            <form th:action="@{/env/folder}" method="post">
                 <div class="env-form">
                     <label class="full">Nama Folder
                         <input type="text" name="name" placeholder="mis. Pemantauan Limbah Cair 2026" required maxlength="120"></label>
@@ -125,7 +125,7 @@
             <p>Aktivitas akan muncul di sini begitu ada dokumen yang diunggah atau direvisi.</p>
         </div>
         <div class="env-alist" th:unless="${#lists.isEmpty(activity)}">
-            <a class="env-aitem" th:each="a : ${activity}" th:href="@{'/blims/env/doc/' + ${a.docId}}">
+            <a class="env-aitem" th:each="a : ${activity}" th:href="@{'/env/doc/' + ${a.docId}}">
                 <span class="material-icons">history</span>
                 <span class="tx">
                     <b th:text="${a.docTitle}">Dokumen</b>

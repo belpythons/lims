@@ -39,9 +39,9 @@
             <div class="mnt-empty" th:if="${#lists.isEmpty(assets)}">
                 <span class="material-icons">precision_manufacturing</span>
                 <b>Register alat masih kosong</b>
-                <p>Daftarkan alatnya lebih dulu di <a th:href="@{/blims/mnt/asset}">Register Alat</a>.</p>
+                <p>Daftarkan alatnya lebih dulu di <a th:href="@{/mnt/asset}">Register Alat</a>.</p>
             </div>
-            <form class="mnt-form" method="post" th:action="@{/blims/mnt/pm/save}"
+            <form class="mnt-form" method="post" th:action="@{/mnt/pm/save}"
                   th:if="${!#lists.isEmpty(assets)}">
                 <label class="wide">Alat *
                     <select name="assetId" required>
@@ -77,7 +77,7 @@
             <div><h3>Jadwal &amp; Riwayat PM</h3>
                 <p th:text="${#lists.size(rows)} + ' pekerjaan ditampilkan, jadwal terdekat di atas.'">-</p></div>
             <div class="mnt-cardact">
-                <form class="mnt-filters" method="get" th:action="@{/blims/mnt/pm}">
+                <form class="mnt-filters" method="get" th:action="@{/mnt/pm}">
                     <label>Cari<input type="search" name="q" th:value="${q}"
                                       placeholder="alat, order, uraian" style="min-width:180px"></label>
                     <label>Jatuh Tempo
@@ -99,7 +99,7 @@
                     <button class="mnt-btn" type="submit">
                         <span class="material-icons">filter_alt</span> Terapkan</button>
                     <a class="mnt-act" th:if="${!#strings.isEmpty(q) or !#strings.isEmpty(kelas) or !#strings.isEmpty(status)}"
-                       th:href="@{/blims/mnt/pm}">Reset</a>
+                       th:href="@{/mnt/pm}">Reset</a>
                 </form>
             </div>
         </div>
@@ -113,7 +113,7 @@
                     </tr></thead>
                     <tbody>
                     <tr th:each="p : ${rows}">
-                        <td><b><a th:href="@{'/blims/mnt/asset/' + ${p.assetId}}" style="text-decoration:none"
+                        <td><b><a th:href="@{'/mnt/asset/' + ${p.assetId}}" style="text-decoration:none"
                                   th:text="${p.asetKode}">-</a></b>
                             <small th:text="${p.asetNama}">-</small></td>
                         <td th:text="${#strings.isEmpty(p.lokasi)} ? '-' : ${p.lokasi}">-</td>
@@ -132,14 +132,14 @@
                         <td>
                             <div class="mnt-acts">
                                 <form style="display:inline" th:if="${canWrite and !p.selesai}"
-                                      th:action="@{'/blims/mnt/pm/' + ${p.id} + '/complete'}" method="post"
+                                      th:action="@{'/mnt/pm/' + ${p.id} + '/complete'}" method="post"
                                       onsubmit="return confirm('Tandai PM ini selesai hari ini dan buat jadwal siklus berikutnya?')">
                                     <input type="hidden" name="lanjut" value="on">
                                     <button class="mnt-act" type="submit">Tandai Selesai</button>
                                 </form>
-                                <a class="mnt-act" th:href="@{'/blims/mnt/asset/' + ${p.assetId}}">Detail Alat</a>
+                                <a class="mnt-act" th:href="@{'/mnt/asset/' + ${p.assetId}}">Detail Alat</a>
                                 <form style="display:inline" th:if="${canWrite}"
-                                      th:action="@{'/blims/mnt/pm/' + ${p.id} + '/delete'}" method="post"
+                                      th:action="@{'/mnt/pm/' + ${p.id} + '/delete'}" method="post"
                                       onsubmit="return confirm('Hapus jadwal PM ini?')">
                                     <button class="mnt-act danger" type="submit">Hapus</button>
                                 </form>

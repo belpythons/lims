@@ -9,12 +9,12 @@
         <div th:replace="~{blims/layout :: workflowNav(${active})}"></div>
 
         <div class="xl-tabs">
-            <a class="xl-tab" th:classappend="${tab=='reporting'}?'active'" th:href="@{/blims/laboratory/reporting}">Reporting</a>
-            <a class="xl-tab" th:classappend="${tab=='invoicing'}?'active'" th:href="@{/blims/laboratory/reporting(tab='invoicing')}">Invoicing</a>
+            <a class="xl-tab" th:classappend="${tab=='reporting'}?'active'" th:href="@{/laboratory/reporting}">Reporting</a>
+            <a class="xl-tab" th:classappend="${tab=='invoicing'}?'active'" th:href="@{/laboratory/reporting(tab='invoicing')}">Invoicing</a>
         </div>
 
         <div class="xl-body" th:if="${tab=='reporting'}">
-            <form class="xl-filter" method="get" th:action="@{/blims/laboratory/reporting}">
+            <form class="xl-filter" method="get" th:action="@{/laboratory/reporting}">
                 <h3>Filter Results</h3>
                 <label>Sample Code</label><input name="sampleCode" th:value="${fSampleCode}">
                 <label>Registered From</label><input type="date" name="from" th:value="${fFrom}">

@@ -14,27 +14,27 @@
 <!-- ================= HEADER + NAV HORIZONTAL ================= -->
 <div th:fragment="shell(active)">
     <header class="mnt-head">
-        <a class="mnt-brand" th:href="@{/blims/mnt}">
+        <a class="mnt-brand" th:href="@{/mnt}">
             <img th:src="@{/img/logo-badak-lng-white.png}" alt="Badak LNG">
             <span><b>LIMS</b><small>Maintenance &amp; Calibration</small></span>
         </a>
         <!-- satu-bar-31jul: nav dipindah ke dalam header -> satu baris tunggal -->
         <nav class="mnt-nav" id="mntNav" aria-label="Menu Maintenance &amp; Calibration">
-            <a th:href="@{/blims/mnt}" th:classappend="${active=='dashboard'}?'active'">
+            <a th:href="@{/mnt}" th:classappend="${active=='dashboard'}?'active'">
                 <span class="material-icons">home</span>Dashboard</a>
-            <a th:href="@{/blims/mnt/asset}" th:classappend="${active=='asset'}?'active'">
+            <a th:href="@{/mnt/asset}" th:classappend="${active=='asset'}?'active'">
                 <span class="material-icons">precision_manufacturing</span>Register Alat</a>
-            <a th:href="@{/blims/mnt/calibration}" th:classappend="${active=='calibration'}?'active'">
+            <a th:href="@{/mnt/calibration}" th:classappend="${active=='calibration'}?'active'">
                 <span class="material-icons">straighten</span>Kalibrasi</a>
-            <a th:href="@{/blims/mnt/pm}" th:classappend="${active=='pm'}?'active'">
+            <a th:href="@{/mnt/pm}" th:classappend="${active=='pm'}?'active'">
                 <span class="material-icons">build</span>Preventive Maintenance</a>
-            <a th:href="@{/blims/mnt/damage}" th:classappend="${active=='damage'}?'active'">
+            <a th:href="@{/mnt/damage}" th:classappend="${active=='damage'}?'active'">
                 <span class="material-icons">report_problem</span>Kerusakan Alat</a>
         </nav>
         <div class="mnt-headact">
-            <a class="xl-modbtn" th:href="@{/blims/modules-select}" title="Kembali ke pemilihan module">
+            <a class="xl-modbtn" th:href="@{/modules-select}" title="Kembali ke pemilihan module">
                 <span class="material-icons">apps</span>Pilih Module</a>
-            <a th:href="@{/blims/account}" title="My Account">
+            <a th:href="@{/account}" title="My Account">
                 <span class="material-icons">account_circle</span></a>
             <a th:href="@{/logout}" title="Sign out">
                 <span class="material-icons">logout</span></a>

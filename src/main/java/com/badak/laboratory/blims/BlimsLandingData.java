@@ -40,16 +40,16 @@ public class BlimsLandingData {
     public List<Map<String, Object>> labAreas() {
         List<Map<String, Object>> l = new ArrayList<Map<String, Object>>();
         l.add(m("slug", "wet-laboratory", "name", "Wet Laboratory", "url", "/wet-laboratory",
-                "image", "/blims/media-slot/lab-wet",
+                "image", "/media-slot/lab-wet",
                 "tagline", "Analisis kimia basah dan preparasi contoh uji."));
         l.add(m("slug", "lng-laboratory", "name", "LNG Laboratory", "url", "/lng-laboratory",
-                "image", "/blims/media-slot/lab-lng",
+                "image", "/media-slot/lab-lng",
                 "tagline", "Pengujian terkait produk LNG dan proses pencairan gas."));
         l.add(m("slug", "gas-laboratory", "name", "Gas Laboratory", "url", "/gas-laboratory",
-                "image", "/blims/media-slot/lab-gas",
+                "image", "/media-slot/lab-gas",
                 "tagline", "Analisis komposisi gas dan pengujian terkait."));
         l.add(m("slug", "oil-laboratory", "name", "Oil Laboratory", "url", "/oil-laboratory",
-                "image", "/blims/media-slot/lab-oil",
+                "image", "/media-slot/lab-oil",
                 "tagline", "Pengujian minyak, pelumas, dan produk terkait."));
         return l;
     }
@@ -92,7 +92,7 @@ public class BlimsLandingData {
             boolean available = "Published".equalsIgnoreCase(nz(it.getStatus())) && !nz(it.getC1()).isEmpty();
             l.add(m("id", it.getId(), "year", it.getCode(), "title", it.getName(),
                     "available", available,
-                    "file", available ? "/blims/media-file/reports/" + it.getC1() : null,
+                    "file", available ? "/media-file/reports/" + it.getC1() : null,
                     "description", nz(it.getDescription())));
         }
         return l;
@@ -106,7 +106,7 @@ public class BlimsLandingData {
      */
     private static Map<String, Object> mod(String name, String slotKey, String desc, boolean available,
                                            String url, String badge) {
-        return m("name", name, "image", "/blims/media-slot/" + slotKey, "description", desc,
+        return m("name", name, "image", "/media-slot/" + slotKey, "description", desc,
                 "available", available, "url", url, "badge", badge);
     }
 
@@ -114,25 +114,25 @@ public class BlimsLandingData {
         List<Map<String, Object>> l = new ArrayList<Map<String, Object>>();
         l.add(mod("Laboratory Data", "mod-laboratory-data",
                 "Registrasi contoh uji, hasil analisa, validasi, approval, dan pelaporan (LIMS).",
-                true, "/blims/laboratory", "Available"));
+                true, "/laboratory", "Available"));
         l.add(mod("Maintenance & Calibration", "mod-maintenance",
                 "Jadwal kalibrasi & preventive maintenance, hasil kalibrasi, dan data kerusakan alat.",
-                true, "/blims/mnt", "Available"));
+                true, "/mnt", "Available"));
         l.add(mod("Laboratory Inventory", "mod-inventory",
                 "Stok bahan, reagen, dan consumable: master bahan, batch & kedaluwarsa, transaksi.",
-                true, "/blims/inv", "Available"));
+                true, "/inv", "Available"));
         l.add(mod("Environment Control", "mod-environment",
                 "Penyimpanan dokumen & data laboratory per folder -- unggah berkas, riwayat revisi, dan tanda tangan digital (B-Sign).",
-                true, "/blims/env", "Available"));
+                true, "/env", "Available"));
         l.add(mod("Manpower & Schedule", "mod-manpower",
                 "Personel, jadwal kerja, dan kompetensi/training.",
-                true, "/blims/mps", "Available"));
+                true, "/mps", "Available"));
         l.add(mod("Quality Management System", "mod-qms",
                 "Dokumen mutu, prosedur, dan pengendalian kualitas.",
-                true, "/blims/qms", "Available"));
+                true, "/qms", "Available"));
         l.add(mod("Library", "mod-library",
                 "Pusat informasi B-LIMS untuk departemen pengguna: pencarian, FAQ, data sistem, dan panduan.",
-                true, "/blims/library", "Available"));
+                true, "/library", "Available"));
         return l;
     }
 }

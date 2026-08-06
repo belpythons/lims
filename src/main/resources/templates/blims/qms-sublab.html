@@ -18,9 +18,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/c/external-lab}">External Laboratory &amp; Vendor</a>
+        <a th:href="@{/qms/c/external-lab}">External Laboratory &amp; Vendor</a>
         <span class="material-icons">chevron_right</span><span>Laboratorium Subkontrak</span>
     </div>
 
@@ -50,7 +50,7 @@
             </div>
         </div>
 
-        <form class="qms-filter" method="get" th:action="@{/blims/qms/p/subkontrak}">
+        <form class="qms-filter" method="get" th:action="@{/qms/p/subkontrak}">
             <select name="akreditasi" class="xl-field">
                 <option value="">Semua Akreditasi</option>
                 <option th:each="a : ${akreditasiList}" th:value="${a}" th:text="${a}" th:selected="${a == fAkreditasi}">-</option>
@@ -60,7 +60,7 @@
                 <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == fStatus}">-</option>
             </select>
             <button type="submit" class="qms-btn">Terapkan</button>
-            <a class="qms-btn" th:href="@{/blims/qms/p/subkontrak}">Reset</a>
+            <a class="qms-btn" th:href="@{/qms/p/subkontrak}">Reset</a>
         </form>
 
         <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
@@ -71,8 +71,8 @@
                 </thead>
                 <tbody>
                 <tr th:each="r : ${rows}">
-                    <td><a class="qms-link" th:href="@{'/blims/qms/sublab/' + ${r.id}}" th:text="${r.code}">-</a></td>
-                    <td><a class="qms-link" th:href="@{'/blims/qms/sublab/' + ${r.id}}" th:text="${r.name}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/qms/sublab/' + ${r.id}}" th:text="${r.code}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/qms/sublab/' + ${r.id}}" th:text="${r.name}">-</a></td>
                     <td th:text="${r.akreditasiNo}">-</td>
                     <td th:text="${r.scope}">-</td>
                     <td><span class="a-badge"
@@ -80,13 +80,13 @@
                               th:text="${r.akreditasi}">-</span></td>
                     <td th:text="${r.valid}">-</td>
                     <td>
-                        <a class="qms-act" th:if="${r.certId != null}" th:href="@{'/blims/qms/docs/file/' + ${r.certId}}" target="_blank">Lihat</a>
+                        <a class="qms-act" th:if="${r.certId != null}" th:href="@{'/qms/docs/file/' + ${r.certId}}" target="_blank">Lihat</a>
                         <span th:if="${r.certId == null}" style="color:#9aa8a4">-</span>
                     </td>
                     <td><span class="qms-badge"
                               th:classappend="${r.status == 'Aktif'} ? 'ok' : (${r.status == 'Suspended'} ? 'bad' : 'plan')"
                               th:text="${r.status}">-</span></td>
-                    <td><a class="qms-act" th:href="@{'/blims/qms/sublab/' + ${r.id}}">Detail</a></td>
+                    <td><a class="qms-act" th:href="@{'/qms/sublab/' + ${r.id}}">Detail</a></td>
                 </tr>
                 </tbody>
             </table>
@@ -109,7 +109,7 @@
             <button type="button" class="qms-x" onclick="slClose()" aria-label="Tutup">
                 <span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{/blims/qms/sublab/save}" method="post" class="qms-form">
+        <form th:action="@{/qms/sublab/save}" method="post" class="qms-form">
             <div class="qms-note"><span class="material-icons">info</span>
                 <span>Kode dibuat otomatis (mis. SL-01) bila dikosongkan.</span></div>
             <label>Nama Laboratorium * <input name="name" required class="xl-field"></label>

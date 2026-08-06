@@ -22,13 +22,13 @@
                 <button class="mnt-btn" type="button" th:if="${edit == null}"
                         onclick="mntToggle('formAset', this)" aria-expanded="false" aria-controls="formAset">
                     <span class="material-icons">add</span> Formulir Alat</button>
-                <a class="mnt-btn" th:if="${edit != null}" th:href="@{/blims/mnt/asset}">
+                <a class="mnt-btn" th:if="${edit != null}" th:href="@{/mnt/asset}">
                     <span class="material-icons">close</span> Batal</a>
             </div>
         </div>
         <div class="mnt-cardbody" id="formAset" th:attr="hidden=${edit != null} ? null : true"
              th:classappend="${edit != null} ? 'mnt-editing' : ''">
-            <form class="mnt-form" method="post" th:action="@{/blims/mnt/asset/save}">
+            <form class="mnt-form" method="post" th:action="@{/mnt/asset/save}">
                 <input type="hidden" name="id" th:if="${edit != null}" th:value="${edit.id}">
                 <label>Kode Alat *
                     <input type="text" name="kode" required th:value="${edit != null} ? ${edit.code} : ''"
@@ -72,7 +72,7 @@
             <div><h3>Register Alat</h3>
                 <p th:text="${#lists.size(rows)} + ' dari ' + ${totalAset} + ' alat ditampilkan.'">-</p></div>
             <div class="mnt-cardact">
-                <form class="mnt-filters" method="get" th:action="@{/blims/mnt/asset}">
+                <form class="mnt-filters" method="get" th:action="@{/mnt/asset}">
                     <label>Cari<input type="search" name="q" th:value="${q}"
                                       placeholder="kode, nama, merk, no seri" style="min-width:190px"></label>
                     <label>Lokasi
@@ -90,7 +90,7 @@
                     <button class="mnt-btn" type="submit">
                         <span class="material-icons">filter_alt</span> Terapkan</button>
                     <a class="mnt-act" th:if="${!#strings.isEmpty(q) or !#strings.isEmpty(lokasi) or !#strings.isEmpty(status)}"
-                       th:href="@{/blims/mnt/asset}">Reset</a>
+                       th:href="@{/mnt/asset}">Reset</a>
                 </form>
             </div>
         </div>
@@ -111,7 +111,7 @@
                     </tr></thead>
                     <tbody>
                     <tr th:each="r : ${rows}">
-                        <td><b><a th:href="@{'/blims/mnt/asset/' + ${r.id}}" style="text-decoration:none"
+                        <td><b><a th:href="@{'/mnt/asset/' + ${r.id}}" style="text-decoration:none"
                                   th:text="${r.kode}">-</a></b>
                             <small th:text="${#strings.isEmpty(r.nama)} ? '(nama belum diisi)' : ${r.nama}">-</small></td>
                         <td th:text="${#strings.isEmpty(r.merk)} ? '-' : ${r.merk}">-</td>
@@ -134,11 +134,11 @@
                                   th:text="${r.dmgJumlah == 0} ? 'Tidak ada' : 'Semua selesai'">-</span></td>
                         <td>
                             <span class="mnt-acts">
-                                <a class="mnt-act" th:href="@{'/blims/mnt/asset/' + ${r.id}}">Detail</a>
+                                <a class="mnt-act" th:href="@{'/mnt/asset/' + ${r.id}}">Detail</a>
                                 <a class="mnt-act" th:if="${canWrite}"
-                                   th:href="@{/blims/mnt/asset(edit=${r.id})}">Ubah</a>
+                                   th:href="@{/mnt/asset(edit=${r.id})}">Ubah</a>
                                 <form style="display:inline" th:if="${canWrite}"
-                                      th:action="@{'/blims/mnt/asset/' + ${r.id} + '/delete'}" method="post"
+                                      th:action="@{'/mnt/asset/' + ${r.id} + '/delete'}" method="post"
                                       onsubmit="return confirm('Hapus alat ini beserta seluruh rekaman kalibrasi, PM, dan kerusakannya?')">
                                     <button class="mnt-act danger" type="submit">Hapus</button>
                                 </form>

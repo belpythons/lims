@@ -18,7 +18,7 @@
 
 <main class="lib-main">
     <div class="lib-crumb">
-        <a th:href="@{/blims/library}">Library</a>
+        <a th:href="@{/library}">Library</a>
         <span class="material-icons">chevron_right</span>
         <span>Panduan &amp; Dokumen</span>
     </div>
@@ -36,7 +36,7 @@
     </section>
 
     <div class="lib-card">
-        <form class="lib-toolbar" th:action="@{/blims/library/files}" method="get">
+        <form class="lib-toolbar" th:action="@{/library/files}" method="get">
             <div class="lib-search">
                 <span class="material-icons">search</span>
                 <input type="text" name="q" th:value="${q}"
@@ -67,7 +67,7 @@
                     <span th:text="${f.type}">PDF</span><br>
                     <span th:text="${f.sizeKb} + ' KB'">0 KB</span>
                 </span>
-                <form th:if="${isAdmin}" th:action="@{'/blims/library/files/' + ${f.id} + '/delete'}" method="post"
+                <form th:if="${isAdmin}" th:action="@{'/library/files/' + ${f.id} + '/delete'}" method="post"
                       onsubmit="return confirm('Hapus dokumen ini?')">
                     <button class="lib-btn danger" type="submit" style="padding:6px 10px">
                         <span class="material-icons" style="font-size:15px">delete</span></button>
@@ -83,14 +83,14 @@
             <p th:if="${#strings.isEmpty(q)}" class="lib-elsewhere">
                 Mencari <b>Akta, SK, TDP, atau dokumen mutu</b>? Dokumen legal &amp; mutu tidak disimpan di
                 sini &mdash; tempatnya di module <b>Quality Management System</b>.
-                <a th:href="@{/blims/qms/p/akta-sk}">Buka Akta &amp; SK di QMS &rarr;</a>
+                <a th:href="@{/qms/p/akta-sk}">Buka Akta &amp; SK di QMS &rarr;</a>
             </p>
             <p th:unless="${#strings.isEmpty(q)}">Tidak ada dokumen yang cocok dengan pencarian ini.</p>
         </div>
 
         <div id="libNewFile" class="lib-card" style="margin:16px 0 0;background:#f7f9fb" hidden th:if="${isAdmin}">
             <h3 style="font-size:13px">Unggah Dokumen</h3>
-            <form th:action="@{/blims/library/files/save}" method="post" enctype="multipart/form-data">
+            <form th:action="@{/library/files/save}" method="post" enctype="multipart/form-data">
                 <div class="lib-form">
                     <label class="full">Judul
                         <input type="text" name="title" placeholder="Judul dokumen" required maxlength="250"></label>

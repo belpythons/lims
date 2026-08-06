@@ -119,7 +119,7 @@
                 (<code>/blims/laboratory/api/employees</code> &rarr; <code>LdapService.searchUsers</code>),
                 jadi hasil di sini persis seperti yang dilihat pengguna. Minimal 2 karakter.
             </p>
-            <form class="lp-search" method="get" th:action="@{/blims/laboratory/access/ldap}">
+            <form class="lp-search" method="get" th:action="@{/laboratory/access/ldap}">
                 <input type="search" name="q" th:value="${q}" minlength="2"
                        placeholder="nama, NIK, e-mail, atau bagian">
                 <button class="xl-apply" type="submit">

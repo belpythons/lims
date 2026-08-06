@@ -19,9 +19,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/p/metode-uji}">Metode Uji</a>
+        <a th:href="@{/qms/p/metode-uji}">Metode Uji</a>
         <span class="material-icons">chevron_right</span><span>Register</span>
     </div>
 
@@ -36,7 +36,7 @@
             versi signed-nya di sini. Versi lama tetap tersimpan sebagai riwayat.</p>
 
         <!-- unggah untuk kombinasi jenis+lab mana pun (termasuk yang belum punya baris) -->
-        <form th:if="${canWrite}" th:action="@{/blims/qms/metode/register/upload}" method="post"
+        <form th:if="${canWrite}" th:action="@{/qms/metode/register/upload}" method="post"
               enctype="multipart/form-data"
               style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
             <select class="xl-field" name="jenis" aria-label="Jenis dokumen">
@@ -83,12 +83,12 @@
                     <td th:text="${r.riwayat} + ' versi'">0</td>
                     <td class="aksi">
                         <span th:if="${r.aktif != null}">
-                            <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${r.aktif.id}}"
+                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.aktif.id}}"
                                target="_blank">Preview</a>
-                            <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${r.aktif.id}(download=true)}">Download</a>
+                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.aktif.id}(download=true)}">Download</a>
                         </span>
                         <form class="mu-regform" th:if="${canWrite}"
-                              th:action="@{/blims/qms/metode/register/upload}" method="post"
+                              th:action="@{/qms/metode/register/upload}" method="post"
                               enctype="multipart/form-data">
                             <input type="hidden" name="jenis" th:value="${r.jenis}">
                             <input type="hidden" name="lab" th:value="${r.labSlug}">

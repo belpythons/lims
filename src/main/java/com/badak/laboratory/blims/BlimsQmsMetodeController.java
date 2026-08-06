@@ -125,7 +125,7 @@ public class BlimsQmsMetodeController {
     }
 
     /* ================= halaman utama: 4 kartu + Register ================= */
-    @GetMapping({"/blims/qms/p/metode-uji"})
+    @GetMapping({"/qms/p/metode-uji"})
     public String index(Model model, Authentication auth) {
         shell(model, auth);
         List<Map<String, Object>> cards = new ArrayList<>();
@@ -148,10 +148,10 @@ public class BlimsQmsMetodeController {
     }
 
     /* ================= per jenis: folder lab (TKI/TKPA/TRA) atau TKO ================= */
-    @GetMapping({"/blims/qms/metode/{jenis}"})
+    @GetMapping({"/qms/metode/{jenis}"})
     public String jenis(@PathVariable String jenis, Model model, Authentication auth) {
         String j = nz(jenis).toUpperCase(Locale.ROOT);
-        if (!JENIS.containsKey(j)) return "redirect:/blims/qms/p/metode-uji";
+        if (!JENIS.containsKey(j)) return "redirect:/qms/p/metode-uji";
         shell(model, auth);
         model.addAttribute("jenis", j);
         model.addAttribute("jenisNama", JENIS.get(j));
@@ -173,13 +173,13 @@ public class BlimsQmsMetodeController {
     }
 
     /* ================= tabel register per (jenis, lab) ================= */
-    @GetMapping({"/blims/qms/metode/{jenis}/{lab}"})
+    @GetMapping({"/qms/metode/{jenis}/{lab}"})
     public String tabel(@PathVariable String jenis, @PathVariable String lab,
                         Model model, Authentication auth) {
         String j = nz(jenis).toUpperCase(Locale.ROOT);
         String labNama = labName(lab);
         if (!JENIS.containsKey(j) || "TKO".equals(j) || labNama == null)
-            return "redirect:/blims/qms/p/metode-uji";
+            return "redirect:/qms/p/metode-uji";
         shell(model, auth);
         model.addAttribute("jenis", j);
         model.addAttribute("jenisNama", JENIS.get(j));
@@ -205,7 +205,7 @@ public class BlimsQmsMetodeController {
     }
 
     /* ================= tambah / hapus entri register ================= */
-    @PostMapping({"/blims/qms/metode/{jenis}/{lab}/add"})
+    @PostMapping({"/qms/metode/{jenis}/{lab}/add"})
     public String add(@PathVariable String jenis, @PathVariable String lab,
                       @RequestParam String docno, @RequestParam String judul,
                       @RequestParam(required = false) String rev,
@@ -214,8 +214,8 @@ public class BlimsQmsMetodeController {
                       Authentication auth, RedirectAttributes ra) {
         String j = nz(jenis).toUpperCase(Locale.ROOT);
         String labNama = labName(lab);
-        String backUrl = "redirect:/blims/qms/metode/" + j + "/" + nz(lab).toLowerCase(Locale.ROOT);
-        if (!JENIS.containsKey(j) || labNama == null) return "redirect:/blims/qms/p/metode-uji";
+        String backUrl = "redirect:/qms/metode/" + j + "/" + nz(lab).toLowerCase(Locale.ROOT);
+        if (!JENIS.containsKey(j) || labNama == null) return "redirect:/qms/p/metode-uji";
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
         if (nz(docno).isEmpty() || nz(judul).isEmpty()) {
             ra.addFlashAttribute("err", "No. Dokumen dan Judul wajib diisi.");
@@ -234,11 +234,11 @@ public class BlimsQmsMetodeController {
         return backUrl;
     }
 
-    @PostMapping({"/blims/qms/metode/entry/{id}/delete"})
+    @PostMapping({"/qms/metode/entry/{id}/delete"})
     public String deleteEntry(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_METODE".equals(d.getModule())) return "redirect:/blims/qms/p/metode-uji";
-        String backUrl = "redirect:/blims/qms/metode/" + nz(d.getC1()) + "/" + labSlug(d.getC2());
+        if (d == null || !"QMS_METODE".equals(d.getModule())) return "redirect:/qms/p/metode-uji";
+        String backUrl = "redirect:/qms/metode/" + nz(d.getC1()) + "/" + labSlug(d.getC2());
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
         for (BlimsMasterItem f : files(nz(d.getC1()), id)) this.svc.deleteMaster(f.getId());
         this.svc.deleteMaster(id);
@@ -247,12 +247,12 @@ public class BlimsQmsMetodeController {
     }
 
     /* ================= berkas per entri (lampiran dokumen) ================= */
-    @PostMapping({"/blims/qms/metode/entry/{id}/file"})
+    @PostMapping({"/qms/metode/entry/{id}/file"})
     public String uploadEntryFile(@PathVariable Long id, @RequestParam("file") MultipartFile file,
                                   Principal p, Authentication auth, RedirectAttributes ra) {
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_METODE".equals(d.getModule())) return "redirect:/blims/qms/p/metode-uji";
-        String backUrl = "redirect:/blims/qms/metode/" + nz(d.getC1()) + "/" + labSlug(d.getC2());
+        if (d == null || !"QMS_METODE".equals(d.getModule())) return "redirect:/qms/p/metode-uji";
+        String backUrl = "redirect:/qms/metode/" + nz(d.getC1()) + "/" + labSlug(d.getC2());
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
         String stored = simpan(file, "metode", ra);
         if (stored == null) return backUrl;
@@ -270,11 +270,11 @@ public class BlimsQmsMetodeController {
     }
 
     /* ================= berkas TKO (langsung, tanpa folder) ================= */
-    @PostMapping({"/blims/qms/metode/tko/upload"})
+    @PostMapping({"/qms/metode/tko/upload"})
     public String uploadTko(@RequestParam("file") MultipartFile file,
                             @RequestParam(required = false) String ket,
                             Principal p, Authentication auth, RedirectAttributes ra) {
-        String backUrl = "redirect:/blims/qms/metode/TKO";
+        String backUrl = "redirect:/qms/metode/TKO";
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
         String stored = simpan(file, "metode-tko", ra);
         if (stored == null) return backUrl;
@@ -290,13 +290,13 @@ public class BlimsQmsMetodeController {
         return backUrl;
     }
 
-    @PostMapping({"/blims/qms/metode/file/{id}/delete"})
+    @PostMapping({"/qms/metode/file/{id}/delete"})
     public String deleteFile(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
         BlimsMasterItem f = this.svc.master(id);
-        if (f == null || !"QMS_METODEFILE".equals(f.getModule())) return "redirect:/blims/qms/p/metode-uji";
+        if (f == null || !"QMS_METODEFILE".equals(f.getModule())) return "redirect:/qms/p/metode-uji";
         String backUrl = f.getParentId() == null
-                ? "redirect:/blims/qms/metode/TKO"
-                : "redirect:/blims/qms/metode/" + nz(f.getCode()) + "/" + labSlug(f.getC2());
+                ? "redirect:/qms/metode/TKO"
+                : "redirect:/qms/metode/" + nz(f.getCode()) + "/" + labSlug(f.getC2());
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
         this.svc.deleteMaster(id);
         ra.addFlashAttribute("msg", "Berkas dihapus.");
@@ -304,7 +304,7 @@ public class BlimsQmsMetodeController {
     }
 
     /* ================= Register: unduh + unggah versi bertanda tangan ================= */
-    @GetMapping({"/blims/qms/metode/register"})
+    @GetMapping({"/qms/metode/register"})
     public String register(Model model, Authentication auth) {
         shell(model, auth);
         /* susun baris per (jenis, lab): berkas aktif + jumlah riwayat */
@@ -337,11 +337,11 @@ public class BlimsQmsMetodeController {
         return "blims/qms-metode-register";
     }
 
-    @PostMapping({"/blims/qms/metode/register/upload"})
+    @PostMapping({"/qms/metode/register/upload"})
     public String uploadRegister(@RequestParam String jenis, @RequestParam String lab,
                                  @RequestParam("file") MultipartFile file,
                                  Principal p, Authentication auth, RedirectAttributes ra) {
-        String backUrl = "redirect:/blims/qms/metode/register";
+        String backUrl = "redirect:/qms/metode/register";
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
         String j = nz(jenis).toUpperCase(Locale.ROOT);
         String labNama = labName(lab);

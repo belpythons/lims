@@ -139,7 +139,7 @@ public class BlimsQmsMreportController {
     }
 
     /* ---------------- daftar per tahun (grid 12 bulan) ---------------- */
-    @GetMapping({"/blims/qms/p/monthly-report"})
+    @GetMapping({"/qms/p/monthly-report"})
     public String list(@RequestParam(required = false) Integer year, Model model, Authentication auth) {
         shell(model, auth);
         LinkedHashSet<Integer> years = new LinkedHashSet<>();
@@ -218,11 +218,11 @@ public class BlimsQmsMreportController {
     }
 
     /* ---------------- detail ---------------- */
-    @GetMapping({"/blims/qms/mreport/{id}"})
+    @GetMapping({"/qms/mreport/{id}"})
     public String detail(@PathVariable Long id, Model model, Authentication auth) {
         shell(model, auth);
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_MREPORT".equals(d.getModule())) return "redirect:/blims/qms/p/monthly-report";
+        if (d == null || !"QMS_MREPORT".equals(d.getModule())) return "redirect:/qms/p/monthly-report";
         BlimsMasterItem cur = currentVersion(id);
 
         List<Map<String, Object>> hist = new ArrayList<>();
@@ -261,12 +261,12 @@ public class BlimsQmsMreportController {
     }
 
     /* ---------------- tambah tahun (agar tab tahun muncul walau belum ada laporan) ---------------- */
-    @PostMapping({"/blims/qms/mreport/add-year"})
+    @PostMapping({"/qms/mreport/add-year"})
     public String addYear(@RequestParam String year, Authentication auth, RedirectAttributes ra) {
         int yv = safeYear(year);
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin menambah tahun."); return "redirect:/blims/qms/p/monthly-report?year=" + yv; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin menambah tahun."); return "redirect:/qms/p/monthly-report?year=" + yv; }
         try { if (Integer.parseInt(nz(year)) < 2000 || Integer.parseInt(nz(year)) > 2100) throw new NumberFormatException(); }
-        catch (Exception e) { ra.addFlashAttribute("err", "Tahun tidak valid."); return "redirect:/blims/qms/p/monthly-report"; }
+        catch (Exception e) { ra.addFlashAttribute("err", "Tahun tidak valid."); return "redirect:/qms/p/monthly-report"; }
         boolean exists = false;
         for (BlimsMasterItem y : this.svc.masters("QMS_MRYEAR")) if (nz(year).equals(nz(y.getC1()))) { exists = true; break; }
         for (BlimsMasterItem d : reports()) if (nz(year).equals(nz(d.getC1()))) { exists = true; break; }
@@ -275,11 +275,11 @@ public class BlimsQmsMreportController {
                     .c1(nz(year)).status("Active").orderNo(yv).build());
         }
         ra.addFlashAttribute("msg", "Tahun " + year + " ditambahkan.");
-        return "redirect:/blims/qms/p/monthly-report?year=" + yv;
+        return "redirect:/qms/p/monthly-report?year=" + yv;
     }
 
     /* ---------------- buat laporan (versi pertama) ---------------- */
-    @PostMapping({"/blims/qms/mreport/upload"})
+    @PostMapping({"/qms/mreport/upload"})
     public String upload(@RequestParam String year, @RequestParam String month,
                          @RequestParam String title,
                          @RequestParam(required = false) String code,
@@ -294,20 +294,20 @@ public class BlimsQmsMreportController {
                          @RequestParam("file") MultipartFile file,
                          Principal p, Authentication auth, RedirectAttributes ra) {
         int back = safeYear(year);
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin menambah laporan."); return "redirect:/blims/qms/p/monthly-report?year=" + back; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin menambah laporan."); return "redirect:/qms/p/monthly-report?year=" + back; }
         String err = validate(title, month, file);
-        if (err != null) { ra.addFlashAttribute("err", err); return "redirect:/blims/qms/p/monthly-report?year=" + back; }
+        if (err != null) { ra.addFlashAttribute("err", err); return "redirect:/qms/p/monthly-report?year=" + back; }
         /* satu laporan resmi per (tahun, bulan) */
         for (BlimsMasterItem d : reports()) {
             if (nz(year).equals(nz(d.getC1())) && nz(month).equals(nz(d.getC2()))) {
                 ra.addFlashAttribute("err", "Laporan " + monthName(month) + " " + year
                         + " sudah ada. Gunakan Upload Revisi pada laporan tersebut.");
-                return "redirect:/blims/qms/p/monthly-report?year=" + back;
+                return "redirect:/qms/p/monthly-report?year=" + back;
             }
         }
         String stored;
         try { stored = store(file); }
-        catch (IOException e) { ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage()); return "redirect:/blims/qms/p/monthly-report?year=" + back; }
+        catch (IOException e) { ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage()); return "redirect:/qms/p/monthly-report?year=" + back; }
 
         int ord;
         try { ord = Integer.parseInt(nz(year)) * 100 + Integer.parseInt(nz(month)); } catch (Exception e) { ord = 0; }
@@ -320,63 +320,63 @@ public class BlimsQmsMreportController {
         saveVersion(d.getId(), rev, file.getOriginalFilename(), stored, issueDate, p, notes, true);
         log(d.getId(), "Create", p, "Laporan dibuat: " + monthName(month) + " " + year);
         ra.addFlashAttribute("msg", "Laporan " + monthName(month) + " " + year + " berhasil ditambahkan.");
-        return "redirect:/blims/qms/mreport/" + d.getId();
+        return "redirect:/qms/mreport/" + d.getId();
     }
 
     /* ---------------- upload revisi ---------------- */
-    @PostMapping({"/blims/qms/mreport/{id}/revision"})
+    @PostMapping({"/qms/mreport/{id}/revision"})
     public String revision(@PathVariable Long id,
                            @RequestParam(required = false) String rev,
                            @RequestParam(required = false) String issueDate,
                            @RequestParam(required = false) String notes,
                            @RequestParam("file") MultipartFile file,
                            Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengunggah revisi."); return "redirect:/blims/qms/mreport/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengunggah revisi."); return "redirect:/qms/mreport/" + id; }
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null) return "redirect:/blims/qms/p/monthly-report";
+        if (d == null) return "redirect:/qms/p/monthly-report";
         String err = validate(d.getName(), d.getC2(), file);
-        if (err != null) { ra.addFlashAttribute("err", err); return "redirect:/blims/qms/mreport/" + id; }
+        if (err != null) { ra.addFlashAttribute("err", err); return "redirect:/qms/mreport/" + id; }
         for (BlimsMasterItem v : versions(id)) {
             if (!nz(rev).isEmpty() && nz(v.getCode()).equalsIgnoreCase(nz(rev))) {
                 ra.addFlashAttribute("err", "Revisi '" + rev + "' sudah ada pada laporan ini.");
-                return "redirect:/blims/qms/mreport/" + id;
+                return "redirect:/qms/mreport/" + id;
             }
         }
         String stored;
         try { stored = store(file); }
-        catch (IOException e) { ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage()); return "redirect:/blims/qms/mreport/" + id; }
+        catch (IOException e) { ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage()); return "redirect:/qms/mreport/" + id; }
         for (BlimsMasterItem v : versions(id)) {
             if ("Y".equalsIgnoreCase(nz(v.getC6()))) { v.setC6("N"); v.setStatus("Superseded"); this.svc.save(v); }
         }
         saveVersion(id, rev, file.getOriginalFilename(), stored, issueDate, p, notes, true);
         log(id, "Revision", p, "Revisi baru diunggah: " + (nz(rev).isEmpty() ? "-" : rev));
         ra.addFlashAttribute("msg", "Revisi berhasil diunggah. Versi sebelumnya ditandai Superseded dan tetap dapat dibuka.");
-        return "redirect:/blims/qms/mreport/" + id;
+        return "redirect:/qms/mreport/" + id;
     }
 
     /* ---------------- ubah status ---------------- */
-    @PostMapping({"/blims/qms/mreport/{id}/status"})
+    @PostMapping({"/qms/mreport/{id}/status"})
     public String status(@PathVariable Long id, @RequestParam String status,
                          Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengubah status."); return "redirect:/blims/qms/mreport/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengubah status."); return "redirect:/qms/mreport/" + id; }
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null) return "redirect:/blims/qms/p/monthly-report";
+        if (d == null) return "redirect:/qms/p/monthly-report";
         String old = nz(d.getStatus());
         d.setStatus(status);
         this.svc.save(d);
         log(id, "Status", p, "Status: " + old + " -> " + status);
         ra.addFlashAttribute("msg", "Status laporan diubah menjadi " + status + ".");
-        return "redirect:/blims/qms/mreport/" + id;
+        return "redirect:/qms/mreport/" + id;
     }
 
     /* ================= TULIS LANGSUNG (editor + PDF) ================= */
 
     /* editor WYSIWYG untuk laporan yang sudah ada */
-    @GetMapping({"/blims/qms/mreport/{id}/editor"})
+    @GetMapping({"/qms/mreport/{id}/editor"})
     public String editor(@PathVariable Long id, Model model, Authentication auth) {
         shell(model, auth);
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_MREPORT".equals(d.getModule())) return "redirect:/blims/qms/p/monthly-report";
+        if (d == null || !"QMS_MREPORT".equals(d.getModule())) return "redirect:/qms/p/monthly-report";
         BlimsMasterItem b = bodyItem(id);
         model.addAttribute("d", d);
         model.addAttribute("monthLabel", monthName(d.getC2()));
@@ -388,27 +388,27 @@ public class BlimsQmsMreportController {
     }
 
     /* simpan isi (tombol Simpan) */
-    @PostMapping({"/blims/qms/mreport/{id}/content"})
+    @PostMapping({"/qms/mreport/{id}/content"})
     public String saveContent(@PathVariable Long id,
                               @RequestParam(required = false) String content,
                               @RequestParam(required = false) String status,
                               Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin menyunting laporan."); return "redirect:/blims/qms/mreport/" + id + "/editor"; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin menyunting laporan."); return "redirect:/qms/mreport/" + id + "/editor"; }
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null) return "redirect:/blims/qms/p/monthly-report";
+        if (d == null) return "redirect:/qms/p/monthly-report";
         try { persistBody(id, content, p); }
-        catch (IOException e) { ra.addFlashAttribute("err", "Gagal menyimpan isi: " + e.getMessage()); return "redirect:/blims/qms/mreport/" + id + "/editor"; }
+        catch (IOException e) { ra.addFlashAttribute("err", "Gagal menyimpan isi: " + e.getMessage()); return "redirect:/qms/mreport/" + id + "/editor"; }
         if (status != null && !status.isEmpty() && !status.equals(nz(d.getStatus()))) {
             String old = nz(d.getStatus()); d.setStatus(status); this.svc.save(d);
             log(id, "Status", p, "Status: " + old + " -> " + status);
         }
         log(id, "Edit Isi", p, "Isi laporan diperbarui (tulis langsung).");
         ra.addFlashAttribute("msg", "Isi laporan tersimpan.");
-        return "redirect:/blims/qms/mreport/" + id + "/editor";
+        return "redirect:/qms/mreport/" + id + "/editor";
     }
 
     /* autosave (fetch) — mengembalikan teks polos, bukan halaman */
-    @PostMapping({"/blims/qms/mreport/{id}/autosave"})
+    @PostMapping({"/qms/mreport/{id}/autosave"})
     @ResponseBody
     public String autosave(@PathVariable Long id,
                            @RequestParam(required = false) String content,
@@ -421,7 +421,7 @@ public class BlimsQmsMreportController {
     }
 
     /* buat laporan kosong lalu langsung ke editor (tanpa upload berkas) */
-    @PostMapping({"/blims/qms/mreport/create-blank"})
+    @PostMapping({"/qms/mreport/create-blank"})
     public String createBlank(@RequestParam String year, @RequestParam String month,
                               @RequestParam(required = false) String title,
                               @RequestParam(required = false) String jenis,
@@ -429,13 +429,13 @@ public class BlimsQmsMreportController {
                               @RequestParam(required = false) String code,
                               Principal p, Authentication auth, RedirectAttributes ra) {
         int back = safeYear(year);
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin membuat laporan."); return "redirect:/blims/qms/p/monthly-report?year=" + back; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin membuat laporan."); return "redirect:/qms/p/monthly-report?year=" + back; }
         try { int m = Integer.parseInt(nz(month)); if (m < 1 || m > 12) throw new NumberFormatException(); }
-        catch (Exception e) { ra.addFlashAttribute("err", "Bulan tidak valid."); return "redirect:/blims/qms/p/monthly-report?year=" + back; }
+        catch (Exception e) { ra.addFlashAttribute("err", "Bulan tidak valid."); return "redirect:/qms/p/monthly-report?year=" + back; }
         for (BlimsMasterItem d : reports()) {
             if (nz(year).equals(nz(d.getC1())) && nz(month).equals(nz(d.getC2()))) {
                 ra.addFlashAttribute("err", "Laporan " + monthName(month) + " " + year + " sudah ada.");
-                return "redirect:/blims/qms/mreport/" + d.getId() + "/editor";
+                return "redirect:/qms/mreport/" + d.getId() + "/editor";
             }
         }
         int ord; try { ord = Integer.parseInt(nz(year)) * 100 + Integer.parseInt(nz(month)); } catch (Exception e) { ord = 0; }
@@ -447,28 +447,28 @@ public class BlimsQmsMreportController {
                 .description("").status("Draft").orderNo(ord).build());
         log(d.getId(), "Create", p, "Laporan dibuat (tulis langsung): " + monthName(month) + " " + year);
         ra.addFlashAttribute("msg", "Laporan " + monthName(month) + " " + year + " dibuat. Silakan tulis isinya.");
-        return "redirect:/blims/qms/mreport/" + d.getId() + "/editor";
+        return "redirect:/qms/mreport/" + d.getId() + "/editor";
     }
 
     /* unggah PDF hasil tanda tangan B-Sign -> jadi versi aktif + status Approved.
        Alur: tulis isi -> Unduh PDF -> tanda tangan di B-Sign -> unggah di sini. */
-    @PostMapping({"/blims/qms/mreport/{id}/sign-upload"})
+    @PostMapping({"/qms/mreport/{id}/sign-upload"})
     public String signUpload(@PathVariable Long id,
                              @RequestParam(required = false) String signer,
                              @RequestParam(required = false) String rev,
                              @RequestParam(required = false) String notes,
                              @RequestParam("file") MultipartFile file,
                              Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengunggah dokumen bertanda tangan."); return "redirect:/blims/qms/mreport/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengunggah dokumen bertanda tangan."); return "redirect:/qms/mreport/" + id; }
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_MREPORT".equals(d.getModule())) return "redirect:/blims/qms/p/monthly-report";
-        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas PDF bertanda tangan wajib dipilih."); return "redirect:/blims/qms/mreport/" + id; }
-        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return "redirect:/blims/qms/mreport/" + id; }
+        if (d == null || !"QMS_MREPORT".equals(d.getModule())) return "redirect:/qms/p/monthly-report";
+        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas PDF bertanda tangan wajib dipilih."); return "redirect:/qms/mreport/" + id; }
+        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return "redirect:/qms/mreport/" + id; }
         String fn = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase(Locale.ROOT);
-        if (!fn.endsWith(".pdf")) { ra.addFlashAttribute("err", "Dokumen bertanda tangan harus berformat PDF."); return "redirect:/blims/qms/mreport/" + id; }
+        if (!fn.endsWith(".pdf")) { ra.addFlashAttribute("err", "Dokumen bertanda tangan harus berformat PDF."); return "redirect:/qms/mreport/" + id; }
         String stored;
         try { stored = store(file); }
-        catch (IOException e) { ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage()); return "redirect:/blims/qms/mreport/" + id; }
+        catch (IOException e) { ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage()); return "redirect:/qms/mreport/" + id; }
         /* versi aktif lama -> superseded (tidak dihapus) */
         for (BlimsMasterItem v : versions(id)) {
             if ("Y".equalsIgnoreCase(nz(v.getC6()))) { v.setC6("N"); v.setStatus("Superseded"); this.svc.save(v); }
@@ -487,14 +487,14 @@ public class BlimsQmsMreportController {
         d.setStatus("Approved"); this.svc.save(d);
         log(id, "Signed", p, "PDF bertanda tangan (B-Sign) diunggah; status: " + old + " -> Approved.");
         ra.addFlashAttribute("msg", "Dokumen bertanda tangan berhasil diunggah dan ditetapkan sebagai berkas utama. Status laporan menjadi Approved.");
-        return "redirect:/blims/qms/mreport/" + id;
+        return "redirect:/qms/mreport/" + id;
     }
 
     /* tampilan cetak A4 -> pengguna simpan sebagai PDF lewat dialog cetak browser */
-    @GetMapping({"/blims/qms/mreport/{id}/print"})
+    @GetMapping({"/qms/mreport/{id}/print"})
     public String print(@PathVariable Long id, Model model) {
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_MREPORT".equals(d.getModule())) return "redirect:/blims/qms/p/monthly-report";
+        if (d == null || !"QMS_MREPORT".equals(d.getModule())) return "redirect:/qms/p/monthly-report";
         BlimsMasterItem cur = currentVersion(id);
         model.addAttribute("d", d);
         model.addAttribute("monthLabel", monthName(d.getC2()));

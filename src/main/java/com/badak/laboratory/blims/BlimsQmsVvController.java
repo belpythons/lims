@@ -169,12 +169,12 @@ public class BlimsQmsVvController {
     }
 
     /* ================= daftar parameter ================= */
-    @GetMapping({"/blims/qms/p/validasi-metode"})
+    @GetMapping({"/qms/p/validasi-metode"})
     public String indexVv(@RequestParam(required = false) String q, Model model, Authentication auth) {
         return index(JENIS.get("vv"), q, model, auth);
     }
 
-    @GetMapping({"/blims/qms/p/ketidakpastian"})
+    @GetMapping({"/qms/p/ketidakpastian"})
     public String indexKp(@RequestParam(required = false) String q, Model model, Authentication auth) {
         return index(JENIS.get("kp"), q, model, auth);
     }
@@ -222,17 +222,17 @@ public class BlimsQmsVvController {
     }
 
     /* ================= rekaman satu parameter ================= */
-    @GetMapping({"/blims/qms/vv/{kunci}/{kode}"})
+    @GetMapping({"/qms/vv/{kunci}/{kode}"})
     public String detail(@PathVariable String kunci, @PathVariable String kode,
                          @RequestParam(required = false) Long edit,
                          Model model, Authentication auth) {
         Jenis j = JENIS.get(nz(kunci).toLowerCase(Locale.ROOT));
-        if (j == null) return "redirect:/blims/qms/c/method";
+        if (j == null) return "redirect:/qms/c/method";
         String kp = nz(kode);
         BlimsMasterItem param = null;
         for (BlimsMasterItem t : this.svc.masters("TEST"))
             if (kp.equalsIgnoreCase(nz(t.getCode()))) { param = t; break; }
-        if (param == null) return "redirect:/blims/qms/p/" + j.slug;
+        if (param == null) return "redirect:/qms/p/" + j.slug;
 
         shell(model, auth, j);
         model.addAttribute("kodeParam", nz(param.getCode()));
@@ -268,7 +268,7 @@ public class BlimsQmsVvController {
     }
 
     /* ================= simpan (tambah / ubah) ================= */
-    @PostMapping({"/blims/qms/vv/{kunci}/{kode}/save"})
+    @PostMapping({"/qms/vv/{kunci}/{kode}/save"})
     public String save(@PathVariable String kunci, @PathVariable String kode,
                        @RequestParam(required = false) Long id,
                        @RequestParam(required = false) String judul,
@@ -281,8 +281,8 @@ public class BlimsQmsVvController {
                        @RequestParam(required = false) String ket,
                        Authentication auth, RedirectAttributes ra) {
         Jenis j = JENIS.get(nz(kunci).toLowerCase(Locale.ROOT));
-        if (j == null) return "redirect:/blims/qms/c/method";
-        String backUrl = "redirect:/blims/qms/vv/" + j.kunci + "/" + nz(kode);
+        if (j == null) return "redirect:/qms/c/method";
+        String backUrl = "redirect:/qms/vv/" + j.kunci + "/" + nz(kode);
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
         if (nz(judul).isEmpty()) {
             ra.addFlashAttribute("err", "Judul / uraian wajib diisi.");
@@ -307,14 +307,14 @@ public class BlimsQmsVvController {
         return backUrl;
     }
 
-    @PostMapping({"/blims/qms/vv/{kunci}/rec/{id}/delete"})
+    @PostMapping({"/qms/vv/{kunci}/rec/{id}/delete"})
     public String delete(@PathVariable String kunci, @PathVariable Long id,
                          Authentication auth, RedirectAttributes ra) {
         Jenis j = JENIS.get(nz(kunci).toLowerCase(Locale.ROOT));
-        if (j == null) return "redirect:/blims/qms/c/method";
+        if (j == null) return "redirect:/qms/c/method";
         BlimsMasterItem r = this.svc.master(id);
-        if (r == null || !j.module.equals(r.getModule())) return "redirect:/blims/qms/p/" + j.slug;
-        String backUrl = "redirect:/blims/qms/vv/" + j.kunci + "/" + nz(r.getCode());
+        if (r == null || !j.module.equals(r.getModule())) return "redirect:/qms/p/" + j.slug;
+        String backUrl = "redirect:/qms/vv/" + j.kunci + "/" + nz(r.getCode());
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
         for (BlimsMasterItem f : files(j, id)) this.svc.deleteMaster(f.getId());
         this.svc.deleteMaster(id);
@@ -323,15 +323,15 @@ public class BlimsQmsVvController {
     }
 
     /* ================= berkas lampiran rekaman ================= */
-    @PostMapping({"/blims/qms/vv/{kunci}/rec/{id}/file"})
+    @PostMapping({"/qms/vv/{kunci}/rec/{id}/file"})
     public String upload(@PathVariable String kunci, @PathVariable Long id,
                          @RequestParam("file") MultipartFile file,
                          Principal p, Authentication auth, RedirectAttributes ra) {
         Jenis j = JENIS.get(nz(kunci).toLowerCase(Locale.ROOT));
-        if (j == null) return "redirect:/blims/qms/c/method";
+        if (j == null) return "redirect:/qms/c/method";
         BlimsMasterItem r = this.svc.master(id);
-        if (r == null || !j.module.equals(r.getModule())) return "redirect:/blims/qms/p/" + j.slug;
-        String backUrl = "redirect:/blims/qms/vv/" + j.kunci + "/" + nz(r.getCode());
+        if (r == null || !j.module.equals(r.getModule())) return "redirect:/qms/p/" + j.slug;
+        String backUrl = "redirect:/qms/vv/" + j.kunci + "/" + nz(r.getCode());
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
         String stored = simpan(file, j.kunci, ra);
         if (stored == null) return backUrl;
@@ -345,14 +345,14 @@ public class BlimsQmsVvController {
         return backUrl;
     }
 
-    @PostMapping({"/blims/qms/vv/{kunci}/file/{id}/delete"})
+    @PostMapping({"/qms/vv/{kunci}/file/{id}/delete"})
     public String deleteFile(@PathVariable String kunci, @PathVariable Long id,
                              Authentication auth, RedirectAttributes ra) {
         Jenis j = JENIS.get(nz(kunci).toLowerCase(Locale.ROOT));
-        if (j == null) return "redirect:/blims/qms/c/method";
+        if (j == null) return "redirect:/qms/c/method";
         BlimsMasterItem f = this.svc.master(id);
-        if (f == null || !j.modFile.equals(f.getModule())) return "redirect:/blims/qms/p/" + j.slug;
-        String backUrl = "redirect:/blims/qms/vv/" + j.kunci + "/" + nz(f.getCode());
+        if (f == null || !j.modFile.equals(f.getModule())) return "redirect:/qms/p/" + j.slug;
+        String backUrl = "redirect:/qms/vv/" + j.kunci + "/" + nz(f.getCode());
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
         this.svc.deleteMaster(id);
         ra.addFlashAttribute("msg", "Berkas dihapus.");

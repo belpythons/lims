@@ -121,7 +121,7 @@ public class BlimsLibraryController {
         m.put("type", blank(f.getC3()).toUpperCase(Locale.ROOT));
         m.put("uploadedBy", blank(f.getC4()));
         m.put("sizeKb", f.getNum1() == null ? 0 : Math.round(f.getNum1() / 1024.0));
-        m.put("url", "/blims/library/file/" + f.getId());
+        m.put("url", "/library/file/" + f.getId());
         return m;
     }
 
@@ -184,26 +184,26 @@ public class BlimsLibraryController {
         List<Map<String, Object>> l = new ArrayList<>();
         l.add(mod("Laboratory Data", "Inti B-LIMS: pendaftaran contoh uji sampai penerbitan hasil, "
                 + "lengkap dengan tahapan validasi dan approval.",
-                "/blims/laboratory", "science", "#0e9384"));
+                "/laboratory", "science", "#0e9384"));
         l.add(mod("Quality Management System", "Dokumen mutu, audit internal & eksternal, temuan dan "
                 + "tindakan perbaikan (CAPA), kompetensi serta pelatihan personel.",
-                "/blims/qms", "verified", "#2563eb"));
+                "/qms", "verified", "#2563eb"));
         l.add(mod("Manpower & Schedule", "Data personel laboratorium, pembagian crew/shift, "
                 + "dan jadwal kegiatan.",
-                "/blims/mps", "groups", "#7c3aed"));
+                "/mps", "groups", "#7c3aed"));
         l.add(mod("Maintenance & Calibration", "Register alat laboratorium, jadwal kalibrasi, "
                 + "preventive maintenance, dan pencatatan kerusakan alat.",
-                "/blims/mnt", "build", "#d97706"));
+                "/mnt", "build", "#d97706"));
         l.add(mod("Inventory", "Master bahan/reagen, stok per batch beserta tanggal kedaluwarsa, "
                 + "dan transaksi pemakaian.",
-                "/blims/inv", "inventory_2", "#0891b2"));
+                "/inv", "inventory_2", "#0891b2"));
         l.add(mod("Environment Control", "Folder dan dokumen pengendalian lingkungan.",
-                "/blims/env", "eco", "#16a34a"));
+                "/env", "eco", "#16a34a"));
         l.add(mod("Media Center", "Berita, pengumuman, laporan tahunan, dan galeri foto laboratorium.",
-                "/blims/media", "campaign", "#db2777"));
+                "/media", "campaign", "#db2777"));
         l.add(mod("Library", "Halaman yang sedang Anda buka: penjelasan B-LIMS, FAQ, data sistem, "
                 + "dan panduan yang bisa diunduh.",
-                "/blims/library", "auto_stories", "#0a3d62"));
+                "/library", "auto_stories", "#0a3d62"));
         return l;
     }
 
@@ -212,19 +212,19 @@ public class BlimsLibraryController {
         List<Map<String, Object>> l = new ArrayList<>();
         String[][] w = {
             {"1", "Register Sample", "Contoh uji didaftarkan: asal, jenis bahan, parameter yang diminta, "
-                    + "jumlah, dan target penyelesaian.", "/blims/laboratory/register"},
+                    + "jumlah, dan target penyelesaian.", "/laboratory/register"},
             {"2", "Reception and Allocation", "Contoh uji diterima secara resmi oleh laboratorium dan "
-                    + "dialokasikan ke analis.", "/blims/laboratory/reception"},
+                    + "dialokasikan ke analis.", "/laboratory/reception"},
             {"3", "Preparation", "Preparasi contoh uji sebelum dianalisa — pembagian aliquot, "
-                    + "perlakuan awal, dan penandaan wadah.", "/blims/laboratory/preparation"},
+                    + "perlakuan awal, dan penandaan wadah.", "/laboratory/preparation"},
             {"4", "Result Entry", "Analis memasukkan hasil pengujian per parameter.",
-                    "/blims/laboratory/result-entry"},
+                    "/laboratory/result-entry"},
             {"5", "Validation", "Hasil diperiksa terhadap spesifikasi dan kewajaran data sebelum "
-                    + "diteruskan.", "/blims/laboratory/validation"},
+                    + "diteruskan.", "/laboratory/validation"},
             {"6", "Approval", "Persetujuan akhir oleh pemegang kewenangan sebelum hasil dinyatakan sah.",
-                    "/blims/laboratory/approval"},
+                    "/laboratory/approval"},
             {"7", "Reporting and Invoicing", "Penerbitan laporan hasil uji dan rekap penagihannya.",
-                    "/blims/laboratory/reporting"},
+                    "/laboratory/reporting"},
         };
         for (String[] r : w) {
             Map<String, Object> m = new LinkedHashMap<>();
@@ -240,7 +240,7 @@ public class BlimsLibraryController {
     /* ==================================================================
        Beranda
        ================================================================== */
-    @GetMapping({"/blims/library", "/blims/library/"})
+    @GetMapping({"/library", "/library/"})
     public String dashboard(@RequestParam(required = false) String q,
                             Model model, Authentication auth, Principal p) {
         shell(model, auth, p, "dashboard");
@@ -277,7 +277,7 @@ public class BlimsLibraryController {
 
     /** Saran pencarian langsung sambil mengetik (dropdown di kotak cari Beranda) —
         halaman/fitur B-LIMS + panduan yang bisa diunduh. */
-    @GetMapping(value = {"/blims/library/api/suggest"}, produces = "application/json")
+    @GetMapping(value = {"/library/api/suggest"}, produces = "application/json")
     @ResponseBody
     public List<Map<String, Object>> suggest(@RequestParam(name = "q", required = false) String q,
                                              Authentication auth) {
@@ -296,7 +296,7 @@ public class BlimsLibraryController {
             if (n >= 3) break;
             if (!matches(f, q)) continue;
             out.add(suggestion("file", blank(f.getName()), "Panduan & Dokumen",
-                    "/blims/library/files", "description"));
+                    "/library/files", "description"));
             n++;
         }
         return out;
@@ -316,7 +316,7 @@ public class BlimsLibraryController {
     /* ==================================================================
        Tentang B-LIMS
        ================================================================== */
-    @GetMapping({"/blims/library/about"})
+    @GetMapping({"/library/about"})
     public String about(Model model, Authentication auth, Principal p) {
         shell(model, auth, p, "about");
         model.addAttribute("modules", modules());
@@ -330,7 +330,7 @@ public class BlimsLibraryController {
     /* ==================================================================
        FAQ
        ================================================================== */
-    @GetMapping({"/blims/library/faq"})
+    @GetMapping({"/library/faq"})
     public String faq(Model model, Authentication auth, Principal p) {
         shell(model, auth, p, "faq");
 
@@ -452,7 +452,7 @@ public class BlimsLibraryController {
     /* ==================================================================
        Data & Statistik — semua angka dihitung saat halaman dibuka
        ================================================================== */
-    @GetMapping({"/blims/library/stats"})
+    @GetMapping({"/library/stats"})
     public String stats(Model model, Authentication auth, Principal p) {
         shell(model, auth, p, "stats");
 
@@ -531,7 +531,7 @@ public class BlimsLibraryController {
     /* ==================================================================
        Panduan & Dokumen (dulu "Soft File")
        ================================================================== */
-    @GetMapping({"/blims/library/files"})
+    @GetMapping({"/library/files"})
     public String files(@RequestParam(required = false) String q,
                         Model model, Authentication auth, Principal p) {
         shell(model, auth, p, "files");
@@ -545,23 +545,23 @@ public class BlimsLibraryController {
         return "blims/library-files";
     }
 
-    @PostMapping({"/blims/library/files/save"})
+    @PostMapping({"/library/files/save"})
     public String fileSave(@RequestParam String title,
                            @RequestParam(required = false) String description,
                            @RequestParam("file") MultipartFile file,
                            Authentication auth, Principal p, RedirectAttributes ra) {
-        if (!isAdmin(auth)) return "redirect:/blims/library/files";
+        if (!isAdmin(auth)) return "redirect:/library/files";
         if (title == null || title.trim().isEmpty()) {
             ra.addFlashAttribute("err", "Judul dokumen wajib diisi.");
-            return "redirect:/blims/library/files";
+            return "redirect:/library/files";
         }
         if (file == null || file.isEmpty()) {
             ra.addFlashAttribute("err", "Berkas wajib dipilih.");
-            return "redirect:/blims/library/files";
+            return "redirect:/library/files";
         }
         if (file.getSize() > MAX_FILE_BYTES) {
             ra.addFlashAttribute("err", "Ukuran berkas melebihi 60 MB.");
-            return "redirect:/blims/library/files";
+            return "redirect:/library/files";
         }
         String orig = file.getOriginalFilename() == null ? "file" : file.getOriginalFilename();
         String ext = orig.contains(".") ? orig.substring(orig.lastIndexOf('.') + 1) : "";
@@ -575,29 +575,29 @@ public class BlimsLibraryController {
                     .status("Active").build());
         } catch (IOException e) {
             ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage());
-            return "redirect:/blims/library/files";
+            return "redirect:/library/files";
         }
         ra.addFlashAttribute("msg", "Dokumen '" + title.trim() + "' diunggah.");
-        return "redirect:/blims/library/files";
+        return "redirect:/library/files";
     }
 
-    @PostMapping({"/blims/library/files/{id}/delete"})
+    @PostMapping({"/library/files/{id}/delete"})
     public String fileDelete(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        if (!isAdmin(auth)) return "redirect:/blims/library/files";
+        if (!isAdmin(auth)) return "redirect:/library/files";
         BlimsMasterItem f = this.svc.master(id);
-        if (f == null || !M_FILE.equals(f.getModule())) return "redirect:/blims/library/files";
+        if (f == null || !M_FILE.equals(f.getModule())) return "redirect:/library/files";
         if (f.getC1() != null && !f.getC1().isEmpty()) {
             try { Files.deleteIfExists(Paths.get(DIR + "files/" + f.getC1())); } catch (IOException ignored) { }
         }
         String title = f.getName();
         this.svc.deleteMaster(id);
         ra.addFlashAttribute("msg", "Dokumen '" + title + "' dihapus.");
-        return "redirect:/blims/library/files";
+        return "redirect:/library/files";
     }
 
     /** unduh dokumen — BUTUH LOGIN (bukan publik seperti Media Center), lewat
         Spring Security default (/blims/** perlu autentikasi) tanpa perlu permitAll. */
-    @GetMapping({"/blims/library/file/{id}"})
+    @GetMapping({"/library/file/{id}"})
     public ResponseEntity<?> downloadFile(@PathVariable Long id) {
         BlimsMasterItem f = this.svc.master(id);
         if (f == null || !M_FILE.equals(f.getModule()) || f.getC1() == null || f.getC1().isEmpty()) {

@@ -7,9 +7,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/c/uji}">Uji Banding &amp; Uji Profisiensi</a>
+        <a th:href="@{/qms/c/uji}">Uji Banding &amp; Uji Profisiensi</a>
         <span class="material-icons">chevron_right</span><span>Sertifikat Uji Profisiensi</span>
     </div>
 
@@ -31,17 +31,17 @@
                     <th>Penyelenggara</th><th>Berkas Sertifikat</th><th>Tgl. Sertifikat</th><th>Action</th></tr></thead>
                 <tbody>
                 <tr th:each="r : ${rows}">
-                    <td><a class="qms-link" th:href="@{'/blims/qms/pt/' + ${r.id}}" th:text="${r.code}">-</a></td>
-                    <td><a class="qms-link" th:href="@{'/blims/qms/pt/' + ${r.id}}" th:text="${r.title}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/qms/pt/' + ${r.id}}" th:text="${r.code}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/qms/pt/' + ${r.id}}" th:text="${r.title}">-</a></td>
                     <td th:text="${r.jenis}">-</td>
                     <td th:text="${r.year}">-</td>
                     <td th:text="${r.provider}">-</td>
                     <td th:text="${r.certFile}">-</td>
                     <td th:text="${r.certDate}">-</td>
                     <td><span class="qms-acts">
-                        <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${r.certId}}" target="_blank">Preview</a>
-                        <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${r.certId}(download=true)}">Download</a>
-                        <a class="qms-act" th:href="@{'/blims/qms/pt/' + ${r.id}}">Detail</a>
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.certId}}" target="_blank">Preview</a>
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.certId}(download=true)}">Download</a>
+                        <a class="qms-act" th:href="@{'/qms/pt/' + ${r.id}}">Detail</a>
                     </span></td>
                 </tr>
                 </tbody>

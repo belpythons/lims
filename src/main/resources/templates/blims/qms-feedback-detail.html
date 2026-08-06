@@ -18,9 +18,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/p/customer-feedback}">Customer Feedback</a>
+        <a th:href="@{/qms/p/customer-feedback}">Customer Feedback</a>
         <span class="material-icons">chevron_right</span><span th:text="${d.code}">Feedback</span>
     </div>
 
@@ -64,7 +64,7 @@
                th:text="${#strings.isEmpty(d.description)} ? 'Belum diisi.' : ${d.description}">-</p>
         </div>
 
-        <form th:if="${canWrite}" th:action="@{'/blims/qms/feedback/' + ${d.id} + '/status'}" method="post"
+        <form th:if="${canWrite}" th:action="@{'/qms/feedback/' + ${d.id} + '/status'}" method="post"
               class="qms-statusform">
             <label>Ubah Status
                 <select name="status" class="xl-field">
@@ -90,7 +90,7 @@
 
         <ul class="tl" th:if="${!#lists.isEmpty(responses)}">
             <li th:each="r : ${responses}">
-                <form th:if="${canWrite}" class="del" th:action="@{'/blims/qms/feedback/' + ${d.id} + '/response/' + ${r.id} + '/delete'}"
+                <form th:if="${canWrite}" class="del" th:action="@{'/qms/feedback/' + ${d.id} + '/response/' + ${r.id} + '/delete'}"
                       method="post" onsubmit="return confirm('Hapus tanggapan ini?');">
                     <button type="submit" class="qms-act">Hapus</button>
                 </form>
@@ -112,7 +112,7 @@
             <b>Ubah Feedback</b>
             <button type="button" class="qms-x" onclick="fbClose()" aria-label="Tutup"><span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{/blims/qms/feedback/save}" method="post" class="qms-form">
+        <form th:action="@{/qms/feedback/save}" method="post" class="qms-form">
             <input type="hidden" name="id" th:value="${d.id}">
             <label>Subjek / Ringkasan * <input name="subject" required class="xl-field" th:value="${d.name}"></label>
             <div class="g2">
@@ -148,7 +148,7 @@
             <b>Tambah Tanggapan</b>
             <button type="button" class="qms-x" onclick="rsClose()" aria-label="Tutup"><span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{'/blims/qms/feedback/' + ${d.id} + '/response'}" method="post" class="qms-form">
+        <form th:action="@{'/qms/feedback/' + ${d.id} + '/response'}" method="post" class="qms-form">
             <label>Tanggal <input type="date" name="date" class="xl-field"></label>
             <label>Uraian Tanggapan / Tindak Lanjut * <textarea name="text" rows="3" required class="xl-field"></textarea></label>
             <div class="qms-actions">

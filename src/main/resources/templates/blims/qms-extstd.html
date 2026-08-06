@@ -33,9 +33,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/c/method}">Method &amp; Standard</a>
+        <a th:href="@{/qms/c/method}">Method &amp; Standard</a>
         <span class="material-icons">chevron_right</span><span>Daftar Standar Eksternal</span>
     </div>
 
@@ -55,7 +55,7 @@
         <p class="sub">Kendali dokumen yang berasal dari luar laboratorium — standar dan metode
             terbitan badan lain, beserta edisi dan status keberlakuannya.</p>
 
-        <form class="es-bar" method="get" th:action="@{/blims/qms/p/standar-eksternal}">
+        <form class="es-bar" method="get" th:action="@{/qms/p/standar-eksternal}">
             <input class="xl-field" type="search" name="q" th:value="${q}"
                    placeholder="Cari nomor, judul, atau badan penerbit...">
             <select class="xl-field" name="status" style="max-width:170px">
@@ -65,15 +65,15 @@
             </select>
             <button class="qms-btn" type="submit"><span class="material-icons">filter_alt</span> Terapkan</button>
             <a class="qms-act" th:if="${!#strings.isEmpty(q) or !#strings.isEmpty(status)}"
-               th:href="@{/blims/qms/p/standar-eksternal}">Reset</a>
+               th:href="@{/qms/p/standar-eksternal}">Reset</a>
         </form>
 
         <!-- ---------- form tambah / ubah ---------- -->
         <div th:if="${canWrite}" th:classappend="${edit != null} ? 'es-editing' : ''">
             <h4 th:if="${edit != null}"><span class="material-icons">edit</span>
                 <span th:text="'Ubah: ' + ${edit.code}">Ubah</span>
-                <a class="qms-act" th:href="@{/blims/qms/p/standar-eksternal}">Batal</a></h4>
-            <form class="es-form" method="post" th:action="@{/blims/qms/extstd/save}">
+                <a class="qms-act" th:href="@{/qms/p/standar-eksternal}">Batal</a></h4>
+            <form class="es-form" method="post" th:action="@{/qms/extstd/save}">
                 <input type="hidden" name="id" th:if="${edit != null}" th:value="${edit.id}">
                 <label>No. Standar
                     <input class="xl-field" type="text" name="nomor" required
@@ -146,10 +146,10 @@
                     <td>
                         <span th:if="${#lists.isEmpty(r.berkas)}" style="color:#9aa8a4">-</span>
                         <span th:each="f : ${r.berkas}">
-                            <a th:href="@{'/blims/qms/docs/file/' + ${f.id}}" target="_blank"
+                            <a th:href="@{'/qms/docs/file/' + ${f.id}}" target="_blank"
                                th:text="${f.name}">berkas</a>
                             <form style="display:inline" th:if="${canWrite}"
-                                  th:action="@{'/blims/qms/extstd/file/' + ${f.id} + '/delete'}" method="post"
+                                  th:action="@{'/qms/extstd/file/' + ${f.id} + '/delete'}" method="post"
                                   onsubmit="return confirm('Hapus berkas ini?')">
                                 <button class="qms-act" type="submit" style="color:#c02626">×</button>
                             </form>
@@ -157,15 +157,15 @@
                     </td>
                     <td>
                         <a class="qms-act" th:if="${canWrite}"
-                           th:href="@{/blims/qms/p/standar-eksternal(edit=${r.id})}">Ubah</a>
+                           th:href="@{/qms/p/standar-eksternal(edit=${r.id})}">Ubah</a>
                         <form class="es-fileform" th:if="${canWrite}"
-                              th:action="@{'/blims/qms/extstd/' + ${r.id} + '/file'}"
+                              th:action="@{'/qms/extstd/' + ${r.id} + '/file'}"
                               method="post" enctype="multipart/form-data">
                             <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx" required>
                             <button class="qms-act" type="submit">Unggah</button>
                         </form>
                         <form style="display:inline" th:if="${canWrite}"
-                              th:action="@{'/blims/qms/extstd/' + ${r.id} + '/delete'}" method="post"
+                              th:action="@{'/qms/extstd/' + ${r.id} + '/delete'}" method="post"
                               onsubmit="return confirm('Hapus standar ini dari daftar?')">
                             <button class="qms-act" type="submit" style="color:#c02626">Hapus</button>
                         </form>

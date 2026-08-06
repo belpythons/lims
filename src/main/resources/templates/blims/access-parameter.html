@@ -74,7 +74,7 @@
                 <div><b th:text="${jmlBebas}">0</b><span>Belum Terpakai</span></div>
             </div>
 
-            <form class="pm-bar" method="get" th:action="@{/blims/laboratory/access/parameter}">
+            <form class="pm-bar" method="get" th:action="@{/laboratory/access/parameter}">
                 <input type="search" name="q" th:value="${q}" placeholder="cari kode atau nama parameter">
                 <select name="saring">
                     <option value="" th:selected="${saring == ''}">Semua</option>
@@ -86,7 +86,7 @@
                 <button class="xl-apply" type="submit">
                     <span class="material-icons" style="font-size:16px">filter_alt</span> Terapkan</button>
                 <a class="pm-act" th:if="${!#strings.isEmpty(q) or !#strings.isEmpty(saring)}"
-                   th:href="@{/blims/laboratory/access/parameter}">Reset</a>
+                   th:href="@{/laboratory/access/parameter}">Reset</a>
             </form>
 
             <div class="pm-wrap">
@@ -117,7 +117,7 @@
                                   th:text="${r.aktif} ? 'Aktif' : 'Nonaktif'">-</span></td>
                         <td>
                             <form method="post" style="display:inline"
-                                  th:action="@{'/blims/laboratory/access/parameter/' + ${r.id} + '/toggle'}"
+                                  th:action="@{'/laboratory/access/parameter/' + ${r.id} + '/toggle'}"
                                   th:onsubmit="${r.aktif and r.terpakai}
                                       ? 'return confirm(&quot;Parameter ini DIPAKAI data nyata. Menonaktifkannya hanya menyembunyikannya dari daftar pilihan dan tidak menghapus apa pun, tapi sebaiknya jangan. Tetap lanjutkan?&quot;)'
                                       : null">

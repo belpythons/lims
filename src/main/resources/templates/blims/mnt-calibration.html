@@ -37,9 +37,9 @@
             <div class="mnt-empty" th:if="${#lists.isEmpty(assets)}">
                 <span class="material-icons">precision_manufacturing</span>
                 <b>Register alat masih kosong</b>
-                <p>Daftarkan alatnya lebih dulu di <a th:href="@{/blims/mnt/asset}">Register Alat</a>.</p>
+                <p>Daftarkan alatnya lebih dulu di <a th:href="@{/mnt/asset}">Register Alat</a>.</p>
             </div>
-            <form class="mnt-form" method="post" th:action="@{/blims/mnt/cal/save}"
+            <form class="mnt-form" method="post" th:action="@{/mnt/cal/save}"
                   th:if="${!#lists.isEmpty(assets)}">
                 <label class="wide">Alat *
                     <select name="assetId" required>
@@ -75,7 +75,7 @@
             <div><h3>Rekaman Kalibrasi</h3>
                 <p th:text="${#lists.size(rows)} + ' rekaman ditampilkan.'">-</p></div>
             <div class="mnt-cardact">
-                <form class="mnt-filters" method="get" th:action="@{/blims/mnt/calibration}">
+                <form class="mnt-filters" method="get" th:action="@{/mnt/calibration}">
                     <label>Cari<input type="search" name="q" th:value="${q}"
                                       placeholder="alat, sertifikat, pelaksana" style="min-width:190px"></label>
                     <label>Keberlakuan
@@ -96,7 +96,7 @@
                     <button class="mnt-btn" type="submit">
                         <span class="material-icons">filter_alt</span> Terapkan</button>
                     <a class="mnt-act" th:if="${!#strings.isEmpty(q) or !#strings.isEmpty(kelas) or !#strings.isEmpty(hasil)}"
-                       th:href="@{/blims/mnt/calibration}">Reset</a>
+                       th:href="@{/mnt/calibration}">Reset</a>
                 </form>
             </div>
         </div>
@@ -110,7 +110,7 @@
                     </tr></thead>
                     <tbody>
                     <tr th:each="c : ${rows}">
-                        <td><b><a th:href="@{'/blims/mnt/asset/' + ${c.assetId}}" style="text-decoration:none"
+                        <td><b><a th:href="@{'/mnt/asset/' + ${c.assetId}}" style="text-decoration:none"
                                   th:text="${c.asetKode}">-</a></b>
                             <small th:text="${c.asetNama}">-</small></td>
                         <td th:text="${#strings.isEmpty(c.lokasi)} ? '-' : ${c.lokasi}">-</td>
@@ -130,12 +130,12 @@
                         <td>
                             <div class="mnt-files">
                                 <span th:each="f : ${c.berkas}">
-                                    <a th:href="@{'/blims/mnt/file/' + ${f.id}}" target="_blank"
+                                    <a th:href="@{'/mnt/file/' + ${f.id}}" target="_blank"
                                        th:text="${f.name}">berkas</a>
                                 </span>
                                 <form class="mnt-fileform" th:if="${canWrite}" method="post"
                                       enctype="multipart/form-data"
-                                      th:action="@{'/blims/mnt/CAL/' + ${c.id} + '/file'}">
+                                      th:action="@{'/mnt/CAL/' + ${c.id} + '/file'}">
                                     <input type="file" name="file"
                                            accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" required>
                                     <button class="mnt-act" type="submit">Unggah</button>
@@ -144,9 +144,9 @@
                         </td>
                         <td>
                             <div class="mnt-acts">
-                                <a class="mnt-act" th:href="@{'/blims/mnt/asset/' + ${c.assetId}}">Detail Alat</a>
+                                <a class="mnt-act" th:href="@{'/mnt/asset/' + ${c.assetId}}">Detail Alat</a>
                                 <form style="display:inline" th:if="${canWrite}"
-                                      th:action="@{'/blims/mnt/cal/' + ${c.id} + '/delete'}" method="post"
+                                      th:action="@{'/mnt/cal/' + ${c.id} + '/delete'}" method="post"
                                       onsubmit="return confirm('Hapus rekaman kalibrasi ini?')">
                                     <button class="mnt-act danger" type="submit">Hapus</button>
                                 </form>

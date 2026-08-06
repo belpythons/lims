@@ -40,9 +40,9 @@
             <div class="mnt-empty" th:if="${#lists.isEmpty(items)}">
                 <span class="material-icons">science</span>
                 <b>Master bahan masih kosong</b>
-                <p>Daftarkan bahannya lebih dulu di <a th:href="@{/blims/inv/item}">Master Bahan</a>.</p>
+                <p>Daftarkan bahannya lebih dulu di <a th:href="@{/inv/item}">Master Bahan</a>.</p>
             </div>
-            <form class="mnt-form" method="post" th:action="@{/blims/inv/batch/save}"
+            <form class="mnt-form" method="post" th:action="@{/inv/batch/save}"
                   th:if="${!#lists.isEmpty(items)}">
                 <label class="wide">Bahan *
                     <select name="itemId" required>
@@ -68,7 +68,7 @@
             <div><h3>Stok per Batch</h3>
                 <p th:text="${#lists.size(rows)} + ' batch ditampilkan, urut dari yang kedaluwarsa paling dekat (FEFO).'">-</p></div>
             <div class="mnt-cardact">
-                <form class="mnt-filters" method="get" th:action="@{/blims/inv/stock}">
+                <form class="mnt-filters" method="get" th:action="@{/inv/stock}">
                     <label>Kondisi
                         <select name="kelas">
                             <option value="">Semua</option>
@@ -81,7 +81,7 @@
                         </select></label>
                     <button class="mnt-btn" type="submit">
                         <span class="material-icons">filter_alt</span> Terapkan</button>
-                    <a class="mnt-act" th:if="${!#strings.isEmpty(kelas)}" th:href="@{/blims/inv/stock}">Reset</a>
+                    <a class="mnt-act" th:if="${!#strings.isEmpty(kelas)}" th:href="@{/inv/stock}">Reset</a>
                 </form>
             </div>
         </div>
@@ -94,7 +94,7 @@
                     </tr></thead>
                     <tbody>
                     <tr th:each="r : ${rows}">
-                        <td><b><a th:href="@{'/blims/inv/item/' + ${r.itemId}}" style="text-decoration:none"
+                        <td><b><a th:href="@{'/inv/item/' + ${r.itemId}}" style="text-decoration:none"
                                   th:text="${r.kode}">-</a></b>
                             <small th:text="${r.nama}">-</small></td>
                         <td th:text="${#strings.isEmpty(r.lot)} ? '(tanpa no lot)' : ${r.lot}">-</td>

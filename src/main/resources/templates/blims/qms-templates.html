@@ -18,9 +18,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/c/form-record}">Form &amp; Record</a>
+        <a th:href="@{/qms/c/form-record}">Form &amp; Record</a>
         <span class="material-icons">chevron_right</span><span>Templates</span>
     </div>
 
@@ -49,7 +49,7 @@
             </div>
         </div>
 
-        <form class="qms-filter" method="get" th:action="@{/blims/qms/p/templates}">
+        <form class="qms-filter" method="get" th:action="@{/qms/p/templates}">
             <input name="q" class="xl-field" placeholder="Cari nama / kode" th:value="${q}">
             <select name="jenis" class="xl-field">
                 <option value="">Semua Jenis</option>
@@ -60,7 +60,7 @@
                 <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == fStatus}">-</option>
             </select>
             <button type="submit" class="qms-btn">Terapkan</button>
-            <a class="qms-btn" th:href="@{/blims/qms/p/templates}">Reset</a>
+            <a class="qms-btn" th:href="@{/qms/p/templates}">Reset</a>
         </form>
 
         <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
@@ -71,20 +71,20 @@
                 </thead>
                 <tbody>
                 <tr th:each="r : ${rows}">
-                    <td><a class="qms-link" th:href="@{'/blims/qms/template/' + ${r.id}}" th:text="${r.code}">-</a></td>
-                    <td><a class="qms-link" th:href="@{'/blims/qms/template/' + ${r.id}}" th:text="${r.name}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/qms/template/' + ${r.id}}" th:text="${r.code}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/qms/template/' + ${r.id}}" th:text="${r.name}">-</a></td>
                     <td th:text="${r.jenis}">-</td>
                     <td th:text="${r.format}">-</td>
                     <td th:text="${r.rev}">-</td>
                     <td th:text="${r.owner}">-</td>
                     <td>
-                        <a class="qms-act" th:if="${r.fileId != null}" th:href="@{'/blims/qms/docs/file/' + ${r.fileId}}" target="_blank">Lihat</a>
+                        <a class="qms-act" th:if="${r.fileId != null}" th:href="@{'/qms/docs/file/' + ${r.fileId}}" target="_blank">Lihat</a>
                         <span th:if="${r.fileId == null}" style="color:#9aa8a4">-</span>
                     </td>
                     <td><span class="st-badge"
                               th:classappend="${r.status == 'Berlaku'} ? 'st-berlaku' : (${r.status == 'Ditarik'} ? 'st-ditarik' : 'st-draft')"
                               th:text="${r.status}">-</span></td>
-                    <td><a class="qms-act" th:href="@{'/blims/qms/template/' + ${r.id}}">Detail</a></td>
+                    <td><a class="qms-act" th:href="@{'/qms/template/' + ${r.id}}">Detail</a></td>
                 </tr>
                 </tbody>
             </table>
@@ -106,7 +106,7 @@
             <b>Tambah Template</b>
             <button type="button" class="qms-x" onclick="tpClose()" aria-label="Tutup"><span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{/blims/qms/template/save}" method="post" class="qms-form">
+        <form th:action="@{/qms/template/save}" method="post" class="qms-form">
             <div class="qms-note"><span class="material-icons">info</span>
                 <span>Kode dibuat otomatis (mis. TPL-001) bila dikosongkan. Berkas diunggah di halaman detail.</span></div>
             <label>Nama Template * <input name="name" required class="xl-field" placeholder="mis. Template Laporan Hasil Uji"></label>
