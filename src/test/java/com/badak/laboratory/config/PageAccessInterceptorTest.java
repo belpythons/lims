@@ -32,8 +32,8 @@ class PageAccessInterceptorTest {
 
     @Test
     void urlPersisKetemuHalamannya() {
-        assertEquals("/blims/qms", PageAccessInterceptor.cariHalaman(HALAMAN, "/blims/qms"));
-        assertEquals("/blims/library", PageAccessInterceptor.cariHalaman(HALAMAN, "/blims/library"));
+        assertEquals("/blims/qms", PageAccessInterceptor.findPage(HALAMAN, "/blims/qms"));
+        assertEquals("/blims/library", PageAccessInterceptor.findPage(HALAMAN, "/blims/library"));
     }
 
     @Test
@@ -41,43 +41,43 @@ class PageAccessInterceptorTest {
         // /blims/qms/docs/{id}/revision -- halaman berparameter tidak pernah
         // didaftarkan sendiri, jadi harus mewarisi hak akses induknya.
         assertEquals("/blims/qms/docs",
-                PageAccessInterceptor.cariHalaman(HALAMAN, "/blims/qms/docs/12/revision"));
+                PageAccessInterceptor.findPage(HALAMAN, "/blims/qms/docs/12/revision"));
     }
 
     @Test
     void endpointDataMengikutiHalamanInduknya() {
         // Kalau ini lolos tanpa penjagaan, role yang tidak boleh membuka QMS
         // tetap bisa menarik datanya lewat /api.
-        assertEquals("/blims/qms", PageAccessInterceptor.cariHalaman(HALAMAN, "/blims/qms/api/kpi"));
+        assertEquals("/blims/qms", PageAccessInterceptor.findPage(HALAMAN, "/blims/qms/api/kpi"));
         assertEquals("/blims/laboratory/register",
-                PageAccessInterceptor.cariHalaman(HALAMAN, "/blims/laboratory/register/save"));
+                PageAccessInterceptor.findPage(HALAMAN, "/blims/laboratory/register/save"));
     }
 
     @Test
     void ruasBerbedaTidakIkutTerseret() {
         // "/blims/media-file" BUKAN bagian dari halaman "/blims/media".
-        assertNull(PageAccessInterceptor.cariHalaman(HALAMAN, "/blims/media-file/9"));
-        assertNull(PageAccessInterceptor.cariHalaman(HALAMAN, "/blims/media-slot/3"));
+        assertNull(PageAccessInterceptor.findPage(HALAMAN, "/blims/media-file/9"));
+        assertNull(PageAccessInterceptor.findPage(HALAMAN, "/blims/media-slot/3"));
     }
 
     @Test
     void halamanYangLebihDalamMenangAtasInduknya() {
         assertEquals("/blims/laboratory/access/parameter",
-                PageAccessInterceptor.cariHalaman(HALAMAN, "/blims/laboratory/access/parameter/save"));
+                PageAccessInterceptor.findPage(HALAMAN, "/blims/laboratory/access/parameter/save"));
         assertEquals("/blims/laboratory",
-                PageAccessInterceptor.cariHalaman(HALAMAN, "/blims/laboratory/access"));
+                PageAccessInterceptor.findPage(HALAMAN, "/blims/laboratory/access"));
     }
 
     @Test
     void urlDiLuarHalamanTerdaftarDilewatkan() {
-        assertNull(PageAccessInterceptor.cariHalaman(HALAMAN, "/blims"));
-        assertNull(PageAccessInterceptor.cariHalaman(HALAMAN, "/blims/modules-select"));
-        assertNull(PageAccessInterceptor.cariHalaman(HALAMAN, "/blims/account"));
-        assertNull(PageAccessInterceptor.cariHalaman(Collections.<String>emptySet(), "/blims/qms"));
+        assertNull(PageAccessInterceptor.findPage(HALAMAN, "/blims"));
+        assertNull(PageAccessInterceptor.findPage(HALAMAN, "/blims/modules-select"));
+        assertNull(PageAccessInterceptor.findPage(HALAMAN, "/blims/account"));
+        assertNull(PageAccessInterceptor.findPage(Collections.<String>emptySet(), "/blims/qms"));
     }
 
     @Test
     void garisMiringDiUjungTidakMengacaukan() {
-        assertEquals("/blims/library", PageAccessInterceptor.cariHalaman(HALAMAN, "/blims/library/"));
+        assertEquals("/blims/library", PageAccessInterceptor.findPage(HALAMAN, "/blims/library/"));
     }
 }

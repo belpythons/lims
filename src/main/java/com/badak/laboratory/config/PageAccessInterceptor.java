@@ -73,14 +73,14 @@ public class PageAccessInterceptor implements HandlerInterceptor {
     private static final long CACHE_MS = 60_000L;
 
     /** Akar yang tidak pernah dinaiki lebih jauh saat mencari halaman induk. */
-    private static final String AKAR = "/blims";
+    private static final String ROOT = "/blims";
 
     private final PageAccessGuard guard;
     private final PlatformRbacBridge bridge;
     private final boolean enforce;
 
-    private volatile Set<String> halaman = Collections.emptySet();
-    private volatile long dimuat = 0L;
+    private volatile Set<String> registeredPages = Collections.emptySet();
+    private volatile long loadedAt = 0L;
 
     public PageAccessInterceptor(PageAccessGuard guard, PlatformRbacBridge bridge,
             @Value("${app.page-access.enforce:true}") boolean enforce) {
@@ -97,14 +97,14 @@ public class PageAccessInterceptor implements HandlerInterceptor {
             return true;
         }
         String uri = request.getRequestURI();
-        if (uri == null || !uri.startsWith(AKAR)) {
+        if (uri == null || !uri.startsWith(ROOT)) {
             return true;
         }
-        String pageUrl = cariHalaman(daftarHalaman(), uri);
+        String pageUrl = findPage(loadRegisteredPages(), uri);
         if (pageUrl == null) {
             return true;
         }
-        String username = usernameSekarang();
+        String username = currentUsername();
         if (username == null) {
             return true;
         }
@@ -125,16 +125,16 @@ public class PageAccessInterceptor implements HandlerInterceptor {
      * Menaiki satu ruas sekaligus supaya "/blims/media-file" tidak pernah dikira
      * bagian dari "/blims/media".
      */
-    static String cariHalaman(Set<String> halaman, String uri) {
-        if (uri == null || halaman.isEmpty()) {
+    static String findPage(Set<String> registeredPages, String uri) {
+        if (uri == null || registeredPages.isEmpty()) {
             return null;
         }
         String kandidat = uri;
         while (kandidat.length() > 1 && kandidat.endsWith("/")) {
             kandidat = kandidat.substring(0, kandidat.length() - 1);
         }
-        while (kandidat.length() >= AKAR.length()) {
-            if (halaman.contains(kandidat)) {
+        while (kandidat.length() >= ROOT.length()) {
+            if (registeredPages.contains(kandidat)) {
                 return kandidat;
             }
             int potong = kandidat.lastIndexOf('/');
@@ -146,22 +146,22 @@ public class PageAccessInterceptor implements HandlerInterceptor {
         return null;
     }
 
-    private Set<String> daftarHalaman() {
+    private Set<String> loadRegisteredPages() {
         long sekarang = System.currentTimeMillis();
-        if (sekarang - dimuat > CACHE_MS) {
+        if (sekarang - loadedAt > CACHE_MS) {
             try {
-                halaman = bridge.registeredPageUrls();
+                registeredPages = bridge.registeredPageUrls();
             } catch (Exception e) {
                 // Gagal membaca daftar = jangan menolak siapa pun.
                 log.warn("[PageAccessInterceptor] gagal membaca app_page: {}", e.getMessage());
-                halaman = Collections.emptySet();
+                registeredPages = Collections.emptySet();
             }
-            dimuat = sekarang;
+            loadedAt = sekarang;
         }
-        return halaman;
+        return registeredPages;
     }
 
-    private static String usernameSekarang() {
+    private static String currentUsername() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken) {
             return null;
@@ -175,7 +175,7 @@ public class PageAccessInterceptor implements HandlerInterceptor {
     }
 
     /** Dipakai setelah admin mengubah halaman/hibah dan ingin langsung berlaku. */
-    public void kosongkanCache() {
-        dimuat = 0L;
+    public void clearCache() {
+        loadedAt = 0L;
     }
 }

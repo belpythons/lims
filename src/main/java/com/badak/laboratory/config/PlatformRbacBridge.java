@@ -136,7 +136,7 @@ public class PlatformRbacBridge {
      * selesai, jadi tabel sumbernya dijamin sudah terisi.
      */
     @EventListener(ApplicationReadyEvent.class)
-    public void jalankan() {
+    public void bootstrap() {
         try {
             seedParameters();
             seedCatalogs();
@@ -325,6 +325,7 @@ public class PlatformRbacBridge {
         advance("seq_app_role", "app_role", "role_id");
     }
 
+    /** Naikkan satu sequence ke atas ID tertinggi yang sudah ada di tabel-nya. */
     private void advance(String seq, String table, String idCol) {
         Long max = jdbc.queryForObject("SELECT COALESCE(MAX(" + idCol + "), 0) FROM " + table, Long.class);
         try {
@@ -404,7 +405,7 @@ public class PlatformRbacBridge {
                 continue;
             }
             for (String pattern : patternsOf(info)) {
-                String url = rapikan(pattern);
+                String url = stripTrailingSlash(pattern);
                 if (isModulePage(url)) {
                     urls.add(url);
                 }
@@ -437,13 +438,18 @@ public class PlatformRbacBridge {
      * URL yang sama, dan tanpa ini app_page akan berisi dua baris kembar
      * (/blims/library dan /blims/library/) yang membingungkan di layar admin.
      */
-    private static String rapikan(String pattern) {
+    private static String stripTrailingSlash(String pattern) {
         if (pattern != null && pattern.length() > 1 && pattern.endsWith("/")) {
             return pattern.substring(0, pattern.length() - 1);
         }
         return pattern;
     }
 
+    /**
+     * Layak didaftarkan sebagai halaman module: berawalan /blims, tanpa path
+     * variable/wildcard, bukan salah satu PAGE_NEVER, dan bukan endpoint
+     * data/berkas (PAGE_SKIP_PARTS).
+     */
     private static boolean isModulePage(String pattern) {
         if (pattern == null || !pattern.startsWith("/blims")) {
             return false;
@@ -520,7 +526,8 @@ public class PlatformRbacBridge {
      */
     private static final String[] CUSTOMER_KECUALI = {"/blims/laboratory/access"};
 
-    private static boolean roleBolehHalaman(String roleName, String pageUrl) {
+    /** Terapkan CUSTOMER_KECUALI/CUSTOMER_BOLEH di atas; role selain CUSTOMER selalu boleh. */
+    private static boolean isRoleAllowedPage(String roleName, String pageUrl) {
         if (!"CUSTOMER".equalsIgnoreCase(roleName)) {
             return true;
         }
@@ -537,21 +544,23 @@ public class PlatformRbacBridge {
         return false;
     }
 
+    /** Halaman BARU → hibahkan ke setiap role yang berhak (dipanggil dari registerModulePages). */
     private void grantAllRoles(long pageId, String pageUrl) {
         List<Map<String, Object>> roles = jdbc.queryForList("SELECT role_id, role_name FROM app_role");
         for (Map<String, Object> r : roles) {
             String name = String.valueOf(r.get("role_name"));
-            if (roleBolehHalaman(name, pageUrl)) {
+            if (isRoleAllowedPage(name, pageUrl)) {
                 insertGrant(((Number) r.get("role_id")).longValue(), pageId);
             }
         }
     }
 
+    /** Role BARU → hibahkan seluruh halaman module yang berhak (dipanggil dari syncRoles). */
     private void grantRoleAllModulePages(long roleId, String roleName) {
         List<Map<String, Object>> pages = jdbc.queryForList(
                 "SELECT page_id, page_url FROM app_page WHERE page_url LIKE '/blims%'");
         for (Map<String, Object> p : pages) {
-            if (roleBolehHalaman(roleName, String.valueOf(p.get("page_url")))) {
+            if (isRoleAllowedPage(roleName, String.valueOf(p.get("page_url")))) {
                 insertGrant(roleId, ((Number) p.get("page_id")).longValue());
             }
         }
