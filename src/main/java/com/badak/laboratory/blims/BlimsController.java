@@ -62,38 +62,38 @@ public class BlimsController {
      * Struktur navigasi topbar horizontal (mirror pola BlimsQmsController.MENU),
      * dipakai oleh layout.html :: shell(active). String[] tiap item = {slug, nama, url} —
      * url eksplisit (bukan diturunkan dari slug) karena beberapa rute Laboratory Data
-     * tidak mengikuti pola "/blims/{slug}" (mis. access-system/access-password).
+     * tidak mengikuti pola "/{slug}" (mis. access-system/access-password).
      * Reuse BlimsQmsController.Cat murni untuk bentuk data — tidak ada ketergantungan
      * ke data/isi QMS.
      */
     private static final List<BlimsQmsController.Cat> NAV_MENU = new ArrayList<BlimsQmsController.Cat>();
     static {
         BlimsQmsController.Cat overview = new BlimsQmsController.Cat("overview", "Overview");
-        overview.items.add(new String[]{"dashboard", "Dashboard", "/blims/laboratory"});
-        overview.items.add(new String[]{"trending", "Trending Data", "/blims/laboratory/trending"});
-        overview.items.add(new String[]{"my-dashboard", "Your Own Dashboard", "/blims/laboratory/my-dashboard"});
+        overview.items.add(new String[]{"dashboard", "Dashboard", "/laboratory"});
+        overview.items.add(new String[]{"trending", "Trending Data", "/laboratory/trending"});
+        overview.items.add(new String[]{"my-dashboard", "Your Own Dashboard", "/laboratory/my-dashboard"});
 
         BlimsQmsController.Cat workflow = new BlimsQmsController.Cat("workflow", "Sample Workflow");
-        workflow.items.add(new String[]{"register", "Register Sample", "/blims/laboratory/register"});
-        workflow.items.add(new String[]{"reception", "Reception and Allocation", "/blims/laboratory/reception"});
-        workflow.items.add(new String[]{"preparation", "Preparation", "/blims/laboratory/preparation"});
-        workflow.items.add(new String[]{"result-entry", "Result Entry", "/blims/laboratory/result-entry"});
-        workflow.items.add(new String[]{"validation", "Validation", "/blims/laboratory/validation"});
-        workflow.items.add(new String[]{"approval", "Approval", "/blims/laboratory/approval"});
-        workflow.items.add(new String[]{"reporting", "Reporting and Invoicing", "/blims/laboratory/reporting"});
+        workflow.items.add(new String[]{"register", "Register Sample", "/laboratory/register"});
+        workflow.items.add(new String[]{"reception", "Reception and Allocation", "/laboratory/reception"});
+        workflow.items.add(new String[]{"preparation", "Preparation", "/laboratory/preparation"});
+        workflow.items.add(new String[]{"result-entry", "Result Entry", "/laboratory/result-entry"});
+        workflow.items.add(new String[]{"validation", "Validation", "/laboratory/validation"});
+        workflow.items.add(new String[]{"approval", "Approval", "/laboratory/approval"});
+        workflow.items.add(new String[]{"reporting", "Reporting and Invoicing", "/laboratory/reporting"});
 
         BlimsQmsController.Cat laboratory = new BlimsQmsController.Cat("laboratory", "Laboratory");
-        laboratory.items.add(new String[]{"lab-management", "Fast Track", "/blims/laboratory/lab-management"});
-        laboratory.items.add(new String[]{"modules", "Procedure", "/blims/laboratory/modules"});
-        laboratory.items.add(new String[]{"shift-report", "Shift Report", "/blims/laboratory/shift-report"});
+        laboratory.items.add(new String[]{"lab-management", "Fast Track", "/laboratory/lab-management"});
+        laboratory.items.add(new String[]{"modules", "Procedure", "/laboratory/modules"});
+        laboratory.items.add(new String[]{"shift-report", "Shift Report", "/laboratory/shift-report"});
 
         BlimsQmsController.Cat administration = new BlimsQmsController.Cat("administration", "Administration");
-        administration.items.add(new String[]{"access-system", "Change System", "/blims/laboratory/access/change-system"});
-        administration.items.add(new String[]{"access-password", "Modify Password", "/blims/laboratory/access/password"});
-        administration.items.add(new String[]{"contact-person", "Contact Person", "/blims/laboratory/contact-person"});
-        administration.items.add(new String[]{"lab-layout", "Laboratory Layout", "/blims/laboratory/lab-layout"});
-        administration.items.add(new String[]{"access-ldap", "LDAP Directory", "/blims/laboratory/access/ldap"});
-        administration.items.add(new String[]{"access-parameter", "Master Parameter", "/blims/laboratory/access/parameter"});
+        administration.items.add(new String[]{"access-system", "Change System", "/laboratory/access/change-system"});
+        administration.items.add(new String[]{"access-password", "Modify Password", "/laboratory/access/password"});
+        administration.items.add(new String[]{"contact-person", "Contact Person", "/laboratory/contact-person"});
+        administration.items.add(new String[]{"lab-layout", "Laboratory Layout", "/laboratory/lab-layout"});
+        administration.items.add(new String[]{"access-ldap", "LDAP Directory", "/laboratory/access/ldap"});
+        administration.items.add(new String[]{"access-parameter", "Master Parameter", "/laboratory/access/parameter"});
         // "Data Karyawan (HR)" SENGAJA tidak ada di sini lagi (3 Agu 2026): datanya
         // bukan data laboratorium, jadi dipindah ke module Media Center yang memang
         // admin-only. Rutenya (/blims/media/hr) tetap hidup dan tetap ROLE_ADMIN.
@@ -229,7 +229,7 @@ public class BlimsController {
      * telepon (yang tidak ada di view HR) ikut terisi, dan orang yang hanya ada
      * di LDAP ikut ditambahkan. Penggabungan memakai NIK supaya tidak dobel.
      */
-    @GetMapping(value={"/blims/laboratory/api/employees"})
+    @GetMapping(value={"/laboratory/api/employees"})
     @ResponseBody
     public List<Map<String, String>> employees(@RequestParam(value="q") String q) {
         java.util.List<Map<String, String>> out = new java.util.ArrayList<>();
@@ -269,13 +269,13 @@ public class BlimsController {
         return out;
     }
 
-    @GetMapping(value={"/blims/laboratory/api/notifications"})
+    @GetMapping(value={"/laboratory/api/notifications"})
     @ResponseBody
     public List<String> apiNotifications() {
         return this.collectNotifications(30L);
     }
 
-    @GetMapping(value={"/blims/laboratory/notifications"})
+    @GetMapping(value={"/laboratory/notifications"})
     public String notificationsPage(Model model) {
         model.addAttribute("active", "notifications");
         /* hanya catatan REJECT / BACK TO ANALYST di sini; baris batas waktu
@@ -399,7 +399,7 @@ public class BlimsController {
         return v == null ? "" : v.trim();
     }
 
-    @GetMapping(value={"/blims/laboratory/api/substance-params"})
+    @GetMapping(value={"/laboratory/api/substance-params"})
     @ResponseBody
     public List<Map<String, String>> substanceParams(@RequestParam(value="code") String code) {
         java.util.ArrayList<Map<String, String>> out = new java.util.ArrayList<Map<String, String>>();
@@ -419,7 +419,7 @@ public class BlimsController {
         return out;
     }
 
-    @GetMapping(value={"/blims/laboratory/api/substance-detail"})
+    @GetMapping(value={"/laboratory/api/substance-detail"})
     @ResponseBody
     public Map<String, Object> substanceDetail(@RequestParam(value="code") String code) {
         java.util.LinkedHashMap<String, Object> res = new java.util.LinkedHashMap<String, Object>();
@@ -456,14 +456,14 @@ public class BlimsController {
         return res;
     }
 
-    @PostMapping(value={"/blims/laboratory/allocation/assign-analyst/{id}"})
+    @PostMapping(value={"/laboratory/allocation/assign-analyst/{id}"})
     public String assignAnalyst(@PathVariable Long id, @RequestParam(required=false) String analyst, RedirectAttributes ra) {
         this.svc.assignAnalyst(id, analyst);
         ra.addFlashAttribute("flash", analyst != null && !analyst.trim().isEmpty() ? "Analyst assigned: " + analyst.trim() : "Analyst cleared");
-        return "redirect:/blims/laboratory/reception?tab=allocation";
+        return "redirect:/laboratory/reception?tab=allocation";
     }
 
-    @GetMapping(value={"/blims/laboratory/api/sample-detail/{id}"})
+    @GetMapping(value={"/laboratory/api/sample-detail/{id}"})
     @ResponseBody
     public Map<String, Object> sampleDetail(@PathVariable Long id) {
         java.util.LinkedHashMap<String, Object> r = new java.util.LinkedHashMap<String, Object>();
@@ -512,7 +512,7 @@ public class BlimsController {
         return r;
     }
 
-    @GetMapping(value={"/blims/laboratory/api/sample-params/{id}"})
+    @GetMapping(value={"/laboratory/api/sample-params/{id}"})
     @ResponseBody
     public List<Map<String, Object>> sampleParams(@PathVariable Long id) {
         java.util.ArrayList<Map<String, Object>> out = new java.util.ArrayList<Map<String, Object>>();
@@ -556,7 +556,7 @@ public class BlimsController {
         return out;
     }
 
-    @PostMapping(value={"/blims/laboratory/sample/params/{id}"})
+    @PostMapping(value={"/laboratory/sample/params/{id}"})
     public String saveSampleParams(@PathVariable Long id, @RequestParam(required=false) List<String> parameters, @RequestParam(required=false) String back, RedirectAttributes ra) {
         this.svc.syncSampleTests(id, parameters != null ? parameters : Collections.emptyList());
         ra.addFlashAttribute("flash", "Sample parameters updated");
@@ -576,7 +576,7 @@ public class BlimsController {
         }
     }
 
-    @GetMapping(value={"/blims/laboratory"})
+    @GetMapping(value={"/laboratory"})
     public String dashboard(Model model, Principal principal) {
         model.addAttribute("active", "dashboard");
         model.addAttribute("displayName", principal != null ? principal.getName() : "Administrator Account");
@@ -623,7 +623,7 @@ public class BlimsController {
         return "blims/dashboard";
     }
 
-    @GetMapping(value={"/blims/laboratory/register"})
+    @GetMapping(value={"/laboratory/register"})
     public String register(@RequestParam(defaultValue="single") String tab, @RequestParam(required=false) String batch, Model model) {
         model.addAttribute("active", "register");
         model.addAttribute("tab", tab);
@@ -642,7 +642,7 @@ public class BlimsController {
         return "blims/register";
     }
 
-    @PostMapping(value={"/blims/laboratory/register"})
+    @PostMapping(value={"/laboratory/register"})
     public String doRegister(@RequestParam(required=false) String batchCode, @RequestParam String substanceCode, @RequestParam(required=false) String sampleType, @RequestParam String submitterCode, @RequestParam(required=false) String submitterPhone, @RequestParam(required=false) String submitterEmail, @RequestParam(required=false, defaultValue="100") Double sampleSize, @RequestParam(required=false, defaultValue="ml") String sizeUnit, @RequestParam(required=false) String containerType, @RequestParam(required=false) String storageLocation, @RequestParam(required=false, defaultValue="Lakeville") String site, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate dateOfSampling, @RequestParam(required=false) String timeSampled, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate dueDate, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate availableDate, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate targetCompletionDate, @RequestParam(required=false) String courier, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) String description, @RequestParam(required=false) String quoteReference, @RequestParam(required=false) String highPriority, @RequestParam(required=false) String autoReceive, @RequestParam(required=false) String selectiveTesting, @RequestParam(required=false) String autoPrepare, @RequestParam(required=false) MultipartFile attachment, @RequestParam(required=false) List<String> parameters, @RequestParam(required=false, defaultValue="1") Integer copies, @RequestParam(required=false) Integer amountOfSample, @RequestParam(required=false) String plant, @RequestParam(required=false) String unit, @RequestParam(required=false) String subUnit, @RequestParam(required=false) String targetCompletionTime, @RequestParam(required=false) String analysisType, Principal principal, RedirectAttributes ra) {
         String user = principal != null ? principal.getName() : "admin";
         // Validasi server-side: Target Completion minimal 5 jam setelah Sampling Date & Time.
@@ -652,7 +652,7 @@ public class BlimsController {
                 LocalDateTime targetDT = LocalDateTime.of(targetCompletionDate, java.time.LocalTime.parse(targetCompletionTime));
                 if (targetDT.isBefore(samplingDT.plusHours(5L))) {
                     ra.addFlashAttribute("flashError", "Target Completion Date minimal 5 jam setelah Sampling Date & Time.");
-                    return "redirect:/blims/laboratory/register";
+                    return "redirect:/laboratory/register";
                 }
             }
             catch (Exception ignore) {
@@ -671,11 +671,11 @@ public class BlimsController {
             java.util.Set<String> allowedExt = new java.util.HashSet<>(Arrays.asList("pdf", "jpg", "jpeg", "png", "doc", "docx", "xls", "xlsx", "csv", "txt"));
             if (!allowedExt.contains(ext)) {
                 ra.addFlashAttribute("flashError", "Tipe lampiran tidak diizinkan (" + ext + "). Gunakan PDF, gambar, atau dokumen Office.");
-                return "redirect:/blims/laboratory/register";
+                return "redirect:/laboratory/register";
             }
             if (attachment.getSize() > 0x1900000L) {
                 ra.addFlashAttribute("flashError", "Ukuran lampiran melebihi 25 MB.");
-                return "redirect:/blims/laboratory/register";
+                return "redirect:/laboratory/register";
             }
             try {
                 Path dir = Paths.get("uploads", "blims").toAbsolutePath();
@@ -726,10 +726,10 @@ public class BlimsController {
         }
         ra.addFlashAttribute("flash", "Register Non-Routine berhasil — RLS " + rls + " · Sample " + firstCode + (String)(copies != null && copies > 1 ? " (" + copies + " samples)" : ""));
         ra.addFlashAttribute("lastCode", firstCode);
-        return "redirect:/blims/laboratory/register?batch=" + rls;
+        return "redirect:/laboratory/register?batch=" + rls;
     }
 
-    @GetMapping(value={"/blims/laboratory/attachment/{id}"})
+    @GetMapping(value={"/laboratory/attachment/{id}"})
     public ResponseEntity<byte[]> attachment(@PathVariable Long id) throws IOException {
         BlimsSample s = this.svc.sample(id);
         if (s == null || s.getAttachmentPath() == null) {
@@ -760,7 +760,7 @@ public class BlimsController {
         }
     }
 
-    @GetMapping(value={"/blims/laboratory/reception"})
+    @GetMapping(value={"/laboratory/reception"})
     public String reception(@RequestParam(defaultValue="receive") String tab, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
         model.addAttribute("active", "reception");
         model.addAttribute("tab", tab);
@@ -771,14 +771,14 @@ public class BlimsController {
         return "blims/reception";
     }
 
-    @PostMapping(value={"/blims/laboratory/reception/receive/{id}"})
+    @PostMapping(value={"/laboratory/reception/receive/{id}"})
     public String receive(@PathVariable Long id, RedirectAttributes ra) {
         this.svc.receive(id, false);
         ra.addFlashAttribute("flash", "Sample received");
-        return "redirect:/blims/laboratory/reception";
+        return "redirect:/laboratory/reception";
     }
 
-    @PostMapping(value={"/blims/laboratory/sample/edit/{id}"})
+    @PostMapping(value={"/laboratory/sample/edit/{id}"})
     public String editSample(@PathVariable Long id, @RequestParam String sampleCode, @RequestParam(required=false) String description, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) String back, RedirectAttributes ra) {
         BlimsSample s = this.svc.sample(id);
         if (s != null && sampleCode != null && !sampleCode.trim().isEmpty()) {
@@ -800,7 +800,7 @@ public class BlimsController {
         return "redirect:" + BlimsController.safeBack(back);
     }
 
-    @PostMapping(value={"/blims/laboratory/sample/change-substance/{id}"})
+    @PostMapping(value={"/laboratory/sample/change-substance/{id}"})
     public String changeSubstance(@PathVariable Long id, @RequestParam String substanceCode, @RequestParam(required=false) String back, RedirectAttributes ra) {
         BlimsSample s = this.svc.sample(id);
         if (s != null && substanceCode != null && !substanceCode.trim().isEmpty()) {
@@ -812,10 +812,10 @@ public class BlimsController {
     }
 
     private static String safeBack(String back) {
-        return back != null && back.startsWith("/blims/laboratory/") ? back : "/blims/laboratory/reception";
+        return back != null && back.startsWith("/laboratory/") ? back : "/laboratory/reception";
     }
 
-    @GetMapping(value={"/blims/laboratory/preparation"})
+    @GetMapping(value={"/laboratory/preparation"})
     public String preparation(@RequestParam(defaultValue="preparation") String tab, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
         model.addAttribute("active", "preparation");
         model.addAttribute("tab", tab);
@@ -825,21 +825,21 @@ public class BlimsController {
         return "blims/preparation";
     }
 
-    @PostMapping(value={"/blims/laboratory/preparation/prepare/{id}"})
+    @PostMapping(value={"/laboratory/preparation/prepare/{id}"})
     public String prepare(@PathVariable Long id, RedirectAttributes ra) {
         this.svc.prepare(id);
         ra.addFlashAttribute("flash", "Sample prepared");
-        return "redirect:/blims/laboratory/preparation";
+        return "redirect:/laboratory/preparation";
     }
 
-    @PostMapping(value={"/blims/laboratory/preparation/unreceive/{id}"})
+    @PostMapping(value={"/laboratory/preparation/unreceive/{id}"})
     public String unreceive(@PathVariable Long id, RedirectAttributes ra) {
         this.svc.receive(id, true);
         ra.addFlashAttribute("flash", "Sample un-received");
-        return "redirect:/blims/laboratory/preparation";
+        return "redirect:/laboratory/preparation";
     }
 
-    @GetMapping(value={"/blims/laboratory/runsheets"})
+    @GetMapping(value={"/laboratory/runsheets"})
     public String runsheets(Model model) {
         model.addAttribute("active", "runsheets");
         model.addAttribute("runs", this.svc.runsheets());
@@ -850,22 +850,22 @@ public class BlimsController {
         return "blims/runsheets";
     }
 
-    @PostMapping(value={"/blims/laboratory/runsheets/create"})
+    @PostMapping(value={"/laboratory/runsheets/create"})
     public String createRun(@RequestParam(required=false) String analyst, @RequestParam(required=false) String instrument, @RequestParam(required=false) String testCode, @RequestParam(required=false, defaultValue="Manual") String runsheetType, Principal principal, RedirectAttributes ra) {
         BlimsRunsheet r = BlimsRunsheet.builder().runCode(this.svc.nextRunCode()).analyst(analyst == null || analyst.trim().isEmpty() ? (principal != null ? principal.getName() : "admin") : analyst).instrument(BlimsController.emptyToNull(instrument)).testCode(BlimsController.emptyToNull(testCode)).dateCreated(LocalDate.now()).runsheetType(runsheetType).status("Not Started").build();
         this.svc.save(r);
         ra.addFlashAttribute("flash", "Runsheet " + r.getRunCode() + " created");
-        return "redirect:/blims/laboratory/runsheets";
+        return "redirect:/laboratory/runsheets";
     }
 
-    @PostMapping(value={"/blims/laboratory/runsheets/delete/{id}"})
+    @PostMapping(value={"/laboratory/runsheets/delete/{id}"})
     public String deleteRun(@PathVariable Long id, RedirectAttributes ra) {
         this.svc.deleteRunsheet(id);
         ra.addFlashAttribute("flash", "Runsheet deleted");
-        return "redirect:/blims/laboratory/runsheets";
+        return "redirect:/laboratory/runsheets";
     }
 
-    @GetMapping(value={"/blims/laboratory/result-entry"})
+    @GetMapping(value={"/laboratory/result-entry"})
     public String resultEntry(@RequestParam(defaultValue="by-sample") String tab, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) Long selected, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
         model.addAttribute("active", "result-entry");
         model.addAttribute("tab", tab);
@@ -892,17 +892,17 @@ public class BlimsController {
         return "blims/result-entry";
     }
 
-    @PostMapping(value={"/blims/laboratory/result-entry/save/{testId}"})
+    @PostMapping(value={"/laboratory/result-entry/save/{testId}"})
     public String saveResult(@PathVariable Long testId, @RequestParam(required=false) String initialValue, @RequestParam(required=false) String resamplingValue, @RequestParam(required=false) String remark, @RequestParam(required=false) Long selected, @RequestParam(required=false) String tab, Principal principal, RedirectAttributes ra) {
         this.svc.enterResultDual(testId, initialValue, resamplingValue, remark, principal != null ? principal.getName() : "admin");
         ra.addFlashAttribute("flash", "Result saved");
         if ("by-test".equals(tab)) {
-            return "redirect:/blims/laboratory/result-entry?tab=by-test";
+            return "redirect:/laboratory/result-entry?tab=by-test";
         }
-        return "redirect:/blims/laboratory/result-entry" + (String)(selected != null ? "?selected=" + selected : "");
+        return "redirect:/laboratory/result-entry" + (String)(selected != null ? "?selected=" + selected : "");
     }
 
-    @PostMapping(value={"/blims/laboratory/result-entry/save-multi"})
+    @PostMapping(value={"/laboratory/result-entry/save-multi"})
     public String saveMulti(@RequestParam Map<String, String> params, Principal principal, RedirectAttributes ra) {
         String user = principal != null ? principal.getName() : "admin";
         int count = 0;
@@ -926,10 +926,10 @@ public class BlimsController {
             }
         }
         ra.addFlashAttribute("flash", count + " result(s) saved");
-        return "redirect:/blims/laboratory/result-entry?tab=multi";
+        return "redirect:/laboratory/result-entry?tab=multi";
     }
 
-    @PostMapping(value={"/blims/laboratory/result-entry/test-attachment/{testId}"})
+    @PostMapping(value={"/laboratory/result-entry/test-attachment/{testId}"})
     public String uploadTestAttachment(@PathVariable Long testId, @RequestParam(required=false) MultipartFile file, @RequestParam(required=false) Long selected, @RequestParam(required=false) String tab, RedirectAttributes ra) {
         BlimsSampleTest t = this.svc.sampleTest(testId);
         if (t != null && file != null && !file.isEmpty()) {
@@ -951,15 +951,15 @@ public class BlimsController {
             }
         }
         if ("by-test".equals(tab)) {
-            return "redirect:/blims/laboratory/result-entry?tab=by-test";
+            return "redirect:/laboratory/result-entry?tab=by-test";
         }
         if ("multi".equals(tab)) {
-            return "redirect:/blims/laboratory/result-entry?tab=multi";
+            return "redirect:/laboratory/result-entry?tab=multi";
         }
-        return "redirect:/blims/laboratory/result-entry" + (String)(selected != null ? "?selected=" + selected : "");
+        return "redirect:/laboratory/result-entry" + (String)(selected != null ? "?selected=" + selected : "");
     }
 
-    @GetMapping(value={"/blims/laboratory/test-attachment/{testId}"})
+    @GetMapping(value={"/laboratory/test-attachment/{testId}"})
     public ResponseEntity<byte[]> downloadTestAttachment(@PathVariable Long testId) throws IOException {
         BlimsSampleTest t = this.svc.sampleTest(testId);
         if (t == null || t.getAttachmentPath() == null) {
@@ -973,7 +973,7 @@ public class BlimsController {
         return ((ResponseEntity.BodyBuilder)ResponseEntity.ok().header("Content-Disposition", "attachment; filename=\"" + name + "\"")).contentType(MediaType.APPLICATION_OCTET_STREAM).body(Files.readAllBytes(p));
     }
 
-    @PostMapping(value={"/blims/laboratory/result-entry/add-test/{sampleId}"})
+    @PostMapping(value={"/laboratory/result-entry/add-test/{sampleId}"})
     public String addTest(@PathVariable Long sampleId, @RequestParam String testCode, RedirectAttributes ra) {
         BlimsSample s = this.svc.sample(sampleId);
         if (s != null) {
@@ -982,10 +982,10 @@ public class BlimsController {
             this.svc.save(BlimsSampleTest.builder().sample(s).testCode(testCode).description(desc).orderNo(next).build());
             ra.addFlashAttribute("flash", "Test " + testCode + " added");
         }
-        return "redirect:/blims/laboratory/result-entry?selected=" + sampleId;
+        return "redirect:/laboratory/result-entry?selected=" + sampleId;
     }
 
-    @GetMapping(value={"/blims/laboratory/validation"})
+    @GetMapping(value={"/laboratory/validation"})
     public String validation(@RequestParam(defaultValue="by-sample") String tab, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) Long selected, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
         model.addAttribute("active", "validation");
         model.addAttribute("tab", tab);
@@ -1005,7 +1005,7 @@ public class BlimsController {
         return "blims/validation";
     }
 
-    @PostMapping(value={"/blims/laboratory/validation/validate/{sampleId}"})
+    @PostMapping(value={"/laboratory/validation/validate/{sampleId}"})
     public String validateSample(@PathVariable Long sampleId, @RequestParam(required=false) String reject, @RequestParam(required=false) String reason, Principal principal, RedirectAttributes ra) {
         String user = principal != null ? principal.getName() : "admin";
         for (BlimsSampleTest t : this.svc.testsOf(sampleId)) {
@@ -1016,25 +1016,25 @@ public class BlimsController {
             this.svc.appendSampleNote(sampleId, "REJECTED (retest) by " + user + ": " + reason.trim());
         }
         ra.addFlashAttribute("flash", reject != null ? "Sample rejected for retest" : "Sample validated");
-        return "redirect:/blims/laboratory/validation";
+        return "redirect:/laboratory/validation";
     }
 
-    @PostMapping(value={"/blims/laboratory/validation/back-to-analyst/{sampleId}"})
+    @PostMapping(value={"/laboratory/validation/back-to-analyst/{sampleId}"})
     public String backToAnalyst(@PathVariable Long sampleId, @RequestParam(required=false) String reason, Principal principal, RedirectAttributes ra) {
         String user = principal != null ? principal.getName() : "admin";
         this.svc.backToAnalyst(sampleId, reason, user);
         ra.addFlashAttribute("flash", "Sample sent back to analyst for revision. (Notification queued to chemist/manager)");
-        return "redirect:/blims/laboratory/validation";
+        return "redirect:/laboratory/validation";
     }
 
-    @PostMapping(value={"/blims/laboratory/validation/validate-test/{testId}"})
+    @PostMapping(value={"/laboratory/validation/validate-test/{testId}"})
     public String validateTest(@PathVariable Long testId, @RequestParam(required=false) String reject, Principal principal, RedirectAttributes ra) {
         this.svc.validateTest(testId, reject != null, principal != null ? principal.getName() : "admin");
         ra.addFlashAttribute("flash", reject != null ? "Test rejected" : "Test validated");
-        return "redirect:/blims/laboratory/validation?tab=by-test";
+        return "redirect:/laboratory/validation?tab=by-test";
     }
 
-    @GetMapping(value={"/blims/laboratory/approval"})
+    @GetMapping(value={"/laboratory/approval"})
     public String approval(@RequestParam(defaultValue="sample") String tab, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) Long selected, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
         model.addAttribute("active", "approval");
         model.addAttribute("tab", tab);
@@ -1051,7 +1051,7 @@ public class BlimsController {
         return "blims/approval";
     }
 
-    @PostMapping(value={"/blims/laboratory/approval/approve/{sampleId}"})
+    @PostMapping(value={"/laboratory/approval/approve/{sampleId}"})
     public String approve(@PathVariable Long sampleId, @RequestParam(defaultValue="Accept") String action, @RequestParam(required=false) String reason, Principal principal, RedirectAttributes ra) {
         String user = principal != null ? principal.getName() : "admin";
         this.svc.approveSample(sampleId, action, user);
@@ -1064,10 +1064,10 @@ public class BlimsController {
             this.svc.appendSampleNote(sampleId, "APPROVED by " + user + " — report queued to customer/manager/chemist + logged on website");
             ra.addFlashAttribute("flash", "Sample approved. Report queued to customer, manager, chemist + logged on website. (email pending SMTP)");
         }
-        return "redirect:/blims/laboratory/approval";
+        return "redirect:/laboratory/approval";
     }
 
-    @GetMapping(value={"/blims/laboratory/report/{sampleId}"})
+    @GetMapping(value={"/laboratory/report/{sampleId}"})
     public String viewReport(@PathVariable Long sampleId, Model model) {
         model.addAttribute("active", "approval");
         BlimsSample s = this.svc.sample(sampleId);
@@ -1126,7 +1126,7 @@ public class BlimsController {
         return null;
     }
 
-    @GetMapping(value={"/blims/laboratory/reporting"})
+    @GetMapping(value={"/laboratory/reporting"})
     public String reporting(@RequestParam(defaultValue="reporting") String tab, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
         model.addAttribute("active", "reporting");
         model.addAttribute("tab", tab);
@@ -1137,7 +1137,7 @@ public class BlimsController {
         return "blims/reporting";
     }
 
-    @GetMapping(value={"/blims/laboratory/reporting/coa/{sampleId}"})
+    @GetMapping(value={"/laboratory/reporting/coa/{sampleId}"})
     public String coa(@PathVariable Long sampleId, Model model) {
         BlimsSample s = this.svc.sample(sampleId);
         model.addAttribute("sample", s);
@@ -1146,7 +1146,7 @@ public class BlimsController {
         return "blims/coa";
     }
 
-    @GetMapping(value={"/blims/laboratory/lab-management"})
+    @GetMapping(value={"/laboratory/lab-management"})
     public String labManagement(@RequestParam(defaultValue="samples") String tab, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String status, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) String batchCode, @RequestParam(required=false) Long selected, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
         model.addAttribute("active", "lab-management");
         model.addAttribute("tab", tab);
@@ -1164,20 +1164,20 @@ public class BlimsController {
         return "blims/lab-management";
     }
 
-    @PostMapping(value={"/blims/laboratory/lab-management/delete/{id}"})
+    @PostMapping(value={"/laboratory/lab-management/delete/{id}"})
     public String deleteSample(@PathVariable Long id, RedirectAttributes ra) {
         this.svc.deleteSample(id);
         ra.addFlashAttribute("flash", "Sample deleted");
-        return "redirect:/blims/laboratory/lab-management";
+        return "redirect:/laboratory/lab-management";
     }
 
-    @GetMapping(value={"/blims/laboratory/lab-management/export"})
+    @GetMapping(value={"/laboratory/lab-management/export"})
     public ResponseEntity<String> exportSamples() {
         String csv = this.svc.findSamples(null, null, null, null, null, null, null, null).stream().map(s -> String.join((CharSequence)",", BlimsController.n(s.getSampleCode()), BlimsController.n(s.getSubstanceCode()), BlimsController.n(s.getSubmitterCode()), BlimsController.n(s.getStatus()), s.getDueDate() != null ? s.getDueDate().toString() : "", BlimsController.n(s.getLotNumber()), BlimsController.n(s.getSource()), BlimsController.n(s.getBatchCode()), BlimsController.n(s.getSite()))).collect(Collectors.joining("\n", "SampleCode,Substance,Submitter,Status,DueDate,LotNumber,Source,Batch,Site\n", "\n"));
         return ((ResponseEntity.BodyBuilder)ResponseEntity.ok().header("Content-Disposition", "attachment; filename=blims-samples.csv")).contentType(MediaType.parseMediaType("text/csv")).body(csv);
     }
 
-    @GetMapping(value={"/blims/laboratory/trending"})
+    @GetMapping(value={"/laboratory/trending"})
     public String trending(Model model) {
         model.addAttribute("active", "trending");
         model.addAttribute("testCodes", this.trendTestCodes());
@@ -1214,7 +1214,7 @@ public class BlimsController {
         }
     }
 
-    @GetMapping(value={"/blims/laboratory/api/trend"})
+    @GetMapping(value={"/laboratory/api/trend"})
     @ResponseBody
     public java.util.Map<String, Object> apiTrend(@RequestParam(required=false) String tests,
                                                   @RequestParam(required=false) String samples,
@@ -1380,7 +1380,7 @@ public class BlimsController {
                 && java.util.Objects.equals(x.getParentId(), d.getId()));
     }
 
-    @GetMapping(value={"/blims/laboratory/my-dashboard"})
+    @GetMapping(value={"/laboratory/my-dashboard"})
     public String myDash(@RequestParam(required=false) Integer slot, Model model, Principal principal) {
         String u = this.xlUser(principal);
         this.xlCleanShares();
@@ -1427,23 +1427,23 @@ public class BlimsController {
     }
 
     /* link lama -> arahkan ke tab slot yang sesuai */
-    @GetMapping(value={"/blims/laboratory/my-dashboard/view/{id}"})
+    @GetMapping(value={"/laboratory/my-dashboard/view/{id}"})
     public String dashView(@PathVariable Long id, Principal principal, RedirectAttributes ra) {
         String u = this.xlUser(principal);
         BlimsMasterItem d = this.svc.master(id);
         if (d == null || !"DASHBOARD".equals(d.getModule()) || !this.xlCanView(d, u)) {
             ra.addFlashAttribute("flashError", "Anda belum punya akses ke dashboard tersebut.");
-            return "redirect:/blims/laboratory/my-dashboard";
+            return "redirect:/laboratory/my-dashboard";
         }
-        return "redirect:/blims/laboratory/my-dashboard?slot=" + this.xlSlotOf(u, id);
+        return "redirect:/laboratory/my-dashboard?slot=" + this.xlSlotOf(u, id);
     }
 
-    @PostMapping(value={"/blims/laboratory/my-dashboard/create"})
+    @PostMapping(value={"/laboratory/my-dashboard/create"})
     public String dashCreate(@RequestParam(required=false) String title, Principal principal, RedirectAttributes ra) {
         String u = this.xlUser(principal);
         if (this.xlQuota(u) >= XL_MAX_DASH) {
             ra.addFlashAttribute("flashError", "Kuota penuh: maksimal " + XL_MAX_DASH + " dashboard (termasuk hasil sharing).");
-            return "redirect:/blims/laboratory/my-dashboard";
+            return "redirect:/laboratory/my-dashboard";
         }
         BlimsMasterItem d = new BlimsMasterItem();
         d.setModule("DASHBOARD");
@@ -1452,16 +1452,16 @@ public class BlimsController {
         d.setStatus("Active");
         this.svc.save(d);
         ra.addFlashAttribute("flash", "Dashboard berhasil dibuat.");
-        return "redirect:/blims/laboratory/my-dashboard?slot=" + this.xlSlotOf(u, d.getId());
+        return "redirect:/laboratory/my-dashboard?slot=" + this.xlSlotOf(u, d.getId());
     }
 
-    @PostMapping(value={"/blims/laboratory/my-dashboard/delete/{id}"})
+    @PostMapping(value={"/laboratory/my-dashboard/delete/{id}"})
     public String dashDelete(@PathVariable Long id, Principal principal, RedirectAttributes ra) {
         String u = this.xlUser(principal);
         BlimsMasterItem d = this.svc.master(id);
         if (d == null || !u.equals(d.getC1())) {
             ra.addFlashAttribute("flashError", "Tidak diizinkan.");
-            return "redirect:/blims/laboratory/my-dashboard";
+            return "redirect:/laboratory/my-dashboard";
         }
         for (BlimsMasterItem x : this.svc.children("DASHWIDGET", id)) this.svc.deleteMaster(x.getId());
         for (BlimsMasterItem x : this.svc.masters("DASHSHARE")) {
@@ -1469,10 +1469,10 @@ public class BlimsController {
         }
         this.svc.deleteMaster(id);
         ra.addFlashAttribute("flash", "Dashboard dihapus. Slot kembali kosong.");
-        return "redirect:/blims/laboratory/my-dashboard";
+        return "redirect:/laboratory/my-dashboard";
     }
 
-    @PostMapping(value={"/blims/laboratory/my-dashboard/widget/add/{id}"})
+    @PostMapping(value={"/laboratory/my-dashboard/widget/add/{id}"})
     public String widgetAdd(@PathVariable Long id, @RequestParam(required=false) String type,
                             @RequestParam(required=false) String title, @RequestParam(required=false) String tests,
                             @RequestParam(required=false) String samples, @RequestParam(required=false) String from,
@@ -1486,7 +1486,7 @@ public class BlimsController {
         BlimsMasterItem d = this.svc.master(id);
         if (d == null || !u.equals(d.getC1())) {
             ra.addFlashAttribute("flashError", "Hanya pemilik dashboard yang dapat menambah visualisasi.");
-            return "redirect:/blims/laboratory/my-dashboard";
+            return "redirect:/laboratory/my-dashboard";
         }
         String t = type == null || type.trim().isEmpty() ? "line" : type.trim();
         String tc = BlimsController.emptyToNull(tests);
@@ -1508,10 +1508,10 @@ public class BlimsController {
         x.setOrderNo(this.svc.children("DASHWIDGET", id).size());
         this.svc.save(x);
         ra.addFlashAttribute("flash", "Visualisasi ditambahkan.");
-        return "redirect:/blims/laboratory/my-dashboard?slot=" + this.xlSlotOf(u, id);
+        return "redirect:/laboratory/my-dashboard?slot=" + this.xlSlotOf(u, id);
     }
 
-    @PostMapping(value={"/blims/laboratory/my-dashboard/widget/update/{wid}"})
+    @PostMapping(value={"/laboratory/my-dashboard/widget/update/{wid}"})
     public String widgetUpdate(@PathVariable Long wid, @RequestParam(required=false) String type,
                                @RequestParam(required=false) String title, @RequestParam(required=false) String tests,
                                @RequestParam(required=false) String samples, @RequestParam(required=false) String from,
@@ -1522,12 +1522,12 @@ public class BlimsController {
         String u = this.xlUser(principal);
         BlimsMasterItem x = this.svc.master(wid);
         if (x == null || x.getParentId() == null || !"DASHWIDGET".equals(x.getModule())) {
-            return "redirect:/blims/laboratory/my-dashboard";
+            return "redirect:/laboratory/my-dashboard";
         }
         BlimsMasterItem d = this.svc.master(x.getParentId());
         if (d == null || !u.equals(d.getC1())) {
             ra.addFlashAttribute("flashError", "Tidak diizinkan.");
-            return "redirect:/blims/laboratory/my-dashboard";
+            return "redirect:/laboratory/my-dashboard";
         }
         String tc = BlimsController.emptyToNull(tests);
         if (title != null && !title.trim().isEmpty()) {
@@ -1543,11 +1543,11 @@ public class BlimsController {
         x.setDescription(BlimsController.xlOptsJson(legend, labels, unit, agg, xmode));
         this.svc.save(x);
         ra.addFlashAttribute("flash", "Visualisasi diperbarui.");
-        return "redirect:/blims/laboratory/my-dashboard?slot=" + this.xlSlotOf(u, d.getId());
+        return "redirect:/laboratory/my-dashboard?slot=" + this.xlSlotOf(u, d.getId());
     }
 
     /* simpan posisi & ukuran grid (auto-save dari browser) */
-    @PostMapping(value={"/blims/laboratory/my-dashboard/layout/{id}"})
+    @PostMapping(value={"/laboratory/my-dashboard/layout/{id}"})
     @ResponseBody
     public String dashLayout(@PathVariable Long id, @RequestParam String layout, Principal principal) {
         String u = this.xlUser(principal);
@@ -1570,39 +1570,39 @@ public class BlimsController {
         return "ok";
     }
 
-    @PostMapping(value={"/blims/laboratory/my-dashboard/widget/delete/{wid}"})
+    @PostMapping(value={"/laboratory/my-dashboard/widget/delete/{wid}"})
     public String widgetDelete(@PathVariable Long wid, Principal principal, RedirectAttributes ra) {
         String u = this.xlUser(principal);
         BlimsMasterItem x = this.svc.master(wid);
-        if (x == null || x.getParentId() == null) return "redirect:/blims/laboratory/my-dashboard";
+        if (x == null || x.getParentId() == null) return "redirect:/laboratory/my-dashboard";
         BlimsMasterItem d = this.svc.master(x.getParentId());
         if (d == null || !u.equals(d.getC1())) {
             ra.addFlashAttribute("flashError", "Tidak diizinkan.");
-            return "redirect:/blims/laboratory/my-dashboard";
+            return "redirect:/laboratory/my-dashboard";
         }
         Long did = d.getId();
         this.svc.deleteMaster(wid);
         ra.addFlashAttribute("flash", "Widget dihapus.");
-        return "redirect:/blims/laboratory/my-dashboard?slot=" + this.xlSlotOf(u, did);
+        return "redirect:/laboratory/my-dashboard?slot=" + this.xlSlotOf(u, did);
     }
 
-    @PostMapping(value={"/blims/laboratory/my-dashboard/request/{id}"})
+    @PostMapping(value={"/laboratory/my-dashboard/request/{id}"})
     public String dashRequest(@PathVariable Long id, Principal principal, RedirectAttributes ra) {
         String u = this.xlUser(principal);
         BlimsMasterItem d = this.svc.master(id);
         if (d == null || !"DASHBOARD".equals(d.getModule()) || u.equals(d.getC1())) {
             ra.addFlashAttribute("flashError", "Request tidak valid.");
-            return "redirect:/blims/laboratory/my-dashboard";
+            return "redirect:/laboratory/my-dashboard";
         }
         boolean dup = this.svc.masters("DASHSHARE").stream().anyMatch(x -> u.equals(x.getC1())
                 && java.util.Objects.equals(x.getParentId(), id) && !"Rejected".equals(x.getStatus()));
         if (dup) {
             ra.addFlashAttribute("flashError", "Request untuk dashboard ini sudah pernah dikirim.");
-            return "redirect:/blims/laboratory/my-dashboard";
+            return "redirect:/laboratory/my-dashboard";
         }
         if (this.xlQuota(u) >= XL_MAX_DASH) {
             ra.addFlashAttribute("flashError", "Kuota Anda penuh: maksimal " + XL_MAX_DASH + " dashboard.");
-            return "redirect:/blims/laboratory/my-dashboard";
+            return "redirect:/laboratory/my-dashboard";
         }
         BlimsMasterItem x = new BlimsMasterItem();
         x.setModule("DASHSHARE");
@@ -1613,63 +1613,63 @@ public class BlimsController {
         x.setStatus("Pending");
         this.svc.save(x);
         ra.addFlashAttribute("flash", "Request access dikirim ke " + d.getC1() + ".");
-        return "redirect:/blims/laboratory/my-dashboard";
+        return "redirect:/laboratory/my-dashboard";
     }
 
-    @PostMapping(value={"/blims/laboratory/my-dashboard/approve/{sid}"})
+    @PostMapping(value={"/laboratory/my-dashboard/approve/{sid}"})
     public String dashApprove(@PathVariable Long sid, Principal principal, RedirectAttributes ra) {
         String u = this.xlUser(principal);
         BlimsMasterItem x = this.svc.master(sid);
         if (x == null || !"DASHSHARE".equals(x.getModule()) || !u.equals(x.getC2())) {
             ra.addFlashAttribute("flashError", "Tidak diizinkan.");
-            return "redirect:/blims/laboratory/my-dashboard";
+            return "redirect:/laboratory/my-dashboard";
         }
         if (this.xlQuota(x.getC1()) >= XL_MAX_DASH) {
             ra.addFlashAttribute("flashError", "Kuota " + x.getC1() + " sudah penuh (maks " + XL_MAX_DASH + " dashboard). Request belum dapat disetujui.");
-            return "redirect:/blims/laboratory/my-dashboard";
+            return "redirect:/laboratory/my-dashboard";
         }
         x.setStatus("Approved");
         this.svc.save(x);
         ra.addFlashAttribute("flash", "Akses disetujui untuk " + x.getC1() + ".");
-        return "redirect:/blims/laboratory/my-dashboard";
+        return "redirect:/laboratory/my-dashboard";
     }
 
-    @PostMapping(value={"/blims/laboratory/my-dashboard/reject/{sid}"})
+    @PostMapping(value={"/laboratory/my-dashboard/reject/{sid}"})
     public String dashReject(@PathVariable Long sid, Principal principal, RedirectAttributes ra) {
         String u = this.xlUser(principal);
         BlimsMasterItem x = this.svc.master(sid);
         if (x == null || !"DASHSHARE".equals(x.getModule()) || !u.equals(x.getC2())) {
             ra.addFlashAttribute("flashError", "Tidak diizinkan.");
-            return "redirect:/blims/laboratory/my-dashboard";
+            return "redirect:/laboratory/my-dashboard";
         }
         x.setStatus("Rejected");
         this.svc.save(x);
         ra.addFlashAttribute("flash", "Request ditolak.");
-        return "redirect:/blims/laboratory/my-dashboard";
+        return "redirect:/laboratory/my-dashboard";
     }
 
     // ==== XL_OWNDASH_END ====
 
-    @GetMapping(value={"/blims/laboratory/modules"})
+    @GetMapping(value={"/laboratory/modules"})
     public String modules(Model model) {
         model.addAttribute("active", "modules");
         return "blims/modules";
     }
 
-    @GetMapping(value={"/blims/laboratory/contact-person"})
+    @GetMapping(value={"/laboratory/contact-person"})
     public String contactPerson(Model model) {
         model.addAttribute("active", "contact-person");
         model.addAttribute("contacts", this.svc.masters("CONTACT"));
         return "blims/contact-person";
     }
 
-    @GetMapping(value={"/blims/laboratory/lab-layout"})
+    @GetMapping(value={"/laboratory/lab-layout"})
     public String labLayout(Model model) {
         model.addAttribute("active", "lab-layout");
         return "blims/lab-layout";
     }
 
-    @GetMapping(value={"/blims/laboratory/maintenance/{section}"})
+    @GetMapping(value={"/laboratory/maintenance/{section}"})
     public String maintenance(@PathVariable String section, @RequestParam(required=false) String tab, @RequestParam(required=false) Long selected, Model model) {
         model.addAttribute("active", "maintenance-" + section);
         model.addAttribute("section", section);
@@ -1739,13 +1739,13 @@ public class BlimsController {
                 break;
             }
             default: {
-                return "redirect:/blims/laboratory/maintenance/general";
+                return "redirect:/laboratory/maintenance/general";
             }
         }
         return "blims/maintenance-" + section;
     }
 
-    @PostMapping(value={"/blims/laboratory/master/save"})
+    @PostMapping(value={"/laboratory/master/save"})
     public String saveMaster(@RequestParam String module, @RequestParam(required=false) Long id, @RequestParam(required=false) String code, @RequestParam(required=false) String name, @RequestParam(required=false) String description, @RequestParam(required=false) String c1, @RequestParam(required=false) String c2, @RequestParam(required=false) String c3, @RequestParam(required=false) String c4, @RequestParam(required=false) String c5, @RequestParam(required=false) String c6, @RequestParam(required=false) Double num1, @RequestParam(required=false) Double num2, @RequestParam(required=false) Long parentId, @RequestParam(required=false) Integer orderNo, @RequestParam(required=false) String status, @RequestParam String back, RedirectAttributes ra) {
         BlimsMasterItem m;
         BlimsMasterItem blimsMasterItem = m = id != null ? this.svc.master(id) : new BlimsMasterItem();
@@ -1800,14 +1800,14 @@ public class BlimsController {
         return "redirect:" + back;
     }
 
-    @PostMapping(value={"/blims/laboratory/master/delete/{id}"})
+    @PostMapping(value={"/laboratory/master/delete/{id}"})
     public String deleteMaster(@PathVariable Long id, @RequestParam String back, RedirectAttributes ra) {
         this.svc.deleteMaster(id);
         ra.addFlashAttribute("flash", "Deleted successfully");
         return "redirect:" + back;
     }
 
-    @GetMapping(value={"/blims/laboratory/configuration"})
+    @GetMapping(value={"/laboratory/configuration"})
     public String configuration(@RequestParam(defaultValue="counters") String tab, Model model) {
         model.addAttribute("active", "configuration");
         model.addAttribute("tab", tab);
@@ -1816,7 +1816,7 @@ public class BlimsController {
         return "blims/configuration";
     }
 
-    @GetMapping(value={"/blims/laboratory/access/password"})
+    @GetMapping(value={"/laboratory/access/password"})
     public String password(Model model) {
         model.addAttribute("active", "access-password");
         return "blims/access-password";
@@ -1826,18 +1826,18 @@ public class BlimsController {
        Account" dari module lain sebelumnya selalu membawa masuk ke Laboratory
        Data karena memakai shell Lab Data). Semua data personal diambil
        langsung dari baris User yang login -- tidak ada yang dikarang. */
-    @GetMapping(value={"/blims/account"})
+    @GetMapping(value={"/account"})
     public String account(Model model, Principal principal) {
         Optional<User> u = principal == null ? Optional.empty() : this.userRepository.findByUsername(principal.getName());
         model.addAttribute("u", u.orElse(null));
         return "blims/account";
     }
 
-    @PostMapping(value={"/blims/account/password"})
+    @PostMapping(value={"/account/password"})
     public String accountChangePassword(@RequestParam String currentPassword, @RequestParam String newPassword,
                                         @RequestParam String confirmPassword, Principal principal, RedirectAttributes ra) {
         if (principal == null) {
-            return "redirect:/blims/account";
+            return "redirect:/account";
         }
         Optional<User> u = this.userRepository.findByUsername(principal.getName());
         if (!u.isPresent() || !this.passwordEncoder.matches(currentPassword, u.get().getPassword())) {
@@ -1849,13 +1849,13 @@ public class BlimsController {
             this.userRepository.save(u.get());
             ra.addFlashAttribute("msg", "Kata sandi berhasil diubah.");
         }
-        return "redirect:/blims/account";
+        return "redirect:/account";
     }
 
-    @PostMapping(value={"/blims/laboratory/access/password"})
+    @PostMapping(value={"/laboratory/access/password"})
     public String changePassword(@RequestParam String currentPassword, @RequestParam String newPassword, @RequestParam String confirmPassword, Principal principal, RedirectAttributes ra) {
         if (principal == null) {
-            return "redirect:/blims/laboratory/access/password";
+            return "redirect:/laboratory/access/password";
         }
         Optional<User> u = this.userRepository.findByUsername(principal.getName());
         if (!u.isPresent() || !this.passwordEncoder.matches(currentPassword, u.get().getPassword())) {
@@ -1867,10 +1867,10 @@ public class BlimsController {
             this.userRepository.save(u.get());
             ra.addFlashAttribute("flash", "Password modified successfully");
         }
-        return "redirect:/blims/laboratory/access/password";
+        return "redirect:/laboratory/access/password";
     }
 
-    @GetMapping(value={"/blims/laboratory/access/change-system"})
+    @GetMapping(value={"/laboratory/access/change-system"})
     public String changeSystem(Model model) {
         model.addAttribute("active", "access-system");
         model.addAttribute("sites", this.svc.masters("SITE"));

@@ -16,9 +16,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/p/biodata}">Biodata Personil</a>
+        <a th:href="@{/qms/p/biodata}">Biodata Personil</a>
         <span class="material-icons">chevron_right</span><span th:text="${d.name}">Personil</span>
     </div>
 
@@ -82,7 +82,7 @@
     <div class="qms-card" style="margin-top:12px">
         <div class="qms-listhead">
             <div><h3>Kompetensi</h3><p class="sub" th:text="${#lists.size(comps)} + ' kompetensi dinilai'">-</p></div>
-            <div class="qms-listact"><a class="qms-btn" th:href="@{/blims/qms/p/competency-matrix}">
+            <div class="qms-listact"><a class="qms-btn" th:href="@{/qms/p/competency-matrix}">
                 <span class="material-icons">grid_view</span> Matriks</a></div>
         </div>
         <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(comps)}">
@@ -110,7 +110,7 @@
     <div class="qms-card" style="margin-top:12px">
         <div class="qms-listhead">
             <div><h3>Otorisasi</h3><p class="sub" th:text="${#lists.size(auths)} + ' penunjukan'">-</p></div>
-            <div class="qms-listact"><a class="qms-btn" th:href="@{/blims/qms/p/authorization}">
+            <div class="qms-listact"><a class="qms-btn" th:href="@{/qms/p/authorization}">
                 <span class="material-icons">badge</span> Otorisasi</a></div>
         </div>
         <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(auths)}">
@@ -118,7 +118,7 @@
                 <thead><tr><th>No.</th><th>Jenis</th><th>Ruang Lingkup</th><th>Efektif</th><th>Review</th><th>Status</th></tr></thead>
                 <tbody>
                 <tr th:each="a : ${auths}">
-                    <td><a class="qms-link" th:href="@{'/blims/qms/auth/' + ${a.id}}" th:text="${#strings.isEmpty(a.code)} ? '-' : ${a.code}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/qms/auth/' + ${a.id}}" th:text="${#strings.isEmpty(a.code)} ? '-' : ${a.code}">-</a></td>
                     <td th:text="${#strings.isEmpty(a.jenis)} ? '-' : ${a.jenis}">-</td>
                     <td th:text="${#strings.isEmpty(a.scope)} ? '-' : ${a.scope}">-</td>
                     <td th:text="${#strings.isEmpty(a.eff)} ? '-' : ${a.eff}">-</td>
@@ -140,7 +140,7 @@
     <div class="qms-card" style="margin-top:12px">
         <div class="qms-listhead">
             <div><h3>Training</h3><p class="sub" th:text="${#lists.size(trainings)} + ' rekaman training'">-</p></div>
-            <div class="qms-listact"><a class="qms-btn" th:href="@{/blims/qms/p/training-record}">
+            <div class="qms-listact"><a class="qms-btn" th:href="@{/qms/p/training-record}">
                 <span class="material-icons">school</span> Training Record</a></div>
         </div>
         <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(trainings)}">
@@ -171,7 +171,7 @@
             <b>Profil Pelengkap Personil</b>
             <button type="button" class="qms-x" onclick="hide('exBg')" aria-label="Tutup"><span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{'/blims/qms/biodata/' + ${d.id} + '/ext'}" method="post" class="qms-form">
+        <form th:action="@{'/qms/biodata/' + ${d.id} + '/ext'}" method="post" class="qms-form">
             <div class="g2">
                 <label>Pendidikan <input name="edu" class="xl-field" th:value="${ext != null} ? ${ext.c1} : ''" placeholder="mis. S1"></label>
                 <label>Jurusan <input name="major" class="xl-field" th:value="${ext != null} ? ${ext.c2} : ''"></label>

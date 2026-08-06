@@ -14,9 +14,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/c/uji}">Uji Banding &amp; Uji Profisiensi</a>
+        <a th:href="@{/qms/c/uji}">Uji Banding &amp; Uji Profisiensi</a>
         <span class="material-icons">chevron_right</span><span th:text="${jenis}">Jenis</span>
     </div>
 
@@ -46,7 +46,7 @@
             </div>
         </div>
 
-        <form class="qms-filter" method="get" th:action="@{'/blims/qms/p/' + ${slug}}">
+        <form class="qms-filter" method="get" th:action="@{'/qms/p/' + ${slug}}">
             <select name="year" class="xl-field">
                 <option value="">Semua Tahun</option>
                 <option th:each="y : ${years}" th:value="${y}" th:text="${y}" th:selected="${y == fYear}">-</option>
@@ -56,7 +56,7 @@
                 <option th:each="s : ${ptStatus}" th:value="${s}" th:text="${s}" th:selected="${s == fStatus}">-</option>
             </select>
             <button type="submit" class="qms-btn">Terapkan</button>
-            <a class="qms-btn" th:href="@{'/blims/qms/p/' + ${slug}}">Reset</a>
+            <a class="qms-btn" th:href="@{'/qms/p/' + ${slug}}">Reset</a>
         </form>
 
         <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
@@ -67,8 +67,8 @@
                 </thead>
                 <tbody>
                 <tr th:each="r : ${rows}">
-                    <td><a class="qms-link" th:href="@{'/blims/qms/pt/' + ${r.id}}" th:text="${r.code}">-</a></td>
-                    <td><a class="qms-link" th:href="@{'/blims/qms/pt/' + ${r.id}}" th:text="${r.title}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/qms/pt/' + ${r.id}}" th:text="${r.code}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/qms/pt/' + ${r.id}}" th:text="${r.title}">-</a></td>
                     <td th:text="${r.year}">-</td>
                     <td th:text="${r.provider}">-</td>
                     <td th:text="${r.matrix}">-</td>
@@ -78,11 +78,11 @@
                         <span style="color:#b3261e;font-weight:700" th:if="${r.unsat > 0}" th:text="'· ' + ${r.unsat} + ' unsat'">-</span>
                     </td>
                     <td>
-                        <a class="qms-act" th:if="${r.certId != null}" th:href="@{'/blims/qms/docs/file/' + ${r.certId}}" target="_blank">Lihat</a>
+                        <a class="qms-act" th:if="${r.certId != null}" th:href="@{'/qms/docs/file/' + ${r.certId}}" target="_blank">Lihat</a>
                         <span th:if="${r.certId == null}" style="color:#9aa8a4">-</span>
                     </td>
                     <td><span class="qms-badge" th:classappend="${r.status == 'Evaluated'} ? 'ok' : 'plan'" th:text="${r.status}">-</span></td>
-                    <td><a class="qms-act" th:href="@{'/blims/qms/pt/' + ${r.id}}">Detail</a></td>
+                    <td><a class="qms-act" th:href="@{'/qms/pt/' + ${r.id}}">Detail</a></td>
                 </tr>
                 </tbody>
             </table>
@@ -105,7 +105,7 @@
             <button type="button" class="qms-x" onclick="ptClose()" aria-label="Tutup">
                 <span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{/blims/qms/pt/create}" method="post" class="qms-form">
+        <form th:action="@{/qms/pt/create}" method="post" class="qms-form">
             <input type="hidden" name="jenis" th:value="${jenis}">
             <div class="qms-note">
                 <span class="material-icons">info</span>

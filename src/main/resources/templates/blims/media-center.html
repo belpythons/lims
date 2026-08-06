@@ -26,7 +26,7 @@
                     dan atasan langsung hasil resolusi <code>POS_REPORT_TO</code>. Halaman ini
                     <b>murni baca</b>: tidak ada satu pun operasi tulis ke Oracle.</p>
             </div>
-            <a class="mc-btn primary" th:href="@{/blims/media/hr}">
+            <a class="mc-btn primary" th:href="@{/media/hr}">
                 <span class="material-icons">open_in_new</span> Buka Data Karyawan</a>
         </div>
     </div>
@@ -44,7 +44,7 @@
 
         <div id="mcNewsForm" class="mc-card" style="background:#f7f9fb;margin:0 0 16px" hidden>
             <h2 id="mcNewsFormTitle" style="font-size:13px">News Baru</h2>
-            <form th:action="@{/blims/media/news}" method="post" enctype="multipart/form-data">
+            <form th:action="@{/media/news}" method="post" enctype="multipart/form-data">
                 <input type="hidden" name="id" id="mcNewsId">
                 <div class="mc-form">
                     <label class="full">Judul *
@@ -85,10 +85,10 @@
                       th:text="${n.active} ? 'Tampil' : 'Disembunyikan'">Tampil</span>
                 <div class="mc-rowact">
                     <button type="button" class="mc-mini" th:onclick="'mcEditNews(' + ${n.id} + ')'">Edit</button>
-                    <form th:action="@{'/blims/media/news/' + ${n.id} + '/toggle'}" method="post" style="display:inline">
+                    <form th:action="@{'/media/news/' + ${n.id} + '/toggle'}" method="post" style="display:inline">
                         <button class="mc-mini" type="submit" th:text="${n.active} ? 'Sembunyikan' : 'Tampilkan'">Sembunyikan</button>
                     </form>
-                    <form th:action="@{'/blims/media/news/' + ${n.id} + '/delete'}" method="post" style="display:inline"
+                    <form th:action="@{'/media/news/' + ${n.id} + '/delete'}" method="post" style="display:inline"
                           onsubmit="return confirm('Hapus news ini?')">
                         <button class="mc-mini danger" type="submit">Hapus</button>
                     </form>
@@ -111,7 +111,7 @@
 
         <div id="mcReportForm" class="mc-card" style="background:#f7f9fb;margin:0 0 16px" hidden>
             <h2 style="font-size:13px">Tahun Annual Report</h2>
-            <form th:action="@{/blims/media/report}" method="post">
+            <form th:action="@{/media/report}" method="post">
                 <div class="mc-form">
                     <label>Tahun * <input type="text" name="year" placeholder="mis. 2027" maxlength="4" required></label>
                     <label class="full">Deskripsi <textarea name="description" placeholder="Deskripsi singkat laporan tahun ini"></textarea></label>
@@ -133,16 +133,16 @@
                 <span class="mc-badge" th:classappend="${r.status == 'Published'} ? 'ok' : 'warn'"
                       th:text="${r.status == 'Published'} ? 'Tampil' : 'Draft'">Draft</span>
                 <div class="mc-rowact">
-                    <form class="mc-uploadmini" th:action="@{'/blims/media/report/' + ${r.id} + '/file'}"
+                    <form class="mc-uploadmini" th:action="@{'/media/report/' + ${r.id} + '/file'}"
                           method="post" enctype="multipart/form-data">
                         <input type="file" name="file" accept=".pdf" required>
                         <button class="mc-mini" type="submit" th:text="${#strings.isEmpty(r.c1)} ? 'Unggah PDF' : 'Ganti PDF'">Unggah PDF</button>
                     </form>
-                    <a class="mc-mini" th:if="${!#strings.isEmpty(r.c1)}" th:href="@{'/blims/media-file/reports/' + ${r.c1}}" target="_blank">Lihat</a>
-                    <form th:action="@{'/blims/media/report/' + ${r.id} + '/hide'}" method="post" style="display:inline">
+                    <a class="mc-mini" th:if="${!#strings.isEmpty(r.c1)}" th:href="@{'/media-file/reports/' + ${r.c1}}" target="_blank">Lihat</a>
+                    <form th:action="@{'/media/report/' + ${r.id} + '/hide'}" method="post" style="display:inline">
                         <button class="mc-mini" type="submit" th:text="${r.status == 'Published'} ? 'Sembunyikan' : 'Tampilkan'">Sembunyikan</button>
                     </form>
-                    <form th:action="@{'/blims/media/report/' + ${r.id} + '/delete'}" method="post" style="display:inline"
+                    <form th:action="@{'/media/report/' + ${r.id} + '/delete'}" method="post" style="display:inline"
                           onsubmit="return confirm('Hapus Annual Report ini beserta berkasnya?')">
                         <button class="mc-mini danger" type="submit">Hapus</button>
                     </form>
@@ -171,12 +171,12 @@
                 <span class="mc-badge" th:classappend="${s.custom} ? 'ok' : 'mute'"
                       th:text="${s.custom} ? 'Kustom' : 'Default'">Default</span>
                 <div class="mc-rowact">
-                    <form class="mc-uploadmini" th:action="@{'/blims/media/slot/' + ${s.key}}"
+                    <form class="mc-uploadmini" th:action="@{'/media/slot/' + ${s.key}}"
                           method="post" enctype="multipart/form-data">
                         <input type="file" name="file" accept=".jpg,.jpeg,.png,.webp" required>
                         <button class="mc-mini" type="submit">Ganti Foto</button>
                     </form>
-                    <form th:if="${s.custom}" th:action="@{'/blims/media/slot/' + ${s.key} + '/reset'}" method="post"
+                    <form th:if="${s.custom}" th:action="@{'/media/slot/' + ${s.key} + '/reset'}" method="post"
                           onsubmit="return confirm('Kembalikan foto ini ke default bawaan aplikasi?')">
                         <button class="mc-mini danger" type="submit">Kembalikan Default</button>
                     </form>

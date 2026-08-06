@@ -189,7 +189,7 @@ public class BlimsQmsExtAuditController {
     }
 
     /* ---------------- daftar ---------------- */
-    @GetMapping({"/blims/qms/p/external-audit"})
+    @GetMapping({"/qms/p/external-audit"})
     public String list(@RequestParam(required = false) String year,
                        @RequestParam(required = false) String status,
                        @RequestParam(required = false) String body,
@@ -261,11 +261,11 @@ public class BlimsQmsExtAuditController {
     }
 
     /* ---------------- detail ---------------- */
-    @GetMapping({"/blims/qms/extaudit/{id}"})
+    @GetMapping({"/qms/extaudit/{id}"})
     public String detail(@PathVariable Long id, Model model, Authentication auth) {
         shell(model, auth);
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_EXTAUDIT".equals(d.getModule())) return "redirect:/blims/qms/p/external-audit";
+        if (d == null || !"QMS_EXTAUDIT".equals(d.getModule())) return "redirect:/qms/p/external-audit";
 
         List<Map<String, Object>> fr = new ArrayList<>();
         int major = 0, minor = 0, obs = 0, ofi = 0, open = 0, closed = 0;
@@ -383,7 +383,7 @@ public class BlimsQmsExtAuditController {
     }
 
     /* ---------------- buat ---------------- */
-    @PostMapping({"/blims/qms/extaudit/create"})
+    @PostMapping({"/qms/extaudit/create"})
     public String create(@RequestParam String title,
                          @RequestParam(required = false) String code,
                          @RequestParam(required = false) String year,
@@ -395,8 +395,8 @@ public class BlimsQmsExtAuditController {
                          @RequestParam(required = false) String status,
                          @RequestParam(required = false) String notes,
                          Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin membuat audit."); return "redirect:/blims/qms/p/external-audit"; }
-        if (nz(title).isEmpty()) { ra.addFlashAttribute("err", "Judul/lingkup audit wajib diisi."); return "redirect:/blims/qms/p/external-audit"; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin membuat audit."); return "redirect:/qms/p/external-audit"; }
+        if (nz(title).isEmpty()) { ra.addFlashAttribute("err", "Judul/lingkup audit wajib diisi."); return "redirect:/qms/p/external-audit"; }
         int y;
         try { y = Integer.parseInt(nz(year)); } catch (Exception e) { y = LocalDate.now().getYear(); }
         int seq = 1;
@@ -411,31 +411,31 @@ public class BlimsQmsExtAuditController {
                 .orderNo(y * 100 + seq).build());
         log(d.getId(), "Create", p, "Audit eksternal dibuat: " + autoCode);
         ra.addFlashAttribute("msg", "Audit " + autoCode + " dibuat.");
-        return "redirect:/blims/qms/extaudit/" + d.getId();
+        return "redirect:/qms/extaudit/" + d.getId();
     }
 
     /* ---------------- ubah status ---------------- */
-    @PostMapping({"/blims/qms/extaudit/{id}/status"})
+    @PostMapping({"/qms/extaudit/{id}/status"})
     public String status(@PathVariable Long id, @RequestParam String status,
                          Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/extaudit/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/extaudit/" + id; }
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null) return "redirect:/blims/qms/p/external-audit";
+        if (d == null) return "redirect:/qms/p/external-audit";
         if ("Closed".equalsIgnoreCase(status) && openFindings(id) > 0) {
             ra.addFlashAttribute("err", "Audit belum dapat ditutup — masih ada " + openFindings(id)
                     + " temuan berstatus terbuka.");
-            return "redirect:/blims/qms/extaudit/" + id;
+            return "redirect:/qms/extaudit/" + id;
         }
         String old = nz(d.getStatus());
         d.setStatus(status);
         this.svc.save(d);
         log(id, "Status", p, "Status: " + old + " -> " + status);
         ra.addFlashAttribute("msg", "Status audit diubah menjadi " + status + ".");
-        return "redirect:/blims/qms/extaudit/" + id;
+        return "redirect:/qms/extaudit/" + id;
     }
 
     /* ---------------- tambah/ubah temuan ---------------- */
-    @PostMapping({"/blims/qms/extaudit/{id}/finding"})
+    @PostMapping({"/qms/extaudit/{id}/finding"})
     public String saveFinding(@PathVariable Long id,
                               @RequestParam(required = false) Long findingId,
                               @RequestParam String desc,
@@ -448,11 +448,11 @@ public class BlimsQmsExtAuditController {
                               @RequestParam(required = false) String capa,
                               @RequestParam(required = false) String evidence,
                               Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/extaudit/" + id; }
-        if (nz(desc).isEmpty()) { ra.addFlashAttribute("err", "Uraian temuan wajib diisi."); return "redirect:/blims/qms/extaudit/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/extaudit/" + id; }
+        if (nz(desc).isEmpty()) { ra.addFlashAttribute("err", "Uraian temuan wajib diisi."); return "redirect:/qms/extaudit/" + id; }
         BlimsMasterItem it;
         boolean isNew = findingId == null;
-        if (!isNew) { it = this.svc.master(findingId); if (it == null) return "redirect:/blims/qms/extaudit/" + id; }
+        if (!isNew) { it = this.svc.master(findingId); if (it == null) return "redirect:/qms/extaudit/" + id; }
         else {
             int n = this.svc.children("QMS_EXTFINDING", id).size();
             String autoCode = nz(code).isEmpty() ? ("F-" + String.format("%02d", n + 1)) : code.trim();
@@ -468,32 +468,32 @@ public class BlimsQmsExtAuditController {
         this.svc.save(it);
         log(id, isNew ? "Finding+" : "Finding~", p, (isNew ? "Temuan ditambah: " : "Temuan diperbarui: ") + nz(it.getCode()));
         ra.addFlashAttribute("msg", isNew ? "Temuan ditambahkan." : "Temuan diperbarui.");
-        return "redirect:/blims/qms/extaudit/" + id;
+        return "redirect:/qms/extaudit/" + id;
     }
 
-    @PostMapping({"/blims/qms/extaudit/{id}/finding/{findingId}/delete"})
+    @PostMapping({"/qms/extaudit/{id}/finding/{findingId}/delete"})
     public String deleteFinding(@PathVariable Long id, @PathVariable Long findingId,
                                 Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/extaudit/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/extaudit/" + id; }
         this.svc.deleteMaster(findingId);
         log(id, "Finding-", p, "Temuan dihapus (id " + findingId + ")");
         ra.addFlashAttribute("msg", "Temuan dihapus.");
-        return "redirect:/blims/qms/extaudit/" + id;
+        return "redirect:/qms/extaudit/" + id;
     }
 
     /* ---------------- unggah laporan (versi) ---------------- */
-    @PostMapping({"/blims/qms/extaudit/{id}/file"})
+    @PostMapping({"/qms/extaudit/{id}/file"})
     public String uploadFile(@PathVariable Long id,
                              @RequestParam(required = false) String notes,
                              @RequestParam("file") MultipartFile file,
                              Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/extaudit/" + id; }
-        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return "redirect:/blims/qms/extaudit/" + id; }
-        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return "redirect:/blims/qms/extaudit/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/extaudit/" + id; }
+        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return "redirect:/qms/extaudit/" + id; }
+        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return "redirect:/qms/extaudit/" + id; }
         String fn = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase(Locale.ROOT);
         if (!(fn.endsWith(".pdf") || fn.endsWith(".docx") || fn.endsWith(".xlsx"))) {
             ra.addFlashAttribute("err", "Tipe berkas tidak didukung. Gunakan PDF, DOCX, atau XLSX.");
-            return "redirect:/blims/qms/extaudit/" + id;
+            return "redirect:/qms/extaudit/" + id;
         }
         String stored;
         try {
@@ -505,7 +505,7 @@ public class BlimsQmsExtAuditController {
             file.transferTo(new File(DIR + stored));
         } catch (IOException e) {
             ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage());
-            return "redirect:/blims/qms/extaudit/" + id;
+            return "redirect:/qms/extaudit/" + id;
         }
         for (BlimsMasterItem v : this.svc.children("QMS_EXTAUDITVER", id)) {
             if ("Y".equalsIgnoreCase(nz(v.getC6()))) { v.setC6("N"); v.setStatus("Superseded"); this.svc.save(v); }
@@ -519,27 +519,27 @@ public class BlimsQmsExtAuditController {
                 .c6("Y").description(nz(notes)).status("Active").build());
         log(id, "Report", p, "Laporan audit diunggah");
         ra.addFlashAttribute("msg", "Laporan audit diunggah. Versi sebelumnya tetap tersimpan.");
-        return "redirect:/blims/qms/extaudit/" + id;
+        return "redirect:/qms/extaudit/" + id;
     }
 
     /* ---------------- unggah berkas checklist ke slot ---------------- */
-    @PostMapping({"/blims/qms/extaudit/{id}/checklist-file"})
+    @PostMapping({"/qms/extaudit/{id}/checklist-file"})
     public String uploadChecklistFile(@PathVariable Long id, @RequestParam String slot,
                                       @RequestParam("file") MultipartFile file,
                                       Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengunggah berkas."); return "redirect:/blims/qms/extaudit/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengunggah berkas."); return "redirect:/qms/extaudit/" + id; }
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_EXTAUDIT".equals(d.getModule())) return "redirect:/blims/qms/p/external-audit";
+        if (d == null || !"QMS_EXTAUDIT".equals(d.getModule())) return "redirect:/qms/p/external-audit";
         boolean known = false;
         for (String[] s : SLOTS) if (s[0].equals(slot)) known = true;
-        if (!known) { ra.addFlashAttribute("err", "Slot dokumen tidak dikenal."); return "redirect:/blims/qms/extaudit/" + id; }
-        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return "redirect:/blims/qms/extaudit/" + id; }
-        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return "redirect:/blims/qms/extaudit/" + id; }
+        if (!known) { ra.addFlashAttribute("err", "Slot dokumen tidak dikenal."); return "redirect:/qms/extaudit/" + id; }
+        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return "redirect:/qms/extaudit/" + id; }
+        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return "redirect:/qms/extaudit/" + id; }
         String fn = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase(Locale.ROOT);
         if (!(fn.endsWith(".pdf") || fn.endsWith(".docx") || fn.endsWith(".xlsx")
                 || fn.endsWith(".pptx") || fn.endsWith(".jpg") || fn.endsWith(".jpeg") || fn.endsWith(".png"))) {
             ra.addFlashAttribute("err", "Tipe berkas tidak didukung. Gunakan PDF, DOCX, XLSX, PPTX, atau gambar.");
-            return "redirect:/blims/qms/extaudit/" + id;
+            return "redirect:/qms/extaudit/" + id;
         }
         String stored;
         try {
@@ -551,7 +551,7 @@ public class BlimsQmsExtAuditController {
             file.transferTo(new File(DIR + stored));
         } catch (IOException e) {
             ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage());
-            return "redirect:/blims/qms/extaudit/" + id;
+            return "redirect:/qms/extaudit/" + id;
         }
         for (BlimsMasterItem f : this.svc.children("QMS_EXTAUDITFILE", id)) {
             if (slot.equalsIgnoreCase(nz(f.getCode())) && "Y".equalsIgnoreCase(nz(f.getC6()))) {
@@ -567,23 +567,23 @@ public class BlimsQmsExtAuditController {
                 .build());
         log(id, "Checklist", p, "Dokumen checklist \"" + slotLabel(slot) + "\" diunggah");
         ra.addFlashAttribute("msg", "Dokumen \"" + slotLabel(slot) + "\" diunggah. Versi sebelumnya tetap tersimpan.");
-        return "redirect:/blims/qms/extaudit/" + id;
+        return "redirect:/qms/extaudit/" + id;
     }
 
     /* ---------------- agenda ---------------- */
-    @PostMapping({"/blims/qms/extaudit/{id}/agenda"})
+    @PostMapping({"/qms/extaudit/{id}/agenda"})
     public String saveAgenda(@PathVariable Long id,
                              @RequestParam(required = false) Long itemId,
                              @RequestParam String topic,
                              @RequestParam(required = false) String cat,
                              @RequestParam(required = false) String notes,
                              Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/extaudit/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/extaudit/" + id; }
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_EXTAUDIT".equals(d.getModule())) return "redirect:/blims/qms/p/external-audit";
-        if (nz(topic).isEmpty()) { ra.addFlashAttribute("err", "Topik agenda wajib diisi."); return "redirect:/blims/qms/extaudit/" + id; }
+        if (d == null || !"QMS_EXTAUDIT".equals(d.getModule())) return "redirect:/qms/p/external-audit";
+        if (nz(topic).isEmpty()) { ra.addFlashAttribute("err", "Topik agenda wajib diisi."); return "redirect:/qms/extaudit/" + id; }
         BlimsMasterItem it;
-        if (itemId != null) { it = this.svc.master(itemId); if (it == null) return "redirect:/blims/qms/extaudit/" + id; }
+        if (itemId != null) { it = this.svc.master(itemId); if (it == null) return "redirect:/qms/extaudit/" + id; }
         else {
             int n = this.svc.children("QMS_EXTAUDITAGENDA", id).size();
             it = BlimsMasterItem.builder().module("QMS_EXTAUDITAGENDA").parentId(id).orderNo(n + 1).build();
@@ -591,50 +591,50 @@ public class BlimsQmsExtAuditController {
         it.setName(nz(topic)); it.setC1(nz(cat)); it.setDescription(nz(notes));
         this.svc.save(it);
         ra.addFlashAttribute("msg", itemId != null ? "Agenda diperbarui." : "Agenda ditambahkan.");
-        return "redirect:/blims/qms/extaudit/" + id;
+        return "redirect:/qms/extaudit/" + id;
     }
 
-    @PostMapping({"/blims/qms/extaudit/{id}/agenda/{itemId}/delete"})
+    @PostMapping({"/qms/extaudit/{id}/agenda/{itemId}/delete"})
     public String deleteAgenda(@PathVariable Long id, @PathVariable Long itemId,
                                Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/extaudit/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/extaudit/" + id; }
         this.svc.deleteMaster(itemId);
         ra.addFlashAttribute("msg", "Agenda dihapus.");
-        return "redirect:/blims/qms/extaudit/" + id;
+        return "redirect:/qms/extaudit/" + id;
     }
 
     /* ---------------- siklus asesmen ulang ---------------- */
-    @PostMapping({"/blims/qms/extaudit/{id}/cycle"})
+    @PostMapping({"/qms/extaudit/{id}/cycle"})
     public String saveCycle(@PathVariable Long id, @RequestParam String intervalYears,
                             Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/extaudit/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/extaudit/" + id; }
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_EXTAUDIT".equals(d.getModule())) return "redirect:/blims/qms/p/external-audit";
+        if (d == null || !"QMS_EXTAUDIT".equals(d.getModule())) return "redirect:/qms/p/external-audit";
         int y;
         try { y = Integer.parseInt(nz(intervalYears)); if (y < 1 || y > 10) throw new NumberFormatException(); }
-        catch (Exception e) { ra.addFlashAttribute("err", "Interval siklus harus angka 1–10 tahun."); return "redirect:/blims/qms/extaudit/" + id; }
+        catch (Exception e) { ra.addFlashAttribute("err", "Interval siklus harus angka 1–10 tahun."); return "redirect:/qms/extaudit/" + id; }
         BlimsMasterItem c = cycleRow(id);
         if (c == null) c = BlimsMasterItem.builder().module("QMS_EXTAUDITCYCLE").parentId(id).build();
         c.setC1(String.valueOf(y));
         this.svc.save(c);
         ra.addFlashAttribute("msg", "Interval siklus diatur menjadi " + y + " tahun.");
-        return "redirect:/blims/qms/extaudit/" + id;
+        return "redirect:/qms/extaudit/" + id;
     }
 
     /* ---------------- memo internal ---------------- */
-    @PostMapping({"/blims/qms/extaudit/{id}/memo"})
+    @PostMapping({"/qms/extaudit/{id}/memo"})
     public String saveMemo(@PathVariable Long id,
                            @RequestParam(required = false) Long memoId,
                            @RequestParam String title,
                            @RequestParam(required = false) String body,
                            Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/extaudit/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/extaudit/" + id; }
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_EXTAUDIT".equals(d.getModule())) return "redirect:/blims/qms/p/external-audit";
-        if (nz(title).isEmpty()) { ra.addFlashAttribute("err", "Judul memo wajib diisi."); return "redirect:/blims/qms/extaudit/" + id; }
+        if (d == null || !"QMS_EXTAUDIT".equals(d.getModule())) return "redirect:/qms/p/external-audit";
+        if (nz(title).isEmpty()) { ra.addFlashAttribute("err", "Judul memo wajib diisi."); return "redirect:/qms/extaudit/" + id; }
         BlimsMasterItem it;
         boolean isNew = memoId == null;
-        if (!isNew) { it = this.svc.master(memoId); if (it == null) return "redirect:/blims/qms/extaudit/" + id; }
+        if (!isNew) { it = this.svc.master(memoId); if (it == null) return "redirect:/qms/extaudit/" + id; }
         else { it = BlimsMasterItem.builder().module("QMS_EXTAUDITMEMO").parentId(id).build(); }
         it.setName(nz(title));
         it.setDescription(nz(body));
@@ -642,16 +642,16 @@ public class BlimsQmsExtAuditController {
         it.setC2(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")));
         this.svc.save(it);
         ra.addFlashAttribute("msg", isNew ? "Memo ditambahkan." : "Memo diperbarui.");
-        return "redirect:/blims/qms/extaudit/" + id;
+        return "redirect:/qms/extaudit/" + id;
     }
 
-    @PostMapping({"/blims/qms/extaudit/{id}/memo/{memoId}/delete"})
+    @PostMapping({"/qms/extaudit/{id}/memo/{memoId}/delete"})
     public String deleteMemo(@PathVariable Long id, @PathVariable Long memoId,
                              Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/extaudit/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/extaudit/" + id; }
         this.svc.deleteMaster(memoId);
         ra.addFlashAttribute("msg", "Memo dihapus.");
-        return "redirect:/blims/qms/extaudit/" + id;
+        return "redirect:/qms/extaudit/" + id;
     }
 
     private void log(Long id, String action, Principal p, String desc) {

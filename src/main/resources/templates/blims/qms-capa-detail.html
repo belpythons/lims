@@ -16,9 +16,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/p/capa}">CAPA</a>
+        <a th:href="@{/qms/p/capa}">CAPA</a>
         <span class="material-icons">chevron_right</span><span th:text="${d.code}">CAPA</span>
     </div>
 
@@ -71,7 +71,7 @@
                th:text="${#strings.isEmpty(d.description)} ? 'Belum diisi.' : ${d.description}">-</p>
         </div>
 
-        <form th:if="${canWrite}" th:action="@{'/blims/qms/capa/' + ${d.id} + '/status'}" method="post"
+        <form th:if="${canWrite}" th:action="@{'/qms/capa/' + ${d.id} + '/status'}" method="post"
               class="qms-statusform" onsubmit="return confirm('Ubah status CAPA ini?');">
             <label>Ubah Status
                 <select name="status" class="xl-field">
@@ -125,7 +125,7 @@
                             <button type="button" class="qms-act"
                                     th:attr="data-id=${s.id},data-desc=${s.desc},data-pic=${s.pic},data-target=${s.target},data-status=${s.status},data-finished=${s.finished},data-jenis=${s.jenis},data-notes=${s.notes}"
                                     onclick="stEdit(this)">Edit</button>
-                            <form th:action="@{'/blims/qms/capa/' + ${d.id} + '/step/' + ${s.id} + '/delete'}"
+                            <form th:action="@{'/qms/capa/' + ${d.id} + '/step/' + ${s.id} + '/delete'}"
                                   method="post" style="display:inline" onsubmit="return confirm('Hapus tindakan ini?');">
                                 <button type="submit" class="qms-act">Hapus</button>
                             </form>
@@ -165,7 +165,7 @@
             <b>Ubah CAPA</b>
             <button type="button" class="qms-x" onclick="cpClose()" aria-label="Tutup"><span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{/blims/qms/capa/save}" method="post" class="qms-form">
+        <form th:action="@{/qms/capa/save}" method="post" class="qms-form">
             <input type="hidden" name="id" th:value="${d.id}">
             <label>Pernyataan Masalah * <textarea name="problem" required rows="2" class="xl-field" th:text="${d.name}"></textarea></label>
             <div class="g2">
@@ -200,7 +200,7 @@
             <b id="stTitle">Tambah Tindakan</b>
             <button type="button" class="qms-x" onclick="stClose()" aria-label="Tutup"><span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{'/blims/qms/capa/' + ${d.id} + '/step'}" method="post" class="qms-form" id="stForm">
+        <form th:action="@{'/qms/capa/' + ${d.id} + '/step'}" method="post" class="qms-form" id="stForm">
             <input type="hidden" name="stepId" id="stId">
             <label>Uraian Tindakan * <textarea name="desc" id="stDesc" rows="2" required class="xl-field"></textarea></label>
             <div class="g2">

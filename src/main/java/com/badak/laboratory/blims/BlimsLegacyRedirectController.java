@@ -27,41 +27,41 @@ public class BlimsLegacyRedirectController {
 
     /**
      * Semua segmen tingkat-1 yang DULU milik Laboratory Data. Sengaja didaftar
-     * satu per satu, bukan pola sapu-jagat {@code /blims/**}: pola itu akan ikut
-     * menangkap module lain ({@code /blims/qms}, {@code /blims/mps}, …) dan
-     * halaman akar bersama ({@code /blims/account}, {@code /blims/modules-select}).
+     * satu per satu, bukan pola sapu-jagat {@code /**}: pola itu akan ikut
+     * menangkap module lain ({@code /qms}, {@code /mps}, …) dan halaman akar
+     * bersama ({@code /account}, {@code /modules-select}) — pola di sini
+     * context-path-relatif (context-path {@code /blims} menyediakan awalannya).
      *
-     * <p>Perhatikan {@code "/blims/modules"} TIDAK menangkap
-     * {@code "/blims/modules-select"} karena pola Spring mencocokkan per segmen
-     * path, bukan per awalan teks.
+     * <p>Perhatikan {@code "/modules"} TIDAK menangkap {@code "/modules-select"}
+     * karena pola Spring mencocokkan per segmen path, bukan per awalan teks.
      */
     @GetMapping(value = {
-        "/blims/register",        "/blims/register/**",
-        "/blims/reception",       "/blims/reception/**",
-        "/blims/preparation",     "/blims/preparation/**",
-        "/blims/runsheets",       "/blims/runsheets/**",
-        "/blims/result-entry",    "/blims/result-entry/**",
-        "/blims/validation",      "/blims/validation/**",
-        "/blims/approval",        "/blims/approval/**",
-        "/blims/report",          "/blims/report/**",
-        "/blims/reporting",       "/blims/reporting/**",
-        "/blims/lab-management",  "/blims/lab-management/**",
-        "/blims/trending",        "/blims/trending/**",
-        "/blims/my-dashboard",    "/blims/my-dashboard/**",
-        "/blims/modules",         "/blims/modules/**",
-        "/blims/contact-person",  "/blims/contact-person/**",
-        "/blims/lab-layout",      "/blims/lab-layout/**",
-        "/blims/maintenance",     "/blims/maintenance/**",
-        "/blims/configuration",   "/blims/configuration/**",
-        "/blims/notifications",   "/blims/notifications/**",
-        "/blims/shift-report",    "/blims/shift-report/**",
-        "/blims/api",             "/blims/api/**",
-        "/blims/allocation/**",
-        "/blims/sample/**",
-        "/blims/master/**",
-        "/blims/attachment/**",
-        "/blims/test-attachment/**",
-        "/blims/access",          "/blims/access/**"
+        "/register",        "/register/**",
+        "/reception",       "/reception/**",
+        "/preparation",     "/preparation/**",
+        "/runsheets",       "/runsheets/**",
+        "/result-entry",    "/result-entry/**",
+        "/validation",      "/validation/**",
+        "/approval",        "/approval/**",
+        "/report",          "/report/**",
+        "/reporting",       "/reporting/**",
+        "/lab-management",  "/lab-management/**",
+        "/trending",        "/trending/**",
+        "/my-dashboard",    "/my-dashboard/**",
+        "/modules",         "/modules/**",
+        "/contact-person",  "/contact-person/**",
+        "/lab-layout",      "/lab-layout/**",
+        "/maintenance",     "/maintenance/**",
+        "/configuration",   "/configuration/**",
+        "/notifications",   "/notifications/**",
+        "/shift-report",    "/shift-report/**",
+        "/api",             "/api/**",
+        "/allocation/**",
+        "/sample/**",
+        "/master/**",
+        "/attachment/**",
+        "/test-attachment/**",
+        "/access",          "/access/**"
     })
     public String alamatLama(HttpServletRequest req) {
         String path = req.getRequestURI();
@@ -69,13 +69,18 @@ public class BlimsLegacyRedirectController {
         if (ctx != null && !ctx.isEmpty() && path.startsWith(ctx)) {
             path = path.substring(ctx.length());
         }
-        // "/blims/register" -> "/register"
-        String sisa = path.substring("/blims".length());
+        // Fase C: context-path (/blims) sudah dibuang lewat ctx-strip di atas, jadi
+        // path di sini SUDAH "/register" dkk -- tidak ada lagi "" tersisa untuk
+        // dibuang kedua kalinya (dulu perlu, waktu context-path masih "" dan ""
+        // masih bagian dari pola @GetMapping itu sendiri, bukan dari context-path).
+        String sisa = path;
 
         // Data Karyawan (HR) tidak ikut ke Laboratory Data — pindahnya ke Media Center.
+        // "redirect:" Spring MVC otomatis menambahkan context-path (/blims), jadi
+        // tujuan di sini TIDAK diawali /blims lagi.
         String tujuan = sisa.equals("/access/hr") || sisa.startsWith("/access/hr/")
-                ? "/blims/media/hr"
-                : "/blims/laboratory" + sisa;
+                ? "/media/hr"
+                : "/laboratory" + sisa;
 
         String q = req.getQueryString();
         return "redirect:" + tujuan + (q != null && !q.isEmpty() ? "?" + q : "");

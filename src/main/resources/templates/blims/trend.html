@@ -44,7 +44,7 @@
      height = tinggi kanvas (px)
 -->
 <div th:fragment="panel(pid, title, subtitle, tests, samps, height)"
-     class="xl-trend" th:id="${pid}" th:attr="data-api=@{/blims/laboratory/api/trend}">
+     class="xl-trend" th:id="${pid}" th:attr="data-api=@{/laboratory/api/trend}">
     <div class="th">
         <span class="material-icons">insights</span>
         <b th:text="${title}">Graphic Trend</b>

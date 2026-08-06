@@ -35,9 +35,9 @@
             <div class="mnt-empty" th:if="${#lists.isEmpty(assets)}">
                 <span class="material-icons">precision_manufacturing</span>
                 <b>Register alat masih kosong</b>
-                <p>Daftarkan alatnya lebih dulu di <a th:href="@{/blims/mnt/asset}">Register Alat</a>.</p>
+                <p>Daftarkan alatnya lebih dulu di <a th:href="@{/mnt/asset}">Register Alat</a>.</p>
             </div>
-            <form class="mnt-form" method="post" th:action="@{/blims/mnt/damage/save}"
+            <form class="mnt-form" method="post" th:action="@{/mnt/damage/save}"
                   th:if="${!#lists.isEmpty(assets)}">
                 <label class="wide">Alat *
                     <select name="assetId" required>
@@ -72,7 +72,7 @@
             <div><h3>Data Kerusakan Alat</h3>
                 <p th:text="${#lists.size(rows)} + ' catatan ditampilkan, laporan terbaru di atas.'">-</p></div>
             <div class="mnt-cardact">
-                <form class="mnt-filters" method="get" th:action="@{/blims/mnt/damage}">
+                <form class="mnt-filters" method="get" th:action="@{/mnt/damage}">
                     <label>Cari<input type="search" name="q" th:value="${q}"
                                       placeholder="alat, no laporan, uraian" style="min-width:190px"></label>
                     <label>Status
@@ -84,7 +84,7 @@
                     <button class="mnt-btn" type="submit">
                         <span class="material-icons">filter_alt</span> Terapkan</button>
                     <a class="mnt-act" th:if="${!#strings.isEmpty(q) or !#strings.isEmpty(status)}"
-                       th:href="@{/blims/mnt/damage}">Reset</a>
+                       th:href="@{/mnt/damage}">Reset</a>
                 </form>
             </div>
         </div>
@@ -98,7 +98,7 @@
                     </tr></thead>
                     <tbody>
                     <tr th:each="d : ${rows}">
-                        <td><b><a th:href="@{'/blims/mnt/asset/' + ${d.assetId}}" style="text-decoration:none"
+                        <td><b><a th:href="@{'/mnt/asset/' + ${d.assetId}}" style="text-decoration:none"
                                   th:text="${d.asetKode}">-</a></b>
                             <small th:text="${d.asetNama}">-</small></td>
                         <td th:text="${#strings.isEmpty(d.lokasi)} ? '-' : ${d.lokasi}">-</td>
@@ -116,9 +116,9 @@
                         <td th:text="${#strings.isEmpty(d.tindakan)} ? '-' : ${d.tindakan}">-</td>
                         <td>
                             <div class="mnt-acts">
-                                <a class="mnt-act" th:href="@{'/blims/mnt/asset/' + ${d.assetId}}">Detail Alat</a>
+                                <a class="mnt-act" th:href="@{'/mnt/asset/' + ${d.assetId}}">Detail Alat</a>
                                 <form style="display:inline" th:if="${canWrite}"
-                                      th:action="@{'/blims/mnt/damage/' + ${d.id} + '/delete'}" method="post"
+                                      th:action="@{'/mnt/damage/' + ${d.id} + '/delete'}" method="post"
                                       onsubmit="return confirm('Hapus catatan kerusakan ini?')">
                                     <button class="mnt-act danger" type="submit">Hapus</button>
                                 </form>

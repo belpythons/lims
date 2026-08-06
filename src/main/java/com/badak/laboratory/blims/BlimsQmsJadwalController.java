@@ -185,7 +185,7 @@ public class BlimsQmsJadwalController {
     }
 
     /* ---------------- daftar per tahun ---------------- */
-    @GetMapping({"/blims/qms/p/jadwal-kegiatan"})
+    @GetMapping({"/qms/p/jadwal-kegiatan"})
     public String list(@RequestParam(required = false) String year,
                        @RequestParam(required = false) String wf,
                        @RequestParam(required = false) String life,
@@ -233,11 +233,11 @@ public class BlimsQmsJadwalController {
     }
 
     /* ---------------- detail: metadata + tabel kegiatan 12 bulan ---------------- */
-    @GetMapping({"/blims/qms/jadwal/{id}"})
+    @GetMapping({"/qms/jadwal/{id}"})
     public String detail(@PathVariable Long id, Model model, Authentication auth) {
         shell(model, auth);
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_JADWAL".equals(d.getModule())) return "redirect:/blims/qms/p/jadwal-kegiatan";
+        if (d == null || !"QMS_JADWAL".equals(d.getModule())) return "redirect:/qms/p/jadwal-kegiatan";
 
         List<BlimsMasterItem> items = new ArrayList<>(this.svc.children("QMS_JADWALITEM", id));
         items.sort(Comparator.comparing(x -> x.getOrderNo() == null ? 0 : x.getOrderNo()));
@@ -292,30 +292,30 @@ public class BlimsQmsJadwalController {
     }
 
     /* ---------------- transisi workflow ---------------- */
-    @PostMapping({"/blims/qms/jadwal/{id}/workflow"})
+    @PostMapping({"/qms/jadwal/{id}/workflow"})
     public String workflow(@PathVariable Long id, @RequestParam String action,
                            @RequestParam(required = false) String note,
                            Principal p, Authentication auth, RedirectAttributes ra) {
         if (!canWrite(auth)) {
             ra.addFlashAttribute("err", "Anda tidak memiliki izin mengubah status.");
-            return "redirect:/blims/qms/jadwal/" + id;
+            return "redirect:/qms/jadwal/" + id;
         }
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_JADWAL".equals(d.getModule())) return "redirect:/blims/qms/p/jadwal-kegiatan";
+        if (d == null || !"QMS_JADWAL".equals(d.getModule())) return "redirect:/qms/p/jadwal-kegiatan";
 
         String from = nz(d.getStatus()).isEmpty() ? "Draft" : nz(d.getStatus());
         String to = transitionTarget(from, action);
         if (to == null) {
             ra.addFlashAttribute("err", "Transisi tidak sah dari status \"" + from + "\".");
-            return "redirect:/blims/qms/jadwal/" + id;
+            return "redirect:/qms/jadwal/" + id;
         }
         if ("reopen".equals(action) && !isAdmin(auth)) {
             ra.addFlashAttribute("err", "Hanya Administrator yang dapat membuka kembali dokumen yang telah disetujui.");
-            return "redirect:/blims/qms/jadwal/" + id;
+            return "redirect:/qms/jadwal/" + id;
         }
         if (actionNeedsNote(action) && nz(note).isEmpty()) {
             ra.addFlashAttribute("err", "Catatan wajib diisi untuk aksi \"" + actionLabel(action) + "\".");
-            return "redirect:/blims/qms/jadwal/" + id;
+            return "redirect:/qms/jadwal/" + id;
         }
 
         d.setStatus(to);
@@ -337,11 +337,11 @@ public class BlimsQmsJadwalController {
                 ? " Dokumen dibuka kembali untuk revisi."
                 : "";
         ra.addFlashAttribute("msg", "Status diubah: " + from + " → " + to + "." + extra);
-        return "redirect:/blims/qms/jadwal/" + id;
+        return "redirect:/qms/jadwal/" + id;
     }
 
     /* ---------------- buat record tahun baru (dinamis) ---------------- */
-    @PostMapping({"/blims/qms/jadwal/create"})
+    @PostMapping({"/qms/jadwal/create"})
     public String create(@RequestParam String year, @RequestParam String title,
                          @RequestParam(required = false) String code,
                          @RequestParam(required = false) String form,
@@ -352,14 +352,14 @@ public class BlimsQmsJadwalController {
                          @RequestParam(required = false) String notes,
                          @RequestParam(required = false) Long copyFrom,
                          Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin membuat jadwal."); return "redirect:/blims/qms/p/jadwal-kegiatan"; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin membuat jadwal."); return "redirect:/qms/p/jadwal-kegiatan"; }
         if (nz(year).isEmpty() || nz(title).isEmpty()) {
-            ra.addFlashAttribute("err", "Tahun dan judul wajib diisi."); return "redirect:/blims/qms/p/jadwal-kegiatan";
+            ra.addFlashAttribute("err", "Tahun dan judul wajib diisi."); return "redirect:/qms/p/jadwal-kegiatan";
         }
         for (BlimsMasterItem d : all()) {
             if (nz(year).equals(nz(d.getC1()))) {
                 ra.addFlashAttribute("err", "Jadwal Kegiatan tahun " + year + " sudah ada.");
-                return "redirect:/blims/qms/p/jadwal-kegiatan";
+                return "redirect:/qms/p/jadwal-kegiatan";
             }
         }
         Integer ord;
@@ -387,11 +387,11 @@ public class BlimsQmsJadwalController {
         }
         ra.addFlashAttribute("msg", "Jadwal Kegiatan " + year + " dibuat"
                 + (copied > 0 ? " (" + copied + " kegiatan disalin dari tahun sebelumnya)." : "."));
-        return "redirect:/blims/qms/jadwal/" + d.getId();
+        return "redirect:/qms/jadwal/" + d.getId();
     }
 
     /* ---------------- tambah / ubah kegiatan ---------------- */
-    @PostMapping({"/blims/qms/jadwal/{id}/item"})
+    @PostMapping({"/qms/jadwal/{id}/item"})
     public String saveItem(@PathVariable Long id,
                            @RequestParam(required = false) Long itemId,
                            @RequestParam String name,
@@ -403,19 +403,19 @@ public class BlimsQmsJadwalController {
                            @RequestParam(required = false) String status,
                            @RequestParam(required = false) String notes,
                            Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengubah kegiatan."); return "redirect:/blims/qms/jadwal/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengubah kegiatan."); return "redirect:/qms/jadwal/" + id; }
         BlimsMasterItem parent = this.svc.master(id);
         if (parent != null && isLocked(parent.getStatus())) {
             ra.addFlashAttribute("err", "Dokumen terkunci (status " + parent.getStatus() + "). Kegiatan tidak dapat diubah.");
-            return "redirect:/blims/qms/jadwal/" + id;
+            return "redirect:/qms/jadwal/" + id;
         }
-        if (nz(name).isEmpty()) { ra.addFlashAttribute("err", "Nama kegiatan wajib diisi."); return "redirect:/blims/qms/jadwal/" + id; }
+        if (nz(name).isEmpty()) { ra.addFlashAttribute("err", "Nama kegiatan wajib diisi."); return "redirect:/qms/jadwal/" + id; }
 
         String csv = months == null ? "" : String.join(",", months);
         BlimsMasterItem it;
         if (itemId != null) {
             it = this.svc.master(itemId);
-            if (it == null) return "redirect:/blims/qms/jadwal/" + id;
+            if (it == null) return "redirect:/qms/jadwal/" + id;
         } else {
             int n = this.svc.children("QMS_JADWALITEM", id).size();
             it = BlimsMasterItem.builder().module("QMS_JADWALITEM").parentId(id).orderNo(n + 1).build();
@@ -426,43 +426,43 @@ public class BlimsQmsJadwalController {
         it.setDescription(nz(notes));
         this.svc.save(it);
         ra.addFlashAttribute("msg", itemId != null ? "Kegiatan diperbarui." : "Kegiatan ditambahkan.");
-        return "redirect:/blims/qms/jadwal/" + id;
+        return "redirect:/qms/jadwal/" + id;
     }
 
-    @PostMapping({"/blims/qms/jadwal/{id}/item/{itemId}/delete"})
+    @PostMapping({"/qms/jadwal/{id}/item/{itemId}/delete"})
     public String deleteItem(@PathVariable Long id, @PathVariable Long itemId,
                              Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin menghapus kegiatan."); return "redirect:/blims/qms/jadwal/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin menghapus kegiatan."); return "redirect:/qms/jadwal/" + id; }
         BlimsMasterItem parent = this.svc.master(id);
         if (parent != null && isLocked(parent.getStatus())) {
             ra.addFlashAttribute("err", "Dokumen terkunci (status " + parent.getStatus() + "). Kegiatan tidak dapat dihapus.");
-            return "redirect:/blims/qms/jadwal/" + id;
+            return "redirect:/qms/jadwal/" + id;
         }
         this.svc.deleteMaster(itemId);
         ra.addFlashAttribute("msg", "Kegiatan dihapus.");
-        return "redirect:/blims/qms/jadwal/" + id;
+        return "redirect:/qms/jadwal/" + id;
     }
 
     /* ---------------- unggah berkas jadwal (versi) ---------------- */
-    @PostMapping({"/blims/qms/jadwal/{id}/file"})
+    @PostMapping({"/qms/jadwal/{id}/file"})
     public String uploadFile(@PathVariable Long id,
                              @RequestParam(required = false) String terbit,
                              @RequestParam(required = false) String revisi,
                              @RequestParam(required = false) String notes,
                              @RequestParam("file") MultipartFile file,
                              Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengunggah berkas."); return "redirect:/blims/qms/jadwal/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengunggah berkas."); return "redirect:/qms/jadwal/" + id; }
         BlimsMasterItem parent = this.svc.master(id);
         if (parent != null && isLocked(parent.getStatus())) {
             ra.addFlashAttribute("err", "Dokumen terkunci (status " + parent.getStatus() + "). Berkas tidak dapat diubah.");
-            return "redirect:/blims/qms/jadwal/" + id;
+            return "redirect:/qms/jadwal/" + id;
         }
-        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return "redirect:/blims/qms/jadwal/" + id; }
-        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return "redirect:/blims/qms/jadwal/" + id; }
+        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return "redirect:/qms/jadwal/" + id; }
+        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return "redirect:/qms/jadwal/" + id; }
         String fn = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase(Locale.ROOT);
         if (!(fn.endsWith(".pdf") || fn.endsWith(".docx") || fn.endsWith(".xlsx"))) {
             ra.addFlashAttribute("err", "Tipe berkas tidak didukung. Gunakan PDF, DOCX, atau XLSX.");
-            return "redirect:/blims/qms/jadwal/" + id;
+            return "redirect:/qms/jadwal/" + id;
         }
         String stored;
         try {
@@ -474,7 +474,7 @@ public class BlimsQmsJadwalController {
             file.transferTo(new File(DIR + stored));
         } catch (IOException e) {
             ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage());
-            return "redirect:/blims/qms/jadwal/" + id;
+            return "redirect:/qms/jadwal/" + id;
         }
         /* versi lama tidak dihapus — hanya ditandai bukan versi aktif */
         for (BlimsMasterItem v : this.svc.children("QMS_JADWALVER", id)) {
@@ -489,7 +489,7 @@ public class BlimsQmsJadwalController {
                 .c6("Y").description(nz(notes)).status("Active")
                 .build());
         ra.addFlashAttribute("msg", "Berkas jadwal diunggah. Versi sebelumnya tetap tersimpan.");
-        return "redirect:/blims/qms/jadwal/" + id;
+        return "redirect:/qms/jadwal/" + id;
     }
 
     private static String nz(String s) { return s == null ? "" : s.trim(); }

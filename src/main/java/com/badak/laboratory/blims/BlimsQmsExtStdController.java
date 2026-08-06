@@ -85,7 +85,7 @@ public class BlimsQmsExtStdController {
     }
 
     /* ================= daftar ================= */
-    @GetMapping({"/blims/qms/p/standar-eksternal"})
+    @GetMapping({"/qms/p/standar-eksternal"})
     public String index(@RequestParam(required = false) String q,
                         @RequestParam(required = false) String status,
                         @RequestParam(required = false) Long edit,
@@ -135,7 +135,7 @@ public class BlimsQmsExtStdController {
     }
 
     /* ================= simpan (tambah / ubah) ================= */
-    @PostMapping({"/blims/qms/extstd/save"})
+    @PostMapping({"/qms/extstd/save"})
     public String save(@RequestParam(required = false) Long id,
                        @RequestParam String nomor,
                        @RequestParam(required = false) String judul,
@@ -147,7 +147,7 @@ public class BlimsQmsExtStdController {
                        @RequestParam(required = false) String pic,
                        @RequestParam(required = false) String ket,
                        Authentication auth, RedirectAttributes ra) {
-        String backUrl = "redirect:/blims/qms/p/standar-eksternal";
+        String backUrl = "redirect:/qms/p/standar-eksternal";
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
         if (nz(nomor).isEmpty()) {
             ra.addFlashAttribute("err", "No. Standar wajib diisi.");
@@ -179,9 +179,9 @@ public class BlimsQmsExtStdController {
         return backUrl;
     }
 
-    @PostMapping({"/blims/qms/extstd/{id}/delete"})
+    @PostMapping({"/qms/extstd/{id}/delete"})
     public String delete(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        String backUrl = "redirect:/blims/qms/p/standar-eksternal";
+        String backUrl = "redirect:/qms/p/standar-eksternal";
         BlimsMasterItem r = this.svc.master(id);
         if (r == null || !MOD.equals(r.getModule())) return backUrl;
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
@@ -192,10 +192,10 @@ public class BlimsQmsExtStdController {
     }
 
     /* ================= berkas ================= */
-    @PostMapping({"/blims/qms/extstd/{id}/file"})
+    @PostMapping({"/qms/extstd/{id}/file"})
     public String upload(@PathVariable Long id, @RequestParam("file") MultipartFile file,
                         Principal p, Authentication auth, RedirectAttributes ra) {
-        String backUrl = "redirect:/blims/qms/p/standar-eksternal";
+        String backUrl = "redirect:/qms/p/standar-eksternal";
         BlimsMasterItem r = this.svc.master(id);
         if (r == null || !MOD.equals(r.getModule())) return backUrl;
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
@@ -211,9 +211,9 @@ public class BlimsQmsExtStdController {
         return backUrl;
     }
 
-    @PostMapping({"/blims/qms/extstd/file/{id}/delete"})
+    @PostMapping({"/qms/extstd/file/{id}/delete"})
     public String deleteFile(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        String backUrl = "redirect:/blims/qms/p/standar-eksternal";
+        String backUrl = "redirect:/qms/p/standar-eksternal";
         BlimsMasterItem f = this.svc.master(id);
         if (f == null || !MOD_FILE.equals(f.getModule())) return backUrl;
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }

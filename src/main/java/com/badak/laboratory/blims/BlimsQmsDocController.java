@@ -100,7 +100,7 @@ public class BlimsQmsDocController {
     }
 
     /* ---------------- halaman kategori (card) ---------------- */
-    @GetMapping({"/blims/qms/p/akta-sk"})
+    @GetMapping({"/qms/p/akta-sk"})
     public String categories(Model model, Authentication auth) {
         shell(model, auth);
         List<BlimsMasterItem> all = docs();
@@ -127,7 +127,7 @@ public class BlimsQmsDocController {
     private boolean isArchived(BlimsMasterItem d) { return "Archived".equalsIgnoreCase(nz(d.getStatus())); }
 
     /* ---------------- tabel dokumen per kategori ---------------- */
-    @GetMapping({"/blims/qms/docs/{cat}"})
+    @GetMapping({"/qms/docs/{cat}"})
     public String list(@PathVariable String cat,
                        @RequestParam(required = false) String q,
                        @RequestParam(required = false) String year,
@@ -211,11 +211,11 @@ public class BlimsQmsDocController {
     }
 
     /* ---------------- detail dokumen + riwayat revisi + preview ---------------- */
-    @GetMapping({"/blims/qms/docs/detail/{id}"})
+    @GetMapping({"/qms/docs/detail/{id}"})
     public String detail(@PathVariable Long id, Model model, Authentication auth) {
         shell(model, auth);
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_DOC".equals(d.getModule())) return "redirect:/blims/qms/p/akta-sk";
+        if (d == null || !"QMS_DOC".equals(d.getModule())) return "redirect:/qms/p/akta-sk";
         BlimsMasterItem cur = currentVersion(id);
 
         List<Map<String, Object>> hist = new ArrayList<>();
@@ -244,7 +244,7 @@ public class BlimsQmsDocController {
     }
 
     /* ---------------- sajikan file: preview (inline) / download (attachment) ---------------- */
-    @GetMapping({"/blims/qms/docs/file/{verId}"})
+    @GetMapping({"/qms/docs/file/{verId}"})
     public ResponseEntity<?> file(@PathVariable Long verId,
                                   @RequestParam(required = false, defaultValue = "false") boolean download,
                                   Authentication auth) {
@@ -292,7 +292,7 @@ public class BlimsQmsDocController {
     }
 
     /* ---------------- tambah dokumen (versi pertama) ---------------- */
-    @PostMapping({"/blims/qms/docs/upload"})
+    @PostMapping({"/qms/docs/upload"})
     public String upload(@RequestParam String category,
                          @RequestParam String code,
                          @RequestParam String title,
@@ -309,21 +309,21 @@ public class BlimsQmsDocController {
                          @RequestParam(required = false) String notes,
                          @RequestParam("file") MultipartFile file,
                          Principal principal, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin menambah dokumen."); return "redirect:/blims/qms/docs/" + category; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin menambah dokumen."); return "redirect:/qms/docs/" + category; }
 
         String err = validate(code, title, file);
-        if (err != null) { ra.addFlashAttribute("err", err); return "redirect:/blims/qms/docs/" + category; }
+        if (err != null) { ra.addFlashAttribute("err", err); return "redirect:/qms/docs/" + category; }
 
         for (BlimsMasterItem d : docs()) {
             if (nz(d.getCode()).equalsIgnoreCase(code.trim())) {
                 ra.addFlashAttribute("err", "Nomor dokumen '" + code + "' sudah ada. Gunakan Upload Revisi pada dokumen tersebut.");
-                return "redirect:/blims/qms/docs/" + category;
+                return "redirect:/qms/docs/" + category;
             }
         }
 
         String stored;
         try { stored = store(file); }
-        catch (IOException e) { ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage()); return "redirect:/blims/qms/docs/" + category; }
+        catch (IOException e) { ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage()); return "redirect:/qms/docs/" + category; }
 
         BlimsMasterItem d = this.svc.save(BlimsMasterItem.builder()
                 .module("QMS_DOC").code(code.trim()).name(title.trim())
@@ -336,11 +336,11 @@ public class BlimsQmsDocController {
                 principal, notes, true);
         log(d.getId(), "Create", principal, "Dokumen dibuat: " + code);
         ra.addFlashAttribute("msg", "Dokumen '" + title + "' berhasil ditambahkan.");
-        return "redirect:/blims/qms/docs/" + category;
+        return "redirect:/qms/docs/" + category;
     }
 
     /* ---------------- upload revisi: versi lama TIDAK dihapus ---------------- */
-    @PostMapping({"/blims/qms/docs/{id}/revision"})
+    @PostMapping({"/qms/docs/{id}/revision"})
     public String revision(@PathVariable Long id,
                            @RequestParam(required = false) String rev,
                            @RequestParam(required = false) String issueDate,
@@ -348,23 +348,23 @@ public class BlimsQmsDocController {
                            @RequestParam(required = false) String notes,
                            @RequestParam("file") MultipartFile file,
                            Principal principal, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengunggah revisi."); return "redirect:/blims/qms/docs/detail/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengunggah revisi."); return "redirect:/qms/docs/detail/" + id; }
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null) return "redirect:/blims/qms/p/akta-sk";
+        if (d == null) return "redirect:/qms/p/akta-sk";
 
         String err = validate(d.getCode(), d.getName(), file);
-        if (err != null) { ra.addFlashAttribute("err", err); return "redirect:/blims/qms/docs/detail/" + id; }
+        if (err != null) { ra.addFlashAttribute("err", err); return "redirect:/qms/docs/detail/" + id; }
 
         for (BlimsMasterItem v : versions(id)) {
             if (nz(v.getCode()).equalsIgnoreCase(nz(rev)) && !nz(rev).isEmpty()) {
                 ra.addFlashAttribute("err", "Revisi '" + rev + "' sudah ada pada dokumen ini.");
-                return "redirect:/blims/qms/docs/detail/" + id;
+                return "redirect:/qms/docs/detail/" + id;
             }
         }
 
         String stored;
         try { stored = store(file); }
-        catch (IOException e) { ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage()); return "redirect:/blims/qms/docs/detail/" + id; }
+        catch (IOException e) { ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage()); return "redirect:/qms/docs/detail/" + id; }
 
         /* versi lama ditandai Superseded — file lama tetap ada dan tetap bisa dibuka */
         for (BlimsMasterItem v : versions(id)) {
@@ -377,22 +377,22 @@ public class BlimsQmsDocController {
         saveVersion(id, rev, file.getOriginalFilename(), stored, issueDate, effectiveDate, principal, notes, true);
         log(id, "Revision", principal, "Revisi baru diunggah: " + (nz(rev).isEmpty() ? "-" : rev));
         ra.addFlashAttribute("msg", "Revisi berhasil diunggah. Versi sebelumnya ditandai Superseded dan tetap dapat dilihat.");
-        return "redirect:/blims/qms/docs/detail/" + id;
+        return "redirect:/qms/docs/detail/" + id;
     }
 
     /* ---------------- ubah status / arsip ---------------- */
-    @PostMapping({"/blims/qms/docs/{id}/status"})
+    @PostMapping({"/qms/docs/{id}/status"})
     public String status(@PathVariable Long id, @RequestParam String status,
                          Principal principal, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengubah status."); return "redirect:/blims/qms/docs/detail/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengubah status."); return "redirect:/qms/docs/detail/" + id; }
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null) return "redirect:/blims/qms/p/akta-sk";
+        if (d == null) return "redirect:/qms/p/akta-sk";
         String old = nz(d.getStatus());
         d.setStatus(status);
         this.svc.save(d);
         log(id, "Status", principal, "Status: " + old + " -> " + status);
         ra.addFlashAttribute("msg", "Status dokumen diubah menjadi " + status + ".");
-        return "redirect:/blims/qms/docs/detail/" + id;
+        return "redirect:/qms/docs/detail/" + id;
     }
 
     /* ---------------- util ---------------- */

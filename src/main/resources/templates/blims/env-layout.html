@@ -11,19 +11,19 @@
 
 <div th:fragment="shell(active)">
     <header class="env-head">
-        <a class="env-brand" th:href="@{/blims/env}">
+        <a class="env-brand" th:href="@{/env}">
             <img th:src="@{/img/logo-badak-lng-white.png}" alt="Badak LNG">
             <span><b>LIMS</b><small>Environment Control</small></span>
         </a>
         <!-- satu-bar-31jul: nav dipindah ke dalam header -> satu baris tunggal -->
         <nav class="env-nav" id="envNav" aria-label="Menu Environment Control">
-            <a th:href="@{/blims/env}" th:classappend="${active=='dashboard'}?'active'">
+            <a th:href="@{/env}" th:classappend="${active=='dashboard'}?'active'">
                 <span class="material-icons">folder</span>Folder Dokumen</a>
         </nav>
         <div class="env-headact">
-            <a class="xl-modbtn" th:href="@{/blims/modules-select}" title="Kembali ke pemilihan module">
+            <a class="xl-modbtn" th:href="@{/modules-select}" title="Kembali ke pemilihan module">
                 <span class="material-icons">apps</span>Pilih Module</a>
-            <a th:href="@{/blims/account}" title="My Account">
+            <a th:href="@{/account}" title="My Account">
                 <span class="material-icons">account_circle</span></a>
             <a th:href="@{/logout}" title="Sign out">
                 <span class="material-icons">logout</span></a>

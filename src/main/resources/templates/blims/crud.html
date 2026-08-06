@@ -22,7 +22,7 @@
             <div class="mhead"><span id="xlCrudTitle">Add</span>
                 <span class="material-icons" onclick="document.getElementById('xlCrud').classList.remove('show')">close</span></div>
             <div class="mbody">
-                <form th:action="@{/blims/laboratory/master/save}" method="post" id="xlCrudForm">
+                <form th:action="@{/laboratory/master/save}" method="post" id="xlCrudForm">
                     <input type="hidden" name="module" id="cModule">
                     <input type="hidden" name="id" id="cId" disabled>
                     <input type="hidden" name="back" id="cBack">

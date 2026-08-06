@@ -16,26 +16,26 @@
 
 <div th:fragment="shell(active)">
     <header class="lib-head">
-        <a class="lib-brand" th:href="@{/blims/library}">
+        <a class="lib-brand" th:href="@{/library}">
             <img th:src="@{/img/logo-badak-lng-white.png}" alt="Badak LNG">
             <span><b>LIMS</b><small>Library</small></span>
         </a>
         <nav class="lib-nav" id="libNav" aria-label="Menu Library">
-            <a th:href="@{/blims/library}" th:classappend="${active=='dashboard'}?'active'">
+            <a th:href="@{/library}" th:classappend="${active=='dashboard'}?'active'">
                 <span class="material-icons">home</span>Beranda</a>
-            <a th:href="@{/blims/library/about}" th:classappend="${active=='about'}?'active'">
+            <a th:href="@{/library/about}" th:classappend="${active=='about'}?'active'">
                 <span class="material-icons">info</span>Tentang B-LIMS</a>
-            <a th:href="@{/blims/library/faq}" th:classappend="${active=='faq'}?'active'">
+            <a th:href="@{/library/faq}" th:classappend="${active=='faq'}?'active'">
                 <span class="material-icons">help_outline</span>FAQ</a>
-            <a th:href="@{/blims/library/stats}" th:classappend="${active=='stats'}?'active'">
+            <a th:href="@{/library/stats}" th:classappend="${active=='stats'}?'active'">
                 <span class="material-icons">insights</span>Data &amp; Statistik</a>
-            <a th:href="@{/blims/library/files}" th:classappend="${active=='files'}?'active'">
+            <a th:href="@{/library/files}" th:classappend="${active=='files'}?'active'">
                 <span class="material-icons">description</span>Panduan &amp; Dokumen</a>
         </nav>
         <div class="lib-headact">
-            <a class="xl-modbtn" th:href="@{/blims/modules-select}" title="Kembali ke pemilihan module">
+            <a class="xl-modbtn" th:href="@{/modules-select}" title="Kembali ke pemilihan module">
                 <span class="material-icons">apps</span>Pilih Module</a>
-            <a th:href="@{/blims/account}" title="My Account">
+            <a th:href="@{/account}" title="My Account">
                 <span class="material-icons">account_circle</span></a>
             <a th:href="@{/logout}" title="Sign out">
                 <span class="material-icons">logout</span></a>

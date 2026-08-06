@@ -94,17 +94,17 @@
                 <div><b th:text="${total}">0</b><span>Cocok Pencarian</span></div>
             </div>
 
-            <form class="hr-bar" method="get" th:action="@{/blims/media/hr}" th:if="${ok}">
+            <form class="hr-bar" method="get" th:action="@{/media/hr}" th:if="${ok}">
                 <input type="search" name="q" th:value="${q}"
                        placeholder="cari NIK, nama, department, section, atau jabatan">
                 <button class="xl-apply" type="submit">
                     <span class="material-icons" style="font-size:16px">search</span> Cari</button>
                 <a class="hr-page" style="margin:0" th:if="${!#strings.isEmpty(q)}"
-                   th:href="@{/blims/media/hr}"><span>Reset</span></a>
+                   th:href="@{/media/hr}"><span>Reset</span></a>
             </form>
 
             <div class="hr-dept" th:if="${ok and #strings.isEmpty(q)}">
-                <a th:each="dp : ${departemen}" th:href="@{/blims/media/hr(q=${dp.nama})}">
+                <a th:each="dp : ${departemen}" th:href="@{/media/hr(q=${dp.nama})}">
                     <span th:text="${dp.nama}">-</span><i th:text="${dp.jumlah}">0</i></a>
             </div>
 
@@ -147,9 +147,9 @@
 
             <div class="hr-page" th:if="${ok and total > 0}">
                 <span th:text="'Menampilkan ' + ${dari} + '–' + ${sampai} + ' dari ' + ${total}">-</span>
-                <a th:if="${page > 0}" th:href="@{/blims/media/hr(q=${q},page=${page - 1})}">&larr; Sebelumnya</a>
+                <a th:if="${page > 0}" th:href="@{/media/hr(q=${q},page=${page - 1})}">&larr; Sebelumnya</a>
                 <span class="cur" th:text="'Halaman ' + (${page} + 1) + ' / ' + (${halamanTerakhir} + 1)">-</span>
-                <a th:if="${page < halamanTerakhir}" th:href="@{/blims/media/hr(q=${q},page=${page + 1})}">Berikutnya &rarr;</a>
+                <a th:if="${page < halamanTerakhir}" th:href="@{/media/hr(q=${q},page=${page + 1})}">Berikutnya &rarr;</a>
             </div>
 
             <div class="hr-note info" th:if="${ok and total == 0}" style="margin-top:14px">

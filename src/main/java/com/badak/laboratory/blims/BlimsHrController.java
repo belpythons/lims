@@ -42,11 +42,11 @@ public class BlimsHrController {
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
     }
 
-    @GetMapping({"/blims/media/hr"})
+    @GetMapping({"/media/hr"})
     public String index(@RequestParam(required = false) String q,
                         @RequestParam(required = false, defaultValue = "0") int page,
                         Model model, Authentication auth) {
-        if (!isAdmin(auth)) return "redirect:/blims/laboratory";
+        if (!isAdmin(auth)) return "redirect:/laboratory";
         model.addAttribute("active", "access-hr");
 
         Map<String, Object> d = this.hr.diagnosa();

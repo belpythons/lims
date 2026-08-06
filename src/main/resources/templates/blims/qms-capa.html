@@ -18,9 +18,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/c/qa}">Quality Assurance</a>
+        <a th:href="@{/qms/c/qa}">Quality Assurance</a>
         <span class="material-icons">chevron_right</span><span>Corrective &amp; Preventive Action</span>
     </div>
 
@@ -51,7 +51,7 @@
             </div>
         </div>
 
-        <form class="qms-filter" method="get" th:action="@{/blims/qms/p/capa}">
+        <form class="qms-filter" method="get" th:action="@{/qms/p/capa}">
             <select name="source" class="xl-field">
                 <option value="">Semua Sumber</option>
                 <option th:each="s : ${sources}" th:value="${s}" th:text="${s}" th:selected="${s == fSource}">-</option>
@@ -65,7 +65,7 @@
                 <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == fStatus}">-</option>
             </select>
             <button type="submit" class="qms-btn">Terapkan</button>
-            <a class="qms-btn" th:href="@{/blims/qms/p/capa}">Reset</a>
+            <a class="qms-btn" th:href="@{/qms/p/capa}">Reset</a>
         </form>
 
         <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
@@ -76,8 +76,8 @@
                 </thead>
                 <tbody>
                 <tr th:each="r : ${rows}" th:classappend="${r.overdue} ? 'km-over' : ''">
-                    <td><a class="qms-link" th:href="@{'/blims/qms/capa/' + ${r.id}}" th:text="${r.code}">-</a></td>
-                    <td><a class="qms-link" th:href="@{'/blims/qms/capa/' + ${r.id}}" th:text="${r.problem}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/qms/capa/' + ${r.id}}" th:text="${r.code}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/qms/capa/' + ${r.id}}" th:text="${r.problem}">-</a></td>
                     <td th:text="${r.source}">-</td>
                     <td><span class="qms-badge plan" th:text="${r.jenis}">-</span></td>
                     <td th:text="${r.pic}">-</td>
@@ -95,7 +95,7 @@
                     <td><span class="qms-badge"
                               th:classappend="${r.status == 'Closed'} ? 'ok' : (${r.overdue} ? 'bad' : 'plan')"
                               th:text="${r.status}">-</span></td>
-                    <td><a class="qms-act" th:href="@{'/blims/qms/capa/' + ${r.id}}">Detail</a></td>
+                    <td><a class="qms-act" th:href="@{'/qms/capa/' + ${r.id}}">Detail</a></td>
                 </tr>
                 </tbody>
             </table>
@@ -118,7 +118,7 @@
             <button type="button" class="qms-x" onclick="cpClose()" aria-label="Tutup">
                 <span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{/blims/qms/capa/save}" method="post" class="qms-form" onsubmit="return cpValidate()">
+        <form th:action="@{/qms/capa/save}" method="post" class="qms-form" onsubmit="return cpValidate()">
             <div class="qms-note">
                 <span class="material-icons">info</span>
                 <span>No. CAPA dibuat otomatis (mis. CAPA-2026-01) bila dikosongkan.

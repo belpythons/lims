@@ -18,9 +18,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/c/external-lab}">External Laboratory &amp; Vendor</a>
+        <a th:href="@{/qms/c/external-lab}">External Laboratory &amp; Vendor</a>
         <span class="material-icons">chevron_right</span><span>Vendor Evaluation</span>
     </div>
 
@@ -51,7 +51,7 @@
             </div>
         </div>
 
-        <form class="qms-filter" method="get" th:action="@{/blims/qms/p/vendor-evaluation}">
+        <form class="qms-filter" method="get" th:action="@{/qms/p/vendor-evaluation}">
             <select name="kategori" class="xl-field">
                 <option value="">Semua Kategori</option>
                 <option th:each="k : ${kategoriList}" th:value="${k}" th:text="${k}" th:selected="${k == fKategori}">-</option>
@@ -61,7 +61,7 @@
                 <option th:each="h : ${hasilList}" th:value="${h}" th:text="${h}" th:selected="${h == fHasil}">-</option>
             </select>
             <button type="submit" class="qms-btn">Terapkan</button>
-            <a class="qms-btn" th:href="@{/blims/qms/p/vendor-evaluation}">Reset</a>
+            <a class="qms-btn" th:href="@{/qms/p/vendor-evaluation}">Reset</a>
         </form>
 
         <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
@@ -72,8 +72,8 @@
                 </thead>
                 <tbody>
                 <tr th:each="r : ${rows}">
-                    <td><a class="qms-link" th:href="@{'/blims/qms/vendor/' + ${r.id}}" th:text="${r.code}">-</a></td>
-                    <td><a class="qms-link" th:href="@{'/blims/qms/vendor/' + ${r.id}}" th:text="${r.name}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/qms/vendor/' + ${r.id}}" th:text="${r.code}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/qms/vendor/' + ${r.id}}" th:text="${r.name}">-</a></td>
                     <td th:text="${r.kategori}">-</td>
                     <td th:text="${r.produk}">-</td>
                     <td><span class="q-badge"
@@ -83,7 +83,7 @@
                     <td th:text="${r.period}">-</td>
                     <td th:text="${r.evals}">0</td>
                     <td><span class="qms-badge" th:classappend="${r.status == 'Aktif'} ? 'ok' : 'plan'" th:text="${r.status}">-</span></td>
-                    <td><a class="qms-act" th:href="@{'/blims/qms/vendor/' + ${r.id}}">Detail</a></td>
+                    <td><a class="qms-act" th:href="@{'/qms/vendor/' + ${r.id}}">Detail</a></td>
                 </tr>
                 </tbody>
             </table>
@@ -106,7 +106,7 @@
             <button type="button" class="qms-x" onclick="vdClose()" aria-label="Tutup">
                 <span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{/blims/qms/vendor/save}" method="post" class="qms-form">
+        <form th:action="@{/qms/vendor/save}" method="post" class="qms-form">
             <div class="qms-note"><span class="material-icons">info</span>
                 <span>Kode dibuat otomatis (mis. V-001) bila dikosongkan.</span></div>
             <label>Nama Vendor * <input name="name" required class="xl-field"></label>

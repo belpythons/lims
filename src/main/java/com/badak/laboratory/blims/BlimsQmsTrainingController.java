@@ -77,7 +77,7 @@ public class BlimsQmsTrainingController {
     }
 
     /* ---------------- Training Record ---------------- */
-    @GetMapping({"/blims/qms/p/training-record"})
+    @GetMapping({"/qms/p/training-record"})
     public String list(Model model) {
         shell(model);
         List<Map<String, Object>> rows = new ArrayList<>();
@@ -102,19 +102,19 @@ public class BlimsQmsTrainingController {
     }
 
     /* ---------------- 1-5. Upload -> preview + validasi + duplikat ---------------- */
-    @PostMapping({"/blims/qms/p/training-record/upload"})
+    @PostMapping({"/qms/p/training-record/upload"})
     public String upload(@RequestParam("file") MultipartFile file,
                          HttpSession session, Model model, RedirectAttributes ra) {
         shell(model);
         if (file == null || file.isEmpty()) {
             ra.addFlashAttribute("err", "Berkas belum dipilih.");
-            return "redirect:/blims/qms/p/training-record";
+            return "redirect:/qms/p/training-record";
         }
         String fn = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase(Locale.ROOT);
         if (!fn.endsWith(".xlsx") && !fn.endsWith(".xls")) {
             ra.addFlashAttribute("err", "Format tidak didukung. Gunakan berkas Excel (.xlsx atau .xls). "
                     + "Aplikasi belum memiliki pembaca PDF.");
-            return "redirect:/blims/qms/p/training-record";
+            return "redirect:/qms/p/training-record";
         }
 
         List<Map<String, String>> rows = new ArrayList<>();
@@ -139,7 +139,7 @@ public class BlimsQmsTrainingController {
             }
         } catch (Exception e) {
             ra.addFlashAttribute("err", "Berkas tidak dapat dibaca: " + e.getMessage());
-            return "redirect:/blims/qms/p/training-record";
+            return "redirect:/qms/p/training-record";
         }
 
         /* kunci data yang sudah ada -> deteksi duplikat */
@@ -204,14 +204,14 @@ public class BlimsQmsTrainingController {
     }
 
     /* ---------------- 6-8. Konfirmasi -> simpan + audit log ---------------- */
-    @PostMapping({"/blims/qms/p/training-record/confirm"})
+    @PostMapping({"/qms/p/training-record/confirm"})
     @SuppressWarnings("unchecked")
     public String confirm(HttpSession session, Principal principal, RedirectAttributes ra) {
         List<Map<String, Object>> preview = (List<Map<String, Object>>) session.getAttribute(SESSION_KEY);
         String fileName = (String) session.getAttribute(SESSION_KEY + "File");
         if (preview == null || preview.isEmpty()) {
             ra.addFlashAttribute("err", "Tidak ada data preview. Silakan unggah berkas lagi.");
-            return "redirect:/blims/qms/p/training-record";
+            return "redirect:/qms/p/training-record";
         }
 
         int saved = 0, skipped = 0;
@@ -251,15 +251,15 @@ public class BlimsQmsTrainingController {
         session.removeAttribute(SESSION_KEY);
         session.removeAttribute(SESSION_KEY + "File");
         ra.addFlashAttribute("msg", "Import selesai: " + saved + " tersimpan, " + skipped + " dilewati.");
-        return "redirect:/blims/qms/p/training-record";
+        return "redirect:/qms/p/training-record";
     }
 
-    @PostMapping({"/blims/qms/p/training-record/cancel"})
+    @PostMapping({"/qms/p/training-record/cancel"})
     public String cancel(HttpSession session, RedirectAttributes ra) {
         session.removeAttribute(SESSION_KEY);
         session.removeAttribute(SESSION_KEY + "File");
         ra.addFlashAttribute("msg", "Import dibatalkan. Tidak ada data yang disimpan.");
-        return "redirect:/blims/qms/p/training-record";
+        return "redirect:/qms/p/training-record";
     }
 
     /* ---------------- util ---------------- */

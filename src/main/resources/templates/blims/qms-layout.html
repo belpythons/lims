@@ -12,12 +12,12 @@
 <!-- ================= HEADER + NAV HORIZONTAL ================= -->
 <div th:fragment="shell(activeCat, menu)">
     <header class="qms-head">
-        <a class="qms-brand" th:href="@{/blims/qms}">
+        <a class="qms-brand" th:href="@{/qms}">
             <img th:src="@{/img/logo-badak-lng-white.png}" alt="Badak LNG">
             <span><b>LIMS</b><small>Quality Management System</small></span>
         </a>
 
-        <form class="qms-search" th:action="@{/blims/qms/search}" method="get" role="search">
+        <form class="qms-search" th:action="@{/qms/search}" method="get" role="search">
             <span class="material-icons">search</span>
             <input type="search" name="q" th:value="${q}"
                    placeholder="Cari dokumen, audit, CAPA, personel, training..."
@@ -36,11 +36,11 @@
                 <div class="qms-belldrop" id="qmsBellDrop" hidden>
                     <div class="qms-bellhead"><b>Notifikasi</b><span id="qmsBellSum">Memuat…</span></div>
                     <div id="qmsBellList"></div>
-                    <a class="qms-bellall" th:href="@{/blims/qms/notifications}">Lihat semua notifikasi &rarr;</a>
+                    <a class="qms-bellall" th:href="@{/qms/notifications}">Lihat semua notifikasi &rarr;</a>
                 </div>
             </div>
-            <a class="xl-modbtn" th:href="@{/blims/modules-select}" title="Kembali ke pemilihan module"><span class="material-icons">apps</span>Pilih Module</a>
-            <a th:href="@{/blims/account}" title="My Account"><span class="material-icons">account_circle</span></a>
+            <a class="xl-modbtn" th:href="@{/modules-select}" title="Kembali ke pemilihan module"><span class="material-icons">apps</span>Pilih Module</a>
+            <a th:href="@{/account}" title="My Account"><span class="material-icons">account_circle</span></a>
             <a th:href="@{/logout}" title="Sign out"><span class="material-icons">logout</span></a>
         </div>
 
@@ -61,11 +61,11 @@
                     <span class="material-icons caret">expand_more</span>
                 </button>
                 <div class="qms-drop">
-                    <a class="qms-dropall" th:href="@{'/blims/qms/c/' + ${c.slug}}">
+                    <a class="qms-dropall" th:href="@{'/qms/c/' + ${c.slug}}">
                         <span class="material-icons">grid_view</span>
                         <span th:text="'Semua ' + ${c.name}">Semua</span>
                     </a>
-                    <a th:each="it : ${c.items}" th:href="@{'/blims/qms/p/' + ${it[0]}}">
+                    <a th:each="it : ${c.items}" th:href="@{'/qms/p/' + ${it[0]}}">
                         <span class="material-icons">chevron_right</span>
                         <span th:text="${it[1]}">Submenu</span>
                     </a>

@@ -91,7 +91,7 @@ public class BlimsQmsCompetencyController {
     }
 
     /* ---------------- matriks ---------------- */
-    @GetMapping({"/blims/qms/p/competency-matrix"})
+    @GetMapping({"/qms/p/competency-matrix"})
     public String matrix(@RequestParam(required = false) String kategori,
                          Model model, Authentication auth) {
         shell(model, auth);
@@ -169,7 +169,7 @@ public class BlimsQmsCompetencyController {
     }
 
     /* ---------------- kelola kompetensi (kolom) ---------------- */
-    @PostMapping({"/blims/qms/competency/save"})
+    @PostMapping({"/qms/competency/save"})
     public String saveComp(@RequestParam(required = false) Long id,
                            @RequestParam String name,
                            @RequestParam(required = false) String code,
@@ -177,13 +177,13 @@ public class BlimsQmsCompetencyController {
                            @RequestParam(required = false) String deskripsi,
                            @RequestParam(required = false) String status,
                            Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/p/competency-matrix"; }
-        if (nz(name).isEmpty()) { ra.addFlashAttribute("err", "Nama kompetensi wajib diisi."); return "redirect:/blims/qms/p/competency-matrix"; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/p/competency-matrix"; }
+        if (nz(name).isEmpty()) { ra.addFlashAttribute("err", "Nama kompetensi wajib diisi."); return "redirect:/qms/p/competency-matrix"; }
         BlimsMasterItem c;
         boolean isNew = id == null;
         if (!isNew) {
             c = this.svc.master(id);
-            if (c == null || !"QMS_COMPETENCY".equals(c.getModule())) return "redirect:/blims/qms/p/competency-matrix";
+            if (c == null || !"QMS_COMPETENCY".equals(c.getModule())) return "redirect:/qms/p/competency-matrix";
         } else {
             int seq = this.svc.masters("QMS_COMPETENCY").size() + 1;
             String autoCode = nz(code).isEmpty() ? ("K-" + String.format("%02d", seq)) : code.trim();
@@ -197,14 +197,14 @@ public class BlimsQmsCompetencyController {
         c = this.svc.save(c);
         log("Competency", p, (isNew ? "Kompetensi dibuat: " : "Kompetensi diperbarui: ") + c.getName());
         ra.addFlashAttribute("msg", isNew ? "Kompetensi ditambahkan." : "Kompetensi diperbarui.");
-        return "redirect:/blims/qms/p/competency-matrix";
+        return "redirect:/qms/p/competency-matrix";
     }
 
-    @PostMapping({"/blims/qms/competency/{id}/delete"})
+    @PostMapping({"/qms/competency/{id}/delete"})
     public String deleteComp(@PathVariable Long id, Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/p/competency-matrix"; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/p/competency-matrix"; }
         BlimsMasterItem c = this.svc.master(id);
-        if (c == null || !"QMS_COMPETENCY".equals(c.getModule())) return "redirect:/blims/qms/p/competency-matrix";
+        if (c == null || !"QMS_COMPETENCY".equals(c.getModule())) return "redirect:/qms/p/competency-matrix";
         // hapus penilaian terkait agar tidak menggantung
         int removed = 0;
         for (BlimsMasterItem a : new ArrayList<>(this.svc.masters("QMS_COMPASSESS"))) {
@@ -214,11 +214,11 @@ public class BlimsQmsCompetencyController {
         this.svc.deleteMaster(id);
         log("Competency", p, "Kompetensi dihapus: " + nm + (removed > 0 ? " (" + removed + " penilaian ikut dihapus)" : ""));
         ra.addFlashAttribute("msg", "Kompetensi dihapus.");
-        return "redirect:/blims/qms/p/competency-matrix";
+        return "redirect:/qms/p/competency-matrix";
     }
 
     /* ---------------- catat / ubah penilaian (sel) ---------------- */
-    @PostMapping({"/blims/qms/competency/assess"})
+    @PostMapping({"/qms/competency/assess"})
     public String assess(@RequestParam(required = false) Long assessId,
                          @RequestParam String emp,
                          @RequestParam Long compId,
@@ -228,11 +228,11 @@ public class BlimsQmsCompetencyController {
                          @RequestParam(required = false) String assessor,
                          @RequestParam(required = false) String notes,
                          Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/p/competency-matrix"; }
-        if (nz(emp).isEmpty()) { ra.addFlashAttribute("err", "Personil wajib dipilih."); return "redirect:/blims/qms/p/competency-matrix"; }
-        if (level(level) == null) { ra.addFlashAttribute("err", "Tingkat kompetensi tidak valid."); return "redirect:/blims/qms/p/competency-matrix"; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/p/competency-matrix"; }
+        if (nz(emp).isEmpty()) { ra.addFlashAttribute("err", "Personil wajib dipilih."); return "redirect:/qms/p/competency-matrix"; }
+        if (level(level) == null) { ra.addFlashAttribute("err", "Tingkat kompetensi tidak valid."); return "redirect:/qms/p/competency-matrix"; }
         BlimsMasterItem comp = this.svc.master(compId);
-        if (comp == null || !"QMS_COMPETENCY".equals(comp.getModule())) { ra.addFlashAttribute("err", "Kompetensi tidak ditemukan."); return "redirect:/blims/qms/p/competency-matrix"; }
+        if (comp == null || !"QMS_COMPETENCY".equals(comp.getModule())) { ra.addFlashAttribute("err", "Kompetensi tidak ditemukan."); return "redirect:/qms/p/competency-matrix"; }
 
         // nama personil dari MPS_PERSON
         String empName = emp;
@@ -256,16 +256,16 @@ public class BlimsQmsCompetencyController {
         this.svc.save(a);
         log("Assessment", p, "Penilaian: " + empName + " — " + comp.getName() + " → " + level);
         ra.addFlashAttribute("msg", "Penilaian kompetensi tersimpan: " + empName + " — " + comp.getName() + ".");
-        return "redirect:/blims/qms/p/competency-matrix";
+        return "redirect:/qms/p/competency-matrix";
     }
 
-    @PostMapping({"/blims/qms/competency/assess/{id}/delete"})
+    @PostMapping({"/qms/competency/assess/{id}/delete"})
     public String deleteAssess(@PathVariable Long id, Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/p/competency-matrix"; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/p/competency-matrix"; }
         this.svc.deleteMaster(id);
         log("Assessment", p, "Penilaian dihapus");
         ra.addFlashAttribute("msg", "Penilaian dihapus.");
-        return "redirect:/blims/qms/p/competency-matrix";
+        return "redirect:/qms/p/competency-matrix";
     }
 
     private void log(String action, Principal p, String desc) {

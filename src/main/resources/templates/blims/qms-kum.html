@@ -30,9 +30,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/c/governance}">Governance &amp; Management System</a>
+        <a th:href="@{/qms/c/governance}">Governance &amp; Management System</a>
         <span class="material-icons">chevron_right</span><span>Kaji Ulang Manajemen</span>
     </div>
 
@@ -82,9 +82,9 @@
                 <div th:unless="${c.has}" class="ky-empty-t">Belum ada paket untuk tahun ini.</div>
 
                 <div class="ky-act">
-                    <a th:if="${c.has}" class="qms-btn primary" th:href="@{'/blims/qms/kum/' + ${c.id}}">
+                    <a th:if="${c.has}" class="qms-btn primary" th:href="@{'/qms/kum/' + ${c.id}}">
                         <span class="material-icons">folder_open</span> Buka</a>
-                    <form th:unless="${c.has}" th:if="${canWrite}" th:action="@{/blims/qms/kum/add-year}" method="post" style="margin:0">
+                    <form th:unless="${c.has}" th:if="${canWrite}" th:action="@{/qms/kum/add-year}" method="post" style="margin:0">
                         <input type="hidden" name="year" th:value="${c.year}">
                         <button type="submit" class="qms-btn primary"><span class="material-icons">add</span> Buat &amp; Isi</button>
                     </form>
@@ -102,7 +102,7 @@
             <button type="button" class="qms-x" onclick="kyAddClose()" aria-label="Tutup">
                 <span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{/blims/qms/kum/add-year}" method="post" class="qms-form">
+        <form th:action="@{/qms/kum/add-year}" method="post" class="qms-form">
             <div class="qms-note">
                 <span class="material-icons">info</span>
                 <span>Membuat paket kosong untuk tahun tersebut, lalu langsung ke halaman pengisian dokumen.
@@ -127,7 +127,7 @@
             <button type="button" class="qms-x" onclick="kmClose()" aria-label="Tutup">
                 <span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{/blims/qms/kum/create}" method="post" class="qms-form">
+        <form th:action="@{/qms/kum/create}" method="post" class="qms-form">
             <div class="qms-note">
                 <span class="material-icons">info</span>
                 <span>Tahun bersifat dinamis — tahun berapa pun dapat dibuat tanpa mengubah kode.</span>

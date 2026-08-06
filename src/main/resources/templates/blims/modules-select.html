@@ -230,7 +230,7 @@
     <img th:src="@{/img/logo-badak-lng.png}" alt="Logo PT Badak NGL">
     <span><b>Laboratory &amp; Environment Control</b><small>PT Badak NGL</small></span>
     <div class="ms-user">
-        <a class="ms-icon" th:href="@{/blims/account}" th:title="'My Account (' + ${displayName} + ')'" aria-label="My Account">
+        <a class="ms-icon" th:href="@{/account}" th:title="'My Account (' + ${displayName} + ')'" aria-label="My Account">
             <svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5 0-9 2.5-9 5.5V22h18v-2.5c0-3-4-5.5-9-5.5z"/></svg>
         </a>
         <a class="ms-icon" th:href="@{/logout}" title="Keluar" aria-label="Keluar">
@@ -276,11 +276,11 @@
             </a>
             <!-- Media Center: khusus ROLE_ADMIN (permintaan client 31 Jul 2026), tidak
                  ikut daftar modules() karena hanya boleh muncul untuk admin. -->
-            <a class="ms-card" th:if="${isAdmin}" draggable="false" th:href="@{/blims/media}"
+            <a class="ms-card" th:if="${isAdmin}" draggable="false" th:href="@{/media}"
                data-available="true" data-name="Media Center"
                role="group" aria-label="Media Center — Admin Only">
                 <div class="ms-img">
-                    <img th:src="@{/blims/media-slot/mod-media-center}" alt="Media Center"
+                    <img th:src="@{/media-slot/mod-media-center}" alt="Media Center"
                          width="700" height="437" draggable="false">
                 </div>
                 <div class="ms-scrim"></div>

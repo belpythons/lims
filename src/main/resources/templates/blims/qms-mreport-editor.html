@@ -64,11 +64,11 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/p/monthly-report(year=${d.c1})}">Monthly Report</a>
+        <a th:href="@{/qms/p/monthly-report(year=${d.c1})}">Monthly Report</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{'/blims/qms/mreport/' + ${d.id}}" th:text="${monthLabel} + ' ' + ${d.c1}">Bulan</a>
+        <a th:href="@{'/qms/mreport/' + ${d.id}}" th:text="${monthLabel} + ' ' + ${d.c1}">Bulan</a>
         <span class="material-icons">chevron_right</span><span>Tulis Isi</span>
     </div>
 
@@ -90,9 +90,9 @@
                     <svg class="mre-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 16.5 8.5a3.5 3.5 0 0 1 1 6.9"/><path d="m9 13 2 2 4-4"/></svg>
                     <span id="mreSaveTxt" th:text="${bodyAt != null} ? ('Tersimpan ' + ${bodyAt}) : 'Belum disimpan'">status</span>
                 </span>
-                <a class="qms-btn" th:href="@{'/blims/qms/mreport/' + ${d.id} + '/print'}" target="_blank">
+                <a class="qms-btn" th:href="@{'/qms/mreport/' + ${d.id} + '/print'}" target="_blank">
                     <span class="material-icons">picture_as_pdf</span> Unduh PDF</a>
-                <a class="qms-btn" th:href="@{'/blims/qms/mreport/' + ${d.id}}">
+                <a class="qms-btn" th:href="@{'/qms/mreport/' + ${d.id}}">
                     <svg class="mre-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><path d="m12 19-7-7 7-7"/></svg> Kembali</a>
                 <button type="button" class="qms-btn primary" onclick="mreSave()">
                     <span class="material-icons">save</span> Simpan</button>
@@ -174,11 +174,11 @@
         <p class="mre-hint">
             <svg class="mre-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="m9 12 2 2 4-4"/></svg>
             Untuk pengesahan: <b>Unduh PDF</b> &rarr; tanda tangani di <b>B-Sign</b> &rarr; unggah PDF signed lewat tombol
-            <b>Unggah PDF Bertanda Tangan</b> di halaman <a class="qms-link" th:href="@{'/blims/qms/mreport/' + ${d.id}}">Detail</a>.</p>
+            <b>Unggah PDF Bertanda Tangan</b> di halaman <a class="qms-link" th:href="@{'/qms/mreport/' + ${d.id}}">Detail</a>.</p>
     </div>
 
     <!-- form tersembunyi untuk Simpan penuh -->
-    <form id="mreForm" th:action="@{'/blims/qms/mreport/' + ${d.id} + '/content'}" method="post" style="display:none">
+    <form id="mreForm" th:action="@{'/qms/mreport/' + ${d.id} + '/content'}" method="post" style="display:none">
         <input type="hidden" name="content" id="mreContentField">
         <input type="hidden" name="status" id="mreStatusField">
     </form>
@@ -193,7 +193,7 @@
         var stateEl = document.getElementById('mreSaveState');
         var stateTxt = document.getElementById('mreSaveTxt');
         var statusSel = document.getElementById('mreStatus');
-        var autosaveUrl = /*[[@{'/blims/qms/mreport/' + ${d.id} + '/autosave'}]]*/ '';
+        var autosaveUrl = /*[[@{'/qms/mreport/' + ${d.id} + '/autosave'}]]*/ '';
         var dirty = false, saving = false, allowLeave = false;
         var savedHtml = body.innerHTML;   /* snapshot isi terakhir yang tersimpan */
 

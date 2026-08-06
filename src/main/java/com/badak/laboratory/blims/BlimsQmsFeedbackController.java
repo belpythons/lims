@@ -85,7 +85,7 @@ public class BlimsQmsFeedbackController {
     }
 
     /* ---------------- daftar ---------------- */
-    @GetMapping({"/blims/qms/p/customer-feedback"})
+    @GetMapping({"/qms/p/customer-feedback"})
     public String list(@RequestParam(required = false) String jenis,
                        @RequestParam(required = false) String status,
                        @RequestParam(required = false) Long survey,
@@ -152,11 +152,11 @@ public class BlimsQmsFeedbackController {
     }
 
     /* ---------------- detail ---------------- */
-    @GetMapping({"/blims/qms/feedback/{id}"})
+    @GetMapping({"/qms/feedback/{id}"})
     public String detail(@PathVariable Long id, Model model, Authentication auth) {
         shell(model, auth);
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_FEEDBACK".equals(d.getModule())) return "redirect:/blims/qms/p/customer-feedback";
+        if (d == null || !"QMS_FEEDBACK".equals(d.getModule())) return "redirect:/qms/p/customer-feedback";
 
         List<BlimsMasterItem> acts = new ArrayList<>(this.svc.children("QMS_FBACTION", id));
         acts.sort(Comparator.comparing(x -> x.getOrderNo() == null ? 0 : x.getOrderNo()));
@@ -182,7 +182,7 @@ public class BlimsQmsFeedbackController {
     }
 
     /* ---------------- buat / ubah ---------------- */
-    @PostMapping({"/blims/qms/feedback/save"})
+    @PostMapping({"/qms/feedback/save"})
     public String save(@RequestParam(required = false) Long id,
                        @RequestParam String subject,
                        @RequestParam(required = false) String code,
@@ -195,14 +195,14 @@ public class BlimsQmsFeedbackController {
                        @RequestParam(required = false) String detail,
                        @RequestParam(required = false) String status,
                        Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/p/customer-feedback"; }
-        if (nz(subject).isEmpty()) { ra.addFlashAttribute("err", "Subjek/ringkasan wajib diisi."); return "redirect:/blims/qms/p/customer-feedback"; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/p/customer-feedback"; }
+        if (nz(subject).isEmpty()) { ra.addFlashAttribute("err", "Subjek/ringkasan wajib diisi."); return "redirect:/qms/p/customer-feedback"; }
 
         BlimsMasterItem d;
         boolean isNew = id == null;
         if (!isNew) {
             d = this.svc.master(id);
-            if (d == null || !"QMS_FEEDBACK".equals(d.getModule())) return "redirect:/blims/qms/p/customer-feedback";
+            if (d == null || !"QMS_FEEDBACK".equals(d.getModule())) return "redirect:/qms/p/customer-feedback";
         } else {
             int y = LocalDate.now().getYear();
             int seq = 1;
@@ -222,30 +222,30 @@ public class BlimsQmsFeedbackController {
         else if (!nz(status).isEmpty()) d.setStatus(status);
         d = this.svc.save(d);
         ra.addFlashAttribute("msg", isNew ? "Feedback " + d.getCode() + " dicatat." : "Feedback diperbarui.");
-        return "redirect:/blims/qms/feedback/" + d.getId();
+        return "redirect:/qms/feedback/" + d.getId();
     }
 
     /* ---------------- ubah status ---------------- */
-    @PostMapping({"/blims/qms/feedback/{id}/status"})
+    @PostMapping({"/qms/feedback/{id}/status"})
     public String status(@PathVariable Long id, @RequestParam String status,
                          Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/feedback/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/feedback/" + id; }
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null) return "redirect:/blims/qms/p/customer-feedback";
+        if (d == null) return "redirect:/qms/p/customer-feedback";
         d.setStatus(status);
         this.svc.save(d);
         ra.addFlashAttribute("msg", "Status feedback diubah menjadi " + status + ".");
-        return "redirect:/blims/qms/feedback/" + id;
+        return "redirect:/qms/feedback/" + id;
     }
 
     /* ---------------- tambah tanggapan (timeline) ---------------- */
-    @PostMapping({"/blims/qms/feedback/{id}/response"})
+    @PostMapping({"/qms/feedback/{id}/response"})
     public String addResponse(@PathVariable Long id,
                               @RequestParam String text,
                               @RequestParam(required = false) String date,
                               Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/feedback/" + id; }
-        if (nz(text).isEmpty()) { ra.addFlashAttribute("err", "Uraian tanggapan wajib diisi."); return "redirect:/blims/qms/feedback/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/feedback/" + id; }
+        if (nz(text).isEmpty()) { ra.addFlashAttribute("err", "Uraian tanggapan wajib diisi."); return "redirect:/qms/feedback/" + id; }
         int n = this.svc.children("QMS_FBACTION", id).size();
         this.svc.save(BlimsMasterItem.builder()
                 .module("QMS_FBACTION").parentId(id)
@@ -254,16 +254,16 @@ public class BlimsQmsFeedbackController {
                 .c1(nz(date).isEmpty() ? LocalDate.now().toString() : date)
                 .orderNo(n + 1).status("resp").build());
         ra.addFlashAttribute("msg", "Tanggapan ditambahkan.");
-        return "redirect:/blims/qms/feedback/" + id;
+        return "redirect:/qms/feedback/" + id;
     }
 
-    @PostMapping({"/blims/qms/feedback/{id}/response/{rid}/delete"})
+    @PostMapping({"/qms/feedback/{id}/response/{rid}/delete"})
     public String deleteResponse(@PathVariable Long id, @PathVariable Long rid,
                                  Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/feedback/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/feedback/" + id; }
         this.svc.deleteMaster(rid);
         ra.addFlashAttribute("msg", "Tanggapan dihapus.");
-        return "redirect:/blims/qms/feedback/" + id;
+        return "redirect:/qms/feedback/" + id;
     }
 
     private static String nz(String s) { return s == null ? "" : s.trim(); }

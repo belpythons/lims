@@ -73,7 +73,7 @@ public class BlimsQmsVendorController {
     }
 
     /* ---------------- daftar ---------------- */
-    @GetMapping({"/blims/qms/p/vendor-evaluation"})
+    @GetMapping({"/qms/p/vendor-evaluation"})
     public String list(@RequestParam(required = false) String kategori,
                        @RequestParam(required = false) String hasil,
                        Model model, Authentication auth) {
@@ -119,11 +119,11 @@ public class BlimsQmsVendorController {
     }
 
     /* ---------------- detail ---------------- */
-    @GetMapping({"/blims/qms/vendor/{id}"})
+    @GetMapping({"/qms/vendor/{id}"})
     public String detail(@PathVariable Long id, Model model, Authentication auth) {
         shell(model, auth);
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_VENDOR".equals(d.getModule())) return "redirect:/blims/qms/p/vendor-evaluation";
+        if (d == null || !"QMS_VENDOR".equals(d.getModule())) return "redirect:/qms/p/vendor-evaluation";
 
         List<Map<String, Object>> er = new ArrayList<>();
         for (BlimsMasterItem e : evals(id)) {
@@ -148,7 +148,7 @@ public class BlimsQmsVendorController {
     }
 
     /* ---------------- buat / ubah vendor ---------------- */
-    @PostMapping({"/blims/qms/vendor/save"})
+    @PostMapping({"/qms/vendor/save"})
     public String save(@RequestParam(required = false) Long id,
                        @RequestParam String name,
                        @RequestParam(required = false) String code,
@@ -158,13 +158,13 @@ public class BlimsQmsVendorController {
                        @RequestParam(required = false) String status,
                        @RequestParam(required = false) String notes,
                        Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/p/vendor-evaluation"; }
-        if (nz(name).isEmpty()) { ra.addFlashAttribute("err", "Nama vendor wajib diisi."); return "redirect:/blims/qms/p/vendor-evaluation"; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/p/vendor-evaluation"; }
+        if (nz(name).isEmpty()) { ra.addFlashAttribute("err", "Nama vendor wajib diisi."); return "redirect:/qms/p/vendor-evaluation"; }
         BlimsMasterItem d;
         boolean isNew = id == null;
         if (!isNew) {
             d = this.svc.master(id);
-            if (d == null || !"QMS_VENDOR".equals(d.getModule())) return "redirect:/blims/qms/p/vendor-evaluation";
+            if (d == null || !"QMS_VENDOR".equals(d.getModule())) return "redirect:/qms/p/vendor-evaluation";
         } else {
             int seq = this.svc.masters("QMS_VENDOR").size() + 1;
             String autoCode = nz(code).isEmpty() ? ("V-" + String.format("%03d", seq)) : code.trim();
@@ -179,11 +179,11 @@ public class BlimsQmsVendorController {
         d = this.svc.save(d);
         log(d.getId(), isNew ? "Create" : "Update", p, isNew ? "Vendor dibuat: " + d.getName() : "Data vendor diperbarui");
         ra.addFlashAttribute("msg", isNew ? "Vendor " + d.getName() + " ditambahkan." : "Vendor diperbarui.");
-        return "redirect:/blims/qms/vendor/" + d.getId();
+        return "redirect:/qms/vendor/" + d.getId();
     }
 
     /* ---------------- tambah evaluasi (memutakhirkan skor terakhir) ---------------- */
-    @PostMapping({"/blims/qms/vendor/{id}/eval"})
+    @PostMapping({"/qms/vendor/{id}/eval"})
     public String addEval(@PathVariable Long id,
                           @RequestParam(required = false) Long evalId,
                           @RequestParam String period,
@@ -193,13 +193,13 @@ public class BlimsQmsVendorController {
                           @RequestParam(required = false) String summary,
                           @RequestParam(required = false) String notes,
                           Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/vendor/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/vendor/" + id; }
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null) return "redirect:/blims/qms/p/vendor-evaluation";
-        if (nz(period).isEmpty()) { ra.addFlashAttribute("err", "Periode evaluasi wajib diisi."); return "redirect:/blims/qms/vendor/" + id; }
+        if (d == null) return "redirect:/qms/p/vendor-evaluation";
+        if (nz(period).isEmpty()) { ra.addFlashAttribute("err", "Periode evaluasi wajib diisi."); return "redirect:/qms/vendor/" + id; }
 
         BlimsMasterItem it;
-        if (evalId != null) { it = this.svc.master(evalId); if (it == null) return "redirect:/blims/qms/vendor/" + id; }
+        if (evalId != null) { it = this.svc.master(evalId); if (it == null) return "redirect:/qms/vendor/" + id; }
         else {
             int n = this.svc.children("QMS_VENDOREVAL", id).size();
             it = BlimsMasterItem.builder().module("QMS_VENDOREVAL").parentId(id).orderNo(n + 1).build();
@@ -219,16 +219,16 @@ public class BlimsQmsVendorController {
         }
         log(id, "Eval", p, "Evaluasi " + nz(period) + " ditambahkan/diperbarui");
         ra.addFlashAttribute("msg", evalId != null ? "Evaluasi diperbarui." : "Evaluasi ditambahkan.");
-        return "redirect:/blims/qms/vendor/" + id;
+        return "redirect:/qms/vendor/" + id;
     }
 
-    @PostMapping({"/blims/qms/vendor/{id}/eval/{evalId}/delete"})
+    @PostMapping({"/qms/vendor/{id}/eval/{evalId}/delete"})
     public String deleteEval(@PathVariable Long id, @PathVariable Long evalId,
                              Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/vendor/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/vendor/" + id; }
         this.svc.deleteMaster(evalId);
         ra.addFlashAttribute("msg", "Evaluasi dihapus.");
-        return "redirect:/blims/qms/vendor/" + id;
+        return "redirect:/qms/vendor/" + id;
     }
 
     private void log(Long id, String action, Principal p, String desc) {

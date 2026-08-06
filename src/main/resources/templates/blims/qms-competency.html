@@ -31,9 +31,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/c/personnel}">Personnel &amp; Competency</a>
+        <a th:href="@{/qms/c/personnel}">Personnel &amp; Competency</a>
         <span class="material-icons">chevron_right</span><span>Competency Matrix</span>
     </div>
 
@@ -66,13 +66,13 @@
             </div>
         </div>
 
-        <form class="qms-filter" method="get" th:action="@{/blims/qms/p/competency-matrix}">
+        <form class="qms-filter" method="get" th:action="@{/qms/p/competency-matrix}">
             <select name="kategori" class="xl-field">
                 <option value="">Semua Kategori</option>
                 <option th:each="k : ${kategoriList}" th:value="${k}" th:text="${k}" th:selected="${k == fKategori}">-</option>
             </select>
             <button type="submit" class="qms-btn">Terapkan</button>
-            <a class="qms-btn" th:href="@{/blims/qms/p/competency-matrix}">Reset</a>
+            <a class="qms-btn" th:href="@{/qms/p/competency-matrix}">Reset</a>
         </form>
 
         <div class="cm-legend">
@@ -147,7 +147,7 @@
                             <button type="button" class="qms-act"
                                     th:attr="data-id=${c.id},data-code=${c.code},data-name=${c.name},data-kategori=${c.c1},data-deskripsi=${c.c2},data-status=${c.status}"
                                     onclick="cpEdit(this)">Edit</button>
-                            <form th:action="@{'/blims/qms/competency/' + ${c.id} + '/delete'}" method="post"
+                            <form th:action="@{'/qms/competency/' + ${c.id} + '/delete'}" method="post"
                                   style="display:inline" onsubmit="return confirm('Hapus kompetensi ini beserta seluruh penilaiannya?');">
                                 <button type="submit" class="qms-act">Hapus</button>
                             </form>
@@ -167,7 +167,7 @@
             <b id="cpTitle">Tambah Kompetensi</b>
             <button type="button" class="qms-x" onclick="hide('cpBg')" aria-label="Tutup"><span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{/blims/qms/competency/save}" method="post" class="qms-form" id="cpForm">
+        <form th:action="@{/qms/competency/save}" method="post" class="qms-form" id="cpForm">
             <input type="hidden" name="id" id="cpId">
             <div class="qms-note"><span class="material-icons">info</span>
                 <span>Kode dibuat otomatis (mis. K-01) bila dikosongkan.</span></div>
@@ -202,7 +202,7 @@
             <b id="asTitle">Catat Penilaian</b>
             <button type="button" class="qms-x" onclick="hide('asBg')" aria-label="Tutup"><span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{/blims/qms/competency/assess}" method="post" class="qms-form" id="asForm">
+        <form th:action="@{/qms/competency/assess}" method="post" class="qms-form" id="asForm">
             <input type="hidden" name="assessId" id="asId">
             <div class="g2">
                 <label>Personil * <span id="asEmpFixed" style="display:none"></span>

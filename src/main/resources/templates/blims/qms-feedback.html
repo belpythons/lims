@@ -38,9 +38,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/c/qa}">Quality Assurance</a>
+        <a th:href="@{/qms/c/qa}">Quality Assurance</a>
         <span class="material-icons">chevron_right</span><span>Customer Related</span>
     </div>
 
@@ -72,7 +72,7 @@
             </div>
             <div class="qms-listact">
                 <form th:if="${svList != null and #lists.size(svList) > 1}" method="get"
-                      th:action="@{/blims/qms/p/customer-feedback}">
+                      th:action="@{/qms/p/customer-feedback}">
                     <select name="survey" class="xl-field" onchange="this.form.submit()"
                             aria-label="Pilih survei">
                         <option th:each="s : ${svList}" th:value="${s.id}"
@@ -80,12 +80,12 @@
                                 th:selected="${sv != null and s.id == sv.id}"></option>
                     </select>
                 </form>
-                <a class="qms-btn" th:if="${sv != null}" th:href="@{'/blims/qms/survey/' + ${sv.id}}">
+                <a class="qms-btn" th:if="${sv != null}" th:href="@{'/qms/survey/' + ${sv.id}}">
                     <span class="material-icons">insights</span> Detail &amp; Visualisasi</a>
             </div>
         </div>
 
-        <form th:if="${sv == null and canWrite}" th:action="@{/blims/qms/survey/create}" method="post"
+        <form th:if="${sv == null and canWrite}" th:action="@{/qms/survey/create}" method="post"
               class="cr-create">
             <input type="hidden" name="back" value="cr">
             <input class="xl-field" type="text" name="title" required
@@ -105,7 +105,7 @@
                     <span class="material-icons">link</span>
                     <a th:href="${sv.c3}" target="_blank" rel="noopener" th:text="${sv.c3}">link</a>
                 </div>
-                <form th:if="${canWrite}" th:action="@{'/blims/qms/survey/' + ${sv.id} + '/form-link'}"
+                <form th:if="${canWrite}" th:action="@{'/qms/survey/' + ${sv.id} + '/form-link'}"
                       method="post" class="cr-inline">
                     <input type="hidden" name="back" value="cr">
                     <input class="xl-field" type="url" name="link" th:value="${sv.c3}"
@@ -117,12 +117,12 @@
                     <span><b th:text="${svSheet.name}">-</b> &middot;
                         <span th:text="${svSheet.c5}">0</span> baris respons
                         <small th:text="'— ' + ${svSheet.c4} + ' oleh ' + ${svSheet.c3}"></small></span>
-                    <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${svSheet.id}(download=true)}">Download</a>
+                    <a class="qms-act" th:href="@{'/qms/docs/file/' + ${svSheet.id}(download=true)}">Download</a>
                 </div>
                 <div class="cr-row" th:if="${svSheet == null}">
                     <span class="material-icons">info</span><span>Belum ada spreadsheet respons.</span>
                 </div>
-                <form th:if="${canWrite}" th:action="@{'/blims/qms/survey/' + ${sv.id} + '/sheet'}"
+                <form th:if="${canWrite}" th:action="@{'/qms/survey/' + ${sv.id} + '/sheet'}"
                       method="post" enctype="multipart/form-data" class="cr-inline">
                     <input type="hidden" name="back" value="cr">
                     <input class="xl-field" type="file" name="file" accept=".xlsx,.xls,.csv" required>
@@ -139,14 +139,14 @@
                     <span class="material-icons">picture_as_pdf</span>
                     <span><b th:text="${svReport.name}">-</b>
                         <small th:text="'— ' + ${svReport.c4} + ' oleh ' + ${svReport.c3}"></small></span>
-                    <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${svReport.id}}"
+                    <a class="qms-act" th:href="@{'/qms/docs/file/' + ${svReport.id}}"
                        target="_blank">Preview</a>
-                    <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${svReport.id}(download=true)}">Download</a>
+                    <a class="qms-act" th:href="@{'/qms/docs/file/' + ${svReport.id}(download=true)}">Download</a>
                 </div>
                 <div class="cr-row" th:if="${svReport == null}">
                     <span class="material-icons">info</span><span>Belum ada laporan diunggah.</span>
                 </div>
-                <form th:if="${canWrite}" th:action="@{'/blims/qms/survey/' + ${sv.id} + '/report'}"
+                <form th:if="${canWrite}" th:action="@{'/qms/survey/' + ${sv.id} + '/report'}"
                       method="post" enctype="multipart/form-data" class="cr-inline">
                     <input type="hidden" name="back" value="cr">
                     <input class="xl-field" type="file" name="file" accept=".pdf,.docx,.xlsx" required>
@@ -170,7 +170,7 @@
             </div>
         </div>
 
-        <form class="qms-filter" method="get" th:action="@{/blims/qms/p/customer-feedback}">
+        <form class="qms-filter" method="get" th:action="@{/qms/p/customer-feedback}">
             <select name="jenis" class="xl-field">
                 <option value="">Semua Jenis</option>
                 <option th:each="j : ${jenisList}" th:value="${j}" th:text="${j}" th:selected="${j == fJenis}">-</option>
@@ -180,7 +180,7 @@
                 <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == fStatus}">-</option>
             </select>
             <button type="submit" class="qms-btn">Terapkan</button>
-            <a class="qms-btn" th:href="@{/blims/qms/p/customer-feedback}">Reset</a>
+            <a class="qms-btn" th:href="@{/qms/p/customer-feedback}">Reset</a>
         </form>
 
         <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
@@ -191,9 +191,9 @@
                 </thead>
                 <tbody>
                 <tr th:each="r : ${rows}">
-                    <td><a class="qms-link" th:href="@{'/blims/qms/feedback/' + ${r.id}}" th:text="${r.code}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/qms/feedback/' + ${r.id}}" th:text="${r.code}">-</a></td>
                     <td th:text="${r.date}">-</td>
-                    <td><a class="qms-link" th:href="@{'/blims/qms/feedback/' + ${r.id}}" th:text="${r.subject}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/qms/feedback/' + ${r.id}}" th:text="${r.subject}">-</a></td>
                     <td><span class="fb-jenis"
                               th:classappend="${r.jenis == 'Keluhan'} ? 'j-keluhan' : (${r.jenis == 'Saran'} ? 'j-saran' : (${r.jenis == 'Pujian'} ? 'j-pujian' : 'j-survei'))"
                               th:text="${r.jenis}">-</span></td>
@@ -208,7 +208,7 @@
                     <td><span class="qms-badge"
                               th:classappend="${r.status == 'Selesai'} ? 'ok' : (${r.status == 'Baru'} ? 'bad' : 'plan')"
                               th:text="${r.status}">-</span></td>
-                    <td><a class="qms-act" th:href="@{'/blims/qms/feedback/' + ${r.id}}">Detail</a></td>
+                    <td><a class="qms-act" th:href="@{'/qms/feedback/' + ${r.id}}">Detail</a></td>
                 </tr>
                 </tbody>
             </table>
@@ -231,7 +231,7 @@
             <button type="button" class="qms-x" onclick="fbClose()" aria-label="Tutup">
                 <span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{/blims/qms/feedback/save}" method="post" class="qms-form">
+        <form th:action="@{/qms/feedback/save}" method="post" class="qms-form">
             <div class="qms-note">
                 <span class="material-icons">info</span>
                 <span>No. dibuat otomatis (mis. CF-2026-001) bila dikosongkan.</span>

@@ -20,6 +20,7 @@ import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
@@ -138,6 +139,7 @@ public class PlatformRbacBridge {
     @EventListener(ApplicationReadyEvent.class)
     public void bootstrap() {
         try {
+            migratePageUrlPrefix();
             seedParameters();
             seedCatalogs();
             seedAdminPages();
@@ -153,6 +155,33 @@ public class PlatformRbacBridge {
             // Jangan blokir boot: tanpa jembatan ini aplikasi tetap berjalan persis
             // seperti sebelum platform dipasang (semua pengecekan lama masih ada).
             log.error("[PlatformRbacBridge] gagal — aplikasi lanjut tanpa sinkron RBAC", e);
+        }
+    }
+
+    /**
+     * Migrasi SATU KALI, idempoten, aman diulang tiap boot: normalkan page_url
+     * lama yang masih berawalan literal "" (dari sebelum Fase C, waktu
+     * context-path masih "" dan setiap @RequestMapping module ini sendiri yang
+     * menulis "" di depan) supaya cocok dengan bentuk yang SEKARANG
+     * dihasilkan discoverModulePageUrls() -- yang tidak lagi menulis ""
+     * sama sekali (context-path yang menyediakannya).
+     *
+     * Tanpa ini, registerModulePages() akan mengira SETIAP halaman lama itu
+     * "baru" (page_url tidak akan pernah sama persis lagi) dan mendaftarkannya
+     * ULANG dengan page_id baru -- meninggalkan baris lama, beserta hibah akses
+     * yang mungkin sudah diubah admin lewat /admin/role di atasnya, sebagai
+     * sampah yang tidak akan pernah dicocokkan URL apa pun lagi.
+     *
+     * WHERE-nya sendiri yang membuat ini idempoten: begitu baris yang cocok
+     * sudah dinormalkan sekali, tidak ada lagi yang di-UPDATE pada boot
+     * berikutnya (0 baris terdampak, bukan error).
+     */
+    private void migratePageUrlPrefix() {
+        int n = jdbc.update("UPDATE app_page SET page_url = SUBSTR(page_url, 7) "
+                + "WHERE page_url LIKE '/blims/%'");
+        if (n > 0) {
+            log.info("[PlatformRbacBridge] migrasi page_url: {} baris /blims/... dinormalkan "
+                    + "(context-path Fase C)", n);
         }
     }
 
@@ -338,12 +367,26 @@ public class PlatformRbacBridge {
     /* ---------------- pendaftaran halaman module (Tahap 2c) ---------------- */
 
     /**
+     * Fase C: paket controller module ini sendiri -- dulu "halaman module" cukup
+     * dikenali dari pattern @RequestMapping yang berawalan literal ""
+     * (isModulePage), tapi sejak prefiks itu dibuang (context-path yang
+     * menyediakannya) pattern-nya sendiri tidak lagi punya penanda bersama.
+     * Dikenali dari paket kelas controller-nya sebagai gantinya -- sinyal yang
+     * SEBENARNYA lebih tepat dari awalnya, karena itu memang arti "module
+     * B-LIMS" yang sesungguhnya (bukan kebetulan sama-sama menulis "").
+     */
+    private static final String MODULE_PACKAGE = "com.badak.laboratory.blims";
+
+    /**
      * URL yang TIDAK pernah didaftarkan sebagai halaman berhak-akses. Semuanya
      * pintu masuk yang harus bisa dibuka siapa pun yang sudah login;
      * mendaftarkannya berisiko mengunci orang dari halaman pertamanya sendiri.
+     *
+     * Fase C: "" mewakili landing module ({"","/"} dulu, sekarang
+     * {"",  "/"} -- stripTrailingSlash menormalkan keduanya jadi "").
      */
     private static final Set<String> PAGE_NEVER = new LinkedHashSet<String>(Arrays.asList(
-            "/blims", "/blims/modules-select", "/blims/account"));
+            "", "/modules-select", "/account"));
 
     /** Potongan URL yang menandakan endpoint data/berkas, bukan halaman. */
     private static final String[] PAGE_SKIP_PARTS = {
@@ -359,10 +402,10 @@ public class PlatformRbacBridge {
      * yaitu rute yang benar-benar dikenal aplikasi saat itu. Rute baru otomatis
      * muncul di layar admin pada boot berikutnya, dan tidak ada URL karangan.
      *
-     * Yang diambil: GET, di bawah /blims, tanpa path variable, bukan endpoint
-     * data/berkas. Halaman dengan path variable (mis. /blims/qms/docs/{id})
-     * sengaja belum didaftarkan -- pencocokannya harus per pola, bukan per URL,
-     * dan itu langkah tersendiri.
+     * Yang diambil: GET, dari controller di paket MODULE_PACKAGE, tanpa path
+     * variable, bukan endpoint data/berkas. Halaman dengan path variable
+     * (mis. /blims/qms/docs/{id}) sengaja belum didaftarkan -- pencocokannya
+     * harus per pola, bukan per URL, dan itu langkah tersendiri.
      *
      * Hibah awal: SETIAP role yang ada saat halaman itu pertama didaftarkan
      * mendapat seluruh aksi. Itu membuat pemasangan ini TIDAK mengubah perilaku
@@ -399,7 +442,12 @@ public class PlatformRbacBridge {
                     + "pendaftaran halaman module dilewati");
             return java.util.Collections.emptyList();
         }
-        for (RequestMappingInfo info : handlerMapping.getHandlerMethods().keySet()) {
+        for (Map.Entry<RequestMappingInfo, HandlerMethod> entry : handlerMapping.getHandlerMethods().entrySet()) {
+            HandlerMethod handlerMethod = entry.getValue();
+            if (!MODULE_PACKAGE.equals(handlerMethod.getBeanType().getPackage().getName())) {
+                continue;
+            }
+            RequestMappingInfo info = entry.getKey();
             Set<RequestMethod> methods = info.getMethodsCondition().getMethods();
             if (!methods.isEmpty() && !methods.contains(RequestMethod.GET)) {
                 continue;
@@ -436,22 +484,29 @@ public class PlatformRbacBridge {
     /**
      * Buang garis miring di ujung. Controller sering memetakan {"", "/"} untuk
      * URL yang sama, dan tanpa ini app_page akan berisi dua baris kembar
-     * (/blims/library dan /blims/library/) yang membingungkan di layar admin.
+     * (/library dan /library/) yang membingungkan di layar admin.
+     *
+     * Fase C: batasnya length() &gt; 0, bukan &gt; 1 -- landing module sekarang
+     * memetakan {"","/"} (dulu {"","/"}). Batas lama (&gt;1) tidak
+     * pernah menyentuh "/" (length()==1), jadi "" dan "/" akan lolos sebagai DUA
+     * baris berbeda alih-alih dinormalkan jadi satu "" seperti seharusnya.
      */
     private static String stripTrailingSlash(String pattern) {
-        if (pattern != null && pattern.length() > 1 && pattern.endsWith("/")) {
+        if (pattern != null && pattern.length() > 0 && pattern.endsWith("/")) {
             return pattern.substring(0, pattern.length() - 1);
         }
         return pattern;
     }
 
     /**
-     * Layak didaftarkan sebagai halaman module: berawalan /blims, tanpa path
-     * variable/wildcard, bukan salah satu PAGE_NEVER, dan bukan endpoint
-     * data/berkas (PAGE_SKIP_PARTS).
+     * Layak didaftarkan sebagai halaman module: tanpa path variable/wildcard,
+     * bukan salah satu PAGE_NEVER, dan bukan endpoint data/berkas
+     * (PAGE_SKIP_PARTS). Pemeriksaan "milik paket module ini" sudah dilakukan
+     * pemanggilnya (discoverModulePageUrls, lewat MODULE_PACKAGE) -- pattern-nya
+     * sendiri sejak Fase C tidak lagi punya penanda "" untuk dicek di sini.
      */
     private static boolean isModulePage(String pattern) {
-        if (pattern == null || !pattern.startsWith("/blims")) {
+        if (pattern == null) {
             return false;
         }
         if (pattern.indexOf('{') >= 0 || pattern.indexOf('*') >= 0) {
@@ -469,14 +524,14 @@ public class PlatformRbacBridge {
     }
 
     /**
-     * Nama halaman diturunkan mekanis dari URL-nya (bukan dikarang): ruas setelah
-     * /blims, ruas satu huruf seperti "p" dibuang, tanda hubung jadi spasi, tiap
+     * Nama halaman diturunkan mekanis dari URL-nya (bukan dikarang): tiap ruas,
+     * ruas satu huruf seperti "p" dibuang, tanda hubung jadi spasi, tiap
      * kata berhuruf besar di depan. Admin bebas menggantinya lewat /admin/page --
      * nama tidak pernah ditimpa lagi setelah barisnya ada.
      */
     static String pageName(String url) {
         StringBuilder sb = new StringBuilder();
-        for (String seg : url.substring("/blims".length()).split("/")) {
+        for (String seg : url.split("/")) {
             if (seg.isEmpty() || seg.length() == 1) {
                 continue;
             }
@@ -516,7 +571,7 @@ public class PlatformRbacBridge {
      * itu semua penyesuaian dilakukan client lewat /admin/role tanpa build ulang,
      * dan tidak pernah ditimpa oleh boot berikutnya.
      */
-    private static final String[] CUSTOMER_BOLEH = {"/blims/laboratory", "/blims/library"};
+    private static final String[] CUSTOMER_BOLEH = {"/laboratory", "/library"};
 
     /**
      * Bagian Laboratory Data yang TETAP tertutup untuk customer: layar
@@ -524,7 +579,7 @@ public class PlatformRbacBridge {
      * kesimpulan kami, bukan kalimat client -- kalau ternyata salah, cukup ubah
      * lewat /admin/role.
      */
-    private static final String[] CUSTOMER_KECUALI = {"/blims/laboratory/access"};
+    private static final String[] CUSTOMER_KECUALI = {"/laboratory/access"};
 
     /** Terapkan CUSTOMER_KECUALI/CUSTOMER_BOLEH di atas; role selain CUSTOMER selalu boleh. */
     private static boolean isRoleAllowedPage(String roleName, String pageUrl) {
@@ -555,10 +610,21 @@ public class PlatformRbacBridge {
         }
     }
 
-    /** Role BARU → hibahkan seluruh halaman module yang berhak (dipanggil dari syncRoles). */
+    /**
+     * Role BARU → hibahkan seluruh halaman module yang berhak (dipanggil dari syncRoles).
+     *
+     * Fase C: app_page berisi DUA jenis baris -- 18 halaman admin platform
+     * (seedAdminPages, page_url "/admin/...", TIDAK pernah lewat sini, itu
+     * urusan grantAdmin()) dan halaman module (registerModulePages). Dulu
+     * keduanya gampang dipisah lewat "page_url LIKE '/blims%'" karena hanya
+     * halaman module yang menulisnya; sejak awalan itu dibuang dari halaman
+     * module, "/admin%" (yang TIDAK berubah -- ADMIN_PAGES memang menulisnya
+     * literal, bukan dari context-path) jadi penanda yang stabil untuk
+     * membedakan keduanya, dibalik jadi NOT LIKE.
+     */
     private void grantRoleAllModulePages(long roleId, String roleName) {
         List<Map<String, Object>> pages = jdbc.queryForList(
-                "SELECT page_id, page_url FROM app_page WHERE page_url LIKE '/blims%'");
+                "SELECT page_id, page_url FROM app_page WHERE page_url NOT LIKE '/admin%'");
         for (Map<String, Object> p : pages) {
             if (isRoleAllowedPage(roleName, String.valueOf(p.get("page_url")))) {
                 insertGrant(roleId, ((Number) p.get("page_id")).longValue());
@@ -601,10 +667,15 @@ public class PlatformRbacBridge {
         }
     }
 
-    /** URL halaman module yang terdaftar dan aktif — dipakai interceptor. */
+    /**
+     * URL halaman module yang terdaftar dan aktif — dipakai interceptor.
+     * Fase C: lihat komentar grantRoleAllModulePages soal NOT LIKE '/admin%'
+     * menggantikan LIKE '/blims%' untuk memisahkan halaman module dari 18
+     * halaman admin platform yang berbagi tabel app_page yang sama.
+     */
     public Set<String> registeredPageUrls() {
         return new LinkedHashSet<String>(jdbc.queryForList(
-                "SELECT page_url FROM app_page WHERE active_flag = 'Y' AND page_url LIKE '/blims%'",
+                "SELECT page_url FROM app_page WHERE active_flag = 'Y' AND page_url NOT LIKE '/admin%'",
                 String.class));
     }
 

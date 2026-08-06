@@ -82,7 +82,7 @@ public class BlimsQmsRecordController {
     }
 
     /* ---------------- daftar ---------------- */
-    @GetMapping({"/blims/qms/p/records"})
+    @GetMapping({"/qms/p/records"})
     public String list(@RequestParam(required = false) String jenis,
                        @RequestParam(required = false) String status,
                        @RequestParam(required = false) String q,
@@ -128,11 +128,11 @@ public class BlimsQmsRecordController {
     }
 
     /* ---------------- detail ---------------- */
-    @GetMapping({"/blims/qms/record/{id}"})
+    @GetMapping({"/qms/record/{id}"})
     public String detail(@PathVariable Long id, Model model, Authentication auth) {
         shell(model, auth);
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_RECORD".equals(d.getModule())) return "redirect:/blims/qms/p/records";
+        if (d == null || !"QMS_RECORD".equals(d.getModule())) return "redirect:/qms/p/records";
         List<BlimsMasterItem> files = new ArrayList<>(this.svc.children("QMS_RECFILE", id));
         files.sort(Comparator.comparing((BlimsMasterItem x) -> nz(x.getC2())).reversed());
         model.addAttribute("d", d);
@@ -142,7 +142,7 @@ public class BlimsQmsRecordController {
     }
 
     /* ---------------- buat / ubah ---------------- */
-    @PostMapping({"/blims/qms/record/save"})
+    @PostMapping({"/qms/record/save"})
     public String save(@RequestParam(required = false) Long id,
                        @RequestParam String name,
                        @RequestParam(required = false) String code,
@@ -155,13 +155,13 @@ public class BlimsQmsRecordController {
                        @RequestParam(required = false) String notes,
                        @RequestParam(required = false) String status,
                        Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/p/records"; }
-        if (nz(name).isEmpty()) { ra.addFlashAttribute("err", "Nama rekaman wajib diisi."); return "redirect:/blims/qms/p/records"; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/p/records"; }
+        if (nz(name).isEmpty()) { ra.addFlashAttribute("err", "Nama rekaman wajib diisi."); return "redirect:/qms/p/records"; }
         BlimsMasterItem d;
         boolean isNew = id == null;
         if (!isNew) {
             d = this.svc.master(id);
-            if (d == null || !"QMS_RECORD".equals(d.getModule())) return "redirect:/blims/qms/p/records";
+            if (d == null || !"QMS_RECORD".equals(d.getModule())) return "redirect:/qms/p/records";
         } else {
             int seq = this.svc.masters("QMS_RECORD").size() + 1;
             String autoCode = nz(code).isEmpty() ? ("REC-" + String.format("%03d", seq)) : code.trim();
@@ -177,41 +177,41 @@ public class BlimsQmsRecordController {
         d = this.svc.save(d);
         log(d.getId(), isNew ? "Create" : "Update", p, isNew ? "Rekaman didaftarkan: " + d.getName() : "Data rekaman diperbarui");
         ra.addFlashAttribute("msg", isNew ? "Rekaman " + d.getCode() + " didaftarkan." : "Data diperbarui.");
-        return "redirect:/blims/qms/record/" + d.getId();
+        return "redirect:/qms/record/" + d.getId();
     }
 
     /* ---------------- ubah status (arsip / musnah) ---------------- */
-    @PostMapping({"/blims/qms/record/{id}/status"})
+    @PostMapping({"/qms/record/{id}/status"})
     public String changeStatus(@PathVariable Long id,
                                @RequestParam String status,
                                @RequestParam(required = false) String note,
                                Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/record/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/record/" + id; }
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_RECORD".equals(d.getModule())) return "redirect:/blims/qms/p/records";
-        if (!STATUS.contains(status)) { ra.addFlashAttribute("err", "Status tidak valid."); return "redirect:/blims/qms/record/" + id; }
+        if (d == null || !"QMS_RECORD".equals(d.getModule())) return "redirect:/qms/p/records";
+        if (!STATUS.contains(status)) { ra.addFlashAttribute("err", "Status tidak valid."); return "redirect:/qms/record/" + id; }
         String old = nz(d.getStatus());
         d.setStatus(status);
         this.svc.save(d);
         log(id, "Status", p, "Status: " + old + " → " + status + (nz(note).isEmpty() ? "" : " — " + note.trim()));
         ra.addFlashAttribute("msg", "Status rekaman diubah menjadi " + status + ".");
-        return "redirect:/blims/qms/record/" + id;
+        return "redirect:/qms/record/" + id;
     }
 
     /* ---------------- tambah berkas bukti ---------------- */
-    @PostMapping({"/blims/qms/record/{id}/file"})
+    @PostMapping({"/qms/record/{id}/file"})
     public String uploadFile(@PathVariable Long id,
                              @RequestParam(required = false) String fileDate,
                              @RequestParam(required = false) String periode,
                              @RequestParam("file") MultipartFile file,
                              Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/record/" + id; }
-        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return "redirect:/blims/qms/record/" + id; }
-        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return "redirect:/blims/qms/record/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/record/" + id; }
+        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return "redirect:/qms/record/" + id; }
+        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return "redirect:/qms/record/" + id; }
         String fn = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase(Locale.ROOT);
         if (!(fn.endsWith(".pdf") || fn.endsWith(".docx") || fn.endsWith(".xlsx"))) {
             ra.addFlashAttribute("err", "Tipe berkas tidak didukung. Gunakan PDF, DOCX, atau XLSX.");
-            return "redirect:/blims/qms/record/" + id;
+            return "redirect:/qms/record/" + id;
         }
         String stored;
         try {
@@ -223,7 +223,7 @@ public class BlimsQmsRecordController {
             file.transferTo(new File(DIR + stored));
         } catch (IOException e) {
             ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage());
-            return "redirect:/blims/qms/record/" + id;
+            return "redirect:/qms/record/" + id;
         }
         this.svc.save(BlimsMasterItem.builder()
                 .module("QMS_RECFILE").parentId(id)
@@ -235,17 +235,17 @@ public class BlimsQmsRecordController {
                 .c6("Y").status("Active").build());
         log(id, "Document", p, "Berkas bukti rekaman ditambahkan" + (nz(periode).isEmpty() ? "" : " (" + periode.trim() + ")"));
         ra.addFlashAttribute("msg", "Berkas bukti ditambahkan.");
-        return "redirect:/blims/qms/record/" + id;
+        return "redirect:/qms/record/" + id;
     }
 
-    @PostMapping({"/blims/qms/record/{id}/file/{fileId}/delete"})
+    @PostMapping({"/qms/record/{id}/file/{fileId}/delete"})
     public String deleteFile(@PathVariable Long id, @PathVariable Long fileId,
                              Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/record/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/record/" + id; }
         this.svc.deleteMaster(fileId);
         log(id, "Document", p, "Berkas bukti dihapus");
         ra.addFlashAttribute("msg", "Berkas dihapus.");
-        return "redirect:/blims/qms/record/" + id;
+        return "redirect:/qms/record/" + id;
     }
 
     private void log(Long id, String action, Principal p, String desc) {

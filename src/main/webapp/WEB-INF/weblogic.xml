@@ -8,21 +8,23 @@
     <!--
         Only used if this application is ever deployed to WebLogic. The instance on
         port 8103 runs the war standalone (`java -jar`), where this file is ignored
-        and server.servlet.context-path=/ from application.properties applies instead.
+        and server.servlet.context-path=/blims from application.properties applies
+        instead.
 
-        Note the mismatch risk: BLIMS routes already start with /blims, so the context
-        root here is "/" rather than "/blims" — otherwise every URL would become
-        /blims/blims/... Do not "fix" this to /blims without also stripping the prefix
-        from every @RequestMapping.
+        Fase C (migrasi context-path): route @RequestMapping sekarang TIDAK lagi
+        menulis /blims di depan (context-path yang menyediakannya), jadi context-root
+        di sini juga /blims -- sebelumnya sengaja "/" karena dulu kedua-duanya akan
+        menjumlahkan jadi /blims/blims/... kalau context-root diisi /blims juga.
     -->
-    <context-root>/</context-root>
+    <context-root>/blims</context-root>
 
     <container-descriptor>
         <!--
             Force WebLogic to load Spring, Hibernate, Jackson and logging from the
             war's WEB-INF/lib rather than from the server's shared libraries, which
-            ship older copies. This application runs Spring Boot 3.2.5 / Spring 6.1.6,
-            considerably newer than anything WebLogic bundles.
+            ship older copies. This application runs Spring Boot 2.7.18 / Java 8
+            (turun dari 3.2.5/17 di Tahap 2a -- lihat pom.xml), considerably newer
+            than anything WebLogic bundles.
         -->
         <prefer-application-packages>
             <package-name>org.springframework.*</package-name>

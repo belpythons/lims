@@ -80,4 +80,17 @@ class PageAccessInterceptorTest {
     void garisMiringDiUjungTidakMengacaukan() {
         assertEquals("/blims/library", PageAccessInterceptor.findPage(HALAMAN, "/blims/library/"));
     }
+
+    @Test
+    void halamanPendekTetapKetemu() {
+        // Fase C: page_url tidak lagi berawalan "/blims" (context-path yang
+        // menyediakannya) -- sebelum diperbaiki, batas pendakian di findPage()
+        // masih memakai "/blims".length()=6, jadi halaman terdaftar yang lebih
+        // pendek dari itu (mis. "/qms" = 4 karakter) TIDAK PERNAH ketemu sama
+        // sekali, walau persis sama dengan yang terdaftar.
+        Set<String> pendek = new LinkedHashSet<String>(Arrays.asList("/qms", "/mps", "/env"));
+        assertEquals("/qms", PageAccessInterceptor.findPage(pendek, "/qms"));
+        assertEquals("/qms", PageAccessInterceptor.findPage(pendek, "/qms/audit/5"));
+        assertEquals("/mps", PageAccessInterceptor.findPage(pendek, "/mps/manpower"));
+    }
 }

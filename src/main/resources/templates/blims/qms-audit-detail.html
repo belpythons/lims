@@ -47,9 +47,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/p/internal-audit}">Internal Audit</a>
+        <a th:href="@{/qms/p/internal-audit}">Internal Audit</a>
         <span class="material-icons">chevron_right</span><span th:text="${d.code}">Audit</span>
     </div>
 
@@ -85,15 +85,15 @@
         </div>
 
         <div class="qms-actions">
-            <a class="qms-btn primary" th:if="${ver != null}" th:href="@{'/blims/qms/docs/file/' + ${ver.id}}" target="_blank">
+            <a class="qms-btn primary" th:if="${ver != null}" th:href="@{'/qms/docs/file/' + ${ver.id}}" target="_blank">
                 <span class="material-icons">visibility</span> Laporan Audit</a>
-            <a class="qms-btn" th:if="${ver != null}" th:href="@{'/blims/qms/docs/file/' + ${ver.id}(download=true)}">
+            <a class="qms-btn" th:if="${ver != null}" th:href="@{'/qms/docs/file/' + ${ver.id}(download=true)}">
                 <span class="material-icons">download</span> Download</a>
             <button type="button" class="qms-btn" th:if="${canWrite}" onclick="auFile()">
                 <span class="material-icons">upload_file</span> Unggah Laporan</button>
         </div>
 
-        <form th:if="${canWrite}" th:action="@{'/blims/qms/audit/' + ${d.id} + '/status'}" method="post"
+        <form th:if="${canWrite}" th:action="@{'/qms/audit/' + ${d.id} + '/status'}" method="post"
               class="qms-statusform" onsubmit="return confirm('Ubah status audit ini?');">
             <label>Ubah Status
                 <select name="status" class="xl-field">
@@ -132,8 +132,8 @@
                         <span class="fn" th:unless="${c.present}" style="color:#b07f2a">Belum diunggah</span>
                     </span>
                     <span class="km-actbtns">
-                        <a class="qms-act" th:if="${c.present}" th:href="@{'/blims/qms/docs/file/' + ${c.verId}}" target="_blank">Preview</a>
-                        <a class="qms-act" th:if="${c.present}" th:href="@{'/blims/qms/docs/file/' + ${c.verId}(download=true)}">Download</a>
+                        <a class="qms-act" th:if="${c.present}" th:href="@{'/qms/docs/file/' + ${c.verId}}" target="_blank">Preview</a>
+                        <a class="qms-act" th:if="${c.present}" th:href="@{'/qms/docs/file/' + ${c.verId}(download=true)}">Download</a>
                         <button type="button" class="qms-act" th:if="${canWrite}"
                                 th:attr="data-slot=${c.slot},data-label=${c.label}"
                                 onclick="ckUpload(this)" th:text="${c.present} ? 'Ganti' : 'Unggah'">Unggah</button>
@@ -149,7 +149,7 @@
             <div><h3>Agenda Internal Audit</h3>
                 <p class="sub" th:text="${#lists.size(agenda)} + ' butir agenda — FL/ADK.04'">-</p></div>
             <div class="qms-listact" th:if="${canWrite}">
-                <form th:action="@{'/blims/qms/audit/' + ${d.id} + '/seed-standard'}" method="post"
+                <form th:action="@{'/qms/audit/' + ${d.id} + '/seed-standard'}" method="post"
                       style="display:inline"
                       onsubmit="return confirm('Tambahkan agenda perencanaan baku sesuai PM/008 butir 4.2.1.3? Agenda yang sudah ada tidak akan digandakan.')">
                     <button type="submit" class="qms-btn" title="Isi agenda baku dari PM/008">
@@ -174,7 +174,7 @@
                             <button type="button" class="qms-act"
                                     th:attr="data-id=${a.id},data-topic=${a.topic},data-cat=${a.cat},data-notes=${a.notes}"
                                     onclick="agEdit(this)">Edit</button>
-                            <form th:action="@{'/blims/qms/audit/' + ${d.id} + '/agenda/' + ${a.id} + '/delete'}"
+                            <form th:action="@{'/qms/audit/' + ${d.id} + '/agenda/' + ${a.id} + '/delete'}"
                                   method="post" style="display:inline" onsubmit="return confirm('Hapus agenda ini?');">
                                 <button type="submit" class="qms-act">Hapus</button>
                             </form>
@@ -242,7 +242,7 @@
                             <button type="button" class="qms-act"
                                     th:attr="data-id=${f.id},data-code=${f.code},data-desc=${f.desc},data-cls=${f.cls},data-clause=${f.clause},data-area=${f.area},data-status=${f.status},data-target=${f.target},data-capa=${f.capa},data-evidence=${f.evidence}"
                                     onclick="fdEdit(this)">Edit</button>
-                            <form th:action="@{'/blims/qms/audit/' + ${d.id} + '/finding/' + ${f.id} + '/delete'}"
+                            <form th:action="@{'/qms/audit/' + ${d.id} + '/finding/' + ${f.id} + '/delete'}"
                                   method="post" style="display:inline" onsubmit="return confirm('Hapus temuan ini?');">
                                 <button type="submit" class="qms-act">Hapus</button>
                             </form>
@@ -274,8 +274,8 @@
                     <td><span class="qms-badge" th:classappend="${f.current} ? 'ok' : 'bad'"
                               th:text="${f.current} ? 'Current' : ${f.status}">-</span></td>
                     <td><span class="qms-acts">
-                        <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${f.id}}" target="_blank">Preview</a>
-                        <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${f.id}(download=true)}">Download</a>
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${f.id}}" target="_blank">Preview</a>
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${f.id}(download=true)}">Download</a>
                     </span></td>
                 </tr>
                 </tbody>
@@ -299,8 +299,8 @@
                     <td><span class="qms-badge" th:classappend="${v.c6 == 'Y'} ? 'ok' : 'bad'"
                               th:text="${v.c6 == 'Y'} ? 'Current' : ${v.status}">-</span></td>
                     <td><span class="qms-acts">
-                        <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${v.id}}" target="_blank">Preview</a>
-                        <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${v.id}(download=true)}">Download</a>
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}}" target="_blank">Preview</a>
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}(download=true)}">Download</a>
                     </span></td>
                 </tr>
                 </tbody>
@@ -332,7 +332,7 @@
             <b id="fdTitle">Tambah Temuan</b>
             <button type="button" class="qms-x" onclick="fdClose()" aria-label="Tutup"><span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{'/blims/qms/audit/' + ${d.id} + '/finding'}" method="post" class="qms-form" id="fdForm" onsubmit="return fdValidate()">
+        <form th:action="@{'/qms/audit/' + ${d.id} + '/finding'}" method="post" class="qms-form" id="fdForm" onsubmit="return fdValidate()">
             <input type="hidden" name="findingId" id="fdId">
             <label>Uraian Temuan * <textarea name="desc" id="fdDesc" rows="2" required class="xl-field"></textarea></label>
             <div class="g2">
@@ -371,7 +371,7 @@
             <b>Unggah Laporan Audit</b>
             <button type="button" class="qms-x" onclick="flClose()" aria-label="Tutup"><span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{'/blims/qms/audit/' + ${d.id} + '/file'}" method="post" enctype="multipart/form-data" class="qms-form">
+        <form th:action="@{'/qms/audit/' + ${d.id} + '/file'}" method="post" enctype="multipart/form-data" class="qms-form">
             <div class="qms-note"><span class="material-icons">info</span>
                 <span>Versi sebelumnya tetap tersimpan dan dapat dibuka.</span></div>
             <label>Catatan <textarea name="notes" rows="2" class="xl-field"></textarea></label>
@@ -392,7 +392,7 @@
             <b id="ckTitle">Unggah Dokumen Checklist</b>
             <button type="button" class="qms-x" onclick="ckClose()" aria-label="Tutup"><span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{'/blims/qms/audit/' + ${d.id} + '/checklist-file'}" method="post" enctype="multipart/form-data" class="qms-form">
+        <form th:action="@{'/qms/audit/' + ${d.id} + '/checklist-file'}" method="post" enctype="multipart/form-data" class="qms-form">
             <input type="hidden" name="slot" id="ckSlot">
             <div class="qms-note">
                 <span class="material-icons">info</span>
@@ -416,7 +416,7 @@
             <b id="agTitle">Tambah Agenda</b>
             <button type="button" class="qms-x" onclick="agClose()" aria-label="Tutup"><span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{'/blims/qms/audit/' + ${d.id} + '/agenda'}" method="post" class="qms-form" id="agForm">
+        <form th:action="@{'/qms/audit/' + ${d.id} + '/agenda'}" method="post" class="qms-form" id="agForm">
             <input type="hidden" name="itemId" id="agId">
             <label>Topik Agenda * <input name="topic" id="agTopic" required class="xl-field"></label>
             <label>Kategori <input name="cat" id="agCat" class="xl-field"

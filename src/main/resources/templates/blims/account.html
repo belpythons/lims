@@ -59,11 +59,11 @@
 </style>
 
 <header class="acct-head">
-    <a class="acct-brand" th:href="@{/blims/modules-select}">
+    <a class="acct-brand" th:href="@{/modules-select}">
         <img th:src="@{/img/logo-badak-lng-white.png}" alt="Badak LNG">
         <span><b>LIMS</b><small>My Account</small></span>
     </a>
-    <a class="acct-back" th:href="@{/blims/modules-select}">
+    <a class="acct-back" th:href="@{/modules-select}">
         <span class="material-icons">arrow_back</span>Kembali ke Pilih Module</a>
 </header>
 
@@ -99,7 +99,7 @@
 
         <div class="acct-card">
             <h3><span class="material-icons">key</span>Ubah Kata Sandi</h3>
-            <form th:action="@{/blims/account/password}" method="post">
+            <form th:action="@{/account/password}" method="post">
                 <div class="acct-field"><label>Kata Sandi Saat Ini</label>
                     <input type="password" name="currentPassword" required></div>
                 <div class="acct-field"><label>Kata Sandi Baru</label>

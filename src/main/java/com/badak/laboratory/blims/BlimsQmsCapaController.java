@@ -97,7 +97,7 @@ public class BlimsQmsCapaController {
     }
 
     /* ---------------- daftar CAPA ---------------- */
-    @GetMapping({"/blims/qms/p/capa"})
+    @GetMapping({"/qms/p/capa"})
     public String list(@RequestParam(required = false) String source,
                        @RequestParam(required = false) String jenis,
                        @RequestParam(required = false) String status,
@@ -152,11 +152,11 @@ public class BlimsQmsCapaController {
     }
 
     /* ---------------- detail CAPA ---------------- */
-    @GetMapping({"/blims/qms/capa/{id}"})
+    @GetMapping({"/qms/capa/{id}"})
     public String detail(@PathVariable Long id, Model model, Authentication auth) {
         shell(model, auth);
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_CAPA".equals(d.getModule())) return "redirect:/blims/qms/p/capa";
+        if (d == null || !"QMS_CAPA".equals(d.getModule())) return "redirect:/qms/p/capa";
 
         List<Map<String, Object>> sr = new ArrayList<>();
         int done = 0, overdueCnt = 0;
@@ -197,7 +197,7 @@ public class BlimsQmsCapaController {
     }
 
     /* ---------------- buat / ubah CAPA ---------------- */
-    @PostMapping({"/blims/qms/capa/save"})
+    @PostMapping({"/qms/capa/save"})
     public String save(@RequestParam(required = false) Long id,
                        @RequestParam String problem,
                        @RequestParam(required = false) String code,
@@ -209,14 +209,14 @@ public class BlimsQmsCapaController {
                        @RequestParam(required = false) String rootcause,
                        @RequestParam(required = false) String status,
                        Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/p/capa"; }
-        if (nz(problem).isEmpty()) { ra.addFlashAttribute("err", "Pernyataan masalah wajib diisi."); return "redirect:/blims/qms/p/capa"; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/p/capa"; }
+        if (nz(problem).isEmpty()) { ra.addFlashAttribute("err", "Pernyataan masalah wajib diisi."); return "redirect:/qms/p/capa"; }
 
         BlimsMasterItem d;
         boolean isNew = id == null;
         if (!isNew) {
             d = this.svc.master(id);
-            if (d == null || !"QMS_CAPA".equals(d.getModule())) return "redirect:/blims/qms/p/capa";
+            if (d == null || !"QMS_CAPA".equals(d.getModule())) return "redirect:/qms/p/capa";
         } else {
             int y = LocalDate.now().getYear();
             int seq = 1;
@@ -237,20 +237,20 @@ public class BlimsQmsCapaController {
         d = this.svc.save(d);
         log(d.getId(), isNew ? "Create" : "Update", p, isNew ? "CAPA dibuat: " + d.getCode() : "Metadata diperbarui");
         ra.addFlashAttribute("msg", isNew ? "CAPA " + d.getCode() + " dibuat." : "CAPA diperbarui.");
-        return "redirect:/blims/qms/capa/" + d.getId();
+        return "redirect:/qms/capa/" + d.getId();
     }
 
     /* ---------------- ubah status CAPA (dengan penjagaan) ---------------- */
-    @PostMapping({"/blims/qms/capa/{id}/status"})
+    @PostMapping({"/qms/capa/{id}/status"})
     public String status(@PathVariable Long id, @RequestParam String status,
                          Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/capa/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/capa/" + id; }
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null) return "redirect:/blims/qms/p/capa";
+        if (d == null) return "redirect:/qms/p/capa";
         if (isClosed(status) && openSteps(id) > 0) {
             ra.addFlashAttribute("err", "CAPA belum dapat ditutup — masih ada " + openSteps(id)
                     + " tindakan yang belum selesai. Selesaikan seluruh tindakan terlebih dahulu.");
-            return "redirect:/blims/qms/capa/" + id;
+            return "redirect:/qms/capa/" + id;
         }
         String old = nz(d.getStatus());
         d.setStatus(status);
@@ -259,11 +259,11 @@ public class BlimsQmsCapaController {
         this.svc.save(d);
         log(id, "Status", p, "Status: " + old + " -> " + status);
         ra.addFlashAttribute("msg", "Status CAPA diubah menjadi " + status + ".");
-        return "redirect:/blims/qms/capa/" + id;
+        return "redirect:/qms/capa/" + id;
     }
 
     /* ---------------- tambah/ubah tindakan ---------------- */
-    @PostMapping({"/blims/qms/capa/{id}/step"})
+    @PostMapping({"/qms/capa/{id}/step"})
     public String saveStep(@PathVariable Long id,
                            @RequestParam(required = false) Long stepId,
                            @RequestParam String desc,
@@ -274,10 +274,10 @@ public class BlimsQmsCapaController {
                            @RequestParam(required = false) String jenis,
                            @RequestParam(required = false) String notes,
                            Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/capa/" + id; }
-        if (nz(desc).isEmpty()) { ra.addFlashAttribute("err", "Uraian tindakan wajib diisi."); return "redirect:/blims/qms/capa/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/capa/" + id; }
+        if (nz(desc).isEmpty()) { ra.addFlashAttribute("err", "Uraian tindakan wajib diisi."); return "redirect:/qms/capa/" + id; }
         BlimsMasterItem it;
-        if (stepId != null) { it = this.svc.master(stepId); if (it == null) return "redirect:/blims/qms/capa/" + id; }
+        if (stepId != null) { it = this.svc.master(stepId); if (it == null) return "redirect:/qms/capa/" + id; }
         else {
             int n = this.svc.children("QMS_CAPASTEP", id).size();
             it = BlimsMasterItem.builder().module("QMS_CAPASTEP").parentId(id).orderNo(n + 1).build();
@@ -287,16 +287,16 @@ public class BlimsQmsCapaController {
         it.setC4(nz(jenis)); it.setDescription(nz(notes));
         this.svc.save(it);
         ra.addFlashAttribute("msg", stepId != null ? "Tindakan diperbarui." : "Tindakan ditambahkan.");
-        return "redirect:/blims/qms/capa/" + id;
+        return "redirect:/qms/capa/" + id;
     }
 
-    @PostMapping({"/blims/qms/capa/{id}/step/{stepId}/delete"})
+    @PostMapping({"/qms/capa/{id}/step/{stepId}/delete"})
     public String deleteStep(@PathVariable Long id, @PathVariable Long stepId,
                              Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/capa/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/capa/" + id; }
         this.svc.deleteMaster(stepId);
         ra.addFlashAttribute("msg", "Tindakan dihapus.");
-        return "redirect:/blims/qms/capa/" + id;
+        return "redirect:/qms/capa/" + id;
     }
 
     private void log(Long id, String action, Principal p, String desc) {

@@ -7,7 +7,7 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
         <span>Pencarian</span>
     </div>
@@ -17,7 +17,7 @@
         <p class="sub" th:text="${#lists.size(hits)} + ' hasil ditemukan'">0 hasil</p>
 
         <div class="qms-grid qms-catlist" th:if="${!#lists.isEmpty(hits)}">
-            <a th:each="h : ${hits}" th:href="@{'/blims/qms/p/' + ${h.slug}}">
+            <a th:each="h : ${hits}" th:href="@{'/qms/p/' + ${h.slug}}">
                 <span class="material-icons">chevron_right</span>
                 <span>
                     <b th:text="${h.name}">Nama</b><br>

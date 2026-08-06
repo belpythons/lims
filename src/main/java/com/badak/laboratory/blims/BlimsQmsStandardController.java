@@ -126,11 +126,11 @@ public class BlimsQmsStandardController {
 
     /* ================= 1. Formulir resmi (PM/008 §5) ================= */
 
-    @PostMapping({"/blims/qms/form/seed-standard"})
+    @PostMapping({"/qms/form/seed-standard"})
     public String seedForms(Authentication auth, RedirectAttributes ra) {
         if (!canWrite(auth)) {
             ra.addFlashAttribute("err", "Anda tidak memiliki izin.");
-            return "redirect:/blims/qms/p/forms";
+            return "redirect:/qms/p/forms";
         }
         Set<String> ada = new HashSet<>();
         for (BlimsMasterItem f : this.svc.masters("QMS_FORM")) {
@@ -152,17 +152,17 @@ public class BlimsQmsStandardController {
             tambah++;
         }
         ra.addFlashAttribute("msg", hasil(tambah, lewat, "formulir"));
-        return "redirect:/blims/qms/p/forms";
+        return "redirect:/qms/p/forms";
     }
 
     /* ================= 2. Kegiatan mutu (FL/ACT.03) ================= */
 
-    @PostMapping({"/blims/qms/jadwal/{id}/seed-standard"})
+    @PostMapping({"/qms/jadwal/{id}/seed-standard"})
     public String seedKegiatan(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        String back = "redirect:/blims/qms/jadwal/" + id;
+        String back = "redirect:/qms/jadwal/" + id;
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return back; }
         BlimsMasterItem parent = this.svc.master(id);
-        if (parent == null || !"QMS_JADWAL".equals(parent.getModule())) return "redirect:/blims/qms/p/jadwal-kegiatan";
+        if (parent == null || !"QMS_JADWAL".equals(parent.getModule())) return "redirect:/qms/p/jadwal-kegiatan";
         if (BlimsQmsJadwalController.isLocked(parent.getStatus())) {
             ra.addFlashAttribute("err", "Dokumen terkunci (status " + parent.getStatus() + ").");
             return back;
@@ -190,12 +190,12 @@ public class BlimsQmsStandardController {
 
     /* ================= 3. Agenda kaji ulang manajemen (PM/008 §4.4.3.2) ================= */
 
-    @PostMapping({"/blims/qms/kum/{id}/seed-standard"})
+    @PostMapping({"/qms/kum/{id}/seed-standard"})
     public String seedAgenda(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        String back = "redirect:/blims/qms/kum/" + id;
+        String back = "redirect:/qms/kum/" + id;
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return back; }
         BlimsMasterItem parent = this.svc.master(id);
-        if (parent == null || !"QMS_KUM".equals(parent.getModule())) return "redirect:/blims/qms/p/kaji-ulang";
+        if (parent == null || !"QMS_KUM".equals(parent.getModule())) return "redirect:/qms/p/kaji-ulang";
         if (BlimsQmsJadwalController.isLocked(parent.getStatus())) {
             ra.addFlashAttribute("err", "Dokumen terkunci (status " + parent.getStatus() + ").");
             return back;
@@ -220,12 +220,12 @@ public class BlimsQmsStandardController {
 
     /* ================= 4. Agenda internal audit (PM/008 §4.2.1.3) ================= */
 
-    @PostMapping({"/blims/qms/audit/{id}/seed-standard"})
+    @PostMapping({"/qms/audit/{id}/seed-standard"})
     public String seedAuditAgenda(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        String back = "redirect:/blims/qms/audit/" + id;
+        String back = "redirect:/qms/audit/" + id;
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return back; }
         BlimsMasterItem parent = this.svc.master(id);
-        if (parent == null || !"QMS_AUDIT".equals(parent.getModule())) return "redirect:/blims/qms/p/internal-audit";
+        if (parent == null || !"QMS_AUDIT".equals(parent.getModule())) return "redirect:/qms/p/internal-audit";
 
         List<BlimsMasterItem> anak = new ArrayList<>(this.svc.children("QMS_AUDITAGENDA", id));
         Set<String> ada = new HashSet<>();

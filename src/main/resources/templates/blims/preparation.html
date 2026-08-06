@@ -9,12 +9,12 @@
         <div th:replace="~{blims/layout :: workflowNav(${active})}"></div>
 
         <div class="xl-tabs">
-            <a class="xl-tab" th:classappend="${tab=='preparation'}?'active'" th:href="@{/blims/laboratory/preparation}">Preparation</a>
-            <a class="xl-tab" th:classappend="${tab=='scan'}?'active'" th:href="@{/blims/laboratory/preparation(tab='scan')}">Scan Samples</a>
+            <a class="xl-tab" th:classappend="${tab=='preparation'}?'active'" th:href="@{/laboratory/preparation}">Preparation</a>
+            <a class="xl-tab" th:classappend="${tab=='scan'}?'active'" th:href="@{/laboratory/preparation(tab='scan')}">Scan Samples</a>
         </div>
 
         <div class="xl-body">
-            <form class="xl-filter" method="get" th:action="@{/blims/laboratory/preparation}">
+            <form class="xl-filter" method="get" th:action="@{/laboratory/preparation}">
                 <input type="hidden" name="tab" th:value="${tab}">
                 <h3>Filter Results</h3>
                 <label>Sample Code</label><input name="sampleCode" th:value="${fSampleCode}" placeholder="*">
@@ -72,7 +72,7 @@
                 <a class="xl-act" href="#" onclick="xlEditParams();return false;"><span class="material-icons">edit_note</span> Edit Sample</a>
                 <a class="xl-act" href="#" onclick="xlEditSample();return false;"><span class="material-icons">tag</span> Edit Sample Code</a>
                 <a class="xl-act" href="#" onclick="xlChangeSubstance();return false;"><span class="material-icons">edit</span> Change Substance</a>
-                <a class="xl-act" th:href="@{/blims/laboratory/maintenance/general}"><span class="material-icons">list_alt</span> Tests</a>
+                <a class="xl-act" th:href="@{/laboratory/maintenance/general}"><span class="material-icons">list_alt</span> Tests</a>
                 <form id="xlPostForm" method="post"></form>
                 <script>
                     function xlPost(op) {

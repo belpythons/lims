@@ -23,11 +23,11 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/p/monthly-report}">Monthly Report</a>
+        <a th:href="@{/qms/p/monthly-report}">Monthly Report</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/p/monthly-report(year=${d.c1})}" th:text="${d.c1}">Tahun</a>
+        <a th:href="@{/qms/p/monthly-report(year=${d.c1})}" th:text="${d.c1}">Tahun</a>
         <span class="material-icons">chevron_right</span><span th:text="${monthLabel}">Bulan</span>
     </div>
 
@@ -73,9 +73,9 @@
             </table>
 
             <div class="qms-actions" th:if="${curId != null}">
-                <a class="qms-btn primary" th:href="@{'/blims/qms/docs/file/' + ${curId}(download=true)}">
+                <a class="qms-btn primary" th:href="@{'/qms/docs/file/' + ${curId}(download=true)}">
                     <span class="material-icons">download</span> Download</a>
-                <a class="qms-btn" th:href="@{'/blims/qms/docs/file/' + ${curId}}" target="_blank">
+                <a class="qms-btn" th:href="@{'/qms/docs/file/' + ${curId}}" target="_blank">
                     <span class="material-icons">open_in_new</span> Buka di tab baru</a>
                 <button type="button" class="qms-btn" th:if="${canWrite}" onclick="mrOpenRev()">
                     <span class="material-icons">upload_file</span> Upload Revisi</button>
@@ -87,7 +87,7 @@
                     <span th:text="${signed} ? 'Ganti PDF Bertanda Tangan' : 'Unggah PDF Bertanda Tangan (B-Sign)'">Unggah PDF Bertanda Tangan (B-Sign)</span></button>
             </div>
 
-            <form th:if="${canWrite}" th:action="@{'/blims/qms/mreport/' + ${d.id} + '/status'}" method="post"
+            <form th:if="${canWrite}" th:action="@{'/qms/mreport/' + ${d.id} + '/status'}" method="post"
                   class="qms-statusform" onsubmit="return confirm('Ubah status laporan ini?');">
                 <label>Ubah Status
                     <select name="status" class="xl-field">
@@ -104,7 +104,7 @@
             <h3 th:text="${signed} ? 'Dokumen Bertanda Tangan (B-Sign)' : 'Preview Laporan'">Preview Laporan</h3>
             <p class="sub" th:text="${cur == null} ? 'Tidak ada berkas' : ${cur.name}">-</p>
             <div class="qms-pdf" th:if="${curId != null}">
-                <iframe th:src="@{'/blims/qms/docs/file/' + ${curId}}" title="Preview laporan"></iframe>
+                <iframe th:src="@{'/qms/docs/file/' + ${curId}}" title="Preview laporan"></iframe>
             </div>
             <div class="qms-empty" th:if="${curId == null}">
                 <span class="material-icons">picture_as_pdf</span>
@@ -125,10 +125,10 @@
             </div>
             <div class="qms-listact">
                 <a class="qms-btn" th:if="${hasBody}" target="_blank"
-                   th:href="@{'/blims/qms/mreport/' + ${d.id} + '/print'}">
+                   th:href="@{'/qms/mreport/' + ${d.id} + '/print'}">
                     <span class="material-icons">picture_as_pdf</span> Unduh PDF</a>
                 <a class="qms-btn primary" th:if="${canWrite}"
-                   th:href="@{'/blims/qms/mreport/' + ${d.id} + '/editor'}">
+                   th:href="@{'/qms/mreport/' + ${d.id} + '/editor'}">
                     <span class="material-icons">edit_note</span>
                     <span th:text="${hasBody} ? 'Edit Isi' : 'Tulis Isi'">Tulis Isi</span></a>
             </div>
@@ -165,8 +165,8 @@
                         <span class="qms-badge bad" th:unless="${h.current}" th:text="${h.status}">Superseded</span>
                     </td>
                     <td>
-                        <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${h.id}}" target="_blank">Preview</a>
-                        <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${h.id}(download=true)}">Download</a>
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${h.id}}" target="_blank">Preview</a>
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${h.id}(download=true)}">Download</a>
                     </td>
                 </tr>
                 </tbody>
@@ -199,7 +199,7 @@
             <button type="button" class="qms-x" onclick="mrCloseRev()" aria-label="Tutup">
                 <span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{'/blims/qms/mreport/' + ${d.id} + '/revision'}" method="post"
+        <form th:action="@{'/qms/mreport/' + ${d.id} + '/revision'}" method="post"
               enctype="multipart/form-data" class="qms-form">
             <div class="qms-note">
                 <span class="material-icons">info</span>
@@ -231,7 +231,7 @@
             <button type="button" class="qms-x" onclick="mrSignClose()" aria-label="Tutup">
                 <span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{'/blims/qms/mreport/' + ${d.id} + '/sign-upload'}" method="post"
+        <form th:action="@{'/qms/mreport/' + ${d.id} + '/sign-upload'}" method="post"
               enctype="multipart/form-data" class="qms-form">
             <div class="qms-note">
                 <span class="material-icons">info</span>

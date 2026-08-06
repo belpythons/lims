@@ -16,9 +16,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/c/governance}">Governance &amp; Management System</a>
+        <a th:href="@{/qms/c/governance}">Governance &amp; Management System</a>
         <span class="material-icons">chevron_right</span><span>Induk Dokumen</span>
     </div>
 
@@ -32,11 +32,11 @@
     <!-- ringkasan per jenis -->
     <div class="id-stats">
         <a class="id-stat" th:classappend="${fJenis == ''} ? 'on' : ''"
-           th:href="@{/blims/qms/p/induk-dokumen}">
+           th:href="@{/qms/p/induk-dokumen}">
             <b th:text="${total}">0</b><span>Total Dokumen</span></a>
         <a class="id-stat" th:each="c : ${jenisCards}"
            th:classappend="${fJenis == c.name} ? 'on' : ''"
-           th:href="@{/blims/qms/p/induk-dokumen(jenis=${c.name})}">
+           th:href="@{/qms/p/induk-dokumen(jenis=${c.name})}">
             <b th:text="${c.count}">0</b><span th:text="${c.name}">Jenis</span></a>
     </div>
 
@@ -53,7 +53,7 @@
             </div>
         </div>
 
-        <form class="qms-filter" method="get" th:action="@{/blims/qms/p/induk-dokumen}">
+        <form class="qms-filter" method="get" th:action="@{/qms/p/induk-dokumen}">
             <div class="qms-search" style="max-width:240px">
                 <span class="material-icons">search</span>
                 <input type="search" name="q" th:value="${q}" placeholder="Cari nomor atau judul...">
@@ -76,7 +76,7 @@
                 <option value="jenis" th:selected="${sort == 'jenis'}">Urut: Jenis</option>
             </select>
             <button type="submit" class="qms-btn">Terapkan</button>
-            <a class="qms-btn" th:href="@{/blims/qms/p/induk-dokumen}">Reset</a>
+            <a class="qms-btn" th:href="@{/qms/p/induk-dokumen}">Reset</a>
         </form>
 
         <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
@@ -90,8 +90,8 @@
                 <tbody>
                 <tr th:each="r, s : ${rows}">
                     <td th:text="${(page - 1) * 12 + s.index + 1}">1</td>
-                    <td><a class="qms-link" th:href="@{'/blims/qms/induk/' + ${r.id}}" th:text="${r.code}">-</a></td>
-                    <td><a class="qms-link" th:href="@{'/blims/qms/induk/' + ${r.id}}" th:text="${r.title}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/qms/induk/' + ${r.id}}" th:text="${r.code}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/qms/induk/' + ${r.id}}" th:text="${r.title}">-</a></td>
                     <td th:text="${r.jenis}">-</td>
                     <td th:text="${r.bagian}">-</td>
                     <td><b th:text="${r.rev}">-</b></td>
@@ -100,9 +100,9 @@
                               th:classappend="${r.status == 'Berlaku'} ? 'ok' : (${r.status == 'Kadaluarsa' or r.status == 'Ditarik'} ? 'bad' : 'plan')"
                               th:text="${r.status}">-</span></td>
                     <td><span class="qms-acts">
-                        <a class="qms-act" th:if="${r.verId != null}" th:href="@{'/blims/qms/docs/file/' + ${r.verId}}" target="_blank">Preview</a>
-                        <a class="qms-act" th:if="${r.verId != null}" th:href="@{'/blims/qms/docs/file/' + ${r.verId}(download=true)}">Download</a>
-                        <a class="qms-act" th:href="@{'/blims/qms/induk/' + ${r.id}}">Detail</a>
+                        <a class="qms-act" th:if="${r.verId != null}" th:href="@{'/qms/docs/file/' + ${r.verId}}" target="_blank">Preview</a>
+                        <a class="qms-act" th:if="${r.verId != null}" th:href="@{'/qms/docs/file/' + ${r.verId}(download=true)}">Download</a>
+                        <a class="qms-act" th:href="@{'/qms/induk/' + ${r.id}}">Detail</a>
                     </span></td>
                 </tr>
                 </tbody>
@@ -111,7 +111,7 @@
 
         <div class="qms-pager" th:if="${pages > 1}">
             <a th:each="p : ${#numbers.sequence(1, pages)}"
-               th:href="@{/blims/qms/p/induk-dokumen(q=${q},jenis=${fJenis},bagian=${fBagian},status=${fStatus},sort=${sort},page=${p})}"
+               th:href="@{/qms/p/induk-dokumen(q=${q},jenis=${fJenis},bagian=${fBagian},status=${fStatus},sort=${sort},page=${p})}"
                th:text="${p}" th:classappend="${p == page} ? 'on' : ''">1</a>
         </div>
 
@@ -135,7 +135,7 @@
             <button type="button" class="qms-x" onclick="idCloseUpload()" aria-label="Tutup">
                 <span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{/blims/qms/induk/upload}" method="post" enctype="multipart/form-data" class="qms-form">
+        <form th:action="@{/qms/induk/upload}" method="post" enctype="multipart/form-data" class="qms-form">
             <div class="g2">
                 <label>Nomor Dokumen *
                     <input name="code" required class="xl-field" placeholder="mis. PM-008 / IK-LAB-01 / FL/ACT.03">

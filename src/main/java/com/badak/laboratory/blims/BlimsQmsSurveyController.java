@@ -105,20 +105,20 @@ public class BlimsQmsSurveyController {
        Survey Kepuasan Pelanggan tidak lagi punya halaman daftar sendiri: kartu
        Form & Laporan-nya tampil di halaman Customer Related (customer-feedback).
        Rute lama dipertahankan sebagai redirect supaya tautan/bookmark tetap jalan. */
-    @GetMapping({"/blims/qms/p/customer-survey"})
+    @GetMapping({"/qms/p/customer-survey"})
     public String list(@RequestParam(required = false) Long survey) {
-        return "redirect:/blims/qms/p/customer-feedback" + (survey == null ? "" : "?survey=" + survey);
+        return "redirect:/qms/p/customer-feedback" + (survey == null ? "" : "?survey=" + survey);
     }
 
     /* Redirect balik: form di halaman Customer Related mengirim back=cr. */
     private static String backTo(String back, Long id) {
         return "cr".equals(nz(back))
-                ? "redirect:/blims/qms/p/customer-feedback?survey=" + id
-                : "redirect:/blims/qms/survey/" + id;
+                ? "redirect:/qms/p/customer-feedback?survey=" + id
+                : "redirect:/qms/survey/" + id;
     }
 
     /* ---------------- buat survei ---------------- */
-    @PostMapping({"/blims/qms/survey/create"})
+    @PostMapping({"/qms/survey/create"})
     public String create(@RequestParam(required = false) String code,
                          @RequestParam String title,
                          @RequestParam(required = false) String year,
@@ -126,8 +126,8 @@ public class BlimsQmsSurveyController {
                          @RequestParam(required = false) String notes,
                          @RequestParam(required = false) String back,
                          Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/p/customer-feedback"; }
-        if (nz(title).isEmpty()) { ra.addFlashAttribute("err", "Judul survei wajib diisi."); return "redirect:/blims/qms/p/customer-feedback"; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/p/customer-feedback"; }
+        if (nz(title).isEmpty()) { ra.addFlashAttribute("err", "Judul survei wajib diisi."); return "redirect:/qms/p/customer-feedback"; }
         int y = LocalDate.now().getYear();
         try { if (!nz(year).isEmpty()) y = Integer.parseInt(year.trim()); } catch (Exception ignored) { }
 
@@ -149,11 +149,11 @@ public class BlimsQmsSurveyController {
     }
 
     /* ---------------- detail ---------------- */
-    @GetMapping({"/blims/qms/survey/{id}"})
+    @GetMapping({"/qms/survey/{id}"})
     public String detail(@PathVariable Long id, Model model, Authentication auth) {
         shell(model, auth);
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_SURVEY".equals(d.getModule())) return "redirect:/blims/qms/p/customer-survey";
+        if (d == null || !"QMS_SURVEY".equals(d.getModule())) return "redirect:/qms/p/customer-survey";
 
         BlimsMasterItem sheet = currentFile(id, "QMS_SURVEYSHEET");
         BlimsMasterItem report = currentFile(id, "QMS_SURVEYREPORT");
@@ -183,7 +183,7 @@ public class BlimsQmsSurveyController {
     }
 
     /* ---------------- data grafik (dipanggil via fetch() dari halaman detail) ---------------- */
-    @GetMapping({"/blims/qms/survey/{id}/chart-data"})
+    @GetMapping({"/qms/survey/{id}/chart-data"})
     @ResponseBody
     public Map<String, Object> chartData(@PathVariable Long id, Authentication auth) {
         if (auth == null) return new LinkedHashMap<>();
@@ -200,13 +200,13 @@ public class BlimsQmsSurveyController {
     }
 
     /* ---------------- status ---------------- */
-    @PostMapping({"/blims/qms/survey/{id}/status"})
+    @PostMapping({"/qms/survey/{id}/status"})
     public String status(@PathVariable Long id, @RequestParam String status,
                          @RequestParam(required = false) String back,
                          Principal p, Authentication auth, RedirectAttributes ra) {
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backTo(back, id); }
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_SURVEY".equals(d.getModule())) return "redirect:/blims/qms/p/customer-survey";
+        if (d == null || !"QMS_SURVEY".equals(d.getModule())) return "redirect:/qms/p/customer-survey";
         d.setStatus(nz(status));
         this.svc.save(d);
         log(id, "Status", p, "Status diubah menjadi " + status);
@@ -215,13 +215,13 @@ public class BlimsQmsSurveyController {
     }
 
     /* ---------------- link Google Form (kartu Form) ---------------- */
-    @PostMapping({"/blims/qms/survey/{id}/form-link"})
+    @PostMapping({"/qms/survey/{id}/form-link"})
     public String saveFormLink(@PathVariable Long id, @RequestParam(required = false) String link,
                                @RequestParam(required = false) String back,
                                Principal p, Authentication auth, RedirectAttributes ra) {
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backTo(back, id); }
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_SURVEY".equals(d.getModule())) return "redirect:/blims/qms/p/customer-survey";
+        if (d == null || !"QMS_SURVEY".equals(d.getModule())) return "redirect:/qms/p/customer-survey";
         String l = nz(link);
         if (!l.isEmpty() && !(l.startsWith("http://") || l.startsWith("https://"))) {
             ra.addFlashAttribute("err", "Link harus diawali http:// atau https://");
@@ -235,13 +235,13 @@ public class BlimsQmsSurveyController {
     }
 
     /* ---------------- unggah spreadsheet respons (kartu Form) ---------------- */
-    @PostMapping({"/blims/qms/survey/{id}/sheet"})
+    @PostMapping({"/qms/survey/{id}/sheet"})
     public String uploadSheet(@PathVariable Long id, @RequestParam("file") MultipartFile file,
                               @RequestParam(required = false) String back,
                               Principal p, Authentication auth, RedirectAttributes ra) {
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backTo(back, id); }
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_SURVEY".equals(d.getModule())) return "redirect:/blims/qms/p/customer-survey";
+        if (d == null || !"QMS_SURVEY".equals(d.getModule())) return "redirect:/qms/p/customer-survey";
         if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return backTo(back, id); }
         if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return backTo(back, id); }
         String orig = file.getOriginalFilename();
@@ -289,14 +289,14 @@ public class BlimsQmsSurveyController {
     }
 
     /* ---------------- unggah laporan hasil survei (kartu Laporan) ---------------- */
-    @PostMapping({"/blims/qms/survey/{id}/report"})
+    @PostMapping({"/qms/survey/{id}/report"})
     public String uploadReport(@PathVariable Long id, @RequestParam(required = false) String notes,
                                @RequestParam("file") MultipartFile file,
                                @RequestParam(required = false) String back,
                                Principal p, Authentication auth, RedirectAttributes ra) {
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backTo(back, id); }
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_SURVEY".equals(d.getModule())) return "redirect:/blims/qms/p/customer-survey";
+        if (d == null || !"QMS_SURVEY".equals(d.getModule())) return "redirect:/qms/p/customer-survey";
         if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return backTo(back, id); }
         if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return backTo(back, id); }
         String orig = file.getOriginalFilename();

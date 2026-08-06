@@ -42,8 +42,14 @@ import com.badaklng.platform.security.PageAccessGuard;
  *     sebagai halaman, tetapi isinya milik halaman induknya
  *   - permintaan tulis (POST/PUT/DELETE/PATCH) ke halaman yang sama
  *
- * Pencocokan sadar-ruas: "/blims/media-file/9" TIDAK dianggap milik halaman
- * "/blims/media", karena "media-file" ruas yang berbeda.
+ * Pencocokan sadar-ruas: "/media-file/9" TIDAK dianggap milik halaman
+ * "/media", karena "media-file" ruas yang berbeda.
+ *
+ * Contoh di atas pakai URL seperti yang terlihat di browser (termasuk "").
+ * Yang sungguh dicocokkan preHandle()/findPage() adalah getServletPath(), yaitu
+ * URL itu TANPA "" (context-path yang menyediakannya sejak Fase C) --
+ * page_url yang tersimpan di app_page (lewat registeredPageUrls()) juga sudah
+ * dalam bentuk tanpa "" itu, jadi keduanya tetap sama persis bentuknya.
  *
  * Untuk permintaan tulis, yang diperiksa baru hak akses HALAMAN-nya. Pemisahan
  * per aksi (CREATE / UPDATE / DELETE / SUBMIT lewat requireAction) menunggu
@@ -72,9 +78,6 @@ public class PageAccessInterceptor implements HandlerInterceptor {
 
     private static final long CACHE_MS = 60_000L;
 
-    /** Akar yang tidak pernah dinaiki lebih jauh saat mencari halaman induk. */
-    private static final String ROOT = "/blims";
-
     private final PageAccessGuard guard;
     private final PlatformRbacBridge bridge;
     private final boolean enforce;
@@ -96,10 +99,23 @@ public class PageAccessInterceptor implements HandlerInterceptor {
         if (!enforce) {
             return true;
         }
-        String uri = request.getRequestURI();
-        if (uri == null || !uri.startsWith(ROOT)) {
-            return true;
-        }
+        // Fase C: getServletPath() (path SETELAH context-path /blims dibuang), sama
+        // seperti page_url yang sekarang disimpan bridge.registeredPageUrls() --
+        // dulu keduanya sama-sama berawalan literal "" (context-path masih
+        // ""), sekarang keduanya sama-sama TANPA "" (context-path yang
+        // menyediakannya). getRequestURI() (path lengkap) akan SELALU berawalan
+        // "" untuk request apa pun yang sampai ke sini, tidak lagi berguna
+        // untuk memfilter mana yang termasuk halaman module.
+        //
+        // Pemeriksaan "apakah di bawah /blims" yang dulu ada di sini (return true
+        // kalau tidak) juga dihapus, bukan diganti: WebMvcConfig sekarang memasang
+        // interceptor ini di "/**" (dulu "/**", tidak berarti lagi dengan
+        // alasan yang sama seperti di atas), jadi request ke /admin, /css, /login,
+        // dst juga lewat sini -- tapi findPage() di bawah akan mengembalikan null
+        // untuk semuanya (tidak pernah ada di registeredPageUrls(), lihat
+        // PlatformRbacBridge) sehingga tetap dilewatkan lewat cabang "pageUrl ==
+        // null" persis seperti sebelumnya, tanpa perlu filter awalan terpisah.
+        String uri = request.getServletPath();
         String pageUrl = findPage(loadRegisteredPages(), uri);
         if (pageUrl == null) {
             return true;
@@ -122,8 +138,8 @@ public class PageAccessInterceptor implements HandlerInterceptor {
 
     /**
      * Halaman terdaftar terdekat yang menaungi URL ini, atau null kalau tidak ada.
-     * Menaiki satu ruas sekaligus supaya "/blims/media-file" tidak pernah dikira
-     * bagian dari "/blims/media".
+     * Menaiki satu ruas sekaligus supaya "/media-file" tidak pernah dikira
+     * bagian dari "/media".
      */
     static String findPage(Set<String> registeredPages, String uri) {
         if (uri == null || registeredPages.isEmpty()) {
@@ -133,7 +149,15 @@ public class PageAccessInterceptor implements HandlerInterceptor {
         while (kandidat.length() > 1 && kandidat.endsWith("/")) {
             kandidat = kandidat.substring(0, kandidat.length() - 1);
         }
-        while (kandidat.length() >= ROOT.length()) {
+        // Fase C: dulu batasnya ROOT.length() ("".length()=6) -- sejak halaman
+        // module tidak lagi berawalan "" (context-path yang menyediakannya),
+        // itu diam-diam membuat SETIAP halaman terdaftar yang lebih pendek dari 6
+        // karakter (mis. "/qms", "/mps", "/env", semuanya 4 karakter) TIDAK PERNAH
+        // bisa ketemu sama sekali -- while-nya tidak pernah masuk badannya. Batas 1
+        // di sini cuma jaga-jaga longitudinal (berhenti sebelum string kosong);
+        // "potong <= 0" di bawah sudah menghentikan pendakian secara alami begitu
+        // tidak ada lagi "/" untuk dipotong.
+        while (kandidat.length() >= 1) {
             if (registeredPages.contains(kandidat)) {
                 return kandidat;
             }

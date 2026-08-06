@@ -247,7 +247,7 @@ public class BlimsInvController {
     /* ==================================================================
        dashboard
        ================================================================== */
-    @GetMapping({"/blims/inv", "/blims/inv/"})
+    @GetMapping({"/inv", "/inv/"})
     public String dashboard(Model model, Authentication auth, Principal p) {
         shell(model, auth, "dashboard");
         model.addAttribute("displayName", p != null ? p.getName() : "Pengguna");
@@ -336,7 +336,7 @@ public class BlimsInvController {
     /* ==================================================================
        master bahan
        ================================================================== */
-    @GetMapping({"/blims/inv/item"})
+    @GetMapping({"/inv/item"})
     public String itemList(@RequestParam(required = false) String q,
                            @RequestParam(required = false) String kat,
                            @RequestParam(required = false) String saring,
@@ -369,10 +369,10 @@ public class BlimsInvController {
         return "blims/inv-item";
     }
 
-    @GetMapping({"/blims/inv/item/{id}"})
+    @GetMapping({"/inv/item/{id}"})
     public String itemDetail(@PathVariable Long id, Model model, Authentication auth) {
         BlimsMasterItem it = this.svc.master(id);
-        if (it == null || !M_ITEM.equals(it.getModule())) return "redirect:/blims/inv/item";
+        if (it == null || !M_ITEM.equals(it.getModule())) return "redirect:/inv/item";
         shell(model, auth, "item");
         model.addAttribute("it", ringkas(it));
         model.addAttribute("berkasItem", berkas("ITEM", id));
@@ -403,7 +403,7 @@ public class BlimsInvController {
         return "blims/inv-item-detail";
     }
 
-    @PostMapping({"/blims/inv/item/save"})
+    @PostMapping({"/inv/item/save"})
     public String itemSave(@RequestParam(required = false) Long id,
                            @RequestParam String kode,
                            @RequestParam(required = false) String nama,
@@ -416,7 +416,7 @@ public class BlimsInvController {
                            @RequestParam(required = false) String stokMin,
                            @RequestParam(required = false) String ket,
                            Authentication auth, RedirectAttributes ra) {
-        String back = "redirect:/blims/inv/item";
+        String back = "redirect:/inv/item";
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return back; }
         if (nz(kode).isEmpty()) { ra.addFlashAttribute("err", "Kode bahan wajib diisi."); return back; }
         BlimsMasterItem it;
@@ -447,12 +447,12 @@ public class BlimsInvController {
         ra.addFlashAttribute("msg", id != null
                 ? "Bahan " + nz(kode) + " diperbarui."
                 : "Bahan " + nz(kode) + " ditambahkan. Stoknya masih 0 — catat transaksi Masuk.");
-        return id == null && simpan != null ? "redirect:/blims/inv/item/" + simpan.getId() : back;
+        return id == null && simpan != null ? "redirect:/inv/item/" + simpan.getId() : back;
     }
 
-    @PostMapping({"/blims/inv/item/{id}/delete"})
+    @PostMapping({"/inv/item/{id}/delete"})
     public String itemDelete(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        String back = "redirect:/blims/inv/item";
+        String back = "redirect:/inv/item";
         BlimsMasterItem it = this.svc.master(id);
         if (it == null || !M_ITEM.equals(it.getModule())) return back;
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return back; }
@@ -471,7 +471,7 @@ public class BlimsInvController {
     /* ==================================================================
        batch / lot penerimaan
        ================================================================== */
-    @GetMapping({"/blims/inv/stock"})
+    @GetMapping({"/inv/stock"})
     public String stock(@RequestParam(required = false) String kelas, Model model, Authentication auth) {
         shell(model, auth, "stock");
         List<Map<String, Object>> rows = new ArrayList<>();
@@ -517,7 +517,7 @@ public class BlimsInvController {
         return "blims/inv-stock";
     }
 
-    @PostMapping({"/blims/inv/batch/save"})
+    @PostMapping({"/inv/batch/save"})
     public String batchSave(@RequestParam(required = false) Long id,
                             @RequestParam Long itemId,
                             @RequestParam(required = false) String lot,
@@ -528,7 +528,7 @@ public class BlimsInvController {
                             @RequestParam(required = false) String ket,
                             @RequestParam(required = false) String back,
                             Principal p, Authentication auth, RedirectAttributes ra) {
-        String backUrl = kembali(back, itemId, "/blims/inv/stock");
+        String backUrl = kembali(back, itemId, "/inv/stock");
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
         BlimsMasterItem it = this.svc.master(itemId);
         if (it == null || !M_ITEM.equals(it.getModule())) {
@@ -580,12 +580,12 @@ public class BlimsInvController {
         return backUrl;
     }
 
-    @PostMapping({"/blims/inv/batch/{id}/delete"})
+    @PostMapping({"/inv/batch/{id}/delete"})
     public String batchDelete(@PathVariable Long id, @RequestParam(required = false) String back,
                               Authentication auth, RedirectAttributes ra) {
         BlimsMasterItem b = this.svc.master(id);
-        if (b == null || !M_BATCH.equals(b.getModule())) return "redirect:/blims/inv/stock";
-        String backUrl = kembali(back, b.getParentId(), "/blims/inv/stock");
+        if (b == null || !M_BATCH.equals(b.getModule())) return "redirect:/inv/stock";
+        String backUrl = kembali(back, b.getParentId(), "/inv/stock");
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
         /* transaksi yang menunjuk batch ini ikut dihapus supaya stok tetap konsisten */
         int ikut = 0;
@@ -603,7 +603,7 @@ public class BlimsInvController {
     /* ==================================================================
        transaksi
        ================================================================== */
-    @GetMapping({"/blims/inv/trx"})
+    @GetMapping({"/inv/trx"})
     public String trxList(@RequestParam(required = false) String q,
                           @RequestParam(required = false) String jenis,
                           Model model, Authentication auth) {
@@ -633,7 +633,7 @@ public class BlimsInvController {
         return "blims/inv-trx";
     }
 
-    @PostMapping({"/blims/inv/trx/save"})
+    @PostMapping({"/inv/trx/save"})
     public String trxSave(@RequestParam Long itemId,
                           @RequestParam String jenis,
                           @RequestParam String jumlah,
@@ -643,7 +643,7 @@ public class BlimsInvController {
                           @RequestParam(required = false) String ket,
                           @RequestParam(required = false) String back,
                           Principal p, Authentication auth, RedirectAttributes ra) {
-        String backUrl = kembali(back, itemId, "/blims/inv/trx");
+        String backUrl = kembali(back, itemId, "/inv/trx");
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
         BlimsMasterItem it = this.svc.master(itemId);
         if (it == null || !M_ITEM.equals(it.getModule())) {
@@ -686,12 +686,12 @@ public class BlimsInvController {
         return backUrl;
     }
 
-    @PostMapping({"/blims/inv/trx/{id}/delete"})
+    @PostMapping({"/inv/trx/{id}/delete"})
     public String trxDelete(@PathVariable Long id, @RequestParam(required = false) String back,
                             Authentication auth, RedirectAttributes ra) {
         BlimsMasterItem t = this.svc.master(id);
-        if (t == null || !M_TRX.equals(t.getModule())) return "redirect:/blims/inv/trx";
-        String backUrl = kembali(back, t.getParentId(), "/blims/inv/trx");
+        if (t == null || !M_TRX.equals(t.getModule())) return "redirect:/inv/trx";
+        String backUrl = kembali(back, t.getParentId(), "/inv/trx");
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
         this.svc.deleteMaster(id);
         ra.addFlashAttribute("msg", "Transaksi dihapus; stok dihitung ulang dari transaksi yang tersisa.");
@@ -701,18 +701,18 @@ public class BlimsInvController {
     /* ==================================================================
        berkas (MSDS / CoA)
        ================================================================== */
-    @PostMapping({"/blims/inv/{jenis}/{id}/file"})
+    @PostMapping({"/inv/{jenis}/{id}/file"})
     public String fileUpload(@PathVariable String jenis, @PathVariable Long id,
                              @RequestParam("file") MultipartFile file,
                              @RequestParam(required = false) String back,
                              Principal p, Authentication auth, RedirectAttributes ra) {
         String j = nz(jenis).toUpperCase(Locale.ROOT);
         String module = "ITEM".equals(j) ? M_ITEM : ("BATCH".equals(j) ? M_BATCH : null);
-        if (module == null) return "redirect:/blims/inv";
+        if (module == null) return "redirect:/inv";
         BlimsMasterItem induk = this.svc.master(id);
-        if (induk == null || !module.equals(induk.getModule())) return "redirect:/blims/inv";
+        if (induk == null || !module.equals(induk.getModule())) return "redirect:/inv";
         Long itemId = "ITEM".equals(j) ? id : induk.getParentId();
-        String backUrl = kembali(back, itemId, "/blims/inv/item");
+        String backUrl = kembali(back, itemId, "/inv/item");
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
         String stored = simpan(file, "inv-" + j.toLowerCase(Locale.ROOT), ra);
         if (stored == null) return backUrl;
@@ -726,15 +726,15 @@ public class BlimsInvController {
         return backUrl;
     }
 
-    @PostMapping({"/blims/inv/file/{id}/delete"})
+    @PostMapping({"/inv/file/{id}/delete"})
     public String fileDelete(@PathVariable Long id, @RequestParam(required = false) String back,
                              Authentication auth, RedirectAttributes ra) {
         BlimsMasterItem f = this.svc.master(id);
-        if (f == null || !M_FILE.equals(f.getModule())) return "redirect:/blims/inv";
+        if (f == null || !M_FILE.equals(f.getModule())) return "redirect:/inv";
         Long itemId = null;
         BlimsMasterItem induk = f.getParentId() == null ? null : this.svc.master(f.getParentId());
         if (induk != null) itemId = "ITEM".equalsIgnoreCase(nz(f.getCode())) ? induk.getId() : induk.getParentId();
-        String backUrl = kembali(back, itemId, "/blims/inv/item");
+        String backUrl = kembali(back, itemId, "/inv/item");
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
         this.svc.deleteMaster(id);
         ra.addFlashAttribute("msg", "Berkas dihapus.");
@@ -742,7 +742,7 @@ public class BlimsInvController {
     }
 
     /** penyajian berkas module ini — foldernya terpisah dari QMS dan Maintenance */
-    @GetMapping({"/blims/inv/file/{id}"})
+    @GetMapping({"/inv/file/{id}"})
     public ResponseEntity<?> fileServe(@PathVariable Long id,
                                        @RequestParam(required = false, defaultValue = "false") boolean download,
                                        Authentication auth) {
@@ -767,7 +767,7 @@ public class BlimsInvController {
 
     private static String kembali(String back, Long itemId, String daftar) {
         if ("item".equalsIgnoreCase(nz(back)) && itemId != null)
-            return "redirect:/blims/inv/item/" + itemId;
+            return "redirect:/inv/item/" + itemId;
         return "redirect:" + daftar;
     }
 

@@ -34,9 +34,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/c/governance}">Governance &amp; Management System</a>
+        <a th:href="@{/qms/c/governance}">Governance &amp; Management System</a>
         <span class="material-icons">chevron_right</span><span>Monthly Report</span>
     </div>
 
@@ -66,7 +66,7 @@
         <div class="mr-head">
             <div class="mr-years">
                 <a th:each="y : ${years}" class="mr-year" th:classappend="${y == selYear} ? 'on' : ''"
-                   th:href="@{/blims/qms/p/monthly-report(year=${y})}" th:text="${y}">2026</a>
+                   th:href="@{/qms/p/monthly-report(year=${y})}" th:text="${y}">2026</a>
                 <button th:if="${canWrite}" type="button" class="mr-year" style="cursor:pointer;display:inline-flex;align-items:center;gap:4px"
                         onclick="mrYearOpen()"><span class="material-icons" style="font-size:15px">add</span> Tahun</button>
             </div>
@@ -94,12 +94,12 @@
                           th:text="${m.status}">-</span>
                 </div>
                 <div class="mr-cellact">
-                    <a th:if="${m.has}" class="qms-act" th:href="@{'/blims/qms/mreport/' + ${m.id}}">Detail</a>
+                    <a th:if="${m.has}" class="qms-act" th:href="@{'/qms/mreport/' + ${m.id}}">Detail</a>
                     <a th:if="${m.has and canWrite}" class="qms-act"
-                       th:href="@{'/blims/qms/mreport/' + ${m.id} + '/editor'}"
+                       th:href="@{'/qms/mreport/' + ${m.id} + '/editor'}"
                        th:text="${m.hasBody} ? 'Edit Isi' : 'Tulis'">Tulis</a>
                     <a th:if="${m.has and m.verId != null}" class="qms-act"
-                       th:href="@{'/blims/qms/docs/file/' + ${m.verId}}" target="_blank">Preview</a>
+                       th:href="@{'/qms/docs/file/' + ${m.verId}}" target="_blank">Preview</a>
                     <button th:if="${!m.has and canWrite}" type="button" class="qms-act"
                             th:attr="data-month=${m.month},data-name=${m.name}" onclick="mrWritePrefill(this)">Tulis</button>
                     <button th:if="${!m.has and canWrite}" type="button" class="qms-act"
@@ -120,7 +120,7 @@
                 <tr th:each="r : ${rows}">
                     <td><b th:text="${r.month}">-</b></td>
                     <td th:text="${r.code}">-</td>
-                    <td><a class="qms-link" th:href="@{'/blims/qms/mreport/' + ${r.id}}" th:text="${r.title}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/qms/mreport/' + ${r.id}}" th:text="${r.title}">-</a></td>
                     <td th:text="${r.jenis}">-</td>
                     <td th:text="${r.by}">-</td>
                     <td><b th:text="${r.rev}">-</b></td>
@@ -128,9 +128,9 @@
                               th:classappend="${r.status == 'Approved'} ? 'ok' : (${r.status == 'Ditarik'} ? 'bad' : 'plan')"
                               th:text="${r.status}">-</span></td>
                     <td><span class="qms-acts">
-                        <a class="qms-act" th:if="${r.verId != null}" th:href="@{'/blims/qms/docs/file/' + ${r.verId}}" target="_blank">Preview</a>
-                        <a class="qms-act" th:if="${r.verId != null}" th:href="@{'/blims/qms/docs/file/' + ${r.verId}(download=true)}">Download</a>
-                        <a class="qms-act" th:href="@{'/blims/qms/mreport/' + ${r.id}}">Detail</a>
+                        <a class="qms-act" th:if="${r.verId != null}" th:href="@{'/qms/docs/file/' + ${r.verId}}" target="_blank">Preview</a>
+                        <a class="qms-act" th:if="${r.verId != null}" th:href="@{'/qms/docs/file/' + ${r.verId}(download=true)}">Download</a>
+                        <a class="qms-act" th:href="@{'/qms/mreport/' + ${r.id}}">Detail</a>
                     </span></td>
                 </tr>
                 </tbody>
@@ -147,7 +147,7 @@
             <button type="button" class="qms-x" onclick="mrClose()" aria-label="Tutup">
                 <span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{/blims/qms/mreport/upload}" method="post" enctype="multipart/form-data" class="qms-form">
+        <form th:action="@{/qms/mreport/upload}" method="post" enctype="multipart/form-data" class="qms-form">
             <div class="g2">
                 <label>Tahun *
                     <input name="year" required type="number" min="2000" max="2100" class="xl-field" th:value="${selYear}">
@@ -203,7 +203,7 @@
             <button type="button" class="qms-x" onclick="mrWriteClose()" aria-label="Tutup">
                 <span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{/blims/qms/mreport/create-blank}" method="post" class="qms-form">
+        <form th:action="@{/qms/mreport/create-blank}" method="post" class="qms-form">
             <div class="qms-note">
                 <span class="material-icons">edit_note</span>
                 <span>Laporan dibuat kosong lalu langsung dibuka di editor untuk ditulis &mdash;
@@ -246,7 +246,7 @@
             <button type="button" class="qms-x" onclick="mrYearClose()" aria-label="Tutup">
                 <span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{/blims/qms/mreport/add-year}" method="post" class="qms-form">
+        <form th:action="@{/qms/mreport/add-year}" method="post" class="qms-form">
             <div class="qms-note">
                 <span class="material-icons">info</span>
                 <span>Menambahkan tab tahun baru agar bisa mengisi laporan bulan-bulannya, meski belum ada laporan.</span>

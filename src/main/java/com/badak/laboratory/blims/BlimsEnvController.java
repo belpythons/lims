@@ -149,7 +149,7 @@ public class BlimsEnvController {
        tampilan sebelumnya dinilai "polos banget cuma folder dokumen", diminta
        dikembangkan supaya mirip Google Drive)
        ================================================================== */
-    @GetMapping({"/blims/env", "/blims/env/"})
+    @GetMapping({"/env", "/env/"})
     public String folderGrid(Model model, Authentication auth, Principal p) {
         shell(model, auth, "dashboard");
         model.addAttribute("displayName", p != null ? p.getName() : "Pengguna");
@@ -188,16 +188,16 @@ public class BlimsEnvController {
         return "blims/env-folders";
     }
 
-    @PostMapping({"/blims/env/folder"})
+    @PostMapping({"/env/folder"})
     public String createFolder(@RequestParam String name,
                                @RequestParam(required = false) String description,
                                Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin membuat folder."); return "redirect:/blims/env"; }
-        if (name == null || name.trim().isEmpty()) { ra.addFlashAttribute("err", "Nama folder wajib diisi."); return "redirect:/blims/env"; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin membuat folder."); return "redirect:/env"; }
+        if (name == null || name.trim().isEmpty()) { ra.addFlashAttribute("err", "Nama folder wajib diisi."); return "redirect:/env"; }
         for (BlimsMasterItem f : folders()) {
             if (nz(f.getName()).equalsIgnoreCase(name.trim())) {
                 ra.addFlashAttribute("err", "Folder '" + name + "' sudah ada.");
-                return "redirect:/blims/env";
+                return "redirect:/env";
             }
         }
         String slug = name.trim().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("(^-|-$)", "");
@@ -208,46 +208,46 @@ public class BlimsEnvController {
                 .c2(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")))
                 .status("Active").build());
         ra.addFlashAttribute("msg", "Folder '" + name.trim() + "' berhasil dibuat.");
-        return "redirect:/blims/env";
+        return "redirect:/env";
     }
 
-    @PostMapping({"/blims/env/folder/{id}/archive"})
+    @PostMapping({"/env/folder/{id}/archive"})
     public String archiveFolder(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengarsipkan folder."); return "redirect:/blims/env"; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengarsipkan folder."); return "redirect:/env"; }
         BlimsMasterItem f = this.svc.master(id);
-        if (f == null || !M_FOLDER.equals(f.getModule())) return "redirect:/blims/env";
+        if (f == null || !M_FOLDER.equals(f.getModule())) return "redirect:/env";
         boolean archived = "Archived".equalsIgnoreCase(nz(f.getStatus()));
         f.setStatus(archived ? "Active" : "Archived");
         this.svc.save(f);
         ra.addFlashAttribute("msg", archived ? "Folder diaktifkan kembali." : "Folder diarsipkan.");
-        return "redirect:/blims/env";
+        return "redirect:/env";
     }
 
-    @PostMapping({"/blims/env/folder/{id}/delete"})
+    @PostMapping({"/env/folder/{id}/delete"})
     public String deleteFolder(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin menghapus folder."); return "redirect:/blims/env"; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin menghapus folder."); return "redirect:/env"; }
         BlimsMasterItem f = this.svc.master(id);
-        if (f == null || !M_FOLDER.equals(f.getModule())) return "redirect:/blims/env";
+        if (f == null || !M_FOLDER.equals(f.getModule())) return "redirect:/env";
         if (!docsOf(id).isEmpty()) {
             ra.addFlashAttribute("err", "Folder '" + f.getName() + "' tidak kosong -- arsipkan saja, atau hapus dulu semua dokumen di dalamnya.");
-            return "redirect:/blims/env";
+            return "redirect:/env";
         }
         String nama = f.getName();
         this.svc.deleteMaster(id);
         ra.addFlashAttribute("msg", "Folder '" + nama + "' dihapus.");
-        return "redirect:/blims/env";
+        return "redirect:/env";
     }
 
     /* ==================================================================
        halaman: daftar dokumen dalam satu folder
        ================================================================== */
-    @GetMapping({"/blims/env/{folderId}"})
+    @GetMapping({"/env/{folderId}"})
     public String docList(@PathVariable Long folderId,
                           @RequestParam(required = false) String q,
                           @RequestParam(required = false) String status,
                           Model model, Authentication auth) {
         BlimsMasterItem folder = this.svc.master(folderId);
-        if (folder == null || !M_FOLDER.equals(folder.getModule())) return "redirect:/blims/env";
+        if (folder == null || !M_FOLDER.equals(folder.getModule())) return "redirect:/env";
         shell(model, auth, "dashboard");
 
         List<Map<String, Object>> rows = new ArrayList<>();
@@ -283,7 +283,7 @@ public class BlimsEnvController {
     }
 
     /* ---------------- tambah dokumen (versi pertama) ---------------- */
-    @PostMapping({"/blims/env/{folderId}/upload"})
+    @PostMapping({"/env/{folderId}/upload"})
     public String upload(@PathVariable Long folderId,
                          @RequestParam(required = false) String code,
                          @RequestParam String title,
@@ -292,16 +292,16 @@ public class BlimsEnvController {
                          @RequestParam(required = false) String notes,
                          @RequestParam("file") MultipartFile file,
                          Principal principal, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengunggah dokumen."); return "redirect:/blims/env/" + folderId; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengunggah dokumen."); return "redirect:/env/" + folderId; }
         BlimsMasterItem folder = this.svc.master(folderId);
-        if (folder == null || !M_FOLDER.equals(folder.getModule())) return "redirect:/blims/env";
+        if (folder == null || !M_FOLDER.equals(folder.getModule())) return "redirect:/env";
 
         String err = validate(title, file);
-        if (err != null) { ra.addFlashAttribute("err", err); return "redirect:/blims/env/" + folderId; }
+        if (err != null) { ra.addFlashAttribute("err", err); return "redirect:/env/" + folderId; }
 
         String stored;
         try { stored = store(file); }
-        catch (IOException e) { ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage()); return "redirect:/blims/env/" + folderId; }
+        catch (IOException e) { ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage()); return "redirect:/env/" + folderId; }
 
         BlimsMasterItem d = this.svc.save(BlimsMasterItem.builder()
                 .module(M_DOC).parentId(folderId)
@@ -311,16 +311,16 @@ public class BlimsEnvController {
         saveVersion(d.getId(), rev, file.getOriginalFilename(), stored, principal, "Berkas pertama diunggah.", true);
         log(d.getId(), "Create", principal, "Dokumen dibuat pada folder '" + folder.getName() + "'.");
         ra.addFlashAttribute("msg", "Dokumen '" + title + "' berhasil ditambahkan.");
-        return "redirect:/blims/env/" + folderId;
+        return "redirect:/env/" + folderId;
     }
 
     /* ==================================================================
        halaman: detail dokumen + riwayat revisi
        ================================================================== */
-    @GetMapping({"/blims/env/doc/{id}"})
+    @GetMapping({"/env/doc/{id}"})
     public String detail(@PathVariable Long id, Model model, Authentication auth) {
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !M_DOC.equals(d.getModule())) return "redirect:/blims/env";
+        if (d == null || !M_DOC.equals(d.getModule())) return "redirect:/env";
         BlimsMasterItem folder = this.svc.master(d.getParentId());
         shell(model, auth, "dashboard");
 
@@ -350,7 +350,7 @@ public class BlimsEnvController {
     }
 
     /* ---------------- sajikan file: preview (inline) / download (attachment) ---------------- */
-    @GetMapping({"/blims/env/file/{verId}"})
+    @GetMapping({"/env/file/{verId}"})
     public ResponseEntity<?> file(@PathVariable Long verId,
                                   @RequestParam(required = false, defaultValue = "false") boolean download,
                                   Authentication auth) {
@@ -372,29 +372,29 @@ public class BlimsEnvController {
     }
 
     /* ---------------- unggah revisi baru: versi lama TIDAK dihapus (edit bersama) ---------------- */
-    @PostMapping({"/blims/env/doc/{id}/revision"})
+    @PostMapping({"/env/doc/{id}/revision"})
     public String revision(@PathVariable Long id,
                            @RequestParam(required = false) String rev,
                            @RequestParam(required = false) String notes,
                            @RequestParam("file") MultipartFile file,
                            Principal principal, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengunggah revisi."); return "redirect:/blims/env/doc/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengunggah revisi."); return "redirect:/env/doc/" + id; }
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !M_DOC.equals(d.getModule())) return "redirect:/blims/env";
+        if (d == null || !M_DOC.equals(d.getModule())) return "redirect:/env";
 
         String err = validate(d.getName(), file);
-        if (err != null) { ra.addFlashAttribute("err", err); return "redirect:/blims/env/doc/" + id; }
+        if (err != null) { ra.addFlashAttribute("err", err); return "redirect:/env/doc/" + id; }
 
         for (BlimsMasterItem v : versions(id)) {
             if (!nz(rev).isEmpty() && nz(v.getCode()).equalsIgnoreCase(nz(rev))) {
                 ra.addFlashAttribute("err", "Revisi '" + rev + "' sudah ada pada dokumen ini.");
-                return "redirect:/blims/env/doc/" + id;
+                return "redirect:/env/doc/" + id;
             }
         }
 
         String stored;
         try { stored = store(file); }
-        catch (IOException e) { ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage()); return "redirect:/blims/env/doc/" + id; }
+        catch (IOException e) { ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage()); return "redirect:/env/doc/" + id; }
 
         for (BlimsMasterItem v : versions(id)) {
             if ("Y".equalsIgnoreCase(nz(v.getC6()))) { v.setC6("N"); v.setStatus("Superseded"); this.svc.save(v); }
@@ -403,29 +403,29 @@ public class BlimsEnvController {
         if (!"Approved".equalsIgnoreCase(nz(d.getStatus()))) { d.setStatus("Active"); this.svc.save(d); }
         log(id, "Revision", principal, "Revisi baru diunggah: " + (nz(rev).isEmpty() ? "-" : rev));
         ra.addFlashAttribute("msg", "Revisi berhasil diunggah. Versi sebelumnya ditandai Superseded dan tetap dapat dilihat.");
-        return "redirect:/blims/env/doc/" + id;
+        return "redirect:/env/doc/" + id;
     }
 
     /* ---------------- unggah PDF hasil tanda tangan B-Sign -> versi aktif + status Approved.
        Alur: unduh berkas terbaru -> tanda tangan di B-Sign -> unggah hasilnya di sini. ---------------- */
-    @PostMapping({"/blims/env/doc/{id}/sign-upload"})
+    @PostMapping({"/env/doc/{id}/sign-upload"})
     public String signUpload(@PathVariable Long id,
                              @RequestParam(required = false) String signer,
                              @RequestParam(required = false) String rev,
                              @RequestParam(required = false) String notes,
                              @RequestParam("file") MultipartFile file,
                              Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengunggah dokumen bertanda tangan."); return "redirect:/blims/env/doc/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengunggah dokumen bertanda tangan."); return "redirect:/env/doc/" + id; }
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !M_DOC.equals(d.getModule())) return "redirect:/blims/env";
-        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas PDF bertanda tangan wajib dipilih."); return "redirect:/blims/env/doc/" + id; }
-        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return "redirect:/blims/env/doc/" + id; }
+        if (d == null || !M_DOC.equals(d.getModule())) return "redirect:/env";
+        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas PDF bertanda tangan wajib dipilih."); return "redirect:/env/doc/" + id; }
+        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return "redirect:/env/doc/" + id; }
         String fn = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase(Locale.ROOT);
-        if (!fn.endsWith(".pdf")) { ra.addFlashAttribute("err", "Dokumen bertanda tangan harus berformat PDF."); return "redirect:/blims/env/doc/" + id; }
+        if (!fn.endsWith(".pdf")) { ra.addFlashAttribute("err", "Dokumen bertanda tangan harus berformat PDF."); return "redirect:/env/doc/" + id; }
 
         String stored;
         try { stored = store(file); }
-        catch (IOException e) { ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage()); return "redirect:/blims/env/doc/" + id; }
+        catch (IOException e) { ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage()); return "redirect:/env/doc/" + id; }
 
         for (BlimsMasterItem v : versions(id)) {
             if ("Y".equalsIgnoreCase(nz(v.getC6()))) { v.setC6("N"); v.setStatus("Superseded"); this.svc.save(v); }
@@ -443,30 +443,30 @@ public class BlimsEnvController {
         this.svc.save(d);
         log(id, "Signed", p, "PDF bertanda tangan (B-Sign) diunggah; status: " + old + " -> Approved.");
         ra.addFlashAttribute("msg", "Dokumen bertanda tangan berhasil diunggah dan ditetapkan sebagai versi resmi. Status menjadi Approved.");
-        return "redirect:/blims/env/doc/" + id;
+        return "redirect:/env/doc/" + id;
     }
 
     /* ---------------- ubah status manual ---------------- */
-    @PostMapping({"/blims/env/doc/{id}/status"})
+    @PostMapping({"/env/doc/{id}/status"})
     public String status(@PathVariable Long id, @RequestParam String status,
                          Principal principal, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengubah status."); return "redirect:/blims/env/doc/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengubah status."); return "redirect:/env/doc/" + id; }
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !M_DOC.equals(d.getModule())) return "redirect:/blims/env";
+        if (d == null || !M_DOC.equals(d.getModule())) return "redirect:/env";
         String old = nz(d.getStatus());
         d.setStatus(status);
         this.svc.save(d);
         log(id, "Status", principal, "Status: " + old + " -> " + status);
         ra.addFlashAttribute("msg", "Status dokumen diubah menjadi " + status + ".");
-        return "redirect:/blims/env/doc/" + id;
+        return "redirect:/env/doc/" + id;
     }
 
     /** hapus dokumen + seluruh riwayat versi + log-nya (berkas fisik ikut dihapus, best-effort). */
-    @PostMapping({"/blims/env/doc/{id}/delete"})
+    @PostMapping({"/env/doc/{id}/delete"})
     public String deleteDoc(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin menghapus dokumen."); return "redirect:/blims/env"; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin menghapus dokumen."); return "redirect:/env"; }
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !M_DOC.equals(d.getModule())) return "redirect:/blims/env";
+        if (d == null || !M_DOC.equals(d.getModule())) return "redirect:/env";
         Long folderId = d.getParentId();
         String nama = d.getName();
         for (BlimsMasterItem v : versions(id)) {
@@ -476,7 +476,7 @@ public class BlimsEnvController {
         for (BlimsMasterItem l : this.svc.children(M_DOCLOG, id)) this.svc.deleteMaster(l.getId());
         this.svc.deleteMaster(id);
         ra.addFlashAttribute("msg", "Dokumen '" + nama + "' dihapus.");
-        return "redirect:/blims/env/" + folderId;
+        return "redirect:/env/" + folderId;
     }
 
     /* ---------------- util ---------------- */

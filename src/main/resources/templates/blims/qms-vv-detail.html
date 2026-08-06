@@ -26,9 +26,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{'/blims/qms/p/' + ${slug}}" th:text="${judul}">-</a>
+        <a th:href="@{'/qms/p/' + ${slug}}" th:text="${judul}">-</a>
         <span class="material-icons">chevron_right</span>
         <span th:text="${kodeParam}">-</span>
     </div>
@@ -52,9 +52,9 @@
         <div th:if="${canWrite}" th:classappend="${edit != null} ? 'vv-editing' : ''">
             <h4 th:if="${edit != null}"><span class="material-icons">edit</span>
                 <span th:text="'Ubah rekaman: ' + ${edit.name}">Ubah rekaman</span>
-                <a class="qms-act" th:href="@{'/blims/qms/vv/' + ${kunci} + '/' + ${kodeParam}}">Batal</a></h4>
+                <a class="qms-act" th:href="@{'/qms/vv/' + ${kunci} + '/' + ${kodeParam}}">Batal</a></h4>
             <form class="vv-form" method="post"
-                  th:action="@{'/blims/qms/vv/' + ${kunci} + '/' + ${kodeParam} + '/save'}">
+                  th:action="@{'/qms/vv/' + ${kunci} + '/' + ${kodeParam} + '/save'}">
                 <input type="hidden" name="id" th:if="${edit != null}" th:value="${edit.id}">
                 <label class="wide">Judul / Uraian
                     <input class="xl-field" type="text" name="judul" required
@@ -103,24 +103,24 @@
                         <div class="vv-files">
                             <span th:if="${#lists.isEmpty(r.berkas)}" style="color:#9aa8a4">-</span>
                             <span th:each="f : ${r.berkas}">
-                                <a th:href="@{'/blims/qms/docs/file/' + ${f.id}}" target="_blank"
+                                <a th:href="@{'/qms/docs/file/' + ${f.id}}" target="_blank"
                                    th:text="${f.name}">berkas</a>
                                 <a class="qms-act" th:if="${canWrite}"
-                                   th:href="@{'/blims/qms/docs/file/' + ${f.id}(download=true)}">↓</a>
+                                   th:href="@{'/qms/docs/file/' + ${f.id}(download=true)}">↓</a>
                             </span>
                         </div>
                     </td>
                     <td>
                         <a class="qms-act" th:if="${canWrite}"
-                           th:href="@{'/blims/qms/vv/' + ${kunci} + '/' + ${kodeParam}(edit=${r.id})}">Ubah</a>
+                           th:href="@{'/qms/vv/' + ${kunci} + '/' + ${kodeParam}(edit=${r.id})}">Ubah</a>
                         <form class="vv-fileform" th:if="${canWrite}"
-                              th:action="@{'/blims/qms/vv/' + ${kunci} + '/rec/' + ${r.id} + '/file'}"
+                              th:action="@{'/qms/vv/' + ${kunci} + '/rec/' + ${r.id} + '/file'}"
                               method="post" enctype="multipart/form-data">
                             <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx" required>
                             <button class="qms-act" type="submit">Unggah</button>
                         </form>
                         <form style="display:inline" th:if="${canWrite}"
-                              th:action="@{'/blims/qms/vv/' + ${kunci} + '/rec/' + ${r.id} + '/delete'}"
+                              th:action="@{'/qms/vv/' + ${kunci} + '/rec/' + ${r.id} + '/delete'}"
                               method="post" onsubmit="return confirm('Hapus rekaman ini beserta berkasnya?')">
                             <button class="qms-act" type="submit" style="color:#c02626">Hapus</button>
                         </form>

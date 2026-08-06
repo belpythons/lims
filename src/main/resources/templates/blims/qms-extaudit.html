@@ -43,9 +43,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/c/qa}">Quality Assurance</a>
+        <a th:href="@{/qms/c/qa}">Quality Assurance</a>
         <span class="material-icons">chevron_right</span><span>External Audit</span>
     </div>
 
@@ -77,7 +77,7 @@
             </div>
         </div>
 
-        <form class="qms-filter" method="get" th:action="@{/blims/qms/p/external-audit}">
+        <form class="qms-filter" method="get" th:action="@{/qms/p/external-audit}">
             <select name="year" class="xl-field">
                 <option value="">Semua Tahun</option>
                 <option th:each="y : ${years}" th:value="${y}" th:text="${y}" th:selected="${y == fYear}">-</option>
@@ -91,7 +91,7 @@
                 <option th:each="b : ${bodies}" th:value="${b}" th:text="${b}" th:selected="${b == fBody}">-</option>
             </select>
             <button type="submit" class="qms-btn">Terapkan</button>
-            <a class="qms-btn" th:href="@{/blims/qms/p/external-audit}">Reset</a>
+            <a class="qms-btn" th:href="@{/qms/p/external-audit}">Reset</a>
         </form>
 
         <div th:if="${!#lists.isEmpty(rows)}">
@@ -107,7 +107,7 @@
                             <span class="qms-badge" th:classappend="${r.status == 'Closed'} ? 'ok' : 'plan'"
                                   th:text="${r.status}">Planned</span>
                         </div>
-                        <a class="ac-title" th:href="@{'/blims/qms/extaudit/' + ${r.id}}" th:text="${r.title}">Judul audit</a>
+                        <a class="ac-title" th:href="@{'/qms/extaudit/' + ${r.id}}" th:text="${r.title}">Judul audit</a>
                         <div class="ac-mini">
                             <div class="ac-mbar" th:classappend="${r.complete == 100} ? '' : (${r.complete >= 60} ? 'warn' : 'bad')">
                                 <span th:style="'width:' + ${r.complete} + '%'"></span></div>
@@ -125,7 +125,7 @@
                         <div class="ac-due" th:classappend="${r.dueTone}"
                              th:text="'Jatuh tempo: ' + ${r.dueLabel}">Jatuh tempo: -</div>
                         <div class="ac-act">
-                            <a class="qms-btn primary" th:href="@{'/blims/qms/extaudit/' + ${r.id}}">
+                            <a class="qms-btn primary" th:href="@{'/qms/extaudit/' + ${r.id}}">
                                 <span class="material-icons">folder_open</span> Buka</a>
                         </div>
                     </div>
@@ -150,7 +150,7 @@
             <button type="button" class="qms-x" onclick="auClose()" aria-label="Tutup">
                 <span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{/blims/qms/extaudit/create}" method="post" class="qms-form">
+        <form th:action="@{/qms/extaudit/create}" method="post" class="qms-form">
             <div class="qms-note">
                 <span class="material-icons">info</span>
                 <span>No. Audit dibuat otomatis (mis. EA-2026-01) bila dikosongkan.</span>

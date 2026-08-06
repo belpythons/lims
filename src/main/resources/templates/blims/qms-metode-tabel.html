@@ -27,11 +27,11 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/p/metode-uji}">Metode Uji</a>
+        <a th:href="@{/qms/p/metode-uji}">Metode Uji</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{'/blims/qms/metode/' + ${jenis}}" th:text="${jenis}">TKI</a>
+        <a th:href="@{'/qms/metode/' + ${jenis}}" th:text="${jenis}">TKI</a>
         <span class="material-icons">chevron_right</span>
         <span th:text="${labNama}">Gas Laboratory</span>
     </div>
@@ -47,7 +47,7 @@
 
         <!-- tambah entri (opsional; register utama berasal dari PDF resmi client) -->
         <form class="mu-add" th:if="${canWrite}"
-              th:action="@{'/blims/qms/metode/' + ${jenis} + '/' + ${labSlug} + '/add'}" method="post">
+              th:action="@{'/qms/metode/' + ${jenis} + '/' + ${labSlug} + '/add'}" method="post">
             <label>No. Dokumen<input class="xl-field" type="text" name="docno" required
                                      placeholder="C4.1.1-.../BP32/..."></label>
             <label>Judul<input class="xl-field" type="text" name="judul" required
@@ -88,19 +88,19 @@
                     <td th:text="${r.ket} ?: '-'">-</td>
                     <td class="aksi">
                         <span th:if="${r.file != null}">
-                            <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${r.file.id}}"
+                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.file.id}}"
                                target="_blank">Preview</a>
-                            <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${r.file.id}(download=true)}">Download</a>
+                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.file.id}(download=true)}">Download</a>
                         </span>
                         <form class="mu-fileform" th:if="${canWrite}"
-                              th:action="@{'/blims/qms/metode/entry/' + ${r.id} + '/file'}"
+                              th:action="@{'/qms/metode/entry/' + ${r.id} + '/file'}"
                               method="post" enctype="multipart/form-data">
                             <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx" required>
                             <button class="qms-act" type="submit" title="Unggah berkas dokumen ini">
                                 Unggah</button>
                         </form>
                         <form th:if="${canWrite}"
-                              th:action="@{'/blims/qms/metode/entry/' + ${r.id} + '/delete'}" method="post"
+                              th:action="@{'/qms/metode/entry/' + ${r.id} + '/delete'}" method="post"
                               onsubmit="return confirm('Hapus entri ini dari register?')">
                             <button class="qms-act" type="submit" style="color:#c02626">Hapus</button>
                         </form>
@@ -119,7 +119,7 @@
 
         <p class="qms-note"><span class="material-icons">info</span>
             <span>Isi tabel ini berasal dari PDF register resmi (REG/BP32/...). Versi PDF yang sudah
-            ditandatangani tersimpan di <a th:href="@{/blims/qms/metode/register}">Register</a>.</span></p>
+            ditandatangani tersimpan di <a th:href="@{/qms/metode/register}">Register</a>.</span></p>
     </div>
 </main>
 <script th:replace="~{blims/qms-layout :: scripts}"></script>

@@ -86,7 +86,7 @@ public class BlimsQmsJobDescController {
     }
 
     /* ---------------- daftar ---------------- */
-    @GetMapping({"/blims/qms/p/job-description"})
+    @GetMapping({"/qms/p/job-description"})
     public String list(@RequestParam(required = false) String departemen,
                        @RequestParam(required = false) String status,
                        Model model, Authentication auth) {
@@ -128,11 +128,11 @@ public class BlimsQmsJobDescController {
     }
 
     /* ---------------- detail ---------------- */
-    @GetMapping({"/blims/qms/jobdesc/{id}"})
+    @GetMapping({"/qms/jobdesc/{id}"})
     public String detail(@PathVariable Long id, Model model, Authentication auth) {
         shell(model, auth);
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_JOBDESC".equals(d.getModule())) return "redirect:/blims/qms/p/job-description";
+        if (d == null || !"QMS_JOBDESC".equals(d.getModule())) return "redirect:/qms/p/job-description";
 
         List<BlimsMasterItem> items = new ArrayList<>(this.svc.children("QMS_JDITEM", id));
         items.sort(Comparator.comparing((BlimsMasterItem x) -> x.getOrderNo() == null ? 0 : x.getOrderNo()));
@@ -153,7 +153,7 @@ public class BlimsQmsJobDescController {
     }
 
     /* ---------------- buat / ubah ---------------- */
-    @PostMapping({"/blims/qms/jobdesc/save"})
+    @PostMapping({"/qms/jobdesc/save"})
     public String save(@RequestParam(required = false) Long id,
                        @RequestParam String name,
                        @RequestParam(required = false) String code,
@@ -166,13 +166,13 @@ public class BlimsQmsJobDescController {
                        @RequestParam(required = false) String purpose,
                        @RequestParam(required = false) String status,
                        Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/p/job-description"; }
-        if (nz(name).isEmpty()) { ra.addFlashAttribute("err", "Posisi/jabatan wajib diisi."); return "redirect:/blims/qms/p/job-description"; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/p/job-description"; }
+        if (nz(name).isEmpty()) { ra.addFlashAttribute("err", "Posisi/jabatan wajib diisi."); return "redirect:/qms/p/job-description"; }
         BlimsMasterItem d;
         boolean isNew = id == null;
         if (!isNew) {
             d = this.svc.master(id);
-            if (d == null || !"QMS_JOBDESC".equals(d.getModule())) return "redirect:/blims/qms/p/job-description";
+            if (d == null || !"QMS_JOBDESC".equals(d.getModule())) return "redirect:/qms/p/job-description";
         } else {
             int seq = this.svc.masters("QMS_JOBDESC").size() + 1;
             String autoCode = nz(code).isEmpty() ? ("JD-" + String.format("%02d", seq)) : code.trim();
@@ -188,20 +188,20 @@ public class BlimsQmsJobDescController {
         d = this.svc.save(d);
         log(d.getId(), isNew ? "Create" : "Update", p, isNew ? "Job description dibuat: " + d.getName() : "Data JD diperbarui");
         ra.addFlashAttribute("msg", isNew ? "Job description " + d.getName() + " dibuat." : "Data diperbarui.");
-        return "redirect:/blims/qms/jobdesc/" + d.getId();
+        return "redirect:/qms/jobdesc/" + d.getId();
     }
 
     /* ---------------- tambah/ubah butir ---------------- */
-    @PostMapping({"/blims/qms/jobdesc/{id}/item"})
+    @PostMapping({"/qms/jobdesc/{id}/item"})
     public String saveItem(@PathVariable Long id,
                            @RequestParam(required = false) Long itemId,
                            @RequestParam String jenis,
                            @RequestParam String uraian,
                            Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/jobdesc/" + id; }
-        if (nz(uraian).isEmpty()) { ra.addFlashAttribute("err", "Uraian wajib diisi."); return "redirect:/blims/qms/jobdesc/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/jobdesc/" + id; }
+        if (nz(uraian).isEmpty()) { ra.addFlashAttribute("err", "Uraian wajib diisi."); return "redirect:/qms/jobdesc/" + id; }
         BlimsMasterItem it;
-        if (itemId != null) { it = this.svc.master(itemId); if (it == null) return "redirect:/blims/qms/jobdesc/" + id; }
+        if (itemId != null) { it = this.svc.master(itemId); if (it == null) return "redirect:/qms/jobdesc/" + id; }
         else {
             int n = this.svc.children("QMS_JDITEM", id).size();
             it = BlimsMasterItem.builder().module("QMS_JDITEM").parentId(id).orderNo(n + 1).status("Active").build();
@@ -211,31 +211,31 @@ public class BlimsQmsJobDescController {
         this.svc.save(it);
         log(id, "Item", p, (itemId != null ? "Butir diperbarui: " : "Butir ditambah: ") + nz(jenis));
         ra.addFlashAttribute("msg", itemId != null ? "Butir diperbarui." : "Butir ditambahkan.");
-        return "redirect:/blims/qms/jobdesc/" + id;
+        return "redirect:/qms/jobdesc/" + id;
     }
 
-    @PostMapping({"/blims/qms/jobdesc/{id}/item/{itemId}/delete"})
+    @PostMapping({"/qms/jobdesc/{id}/item/{itemId}/delete"})
     public String deleteItem(@PathVariable Long id, @PathVariable Long itemId,
                              Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/jobdesc/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/jobdesc/" + id; }
         this.svc.deleteMaster(itemId);
         ra.addFlashAttribute("msg", "Butir dihapus.");
-        return "redirect:/blims/qms/jobdesc/" + id;
+        return "redirect:/qms/jobdesc/" + id;
     }
 
     /* ---------------- unggah dokumen JD ---------------- */
-    @PostMapping({"/blims/qms/jobdesc/{id}/doc"})
+    @PostMapping({"/qms/jobdesc/{id}/doc"})
     public String uploadDoc(@PathVariable Long id,
                             @RequestParam(required = false) String docDate,
                             @RequestParam("file") MultipartFile file,
                             Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/blims/qms/jobdesc/" + id; }
-        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return "redirect:/blims/qms/jobdesc/" + id; }
-        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return "redirect:/blims/qms/jobdesc/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/jobdesc/" + id; }
+        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return "redirect:/qms/jobdesc/" + id; }
+        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return "redirect:/qms/jobdesc/" + id; }
         String fn = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase(Locale.ROOT);
         if (!(fn.endsWith(".pdf") || fn.endsWith(".docx") || fn.endsWith(".xlsx"))) {
             ra.addFlashAttribute("err", "Tipe berkas tidak didukung. Gunakan PDF, DOCX, atau XLSX.");
-            return "redirect:/blims/qms/jobdesc/" + id;
+            return "redirect:/qms/jobdesc/" + id;
         }
         String stored;
         try {
@@ -247,7 +247,7 @@ public class BlimsQmsJobDescController {
             file.transferTo(new File(DIR + stored));
         } catch (IOException e) {
             ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage());
-            return "redirect:/blims/qms/jobdesc/" + id;
+            return "redirect:/qms/jobdesc/" + id;
         }
         int rev = this.svc.children("QMS_JDVER", id).size() + 1;
         for (BlimsMasterItem v : this.svc.children("QMS_JDVER", id)) {
@@ -263,7 +263,7 @@ public class BlimsQmsJobDescController {
                 .c6("Y").status("Active").build());
         log(id, "Document", p, "Dokumen JD disahkan diunggah (rev " + rev + ")");
         ra.addFlashAttribute("msg", "Dokumen diunggah. Versi sebelumnya tetap tersimpan.");
-        return "redirect:/blims/qms/jobdesc/" + id;
+        return "redirect:/qms/jobdesc/" + id;
     }
 
     private void log(Long id, String action, Principal p, String desc) {

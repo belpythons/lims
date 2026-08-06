@@ -105,17 +105,17 @@
 </th:block>
 
 <header th:fragment="shell(active)" class="mc-head">
-    <a class="mc-brand" th:href="@{/blims/modules-select}">
+    <a class="mc-brand" th:href="@{/modules-select}">
         <img th:src="@{/img/logo-badak-lng-white.png}" alt="Badak LNG">
         <span><b>LIMS</b><small>Media Center</small></span>
     </a>
     <nav class="mc-nav" aria-label="Media Center">
-        <a th:href="@{/blims/media}" th:classappend="${active == 'media'} ? 'cur' : ''">
+        <a th:href="@{/media}" th:classappend="${active == 'media'} ? 'cur' : ''">
             <span class="material-icons">grid_view</span> Foto, News &amp; Report</a>
-        <a th:href="@{/blims/media/hr}" th:classappend="${active == 'hr'} ? 'cur' : ''">
+        <a th:href="@{/media/hr}" th:classappend="${active == 'hr'} ? 'cur' : ''">
             <span class="material-icons">badge</span> Data Karyawan (HR)</a>
     </nav>
-    <a class="mc-back" th:href="@{/blims/modules-select}">
+    <a class="mc-back" th:href="@{/modules-select}">
         <span class="material-icons">arrow_back</span>Kembali ke Pilih Module</a>
 </header>
 

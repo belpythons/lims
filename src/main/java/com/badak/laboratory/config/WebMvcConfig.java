@@ -26,6 +26,16 @@ implements WebMvcConfigurer {
         // Tahap 2c: hak akses halaman module dibaca dari app_role_page.
         // Dipasang SETELAH logInterceptor supaya percobaan akses yang ditolak
         // tetap tercatat di activity log.
-        registry.addInterceptor(this.pageAccessInterceptor).addPathPatterns("/blims/**");
+        //
+        // Fase C: "/**", dulu "/**". addPathPatterns dicocokkan RELATIF
+        // terhadap context-path (sama seperti @RequestMapping) -- sejak halaman
+        // module tidak lagi menulis "" sendiri (context-path yang
+        // menyediakannya), "/**" tidak akan pernah cocok URL apa pun lagi
+        // dan interceptor ini akan berhenti terpasang sama sekali (RBAC mati
+        // total, bukan cuma tidak menegakkan). "/**" aman: PageAccessInterceptor
+        // sendiri melewatkan URL yang tidak terdaftar di app_page (termasuk
+        // /admin, /css, /login, dst -- lihat PlatformRbacBridge.registeredPageUrls,
+        // sudah tidak menyertakan halaman admin).
+        registry.addInterceptor(this.pageAccessInterceptor).addPathPatterns("/**");
     }
 }

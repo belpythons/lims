@@ -9,13 +9,13 @@
         <div th:replace="~{blims/layout :: workflowNav(${active})}"></div>
 
         <div class="xl-tabs">
-            <a class="xl-tab" th:classappend="${tab=='single'}?'active'" th:href="@{/blims/laboratory/register}">Register Non-Routine Sample</a>
-            <a class="xl-tab" th:classappend="${tab=='bulk'}?'active'" th:href="@{/blims/laboratory/register(tab='bulk')}">Bulk Sample Registration</a>
-            <a class="xl-tab" th:classappend="${tab=='workflow'}?'active'" th:href="@{/blims/laboratory/register(tab='workflow')}">Workflow Registration</a>
+            <a class="xl-tab" th:classappend="${tab=='single'}?'active'" th:href="@{/laboratory/register}">Register Non-Routine Sample</a>
+            <a class="xl-tab" th:classappend="${tab=='bulk'}?'active'" th:href="@{/laboratory/register(tab='bulk')}">Bulk Sample Registration</a>
+            <a class="xl-tab" th:classappend="${tab=='workflow'}?'active'" th:href="@{/laboratory/register(tab='workflow')}">Workflow Registration</a>
         </div>
 
         <!-- ============ single / bulk registration ============ -->
-        <form th:if="${tab!='workflow'}" th:action="@{/blims/laboratory/register}" method="post" enctype="multipart/form-data" class="xl-body" onsubmit="return xlRegValidate(this)">
+        <form th:if="${tab!='workflow'}" th:action="@{/laboratory/register}" method="post" enctype="multipart/form-data" class="xl-body" onsubmit="return xlRegValidate(this)">
             <div class="xl-formgrid">
                 <div class="xl-box">
                     <div class="xl-field"><label>Source Location *</label>
@@ -181,8 +181,8 @@
                                         onclick="xlSeeStatus(this)">See Status</button></td>
                                 <td style="white-space:nowrap">
                                     <th:block th:if="${s.status=='Approved' or s.status=='Reported'}">
-                                        <a class="xl-see xl-icobtn" title="Download report" th:href="@{'/blims/laboratory/report/'+${s.id}}" target="_blank"><span class="material-icons">download</span></a>
-                                        <a class="xl-see xl-icobtn" title="Print report" th:href="@{'/blims/laboratory/report/'+${s.id}(print='1')}" target="_blank"><span class="material-icons">print</span></a>
+                                        <a class="xl-see xl-icobtn" title="Download report" th:href="@{'/laboratory/report/'+${s.id}}" target="_blank"><span class="material-icons">download</span></a>
+                                        <a class="xl-see xl-icobtn" title="Print report" th:href="@{'/laboratory/report/'+${s.id}(print='1')}" target="_blank"><span class="material-icons">print</span></a>
                                     </th:block>
                                     <span th:unless="${s.status=='Approved' or s.status=='Reported'}" style="color:#bbb">—</span>
                                 </td>
@@ -199,9 +199,9 @@
                     <div style="font-size:12.5px;color:#333;margin:4px 0 3px">Sample Code</div>
                     <input readonly th:value="${lastCode}" style="width:100%;padding:6px;border:1px solid #b9b9b9;background:#f5f5f5">
                 </div>
-                <a class="xl-act primary2" th:if="${tab=='single'}" th:href="@{/blims/laboratory/register(tab='bulk')}">
+                <a class="xl-act primary2" th:if="${tab=='single'}" th:href="@{/laboratory/register(tab='bulk')}">
                     <span class="material-icons">add_circle</span> Register Multiple Samples</a>
-                <a class="xl-act" th:href="@{/blims/laboratory/maintenance/general}"><span class="material-icons">list_alt</span> Tests</a>
+                <a class="xl-act" th:href="@{/laboratory/maintenance/general}"><span class="material-icons">list_alt</span> Tests</a>
                 <a class="xl-act plain" href="#" onclick="xlDialog('Notes','Free-text notes can be attached to the sample after registration via Fast Track.');return false;">
                     <span class="material-icons">description</span> Notes</a>
                 <a class="xl-act plain" href="#" onclick="window.print();return false;">
@@ -228,8 +228,8 @@
                     Samples are created automatically by the workflow steps.</p>
             </div>
             <div class="xl-actions">
-                <a class="xl-act primary" th:href="@{/blims/laboratory/register}"><span class="material-icons">play_circle</span> Start Workflow</a>
-                <a class="xl-act" th:href="@{/blims/laboratory/maintenance/workflows}"><span class="material-icons">account_tree</span> Maintain Workflows</a>
+                <a class="xl-act primary" th:href="@{/laboratory/register}"><span class="material-icons">play_circle</span> Start Workflow</a>
+                <a class="xl-act" th:href="@{/laboratory/maintenance/workflows}"><span class="material-icons">account_tree</span> Maintain Workflows</a>
             </div>
         </div>
     </main>
@@ -561,7 +561,7 @@
 </div>
 <!-- ===== Substance Add/Edit ===== -->
 <div id="subEdit" class="xl-pick-bg" style="z-index:310">
-    <form method="post" class="xl-editcard" th:action="@{/blims/laboratory/master/save}">
+    <form method="post" class="xl-editcard" th:action="@{/laboratory/master/save}">
         <div class="xl-pick-title" id="subEditTitle">Substance Add/Edit</div>
         <div style="padding:18px 22px">
             <input type="hidden" name="module" value="SUBSTANCE">
@@ -590,7 +590,7 @@
 </div>
 <!-- ===== Batch Add/Edit ===== -->
 <div id="batEdit" class="xl-pick-bg" style="z-index:310">
-    <form method="post" class="xl-editcard" th:action="@{/blims/laboratory/master/save}">
+    <form method="post" class="xl-editcard" th:action="@{/laboratory/master/save}">
         <div class="xl-pick-title" id="batEditTitle">Batch Add/Edit</div>
         <div style="padding:18px 22px">
             <input type="hidden" name="module" value="BATCH">

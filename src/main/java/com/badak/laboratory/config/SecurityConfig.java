@@ -42,7 +42,7 @@ public class SecurityConfig {
      *    hanya perlu login sebagai admin lebih dulu.
      *
      *  - frameOptions: disable() -> sameOrigin(). Pratinjau dokumen QMS memakai
-     *    <iframe> ke "/blims/qms/docs/file/..." yang same-origin, dan konsol H2
+     *    <iframe> ke "/qms/docs/file/..." yang same-origin, dan konsol H2
      *    juga memakai frame, jadi keduanya tetap jalan; yang ditutup adalah
      *    kemungkinan situs lain membungkus aplikasi ini (clickjacking).
      *
@@ -52,7 +52,12 @@ public class SecurityConfig {
      */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, DaoAuthenticationProvider daoAuthenticationProvider, LdapAuthenticationProvider ldapAuthenticationProvider) throws Exception {
-        http.authenticationProvider(daoAuthenticationProvider).authenticationProvider(ldapAuthenticationProvider).authorizeHttpRequests(auth -> ((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)auth.antMatchers("/css/**", "/js/**", "/img/**", "/webjars/**")).permitAll().antMatchers("/", "/login", "/feedback", "/wet-laboratory", "/lng-laboratory", "/gas-laboratory", "/oil-laboratory", "/blims/media-file/**", "/blims/media-slot/**")).permitAll().antMatchers("/admin/**", "/h2-console/**")).hasRole("ADMIN").antMatchers("/lab-data/shift-routine", "/lab-data/shift-routine/**")).hasAnyRole("ADMIN", "MANAGER", "SUPERVISOR", "REVIEWER").antMatchers("/lhu/review/**")).hasAnyRole("ADMIN", "REVIEWER", "MANAGER").anyRequest()).authenticated()).formLogin(form -> ((FormLoginConfigurer)((FormLoginConfigurer)((FormLoginConfigurer)form.loginPage("/login").loginProcessingUrl("/login")).defaultSuccessUrl(this.loginSuccessUrl, true)).failureUrl("/login?error=true")).permitAll()).logout(logout -> logout.logoutUrl("/logout").logoutSuccessUrl("/login?logout=true").invalidateHttpSession(true).deleteCookies("JSESSIONID").permitAll()).headers(headers -> headers.frameOptions(frame -> frame.sameOrigin())).csrf(csrf -> csrf.disable());
+        // Fase C: antMatchers dicocokkan Spring Security RELATIF terhadap context-path
+        // (context-path otomatis dibuang sebelum dicocokkan) -- jadi "/media-file/**"
+        // dan "/media-slot/**" di sini TIDAK diawali "" lagi (context-path yang
+        // menyediakannya). Pola lain di bawah (/, /login, /admin/**, /h2-console/**,
+        // dst) memang sudah tidak pernah berawalan /blims, tidak ikut berubah.
+        http.authenticationProvider(daoAuthenticationProvider).authenticationProvider(ldapAuthenticationProvider).authorizeHttpRequests(auth -> ((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)((AuthorizeHttpRequestsConfigurer.AuthorizedUrl)auth.antMatchers("/css/**", "/js/**", "/img/**", "/webjars/**")).permitAll().antMatchers("/", "/login", "/feedback", "/wet-laboratory", "/lng-laboratory", "/gas-laboratory", "/oil-laboratory", "/media-file/**", "/media-slot/**")).permitAll().antMatchers("/admin/**", "/h2-console/**")).hasRole("ADMIN").antMatchers("/lab-data/shift-routine", "/lab-data/shift-routine/**")).hasAnyRole("ADMIN", "MANAGER", "SUPERVISOR", "REVIEWER").antMatchers("/lhu/review/**")).hasAnyRole("ADMIN", "REVIEWER", "MANAGER").anyRequest()).authenticated()).formLogin(form -> ((FormLoginConfigurer)((FormLoginConfigurer)((FormLoginConfigurer)form.loginPage("/login").loginProcessingUrl("/login")).defaultSuccessUrl(this.loginSuccessUrl, true)).failureUrl("/login?error=true")).permitAll()).logout(logout -> logout.logoutUrl("/logout").logoutSuccessUrl("/login?logout=true").invalidateHttpSession(true).deleteCookies("JSESSIONID").permitAll()).headers(headers -> headers.frameOptions(frame -> frame.sameOrigin())).csrf(csrf -> csrf.disable());
         return (SecurityFilterChain)http.build();
     }
 

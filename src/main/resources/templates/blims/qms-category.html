@@ -7,7 +7,7 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
         <span th:text="${cat.name}">Kategori</span>
     </div>
@@ -16,7 +16,7 @@
         <h3 th:text="${cat.name}">Kategori</h3>
         <p class="sub">Pilih submenu di bawah ini.</p>
         <div class="qms-grid qms-catlist">
-            <a th:each="it : ${cat.items}" th:href="@{'/blims/qms/p/' + ${it[0]}}">
+            <a th:each="it : ${cat.items}" th:href="@{'/qms/p/' + ${it[0]}}">
                 <span class="material-icons">chevron_right</span>
                 <span th:text="${it[1]}">Submenu</span>
             </a>

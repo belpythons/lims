@@ -20,9 +20,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/c/method}">Method &amp; Standard</a>
+        <a th:href="@{/qms/c/method}">Method &amp; Standard</a>
         <span class="material-icons">chevron_right</span><span>Metode Uji (Test Method)</span>
     </div>
 
@@ -37,14 +37,14 @@
             folder per laboratorium; TKO langsung berisi berkas. Register menampung PDF register
             yang sudah ditandatangani.</p>
         <div class="mu-grid">
-            <a class="mu-card" th:each="c : ${cards}" th:href="@{'/blims/qms/metode/' + ${c.kode}}">
+            <a class="mu-card" th:each="c : ${cards}" th:href="@{'/qms/metode/' + ${c.kode}}">
                 <span class="ic"><span class="material-icons"
                     th:text="${c.kode == 'TKI'} ? 'person' : (${c.kode == 'TKPA'} ? 'biotech' : (${c.kode == 'TKO'} ? 'account_tree' : 'health_and_safety'))">description</span></span>
                 <b th:text="${c.kode}">TKI</b>
                 <span class="nm" th:text="${c.nama}">Tata Kerja Individu</span>
                 <span class="cnt" th:text="${c.count} + ' ' + ${c.satuan}">0 dokumen</span>
             </a>
-            <a class="mu-card reg" th:href="@{/blims/qms/metode/register}">
+            <a class="mu-card reg" th:href="@{/qms/metode/register}">
                 <span class="ic"><span class="material-icons">verified</span></span>
                 <b>Register</b>
                 <span class="nm">PDF register yang sudah ditandatangani (signed) per jenis &amp; laboratorium</span>

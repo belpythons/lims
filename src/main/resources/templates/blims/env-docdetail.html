@@ -7,9 +7,9 @@
 
 <main class="env-main">
     <div class="env-crumb">
-        <a th:href="@{/blims/env}">Environment Control</a>
+        <a th:href="@{/env}">Environment Control</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{'/blims/env/' + ${folder.id}}" th:text="${folder.name}">Folder</a>
+        <a th:href="@{'/env/' + ${folder.id}}" th:text="${folder.name}">Folder</a>
         <span class="material-icons">chevron_right</span>
         <span th:text="${d.name}">Dokumen</span>
     </div>
@@ -34,7 +34,7 @@
                   th:text="${d.status}">Status</span>
         </div>
 
-        <form th:if="${canWrite}" th:action="@{'/blims/env/doc/' + ${d.id} + '/status'}" method="post"
+        <form th:if="${canWrite}" th:action="@{'/env/doc/' + ${d.id} + '/status'}" method="post"
               style="display:flex;gap:8px;align-items:center;margin-top:12px">
             <label style="font-size:11px;font-weight:800;color:#9aa8a4;text-transform:uppercase">Ubah Status</label>
             <select name="status" style="font-size:12.6px;padding:6px 9px;border:1px solid #dfe4e3;border-radius:8px">
@@ -43,7 +43,7 @@
             <button class="env-btn" type="submit">Terapkan</button>
         </form>
 
-        <form th:if="${canWrite}" th:action="@{'/blims/env/doc/' + ${d.id} + '/delete'}" method="post"
+        <form th:if="${canWrite}" th:action="@{'/env/doc/' + ${d.id} + '/delete'}" method="post"
               style="margin-top:10px" onsubmit="return confirm('Hapus dokumen ini beserta seluruh riwayat revisinya? Tindakan ini tidak bisa dibatalkan.')">
             <button class="env-btn" type="submit" style="color:#c02626;border-color:#f5c4c4">
                 <span class="material-icons">delete</span>Hapus Dokumen</button>
@@ -58,9 +58,9 @@
             diunggah oleh <b th:text="${cur.c4}">-</b> pada <span th:text="${cur.c5}">-</span>
         </p>
         <div style="display:flex;gap:8px">
-            <a class="env-btn" th:href="@{'/blims/env/file/' + ${curId}}" target="_blank">
+            <a class="env-btn" th:href="@{'/env/file/' + ${curId}}" target="_blank">
                 <span class="material-icons">visibility</span>Preview</a>
-            <a class="env-btn primary" th:href="@{'/blims/env/file/' + ${curId}(download=true)}">
+            <a class="env-btn primary" th:href="@{'/env/file/' + ${curId}(download=true)}">
                 <span class="material-icons">download</span>Unduh</a>
         </div>
     </div>
@@ -68,7 +68,7 @@
     <div class="env-card" th:if="${canWrite}">
         <h3 style="font-size:13.5px">Unggah Revisi Baru</h3>
         <p class="sub">Versi sebelumnya tidak akan dihapus — otomatis ditandai Superseded dan tetap bisa dibuka.</p>
-        <form th:action="@{'/blims/env/doc/' + ${d.id} + '/revision'}" method="post" enctype="multipart/form-data">
+        <form th:action="@{'/env/doc/' + ${d.id} + '/revision'}" method="post" enctype="multipart/form-data">
             <div class="env-form">
                 <label>No. Revisi (opsional)
                     <input type="text" name="rev" placeholder="mis. 1"></label>
@@ -86,7 +86,7 @@
         <h3 style="font-size:13.5px">Unggah Dokumen Bertanda Tangan (B-Sign)</h3>
         <p class="sub">Alur: unduh berkas terbaru di atas &rarr; tanda tangani lewat B-Sign &rarr;
             unggah hasilnya di sini. Dokumen akan ditetapkan sebagai versi resmi dan status berubah menjadi <b>Approved</b>.</p>
-        <form th:action="@{'/blims/env/doc/' + ${d.id} + '/sign-upload'}" method="post" enctype="multipart/form-data">
+        <form th:action="@{'/env/doc/' + ${d.id} + '/sign-upload'}" method="post" enctype="multipart/form-data">
             <div class="env-form">
                 <label>Ditandatangani Oleh (opsional)
                     <input type="text" name="signer" placeholder="Nama penandatangan"></label>
@@ -127,8 +127,8 @@
                     <td th:text="${h.at}">-</td>
                     <td th:text="${h.notes}">-</td>
                     <td>
-                        <a class="env-act" th:href="@{'/blims/env/file/' + ${h.id}}" target="_blank">Preview</a>
-                        <a class="env-act" th:href="@{'/blims/env/file/' + ${h.id}(download=true)}">Unduh</a>
+                        <a class="env-act" th:href="@{'/env/file/' + ${h.id}}" target="_blank">Preview</a>
+                        <a class="env-act" th:href="@{'/env/file/' + ${h.id}(download=true)}">Unduh</a>
                     </td>
                 </tr>
                 </tbody>

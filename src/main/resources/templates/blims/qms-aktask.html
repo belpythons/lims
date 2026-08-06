@@ -7,9 +7,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/c/governance}">Governance &amp; Management System</a>
+        <a th:href="@{/qms/c/governance}">Governance &amp; Management System</a>
         <span class="material-icons">chevron_right</span><span>Akta &amp; SK</span>
     </div>
 
@@ -22,7 +22,7 @@
         <p class="sub">Dokumen legal dan keputusan manajemen, dikelompokkan berdasarkan jenis dokumen.</p>
 
         <div class="qms-catcards">
-            <a class="qms-catcard" th:each="c : ${cards}" th:href="@{'/blims/qms/docs/' + ${c.slug}}">
+            <a class="qms-catcard" th:each="c : ${cards}" th:href="@{'/qms/docs/' + ${c.slug}}">
                 <div class="ic"><span class="material-icons"
                      th:text="${c.slug == 'akta'} ? 'gavel' : (${c.slug == 'sk'} ? 'article' : (${c.slug == 'tdp'} ? 'business' : 'folder_open'))">folder</span></div>
                 <div class="bd">

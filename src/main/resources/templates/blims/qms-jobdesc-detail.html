@@ -20,9 +20,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/p/job-description}">Job Description</a>
+        <a th:href="@{/qms/p/job-description}">Job Description</a>
         <span class="material-icons">chevron_right</span><span th:text="${d.code}">JD</span>
     </div>
 
@@ -59,9 +59,9 @@
         </div>
 
         <div class="qms-actions">
-            <a class="qms-btn primary" th:if="${doc != null}" th:href="@{'/blims/qms/docs/file/' + ${doc.id}}" target="_blank">
+            <a class="qms-btn primary" th:if="${doc != null}" th:href="@{'/qms/docs/file/' + ${doc.id}}" target="_blank">
                 <span class="material-icons">description</span> Dokumen JD</a>
-            <a class="qms-btn" th:if="${doc != null}" th:href="@{'/blims/qms/docs/file/' + ${doc.id}(download=true)}">
+            <a class="qms-btn" th:if="${doc != null}" th:href="@{'/qms/docs/file/' + ${doc.id}(download=true)}">
                 <span class="material-icons">download</span> Download</a>
             <button type="button" class="qms-btn" th:if="${canWrite}" onclick="show('dcBg')">
                 <span class="material-icons">upload_file</span> Unggah Dokumen</button>
@@ -89,7 +89,7 @@
                             <button type="button" class="qms-act"
                                     th:attr="data-id=${it.id},data-jenis=${it.c1},data-uraian=${it.name}"
                                     onclick="itEdit(this)">Edit</button>
-                            <form th:action="@{'/blims/qms/jobdesc/' + ${d.id} + '/item/' + ${it.id} + '/delete'}"
+                            <form th:action="@{'/qms/jobdesc/' + ${d.id} + '/item/' + ${it.id} + '/delete'}"
                                   method="post" style="display:inline" onsubmit="return confirm('Hapus butir ini?');">
                                 <button type="submit" class="qms-act">Hapus</button>
                             </form>
@@ -118,8 +118,8 @@
                     <td><span class="qms-badge" th:classappend="${v.c6 == 'Y'} ? 'ok' : 'bad'"
                               th:text="${v.c6 == 'Y'} ? 'Current' : ${v.status}">-</span></td>
                     <td><span class="qms-acts">
-                        <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${v.id}}" target="_blank">Preview</a>
-                        <a class="qms-act" th:href="@{'/blims/qms/docs/file/' + ${v.id}(download=true)}">Download</a>
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}}" target="_blank">Preview</a>
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}(download=true)}">Download</a>
                     </span></td>
                 </tr>
                 </tbody>
@@ -151,7 +151,7 @@
             <b>Ubah Job Description</b>
             <button type="button" class="qms-x" onclick="hide('edBg')" aria-label="Tutup"><span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{/blims/qms/jobdesc/save}" method="post" class="qms-form">
+        <form th:action="@{/qms/jobdesc/save}" method="post" class="qms-form">
             <input type="hidden" name="id" th:value="${d.id}">
             <label>Posisi / Jabatan * <input name="name" required class="xl-field" th:value="${d.name}"></label>
             <div class="g2">
@@ -184,7 +184,7 @@
             <b id="itTitle">Tambah Butir</b>
             <button type="button" class="qms-x" onclick="hide('itBg')" aria-label="Tutup"><span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{'/blims/qms/jobdesc/' + ${d.id} + '/item'}" method="post" class="qms-form" id="itForm">
+        <form th:action="@{'/qms/jobdesc/' + ${d.id} + '/item'}" method="post" class="qms-form" id="itForm">
             <input type="hidden" name="itemId" id="itId">
             <label>Bagian
                 <select name="jenis" id="itJenis" class="xl-field">
@@ -207,7 +207,7 @@
             <b>Unggah Dokumen JD</b>
             <button type="button" class="qms-x" onclick="hide('dcBg')" aria-label="Tutup"><span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{'/blims/qms/jobdesc/' + ${d.id} + '/doc'}" method="post" enctype="multipart/form-data" class="qms-form">
+        <form th:action="@{'/qms/jobdesc/' + ${d.id} + '/doc'}" method="post" enctype="multipart/form-data" class="qms-form">
             <div class="qms-note"><span class="material-icons">info</span>
                 <span>Dokumen JD yang telah disahkan. Versi sebelumnya tetap tersimpan.</span></div>
             <label>Tanggal Dokumen <input type="date" name="docDate" class="xl-field"></label>

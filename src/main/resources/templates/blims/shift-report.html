@@ -95,25 +95,25 @@
     <!-- ===== pemilih tanggal ===== -->
     <div class="shr-datebar">
         <span class="now" th:text="${tanggalLabel}">Tanggal</span>
-        <a class="shr-nav" th:href="@{/blims/laboratory/shift-report(date=${prevDate})}">&#8592; Sebelumnya</a>
-        <a class="shr-nav" th:classappend="${hariIni}?'on'" th:href="@{/blims/laboratory/shift-report(date=${todayIso})}">Hari Ini</a>
-        <a class="shr-nav" th:href="@{/blims/laboratory/shift-report(date=${nextDate})}">Berikutnya &#8594;</a>
-        <form method="get" th:action="@{/blims/laboratory/shift-report}" style="display:flex;align-items:center;gap:6px">
+        <a class="shr-nav" th:href="@{/laboratory/shift-report(date=${prevDate})}">&#8592; Sebelumnya</a>
+        <a class="shr-nav" th:classappend="${hariIni}?'on'" th:href="@{/laboratory/shift-report(date=${todayIso})}">Hari Ini</a>
+        <a class="shr-nav" th:href="@{/laboratory/shift-report(date=${nextDate})}">Berikutnya &#8594;</a>
+        <form method="get" th:action="@{/laboratory/shift-report}" style="display:flex;align-items:center;gap:6px">
             <span class="lb">Pilih</span>
             <input type="date" name="date" th:value="${tanggalIso}" onchange="this.form.submit()">
         </form>
-        <a class="shr-nav" th:href="@{/blims/laboratory}"><span class="material-icons" style="font-size:15px">home</span> Main Dashboard</a>
+        <a class="shr-nav" th:href="@{/laboratory}"><span class="material-icons" style="font-size:15px">home</span> Main Dashboard</a>
     </div>
 
     <!-- ===== KPI hari ini ===== -->
     <div class="ld-kpis" style="margin-bottom:16px">
-        <a class="ld-kpi" style="--c:#0e9384" th:href="@{/blims/laboratory/register}">
+        <a class="ld-kpi" style="--c:#0e9384" th:href="@{/laboratory/register}">
             <span class="material-icons">science</span>
             <b th:text="${totSample}">0</b><span class="lbl">Sample Diambil</span></a>
-        <a class="ld-kpi" style="--c:#1d6fd0" th:href="@{/blims/laboratory/result-entry}">
+        <a class="ld-kpi" style="--c:#1d6fd0" th:href="@{/laboratory/result-entry}">
             <span class="material-icons">assignment_turned_in</span>
             <b th:text="${totHasil}">0</b><span class="lbl">Hasil Analisa Dimasukkan</span></a>
-        <a class="ld-kpi" style="--c:#b45309" th:href="@{/blims/laboratory/result-entry}">
+        <a class="ld-kpi" style="--c:#b45309" th:href="@{/laboratory/result-entry}">
             <span class="material-icons">hourglass_top</span>
             <b th:text="${totPending}">0</b><span class="lbl">Sample Masih Pending</span></a>
         <a class="ld-kpi" style="--c:#c02626" href="#offspec">
@@ -122,7 +122,7 @@
         <a class="ld-kpi" style="--c:#0b7f72" href="#onspec">
             <span class="material-icons">check_circle</span>
             <b th:text="${onSpecCount}">0</b><span class="lbl">Hasil On-Spec</span></a>
-        <a class="ld-kpi" style="--c:#6b7a76" th:href="@{/blims/laboratory/access/parameter}">
+        <a class="ld-kpi" style="--c:#6b7a76" th:href="@{/laboratory/access/parameter}">
             <span class="material-icons">help</span>
             <b th:text="${tanpaSpecCount}">0</b><span class="lbl">Tanpa Batas Spec</span></a>
     </div>
@@ -184,12 +184,12 @@
                     <span class="s" th:classappend="${p.telat}?'late'" th:text="${p.status}">—</span>
                 </div>
                 <a class="shr-more" th:if="${s.pendingLebih} gt 0"
-                   th:href="@{'/blims/laboratory/shift-report/' + ${s.kode}(date=${tanggalIso})}"
+                   th:href="@{'/laboratory/shift-report/' + ${s.kode}(date=${tanggalIso})}"
                    th:text="'+ ' + ${s.pendingLebih} + ' lainnya…'">+ lainnya</a>
             </div>
 
             <div class="shr-foot">
-                <a class="shr-btn" th:href="@{'/blims/laboratory/shift-report/' + ${s.kode}(date=${tanggalIso})}">
+                <a class="shr-btn" th:href="@{'/laboratory/shift-report/' + ${s.kode}(date=${tanggalIso})}">
                     <span class="material-icons">description</span> Shift Detail &amp; Handover</a>
             </div>
         </div>

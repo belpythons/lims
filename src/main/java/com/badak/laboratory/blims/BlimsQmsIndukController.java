@@ -93,7 +93,7 @@ public class BlimsQmsIndukController {
     }
 
     /* ---------------- daftar induk ---------------- */
-    @GetMapping({"/blims/qms/p/induk-dokumen"})
+    @GetMapping({"/qms/p/induk-dokumen"})
     public String list(@RequestParam(required = false) String q,
                        @RequestParam(required = false) String jenis,
                        @RequestParam(required = false) String bagian,
@@ -176,11 +176,11 @@ public class BlimsQmsIndukController {
     }
 
     /* ---------------- detail ---------------- */
-    @GetMapping({"/blims/qms/induk/{id}"})
+    @GetMapping({"/qms/induk/{id}"})
     public String detail(@PathVariable Long id, Model model, Authentication auth) {
         shell(model, auth);
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_INDUK".equals(d.getModule())) return "redirect:/blims/qms/p/induk-dokumen";
+        if (d == null || !"QMS_INDUK".equals(d.getModule())) return "redirect:/qms/p/induk-dokumen";
         BlimsMasterItem cur = currentVersion(id);
 
         List<Map<String, Object>> hist = new ArrayList<>();
@@ -209,7 +209,7 @@ public class BlimsQmsIndukController {
     }
 
     /* ---------------- tambah dokumen (versi pertama) ---------------- */
-    @PostMapping({"/blims/qms/induk/upload"})
+    @PostMapping({"/qms/induk/upload"})
     public String upload(@RequestParam String code, @RequestParam String title,
                          @RequestParam String jenis,
                          @RequestParam(required = false) String bagian,
@@ -224,18 +224,18 @@ public class BlimsQmsIndukController {
                          @RequestParam(required = false) String notes,
                          @RequestParam("file") MultipartFile file,
                          Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin menambah dokumen."); return "redirect:/blims/qms/p/induk-dokumen"; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin menambah dokumen."); return "redirect:/qms/p/induk-dokumen"; }
         String err = validate(code, title, file);
-        if (err != null) { ra.addFlashAttribute("err", err); return "redirect:/blims/qms/p/induk-dokumen"; }
+        if (err != null) { ra.addFlashAttribute("err", err); return "redirect:/qms/p/induk-dokumen"; }
         for (BlimsMasterItem d : docs()) {
             if (nz(d.getCode()).equalsIgnoreCase(code.trim())) {
                 ra.addFlashAttribute("err", "Nomor dokumen '" + code + "' sudah ada. Gunakan Upload Revisi pada dokumen tersebut.");
-                return "redirect:/blims/qms/p/induk-dokumen";
+                return "redirect:/qms/p/induk-dokumen";
             }
         }
         String stored;
         try { stored = store(file); }
-        catch (IOException e) { ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage()); return "redirect:/blims/qms/p/induk-dokumen"; }
+        catch (IOException e) { ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage()); return "redirect:/qms/p/induk-dokumen"; }
 
         BlimsMasterItem d = this.svc.save(BlimsMasterItem.builder()
                 .module("QMS_INDUK").code(code.trim()).name(title.trim())
@@ -246,11 +246,11 @@ public class BlimsQmsIndukController {
         saveVersion(d.getId(), rev, file.getOriginalFilename(), stored, issueDate, effectiveDate, p, notes, true);
         log(d.getId(), "Create", p, "Dokumen dibuat: " + code);
         ra.addFlashAttribute("msg", "Dokumen '" + title + "' berhasil ditambahkan ke Induk Dokumen.");
-        return "redirect:/blims/qms/induk/" + d.getId();
+        return "redirect:/qms/induk/" + d.getId();
     }
 
     /* ---------------- upload revisi ---------------- */
-    @PostMapping({"/blims/qms/induk/{id}/revision"})
+    @PostMapping({"/qms/induk/{id}/revision"})
     public String revision(@PathVariable Long id,
                            @RequestParam(required = false) String rev,
                            @RequestParam(required = false) String issueDate,
@@ -258,20 +258,20 @@ public class BlimsQmsIndukController {
                            @RequestParam(required = false) String notes,
                            @RequestParam("file") MultipartFile file,
                            Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengunggah revisi."); return "redirect:/blims/qms/induk/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengunggah revisi."); return "redirect:/qms/induk/" + id; }
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null) return "redirect:/blims/qms/p/induk-dokumen";
+        if (d == null) return "redirect:/qms/p/induk-dokumen";
         String err = validate(d.getCode(), d.getName(), file);
-        if (err != null) { ra.addFlashAttribute("err", err); return "redirect:/blims/qms/induk/" + id; }
+        if (err != null) { ra.addFlashAttribute("err", err); return "redirect:/qms/induk/" + id; }
         for (BlimsMasterItem v : versions(id)) {
             if (!nz(rev).isEmpty() && nz(v.getCode()).equalsIgnoreCase(nz(rev))) {
                 ra.addFlashAttribute("err", "Revisi '" + rev + "' sudah ada pada dokumen ini.");
-                return "redirect:/blims/qms/induk/" + id;
+                return "redirect:/qms/induk/" + id;
             }
         }
         String stored;
         try { stored = store(file); }
-        catch (IOException e) { ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage()); return "redirect:/blims/qms/induk/" + id; }
+        catch (IOException e) { ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage()); return "redirect:/qms/induk/" + id; }
 
         for (BlimsMasterItem v : versions(id)) {
             if ("Y".equalsIgnoreCase(nz(v.getC6()))) { v.setC6("N"); v.setStatus("Superseded"); this.svc.save(v); }
@@ -279,22 +279,22 @@ public class BlimsQmsIndukController {
         saveVersion(id, rev, file.getOriginalFilename(), stored, issueDate, effectiveDate, p, notes, true);
         log(id, "Revision", p, "Revisi baru diunggah: " + (nz(rev).isEmpty() ? "-" : rev));
         ra.addFlashAttribute("msg", "Revisi berhasil diunggah. Versi sebelumnya ditandai Superseded dan tetap dapat dibuka.");
-        return "redirect:/blims/qms/induk/" + id;
+        return "redirect:/qms/induk/" + id;
     }
 
     /* ---------------- ubah status ---------------- */
-    @PostMapping({"/blims/qms/induk/{id}/status"})
+    @PostMapping({"/qms/induk/{id}/status"})
     public String status(@PathVariable Long id, @RequestParam String status,
                          Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengubah status."); return "redirect:/blims/qms/induk/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengubah status."); return "redirect:/qms/induk/" + id; }
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null) return "redirect:/blims/qms/p/induk-dokumen";
+        if (d == null) return "redirect:/qms/p/induk-dokumen";
         String old = nz(d.getStatus());
         d.setStatus(status);
         this.svc.save(d);
         log(id, "Status", p, "Status: " + old + " -> " + status);
         ra.addFlashAttribute("msg", "Status dokumen diubah menjadi " + status + ".");
-        return "redirect:/blims/qms/induk/" + id;
+        return "redirect:/qms/induk/" + id;
     }
 
     /* ---------------- util ---------------- */

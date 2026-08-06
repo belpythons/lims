@@ -13,9 +13,9 @@
 
 <div class="mnt-page">
     <div class="inv-crumb">
-        <a th:href="@{/blims/inv}">Laboratory Inventory</a>
+        <a th:href="@{/inv}">Laboratory Inventory</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/inv/item}">Master Bahan</a>
+        <a th:href="@{/inv/item}">Master Bahan</a>
         <span class="material-icons">chevron_right</span>
         <span th:text="${it.kode}">-</span>
     </div>
@@ -39,9 +39,9 @@
                 </p>
             </div>
             <div class="mnt-cardact">
-                <a class="mnt-btn" th:if="${canWrite}" th:href="@{/blims/inv/item(edit=${it.id})}">
+                <a class="mnt-btn" th:if="${canWrite}" th:href="@{/inv/item(edit=${it.id})}">
                     <span class="material-icons">edit</span> Ubah Data Bahan</a>
-                <a class="mnt-btn" th:href="@{/blims/inv/item}">
+                <a class="mnt-btn" th:href="@{/inv/item}">
                     <span class="material-icons">arrow_back</span> Master Bahan</a>
             </div>
         </div>
@@ -68,11 +68,11 @@
                     Berkas Bahan (MSDS, spesifikasi)</p>
                 <div class="mnt-files" th:if="${!#lists.isEmpty(berkasItem)}">
                     <span th:each="f : ${berkasItem}">
-                        <a th:href="@{'/blims/inv/file/' + ${f.id}}" target="_blank" th:text="${f.name}">berkas</a>
+                        <a th:href="@{'/inv/file/' + ${f.id}}" target="_blank" th:text="${f.name}">berkas</a>
                         <span class="mnt-sub" th:text="' — ' + ${f.c4} + ' oleh ' + ${f.c3}"></span>
-                        <a class="mnt-act" th:href="@{'/blims/inv/file/' + ${f.id}(download=true)}">Download</a>
+                        <a class="mnt-act" th:href="@{'/inv/file/' + ${f.id}(download=true)}">Download</a>
                         <form style="display:inline" th:if="${canWrite}"
-                              th:action="@{'/blims/inv/file/' + ${f.id} + '/delete'}" method="post"
+                              th:action="@{'/inv/file/' + ${f.id} + '/delete'}" method="post"
                               onsubmit="return confirm('Hapus berkas ini?')">
                             <input type="hidden" name="back" value="item">
                             <button class="mnt-act danger" type="submit">Hapus</button>
@@ -82,7 +82,7 @@
                 <p class="mnt-sub" th:if="${#lists.isEmpty(berkasItem)}" style="margin:0 0 7px">
                     Belum ada berkas (MSDS, sertifikat, spesifikasi).</p>
                 <form class="mnt-fileform" th:if="${canWrite}" method="post" enctype="multipart/form-data"
-                      th:action="@{'/blims/inv/ITEM/' + ${it.id} + '/file'}">
+                      th:action="@{'/inv/ITEM/' + ${it.id} + '/file'}">
                     <input type="hidden" name="back" value="item">
                     <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" required>
                     <button class="mnt-act" type="submit">Unggah Berkas</button>
@@ -104,7 +104,7 @@
             </div>
         </div>
         <div class="mnt-cardbody" id="formBatch" hidden th:if="${canWrite}">
-            <form class="mnt-form" method="post" th:action="@{/blims/inv/batch/save}">
+            <form class="mnt-form" method="post" th:action="@{/inv/batch/save}">
                 <input type="hidden" name="itemId" th:value="${it.id}">
                 <input type="hidden" name="back" value="item">
                 <label>No. Lot / Batch<input type="text" name="lot"></label>
@@ -139,12 +139,12 @@
                         <td>
                             <div class="mnt-files">
                                 <span th:each="f : ${b.berkas}">
-                                    <a th:href="@{'/blims/inv/file/' + ${f.id}}" target="_blank"
+                                    <a th:href="@{'/inv/file/' + ${f.id}}" target="_blank"
                                        th:text="${f.name}">berkas</a>
                                 </span>
                                 <form class="mnt-fileform" th:if="${canWrite}" method="post"
                                       enctype="multipart/form-data"
-                                      th:action="@{'/blims/inv/BATCH/' + ${b.id} + '/file'}">
+                                      th:action="@{'/inv/BATCH/' + ${b.id} + '/file'}">
                                     <input type="hidden" name="back" value="item">
                                     <input type="file" name="file"
                                            accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" required>
@@ -154,7 +154,7 @@
                         </td>
                         <td>
                             <form style="display:inline" th:if="${canWrite}"
-                                  th:action="@{'/blims/inv/batch/' + ${b.id} + '/delete'}" method="post"
+                                  th:action="@{'/inv/batch/' + ${b.id} + '/delete'}" method="post"
                                   onsubmit="return confirm('Hapus batch ini? Transaksi yang terkait batch ini ikut dihapus supaya stok tetap konsisten.')">
                                 <input type="hidden" name="back" value="item">
                                 <button class="mnt-act danger" type="submit">Hapus</button>
@@ -187,7 +187,7 @@
             </div>
         </div>
         <div class="mnt-cardbody" id="formTrx" hidden th:if="${canWrite}">
-            <form class="mnt-form" method="post" th:action="@{/blims/inv/trx/save}">
+            <form class="mnt-form" method="post" th:action="@{/inv/trx/save}">
                 <input type="hidden" name="itemId" th:value="${it.id}">
                 <input type="hidden" name="back" value="item">
                 <label>Jenis *
@@ -232,7 +232,7 @@
                         <td th:text="${#strings.isEmpty(t.ket)} ? '-' : ${t.ket}">-</td>
                         <td>
                             <form style="display:inline" th:if="${canWrite}"
-                                  th:action="@{'/blims/inv/trx/' + ${t.id} + '/delete'}" method="post"
+                                  th:action="@{'/inv/trx/' + ${t.id} + '/delete'}" method="post"
                                   onsubmit="return confirm('Hapus transaksi ini? Stok akan dihitung ulang.')">
                                 <input type="hidden" name="back" value="item">
                                 <button class="mnt-act danger" type="submit">Hapus</button>

@@ -19,25 +19,25 @@
 
 <div th:fragment="shell(active)">
     <header class="inv-head">
-        <a class="inv-brand" th:href="@{/blims/inv}">
+        <a class="inv-brand" th:href="@{/inv}">
             <img th:src="@{/img/logo-badak-lng-white.png}" alt="Badak LNG">
             <span><b>LIMS</b><small>Laboratory Inventory</small></span>
         </a>
         <!-- satu-bar-31jul: nav dipindah ke dalam header -> satu baris tunggal -->
         <nav class="inv-nav" id="invNav" aria-label="Menu Laboratory Inventory">
-            <a th:href="@{/blims/inv}" th:classappend="${active=='dashboard'}?'active'">
+            <a th:href="@{/inv}" th:classappend="${active=='dashboard'}?'active'">
                 <span class="material-icons">home</span>Dashboard</a>
-            <a th:href="@{/blims/inv/item}" th:classappend="${active=='item'}?'active'">
+            <a th:href="@{/inv/item}" th:classappend="${active=='item'}?'active'">
                 <span class="material-icons">science</span>Master Bahan</a>
-            <a th:href="@{/blims/inv/stock}" th:classappend="${active=='stock'}?'active'">
+            <a th:href="@{/inv/stock}" th:classappend="${active=='stock'}?'active'">
                 <span class="material-icons">inventory_2</span>Stok &amp; Batch</a>
-            <a th:href="@{/blims/inv/trx}" th:classappend="${active=='trx'}?'active'">
+            <a th:href="@{/inv/trx}" th:classappend="${active=='trx'}?'active'">
                 <span class="material-icons">swap_vert</span>Transaksi</a>
         </nav>
         <div class="inv-headact">
-            <a class="xl-modbtn" th:href="@{/blims/modules-select}" title="Kembali ke pemilihan module">
+            <a class="xl-modbtn" th:href="@{/modules-select}" title="Kembali ke pemilihan module">
                 <span class="material-icons">apps</span>Pilih Module</a>
-            <a th:href="@{/blims/account}" title="My Account">
+            <a th:href="@{/account}" title="My Account">
                 <span class="material-icons">account_circle</span></a>
             <a th:href="@{/logout}" title="Sign out">
                 <span class="material-icons">logout</span></a>

@@ -20,9 +20,9 @@
 
 <main class="qms-main">
     <div class="qms-crumb">
-        <a th:href="@{/blims/qms}">Quality Management System</a>
+        <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/blims/qms/c/personnel}">Personnel &amp; Competency</a>
+        <a th:href="@{/qms/c/personnel}">Personnel &amp; Competency</a>
         <span class="material-icons">chevron_right</span><span>Authorization Record</span>
     </div>
 
@@ -57,7 +57,7 @@
             <span>Belum ada data personil. Tambahkan personil di modul Manpower &amp; Schedule terlebih dahulu.</span>
         </div>
 
-        <form class="qms-filter" method="get" th:action="@{/blims/qms/p/authorization}">
+        <form class="qms-filter" method="get" th:action="@{/qms/p/authorization}">
             <select name="jenis" class="xl-field">
                 <option value="">Semua Jenis</option>
                 <option th:each="j : ${jenisList}" th:value="${j}" th:text="${j}" th:selected="${j == fJenis}">-</option>
@@ -67,7 +67,7 @@
                 <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == fStatus}">-</option>
             </select>
             <button type="submit" class="qms-btn">Terapkan</button>
-            <a class="qms-btn" th:href="@{/blims/qms/p/authorization}">Reset</a>
+            <a class="qms-btn" th:href="@{/qms/p/authorization}">Reset</a>
         </form>
 
         <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
@@ -78,8 +78,8 @@
                 </thead>
                 <tbody>
                 <tr th:each="r : ${rows}">
-                    <td><a class="qms-link" th:href="@{'/blims/qms/auth/' + ${r.id}}" th:text="${r.code}">-</a></td>
-                    <td><a class="qms-link" th:href="@{'/blims/qms/auth/' + ${r.id}}" th:text="${r.name}">-</a>
+                    <td><a class="qms-link" th:href="@{'/qms/auth/' + ${r.id}}" th:text="${r.code}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/qms/auth/' + ${r.id}}" th:text="${r.name}">-</a>
                         <div style="font-size:.72rem;color:#8a968f" th:text="${r.emp}">-</div></td>
                     <td th:text="${r.jenis}">-</td>
                     <td th:text="${r.scope}">-</td>
@@ -90,13 +90,13 @@
                         <span class="au-due" th:if="${r.due}">jatuh tempo</span>
                     </td>
                     <td>
-                        <a class="qms-act" th:if="${r.docId != null}" th:href="@{'/blims/qms/docs/file/' + ${r.docId}}" target="_blank">Lihat</a>
+                        <a class="qms-act" th:if="${r.docId != null}" th:href="@{'/qms/docs/file/' + ${r.docId}}" target="_blank">Lihat</a>
                         <span th:if="${r.docId == null}" style="color:#9aa8a4">-</span>
                     </td>
                     <td><span class="s-badge"
                               th:classappend="${r.status == 'Aktif'} ? 's-aktif' : (${r.status == 'Ditangguhkan'} ? 's-tangguh' : (${r.status == 'Dicabut'} ? 's-cabut' : 's-kadaluarsa'))"
                               th:text="${r.status}">-</span></td>
-                    <td><a class="qms-act" th:href="@{'/blims/qms/auth/' + ${r.id}}">Detail</a></td>
+                    <td><a class="qms-act" th:href="@{'/qms/auth/' + ${r.id}}">Detail</a></td>
                 </tr>
                 </tbody>
             </table>
@@ -118,7 +118,7 @@
             <b>Tambah Otorisasi</b>
             <button type="button" class="qms-x" onclick="auClose()" aria-label="Tutup"><span class="material-icons">close</span></button>
         </div>
-        <form th:action="@{/blims/qms/auth/save}" method="post" class="qms-form">
+        <form th:action="@{/qms/auth/save}" method="post" class="qms-form">
             <div class="qms-note"><span class="material-icons">info</span>
                 <span>Nomor otorisasi dibuat otomatis (mis. AUTH-001) bila dikosongkan.</span></div>
             <label>Personil *
