@@ -34,15 +34,16 @@
                    berdampingan dengan jakarta.
           Tahap 2b pustaka com.badaklng:platform dipasang (layar admin, tabel app_*,
                    PageAccessGuard).
+          Fase B   service/LdapService ditulis ulang dari javax.naming (JNDI) manual
+                   ke spring-boot-starter-data-ldap (LdapTemplate/LdapContextSource),
+                   supaya sesuai template engineering. Filter pencarian & timeout
+                   koneksi dipertahankan persis sama dengan versi JNDI sebelumnya.
 
         Susunannya mengikuti repo template perusahaan (engineering portal): parent
         spring-boot-starter-parent 2.7.18, groupId com.badaklng, packaging war,
         finalName = artifactId, profil dev/prod, dan registry Maven Gitea PTB_IT.
 
         Yang sengaja TIDAK diambil dari template engineering, dengan alasannya:
-          spring-boot-starter-data-ldap  aplikasi ini memakai javax.naming (JNDI)
-                                         bawaan JDK di service/LdapService, bukan
-                                         LdapTemplate.
           actuator + micrometer-prometheus  belum ada sistem pemantauan yang menunjuk
                                          instance ini, dan BlimsOnlyFilter menutup
                                          /actuator. Ditambahkan kalau nanti dipantau.
@@ -106,6 +107,12 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <!-- LDAP (eDirectory pegawai) — LdapTemplate/LdapContextSource, lihat Fase B di atas -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-ldap</artifactId>
         </dependency>
 
         <!-- Bean validation (hibernate-validator 8.0.1 in the current lib folder) -->
@@ -175,8 +182,6 @@
                            font-asian, hyph, styled-xml-parser, svg,
                            bouncy-castle-connector) — zero references anywhere
               postgresql 42.6.2 — mentioned only in a comment in application.properties
-            LDAP needs no dependency either: service/LdapService uses javax.naming
-            (JNDI), which ships with the JDK.
         -->
 
         <!-- Embedded Tomcat — provided; a servlet container supplies its own.
