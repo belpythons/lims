@@ -105,9 +105,18 @@ public class RootRedirectConfig {
             }
             String query = req.getQueryString();
             String tujuan = this.contextPath + uri + (query != null && !query.isEmpty() ? "?" + query : "");
-            // 302, bukan 301: context-path masih bisa berubah (mis. saat pindah ke
-            // WebLogic), dan 301 akan tersimpan permanen di cache browser.
-            res.setStatus(HttpServletResponse.SC_FOUND);
+
+            // 302 mengubah POST jadi GET dan membuang body-nya, jadi form lama yang
+            // masih menembak tanpa awalan /blims akan sampai dengan tangan kosong.
+            // 307 mempertahankan method beserta body. Untuk GET/HEAD tetap 302 supaya
+            // perilakunya sama seperti pengalihan biasa.
+            //
+            // Keduanya sementara, bukan permanen (301/308): context-path masih bisa
+            // berubah saat pindah ke WebLogic, dan pengalihan permanen tersimpan di
+            // cache browser sehingga sulit ditarik kembali.
+            String method = req.getMethod();
+            boolean tanpaBody = "GET".equals(method) || "HEAD".equals(method);
+            res.setStatus(tanpaBody ? HttpServletResponse.SC_FOUND : 307);
             res.setHeader("Location", res.encodeRedirectURL(tujuan));
         }
     }
