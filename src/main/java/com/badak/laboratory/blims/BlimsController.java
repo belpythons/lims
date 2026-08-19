@@ -56,6 +56,8 @@ public class BlimsController {
     /** Data karyawan Oracle HR — SUMBER UTAMA pencarian karyawan.
      *  LDAP hanya untuk login, dan pembacaan direktorinya belum aktif. */
     private final com.badak.laboratory.service.HrEmployeeService hrEmployeeService;
+    /** Pencarian atasan (POS_REPORT_TO) + surel permintaan persetujuan. */
+    private final BlimsApprovalMailService approvalMail;
     private static final List<String> MENU_STATUSES = Arrays.asList("Registered", "Received", "Prepared", "Tested", "Validated", "Approved", "Reported");
 
     /*
@@ -75,6 +77,11 @@ public class BlimsController {
 
         BlimsQmsController.Cat workflow = new BlimsQmsController.Cat("workflow", "Sample Workflow");
         workflow.items.add(new String[]{"register", "Register Sample", "/laboratory/register"});
+        /* Tahap persetujuan atasan submitter, DI ANTARA Register dan Reception:
+           sample hanya boleh diterima Lab & EC setelah atasan menyetujui.
+           Slug-nya "sample-approval" — jangan tertukar dengan "approval" di bawah,
+           yang adalah persetujuan HASIL oleh Manager Lab & EC di ujung alur. */
+        workflow.items.add(new String[]{"sample-approval", "Superior Approval", "/laboratory/sample-approval"});
         workflow.items.add(new String[]{"reception", "Reception and Allocation", "/laboratory/reception"});
         workflow.items.add(new String[]{"preparation", "Preparation", "/laboratory/preparation"});
         workflow.items.add(new String[]{"result-entry", "Result Entry", "/laboratory/result-entry"});
@@ -668,7 +675,7 @@ public class BlimsController {
     }
 
     @PostMapping(value={"/laboratory/register"})
-    public String doRegister(@RequestParam(required=false) String batchCode, @RequestParam String substanceCode, @RequestParam(required=false) String sampleType, @RequestParam String submitterCode, @RequestParam(required=false) String submitterPhone, @RequestParam(required=false) String submitterEmail, @RequestParam(required=false, defaultValue="100") Double sampleSize, @RequestParam(required=false, defaultValue="ml") String sizeUnit, @RequestParam(required=false) String containerType, @RequestParam(required=false) String storageLocation, @RequestParam(required=false, defaultValue="Lakeville") String site, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate dateOfSampling, @RequestParam(required=false) String timeSampled, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate dueDate, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate availableDate, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate targetCompletionDate, @RequestParam(required=false) String courier, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) String description, @RequestParam(required=false) String quoteReference, @RequestParam(required=false, defaultValue="Normal") String priority, @RequestParam(required=false) MultipartFile attachment, @RequestParam(required=false) List<String> parameters, @RequestParam(required=false, defaultValue="1") Integer copies, @RequestParam(required=false) Integer amountOfSample, @RequestParam(required=false) String plant, @RequestParam(required=false) String unit, @RequestParam(required=false) String subUnit, @RequestParam(required=false) String targetCompletionTime, @RequestParam(required=false) String analysisType, Principal principal, RedirectAttributes ra) {
+    public String doRegister(@RequestParam(required=false) String batchCode, @RequestParam String substanceCode, @RequestParam(required=false) String sampleType, @RequestParam String submitterCode, @RequestParam(required=false) String submitterPhone, @RequestParam(required=false) String submitterEmail, @RequestParam(required=false) String submitterNik, @RequestParam(required=false, defaultValue="100") Double sampleSize, @RequestParam(required=false, defaultValue="ml") String sizeUnit, @RequestParam(required=false) String containerType, @RequestParam(required=false) String storageLocation, @RequestParam(required=false, defaultValue="Lakeville") String site, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate dateOfSampling, @RequestParam(required=false) String timeSampled, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate dueDate, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate availableDate, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate targetCompletionDate, @RequestParam(required=false) String courier, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) String description, @RequestParam(required=false) String quoteReference, @RequestParam(required=false, defaultValue="Normal") String priority, @RequestParam(required=false) MultipartFile attachment, @RequestParam(required=false) List<String> parameters, @RequestParam(required=false, defaultValue="1") Integer copies, @RequestParam(required=false) Integer amountOfSample, @RequestParam(required=false) String plant, @RequestParam(required=false) String unit, @RequestParam(required=false) String subUnit, @RequestParam(required=false) String targetCompletionTime, @RequestParam(required=false) String analysisType, Principal principal, RedirectAttributes ra) {
         String user = principal != null ? principal.getName() : "admin";
         // Validasi server-side: Target Completion minimal 5 jam setelah Sampling Date & Time.
         if (dateOfSampling != null && timeSampled != null && !timeSampled.trim().isEmpty() && targetCompletionDate != null && targetCompletionTime != null && !targetCompletionTime.trim().isEmpty()) {
@@ -721,6 +728,9 @@ public class BlimsController {
             BlimsSample s = BlimsSample.builder().sampleCode(this.svc.nextSampleCode()).batchCode(rls).substanceCode(substanceCode).sampleType(sampleType).submitterCode(submitterCode).sampleSize(sampleSize).sizeUnit(sizeUnit).containerType(BlimsController.emptyToNull(containerType)).storageLocation(BlimsController.emptyToNull(storageLocation)).site(site).dateOfSampling(dateOfSampling).timeSampled(BlimsController.emptyToNull(timeSampled)).dueDate(dueDate).availableDate(availableDate).targetCompletionDate(targetCompletionDate).courier(BlimsController.emptyToNull(courier)).lotNumber(BlimsController.emptyToNull(lotNumber)).description(BlimsController.emptyToNull(description)).quoteReference(BlimsController.emptyToNull(quoteReference)).highPriority(prioritasTinggi(priority)).selectiveTesting(false).status("Registered").registeredAt(LocalDateTime.now()).registeredBy(user).source("Manual").build();
             s.setSubmitterPhone(BlimsController.emptyToNull(submitterPhone));
             s.setSubmitterEmail(BlimsController.emptyToNull(submitterEmail));
+            /* Employee Number submitter — kunci pencarian atasan di Oracle HR
+               (POS_REPORT_TO). Diisi otomatis oleh pemilih karyawan di form. */
+            s.setSubmitterNik(BlimsController.emptyToNull(submitterNik));
             s.setAttachmentName(attName);
             s.setAttachmentPath(attPath);
             // Field baru Register Non-Routine
@@ -758,57 +768,119 @@ public class BlimsController {
        Register selesai, sample langsung muncul di halaman Reception.
        ================================================================== */
 
+    /** Status yang berarti "persetujuan atasan sudah lewat" (termasuk tahap sesudahnya). */
+    private static final List<String> STATUS_SUDAH_DISETUJUI = Arrays.asList(
+            "Approved by Superior", "Received", "Prepared", "Tested", "Validated", "Approved", "Reported");
+
+    @GetMapping(value={"/laboratory/sample-approval"})
+    public String sampleApproval(@RequestParam(defaultValue="waiting") String tab,
+                                 @RequestParam(required=false) String sampleCode,
+                                 @RequestParam(required=false) String substance,
+                                 @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from,
+                                 @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to,
+                                 Model model) {
+        model.addAttribute("active", "sample-approval");
+        model.addAttribute("tab", tab);
+        this.addMasters(model);
+        this.addFilters(model, sampleCode, substance, null, from, to);
+        model.addAttribute("canApprove", BlimsController.bolehSetujuAtasan());
+
+        List<String> status;
+        if ("approved".equals(tab))      status = STATUS_SUDAH_DISETUJUI;
+        else if ("draft".equals(tab))    status = Arrays.asList("Registered");
+        else if ("all".equals(tab))      status = null;
+        else                             status = Arrays.asList("Submitted");
+        model.addAttribute("samples",
+                this.svc.findSamples(sampleCode, substance, null, status, null, from, to, null));
+
+        /* Angka di tab — dihitung dari data nyata, bukan ditulis tangan. */
+        model.addAttribute("nWaiting",  this.svc.findSamples(null, null, "Submitted", null, null, null, null, null).size());
+        model.addAttribute("nApproved", this.svc.findSamples(null, null, null, STATUS_SUDAH_DISETUJUI, null, null, null, null).size());
+        model.addAttribute("nDraft",    this.svc.findSamples(null, null, "Registered", null, null, null, null, null).size());
+
+        java.util.LinkedHashMap<String, String> substNames = new java.util.LinkedHashMap<>();
+        for (BlimsMasterItem sm : this.svc.masters("SUBSTANCE")) {
+            substNames.put(sm.getCode(), sm.getName());
+        }
+        model.addAttribute("substNames", substNames);
+        return "blims/sample-approval";
+    }
+
     @PostMapping(value={"/laboratory/sample/submit/{id}"})
-    public String submitSample(@PathVariable Long id, Principal principal, RedirectAttributes ra) {
+    public String submitSample(@PathVariable Long id, @RequestParam(required=false) String back,
+                               Principal principal, RedirectAttributes ra) {
+        String kembali = BlimsController.balikPersetujuan(back);
         BlimsSample s = this.svc.sample(id);
         if (s == null) {
             ra.addFlashAttribute("flashError", "Sample tidak ditemukan.");
-            return "redirect:/laboratory/register";
+            return "redirect:" + kembali;
         }
         if (!"Registered".equals(s.getStatus())) {
             ra.addFlashAttribute("flashError", "Sample " + s.getSampleCode()
                     + " tidak bisa di-submit karena statusnya sudah \"" + s.getStatus() + "\".");
-            return "redirect:/laboratory/register";
+            return "redirect:" + kembali;
         }
+
+        /* Atasan dicari SEKARANG lalu dibekukan di sample, supaya riwayat
+           persetujuan tetap terbaca walaupun nanti orangnya pindah jabatan
+           atau Oracle HR sedang tidak terjangkau. */
+        List<java.util.Map<String, String>> atasan = this.approvalMail.tetapkanAtasan(s);
+        String statusSurel = this.approvalMail.kirimPermintaanPersetujuan(s, atasan);
+        s.setApprovalMailStatus(statusSurel);
+        this.svc.save(s);
+
         this.svc.submitSample(id, principal != null ? principal.getName() : "admin");
-        ra.addFlashAttribute("flash", "Sample " + s.getSampleCode()
-                + " di-submit — menunggu persetujuan atasan.");
-        return "redirect:/laboratory/register";
+
+        String kepada = s.getSuperiorName() == null
+                ? "atasan belum dikenali dari data HR — bisa disetujui manual oleh Supervisor/Manager"
+                : s.getSuperiorName() + (s.getSuperiorPosition() == null ? "" : " (" + s.getSuperiorPosition() + ")");
+        ra.addFlashAttribute("flash", "Sample " + s.getSampleCode() + " di-submit — menunggu persetujuan "
+                + kepada + ". Surel: " + statusSurel);
+        return "redirect:" + kembali;
     }
 
     @PostMapping(value={"/laboratory/sample/superior-approve/{id}"})
-    public String superiorApprove(@PathVariable Long id, Principal principal, RedirectAttributes ra) {
+    public String superiorApprove(@PathVariable Long id, @RequestParam(required=false) String back,
+                                  Principal principal, RedirectAttributes ra) {
+        String kembali = BlimsController.balikPersetujuan(back);
         BlimsSample s = this.svc.sample(id);
         if (s == null || !"Submitted".equals(s.getStatus())) {
             ra.addFlashAttribute("flashError", "Hanya sample berstatus \"Submitted\" yang bisa disetujui.");
-            return "redirect:/laboratory/register";
+            return "redirect:" + kembali;
         }
         if (!BlimsController.bolehSetujuAtasan()) {
             ra.addFlashAttribute("flashError", "Anda tidak berhak menyetujui sample.");
-            return "redirect:/laboratory/register";
+            return "redirect:" + kembali;
         }
         this.svc.superiorApprove(id, principal != null ? principal.getName() : "admin");
         ra.addFlashAttribute("flash", "Sample " + s.getSampleCode()
-                + " disetujui — sekarang bisa diterima di halaman Reception.");
-        return "redirect:/laboratory/register";
+                + " disetujui — sekarang bisa diterima di Reception and Allocation.");
+        return "redirect:" + kembali;
     }
 
     @PostMapping(value={"/laboratory/sample/superior-reject/{id}"})
     public String superiorReject(@PathVariable Long id, @RequestParam(required=false) String note,
+                                 @RequestParam(required=false) String back,
                                  Principal principal, RedirectAttributes ra) {
+        String kembali = BlimsController.balikPersetujuan(back);
         BlimsSample s = this.svc.sample(id);
         if (s == null || !"Submitted".equals(s.getStatus())) {
             ra.addFlashAttribute("flashError", "Hanya sample berstatus \"Submitted\" yang bisa ditolak.");
-            return "redirect:/laboratory/register";
+            return "redirect:" + kembali;
         }
         if (!BlimsController.bolehSetujuAtasan()) {
             ra.addFlashAttribute("flashError", "Anda tidak berhak menolak sample.");
-            return "redirect:/laboratory/register";
+            return "redirect:" + kembali;
         }
         this.svc.superiorReject(id, principal != null ? principal.getName() : "admin", note);
         ra.addFlashAttribute("flash", "Sample " + s.getSampleCode()
-                + " dikembalikan ke status Registered — silakan perbaiki lalu submit ulang.");
-        return "redirect:/laboratory/register";
+                + " dikembalikan ke status Registered — pendaftar bisa memperbaiki lalu submit ulang.");
+        return "redirect:" + kembali;
+    }
+
+    /** Hanya mengizinkan balik ke halaman Laboratory Data, mencegah redirect terbuka. */
+    private static String balikPersetujuan(String back) {
+        return back != null && back.startsWith("/laboratory/") ? back : "/laboratory/sample-approval";
     }
 
     @GetMapping(value={"/laboratory/attachment/{id}"})
@@ -903,13 +975,42 @@ public class BlimsController {
     }
 
     @GetMapping(value={"/laboratory/preparation"})
-    public String preparation(@RequestParam(defaultValue="preparation") String tab, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
+    public String preparation(@RequestParam(defaultValue="preparation") String tab, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) Long selected, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
         model.addAttribute("active", "preparation");
         model.addAttribute("tab", tab);
         this.addMasters(model);
         this.addFilters(model, sampleCode, substance, lotNumber, from, to);
-        model.addAttribute("samples", this.svc.findSamples(sampleCode, substance, null, Arrays.asList("Received"), lotNumber, from, to, null));
+        List<BlimsSample> samples = this.svc.findSamples(sampleCode, substance, null, Arrays.asList("Received"), lotNumber, from, to, null);
+        model.addAttribute("samples", samples);
+        /* Panel parameter untuk sample terpilih: di sinilah analis menetapkan
+           ALAT yang dipakai per parameter (mis. E-COLI pakai inkubator A atau B)
+           sebelum sample masuk Result Entry. Pola pemilihan barisnya sama dengan
+           halaman Result Entry supaya kebiasaan pemakainya tidak berubah. */
+        Long sel = selected != null ? selected : (samples.isEmpty() ? null : samples.get(0).getId());
+        model.addAttribute("selectedId", sel);
+        model.addAttribute("selectedSample", sel != null ? this.svc.sample(sel) : null);
+        model.addAttribute("associatedTests", sel != null ? this.svc.testsOf(sel) : Collections.emptyList());
         return "blims/preparation";
+    }
+
+    /**
+     * Menetapkan alat untuk satu parameter. Kolom {@code instrument} sudah lama
+     * ada di BlimsSampleTest dan ditampilkan di Result Entry, tapi sebelum ini
+     * tidak ada satu pun layar yang bisa mengisinya — jadi selalu kosong.
+     */
+    @PostMapping(value={"/laboratory/preparation/instrument/{testId}"})
+    public String setInstrument(@PathVariable Long testId, @RequestParam(required=false) String instrument,
+                                @RequestParam(required=false) Long selected, RedirectAttributes ra) {
+        BlimsSampleTest t = this.svc.sampleTest(testId);
+        if (t == null) {
+            ra.addFlashAttribute("flashError", "Parameter tidak ditemukan.");
+            return "redirect:/laboratory/preparation";
+        }
+        t.setInstrument(BlimsController.emptyToNull(instrument));
+        this.svc.save(t);
+        ra.addFlashAttribute("flash", "Alat untuk " + t.getTestCode() + " disimpan"
+                + (t.getInstrument() == null ? " (dikosongkan)." : ": " + t.getInstrument() + "."));
+        return "redirect:/laboratory/preparation" + (selected != null ? "?selected=" + selected : "");
     }
 
     @PostMapping(value={"/laboratory/preparation/prepare/{id}"})
@@ -1989,6 +2090,8 @@ public class BlimsController {
            master (/maintenance/general) sengaja TIDAK disaring. */
         model.addAttribute("tests", this.svc.masters("TEST").stream().filter(BlimsParamAdminController::aktif).collect(Collectors.toList()));
         model.addAttribute("locations", this.svc.masters("LOCATION"));
+        /* Dipakai pemilih alat per parameter di halaman Preparation. */
+        model.addAttribute("instrumentList", this.svc.masters("INSTRUMENT"));
     }
 
     private void addFilters(Model model, String sampleCode, String substance, String lotNumber, LocalDate from, LocalDate to) {
@@ -2007,12 +2110,13 @@ public class BlimsController {
         return v == null ? "" : v.replace(",", " ");
     }
 
-    public BlimsController(BlimsService svc, UserRepository userRepository, PasswordEncoder passwordEncoder, LdapService ldapService, com.badak.laboratory.service.HrEmployeeService hrEmployeeService) {
+    public BlimsController(BlimsService svc, UserRepository userRepository, PasswordEncoder passwordEncoder, LdapService ldapService, com.badak.laboratory.service.HrEmployeeService hrEmployeeService, BlimsApprovalMailService approvalMail) {
         this.svc = svc;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.ldapService = ldapService;
         this.hrEmployeeService = hrEmployeeService;
+        this.approvalMail = approvalMail;
     }
 }
 

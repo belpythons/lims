@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Superior Approval')}"></head>
+<body class="blims">
+<style th:replace="~{blims/layout :: styles}"></style>
+<div th:replace="~{blims/layout :: shell(${active})}"></div>
+<main class="ld-main">
+        <div class="xl-title">Superior Approval</div>
+        <div th:replace="~{blims/layout :: workflowNav(${active})}"></div>
+
+        <div class="xl-tabs">
+            <a class="xl-tab" th:classappend="${tab=='waiting'}?'active'" th:href="@{/laboratory/sample-approval}">
+                Menunggu Persetujuan <span class="sa-badge" th:text="${nWaiting}"></span></a>
+            <a class="xl-tab" th:classappend="${tab=='approved'}?'active'" th:href="@{/laboratory/sample-approval(tab='approved')}">
+                Sudah Disetujui <span class="sa-badge sa-ok" th:text="${nApproved}"></span></a>
+            <a class="xl-tab" th:classappend="${tab=='draft'}?'active'" th:href="@{/laboratory/sample-approval(tab='draft')}">
+                Belum Di-submit <span class="sa-badge sa-draft" th:text="${nDraft}"></span></a>
+            <a class="xl-tab" th:classappend="${tab=='all'}?'active'" th:href="@{/laboratory/sample-approval(tab='all')}">Semua</a>
+        </div>
+
+        <div class="xl-body">
+            <div class="sa-note">
+                <span class="material-icons">info</span>
+                <div>
+                    <b>Sample hanya bisa diterima Lab &amp; EC setelah disetujui atasan submitter.</b>
+                    Alurnya: <b>Register</b> &rarr; <b>Submit</b> &rarr; <b>persetujuan atasan (halaman ini)</b>
+                    &rarr; <b>Reception and Allocation</b> (supervisor on duty menerima sample fisik lalu menunjuk analis).
+                    Atasan ditentukan otomatis dari data kepegawaian Oracle HR (kolom POS&nbsp;REPORT&nbsp;TO milik submitter)
+                    dan dibekukan saat submit, lalu dikirimi surel pemberitahuan.
+                </div>
+            </div>
+
+            <form class="xl-filter" method="get" th:action="@{/laboratory/sample-approval}">
+                <input type="hidden" name="tab" th:value="${tab}">
+                <h3>Filter Results</h3>
+                <label>Sample Code</label><input name="sampleCode" th:value="${fSampleCode}" placeholder="*">
+                <label>Sampling From</label><input type="date" name="from" th:value="${fFrom}">
+                <label>To</label><input type="date" name="to" th:value="${fTo}">
+                <label>Substance</label>
+                <select name="substance"><option value="*">*</option>
+                    <option th:each="s : ${substances}" th:value="${s.code}" th:text="${s.code}"
+                            th:selected="${s.code==fSubstance}"></option>
+                </select>
+                <div class="spacer"></div>
+                <button type="button" class="xl-reset" onclick="location.href=this.form.action">
+                    <span class="material-icons" style="font-size:16px">replay</span> Reset Filters</button>
+                <button class="xl-apply"><span class="material-icons" style="font-size:16px">filter_alt</span> Apply Filters</button>
+            </form>
+
+            <div class="xl-grid">
+                <div class="xl-tablewrap" style="max-height:560px">
+                    <table class="xl-table">
+                        <thead><tr>
+                            <th>RLS Number</th><th>Sample Code</th><th>Substance</th><th>Description</th>
+                            <th>Plant / Unit</th><th>Submitter</th><th>Priority</th>
+                            <th>Sampling</th><th>Target Completion</th>
+                            <th>Atasan Penyetuju</th><th>Status</th><th>Surel</th><th>Action</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr th:each="s : ${samples}">
+                            <td th:text="${s.batchCode}"></td>
+                            <td style="font-weight:600" th:text="${s.sampleCode}"></td>
+                            <td th:text="${s.substanceCode}"></td>
+                            <td th:text="${substNames.get(s.substanceCode)}"></td>
+                            <td th:text="${(s.plant ?: '') + (s.unitName != null ? ' / ' + s.unitName : '')}"></td>
+                            <td th:text="${s.submitterCode}"></td>
+                            <td>
+                                <span class="sa-pri"
+                                      th:classappend="${s.priority == 'Critical' ? 'sa-crit' : (s.priority == 'High Priority' ? 'sa-high' : 'sa-norm')}"
+                                      th:text="${s.priority ?: 'Normal'}"></span>
+                            </td>
+                            <td th:text="${s.dateOfSampling != null ? s.dateOfSampling + (s.timeSampled != null ? ' ' + s.timeSampled : '') : ''}"></td>
+                            <td th:text="${s.targetCompletionDate != null ? s.targetCompletionDate + (s.targetCompletionTime != null ? ' ' + s.targetCompletionTime : '') : ''}"></td>
+                            <td>
+                                <th:block th:if="${s.superiorName != null}">
+                                    <div style="font-weight:600" th:text="${s.superiorName}"></div>
+                                    <div style="font-size:11px;color:#777" th:text="${s.superiorPosition}"></div>
+                                </th:block>
+                                <span th:if="${s.superiorName == null and s.status != 'Registered'}"
+                                      style="color:#c0392b;font-size:11.5px">tidak ketemu di HR</span>
+                                <span th:if="${s.superiorName == null and s.status == 'Registered'}"
+                                      style="color:#bbb">— belum di-submit</span>
+                            </td>
+                            <td style="white-space:nowrap">
+                                <span class="sa-st"
+                                      th:classappend="${s.status == 'Submitted' ? 'sa-wait' : (s.status == 'Registered' ? 'sa-drafts' : 'sa-done')}"
+                                      th:text="${s.status}"></span>
+                                <div th:if="${s.superiorApprovedAt != null}" style="font-size:11px;color:#128a12;margin-top:2px">
+                                    oleh <span th:text="${s.superiorApprovedBy}"></span><br>
+                                    <span th:text="${#temporals.format(s.superiorApprovedAt,'dd/MM/yy HH:mm')}"></span>
+                                </div>
+                                <div th:if="${s.superiorNote != null}" style="font-size:11px;color:#c0392b;margin-top:2px"
+                                     th:text="${s.superiorNote}"></div>
+                            </td>
+                            <td style="font-size:11px;max-width:170px"
+                                th:classappend="${s.approvalMailStatus != null and #strings.startsWith(s.approvalMailStatus,'TERKIRIM') ? 'sa-mailok' : 'sa-mailbad'}"
+                                th:text="${s.approvalMailStatus ?: '—'}"></td>
+                            <td style="white-space:nowrap">
+                                <button type="button" class="xl-see sa-sub" th:if="${s.status == 'Registered'}"
+                                        th:attr="data-id=${s.id},data-code=${s.sampleCode}"
+                                        onclick="saSubmit(this)">Submit</button>
+                                <th:block th:if="${s.status == 'Submitted'}">
+                                    <span th:unless="${canApprove}" style="color:#1e6fd0;font-size:11.5px">menunggu atasan</span>
+                                    <th:block th:if="${canApprove}">
+                                        <button type="button" class="xl-see sa-appr"
+                                                th:attr="data-id=${s.id},data-code=${s.sampleCode}"
+                                                onclick="saApprove(this)">Approve</button>
+                                        <button type="button" class="xl-see sa-rej"
+                                                th:attr="data-id=${s.id},data-code=${s.sampleCode}"
+                                                onclick="saReject(this)">Reject</button>
+                                    </th:block>
+                                </th:block>
+                                <span th:if="${s.status != 'Registered' and s.status != 'Submitted'}" style="color:#bbb">—</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(samples)}">
+                            <td colspan="13" style="text-align:center;color:#999;padding:26px">
+                                Tidak ada sample pada tab ini.
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="xl-actions">
+                <a class="xl-act" th:href="@{/laboratory/register}">
+                    <span class="material-icons">add_circle</span> Register Sample</a>
+                <a class="xl-act primary" th:href="@{/laboratory/reception}">
+                    <span class="material-icons">move_to_inbox</span> Reception and Allocation</a>
+            </div>
+        </div>
+</main>
+<style>
+    .sa-badge{display:inline-block;min-width:18px;padding:0 6px;margin-left:5px;border-radius:9px;
+        background:#1e6fd0;color:#fff;font-size:11px;font-weight:700;line-height:17px;text-align:center}
+    .sa-badge.sa-ok{background:#128a12}
+    .sa-badge.sa-draft{background:#9aa4ad}
+    .sa-note{display:flex;gap:10px;align-items:flex-start;background:#eef4fb;border:1px solid #cfe0f2;
+        border-radius:8px;padding:11px 13px;margin-bottom:12px;font-size:12.5px;color:#274b6d;line-height:1.55}
+    .sa-note .material-icons{font-size:19px;color:#1e6fd0;flex:0 0 auto;margin-top:1px}
+    .sa-pri{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:700;white-space:nowrap}
+    .sa-pri.sa-norm{background:#eceff1;color:#5b6770}
+    .sa-pri.sa-high{background:#fff3cd;color:#8a6100}
+    .sa-pri.sa-crit{background:#fbe2e0;color:#b02a20}
+    .sa-st{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:700;white-space:nowrap}
+    .sa-st.sa-wait{background:#e7f0fb;color:#1e6fd0}
+    .sa-st.sa-drafts{background:#eceff1;color:#5b6770}
+    .sa-st.sa-done{background:#e4f4e4;color:#128a12}
+    .sa-mailok{color:#128a12}
+    .sa-mailbad{color:#a4712a}
+    .xl-see.sa-sub{background:#1e6fd0;color:#fff;border-color:#1e6fd0}
+    .xl-see.sa-appr{background:#128a12;color:#fff;border-color:#128a12}
+    .xl-see.sa-rej{background:#c0392b;color:#fff;border-color:#c0392b}
+</style>
+<script th:inline="javascript">
+    var SA_BASE = /*[[@{/}]]*/ '/';
+    var SA_BACK = /*[[${'/laboratory/sample-approval?tab=' + tab}]]*/ '/laboratory/sample-approval';
+    function saKirim(path, isian){
+        var f=document.createElement('form');
+        f.method='post'; f.action=SA_BASE.replace(/\/$/,'') + path;
+        isian = isian || {};
+        isian['back'] = SA_BACK;
+        for(var k in isian){
+            if(!isian.hasOwnProperty(k)) continue;
+            var i=document.createElement('input');
+            i.type='hidden'; i.name=k; i.value=isian[k];
+            f.appendChild(i);
+        }
+        document.body.appendChild(f); f.submit();
+    }
+    function saSubmit(b){
+        var code=b.getAttribute('data-code')||'';
+        if(!confirm('Submit sample '+code+'? Atasan submitter akan dicari di data HR lalu dikirimi surel.')) return;
+        saKirim('/laboratory/sample/submit/'+b.getAttribute('data-id'));
+    }
+    function saApprove(b){
+        var code=b.getAttribute('data-code')||'';
+        if(!confirm('Setujui sample '+code+'? Setelah disetujui, sample muncul di Reception and Allocation.')) return;
+        saKirim('/laboratory/sample/superior-approve/'+b.getAttribute('data-id'));
+    }
+    function saReject(b){
+        var code=b.getAttribute('data-code')||'';
+        var alasan=prompt('Alasan penolakan sample '+code+':','');
+        if(alasan===null) return;
+        saKirim('/laboratory/sample/superior-reject/'+b.getAttribute('data-id'), {note:alasan});
+    }
+</script>
+</body>
+</html>

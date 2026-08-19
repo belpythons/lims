@@ -51,7 +51,9 @@
                             <th>Container</th><th>Location <span class="sort">⇅</span></th><th>Analyst</th>
                         </tr></thead>
                         <tbody>
-                        <tr th:each="s : ${samples}" onclick="xlSelectRow(this)" th:attr="data-id=${s.id},data-sub=${s.substanceCode},data-code=${s.sampleCode}">
+                        <tr th:each="s : ${samples}" onclick="prPilih(this)"
+                            th:classappend="${s.id==selectedId}?'sel'"
+                            th:attr="data-id=${s.id},data-sub=${s.substanceCode},data-code=${s.sampleCode}">
                             <td th:text="${s.sampleCode}"></td><td th:text="${s.batchCode}"></td>
                             <td th:text="${s.sampleType}"></td><td th:text="${s.substanceCode}"></td>
                             <td th:text="${s.sampleSize + ' ' + s.sizeUnit}"></td>
@@ -61,6 +63,56 @@
                         </tbody>
                     </table>
                 </div>
+
+                <!-- ============ Parameter sample terpilih: penetapan ALAT ============
+                     Analis memilih alat yang dipakai untuk tiap parameter sebelum
+                     sample lanjut ke Result Entry. Nilainya disimpan di kolom
+                     instrument milik parameter, yang kemudian ditampilkan di
+                     Associated Tests pada halaman Result Entry. -->
+                <div class="xl-panel-title">
+                    Parameter &amp; Alat
+                    <span th:if="${selectedSample != null}" style="font-weight:400;color:#666">
+                        — sample <b th:text="${selectedSample.sampleCode}"></b>
+                        (<span th:text="${selectedSample.substanceCode}"></span>)</span>
+                </div>
+                <div class="xl-tablewrap" style="max-height:300px">
+                    <table class="xl-table">
+                        <thead><tr>
+                            <th style="width:60px">Order</th><th>Test Code</th><th>Test Description</th>
+                            <th style="width:330px">Instrument / Alat</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr th:each="t : ${associatedTests}">
+                            <td th:text="${t.orderNo}"></td>
+                            <td style="font-weight:600" th:text="${t.testCode}"></td>
+                            <td th:text="${t.description}"></td>
+                            <td>
+                                <form th:action="@{'/laboratory/preparation/instrument/' + ${t.id}}" method="post"
+                                      style="display:flex;gap:6px;margin:0;align-items:center">
+                                    <input type="hidden" name="selected" th:value="${selectedId}">
+                                    <select name="instrument" class="pr-instr">
+                                        <option value="">— belum ditentukan —</option>
+                                        <option th:each="i : ${instrumentList}" th:value="${i.code}"
+                                                th:text="${i.code + (i.name != null ? ' — ' + i.name : '')}"
+                                                th:selected="${i.code == t.instrument}"></option>
+                                    </select>
+                                    <button class="xl-apply" style="width:auto;padding:3px 10px;font-size:12px">Save</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(associatedTests)}">
+                            <td colspan="4" style="text-align:center;color:#999;padding:20px">
+                                Pilih satu baris sample di atas untuk mengatur alat per parameter.
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <style>
+                    .pr-instr{flex:1;min-width:0;padding:4px 7px;border:1px solid #b9b9b9;border-radius:4px;
+                        font-family:inherit;font-size:12.5px;background:#fff;color:var(--lc-ink)}
+                </style>
+
                 <div th:replace="~{blims/layout :: substanceCard}"></div>
             </div>
 
@@ -109,6 +161,17 @@
     .xl-modal{background:#fff;border-radius:8px;padding:20px 22px;min-width:360px;box-shadow:0 12px 44px rgba(0,0,0,.35)}
 </style>
 <script>
+    /* Klik baris sample: tandai seperti biasa (dipakai tombol Prepare/Un-Receive)
+       DAN muat ulang halaman dengan ?selected=<id> supaya panel "Parameter & Alat"
+       di bawahnya ikut berganti. Parameter penyaring yang sedang aktif dipertahankan. */
+    function prPilih(tr){
+        if (typeof xlSelectRow === 'function') xlSelectRow(tr);
+        var id = tr.getAttribute('data-id');
+        if (!id) return;
+        var u = new URL(window.location.href);
+        u.searchParams.set('selected', id);
+        window.location.href = u.toString();
+    }
     function xlSelRow(){ return document.querySelector('.xl-table tbody tr.sel'); }
     function xlEditSample(){
         var sel=xlSelRow(); if(!sel){xlDialog('Edit Sample','Select a sample row first.');return;}

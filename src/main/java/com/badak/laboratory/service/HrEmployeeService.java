@@ -93,6 +93,108 @@ public class HrEmployeeService {
         }
     }
 
+    /* ==================================================================
+       Pencarian ATASAN, dipakai alur persetujuan Register Sample.
+
+       Sumbernya kolom POS_REPORT_TO di view HR: setiap karyawan punya POS_ID
+       (kode jabatannya) dan POS_REPORT_TO (kode jabatan atasannya). Jadi atasan
+       seseorang = karyawan yang POS_ID-nya sama dengan POS_REPORT_TO miliknya.
+       Diperiksa 2026-08-19 terhadap 577 karyawan: POS_REPORT_TO dan EMAIL terisi
+       100%, dan rantainya benar (Analyst -> Supervisor Shift -> Manager Lab &
+       Env Control -> Senior Manager Technical).
+
+       CATATAN PENTING: hasilnya bisa LEBIH DARI SATU orang. Ada jabatan yang
+       untuk sementara dipegang dua orang (mis. "SUPERVISOR, SHIFT A LABORATORY"
+       terisi AGUS SUPRIYANTO dan MUHAMAD YUSUF SOLIHIN sekaligus), sehingga
+       method ini mengembalikan List, bukan satu Map. Pemanggilnya yang memutuskan
+       mau pakai yang pertama atau menawarkan pilihan.
+
+       Kolom POS_ID/POS_REPORT_TO sengaja TIDAK ditambahkan ke COLS/map() yang
+       dipakai pencarian karyawan biasa — supaya perilaku pemilih submitter dan
+       analis tidak ikut berubah.
+       ================================================================== */
+
+    private static final String COLS_ATASAN =
+            "empl_id, empl_name, email, dept_desc, section_desc, pos_desc";
+
+    /** Data satu karyawan berdasarkan Employee Number. Kosong kalau tidak ada. */
+    public Map<String, String> cariNik(String nik) {
+        if (nik == null || nik.trim().isEmpty()) {
+            return Collections.emptyMap();
+        }
+        try {
+            List<Map<String, String>> l = this.hr.query(
+                    "SELECT " + COLS_ATASAN + ", pos_id, pos_report_to"
+                  + " FROM HR_USER.PS_EMPL_ACTV_SIMPLE_V WHERE UPPER(empl_id) = UPPER(?)",
+                    (rs, i) -> {
+                        Map<String, String> m = this.map(rs);
+                        m.put("posId", this.nz(rs.getString("pos_id")));
+                        m.put("posReportTo", this.nz(rs.getString("pos_report_to")));
+                        return m;
+                    }, nik.trim());
+            return l.isEmpty() ? Collections.emptyMap() : l.get(0);
+        }
+        catch (Exception e) {
+            log.warn("HR cariNik({}) gagal: {}", nik, e.toString());
+            return Collections.emptyMap();
+        }
+    }
+
+    /** Sama seperti {@link #cariNik} tapi berdasarkan nama persis, untuk data lama yang tidak menyimpan NIK. */
+    public Map<String, String> cariNamaPersis(String nama) {
+        if (nama == null || nama.trim().isEmpty()) {
+            return Collections.emptyMap();
+        }
+        try {
+            List<Map<String, String>> l = this.hr.query(
+                    "SELECT " + COLS_ATASAN + ", pos_id, pos_report_to"
+                  + " FROM HR_USER.PS_EMPL_ACTV_SIMPLE_V WHERE UPPER(empl_name) = UPPER(?)",
+                    (rs, i) -> {
+                        Map<String, String> m = this.map(rs);
+                        m.put("posId", this.nz(rs.getString("pos_id")));
+                        m.put("posReportTo", this.nz(rs.getString("pos_report_to")));
+                        return m;
+                    }, nama.trim());
+            return l.isEmpty() ? Collections.emptyMap() : l.get(0);
+        }
+        catch (Exception e) {
+            log.warn("HR cariNamaPersis({}) gagal: {}", nama, e.toString());
+            return Collections.emptyMap();
+        }
+    }
+
+    /**
+     * Atasan langsung seseorang. Terima NIK atau nama; nama dipakai sebagai
+     * cadangan untuk sample lama yang belum menyimpan NIK submitter.
+     * Mengembalikan daftar kosong kalau HR tidak terjangkau atau orangnya
+     * tidak punya atasan (mis. jabatan tertinggi).
+     */
+    public List<Map<String, String>> atasanDari(String nik, String namaCadangan) {
+        Map<String, String> orang = this.cariNik(nik);
+        if (orang.isEmpty()) {
+            orang = this.cariNamaPersis(namaCadangan);
+        }
+        String reportTo = orang.get("posReportTo");
+        if (reportTo == null || reportTo.trim().isEmpty()) {
+            return Collections.emptyList();
+        }
+        try {
+            return this.hr.query(
+                    "SELECT " + COLS_ATASAN + ", pos_id, pos_report_to"
+                  + " FROM HR_USER.PS_EMPL_ACTV_SIMPLE_V WHERE pos_id = ? ORDER BY empl_name",
+                    (rs, i) -> {
+                        Map<String, String> m = this.map(rs);
+                        m.put("posId", this.nz(rs.getString("pos_id")));
+                        m.put("posReportTo", this.nz(rs.getString("pos_report_to")));
+                        return m;
+                    }, reportTo.trim());
+        }
+        catch (Exception e) {
+            log.warn("HR atasanDari({}) gagal: {}", nik, e.toString());
+            return Collections.emptyList();
+        }
+    }
+
     public boolean isAvailable() {
         try {
             this.hr.queryForObject("SELECT 1 FROM DUAL", Integer.class);

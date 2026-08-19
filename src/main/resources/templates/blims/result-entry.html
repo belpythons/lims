@@ -63,19 +63,21 @@
                 <div class="xl-panel-title">Associated Tests</div>
                 <div class="xl-tablewrap" style="max-height:260px">
                     <table class="xl-table xl-re">
+                        <!-- Kolom Test Status, In Service, dan Validation Required DIHAPUS atas
+                             permintaan client: tabel ini untuk melihat & mengisi HASIL, bukan
+                             status. Statusnya tetap tersimpan di basis data dan masih terlihat
+                             di tab "By Test" serta halaman Validation. -->
                         <thead><tr>
-                            <th>Order</th><th>Test code</th><th>Test Description</th><th>Test Status</th>
-                            <th>Instrument</th><th>In Service</th><th>Validation Required</th>
+                            <th>Order</th><th>Test code</th><th>Test Description</th>
+                            <th>Instrument</th>
                             <th>Result</th><th>Value (Initial / Resampling) &amp; Remark</th>
                             <th>Raw Data (audit)</th>
                         </tr></thead>
                         <tbody>
                         <tr th:each="t : ${associatedTests}">
                             <td th:text="${t.orderNo}"></td><td th:text="${t.testCode}"></td>
-                            <td th:text="${t.description}"></td><td th:text="${t.status}"></td>
-                            <td th:text="${t.instrument}"></td>
-                            <td th:text="${t.inService ? 'Yes' : 'No'}"></td>
-                            <td th:text="${t.validationRequired ? 'Required' : 'Not Required'}"></td>
+                            <td th:text="${t.description}"></td>
+                            <td th:text="${t.instrument ?: '—'}"></td>
                             <td style="font-weight:600"
                                 th:with="u=${(unitByTest != null and unitByTest.containsKey(t.testCode)) ? unitByTest.get(t.testCode) : t.resultUnits}"
                                 th:text="${#strings.isEmpty(t.result) ? '—' : ((#strings.contains(t.result,' ') or #strings.isEmpty(u)) ? t.result : (t.result + ' ' + u))}"></td>

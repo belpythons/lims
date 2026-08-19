@@ -79,6 +79,35 @@ public class BlimsSample {
     private String superiorApprovedBy;
     @Column(length=500)
     private String superiorNote;
+    /* Employee Number submitter, diambil dari pemilih karyawan di form Register.
+       Dipakai mencari atasan lewat POS_REPORT_TO di Oracle HR. Sample lama tidak
+       punya ini, jadi pencarian atasan jatuh ke pencocokan nama. */
+    private String submitterNik;
+    /* Atasan yang harus menyetujui, DIBEKUKAN saat submit. Sengaja disalin ke
+       sini, bukan dicari ulang tiap kali halaman dibuka: kalau orangnya pindah
+       jabatan atau HR tidak terjangkau, riwayat persetujuan tetap terbaca. */
+    private String superiorNik;
+    private String superiorName;
+    private String superiorEmail;
+    private String superiorPosition;
+    /* Hasil pengiriman surel pemberitahuan ke atasan: TERKIRIM / GAGAL: <sebab> /
+       MATI (fitur dimatikan) / TANPA ALAMAT. Kegagalan surel TIDAK boleh
+       menggagalkan submit — statusnya cuma dicatat di sini dan ditampilkan. */
+    @Column(length=300)
+    private String approvalMailStatus;
+
+    public String getSubmitterNik() { return this.submitterNik; }
+    public void setSubmitterNik(String submitterNik) { this.submitterNik = submitterNik; }
+    public String getSuperiorNik() { return this.superiorNik; }
+    public void setSuperiorNik(String superiorNik) { this.superiorNik = superiorNik; }
+    public String getSuperiorName() { return this.superiorName; }
+    public void setSuperiorName(String superiorName) { this.superiorName = superiorName; }
+    public String getSuperiorEmail() { return this.superiorEmail; }
+    public void setSuperiorEmail(String superiorEmail) { this.superiorEmail = superiorEmail; }
+    public String getSuperiorPosition() { return this.superiorPosition; }
+    public void setSuperiorPosition(String superiorPosition) { this.superiorPosition = superiorPosition; }
+    public String getApprovalMailStatus() { return this.approvalMailStatus; }
+    public void setApprovalMailStatus(String approvalMailStatus) { this.approvalMailStatus = approvalMailStatus; }
 
     public String getPriority() { return this.priority; }
     public void setPriority(String priority) { this.priority = priority; }

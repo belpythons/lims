@@ -81,6 +81,9 @@
                     </div>
                     <div class="xl-field"><label>Email *</label>
                         <input id="submitterEmailInput" name="submitterEmail" type="email" required placeholder="Email address"></div>
+                    <!-- Employee Number submitter, diisi otomatis oleh pemilih karyawan.
+                         Dipakai mencari atasan (POS_REPORT_TO) di Oracle HR saat Submit. -->
+                    <input type="hidden" id="submitterNikInput" name="submitterNik">
                     <div class="xl-field"><label>Phone</label>
                         <input id="submitterPhoneInput" name="submitterPhone" type="tel" placeholder="Phone number"></div>
                     <div class="xl-field"><label>Priority *</label>
@@ -184,18 +187,12 @@
                                     <button type="button" class="xl-see xl-sub" th:if="${s.status=='Registered'}"
                                             th:attr="data-id=${s.id},data-code=${s.sampleCode}"
                                             onclick="xlSubmitSample(this)">Submit</button>
-                                    <!-- Sudah di-submit: menunggu atasan. Tombolnya hanya muncul untuk yang berhak. -->
-                                    <th:block th:if="${s.status=='Submitted'}">
-                                        <span th:unless="${canApprove}" style="color:#1e6fd0;font-size:11.5px">Menunggu atasan</span>
-                                        <th:block th:if="${canApprove}">
-                                            <button type="button" class="xl-see xl-appr"
-                                                    th:attr="data-id=${s.id},data-code=${s.sampleCode}"
-                                                    onclick="xlApproveSample(this)">Approve</button>
-                                            <button type="button" class="xl-see xl-rej"
-                                                    th:attr="data-id=${s.id},data-code=${s.sampleCode}"
-                                                    onclick="xlRejectSample(this)">Reject</button>
-                                        </th:block>
-                                    </th:block>
+                                    <!-- Sudah di-submit: persetujuannya dikerjakan di halaman
+                                         Superior Approval, bukan di sini, supaya cuma ada SATU
+                                         tempat menyetujui. -->
+                                    <a class="xl-see xl-appr" th:if="${s.status=='Submitted'}"
+                                       th:href="@{/laboratory/sample-approval(sampleCode=${s.sampleCode})}"
+                                       title="Buka halaman Superior Approval">Menunggu atasan</a>
                                     <th:block th:if="${s.status=='Approved' or s.status=='Reported'}">
                                         <a class="xl-see xl-icobtn" title="Download report" th:href="@{'/laboratory/report/'+${s.id}}" target="_blank"><span class="material-icons">download</span></a>
                                         <a class="xl-see xl-icobtn" title="Print report" th:href="@{'/laboratory/report/'+${s.id}(print='1')}" target="_blank"><span class="material-icons">print</span></a>
@@ -326,7 +323,7 @@
                     if(!list||!list.length){box.innerHTML='<div class="xl-emp-item"><small>Tidak ada hasil</small></div>';box.style.display='block';return;}
                     box.innerHTML=list.map(function(e){
                         var nm=(e.name||'').replace(/"/g,'&quot;');
-                        return '<div class="xl-emp-item" data-name="'+nm+'" data-email="'+(e.email||'')+'" data-phone="'+(e.phone||'')+'" onmousedown="xlEmpPick(this)">'+
+                        return '<div class="xl-emp-item" data-name="'+nm+'" data-nik="'+(e.nik||'')+'" data-email="'+(e.email||'')+'" data-phone="'+(e.phone||'')+'" onmousedown="xlEmpPick(this)">'+
                                (e.name||'')+'<small>'+(e.nik||'')+(e.email?' · '+e.email:'')+'</small></div>';
                     }).join('');
                     box.style.display='block';
@@ -337,6 +334,7 @@
         document.getElementById('submitterInput').value=el.getAttribute('data-name');
         var em=el.getAttribute('data-email'); if(em) document.getElementById('submitterEmailInput').value=em;
         var ph=el.getAttribute('data-phone'); if(ph) document.getElementById('submitterPhoneInput').value=ph;
+        document.getElementById('submitterNikInput').value=el.getAttribute('data-nik')||'';
         document.getElementById('empResults').style.display='none';
     }
     // ===== Parameter picker =====
@@ -723,19 +721,8 @@
     }
     function xlSubmitSample(b){
         var code=b.getAttribute('data-code')||'';
-        if(!confirm('Submit sample '+code+' untuk persetujuan atasan?')) return;
-        xlKirim('/laboratory/sample/submit/'+b.getAttribute('data-id'), {});
-    }
-    function xlApproveSample(b){
-        var code=b.getAttribute('data-code')||'';
-        if(!confirm('Setujui sample '+code+'? Setelah disetujui, sample bisa diterima Lab & EC.')) return;
-        xlKirim('/laboratory/sample/superior-approve/'+b.getAttribute('data-id'), {});
-    }
-    function xlRejectSample(b){
-        var code=b.getAttribute('data-code')||'';
-        var alasan=prompt('Alasan penolakan sample '+code+':','');
-        if(alasan===null) return;
-        xlKirim('/laboratory/sample/superior-reject/'+b.getAttribute('data-id'), {note:alasan});
+        if(!confirm('Submit sample '+code+'? Atasan submitter akan dicari di data HR lalu dikirimi surel permintaan persetujuan.')) return;
+        xlKirim('/laboratory/sample/submit/'+b.getAttribute('data-id'), {back:'/laboratory/register'});
     }
 </script>
 <style>
@@ -850,6 +837,7 @@
         document.getElementById('submitterInput').value=tr.getAttribute('data-name');
         var em=tr.getAttribute('data-email'); if(em) document.getElementById('submitterEmailInput').value=em;
         var ph=tr.getAttribute('data-phone'); if(ph) document.getElementById('submitterPhoneInput').value=ph;
+        document.getElementById('submitterNikInput').value=tr.getAttribute('data-nik')||'';
         document.getElementById('submitterPicker').style.display='none';
     }
     function xlClosePicker(kind){ var m=document.getElementById(kind+'Picker'); if(m) m.style.display='none'; }
