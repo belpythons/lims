@@ -90,7 +90,10 @@
                                          th:title="${s.superiorPosition}" th:text="${s.superiorPosition}"></div>
                                 </th:block>
                                 <span th:if="${s.superiorName == null and s.status != 'Registered'}"
-                                      style="color:#c0392b;font-size:11.5px">tidak ketemu di HR</span>
+                                      style="color:#c0392b;font-size:11.5px"
+                                      title="Submitter tidak punya catatan di Oracle HR (mis. hanya punya akun LDAP), jadi POS_REPORT_TO-nya tidak ada. Persetujuan jatuh ke peran Admin/Manager/Supervisor.">
+                                    tidak ketemu di HR<br>
+                                    <span style="color:#a4712a">disetujui lewat peran</span></span>
                                 <span th:if="${s.superiorName == null and s.status == 'Registered'}"
                                       style="color:#bbb">— belum di-submit</span>
                             </td>

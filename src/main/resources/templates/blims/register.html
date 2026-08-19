@@ -324,11 +324,20 @@
                     box.innerHTML=list.map(function(e){
                         var nm=(e.name||'').replace(/"/g,'&quot;');
                         return '<div class="xl-emp-item" data-name="'+nm+'" data-nik="'+(e.nik||'')+'" data-email="'+(e.email||'')+'" data-phone="'+(e.phone||'')+'" onmousedown="xlEmpPick(this)">'+
-                               (e.name||'')+'<small>'+(e.nik||'')+(e.email?' · '+e.email:'')+'</small></div>';
+                               (e.name||'')+'<small>'+xlSumber(e)+(e.nik||'')+(e.email?' - '+e.email:'')+'</small></div>';
                     }).join('');
                     box.style.display='block';
                 }).catch(function(){box.style.display='none';});
         },300);
+    }
+    /* Pemilih ini menggabungkan DUA sumber: Oracle HR (punya nomor karyawan asli
+       dan kolom POS_REPORT_TO) dan LDAP (cuma akun login). Rantai persetujuan
+       dibangun dari POS_REPORT_TO, jadi submitter yang dipilih dari entri LDAP
+       TIDAK akan ketemu atasannya. Ditandai supaya bisa dibedakan sebelum dipilih. */
+    function xlSumber(e){
+        if(e.sumber==='HR')   return '<b style="color:#128a12">HR</b> ';
+        if(e.sumber==='LDAP') return '<b style="color:#a4712a" title="Akun LDAP tanpa catatan HR: atasan penyetuju tidak bisa ditentukan otomatis">LDAP</b> ';
+        return '';
     }
     function xlEmpPick(el){
         document.getElementById('submitterInput').value=el.getAttribute('data-name');
@@ -828,7 +837,7 @@
                 box.innerHTML=list.map(function(e){
                     var nm2=(e.name||'').replace(/"/g,'&quot;');
                     return '<tr data-name="'+nm2+'" data-nik="'+(e.nik||'')+'" data-email="'+(e.email||'')+'" data-phone="'+(e.phone||'')+'" onclick="xlPickRow(this,\'subm\')" ondblclick="xlSubmitterConfirm()">'+
-                           '<td>'+(e.name||'')+'</td><td>'+(e.nik||'')+'</td><td style="color:#555">'+(e.dept||'')+'</td><td style="color:#555">'+(e.section||'')+'</td><td style="color:#555">'+(e.jabatan||'')+'</td><td style="color:#555">'+(e.email||'')+'</td></tr>';
+                           '<td>'+(e.name||'')+'</td><td>'+xlSumber(e)+(e.nik||'')+'</td><td style="color:#555">'+(e.dept||'')+'</td><td style="color:#555">'+(e.section||'')+'</td><td style="color:#555">'+(e.jabatan||'')+'</td><td style="color:#555">'+(e.email||'')+'</td></tr>';
                 }).join('');
             }).catch(function(){ box.innerHTML='<tr><td colspan="6" style="color:#c0392b;padding:12px">Gagal memuat data</td></tr>'; });
     }

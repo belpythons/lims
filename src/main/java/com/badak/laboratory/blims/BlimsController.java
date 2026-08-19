@@ -243,7 +243,22 @@ public class BlimsController {
                 }
             }
         }
+        /* Kalau atasannya TIDAK KETEMU sama sekali, aturan ketat akan membuat
+           sample menggantung selamanya menunggu orang yang tidak pernah ada.
+           Terjadi untuk submitter yang cuma punya akun LDAP tanpa catatan di
+           Oracle HR -- LDAP dipakai untuk login, tapi POS_REPORT_TO (dasar
+           rantai persetujuan) hanya ada di HR. Untuk kasus itu haknya turun ke
+           peran, bukan buntu. */
+        if (BlimsController.tanpaAtasan(s)) {
+            return BlimsController.bolehSetujuAtasan();
+        }
         return !this.hanyaAtasan && BlimsController.bolehSetujuAtasan();
+    }
+
+    /** Atasan sample ini tidak berhasil ditentukan dari Oracle HR. */
+    private static boolean tanpaAtasan(BlimsSample s) {
+        return (s.getSuperiorNik() == null || s.getSuperiorNik().trim().isEmpty())
+            && (s.getSuperiorNikList() == null || s.getSuperiorNikList().trim().isEmpty());
     }
 
     /** High Priority dan Critical sama-sama dianggap prioritas tinggi oleh kode lama. */
@@ -891,6 +906,17 @@ public class BlimsController {
             }
         }
         model.addAttribute("idBolehSetuju", idBolehSetuju);
+
+        /* Baris yang atasannya tidak ketemu di HR: disetujui lewat peran, bukan
+           lewat rantai atasan. Ditandai supaya tidak terlihat seolah aturan
+           ketatnya bocor. */
+        java.util.Set<Long> idTanpaAtasan = new HashSet<>();
+        for (BlimsSample s : (List<BlimsSample>) model.getAttribute("samples")) {
+            if (BlimsController.tanpaAtasan(s)) {
+                idTanpaAtasan.add(s.getId());
+            }
+        }
+        model.addAttribute("idTanpaAtasan", idTanpaAtasan);
         model.addAttribute("nikSaya", nikSaya);
         model.addAttribute("adminSekarang", BlimsController.adminSekarang());
         model.addAttribute("hanyaAtasan", this.hanyaAtasan);
