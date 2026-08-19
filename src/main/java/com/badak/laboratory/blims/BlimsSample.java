@@ -90,6 +90,12 @@ public class BlimsSample {
     private String superiorName;
     private String superiorEmail;
     private String superiorPosition;
+    /* Satu jabatan atasan bisa dipegang lebih dari satu orang, dan SEMUANYA
+       dikirimi surel permintaan persetujuan. Karena itu hak menyetujui juga
+       harus dipegang mereka semua, bukan cuma superiorNik yang kebetulan
+       pertama secara alfabet. Disimpan sebagai daftar NIK dipisah koma. */
+    @Column(length=200)
+    private String superiorNikList;
     /* Hasil pengiriman surel pemberitahuan ke atasan: TERKIRIM / GAGAL: <sebab> /
        MATI (fitur dimatikan) / TANPA ALAMAT. Kegagalan surel TIDAK boleh
        menggagalkan submit — statusnya cuma dicatat di sini dan ditampilkan. */
@@ -106,6 +112,8 @@ public class BlimsSample {
     public void setSuperiorEmail(String superiorEmail) { this.superiorEmail = superiorEmail; }
     public String getSuperiorPosition() { return this.superiorPosition; }
     public void setSuperiorPosition(String superiorPosition) { this.superiorPosition = superiorPosition; }
+    public String getSuperiorNikList() { return this.superiorNikList; }
+    public void setSuperiorNikList(String superiorNikList) { this.superiorNikList = superiorNikList; }
     public String getApprovalMailStatus() { return this.approvalMailStatus; }
     public void setApprovalMailStatus(String approvalMailStatus) { this.approvalMailStatus = approvalMailStatus; }
 

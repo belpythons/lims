@@ -334,7 +334,7 @@ public class BlimsService {
         }
         t.setResult(result);
         t.setResultUnits(units);
-        t.setStatus("Tested");
+        t.setStatus("Entered");
         t.setEnteredBy(user);
         t.setEnteredAt(LocalDateTime.now());
         this.refreshSampleStatus(t.getSample());
@@ -361,7 +361,7 @@ public class BlimsService {
         String eff = StringUtils.hasText(t.getResultResampling()) ? t.getResultResampling() : t.getResultInitial();
         if (StringUtils.hasText(eff)) {
             t.setResult(eff);
-            t.setStatus("Tested");
+            t.setStatus("Entered");
             t.setEnteredBy(user);
             t.setEnteredAt(LocalDateTime.now());
         }
@@ -472,6 +472,48 @@ public class BlimsService {
         if (s != null) {
             s.setStatus("Reported");
         }
+    }
+
+    /**
+     * Melepas parameter terpilih ke tahap Validation.
+     *
+     * <p>Sejak permintaan client, mengisi nilai TIDAK lagi langsung mengantar
+     * parameter ke Validation: nilai yang baru diisi berhenti di status
+     * {@code "Entered"}, dan analis-lah yang mencentang mana yang sudah mantap
+     * untuk dilanjutkan. Yang dicentang naik ke {@code "Tested"} â€” status yang
+     * sejak dulu dibaca halaman Validation, jadi tidak ada perubahan di hilir.
+     *
+     * <p>Parameter yang belum ada hasilnya dilewati diam-diam: mencentangnya
+     * tidak berarti apa-apa dan tidak boleh membuat sample naik status.
+     *
+     * @return berapa parameter yang benar-benar dilepas
+     */
+    @Transactional
+    public int lepasKeValidasi(List<Long> testIds, String user) {
+        if (testIds == null || testIds.isEmpty()) {
+            return 0;
+        }
+        int n = 0;
+        java.util.Set<BlimsSample> tersentuh = new java.util.LinkedHashSet<>();
+        for (Long id : testIds) {
+            if (id == null) {
+                continue;
+            }
+            BlimsSampleTest t = this.sampleTest(id);
+            if (t == null || !"Entered".equals(t.getStatus()) || !StringUtils.hasText(t.getResult())) {
+                continue;
+            }
+            t.setStatus("Tested");
+            if (!StringUtils.hasText(t.getEnteredBy())) {
+                t.setEnteredBy(user);
+            }
+            tersentuh.add(t.getSample());
+            n++;
+        }
+        for (BlimsSample s : tersentuh) {
+            this.refreshSampleStatus(s);
+        }
+        return n;
     }
 
     private void refreshSampleStatus(BlimsSample s) {

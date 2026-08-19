@@ -68,6 +68,8 @@
                              status. Statusnya tetap tersimpan di basis data dan masih terlihat
                              di tab "By Test" serta halaman Validation. -->
                         <thead><tr>
+                            <th style="width:58px" title="Centang parameter yang dilanjutkan ke Validation">
+                                <input type="checkbox" id="rePickAll" onclick="rePilihSemua(this)"> Lanjut</th>
                             <th>Order</th><th>Test code</th><th>Test Description</th>
                             <th>Instrument</th>
                             <th>Result</th><th>Value (Initial / Resampling) &amp; Remark</th>
@@ -75,6 +77,19 @@
                         </tr></thead>
                         <tbody>
                         <tr th:each="t : ${associatedTests}">
+                            <!-- Sengaja DI LUAR form penyimpan nilai di kolom sebelah: form
+                                 bersarang tidak sah di HTML. Pengumpulannya lewat JS. -->
+                            <td style="text-align:center">
+                                <input type="checkbox" class="re-pick" th:value="${t.id}"
+                                       th:if="${t.status == 'Entered'}"
+                                       title="Lanjutkan parameter ini ke Validation">
+                                <span th:if="${t.status == 'Tested'}" class="re-st re-wait"
+                                      title="Sudah dilanjutkan, menunggu Validation">&#10003;</span>
+                                <span th:if="${t.status == 'Validated' or t.status == 'Approved'}"
+                                      class="re-st re-ok" th:title="${t.status}">&#10003;&#10003;</span>
+                                <span th:if="${t.status != 'Entered' and t.status != 'Tested' and t.status != 'Validated' and t.status != 'Approved'}"
+                                      class="re-st re-non" title="Belum ada hasil">&ndash;</span>
+                            </td>
                             <td th:text="${t.orderNo}"></td><td th:text="${t.testCode}"></td>
                             <td th:text="${t.description}"></td>
                             <td th:text="${t.instrument ?: '—'}"></td>
@@ -114,6 +129,10 @@
                 <style>
                     .re-in{width:110px;padding:3px 6px;border:1px solid #b9b9b9;font-size:12.5px}
                     .re-in.locked{background:#ececec;color:#555;border-style:dashed;cursor:not-allowed}
+                    .re-st{font-size:12px;font-weight:700}
+                    .re-st.re-wait{color:#1e6fd0}
+                    .re-st.re-ok{color:#128a12}
+                    .re-st.re-non{color:#c4c4c4}
                 </style>
                 <div th:replace="~{blims/layout :: substanceCard}"></div>
             </div>
@@ -121,6 +140,9 @@
             <div class="xl-actions">
                 <a class="xl-act primary" th:href="@{/laboratory/result-entry}"><span class="material-icons">edit_square</span> Results Entry</a>
                 <a class="xl-act primary2" th:href="@{/laboratory/result-entry(tab='multi')}"><span class="material-icons">table_view</span> Multi Sample Results Entry</a>
+                <button type="button" class="xl-act primary" onclick="reLanjutkan()"
+                        title="Kirim parameter yang dicentang ke tahap Validation">
+                    <span class="material-icons">fact_check</span> Lanjutkan ke Validation</button>
                 <a class="xl-act" th:classappend="${selectedSample == null} ? 'disabled'" href="#" onclick="xlEditParams();return false;"><span class="material-icons">edit_note</span> Edit Sample</a>
             </div>
         </div>
@@ -260,6 +282,47 @@
     </main>
 <div th:replace="~{blims/layout :: paramEditor}"></div>
 <script th:inline="javascript">xlSelectedId = /*[[${selectedId}]]*/ null;</script>
+<script th:inline="javascript">
+    /* Centang "Lanjut" berada DI LUAR form penyimpan nilai (form bersarang tidak
+       sah di HTML), jadi pengirimannya dirakit sendiri di sini. */
+    var RE_BASE = /*[[@{/}]]*/ '/';
+    var RE_SEL  = /*[[${selectedId}]]*/ null;
+    var RE_TAB  = /*[[${tab}]]*/ 'by-sample';
+
+    function rePilihSemua(kepala) {
+        var kotak = document.querySelectorAll('.re-pick');
+        for (var i = 0; i < kotak.length; i++) kotak[i].checked = kepala.checked;
+    }
+
+    function reLanjutkan() {
+        var kotak = document.querySelectorAll('.re-pick:checked');
+        if (!kotak.length) {
+            xlDialog('Lanjutkan ke Validation',
+                'Centang dulu parameter yang mau dilanjutkan. Hanya parameter yang sudah ada '
+                + 'hasilnya dan belum pernah dilanjutkan yang punya kotak centang.');
+            return;
+        }
+        if (!confirm('Lanjutkan ' + kotak.length + ' parameter ke Validation?')) return;
+        var f = document.createElement('form');
+        f.method = 'post';
+        f.action = RE_BASE.replace(/\/$/, '') + '/laboratory/result-entry/release';
+        for (var i = 0; i < kotak.length; i++) {
+            var x = document.createElement('input');
+            x.type = 'hidden'; x.name = 'testIds'; x.value = kotak[i].value;
+            f.appendChild(x);
+        }
+        if (RE_SEL != null) {
+            var sel = document.createElement('input');
+            sel.type = 'hidden'; sel.name = 'selected'; sel.value = RE_SEL;
+            f.appendChild(sel);
+        }
+        var tb = document.createElement('input');
+        tb.type = 'hidden'; tb.name = 'tab'; tb.value = RE_TAB;
+        f.appendChild(tb);
+        document.body.appendChild(f);
+        f.submit();
+    }
+</script>
 <div th:replace="~{blims/layout :: flash}"></div>
 <script th:replace="~{blims/layout :: scripts}"></script>
 </body>

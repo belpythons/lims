@@ -27,6 +27,15 @@
                     &rarr; <b>Reception and Allocation</b> (supervisor on duty menerima sample fisik lalu menunjuk analis).
                     Atasan ditentukan otomatis dari data kepegawaian Oracle HR (kolom POS&nbsp;REPORT&nbsp;TO milik submitter)
                     dan dibekukan saat submit, lalu dikirimi surel pemberitahuan.
+                    <div style="margin-top:6px">
+                        <b>Yang boleh menyetujui:</b>
+                        <span th:if="${hanyaAtasan}">hanya orang yang tercatat sebagai atasan submitter di HR</span>
+                        <span th:unless="${hanyaAtasan}">atasan submitter, atau pemegang peran Manager/Supervisor</span><span th:if="${adminSekarang}">, dan Admin sebagai jalan darurat</span>.
+                        <span th:if="${nikSaya != null}">Akun Anda dikenali sebagai NIK <b th:text="${nikSaya}"></b>.</span>
+                        <span th:if="${nikSaya == null}" style="color:#a4712a">
+                            Akun Anda belum terhubung ke nomor karyawan, jadi tombol Approve tidak muncul
+                            kecuali Anda Admin. Hubungkan lewat Employee&nbsp;ID di pengaturan pengguna.</span>
+                    </div>
                 </div>
             </div>
 
@@ -100,8 +109,9 @@
                                         th:attr="data-id=${s.id},data-code=${s.sampleCode}"
                                         onclick="saSubmit(this)">Submit</button>
                                 <th:block th:if="${s.status == 'Submitted'}">
-                                    <span th:unless="${canApprove}" style="color:#1e6fd0;font-size:11.5px">menunggu atasan</span>
-                                    <th:block th:if="${canApprove}">
+                                    <span th:unless="${idBolehSetuju.contains(s.id)}"
+                                          style="color:#1e6fd0;font-size:11.5px">menunggu atasan</span>
+                                    <th:block th:if="${idBolehSetuju.contains(s.id)}">
                                         <button type="button" class="xl-see sa-appr"
                                                 th:attr="data-id=${s.id},data-code=${s.sampleCode}"
                                                 onclick="saApprove(this)">Approve</button>

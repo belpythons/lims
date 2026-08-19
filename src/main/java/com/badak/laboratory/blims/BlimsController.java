@@ -25,6 +25,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -58,6 +59,18 @@ public class BlimsController {
     private final com.badak.laboratory.service.HrEmployeeService hrEmployeeService;
     /** Pencarian atasan (POS_REPORT_TO) + surel permintaan persetujuan. */
     private final BlimsApprovalMailService approvalMail;
+
+    /**
+     * Kalau true (bawaan), yang boleh menyetujui sebuah sample HANYA orang yang
+     * memang tercatat sebagai atasan submitter-nya di Oracle HR â€” peran
+     * MANAGER/SUPERVISOR saja tidak cukup. ADMIN tetap bisa sebagai jalan darurat.
+     *
+     * <p>Bisa dilonggarkan jadi false kalau ternyata ada akun atasan yang NIK-nya
+     * belum terpetakan, supaya persetujuan tidak macet total sambil pemetaannya
+     * dibereskan.
+     */
+    @Value("${blims.approval.hanya-atasan:true}")
+    private boolean hanyaAtasan;
     private static final List<String> MENU_STATUSES = Arrays.asList("Registered", "Received", "Prepared", "Tested", "Validated", "Approved", "Reported");
 
     /*
@@ -169,6 +182,68 @@ public class BlimsController {
                 "ROLE_ADMIN".equals(x.getAuthority())
              || "ROLE_MANAGER".equals(x.getAuthority())
              || "ROLE_SUPERVISOR".equals(x.getAuthority()));
+    }
+
+    /**
+     * NIK karyawan milik akun yang sedang login, atau null kalau tidak bisa
+     * ditentukan.
+     *
+     * <p>Untuk akun LDAP nilainya sudah terisi sendiri: {@code
+     * LdapAuthenticationProvider} menyalin atribut NIK ke {@code User.employeeId}
+     * saat login pertama. Akun lokal (mis. {@code admin}) tidak punya itu, jadi
+     * dicoba dicocokkan lewat nama persis di Oracle HR sebagai cadangan.
+     */
+    private String nikSaya(Principal principal) {
+        if (principal == null || principal.getName() == null) {
+            return null;
+        }
+        User u = this.userRepository.findByUsername(principal.getName()).orElse(null);
+        if (u == null) {
+            return null;
+        }
+        String nik = u.getEmployeeId();
+        if (nik != null && !nik.trim().isEmpty()) {
+            return nik.trim();
+        }
+        if (u.getFullName() != null && !u.getFullName().trim().isEmpty()) {
+            Map<String, String> hr = this.hrEmployeeService.cariNamaPersis(u.getFullName().trim());
+            String dariHr = hr == null ? null : hr.get("nik");
+            if (dariHr != null && !dariHr.trim().isEmpty()) {
+                return dariHr.trim();
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Boleh menyetujui/menolak SAMPLE INI.
+     *
+     * <p>Berbeda dari {@link #bolehSetujuAtasan()} yang cuma melihat peran:
+     * di sini yang dicocokkan adalah orangnya. Sample menyimpan daftar NIK
+     * atasan yang dibekukan saat submit ({@code superiorNikList}); siapa pun
+     * dalam daftar itu berhak, karena mereka semua juga yang dikirimi surel.
+     */
+    private boolean bolehSetujuSample(BlimsSample s, String nikSaya) {
+        if (s == null) {
+            return false;
+        }
+        if (BlimsController.adminSekarang()) {
+            return true;   // jalan darurat administratif
+        }
+        if (nikSaya != null && !nikSaya.isEmpty()) {
+            if (nikSaya.equals(s.getSuperiorNik())) {
+                return true;
+            }
+            String daftar = s.getSuperiorNikList();
+            if (daftar != null) {
+                for (String n : daftar.split(",")) {
+                    if (nikSaya.equals(n.trim())) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return !this.hanyaAtasan && BlimsController.bolehSetujuAtasan();
     }
 
     /** High Priority dan Critical sama-sama dianggap prioritas tinggi oleh kode lama. */
@@ -778,7 +853,7 @@ public class BlimsController {
                                  @RequestParam(required=false) String substance,
                                  @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from,
                                  @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to,
-                                 Model model) {
+                                 Principal principal, Model model) {
         model.addAttribute("active", "sample-approval");
         model.addAttribute("tab", tab);
         this.addMasters(model);
@@ -803,6 +878,22 @@ public class BlimsController {
             substNames.put(sm.getCode(), sm.getName());
         }
         model.addAttribute("substNames", substNames);
+
+        /* Hak menyetujui dihitung PER BARIS, bukan sekali untuk seluruh halaman:
+           seorang supervisor adalah atasan bagi sebagian submitter saja. Dipakai
+           template lewat idBolehSetuju.contains(s.id) â€” Set, bukan Map, supaya
+           tidak kena jebakan MapAccessor pada key yang tidak pernah di-put. */
+        String nikSaya = this.nikSaya(principal);
+        java.util.Set<Long> idBolehSetuju = new HashSet<>();
+        for (BlimsSample s : (List<BlimsSample>) model.getAttribute("samples")) {
+            if (this.bolehSetujuSample(s, nikSaya)) {
+                idBolehSetuju.add(s.getId());
+            }
+        }
+        model.addAttribute("idBolehSetuju", idBolehSetuju);
+        model.addAttribute("nikSaya", nikSaya);
+        model.addAttribute("adminSekarang", BlimsController.adminSekarang());
+        model.addAttribute("hanyaAtasan", this.hanyaAtasan);
         return "blims/sample-approval";
     }
 
@@ -848,8 +939,11 @@ public class BlimsController {
             ra.addFlashAttribute("flashError", "Hanya sample berstatus \"Submitted\" yang bisa disetujui.");
             return "redirect:" + kembali;
         }
-        if (!BlimsController.bolehSetujuAtasan()) {
-            ra.addFlashAttribute("flashError", "Anda tidak berhak menyetujui sample.");
+        if (!this.bolehSetujuSample(s, this.nikSaya(principal))) {
+            ra.addFlashAttribute("flashError", "Anda bukan atasan penyetuju sample "
+                    + s.getSampleCode() + ". Yang berhak: "
+                    + (s.getSuperiorName() != null ? s.getSuperiorName() : "belum ditentukan")
+                    + (s.getSuperiorPosition() != null ? " (" + s.getSuperiorPosition() + ")" : "") + ".");
             return "redirect:" + kembali;
         }
         this.svc.superiorApprove(id, principal != null ? principal.getName() : "admin");
@@ -868,8 +962,11 @@ public class BlimsController {
             ra.addFlashAttribute("flashError", "Hanya sample berstatus \"Submitted\" yang bisa ditolak.");
             return "redirect:" + kembali;
         }
-        if (!BlimsController.bolehSetujuAtasan()) {
-            ra.addFlashAttribute("flashError", "Anda tidak berhak menolak sample.");
+        if (!this.bolehSetujuSample(s, this.nikSaya(principal))) {
+            ra.addFlashAttribute("flashError", "Anda bukan atasan penyetuju sample "
+                    + s.getSampleCode() + ". Yang berhak: "
+                    + (s.getSuperiorName() != null ? s.getSuperiorName() : "belum ditentukan")
+                    + (s.getSuperiorPosition() != null ? " (" + s.getSuperiorPosition() + ")" : "") + ".");
             return "redirect:" + kembali;
         }
         this.svc.superiorReject(id, principal != null ? principal.getName() : "admin", note);
@@ -1159,6 +1256,37 @@ public class BlimsController {
         }
         String name = t.getAttachmentName() != null ? t.getAttachmentName() : p.getFileName().toString();
         return ((ResponseEntity.BodyBuilder)ResponseEntity.ok().header("Content-Disposition", "attachment; filename=\"" + name + "\"")).contentType(MediaType.APPLICATION_OCTET_STREAM).body(Files.readAllBytes(p));
+    }
+
+    /**
+     * Analis mencentang parameter mana yang dilanjutkan ke Validation.
+     *
+     * <p>Permintaan client: setelah data diisi (otomatis dari berkas alat maupun
+     * manual), tidak semua parameter otomatis lanjut â€” analis memilih dulu mana
+     * yang sudah mantap. Yang tidak dicentang tetap tersimpan lengkap dengan
+     * nilainya, cuma belum masuk antrean Validation, dan bisa dicentang nanti.
+     */
+    @PostMapping(value={"/laboratory/result-entry/release"})
+    public String lepasKeValidasi(@RequestParam(required=false) List<Long> testIds,
+                                  @RequestParam(required=false) Long selected,
+                                  @RequestParam(required=false) String tab,
+                                  Principal principal, RedirectAttributes ra) {
+        String kembali = "redirect:/laboratory/result-entry"
+                + ("by-test".equals(tab) ? "?tab=by-test"
+                                         : (selected != null ? "?selected=" + selected : ""));
+        if (testIds == null || testIds.isEmpty()) {
+            ra.addFlashAttribute("flashError", "Centang dulu parameter yang mau dilanjutkan ke Validation.");
+            return kembali;
+        }
+        int n = this.svc.lepasKeValidasi(testIds, principal != null ? principal.getName() : "admin");
+        if (n == 0) {
+            ra.addFlashAttribute("flashError",
+                    "Tidak ada yang dilanjutkan â€” parameter yang dicentang belum ada hasilnya "
+                  + "atau sudah pernah dilanjutkan sebelumnya.");
+        } else {
+            ra.addFlashAttribute("flash", n + " parameter dilanjutkan ke Validation.");
+        }
+        return kembali;
     }
 
     @PostMapping(value={"/laboratory/result-entry/add-test/{sampleId}"})

@@ -48,6 +48,18 @@ public class BlimsApprovalMailService {
     @Value("${blims.approval.base-url:http://10.10.1.187:8103/blims}")
     private String baseUrl;
 
+    /**
+     * Kalau diisi, SELURUH surel persetujuan dibelokkan ke alamat ini dan tidak
+     * satu pun dikirim ke alamat atasan yang sebenarnya.
+     *
+     * <p>Ada supaya alur surel bisa diuji dengan data produksi sungguhan tanpa
+     * risiko mengirim permintaan persetujuan ke supervisor asli. Alamat atasan
+     * yang seharusnya dituju tetap dicatat di status supaya hasil ujinya bisa
+     * diperiksa. Kosongkan kalau sudah siap dipakai sungguhan.
+     */
+    @Value("${blims.approval.mail.override-to:}")
+    private String alihkanKe;
+
     public BlimsApprovalMailService(HrEmployeeService hr, ObjectProvider<JavaMailSender> mailSender) {
         this.hr = hr;
         this.mailSender = mailSender;
@@ -106,16 +118,30 @@ public class BlimsApprovalMailService {
         if (tujuan.isEmpty()) {
             return "TANPA ALAMAT (atasan ketemu tapi email kosong di HR)";
         }
+
+        String seharusnya = String.join(", ", tujuan);
+        boolean dialihkan = this.alihkanKe != null && this.alihkanKe.contains("@");
+        if (dialihkan) {
+            tujuan = new java.util.ArrayList<>();
+            tujuan.add(this.alihkanKe.trim());
+            log.info("Surel persetujuan {} DIALIHKAN ke {} (seharusnya {})",
+                    s.getSampleCode(), this.alihkanKe.trim(), seharusnya);
+        }
         try {
             SimpleMailMessage m = new SimpleMailMessage();
             m.setFrom(this.pengirim);
             m.setTo(tujuan.toArray(new String[0]));
-            m.setSubject("[B-LIMS] Permintaan persetujuan sample " + s.getSampleCode()
+            m.setSubject((dialihkan ? "[UJI] " : "") + "[B-LIMS] Permintaan persetujuan sample " + s.getSampleCode()
                     + " — " + nz(s.getSubmitterCode()));
-            m.setText(susunIsi(s));
+            m.setText(susunIsi(s)
+                    + (dialihkan ? "\n\n---\nSUREL UJI COBA. Aslinya akan dikirim ke: "
+                                 + seharusnya + "\n" : ""));
             sender.send(m);
             log.info("Surel persetujuan {} terkirim ke {}", s.getSampleCode(), tujuan);
-            return "TERKIRIM ke " + String.join(", ", tujuan);
+            return dialihkan
+                    ? "UJI, dialihkan ke " + this.alihkanKe.trim()
+                            + " (seharusnya " + seharusnya + ")"
+                    : "TERKIRIM ke " + seharusnya;
         }
         catch (Exception e) {
             log.warn("Surel persetujuan {} GAGAL: {}", s.getSampleCode(), e.toString());
