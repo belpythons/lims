@@ -1492,6 +1492,11 @@ public class BlimsController {
         if (reject != null && reason != null && !reason.trim().isEmpty()) {
             this.svc.appendSampleNote(sampleId, "REJECTED (retest) by " + user + ": " + reason.trim());
         }
+        if (reject == null) {
+            /* Baru dipanggil di sini, bukan di dalam perulangan di atas: sample
+               berstatus Validated hanya kalau SELURUH parameternya sudah lolos. */
+            this.mintaApprovalAkhir(sampleId);
+        }
         ra.addFlashAttribute("flash", reject != null ? "Sample rejected for retest" : "Sample validated");
         return "redirect:/laboratory/validation";
     }
@@ -1511,13 +1516,123 @@ public class BlimsController {
         return "redirect:/laboratory/validation?tab=by-test";
     }
 
+
+    /* ==================================================================
+       APPROVAL AKHIR - pelepasan hasil uji oleh manajer laboratorium.
+       ================================================================== */
+
+    /**
+     * Kalau true (bawaan), yang boleh melepas hasil HANYA manajer yang tercatat
+     * di rantai atasan pendaftar. ADMIN tetap bisa sebagai jalan darurat.
+     */
+    @Value("${blims.approval.final.hanya-manajer:true}")
+    private boolean hanyaManajer;
+
+    /** Ringkasan hasil uji sebuah sample, untuk ditempelkan di surel approval. */
+    private List<Map<String, String>> ringkasanHasil(Long sampleId) {
+        List<BlimsMasterItem> testMasters = this.svc.masters("TEST");
+        List<Map<String, String>> keluar = new ArrayList<>();
+        for (BlimsSampleTest t : this.svc.testsOf(sampleId)) {
+            BlimsMasterItem tm = testMasters.stream()
+                    .filter(m -> Objects.equals(m.getCode(), t.getTestCode()))
+                    .findFirst().orElse(null);
+            Double min = tm != null ? tm.getNum1() : null;
+            Double max = tm != null ? tm.getNum2() : null;
+            String spec = "";
+            if (min != null && max != null) {
+                spec = BlimsController.fmtNum(min) + " - " + BlimsController.fmtNum(max);
+            } else if (min != null) {
+                spec = ">= " + BlimsController.fmtNum(min);
+            } else if (max != null) {
+                spec = "<= " + BlimsController.fmtNum(max);
+            }
+            String satuan = t.getResultUnits();
+            if ((satuan == null || satuan.trim().isEmpty()) && tm != null) {
+                satuan = tm.getC4();
+            }
+            Map<String, String> b = new java.util.LinkedHashMap<>();
+            b.put("kode", t.getTestCode());
+            b.put("deskripsi", t.getDescription() == null ? "" : t.getDescription());
+            b.put("nilai", t.getResult() == null ? "" : t.getResult());
+            b.put("satuan", satuan == null ? "" : satuan);
+            b.put("spec", spec);
+            keluar.add(b);
+        }
+        return keluar;
+    }
+
+    /**
+     * Dipanggil sesudah validasi: kalau sample-nya kini benar-benar "Validated",
+     * cari manajer yang berwenang melepas hasil lalu kirimi surel.
+     *
+     * <p>Dipisah jadi method sendiri karena sample baru berstatus Validated kalau
+     * SELURUH parameternya sudah divalidasi -- jadi tidak bisa diletakkan begitu
+     * saja di dalam perulangan validasi per parameter.
+     */
+    private void mintaApprovalAkhir(Long sampleId) {
+        BlimsSample s = this.svc.sample(sampleId);
+        if (s == null || !"Validated".equals(s.getStatus())) {
+            return;
+        }
+        if (s.getFinalApproverNik() != null || s.getFinalMailStatus() != null) {
+            return;   // sudah pernah diminta, jangan mengirim ulang tiap kali halaman disentuh
+        }
+        List<String> jejak = new ArrayList<>();
+        List<Map<String, String>> manajer = this.approvalMail.tetapkanPenyetujuAkhir(s, jejak);
+        String status = this.approvalMail.kirimPermintaanApprovalAkhir(
+                s, manajer, this.ringkasanHasil(sampleId));
+        s.setFinalMailStatus(status);
+        this.svc.save(s);
+        this.svc.appendSampleNote(sampleId, "APPROVAL AKHIR diminta ke "
+                + (s.getFinalApproverName() == null ? "(manajer tidak ketemu)" : s.getFinalApproverName())
+                + " -- surel: " + status
+                + (jejak.isEmpty() ? "" : " | jejak: " + String.join(" > ", jejak)));
+    }
+
+    /** Boleh melepas hasil sample ini. Pola sama dengan persetujuan atasan. */
+    private boolean bolehLepasHasil(BlimsSample s, String nikSaya) {
+        if (s == null) {
+            return false;
+        }
+        if (BlimsController.adminSekarang()) {
+            return true;
+        }
+        if (nikSaya != null && !nikSaya.isEmpty()) {
+            if (nikSaya.equals(s.getFinalApproverNik())) {
+                return true;
+            }
+            String daftar = s.getFinalApproverNikList();
+            if (daftar != null) {
+                for (String n : daftar.split(",")) {
+                    if (nikSaya.equals(n.trim())) {
+                        return true;
+                    }
+                }
+            }
+        }
+        /* Manajernya tidak ketemu sama sekali -> jangan buntu; turun ke peran,
+           sama seperti persetujuan atasan. */
+        if (BlimsController.tanpaManajer(s)) {
+            return BlimsController.bolehSetujuAtasan();
+        }
+        return !this.hanyaManajer && BlimsController.bolehSetujuAtasan();
+    }
+
+    private static boolean tanpaManajer(BlimsSample s) {
+        return (s.getFinalApproverNik() == null || s.getFinalApproverNik().trim().isEmpty())
+            && (s.getFinalApproverNikList() == null || s.getFinalApproverNikList().trim().isEmpty());
+    }
+
     @GetMapping(value={"/laboratory/approval"})
-    public String approval(@RequestParam(defaultValue="sample") String tab, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) Long selected, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
+    public String approval(Principal principal, @RequestParam(defaultValue="sample") String tab, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) Long selected, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
         model.addAttribute("active", "approval");
         model.addAttribute("tab", tab);
         this.addMasters(model);
         this.addFilters(model, sampleCode, substance, null, from, to);
-        List<BlimsSample> samples = this.svc.findSamples(sampleCode, substance, null, Arrays.asList("Validated", "Tested"), null, from, to, null);
+        /* Dulu "Validated" ATAU "Tested". "Tested" berarti BELUM divalidasi --
+           memasukkannya ke sini berarti hasil bisa dilepas tanpa pernah melewati
+           Validation, dan justru tahap ini yang paling tidak boleh dilewati. */
+        List<BlimsSample> samples = this.svc.findSamples(sampleCode, substance, null, Arrays.asList("Validated"), null, from, to, null);
         model.addAttribute("samples", samples);
         Long sel = selected != null ? selected : (samples.isEmpty() ? null : samples.get(0).getId());
         model.addAttribute("selectedId", sel);
@@ -1525,21 +1640,63 @@ public class BlimsController {
         List<BlimsSampleTest> atests = sel != null ? this.svc.testsOf(sel) : Collections.emptyList();
         model.addAttribute("associatedTests", atests);
         this.addSpecMaps(model, atests);
+
+        String nikSaya = this.nikSaya(principal);
+        java.util.Set<Long> idBolehLepas = new HashSet<>();
+        java.util.Set<Long> idTanpaManajer = new HashSet<>();
+        for (BlimsSample x : samples) {
+            if (this.bolehLepasHasil(x, nikSaya)) {
+                idBolehLepas.add(x.getId());
+            }
+            if (BlimsController.tanpaManajer(x)) {
+                idTanpaManajer.add(x.getId());
+            }
+        }
+        model.addAttribute("idBolehLepas", idBolehLepas);
+        model.addAttribute("idTanpaManajer", idTanpaManajer);
+        model.addAttribute("nikSaya", nikSaya);
+        model.addAttribute("adminSekarang", BlimsController.adminSekarang());
+        model.addAttribute("hanyaManajer", this.hanyaManajer);
         return "blims/approval";
     }
 
     @PostMapping(value={"/laboratory/approval/approve/{sampleId}"})
     public String approve(@PathVariable Long sampleId, @RequestParam(defaultValue="Accept") String action, @RequestParam(required=false) String reason, Principal principal, RedirectAttributes ra) {
         String user = principal != null ? principal.getName() : "admin";
+        BlimsSample s = this.svc.sample(sampleId);
+        if (s == null || !"Validated".equals(s.getStatus())) {
+            ra.addFlashAttribute("flashError",
+                    "Hanya sample yang sudah selesai divalidasi yang bisa dilepas hasilnya.");
+            return "redirect:/laboratory/approval";
+        }
+        if (!this.bolehLepasHasil(s, this.nikSaya(principal))) {
+            ra.addFlashAttribute("flashError", "Anda bukan manajer penyetuju sample "
+                    + s.getSampleCode() + ". Yang berhak: "
+                    + (s.getFinalApproverName() != null ? s.getFinalApproverName() : "belum ditentukan")
+                    + (s.getFinalApproverPosition() != null ? " (" + s.getFinalApproverPosition() + ")" : "") + ".");
+            return "redirect:/laboratory/approval";
+        }
+        boolean tolak = "Reject".equalsIgnoreCase(action);
+        if (tolak && (reason == null || reason.trim().isEmpty())) {
+            /* Alasan WAJIB di tahap ini: mengembalikan hasil yang sudah divalidasi
+               berarti ada yang dianggap keliru, dan analis perlu tahu apanya. */
+            ra.addFlashAttribute("flashError",
+                    "Alasan wajib diisi kalau hasil dikembalikan untuk ditinjau ulang.");
+            return "redirect:/laboratory/approval?selected=" + sampleId;
+        }
         this.svc.approveSample(sampleId, action, user);
-        if ("Reject".equals(action)) {
-            if (reason != null && !reason.trim().isEmpty()) {
-                this.svc.appendSampleNote(sampleId, "APPROVAL REJECTED by " + user + ": " + reason.trim());
-            }
-            ra.addFlashAttribute("flash", "Sample rejected");
+        String surel = this.approvalMail.kirimHasilKePendaftar(
+                s, !tolak, reason, s.getSubmitterEmail());
+        if (tolak) {
+            this.svc.appendSampleNote(sampleId, "APPROVAL AKHIR DITOLAK oleh " + user
+                    + ": " + reason.trim() + " -- pemberitahuan pendaftar: " + surel);
+            ra.addFlashAttribute("flash", "Hasil sample " + s.getSampleCode()
+                    + " dikembalikan untuk ditinjau ulang. Pendaftar diberitahu: " + surel);
         } else {
-            this.svc.appendSampleNote(sampleId, "APPROVED by " + user + " — report queued to customer/manager/chemist + logged on website");
-            ra.addFlashAttribute("flash", "Sample approved. Report queued to customer, manager, chemist + logged on website. (email pending SMTP)");
+            this.svc.appendSampleNote(sampleId, "APPROVAL AKHIR oleh " + user
+                    + " -- hasil dilepas, pemberitahuan pendaftar: " + surel);
+            ra.addFlashAttribute("flash", "Hasil sample " + s.getSampleCode()
+                    + " disetujui dan dilepas ke tahap Reporting. Pendaftar diberitahu: " + surel);
         }
         return "redirect:/laboratory/approval";
     }

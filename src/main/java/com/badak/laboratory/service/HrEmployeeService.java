@@ -195,6 +195,90 @@ public class HrEmployeeService {
         }
     }
 
+    /**
+     * Menelusuri rantai atasan KE ATAS sampai menemukan jabatan yang mengandung
+     * kata kunci tertentu (mis. "MANAGER").
+     *
+     * <p>Dipakai untuk approval akhir, yang penyetujunya bukan atasan langsung
+     * si pendaftar melainkan manajer laboratorium di atasnya. Rantainya ditarik
+     * dari data HR yang sungguhan lewat POS_REPORT_TO bertingkat, BUKAN dari
+     * daftar nama yang ditulis di kode -- jabatan dan orangnya berubah dari
+     * waktu ke waktu, dan menuliskannya di kode berarti approval akan menggantung
+     * pada orang yang mungkin sudah pindah.
+     *
+     * <p>Mengembalikan SEMUA pemegang jabatan itu (satu jabatan bisa dipegang
+     * lebih dari satu orang), dan daftar kosong kalau sampai batas langkah tidak
+     * ketemu -- pemanggilnya yang memutuskan mau apa, bukan diam-diam memakai
+     * orang yang salah.
+     *
+     * @param jejak diisi keterangan tiap langkah, untuk ditampilkan/dicatat
+     */
+    public List<Map<String, String>> atasanBerjabatan(String nik, String namaCadangan,
+                                                      String kataKunci, int maksLangkah,
+                                                      List<String> jejak) {
+        Map<String, String> orang = this.cariNik(nik);
+        if (orang.isEmpty()) {
+            orang = this.cariNamaPersis(namaCadangan);
+        }
+        if (orang.isEmpty()) {
+            if (jejak != null) {
+                jejak.add("orang tidak ketemu di HR: " + nz(nik) + " / " + nz(namaCadangan));
+            }
+            return Collections.emptyList();
+        }
+        String kunci = kataKunci == null ? "MANAGER" : kataKunci.trim().toUpperCase();
+        for (int langkah = 0; langkah < Math.max(1, maksLangkah); langkah++) {
+            String reportTo = orang.get("posReportTo");
+            if (reportTo == null || reportTo.trim().isEmpty()) {
+                if (jejak != null) {
+                    jejak.add("berhenti di " + nz(orang.get("name")) + " (" + nz(orang.get("jabatan"))
+                            + ") -- tidak punya atasan lagi");
+                }
+                return Collections.emptyList();
+            }
+            List<Map<String, String>> atas;
+            try {
+                atas = this.hr.query(
+                        "SELECT " + COLS_ATASAN + ", pos_id, pos_report_to"
+                      + " FROM HR_USER.PS_EMPL_ACTV_SIMPLE_V WHERE pos_id = ? ORDER BY empl_name",
+                        (rs, i) -> {
+                            Map<String, String> m = this.map(rs);
+                            m.put("posId", this.nz(rs.getString("pos_id")));
+                            m.put("posReportTo", this.nz(rs.getString("pos_report_to")));
+                            return m;
+                        }, reportTo.trim());
+            }
+            catch (Exception e) {
+                log.warn("HR atasanBerjabatan({}) gagal: {}", nik, e.toString());
+                return Collections.emptyList();
+            }
+            if (atas.isEmpty()) {
+                if (jejak != null) {
+                    jejak.add("atasan dengan pos_id " + reportTo + " tidak ada di HR");
+                }
+                return Collections.emptyList();
+            }
+            List<Map<String, String>> cocok = new java.util.ArrayList<>();
+            for (Map<String, String> a : atas) {
+                String jab = a.get("jabatan");
+                if (jab != null && jab.toUpperCase().contains(kunci)) {
+                    cocok.add(a);
+                }
+            }
+            if (jejak != null) {
+                jejak.add("naik ke " + nz(atas.get(0).get("name")) + " (" + nz(atas.get(0).get("jabatan")) + ")");
+            }
+            if (!cocok.isEmpty()) {
+                return cocok;
+            }
+            orang = atas.get(0);
+        }
+        if (jejak != null) {
+            jejak.add("sampai batas " + maksLangkah + " langkah, jabatan mengandung \"" + kunci + "\" tidak ketemu");
+        }
+        return Collections.emptyList();
+    }
+
     public boolean isAvailable() {
         try {
             this.hr.queryForObject("SELECT 1 FROM DUAL", Integer.class);

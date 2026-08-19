@@ -102,6 +102,21 @@ public class BlimsSample {
     @Column(length=300)
     private String approvalMailStatus;
 
+    /* ---- Approval AKHIR (setelah Validation) ----
+       Penyetujunya BUKAN atasan langsung pendaftar, melainkan manajer
+       laboratorium di atasnya -- ini persetujuan pelepasan hasil uji, bukan
+       persetujuan pengambilan sample, jadi wewenangnya beda. Sama seperti
+       persetujuan atasan, identitasnya DIBEKUKAN saat sample masuk tahap ini
+       supaya riwayatnya tetap terbaca kalau orangnya pindah jabatan. */
+    private String finalApproverNik;
+    private String finalApproverName;
+    private String finalApproverEmail;
+    private String finalApproverPosition;
+    @Column(length=200)
+    private String finalApproverNikList;
+    @Column(length=300)
+    private String finalMailStatus;
+
     public String getSubmitterNik() { return this.submitterNik; }
     public void setSubmitterNik(String submitterNik) { this.submitterNik = submitterNik; }
     public String getSuperiorNik() { return this.superiorNik; }
@@ -114,6 +129,18 @@ public class BlimsSample {
     public void setSuperiorPosition(String superiorPosition) { this.superiorPosition = superiorPosition; }
     public String getSuperiorNikList() { return this.superiorNikList; }
     public void setSuperiorNikList(String superiorNikList) { this.superiorNikList = superiorNikList; }
+    public String getFinalApproverNik() { return this.finalApproverNik; }
+    public void setFinalApproverNik(String v) { this.finalApproverNik = v; }
+    public String getFinalApproverName() { return this.finalApproverName; }
+    public void setFinalApproverName(String v) { this.finalApproverName = v; }
+    public String getFinalApproverEmail() { return this.finalApproverEmail; }
+    public void setFinalApproverEmail(String v) { this.finalApproverEmail = v; }
+    public String getFinalApproverPosition() { return this.finalApproverPosition; }
+    public void setFinalApproverPosition(String v) { this.finalApproverPosition = v; }
+    public String getFinalApproverNikList() { return this.finalApproverNikList; }
+    public void setFinalApproverNikList(String v) { this.finalApproverNikList = v; }
+    public String getFinalMailStatus() { return this.finalMailStatus; }
+    public void setFinalMailStatus(String v) { this.finalMailStatus = v; }
     public String getApprovalMailStatus() { return this.approvalMailStatus; }
     public void setApprovalMailStatus(String approvalMailStatus) { this.approvalMailStatus = approvalMailStatus; }
 

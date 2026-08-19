@@ -156,6 +156,293 @@ public class BlimsApprovalMailService {
         }
     }
 
+
+    /* ==================================================================
+       APPROVAL AKHIR - pelepasan hasil uji oleh manajer laboratorium.
+
+       Beda dari persetujuan atasan di awal alur, dan bedanya disengaja:
+
+       - Persetujuan atasan = izin agar sample boleh diterima lab. Yang berwenang
+         atasan LANGSUNG pendaftar (satu langkah POS_REPORT_TO).
+       - Approval akhir = pelepasan ANGKA HASIL UJI ke pihak yang memintanya.
+         Yang berwenang manajer di atas rantai itu, dan isinya harus memuat
+         hasilnya sendiri supaya yang menyetujui melihat apa yang dilepas --
+         bukan sekadar menyetujui nama sample.
+       ================================================================== */
+
+    @Value("${blims.approval.final.jabatan:MANAGER}")
+    private String jabatanPenyetujuAkhir;
+
+    @Value("${blims.approval.final.maks-langkah:5}")
+    private int maksLangkahAtasan;
+
+    /**
+     * Mencari manajer yang berwenang melepas hasil, lalu menyalin identitasnya
+     * ke sample. Tidak menyimpan; pemanggil yang melakukan save.
+     *
+     * <p>Ditelusuri dari pendaftar sample ke atas lewat POS_REPORT_TO sampai
+     * ketemu jabatan yang mengandung kata kunci (bawaan "MANAGER"). Tidak ada
+     * satu nama pun yang ditulis di kode: jabatan dan orangnya berubah, dan
+     * menuliskannya berarti approval menggantung pada orang yang mungkin sudah
+     * pindah.
+     */
+    public List<Map<String, String>> tetapkanPenyetujuAkhir(BlimsSample s, List<String> jejak) {
+        List<Map<String, String>> manajer = this.hr.atasanBerjabatan(
+                s.getSubmitterNik(), s.getSubmitterCode(),
+                this.jabatanPenyetujuAkhir, this.maksLangkahAtasan, jejak);
+        if (manajer.isEmpty()) {
+            s.setFinalApproverNik(null);
+            s.setFinalApproverName(null);
+            s.setFinalApproverEmail(null);
+            s.setFinalApproverPosition(null);
+            s.setFinalApproverNikList(null);
+            return manajer;
+        }
+        Map<String, String> utama = manajer.get(0);
+        s.setFinalApproverNik(kosongJadiNull(utama.get("nik")));
+        s.setFinalApproverName(kosongJadiNull(utama.get("name")));
+        s.setFinalApproverEmail(kosongJadiNull(utama.get("email")));
+        s.setFinalApproverPosition(kosongJadiNull(utama.get("jabatan")));
+
+        StringBuilder daftar = new StringBuilder();
+        for (Map<String, String> m : manajer) {
+            String nik = m.get("nik");
+            if (nik == null || nik.trim().isEmpty()) {
+                continue;
+            }
+            if (daftar.length() > 0) {
+                daftar.append(',');
+            }
+            daftar.append(nik.trim());
+        }
+        s.setFinalApproverNikList(daftar.length() == 0 ? null : daftar.toString());
+        return manajer;
+    }
+
+    /**
+     * Mengirim permintaan approval akhir beserta RINGKASAN HASILNYA.
+     * Tidak pernah melempar exception.
+     *
+     * @param hasil baris {kode, deskripsi, nilai, satuan, spec} untuk ditampilkan
+     */
+    public String kirimPermintaanApprovalAkhir(BlimsSample s, List<Map<String, String>> manajer,
+                                               List<Map<String, String>> hasil) {
+        if (!this.aktif) {
+            return "MATI (blims.approval.mail.enabled=false)";
+        }
+        JavaMailSender sender = this.mailSender.getIfAvailable();
+        if (sender == null) {
+            return "MATI (spring.mail.host belum diisi)";
+        }
+        if (manajer == null || manajer.isEmpty()) {
+            return "TANPA MANAJER (rantai atasan tidak sampai ke jabatan " + this.jabatanPenyetujuAkhir + ")";
+        }
+        List<String> tujuan = new java.util.ArrayList<>();
+        for (Map<String, String> m : manajer) {
+            String em = m.get("email");
+            if (em != null && em.contains("@") && !tujuan.contains(em.trim())) {
+                tujuan.add(em.trim());
+            }
+        }
+        if (tujuan.isEmpty()) {
+            return "TANPA ALAMAT (manajer ketemu tapi email kosong di HR)";
+        }
+        String seharusnya = String.join(", ", tujuan);
+        boolean dialihkan = this.alihkanKe != null && this.alihkanKe.contains("@");
+        if (dialihkan) {
+            tujuan = new java.util.ArrayList<>();
+            tujuan.add(this.alihkanKe.trim());
+            log.info("Surel approval akhir {} DIALIHKAN ke {} (seharusnya {})",
+                    s.getSampleCode(), this.alihkanKe.trim(), seharusnya);
+        }
+        try {
+            javax.mail.internet.MimeMessage mm = sender.createMimeMessage();
+            org.springframework.mail.javamail.MimeMessageHelper h =
+                    new org.springframework.mail.javamail.MimeMessageHelper(mm, true, "UTF-8");
+            h.setFrom(this.pengirim);
+            h.setTo(tujuan.toArray(new String[0]));
+            h.setSubject((dialihkan ? "[UJI] " : "") + "[B-LIMS] APPROVAL AKHIR - pelepasan hasil sample "
+                    + nz(s.getSampleCode()));
+            h.setText(teksApprovalAkhir(s, hasil, dialihkan ? seharusnya : null),
+                      htmlApprovalAkhir(s, hasil, dialihkan ? seharusnya : null));
+            sender.send(mm);
+            log.info("Surel approval akhir {} terkirim ke {}", s.getSampleCode(), tujuan);
+            return dialihkan
+                    ? "UJI, dialihkan ke " + this.alihkanKe.trim() + " (seharusnya " + seharusnya + ")"
+                    : "TERKIRIM ke " + seharusnya;
+        }
+        catch (Exception e) {
+            log.warn("Surel approval akhir {} GAGAL: {}", s.getSampleCode(), e.toString());
+            String sebab = e.getMessage() == null ? e.toString() : e.getMessage();
+            if (sebab.length() > 180) {
+                sebab = sebab.substring(0, 180);
+            }
+            return "GAGAL: " + sebab;
+        }
+    }
+
+    /** Memberitahu pendaftar bahwa hasilnya sudah dilepas atau dikembalikan. */
+    public String kirimHasilKePendaftar(BlimsSample s, boolean disetujui, String alasan, String alamat) {
+        if (!this.aktif) {
+            return "MATI";
+        }
+        JavaMailSender sender = this.mailSender.getIfAvailable();
+        if (sender == null || alamat == null || !alamat.contains("@")) {
+            return "TANPA ALAMAT";
+        }
+        String tujuan = this.alihkanKe != null && this.alihkanKe.contains("@")
+                ? this.alihkanKe.trim() : alamat.trim();
+        boolean dialihkan = !tujuan.equalsIgnoreCase(alamat.trim());
+        try {
+            javax.mail.internet.MimeMessage mm = sender.createMimeMessage();
+            org.springframework.mail.javamail.MimeMessageHelper h =
+                    new org.springframework.mail.javamail.MimeMessageHelper(mm, true, "UTF-8");
+            h.setFrom(this.pengirim);
+            h.setTo(tujuan);
+            h.setSubject((dialihkan ? "[UJI] " : "") + "[B-LIMS] Sample " + nz(s.getSampleCode())
+                    + (disetujui ? " - hasil sudah disetujui" : " - dikembalikan untuk ditinjau"));
+            StringBuilder b = new StringBuilder();
+            if (dialihkan) {
+                b.append("*** SUREL UJI COBA *** aslinya akan dikirim ke: ").append(alamat).append("\n\n");
+            }
+            b.append(disetujui
+                    ? "Hasil uji sample berikut telah DISETUJUI manajer laboratorium dan siap dilaporkan.\n\n"
+                    : "Hasil uji sample berikut DIKEMBALIKAN oleh manajer laboratorium untuk ditinjau ulang.\n\n");
+            b.append("  Sample Code : ").append(isiAtau(s.getSampleCode())).append('\n');
+            b.append("  Substance   : ").append(isiAtau(s.getSubstanceCode())).append('\n');
+            b.append("  Diproses    : ").append(isiAtau(s.getApprovedBy())).append('\n');
+            if (!disetujui) {
+                b.append("  Alasan      : ").append(isiAtau(alasan)).append('\n');
+            }
+            b.append('\n').append(this.baseUrl).append("/laboratory/approval\n");
+            b.append("\n-- \nSurel ini dikirim otomatis oleh B-LIMS. Mohon tidak dibalas.\n");
+            h.setText(b.toString());
+            sender.send(mm);
+            return (dialihkan ? "UJI, dialihkan ke " : "TERKIRIM ke ") + tujuan;
+        }
+        catch (Exception e) {
+            log.warn("Surel pemberitahuan pendaftar {} GAGAL: {}", s.getSampleCode(), e.toString());
+            return "GAGAL";
+        }
+    }
+
+    private String tautanApproval(BlimsSample s) {
+        return this.baseUrl + "/laboratory/approval?sampleCode=" + nz(s.getSampleCode());
+    }
+
+    private String teksApprovalAkhir(BlimsSample s, List<Map<String, String>> hasil, String seharusnya) {
+        StringBuilder b = new StringBuilder();
+        if (seharusnya != null) {
+            b.append("*** SUREL UJI COBA ***\n");
+            b.append("Aslinya akan dikirim ke: ").append(seharusnya).append('\n');
+            b.append("Tidak perlu ditindaklanjuti.\n\n");
+        }
+        b.append("APPROVAL AKHIR - PELEPASAN HASIL UJI\n\n");
+        b.append("Sample berikut sudah selesai divalidasi dan menunggu persetujuan Anda\n");
+        b.append("sebelum hasilnya dilepas.\n\n");
+        String[][] r = rincian(s);
+        for (int i = 0; i < r.length; i++) {
+            b.append("  ").append(padKanan(r[i][0], 18)).append(": ").append(r[i][1]).append('\n');
+        }
+        b.append("\nHasil uji:\n");
+        if (hasil == null || hasil.isEmpty()) {
+            b.append("  (tidak ada parameter)\n");
+        } else {
+            for (Map<String, String> h : hasil) {
+                b.append("  ").append(padKanan(isiAtau(h.get("kode")), 14))
+                 .append(padKanan(isiAtau(h.get("nilai")) + " " + isiAtau(h.get("satuan")), 18))
+                 .append("spec: ").append(isiAtau(h.get("spec"))).append('\n');
+            }
+        }
+        b.append("\nSetujui di B-LIMS, menu Sample Workflow > Approval:\n");
+        b.append("  ").append(tautanApproval(s)).append('\n');
+        b.append("\n-- \nSurel ini dikirim otomatis oleh B-LIMS. Mohon tidak dibalas.\n");
+        return b.toString();
+    }
+
+    private String htmlApprovalAkhir(BlimsSample s, List<Map<String, String>> hasil, String seharusnya) {
+        StringBuilder b = new StringBuilder();
+        b.append("<div style=\"margin:0;padding:22px 12px;background:#eef2f1;")
+         .append("font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif\">");
+        b.append("<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" ")
+         .append("style=\"max-width:660px;margin:0 auto;width:100%;background:#ffffff;")
+         .append("border-radius:10px;overflow:hidden;box-shadow:0 2px 10px rgba(16,32,44,.10)\">");
+
+        if (seharusnya != null) {
+            b.append("<tr><td style=\"background:#8a6100;color:#fff;padding:9px 22px;font-size:12.5px\">")
+             .append("<b>SUREL UJI COBA</b> &mdash; aslinya akan dikirim ke ").append(html(seharusnya))
+             .append(". Tidak perlu ditindaklanjuti.</td></tr>");
+        }
+
+        /* Warna kepala sengaja BEDA dari surel persetujuan atasan (hijau tua):
+           ini tahap terakhir dan tidak bisa ditarik kembali begitu hasilnya
+           dilepas, jadi tidak boleh terlihat sebagai surel rutin yang sama. */
+        b.append("<tr><td style=\"background:#7a1f1a;color:#ffffff;padding:18px 22px\">")
+         .append("<div style=\"font-size:12px;letter-spacing:1.4px;opacity:.85\">PT BADAK NGL &middot; B-LIMS</div>")
+         .append("<div style=\"font-size:19px;font-weight:700;margin-top:3px\">Approval Akhir &mdash; Pelepasan Hasil Uji</div>")
+         .append("</td></tr>");
+
+        b.append("<tr><td style=\"padding:18px 22px 4px;font-size:13.5px;color:#33424d;line-height:1.6\">")
+         .append("Sample ini <b>sudah selesai divalidasi</b> dan menunggu persetujuan Anda sebagai ")
+         .append("manajer laboratorium sebelum hasilnya dilepas.</td></tr>");
+
+        b.append("<tr><td style=\"padding:6px 22px 0\">")
+         .append("<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" ")
+         .append("style=\"font-size:13.2px;color:#22303a\">");
+        String[][] r = rincian(s);
+        for (int i = 0; i < r.length; i++) {
+            String garis = i == 0 ? "" : "border-top:1px solid #eef2f4;";
+            b.append("<tr><td style=\"").append(garis)
+             .append("padding:7px 10px 7px 0;color:#6b7a86;white-space:nowrap;vertical-align:top;width:36%\">")
+             .append(html(r[i][0])).append("</td><td style=\"").append(garis)
+             .append("padding:7px 0;font-weight:600;vertical-align:top\">")
+             .append(html(r[i][1])).append("</td></tr>");
+        }
+        b.append("</table></td></tr>");
+
+        b.append("<tr><td style=\"padding:18px 22px 0;font-size:13px;font-weight:700;color:#22303a\">")
+         .append("Hasil Uji</td></tr>");
+        b.append("<tr><td style=\"padding:8px 22px 0\">")
+         .append("<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" ")
+         .append("style=\"font-size:12.8px;color:#22303a;border-collapse:collapse\">")
+         .append("<tr style=\"background:#f6f9f8\">")
+         .append("<th align=\"left\" style=\"padding:7px 8px;font-size:11px;letter-spacing:.6px;color:#6b7a86\">PARAMETER</th>")
+         .append("<th align=\"left\" style=\"padding:7px 8px;font-size:11px;letter-spacing:.6px;color:#6b7a86\">HASIL</th>")
+         .append("<th align=\"left\" style=\"padding:7px 8px;font-size:11px;letter-spacing:.6px;color:#6b7a86\">SPEC</th></tr>");
+        if (hasil == null || hasil.isEmpty()) {
+            b.append("<tr><td colspan=\"3\" style=\"padding:10px 8px;color:#8a97a1\">Tidak ada parameter.</td></tr>");
+        } else {
+            for (Map<String, String> h : hasil) {
+                b.append("<tr><td style=\"padding:7px 8px;border-top:1px solid #eef2f4\">")
+                 .append("<b>").append(html(isiAtau(h.get("kode")))).append("</b>")
+                 .append("<div style=\"color:#6b7a86;font-size:11.5px\">")
+                 .append(html(isiAtau(h.get("deskripsi")))).append("</div></td>")
+                 .append("<td style=\"padding:7px 8px;border-top:1px solid #eef2f4;font-weight:700\">")
+                 .append(html(isiAtau(h.get("nilai")))).append(' ')
+                 .append(html(isiAtau(h.get("satuan")))).append("</td>")
+                 .append("<td style=\"padding:7px 8px;border-top:1px solid #eef2f4;color:#6b7a86\">")
+                 .append(html(isiAtau(h.get("spec")))).append("</td></tr>");
+            }
+        }
+        b.append("</table></td></tr>");
+
+        b.append("<tr><td style=\"padding:20px 22px 6px\">")
+         .append("<a href=\"").append(html(tautanApproval(s))).append("\" ")
+         .append("style=\"display:inline-block;background:#7a1f1a;color:#ffffff;text-decoration:none;")
+         .append("padding:11px 22px;border-radius:6px;font-size:14px;font-weight:700\">")
+         .append("Buka Halaman Approval</a></td></tr>");
+
+        b.append("<tr><td style=\"padding:8px 22px 18px;font-size:12.2px;color:#6b7a86;line-height:1.6\">")
+         .append("Setelah disetujui, hasil ini dianggap resmi dan masuk ke tahap pelaporan. ")
+         .append("Kalau ada yang perlu ditinjau ulang, kembalikan dengan menuliskan alasannya.</td></tr>");
+
+        b.append("<tr><td style=\"background:#f6f9f8;padding:12px 22px;font-size:11.5px;color:#8a97a1;")
+         .append("border-top:1px solid #e6ecea\">Surel ini dikirim otomatis oleh B-LIMS. Mohon tidak dibalas.")
+         .append("</td></tr>");
+        b.append("</table></div>");
+        return b.toString();
+    }
+
     /* ==================================================================
        Penyusun isi surel.
 

@@ -517,7 +517,16 @@ public class BlimsService {
                 t.setStatus("Approved");
             }
         } else {
-            s.setStatus("Prepared");
+            /* Dulu dilempar ke "Prepared" -- itu membuang hasil validasi dan
+               memaksa seluruh parameter dikerjakan ulang dari awal. Yang
+               sebenarnya diminta manajer adalah PENINJAUAN ULANG, jadi cukup
+               turun satu tahap ke antrean Validation. */
+            s.setStatus("Tested");
+            for (BlimsSampleTest t : this.testsOf(sampleId)) {
+                if ("Validated".equals(t.getStatus())) {
+                    t.setStatus("Tested");
+                }
+            }
         }
     }
 
