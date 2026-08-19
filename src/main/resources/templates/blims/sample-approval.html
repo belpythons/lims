@@ -18,30 +18,34 @@
             <a class="xl-tab" th:classappend="${tab=='all'}?'active'" th:href="@{/laboratory/sample-approval(tab='all')}">Semua</a>
         </div>
 
-        <div class="xl-body">
-            <div class="sa-note">
-                <span class="material-icons">info</span>
-                <div>
-                    <b>Sample hanya bisa diterima Lab &amp; EC setelah disetujui atasan submitter.</b>
-                    Alurnya: <b>Register</b> &rarr; <b>Submit</b> &rarr; <b>persetujuan atasan (halaman ini)</b>
-                    &rarr; <b>Reception and Allocation</b> (supervisor on duty menerima sample fisik lalu menunjuk analis).
-                    Atasan ditentukan otomatis dari data kepegawaian Oracle HR (kolom POS&nbsp;REPORT&nbsp;TO milik submitter)
-                    dan dibekukan saat submit, lalu dikirimi surel pemberitahuan.
-                    <div style="margin-top:6px">
-                        <b>Yang boleh menyetujui:</b>
-                        <span th:if="${hanyaAtasan}">hanya orang yang tercatat sebagai atasan submitter di HR</span>
-                        <span th:unless="${hanyaAtasan}">atasan submitter, atau pemegang peran Manager/Supervisor</span><span th:if="${adminSekarang}">, dan Admin sebagai jalan darurat</span>.
-                        <span th:if="${nikSaya != null}">Akun Anda dikenali sebagai NIK <b th:text="${nikSaya}"></b>.</span>
-                        <span th:if="${adminSekarang or nWaiting > 0}">
-                            Tombol <b>Approve</b> ada di kolom <b>paling kanan</b> setiap baris
-                            (kolom Action, menempel di tepi kanan tabel).</span>
-                        <span th:if="${nikSaya == null}" style="color:#a4712a">
-                            Akun Anda belum terhubung ke nomor karyawan, jadi tombol Approve tidak muncul
-                            kecuali Anda Admin. Hubungkan lewat Employee&nbsp;ID di pengaturan pengguna.</span>
-                    </div>
+        <!-- SENGAJA di luar .xl-body: .xl-body itu display:flex, jadi setiap anak
+             langsungnya jadi kolom bersebelahan. Waktu kotak keterangan ini masih
+             di dalamnya, .xl-body punya 4 kolom (biasanya 3) dan kotak ini merebut
+             lebar sehingga .xl-grid (flex:1; min-width:0) gepeng jadi nol -- tabelnya
+             hilang sama sekali dari layar. -->
+        <div class="sa-note">
+            <span class="material-icons">info</span>
+            <div>
+                <b>Sample hanya bisa diterima Lab &amp; EC setelah disetujui atasan submitter.</b>
+                Alurnya: <b>Register</b> &rarr; <b>Submit</b> &rarr; <b>persetujuan atasan (halaman ini)</b>
+                &rarr; <b>Reception and Allocation</b> (supervisor on duty menerima sample fisik lalu menunjuk analis).
+                Atasan ditentukan otomatis dari data kepegawaian Oracle HR (kolom POS&nbsp;REPORT&nbsp;TO milik submitter)
+                dan dibekukan saat submit, lalu dikirimi surel pemberitahuan.
+                <div style="margin-top:6px">
+                    <b>Yang boleh menyetujui:</b>
+                    <span th:if="${hanyaAtasan}">hanya orang yang tercatat sebagai atasan submitter di HR</span>
+                    <span th:unless="${hanyaAtasan}">atasan submitter, atau pemegang peran Manager/Supervisor</span><span th:if="${adminSekarang}">, dan Admin sebagai jalan darurat</span>.
+                    <span th:if="${nikSaya != null}">Akun Anda dikenali sebagai NIK <b th:text="${nikSaya}"></b>.</span>
+                    <span th:if="${adminSekarang or nWaiting > 0}">
+                        Tombol <b>Approve</b> ada di kolom <b>paling kanan</b> setiap baris
+                        (kolom Action, menempel di tepi kanan tabel).</span>
+                    <span th:if="${nikSaya == null}" style="color:#a4712a">
+                        Akun Anda belum terhubung ke nomor karyawan, jadi tombol Approve tidak muncul
+                        kecuali Anda Admin. Hubungkan lewat Employee&nbsp;ID di pengaturan pengguna.</span>
                 </div>
             </div>
-
+        </div>
+        <div class="xl-body">
             <form class="xl-filter" method="get" th:action="@{/laboratory/sample-approval}">
                 <input type="hidden" name="tab" th:value="${tab}">
                 <h3>Filter Results</h3>
@@ -159,8 +163,6 @@
             </div>
 
             <div class="xl-actions">
-                <a class="xl-act" th:href="@{/laboratory/register}">
-                    <span class="material-icons">add_circle</span> Register Sample</a>
                 <a class="xl-act primary" th:href="@{/laboratory/reception}">
                     <span class="material-icons">move_to_inbox</span> Reception and Allocation</a>
             </div>
@@ -172,7 +174,7 @@
     .sa-badge.sa-ok{background:#128a12}
     .sa-badge.sa-draft{background:#9aa4ad}
     .sa-note{display:flex;gap:10px;align-items:flex-start;background:#eef4fb;border:1px solid #cfe0f2;
-        border-radius:8px;padding:11px 13px;margin-bottom:12px;font-size:12.5px;color:#274b6d;line-height:1.55}
+        border-radius:8px;padding:11px 13px;margin:0 18px 0;font-size:12.5px;color:#274b6d;line-height:1.55}
     .sa-note .material-icons{font-size:19px;color:#1e6fd0;flex:0 0 auto;margin-top:1px}
     .sa-pri{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:700;white-space:nowrap}
     .sa-pri.sa-norm{background:#eceff1;color:#5b6770}
