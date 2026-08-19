@@ -146,7 +146,7 @@
                                               style="display:inline"
                                               onsubmit="return confirm('Hapus agenda ini? Tindakan ini tidak dapat dibatalkan.')">
                                             <input type="hidden" name="back"
-                                                   th:value="'/blims/mps/schedule?view=' + ${view} + '&date=' + ${anchorIso}">
+                                                   th:value="'/mps/schedule?view=' + ${view} + '&date=' + ${anchorIso}">
                                             <button type="submit" class="mps-act danger">Hapus</button>
                                         </form>
                                     </span>
@@ -242,7 +242,7 @@
         </div>
         <form class="mps-form" th:action="@{/mps/event/save}" method="post">
             <input type="hidden" name="id">
-            <input type="hidden" name="back" th:value="'/blims/mps/schedule?view=' + ${view} + '&date=' + ${anchorIso}">
+            <input type="hidden" name="back" th:value="'/mps/schedule?view=' + ${view} + '&date=' + ${anchorIso}">
 
             <label>Judul Agenda *
                 <input name="title" required maxlength="150" placeholder="mis. Kaji Ulang Manajemen 2026"></label>
@@ -291,7 +291,7 @@
         <div id="evDelete" style="display:none;padding:0 16px 16px">
             <form method="post" action=""
                   onsubmit="return confirm('Hapus agenda ini? Tindakan ini tidak dapat dibatalkan.')">
-                <input type="hidden" name="back" th:value="'/blims/mps/schedule?view=' + ${view} + '&date=' + ${anchorIso}">
+                <input type="hidden" name="back" th:value="'/mps/schedule?view=' + ${view} + '&date=' + ${anchorIso}">
                 <button type="submit" class="mps-btn"
                         style="border-color:#f0c4c4;color:#c02626">
                     <span class="material-icons">delete</span> Hapus Agenda Ini</button>

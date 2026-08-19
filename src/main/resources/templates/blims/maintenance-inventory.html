@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Supplier Maintenance')}"></head>
+<body class="blims">
+<style th:replace="~{blims/layout :: styles}"></style>
+<div th:replace="~{blims/layout :: shell(${active})}"></div>
+<main class="ld-main">
+        <div class="xl-title">Supplier Maintenance</div>
+
+        <div class="xl-tabs">
+            <a class="xl-tab" th:classappend="${tab=='suppliers'}?'active'" th:href="@{/laboratory/maintenance/inventory}">Suppliers</a>
+            <a class="xl-tab" th:classappend="${tab=='materials'}?'active'" th:href="@{/laboratory/maintenance/inventory(tab='materials')}">Materials</a>
+            <a class="xl-tab" th:classappend="${tab=='recipes'}?'active'" th:href="@{/laboratory/maintenance/inventory(tab='recipes')}">Recipes</a>
+        </div>
+
+        <div class="xl-body" th:if="${tab=='suppliers'}">
+            <form class="xl-filter">
+                <h3>Filter Results</h3>
+                <label>Supplier Code</label><input placeholder="*">
+                <label>Supplier Name</label><input placeholder="*">
+                <label>Status</label><select><option>Active</option><option>Inactive</option></select>
+                <div class="spacer"></div>
+                <button type="button" class="xl-reset" onclick="location.reload()">
+                    <span class="material-icons" style="font-size:16px">replay</span> Reset Filters</button>
+                <button type="button" class="xl-apply" onclick="location.reload()">
+                    <span class="material-icons" style="font-size:16px">filter_alt</span> Apply Filters</button>
+            </form>
+            <div class="xl-grid">
+                <div class="xl-tablewrap" style="max-height:300px">
+                    <table class="xl-table">
+                        <thead><tr><th>Supplier Code <span class="sort">⇅</span></th><th>Name <span class="sort">⇅</span></th>
+                            <th>Supplier Type <span class="sort">⇅</span></th><th>Status <span class="sort">⇅</span></th></tr></thead>
+                        <tbody>
+                        <tr th:each="s : ${suppliers}" onclick="xlSelectRow(this)"
+                            th:attr="data-id=${s.id},data-code=${s.code},data-name=${s.name},data-c1=${s.c1}">
+                            <td th:text="${s.code}"></td><td th:text="${s.name}"></td>
+                            <td th:text="${s.c1}"></td><td th:text="${s.status}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="xl-panel-title" style="display:flex;justify-content:space-between;align-items:center">
+                    Supplier Contacts
+                    <label style="font-weight:400;font-size:12px;color:#555">
+                        <input type="checkbox"> Show Inactive Contacts?</label>
+                </div>
+                <div class="xl-tablewrap" style="max-height:150px">
+                    <table class="xl-table">
+                        <thead><tr><th>Name <span class="sort">⇅</span></th><th>Contact Type</th>
+                            <th>Job Title <span class="sort">⇅</span></th><th>Telephone</th><th>Email <span class="sort">⇅</span></th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+                    <button class="xl-act" style="width:auto;flex-direction:column;gap:2px;font-size:11.5px"
+                            onclick="xlDialog('Contacts','Add a contact to the selected supplier (demo).')">
+                        <span class="material-icons">add</span> Add</button>
+                    <button class="xl-act" style="width:auto;flex-direction:column;gap:2px;font-size:11.5px"
+                            onclick="xlDialog('Contacts','Edit contact (demo).')"><span class="material-icons">edit</span> Edit</button>
+                    <button class="xl-act" style="width:auto;flex-direction:column;gap:2px;font-size:11.5px"
+                            onclick="xlDialog('Contacts','View contact (demo).')"><span class="material-icons">visibility</span> View</button>
+                    <button class="xl-act danger" style="width:auto;flex-direction:column;gap:2px;font-size:11.5px"
+                            onclick="xlDialog('Contacts','Delete contact (demo).')"><span class="material-icons">delete</span> Delete</button>
+                </div>
+            </div>
+            <div class="xl-actions">
+                <div th:replace="~{blims/crud :: actions('SUPPLIER','/laboratory/maintenance/inventory')}"></div>
+                <a class="xl-act plain" href="#" onclick="xlDialog('Approve','Marks the supplier as approved.');return false;">
+                    <span class="material-icons">approval</span> Approve</a>
+                <a class="xl-act plain" href="#" onclick="xlDialog('Restore','Restores a deleted supplier.');return false;">
+                    <span class="material-icons">restore_from_trash</span> Restore</a>
+                <a class="xl-act plain" href="#" onclick="xlDialog('Attached Files','No files attached.');return false;">
+                    <span class="material-icons">folder_open</span> Attached Files</a>
+                <a class="xl-act plain" href="#" onclick="xlDialog('History','Change history.');return false;">
+                    <span class="material-icons">manage_accounts</span> History</a>
+            </div>
+        </div>
+
+        <div class="xl-body" th:if="${tab=='materials'}">
+            <div class="xl-grid">
+                <div class="xl-tablewrap" style="max-height:460px">
+                    <table class="xl-table">
+                        <thead><tr><th>Material <span class="sort">⇅</span></th><th>Supplier <span class="sort">⇅</span></th>
+                            <th>Amount available <span class="sort">⇅</span></th><th>Units</th><th>Status <span class="sort">⇅</span></th></tr></thead>
+                        <tbody>
+                        <tr th:each="m : ${materials}" onclick="xlSelectRow(this)"
+                            th:attr="data-id=${m.id},data-name=${m.name},data-c1=${m.c1},data-c2=${m.c2}">
+                            <td th:text="${m.name}"></td><td th:text="${m.c1}"></td>
+                            <td th:text="${#numbers.formatDecimal(m.num1 ?: 0, 1, 0)}"></td>
+                            <td th:text="${m.c2}"></td><td th:text="${m.status}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="xl-actions">
+                <div th:replace="~{blims/crud :: actions('MATERIAL','/laboratory/maintenance/inventory?tab=materials')}"></div>
+            </div>
+        </div>
+
+        <div class="xl-body" th:if="${tab=='recipes'}">
+            <div class="xl-grid">
+                <p style="font-family:Arial;font-size:13px;color:#555">Recipes — reagent preparation recipes composed
+                    of materials with quantities; preparing a recipe decrements inventory stock.</p>
+            </div>
+        </div>
+
+        <div th:replace="~{blims/crud :: modal}"></div>
+    </main>
+<div th:replace="~{blims/layout :: flash}"></div>
+<script th:replace="~{blims/layout :: scripts}"></script>
+</body>
+</html>

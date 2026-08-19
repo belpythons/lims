@@ -81,7 +81,7 @@ public class BlimsController {
            sample hanya boleh diterima Lab & EC setelah atasan menyetujui.
            Slug-nya "sample-approval" — jangan tertukar dengan "approval" di bawah,
            yang adalah persetujuan HASIL oleh Manager Lab & EC di ujung alur. */
-        workflow.items.add(new String[]{"sample-approval", "Superior Approval", "/laboratory/sample-approval"});
+        workflow.items.add(new String[]{"sample-approval", "Submit & Approval", "/laboratory/sample-approval"});
         workflow.items.add(new String[]{"reception", "Reception and Allocation", "/laboratory/reception"});
         workflow.items.add(new String[]{"preparation", "Preparation", "/laboratory/preparation"});
         workflow.items.add(new String[]{"result-entry", "Result Entry", "/laboratory/result-entry"});

@@ -188,11 +188,11 @@
                                             th:attr="data-id=${s.id},data-code=${s.sampleCode}"
                                             onclick="xlSubmitSample(this)">Submit</button>
                                     <!-- Sudah di-submit: persetujuannya dikerjakan di halaman
-                                         Superior Approval, bukan di sini, supaya cuma ada SATU
+                                         Submit &amp; Approval, bukan di sini, supaya cuma ada SATU
                                          tempat menyetujui. -->
                                     <a class="xl-see xl-appr" th:if="${s.status=='Submitted'}"
                                        th:href="@{/laboratory/sample-approval(sampleCode=${s.sampleCode})}"
-                                       title="Buka halaman Superior Approval">Menunggu atasan</a>
+                                       title="Buka halaman Submit &amp; Approval">Menunggu atasan</a>
                                     <th:block th:if="${s.status=='Approved' or s.status=='Reported'}">
                                         <a class="xl-see xl-icobtn" title="Download report" th:href="@{'/laboratory/report/'+${s.id}}" target="_blank"><span class="material-icons">download</span></a>
                                         <a class="xl-see xl-icobtn" title="Print report" th:href="@{'/laboratory/report/'+${s.id}(print='1')}" target="_blank"><span class="material-icons">print</span></a>
@@ -581,7 +581,7 @@
         <div style="padding:18px 22px">
             <input type="hidden" name="module" value="SUBSTANCE">
             <input type="hidden" name="id" id="subEditId">
-            <input type="hidden" name="back" value="/blims/laboratory/register">
+            <input type="hidden" name="back" value="/laboratory/register">
             <label class="el">Substance Code *</label><input name="code" id="subEditCode" required class="ei">
             <label class="el">Description</label><input name="name" id="subEditName" class="ei">
             <label class="el">Sample Type</label><input name="c1" id="subEditC1" class="ei">
@@ -610,7 +610,7 @@
         <div style="padding:18px 22px">
             <input type="hidden" name="module" value="BATCH">
             <input type="hidden" name="id" id="batEditId">
-            <input type="hidden" name="back" value="/blims/laboratory/register">
+            <input type="hidden" name="back" value="/laboratory/register">
             <label class="el">Batch Code *</label><input name="code" id="batEditCode" required class="ei">
             <label class="el">Batch Description *</label><textarea name="name" id="batEditName" rows="2" class="ei"></textarea>
             <div style="display:flex;gap:12px">

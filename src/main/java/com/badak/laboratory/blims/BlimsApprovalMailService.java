@@ -145,7 +145,7 @@ public class BlimsApprovalMailService {
         b.append("  Target Completion : ").append(nz(String.valueOf(s.getTargetCompletionDate())))
          .append(' ').append(nz(s.getTargetCompletionTime())).append('\n');
         b.append("  Description       : ").append(nz(s.getDescription())).append('\n');
-        b.append("\nPersetujuan dilakukan di B-LIMS, menu Sample Workflow > Superior Approval:\n");
+        b.append("\nPersetujuan dilakukan di B-LIMS, menu Sample Workflow > Submit & Approval:\n");
         b.append("  ").append(this.baseUrl).append("/laboratory/sample-approval?sampleCode=")
          .append(nz(s.getSampleCode())).append('\n');
         b.append("\nSelama belum disetujui, sample ini tidak muncul di Reception and Allocation\n");

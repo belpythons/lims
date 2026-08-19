@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Location Maintenance')}"></head>
+<body class="blims">
+<style th:replace="~{blims/layout :: styles}"></style>
+<div th:replace="~{blims/layout :: shell(${active})}"></div>
+<main class="ld-main">
+        <div class="xl-title">Location Maintenance</div>
+
+        <div class="xl-tabs">
+            <a class="xl-tab" th:classappend="${tab=='locations'}?'active'" th:href="@{/laboratory/maintenance/locations}">Locations</a>
+            <a class="xl-tab" th:classappend="${tab=='storage-containers'}?'active'" th:href="@{/laboratory/maintenance/locations(tab='storage-containers')}">Storage Containers</a>
+            <a class="xl-tab" th:classappend="${tab=='sample-types'}?'active'" th:href="@{/laboratory/maintenance/locations(tab='sample-types')}">Sample Types</a>
+            <a class="xl-tab" th:classappend="${tab=='location-types'}?'active'" th:href="@{/laboratory/maintenance/locations(tab='location-types')}">Location Types</a>
+            <a class="xl-tab" th:classappend="${tab=='storage-layouts'}?'active'" th:href="@{/laboratory/maintenance/locations(tab='storage-layouts')}">Storage Layouts</a>
+        </div>
+
+        <!-- locations tree -->
+        <div class="xl-body" th:if="${tab=='locations'}">
+            <div class="xl-grid" style="max-width:480px">
+                <div class="xl-tree">
+                    <ul>
+                        <li th:each="l : ${locations}" th:if="${l.parentId == null}">
+                            <span class="material-icons" style="font-size:14px;color:#666">chevron_right</span>
+                            <span class="nm" th:attr="data-id=${l.id},data-name=${l.name},data-c1=${l.c1}"
+                                  onclick="xlTreeSel(this)" th:text="${l.name}"></span>
+                            <ul>
+                                <li th:each="c : ${locations}" th:if="${c.parentId == l.id}">
+                                    <span class="material-icons" style="font-size:14px;color:#666">chevron_right</span>
+                                    <span class="nm" th:attr="data-id=${c.id},data-name=${c.name},data-c1=${c.c1}"
+                                          onclick="xlTreeSel(this)" th:text="${c.name}"></span>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+                <script>
+                    function xlTreeSel(el) {
+                        document.querySelectorAll('.xl-tree .nm').forEach(n => n.classList.remove('sel'));
+                        el.classList.add('sel');
+                    }
+                </script>
+            </div>
+            <div class="xl-actions">
+                <button class="xl-act primary" onclick="xlOpenAdd('LOCATION','/laboratory/maintenance/locations')">
+                    <span class="material-icons">add</span> Add</button>
+                <button class="xl-act" onclick="xlTreeEdit()"><span class="material-icons">edit</span> Edit</button>
+                <button class="xl-act" onclick="xlTreeView()"><span class="material-icons">visibility</span> View</button>
+                <button class="xl-act danger" onclick="xlTreeDelete()"><span class="material-icons">delete</span> Delete</button>
+                <a class="xl-act plain" href="#" onclick="xlDialog('Restore','Restores a deleted location.');return false;">
+                    <span class="material-icons">restore_from_trash</span> Restore</a>
+                <a class="xl-act plain" href="#" onclick="xlDialog('Sample Points','Sampling points defined under the selected location.');return false;">
+                    <span class="material-icons">language</span> Sample Points</a>
+                <script>
+                    function xlTreeSelected() {
+                        const sel = document.querySelector('.xl-tree .nm.sel');
+                        if (!sel) { xlDialog('Locations', 'Select a location first.'); return null; }
+                        return sel;
+                    }
+                    function xlTreeEdit() {
+                        const sel = xlTreeSelected(); if (!sel) return;
+                        document.getElementById('cId').disabled = false;
+                        document.getElementById('cId').value = sel.dataset.id;
+                        document.getElementById('cName').value = sel.dataset.name || '';
+                        document.getElementById('cC1').value = sel.dataset.c1 || '';
+                        xlPrepModal('LOCATION', '/laboratory/maintenance/locations', 'Edit');
+                    }
+                    function xlTreeView() {
+                        const sel = xlTreeSelected(); if (!sel) return;
+                        xlDialog('View', sel.dataset.name + ' (' + (sel.dataset.c1 || 'Site') + ')');
+                    }
+                    function xlTreeDelete() {
+                        const sel = xlTreeSelected(); if (!sel) return;
+                        if (!confirm('Delete selected location?')) return;
+                        const f = document.getElementById('xlDelMasterForm');
+                        document.getElementById('dBack').value = '/laboratory/maintenance/locations';
+                        f.action = '/blims/laboratory/master/delete/' + sel.dataset.id;
+                        f.submit();
+                    }
+                </script>
+            </div>
+        </div>
+
+        <!-- sample types -->
+        <div class="xl-body" th:if="${tab=='sample-types'}">
+            <div class="xl-grid">
+                <div class="xl-tablewrap" style="max-height:460px">
+                    <table class="xl-table">
+                        <thead><tr><th>Sample Type <span class="sort">⇅</span></th><th>Status</th></tr></thead>
+                        <tbody>
+                        <tr th:each="s : ${sampleTypes}" onclick="xlSelectRow(this)"
+                            th:attr="data-id=${s.id},data-name=${s.name}">
+                            <td th:text="${s.name}"></td><td th:text="${s.status}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="xl-actions">
+                <div th:replace="~{blims/crud :: actions('SAMPLETYPE','/laboratory/maintenance/locations?tab=sample-types')}"></div>
+            </div>
+        </div>
+
+        <!-- storage containers -->
+        <div class="xl-body" th:if="${tab=='storage-containers'}">
+            <div class="xl-grid">
+                <div class="xl-tablewrap" style="max-height:460px">
+                    <table class="xl-table">
+                        <thead><tr><th>Container <span class="sort">⇅</span></th><th>Status</th></tr></thead>
+                        <tbody>
+                        <tr th:each="c : ${containers}" onclick="xlSelectRow(this)"
+                            th:attr="data-id=${c.id},data-name=${c.name}">
+                            <td th:text="${c.name}"></td><td th:text="${c.status}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="xl-actions">
+                <div th:replace="~{blims/crud :: actions('CONTAINER','/laboratory/maintenance/locations?tab=storage-containers')}"></div>
+            </div>
+        </div>
+
+        <!-- placeholders -->
+        <div class="xl-body" th:if="${tab=='location-types' || tab=='storage-layouts'}">
+            <div class="xl-grid">
+                <p style="font-family:Arial;font-size:13px;color:#555">
+                    <b th:text="${tab=='location-types'} ? 'Location Types' : 'Storage Layouts'"></b> —
+                    hierarchy levels (Site &gt; Building &gt; Laboratory) and freezer/rack grid layouts used by the
+                    Sample Storage module.</p>
+            </div>
+        </div>
+
+        <div th:replace="~{blims/crud :: modal}"></div>
+    </main>
+<div th:replace="~{blims/layout :: flash}"></div>
+<script th:replace="~{blims/layout :: scripts}"></script>
+</body>
+</html>

@@ -65,7 +65,7 @@
                 </div>
                 <form method="post" th:action="@{/laboratory/master/save}" id="cpForm">
                     <input type="hidden" name="module" value="CONTACT">
-                    <input type="hidden" name="back" value="/blims/laboratory/contact-person">
+                    <input type="hidden" name="back" value="/laboratory/contact-person">
                     <input type="hidden" name="id" id="cpId">
                     <div class="xl-cpgrid">
                         <label>Ruangan / Area
@@ -150,7 +150,7 @@
 
         <!-- form tersembunyi untuk hapus -->
         <form method="post" id="cpDelForm" style="display:none" th:attr="data-base=@{/laboratory/master/delete/}">
-            <input type="hidden" name="back" value="/blims/laboratory/contact-person">
+            <input type="hidden" name="back" value="/laboratory/contact-person">
         </form>
     </main>
 <div th:replace="~{blims/layout :: flash}"></div>

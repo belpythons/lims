@@ -431,7 +431,7 @@
                                         <form th:action="@{'/mps/event/' + ${e.id} + '/delete'}" method="post"
                                               style="display:inline"
                                               onsubmit="return confirm('Hapus agenda ini? Tindakan ini tidak dapat dibatalkan.')">
-                                            <input type="hidden" name="back" value="/blims/mps">
+                                            <input type="hidden" name="back" value="/mps">
                                             <button type="submit" class="mps-act danger">Hapus</button>
                                         </form>
                                     </span>
@@ -468,7 +468,7 @@
         </div>
         <form class="mps-form" th:action="@{/mps/event/save}" method="post">
             <input type="hidden" name="id">
-            <input type="hidden" name="back" value="/blims/mps">
+            <input type="hidden" name="back" value="/mps">
 
             <label>Judul Agenda *
                 <input name="title" required maxlength="150" placeholder="mis. Kaji Ulang Manajemen 2026"></label>
