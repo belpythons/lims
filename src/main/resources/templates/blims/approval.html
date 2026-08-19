@@ -28,11 +28,27 @@
                 <div style="margin-top:6px">
                     <b>Yang boleh melepas hasil:</b>
                     <span th:if="${hanyaManajer}">hanya manajer yang tercatat di rantai atasan pendaftar</span>
-                    <span th:unless="${hanyaManajer}">manajer tersebut, atau pemegang peran Manager/Supervisor</span><span th:if="${adminSekarang}">, dan Admin sebagai jalan darurat</span>.
+                    <span th:unless="${hanyaManajer}">manajer tersebut, atau pemegang peran Manager/Supervisor</span><span th:if="${supervisorOnDutyBoleh}">, supervisor yang sedang bertugas</span><span th:if="${adminSekarang}">, dan Admin sebagai jalan darurat</span>.
                     <span th:if="${nikSaya != null}">Akun Anda dikenali sebagai NIK <b th:text="${nikSaya}"></b>.</span>
                     <span th:if="${nikSaya == null}" style="color:#a4712a">
                         Akun Anda belum terhubung ke nomor karyawan, jadi tombol Approve tidak muncul
                         kecuali Anda Admin.</span>
+                </div>
+                <div th:if="${supervisorOnDutyBoleh}" class="ap-duty">
+                    <b>Supervisor yang sedang bertugas hari ini juga berhak melepas hasil</b>
+                    &mdash; diambil dari roster Manpower &amp; Schedule, jadi yang sedang cuti
+                    atau off tidak ikut.
+                    <div th:if="${!#lists.isEmpty(supervisorBertugas)}" style="margin-top:4px">
+                        <span th:each="d,st : ${supervisorBertugas}">
+                            <b th:text="${d.nama}"></b>
+                            <span style="color:#6b7a86" th:text="${'(' + d.shift + ')'}"></span><span th:if="${!st.last}">, </span>
+                        </span>
+                    </div>
+                    <div th:if="${#lists.isEmpty(supervisorBertugas)}" style="margin-top:4px;color:#a4712a">
+                        Roster hari ini <b>belum diisi</b>, jadi belum ada supervisor yang tercatat
+                        bertugas. Isi jadwalnya di module <b>Manpower &amp; Schedule &rarr; Schedule</b>
+                        supaya jalur ini bisa dipakai.
+                    </div>
                 </div>
                 <div style="margin-top:6px;color:#7a1f1a">
                     Sample hanya muncul di sini setelah <b>seluruh parameternya lolos Validation</b>.
@@ -169,6 +185,8 @@
         border-left:4px solid #7a1f1a;border-radius:8px;padding:11px 13px;margin:0 18px;
         font-size:12.5px;color:#5b2a26;line-height:1.55}
     .ap-note .material-icons{font-size:19px;color:#7a1f1a;flex:0 0 auto;margin-top:1px}
+    .ap-duty{margin-top:6px;background:#fff;border:1px solid #f0cfcc;border-radius:6px;
+        padding:7px 9px;color:#5b2a26}
     .ap-mail{font-size:11px;max-width:150px;overflow:hidden;text-overflow:ellipsis;color:#6b7a86}
     .ap-pos{font-size:11px;color:#777;max-width:150px;overflow:hidden;text-overflow:ellipsis}
     .xl-act.ap-lepas{background:#7a1f1a;color:#fff;border-color:#7a1f1a}

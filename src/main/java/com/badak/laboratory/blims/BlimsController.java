@@ -60,6 +60,7 @@ public class BlimsController {
     /** Pencarian atasan (POS_REPORT_TO) + surel permintaan persetujuan. */
     private final BlimsApprovalMailService approvalMail;
     private final BlimsResultImporter importer;
+    private final BlimsOnDutyService onDuty;
 
     /**
      * Kalau true (bawaan), yang boleh menyetujui sebuah sample HANYA orang yang
@@ -1525,6 +1526,14 @@ public class BlimsController {
      * Kalau true (bawaan), yang boleh melepas hasil HANYA manajer yang tercatat
      * di rantai atasan pendaftar. ADMIN tetap bisa sebagai jalan darurat.
      */
+    /**
+     * Supervisor yang sedang bertugas menurut roster MPS ikut berhak melepas
+     * hasil. Permintaan client: manajer tidak selalu ada di tempat, sementara
+     * shift lab berjalan 24 jam.
+     */
+    @Value("${blims.approval.final.supervisor-on-duty:true}")
+    private boolean supervisorOnDutyBoleh;
+
     @Value("${blims.approval.final.hanya-manajer:true}")
     private boolean hanyaManajer;
 
@@ -1610,6 +1619,13 @@ public class BlimsController {
                 }
             }
         }
+        /* Supervisor yang SEDANG BERTUGAS menurut roster MPS. Dicek dari kode
+           shift hari ini, bukan dari jabatannya saja -- supervisor yang sedang
+           cuti atau off tidak boleh ikut melepas hasil. */
+        if (this.supervisorOnDutyBoleh
+                && this.onDuty.sedangBertugas(nikSaya, java.time.LocalDate.now())) {
+            return true;
+        }
         /* Manajernya tidak ketemu sama sekali -> jangan buntu; turun ke peran,
            sama seperti persetujuan atasan. */
         if (BlimsController.tanpaManajer(s)) {
@@ -1657,6 +1673,9 @@ public class BlimsController {
         model.addAttribute("nikSaya", nikSaya);
         model.addAttribute("adminSekarang", BlimsController.adminSekarang());
         model.addAttribute("hanyaManajer", this.hanyaManajer);
+        model.addAttribute("supervisorOnDutyBoleh", this.supervisorOnDutyBoleh);
+        model.addAttribute("supervisorBertugas",
+                this.onDuty.supervisorBertugas(java.time.LocalDate.now()));
         return "blims/approval";
     }
 
@@ -2556,7 +2575,7 @@ public class BlimsController {
         return v == null ? "" : v.replace(",", " ");
     }
 
-    public BlimsController(BlimsService svc, UserRepository userRepository, PasswordEncoder passwordEncoder, LdapService ldapService, com.badak.laboratory.service.HrEmployeeService hrEmployeeService, BlimsApprovalMailService approvalMail, BlimsResultImporter importer) {
+    public BlimsController(BlimsService svc, UserRepository userRepository, PasswordEncoder passwordEncoder, LdapService ldapService, com.badak.laboratory.service.HrEmployeeService hrEmployeeService, BlimsApprovalMailService approvalMail, BlimsResultImporter importer, BlimsOnDutyService onDuty) {
         this.svc = svc;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
@@ -2564,6 +2583,7 @@ public class BlimsController {
         this.hrEmployeeService = hrEmployeeService;
         this.approvalMail = approvalMail;
         this.importer = importer;
+        this.onDuty = onDuty;
     }
 }
 
