@@ -122,44 +122,73 @@ public class BlimsResultImporter {
         if (baris.isEmpty()) {
             return new ArrayList<Map<String, String>>();
         }
-        char pemisah = tebakPemisah(baris);
-        List<String[]> tabel = new ArrayList<String[]>();
-        for (String b : baris) {
-            tabel.add(pecah(b, pemisah));
+        /* Pemisahnya DICOBA satu per satu, bukan ditebak sekali lalu dipakai
+           mentah-mentah: yang menentukan benar-salah adalah apakah baris kepala
+           akhirnya ketemu, dan itu baru ketahuan setelah dipecah. Urutan coba
+           mengikuti skor supaya yang paling mungkin didahulukan. */
+        char[] calon = urutkanPemisah(baris);
+        List<String> buang = new ArrayList<String>();
+        for (int c = 0; c < calon.length; c++) {
+            List<String[]> tabel = new ArrayList<String[]>();
+            for (String b : baris) {
+                tabel.add(pecah(b, calon[c]));
+            }
+            buang.clear();
+            List<Map<String, String>> hasil = dariTabel(tabel, nama, buang);
+            if (!hasil.isEmpty()) {
+                return hasil;
+            }
         }
-        return dariTabel(tabel, nama, catatan);
+        /* Tidak ada pemisah yang menghasilkan apa pun -- laporkan diagnosis dari
+           percobaan terakhir supaya kelihatan kolom apa yang sebenarnya terbaca. */
+        catatan.addAll(buang);
+        return new ArrayList<Map<String, String>>();
     }
 
     /**
-     * Pemisah dipilih dari yang paling KONSISTEN jumlah kolomnya, bukan yang
-     * menghasilkan kolom terbanyak: nama parameter kimia sering mengandung koma
-     * ("1,2-dichloroethane"), sehingga memilih berdasarkan jumlah kolom saja
-     * membuat berkas bertanda titik-koma salah dipecah.
+     * Mengurutkan calon pemisah dari yang paling menjanjikan.
+     *
+     * <p>Dinilai dari jumlah kolom yang paling SERING berulang, bukan dari baris
+     * pertama: berkas alat kerap diawali beberapa baris metadata ("Method,XYZ")
+     * yang pemisahnya berbeda dari tabel hasilnya, sehingga menebak dari baris
+     * pertama saja membuat seluruh berkas salah dipecah.
      */
-    private char tebakPemisah(List<String> baris) {
-        char[] calon = new char[] { ',', ';', '\t', '|' };
-        char terbaik = ',';
-        int skorTerbaik = -1;
+    private char[] urutkanPemisah(List<String> baris) {
+        char[] calon = new char[] { ';', ',', '	', '|' };
+        int[] skor = new int[calon.length];
+        int lihat = Math.min(baris.size(), 40);
         for (int i = 0; i < calon.length; i++) {
-            char c = calon[i];
-            int kolomAwal = pecah(baris.get(0), c).length;
-            if (kolomAwal < 2) {
-                continue;
-            }
-            int cocok = 0;
-            int lihat = Math.min(baris.size(), 12);
+            Map<Integer, Integer> hist = new java.util.HashMap<Integer, Integer>();
             for (int j = 0; j < lihat; j++) {
-                if (pecah(baris.get(j), c).length == kolomAwal) {
-                    cocok++;
+                int n = pecah(baris.get(j), calon[i]).length;
+                if (n < 2) {
+                    continue;
+                }
+                Integer ada = hist.get(Integer.valueOf(n));
+                hist.put(Integer.valueOf(n), Integer.valueOf(ada == null ? 1 : ada.intValue() + 1));
+            }
+            for (Map.Entry<Integer, Integer> e : hist.entrySet()) {
+                int s = e.getValue().intValue() * 100 + e.getKey().intValue();
+                if (s > skor[i]) {
+                    skor[i] = s;
                 }
             }
-            int skor = cocok * 100 + kolomAwal;
-            if (skor > skorTerbaik) {
-                skorTerbaik = skor;
-                terbaik = c;
-            }
         }
-        return terbaik;
+        Integer[] urut = new Integer[calon.length];
+        for (int i = 0; i < calon.length; i++) {
+            urut[i] = Integer.valueOf(i);
+        }
+        final int[] sk = skor;
+        Arrays.sort(urut, new java.util.Comparator<Integer>() {
+            public int compare(Integer a, Integer b) {
+                return sk[b.intValue()] - sk[a.intValue()];
+            }
+        });
+        char[] keluar = new char[calon.length];
+        for (int i = 0; i < calon.length; i++) {
+            keluar[i] = calon[urut[i].intValue()];
+        }
+        return keluar;
     }
 
     /** Pemecah CSV sederhana yang menghormati tanda kutip ganda. */
