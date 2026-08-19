@@ -68,7 +68,7 @@
                     <table class="xl-table">
                         <thead><tr>
                             <th>Sample <span class="sort">⇅</span></th><th>RLS Code <span class="sort">⇅</span></th>
-                            <th>Status</th><th>Penyetuju (Manajer)</th><th>Substance</th><th>Submitter</th><th>Lot Number</th><th>Description</th>
+                            <th>Status</th><th>Penyetuju (Manajer)</th><th>Surel</th><th>Substance</th><th>Submitter</th><th>Lot Number</th><th>Description</th>
                             <th>Registered <span class="sort">⇅</span></th><th>Sample Size</th>
                             <th>Container</th><th>Location <span class="sort">⇅</span></th><th>Analyst</th>
                         </tr></thead>
@@ -93,6 +93,8 @@
                                       title="Rantai atasan pendaftar tidak sampai ke jabatan Manager di Oracle HR. Persetujuan jatuh ke peran.">
                                     manajer tidak ketemu<br><span style="color:#a4712a">disetujui lewat peran</span></span>
                             </td>
+                            <td class="ap-mail" th:title="${s.finalMailStatus}"
+                                th:text="${s.finalMailStatus ?: '-'}"></td>
                             <td th:text="${s.substanceCode}"></td><td th:text="${s.submitterCode}"></td>
                             <td th:text="${s.lotNumber}"></td><td th:text="${s.description}"></td>
                             <td th:text="${s.registeredAt != null ? #temporals.format(s.registeredAt,'MM/dd/yyyy') : ''}"></td>
@@ -167,6 +169,7 @@
         border-left:4px solid #7a1f1a;border-radius:8px;padding:11px 13px;margin:0 18px;
         font-size:12.5px;color:#5b2a26;line-height:1.55}
     .ap-note .material-icons{font-size:19px;color:#7a1f1a;flex:0 0 auto;margin-top:1px}
+    .ap-mail{font-size:11px;max-width:150px;overflow:hidden;text-overflow:ellipsis;color:#6b7a86}
     .ap-pos{font-size:11px;color:#777;max-width:150px;overflow:hidden;text-overflow:ellipsis}
     .xl-act.ap-lepas{background:#7a1f1a;color:#fff;border-color:#7a1f1a}
     .xl-act.ap-lepas:hover{background:#611712}

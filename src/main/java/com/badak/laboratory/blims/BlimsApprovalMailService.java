@@ -318,6 +318,8 @@ public class BlimsApprovalMailService {
             b.append("\n-- \nSurel ini dikirim otomatis oleh B-LIMS. Mohon tidak dibalas.\n");
             h.setText(b.toString());
             sender.send(mm);
+            log.info("Surel pemberitahuan pendaftar {} terkirim ke {}{}", s.getSampleCode(), tujuan,
+                    dialihkan ? " (seharusnya " + alamat + ")" : "");
             return (dialihkan ? "UJI, dialihkan ke " : "TERKIRIM ke ") + tujuan;
         }
         catch (Exception e) {
