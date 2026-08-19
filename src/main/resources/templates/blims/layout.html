@@ -427,10 +427,113 @@
 </script>
 
 <!-- ================= FLASH + DIALOG ================= -->
+<th:block th:fragment="stageBadge(st)">
+    <!-- Satu tempat menerjemahkan status teknis jadi kalimat yang dimengerti
+         analis ("Submitted" -> "Menunggu persetujuan atasan"). Semua cabang
+         ternary dibungkus SATU ${...}: kalau variabel di cabangnya dibiarkan
+         telanjang, Thymeleaf merender nama variabelnya sebagai teks. -->
+    <span class="xl-stage" th:classappend="${st == 'Registered' ? 'g-draft' : (st == 'Submitted' ? 'g-wait' : (st == 'Approved by Superior' ? 'g-appr' : (st == 'Received' ? 'g-recv' : (st == 'Prepared' ? 'g-prep' : (st == 'Tested' ? 'g-test' : (st == 'Validated' ? 'g-val' : 'g-done')))))))}" th:text="${st == 'Registered' ? 'Belum di-submit' : (st == 'Submitted' ? 'Menunggu persetujuan atasan' : (st == 'Approved by Superior' ? 'Menunggu diterima lab' : (st == 'Received' ? 'Sudah diterima lab' : (st == 'Prepared' ? 'Preparation / isi hasil' : (st == 'Tested' ? 'Menunggu validasi' : (st == 'Validated' ? 'Menunggu approval manager' : (st == 'Approved' ? 'Disetujui manager' : (st == 'Reported' ? 'Report terbit' : st))))))))}"></span>
+</th:block>
+<style th:fragment="stageBadgeStyle">
+    .xl-stage{display:inline-block;padding:2px 9px;border-radius:11px;font-size:10.8px;
+        font-weight:700;white-space:nowrap;letter-spacing:.2px}
+    .xl-stage.g-draft{background:#eceff1;color:#5b6770}
+    .xl-stage.g-wait {background:#e7f0fb;color:#1e6fd0}
+    .xl-stage.g-appr {background:#e8f1ff;color:#0a49a8}
+    .xl-stage.g-recv {background:#e4f4ef;color:#0d7a63}
+    .xl-stage.g-prep {background:#fff3cd;color:#8a6100}
+    .xl-stage.g-test {background:#f0e9fb;color:#5b34a8}
+    .xl-stage.g-val  {background:#e4f4e4;color:#128a12}
+    .xl-stage.g-done {background:#128a12;color:#fff}
+</style>
+
+<div th:fragment="statusTimeline">
+    <!-- Dipindah ke sini dari register.html supaya SEMUA halaman workflow bisa
+         menampilkan posisi sebuah sample, bukan cuma halaman pendaftaran.
+         Kelas .xl-see juga ikut pindah: halaman lain sudah memakainya tetapi
+         definisi dasarnya dulu terkurung di register.html. -->
+<!-- ===== Samples-on-batch: See Status milestone popup ===== -->
+<div id="xlSbBg" class="xl-sb-bg" onclick="if(event.target===this)this.style.display='none'">
+    <div class="xl-sb">
+        <div class="xl-sb-head">
+            <div><span class="material-icons" style="font-size:19px;vertical-align:-4px;color:#0a3d62">timeline</span>
+                Progress Pengajuan — <b id="xlSbCode"></b></div>
+            <span class="material-icons" style="cursor:pointer;color:#888" onclick="document.getElementById('xlSbBg').style.display='none'">close</span>
+        </div>
+        <div id="xlSbBody" class="xl-sb-body"></div>
+        <div class="xl-sb-foot" id="xlSbFoot"></div>
+    </div>
+</div>
+<style>
+    .xl-see{display:inline-block;font-size:11px;padding:2px 8px;margin:0 2px;border:1px solid #0a3d62;color:#0a3d62;border-radius:4px;background:#fff;cursor:pointer;text-decoration:none;font-weight:600;line-height:1.6}
+    .xl-see:hover{background:#0a3d62;color:#fff}
+    .xl-icobtn{padding:3px 7px;line-height:0;vertical-align:middle}
+    .xl-icobtn .material-icons{font-size:17px;display:block}
+    .xl-sb-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:320;display:none;align-items:center;justify-content:center}
+    .xl-sb{background:#fff;border-radius:10px;width:520px;max-width:94vw;max-height:90vh;overflow:auto;box-shadow:0 16px 50px rgba(0,0,0,.4)}
+    .xl-sb-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #eee;font-size:15px;font-family:Ubuntu;color:#0a3d62}
+    .xl-sb-body{padding:18px 22px 4px}
+    .xl-sb-foot{padding:11px 18px;border-top:1px solid #eee;font-size:12px;color:#555;background:#fafafa;border-radius:0 0 10px 10px}
+    .sb-node{display:flex;gap:14px;position:relative}
+    .sb-node .sb-line{position:absolute;left:15px;top:32px;bottom:-4px;width:2px;background:#e0e0e0}
+    .sb-node:last-child .sb-line{display:none}
+    .sb-dot{width:32px;height:32px;min-width:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;z-index:1}
+    .sb-txt{padding:3px 0 20px}
+    .sb-txt .t{font-weight:600;font-size:13.5px}
+    .sb-txt .s{font-size:11.5px;margin-top:1px}
+    .sb-done .sb-dot{background:#128a12}
+    .sb-done .s{color:#128a12}
+    .sb-active .sb-dot{background:#1e6fd0;box-shadow:0 0 0 4px rgba(30,111,208,.18)}
+    .sb-active .s{color:#1e6fd0;font-weight:600}
+    .sb-pending .sb-dot{background:#cfd6dd}
+    .sb-pending .t{color:#98a2ad}
+    .sb-pending .s{color:#b0b8c0}
+</style>
+<script>
+    var XL_SB_STAGES=['Submitted','Approved By User Superior','Received By Lab & EC','Analysis','Validation','Approved by Lab & EC Manager','Report Released'];
+    /* Angka = indeks tahap yang SEDANG BERJALAN; tahap sebelumnya ditandai selesai.
+       Dulu 'Registered' bernilai 2, sehingga sample yang baru saja didaftarkan sudah
+       menampilkan 'Submitted' dan 'Approved By User Superior' tercentang hijau padahal
+       submit & persetujuan atasan belum terjadi sama sekali. Sekarang:
+         Registered           -> 0  belum di-submit
+         Submitted            -> 1  menunggu persetujuan atasan
+         Approved by Superior -> 2  menunggu diterima Lab & EC  */
+    var XL_SB_ACTIVE={'Registered':0,'Submitted':1,'Approved by Superior':2,
+                      'Received':3,'Prepared':3,'Tested':4,'Validated':5,'Approved':7,'Reported':7};
+    function xlSeeStatus(btn){
+        var st=btn.getAttribute('data-st')||'';
+        var code=btn.getAttribute('data-code')||'';
+        var active=XL_SB_ACTIVE.hasOwnProperty(st)?XL_SB_ACTIVE[st]:0;
+        document.getElementById('xlSbCode').textContent=code;
+        var html='';
+        for(var i=0;i<XL_SB_STAGES.length;i++){
+            var cls,sub,icon;
+            if(i<active){cls='sb-done';sub='Selesai';icon='check';}
+            else if(i===active){cls='sb-active';sub='Sedang berjalan';icon='autorenew';}
+            else{cls='sb-pending';sub='Menunggu';icon='radio_button_unchecked';}
+            html+='<div class="sb-node '+cls+'"><div class="sb-line"></div>'+
+                  '<div class="sb-dot"><span class="material-icons" style="font-size:18px">'+icon+'</span></div>'+
+                  '<div class="sb-txt"><div class="t">'+XL_SB_STAGES[i]+'</div><div class="s">'+sub+'</div></div></div>';
+        }
+        document.getElementById('xlSbBody').innerHTML=html;
+        var done=active>=XL_SB_STAGES.length;
+        document.getElementById('xlSbFoot').innerHTML=done
+            ? '<b style="color:#128a12">Report released.</b> Digital report otomatis ter-generate setelah Approved by Lab & EC Manager.'
+            : 'Tahap sekarang: <b>'+(XL_SB_STAGES[active]||'—')+'</b>';
+        document.getElementById('xlSbBg').style.display='flex';
+    }
+</script>
+</div>
+
 <div th:fragment="flash">
-    <div th:if="${flash}" class="xl-flash" th:text="${flash}"></div>
-    <div th:if="${flashError}" class="xl-flash err" th:text="${flashError}"></div>
-    <div id="xlToastWrap" style="position:fixed;top:16px;right:16px;z-index:600;display:flex;flex-direction:column;gap:8px;pointer-events:none"></div>
+    <!-- Pesan dari server tidak lagi digambar sebagai banner polos, melainkan
+         dititipkan ke JS lalu ditampilkan lewat xlToast yang sama dengan aksi
+         AJAX. Satu bentuk notifikasi untuk semua sumber, bukan dua yang
+         kebetulan mirip. -->
+    <div id="xlFlashData" style="display:none"
+         th:attr="data-ok=${flash},data-err=${flashError}"></div>
+    <div id="xlToastWrap"></div>
+
     <div class="xl-modal-bg" id="xlModal">
         <div class="xl-modal">
             <div class="mhead"><span id="xlModalTitle"></span>
@@ -439,6 +542,49 @@
             <div class="mbody" id="xlModalBody" style="white-space:pre-line;font-size:13.5px"></div>
         </div>
     </div>
+
+    <style>
+        #xlToastWrap{position:fixed;top:18px;right:18px;z-index:600;display:flex;
+            flex-direction:column;gap:10px;pointer-events:none;max-width:min(380px,92vw)}
+        .xl-tst{pointer-events:auto;display:flex;gap:11px;align-items:flex-start;
+            background:#fff;border-radius:10px;padding:12px 13px 12px 12px;
+            box-shadow:0 10px 34px rgba(16,32,44,.20),0 2px 6px rgba(16,32,44,.10);
+            border-left:4px solid #12833f;position:relative;overflow:hidden;
+            opacity:0;transform:translateX(26px) scale(.97);
+            transition:opacity .26s ease,transform .26s cubic-bezier(.2,.9,.3,1)}
+        .xl-tst.in{opacity:1;transform:none}
+        .xl-tst .ic{width:28px;height:28px;min-width:28px;border-radius:50%;
+            display:flex;align-items:center;justify-content:center;color:#fff}
+        .xl-tst .ic .material-icons{font-size:17px}
+        .xl-tst .tx{flex:1;min-width:0}
+        .xl-tst .tt{font-family:Ubuntu,system-ui,sans-serif;font-weight:700;
+            font-size:13px;color:#16232c;line-height:1.35}
+        .xl-tst .ms{font-size:12.3px;color:#4a5a66;line-height:1.5;margin-top:2px;
+            word-break:break-word}
+        .xl-tst .cl{cursor:pointer;color:#b6c0c8;font-size:16px;line-height:1;
+            padding:1px 2px;border-radius:4px}
+        .xl-tst .cl:hover{color:#5b6770;background:#eef2f4}
+        .xl-tst .bar{position:absolute;left:0;bottom:0;height:3px;width:100%;
+            background:currentColor;opacity:.30;transform-origin:left;
+            animation:xlTstBar linear forwards}
+        @keyframes xlTstBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+        .xl-tst.ok  {border-left-color:#12833f;color:#12833f}
+        .xl-tst.ok   .ic{background:#12833f}
+        .xl-tst.err {border-left-color:#c0392b;color:#c0392b}
+        .xl-tst.err  .ic{background:#c0392b}
+        .xl-tst.info{border-left-color:#1e6fd0;color:#1e6fd0}
+        .xl-tst.info .ic{background:#1e6fd0}
+        .xl-tst.warn{border-left-color:#c98a13;color:#c98a13}
+        .xl-tst.warn .ic{background:#c98a13}
+        @media (prefers-reduced-motion:reduce){
+            .xl-tst{transition:none}
+            .xl-tst .bar{animation:none}
+        }
+        @media (max-width:520px){
+            #xlToastWrap{left:12px;right:12px;top:12px;max-width:none}
+        }
+    </style>
+
     <script>
         function xlDialog(title, body) {
             document.getElementById('xlModalTitle').textContent = title;
@@ -449,19 +595,76 @@
             tr.closest('tbody').querySelectorAll('tr').forEach(r => r.classList.remove('sel'));
             tr.classList.add('sel');
         }
-        function xlToast(msg, type){
-            var w=document.getElementById('xlToastWrap'); if(!w) return;
-            var bg = type==='error' ? '#c0392b' : (type==='info' ? '#0a3d62' : '#12833f');
-            var ic = type==='error' ? 'error' : (type==='info' ? 'info' : 'check_circle');
-            var t=document.createElement('div');
-            t.style.cssText='pointer-events:auto;background:'+bg+';color:#fff;padding:11px 15px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.28);font-size:13px;font-family:Ubuntu,system-ui,sans-serif;opacity:0;transform:translateX(24px);transition:opacity .25s,transform .25s;max-width:360px;display:flex;align-items:center;gap:8px';
-            t.innerHTML='<span class="material-icons" style="font-size:17px">'+ic+'</span><span>'+String(msg).replace(/</g,'&lt;')+'</span>';
+
+        /* type: 'success' | 'error' | 'info' | 'warn'.
+           Judul boleh dikosongkan -- kalau kosong dipakai judul bawaan per jenis. */
+        function xlToast(msg, type, title) {
+            var w = document.getElementById('xlToastWrap');
+            if (!w || !msg) return;
+            var peta = {
+                error:   ['err',  'error',        'Gagal'],
+                warn:    ['warn', 'warning',      'Perhatian'],
+                info:    ['info', 'info',         'Informasi'],
+                success: ['ok',   'check_circle', 'Berhasil']
+            };
+            var d = peta[type] || peta.success;
+            /* Pesan panjang butuh waktu baca lebih lama; yang pendek tidak perlu
+               menghalangi layar selama itu. */
+            var lama = Math.min(11000, Math.max(4200, 1400 + String(msg).length * 55));
+
+            var t = document.createElement('div');
+            t.className = 'xl-tst ' + d[0];
+            var ic = document.createElement('div');
+            ic.className = 'ic';
+            ic.innerHTML = '<span class="material-icons">' + d[1] + '</span>';
+            var tx = document.createElement('div');
+            tx.className = 'tx';
+            var tt = document.createElement('div');
+            tt.className = 'tt';
+            tt.textContent = title || d[2];
+            var ms = document.createElement('div');
+            ms.className = 'ms';
+            ms.textContent = msg;              /* textContent: pesan server tidak pernah jadi HTML */
+            tx.appendChild(tt); tx.appendChild(ms);
+            var cl = document.createElement('span');
+            cl.className = 'material-icons cl';
+            cl.textContent = 'close';
+            var bar = document.createElement('div');
+            bar.className = 'bar';
+            bar.style.animationDuration = lama + 'ms';
+
+            t.appendChild(ic); t.appendChild(tx); t.appendChild(cl); t.appendChild(bar);
             w.appendChild(t);
-            requestAnimationFrame(function(){ t.style.opacity='1'; t.style.transform='none'; });
-            setTimeout(function(){ t.style.opacity='0'; t.style.transform='translateX(24px)'; setTimeout(function(){ t.remove(); },260); }, 3200);
+            requestAnimationFrame(function () { t.classList.add('in'); });
+
+            var mati = null;
+            function tutup() {
+                if (!t.parentNode) return;
+                clearTimeout(mati);
+                t.classList.remove('in');
+                setTimeout(function () { if (t.parentNode) t.remove(); }, 280);
+            }
+            cl.onclick = tutup;
+            mati = setTimeout(tutup, lama);
+            /* Berhenti menghitung mundur selama kursor menempel, supaya pesan
+               yang sedang dibaca tidak keburu hilang. */
+            t.onmouseenter = function () { clearTimeout(mati); bar.style.animationPlayState = 'paused'; };
+            t.onmouseleave = function () { bar.style.animationPlayState = 'running'; mati = setTimeout(tutup, 1800); };
         }
-        // AJAX status action: POST without page redirect, toast feedback, fade+remove the row (it moved to next stage)
-        function xlStatusAction(url, body, okMsg, row){
+
+        /* Pesan yang dikirim server lewat RedirectAttributes. */
+        (function () {
+            var d = document.getElementById('xlFlashData');
+            if (!d) return;
+            var ok = d.getAttribute('data-ok');
+            var err = d.getAttribute('data-err');
+            if (ok) xlToast(ok, 'success');
+            if (err) xlToast(err, 'error');
+        })();
+
+        /* Aksi status lewat AJAX: POST tanpa memuat ulang halaman, umpan balik
+           lewat toast, lalu barisnya dipudarkan (sudah pindah ke tahap berikutnya). */
+        function xlStatusAction(url, body, okMsg, row) {
             fetch(url, {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body: body||'x=1', redirect:'manual'})
                 .then(function(){
                     xlToast(okMsg || 'Status diperbarui', 'success');

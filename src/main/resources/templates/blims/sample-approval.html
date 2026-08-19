@@ -237,5 +237,8 @@
         saKirim('/laboratory/sample/superior-reject/'+b.getAttribute('data-id'), {note:alasan});
     }
 </script>
+<div th:replace="~{blims/layout :: statusTimeline}"></div>
+<style th:replace="~{blims/layout :: stageBadgeStyle}"></style>
+<div th:replace="~{blims/layout :: flash}"></div>
 </body>
 </html>

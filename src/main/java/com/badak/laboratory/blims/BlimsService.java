@@ -340,6 +340,60 @@ public class BlimsService {
         this.refreshSampleStatus(t.getSample());
     }
 
+    /**
+     * Menyimpan satu nilai hasil untuk sebuah parameter.
+     *
+     * <p>Menggantikan pasangan Initial/Resampling atas permintaan client: layar
+     * Result Entry sekarang cuma punya satu kotak nilai. Nilai lama tidak hilang
+     * -- sebelum ditimpa ia dipindah ke rawDataHistory lengkap dengan siapa dan
+     * kapan, sehingga pengujian ulang tetap punya jejak.
+     */
+    @Transactional
+    public void simpanHasil(Long testId, String nilai, String remark, String user) {
+        BlimsSampleTest t = this.sampleTest(testId);
+        if (t == null) {
+            return;
+        }
+        if (remark != null) {
+            t.setRemark(StringUtils.hasText(remark) ? remark.trim() : null);
+        }
+        if (!StringUtils.hasText(nilai)) {
+            return;   // hanya remark yang diubah
+        }
+        String baru = nilai.trim();
+        if (baru.equals(t.getResult())) {
+            return;   // tidak ada perubahan, jangan mengotori riwayat
+        }
+        if (StringUtils.hasText(t.getResult())) {
+            String hist = t.getRawDataHistory() == null ? "" : t.getRawDataHistory() + "\n";
+            t.setRawDataHistory(hist + t.getResult() + " "
+                    + (t.getResultUnits() == null ? "" : t.getResultUnits())
+                    + " (" + t.getEnteredBy() + " " + String.valueOf(t.getEnteredAt()) + ")");
+        }
+        t.setResult(baru);
+        if (!StringUtils.hasText(t.getResultUnits())) {
+            final String code = t.getTestCode();
+            this.masters("TEST").stream()
+                    .filter(m -> java.util.Objects.equals(m.getCode(), code))
+                    .map(BlimsMasterItem::getC4)
+                    .filter(u -> u != null && !u.trim().isEmpty())
+                    .findFirst().ifPresent(t::setResultUnits);
+        }
+        t.setStatus("Entered");
+        t.setEnteredBy(user);
+        t.setEnteredAt(LocalDateTime.now());
+        this.refreshSampleStatus(t.getSample());
+    }
+
+    /** Menyetel satuan kalau berkas impor membawanya dan parameter belum punya. */
+    @Transactional
+    public void setSatuanBilaKosong(Long testId, String satuan) {
+        BlimsSampleTest t = this.sampleTest(testId);
+        if (t != null && StringUtils.hasText(satuan) && !StringUtils.hasText(t.getResultUnits())) {
+            t.setResultUnits(satuan.trim());
+        }
+    }
+
     public void enterResultDual(Long testId, String initialValue, String resamplingValue, String remark, String user) {
         BlimsSampleTest t = this.sampleTest(testId);
         if (t == null) {

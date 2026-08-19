@@ -59,6 +59,7 @@ public class BlimsController {
     private final com.badak.laboratory.service.HrEmployeeService hrEmployeeService;
     /** Pencarian atasan (POS_REPORT_TO) + surel permintaan persetujuan. */
     private final BlimsApprovalMailService approvalMail;
+    private final BlimsResultImporter importer;
 
     /**
      * Kalau true (bawaan), yang boleh menyetujui sebuah sample HANYA orang yang
@@ -1121,6 +1122,37 @@ public class BlimsController {
      * ada di BlimsSampleTest dan ditampilkan di Result Entry, tapi sebelum ini
      * tidak ada satu pun layar yang bisa mengisinya — jadi selalu kosong.
      */
+    /**
+     * Menyimpan alat untuk SEMUA parameter sebuah sample sekaligus.
+     *
+     * <p>Menggantikan tombol Save per baris: satu sample bisa punya belasan
+     * parameter dan menyimpannya satu per satu berarti belasan kali muat ulang
+     * halaman. Parameter milik sample lain diabaikan, jadi nama field yang
+     * dikarang tidak bisa dipakai menyentuh data sample lain.
+     */
+    @PostMapping(value={"/laboratory/preparation/instrument-multi/{sampleId}"})
+    public String simpanAlatSekaligus(@PathVariable Long sampleId,
+                                      @RequestParam Map<String, String> semua,
+                                      RedirectAttributes ra) {
+        int n = 0;
+        for (BlimsSampleTest t : this.svc.testsOf(sampleId)) {
+            String nilai = semua.get("alat_" + t.getId());
+            if (nilai == null) {
+                continue;
+            }
+            String bersih = nilai.trim().isEmpty() ? null : nilai.trim();
+            if (!java.util.Objects.equals(bersih, t.getInstrument())) {
+                t.setInstrument(bersih);
+                this.svc.save(t);
+                n++;
+            }
+        }
+        ra.addFlashAttribute(n > 0 ? "flash" : "flashError", n > 0
+                ? n + " parameter diperbarui alatnya."
+                : "Tidak ada perubahan alat untuk disimpan.");
+        return "redirect:/laboratory/preparation?selected=" + sampleId;
+    }
+
     @PostMapping(value={"/laboratory/preparation/instrument/{testId}"})
     public String setInstrument(@PathVariable Long testId, @RequestParam(required=false) String instrument,
                                 @RequestParam(required=false) Long selected, RedirectAttributes ra) {
@@ -1204,9 +1236,9 @@ public class BlimsController {
     }
 
     @PostMapping(value={"/laboratory/result-entry/save/{testId}"})
-    public String saveResult(@PathVariable Long testId, @RequestParam(required=false) String initialValue, @RequestParam(required=false) String resamplingValue, @RequestParam(required=false) String remark, @RequestParam(required=false) Long selected, @RequestParam(required=false) String tab, Principal principal, RedirectAttributes ra) {
-        this.svc.enterResultDual(testId, initialValue, resamplingValue, remark, principal != null ? principal.getName() : "admin");
-        ra.addFlashAttribute("flash", "Result saved");
+    public String saveResult(@PathVariable Long testId, @RequestParam(required=false) String value, @RequestParam(required=false) String remark, @RequestParam(required=false) Long selected, @RequestParam(required=false) String tab, Principal principal, RedirectAttributes ra) {
+        this.svc.simpanHasil(testId, value, remark, principal != null ? principal.getName() : "admin");
+        ra.addFlashAttribute("flash", "Hasil tersimpan.");
         if ("by-test".equals(tab)) {
             return "redirect:/laboratory/result-entry?tab=by-test";
         }
@@ -1218,8 +1250,8 @@ public class BlimsController {
         String user = principal != null ? principal.getName() : "admin";
         int count = 0;
         for (String key : params.keySet()) {
-            if (!key.startsWith("iv_")) continue;
-            String idStr = key.substring(3);
+            if (!key.startsWith("v_")) continue;
+            String idStr = key.substring(2);
             Long testId;
             try {
                 testId = Long.valueOf(idStr);
@@ -1227,12 +1259,11 @@ public class BlimsController {
             catch (NumberFormatException e) {
                 continue;
             }
-            String iv = params.get("iv_" + idStr);
-            String rv = params.get("rv_" + idStr);
+            String v = params.get("v_" + idStr);
             String rm = params.get("rm_" + idStr);
-            boolean has = iv != null && !iv.trim().isEmpty() || rv != null && !rv.trim().isEmpty() || rm != null && !rm.trim().isEmpty();
+            boolean has = v != null && !v.trim().isEmpty() || rm != null && !rm.trim().isEmpty();
             if (has) {
-                this.svc.enterResultDual(testId, iv, rv, rm, user);
+                this.svc.simpanHasil(testId, v, rm, user);
                 ++count;
             }
         }
@@ -1292,6 +1323,110 @@ public class BlimsController {
      * yang sudah mantap. Yang tidak dicentang tetap tersimpan lengkap dengan
      * nilainya, cuma belum masuk antrean Validation, dan bisa dicentang nanti.
      */
+    /**
+     * Membaca berkas hasil dari alat lalu MENAMPILKANNYA sebagai pratinjau.
+     *
+     * <p>Sengaja tidak langsung menyimpan. Susunan berkas tiap software instrumen
+     * berbeda dan pencocokan nama parameter tidak pernah 100% pasti, jadi analis
+     * harus melihat dulu apa yang terbaca dan mencentang mana yang dipakai.
+     * Hasil lab tidak boleh berubah tanpa ada orang yang menyetujuinya.
+     *
+     * <p>Boleh lebih dari satu berkas sekaligus: satu berkas berisi lima
+     * parameter, lalu berkas kedua berisi satu parameter hasil uji ulang, akan
+     * terbaca bersama dan yang terbaru tinggal dicentang untuk menimpa.
+     */
+    @PostMapping(value={"/laboratory/result-entry/import/{sampleId}"})
+    public String imporHasil(@PathVariable Long sampleId,
+                             @RequestParam(required=false) MultipartFile[] files,
+                             RedirectAttributes ra) {
+        List<String> catatan = new ArrayList<>();
+        List<Map<String, String>> terbaca = this.importer.baca(files, catatan);
+
+        List<BlimsSampleTest> parameter = this.svc.testsOf(sampleId);
+        List<Map<String, String>> pratinjau = new ArrayList<>();
+        int cocok = 0;
+        for (Map<String, String> r : terbaca) {
+            String kode = r.get("kode");
+            BlimsSampleTest t = null;
+            for (BlimsSampleTest x : parameter) {
+                if (x.getTestCode() != null && x.getTestCode().equalsIgnoreCase(kode)) {
+                    t = x;
+                    break;
+                }
+            }
+            if (t == null) {
+                for (BlimsSampleTest x : parameter) {
+                    if (x.getDescription() != null && x.getDescription().equalsIgnoreCase(kode)) {
+                        t = x;
+                        break;
+                    }
+                }
+            }
+            /* Semua key SELALU di-put, termasuk yang kosong: Map yang key-nya
+               kadang ada kadang tidak membuat SpEL jatuh ke reflective access
+               dan melempar EL1008E di tengah render. */
+            Map<String, String> b = new java.util.LinkedHashMap<>();
+            b.put("berkas", r.get("berkas"));
+            b.put("kode", kode);
+            b.put("nilai", r.get("nilai"));
+            b.put("satuan", r.get("satuan"));
+            b.put("testId", t == null ? "" : String.valueOf(t.getId()));
+            b.put("testCode", t == null ? "" : t.getTestCode());
+            b.put("deskripsi", t == null ? "" : (t.getDescription() == null ? "" : t.getDescription()));
+            b.put("nilaiLama", t == null || t.getResult() == null ? "" : t.getResult());
+            b.put("cocok", t == null ? "tidak" : "ya");
+            pratinjau.add(b);
+            if (t != null) {
+                cocok++;
+            }
+        }
+        if (pratinjau.isEmpty() && catatan.isEmpty()) {
+            catatan.add("Tidak ada berkas yang diunggah.");
+        }
+        ra.addFlashAttribute("imporBaris", pratinjau);
+        ra.addFlashAttribute("imporCatatan", catatan);
+        ra.addFlashAttribute("flash", pratinjau.isEmpty()
+                ? "Tidak ada baris hasil yang terbaca dari berkas."
+                : (terbaca.size() + " baris terbaca, " + cocok + " cocok dengan parameter sample ini. "
+                   + "Centang yang mau dipakai lalu tekan Terapkan."));
+        return "redirect:/laboratory/result-entry?selected=" + sampleId;
+    }
+
+    /** Menuliskan baris pratinjau yang dicentang ke parameter yang bersangkutan. */
+    @PostMapping(value={"/laboratory/result-entry/import-apply/{sampleId}"})
+    public String terapkanImpor(@PathVariable Long sampleId,
+                                @RequestParam(required=false) List<Integer> pilih,
+                                @RequestParam Map<String, String> semua,
+                                Principal principal, RedirectAttributes ra) {
+        if (pilih == null || pilih.isEmpty()) {
+            ra.addFlashAttribute("flashError", "Centang dulu baris yang mau diterapkan.");
+            return "redirect:/laboratory/result-entry?selected=" + sampleId;
+        }
+        String user = principal != null ? principal.getName() : "admin";
+        int n = 0;
+        for (Integer i : pilih) {
+            String testId = semua.get("rTest" + i);
+            String nilai = semua.get("rNilai" + i);
+            if (testId == null || testId.trim().isEmpty() || nilai == null || nilai.trim().isEmpty()) {
+                continue;
+            }
+            Long id;
+            try {
+                id = Long.valueOf(testId.trim());
+            }
+            catch (NumberFormatException e) {
+                continue;
+            }
+            this.svc.setSatuanBilaKosong(id, semua.get("rSatuan" + i));
+            this.svc.simpanHasil(id, nilai, null, user);
+            n++;
+        }
+        ra.addFlashAttribute(n > 0 ? "flash" : "flashError", n > 0
+                ? n + " hasil diterapkan dari berkas. Centang kolom Lanjut untuk mengirimnya ke Validation."
+                : "Tidak ada baris yang bisa diterapkan.");
+        return "redirect:/laboratory/result-entry?selected=" + sampleId;
+    }
+
     @PostMapping(value={"/laboratory/result-entry/release"})
     public String lepasKeValidasi(@RequestParam(required=false) List<Long> testIds,
                                   @RequestParam(required=false) Long selected,
@@ -2264,13 +2399,14 @@ public class BlimsController {
         return v == null ? "" : v.replace(",", " ");
     }
 
-    public BlimsController(BlimsService svc, UserRepository userRepository, PasswordEncoder passwordEncoder, LdapService ldapService, com.badak.laboratory.service.HrEmployeeService hrEmployeeService, BlimsApprovalMailService approvalMail) {
+    public BlimsController(BlimsService svc, UserRepository userRepository, PasswordEncoder passwordEncoder, LdapService ldapService, com.badak.laboratory.service.HrEmployeeService hrEmployeeService, BlimsApprovalMailService approvalMail, BlimsResultImporter importer) {
         this.svc = svc;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.ldapService = ldapService;
         this.hrEmployeeService = hrEmployeeService;
         this.approvalMail = approvalMail;
+        this.importer = importer;
     }
 }
 

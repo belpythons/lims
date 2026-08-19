@@ -43,7 +43,7 @@
                             <th>Sample <span class="sort">⇅</span></th><th>RLS Code</th><th>Substance</th>
                             <th>Description</th><th>Submitter</th><th>Prep Date <span class="sort">⇅</span></th>
                             <th>Source <span class="sort">⇅</span></th><th>Sample Size</th><th>Container</th>
-                            <th>Location <span class="sort">⇅</span></th><th>Analyst</th>
+                            <th>Location <span class="sort">⇅</span></th><th>Status</th><th>Analyst</th>
                         </tr></thead>
                         <tbody>
                         <tr th:each="s : ${samples}" th:classappend="${s.id==selectedId}?'sel'"
@@ -54,31 +54,115 @@
                             <td th:text="${s.submitterCode}"></td><td th:text="${s.preparedAt != null ? #temporals.format(s.preparedAt,'MM/dd/yyyy') : ''}"></td>
                             <td th:text="${s.source}"></td><td th:text="${s.sampleSize + ' ' + s.sizeUnit}"></td>
                             <td th:text="${s.containerType}"></td><td th:text="${s.location}"></td>
+                            <td style="white-space:nowrap">
+                                <th:block th:replace="~{blims/layout :: stageBadge(${s.status})}"></th:block>
+                                <button type="button" class="xl-see xl-icobtn" title="Lihat progres sample"
+                                        th:attr="data-st=${s.status},data-code=${s.sampleCode}"
+                                        onclick="event.stopPropagation();xlSeeStatus(this)">
+                                    <span class="material-icons">timeline</span></button></td>
                             <td><span th:if="${!#strings.isEmpty(s.analyst)}" style="background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11.5px;white-space:nowrap" th:text="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">—</span></td>
                         </tr>
                         </tbody>
                     </table>
                 </div>
 
-                <div class="xl-panel-title">Associated Tests</div>
-                <div class="xl-tablewrap" style="max-height:260px">
+                <!-- ================= INPUT HASIL =================
+                     Dua jalan masuk yang sama sahnya dan berdampingan: baca berkas
+                     keluaran alat, atau ketik manual. Tidak semua parameter bisa
+                     diimpor otomatis (tidak semua alat mengeluarkan berkas), jadi
+                     salah satunya saja tidak cukup.
+
+                     Kolom Initial/Resampling DIHAPUS atas permintaan client: cukup
+                     satu kotak nilai. Nilai lama tidak hilang -- sebelum ditimpa ia
+                     dipindah ke Raw Data (audit) lengkap dengan siapa dan kapan. -->
+                <div class="xl-panel-title">Input Hasil dari Berkas Alat</div>
+                <div class="re-imp">
+                    <form th:if="${selectedId != null}" method="post" enctype="multipart/form-data"
+                          th:action="@{'/laboratory/result-entry/import/' + ${selectedId}}"
+                          style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0">
+                        <input type="file" name="files" multiple required class="re-file"
+                               accept=".csv,.txt,.tsv,.dat,.xlsx,.xls">
+                        <button class="xl-apply" style="width:auto;padding:5px 14px">
+                            <span class="material-icons" style="font-size:15px;vertical-align:-3px">upload_file</span>
+                            Baca Berkas</button>
+                    </form>
+                    <div th:if="${selectedId == null}" style="color:#999;font-size:12.5px">
+                        Pilih satu baris sample di tabel atas dulu.
+                    </div>
+                    <div class="re-hint">
+                        CSV, TXT, atau Excel &mdash; <b>boleh beberapa berkas sekaligus</b>. Kolom parameter,
+                        nilai, dan satuan dikenali otomatis dari nama kolomnya. Hasil bacanya
+                        <b>ditampilkan dulu</b>: tidak ada nilai yang tersimpan sebelum Anda mencentang
+                        lalu menekan Terapkan.
+                    </div>
+                </div>
+
+                <!-- Pratinjau hasil baca. Muncul hanya sesudah berkas dibaca. -->
+                <div th:if="${imporBaris != null}" class="re-prev">
+                    <div class="xl-panel-title" style="margin-top:14px">
+                        Pratinjau Hasil Baca &mdash; centang yang mau dipakai</div>
+                    <ul th:if="${imporCatatan != null and !#lists.isEmpty(imporCatatan)}" class="re-note">
+                        <li th:each="c : ${imporCatatan}" th:text="${c}"></li>
+                    </ul>
+                    <form method="post" th:action="@{'/laboratory/result-entry/import-apply/' + ${selectedId}}">
+                        <div class="xl-tablewrap" style="max-height:250px">
+                            <table class="xl-table">
+                                <thead><tr>
+                                    <th style="width:56px">
+                                        <input type="checkbox" checked onclick="rePrevSemua(this)"> Pakai</th>
+                                    <th>Berkas</th><th>Parameter di berkas</th><th>Nilai</th><th>Satuan</th>
+                                    <th>Cocok ke parameter</th><th>Nilai sekarang</th>
+                                </tr></thead>
+                                <tbody>
+                                <tr th:each="r,st : ${imporBaris}">
+                                    <td style="text-align:center">
+                                        <input type="checkbox" class="re-prev-pick" name="pilih"
+                                               th:value="${st.index}"
+                                               th:disabled="${r.cocok != 'ya'}"
+                                               th:checked="${r.cocok == 'ya'}">
+                                        <input type="hidden" th:name="${'rTest' + st.index}" th:value="${r.testId}">
+                                        <input type="hidden" th:name="${'rNilai' + st.index}" th:value="${r.nilai}">
+                                        <input type="hidden" th:name="${'rSatuan' + st.index}" th:value="${r.satuan}">
+                                    </td>
+                                    <td style="font-size:11px;color:#777" th:text="${r.berkas}"></td>
+                                    <td th:text="${r.kode}"></td>
+                                    <td style="font-weight:600" th:text="${r.nilai}"></td>
+                                    <td th:text="${r.satuan}"></td>
+                                    <td>
+                                        <span th:if="${r.cocok == 'ya'}" style="color:#128a12;font-weight:600"
+                                              th:text="${r.testCode}"></span>
+                                        <span th:unless="${r.cocok == 'ya'}" style="color:#c0392b;font-size:11.5px">
+                                            tidak ada parameter berkode ini di sample</span>
+                                    </td>
+                                    <td th:text="${#strings.isEmpty(r.nilaiLama) ? '(kosong)' : r.nilaiLama}"
+                                        th:styleappend="${#strings.isEmpty(r.nilaiLama) ? 'color:#bbb' : 'color:#8a6100;font-weight:600'}"></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <button class="xl-apply" style="width:auto;padding:6px 16px;margin-top:9px">
+                            <span class="material-icons" style="font-size:15px;vertical-align:-3px">done_all</span>
+                            Terapkan yang Dicentang</button>
+                        <span style="font-size:11.5px;color:#8a6100;margin-left:10px">
+                            Nilai yang sudah terisi akan ditimpa, nilai lamanya pindah ke Raw Data (audit).</span>
+                    </form>
+                </div>
+
+                <div class="xl-panel-title" style="margin-top:14px">Associated Tests</div>
+                <div class="xl-tablewrap" style="max-height:280px">
                     <table class="xl-table xl-re">
-                        <!-- Kolom Test Status, In Service, dan Validation Required DIHAPUS atas
-                             permintaan client: tabel ini untuk melihat & mengisi HASIL, bukan
-                             status. Statusnya tetap tersimpan di basis data dan masih terlihat
-                             di tab "By Test" serta halaman Validation. -->
                         <thead><tr>
                             <th style="width:58px" title="Centang parameter yang dilanjutkan ke Validation">
                                 <input type="checkbox" id="rePickAll" onclick="rePilihSemua(this)"> Lanjut</th>
-                            <th>Order</th><th>Test code</th><th>Test Description</th>
+                            <th style="width:52px">Order</th><th>Test Code</th><th>Test Description</th>
                             <th>Instrument</th>
-                            <th>Result</th><th>Value (Initial / Resampling) &amp; Remark</th>
+                            <th style="width:330px">Hasil &amp; Remark</th>
                             <th>Raw Data (audit)</th>
                         </tr></thead>
                         <tbody>
                         <tr th:each="t : ${associatedTests}">
-                            <!-- Sengaja DI LUAR form penyimpan nilai di kolom sebelah: form
-                                 bersarang tidak sah di HTML. Pengumpulannya lewat JS. -->
+                            <!-- Sengaja DI LUAR form penyimpan nilai di kolom sebelah:
+                                 form bersarang tidak sah di HTML. Dikumpulkan lewat JS. -->
                             <td style="text-align:center">
                                 <input type="checkbox" class="re-pick" th:value="${t.id}"
                                        th:if="${t.status == 'Entered'}"
@@ -90,49 +174,62 @@
                                 <span th:if="${t.status != 'Entered' and t.status != 'Tested' and t.status != 'Validated' and t.status != 'Approved'}"
                                       class="re-st re-non" title="Belum ada hasil">&ndash;</span>
                             </td>
-                            <td th:text="${t.orderNo}"></td><td th:text="${t.testCode}"></td>
+                            <td th:text="${t.orderNo}"></td>
+                            <td style="font-weight:600" th:text="${t.testCode}"></td>
                             <td th:text="${t.description}"></td>
-                            <td th:text="${t.instrument ?: '—'}"></td>
-                            <td style="font-weight:600"
-                                th:with="u=${(unitByTest != null and unitByTest.containsKey(t.testCode)) ? unitByTest.get(t.testCode) : t.resultUnits}"
-                                th:text="${#strings.isEmpty(t.result) ? '—' : ((#strings.contains(t.result,' ') or #strings.isEmpty(u)) ? t.result : (t.result + ' ' + u))}"></td>
+                            <td th:text="${t.instrument != null ? t.instrument : '-'}"></td>
                             <td>
                                 <form th:action="@{'/laboratory/result-entry/save/' + ${t.id}}" method="post"
                                       style="display:flex;gap:5px;margin:0;align-items:center;flex-wrap:wrap">
                                     <input type="hidden" name="selected" th:value="${selectedId}">
-                                    <input name="initialValue" th:value="${t.resultInitial}" title="Initial value" placeholder="initial value" class="re-in"
-                                           th:readonly="${!#strings.isEmpty(t.resultInitial)}"
-                                           th:classappend="${!#strings.isEmpty(t.resultInitial)} ? 'locked'">
-                                    <span style="color:#999">/</span>
-                                    <input name="resamplingValue" th:value="${t.resultResampling}" title="Resampling value" placeholder="resampling value" class="re-in"
-                                           th:readonly="${!#strings.isEmpty(t.resultResampling)}"
-                                           th:classappend="${!#strings.isEmpty(t.resultResampling)} ? 'locked'">
-                                    <input name="remark" th:value="${t.remark}" placeholder="remark" class="re-in" style="width:160px" title="Remark">
+                                    <input name="value" th:value="${t.result}" class="re-in"
+                                           placeholder="ketik nilai" title="Nilai hasil">
+                                    <span class="re-unit"
+                                          th:with="u=${(unitByTest != null and unitByTest.containsKey(t.testCode)) ? unitByTest.get(t.testCode) : t.resultUnits}"
+                                          th:text="${u}"></span>
+                                    <input name="remark" th:value="${t.remark}" class="re-in" style="width:130px"
+                                           placeholder="remark" title="Remark">
                                     <button class="xl-apply" style="width:auto;padding:3px 9px;font-size:12px">Save</button>
                                 </form>
                             </td>
                             <td>
-                                <a th:if="${!#strings.isEmpty(t.attachmentName)}" th:href="@{'/laboratory/test-attachment/' + ${t.id}}"
-                                   th:text="${t.attachmentName}" title="Download raw data (internal only)"
+                                <a th:if="${!#strings.isEmpty(t.attachmentName)}"
+                                   th:href="@{'/laboratory/test-attachment/' + ${t.id}}"
+                                   th:text="${t.attachmentName}" title="Unduh raw data (internal)"
                                    style="font-size:11px;display:block;margin-bottom:2px;color:var(--xl-blue)"></a>
-                                <form th:action="@{'/laboratory/result-entry/test-attachment/' + ${t.id}}" method="post" enctype="multipart/form-data"
+                                <div th:if="${!#strings.isEmpty(t.rawDataHistory)}" class="re-hist"
+                                     th:title="${t.rawDataHistory}">riwayat nilai tersimpan</div>
+                                <form th:action="@{'/laboratory/result-entry/test-attachment/' + ${t.id}}" method="post"
+                                      enctype="multipart/form-data"
                                       style="display:flex;gap:3px;margin:0;align-items:center">
                                     <input type="hidden" name="selected" th:value="${selectedId}">
-                                    <input type="file" name="file" required style="font-size:10px;width:120px">
-                                    <button class="xl-apply" style="width:auto;padding:2px 7px;font-size:11px" title="Upload raw data (audit only)">Up</button>
+                                    <input type="file" name="file" required style="font-size:10px;width:110px">
+                                    <button class="xl-apply" style="width:auto;padding:2px 7px;font-size:11px"
+                                            title="Lampirkan berkas mentah (audit)">Up</button>
                                 </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(associatedTests)}">
+                            <td colspan="7" style="text-align:center;color:#999;padding:20px;white-space:normal">
+                                Pilih satu baris sample di tabel atas untuk mengisi hasilnya.
                             </td>
                         </tr>
                         </tbody>
                     </table>
                 </div>
                 <style>
-                    .re-in{width:110px;padding:3px 6px;border:1px solid #b9b9b9;font-size:12.5px}
-                    .re-in.locked{background:#ececec;color:#555;border-style:dashed;cursor:not-allowed}
+                    .re-in{width:110px;padding:3px 6px;border:1px solid #b9b9b9;border-radius:4px;font-size:12.5px}
+                    .re-unit{font-size:11.5px;color:#777;min-width:34px}
                     .re-st{font-size:12px;font-weight:700}
                     .re-st.re-wait{color:#1e6fd0}
                     .re-st.re-ok{color:#128a12}
                     .re-st.re-non{color:#c4c4c4}
+                    .re-imp{border:1px solid var(--lc-line);border-radius:var(--lc-radius);
+                        background:var(--lc-card);padding:12px 14px;box-shadow:var(--lc-shadow)}
+                    .re-file{font-size:12px;max-width:340px}
+                    .re-hint{font-size:11.8px;color:#6b7a86;line-height:1.5;margin-top:8px}
+                    .re-note{margin:8px 0 0;padding-left:18px;font-size:11.8px;color:#a4712a}
+                    .re-hist{font-size:10.5px;color:#8a6100;cursor:help;margin-bottom:2px}
                 </style>
                 <div th:replace="~{blims/layout :: substanceCard}"></div>
             </div>
@@ -182,7 +279,7 @@
                 <div class="xl-tablewrap" style="max-height:480px">
                     <table class="xl-table">
                         <thead><tr><th>Sample</th><th>Test code</th><th>Description</th><th>Status</th>
-                            <th>Result</th><th>Value (Initial / Resampling) &amp; Remark</th></tr></thead>
+                            <th>Result</th><th>Hasil &amp; Remark</th></tr></thead>
                         <tbody>
                         <tr th:each="t : ${pendingTests}">
                             <td th:text="${t.sample.sampleCode}"></td><td th:text="${t.testCode}"></td>
@@ -194,11 +291,8 @@
                                 <form th:action="@{'/laboratory/result-entry/save/' + ${t.id}}" method="post"
                                       style="display:flex;gap:5px;margin:0;align-items:center;flex-wrap:wrap">
                                     <input type="hidden" name="tab" value="by-test">
-                                    <input name="initialValue" th:value="${t.resultInitial}" title="Initial value" placeholder="initial value" class="re-in"
-                                           th:readonly="${!#strings.isEmpty(t.resultInitial)}" th:classappend="${!#strings.isEmpty(t.resultInitial)} ? 'locked'">
-                                    <span style="color:#999">/</span>
-                                    <input name="resamplingValue" th:value="${t.resultResampling}" title="Resampling value" placeholder="resampling value" class="re-in"
-                                           th:readonly="${!#strings.isEmpty(t.resultResampling)}" th:classappend="${!#strings.isEmpty(t.resultResampling)} ? 'locked'">
+                                    <input name="value" th:value="${t.result}" class="re-in"
+                                           placeholder="ketik nilai" title="Nilai hasil">
                                     <input name="remark" th:value="${t.remark}" placeholder="remark" class="re-in" style="width:160px">
                                     <button class="xl-apply" style="width:auto;padding:3px 9px;font-size:12px">Save</button>
                                 </form>
@@ -236,7 +330,7 @@
                     <div class="xl-tablewrap" style="max-height:520px">
                         <table class="xl-table">
                             <thead><tr><th>Sample</th><th>Batch</th><th>Parameter</th><th>Result</th>
-                                <th>Initial Value</th><th>Resampling Value</th><th>Remark</th></tr></thead>
+                                <th>Hasil</th><th>Remark</th></tr></thead>
                             <tbody>
                             <tr th:each="t : ${multiTests}">
                                 <td th:text="${t.sample.sampleCode}"></td>
@@ -245,13 +339,11 @@
                                 <td style="font-weight:600"
                                     th:with="u=${(unitByTest != null and unitByTest.containsKey(t.testCode)) ? unitByTest.get(t.testCode) : t.resultUnits}"
                                     th:text="${#strings.isEmpty(u) ? '—' : u}"></td>
-                                <td><input th:name="'iv_'+${t.id}" th:value="${t.resultInitial}" placeholder="initial" class="re-in"
-                                           th:readonly="${!#strings.isEmpty(t.resultInitial)}" th:classappend="${!#strings.isEmpty(t.resultInitial)} ? 'locked'"></td>
-                                <td><input th:name="'rv_'+${t.id}" th:value="${t.resultResampling}" placeholder="resampling" class="re-in"
-                                           th:readonly="${!#strings.isEmpty(t.resultResampling)}" th:classappend="${!#strings.isEmpty(t.resultResampling)} ? 'locked'"></td>
+                                <td><input th:name="${'v_' + t.id}" th:value="${t.result}" class="re-in"
+                                           placeholder="ketik nilai" title="Nilai hasil"></td>
                                 <td><input th:name="'rm_'+${t.id}" th:value="${t.remark}" placeholder="remark" class="re-in" style="width:150px"></td>
                             </tr>
-                            <tr th:if="${#lists.isEmpty(multiTests)}"><td colspan="7" style="text-align:center;color:#888;padding:14px">No samples ready for result entry.</td></tr>
+                            <tr th:if="${#lists.isEmpty(multiTests)}"><td colspan="6" style="text-align:center;color:#888;padding:14px">No samples ready for result entry.</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -323,6 +415,8 @@
         f.submit();
     }
 </script>
+<style th:replace="~{blims/layout :: stageBadgeStyle}"></style>
+<div th:replace="~{blims/layout :: statusTimeline}"></div>
 <div th:replace="~{blims/layout :: flash}"></div>
 <script th:replace="~{blims/layout :: scripts}"></script>
 </body>
