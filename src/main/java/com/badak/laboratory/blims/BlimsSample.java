@@ -68,6 +68,31 @@ public class BlimsSample {
     private LocalDate issueDate;
     private String targetCompletionTime;
 
+    // === Alur persetujuan atasan: field tambahan (additive; di-set via setter) ===
+    /* Menggantikan kotak centang High Priority. Nilai: "Normal", "High Priority",
+       "Critical". Field boolean highPriority di atas TETAP diisi (turunan dari
+       priority) supaya kode lama yang membacanya tidak berubah perilaku. */
+    private String priority;
+    private LocalDateTime submittedAt;
+    private String submittedBy;
+    private LocalDateTime superiorApprovedAt;
+    private String superiorApprovedBy;
+    @Column(length=500)
+    private String superiorNote;
+
+    public String getPriority() { return this.priority; }
+    public void setPriority(String priority) { this.priority = priority; }
+    public LocalDateTime getSubmittedAt() { return this.submittedAt; }
+    public void setSubmittedAt(LocalDateTime submittedAt) { this.submittedAt = submittedAt; }
+    public String getSubmittedBy() { return this.submittedBy; }
+    public void setSubmittedBy(String submittedBy) { this.submittedBy = submittedBy; }
+    public LocalDateTime getSuperiorApprovedAt() { return this.superiorApprovedAt; }
+    public void setSuperiorApprovedAt(LocalDateTime superiorApprovedAt) { this.superiorApprovedAt = superiorApprovedAt; }
+    public String getSuperiorApprovedBy() { return this.superiorApprovedBy; }
+    public void setSuperiorApprovedBy(String superiorApprovedBy) { this.superiorApprovedBy = superiorApprovedBy; }
+    public String getSuperiorNote() { return this.superiorNote; }
+    public void setSuperiorNote(String superiorNote) { this.superiorNote = superiorNote; }
+
     public String getAnalysisType() { return this.analysisType; }
     public void setAnalysisType(String analysisType) { this.analysisType = analysisType; }
     public Integer getAmountOfSample() { return this.amountOfSample; }

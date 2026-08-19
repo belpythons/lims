@@ -83,11 +83,12 @@
                         <input id="submitterEmailInput" name="submitterEmail" type="email" required placeholder="Email address"></div>
                     <div class="xl-field"><label>Phone</label>
                         <input id="submitterPhoneInput" name="submitterPhone" type="tel" placeholder="Phone number"></div>
-                    <div class="xl-checks">
-                        <label><input type="checkbox" name="highPriority"> High Priority Sample</label>
-                        <label><input type="checkbox" name="selectiveTesting"> Selective Testing</label>
-                        <label><input type="checkbox" name="autoReceive"> Auto Receive</label>
-                        <label><input type="checkbox" name="autoPrepare"> Auto Prepare</label>
+                    <div class="xl-field"><label>Priority *</label>
+                        <select name="priority" required>
+                            <option value="Normal" selected>Normal</option>
+                            <option value="High Priority">High Priority</option>
+                            <option value="Critical">Critical</option>
+                        </select>
                     </div>
                 </div>
 
@@ -113,6 +114,7 @@
                                 <option value="Internal by Operation">Internal by Operation</option>
                                 <option value="Internal by Laboratory &amp; EC">Internal by Laboratory &amp; EC</option>
                                 <option value="Eksternal">Eksternal</option>
+                                <option value="Others">Others</option>
                             </select>
                         </div>
                         <div class="xl-field" style="align-items:flex-start"><label>Description *</label>
@@ -134,8 +136,6 @@
                                 <input type="date" name="targetCompletionDate" id="targetCompletionDate" required onchange="xlCheckTarget()"></div>
                             <div class="xl-field"><label>Target Completion Time *</label>
                                 <input type="time" name="targetCompletionTime" id="targetCompletionTime" required onchange="xlCheckTarget()"></div>
-                            <div class="xl-field" style="margin-top:2px">
-                                <small id="targetHint" style="color:#888">Target Completion minimal 5 jam setelah Sampling Date &amp; Time.</small></div>
                         </div>
                     </div>
                 </div>
@@ -180,11 +180,28 @@
                                     <button type="button" class="xl-see" th:attr="data-st=${s.status},data-code=${s.sampleCode}"
                                         onclick="xlSeeStatus(this)">See Status</button></td>
                                 <td style="white-space:nowrap">
+                                    <!-- Baru didaftarkan: pemilik sample harus SUBMIT dulu. -->
+                                    <button type="button" class="xl-see xl-sub" th:if="${s.status=='Registered'}"
+                                            th:attr="data-id=${s.id},data-code=${s.sampleCode}"
+                                            onclick="xlSubmitSample(this)">Submit</button>
+                                    <!-- Sudah di-submit: menunggu atasan. Tombolnya hanya muncul untuk yang berhak. -->
+                                    <th:block th:if="${s.status=='Submitted'}">
+                                        <span th:unless="${canApprove}" style="color:#1e6fd0;font-size:11.5px">Menunggu atasan</span>
+                                        <th:block th:if="${canApprove}">
+                                            <button type="button" class="xl-see xl-appr"
+                                                    th:attr="data-id=${s.id},data-code=${s.sampleCode}"
+                                                    onclick="xlApproveSample(this)">Approve</button>
+                                            <button type="button" class="xl-see xl-rej"
+                                                    th:attr="data-id=${s.id},data-code=${s.sampleCode}"
+                                                    onclick="xlRejectSample(this)">Reject</button>
+                                        </th:block>
+                                    </th:block>
                                     <th:block th:if="${s.status=='Approved' or s.status=='Reported'}">
                                         <a class="xl-see xl-icobtn" title="Download report" th:href="@{'/laboratory/report/'+${s.id}}" target="_blank"><span class="material-icons">download</span></a>
                                         <a class="xl-see xl-icobtn" title="Print report" th:href="@{'/laboratory/report/'+${s.id}(print='1')}" target="_blank"><span class="material-icons">print</span></a>
                                     </th:block>
-                                    <span th:unless="${s.status=='Approved' or s.status=='Reported'}" style="color:#bbb">—</span>
+                                    <span th:if="${s.status!='Registered' and s.status!='Submitted' and s.status!='Approved' and s.status!='Reported'}"
+                                          style="color:#bbb">—</span>
                                 </td>
                             </tr>
                             </tbody>
@@ -651,7 +668,15 @@
 </style>
 <script>
     var XL_SB_STAGES=['Submitted','Approved By User Superior','Received By Lab & EC','Analysis','Validation','Approved by Lab & EC Manager','Report Released'];
-    var XL_SB_ACTIVE={'Registered':2,'Received':3,'Prepared':3,'Tested':4,'Validated':5,'Approved':7,'Reported':7};
+    /* Angka = indeks tahap yang SEDANG BERJALAN; tahap sebelumnya ditandai selesai.
+       Dulu 'Registered' bernilai 2, sehingga sample yang baru saja didaftarkan sudah
+       menampilkan 'Submitted' dan 'Approved By User Superior' tercentang hijau padahal
+       submit & persetujuan atasan belum terjadi sama sekali. Sekarang:
+         Registered           -> 0  belum di-submit
+         Submitted            -> 1  menunggu persetujuan atasan
+         Approved by Superior -> 2  menunggu diterima Lab & EC  */
+    var XL_SB_ACTIVE={'Registered':0,'Submitted':1,'Approved by Superior':2,
+                      'Received':3,'Prepared':3,'Tested':4,'Validated':5,'Approved':7,'Reported':7};
     function xlSeeStatus(btn){
         var st=btn.getAttribute('data-st')||'';
         var code=btn.getAttribute('data-code')||'';
@@ -673,6 +698,44 @@
             ? '<b style="color:#128a12">Report released.</b> Digital report otomatis ter-generate setelah Approved by Lab & EC Manager.'
             : 'Tahap sekarang: <b>'+(XL_SB_STAGES[active]||'—')+'</b>';
         document.getElementById('xlSbBg').style.display='flex';
+    }
+</script>
+<style>
+    .xl-sub{background:#1e6fd0;color:#fff;border-color:#1e6fd0}
+    .xl-appr{background:#128a12;color:#fff;border-color:#128a12}
+    .xl-rej{background:#c0392b;color:#fff;border-color:#c0392b}
+</style>
+<script th:inline="javascript">
+    /* Tabel Sample List berada DI DALAM form register, jadi aksi di sini tidak boleh
+       memakai <form> bersarang (HTML tidak mengizinkannya). Form dibuat sesaat lalu
+       dikirim. XL_BASE ikut context-path aplikasi (/blims) supaya URL tetap benar. */
+    var XL_BASE = /*[[@{/}]]*/ '/';
+    function xlKirim(path, isian){
+        var f=document.createElement('form');
+        f.method='post'; f.action=XL_BASE.replace(/\/$/,'') + path;
+        for(var k in isian){
+            if(!isian.hasOwnProperty(k)) continue;
+            var i=document.createElement('input');
+            i.type='hidden'; i.name=k; i.value=isian[k];
+            f.appendChild(i);
+        }
+        document.body.appendChild(f); f.submit();
+    }
+    function xlSubmitSample(b){
+        var code=b.getAttribute('data-code')||'';
+        if(!confirm('Submit sample '+code+' untuk persetujuan atasan?')) return;
+        xlKirim('/laboratory/sample/submit/'+b.getAttribute('data-id'), {});
+    }
+    function xlApproveSample(b){
+        var code=b.getAttribute('data-code')||'';
+        if(!confirm('Setujui sample '+code+'? Setelah disetujui, sample bisa diterima Lab & EC.')) return;
+        xlKirim('/laboratory/sample/superior-approve/'+b.getAttribute('data-id'), {});
+    }
+    function xlRejectSample(b){
+        var code=b.getAttribute('data-code')||'';
+        var alasan=prompt('Alasan penolakan sample '+code+':','');
+        if(alasan===null) return;
+        xlKirim('/laboratory/sample/superior-reject/'+b.getAttribute('data-id'), {note:alasan});
     }
 </script>
 <style>

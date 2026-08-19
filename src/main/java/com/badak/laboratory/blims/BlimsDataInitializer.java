@@ -171,19 +171,17 @@ implements CommandLineRunner {
         this.item("SITE", null, "MG_Headquarters", null, null, null, null, null, "Active");
         this.item("TESTSUITE", "WATER_FULL", "Full Water Analysis Suite", null, null, null, null, null, "Active");
         this.item("TESTSUITE", "PESTICIDES", "Pesticide Screen", null, null, null, null, null, "Active");
-        this.seedSamples();
+        /* seedSamples() DIHAPUS. Dulu memasukkan 7 sample karangan
+           (2107-0003..2107-0007 atas nama "Autoscribe", 2108-0033/0034 atas nama
+           "John Doe") yang bercampur dengan sample uji sungguhan dan menyulitkan
+           pembacaan daftar. Master data di atas TIDAK diubah -- yang dibuang hanya
+           sample contohnya. Untuk menghapus sample contoh yang terlanjur ada di
+           basis data, lihat BlimsSampleCleanup + properti blims.hapus-sample. */
     }
 
-    private void seedSamples() {
-        this.sample("2107-0003", "Autoscribe", "FP0005", "HEAVY METALS", "Tested", "Tested", "10.2 ppm");
-        this.sample("2107-0004", "Autoscribe", "FP0005", "HEAVY METALS", "Registered", "Not Started", null);
-        this.sample("2107-0005", "Autoscribe", "FP0005", "HEAVY METALS", "Registered", "Not Started", null);
-        this.sample("2107-0006", "Autoscribe", "FP0005", "HEAVY METALS", "Received", "Not Started", null);
-        this.sample("2107-0007", "Autoscribe", "FP0005", "HEAVY METALS", "Prepared", "Not Started", null);
-        this.sample("2108-0033", "John Doe", "GC", "GC", "Tested", "Tested", "98.4 %");
-        this.sample("2108-0034", "John Doe", "GC", "GC", "Validated", "Validated", "97.1 %");
-    }
-
+    /** Tidak dipakai lagi sejak seedSamples() dihapus; disimpan agar mudah dihidupkan
+     *  kembali di lingkungan demo/kosong bila memang dibutuhkan. */
+    @SuppressWarnings("unused")
     private void sample(String code, String submitter, String substance, String testCode, String sampleStatus, String testStatus, String result) {
         BlimsSample s = BlimsSample.builder().sampleCode(code).batchCode("B-" + code.substring(0, 4)).substanceCode(substance).sampleType("Liquid").submitterCode(submitter).sampleSize(100.0).sizeUnit("ml").containerType("Bottle").site("Lakeville").dateOfSampling(LocalDate.now().minusDays(3L)).dueDate(LocalDate.now().plusDays(7L)).availableDate(LocalDate.now().minusDays(1L)).targetCompletionDate(LocalDate.now().plusDays(5L)).status(sampleStatus).registeredAt(LocalDateTime.now().minusDays(3L)).registeredBy("admin").source("Manual").location("Main Lab").build();
         if (!"Registered".equals(sampleStatus)) {

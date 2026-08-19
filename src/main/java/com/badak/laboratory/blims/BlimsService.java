@@ -147,7 +147,11 @@ public class BlimsService {
         if (BlimsService.real(batchCode)) {
             q.append(" and lower(s.batchCode) like :batch");
         }
-        q.append(" order by s.sampleCode");
+        /* Terbaru di paling atas. Dulu "order by s.sampleCode" (menaik), sehingga
+           sample yang baru saja didaftarkan/diterima/disiapkan tenggelam di bawah.
+           Diurutkan menurut id, bukan sampleCode: id mengikuti urutan pembuatan
+           yang sebenarnya, sedangkan sampleCode bisa diubah lewat menu Edit. */
+        q.append(" order by s.id desc");
         TypedQuery<BlimsSample> tq = this.em.createQuery(q.toString(), BlimsSample.class);
         if (BlimsService.real(codeLike)) {
             tq.setParameter("code", (Object)BlimsService.like(codeLike));
@@ -177,7 +181,7 @@ public class BlimsService {
     }
 
     public List<BlimsSample> samplesByBatch(String batchCode) {
-        return this.em.createQuery("select s from BlimsSample s where s.batchCode = :b order by s.sampleCode", BlimsSample.class).setParameter("b", (Object)batchCode).getResultList();
+        return this.em.createQuery("select s from BlimsSample s where s.batchCode = :b order by s.id desc", BlimsSample.class).setParameter("b", (Object)batchCode).getResultList();
     }
 
     public BlimsSampleTest sampleTest(Long id) {
@@ -234,13 +238,62 @@ public class BlimsService {
         }
     }
 
+    /** Submit oleh pendaftar: Registered -> Submitted (menunggu atasan). */
+    public void submitSample(Long sampleId, String user) {
+        BlimsSample s = this.sample(sampleId);
+        if (s == null || !"Registered".equals(s.getStatus())) {
+            return;
+        }
+        s.setStatus("Submitted");
+        s.setSubmittedAt(LocalDateTime.now());
+        s.setSubmittedBy(user);
+        this.save(s);
+    }
+
+    /** Persetujuan atasan: Submitted -> Approved by Superior (baru boleh diterima Lab & EC). */
+    public void superiorApprove(Long sampleId, String user) {
+        BlimsSample s = this.sample(sampleId);
+        if (s == null || !"Submitted".equals(s.getStatus())) {
+            return;
+        }
+        s.setStatus("Approved by Superior");
+        s.setSuperiorApprovedAt(LocalDateTime.now());
+        s.setSuperiorApprovedBy(user);
+        s.setSuperiorNote(null);
+        this.save(s);
+    }
+
+    /**
+     * Penolakan atasan: dikembalikan ke Registered supaya pendaftar bisa
+     * memperbaiki lalu submit ulang. Sengaja TIDAK memakai status "Rejected"
+     * tersendiri agar tidak ada sample yang mandek tanpa jalan keluar.
+     */
+    public void superiorReject(Long sampleId, String user, String note) {
+        BlimsSample s = this.sample(sampleId);
+        if (s == null || !"Submitted".equals(s.getStatus())) {
+            return;
+        }
+        s.setStatus("Registered");
+        s.setSubmittedAt(null);
+        s.setSubmittedBy(null);
+        s.setSuperiorApprovedAt(null);
+        s.setSuperiorApprovedBy(null);
+        s.setSuperiorNote(note == null || note.trim().isEmpty()
+                ? "Ditolak oleh " + user : "Ditolak oleh " + user + ": " + note.trim());
+        this.appendSampleNote(sampleId, s.getSuperiorNote());
+        this.save(s);
+    }
+
     public void receive(Long sampleId, boolean undo) {
         BlimsSample s = this.sample(sampleId);
         if (s == null) {
             return;
         }
         if (undo) {
-            s.setStatus("Registered");
+            // Kembali ke tahap sebelum Received, yaitu sudah disetujui atasan --
+            // BUKAN ke "Registered", supaya sample tidak hilang dari Reception dan
+            // tidak perlu submit + minta persetujuan ulang.
+            s.setStatus("Approved by Superior");
             s.setReceivedAt(null);
         } else {
             s.setStatus("Received");
@@ -254,7 +307,7 @@ public class BlimsService {
             return;
         }
         s.setAnalyst(analyst == null || analyst.trim().isEmpty() ? null : analyst.trim());
-        if (s.getAnalyst() != null && "Registered".equals(s.getStatus())) {
+        if (s.getAnalyst() != null && "Approved by Superior".equals(s.getStatus())) {
             s.setStatus("Received");
             s.setReceivedAt(LocalDateTime.now());
         }
