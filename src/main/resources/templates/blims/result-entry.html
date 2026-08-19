@@ -12,7 +12,6 @@
             <a class="xl-tab" th:classappend="${tab=='by-sample'}?'active'" th:href="@{/laboratory/result-entry}">By Sample</a>
             <a class="xl-tab" th:classappend="${tab=='by-test'}?'active'" th:href="@{/laboratory/result-entry(tab='by-test')}">By Test</a>
             <a class="xl-tab" th:classappend="${tab=='multi'}?'active'" th:href="@{/laboratory/result-entry(tab='multi')}">Multi Sample</a>
-            <a class="xl-tab" th:classappend="${tab=='import'}?'active'" th:href="@{/laboratory/result-entry(tab='import')}">Result Import</a>
         </div>
 
         <div class="xl-body" th:if="${tab=='by-sample'}">
@@ -358,16 +357,25 @@
             </style>
         </div>
 
+        <!-- Tab "Result Import" yang lama adalah PERAGAAN KOSONG: tombolnya cuma
+             memunculkan tulisan "0 rows imported (demo)" dan tidak ada kode apa pun
+             di belakangnya. Impor yang sungguhan sekarang ada di tab By Sample,
+             menempel pada sample yang dipilih -- memang harus begitu, karena hasil
+             hanya bisa dicocokkan ke parameter milik satu sample tertentu. -->
         <div class="xl-body" th:if="${tab=='import'}">
             <div class="xl-grid">
                 <div class="xl-box">
-                    <h4>Result Import</h4>
-                    <p style="font-family:Arial;font-size:13px;color:#555">Import instrument result files (CSV).
-                        Column format: SampleCode, TestCode, Result, Units.</p>
-                    <input type="file" accept=".csv">
-                    <button class="xl-apply" style="width:auto;margin-top:10px"
-                            onclick="xlDialog('Result Import','File parsing executed — 0 rows imported (demo).')">
-                        <span class="material-icons" style="font-size:15px">upload</span> Import</button>
+                    <h4>Impor Hasil dari Berkas Alat</h4>
+                    <p style="font-size:13px;color:#555;line-height:1.6">
+                        Impor sekarang ada di tab <b>By Sample</b>: pilih dulu sample-nya,
+                        lalu unggah berkas pada panel <b>Input Hasil dari Berkas Alat</b>.
+                        Sample harus dipilih lebih dulu karena nilai yang terbaca dicocokkan
+                        ke parameter milik sample itu.
+                    </p>
+                    <a class="xl-apply" style="width:auto;display:inline-block;padding:6px 16px;text-decoration:none"
+                       th:href="@{/laboratory/result-entry}">
+                        <span class="material-icons" style="font-size:15px;vertical-align:-3px">arrow_forward</span>
+                        Buka tab By Sample</a>
                 </div>
             </div>
         </div>
