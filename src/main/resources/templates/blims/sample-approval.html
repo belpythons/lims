@@ -32,6 +32,9 @@
                         <span th:if="${hanyaAtasan}">hanya orang yang tercatat sebagai atasan submitter di HR</span>
                         <span th:unless="${hanyaAtasan}">atasan submitter, atau pemegang peran Manager/Supervisor</span><span th:if="${adminSekarang}">, dan Admin sebagai jalan darurat</span>.
                         <span th:if="${nikSaya != null}">Akun Anda dikenali sebagai NIK <b th:text="${nikSaya}"></b>.</span>
+                        <span th:if="${adminSekarang or nWaiting > 0}">
+                            Tombol <b>Approve</b> ada di kolom <b>paling kanan</b> setiap baris
+                            (kolom Action, menempel di tepi kanan tabel).</span>
                         <span th:if="${nikSaya == null}" style="color:#a4712a">
                             Akun Anda belum terhubung ke nomor karyawan, jadi tombol Approve tidak muncul
                             kecuali Anda Admin. Hubungkan lewat Employee&nbsp;ID di pengaturan pengguna.</span>
@@ -58,7 +61,7 @@
 
             <div class="xl-grid">
                 <div class="xl-tablewrap" style="max-height:560px">
-                    <table class="xl-table">
+                    <table class="xl-table sa-table">
                         <thead><tr>
                             <th>RLS Number</th><th>Sample Code</th><th>Substance</th><th>Description</th>
                             <th>Plant / Unit</th><th>Submitter</th><th>Priority</th>
@@ -83,7 +86,8 @@
                             <td>
                                 <th:block th:if="${s.superiorName != null}">
                                     <div style="font-weight:600" th:text="${s.superiorName}"></div>
-                                    <div style="font-size:11px;color:#777" th:text="${s.superiorPosition}"></div>
+                                    <div class="sa-pos" style="font-size:11px;color:#777"
+                                         th:title="${s.superiorPosition}" th:text="${s.superiorPosition}"></div>
                                 </th:block>
                                 <span th:if="${s.superiorName == null and s.status != 'Registered'}"
                                       style="color:#c0392b;font-size:11.5px">tidak ketemu di HR</span>
@@ -101,7 +105,7 @@
                                 <div th:if="${s.superiorNote != null}" style="font-size:11px;color:#c0392b;margin-top:2px"
                                      th:text="${s.superiorNote}"></div>
                             </td>
-                            <td style="font-size:11px;max-width:170px"
+                            <td class="sa-mail" th:title="${s.approvalMailStatus}"
                                 th:classappend="${s.approvalMailStatus != null and #strings.startsWith(s.approvalMailStatus,'TERKIRIM') ? 'sa-mailok' : 'sa-mailbad'}"
                                 th:text="${s.approvalMailStatus ?: '—'}"></td>
                             <td style="white-space:nowrap">
@@ -124,8 +128,26 @@
                             </td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(samples)}">
-                            <td colspan="13" style="text-align:center;color:#999;padding:26px">
+                            <td colspan="13" style="text-align:center;color:#999;padding:26px;white-space:normal">
                                 Tidak ada sample pada tab ini.
+                                <div th:if="${tab == 'waiting' and nDraft > 0}" style="margin-top:8px;color:#a4712a">
+                                    Tapi ada <b th:text="${nDraft}"></b> sample yang sudah didaftarkan
+                                    dan <b>belum di-submit</b> &mdash; sample baru muncul di sini
+                                    setelah di-submit.
+                                    <a th:href="@{/laboratory/sample-approval(tab='draft')}"
+                                       style="color:var(--xl-blue);font-weight:600">Buka tab Belum Di-submit</a>
+                                    untuk men-submit-nya.
+                                </div>
+                                <div th:if="${tab == 'waiting' and nDraft == 0 and nApproved > 0}" style="margin-top:8px">
+                                    Semua sample sudah disetujui.
+                                    <a th:href="@{/laboratory/reception}"
+                                       style="color:var(--xl-blue);font-weight:600">Lanjut ke Reception and Allocation</a>.
+                                </div>
+                                <div th:if="${tab == 'waiting' and nDraft == 0 and nApproved == 0}" style="margin-top:8px">
+                                    Belum ada sample sama sekali.
+                                    <a th:href="@{/laboratory/register}"
+                                       style="color:var(--xl-blue);font-weight:600">Daftarkan sample</a> dulu.
+                                </div>
                             </td>
                         </tr>
                         </tbody>
@@ -159,6 +181,20 @@
     .sa-st.sa-done{background:#e4f4e4;color:#128a12}
     .sa-mailok{color:#128a12}
     .sa-mailbad{color:#a4712a}
+    /* Tabel ini 13 kolom dan .xl-table td memakai white-space:nowrap, jadi lebarnya
+       melebihi layar dan harus di-scroll mendatar. Kolom Action (Approve/Reject)
+       kebetulan yang paling kanan -- kalau dibiarkan ikut hanyut, tombolnya tidak
+       pernah terlihat dan halaman ini tampak seperti cuma berisi keterangan.
+       Ditempel ke tepi kanan supaya selalu terjangkau tanpa scroll. */
+    .sa-table td:last-child, .sa-table th:last-child{
+        position:sticky; right:0; z-index:2; background:#fff;
+        box-shadow:-7px 0 9px -7px rgba(0,0,0,.22)}
+    .sa-table th:last-child{z-index:3; background:#f6f9f8}
+    .sa-table tbody tr:nth-child(even) td:last-child{background:#fbfdfc}
+    .sa-table tbody tr:hover td:last-child{background:#eef7f5}
+    /* max-width saja tidak cukup melawan nowrap -- perlu overflow + ellipsis. */
+    .sa-mail,.sa-pos{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+    .sa-mail{font-size:11px}
     .xl-see.sa-sub{background:#1e6fd0;color:#fff;border-color:#1e6fd0}
     .xl-see.sa-appr{background:#128a12;color:#fff;border-color:#128a12}
     .xl-see.sa-rej{background:#c0392b;color:#fff;border-color:#c0392b}
