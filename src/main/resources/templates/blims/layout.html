@@ -586,6 +586,22 @@
     </style>
 
     <script>
+        /* Kembaran sisi-JS dari fragmen stageBadge: panel detail sample diisi
+           lewat fetch, jadi tidak bisa memakai fragmen Thymeleaf. Daftarnya harus
+           tetap sama dengan yang di stageBadge kalau salah satunya diubah. */
+        var XL_TAHAP = {
+            'Registered':'Belum di-submit',
+            'Submitted':'Menunggu persetujuan atasan',
+            'Approved by Superior':'Menunggu diterima lab',
+            'Received':'Sudah diterima lab',
+            'Prepared':'Preparation / isi hasil',
+            'Tested':'Menunggu validasi',
+            'Validated':'Menunggu approval manager',
+            'Approved':'Disetujui manager',
+            'Reported':'Report terbit'
+        };
+        function xlLabelTahap(st){ return XL_TAHAP[st] || st || '-'; }
+
         function xlDialog(title, body) {
             document.getElementById('xlModalTitle').textContent = title;
             document.getElementById('xlModalBody').textContent = body;
@@ -730,7 +746,7 @@
                     document.getElementById('dcCode').textContent=d.sampleCode||'—';
                     var st=d.status||'';
                     var badge=document.getElementById('dcStatus');
-                    badge.textContent=st;
+                    badge.textContent=xlLabelTahap(st);
                     badge.className='dc-pill '+((st==='Approved'||st==='Reported')?'s-done':(st==='Registered'?'s-start':'s-active'));
                     var ps=d.params||[];
                     var rows=ps.map(function(p){
