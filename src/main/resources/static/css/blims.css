@@ -130,6 +130,40 @@ body.blims {
     width: 186px; min-width: 186px; display: flex; flex-direction: column;
     background: var(--lc-card); border: 1px solid var(--lc-line); border-radius: var(--lc-radius);
     padding: 14px 12px; box-shadow: var(--lc-shadow);
+    position: relative;
+}
+
+/* ---- filter-lipat-21agu: panel filter bisa ditutup supaya area kerja lebih lebar.
+   Tombol dan label vertikalnya disuntik JavaScript dari layout.html :: shell,
+   jadi 17 template yang memakai .xl-filter tidak perlu diubah satu per satu. ---- */
+.xl-filter-toggle {
+    position: absolute; top: 8px; right: 8px; z-index: 2;
+    display: flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; padding: 0;
+    border: 1px solid var(--lc-line); border-radius: 6px;
+    background: var(--lc-card); color: var(--lc-ink-soft); cursor: pointer;
+}
+.xl-filter-toggle:hover { color: var(--xl-blue); border-color: var(--xl-blue); background: rgba(14,147,132,.07); }
+.xl-filter-toggle .material-icons { font-size: 16px; }
+
+/* Label vertikal hanya terlihat saat terlipat -- supaya panel setipis ini masih
+   memberi tahu apa yang disembunyikan, bukan sekadar batang kosong. */
+.xl-filter-vlabel { display: none; }
+
+.xl-filter.collapsed {
+    width: 34px; min-width: 34px; padding: 34px 4px 10px; overflow: hidden;
+}
+/* Sembunyikan SELURUH isi panel kecuali tombol dan label vertikalnya. Memakai
+   :not() pada anak langsung, bukan mendaftar tiap jenis elemen: form filter di
+   tiap halaman isinya tidak sama, dan daftar manual pasti ada yang terlewat. */
+.xl-filter.collapsed > *:not(.xl-filter-toggle):not(.xl-filter-vlabel) { display: none; }
+.xl-filter.collapsed .xl-filter-toggle { right: 5px; }
+.xl-filter.collapsed .xl-filter-vlabel {
+    display: block; white-space: nowrap;
+    writing-mode: vertical-rl; transform: rotate(180deg);
+    margin: 4px auto 0;
+    font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase;
+    color: var(--lc-ink-soft);
 }
 .xl-filter h3 {
     color: var(--xl-navy); font-size: 12px; font-weight: 700; letter-spacing: 1.6px;
@@ -455,6 +489,16 @@ img, svg, canvas, video { max-width: 100%; }
     .xl-filter, .xl-actions, .xl-quick { width: 100%; min-width: 0; }
     .xl-filter, .xl-actions, .xl-quick { position: static; }
     .xl-grid { grid-template-columns: 1fr; }
+
+    /* filter-lipat-21agu: di layar kecil panel bertumpuk, jadi melipatnya tidak
+       menyempitkan lebar melainkan memendekkan tinggi -- lebarnya tetap penuh
+       supaya tombolnya tetap gampang dijangkau jempol. .xl-filter di sini
+       position:static, jadi tombol yang absolute perlu jangkar sendiri. */
+    .xl-filter { position: relative; }
+    .xl-filter.collapsed { width: 100%; min-width: 0; padding: 10px 12px; }
+    .xl-filter.collapsed .xl-filter-vlabel {
+        writing-mode: horizontal-tb; transform: none; margin: 0;
+    }
 }
 
 @media (max-width: 820px) {

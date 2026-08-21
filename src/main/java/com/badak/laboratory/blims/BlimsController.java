@@ -73,6 +73,20 @@ public class BlimsController {
      */
     @Value("${blims.approval.hanya-atasan:true}")
     private boolean hanyaAtasan;
+
+    /**
+     * Sesudah Register, sample langsung di-submit ke atasan (permintaan client
+     * 21 Agu 2026). Sebelumnya pendaftar harus turun ke tabel Sample List dan
+     * menekan tombol Submit per baris — dua langkah untuk satu maksud.
+     *
+     * <p>Sengaja dibuat sebagai sakelar, bukan perilaku mati: kalau lab ternyata
+     * ingin memeriksa dulu sebelum surel terkirim ke atasan, cukup set
+     * {@code blims.register.auto-submit=false} di properties luar jar dan tombol
+     * Submit manual berfungsi lagi seperti semula — tanpa build ulang.
+     */
+    @Value("${blims.register.auto-submit:true}")
+    private boolean autoSubmitSesudahRegister;
+
     private static final List<String> MENU_STATUSES = Arrays.asList("Registered", "Received", "Prepared", "Tested", "Validated", "Approved", "Reported");
 
     /*
@@ -788,6 +802,12 @@ public class BlimsController {
         String firstCode = null;
         String attName = null;
         String attPath = null;
+        /* Ringkasan auto-submit untuk pesan flash. Seluruh copy dalam satu Register
+           berbagi submitter yang sama, jadi atasan tujuannya juga sama — cukup
+           simpan yang terakhir, ditambah jumlahnya. */
+        String statusSurel = null;
+        String kepadaAtasan = null;
+        int nSubmit = 0;
         if (attachment != null && !attachment.isEmpty()) {
             String origChk = attachment.getOriginalFilename() == null ? "file" : attachment.getOriginalFilename();
             origChk = origChk.replaceAll(".*[/\\\\]", "");
@@ -842,15 +862,67 @@ public class BlimsController {
             if (firstCode == null) {
                 firstCode = s.getSampleCode();
             }
+            /* Parameter dipasang SEBELUM submit: begitu statusnya "Submitted",
+               sample sudah masuk antrean persetujuan dan atasannya bisa membukanya
+               kapan saja — jangan sampai yang dibuka masih tanpa parameter. */
             if (parameters != null && !parameters.isEmpty()) {
                 this.attachSelectedTests(s, parameters);
             } else {
                 this.attachDefaultTests(s);
             }
+            if (this.autoSubmitSesudahRegister) {
+                statusSurel = this.submitDanKirimSurel(s, user);
+                kepadaAtasan = BlimsController.tujuanPersetujuan(s);
+                nSubmit++;
+            }
         }
-        ra.addFlashAttribute("flash", "Register Non-Routine berhasil — RLS " + rls + " · Sample " + firstCode + (String)(copies != null && copies > 1 ? " (" + copies + " samples)" : ""));
+
+        StringBuilder pesan = new StringBuilder("Register Non-Routine berhasil — RLS ")
+                .append(rls).append(" · Sample ").append(firstCode);
+        if (copies != null && copies > 1) {
+            pesan.append(" (").append(copies).append(" samples)");
+        }
+        if (nSubmit > 0) {
+            pesan.append(" · langsung di-submit, menunggu persetujuan ").append(kepadaAtasan)
+                 .append(". Surel: ").append(statusSurel);
+            if (nSubmit > 1) {
+                pesan.append(" (").append(nSubmit).append(" surel, satu per sample)");
+            }
+        }
+        ra.addFlashAttribute("flash", pesan.toString());
         ra.addFlashAttribute("lastCode", firstCode);
         return "redirect:/laboratory/register?batch=" + rls;
+    }
+
+    /**
+     * Langkah Submit: bekukan atasan dari Oracle HR, kirim surel permintaan
+     * persetujuan, lalu naikkan status Registered -> Submitted.
+     *
+     * <p>Dipakai bersama oleh tombol Submit manual dan auto-submit sesudah
+     * Register, supaya tidak ada dua jalan berbeda menuju status "Submitted"
+     * yang bisa berbeda perlakuan tanpa ketahuan.
+     *
+     * @return teks status surel, layak ditampilkan apa adanya ke pengguna
+     */
+    private String submitDanKirimSurel(BlimsSample s, String user) {
+        /* Atasan dicari SEKARANG lalu dibekukan di sample, supaya riwayat
+           persetujuan tetap terbaca walaupun nanti orangnya pindah jabatan
+           atau Oracle HR sedang tidak terjangkau. */
+        List<Map<String, String>> atasan = this.approvalMail.tetapkanAtasan(s);
+        String statusSurel = this.approvalMail.kirimPermintaanPersetujuan(s, atasan);
+        s.setApprovalMailStatus(statusSurel);
+        this.svc.save(s);
+        this.svc.submitSample(s.getId(), user);
+        return statusSurel;
+    }
+
+    /** Nama atasan tujuan persetujuan, untuk ditulis di pesan ke pengguna. */
+    private static String tujuanPersetujuan(BlimsSample s) {
+        if (s.getSuperiorName() == null) {
+            return "atasan belum dikenali dari data HR — bisa disetujui manual oleh Supervisor/Manager";
+        }
+        return s.getSuperiorName()
+                + (s.getSuperiorPosition() == null ? "" : " (" + s.getSuperiorPosition() + ")");
     }
 
     /* ==================================================================
@@ -940,21 +1012,9 @@ public class BlimsController {
             return "redirect:" + kembali;
         }
 
-        /* Atasan dicari SEKARANG lalu dibekukan di sample, supaya riwayat
-           persetujuan tetap terbaca walaupun nanti orangnya pindah jabatan
-           atau Oracle HR sedang tidak terjangkau. */
-        List<java.util.Map<String, String>> atasan = this.approvalMail.tetapkanAtasan(s);
-        String statusSurel = this.approvalMail.kirimPermintaanPersetujuan(s, atasan);
-        s.setApprovalMailStatus(statusSurel);
-        this.svc.save(s);
-
-        this.svc.submitSample(id, principal != null ? principal.getName() : "admin");
-
-        String kepada = s.getSuperiorName() == null
-                ? "atasan belum dikenali dari data HR — bisa disetujui manual oleh Supervisor/Manager"
-                : s.getSuperiorName() + (s.getSuperiorPosition() == null ? "" : " (" + s.getSuperiorPosition() + ")");
+        String statusSurel = this.submitDanKirimSurel(s, principal != null ? principal.getName() : "admin");
         ra.addFlashAttribute("flash", "Sample " + s.getSampleCode() + " di-submit — menunggu persetujuan "
-                + kepada + ". Surel: " + statusSurel);
+                + BlimsController.tujuanPersetujuan(s) + ". Surel: " + statusSurel);
         return "redirect:" + kembali;
     }
 
@@ -1040,17 +1100,21 @@ public class BlimsController {
     }
 
     @GetMapping(value={"/laboratory/reception"})
-    public String reception(@RequestParam(defaultValue="receive") String tab, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
+    public String reception(@RequestParam(defaultValue="allocation") String tab, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
         model.addAttribute("active", "reception");
         model.addAttribute("tab", tab);
         this.addMasters(model);
         this.addFilters(model, sampleCode, substance, lotNumber, from, to);
         /* Hanya sample yang SUDAH disetujui atasan yang boleh muncul di sini.
            Sebelumnya daftarnya memakai "Registered", sehingga sample yang baru
-           didaftarkan langsung bisa di-Receive tanpa submit & persetujuan. */
-        List<String> statuses = "allocation".equals(tab)
-                ? Arrays.asList("Approved by Superior", "Received")
-                : Arrays.asList("Approved by Superior");
+           didaftarkan langsung bisa di-Receive tanpa submit & persetujuan.
+
+           Tab "receive" DIHAPUS 21 Agu 2026 (permintaan client: isinya terlihat
+           sama saja dengan Allocation), jadi bawaannya sekarang "allocation".
+           Tab Scan ikut memakai daftar status yang sama -- dulu ia berbagi
+           cabang dengan tab receive, dan kalau dibiarkan, sample yang sudah
+           Received tidak akan ketemu waktu barcode-nya dipindai. */
+        List<String> statuses = Arrays.asList("Approved by Superior", "Received");
         model.addAttribute("samples", this.svc.findSamples(sampleCode, substance, null, statuses, lotNumber, from, to, null));
         return "blims/reception";
     }

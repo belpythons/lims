@@ -170,7 +170,22 @@
         campaign: '<path d="M3 10.2v3.6a1 1 0 0 0 1 1h3l6 3.7V5.5L7 9.2H4a1 1 0 0 0-1 1Z"/><path d="M16.8 9.6a3.6 3.6 0 0 1 0 4.8"/><path d="M19.4 7a7.2 7.2 0 0 1 0 10"/>',
         support_agent: '<path d="M4.2 13v-1a7.8 7.8 0 0 1 15.6 0v1"/><rect x="2.2" y="12.6" width="4" height="6" rx="1.6"/><rect x="17.8" y="12.6" width="4" height="6" rx="1.6"/><path d="M19.8 18.6v.6a2.8 2.8 0 0 1-2.8 2.8h-2.6"/>',
         event_repeat: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="M14.6 15.6a2.8 2.8 0 1 1-.9-2.3"/><path d="M15 12.4v2.6h-2.6"/>',
-        quiz: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9.6 9.2a2.4 2.4 0 0 1 4.8.4c0 1.6-2.4 1.9-2.4 3.4"/><path d="M12 16.6h.01"/>'
+        quiz: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9.6 9.2a2.4 2.4 0 0 1 4.8.4c0 1.6-2.4 1.9-2.4 3.4"/><path d="M12 16.6h.01"/>',
+
+        /* 2026-08-21: delapan nama ini DIPAKAI template tetapi tidak ada di peta,
+           jadi selama ini semuanya tergambar sebagai FALLBACK (lingkaran bergaris)
+           dan terlihat seperti ikon rusak. Yang paling kentara arrow_forward --
+           dipakai tombol "Lanjut ke ..." di workflowNav, jadi muncul di SETIAP
+           halaman alur sample. Ketahuan dari audit nama ikon template lawan peta,
+           bukan dari melihat halaman satu per satu. */
+        arrow_forward: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+        done_all: '<path d="m2 12.5 4 4 8-8"/><path d="m10.5 15.5 1.5 1.5 9.5-9.5"/>',
+        gpp_maybe: '<path d="M12 3 4.5 5.8v5.6c0 4.3 3.1 8 7.5 9.6 4.4-1.6 7.5-5.3 7.5-9.6V5.8z"/><path d="M10.4 9.6a1.7 1.7 0 0 1 3.3.5c0 1.2-1.7 1.5-1.7 2.6"/><path d="M12 15.6h.01"/>',
+        cloud_download: '<path d="M7.2 17.5a4.4 4.4 0 0 1-.4-8.8 5.9 5.9 0 0 1 11.3 1.6 3.8 3.8 0 0 1-.6 7.2"/><path d="M12 11v8"/><path d="m9 16 3 3 3-3"/>',
+        pending_actions: '<path d="M9.5 4H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h4.5"/><rect x="8" y="2" width="8" height="4" rx="1"/><circle cx="17.5" cy="16.5" r="4.5"/><path d="M17.5 14.4v2.3l1.6.9"/>',
+        production_quantity_limits: '<circle cx="9" cy="20" r="1.4"/><circle cx="16.5" cy="20" r="1.4"/><path d="M2 3h2.3l2.2 12.2a1.6 1.6 0 0 0 1.6 1.3h8.6"/><path d="M6 6.5h8"/><path d="M19.5 3v5.5M19.5 11.4h.01"/>',
+        swap_vert: '<path d="M7.5 20V4"/><path d="m4 7.5 3.5-3.5L11 7.5"/><path d="M16.5 4v16"/><path d="m13 16.5 3.5 3.5 3.5-3.5"/>',
+        trending_down: '<path d="m3 7 6 6 4-4 8 8"/><path d="M21 12v5h-5"/>'
     };
 
     var FALLBACK = '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>';

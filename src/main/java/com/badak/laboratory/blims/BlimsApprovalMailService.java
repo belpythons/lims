@@ -82,6 +82,7 @@ public class BlimsApprovalMailService {
             s.setSuperiorName(null);
             s.setSuperiorEmail(null);
             s.setSuperiorPosition(null);
+            s.setSuperiorNikList(null);
             return atasan;
         }
         Map<String, String> utama = atasan.get(0);
@@ -89,6 +90,26 @@ public class BlimsApprovalMailService {
         s.setSuperiorName(kosongJadiNull(utama.get("name")));
         s.setSuperiorEmail(kosongJadiNull(utama.get("email")));
         s.setSuperiorPosition(kosongJadiNull(utama.get("jabatan")));
+
+        /* superiorNikList sebelumnya TIDAK PERNAH diisi siapa pun -- satu-satunya
+           setter-nya tidak dipanggil dari mana pun. Akibatnya, kalau satu jabatan
+           atasan dipegang lebih dari satu orang (terjadi di data HR, mis. SUPERVISOR
+           SHIFT A dipegang dua orang), semuanya dikirimi surel tapi hanya yang
+           pertama secara alfabet yang benar-benar bisa menekan Approve -- yang lain
+           ditolak "Anda bukan atasan penyetuju". Diisi di sini dengan pola yang sama
+           persis seperti tetapkanPenyetujuAkhir di bawah. */
+        StringBuilder daftar = new StringBuilder();
+        for (Map<String, String> a : atasan) {
+            String nik = a.get("nik");
+            if (nik == null || nik.trim().isEmpty()) {
+                continue;
+            }
+            if (daftar.length() > 0) {
+                daftar.append(',');
+            }
+            daftar.append(nik.trim());
+        }
+        s.setSuperiorNikList(daftar.length() == 0 ? null : daftar.toString());
         return atasan;
     }
 
@@ -104,22 +125,38 @@ public class BlimsApprovalMailService {
         if (sender == null) {
             return "MATI (spring.mail.host belum diisi)";
         }
-        if (atasan == null || atasan.isEmpty()) {
-            return "TANPA ATASAN (POS_REPORT_TO submitter tidak ketemu di HR)";
-        }
+        boolean dialihkan = this.alihkanKe != null && this.alihkanKe.contains("@");
+
+        /* Dulu dua pemeriksaan di bawah langsung "return" tanpa mengirim apa pun.
+           Selama masih mode uji (override-to terisi) itu menyesatkan: submit
+           dengan submitter yang atasannya tidak tercatat di Oracle HR jadi tidak
+           menghasilkan surel ke mana pun, termasuk ke alamat uji -- sehingga dari
+           sisi pengembang sample itu seolah tidak pernah di-submit.
+
+           Sekarang: kalau surel sedang DIALIHKAN, surelnya tetap dikirim ke alamat
+           pengalihan lengkap dengan keterangan kenapa tujuan aslinya kosong.
+           Kalau override-to kosong (mode produksi), perilakunya persis seperti
+           dulu -- tidak ada surel yang dilepas ke alamat yang tidak jelas. */
+        String sebabKosong = null;
         java.util.List<String> tujuan = new java.util.ArrayList<>();
-        for (Map<String, String> a : atasan) {
-            String em = a.get("email");
-            if (em != null && em.contains("@") && !tujuan.contains(em.trim())) {
-                tujuan.add(em.trim());
+        if (atasan == null || atasan.isEmpty()) {
+            sebabKosong = "TANPA ATASAN (POS_REPORT_TO submitter tidak ketemu di HR)";
+        } else {
+            for (Map<String, String> a : atasan) {
+                String em = a.get("email");
+                if (em != null && em.contains("@") && !tujuan.contains(em.trim())) {
+                    tujuan.add(em.trim());
+                }
+            }
+            if (tujuan.isEmpty()) {
+                sebabKosong = "TANPA ALAMAT (atasan ketemu tapi email kosong di HR)";
             }
         }
-        if (tujuan.isEmpty()) {
-            return "TANPA ALAMAT (atasan ketemu tapi email kosong di HR)";
+        if (sebabKosong != null && !dialihkan) {
+            return sebabKosong;
         }
 
-        String seharusnya = String.join(", ", tujuan);
-        boolean dialihkan = this.alihkanKe != null && this.alihkanKe.contains("@");
+        String seharusnya = sebabKosong != null ? sebabKosong : String.join(", ", tujuan);
         if (dialihkan) {
             tujuan = new java.util.ArrayList<>();
             tujuan.add(this.alihkanKe.trim());
@@ -143,7 +180,8 @@ public class BlimsApprovalMailService {
             log.info("Surel persetujuan {} terkirim ke {}", s.getSampleCode(), tujuan);
             return dialihkan
                     ? "UJI, dialihkan ke " + this.alihkanKe.trim()
-                            + " (seharusnya " + seharusnya + ")"
+                            + (sebabKosong != null ? " -- " + sebabKosong
+                                                   : " (seharusnya " + seharusnya + ")")
                     : "TERKIRIM ke " + seharusnya;
         }
         catch (Exception e) {
@@ -234,21 +272,32 @@ public class BlimsApprovalMailService {
         if (sender == null) {
             return "MATI (spring.mail.host belum diisi)";
         }
-        if (manajer == null || manajer.isEmpty()) {
-            return "TANPA MANAJER (rantai atasan tidak sampai ke jabatan " + this.jabatanPenyetujuAkhir + ")";
-        }
+        boolean dialihkan = this.alihkanKe != null && this.alihkanKe.contains("@");
+
+        /* Alasan sama dengan kirimPermintaanPersetujuan di atas: selama mode uji,
+           manajer yang tidak ketemu di HR tidak boleh membuat surelnya hilang
+           sama sekali. Di mode produksi (override-to kosong) tetap berhenti. */
+        String sebabKosong = null;
         List<String> tujuan = new java.util.ArrayList<>();
-        for (Map<String, String> m : manajer) {
-            String em = m.get("email");
-            if (em != null && em.contains("@") && !tujuan.contains(em.trim())) {
-                tujuan.add(em.trim());
+        if (manajer == null || manajer.isEmpty()) {
+            sebabKosong = "TANPA MANAJER (rantai atasan tidak sampai ke jabatan "
+                    + this.jabatanPenyetujuAkhir + ")";
+        } else {
+            for (Map<String, String> m : manajer) {
+                String em = m.get("email");
+                if (em != null && em.contains("@") && !tujuan.contains(em.trim())) {
+                    tujuan.add(em.trim());
+                }
+            }
+            if (tujuan.isEmpty()) {
+                sebabKosong = "TANPA ALAMAT (manajer ketemu tapi email kosong di HR)";
             }
         }
-        if (tujuan.isEmpty()) {
-            return "TANPA ALAMAT (manajer ketemu tapi email kosong di HR)";
+        if (sebabKosong != null && !dialihkan) {
+            return sebabKosong;
         }
-        String seharusnya = String.join(", ", tujuan);
-        boolean dialihkan = this.alihkanKe != null && this.alihkanKe.contains("@");
+
+        String seharusnya = sebabKosong != null ? sebabKosong : String.join(", ", tujuan);
         if (dialihkan) {
             tujuan = new java.util.ArrayList<>();
             tujuan.add(this.alihkanKe.trim());
@@ -268,7 +317,9 @@ public class BlimsApprovalMailService {
             sender.send(mm);
             log.info("Surel approval akhir {} terkirim ke {}", s.getSampleCode(), tujuan);
             return dialihkan
-                    ? "UJI, dialihkan ke " + this.alihkanKe.trim() + " (seharusnya " + seharusnya + ")"
+                    ? "UJI, dialihkan ke " + this.alihkanKe.trim()
+                            + (sebabKosong != null ? " -- " + sebabKosong
+                                                   : " (seharusnya " + seharusnya + ")")
                     : "TERKIRIM ke " + seharusnya;
         }
         catch (Exception e) {
@@ -287,12 +338,21 @@ public class BlimsApprovalMailService {
             return "MATI";
         }
         JavaMailSender sender = this.mailSender.getIfAvailable();
-        if (sender == null || alamat == null || !alamat.contains("@")) {
+        if (sender == null) {
+            return "MATI (spring.mail.host belum diisi)";
+        }
+        /* dialihkan ditentukan dari ADA-TIDAKNYA override-to, bukan dari
+           perbandingan alamat. Dulu memakai !tujuan.equalsIgnoreCase(alamat):
+           kalau alamat pendaftar kebetulan sama dengan alamat uji, surelnya
+           terkirim tanpa penanda [UJI] sama sekali. */
+        boolean dialihkan = this.alihkanKe != null && this.alihkanKe.contains("@");
+        boolean adaAlamatAsli = alamat != null && alamat.contains("@");
+        if (!adaAlamatAsli && !dialihkan) {
             return "TANPA ALAMAT";
         }
-        String tujuan = this.alihkanKe != null && this.alihkanKe.contains("@")
-                ? this.alihkanKe.trim() : alamat.trim();
-        boolean dialihkan = !tujuan.equalsIgnoreCase(alamat.trim());
+        String tujuan = dialihkan ? this.alihkanKe.trim() : alamat.trim();
+        String alamatAsli = adaAlamatAsli ? alamat.trim()
+                : "TANPA ALAMAT (email pendaftar tidak ketemu)";
         try {
             javax.mail.internet.MimeMessage mm = sender.createMimeMessage();
             org.springframework.mail.javamail.MimeMessageHelper h =
@@ -303,7 +363,7 @@ public class BlimsApprovalMailService {
                     + (disetujui ? " - hasil sudah disetujui" : " - dikembalikan untuk ditinjau"));
             StringBuilder b = new StringBuilder();
             if (dialihkan) {
-                b.append("*** SUREL UJI COBA *** aslinya akan dikirim ke: ").append(alamat).append("\n\n");
+                b.append("*** SUREL UJI COBA *** aslinya akan dikirim ke: ").append(alamatAsli).append("\n\n");
             }
             b.append(disetujui
                     ? "Hasil uji sample berikut telah DISETUJUI manajer laboratorium dan siap dilaporkan.\n\n"
@@ -319,8 +379,9 @@ public class BlimsApprovalMailService {
             h.setText(b.toString());
             sender.send(mm);
             log.info("Surel pemberitahuan pendaftar {} terkirim ke {}{}", s.getSampleCode(), tujuan,
-                    dialihkan ? " (seharusnya " + alamat + ")" : "");
-            return (dialihkan ? "UJI, dialihkan ke " : "TERKIRIM ke ") + tujuan;
+                    dialihkan ? " (seharusnya " + alamatAsli + ")" : "");
+            return (dialihkan ? "UJI, dialihkan ke " : "TERKIRIM ke ") + tujuan
+                    + (dialihkan && !adaAlamatAsli ? " -- email pendaftar tidak ketemu" : "");
         }
         catch (Exception e) {
             log.warn("Surel pemberitahuan pendaftar {} GAGAL: {}", s.getSampleCode(), e.toString());

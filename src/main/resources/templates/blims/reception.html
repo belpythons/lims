@@ -8,10 +8,15 @@
         <div class="xl-title">Sample Receipt</div>
         <div th:replace="~{blims/layout :: workflowNav(${active})}"></div>
 
+        <!-- Tab "Receive" DIHAPUS 21 Agu 2026 atas permintaan client: isinya
+             praktis sama dengan Allocation (bedanya hanya daftar status dan satu
+             tombol), sehingga terlihat seperti langkah ganda. Allocation kini
+             jadi tab bawaan. Rute POST /laboratory/reception/receive/{id} TETAP
+             hidup -- masih dipakai xlReceive() dan Assign Analyst untuk menandai
+             sample Received; yang hilang hanya tab-nya. -->
         <div class="xl-tabs">
-            <a class="xl-tab" th:classappend="${tab=='receive'}?'active'" th:href="@{/laboratory/reception}">Receive</a>
+            <a class="xl-tab" th:classappend="${tab=='allocation'}?'active'" th:href="@{/laboratory/reception}">Allocation</a>
             <a class="xl-tab" th:classappend="${tab=='scan'}?'active'" th:href="@{/laboratory/reception(tab='scan')}">Scan Samples</a>
-            <a class="xl-tab" th:classappend="${tab=='allocation'}?'active'" th:href="@{/laboratory/reception(tab='allocation')}">Allocation</a>
         </div>
 
         <div class="xl-body">
@@ -74,13 +79,14 @@
             </div>
 
             <div class="xl-actions">
-                <a class="xl-act primary" th:if="${tab=='receive'}" th:href="@{/laboratory/reception(tab='allocation')}">
-                    <span class="material-icons">assignment_turned_in</span> Allocate &amp; Receive</a>
+                <!-- Tombol "Allocate & Receive" ikut hilang bersama tab Receive:
+                     tujuannya cuma memindahkan ke tab Allocation, yang sekarang
+                     jadi tab bawaan. -->
                 <a class="xl-act primary" th:if="${tab=='allocation'}" href="#" onclick="xlOpenAnalyst();return false;">
                     <span class="material-icons">person_add</span> Assign Analyst &amp; Receive</a>
                 <a class="xl-act" href="#" onclick="xlEditParams();return false;"><span class="material-icons">edit_note</span> Edit Sample</a>
                 <a class="xl-act" href="#" onclick="xlChangeSubstance();return false;"><span class="material-icons">edit</span> Change Substance</a>
-                <a class="xl-act plain" th:if="${tab!='receive'}" href="#" onclick="window.print();return false;">
+                <a class="xl-act plain" href="#" onclick="window.print();return false;">
                     <span class="material-icons">print</span> Print Labels</a>
                 <form id="xlReceiveForm" method="post"></form>
                 <script>

@@ -13,48 +13,24 @@
             <a class="xl-tab" th:classappend="${tab=='sample'}?'active'" th:href="@{/laboratory/approval}">Sample Approval</a>
         </div>
 
-        <!-- DI LUAR .xl-body dengan sengaja: .xl-body itu display:flex, jadi tiap
+        <!-- Blok penjelasan panjang DIHAPUS atas permintaan client (21 Agu 2026,
+             sejalan dengan notulensi rapat 20 Agu: "Hapus informasi di submit dan
+             Approval").
+
+             Yang disisakan hanya SATU baris, dan hanya kalau roster MPS memang
+             kosong. Alasannya: kalau roster kosong, jalur "supervisor on duty"
+             mati senyap dan tombol Approve hilang tanpa keterangan apa pun --
+             yang membaca layar tidak punya cara tahu kenapa.
+
+             DI LUAR .xl-body dengan sengaja: .xl-body itu display:flex, jadi tiap
              anak langsungnya jadi kolom bersebelahan dan kotak selebar ini akan
              menggencet tabel sampai nol lebar. -->
-        <div class="ap-note">
+        <div class="ap-note" th:if="${supervisorOnDutyBoleh and #lists.isEmpty(supervisorBertugas)}">
             <span class="material-icons">gpp_maybe</span>
             <div>
-                <b>Ini tahap terakhir sebelum hasil dilepas.</b>
-                Yang disetujui di sini bukan lagi izin pengambilan sample, melainkan
-                <b>angka hasil ujinya</b> &mdash; karena itu penyetujunya manajer laboratorium,
-                bukan atasan langsung pendaftar. Manajernya ditelusuri otomatis dari Oracle HR
-                dengan menaiki rantai <span style="white-space:nowrap">POS&nbsp;REPORT&nbsp;TO</span>
-                sampai ketemu jabatan Manager.
-                <div style="margin-top:6px">
-                    <b>Yang boleh melepas hasil:</b>
-                    <span th:if="${hanyaManajer}">hanya manajer yang tercatat di rantai atasan pendaftar</span>
-                    <span th:unless="${hanyaManajer}">manajer tersebut, atau pemegang peran Manager/Supervisor</span><span th:if="${supervisorOnDutyBoleh}">, supervisor yang sedang bertugas</span><span th:if="${adminSekarang}">, dan Admin sebagai jalan darurat</span>.
-                    <span th:if="${nikSaya != null}">Akun Anda dikenali sebagai NIK <b th:text="${nikSaya}"></b>.</span>
-                    <span th:if="${nikSaya == null}" style="color:#a4712a">
-                        Akun Anda belum terhubung ke nomor karyawan, jadi tombol Approve tidak muncul
-                        kecuali Anda Admin.</span>
-                </div>
-                <div th:if="${supervisorOnDutyBoleh}" class="ap-duty">
-                    <b>Supervisor yang sedang bertugas hari ini juga berhak melepas hasil</b>
-                    &mdash; diambil dari roster Manpower &amp; Schedule, jadi yang sedang cuti
-                    atau off tidak ikut.
-                    <div th:if="${!#lists.isEmpty(supervisorBertugas)}" style="margin-top:4px">
-                        <span th:each="d,st : ${supervisorBertugas}">
-                            <b th:text="${d.nama}"></b>
-                            <span style="color:#6b7a86" th:text="${'(' + d.shift + ')'}"></span><span th:if="${!st.last}">, </span>
-                        </span>
-                    </div>
-                    <div th:if="${#lists.isEmpty(supervisorBertugas)}" style="margin-top:4px;color:#a4712a">
-                        Roster hari ini <b>belum diisi</b>, jadi belum ada supervisor yang tercatat
-                        bertugas. Isi jadwalnya di module <b>Manpower &amp; Schedule &rarr; Schedule</b>
-                        supaya jalur ini bisa dipakai.
-                    </div>
-                </div>
-                <div style="margin-top:6px;color:#7a1f1a">
-                    Sample hanya muncul di sini setelah <b>seluruh parameternya lolos Validation</b>.
-                    Mengembalikan hasil <b>wajib disertai alasan</b> dan menurunkannya kembali ke antrean
-                    Validation &mdash; bukan mengulang analisis dari awal.
-                </div>
+                Roster hari ini <b>belum diisi</b>, jadi belum ada supervisor yang tercatat
+                bertugas. Isi jadwalnya di <b>Manpower &amp; Schedule &rarr; Schedule</b>
+                supaya jalur itu bisa dipakai.
             </div>
         </div>
 
@@ -180,24 +156,7 @@
                         if (!doc) return;
                         const w = window.open('', '_blank', 'width=900,height=760');
                         w.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Certificate of Analysis</title>'
-                            + xlReportStyle() + '</head><body>' + doc.innerHTML + '<style>
-    .ap-note{display:flex;gap:10px;align-items:flex-start;background:#fdf1f0;border:1px solid #f0cfcc;
-        border-left:4px solid #7a1f1a;border-radius:8px;padding:11px 13px;margin:0 18px;
-        font-size:12.5px;color:#5b2a26;line-height:1.55}
-    .ap-note .material-icons{font-size:19px;color:#7a1f1a;flex:0 0 auto;margin-top:1px}
-    .ap-duty{margin-top:6px;background:#fff;border:1px solid #f0cfcc;border-radius:6px;
-        padding:7px 9px;color:#5b2a26}
-    .ap-mail{font-size:11px;max-width:150px;overflow:hidden;text-overflow:ellipsis;color:#6b7a86}
-    .ap-pos{font-size:11px;color:#777;max-width:150px;overflow:hidden;text-overflow:ellipsis}
-    .xl-act.ap-lepas{background:#7a1f1a;color:#fff;border-color:#7a1f1a}
-    .xl-act.ap-lepas:hover{background:#611712}
-    .xl-act.ap-balik{border-color:#c98a13;color:#8a6100}
-    .ap-blok{font-size:11.8px;color:#8a97a1;background:#f6f9f8;border:1px dashed #d7e0dd;
-        border-radius:6px;padding:9px 10px;line-height:1.5}
-</style>
-<div th:replace="~{blims/layout :: statusTimeline}"></div>
-<style th:replace="~{blims/layout :: stageBadgeStyle}"></style>
-</body></html>');
+                            + xlReportStyle() + '</head><body>' + doc.innerHTML + '</body></html>');
                         w.document.close(); w.focus();
                         setTimeout(function () { w.print(); }, 350);
                     }
@@ -348,6 +307,34 @@
             </div>
         </div>
     </main>
+
+<!-- Blok di bawah ini TERPERANGKAP DI DALAM <script> (21 Agu 2026).
+     Baris `... + doc.innerHTML + '<style>` membuka string JavaScript berpetik
+     tunggal lalu tidak pernah menutupnya di baris itu, sehingga seluruh CSS,
+     kedua fragment, dan penutup `</body></html>');` ikut terbaca sebagai isi
+     string. Petik tunggal tidak boleh melintasi baris, jadi hasilnya
+     "SyntaxError: Invalid or unexpected token" dan SELURUH blok <script> itu
+     mati — xlPrintReport, xlViewResults, xlReport, xlCloseX semuanya undefined.
+     Sekaligus: .ap-note, .ap-mail, .ap-pos, .ap-blok, dan .xl-act.ap-lepas
+     tidak pernah bergaya, dan timeline "See Status" tidak pernah ada.
+     Tidak terlihat dari membaca template — hanya muncul di console browser. -->
+<style>
+    .ap-note{display:flex;gap:10px;align-items:flex-start;background:#fdf1f0;border:1px solid #f0cfcc;
+        border-left:4px solid #7a1f1a;border-radius:8px;padding:11px 13px;margin:0 18px;
+        font-size:12.5px;color:#5b2a26;line-height:1.55}
+    .ap-note .material-icons{font-size:19px;color:#7a1f1a;flex:0 0 auto;margin-top:1px}
+    .ap-duty{margin-top:6px;background:#fff;border:1px solid #f0cfcc;border-radius:6px;
+        padding:7px 9px;color:#5b2a26}
+    .ap-mail{font-size:11px;max-width:150px;overflow:hidden;text-overflow:ellipsis;color:#6b7a86}
+    .ap-pos{font-size:11px;color:#777;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+    .xl-act.ap-lepas{background:#7a1f1a;color:#fff;border-color:#7a1f1a}
+    .xl-act.ap-lepas:hover{background:#611712}
+    .xl-act.ap-balik{border-color:#c98a13;color:#8a6100}
+    .ap-blok{font-size:11.8px;color:#8a97a1;background:#f6f9f8;border:1px dashed #d7e0dd;
+        border-radius:6px;padding:9px 10px;line-height:1.5}
+</style>
+<div th:replace="~{blims/layout :: statusTimeline}"></div>
+<style th:replace="~{blims/layout :: stageBadgeStyle}"></style>
 <div th:replace="~{blims/layout :: flash}"></div>
 <script th:replace="~{blims/layout :: scripts}"></script>
 </body>

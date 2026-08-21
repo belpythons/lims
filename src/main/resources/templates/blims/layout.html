@@ -203,6 +203,83 @@
             <span class="material-icons">menu</span>
         </button>
     </header>
+
+    <!-- ===== Panel filter kiri bisa dilipat (21 Agu 2026, permintaan client) =====
+         Tombolnya DISUNTIK dari sini, bukan ditulis di 17 template yang memakai
+         .xl-filter satu per satu: fragment shell(active) dipakai semua halaman
+         itu, jadi satu tempat ini menutupi seluruhnya sekaligus dan tidak ada
+         halaman yang ketinggalan waktu nanti ada template baru.
+
+         Pilihan lipat disimpan per halaman di localStorage supaya tidak balik
+         terbuka tiap kali filter diterapkan (halaman ini reload penuh setiap
+         Apply Filters -- tanpa penyimpanan, lipatannya hilang terus). -->
+    <script>
+        /* WAJIB menunggu DOMContentLoaded: fragment shell(active) dirender di ATAS
+           <main>, jadi saat skrip ini dieksekusi panel .xl-filter belum ada di
+           dokumen sama sekali. Tanpa penantian ini querySelectorAll selalu kosong
+           dan tombolnya tidak pernah muncul -- tanpa error apa pun. */
+        (function () {
+            function pasangLipatFilter() {
+            var panels = document.querySelectorAll('.xl-filter');
+            if (!panels.length) return;
+            var kunci = 'blims.filter.lipat:' + location.pathname;
+            var tersimpan = null;
+            try { tersimpan = localStorage.getItem(kunci); } catch (e) { /* private mode */ }
+
+            Array.prototype.forEach.call(panels, function (p) {
+                var judul = p.querySelector('h3');
+                var teks = judul ? judul.textContent.trim() : 'Filter';
+
+                var tombol = document.createElement('button');
+                tombol.type = 'button';                 // di dalam <form>, jangan submit
+                tombol.className = 'xl-filter-toggle';
+                tombol.setAttribute('aria-expanded', 'true');
+                tombol.innerHTML = '<span class="material-icons">chevron_left</span>';
+
+                var label = document.createElement('span');
+                label.className = 'xl-filter-vlabel';
+                label.textContent = teks;
+
+                p.insertBefore(label, p.firstChild);
+                p.insertBefore(tombol, p.firstChild);
+
+                function pasang(lipat) {
+                    p.classList.toggle('collapsed', lipat);
+                    tombol.setAttribute('aria-expanded', lipat ? 'false' : 'true');
+                    tombol.title = lipat ? 'Buka ' + teks : 'Tutup ' + teks;
+                    tombol.setAttribute('aria-label', tombol.title);
+
+                    /* blims-icons.js mengganti isi span .material-icons dengan <svg>
+                       lalu menandainya data-xi supaya tidak diproses dua kali. Dua
+                       akibatnya di sini:
+                         - tombol ini dibuat SESUDAH shim itu selesai (ia dimuat
+                           `defer`, jadi jalan sebelum DOMContentLoaded), sehingga
+                           ikonnya harus diminta gambar sendiri; dan
+                         - saat arah chevron berganti, tanda data-xi wajib dihapus
+                           dulu -- kalau tidak, ikonnya tidak pernah ikut berbalik. */
+                    var ikon = tombol.querySelector('.material-icons');
+                    if (ikon) {
+                        delete ikon.dataset.xi;
+                        ikon.textContent = lipat ? 'chevron_right' : 'chevron_left';
+                        if (window.blimsIcons) { window.blimsIcons.refresh(tombol); }
+                    }
+                }
+                pasang(tersimpan === '1');
+
+                tombol.addEventListener('click', function () {
+                    var lipat = !p.classList.contains('collapsed');
+                    pasang(lipat);
+                    try { localStorage.setItem(kunci, lipat ? '1' : '0'); } catch (e) {}
+                });
+            });
+            }
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', pasangLipatFilter);
+            } else {
+                pasangLipatFilter();
+            }
+        })();
+    </script>
 </div>
 
 <style th:fragment="styles">
