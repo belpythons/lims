@@ -38,6 +38,7 @@ final class BlimsSiteIndex {
         ENTRIES.add(new Entry(LD, "Trending Data", "/laboratory/trending", "insights"));
         ENTRIES.add(new Entry(LD, "Your Own Dashboard", "/laboratory/my-dashboard", "dashboard_customize"));
         ENTRIES.add(new Entry(LD, "Register Sample", "/laboratory/register", "add_circle"));
+        ENTRIES.add(new Entry(LD, "Register Routine", "/laboratory/register-routine", "playlist_add_check"));
         ENTRIES.add(new Entry(LD, "Reception and Allocation", "/laboratory/reception", "apps"));
         ENTRIES.add(new Entry(LD, "Preparation", "/laboratory/preparation", "cleaning_services"));
         ENTRIES.add(new Entry(LD, "Result Entry", "/laboratory/result-entry", "table_chart"));

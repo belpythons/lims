@@ -70,24 +70,89 @@ public class BlimsService {
         return String.format("%s-%04d", prefix, next);
     }
 
-    /**
-     * Nomor RLS Non-Routine berikutnya, otomatis saat submit. Seri "NR-yyMM-####"
-     * SENGAJA dibedakan dari Routine/Preventive (nanti pakai prefix R-/P-),
-     * sesuai: "RLS No. Routine & Preventive dibedain dari Non-Routine".
-     */
+    /* ==================================================================
+       NOMOR RLS  (R-01 + R-02, Gelombang D, 21 Agu 2026)
+
+       Bentuknya "RLS-<tahun>-<5 digit>", berurut, satu seri per tahun --
+       sesuai rapat [48]: "RLS strip tahun ... strip unique number", lima digit,
+       continuous.
+
+       SATU RUANG NOMOR untuk rutin dan non-rutin, dibedakan hanya oleh jatah
+       angkanya: non-rutin 1..5000, rutin mulai 5001. Itu sebabnya nomornya
+       TIDAK lagi memakai awalan NR-: awalan yang berbeda berarti dua ruang
+       nomor yang berbeda, dan yang diminta justru satu.
+
+       Nomor lama berbentuk "NR-yyMM-####" pada sample yang sudah ada SENGAJA
+       tidak diubah. Menomori ulang RLS yang sudah pernah dikirim ke pemohon
+       berarti dua kertas berbeda menyebut nomor berbeda untuk pekerjaan yang
+       sama. Yang lama dibiarkan sebagai riwayat; yang baru pakai seri baru.
+       ================================================================== */
+
+    /** Batas atas jatah non-rutin. Rutin mulai satu di atasnya. */
+    private static final int RLS_BATAS_NON_RUTIN = 5000;
+
+    private static final org.slf4j.Logger LOG_RLS =
+            org.slf4j.LoggerFactory.getLogger(BlimsService.class);
+
+    /** Nomor RLS non-rutin berikutnya (jatah 1..5000). */
     public String nextRlsNumber() {
-        String prefix = "NR-" + LocalDate.now().format(DateTimeFormatter.ofPattern("yyMM")) + "-";
-        List latest = this.em.createQuery("select s.batchCode from BlimsSample s where s.batchCode like :p order by s.batchCode desc", String.class).setParameter("p", (Object)(prefix + "%")).setMaxResults(1).getResultList();
-        int next = 1;
-        if (!latest.isEmpty() && latest.get(0) != null) {
-            try {
-                next = Integer.parseInt(((String)latest.get(0)).substring(prefix.length())) + 1;
+        return this.nextRlsNumber(false);
+    }
+
+    /**
+     * Nomor RLS berikutnya dalam seri tahunan bersama.
+     *
+     * @param rutin true untuk mengambil dari jatah rutin (mulai 5001)
+     */
+    public String nextRlsNumber(boolean rutin) {
+        int tahun = LocalDate.now().getYear();
+        String prefix = "RLS-" + tahun + "-";
+        int mulai = rutin ? RLS_BATAS_NON_RUTIN + 1 : 1;
+        int batas = rutin ? 99999 : RLS_BATAS_NON_RUTIN;
+
+        /* Seluruh nomor seri tahun ini dibaca, bukan cuma yang tertinggi:
+           urutan teks "RLS-2026-10000" > "RLS-2026-05001" kebetulan benar untuk
+           lebar digit tetap, tapi jatah rutin dan non-rutin berbaur di satu seri
+           sehingga yang dicari adalah tertinggi DI DALAM jatah, bukan tertinggi
+           secara keseluruhan. */
+        List<String> ada = this.em.createQuery(
+                "select s.batchCode from BlimsSample s where s.batchCode like :p", String.class)
+                .setParameter("p", (Object)(prefix + "%")).getResultList();
+
+        int tertinggi = mulai - 1;
+        int tertinggiSeri = 0;
+        for (String kode : ada) {
+            if (kode == null || kode.length() <= prefix.length()) {
+                continue;
             }
-            catch (Exception exception) {
-                // empty catch block
+            int n;
+            try {
+                n = Integer.parseInt(kode.substring(prefix.length()).trim());
+            }
+            catch (NumberFormatException e) {
+                continue;
+            }
+            if (n > tertinggiSeri) {
+                tertinggiSeri = n;
+            }
+            if (n >= mulai && n <= batas && n > tertinggi) {
+                tertinggi = n;
             }
         }
-        return String.format("%s%04d", prefix, next);
+
+        int next = tertinggi + 1;
+        if (next > batas) {
+            /* Jatahnya habis. Nomor yang bentrok jauh lebih berbahaya daripada
+               nomor yang keluar dari jatahnya, jadi penomoran DITERUSKAN di atas
+               nomor tertinggi seri ini -- tapi dicatat keras-keras supaya
+               ketahuan dan jatahnya bisa diatur ulang. */
+            next = Math.max(tertinggiSeri, batas) + 1;
+            LOG_RLS.warn("Jatah nomor RLS {} tahun {} sudah habis di {}. "
+                    + "Nomor diteruskan ke {} supaya tidak bentrok — atur ulang jatahnya.",
+                    rutin ? "rutin" : "non-rutin", Integer.valueOf(tahun),
+                    Integer.valueOf(batas), Integer.valueOf(next));
+        }
+        return String.format("%s%05d", prefix, next);
     }
 
     public String nextRunCode() {

@@ -37,6 +37,11 @@ public class BlimsSampleTest {
     private String attachmentPath;
     private String resultUnits;
     private String instrument;
+    /** Metode uji yang dipakai — kode dokumen di master {@code QMS_METODE}.
+     *  Satu parameter boleh punya banyak metode (R-17), jadi metodenya melekat
+     *  pada HASIL UJI, bukan pada definisi parameternya: dua sample dengan
+     *  parameter yang sama boleh diukur dengan metode berbeda. */
+    private String metodeUji;
     private boolean inService;
     private boolean validationRequired;
     private String enteredBy;
@@ -122,6 +127,10 @@ public class BlimsSampleTest {
         return this.instrument;
     }
 
+    public String getMetodeUji() {
+        return this.metodeUji;
+    }
+
     public boolean isInService() {
         return this.inService;
     }
@@ -204,6 +213,10 @@ public class BlimsSampleTest {
 
     public void setInstrument(String instrument) {
         this.instrument = instrument;
+    }
+
+    public void setMetodeUji(String metodeUji) {
+        this.metodeUji = metodeUji;
     }
 
     public void setInService(boolean inService) {

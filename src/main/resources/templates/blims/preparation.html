@@ -47,7 +47,7 @@
                     <table class="xl-table">
                         <thead><tr>
                             <th>Sample <span class="sort">⇅</span></th><th>Status</th><th>RLS Code <span class="sort">⇅</span></th>
-                            <th>Sample Type</th><th>Substance</th><th>Sample Size</th>
+                            <th>Wujud Sample</th><th>Substance</th><th>Sample Size</th>
                             <th>Container</th><th>Location <span class="sort">⇅</span></th><th>Analyst</th>
                         </tr></thead>
                         <tbody>
@@ -85,27 +85,52 @@
                       th:action="@{'/laboratory/preparation/instrument-multi/' + ${selectedId}}">
                     <div class="xl-tablewrap" style="max-height:280px">
                         <table class="xl-table xl-re">
+                            <!-- Kolom "Parameter" menampilkan NAMA parameternya (pH), bukan
+                                 kodenya — sesuai rapat [90] "parameter itu langsung pH".
+                                 Kodenya tetap ditulis kecil di bawahnya supaya masih bisa
+                                 ditelusuri. Kolom "Metode Uji" sekarang benar-benar metode
+                                 (dropdown dari master QMS_METODE), bukan deskripsi parameter
+                                 seperti sebelumnya. -->
                             <thead><tr>
-                                <th style="width:52px">Order</th><th>Test Code</th><th>Test Description</th>
-                                <th style="width:330px">Instrument / Alat</th>
+                                <th style="width:52px">Number</th><th>Parameter</th>
+                                <th style="width:300px">Metode Uji</th>
+                                <th style="width:280px">Instrument / Alat</th>
                                 <th>Status</th>
                             </tr></thead>
                             <tbody>
                             <tr th:each="t : ${associatedTests}">
                                 <td th:text="${t.orderNo}"></td>
-                                <td style="font-weight:600" th:text="${t.testCode}"></td>
-                                <td th:text="${t.description}"></td>
+                                <td>
+                                    <b th:text="${#strings.isEmpty(t.description) ? t.testCode : t.description}"></b>
+                                    <div class="pr-kode" th:text="${t.testCode}"></div>
+                                </td>
+                                <td>
+                                    <select th:name="${'metode_' + t.id}" class="pr-instr">
+                                        <option value="">&mdash; belum ditentukan &mdash;</option>
+                                        <option th:each="m : ${metodePerTest.get(#strings.toString(t.id))}"
+                                                th:value="${m.kode}"
+                                                th:text="${m.kode} + ' — ' + ${m.nama}"
+                                                th:selected="${m.kode == t.metodeUji}"></option>
+                                    </select>
+                                    <div class="pr-catat"
+                                         th:if="${metodeBelumDipetakan.get(#strings.toString(t.id)) == 'ya'}">
+                                        belum dipetakan &mdash; semua metode aktif ditampilkan
+                                    </div>
+                                </td>
                                 <td>
                                     <select th:name="${'alat_' + t.id}" class="pr-instr">
                                         <option value="">&mdash; belum ditentukan &mdash;</option>
-                                        <option th:each="i : ${instrumentList}" th:value="${i.code}"
-                                                th:text="${i.name != null ? i.code + ' - ' + i.name : i.code}"
-                                                th:selected="${i.code == t.instrument}"></option>
+                                        <option th:each="i : ${alatPerTest.get(#strings.toString(t.id))}"
+                                                th:value="${i.kode}"
+                                                th:text="${i.kode} + ' - ' + ${i.nama}"
+                                                th:selected="${i.kode == t.instrument}"></option>
                                     </select>
                                 </td>
                                 <td>
-                                    <span th:if="${t.instrument != null}" class="pr-ok">alat sudah dipilih</span>
-                                    <span th:if="${t.instrument == null}" class="pr-non">belum dipilih</span>
+                                    <span th:if="${t.instrument != null and t.metodeUji != null}" class="pr-ok">metode &amp; alat sudah dipilih</span>
+                                    <span th:if="${t.instrument != null and t.metodeUji == null}" class="pr-non">metode belum dipilih</span>
+                                    <span th:if="${t.instrument == null and t.metodeUji != null}" class="pr-non">alat belum dipilih</span>
+                                    <span th:if="${t.instrument == null and t.metodeUji == null}" class="pr-non">belum dipilih</span>
                                 </td>
                             </tr>
                             <tr th:if="${#lists.isEmpty(associatedTests)}">
@@ -136,6 +161,8 @@
                         font-family:inherit;font-size:12.5px;background:#fff;color:var(--lc-ink)}
                     .pr-ok{font-size:11px;font-weight:700;color:#128a12}
                     .pr-non{font-size:11px;font-weight:700;color:#a4712a}
+                    .pr-kode{font-size:10.3px;color:#8b98a1;letter-spacing:.2px;margin-top:1px}
+                    .pr-catat{font-size:10.3px;color:#a4712a;margin-top:3px;line-height:1.4}
                 </style>
 
                 <div th:replace="~{blims/layout :: substanceCard}"></div>

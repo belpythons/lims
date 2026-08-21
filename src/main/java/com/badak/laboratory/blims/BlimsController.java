@@ -19,6 +19,7 @@ import java.security.Principal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -63,6 +64,10 @@ public class BlimsController {
     /** Pembaca khusus laporan "Gas Analysis Report" keluaran GC. */
     private final BlimsGcReader gcReader;
     private final BlimsOnDutyService onDuty;
+    /** Jadwal pengambilan sample rutin Wet Lab (hari + shift per parameter). */
+    private final BlimsRoutineSchedule jadwal;
+    /** Metode uji dan alat yang boleh dipakai per parameter (R-17, R-18). */
+    private final BlimsParamMapping petaParam;
 
     /**
      * Kalau true (bawaan), yang boleh menyetujui sebuah sample HANYA orang yang
@@ -108,6 +113,12 @@ public class BlimsController {
 
         BlimsQmsController.Cat workflow = new BlimsQmsController.Cat("workflow", "Sample Workflow");
         workflow.items.add(new String[]{"register", "Register Sample", "/laboratory/register"});
+        /* Pendaftaran rutin punya halaman sendiri, bukan tab di Register Sample:
+           yang diisi analis bukan "apa yang mau diuji" melainkan "sample point
+           mana yang hari ini beroperasi", dan parameternya sudah ditentukan
+           jadwal. Slug-nya sengaja "register" juga supaya menu Register Sample
+           tetap tersorot waktu halaman ini dibuka — keduanya satu tahap alur. */
+        workflow.items.add(new String[]{"register-routine", "Register Routine", "/laboratory/register-routine"});
         /* Tahap persetujuan atasan submitter, DI ANTARA Register dan Reception:
            sample hanya boleh diterima Lab & EC setelah atasan menyetujui.
            Slug-nya "sample-approval" — jangan tertukar dengan "approval" di bawah,
@@ -782,6 +793,258 @@ public class BlimsController {
         return "blims/register";
     }
 
+    /* ==================================================================
+       REGISTER ROUTINE  (Gelombang D, 21 Agu 2026)
+
+       Halaman terpisah dari Register Non-Routine, bukan tab tambahan di
+       register.html: isiannya memang berbeda jenis. Non-rutin mendaftarkan
+       SATU sample yang dibawa orang; rutin mendaftarkan SEKELOMPOK sample
+       point yang memang sudah dijadwalkan hari itu, dan yang diisi analis
+       bukan "apa yang mau diuji" melainkan "yang mana yang hari ini memang
+       beroperasi" (R-37).
+
+       Shift adalah PILIHAN, bukan jam sistem (R-38). Analis shift malam bisa
+       mendaftarkan pekerjaan shift sore yang tertinggal, dan pergantian shift
+       tidak pernah tepat di jam bulat -- jam dinding server bukan sumber
+       kebenaran soal siapa sedang bertugas.
+       ================================================================== */
+
+    @GetMapping(value={"/laboratory/register-routine"})
+    public String registerRoutine(@RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate tanggal,
+                                  @RequestParam(required=false) String shift,
+                                  @RequestParam(required=false) String batch,
+                                  Model model) {
+        model.addAttribute("active", "register");
+        this.addMasters(model);
+
+        LocalDate hariIni = tanggal != null ? tanggal : LocalDate.now();
+        String hari = BlimsRoutineSchedule.hariDari(hariIni);
+        /* Shift TIDAK ditebak dari jam server. Kalau belum dipilih, yang muncul
+           adalah "belum dipilih" -- bukan tebakan yang kelihatan seperti fakta. */
+        String shiftDipakai = shift != null && BlimsRoutineSchedule.SHIFT.contains(shift.trim().toUpperCase())
+                ? shift.trim().toUpperCase() : null;
+
+        model.addAttribute("tanggal", hariIni);
+        model.addAttribute("hari", hari);
+        model.addAttribute("shift", shiftDipakai);
+        model.addAttribute("jadwalShift", BlimsRoutineSchedule.SHIFT);
+
+        /* Sample point dikelompokkan per Plant (R-35). Kelompoknya diambil dari
+           kolom Plant master Substance apa adanya -- tidak ada daftar plant yang
+           di-hardcode, supaya menambah plant baru cukup lewat layar master. */
+        Map<String, String> namaTest = new LinkedHashMap<>();
+        Map<String, String> satuanTest = new LinkedHashMap<>();
+        for (BlimsMasterItem t : this.svc.masters("TEST")) {
+            namaTest.put(t.getCode(), t.getName());
+            satuanTest.put(t.getCode(), t.getC4());
+        }
+
+        Map<String, List<Map<String, Object>>> perPlant = new LinkedHashMap<>();
+        int totalTerjadwal = 0;
+        int totalTitik = 0;
+        for (BlimsMasterItem sub : this.svc.masters("SUBSTANCE")) {
+            if ("Inactive".equalsIgnoreCase(sub.getStatus())) {
+                continue;
+            }
+            List<BlimsMasterItem> jadwalnya = this.jadwal.untukSubstance(sub.getCode());
+            if (jadwalnya.isEmpty()) {
+                continue;   // bukan sample point rutin
+            }
+            List<String> terjadwal = shiftDipakai == null
+                    ? new ArrayList<>()
+                    : this.jadwal.parameterUntuk(sub.getCode(), hari, shiftDipakai);
+
+            List<Map<String, String>> param = new ArrayList<>();
+            for (BlimsMasterItem j : jadwalnya) {
+                String kode = j.getC2() == null ? "" : j.getC2().trim();
+                if (kode.isEmpty()) {
+                    continue;
+                }
+                Map<String, String> p = new LinkedHashMap<>();
+                p.put("kode", kode);
+                p.put("nama", namaTest.containsKey(kode) ? namaTest.get(kode) : kode);
+                p.put("satuan", satuanTest.get(kode) == null ? "" : satuanTest.get(kode));
+                p.put("jadwal", BlimsRoutineSchedule.bacaPola(j.getC3()));
+                p.put("terjadwal", terjadwal.contains(kode) ? "ya" : "tidak");
+                param.add(p);
+            }
+
+            Map<String, Object> baris = new LinkedHashMap<>();
+            baris.put("kode", sub.getCode());
+            baris.put("nama", sub.getName());
+            baris.put("unit", sub.getC4() == null ? "" : sub.getC4());
+            baris.put("subUnit", sub.getC5() == null ? "" : sub.getC5());
+            baris.put("sampleType", sub.getC1() == null ? "" : sub.getC1());
+            baris.put("parameter", param);
+            baris.put("jumlahTerjadwal", Integer.valueOf(terjadwal.size()));
+            baris.put("adaJadwal", terjadwal.isEmpty() ? "tidak" : "ya");
+            totalTerjadwal += terjadwal.size();
+            totalTitik++;
+
+            String plant = sub.getC3() == null || sub.getC3().trim().isEmpty()
+                    ? "Tanpa Plant" : sub.getC3().trim();
+            if (!perPlant.containsKey(plant)) {
+                perPlant.put(plant, new ArrayList<>());
+            }
+            perPlant.get(plant).add(baris);
+        }
+
+        model.addAttribute("perPlant", perPlant);
+        model.addAttribute("totalTerjadwal", Integer.valueOf(totalTerjadwal));
+        model.addAttribute("totalTitik", Integer.valueOf(totalTitik));
+        model.addAttribute("batch", batch);
+        model.addAttribute("batchSamples", batch != null && !batch.trim().isEmpty()
+                ? this.svc.samplesByBatch(batch) : Collections.emptyList());
+        return "blims/register-routine";
+    }
+
+    /**
+     * Mendaftarkan sekelompok sample rutin: satu sample per sample point yang
+     * dicentang, semuanya di bawah SATU nomor RLS rutin.
+     */
+    @PostMapping(value={"/laboratory/register-routine"})
+    public String doRegisterRoutine(@RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate tanggal,
+                                    @RequestParam(required=false) String shift,
+                                    @RequestParam String submitterCode,
+                                    @RequestParam(required=false) String submitterNik,
+                                    @RequestParam(required=false) String submitterEmail,
+                                    @RequestParam(required=false) String submitterPhone,
+                                    @RequestParam(required=false) List<String> titik,
+                                    @RequestParam Map<String, String> semua,
+                                    Principal principal, RedirectAttributes ra) {
+        LocalDate hariIni = tanggal != null ? tanggal : LocalDate.now();
+        String shiftDipakai = shift == null ? "" : shift.trim().toUpperCase();
+        String balik = "redirect:/laboratory/register-routine?tanggal=" + hariIni
+                + (shiftDipakai.isEmpty() ? "" : "&shift=" + shiftDipakai);
+
+        if (!BlimsRoutineSchedule.SHIFT.contains(shiftDipakai)) {
+            ra.addFlashAttribute("flashError", "Pilih shift dulu (Pagi / Sore / Malam).");
+            return balik;
+        }
+        if (titik == null || titik.isEmpty()) {
+            ra.addFlashAttribute("flashError",
+                    "Belum ada sample point yang dicentang. Centang unit yang hari ini beroperasi.");
+            return balik;
+        }
+
+        String user = principal != null ? principal.getName() : "admin";
+        String rls = this.svc.nextRlsNumber(true);
+        String hari = BlimsRoutineSchedule.hariDari(hariIni);
+        String namaShift = "P".equals(shiftDipakai) ? "Pagi" : ("S".equals(shiftDipakai) ? "Sore" : "Malam");
+
+        List<BlimsMasterItem> daftarSub = this.svc.masters("SUBSTANCE");
+        int dibuat = 0;
+        int nSubmit = 0;
+        String statusSurel = null;
+        String kepadaAtasan = null;
+        String kodePertama = null;
+        List<String> dilewati = new ArrayList<>();
+
+        for (String kodeSub : titik) {
+            String sub = kodeSub == null ? "" : kodeSub.trim();
+            if (sub.isEmpty()) {
+                continue;
+            }
+            BlimsMasterItem master = null;
+            for (BlimsMasterItem m : daftarSub) {
+                if (sub.equalsIgnoreCase(m.getCode())) {
+                    master = m;
+                    break;
+                }
+            }
+            if (master == null) {
+                dilewati.add(sub + " (sample point tidak ada)");
+                continue;
+            }
+
+            /* Parameter diambil dari centangan layar, BUKAN dihitung ulang dari
+               jadwal: analis boleh menambah atau mengurangi (R-40), dan kalau
+               di sini dihitung ulang, suntingannya hilang tanpa pemberitahuan. */
+            List<String> param = new ArrayList<>();
+            String awalan = "p_" + sub + "_";
+            for (Map.Entry<String, String> e : semua.entrySet()) {
+                if (e.getKey().startsWith(awalan) && e.getValue() != null
+                        && !e.getValue().trim().isEmpty()) {
+                    param.add(e.getValue().trim());
+                }
+            }
+            if (param.isEmpty()) {
+                /* Sample tanpa satu pun parameter tidak bisa dikerjakan siapa pun.
+                   Dilewati dengan laporan, bukan dibuat lalu menggantung. */
+                dilewati.add(sub + " (tidak ada parameter yang dicentang)");
+                continue;
+            }
+
+            BlimsSample s = BlimsSample.builder()
+                    .sampleCode(this.svc.nextSampleCode())
+                    .batchCode(rls)
+                    .substanceCode(master.getCode())
+                    .sampleType(BlimsController.emptyToNull(master.getC1()))
+                    .submitterCode(submitterCode)
+                    .sampleSize(Double.valueOf(100.0))
+                    .sizeUnit("ml")
+                    .site(BlimsController.emptyToNull(master.getC6()))
+                    .dateOfSampling(hariIni)
+                    .description("Rutin " + hari + " " + namaShift + " — " + master.getName())
+                    .highPriority(false)
+                    .selectiveTesting(false)
+                    .status("Registered")
+                    .registeredAt(LocalDateTime.now())
+                    .registeredBy(user)
+                    .source("Routine")
+                    .build();
+            s.setSubmitterNik(BlimsController.emptyToNull(submitterNik));
+            s.setSubmitterEmail(BlimsController.emptyToNull(submitterEmail));
+            s.setSubmitterPhone(BlimsController.emptyToNull(submitterPhone));
+            s.setAnalysisType("ROUTINE");
+            s.setPlant(BlimsController.emptyToNull(master.getC3()));
+            s.setUnitName(BlimsController.emptyToNull(master.getC4()));
+            s.setSubUnit(BlimsController.emptyToNull(master.getC5()));
+            s.setIssueDate(LocalDate.now());
+            s.setPriority("Normal");
+            s = this.svc.save(s);
+            /* Hari dan shift dicatat di jejak sample, bukan cuma di deskripsi:
+               inilah satu-satunya bukti shift mana yang mengambil sample itu, dan
+               deskripsi masih bisa disunting orang lewat Edit Sample. */
+            this.svc.appendSampleNote(s.getId(), "REGISTER RUTIN: " + hari + " shift " + namaShift
+                    + " (" + shiftDipakai + "), RLS " + rls + ", oleh " + user);
+            this.attachSelectedTests(s, param);
+
+            if (kodePertama == null) {
+                kodePertama = s.getSampleCode();
+            }
+            dibuat++;
+            if (this.autoSubmitSesudahRegister) {
+                statusSurel = this.submitDanKirimSurel(s, user);
+                kepadaAtasan = BlimsController.tujuanPersetujuan(s);
+                nSubmit++;
+            }
+        }
+
+        if (dibuat == 0) {
+            ra.addFlashAttribute("flashError",
+                    "Tidak ada sample yang dibuat. " + String.join(", ", dilewati));
+            return balik;
+        }
+
+        StringBuilder pesan = new StringBuilder("Register Routine berhasil — RLS ").append(rls)
+                .append(" · ").append(dibuat).append(" sample (")
+                .append(hari).append(" shift ").append(namaShift).append(")");
+        if (!dilewati.isEmpty()) {
+            pesan.append(" · ").append(dilewati.size()).append(" dilewati: ")
+                 .append(String.join(", ", dilewati));
+        }
+        if (nSubmit > 0) {
+            pesan.append(" · langsung di-submit, menunggu persetujuan ").append(kepadaAtasan)
+                 .append(". Surel: ").append(statusSurel)
+                 .append(" (").append(nSubmit).append(" surel, satu per sample)");
+        }
+        ra.addFlashAttribute("flash", pesan.toString());
+        ra.addFlashAttribute("lastCode", kodePertama);
+        return "redirect:/laboratory/register-routine?tanggal=" + hariIni
+                + "&shift=" + shiftDipakai + "&batch=" + rls;
+    }
+
     @PostMapping(value={"/laboratory/register"})
     public String doRegister(@RequestParam(required=false) String batchCode, @RequestParam String substanceCode, @RequestParam(required=false) String sampleType, @RequestParam String submitterCode, @RequestParam(required=false) String submitterPhone, @RequestParam(required=false) String submitterEmail, @RequestParam(required=false) String submitterNik, @RequestParam(required=false, defaultValue="100") Double sampleSize, @RequestParam(required=false, defaultValue="ml") String sizeUnit, @RequestParam(required=false) String containerType, @RequestParam(required=false) String storageLocation, @RequestParam(required=false, defaultValue="Lakeville") String site, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate dateOfSampling, @RequestParam(required=false) String timeSampled, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate dueDate, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate availableDate, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate targetCompletionDate, @RequestParam(required=false) String courier, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) String description, @RequestParam(required=false) String quoteReference, @RequestParam(required=false, defaultValue="Normal") String priority, @RequestParam(required=false) MultipartFile attachment, @RequestParam(required=false) List<String> parameters, @RequestParam(required=false, defaultValue="1") Integer copies, @RequestParam(required=false) Integer amountOfSample, @RequestParam(required=false) String plant, @RequestParam(required=false) String unit, @RequestParam(required=false) String subUnit, @RequestParam(required=false) String targetCompletionTime, @RequestParam(required=false) String analysisType, Principal principal, RedirectAttributes ra) {
         String user = principal != null ? principal.getName() : "admin";
@@ -1181,7 +1444,48 @@ public class BlimsController {
         model.addAttribute("selectedId", sel);
         model.addAttribute("selectedSample", sel != null ? this.svc.sample(sel) : null);
         model.addAttribute("associatedTests", sel != null ? this.svc.testsOf(sel) : Collections.emptyList());
+        this.tambahPilihanMetode(model, sel);
         return "blims/preparation";
+    }
+
+    /**
+     * Pilihan metode uji dan alat PER PARAMETER untuk sample yang sedang dibuka
+     * (R-17, R-18).
+     *
+     * <p>Dikirim sebagai peta {@code testId -> daftar pilihan}, bukan satu
+     * daftar global: yang boleh dipakai untuk pH berbeda dari yang boleh dipakai
+     * untuk e.coli, dan satu dropdown berisi 177 dokumen untuk semua parameter
+     * sama saja dengan tidak ada pemetaan.
+     */
+    private void tambahPilihanMetode(Model model, Long sampleId) {
+        Map<String, List<Map<String, String>>> metodePerTest = new LinkedHashMap<>();
+        Map<String, List<Map<String, String>>> alatPerTest = new LinkedHashMap<>();
+        Map<String, String> belumDipetakan = new LinkedHashMap<>();
+        if (sampleId != null) {
+            for (BlimsSampleTest t : this.svc.testsOf(sampleId)) {
+                String kunci = String.valueOf(t.getId());
+                List<Map<String, String>> metode = new ArrayList<>();
+                for (BlimsMasterItem m : this.petaParam.metodeUntuk(t.getTestCode())) {
+                    Map<String, String> p = new LinkedHashMap<>();
+                    p.put("kode", m.getCode());
+                    p.put("nama", m.getName() == null ? m.getCode() : m.getName());
+                    metode.add(p);
+                }
+                List<Map<String, String>> alat = new ArrayList<>();
+                for (BlimsMasterItem m : this.petaParam.alatUntuk(t.getTestCode())) {
+                    Map<String, String> p = new LinkedHashMap<>();
+                    p.put("kode", m.getCode());
+                    p.put("nama", m.getName() == null ? m.getCode() : m.getName());
+                    alat.add(p);
+                }
+                metodePerTest.put(kunci, metode);
+                alatPerTest.put(kunci, alat);
+                belumDipetakan.put(kunci, this.petaParam.metodeDipetakan(t.getTestCode()) ? "tidak" : "ya");
+            }
+        }
+        model.addAttribute("metodePerTest", metodePerTest);
+        model.addAttribute("alatPerTest", alatPerTest);
+        model.addAttribute("metodeBelumDipetakan", belumDipetakan);
     }
 
     /**
@@ -1201,22 +1505,42 @@ public class BlimsController {
     public String simpanAlatSekaligus(@PathVariable Long sampleId,
                                       @RequestParam Map<String, String> semua,
                                       RedirectAttributes ra) {
-        int n = 0;
+        /* Alat DAN metode uji disimpan dalam satu tombol. Dulu hanya alat.
+           Dipisah jadi dua tombol berarti analis bisa mengganti metodenya lalu
+           menekan tombol yang salah dan kehilangan suntingannya tanpa tanda. */
+        int nAlat = 0;
+        int nMetode = 0;
         for (BlimsSampleTest t : this.svc.testsOf(sampleId)) {
+            boolean berubah = false;
+
             String nilai = semua.get("alat_" + t.getId());
-            if (nilai == null) {
-                continue;
+            if (nilai != null) {
+                String bersih = nilai.trim().isEmpty() ? null : nilai.trim();
+                if (!java.util.Objects.equals(bersih, t.getInstrument())) {
+                    t.setInstrument(bersih);
+                    berubah = true;
+                    nAlat++;
+                }
             }
-            String bersih = nilai.trim().isEmpty() ? null : nilai.trim();
-            if (!java.util.Objects.equals(bersih, t.getInstrument())) {
-                t.setInstrument(bersih);
+
+            String metode = semua.get("metode_" + t.getId());
+            if (metode != null) {
+                String bersih = metode.trim().isEmpty() ? null : metode.trim();
+                if (!java.util.Objects.equals(bersih, t.getMetodeUji())) {
+                    t.setMetodeUji(bersih);
+                    berubah = true;
+                    nMetode++;
+                }
+            }
+
+            if (berubah) {
                 this.svc.save(t);
-                n++;
             }
         }
+        int n = nAlat + nMetode;
         ra.addFlashAttribute(n > 0 ? "flash" : "flashError", n > 0
-                ? n + " parameter diperbarui alatnya."
-                : "Tidak ada perubahan alat untuk disimpan.");
+                ? "Tersimpan: " + nAlat + " perubahan alat, " + nMetode + " perubahan metode uji."
+                : "Tidak ada perubahan untuk disimpan.");
         return "redirect:/laboratory/preparation?selected=" + sampleId;
     }
 
@@ -2723,6 +3047,8 @@ public class BlimsController {
                 model.addAttribute("substances", this.svc.masters("SUBSTANCE"));
                 model.addAttribute("submitters", this.svc.masters("SUBMITTER"));
                 model.addAttribute("testSuites", this.svc.masters("TESTSUITE"));
+                this.tambahJadwalRutin(model);
+                this.tambahPetaParameter(model);
                 break;
             }
             case "locations": {
@@ -2783,6 +3109,237 @@ public class BlimsController {
             }
         }
         return "blims/maintenance-" + section;
+    }
+
+    /* ==================================================================
+       JADWAL RUTIN WET LAB  (Gelombang C, 21 Agu 2026)
+
+       Sumbernya formulir jadwal Wet Lab (Parameter.jpeg): sample point mana,
+       parameter apa, hari dan shift ke berapa. Disimpan sebagai master biasa
+       modul ROUTINE_SCHED supaya admin lab bisa mengubahnya sendiri (R-08) --
+       satu baris per pasangan (sample point, parameter), dengan pola hari/shift
+       sebagai teks. Alasan bentuknya begitu ditulis di BlimsRoutineSchedule.
+
+       Layarnya memakai kisi centang 7 hari x 3 shift, BUKAN kotak teks pola:
+       syaratnya lab bisa mengubah jadwal tanpa memanggil IT, dan itu tidak
+       tercapai kalau orang harus hafal menulis "*:M;SELASA:P".
+       ================================================================== */
+
+    /** Baris jadwal + daftar pasangan yang belum punya jadwal, untuk layar admin. */
+    private void tambahJadwalRutin(Model model) {
+        Map<String, String> namaSub = new LinkedHashMap<>();
+        for (BlimsMasterItem m : this.svc.masters("SUBSTANCE")) {
+            namaSub.put(m.getCode(), m.getName());
+        }
+        Map<String, String> namaTest = new LinkedHashMap<>();
+        Map<String, String> satuanTest = new LinkedHashMap<>();
+        for (BlimsMasterItem m : this.svc.masters("TEST")) {
+            namaTest.put(m.getCode(), m.getName());
+            satuanTest.put(m.getCode(), m.getC4());
+        }
+
+        List<Map<String, Object>> baris = new ArrayList<>();
+        for (BlimsMasterItem m : this.jadwal.semua()) {
+            String sub = m.getC1() == null ? "" : m.getC1();
+            String par = m.getC2() == null ? "" : m.getC2();
+            /* Semua key SELALU di-put, termasuk yang kosong -- Map yang key-nya
+               kadang ada kadang tidak membuat SpEL jatuh ke reflective access
+               dan melempar EL1008E di tengah render. */
+            Map<String, Object> b = new LinkedHashMap<>();
+            b.put("id", m.getId());
+            b.put("kode", m.getCode() == null ? "" : m.getCode());
+            b.put("substance", sub);
+            b.put("substanceNama", namaSub.containsKey(sub) ? namaSub.get(sub) : "(sample point sudah tidak ada)");
+            b.put("parameter", par);
+            b.put("parameterNama", namaTest.containsKey(par) ? namaTest.get(par) : "(parameter sudah tidak ada)");
+            b.put("satuan", satuanTest.get(par) == null ? "" : satuanTest.get(par));
+            b.put("pola", m.getC3() == null ? "" : m.getC3());
+            b.put("polaBaca", BlimsRoutineSchedule.bacaPola(m.getC3()));
+            b.put("status", m.getStatus() == null ? "" : m.getStatus());
+            b.put("perluKonfirmasi", "Perlu Konfirmasi".equalsIgnoreCase(m.getStatus()) ? "ya" : "tidak");
+            /* Kisi hari x shift dirender di server, bukan dihitung JS: kalau
+               dihitung di browser, tabel jadwal jadi kosong di halaman cetak dan
+               di mesin yang JS-nya gagal jalan. */
+            Map<String, String> kisi = new LinkedHashMap<>();
+            for (String hari : BlimsRoutineSchedule.HARI) {
+                for (String shift : BlimsRoutineSchedule.SHIFT) {
+                    kisi.put(hari + ":" + shift,
+                            BlimsRoutineSchedule.cocok(m.getC3(), hari, shift) ? "ya" : "tidak");
+                }
+            }
+            b.put("kisi", kisi);
+            baris.add(b);
+        }
+
+        List<Map<String, String>> belum = new ArrayList<>();
+        for (String[] p : this.jadwal.belumPunyaJadwal()) {
+            Map<String, String> b = new LinkedHashMap<>();
+            b.put("substance", p[0]);
+            b.put("substanceNama", p[1] == null ? "" : p[1]);
+            b.put("parameter", p[2]);
+            b.put("parameterNama", namaTest.containsKey(p[2]) ? namaTest.get(p[2]) : "");
+            belum.add(b);
+        }
+
+        model.addAttribute("jadwalRutin", baris);
+        model.addAttribute("jadwalBelum", belum);
+        model.addAttribute("jadwalHari", BlimsRoutineSchedule.HARI);
+        model.addAttribute("jadwalShift", BlimsRoutineSchedule.SHIFT);
+    }
+
+    /* ==================================================================
+       METODE UJI & ALAT PER PARAMETER  (R-17, R-18 — Gelombang F)
+
+       Daftar metodenya diambil dari QMS_METODE (177 dokumen TKI/TKPA milik
+       client), bukan daftar baru: metode uji adalah dokumen mutu terkendali,
+       dan dua daftar terpisah pasti berbeda isinya suatu saat nanti.
+
+       Pemetaannya dibiarkan KOSONG waktu dipasang -- lihat BlimsParamMapping.
+       ================================================================== */
+
+    private void tambahPetaParameter(Model model) {
+        List<Map<String, Object>> baris = new ArrayList<>();
+        for (BlimsMasterItem t : this.svc.masters("TEST")) {
+            if ("Inactive".equalsIgnoreCase(t.getStatus())) {
+                continue;
+            }
+            boolean adaMetode = this.petaParam.metodeDipetakan(t.getCode());
+            boolean adaAlat = this.petaParam.alatDipetakan(t.getCode());
+            List<String> metode = new ArrayList<>();
+            if (adaMetode) {
+                for (BlimsMasterItem m : this.petaParam.metodeUntuk(t.getCode())) {
+                    metode.add(m.getCode());
+                }
+            }
+            List<String> alat = new ArrayList<>();
+            if (adaAlat) {
+                for (BlimsMasterItem m : this.petaParam.alatUntuk(t.getCode())) {
+                    alat.add(m.getCode());
+                }
+            }
+            Map<String, Object> b = new LinkedHashMap<>();
+            b.put("kode", t.getCode());
+            b.put("nama", t.getName() == null ? t.getCode() : t.getName());
+            b.put("satuan", t.getC4() == null ? "" : t.getC4());
+            b.put("metode", metode);
+            b.put("alat", alat);
+            b.put("metodeDipetakan", adaMetode ? "ya" : "tidak");
+            b.put("alatDipetakan", adaAlat ? "ya" : "tidak");
+            baris.add(b);
+        }
+        model.addAttribute("petaParam", baris);
+        model.addAttribute("daftarMetode", this.svc.masters(BlimsParamMapping.MODUL_SUMBER_METODE));
+        model.addAttribute("petaMetodeTerpetakan",
+                Integer.valueOf(this.petaParam.jumlahParameterTerpetakan(BlimsParamMapping.MODUL_METODE)));
+        model.addAttribute("petaAlatTerpetakan",
+                Integer.valueOf(this.petaParam.jumlahParameterTerpetakan(BlimsParamMapping.MODUL_ALAT)));
+    }
+
+    /** Mengganti daftar metode uji / alat yang sah untuk satu parameter. */
+    @PostMapping(value={"/laboratory/param-mapping/save"})
+    public String simpanPetaParameter(@RequestParam String parameter,
+                                      @RequestParam(required=false) List<String> metode,
+                                      @RequestParam(required=false) List<String> alat,
+                                      RedirectAttributes ra) {
+        String balik = "redirect:/laboratory/maintenance/general?tab=param-mapping";
+        String par = parameter == null ? "" : parameter.trim();
+        if (par.isEmpty()) {
+            ra.addFlashAttribute("flashError", "Parameter belum dipilih.");
+            return balik;
+        }
+        int nMetode = this.petaParam.ganti(BlimsParamMapping.MODUL_METODE, par, metode);
+        int nAlat = this.petaParam.ganti(BlimsParamMapping.MODUL_ALAT, par, alat);
+        ra.addFlashAttribute("flash", "Pemetaan " + par + " disimpan: "
+                + (nMetode == 0 ? "metode dikosongkan (semua metode boleh dipakai)" : nMetode + " metode")
+                + ", "
+                + (nAlat == 0 ? "alat dikosongkan (semua alat boleh dipakai)" : nAlat + " alat")
+                + ".");
+        return balik;
+    }
+
+    /**
+     * Menyimpan satu baris jadwal rutin.
+     *
+     * <p>Menerima dua bentuk masukan: {@code hs} (centangan kisi, satu entri per
+     * hari+shift) dari layar admin, atau {@code pola} langsung untuk pengisian
+     * massal. Kalau {@code hs} ada, itu yang menang -- layar adalah sumber
+     * kebenaran bagi orang yang sedang menatapnya.
+     */
+    @PostMapping(value={"/laboratory/routine-schedule/save"})
+    public String simpanJadwalRutin(@RequestParam String substance,
+                                    @RequestParam String parameter,
+                                    @RequestParam(required=false) List<String> hs,
+                                    @RequestParam(required=false) String pola,
+                                    @RequestParam(required=false) String status,
+                                    @RequestParam(required=false) Integer orderNo,
+                                    RedirectAttributes ra) {
+        String balik = "redirect:/laboratory/maintenance/general?tab=routine-schedule";
+        String sub = substance == null ? "" : substance.trim();
+        String par = parameter == null ? "" : parameter.trim();
+        if (sub.isEmpty() || par.isEmpty()) {
+            ra.addFlashAttribute("flashError", "Sample point dan parameter wajib diisi.");
+            return balik;
+        }
+
+        String polaBaku = hs != null && !hs.isEmpty()
+                ? BlimsRoutineSchedule.polaDariGrid(hs)
+                : BlimsRoutineSchedule.rapikanPola(pola);
+        if (polaBaku == null) {
+            ra.addFlashAttribute("flashError",
+                    "Belum ada hari/shift yang dicentang, jadi jadwalnya tidak disimpan. "
+                    + "Baris tanpa jadwal sama saja dengan parameter yang tidak pernah muncul di Register.");
+            return balik;
+        }
+
+        /* Satu pasangan hanya boleh punya satu baris. Kalau tidak, dua jadwal
+           yang bertentangan bisa hidup berdampingan tanpa ada yang tahu mana
+           yang dipakai. */
+        String kode = BlimsRoutineSchedule.kunci(sub, par);
+        BlimsMasterItem m = null;
+        for (BlimsMasterItem x : this.jadwal.semua()) {
+            if (kode.equalsIgnoreCase(x.getCode())) {
+                m = x;
+                break;
+            }
+        }
+        boolean baru = m == null;
+        if (baru) {
+            m = new BlimsMasterItem();
+            m.setModule(BlimsRoutineSchedule.MODUL);
+            m.setOrderNo(orderNo != null ? orderNo : this.jadwal.semua().size() + 1);
+        } else if (orderNo != null) {
+            m.setOrderNo(orderNo);
+        }
+        m.setCode(kode);
+        m.setC1(sub);
+        m.setC2(par);
+        m.setC3(polaBaku);
+        /* name SELALU diturunkan dari pola, tidak pernah diketik orang -- supaya
+           tulisan yang dibaca manusia tidak bisa melenceng dari jadwal aslinya. */
+        m.setName(BlimsRoutineSchedule.bacaPola(polaBaku));
+        m.setStatus(status == null || status.trim().isEmpty() ? "Active" : status.trim());
+        this.svc.save(m);
+
+        ra.addFlashAttribute("flash", (baru ? "Jadwal ditambahkan: " : "Jadwal diperbarui: ")
+                + sub + " / " + par + " — " + BlimsRoutineSchedule.bacaPola(polaBaku));
+        return balik;
+    }
+
+    /** Menghapus satu baris jadwal rutin. Yang dihapus ditulis di pesannya. */
+    @PostMapping(value={"/laboratory/routine-schedule/delete"})
+    public String hapusJadwalRutin(@RequestParam Long id, RedirectAttributes ra) {
+        BlimsMasterItem m = this.svc.master(id);
+        if (m == null || !BlimsRoutineSchedule.MODUL.equals(m.getModule())) {
+            /* Penjagaan modul disengaja: endpoint ini hanya boleh menghapus baris
+               jadwal. Tanpa itu, satu id nyasar bisa menghapus parameter atau
+               sample point lewat layar jadwal. */
+            ra.addFlashAttribute("flashError", "Baris jadwal itu tidak ada (atau bukan baris jadwal).");
+            return "redirect:/laboratory/maintenance/general?tab=routine-schedule";
+        }
+        String keterangan = m.getC1() + " / " + m.getC2() + " — " + BlimsRoutineSchedule.bacaPola(m.getC3());
+        this.svc.deleteMaster(id);
+        ra.addFlashAttribute("flash", "Jadwal dihapus: " + keterangan);
+        return "redirect:/laboratory/maintenance/general?tab=routine-schedule";
     }
 
     @PostMapping(value={"/laboratory/master/save"})
@@ -2962,7 +3519,7 @@ public class BlimsController {
         return v == null ? "" : v.replace(",", " ");
     }
 
-    public BlimsController(BlimsService svc, UserRepository userRepository, PasswordEncoder passwordEncoder, LdapService ldapService, com.badak.laboratory.service.HrEmployeeService hrEmployeeService, BlimsApprovalMailService approvalMail, BlimsResultImporter importer, BlimsGcReader gcReader, BlimsOnDutyService onDuty) {
+    public BlimsController(BlimsService svc, UserRepository userRepository, PasswordEncoder passwordEncoder, LdapService ldapService, com.badak.laboratory.service.HrEmployeeService hrEmployeeService, BlimsApprovalMailService approvalMail, BlimsResultImporter importer, BlimsGcReader gcReader, BlimsOnDutyService onDuty, BlimsRoutineSchedule jadwal, BlimsParamMapping petaParam) {
         this.svc = svc;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
@@ -2972,6 +3529,8 @@ public class BlimsController {
         this.importer = importer;
         this.gcReader = gcReader;
         this.onDuty = onDuty;
+        this.jadwal = jadwal;
+        this.petaParam = petaParam;
     }
 }
 

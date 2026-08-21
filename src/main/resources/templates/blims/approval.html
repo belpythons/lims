@@ -101,7 +101,7 @@
                 <div class="xl-panel-title">Associated Tests — hasil &amp; spec (merah = off-spec)</div>
                 <div class="xl-tablewrap" style="max-height:200px">
                     <table class="xl-table">
-                        <thead><tr><th>Test Code</th><th>Test Status</th><th>Result</th><th>Spec</th></tr></thead>
+                        <thead><tr><th>Parameter</th><th>Test Status</th><th>Result</th><th>Spec</th></tr></thead>
                         <tbody>
                         <tr th:each="t : ${associatedTests}">
                             <td th:text="${t.testCode}"></td><td th:text="${t.status}"></td>
@@ -289,7 +289,7 @@
                             </table>
                         </th:block>
                         <table class="coa-res">
-                            <thead><tr><th>Test Code</th><th>Description</th><th>Result</th><th>Units</th><th>Status</th></tr></thead>
+                            <thead><tr><th>Parameter</th><th>Description</th><th>Result</th><th>Units</th><th>Status</th></tr></thead>
                             <tbody>
                             <tr th:each="t : ${associatedTests}">
                                 <td th:text="${t.testCode}"></td><td th:text="${t.description}"></td>

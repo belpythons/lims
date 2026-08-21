@@ -62,12 +62,18 @@
                 <div class="xl-panel-title">Associated Tests — hasil (read-only, tidak bisa diubah)</div>
                 <div class="xl-tablewrap" style="max-height:220px">
                     <table class="xl-table">
-                        <thead><tr><th>Order</th><th>Test code</th><th>Test Description</th>
+                        <thead><tr><th>Number</th><th>Parameter</th><th>Metode Uji</th>
                             <th>Test Status</th><th>Result</th><th>Entered By</th><th>Remark</th></tr></thead>
                         <tbody>
                         <tr th:each="t : ${associatedTests}">
-                            <td th:text="${t.orderNo}"></td><td th:text="${t.testCode}"></td>
-                            <td th:text="${t.description}"></td><td th:text="${t.status}"></td>
+                            <td th:text="${t.orderNo}"></td>
+                            <td>
+                                <b th:text="${#strings.isEmpty(t.description) ? t.testCode : t.description}"></b>
+                                <div style="font-size:10.3px;color:#8b98a1" th:text="${t.testCode}"></div>
+                            </td>
+                            <td th:text="${#strings.isEmpty(t.metodeUji) ? '—' : t.metodeUji}"
+                                th:title="${t.metodeUji}"></td>
+                            <td th:text="${t.status}"></td>
                             <td style="font-weight:600"
                                 th:with="u=${(unitByTest != null and unitByTest.containsKey(t.testCode)) ? unitByTest.get(t.testCode) : t.resultUnits}"
                                 th:text="${#strings.isEmpty(t.result) ? '—' : ((#strings.contains(t.result,' ') or #strings.isEmpty(u)) ? t.result : (t.result + ' ' + u))}"></td>
@@ -130,7 +136,7 @@
                 <div class="xl-panel-title" style="margin-top:0">Tests awaiting validation</div>
                 <div class="xl-tablewrap" style="max-height:480px">
                     <table class="xl-table">
-                        <thead><tr><th>Sample</th><th>Test code</th><th>Description</th><th>Result</th>
+                        <thead><tr><th>Sample</th><th>Parameter</th><th>Description</th><th>Result</th>
                             <th>Entered By</th><th>Status</th><th></th></tr></thead>
                         <tbody>
                         <tr th:each="t : ${pendingTests}">

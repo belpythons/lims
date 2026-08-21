@@ -12,6 +12,8 @@
             <a class="xl-tab" th:classappend="${tab=='instruments'}?'active'" th:href="@{/laboratory/maintenance/general(tab='instruments')}">Instruments</a>
             <a class="xl-tab" th:classappend="${tab=='instrument-types'}?'active'" th:href="@{/laboratory/maintenance/general(tab='instrument-types')}">Instrument Types</a>
             <a class="xl-tab" th:classappend="${tab=='substances'}?'active'" th:href="@{/laboratory/maintenance/general(tab='substances')}">Substances</a>
+            <a class="xl-tab" th:classappend="${tab=='routine-schedule'}?'active'" th:href="@{/laboratory/maintenance/general(tab='routine-schedule')}">Jadwal Rutin</a>
+            <a class="xl-tab" th:classappend="${tab=='param-mapping'}?'active'" th:href="@{/laboratory/maintenance/general(tab='param-mapping')}">Metode &amp; Alat per Parameter</a>
             <a class="xl-tab" th:classappend="${tab=='test-suites'}?'active'" th:href="@{/laboratory/maintenance/general(tab='test-suites')}">Test Suites</a>
             <a class="xl-tab" th:classappend="${tab=='submitters'}?'active'" th:href="@{/laboratory/maintenance/general(tab='submitters')}">Submitters</a>
             <a class="xl-tab" th:classappend="${tab=='reports'}?'active'" th:href="@{/laboratory/maintenance/general(tab='reports')}">Reports</a>
@@ -24,7 +26,7 @@
         <div class="xl-body" th:if="${tab=='tests'}">
             <form class="xl-filter" method="get" th:action="@{/laboratory/maintenance/general}">
                 <h3>Filter Results</h3>
-                <label>Test Code</label><input placeholder="*">
+                <label>Parameter</label><input placeholder="*">
                 <label>Description</label><input placeholder="*">
                 <label>Industry</label><select><option>*</option></select>
                 <label>Laboratory</label><select><option>*</option><option>Main Lab</option>
@@ -52,7 +54,7 @@
                 </div>
                 <div class="xl-panel-title">Associated QC Tests</div>
                 <div class="xl-tablewrap" style="max-height:120px">
-                    <table class="xl-table"><thead><tr><th>Test code <span class="sort">⇅</span></th></tr></thead><tbody></tbody></table>
+                    <table class="xl-table"><thead><tr><th>Parameter <span class="sort">⇅</span></th></tr></thead><tbody></tbody></table>
                 </div>
             </div>
 
@@ -99,7 +101,7 @@
                 <div class="xl-tablewrap" style="max-height:460px">
                     <table class="xl-table">
                         <thead><tr><th>Code <span class="sort">⇅</span></th><th>Description <span class="sort">⇅</span></th>
-                            <th>Sample Type</th><th>Default Tests</th></tr></thead>
+                            <th>Wujud Sample</th><th>Default Tests</th></tr></thead>
                         <tbody>
                         <tr th:each="s : ${substances}" onclick="xlSelectRow(this)"
                             th:attr="data-id=${s.id},data-code=${s.code},data-name=${s.name},data-c1=${s.c1},data-c2=${s.c2}">
@@ -154,6 +156,451 @@
             <div class="xl-actions">
                 <div th:replace="~{blims/crud :: actions('SUBMITTER','/laboratory/maintenance/general?tab=submitters')}"></div>
             </div>
+        </div>
+
+        <!-- ================= JADWAL RUTIN (Gelombang C, 21 Agu 2026) =================
+             Sumbernya formulir jadwal Wet Lab. Satu baris = satu pasangan sample
+             point + parameter, dengan kisi hari x shift. Kisinya digambar SERVER,
+             bukan dihitung JS, supaya tabelnya tetap benar di halaman cetak dan
+             di mesin yang JavaScript-nya gagal jalan. -->
+        <div class="xl-body" th:if="${tab=='routine-schedule'}">
+            <div class="xl-grid">
+                <p class="jr-intro">
+                    Jadwal pengambilan sample rutin Wet Lab: sample point mana, parameter apa,
+                    hari dan shift ke berapa. Layar <b>Register Routine</b> memakai tabel ini untuk
+                    mencentang parameter sendiri. <b>P</b> = Pagi, <b>S</b> = Sore, <b>M</b> = Malam.
+                </p>
+
+                <!-- Pasangan yang belum punya jadwal ditampilkan DULUAN dan sengaja
+                     mencolok: kalau tidak, "belum diisi" tidak bisa dibedakan dari
+                     "memang tidak ada jadwalnya" — selamanya. -->
+                <div class="jr-belum" th:if="${jadwalBelum != null and !#lists.isEmpty(jadwalBelum)}">
+                    <div class="jr-belum-judul">
+                        <span class="material-icons">gpp_maybe</span>
+                        <span th:text="${#lists.size(jadwalBelum)} + ' parameter terpasang di sample point tapi BELUM punya jadwal'"></span>
+                    </div>
+                    <div class="jr-belum-isi">
+                        <span class="jr-chip" th:each="b : ${jadwalBelum}"
+                              th:text="${b.substanceNama} + ' — ' + ${b.parameterNama} + ' (' + ${b.parameter} + ')'"></span>
+                    </div>
+                    <div class="jr-belum-kaki">
+                        Jadwalnya tidak terbaca di foto formulir, jadi sengaja dikosongkan daripada dikarang.
+                        Tambahkan lewat tombol <b>Tambah Jadwal</b> di bawah begitu angkanya pasti.
+                    </div>
+                </div>
+
+                <div class="xl-tablewrap" style="max-height:460px">
+                    <table class="xl-table jr-tbl">
+                        <thead>
+                        <tr>
+                            <th rowspan="2" style="width:150px">Sample Point</th>
+                            <th rowspan="2" style="width:150px">Parameter</th>
+                            <th rowspan="2" style="width:170px">Jadwal</th>
+                            <th th:each="h : ${jadwalHari}" colspan="3" style="text-align:center"
+                                th:text="${#strings.substring(h,0,3)}"></th>
+                            <th rowspan="2" style="width:70px">Aksi</th>
+                        </tr>
+                        <tr>
+                            <th:block th:each="h : ${jadwalHari}">
+                                <th th:each="s : ${jadwalShift}" class="jr-sh" th:text="${s}"></th>
+                            </th:block>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="j : ${jadwalRutin}"
+                            th:classappend="${j.perluKonfirmasi == 'ya'} ? 'jr-ragu' : ''">
+                            <td>
+                                <b th:text="${j.substanceNama}"></b>
+                                <div class="jr-kode" th:text="${j.substance}"></div>
+                            </td>
+                            <td>
+                                <span th:text="${j.parameterNama}"></span>
+                                <span class="jr-satuan" th:if="${!#strings.isEmpty(j.satuan)}"
+                                      th:text="'(' + ${j.satuan} + ')'"></span>
+                                <div class="jr-kode" th:text="${j.parameter}"></div>
+                            </td>
+                            <td>
+                                <span th:text="${j.polaBaca}"></span>
+                                <div class="jr-kode" th:text="${j.pola}"></div>
+                                <span class="jr-tag" th:if="${j.perluKonfirmasi == 'ya'}"
+                                      title="Terbaca di bagian foto yang paling melengkung — minta Lab memastikan">perlu konfirmasi</span>
+                            </td>
+                            <th:block th:each="h : ${jadwalHari}">
+                                <td th:each="s : ${jadwalShift}" class="jr-sel"
+                                    th:classappend="${j.kisi.get(h + ':' + s) == 'ya'} ? 'jr-on' : ''"
+                                    th:title="${j.substanceNama} + ' — ' + ${j.parameterNama} + ' — ' + ${h} + ' ' + ${s}"
+                                    th:text="${j.kisi.get(h + ':' + s) == 'ya'} ? '●' : ''"></td>
+                            </th:block>
+                            <td style="white-space:nowrap">
+                                <button type="button" class="jr-btn"
+                                        th:attr="data-sub=${j.substance},data-par=${j.parameter},data-pola=${j.pola},data-status=${j.status},data-nama=${j.substanceNama} + ' — ' + ${j.parameterNama}"
+                                        onclick="jrUbah(this)">Ubah</button>
+                                <form method="post" th:action="@{/laboratory/routine-schedule/delete}"
+                                      style="display:inline;margin:0"
+                                      th:attr="data-nama=${j.substanceNama} + ' — ' + ${j.parameterNama}"
+                                      onsubmit="return confirm('Hapus jadwal ' + this.dataset.nama + '?')">
+                                    <input type="hidden" name="id" th:value="${j.id}">
+                                    <button class="jr-btn jr-btn-hapus">Hapus</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${jadwalRutin == null or #lists.isEmpty(jadwalRutin)}">
+                            <!-- 3 kolom keterangan + 7 hari x 3 shift + 1 kolom aksi = 25 -->
+                            <td colspan="25" style="text-align:center;color:#999;padding:22px;white-space:normal">
+                                Belum ada jadwal rutin sama sekali.
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="xl-actions">
+                <button type="button" class="xl-act primary" onclick="jrTambah()">
+                    <span class="material-icons">add</span> Tambah Jadwal</button>
+            </div>
+
+            <!-- Penyunting: kisi centang, BUKAN kotak teks pola. Syaratnya lab bisa
+                 mengubah jadwal tanpa memanggil IT, dan itu tidak tercapai kalau
+                 orang harus hafal menulis "*:M;SELASA:P". -->
+            <div class="xl-modal-bg" id="jrModal">
+                <div class="xl-modal" style="max-width:640px">
+                    <div class="mhead"><span id="jrJudul">Tambah Jadwal</span>
+                        <span class="material-icons" onclick="document.getElementById('jrModal').classList.remove('show')">close</span>
+                    </div>
+                    <div class="mbody">
+                        <form method="post" th:action="@{/laboratory/routine-schedule/save}" id="jrForm">
+                            <div class="xl-field"><label>Sample Point</label>
+                                <select name="substance" id="jrSub" required>
+                                    <option value="">— pilih —</option>
+                                    <option th:each="s : ${substances}" th:value="${s.code}"
+                                            th:text="${s.code} + ' — ' + ${s.name}"></option>
+                                </select>
+                            </div>
+                            <div class="xl-field"><label>Parameter</label>
+                                <select name="parameter" id="jrPar" required>
+                                    <option value="">— pilih —</option>
+                                    <option th:each="t : ${tests}" th:value="${t.code}"
+                                            th:text="${t.code} + ' — ' + ${t.name}"></option>
+                                </select>
+                            </div>
+                            <div class="xl-field"><label>Status</label>
+                                <select name="status" id="jrStatus">
+                                    <option value="Active">Active</option>
+                                    <option value="Perlu Konfirmasi">Perlu Konfirmasi</option>
+                                    <option value="Inactive">Inactive</option>
+                                </select>
+                            </div>
+
+                            <label class="jr-lbl">Hari &amp; Shift</label>
+                            <table class="jr-edit">
+                                <thead><tr><th></th>
+                                    <th th:each="h : ${jadwalHari}" th:text="${#strings.substring(h,0,3)}"></th>
+                                    <th>semua</th>
+                                </tr></thead>
+                                <tbody>
+                                <tr th:each="s : ${jadwalShift}">
+                                    <th th:text="${s == 'P' ? 'Pagi' : (s == 'S' ? 'Sore' : 'Malam')}"></th>
+                                    <td th:each="h : ${jadwalHari}">
+                                        <input type="checkbox" name="hs" class="jr-cb"
+                                               th:value="${h} + ':' + ${s}"
+                                               th:attr="data-shift=${s},data-hari=${h}">
+                                    </td>
+                                    <td><button type="button" class="jr-btn" th:attr="data-shift=${s}"
+                                                onclick="jrBaris(this.dataset.shift)">✓</button></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                            <div class="jr-pratinjau">Jadwal: <b id="jrBaca">(belum dijadwalkan)</b></div>
+
+                            <button class="xl-apply" style="margin-top:10px">Simpan</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <style>
+                .jr-intro{font-family:Arial;font-size:12.5px;color:#4a5a64;line-height:1.6;margin:0 0 10px}
+                .jr-tbl th{white-space:nowrap}
+                .jr-tbl td{vertical-align:top}
+                .jr-kode{font-size:10.2px;color:#8b98a1;letter-spacing:.2px}
+                .jr-satuan{font-size:11px;color:#8b98a1}
+                .jr-sh{width:22px;text-align:center;font-size:10px;color:#6b7a86;padding:2px 0}
+                .jr-sel{width:22px;text-align:center;color:#cfd6da;padding:3px 0;font-size:12px}
+                .jr-sel.jr-on{color:#0e9384;font-weight:700;background:#eaf6f4}
+                .jr-ragu td{background:#fdf6ee}
+                .jr-ragu td.jr-on{background:#f6ead5}
+                .jr-tag{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:9px;
+                    background:#f6e3c9;color:#7a4e12;font-size:9.6px;font-weight:700;letter-spacing:.4px}
+                .jr-btn{padding:2px 9px;border:1px solid var(--lc-line);border-radius:5px;background:#fff;
+                    font-family:inherit;font-size:11px;font-weight:600;color:var(--xl-blue);cursor:pointer}
+                .jr-btn:hover{background:rgba(14,147,132,.08)}
+                .jr-btn-hapus{color:#b3261e;margin-left:3px}
+                .jr-btn-hapus:hover{background:#fdf1f0}
+                .jr-belum{border:1px solid #f0d9b5;background:#fdf6ee;border-radius:var(--lc-radius);
+                    padding:10px 13px;margin-bottom:11px}
+                .jr-belum-judul{display:flex;align-items:center;gap:7px;font-family:Arial;font-size:12.5px;
+                    font-weight:700;color:#7a4e12}
+                .jr-belum-judul .material-icons{font-size:17px}
+                .jr-belum-isi{margin-top:7px;display:flex;flex-wrap:wrap;gap:5px}
+                .jr-chip{background:#fff;border:1px solid #f0d9b5;border-radius:11px;padding:2px 9px;
+                    font-size:11.3px;color:#7a4e12}
+                .jr-belum-kaki{margin-top:7px;font-size:11.3px;color:#8a6a3a;line-height:1.5}
+                .jr-lbl{display:block;font-family:Arial;font-size:12px;font-weight:700;color:#4a5a64;margin:12px 0 5px}
+                .jr-edit{border-collapse:collapse;width:100%}
+                .jr-edit th,.jr-edit td{border:1px solid var(--lc-line);padding:4px;text-align:center;
+                    font-size:11.5px;font-family:Arial}
+                .jr-edit th:first-child{text-align:right;width:52px;color:#4a5a64}
+                .jr-pratinjau{margin-top:9px;font-family:Arial;font-size:12.5px;color:#0b5f56;
+                    background:#eaf6f4;border-radius:6px;padding:7px 11px}
+            </style>
+
+            <script>
+                /* Pratinjau kalimat jadwal dihitung ulang tiap centang berubah, memakai
+                   aturan pemadatan yang SAMA dengan server (shift yang ada di ketujuh
+                   hari ditulis sekali sebagai "tiap hari"). Kalau berbeda, orang akan
+                   melihat satu kalimat waktu mencentang dan kalimat lain sesudah
+                   disimpan, dan tidak akan tahu mana yang benar. */
+                var JR_HARI = ['SENIN','SELASA','RABU','KAMIS','JUMAT','SABTU','MINGGU'];
+                var JR_SHIFT = ['P','S','M'];
+                var JR_NAMA = { P: 'Pagi', S: 'Sore', M: 'Malam' };
+
+                function jrKotak() { return document.querySelectorAll('#jrForm .jr-cb'); }
+
+                function jrBaris(shift) {
+                    var kotak = [], semua = true;
+                    Array.prototype.forEach.call(jrKotak(), function (c) {
+                        if (c.dataset.shift === shift) { kotak.push(c); if (!c.checked) { semua = false; } }
+                    });
+                    kotak.forEach(function (c) { c.checked = !semua; });
+                    jrHitung();
+                }
+
+                function jrHitung() {
+                    var perHari = {};
+                    JR_HARI.forEach(function (h) { perHari[h] = []; });
+                    Array.prototype.forEach.call(jrKotak(), function (c) {
+                        if (c.checked) { perHari[c.dataset.hari].push(c.dataset.shift); }
+                    });
+                    var semua = JR_SHIFT.filter(function (s) {
+                        return JR_HARI.every(function (h) { return perHari[h].indexOf(s) >= 0; });
+                    });
+                    var bagian = [];
+                    if (semua.length) {
+                        bagian.push(semua.map(function (s) { return JR_NAMA[s]; }).join(', ') + ' tiap hari');
+                    }
+                    JR_HARI.forEach(function (h) {
+                        var sisa = JR_SHIFT.filter(function (s) {
+                            return perHari[h].indexOf(s) >= 0 && semua.indexOf(s) < 0;
+                        });
+                        if (sisa.length) {
+                            bagian.push(h.charAt(0) + h.slice(1).toLowerCase() + ' '
+                                + sisa.map(function (s) { return JR_NAMA[s].toLowerCase(); }).join(', '));
+                        }
+                    });
+                    document.getElementById('jrBaca').textContent =
+                        bagian.length ? bagian.join(' + ') : '(belum dijadwalkan)';
+                }
+
+                function jrBuka(judul) {
+                    document.getElementById('jrJudul').textContent = judul;
+                    document.getElementById('jrModal').classList.add('show');
+                    jrHitung();
+                }
+
+                function jrTambah() {
+                    document.getElementById('jrForm').reset();
+                    Array.prototype.forEach.call(jrKotak(), function (c) { c.checked = false; });
+                    jrBuka('Tambah Jadwal');
+                }
+
+                function jrUbah(tombol) {
+                    var d = tombol.dataset;
+                    document.getElementById('jrSub').value = d.sub;
+                    document.getElementById('jrPar').value = d.par;
+                    document.getElementById('jrStatus').value = d.status || 'Active';
+                    /* Kisi diisi dari pola yang tersimpan, dibaca dengan aturan yang
+                       sama dengan server: segmen "HARI:SHIFT", HARI '*' = tiap hari. */
+                    var aktif = {};
+                    (d.pola || '').split(';').forEach(function (seg) {
+                        var p = seg.indexOf(':');
+                        if (p < 0) { return; }
+                        var h = seg.slice(0, p).trim().toUpperCase();
+                        var s = seg.slice(p + 1).trim().toUpperCase();
+                        (h === '*' ? JR_HARI : [h]).forEach(function (hh) {
+                            JR_SHIFT.forEach(function (ss) {
+                                if (s.indexOf(ss) >= 0) { aktif[hh + ':' + ss] = true; }
+                            });
+                        });
+                    });
+                    Array.prototype.forEach.call(jrKotak(), function (c) { c.checked = !!aktif[c.value]; });
+                    jrBuka('Ubah Jadwal — ' + d.nama);
+                }
+
+                document.addEventListener('DOMContentLoaded', function () {
+                    Array.prototype.forEach.call(jrKotak(), function (c) {
+                        c.addEventListener('change', jrHitung);
+                    });
+                });
+            </script>
+        </div>
+
+        <!-- ============ METODE & ALAT PER PARAMETER (R-17, R-18) ============
+             Satu parameter boleh punya banyak metode uji dan banyak alat, dan
+             metode untuk pH tidak boleh muncul sebagai pilihan untuk e.coli.
+             Daftar metodenya diambil dari master QMS (QMS_METODE) — dokumen mutu
+             milik client — bukan daftar baru yang dibuat di sini. -->
+        <div class="xl-body" th:if="${tab=='param-mapping'}">
+            <div class="xl-grid">
+                <p class="pm-intro">
+                    Metode uji dan alat mana yang boleh dipakai untuk tiap parameter.
+                    Dipakai layar <b>Preparation</b> untuk mengisi dropdown-nya.
+                    Parameter yang <b>belum dipetakan</b> menampilkan <b>seluruh</b> metode aktif —
+                    pekerjaan lab tidak berhenti hanya karena pemetaannya belum selesai.
+                </p>
+                <div class="pm-belum">
+                    <span class="material-icons">gpp_maybe</span>
+                    <div>
+                        Baru <b th:text="${petaMetodeTerpetakan}">0</b> parameter yang dipetakan ke metode
+                        dan <b th:text="${petaAlatTerpetakan}">0</b> ke alat, dari
+                        <b th:text="${#lists.size(petaParam)}">0</b> parameter aktif.
+                        Pemetaannya <b>sengaja dikosongkan</b> waktu fitur ini dipasang: metode mana yang
+                        sah untuk parameter mana adalah keputusan mutu laboratorium, bukan sesuatu yang
+                        bisa disimpulkan dari judul dokumennya.
+                    </div>
+                </div>
+
+                <div class="xl-tablewrap" style="max-height:440px">
+                    <table class="xl-table">
+                        <thead><tr>
+                            <th style="width:210px">Parameter</th>
+                            <th style="width:70px">Unit</th>
+                            <th>Metode uji yang sah</th>
+                            <th style="width:220px">Alat yang sah</th>
+                            <th style="width:70px">Aksi</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr th:each="p : ${petaParam}">
+                            <td>
+                                <b th:text="${p.nama}"></b>
+                                <div class="pm-kode" th:text="${p.kode}"></div>
+                            </td>
+                            <td th:text="${#strings.isEmpty(p.satuan) ? '—' : p.satuan}"></td>
+                            <td>
+                                <span th:if="${p.metodeDipetakan == 'tidak'}" class="pm-semua">
+                                    belum dipetakan — semua metode aktif boleh dipakai</span>
+                                <span th:each="m : ${p.metode}" class="pm-chip" th:text="${m}"></span>
+                            </td>
+                            <td>
+                                <span th:if="${p.alatDipetakan == 'tidak'}" class="pm-semua">
+                                    belum dipetakan — semua alat</span>
+                                <span th:each="a : ${p.alat}" class="pm-chip" th:text="${a}"></span>
+                            </td>
+                            <td>
+                                <button type="button" class="jr-btn"
+                                        th:attr="data-kode=${p.kode},data-nama=${p.nama},data-metode=${#strings.listJoin(p.metode,',')},data-alat=${#strings.listJoin(p.alat,',')}"
+                                        onclick="pmUbah(this)">Petakan</button>
+                            </td>
+                        </tr>
+                        <tr th:if="${petaParam == null or #lists.isEmpty(petaParam)}">
+                            <td colspan="5" style="text-align:center;color:#999;padding:20px">
+                                Belum ada parameter aktif.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="xl-modal-bg" id="pmModal">
+                <div class="xl-modal" style="max-width:720px">
+                    <div class="mhead"><span id="pmJudul">Petakan Parameter</span>
+                        <span class="material-icons" onclick="document.getElementById('pmModal').classList.remove('show')">close</span>
+                    </div>
+                    <div class="mbody">
+                        <form method="post" th:action="@{/laboratory/param-mapping/save}" id="pmForm">
+                            <input type="hidden" name="parameter" id="pmParam">
+
+                            <label class="jr-lbl">Metode uji</label>
+                            <input class="pm-cari" id="pmCari" placeholder="Saring metode…"
+                                   oninput="pmSaring(this.value)">
+                            <div class="pm-list">
+                                <label th:each="m : ${daftarMetode}" class="pm-baris"
+                                       th:attr="data-teks=${#strings.toLowerCase(m.code + ' ' + (m.name != null ? m.name : ''))}">
+                                    <input type="checkbox" name="metode" class="pm-cb-metode" th:value="${m.code}">
+                                    <span><b th:text="${m.code}"></b>
+                                        <span class="pm-nama" th:text="${m.name}"></span></span>
+                                </label>
+                                <div th:if="${daftarMetode == null or #lists.isEmpty(daftarMetode)}" class="pm-semua">
+                                    Master QMS_METODE masih kosong.
+                                </div>
+                            </div>
+
+                            <label class="jr-lbl">Alat</label>
+                            <div class="pm-list" style="max-height:120px">
+                                <label th:each="i : ${instruments}" class="pm-baris">
+                                    <input type="checkbox" name="alat" class="pm-cb-alat" th:value="${i.code}">
+                                    <span><b th:text="${i.code}"></b>
+                                        <span class="pm-nama" th:text="${i.name}"></span></span>
+                                </label>
+                            </div>
+
+                            <div class="pm-catat">
+                                Tidak mencentang apa pun berarti <b>semua boleh dipakai</b> untuk parameter ini,
+                                bukan tidak ada satu pun.
+                            </div>
+                            <button class="xl-apply" style="margin-top:10px">Simpan Pemetaan</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <style>
+                .pm-intro{font-family:Arial;font-size:12.5px;color:#4a5a64;line-height:1.6;margin:0 0 10px}
+                .pm-kode{font-size:10.3px;color:#8b98a1;letter-spacing:.2px}
+                .pm-chip{display:inline-block;margin:1px 3px 1px 0;padding:1px 8px;border-radius:10px;
+                    background:#eaf6f4;color:#0b5f56;font-size:10.6px;font-weight:600}
+                .pm-semua{font-size:11.3px;color:#a4712a}
+                .pm-belum{display:flex;gap:11px;align-items:flex-start;border:1px solid #f0d9b5;
+                    background:#fdf6ee;border-radius:var(--lc-radius);padding:11px 14px;
+                    font-family:Arial;font-size:12.3px;color:#7a4e12;line-height:1.6;margin-bottom:11px}
+                .pm-belum .material-icons{font-size:19px;flex:none}
+                .pm-cari{width:100%;padding:5px 9px;border:1px solid #b9b9b9;border-radius:5px;
+                    font-size:12.5px;font-family:inherit;margin-bottom:6px}
+                .pm-list{max-height:230px;overflow:auto;border:1px solid var(--lc-line);border-radius:7px;
+                    background:#fbfdfc;padding:5px}
+                .pm-baris{display:flex;gap:7px;align-items:flex-start;padding:4px 6px;border-radius:5px;
+                    font-size:11.8px;cursor:pointer}
+                .pm-baris:hover{background:rgba(14,147,132,.07)}
+                .pm-baris.pm-sembunyi{display:none}
+                .pm-nama{display:block;color:#6b7a86;font-size:10.8px;line-height:1.4}
+                .pm-catat{margin-top:9px;font-size:11.5px;color:#8a6a3a;line-height:1.5}
+            </style>
+
+            <script>
+                function pmSaring(q) {
+                    var cari = (q || '').trim().toLowerCase();
+                    Array.prototype.forEach.call(document.querySelectorAll('#pmForm .pm-baris[data-teks]'),
+                        function (b) {
+                            b.classList.toggle('pm-sembunyi', cari !== '' && b.dataset.teks.indexOf(cari) < 0);
+                        });
+                }
+                function pmUbah(tombol) {
+                    var d = tombol.dataset;
+                    document.getElementById('pmParam').value = d.kode;
+                    document.getElementById('pmJudul').textContent = 'Petakan — ' + d.nama + ' (' + d.kode + ')';
+                    var metode = (d.metode || '').split(',').filter(Boolean);
+                    var alat = (d.alat || '').split(',').filter(Boolean);
+                    Array.prototype.forEach.call(document.querySelectorAll('.pm-cb-metode'), function (c) {
+                        c.checked = metode.indexOf(c.value) >= 0;
+                    });
+                    Array.prototype.forEach.call(document.querySelectorAll('.pm-cb-alat'), function (c) {
+                        c.checked = alat.indexOf(c.value) >= 0;
+                    });
+                    document.getElementById('pmCari').value = '';
+                    pmSaring('');
+                    document.getElementById('pmModal').classList.add('show');
+                }
+            </script>
         </div>
 
         <!-- ================= other tabs ================= -->

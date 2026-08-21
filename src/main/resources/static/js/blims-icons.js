@@ -180,6 +180,7 @@
            bukan dari melihat halaman satu per satu. */
         arrow_forward: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
         done_all: '<path d="m2 12.5 4 4 8-8"/><path d="m10.5 15.5 1.5 1.5 9.5-9.5"/>',
+        playlist_add_check: '<path d="M3 6h11"/><path d="M3 11h11"/><path d="M3 16h6"/><path d="m13.5 17.5 2.5 2.5 5-5"/>',
         gpp_maybe: '<path d="M12 3 4.5 5.8v5.6c0 4.3 3.1 8 7.5 9.6 4.4-1.6 7.5-5.3 7.5-9.6V5.8z"/><path d="M10.4 9.6a1.7 1.7 0 0 1 3.3.5c0 1.2-1.7 1.5-1.7 2.6"/><path d="M12 15.6h.01"/>',
         cloud_download: '<path d="M7.2 17.5a4.4 4.4 0 0 1-.4-8.8 5.9 5.9 0 0 1 11.3 1.6 3.8 3.8 0 0 1-.6 7.2"/><path d="M12 11v8"/><path d="m9 16 3 3 3-3"/>',
         pending_actions: '<path d="M9.5 4H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h4.5"/><rect x="8" y="2" width="8" height="4" rx="1"/><circle cx="17.5" cy="16.5" r="4.5"/><path d="M17.5 14.4v2.3l1.6.9"/>',

@@ -10,7 +10,7 @@
         <div class="xl-tabs">
             <a class="xl-tab" th:classappend="${tab=='locations'}?'active'" th:href="@{/laboratory/maintenance/locations}">Locations</a>
             <a class="xl-tab" th:classappend="${tab=='storage-containers'}?'active'" th:href="@{/laboratory/maintenance/locations(tab='storage-containers')}">Storage Containers</a>
-            <a class="xl-tab" th:classappend="${tab=='sample-types'}?'active'" th:href="@{/laboratory/maintenance/locations(tab='sample-types')}">Sample Types</a>
+            <a class="xl-tab" th:classappend="${tab=='sample-types'}?'active'" th:href="@{/laboratory/maintenance/locations(tab='sample-types')}">Wujud Sample</a>
             <a class="xl-tab" th:classappend="${tab=='location-types'}?'active'" th:href="@{/laboratory/maintenance/locations(tab='location-types')}">Location Types</a>
             <a class="xl-tab" th:classappend="${tab=='storage-layouts'}?'active'" th:href="@{/laboratory/maintenance/locations(tab='storage-layouts')}">Storage Layouts</a>
         </div>
@@ -86,7 +86,7 @@
             <div class="xl-grid">
                 <div class="xl-tablewrap" style="max-height:460px">
                     <table class="xl-table">
-                        <thead><tr><th>Sample Type <span class="sort">⇅</span></th><th>Status</th></tr></thead>
+                        <thead><tr><th>Wujud Sample <span class="sort">⇅</span></th><th>Status</th></tr></thead>
                         <tbody>
                         <tr th:each="s : ${sampleTypes}" onclick="xlSelectRow(this)"
                             th:attr="data-id=${s.id},data-name=${s.name}">

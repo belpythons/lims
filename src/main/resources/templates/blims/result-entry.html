@@ -295,8 +295,12 @@
                         <thead><tr>
                             <th style="width:58px" title="Centang parameter yang dilanjutkan ke Validation">
                                 <input type="checkbox" id="rePickAll" onclick="rePilihSemua(this)"> Lanjut</th>
-                            <th style="width:52px">Order</th><th>Test Code</th><th>Test Description</th>
+                            <th style="width:52px">Number</th><th>Parameter</th><th>Metode Uji</th>
                             <th>Instrument</th>
+                            <!-- Kolom Unit tersendiri (R-15). Satuannya memang sudah tertulis
+                                 kecil di samping kotak nilai, tapi di situ ia tidak bisa
+                                 dipindai sekilas ke bawah waktu memeriksa selembar hasil. -->
+                            <th style="width:70px">Unit</th>
                             <th style="width:330px">Hasil &amp; Remark</th>
                             <th>Raw Data (audit)</th>
                         </tr></thead>
@@ -316,9 +320,20 @@
                                       class="re-st re-non" title="Belum ada hasil">&ndash;</span>
                             </td>
                             <td th:text="${t.orderNo}"></td>
-                            <td style="font-weight:600" th:text="${t.testCode}"></td>
-                            <td th:text="${t.description}"></td>
+                            <td>
+                                <b th:text="${#strings.isEmpty(t.description) ? t.testCode : t.description}"></b>
+                                <div class="re-kode" th:text="${t.testCode}"></div>
+                            </td>
+                            <td>
+                                <span th:if="${!#strings.isEmpty(t.metodeUji)}" th:text="${t.metodeUji}"
+                                      th:title="${t.metodeUji}"></span>
+                                <span th:if="${#strings.isEmpty(t.metodeUji)}" class="re-belum"
+                                      title="Metode uji dipilih di tahap Preparation">belum dipilih</span>
+                            </td>
                             <td th:text="${t.instrument != null ? t.instrument : '-'}"></td>
+                            <td class="re-satuan"
+                                th:with="u=${(unitByTest != null and unitByTest.containsKey(t.testCode)) ? unitByTest.get(t.testCode) : t.resultUnits}"
+                                th:text="${#strings.isEmpty(u) ? '—' : u}"></td>
                             <td>
                                 <form th:action="@{'/laboratory/result-entry/save/' + ${t.id}}" method="post"
                                       style="display:flex;gap:5px;margin:0;align-items:center;flex-wrap:wrap">
@@ -351,7 +366,7 @@
                             </td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(associatedTests)}">
-                            <td colspan="7" style="text-align:center;color:#999;padding:20px;white-space:normal">
+                            <td colspan="8" style="text-align:center;color:#999;padding:20px;white-space:normal">
                                 Pilih satu baris sample di tabel atas untuk mengisi hasilnya.
                             </td>
                         </tr>
@@ -378,6 +393,9 @@
                         white-space:pre-wrap;word-break:break-word}
                     .re-in{width:110px;padding:3px 6px;border:1px solid #b9b9b9;border-radius:4px;font-size:12.5px}
                     .re-unit{font-size:11.5px;color:#777;min-width:34px}
+                    .re-kode{font-size:10.3px;color:#8b98a1;letter-spacing:.2px;margin-top:1px}
+                    .re-satuan{font-size:11.8px;color:#4a5a64;white-space:nowrap}
+                    .re-belum{font-size:11px;color:#a4712a}
                     .re-st{font-size:12px;font-weight:700}
                     .re-st.re-wait{color:#1e6fd0}
                     .re-st.re-ok{color:#128a12}
@@ -536,7 +554,7 @@
                 <div class="xl-panel-title" style="margin-top:0">Pending Tests (all samples)</div>
                 <div class="xl-tablewrap" style="max-height:480px">
                     <table class="xl-table">
-                        <thead><tr><th>Sample</th><th>Test code</th><th>Description</th><th>Status</th>
+                        <thead><tr><th>Sample</th><th>Parameter</th><th>Description</th><th>Status</th>
                             <th>Result</th><th>Hasil &amp; Remark</th></tr></thead>
                         <tbody>
                         <tr th:each="t : ${pendingTests}">

@@ -16,7 +16,7 @@
             <form class="xl-filter">
                 <h3>Filter Results</h3>
                 <label>Submitter Code</label><input placeholder="*">
-                <label>Test Code</label><input placeholder="*">
+                <label>Parameter</label><input placeholder="*">
                 <div class="spacer"></div>
                 <button type="button" class="xl-reset" onclick="location.reload()">
                     <span class="material-icons" style="font-size:16px">replay</span> Reset Filters</button>
@@ -27,7 +27,7 @@
                 <div class="xl-tablewrap" style="max-height:460px">
                     <table class="xl-table">
                         <thead><tr><th>Submitter Code <span class="sort">⇅</span></th><th>Name <span class="sort">⇅</span></th>
-                            <th>Test code <span class="sort">⇅</span></th><th>Description <span class="sort">⇅</span></th></tr></thead>
+                            <th>Parameter <span class="sort">⇅</span></th><th>Description <span class="sort">⇅</span></th></tr></thead>
                         <tbody>
                         <tr th:each="a : ${assignments}" onclick="xlSelectRow(this)"
                             th:attr="data-id=${a.id},data-code=${a.code},data-name=${a.name},data-c1=${a.c1},data-c2=${a.c2}">
@@ -50,7 +50,7 @@
             <div class="xl-grid">
                 <div class="xl-tablewrap" style="max-height:460px">
                     <table class="xl-table">
-                        <thead><tr><th>Substance Code</th><th>Description</th><th>Sample Type</th></tr></thead>
+                        <thead><tr><th>Substance Code</th><th>Description</th><th>Wujud Sample</th></tr></thead>
                         <tbody>
                         <tr th:each="s : ${substances}" onclick="xlSelectRow(this)">
                             <td th:text="${s.code}"></td><td th:text="${s.name}"></td><td th:text="${s.c1}"></td>

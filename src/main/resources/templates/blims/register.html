@@ -10,7 +10,13 @@
 
         <div class="xl-tabs">
             <a class="xl-tab" th:classappend="${tab=='single'}?'active'" th:href="@{/laboratory/register}">Register Non-Routine Sample</a>
-            <a class="xl-tab" th:classappend="${tab=='bulk'}?'active'" th:href="@{/laboratory/register(tab='bulk')}">Bulk Sample Registration</a>
+            <!-- Dulu tertulis "Bulk Sample Registration". Diganti (R-14) karena di
+                 lab "bulk" berarti pengambilan RUTIN, sedangkan tab ini sebenarnya
+                 cuma mendaftarkan beberapa salinan sample non-rutin sekaligus.
+                 Pendaftaran rutin yang sebenarnya ada di tab Register Routine.
+                 Nilai tab-nya tetap 'bulk' — itu logika, bukan label. -->
+            <a class="xl-tab" th:classappend="${tab=='bulk'}?'active'" th:href="@{/laboratory/register(tab='bulk')}">Beberapa Sample Sekaligus</a>
+            <a class="xl-tab" th:href="@{/laboratory/register-routine}">Register Routine</a>
             <a class="xl-tab" th:classappend="${tab=='workflow'}?'active'" th:href="@{/laboratory/register(tab='workflow')}">Workflow Registration</a>
         </div>
 
@@ -18,7 +24,7 @@
         <form th:if="${tab!='workflow'}" th:action="@{/laboratory/register}" method="post" enctype="multipart/form-data" class="xl-body" onsubmit="return xlRegValidate(this)">
             <div class="xl-formgrid">
                 <div class="xl-box">
-                    <div class="xl-field"><label>Source Location *</label>
+                    <div class="xl-field"><label>Sample Type *</label>
                         <select name="site" id="siteSel" required>
                             <option value="">-- pilih source location --</option>
                             <option value="Process Train">Process Train</option>
@@ -71,7 +77,7 @@
                             </details>
                         </div>
                     </div>
-                    <div class="xl-field"><label>Sample Type *</label>
+                    <div class="xl-field"><label>Wujud Sample *</label>
                         <input name="sampleType" id="sampleType" readonly required placeholder="(otomatis dari substance)" style="background:#f1f1f1;color:#555">
                     </div>
                     <div class="xl-field"><label>Submitter *</label>
@@ -148,7 +154,7 @@
                     <style>.xl-flt{padding:7px 9px;border:1px solid #cfd8d6;border-radius:8px;font-size:12.4px;box-sizing:border-box;width:100%;font-family:inherit;background:#fbfdfc;color:var(--lc-ink);outline:none}
     .xl-flt:focus{border-color:var(--xl-blue);box-shadow:0 0 0 3px rgba(14,147,132,.13)}</style>
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-bottom:8px">
-                        <select id="flSite" class="xl-flt" onchange="xlSlFilter('site')"><option value="">Semua Source Location</option></select>
+                        <select id="flSite" class="xl-flt" onchange="xlSlFilter('site')"><option value="">Semua Sample Type</option></select>
                         <select id="flPlant" class="xl-flt" onchange="xlSlFilter('plant')"><option value="">Semua Plant</option></select>
                         <select id="flUnit" class="xl-flt" onchange="xlSlFilter('unit')"><option value="">Semua Unit</option></select>
                         <select id="flSubUnit" class="xl-flt" onchange="xlSlFilter('subunit')"><option value="">Semua Sub Unit</option></select>
@@ -159,8 +165,8 @@
                     <div class="xl-tablewrap" style="max-height:320px">
                         <table class="xl-table" id="slTable">
                             <thead><tr>
-                                <th>RLS Number</th><th>Sample Code</th><th>Source Location</th><th>Plant</th><th>Unit</th><th>Sub Unit</th>
-                                <th>Substance Code</th><th>Substance Desc</th><th>Sample Type</th><th>Amount</th>
+                                <th>RLS Number</th><th>Sample Code</th><th>Sample Type</th><th>Plant</th><th>Unit</th><th>Sub Unit</th>
+                                <th>Substance Code</th><th>Substance Desc</th><th>Wujud Sample</th><th>Amount</th>
                                 <th>Sampling</th><th>Target Completion</th><th>Submitter</th><th>Status</th><th>Action</th>
                             </tr></thead>
                             <tbody>
@@ -433,7 +439,7 @@
         if(a) a.disabled = !all.length;
         if(b) b.disabled = !all.length;
     }
-    // ==== Sample List cascading filter (Source Location -> Plant -> Unit -> Sub Unit) ====
+    // ==== Sample List cascading filter (Sample Type -> Plant -> Unit -> Sub Unit) ====
     var SL_ROWS=[];
     function slV(id){ var e=document.getElementById(id); return e?e.value:''; }
     function slSetV(id,val){ var e=document.getElementById(id); if(e) e.value=val; }
@@ -462,10 +468,10 @@
     document.addEventListener('DOMContentLoaded',function(){
         var tb=document.getElementById('slTable'); if(!tb) return;
         tb.querySelectorAll('tbody tr').forEach(function(tr){ if(tr.hasAttribute('data-site')) SL_ROWS.push(slRowData(tr)); });
-        slFill(document.getElementById('flSite'), slUniq(SL_ROWS.map(function(d){return d.site;})),'Semua Source Location');
+        slFill(document.getElementById('flSite'), slUniq(SL_ROWS.map(function(d){return d.site;})),'Semua Sample Type');
         xlSlFilter('');
     });
-    // Register Non-Routine: pilih Substance -> auto-isi Plant/Unit/Sub Unit/Sample Type + parameter + popup
+    // Register Non-Routine: pilih Substance -> auto-isi Plant/Unit/Sub Unit/Wujud Sample + parameter + popup
     function xlLoadSubstance(code){
         xlpMsg('Memuat parameter…',false);
         fetch('/blims/laboratory/api/substance-detail?code='+encodeURIComponent(code),{headers:{'Accept':'application/json'}})
@@ -486,7 +492,7 @@
         if(d.plant) parts.push('Plant: '+d.plant);
         if(d.unit) parts.push('Unit: '+d.unit);
         if(d.subUnit) parts.push('Sub Unit: '+d.subUnit);
-        if(d.sampleType) parts.push('Sample Type: '+d.sampleType);
+        if(d.sampleType) parts.push('Wujud Sample: '+d.sampleType);
         var msg='Substance '+(d.code||'')+' dipilih. '+(parts.length?parts.join(' · ')+'. ':'')+n+' parameter analisa dimuat & tercentang otomatis — masih bisa Anda sesuaikan di bawah.';
         if(typeof xlDialog==='function') xlDialog('Analisa disesuaikan dengan Substance', msg); else alert(msg);
     }
@@ -593,11 +599,11 @@
             <input type="hidden" name="back" value="/laboratory/register">
             <label class="el">Substance Code *</label><input name="code" id="subEditCode" required class="ei">
             <label class="el">Description</label><input name="name" id="subEditName" class="ei">
-            <label class="el">Sample Type</label><input name="c1" id="subEditC1" class="ei">
+            <label class="el">Wujud Sample</label><input name="c1" id="subEditC1" class="ei">
             <label class="el">Plant</label><input name="c3" id="subEditC3" class="ei">
             <label class="el">Unit</label><input name="c4" id="subEditC4" class="ei">
             <label class="el">Sub Unit</label><input name="c5" id="subEditC5" class="ei">
-            <label class="el">Source Location</label>
+            <label class="el">Sample Type</label>
             <select name="c6" id="subEditC6" class="ei">
                 <option value="">--</option>
                 <option value="Process Train">Process Train</option>
@@ -733,7 +739,7 @@
         if(kind=='substance'){
             var siteEl=document.querySelector('[name="site"]');
             xlPickSite=siteEl?(siteEl.value||''):'';
-            if(!xlPickSite){ alert('Pilih Source Location dulu.'); var s=document.querySelector('[name="site"]'); if(s) s.focus(); return; }
+            if(!xlPickSite){ alert('Pilih Sample Type dulu.'); var s=document.querySelector('[name="site"]'); if(s) s.focus(); return; }
             xlFilter('sub'); xlPickClear('sub');
         } else if(kind=='batch'){ xlPickClear('bat'); }
         var m=document.getElementById(kind+'Picker'); if(m) m.style.display='flex';
