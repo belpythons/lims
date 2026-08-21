@@ -60,6 +60,8 @@ public class BlimsController {
     /** Pencarian atasan (POS_REPORT_TO) + surel permintaan persetujuan. */
     private final BlimsApprovalMailService approvalMail;
     private final BlimsResultImporter importer;
+    /** Pembaca khusus laporan "Gas Analysis Report" keluaran GC. */
+    private final BlimsGcReader gcReader;
     private final BlimsOnDutyService onDuty;
 
     /**
@@ -1405,7 +1407,22 @@ public class BlimsController {
                              @RequestParam(required=false) MultipartFile[] files,
                              RedirectAttributes ra) {
         List<String> catatan = new ArrayList<>();
-        List<Map<String, String>> terbaca = this.importer.baca(files, catatan);
+
+        /* Berkas GC dipisahkan lebih dulu. Susunannya TETAP dan memuat hal yang
+           tidak bisa diwakili pasangan parameter/nilai biasa: beberapa injeksi
+           yang harus dirata-ratakan, baris TOTAL yang kolom Compound-nya kosong,
+           dan penanda Manual Mod. Berkas yang bukan GC diteruskan ke parser umum,
+           jadi satu unggahan campuran tetap terbaca dua-duanya. */
+        List<MultipartFile> bukanGc = new ArrayList<>();
+        List<BlimsGcReader.Run> gcRuns = this.gcReader.baca(files, catatan, bukanGc);
+        String pesanGc = gcRuns.isEmpty() ? null : this.pratinjauGc(sampleId, gcRuns, ra);
+
+        /* Yang dibaca parser umum adalah SISANYA, bukan seluruh unggahan: kalau
+           berkas GC ikut dibaca dua kali, senyawanya muncul lagi sebagai baris
+           parameter/nilai biasa tanpa rata-rata, dan analis melihat dua tawaran
+           berbeda untuk angka yang sama. */
+        List<Map<String, String>> terbaca = this.importer.baca(
+                bukanGc.toArray(new MultipartFile[0]), catatan);
 
         List<BlimsSampleTest> parameter = this.svc.testsOf(sampleId);
         List<Map<String, String>> pratinjau = new ArrayList<>();
@@ -1432,6 +1449,7 @@ public class BlimsController {
                dan melempar EL1008E di tengah render. */
             Map<String, String> b = new java.util.LinkedHashMap<>();
             b.put("berkas", r.get("berkas"));
+            b.put("baris", r.get("baris") == null ? "" : r.get("baris"));
             b.put("kode", kode);
             b.put("nilai", r.get("nilai"));
             b.put("satuan", r.get("satuan"));
@@ -1440,20 +1458,71 @@ public class BlimsController {
             b.put("deskripsi", t == null ? "" : (t.getDescription() == null ? "" : t.getDescription()));
             b.put("nilaiLama", t == null || t.getResult() == null ? "" : t.getResult());
             b.put("cocok", t == null ? "tidak" : "ya");
+            b.put("duplikat", "tidak");     // diisi ulang di bawah, setelah semua baris terkumpul
             pratinjau.add(b);
             if (t != null) {
                 cocok++;
             }
         }
-        if (pratinjau.isEmpty() && catatan.isEmpty()) {
+
+        /* Nama parameter yang muncul lebih dari sekali (R-54).
+           Satu berkas boleh memuat nama yang sama berkali-kali -- pH dari atas,
+           tengah, dan bawah tangki, atau pengukuran ulang karena yang pertama
+           ngawur. Kalau semuanya dicentang otomatis, yang tersimpan adalah baris
+           TERAKHIR yang kebetulan diproses, dan analis tidak pernah tahu ada
+           pilihan. Jadi baris rangkap sengaja DIBIARKAN KOSONG centangnya:
+           harus dipilih sendiri, satu per satu. */
+        Map<String, Integer> jumlahPerParameter = new java.util.HashMap<>();
+        for (Map<String, String> b : pratinjau) {
+            String kunci = b.get("testId");
+            if (kunci == null || kunci.isEmpty()) {
+                continue;
+            }
+            Integer ada = jumlahPerParameter.get(kunci);
+            jumlahPerParameter.put(kunci, ada == null ? 1 : ada + 1);
+        }
+        int rangkap = 0;
+        for (Map<String, String> b : pratinjau) {
+            Integer n = jumlahPerParameter.get(b.get("testId"));
+            if (n != null && n > 1) {
+                b.put("duplikat", "ya");
+                rangkap++;
+            }
+        }
+
+        if (pratinjau.isEmpty() && pesanGc == null && catatan.isEmpty()) {
             catatan.add("Tidak ada berkas yang diunggah.");
         }
-        ra.addFlashAttribute("imporBaris", pratinjau);
+        if (rangkap > 0) {
+            catatan.add(rangkap + " baris memakai nama parameter yang sama dengan baris lain. "
+                    + "Centangnya sengaja dikosongkan — pilih sendiri baris mana yang dipakai "
+                    + "(lihat kolom Baris untuk membedakannya).");
+        }
+        if (!pratinjau.isEmpty()) {
+            ra.addFlashAttribute("imporBaris", pratinjau);
+        }
         ra.addFlashAttribute("imporCatatan", catatan);
-        ra.addFlashAttribute("flash", pratinjau.isEmpty()
-                ? "Tidak ada baris hasil yang terbaca dari berkas."
+
+        /* Satu unggahan boleh memuat berkas GC dan berkas biasa sekaligus, dan
+           kedua pratinjaunya memang tampil berdampingan. Pesannya digabung, bukan
+           salah satu menang: kalau hanya satu yang dilaporkan, berkas yang lain
+           seolah-olah tidak pernah terbaca. */
+        String pesanUmum = pratinjau.isEmpty()
+                ? (pesanGc == null ? "Tidak ada baris hasil yang terbaca dari berkas." : null)
                 : (terbaca.size() + " baris terbaca, " + cocok + " cocok dengan parameter sample ini. "
-                   + "Centang yang mau dipakai lalu tekan Terapkan."));
+                   + (rangkap > 0 ? rangkap + " di antaranya rangkap dan belum dicentang. " : "")
+                   + "Centang yang mau dipakai lalu tekan Terapkan.");
+        StringBuilder pesan = new StringBuilder();
+        if (pesanGc != null) {
+            pesan.append(pesanGc);
+        }
+        if (pesanUmum != null) {
+            if (pesan.length() > 0) {
+                pesan.append("  •  ");
+            }
+            pesan.append(pesanUmum);
+        }
+        ra.addFlashAttribute("flash", pesan.toString());
         return "redirect:/laboratory/result-entry?selected=" + sampleId;
     }
 
@@ -1490,6 +1559,260 @@ public class BlimsController {
                 ? n + " hasil diterapkan dari berkas. Centang kolom Lanjut untuk mengirimnya ke Validation."
                 : "Tidak ada baris yang bisa diterapkan.");
         return "redirect:/laboratory/result-entry?selected=" + sampleId;
+    }
+
+    /* ==================================================================
+       IMPOR HASIL GC  (Gelombang E, 21 Agu 2026)
+
+       Bentuknya sengaja BEDA dari impor umum di atas, mengikuti cara kerja
+       lab yang diceritakan di rapat 20 Agu: satu berkas GC = satu INJEKSI,
+       dan satu hasil uji lahir dari beberapa injeksi yang dirata-ratakan.
+       Jadi yang ditampilkan bukan daftar parameter/nilai, melainkan tabel
+       Running 1..N dengan senyawa sebagai KOLOM, plus satu baris rata-rata
+       yang dihitung dari injeksi yang dicentang saja.
+
+       Yang diambil hanya Norm. Amount (%) dan HHV -- dikonfirmasi client
+       21 Agu 2026. Kolom Amount, Peak Area, dan RF sengaja tidak dipakai.
+       ================================================================== */
+
+    /**
+     * Menyusun pratinjau tabel Running untuk ditampilkan di Result Entry.
+     *
+     * <p>Mengisi atribut flash-nya sendiri dan MENGEMBALIKAN kalimat ringkasnya,
+     * bukan langsung redirect: berkas GC boleh diunggah bareng berkas biasa, dan
+     * kedua pratinjaunya tampil di halaman yang sama. Yang menyusun pesan akhir
+     * adalah pemanggilnya, supaya tidak ada laporan yang saling menimpa.
+     */
+    private String pratinjauGc(Long sampleId, List<BlimsGcReader.Run> runs,
+                               RedirectAttributes ra) {
+        /* Kolom tabel = gabungan senyawa dari SELURUH injeksi, urut kemunculan.
+           Bukan diambil dari injeksi pertama saja: kalau satu senyawa tidak
+           terdeteksi di satu injeksi, kolomnya harus tetap ada supaya selisih
+           antar injeksi kelihatan, bukan tersembunyi. */
+        List<String> compound = new ArrayList<>();
+        for (BlimsGcReader.Run r : runs) {
+            for (String c : r.getCompound()) {
+                if (!compound.contains(c)) {
+                    compound.add(c);
+                }
+            }
+        }
+
+        List<BlimsSampleTest> parameter = this.svc.testsOf(sampleId);
+        List<BlimsMasterItem> testMasters = this.svc.masters("TEST");
+
+        /* Pemetaan senyawa -> parameter sample. Dicocokkan lewat NAMA parameter
+           lebih dulu, baru kodenya: nama senyawa di berkas alat ("Methane")
+           adalah istilah baku, sedangkan kodenya urusan internal yang bisa
+           diganti admin lab kapan saja. */
+        List<Map<String, String>> kolom = new ArrayList<>();
+        int cocok = 0;
+        for (String c : compound) {
+            BlimsSampleTest t = cariParameter(parameter, testMasters, c);
+            Map<String, String> k = new java.util.LinkedHashMap<>();
+            k.put("compound", c);
+            k.put("testId", t == null ? "" : String.valueOf(t.getId()));
+            k.put("testCode", t == null || t.getTestCode() == null ? "" : t.getTestCode());
+            k.put("nilaiLama", t == null || t.getResult() == null ? "" : t.getResult());
+            k.put("cocok", t == null ? "tidak" : "ya");
+            kolom.add(k);
+            if (t != null) {
+                cocok++;
+            }
+        }
+
+        /* HHV total ikut dicarikan parameternya. Nilainya diambil dari baris
+           Evaluation ("HHV Recalculate to1090.6") kalau ada -- itu angka yang
+           sudah dihitung ulang alat -- dan baru jatuh ke baris TOTAL kalau
+           tidak ada. Keduanya ditampilkan supaya bisa dibandingkan. */
+        BlimsSampleTest tHhv = cariParameter(parameter, testMasters, "HHV");
+        ra.addFlashAttribute("gcHhvTestId", tHhv == null ? "" : String.valueOf(tHhv.getId()));
+        ra.addFlashAttribute("gcHhvCocok", tHhv == null ? "tidak" : "ya");
+        ra.addFlashAttribute("gcHhvNilaiLama", tHhv == null || tHhv.getResult() == null ? "" : tHhv.getResult());
+
+        ra.addFlashAttribute("gcRuns", runs);
+        ra.addFlashAttribute("gcKolom", kolom);
+
+        int manual = 0;
+        for (BlimsGcReader.Run r : runs) {
+            if (r.isManualMod()) {
+                manual++;
+            }
+        }
+        StringBuilder pesan = new StringBuilder();
+        pesan.append(runs.size()).append(" injeksi GC terbaca, ")
+             .append(compound.size()).append(" senyawa, ")
+             .append(cocok).append(" cocok dengan parameter sample ini.");
+        if (manual > 0) {
+            pesan.append(" PERHATIAN: ").append(manual)
+                 .append(" injeksi bertanda Manual Mod.")
+                 .append(" — datanya sempat diubah tangan di software alat.");
+        }
+        return pesan.toString();
+    }
+
+    /** Parameter sample yang namanya (lalu kodenya) sama dengan {@code nama}. */
+    private static BlimsSampleTest cariParameter(List<BlimsSampleTest> parameter,
+                                                 List<BlimsMasterItem> testMasters, String nama) {
+        if (nama == null || nama.trim().isEmpty()) {
+            return null;
+        }
+        String cari = nama.trim();
+        for (BlimsSampleTest t : parameter) {
+            if (t.getDescription() != null && t.getDescription().trim().equalsIgnoreCase(cari)) {
+                return t;
+            }
+        }
+        for (BlimsSampleTest t : parameter) {
+            for (BlimsMasterItem m : testMasters) {
+                if (Objects.equals(m.getCode(), t.getTestCode())
+                        && m.getName() != null && m.getName().trim().equalsIgnoreCase(cari)) {
+                    return t;
+                }
+            }
+        }
+        for (BlimsSampleTest t : parameter) {
+            if (t.getTestCode() != null && t.getTestCode().trim().equalsIgnoreCase(cari)) {
+                return t;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Menerapkan rata-rata injeksi yang dicentang ke parameter sample.
+     *
+     * <p>Rata-ratanya dihitung DI SINI dari nilai per injeksi, bukan diambil
+     * dari angka yang dikirim browser: yang tersimpan di basis data harus benar
+     * -benar rerata dari injeksi yang ditampilkan, bukan apa pun yang kebetulan
+     * ada di kotak tersembunyi halaman.
+     */
+    @PostMapping(value={"/laboratory/result-entry/gc-apply/{sampleId}"})
+    public String terapkanGc(@PathVariable Long sampleId,
+                             @RequestParam(required=false) List<Integer> pakai,
+                             @RequestParam(required=false) List<String> compound,
+                             @RequestParam Map<String, String> semua,
+                             Principal principal, RedirectAttributes ra) {
+        String balik = "redirect:/laboratory/result-entry?selected=" + sampleId;
+        if (pakai == null || pakai.isEmpty()) {
+            ra.addFlashAttribute("flashError", "Centang dulu injeksi mana yang dipakai.");
+            return balik;
+        }
+        if (compound == null || compound.isEmpty()) {
+            ra.addFlashAttribute("flashError", "Tidak ada senyawa yang bisa diterapkan.");
+            return balik;
+        }
+        String user = principal != null ? principal.getName() : "admin";
+        int n = 0;
+        int lewat = 0;
+        for (int k = 0; k < compound.size(); k++) {
+            String testId = semua.get("cTest" + k);
+            if (testId == null || testId.trim().isEmpty()) {
+                lewat++;
+                continue;
+            }
+            List<Double> nilai = new ArrayList<>();
+            for (Integer r : pakai) {
+                Double d = angka(semua.get("n" + r + "_" + k));
+                if (d != null) {
+                    nilai.add(d);
+                }
+            }
+            if (nilai.isEmpty()) {
+                lewat++;
+                continue;
+            }
+            Long id;
+            try {
+                id = Long.valueOf(testId.trim());
+            }
+            catch (NumberFormatException e) {
+                lewat++;
+                continue;
+            }
+            this.svc.setSatuanBilaKosong(id, "%");
+            this.svc.simpanHasil(id, rerata(nilai), null, user);
+            n++;
+        }
+
+        /* HHV total: satu nilai per injeksi, dirata-ratakan dengan cara sama. */
+        String hhvTestId = semua.get("gcHhvTestId");
+        if (hhvTestId != null && !hhvTestId.trim().isEmpty()) {
+            List<Double> nilai = new ArrayList<>();
+            for (Integer r : pakai) {
+                Double d = angka(semua.get("hhv" + r));
+                if (d != null) {
+                    nilai.add(d);
+                }
+            }
+            if (!nilai.isEmpty()) {
+                try {
+                    this.svc.simpanHasil(Long.valueOf(hhvTestId.trim()), rerata(nilai), null, user);
+                    n++;
+                }
+                catch (NumberFormatException ignore) {
+                    // id tidak masuk akal -- dilewati, bukan menggagalkan sisanya
+                }
+            }
+        }
+
+        /* Jejak di catatan sample: injeksi mana yang dipakai dan apakah ada yang
+           bertanda Manual Mod. Tanpa ini angka rata-rata di hasil uji tidak bisa
+           ditelusuri balik ke berkas asalnya waktu audit. */
+        StringBuilder jejak = new StringBuilder("IMPOR GC: rata-rata dari injeksi ");
+        List<String> namaBerkas = new ArrayList<>();
+        for (Integer r : pakai) {
+            String b = semua.get("berkas" + r);
+            namaBerkas.add(b == null || b.trim().isEmpty() ? ("#" + (r + 1)) : b.trim());
+        }
+        jejak.append(String.join(", ", namaBerkas));
+        String manual = semua.get("gcManual");
+        if (manual != null && !manual.trim().isEmpty()) {
+            jejak.append(" | Manual Mod. pada: ").append(manual.trim());
+        }
+        jejak.append(" | oleh ").append(user);
+        this.svc.appendSampleNote(sampleId, jejak.toString());
+
+        ra.addFlashAttribute(n > 0 ? "flash" : "flashError", n > 0
+                ? n + " hasil diterapkan sebagai rata-rata " + pakai.size() + " injeksi"
+                  + (lewat > 0 ? " (" + lewat + " senyawa dilewati: belum ada parameternya di sample ini)" : "")
+                  + ". Centang kolom Lanjut untuk mengirimnya ke Validation."
+                : "Tidak ada senyawa yang cocok dengan parameter sample ini, jadi tidak ada yang diterapkan.");
+        return balik;
+    }
+
+    /** Angka dari teks berkas alat; koma desimal ikut diterima. */
+    private static Double angka(String s) {
+        if (s == null) {
+            return null;
+        }
+        String t = s.trim().replace(',', '.');
+        if (t.isEmpty()) {
+            return null;
+        }
+        try {
+            return Double.valueOf(t);
+        }
+        catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    /**
+     * Rerata, ditulis tanpa ekor nol yang tidak perlu.
+     *
+     * <p>BigDecimal, bukan {@code String.valueOf(double)}: hasil bagi biner
+     * gampang keluar sebagai 3.4539999999999997 dan angka seperti itu tidak
+     * boleh muncul di lembar hasil uji.
+     */
+    private static String rerata(List<Double> nilai) {
+        java.math.BigDecimal jumlah = java.math.BigDecimal.ZERO;
+        for (Double d : nilai) {
+            jumlah = jumlah.add(java.math.BigDecimal.valueOf(d));
+        }
+        java.math.BigDecimal r = jumlah.divide(
+                java.math.BigDecimal.valueOf(nilai.size()), 6, java.math.RoundingMode.HALF_UP);
+        return r.stripTrailingZeros().toPlainString();
     }
 
     @PostMapping(value={"/laboratory/result-entry/release"})
@@ -2639,7 +2962,7 @@ public class BlimsController {
         return v == null ? "" : v.replace(",", " ");
     }
 
-    public BlimsController(BlimsService svc, UserRepository userRepository, PasswordEncoder passwordEncoder, LdapService ldapService, com.badak.laboratory.service.HrEmployeeService hrEmployeeService, BlimsApprovalMailService approvalMail, BlimsResultImporter importer, BlimsOnDutyService onDuty) {
+    public BlimsController(BlimsService svc, UserRepository userRepository, PasswordEncoder passwordEncoder, LdapService ldapService, com.badak.laboratory.service.HrEmployeeService hrEmployeeService, BlimsApprovalMailService approvalMail, BlimsResultImporter importer, BlimsGcReader gcReader, BlimsOnDutyService onDuty) {
         this.svc = svc;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
@@ -2647,6 +2970,7 @@ public class BlimsController {
         this.hrEmployeeService = hrEmployeeService;
         this.approvalMail = approvalMail;
         this.importer = importer;
+        this.gcReader = gcReader;
         this.onDuty = onDuty;
     }
 }

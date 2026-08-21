@@ -57,10 +57,21 @@ public class BlimsResultImporter {
     private static final List<String> KOL_SATUAN = Arrays.asList(
             "unit", "units", "uom", "satuan", "dimension");
 
-    /** Satu baris hasil baca. Sengaja Map supaya gampang dipakai Thymeleaf. */
-    public static Map<String, String> baris(String berkas, String kode, String nilai, String satuan) {
+    /**
+     * Satu baris hasil baca. Sengaja Map supaya gampang dipakai Thymeleaf.
+     *
+     * <p>{@code baris} adalah nomor baris DI DALAM BERKAS (1-basis, sesuai yang
+     * kelihatan kalau berkasnya dibuka di Notepad/Excel). Wajib ada karena satu
+     * berkas boleh memuat nama parameter yang sama lebih dari sekali -- pH dari
+     * atas, tengah, dan bawah tangki, atau pengukuran ulang karena yang pertama
+     * ngawur. Tanpa nomor baris, dua baris "pH" di layar tidak bisa dibedakan
+     * satu sama lain dan analis tidak punya cara memilih yang benar.
+     */
+    public static Map<String, String> baris(String berkas, int baris, String kode,
+                                            String nilai, String satuan) {
         Map<String, String> m = new LinkedHashMap<String, String>();
         m.put("berkas", berkas);
+        m.put("baris", String.valueOf(baris));
         m.put("kode", kode);
         m.put("nilai", nilai);
         m.put("satuan", satuan);
@@ -105,15 +116,19 @@ public class BlimsResultImporter {
 
     private List<Map<String, String>> bacaTeks(MultipartFile f, String nama, List<String> catatan)
             throws Exception {
+        /* Baris kosong IKUT DISIMPAN, tidak dibuang. Kalau dibuang, nomor baris
+           yang nanti ditampilkan ke analis bergeser dari nomor baris asli di
+           berkas -- padahal nomor itulah satu-satunya cara membedakan dua baris
+           "pH" yang namanya sama persis. Baris kosong sendiri tidak mengganggu:
+           kolomnya kurang dari dua, jadi dilewati waktu menebak pemisah dan
+           dilewati lagi waktu mengambil hasil. */
         List<String> baris = new ArrayList<String>();
         BufferedReader r = new BufferedReader(
                 new InputStreamReader(f.getInputStream(), StandardCharsets.UTF_8));
         try {
             String b;
             while ((b = r.readLine()) != null) {
-                if (!b.trim().isEmpty()) {
-                    baris.add(b);
-                }
+                baris.add(b);
             }
         }
         finally {
@@ -134,7 +149,7 @@ public class BlimsResultImporter {
                 tabel.add(pecah(b, calon[c]));
             }
             buang.clear();
-            List<Map<String, String>> hasil = dariTabel(tabel, nama, buang);
+            List<Map<String, String>> hasil = dariTabel(tabel, null, nama, buang);
             if (!hasil.isEmpty()) {
                 return hasil;
             }
@@ -223,6 +238,10 @@ public class BlimsResultImporter {
     private List<Map<String, String>> bacaExcel(MultipartFile f, String nama, List<String> catatan)
             throws Exception {
         List<String[]> tabel = new ArrayList<String[]>();
+        /* Nomor baris Excel yang SEBENARNYA, bukan urutan dalam daftar: baris
+           kosong dan baris yang tidak pernah dibuat dilewati POI, jadi urutan
+           dalam daftar tidak sama dengan nomor yang kelihatan di Excel. */
+        List<Integer> nomor = new ArrayList<Integer>();
         InputStream in = f.getInputStream();
         Workbook wb = null;
         try {
@@ -246,6 +265,7 @@ public class BlimsResultImporter {
                 }
                 if (adaIsi) {
                     tabel.add(kolom);
+                    nomor.add(Integer.valueOf(row.getRowNum() + 1));
                 }
             }
         }
@@ -260,7 +280,7 @@ public class BlimsResultImporter {
             }
             in.close();
         }
-        return dariTabel(tabel, nama, catatan);
+        return dariTabel(tabel, nomor, nama, catatan);
     }
 
     private String teksSel(Cell c) {
@@ -292,7 +312,14 @@ public class BlimsResultImporter {
     /* ------------------------------------------------------------------ umum */
 
     /** Mencari baris kepala lalu menarik kolom parameter/nilai/satuan darinya. */
-    private List<Map<String, String>> dariTabel(List<String[]> tabel, String nama, List<String> catatan) {
+    /**
+     * @param nomorBaris nomor baris asli tiap entri {@code tabel}, atau
+     *                   {@code null} kalau urutannya memang sama dengan nomor
+     *                   barisnya (kasus CSV/TXT, yang baris kosongnya ikut
+     *                   disimpan justru supaya tetap sejajar).
+     */
+    private List<Map<String, String>> dariTabel(List<String[]> tabel, List<Integer> nomorBaris,
+                                                String nama, List<String> catatan) {
         List<Map<String, String>> hasil = new ArrayList<Map<String, String>>();
         int iKepala = -1;
         int cParam = -1;
@@ -302,7 +329,11 @@ public class BlimsResultImporter {
         /* Baris kepala tidak selalu baris pertama: berkas alat sering diawali
            beberapa baris metadata (nama metode, operator, tanggal). Dicari baris
            pertama yang punya kolom parameter DAN kolom nilai sekaligus. */
-        int batas = Math.min(tabel.size(), 30);
+        /* Jendelanya dilonggarkan dari 30 ke 60 sejak baris kosong ikut disimpan
+           demi menjaga nomor baris: baris kosong sekarang ikut memakan jatah
+           pencarian, jadi batas lama bisa membuat baris kepala terlewat pada
+           berkas yang metadatanya berjarak-jarak. */
+        int batas = Math.min(tabel.size(), 60);
         for (int i = 0; i < batas; i++) {
             String[] k = tabel.get(i);
             int p = cariKolom(k, KOL_PARAM);
@@ -330,7 +361,9 @@ public class BlimsResultImporter {
             }
             String satuan = cSatuan >= 0 && cSatuan < k.length && k[cSatuan] != null
                     ? k[cSatuan].trim() : "";
-            hasil.add(baris(nama, kode, nilai, satuan));
+            int no = nomorBaris != null && i < nomorBaris.size()
+                    ? nomorBaris.get(i).intValue() : i + 1;
+            hasil.add(baris(nama, no, kode, nilai, satuan));
         }
         return hasil;
     }
