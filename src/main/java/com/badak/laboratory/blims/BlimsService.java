@@ -508,35 +508,50 @@ public class BlimsService {
         if (s == null) {
             return;
         }
-        String lama = s.getNotes() == null ? "" : s.getNotes();
-        String baris = LocalDateTime.now() + " — " + text;
-        String gabung = lama.isEmpty() ? baris : lama + "\n" + baris;
-
-        if (gabung.length() > NOTES_MAKS) {
-            String penanda = "… (catatan lama dipangkas karena kolomnya penuh)";
-            java.util.List<String> tersisa = new java.util.ArrayList<String>(
-                    java.util.Arrays.asList(gabung.split("\n", -1)));
-            // Baris penanda dari pemangkasan sebelumnya dibuang dulu supaya tidak menumpuk.
-            while (!tersisa.isEmpty() && tersisa.get(0).startsWith("…")) {
-                tersisa.remove(0);
-            }
-            int panjang = penanda.length();
-            for (String b : tersisa) {
-                panjang += b.length() + 1;
-            }
-            /* Baris terbaru selalu dipertahankan, walau sendirian: yang paling
-               dibutuhkan waktu menelusuri masalah adalah yang barusan terjadi. */
-            while (tersisa.size() > 1 && panjang > NOTES_MAKS) {
-                panjang -= tersisa.remove(0).length() + 1;
-            }
-            tersisa.add(0, penanda);
-            gabung = String.join("\n", tersisa);
-            if (gabung.length() > NOTES_MAKS) {
-                gabung = gabung.substring(gabung.length() - NOTES_MAKS);
-            }
-        }
-        s.setNotes(gabung);
+        s.setNotes(rapikanCatatan(s.getNotes(), LocalDateTime.now() + " — " + text));
         this.save(s);
+    }
+
+    /**
+     * Menggabungkan catatan lama dengan satu baris baru, dipangkas supaya muat.
+     *
+     * <p>Dipisah dari {@link #appendSampleNote} supaya bisa diuji sendiri tanpa
+     * basis data — lihat {@code BlimsCatatanSampleTest}. Aturannya:
+     * <ul>
+     *   <li>baris TERBARU selalu dipertahankan, walau sendirian: yang paling
+     *       dibutuhkan waktu menelusuri masalah adalah yang barusan terjadi;</li>
+     *   <li>yang dibuang baris tertua, dan pembuangannya ditulis terang-terangan
+     *       di baris pertama — jejak audit yang diam-diam terpotong lebih buruk
+     *       daripada jejak audit yang mengaku terpotong;</li>
+     *   <li>penanda dari pemangkasan sebelumnya dibuang dulu supaya tidak
+     *       menumpuk tiap kali dipangkas.</li>
+     * </ul>
+     */
+    static String rapikanCatatan(String lama, String baris) {
+        String awal = lama == null ? "" : lama;
+        String gabung = awal.isEmpty() ? baris : awal + "\n" + baris;
+        if (gabung.length() <= NOTES_MAKS) {
+            return gabung;
+        }
+        String penanda = "… (catatan lama dipangkas karena kolomnya penuh)";
+        java.util.List<String> tersisa = new java.util.ArrayList<String>(
+                java.util.Arrays.asList(gabung.split("\n", -1)));
+        while (!tersisa.isEmpty() && tersisa.get(0).startsWith("…")) {
+            tersisa.remove(0);
+        }
+        int panjang = penanda.length();
+        for (String b : tersisa) {
+            panjang += b.length() + 1;
+        }
+        while (tersisa.size() > 1 && panjang > NOTES_MAKS) {
+            panjang -= tersisa.remove(0).length() + 1;
+        }
+        tersisa.add(0, penanda);
+        gabung = String.join("\n", tersisa);
+        if (gabung.length() > NOTES_MAKS) {
+            gabung = gabung.substring(gabung.length() - NOTES_MAKS);
+        }
+        return gabung;
     }
 
     public void syncSampleTests(Long sampleId, java.util.List<String> wantedCodes) {
