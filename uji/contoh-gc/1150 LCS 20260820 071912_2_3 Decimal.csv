@@ -1,0 +1,22 @@
+Sample name:,LCS,,,,,
+Testing Methods:,GPA 2261,Data file:,1150 LCS 20260820 071912.dx,,,
+Instrument:,GC39,Type:,Sample,,,
+Acq. method:,LNG GC39 ULTRA FAST.amx,Injection Date:,8/20/2026 7:57,,,
+Last Calibration Date:,8/20/2026,Manual Mod.:,Yes,,,
+Gas Analysis Report,,,,,,
+Compound,RT (min),Peak Area,RF (e-5),Amount,Norm. Amount (%),HHV
+Oxygen,16.547,902,5.3631,0.048,0.048,0
+Nitrogen,17.498,1097,4.7306,0.052,0.052,0
+Methane,10.808,1325783,7.0102,92.94,93.205,941.3
+Carbon Dioxide,11.909,2495,3.9898,0.1,0.1,0
+Ethane,14.274,81207,4.2419,3.445,3.455,61.1
+Propane,4.032,58871,3.3357,1.964,1.969,49.6
+Isobutane,5.124,18888,2.9356,0.554,0.556,18.2
+n-Butane,5.926,20281,2.884,0.585,0.587,19.2
+Isopentane,8.514,739,2.7092,0.02,0.02,0.8
+n-Pentane,9.662,303,2.6573,0.008,0.008,0.4
+,,,TOTAL,99.716,100,1090.6
+Peak Area in this chromatogram was multiply by 10,,,,,,
+Evaluation:,PASS,,,,,
+Evaluation:,Adjust Methane +0. HHV Recalculate to1090.6,,,,,
+Analyst:,1090.6,Approved By:,,,,

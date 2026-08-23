@@ -1,0 +1,17 @@
+{
+  "name": "blims-uji-tampilan",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Skrip uji ujung-ke-ujung tampilan B-LIMS (puppeteer-core + Chrome sistem)",
+  "scripts": {
+    "jserror": "node cek-jserror.js",
+    "jadwal": "node cek-jadwal.js",
+    "rutin": "node cek-register-rutin.js",
+    "metode": "node cek-metode-alat.js",
+    "rangkap": "node cek-impor-rangkap.js",
+    "gc": "node cek-gc.js"
+  },
+  "dependencies": {
+    "puppeteer-core": "^25.3.0"
+  }
+}

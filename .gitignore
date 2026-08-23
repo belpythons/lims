@@ -42,6 +42,14 @@ build/
 tpl-backups/
 
 # ============================================================
+# Dependensi skrip uji (uji/package.json) — ambil ulang dengan npm install
+# ============================================================
+node_modules/
+package-lock.json
+# Tangkapan layar hasil skrip uji — dibuat ulang tiap kali dijalankan
+uji/*.png
+
+# ============================================================
 # Editor / OS
 # ============================================================
 .idea/
