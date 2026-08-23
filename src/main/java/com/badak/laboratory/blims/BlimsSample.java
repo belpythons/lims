@@ -55,7 +55,19 @@ public class BlimsSample {
     private LocalDateTime approvedAt;
     private String approvedBy;
     private String location;
-    @Column(length=2000)
+    /**
+     * Jejak otomatis sample: persetujuan atasan, "REGISTER RUTIN: ...",
+     * "IMPOR GC: rata-rata dari injeksi ...".
+     *
+     * <p>Dilebarkan dari 2000 ke 8000 (21 Agu 2026). Satu baris jejak impor GC
+     * memuat nama berkas keluaran alat yang panjang, jadi 2000 karakter cuma
+     * cukup untuk sekitar sepuluh impor. Sesudah itu penyimpanan GAGAL dengan
+     * "Value too long for column NOTES" dan tombol Terapkan balas 500 — bukan
+     * pesan yang bisa dimengerti analis, dan hasil ujinya tidak jadi tersimpan.
+     * {@code BlimsService.appendSampleNote} tetap memangkas isinya supaya tidak
+     * pernah melewati batas ini walau berapa kali pun ditambah.
+     */
+    @Column(length=8000)
     private String notes;
     // === Register Non-Routine Sample: field tambahan (additive; di-set via setter) ===
     private String analysisType;

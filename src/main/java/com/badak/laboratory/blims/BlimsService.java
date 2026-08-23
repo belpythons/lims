@@ -487,13 +487,55 @@ public class BlimsService {
         this.refreshSampleStatus(t.getSample());
     }
 
+    /** Batas isi kolom {@code notes}; lihat {@link BlimsSample#getNotes()}. */
+    private static final int NOTES_MAKS = 8000;
+
+    /**
+     * Menambahkan satu baris jejak ke catatan sample.
+     *
+     * <p>Isinya DIPANGKAS supaya tidak pernah melewati daya tampung kolomnya.
+     * Sebelum ini tidak dipangkas, dan sesudah kira-kira sepuluh impor GC pada
+     * satu sample penyimpanan gagal dengan "Value too long for column NOTES" —
+     * yang muncul ke analis sebagai halaman 500 waktu menekan Terapkan, dengan
+     * hasil ujinya tidak jadi tersimpan.
+     *
+     * <p>Yang dibuang adalah baris TERTUA, dan pembuangannya ditulis terang-
+     * terangan di baris pertama. Jejak audit yang diam-diam terpotong lebih
+     * buruk daripada jejak audit yang mengaku terpotong.
+     */
     public void appendSampleNote(Long sampleId, String text) {
         BlimsSample s = this.sample(sampleId);
         if (s == null) {
             return;
         }
-        String note = s.getNotes() == null ? "" : s.getNotes() + "\n";
-        s.setNotes(note + LocalDateTime.now() + " — " + text);
+        String lama = s.getNotes() == null ? "" : s.getNotes();
+        String baris = LocalDateTime.now() + " — " + text;
+        String gabung = lama.isEmpty() ? baris : lama + "\n" + baris;
+
+        if (gabung.length() > NOTES_MAKS) {
+            String penanda = "… (catatan lama dipangkas karena kolomnya penuh)";
+            java.util.List<String> tersisa = new java.util.ArrayList<String>(
+                    java.util.Arrays.asList(gabung.split("\n", -1)));
+            // Baris penanda dari pemangkasan sebelumnya dibuang dulu supaya tidak menumpuk.
+            while (!tersisa.isEmpty() && tersisa.get(0).startsWith("…")) {
+                tersisa.remove(0);
+            }
+            int panjang = penanda.length();
+            for (String b : tersisa) {
+                panjang += b.length() + 1;
+            }
+            /* Baris terbaru selalu dipertahankan, walau sendirian: yang paling
+               dibutuhkan waktu menelusuri masalah adalah yang barusan terjadi. */
+            while (tersisa.size() > 1 && panjang > NOTES_MAKS) {
+                panjang -= tersisa.remove(0).length() + 1;
+            }
+            tersisa.add(0, penanda);
+            gabung = String.join("\n", tersisa);
+            if (gabung.length() > NOTES_MAKS) {
+                gabung = gabung.substring(gabung.length() - NOTES_MAKS);
+            }
+        }
+        s.setNotes(gabung);
         this.save(s);
     }
 
