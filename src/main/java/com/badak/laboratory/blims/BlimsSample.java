@@ -61,15 +61,25 @@ public class BlimsSample {
      * Jejak otomatis sample: persetujuan atasan, "REGISTER RUTIN: ...",
      * "IMPOR GC: rata-rata dari injeksi ...".
      *
-     * <p>Dilebarkan dari 2000 ke 8000 (21 Agu 2026). Satu baris jejak impor GC
-     * memuat nama berkas keluaran alat yang panjang, jadi 2000 karakter cuma
-     * cukup untuk sekitar sepuluh impor. Sesudah itu penyimpanan GAGAL dengan
+     * <p>Dilebarkan dari 2000 (21 Agu 2026). Satu baris jejak impor GC memuat
+     * nama berkas keluaran alat yang panjang, jadi 2000 karakter cuma cukup
+     * untuk sekitar sepuluh impor. Sesudah itu penyimpanan GAGAL dengan
      * "Value too long for column NOTES" dan tombol Terapkan balas 500 — bukan
      * pesan yang bisa dimengerti analis, dan hasil ujinya tidak jadi tersimpan.
-     * {@code BlimsService.appendSampleNote} tetap memangkas isinya supaya tidak
-     * pernah melewati batas ini walau berapa kali pun ditambah.
+     *
+     * <p><b>Kenapa 4000 dan bukan lebih.</b> Sempat 8000, lalu diturunkan waktu
+     * DDL Oracle-nya dibuat: {@code VARCHAR2} di Oracle 11g dibatasi <b>4000
+     * bita</b>, dan Hibernate memetakan apa pun di atas itu ke tipe
+     * {@code LONG} — tipe usang yang cuma boleh satu per tabel dan tidak bisa
+     * dipakai di kebanyakan ekspresi SQL. 4000 membuat kolomnya tetap
+     * {@code VARCHAR2} biasa di Oracle sekaligus {@code VARCHAR} di H2.
+     *
+     * <p>Perhatikan satuannya: <b>bita, bukan karakter</b>. Basis data Oracle-nya
+     * AL32UTF8, dan em-dash pada setiap baris jejak makan 3 bita. Karena itu
+     * {@code BlimsService.rapikanCatatan} memangkas berdasarkan panjang UTF-8,
+     * bukan {@code String.length()}, dengan sisa ruang sebagai pengaman.
      */
-    @Column(length=8000)
+    @Column(length=4000)
     private String notes;
     // === Register Non-Routine Sample: field tambahan (additive; di-set via setter) ===
     private String analysisType;

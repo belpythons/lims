@@ -64,7 +64,7 @@ public class BlimsSkemaMigrasi implements CommandLineRunner {
 
     /** {tabel, kolom, lebar minimum}. Tambahkan baris baru kalau ada kolom lain yang perlu dilebarkan. */
     private static final String[][] PELEBARAN = {
-        { "blims_sample", "notes", "8000" },
+        { "blims_sample", "notes", "4000" },
     };
 
     private final DataSource ds;

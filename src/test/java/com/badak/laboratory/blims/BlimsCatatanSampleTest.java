@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.charset.StandardCharsets;
+
 import org.junit.jupiter.api.Test;
 
 /**
@@ -16,21 +18,42 @@ import org.junit.jupiter.api.Test;
  * tidak muncul waktu fiturnya dicoba sekali dua kali — baru muncul sesudah
  * sample yang sama dipakai belasan kali, persis pola pemakaian analis. Karena
  * itu ujinya menirukan pemakaian panjang, bukan satu dua panggilan.
+ *
+ * <p><b>Satuannya BITA, bukan karakter.</b> Kolomnya {@code VARCHAR2(4000)} di
+ * Oracle, dan Oracle 11g menghitung batas itu dalam bita atas basis data
+ * AL32UTF8. Setiap baris jejak memuat em-dash yang makan 3 bita, jadi menguji
+ * dengan {@code String.length()} akan lolos di sini tapi gagal
+ * {@code ORA-12899} di Oracle. Semua pemeriksaan di bawah memakai panjang
+ * UTF-8.
  */
 class BlimsCatatanSampleTest {
 
-    /** Batas yang sama dengan {@code BlimsService.NOTES_MAKS} dan lebar kolomnya. */
-    private static final int MAKS = 8000;
+    /** Sama dengan {@code BlimsService.NOTES_MAKS_BITA}. */
+    private static final int MAKS_BITA = 3900;
+
+    /** Daya tampung kolomnya sendiri; pemangkasan harus berhenti jauh sebelum ini. */
+    private static final int BATAS_KOLOM_ORACLE = 4000;
 
     private static final String PENANDA = "… (catatan lama dipangkas karena kolomnya penuh)";
 
-    /** Baris jejak impor GC sungguhan, dengan nama berkas panjang keluaran alat. */
+    private static int bita(String s) {
+        return s.getBytes(StandardCharsets.UTF_8).length;
+    }
+
+    /** Baris jejak impor GC sungguhan, lengkap dengan em-dash 3 bita-nya. */
     private static String jejakGc(int nomor) {
         return "2026-08-21T14:35:26.507 — IMPOR GC: rata-rata dari injeksi "
                 + "1150 LCS 20260820 071912_2_3 Decimal.csv, "
                 + "1151 LCS 20260820 071914_2_3 Decimal.csv"
                 + " | Manual Mod. pada: 1150 LCS 20260820 071912_2_3 Decimal.csv"
                 + " | oleh admin #" + nomor;
+    }
+
+    @Test
+    void barisJejakMemangMultibita() {
+        String satu = jejakGc(1);
+        assertTrue(bita(satu) > satu.length(),
+                "kalau ini gagal, em-dash-nya hilang dan uji lainnya jadi tidak berarti");
     }
 
     @Test
@@ -44,12 +67,14 @@ class BlimsCatatanSampleTest {
     }
 
     @Test
-    void duaRatusImporBerturutTurutTidakPernahMelewatiBatas() {
+    void duaRatusImporBerturutTurutTidakPernahMelewatiBatasBita() {
         String notes = "";
         for (int i = 1; i <= 200; i++) {
             notes = BlimsService.rapikanCatatan(notes, jejakGc(i));
-            assertTrue(notes.length() <= MAKS,
-                    "melewati batas di impor ke-" + i + " (" + notes.length() + " karakter)");
+            assertTrue(bita(notes) <= MAKS_BITA,
+                    "melewati batas di impor ke-" + i + " (" + bita(notes) + " bita)");
+            assertTrue(bita(notes) <= BATAS_KOLOM_ORACLE,
+                    "melewati daya tampung kolom Oracle di impor ke-" + i);
         }
         assertTrue(notes.endsWith("#200"), "baris terbaru harus tetap ada di paling bawah");
     }
@@ -80,8 +105,8 @@ class BlimsCatatanSampleTest {
 
         String hasil = BlimsService.rapikanCatatan("", raksasa.toString());
 
-        assertTrue(hasil.length() <= MAKS,
-                "satu baris raksasa pun tidak boleh lolos melewati batas (" + hasil.length() + ")");
+        assertTrue(bita(hasil) <= MAKS_BITA,
+                "satu baris raksasa pun tidak boleh lolos melewati batas (" + bita(hasil) + " bita)");
     }
 
     @Test
@@ -95,6 +120,40 @@ class BlimsCatatanSampleTest {
 
         assertTrue(hasil.endsWith("#1"),
                 "baris yang barusan terjadi justru yang paling dibutuhkan waktu menelusuri masalah");
-        assertTrue(hasil.length() <= MAKS, "panjang=" + hasil.length());
+        assertTrue(bita(hasil) <= MAKS_BITA, "panjang=" + bita(hasil) + " bita");
+    }
+
+    /**
+     * Teks yang SETIAP karakternya multi-bita. Kalau pemangkasannya menghitung
+     * karakter, hasilnya lolos di sini tapi tiga kali lipat batas di Oracle.
+     */
+    @Test
+    void teksYangSeluruhnyaMultibitaTetapDipangkasPerBita() {
+        StringBuilder emdash = new StringBuilder();
+        for (int i = 0; i < 3000; i++) {
+            emdash.append('—');
+        }
+        assertEquals(9000, bita(emdash.toString()), "prasyarat: 3000 em-dash = 9000 bita");
+
+        String hasil = BlimsService.rapikanCatatan("", emdash.toString());
+
+        assertTrue(bita(hasil) <= MAKS_BITA,
+                "dipangkas per karakter, bukan per bita: " + bita(hasil) + " bita");
+    }
+
+    /** Pemotongan tidak boleh membelah rangkaian UTF-8 jadi karakter rusak. */
+    @Test
+    void pemotonganTidakMerusakKarakter() {
+        StringBuilder emdash = new StringBuilder();
+        for (int i = 0; i < 3000; i++) {
+            emdash.append('—');
+        }
+
+        String hasil = BlimsService.rapikanCatatan("", emdash.toString());
+
+        assertFalse(hasil.contains("�"), "ada karakter pengganti — berarti terpotong di tengah rangkaian");
+        for (int i = 0; i < hasil.length(); i++) {
+            assertEquals('—', hasil.charAt(i), "karakter ke-" + i + " berubah");
+        }
     }
 }

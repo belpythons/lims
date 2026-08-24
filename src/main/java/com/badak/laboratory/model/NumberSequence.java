@@ -27,7 +27,7 @@ import java.time.LocalDateTime;
  */
 @Entity
 @Table(name = "lab_number_sequence",
-        uniqueConstraints = @UniqueConstraint(name = "uk_number_sequence_group_period",
+        uniqueConstraints = @UniqueConstraint(name = "uk_numseq_group_period",
                 columnNames = {"seq_group", "period_year", "period_month"}))
 public class NumberSequence {
     @Id

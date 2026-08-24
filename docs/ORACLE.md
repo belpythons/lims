@@ -10,6 +10,20 @@ terbawa ke produksi. Ia satu berkas di satu mesin: tidak ada backup terjadwal,
 tidak bisa diakses aplikasi lain, dan tidak ada DBA yang mengawasi. Oracle XE
 sudah berjalan di server yang sama (port 1521) dan dipakai sistem lain di sini.
 
+## Keadaan 24 Agustus 2026 sore
+
+**Schema Oracle `blims` sudah ada, terisi, dan aplikasinya sudah terbukti
+berjalan penuh di atasnya.** Yang tersisa tinggal cutover 8103 itu sendiri.
+
+| Langkah | Keadaan |
+|---|---|
+| Akses DBA | ADA — `sqlplus / as sysdba` lewat keanggotaan grup `dba` |
+| Schema `blims` | Dibuat: `DEFAULT TABLESPACE users`, kuota **500 MB** (bukan UNLIMITED), hak `CONNECT` + `RESOURCE` saja |
+| DDL | **Dihasilkan ulang** dari 53 kelas `@Entity` yang sekarang → `sql/03_blims_oracle.sql`. Terpasang: 56 tabel, 43 sequence, 81 index, 0 objek tidak sah, 0 constraint mati |
+| Alat salin data | `SalinH2KeOracleTest`. Uji coba: **19.727 baris ke 56 tabel, 59 foreign key menyala kembali dengan VALIDATE, nol peringatan** |
+| Aplikasi di atas Oracle | **Berjalan.** `ddl-auto=validate` lolos tanpa keluhan, dan seluruh suite `uji/` lolos — termasuk `cek-gc.js` yang menyimpan 11 hasil uji sungguhan |
+| Cutover 8103 | **Belum.** Lihat bagian terakhir. |
+
 ## Yang SUDAH siap
 
 | Bagian | Keadaan |
@@ -25,9 +39,8 @@ sudah berjalan di server yang sama (port 1521) dan dipakai sistem lain di sini.
 
 | Bagian | Penghalang |
 |---|---|
-| **Schema Oracle `blims`** | Belum dibuat. `ORA-01017 invalid username/password`. **Hak DBA-nya ADA** — lihat bagian di bawah; yang menghalangi tinggal satu perintah `CREATE USER`. |
-| **Alat salin data H2 → Oracle** | Belum ditulis. Sengaja: ia harus diuji terhadap skema sungguhan, dan menulisnya tanpa bisa dijalankan sekali pun berarti menyerahkan kode migrasi basis data produksi yang belum pernah terbukti jalan. |
-| **Uji aplikasi di atas Oracle** | Tidak mungkin sebelum schema-nya ada. |
+| **Cutover 8103** | Belum. Butuh jendela berhenti ~5 menit, dan harus satu paket dengan penyalinan datanya (lihat di bawah). |
+| **Sapuan `''` untuk penulisan baru** | Data yang ada bersih, tapi belum ada penjagaan supaya kode di masa depan tidak menulis `""` ke kolom NOT NULL. |
 
 ## Jebakan yang sudah ketahuan
 
@@ -144,9 +157,50 @@ Lalu, sebagai user `blims`:
 01_platform_ddl.sql  ->  02_platform_seed.sql  ->  03_blims_ddl_oracle.sql
 ```
 
-Sesudah itu baru: salin data, jalankan aplikasi dengan
-`--spring.profiles.active=oracle`, bandingkan jumlah baris per tabel, jalankan
-seluruh skrip `uji/` terhadap instance Oracle, baru pindahkan 8103.
+## Cutover 8103 — urutannya, dan kenapa harus satu jendela
 
-**H2 tidak dimatikan sampai langkah terakhir itu lolos.** Basis data lamanya
-tetap disimpan sebagai jalan pulang.
+**Penyalinan data dan pemindahan HARUS satu paket.** Selama 8103 masih hidup di
+atas H2, setiap sample yang didaftarkan analis masuk ke H2. Kalau datanya
+disalin sekarang lalu dipindahkan nanti sore, seluruh pekerjaan di antaranya
+hilang tanpa jejak. Jadi: berhenti, salin, pindah, hidupkan — sekali jalan.
+
+Perkiraan berhenti: **5 menit** (salinan 19 ribu baris tadi makan 20 detik;
+sisanya boot).
+
+```bash
+# 1. Cadangkan
+cp /home/alfian/labcore/laboratory-inventory-1.0.0.jar  <tpl-backups>/...
+cp /home/alfian/labcore/data/laboratory_db.mv.db        <tpl-backups>/...
+
+# 2. HENTIKAN 8103 dulu -- salinan H2 yang diambil sewaktu aplikasi hidup
+#    memberi potret setengah jadi. Sudah terbukti: salinan panas berisi 8 baris
+#    sample padahal aslinya ratusan.
+systemctl show xlims-8103.service -p MainPID   # lalu kill -9 <PID>
+#    ...dan cegah systemd menghidupkannya lagi selama penyalinan
+#    (paling mudah: sisipkan berkas jar yang sengaja tidak sah, atau kerjakan
+#    cepat -- systemd Restart=on-failure menghidupkan ulang dalam hitungan detik,
+#    jadi salin berkasnya SEGERA sesudah PID mati).
+
+# 3. Salin berkas H2-nya ke tempat lain, lalu jalankan alat salinnya
+mvn -o test -Dtest=SalinH2KeOracleTest -DfailIfNoSpecifiedTests=false     -Dblims.salin.h2=/jalur/salinan_db     -Dblims.salin.ora.url=jdbc:oracle:thin:@//localhost:1521/XE     -Dblims.salin.ora.user=blims -Dblims.salin.ora.pw=...     -Dblims.salin.kosongkan=ya
+
+# 4. Alihkan konfigurasinya
+#    labcore/application.properties      -> spring.profiles.active=oracle
+#    labcore/config/secrets.properties   -> spring.datasource.password=<sandi Oracle>
+#    (kedua perubahan HARUS bersamaan: begitu sandinya diganti, sambungan H2
+#     ikut gagal karena basis data H2-nya bersandi kosong)
+
+# 5. Hidupkan lagi, lalu periksa
+curl -s -o /dev/null -w '%{http_code}' http://localhost:8103/blims/login
+journalctl -u xlims-8103.service -n 200 | grep -iE 'Oracle10gDialect|Schema-validation|ERROR'
+```
+
+## Jalan pulang
+
+Membalikkannya **satu baris**: hapus `spring.profiles.active=oracle` dari
+`labcore/application.properties`, kembalikan `spring.datasource.password` yang
+lama, lalu `kill -9`. Berkas H2-nya tidak disentuh sama sekali oleh migrasi ini
+— ia dibaca lewat salinan, dengan `ACCESS_MODE_DATA=r`.
+
+Basis data H2 lamanya **jangan dihapus** sampai Oracle berjalan mulus beberapa
+hari.

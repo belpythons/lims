@@ -514,8 +514,18 @@ public class BlimsService {
         this.refreshSampleStatus(t.getSample());
     }
 
-    /** Batas isi kolom {@code notes}; lihat {@link BlimsSample#getNotes()}. */
-    private static final int NOTES_MAKS = 8000;
+    /**
+     * Batas isi kolom {@code notes}, dalam <b>BITA UTF-8</b> — bukan karakter.
+     *
+     * <p>Kolomnya {@code VARCHAR2(4000)} di Oracle, dan Oracle 11g menghitung
+     * batas itu dalam bita. Basis datanya AL32UTF8, jadi em-dash pada setiap
+     * baris jejak makan 3 bita: 4000 karakter bisa jadi lebih dari 4000 bita
+     * dan gagal {@code ORA-12899} padahal lolos di H2 yang menghitung karakter.
+     * Sisa 100 bita dibiarkan sebagai pengaman.
+     *
+     * @see BlimsSample#getNotes()
+     */
+    private static final int NOTES_MAKS_BITA = 3900;
 
     /**
      * Menambahkan satu baris jejak ke catatan sample.
@@ -557,7 +567,7 @@ public class BlimsService {
     static String rapikanCatatan(String lama, String baris) {
         String awal = lama == null ? "" : lama;
         String gabung = awal.isEmpty() ? baris : awal + "\n" + baris;
-        if (gabung.length() <= NOTES_MAKS) {
+        if (bita(gabung) <= NOTES_MAKS_BITA) {
             return gabung;
         }
         String penanda = "… (catatan lama dipangkas karena kolomnya penuh)";
@@ -566,19 +576,28 @@ public class BlimsService {
         while (!tersisa.isEmpty() && tersisa.get(0).startsWith("…")) {
             tersisa.remove(0);
         }
-        int panjang = penanda.length();
+        int panjang = bita(penanda);
         for (String b : tersisa) {
-            panjang += b.length() + 1;
+            panjang += bita(b) + 1;
         }
-        while (tersisa.size() > 1 && panjang > NOTES_MAKS) {
-            panjang -= tersisa.remove(0).length() + 1;
+        while (tersisa.size() > 1 && panjang > NOTES_MAKS_BITA) {
+            panjang -= bita(tersisa.remove(0)) + 1;
         }
         tersisa.add(0, penanda);
         gabung = String.join("\n", tersisa);
-        if (gabung.length() > NOTES_MAKS) {
-            gabung = gabung.substring(gabung.length() - NOTES_MAKS);
+        /* Baris terakhir sendirian pun masih bisa kelewat batas. Dipotong dari
+           EKOR per karakter sampai muat — per karakter, bukan per bita, supaya
+           tidak pernah memotong di tengah rangkaian UTF-8 dan menghasilkan
+           karakter rusak. */
+        while (bita(gabung) > NOTES_MAKS_BITA && gabung.length() > 0) {
+            gabung = gabung.substring(1);
         }
         return gabung;
+    }
+
+    /** Panjang sebuah teks dalam bita UTF-8, satuan yang dipakai Oracle. */
+    private static int bita(String teks) {
+        return teks == null ? 0 : teks.getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
     }
 
     public void syncSampleTests(Long sampleId, java.util.List<String> wantedCodes) {
