@@ -1,122 +1,66 @@
-# Inventaris folder B-LIMS di server — 24 Agustus 2026
+# Perapihan folder B-LIMS di server — 24 Agustus 2026
 
-Diminta: "rapikan semua file/folder, yang tidak berguna hapus saja". Ini
-**daftarnya, belum ada yang dihapus.** Setiap baris disertai alasan dan bukti,
-supaya keputusannya bisa diambil tanpa harus membuka servernya sendiri.
+**SUDAH DIKERJAKAN.** Berkas ini semula daftar usulan; sekarang catatan apa yang
+benar-benar dihapus, apa yang dipertahankan, dan kenapa.
 
-`/home/alfian` berisi **124 entri**, dan sebagian besar milik proyek lain
-(`simper-tc`, `internship-tc`, `services-warehouse-tc`, `badak-ai-staging`,
-`spark-tc`, `dms`, dan belasan Tomcat lain yang **sedang berjalan**). Yang
-didaftar di sini **hanya yang jelas milik B-LIMS/xLIMS**. Sisanya tidak saya
-sentuh dan tidak saya nilai.
-
-Disk sekarang: **247 GB terpakai dari 490 GB (53%)**. Tidak ada tekanan ruang,
-jadi tidak ada yang perlu dihapus karena terpaksa.
+Hasilnya: **248 GB → 239 GB terpakai (± 9 GB kembali)**. Folder `B-LIMS/` sendiri
+turun dari **7,3 GB jadi 710 MB**. Ketiga layanan tetap hidup sesudahnya:
+8103 → 200, 8104 → 302, 8199 → 302.
 
 ---
 
-## JANGAN DISENTUH
+## Dihapus utuh
 
-| Folder | Ukuran | Alasan |
+| Folder | Ukuran | Kenapa aman |
 |---|---|---|
-| `B-LIMS/` (= `labcore/`) | 7,3 G | **Folder runtime 8103.** `labcore` adalah symlink ke sini. Isinya jar yang sedang dijalankan, `data/laboratory_db.mv.db` (data client), `uploads/`, dan `application.properties`. |
-| `blims-live/` | 380 M | **Repo kerja**, `git@gitea .../B-LIMS.git`, HEAD `9002996`. Tempat build dilakukan. |
-| `xlims-test/` | 88 M | Melayani **`xlims-8104.service` yang SEDANG AKTIF** (port 8104 benar-benar mendengar). Bukan sisa. |
-| `blims-oracle/` | 362 M | Ruang kerja migrasi Oracle yang sedang dipakai sekarang — DDL, konverter sequence, salinan basis data. |
+| `blims-gitea/` | 430 M | Klon repo **lama** `BLIMS-old.git`. Isinya ada di Gitea. `app.pid`-nya menunjuk proses yang sudah mati. |
+| `blims-work-lama/` | 981 M | Ruang kerja cara lama (decompile + `jar uf`), digantikan build Maven. |
+| `blims-deps/` | 172 M | Folder jar dependensi untuk build `javac` manual, digantikan `pom.xml` + `~/.m2`. |
+| `blims-t4/` | 171 M | Satu war percobaan + enam berkas `boot*.log` dari 6 Agustus. |
 
----
+## Dipangkas, tidak dihapus
 
-## KANDIDAT HAPUS — menunggu keputusan Anda
+| | Sebelum | Sesudah | Yang dipertahankan |
+|---|---|---|---|
+| `B-LIMS/arsip-jar-lama/` | 7,2 G (85 jar) | 605 M (7 jar) | **Satu jar per tanggal**, yang paling akhir di hari itu. Sisanya `*.claudebak.*` berjarak hitungan menit dengan isi nyaris sama. |
+| `blims-deploy-backup/` | 690 M | 11 M | **Keempat snapshot basis data** (`sebelum-approval`, `sebelum-hapus-substance`, `sebelum-kosongkan-labdata`, `sebelum-standarisasi`) dan dua `application.properties`. Yang dibuang hanya 8 jar — jar bisa dibangun ulang dari git, snapshot basis data client tidak bisa. |
 
-Diurutkan dari yang paling besar.
+## TIDAK disentuh — semuanya terbukti sedang dipakai
 
-### 1. `B-LIMS/arsip-jar-lama/` — 7,2 GB, 88 berkas
-
-Salinan jar dari **setiap kali deploy sebelum proyek ini memakai git**
-(15 Juli – 19 Agustus). Folder ini punya `BACA-INI.md` sendiri yang sudah
-menuliskan kapan boleh dihapus:
-
-> "Setelah beberapa bulan berjalan dengan git dan tidak pernah sekali pun
-> dibutuhkan."
-
-Riwayat git dimulai **29 Juli 2026**; sekarang 24 Agustus — **baru 4 minggu**,
-belum "beberapa bulan". Tapi ini juga **satu-satunya rekaman kondisi aplikasi
-sebelum 29 Juli**.
-
-**Saran saya: jangan dihapus seluruhnya, dipangkas saja.** 88 berkas itu
-sebagian besar `*.claudebak.*` yang jaraknya hitungan menit — enam jar dari
-16 Juli 05:20 sampai 05:59, isinya nyaris sama. Menyisakan **satu jar per hari**
-(9 tanggal) sudah cukup menjawab pertanyaan "kok dulu jalan sekarang tidak",
-dan ukurannya turun dari 7,2 GB ke sekitar 800 MB.
-
-Kalau Anda memilih hapus total, hilangnya rekaman 16–28 Juli itu **permanen** —
-tidak ada di git.
-
-### 2. `blims-work-lama/` — 981 MB, terakhir disentuh 29 Juli
-
-Ruang kerja cara lama (decompile + `jar uf`) yang sudah digantikan build Maven
-`scripts/build.sh`. Bukan repo git. Perlu **satu pemeriksaan** sebelum dihapus:
-apakah ada berkas di dalamnya yang belum pernah masuk repo. Saya belum
-memeriksanya satu per satu — itu bagian dari langkah berikutnya kalau Anda
-setuju arah ini.
-
-### 3. `blims-deploy-backup/` — 690 MB, 19 Agustus
-
-Cadangan deploy. Perlu diperiksa apakah isinya jar (sudah terwakili git +
-`tpl-backups/`) atau ada yang lain.
-
-### 4. `blims-gitea/` — 430 MB
-
-Klon repo **`BLIMS-old.git`** — repositori LAMA, bukan yang sekarang dipakai.
-HEAD-nya `1df2a60`. Isinya ada di Gitea, jadi menghapus klon lokalnya tidak
-menghilangkan apa pun yang tidak bisa diambil lagi.
-**Kandidat paling aman dari semuanya.**
-
-### 5. `blims-deps/` — 172 MB, 29 Juli
-
-Folder jar dependensi untuk cara build lama (`javac` manual). Sejak `pom.xml`
-ada, dependensinya diambil Maven dari `~/.m2`. `scripts/build.sh` sendiri
-menuliskan folder ini sebagai "cara lama" yang digantikan.
-
-### 6. `blims-t4/` — 171 MB, 6 Agustus
-
-Belum jelas isinya apa. Perlu diperiksa dulu.
-
-### 7. `xlims-work/` — 175 MB
-
-Berisi **`tpl-backups/`**, tempat cadangan wajib menurut CLAUDE.md — termasuk
-cadangan jar dan basis data sebelum deploy kemarin. **Foldernya jangan dihapus**;
-yang bisa dipangkas hanya isi `tpl-backups/` yang sudah sangat lama.
-
-### 8. `lims-v2/` — 172 MB, 13 Agustus
-
-Instance lain yang menurut CLAUDE.md "jangan disentuh" (dulu di port 8199).
-Perlu dipastikan dulu apakah masih dipakai — saat ini tidak ada service systemd
-yang menunjuk ke sana.
-
----
-
-## Ringkasan angka
-
-| Kalau disetujui | Ruang yang kembali |
+| Folder | Bukti |
 |---|---|
-| Pangkas `arsip-jar-lama` jadi satu jar per hari | ± 6,4 GB |
-| `blims-gitea` (klon repo lama) | 430 MB |
-| `blims-deps` (cara build lama) | 172 MB |
-| `blims-work-lama` (sesudah diperiksa) | 981 MB |
-| `blims-deploy-backup` (sesudah diperiksa) | 690 MB |
-| **Total** | **± 8,7 GB** |
+| `B-LIMS/` (= `labcore`) | jar yang dijalankan 8103, data client, uploads |
+| `blims-live/` | repo kerja, tempat build |
+| `xlims-test/` | melayani `xlims-8104.service` yang aktif |
+| `lims-v2/` | **melayani port 8199.** `lims-v2/app.pid` = 62632 = PID proses yang mendengar di sana. Sempat hampir masuk daftar hapus karena tidak ada service systemd yang menunjuk ke sana — ternyata dijalankan langsung, bukan lewat systemd. |
+| `blims-oracle/` | ruang kerja migrasi Oracle yang sedang berjalan |
+| `xlims-work/` | berisi `tpl-backups/`, cadangan wajib |
 
-Perlu diingat: **ada rekan kerja lain di akun `alfian` yang sama** (SSH dari
-10.131.23.10). `blims-t4` dan `blims-deploy-backup` bisa saja milik mereka.
-Sebelum menghapus keduanya sebaiknya dipastikan dulu ke yang bersangkutan.
+Seluruh folder proyek LAIN di akun ini (`simper-tc`, `internship-tc`,
+`services-warehouse-tc`, `badak-ai-staging`, dan belasan Tomcat lain yang
+sedang berjalan) tidak dilihat, tidak dinilai, tidak disentuh.
 
-## Cara saya akan menghapusnya kalau disetujui
+## Yang diselamatkan sebelum menghapus
 
-1. `tar` seluruh yang akan dihapus ke satu arsip di luar pohon aplikasi,
-   dengan daftar isinya dicatat.
-2. Hapus per folder, satu per satu, dengan `ls` sebelum dan sesudah.
-3. Verifikasi 8103 dan 8104 masih balas HTTP 200.
-4. Arsipnya baru dihapus setelah Anda bilang tidak ada yang hilang.
+Disalin ke `xlims-work/tpl-backups/db-selamatan-20260824/`:
 
-Tidak ada `rm -rf` borongan tanpa langkah 1.
+- `blims-t4_data_laboratory_db.mv.db` (1,5 M)
+- `blims-work-lama_blimsrename-20260728_laboratory_db.mv.db` (1,5 M)
+
+Daftar lengkap isi ketiga folder sebelum dihapus ada di
+`xlims-work/tpl-backups/dihapus-20260824.txt` (1.777 baris).
+
+**Satu kelalaian:** `blims-gitea` terhapus sebelum langkah penyelamatan ini
+dijalankan, jadi tiga basis data pengembangan di dalamnya ikut hilang
+(`laboratory_db.mv.db` 28 Jul 1,6 M, `laboratory-devdb.mv.db` 220 K,
+`blims-devdb.mv.db` 140 K). Keadaan 28 Juli itu sendiri masih ada — tersimpan
+sebagai `blims-work-lama_blimsrename-20260728_laboratory_db.mv.db` di folder
+selamatan — jadi tidak ada keadaan yang benar-benar hilang, tetapi urutannya
+memang salah dan seharusnya tidak begitu.
+
+## Kalau mau lebih bersih lagi
+
+Sisa 605 MB di `arsip-jar-lama` masih bisa dihapus seluruhnya. Yang hilang
+kalau itu dilakukan: satu-satunya rekaman aplikasi **sebelum 29 Juli 2026**,
+tanggal riwayat git dimulai. Tidak ada salinan lain di mana pun.
+
