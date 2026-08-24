@@ -112,13 +112,13 @@ public class BlimsController {
         overview.items.add(new String[]{"my-dashboard", "Your Own Dashboard", "/laboratory/my-dashboard"});
 
         BlimsQmsController.Cat workflow = new BlimsQmsController.Cat("workflow", "Sample Workflow");
+        /* Pendaftaran rutin BUKAN entri menu sendiri. Ia satu tahap alur dengan
+           Register Sample — menaruhnya sebagai baris terpisah di bawah "Register
+           Sample" membuat Sample Workflow terbaca seolah ada dua tahap pendaftaran
+           berurutan, padahal keduanya pintu masuk yang saling menggantikan.
+           Halamannya tetap ada di /laboratory/register-routine dan dicapai lewat
+           tab di sebelah kanan "Register Non-Routine Sample". */
         workflow.items.add(new String[]{"register", "Register Sample", "/laboratory/register"});
-        /* Pendaftaran rutin punya halaman sendiri, bukan tab di Register Sample:
-           yang diisi analis bukan "apa yang mau diuji" melainkan "sample point
-           mana yang hari ini beroperasi", dan parameternya sudah ditentukan
-           jadwal. Slug-nya sengaja "register" juga supaya menu Register Sample
-           tetap tersorot waktu halaman ini dibuka — keduanya satu tahap alur. */
-        workflow.items.add(new String[]{"register-routine", "Register Routine", "/laboratory/register-routine"});
         /* Tahap persetujuan atasan submitter, DI ANTARA Register dan Reception:
            sample hanya boleh diterima Lab & EC setelah atasan menyetujui.
            Slug-nya "sample-approval" — jangan tertukar dengan "approval" di bawah,
@@ -211,6 +211,33 @@ public class BlimsController {
                 "ROLE_ADMIN".equals(x.getAuthority())
              || "ROLE_MANAGER".equals(x.getAuthority())
              || "ROLE_SUPERVISOR".equals(x.getAuthority()));
+    }
+
+    /** Satu kalimat penolakan untuk seluruh aksi Validation, supaya tidak berbeda-beda. */
+    private static final String TOLAK_VALIDASI =
+            "Hanya supervisor ke atas yang boleh memvalidasi hasil uji.";
+
+    /**
+     * Boleh MEMVALIDASI hasil uji (tahap Validation).
+     *
+     * <p>Sebelum ini tahap Validation sama sekali tidak memeriksa peran: siapa pun
+     * yang bisa masuk aplikasi bisa memvalidasi hasil orang lain, termasuk analis
+     * yang mengerjakannya sendiri. Untuk laboratorium yang hasilnya dipakai
+     * mengambil keputusan operasi, itu bukan kelalaian kecil.
+     *
+     * <p>Aturannya: <b>semua supervisor</b> boleh memvalidasi — tidak harus
+     * supervisor tertentu, tidak harus atasan si analis. Manajer dan admin ikut
+     * boleh karena menutup pintu untuk peran yang lebih tinggi tidak masuk akal.
+     * Pelepasan hasil di ujung alur ({@link #bolehLepasHasil}) tetap lebih ketat:
+     * itu wilayah manajer.
+     *
+     * <p>Dipisah dari {@link #bolehSetujuAtasan()} walau isinya kebetulan sama
+     * sekarang: keduanya menjawab pertanyaan yang berbeda ("boleh menyetujui
+     * PERMINTAAN sample" vs "boleh memvalidasi HASIL"), dan begitu RBAC berbasis
+     * Oracle HR terpasang keduanya hampir pasti berpisah.
+     */
+    private static boolean bolehValidasi() {
+        return BlimsController.bolehSetujuAtasan();
     }
 
     /**
@@ -777,6 +804,10 @@ public class BlimsController {
         model.addAttribute("active", "register");
         model.addAttribute("tab", tab);
         model.addAttribute("batch", batch);
+        /* Selalu di-put walau nilainya false: strip tab yang sama dipakai dua
+           halaman, dan atribut yang kadang ada kadang tidak adalah cara paling
+           mudah membuat fragment diam-diam salah. */
+        model.addAttribute("aktifRutin", Boolean.FALSE);
         // Tombol Approve/Reject di kolom Action hanya untuk yang berhak.
         model.addAttribute("canApprove", BlimsController.bolehSetujuAtasan());
         this.addMasters(model);
@@ -815,6 +846,10 @@ public class BlimsController {
                                   @RequestParam(required=false) String batch,
                                   Model model) {
         model.addAttribute("active", "register");
+        /* Halaman ini satu tahap alur dengan Register Sample, jadi menunya tetap
+           menyorot "Register Sample" dan strip tab-nya sama persis. */
+        model.addAttribute("tab", "routine");
+        model.addAttribute("aktifRutin", Boolean.TRUE);
         this.addMasters(model);
 
         LocalDate hariIni = tanggal != null ? tanggal : LocalDate.now();
@@ -1014,11 +1049,13 @@ public class BlimsController {
                 kodePertama = s.getSampleCode();
             }
             dibuat++;
-            if (this.autoSubmitSesudahRegister) {
-                statusSurel = this.submitDanKirimSurel(s, user);
-                kepadaAtasan = BlimsController.tujuanPersetujuan(s);
-                nSubmit++;
-            }
+            /* Rutin TIDAK lewat Submit & persetujuan atasan — alurnya memang beda
+               dari non-rutin. Non-rutin adalah permintaan unit lain, jadi atasan
+               pemohon harus setuju dulu. Rutin sudah dijadwalkan lab sendiri, jadi
+               sample langsung masuk antrean Reception & Allocation: Lab menerima
+               dan supervisor menetapkan analisnya di sana. */
+            this.svc.masukAntreanLabRutin(s.getId());
+            nSubmit++;
         }
 
         if (dibuat == 0) {
@@ -1035,9 +1072,8 @@ public class BlimsController {
                  .append(String.join(", ", dilewati));
         }
         if (nSubmit > 0) {
-            pesan.append(" · langsung di-submit, menunggu persetujuan ").append(kepadaAtasan)
-                 .append(". Surel: ").append(statusSurel)
-                 .append(" (").append(nSubmit).append(" surel, satu per sample)");
+            pesan.append(" · langsung masuk Reception & Allocation")
+                 .append(" (rutin tidak perlu persetujuan atasan)");
         }
         ra.addFlashAttribute("flash", pesan.toString());
         ra.addFlashAttribute("lastCode", kodePertama);
@@ -2178,6 +2214,7 @@ public class BlimsController {
     public String validation(@RequestParam(defaultValue="by-sample") String tab, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) Long selected, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
         model.addAttribute("active", "validation");
         model.addAttribute("tab", tab);
+        model.addAttribute("canValidate", BlimsController.bolehValidasi());
         this.addMasters(model);
         this.addFilters(model, sampleCode, substance, lotNumber, from, to);
         model.addAttribute("unitByTest", this.svc.masters("TEST").stream().filter(m -> m.getC4() != null && !m.getC4().trim().isEmpty()).collect(Collectors.toMap(BlimsMasterItem::getCode, BlimsMasterItem::getC4, (a, b) -> a)));
@@ -2196,6 +2233,10 @@ public class BlimsController {
 
     @PostMapping(value={"/laboratory/validation/validate/{sampleId}"})
     public String validateSample(@PathVariable Long sampleId, @RequestParam(required=false) String reject, @RequestParam(required=false) String reason, Principal principal, RedirectAttributes ra) {
+        if (!BlimsController.bolehValidasi()) {
+            ra.addFlashAttribute("flashError", TOLAK_VALIDASI);
+            return "redirect:/laboratory/validation";
+        }
         String user = principal != null ? principal.getName() : "admin";
         for (BlimsSampleTest t : this.svc.testsOf(sampleId)) {
             if (!"Tested".equals(t.getStatus())) continue;
@@ -2215,6 +2256,10 @@ public class BlimsController {
 
     @PostMapping(value={"/laboratory/validation/back-to-analyst/{sampleId}"})
     public String backToAnalyst(@PathVariable Long sampleId, @RequestParam(required=false) String reason, Principal principal, RedirectAttributes ra) {
+        if (!BlimsController.bolehValidasi()) {
+            ra.addFlashAttribute("flashError", TOLAK_VALIDASI);
+            return "redirect:/laboratory/validation";
+        }
         String user = principal != null ? principal.getName() : "admin";
         this.svc.backToAnalyst(sampleId, reason, user);
         ra.addFlashAttribute("flash", "Sample sent back to analyst for revision. (Notification queued to chemist/manager)");
@@ -2223,6 +2268,10 @@ public class BlimsController {
 
     @PostMapping(value={"/laboratory/validation/validate-test/{testId}"})
     public String validateTest(@PathVariable Long testId, @RequestParam(required=false) String reject, Principal principal, RedirectAttributes ra) {
+        if (!BlimsController.bolehValidasi()) {
+            ra.addFlashAttribute("flashError", TOLAK_VALIDASI);
+            return "redirect:/laboratory/validation?tab=by-test";
+        }
         this.svc.validateTest(testId, reject != null, principal != null ? principal.getName() : "admin");
         ra.addFlashAttribute("flash", reject != null ? "Test rejected" : "Test validated");
         return "redirect:/laboratory/validation?tab=by-test";

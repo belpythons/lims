@@ -74,7 +74,24 @@
                      Kolom Initial/Resampling DIHAPUS atas permintaan client: cukup
                      satu kotak nilai. Nilai lama tidak hilang -- sebelum ditimpa ia
                      dipindah ke Raw Data (audit) lengkap dengan siapa dan kapan. -->
-                <div class="xl-panel-title">Input Hasil dari Berkas Alat</div>
+                <div class="xl-panel-title">Hasil Uji</div>
+                <div class="re-hasil">
+                    <!-- SATU bagian, bukan dua panel terpisah (R-53, notulensi 33:
+                         "Section Upload CSV dan Associated Test digabung").
+                         Dulu "Input Hasil dari Berkas Alat" dan "Associated Tests"
+                         berdiri sebagai dua panel sederajat, sehingga sesudah membaca
+                         berkas alat orang wajar mengira tabel di bawahnya pekerjaan
+                         KEDUA yang terpisah. Padahal tabel itulah tempat nilainya
+                         mendarat. Sekarang keduanya satu kotak bernomor langkah, dan
+                         tabelnya tidak lagi punya nama sendiri. -->
+                    <div class="re-step">
+                        <span class="re-step-no">1</span>
+                        <div>
+                            <b>Isi nilainya.</b> Ada dua jalan dan keduanya mengisi tabel
+                            yang sama di Langkah 2 &mdash; baca berkas keluaran alat di bawah
+                            ini, atau ketik langsung di kotak nilai pada tabelnya.
+                        </div>
+                    </div>
                 <div class="re-imp">
                     <form th:if="${selectedId != null}" method="post" enctype="multipart/form-data"
                           th:action="@{'/laboratory/result-entry/import/' + ${selectedId}}"
@@ -289,7 +306,15 @@
                     </form>
                 </div>
 
-                <div class="xl-panel-title" style="margin-top:14px">Associated Tests</div>
+                    <div class="re-step" style="margin-top:16px">
+                        <span class="re-step-no">2</span>
+                        <div>
+                            <b>Periksa tabel hasilnya.</b> Nilai dari berkas alat mendarat di
+                            sini, dan parameter yang alatnya tidak mengeluarkan berkas diketik
+                            langsung di sini juga. Centang kolom <b>Lanjut</b> pada parameter
+                            yang sudah benar.
+                        </div>
+                    </div>
                 <div class="xl-tablewrap" style="max-height:280px">
                     <table class="xl-table xl-re">
                         <thead><tr>
@@ -374,6 +399,27 @@
                     </table>
                 </div>
 
+                    <!-- Jalan ke Validation ditaruh DI SINI, tepat di bawah kotak
+                         centangnya. Sebelumnya tombolnya hanya ada di baris aksi paling
+                         bawah halaman, jauh dari tabel dan berbaur dengan tombol
+                         pindah-halaman, sehingga tidak terbaca sebagai kelanjutan dari
+                         mencentang. Pertanyaan "ke Validation lewat mana" datang dari
+                         situ. -->
+                    <div class="re-step re-step-akhir" style="margin-top:14px">
+                        <span class="re-step-no">3</span>
+                        <div>
+                            <b>Kirim ke Validation.</b> Hanya parameter yang tercentang di
+                            Langkah 2 yang dikirim. Yang belum ada nilainya tidak punya kotak
+                            centang.
+                            <div style="margin-top:8px">
+                                <button type="button" class="xl-act primary" onclick="reLanjutkan()"
+                                        title="Kirim parameter yang dicentang ke tahap Validation">
+                                    <span class="material-icons">fact_check</span> Lanjutkan ke Validation</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- ============ Jejak sample ============
                      Sebelum ini catatan sample (notes) TERSIMPAN tapi tidak pernah
                      digambar di halaman mana pun: jejak "IMPOR GC: rata-rata dari
@@ -402,6 +448,17 @@
                     .re-st.re-non{color:#c4c4c4}
                     .re-imp{border:1px solid var(--lc-line);border-radius:var(--lc-radius);
                         background:var(--lc-card);padding:12px 14px;box-shadow:var(--lc-shadow)}
+                    /* Satu kotak untuk seluruh tahap pengisian hasil, supaya Langkah
+                       1-2-3 terbaca sebagai satu pekerjaan, bukan tiga panel lepas. */
+                    .re-hasil{border:1px solid var(--lc-line);border-radius:var(--lc-radius);
+                        background:#fbfcfd;padding:13px 14px 15px;box-shadow:var(--lc-shadow)}
+                    .re-step{display:flex;gap:10px;align-items:flex-start;
+                        font-size:12.4px;color:#40525c;line-height:1.55;margin-bottom:10px}
+                    .re-step-no{flex:0 0 auto;width:20px;height:20px;border-radius:50%;
+                        background:var(--xl-blue);color:#fff;font-size:11.5px;font-weight:700;
+                        display:flex;align-items:center;justify-content:center;margin-top:1px}
+                    .re-step-akhir{border-top:1px dashed var(--lc-line);padding-top:12px;
+                        margin-bottom:0}
                     .re-file{font-size:12px;max-width:340px}
                     .re-hint{font-size:11.8px;color:#6b7a86;line-height:1.5;margin-top:8px}
                     .re-note{margin:8px 0 0;padding-left:18px;font-size:11.8px;color:#a4712a}
@@ -448,9 +505,6 @@
             <div class="xl-actions">
                 <a class="xl-act primary" th:href="@{/laboratory/result-entry}"><span class="material-icons">edit_square</span> Results Entry</a>
                 <a class="xl-act primary2" th:href="@{/laboratory/result-entry(tab='multi')}"><span class="material-icons">table_view</span> Multi Sample Results Entry</a>
-                <button type="button" class="xl-act primary" onclick="reLanjutkan()"
-                        title="Kirim parameter yang dicentang ke tahap Validation">
-                    <span class="material-icons">fact_check</span> Lanjutkan ke Validation</button>
                 <a class="xl-act" th:classappend="${selectedSample == null} ? 'disabled'" href="#" onclick="xlEditParams();return false;"><span class="material-icons">edit_note</span> Edit Sample</a>
             </div>
         </div>

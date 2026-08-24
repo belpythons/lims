@@ -349,6 +349,33 @@ public class BlimsService {
         this.save(s);
     }
 
+    /**
+     * Sample RUTIN masuk langsung ke antrean Lab, melewati Submit &amp; persetujuan atasan.
+     *
+     * <p>Rutin dan non-rutin memang beda alurnya. Non-rutin adalah PERMINTAAN dari
+     * unit lain, jadi atasan si pemohon harus menyetujui dulu sebelum Lab
+     * mengerjakannya. Rutin bukan permintaan siapa-siapa: pengambilannya sudah
+     * dijadwalkan lab sendiri (master {@code ROUTINE_SCHED}), analis tinggal
+     * menjalankannya. Menuntut persetujuan atasan untuk pekerjaan yang memang
+     * sudah dijadwalkan hanya menambah satu antrean yang selalu di-approve.
+     *
+     * <p>Status yang dipakai tetap {@code "Approved by Superior"} karena itulah
+     * status yang dibaca halaman Reception &amp; Allocation. Tapi
+     * {@code superiorApprovedAt} dan {@code superiorApprovedBy} SENGAJA dibiarkan
+     * kosong: tidak ada atasan yang menyetujui sample ini, dan mengisinya berarti
+     * menaruh persetujuan yang tidak pernah terjadi di dalam jejak audit. Yang
+     * membedakannya dari sample yang benar-benar disetujui adalah {@code source}
+     * bernilai {@code "Routine"} dan kedua kolom penyetuju yang kosong.
+     */
+    public void masukAntreanLabRutin(Long sampleId) {
+        BlimsSample s = this.sample(sampleId);
+        if (s == null || !"Registered".equals(s.getStatus())) {
+            return;
+        }
+        s.setStatus("Approved by Superior");
+        this.save(s);
+    }
+
     public void receive(Long sampleId, boolean undo) {
         BlimsSample s = this.sample(sampleId);
         if (s == null) {

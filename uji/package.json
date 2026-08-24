@@ -9,7 +9,8 @@
     "rutin": "node cek-register-rutin.js",
     "metode": "node cek-metode-alat.js",
     "rangkap": "node cek-impor-rangkap.js",
-    "gc": "node cek-gc.js"
+    "gc": "node cek-gc.js",
+    "alur": "node cek-alur.js"
   },
   "dependencies": {
     "puppeteer-core": "^25.3.0"

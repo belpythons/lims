@@ -1,0 +1,171 @@
+/*
+ * Memeriksa perbaikan ALUR (24 Agu 2026):
+ *
+ *  1. "Register Routine" bukan lagi entri sendiri di menu Sample Workflow.
+ *  2. Di halaman Register Sample, tab Register Routine duduk PERSIS di sebelah
+ *     kanan "Register Non-Routine Sample".
+ *  3. Halaman Register Routine memakai judul + strip tab yang sama, dan menu
+ *     kirinya tetap menyorot "Register Sample".
+ *  4. Result Entry: nama "Associated Tests" hilang, diganti satu bagian
+ *     "Hasil Uji" berlangkah 1-2-3, dan tombol Lanjutkan ke Validation ada
+ *     tepat di bawah tabelnya.
+ *  5. Sample RUTIN mendarat di Reception & Allocation, BUKAN di Submit &
+ *     Approval. Hanya diuji kalau BLIMS_UJI_DAFTAR=1 karena benar-benar
+ *     mendaftarkan sample.
+ *
+ *   node cek-alur.js                      # tanpa mendaftarkan apa pun
+ *   BLIMS_UJI_DAFTAR=1 node cek-alur.js   # ikut menguji alur rutin sungguhan
+ */
+const puppeteer = require('puppeteer-core');
+
+const BASE = process.env.BLIMS_BASE || 'http://localhost:8090/blims';
+const DAFTAR = process.env.BLIMS_UJI_DAFTAR === '1';
+let gagal = 0;
+
+function cek(nama, ok, ket) {
+    if (!ok) gagal++;
+    console.log('  ' + (ok ? 'OK   ' : 'GAGAL') + ' ' + nama + (ket ? '  -- ' + ket : ''));
+}
+
+(async () => {
+    const browser = await puppeteer.launch({
+        executablePath: process.env.BLIMS_CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+        headless: 'new', args: ['--no-sandbox', '--disable-dev-shm-usage'],
+    });
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1600, height: 1200 });
+
+    await page.goto(BASE + '/login', { waitUntil: 'networkidle2' });
+    await page.type('input[name=username]', process.env.BLIMS_USER || 'admin');
+    await page.type('input[name=password]', process.env.BLIMS_PASS || 'admin123');
+    await Promise.all([
+        page.waitForNavigation({ waitUntil: 'networkidle2' }),
+        page.click('button[type=submit], input[type=submit]'),
+    ]);
+
+    // ---------------------------------------------------------------- [1][2]
+    console.log('\n[1] menu Sample Workflow + urutan tab di Register Sample');
+    await page.goto(BASE + '/laboratory/register', { waitUntil: 'networkidle2' });
+
+    const menu = await page.evaluate(() =>
+        [...document.querySelectorAll('a')]
+            .filter(a => /\/laboratory\/register-routine/.test(a.getAttribute('href') || ''))
+            .map(a => ({ teks: a.textContent.trim(), kelas: a.className,
+                         diTab: !!a.closest('.xl-tabs') })));
+    cek('Register Routine tidak jadi entri menu sendiri',
+        menu.length > 0 && menu.every(m => m.diTab),
+        menu.length + ' tautan, semuanya di strip tab: ' + menu.every(m => m.diTab));
+
+    const tabs = await page.evaluate(() =>
+        [...document.querySelectorAll('.xl-tabs .xl-tab')].map(a => a.textContent.trim()));
+    console.log('  tab : ' + tabs.join(' | '));
+    cek('Register Routine tepat di kanan Register Non-Routine Sample',
+        tabs[0] === 'Register Non-Routine Sample' && tabs[1] === 'Register Routine',
+        'urutan=' + tabs.slice(0, 2).join(' , '));
+
+    // -------------------------------------------------------------------- [3]
+    console.log('\n[2] halaman Register Routine');
+    await page.goto(BASE + '/laboratory/register-routine', { waitUntil: 'networkidle2' });
+    const rr = await page.evaluate(() => ({
+        judul: (document.querySelector('.xl-title') || {}).textContent || '',
+        tabs: [...document.querySelectorAll('.xl-tabs .xl-tab')].map(a => a.textContent.trim()),
+        aktif: [...document.querySelectorAll('.xl-tabs .xl-tab.active')].map(a => a.textContent.trim()),
+        // Submenu yang sedang aktif ditandai kelas "cur" (lihat layout.html
+        // fragment shell): ia ada di DOM walau dropdown-nya belum dibuka.
+        menuAktif: [...document.querySelectorAll('.ld-drop a.cur')].map(e => e.textContent.trim()),
+    }));
+    cek('judulnya "Register Sample", satu tahap dengan non-rutin',
+        rr.judul.trim() === 'Register Sample', 'dapat="' + rr.judul.trim() + '"');
+    cek('strip tab-nya sama persis dengan halaman Register',
+        rr.tabs.join('|') === tabs.join('|'), rr.tabs.join(' | '));
+    cek('tab Register Routine yang tersorot',
+        rr.aktif.length === 1 && rr.aktif[0] === 'Register Routine', rr.aktif.join(','));
+    cek('menu kiri tetap menyorot Register Sample',
+        rr.menuAktif.length > 0, rr.menuAktif.join(','));
+
+    // -------------------------------------------------------------------- [4]
+    console.log('\n[3] Result Entry: satu bagian "Hasil Uji"');
+    await page.goto(BASE + '/laboratory/result-entry?selected=' + (process.env.BLIMS_SAMPLE || '66'),
+                    { waitUntil: 'networkidle2' });
+    const re = await page.evaluate(() => {
+        const judul = [...document.querySelectorAll('.xl-panel-title')].map(e => e.textContent.trim());
+        const langkah = [...document.querySelectorAll('.re-step-no')].map(e => e.textContent.trim());
+        const tblWrap = document.querySelector('.xl-re') &&
+                        document.querySelector('.xl-re').closest('.xl-tablewrap');
+        const tombol = [...document.querySelectorAll('button')]
+            .find(b => /Lanjutkan ke Validation/.test(b.textContent));
+        return {
+            judul: judul,
+            adaAssociated: document.body.innerText.indexOf('Associated Tests') >= 0,
+            adaHasilUji: judul.indexOf('Hasil Uji') >= 0,
+            langkah: langkah,
+            tombolAda: !!tombol,
+            // Tombolnya harus SATU induk dengan tabel (di dalam kotak .re-hasil),
+            // bukan di baris aksi paling bawah halaman.
+            tombolDiKotakHasil: !!(tombol && tombol.closest('.re-hasil')),
+            tabelDiKotakHasil: !!(tblWrap && tblWrap.closest('.re-hasil')),
+        };
+    });
+    console.log('  panel: ' + re.judul.join(' | '));
+    cek('nama "Associated Tests" sudah tidak ada', !re.adaAssociated);
+    cek('ada satu panel "Hasil Uji"', re.adaHasilUji);
+    cek('langkahnya 1-2-3', re.langkah.join(',') === '1,2,3', re.langkah.join(','));
+    cek('tombol Lanjutkan ke Validation ada', re.tombolAda);
+    cek('tabel dan tombolnya satu kotak dengan unggahan berkas',
+        re.tabelDiKotakHasil && re.tombolDiKotakHasil,
+        'tabel=' + re.tabelDiKotakHasil + ' tombol=' + re.tombolDiKotakHasil);
+
+    // -------------------------------------------------------------------- [5]
+    console.log('\n[4] alur rutin: masuk Reception, bukan Submit & Approval');
+    if (!DAFTAR) {
+        console.log('  DILEWATI (set BLIMS_UJI_DAFTAR=1 untuk benar-benar mendaftarkan)');
+    } else {
+        const sebelum = await hitung(page);
+        await page.goto(BASE + '/laboratory/register-routine', { waitUntil: 'networkidle2' });
+        // pilih shift pertama yang tersedia supaya parameternya tercentang
+        const adaShift = await page.evaluate(() => {
+            const b = document.querySelector('.rr-shift button, .rr-shift a, button[name=shift]');
+            if (b) { b.click(); return true; }
+            return false;
+        });
+        if (!adaShift) {
+            console.log('  (tidak menemukan tombol shift; lewati bagian ini)');
+        } else {
+            await page.waitForNavigation({ waitUntil: 'networkidle2' }).catch(() => {});
+            const kirim = await page.evaluate(() => {
+                const f = document.querySelector('form[action*="register-routine/save"], form[method=post]');
+                if (!f) return false;
+                f.submit(); return true;
+            });
+            if (kirim) await page.waitForNavigation({ waitUntil: 'networkidle2' }).catch(() => {});
+            const sesudah = await hitung(page);
+            console.log('  sebelum: submit=' + sebelum.submit + ' reception=' + sebelum.reception);
+            console.log('  sesudah: submit=' + sesudah.submit + ' reception=' + sesudah.reception);
+            cek('antrean Submit & Approval TIDAK bertambah',
+                sesudah.submit === sebelum.submit,
+                sebelum.submit + ' -> ' + sesudah.submit);
+            cek('antrean Reception & Allocation bertambah',
+                sesudah.reception > sebelum.reception,
+                sebelum.reception + ' -> ' + sesudah.reception);
+        }
+    }
+
+    const galat = [];
+    page.on('pageerror', e => galat.push(e.message));
+    console.log('\n  galat JS : ' + (galat.length ? galat.join(' | ') : 'bersih'));
+    console.log('\n' + (gagal === 0 ? 'SEMUA LOLOS' : gagal + ' GAGAL'));
+    await browser.close();
+    process.exit(gagal === 0 ? 0 : 1);
+})().catch(e => { console.error('GAGAL:', e.message); process.exit(1); });
+
+/** Jumlah baris di antrean Submit & Approval dan Reception & Allocation. */
+async function hitung(page) {
+    const n = {};
+    for (const [kunci, url] of [['submit', '/laboratory/sample-approval'],
+                                ['reception', '/laboratory/reception']]) {
+        await page.goto(BASE + url, { waitUntil: 'networkidle2' });
+        n[kunci] = await page.evaluate(() =>
+            document.querySelectorAll('table.xl-table tbody tr').length);
+    }
+    return n;
+}

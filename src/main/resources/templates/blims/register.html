@@ -10,13 +10,15 @@
 
         <div class="xl-tabs">
             <a class="xl-tab" th:classappend="${tab=='single'}?'active'" th:href="@{/laboratory/register}">Register Non-Routine Sample</a>
+            <!-- Register Routine duduk PERSIS di sebelah kanan Non-Routine: keduanya
+                 pintu masuk yang saling menggantikan untuk tahap alur yang sama, dan
+                 alur lanjutannya berbeda — non-rutin ke Submit & Approval, rutin
+                 langsung ke Reception & Allocation. -->
+            <a class="xl-tab" th:classappend="${aktifRutin}?'active'" th:href="@{/laboratory/register-routine}">Register Routine</a>
             <!-- Dulu tertulis "Bulk Sample Registration". Diganti (R-14) karena di
                  lab "bulk" berarti pengambilan RUTIN, sedangkan tab ini sebenarnya
-                 cuma mendaftarkan beberapa salinan sample non-rutin sekaligus.
-                 Pendaftaran rutin yang sebenarnya ada di tab Register Routine.
-                 Nilai tab-nya tetap 'bulk' — itu logika, bukan label. -->
+                 cuma mendaftarkan beberapa salinan sample non-rutin sekaligus. -->
             <a class="xl-tab" th:classappend="${tab=='bulk'}?'active'" th:href="@{/laboratory/register(tab='bulk')}">Beberapa Sample Sekaligus</a>
-            <a class="xl-tab" th:href="@{/laboratory/register-routine}">Register Routine</a>
             <a class="xl-tab" th:classappend="${tab=='workflow'}?'active'" th:href="@{/laboratory/register(tab='workflow')}">Workflow Registration</a>
         </div>
 
