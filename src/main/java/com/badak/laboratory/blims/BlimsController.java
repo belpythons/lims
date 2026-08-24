@@ -1787,7 +1787,7 @@ public class BlimsController {
                 t.setAttachmentName(orig);
                 t.setAttachmentPath(dest.toString());
                 this.svc.save(t);
-                ra.addFlashAttribute("flash", "Raw data attached: " + orig);
+                ra.addFlashAttribute("flash", "Bukti dilampirkan: " + orig);
             }
             catch (Exception e) {
                 ra.addFlashAttribute("flashError", "Upload failed: " + e.getMessage());

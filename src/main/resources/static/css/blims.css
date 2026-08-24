@@ -240,7 +240,16 @@ body.blims {
 .xl-check input { accent-color: var(--xl-blue); }
 
 /* ---------- forms ---------- */
-.xl-formgrid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; min-width: 0; }
+/* Dua kolom TETAP menyempitkan setiap kolom sampai isinya tergencet: pada lebar
+   jendela 1024px, satu kolom hanya menyisakan sekitar 170px untuk kotak input
+   sesudah label 150px, dan kotak "Amount of Sample" maupun textarea Description
+   ikut menyusut ke 23px. Itu di ATAS kedua breakpoint responsif yang ada (900px
+   dan 820px), jadi tidak ada aturan yang menolongnya.
+
+   auto-fit + minmax menyusun sendiri: dua kolom selama masing-masing masih dapat
+   360px, satu kolom kalau tidak. Tidak ada breakpoint baru yang harus dijaga
+   selaras dengan lebar label. */
+.xl-formgrid { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 14px; min-width: 0; }
 .xl-box {
     border: 1px solid var(--lc-line); border-radius: var(--lc-radius); padding: 16px 18px;
     background: var(--lc-card); box-shadow: var(--lc-shadow);

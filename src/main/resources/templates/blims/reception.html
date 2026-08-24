@@ -31,11 +31,15 @@
                     <option th:each="s : ${substances}" th:value="${s.code}" th:text="${s.code}"
                             th:selected="${s.code==fSubstance}"></option>
                 </select>
-                <label>Sample Source</label>
-                <select><option>*</option><option>Manual</option><option>Web Portal</option></select>
                 <label>Lot Number</label><input name="lotNumber" th:value="${fLotNumber}" placeholder="*">
-                <label>Site</label>
-                <select><option th:each="s : ${sites}" th:text="${s.name}" th:selected="${s.name=='Lakeville'}"></option></select>
+                <!-- Panel ini pernah memuat kontrol filter yang tidak pernah
+                     menyaring apa pun: <select> tanpa atribut name sama sekali,
+                     jadi ia tidak ikut terkirim waktu Apply Filters ditekan.
+                     "Site" bahkan terpilih bawaan "Lakeville" -- nama dari data
+                     demo produk aslinya, bukan lokasi PT Badak mana pun.
+                     Dibuang; kalau salah satunya memang mau dipakai menyaring,
+                     kolomnya sudah ada di BlimsSample dan yang perlu ditambah
+                     hanya parameter di findSamples. -->
                 <div class="spacer"></div>
                 <button type="button" class="xl-reset" onclick="location.href=this.form.action">
                     <span class="material-icons" style="font-size:16px">replay</span> Reset Filters</button>

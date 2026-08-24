@@ -25,10 +25,15 @@
                     <option th:each="s : ${substances}" th:value="${s.code}" th:text="${s.code}"
                             th:selected="${s.code==fSubstance}"></option>
                 </select>
-                <label>Source</label><select><option>*</option></select>
                 <label>Lot Number</label><input name="lotNumber" th:value="${fLotNumber}" placeholder="*">
-                <label>Site</label>
-                <select><option th:each="s : ${sites}" th:text="${s.name}" th:selected="${s.name=='Lakeville'}"></option></select>
+                <!-- Panel ini pernah memuat kontrol filter yang tidak pernah
+                     menyaring apa pun: <select> tanpa atribut name sama sekali,
+                     jadi ia tidak ikut terkirim waktu Apply Filters ditekan.
+                     "Site" bahkan terpilih bawaan "Lakeville" -- nama dari data
+                     demo produk aslinya, bukan lokasi PT Badak mana pun.
+                     Dibuang; kalau salah satunya memang mau dipakai menyaring,
+                     kolomnya sudah ada di BlimsSample dan yang perlu ditambah
+                     hanya parameter di findSamples. -->
                 <div class="spacer"></div>
                 <button type="button" class="xl-reset" onclick="location.href=this.form.action">
                     <span class="material-icons" style="font-size:16px">replay</span> Reset Filters</button>
@@ -254,7 +259,7 @@
                                  kali padahal ia cuma tempat melampirkan bukti mentah dan
                                  melihat riwayat nilai yang pernah ditimpa. Dipersempit
                                  jadi kolom ikon. -->
-                            <th style="width:86px" title="Lampiran bukti mentah dari alat, dan riwayat nilai yang pernah ditimpa">Bukti</th>
+                            <th class="re-bukti" title="Lampiran bukti mentah dari alat, dan riwayat nilai yang pernah ditimpa">Bukti</th>
                         </tr></thead>
                         <tbody>
                         <tr th:each="t : ${associatedTests}">
@@ -306,20 +311,24 @@
                                     <button class="xl-apply" style="width:auto;padding:3px 9px;font-size:12px">Save</button>
                                 </form>
                             </td>
-                            <td>
-                                <a th:if="${!#strings.isEmpty(t.attachmentName)}"
+                            <td class="re-bukti">
+                                <a th:if="${!#strings.isEmpty(t.attachmentName)}" class="re-ico"
                                    th:href="@{'/laboratory/test-attachment/' + ${t.id}}"
-                                   th:text="${t.attachmentName}" title="Unduh raw data (internal)"
-                                   style="font-size:11px;display:block;margin-bottom:2px;color:var(--xl-blue)"></a>
-                                <div th:if="${!#strings.isEmpty(t.rawDataHistory)}" class="re-hist"
-                                     th:title="${t.rawDataHistory}">riwayat nilai tersimpan</div>
+                                   th:title="${'Unduh bukti: ' + t.attachmentName}">
+                                    <span class="material-icons">attach_file</span></a>
+                                <span th:if="${!#strings.isEmpty(t.rawDataHistory)}" class="re-ico re-ico-hist"
+                                      th:title="${t.rawDataHistory}">
+                                    <span class="material-icons">history</span></span>
+                                <!-- Memilih berkas langsung mengunggah: tombol kedua sesudah
+                                     memilih berkas cuma menambah satu langkah yang gampang
+                                     terlupa, dan hasilnya "sudah saya pilih kok tidak masuk". -->
                                 <form th:action="@{'/laboratory/result-entry/test-attachment/' + ${t.id}}" method="post"
-                                      enctype="multipart/form-data"
-                                      style="display:flex;gap:3px;margin:0;align-items:center">
+                                      enctype="multipart/form-data" style="margin:0;display:inline-flex">
                                     <input type="hidden" name="selected" th:value="${selectedId}">
-                                    <input type="file" name="file" required style="font-size:10px;width:110px">
-                                    <button class="xl-apply" style="width:auto;padding:2px 7px;font-size:11px"
-                                            title="Lampirkan berkas mentah (audit)">Up</button>
+                                    <label class="re-ico re-ico-add" title="Lampirkan berkas bukti dari alat">
+                                        <span class="material-icons">upload_file</span>
+                                        <input type="file" name="file" required onchange="this.form.submit()">
+                                    </label>
                                 </form>
                             </td>
                         </tr>
@@ -393,12 +402,22 @@
                     .re-step-akhir{border-top:1px dashed var(--lc-line);padding-top:12px;
                         margin-bottom:0}
                     .re-file{font-size:12px;max-width:340px}
-                    .re-hint{font-size:11.8px;color:#6b7a86;line-height:1.5;margin-top:8px}
+                    /* Kolom Bukti: ikon, bukan kontrol penuh. Isian file bawaan browser
+           selebar 110px plus tombol tidak akan pernah muat di kolom 86px, dan
+           yang terlihat analis adalah kolom yang isinya terpotong. */
+        .xl-table th.re-bukti, .xl-table td.re-bukti{width:74px;text-align:center;white-space:nowrap}
+        .re-ico{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;
+            border-radius:6px;border:1px solid transparent;color:#6b7a86;cursor:pointer;vertical-align:middle}
+        .re-ico:hover{background:#eef4f3;border-color:#cfdcd9;color:var(--xl-blue)}
+        .re-ico .material-icons{font-size:17px}
+        .re-ico-hist{cursor:help;color:#a4712a}
+        .re-ico-add{color:var(--xl-blue)}
+        .re-ico-add input[type=file]{display:none}
+        .re-hint{font-size:11.8px;color:#6b7a86;line-height:1.5;margin-top:8px}
                     .re-note{margin:8px 0 0;padding-left:18px;font-size:11.8px;color:#a4712a}
                     .re-dup td{background:#fdf6ee}
                     .re-dup-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;
                         background:#f6e3c9;color:#7a4e12;font-size:10px;font-weight:700;letter-spacing:.5px}
-                    .re-hist{font-size:10.5px;color:#8a6100;cursor:help;margin-bottom:2px}
 
                     /* ---- strip injeksi GC ----
                        Menggantikan seluruh gaya tabel pratinjau yang dulu di sini.
