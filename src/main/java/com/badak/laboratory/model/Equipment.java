@@ -10,6 +10,7 @@ import javax.persistence.Enumerated;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import javax.validation.constraints.NotBlank;
 import java.time.LocalDate;
@@ -19,7 +20,8 @@ import java.time.LocalDateTime;
 @Table(name="equipment")
 public class Equipment {
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="equipment_seq")
+    @SequenceGenerator(name="equipment_seq", sequenceName="SEQ_EQUIPMENT", allocationSize=1)
     private Long id;
     @NotBlank
     @Column(name="equipment_code", unique=true, nullable=false, length=50)

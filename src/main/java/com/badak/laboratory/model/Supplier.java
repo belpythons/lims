@@ -8,6 +8,7 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import javax.validation.constraints.NotBlank;
 import java.time.LocalDateTime;
@@ -16,7 +17,8 @@ import java.time.LocalDateTime;
 @Table(name="suppliers")
 public class Supplier {
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="suppliers_seq")
+    @SequenceGenerator(name="suppliers_seq", sequenceName="SEQ_SUPPLIERS", allocationSize=1)
     private Long id;
     @NotBlank
     @Column(name="supplier_code", unique=true, nullable=false, length=30)

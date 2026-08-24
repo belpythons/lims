@@ -18,6 +18,7 @@ import javax.persistence.JoinColumn;
 import javax.persistence.JoinTable;
 import javax.persistence.ManyToMany;
 import javax.persistence.ManyToOne;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import java.time.DayOfWeek;
 import java.util.HashSet;
@@ -27,7 +28,8 @@ import java.util.Set;
 @Table(name="lab_routine_schedule")
 public class RoutineSchedule {
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="lab_routine_schedule_seq")
+    @SequenceGenerator(name="lab_routine_schedule_seq", sequenceName="SEQ_LAB_ROUTINE_SCHEDULE", allocationSize=1)
     private Long id;
     @Enumerated(value=EnumType.STRING)
     @Column(name="day_of_week", nullable=false, length=12)

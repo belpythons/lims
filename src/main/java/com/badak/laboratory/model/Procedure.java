@@ -14,6 +14,7 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import javax.validation.constraints.NotBlank;
 import java.time.LocalDate;
@@ -23,7 +24,8 @@ import java.time.LocalDateTime;
 @Table(name="procedures")
 public class Procedure {
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="procedures_seq")
+    @SequenceGenerator(name="procedures_seq", sequenceName="SEQ_PROCEDURES", allocationSize=1)
     private Long id;
     @NotBlank
     @Column(name="doc_number", unique=true, nullable=false, length=50)

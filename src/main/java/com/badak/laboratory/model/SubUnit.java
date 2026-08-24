@@ -9,6 +9,7 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
 /**
@@ -22,7 +23,8 @@ import javax.persistence.Table;
 @Table(name = "lab_sub_unit")
 public class SubUnit {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="lab_sub_unit_seq")
+    @SequenceGenerator(name="lab_sub_unit_seq", sequenceName="SEQ_LAB_SUB_UNIT", allocationSize=1)
     private Long id;
 
     @Column(nullable = false, length = 120)

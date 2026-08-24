@@ -8,6 +8,7 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import javax.persistence.Transient;
 import javax.validation.constraints.NotBlank;
@@ -19,7 +20,8 @@ import java.time.LocalDateTime;
 @Table(name="water_routine")
 public class WaterRoutine {
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="water_routine_seq")
+    @SequenceGenerator(name="water_routine_seq", sequenceName="SEQ_WATER_ROUTINE", allocationSize=1)
     private Long id;
     @NotNull
     @Column(name="shift_date", nullable=false)

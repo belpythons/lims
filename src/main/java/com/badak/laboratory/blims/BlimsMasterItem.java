@@ -9,13 +9,15 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Index;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
 @Entity
 @Table(name="blims_master_item", indexes={@Index(name="idx_blims_master_module", columnList="module")})
 public class BlimsMasterItem {
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="blims_master_item_seq")
+    @SequenceGenerator(name="blims_master_item_seq", sequenceName="SEQ_BLIMS_MASTER_ITEM", allocationSize=1)
     private Long id;
     @Column(nullable=false, length=30)
     private String module;

@@ -18,6 +18,7 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
 import javax.persistence.PreUpdate;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import javax.validation.constraints.NotBlank;
 import java.time.LocalDate;
@@ -29,7 +30,8 @@ import java.util.List;
 @Table(name="lhu_forms")
 public class LhuForm {
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="lhu_forms_seq")
+    @SequenceGenerator(name="lhu_forms_seq", sequenceName="SEQ_LHU_FORMS", allocationSize=1)
     private Long id;
     @NotBlank
     @Column(name="form_number", unique=true, nullable=false, length=50)

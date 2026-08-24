@@ -14,6 +14,7 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.Lob;
 import javax.persistence.ManyToOne;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import javax.persistence.Transient;
 import java.time.LocalDateTime;
@@ -22,7 +23,8 @@ import java.time.LocalDateTime;
 @Table(name="lab_sample_test")
 public class SampleTest {
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="lab_sample_test_seq")
+    @SequenceGenerator(name="lab_sample_test_seq", sequenceName="SEQ_LAB_SAMPLE_TEST", allocationSize=1)
     private Long id;
     @ManyToOne(fetch=FetchType.EAGER)
     @JoinColumn(name="sample_id")

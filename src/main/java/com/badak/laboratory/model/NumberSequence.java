@@ -5,6 +5,7 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import javax.persistence.UniqueConstraint;
 import java.time.LocalDateTime;
@@ -30,7 +31,8 @@ import java.time.LocalDateTime;
                 columnNames = {"seq_group", "period_year", "period_month"}))
 public class NumberSequence {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="lab_number_sequence_seq")
+    @SequenceGenerator(name="lab_number_sequence_seq", sequenceName="SEQ_LAB_NUMBER_SEQUENCE", allocationSize=1)
     private Long id;
 
     /** Pengenal seri, mis. "RLS_NON_ROUTINE". */

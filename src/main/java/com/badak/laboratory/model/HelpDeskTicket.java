@@ -14,6 +14,7 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import javax.validation.constraints.NotBlank;
 import java.time.LocalDateTime;
@@ -22,7 +23,8 @@ import java.time.LocalDateTime;
 @Table(name="helpdesk_tickets")
 public class HelpDeskTicket {
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="helpdesk_tickets_seq")
+    @SequenceGenerator(name="helpdesk_tickets_seq", sequenceName="SEQ_HELPDESK_TICKETS", allocationSize=1)
     private Long id;
     @NotBlank
     @Column(name="ticket_code", unique=true, nullable=false, length=50)

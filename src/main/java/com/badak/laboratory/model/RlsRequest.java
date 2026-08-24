@@ -18,6 +18,7 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
 import javax.persistence.PreUpdate;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import javax.validation.constraints.NotBlank;
 import java.time.LocalDate;
@@ -29,7 +30,8 @@ import java.util.List;
 @Table(name="rls_requests")
 public class RlsRequest {
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="rls_requests_seq")
+    @SequenceGenerator(name="rls_requests_seq", sequenceName="SEQ_RLS_REQUESTS", allocationSize=1)
     private Long id;
     @NotBlank
     @Column(name="request_code", unique=true, nullable=false, length=50)

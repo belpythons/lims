@@ -14,6 +14,7 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import java.math.BigDecimal;
 
@@ -21,7 +22,8 @@ import java.math.BigDecimal;
 @Table(name="rls_parameters")
 public class RlsParameter {
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="rls_parameters_seq")
+    @SequenceGenerator(name="rls_parameters_seq", sequenceName="SEQ_RLS_PARAMETERS", allocationSize=1)
     private Long id;
     @ManyToOne(fetch=FetchType.LAZY)
     @JoinColumn(name="rls_request_id", nullable=false)

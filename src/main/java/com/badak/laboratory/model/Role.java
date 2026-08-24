@@ -8,13 +8,15 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
 @Entity
 @Table(name="roles")
 public class Role {
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="roles_seq")
+    @SequenceGenerator(name="roles_seq", sequenceName="SEQ_ROLES", allocationSize=1)
     private Long id;
     @Column(unique=true, nullable=false, length=30)
     private String name;

@@ -16,6 +16,7 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -24,7 +25,8 @@ import java.time.LocalDateTime;
 @Table(name="stock_transactions")
 public class StockTransaction {
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="stock_transactions_seq")
+    @SequenceGenerator(name="stock_transactions_seq", sequenceName="SEQ_STOCK_TRANSACTIONS", allocationSize=1)
     private Long id;
     @Column(name="transaction_code", unique=true, nullable=false, length=50)
     private String transactionCode;

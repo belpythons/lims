@@ -11,6 +11,7 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Index;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import javax.persistence.Transient;
 import javax.validation.constraints.NotBlank;
@@ -22,7 +23,8 @@ import java.time.LocalDateTime;
 @Table(name="lab_module_record", indexes={@Index(name="idx_lmr_slug_date", columnList="module_slug,shift_date"), @Index(name="idx_lmr_sample", columnList="sample_code"), @Index(name="idx_lmr_status", columnList="status")})
 public class LabModuleRecord {
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="lab_module_record_seq")
+    @SequenceGenerator(name="lab_module_record_seq", sequenceName="SEQ_LAB_MODULE_RECORD", allocationSize=1)
     private Long id;
     @NotBlank
     @Column(name="module_slug", nullable=false, length=80)

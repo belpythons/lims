@@ -16,6 +16,7 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.PreUpdate;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotBlank;
@@ -26,7 +27,8 @@ import java.time.LocalDateTime;
 @Table(name="items")
 public class Item {
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="items_seq")
+    @SequenceGenerator(name="items_seq", sequenceName="SEQ_ITEMS", allocationSize=1)
     private Long id;
     @NotBlank
     @Column(name="item_code", unique=true, nullable=false, length=50)
