@@ -765,14 +765,18 @@
 
         /* Aksi status lewat AJAX: POST tanpa memuat ulang halaman, umpan balik
            lewat toast, lalu barisnya dipudarkan (sudah pindah ke tahap berikutnya). */
-        function xlStatusAction(url, body, okMsg, row) {
-            fetch(url, {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body: body||'x=1', redirect:'manual'})
-                .then(function(){
-                    xlToast(okMsg || 'Status diperbarui', 'success');
-                    if(row){ row.style.transition='opacity .3s,background .3s'; row.style.background='#e7f6ec'; row.style.opacity='0'; setTimeout(function(){ row.remove(); }, 320); }
-                })
-                .catch(function(){ xlToast('Gagal memproses aksi', 'error'); });
-        }
+        /* xlStatusAction() DIBUANG (24 Agu 2026).
+
+           Ia melakukan fetch POST lalu -- di dalam .then(), yang berjalan untuk
+           respons APA PUN termasuk 403 dan 500 -- mengumumkan berhasil dan
+           menghapus baris sample dari layar. Cabang .catch() hanya kena kalau
+           jaringannya putus, bukan kalau server menolak.
+
+           Akibatnya: aksi yang dijaga peran tampak berhasil bagi orang yang
+           tidak berhak, dan barisnya hilang dari layar tanpa ada yang terjadi.
+           Ketiga pemakainya (Validation, Approval, Preparation) sekarang memakai
+           submit form biasa, sehingga yang tampil adalah hasil sungguhan dari
+           server. */
     </script>
 </div>
 

@@ -179,12 +179,24 @@
                 <a class="xl-act" th:href="@{/laboratory/maintenance/general}"><span class="material-icons">list_alt</span> Tests</a>
                 <form id="xlPostForm" method="post"></form>
                 <script>
+                    /* Submit form SUNGGUHAN, bukan fetch. xlStatusAction() dulu
+                       mengumumkan berhasil pada respons apa pun lalu menghapus
+                       barisnya -- kalau server menolak, analis tetap melihat
+                       "2607-0044 → Prepared" dan barisnya hilang, padahal tidak
+                       terjadi apa-apa. Sekarang halamannya benar-benar dimuat
+                       ulang dan pesan dari server yang tampil.
+
+                       action dipasang lewat setAttribute, bukan f.action = ... :
+                       kalau suatu saat form ini diberi <input name="action">,
+                       input itu MENUTUPI properti form.action dan penugasannya
+                       diam-diam meleset. Itu persis yang mematikan tombol
+                       "Setujui & Lepas Hasil" di halaman Approval. */
                     function xlPost(op) {
                         const sel = document.querySelector('.xl-table tbody tr.sel');
-                        if (!sel) { xlDialog('Preparation', 'Select a sample row first.'); return; }
-                        var code = sel.children[0] ? sel.children[0].textContent.trim() : '';
-                        xlStatusAction('/blims/laboratory/preparation/' + op + '/' + sel.dataset.id, 'x=1',
-                            op === 'prepare' ? (code + ' → Prepared') : (code + ' → dikembalikan ke Registered'), sel);
+                        if (!sel) { xlDialog('Preparation', 'Pilih baris sample dulu.'); return; }
+                        const f = document.getElementById('xlPostForm');
+                        f.setAttribute('action', '/blims/laboratory/preparation/' + op + '/' + sel.dataset.id);
+                        f.submit();
                     }
                 </script>
             </div>

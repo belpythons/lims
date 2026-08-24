@@ -123,9 +123,29 @@
 
             <div class="xl-actions" th:attr="data-selected=${selectedId}">
                 <th:block th:if="${selectedId != null and idBolehLepas.contains(selectedId)}">
-                    <button class="xl-act ap-lepas" onclick="xlApproveConfirm()">
-                        <span class="material-icons">verified</span> Setujui &amp; Lepas Hasil</button>
-                    <button class="xl-act ap-balik" onclick="xlOpenModal('xlApprRejectModal')">
+                    <!-- Tombol submit SUNGGUHAN di dalam form-nya sendiri.
+
+                         Dulu ia <button onclick="xlApproveConfirm()"> dan form-nya
+                         berdiri terpisah di bawah. Fungsi itu membaca
+                         document.getElementById('xlApprForm').action untuk menyusun
+                         URL-nya -- dan di situ jebakannya: <input name="action"> di
+                         dalam form MENUTUPI properti bawaan form.action, jadi yang
+                         dikembalikan ELEMEN input-nya, bukan string URL. Baris
+                         berikutnya (url.split) melempar "url.split is not a
+                         function", fungsinya mati di situ, dan TIDAK ADA request
+                         yang pernah dikirim. Tombolnya kelihatan hidup dan
+                         sebenarnya tidak melakukan apa pun.
+
+                         Sebagai form biasa, tidak ada nama yang perlu dibaca dari
+                         DOM sama sekali, dan hasil sungguhan dari server yang
+                         tampil -- bukan tebakan dari sisi browser. -->
+                    <form method="post" th:action="@{'/laboratory/approval/approve/' + ${selectedId}}"
+                          onsubmit="return confirm('Setujui dan lepas hasil sample ini? Hasilnya jadi resmi dan report bisa diterbitkan.')">
+                        <input type="hidden" name="action" value="Accept">
+                        <button type="submit" class="xl-act ap-lepas">
+                            <span class="material-icons">verified</span> Setujui &amp; Lepas Hasil</button>
+                    </form>
+                    <button type="button" class="xl-act ap-balik" onclick="xlOpenModal('xlApprRejectModal')">
                         <span class="material-icons">undo</span> Kembalikan</button>
                 </th:block>
                 <div th:unless="${selectedId != null and idBolehLepas.contains(selectedId)}" class="ap-blok">
@@ -141,7 +161,6 @@
                 <a class="xl-act" th:classappend="${selectedId==null}?'disabled'" target="_blank"
                    th:href="${selectedId != null} ? @{'/laboratory/report/' + ${selectedId}} : '#'">
                     <span class="material-icons">description</span> View Report</a>
-                <form id="xlApprForm" method="post" th:action="@{'/laboratory/approval/approve/' + ${selectedId}}"><input type="hidden" name="action" value="Accept"></form>
 
                 <button type="button" class="xl-act primary2" onclick="xlViewResults()">
                     <span class="material-icons">insights</span> View Results</button>
@@ -205,11 +224,6 @@
         </style>
         <script th:inline="javascript">
             var xlSel = /*[[${selectedId}]]*/ null;
-            function xlApproveConfirm(){
-                if(!xlSel){ xlDialog('Approval','Pilih sample dulu.'); return; }
-                var url=document.getElementById('xlApprForm').action; var id=url.split('/').pop();
-                xlStatusAction(url,'action=Accept','Sample di-approve → Report ter-generate', document.querySelector('tr[data-id="'+id+'"]'));
-            }
             function xlOpenModal(id){ if(!xlSel){ xlDialog('Approval','Pilih sample dulu.'); return; } document.getElementById(id).style.display='flex'; }
         </script>
 
