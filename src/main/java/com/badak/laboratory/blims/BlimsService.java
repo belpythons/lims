@@ -13,7 +13,10 @@ import javax.persistence.TypedQuery;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -343,6 +346,35 @@ public class BlimsService {
 
     public List<BlimsSampleTest> testsOf(Long sampleId) {
         return this.em.createQuery("select t from BlimsSampleTest t where t.sample.id = :id order by t.orderNo, t.id", BlimsSampleTest.class).setParameter("id", (Object)sampleId).getResultList();
+    }
+
+    /**
+     * Parameter milik BANYAK sample sekaligus, dikelompokkan menurut sample id.
+     *
+     * <p>Ada supaya daftar di layar Validation bisa menunjukkan "3/5 parameter
+     * sudah lolos" pada setiap barisnya tanpa satu query per baris. Setiap id
+     * yang diminta selalu dapat entri -- daftar kosong kalau sample-nya memang
+     * belum punya parameter -- sehingga pemanggilnya tidak perlu menjaga-jaga
+     * terhadap null.
+     */
+    public Map<Long, List<BlimsSampleTest>> testsOfSamples(List<Long> sampleIds) {
+        Map<Long, List<BlimsSampleTest>> hasil = new LinkedHashMap<Long, List<BlimsSampleTest>>();
+        if (sampleIds == null || sampleIds.isEmpty()) {
+            return hasil;
+        }
+        for (Long id : sampleIds) {
+            hasil.put(id, new ArrayList<BlimsSampleTest>());
+        }
+        List<BlimsSampleTest> semua = this.em.createQuery(
+                "select t from BlimsSampleTest t where t.sample.id in :ids order by t.orderNo, t.id",
+                BlimsSampleTest.class).setParameter("ids", sampleIds).getResultList();
+        for (BlimsSampleTest t : semua) {
+            List<BlimsSampleTest> daftar = hasil.get(t.getSample().getId());
+            if (daftar != null) {
+                daftar.add(t);
+            }
+        }
+        return hasil;
     }
 
     public List<BlimsSampleTest> testsByStatus(List<String> statuses) {

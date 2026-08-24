@@ -52,7 +52,10 @@ const HALAMAN = ['reception', 'preparation', 'result-entry', 'approval', 'valida
     }
 
     console.log('\n[2] tombol progres di kolom paling kanan');
-    for (const h of ['reception', 'preparation', 'result-entry', 'approval']) {
+    /* validation ikut sejak layarnya dirombak jadi dua daftar: tabel PERTAMA
+       di halaman itu adalah daftar "Belum divalidasi", dan kolom terakhirnya
+       juga harus tombol progres. */
+    for (const h of ['reception', 'preparation', 'result-entry', 'approval', 'validation']) {
         await p.goto(BASE + '/laboratory/' + h, { waitUntil: 'networkidle2' });
         const s = await p.evaluate(() => {
             const tbl = document.querySelector('table.xl-table');

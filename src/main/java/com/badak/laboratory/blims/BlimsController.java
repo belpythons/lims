@@ -2221,24 +2221,100 @@ public class BlimsController {
         return "redirect:/laboratory/result-entry?selected=" + sampleId;
     }
 
+    /** Status sample yang berarti hasilnya SUDAH lolos pemeriksaan supervisor. */
+    private static final List<String> STATUS_SUDAH_VALIDASI =
+            Collections.unmodifiableList(Arrays.asList("Validated", "Approved", "Reported"));
+
+    /**
+     * Layar Validation: satu layar, dua daftar.
+     *
+     * <p>Sebelum ini ada TIGA bentuk untuk pekerjaan yang sama — tab "By Sample",
+     * tab "By Test", dan varian {@code by-runsheet} yang tidak punya tab tapi
+     * tetap bisa dicapai lewat URL. Ketiganya menampilkan isi yang sama dengan
+     * pengelompokan berbeda, dan tidak satu pun menjawab pertanyaan yang
+     * sebenarnya dibawa supervisor ke layar ini: <b>mana yang masih menunggu
+     * saya, dan mana yang sudah selesai saya periksa</b>. Yang lama malah
+     * menyembunyikan jawabannya: tab By Sample hanya memuat sample berstatus
+     * {@code Tested}, jadi begitu sebuah sample divalidasi ia lenyap dari layar
+     * tanpa jejak — tidak ada cara memastikan pekerjaan tadi tercatat selain
+     * pindah menu ke Approval.
+     *
+     * <p>Sekarang: daftar <b>belum divalidasi</b> ({@code Tested}) dan daftar
+     * <b>sudah divalidasi</b> ({@code Validated} ke atas, termasuk yang sudah
+     * disetujui dan dilaporkan — sekali lolos ia tidak pernah kembali jadi
+     * "belum"). Pemeriksaan per parameter tidak hilang, hanya pindah ke tempat
+     * yang wajar: tombol kecil di setiap baris tabel parameter, bukan tab
+     * tersendiri.
+     *
+     * <p>Sample yang parameternya baru lolos sebagian tetap berada di daftar
+     * "belum" — statusnya masih {@code Tested} sampai parameter terakhir lolos
+     * ({@code refreshSampleStatus}) — dan kolom "Lolos" menunjukkan sudah berapa
+     * dari berapa.
+     */
     @GetMapping(value={"/laboratory/validation"})
-    public String validation(@RequestParam(defaultValue="by-sample") String tab, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) Long selected, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
+    public String validation(@RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) Long selected, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
         model.addAttribute("active", "validation");
-        model.addAttribute("tab", tab);
         model.addAttribute("canValidate", BlimsController.bolehValidasi());
+        model.addAttribute("tolakValidasi", TOLAK_VALIDASI);
         this.addMasters(model);
         this.addFilters(model, sampleCode, substance, lotNumber, from, to);
+        /* Nilai MENTAH dari/sampai, bukan yang sudah diberi bawaan oleh
+           addFilters. URL yang dipasang pada setiap baris tabel memakai ini:
+           kalau yang dipakai nilai berbawaan (setahun terakhir), sekadar
+           mengeklik satu baris akan diam-diam MENYEMPITKAN daftarnya, dan
+           sample yang lebih tua ikut hilang. */
+        model.addAttribute("fFromParam", from);
+        model.addAttribute("fToParam", to);
         model.addAttribute("unitByTest", this.svc.masters("TEST").stream().filter(m -> m.getC4() != null && !m.getC4().trim().isEmpty()).collect(Collectors.toMap(BlimsMasterItem::getCode, BlimsMasterItem::getC4, (a, b) -> a)));
-        if ("by-test".equals(tab) || "by-runsheet".equals(tab)) {
-            model.addAttribute("pendingTests", this.svc.testsByStatus(Arrays.asList("Tested")));
-        } else {
-            List<BlimsSample> samples = this.svc.findSamples(sampleCode, substance, "Tested", null, lotNumber, from, to, null);
-            model.addAttribute("samples", samples);
-            Long sel = selected != null ? selected : (samples.isEmpty() ? null : samples.get(0).getId());
-            model.addAttribute("selectedId", sel);
-            model.addAttribute("selectedSample", sel != null ? this.svc.sample(sel) : null);
-            model.addAttribute("associatedTests", sel != null ? this.svc.testsOf(sel) : Collections.emptyList());
+
+        List<BlimsSample> belum = this.svc.findSamples(sampleCode, substance, "Tested", null, lotNumber, from, to, null);
+        List<BlimsSample> sudah = this.svc.findSamples(sampleCode, substance, null, STATUS_SUDAH_VALIDASI, lotNumber, from, to, null);
+        model.addAttribute("belum", belum);
+        model.addAttribute("sudah", sudah);
+
+        /* "x/y parameter lolos" dan "divalidasi oleh siapa, kapan" untuk KEDUA
+           daftar, dengan satu query saja — bukan satu query per baris.
+
+           Keterangan siapa/kapan diturunkan dari parameternya, bukan dari kolom
+           di sample: BlimsSample tidak punya validatedBy/validatedAt, dan
+           menambahkannya berarti satu perubahan skema Oracle untuk data yang
+           sudah tersimpan lengkap di tingkat parameter. */
+        List<Long> ids = new ArrayList<Long>();
+        for (BlimsSample s : belum) { ids.add(s.getId()); }
+        for (BlimsSample s : sudah) { ids.add(s.getId()); }
+        Map<Long, List<BlimsSampleTest>> perSample = this.svc.testsOfSamples(ids);
+        Map<Long, String> lolosDari = new LinkedHashMap<Long, String>();
+        Map<Long, String> validatorInfo = new LinkedHashMap<Long, String>();
+        java.time.format.DateTimeFormatter fmt =
+                java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+        for (Map.Entry<Long, List<BlimsSampleTest>> e : perSample.entrySet()) {
+            int lolos = 0;
+            String oleh = null;
+            LocalDateTime pada = null;
+            for (BlimsSampleTest t : e.getValue()) {
+                if (!"Validated".equals(t.getStatus()) && !"Approved".equals(t.getStatus())) { continue; }
+                ++lolos;
+                if (t.getValidatedAt() != null && (pada == null || t.getValidatedAt().isAfter(pada))) {
+                    pada = t.getValidatedAt();
+                    oleh = t.getValidatedBy();
+                }
+            }
+            lolosDari.put(e.getKey(), lolos + "/" + e.getValue().size());
+            String info = "";
+            if (oleh != null && !oleh.trim().isEmpty()) { info = oleh.trim(); }
+            if (pada != null) { info = (info.isEmpty() ? "" : info + " \u00b7 ") + fmt.format(pada); }
+            validatorInfo.put(e.getKey(), info);
         }
+        model.addAttribute("lolosDari", lolosDari);
+        model.addAttribute("validatorInfo", validatorInfo);
+
+        /* Bawaan: baris pertama daftar "belum", karena di situ pekerjaannya. */
+        Long sel = selected != null ? selected : (belum.isEmpty() ? null : belum.get(0).getId());
+        BlimsSample ss = sel != null ? this.svc.sample(sel) : null;
+        model.addAttribute("selectedId", sel);
+        model.addAttribute("selectedSample", ss);
+        model.addAttribute("associatedTests", sel != null ? this.svc.testsOf(sel) : Collections.emptyList());
+        model.addAttribute("selectedSudah", ss != null && STATUS_SUDAH_VALIDASI.contains(ss.getStatus()));
         return "blims/validation";
     }
 
@@ -2261,7 +2337,9 @@ public class BlimsController {
                berstatus Validated hanya kalau SELURUH parameternya sudah lolos. */
             this.mintaApprovalAkhir(sampleId);
         }
-        ra.addFlashAttribute("flash", reject != null ? "Sample rejected for retest" : "Sample validated");
+        ra.addFlashAttribute("flash", reject != null
+                ? "Sample ditolak \u2014 analis melakukan pengujian ulang."
+                : "Sample divalidasi. Sekarang menunggu approval manajer.");
         return "redirect:/laboratory/validation";
     }
 
@@ -2273,19 +2351,31 @@ public class BlimsController {
         }
         String user = principal != null ? principal.getName() : "admin";
         this.svc.backToAnalyst(sampleId, reason, user);
-        ra.addFlashAttribute("flash", "Sample sent back to analyst for revision. (Notification queued to chemist/manager)");
+        ra.addFlashAttribute("flash", "Sample dikembalikan ke analis untuk revisi data.");
         return "redirect:/laboratory/validation";
     }
 
+    /**
+     * Memvalidasi (atau menolak) SATU parameter saja.
+     *
+     * <p>Dulu ini alat tab "By Test"; sekarang dipanggil dari tombol kecil di
+     * baris parameter, dan kembali ke sample yang sama supaya supervisor tidak
+     * kehilangan tempatnya di tengah memeriksa satu sample.
+     */
     @PostMapping(value={"/laboratory/validation/validate-test/{testId}"})
     public String validateTest(@PathVariable Long testId, @RequestParam(required=false) String reject, Principal principal, RedirectAttributes ra) {
+        BlimsSampleTest t = this.svc.sampleTest(testId);
+        String balik = "redirect:/laboratory/validation"
+                + (t != null && t.getSample() != null ? "?selected=" + t.getSample().getId() : "");
         if (!BlimsController.bolehValidasi()) {
             ra.addFlashAttribute("flashError", TOLAK_VALIDASI);
-            return "redirect:/laboratory/validation?tab=by-test";
+            return balik;
         }
         this.svc.validateTest(testId, reject != null, principal != null ? principal.getName() : "admin");
-        ra.addFlashAttribute("flash", reject != null ? "Test rejected" : "Test validated");
-        return "redirect:/laboratory/validation?tab=by-test";
+        ra.addFlashAttribute("flash", reject != null
+                ? "Parameter dikembalikan ke analis untuk dikerjakan ulang."
+                : "Parameter divalidasi.");
+        return balik;
     }
 
 
