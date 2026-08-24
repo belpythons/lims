@@ -354,14 +354,64 @@ public class PlatformRbacBridge {
         advance("seq_app_role", "app_role", "role_id");
     }
 
-    /** Naikkan satu sequence ke atas ID tertinggi yang sudah ada di tabel-nya. */
+    /**
+     * Naikkan satu sequence ke atas ID tertinggi yang sudah ada di tabel-nya.
+     *
+     * <p><b>Oracle tidak punya {@code ALTER SEQUENCE ... RESTART WITH}</b> —
+     * sintaks itu H2/PostgreSQL. Di Oracle ia gagal dengan
+     * {@code ORA-02286: no options specified for ALTER SEQUENCE}, dan sebelum
+     * ini kegagalannya cuma jadi baris WARN di setiap boot. Peringatan yang
+     * muncul setiap kali dan tidak pernah bisa ditindaklanjuti akan berhenti
+     * dibaca orang, lalu peringatan berikutnya yang benar-benar penting ikut
+     * terlewat.
+     *
+     * <p>Caranya di Oracle: majukan dengan {@code INCREMENT BY} sekali lompat
+     * lalu kembalikan ke 1. Bukan drop-lalu-buat-lagi — itu akan menghapus hak
+     * akses yang menempel pada sequence-nya dan membatalkan cache-nya.
+     */
     private void advance(String seq, String table, String idCol) {
         Long max = jdbc.queryForObject("SELECT COALESCE(MAX(" + idCol + "), 0) FROM " + table, Long.class);
+        long sasaran = (max == null ? 0L : max.longValue()) + 1L;
         try {
-            jdbc.execute("ALTER SEQUENCE " + seq + " RESTART WITH " + (max + 1));
+            if (this.oracle()) {
+                this.advanceOracle(seq, sasaran);
+            } else {
+                jdbc.execute("ALTER SEQUENCE " + seq + " RESTART WITH " + sasaran);
+            }
         } catch (Exception e) {
             log.warn("[PlatformRbacBridge] tidak bisa memajukan {}: {}", seq, e.getMessage());
         }
+    }
+
+    /** true kalau basis datanya Oracle. */
+    private boolean oracle() {
+        try {
+            String produk = jdbc.getDataSource().getConnection().getMetaData().getDatabaseProductName();
+            return produk != null && produk.toUpperCase().indexOf("ORACLE") >= 0;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /**
+     * Memajukan sequence Oracle ke {@code sasaran} tanpa membuangnya.
+     *
+     * <p>Kalau ia sudah berada di atas sasaran, tidak ada yang dilakukan —
+     * memundurkan sequence justru yang berbahaya, karena id yang sudah terpakai
+     * akan dikeluarkan lagi.
+     */
+    private void advanceOracle(String seq, long sasaran) {
+        Long sekarang = jdbc.queryForObject(
+                "SELECT last_number FROM user_sequences WHERE sequence_name = UPPER('" + seq + "')",
+                Long.class);
+        if (sekarang == null || sekarang >= sasaran) {
+            return;
+        }
+        long lompat = sasaran - sekarang;
+        jdbc.execute("ALTER SEQUENCE " + seq + " INCREMENT BY " + lompat);
+        jdbc.queryForObject("SELECT " + seq + ".NEXTVAL FROM dual", Long.class);
+        jdbc.execute("ALTER SEQUENCE " + seq + " INCREMENT BY 1");
+        log.info("[PlatformRbacBridge] {} dimajukan dari {} ke {}", seq, sekarang, sasaran);
     }
 
     /* ---------------- pendaftaran halaman module (Tahap 2c) ---------------- */
