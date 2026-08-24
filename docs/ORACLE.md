@@ -157,6 +157,39 @@ Lalu, sebagai user `blims`:
 01_platform_ddl.sql  ->  02_platform_seed.sql  ->  03_blims_ddl_oracle.sql
 ```
 
+## Instance pembanding di atas Oracle — port 8120
+
+Berjalan sekarang, supaya Oracle dan H2 bisa dilihat berdampingan sebelum
+memutuskan pindah. **8103 tidak disentuh sama sekali** — instance ini punya
+foldernya sendiri (`blims-oracle/instance/`), tidak membuka berkas H2, dan
+surelnya DIMATIKAN sehingga tidak bisa mengirim permintaan persetujuan ke
+supervisor mana pun.
+
+Port 8120 **tidak terbuka di firewall** server (yang terbuka cuma segelintir
+port dan semuanya sudah dipakai aplikasi lain; mengubah firewall butuh root).
+Jadi bukanya lewat terowongan SSH dari mesin sendiri:
+
+```bash
+ssh -L 8120:localhost:8120 alfian@10.10.1.187
+# biarkan terbuka, lalu di peramban: http://localhost:8120/blims/
+```
+
+Mengelolanya:
+
+```bash
+# hidupkan / hidupkan ulang
+bash /tmp/siapkan_demo.sh
+# matikan
+kill -9 $(cat /home/alfian/blims-oracle/instance/app.pid)
+# log
+tail -f /home/alfian/blims-oracle/instance/logs/app.log
+```
+
+Isinya salinan basis data pengembangan (data client per 7 Agustus + data uji
+Gelombang A–F), **bukan** data produksi hari ini — mengambil salinan produksi
+yang konsisten mengharuskan 8103 berhenti sebentar, dan itu bagian dari
+cutover.
+
 ## Cutover 8103 — urutannya, dan kenapa harus satu jendela
 
 **Penyalinan data dan pemindahan HARUS satu paket.** Selama 8103 masih hidup di
