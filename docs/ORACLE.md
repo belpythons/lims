@@ -178,7 +178,7 @@ Mengelolanya:
 
 ```bash
 # hidupkan / hidupkan ulang
-bash /tmp/siapkan_demo.sh
+bash /home/alfian/blims-oracle/bin/jalankan-instance.sh
 # matikan
 kill -9 $(cat /home/alfian/blims-oracle/instance/app.pid)
 # log
@@ -189,6 +189,22 @@ Isinya salinan basis data pengembangan (data client per 7 Agustus + data uji
 Gelombang A–F), **bukan** data produksi hari ini — mengambil salinan produksi
 yang konsisten mengharuskan 8103 berhenti sebentar, dan itu bagian dari
 cutover.
+
+## Ruang kerja `blims-oracle/` sudah dirapikan
+
+24 Agustus 2026: **362 MB → 236 KB.** Yang dibuang dan alasannya:
+
+| Dibuang | Kenapa |
+|---|---|
+| `src-uji/` (360 M) | salinan sumber 19 Agustus, sudah tertinggal jauh dari repo |
+| `sql/03_blims_ddl_oracle.sql` | **DDL usang tanpa kolom `metode_uji`** — kalau dipakai, aplikasi gagal boot. Penggantinya `sql/03_blims_oracle.sql` di repo, dan itu dihasilkan dari kelas `@Entity`, bukan disimpan sebagai artefak beku |
+| `sql/01_platform_ddl.sql`, `02_platform_seed.sql` | tidak dipakai: DDL yang dihasilkan sudah memuat tabel `app_*`, dan isian seed-nya ikut terbawa waktu data H2 disalin |
+| `dbcopy/salinan.mv.db` | salinan basis data usang |
+| `konversi_seq.py` | sudah jadi `scripts/konversi-sequence.py` di repo |
+
+Yang tinggal cuma yang tidak bisa dihasilkan ulang: kredensial
+(`config/oracle.properties`, 0600), dua skrip penjalan di `bin/`, folder kerja
+instance pembanding, dan `snapshot/` untuk salinan H2 waktu cutover.
 
 ## Cutover 8103 — urutannya, dan kenapa harus satu jendela
 
