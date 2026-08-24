@@ -49,6 +49,8 @@ BLIMS_BASE=http://10.10.1.187:8103/blims node cek-jadwal.js
 | Skrip | Yang diperiksa | Aman di 8103? |
 |---|---|---|
 | `cek-alur.js` | letak tab Register Routine, gabungan panel Hasil Uji, dan sample rutin mendarat di Reception | ya **kecuali** `BLIMS_UJI_DAFTAR=1` |
+| `cek-tata-letak.js` | filter tertutup bawaan, tombol progres di kolom paling kanan, catatan roster hilang | ya, hanya membaca |
+| `cek-approval-tombol.js` | kenapa Approval terasa tidak bisa menyetujui — hanya membaca, tidak menekan apa pun | ya |
 | `cek-jserror.js` | error JavaScript di delapan halaman alur sample | ya, hanya membaca |
 | `cek-jadwal.js` | layar Jadwal Rutin, kisi hari × shift, pemadatan pola | ya, baris ujinya dihapus lagi |
 | `cek-register-rutin.js` | Register Routine: centang otomatis, shift sebagai pilihan | ya **kecuali** `BLIMS_UJI_DAFTAR=1` |

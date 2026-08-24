@@ -25,14 +25,18 @@
              DI LUAR .xl-body dengan sengaja: .xl-body itu display:flex, jadi tiap
              anak langsungnya jadi kolom bersebelahan dan kotak selebar ini akan
              menggencet tabel sampai nol lebar. -->
-        <div class="ap-note" th:if="${supervisorOnDutyBoleh and #lists.isEmpty(supervisorBertugas)}">
-            <span class="material-icons">gpp_maybe</span>
-            <div>
-                Roster hari ini <b>belum diisi</b>, jadi belum ada supervisor yang tercatat
-                bertugas. Isi jadwalnya di <b>Manpower &amp; Schedule &rarr; Schedule</b>
-                supaya jalur itu bisa dipakai.
-            </div>
-        </div>
+        <!-- Catatan roster DIHAPUS dari sini.
+             Kalimatnya ("Roster hari ini belum diisi ... supaya jalur itu bisa
+             dipakai") terbaca sebagai SYARAT: orang menyimpulkan approval-nya
+             terkunci sampai roster diisi, lalu berhenti mencoba. Padahal itu
+             cuma satu dari empat jalur berhak, dan tombol Setujui-nya ada di
+             sana sepanjang waktu untuk admin, manajer penyetuju, maupun peran
+             yang berwenang.
+
+             Keterangan siapa yang berhak sekarang ditaruh di tempat yang tepat:
+             di sebelah tombolnya, dan hanya kalau tombolnya memang tidak bisa
+             dipakai. Peringatan yang muncul waktu semuanya baik-baik saja
+             melatih orang mengabaikan peringatan. -->
 
         <div class="xl-body">
             <form class="xl-filter" method="get" th:action="@{/laboratory/approval}">
@@ -63,18 +67,14 @@
                             <th>Status</th><th>Penyetuju (Manajer)</th><th>Surel</th><th>Substance</th><th>Submitter</th><th>Lot Number</th><th>Description</th>
                             <th>Registered <span class="sort">⇅</span></th><th>Sample Size</th>
                             <th>Container</th><th>Location <span class="sort">⇅</span></th><th>Analyst</th>
-                        </tr></thead>
+                        <th class="re-progres" title="Riwayat perpindahan tahap"></th></tr></thead>
                         <tbody>
                         <tr th:each="s : ${samples}" th:classappend="${s.id==selectedId}?'sel'"
                             th:attr="data-id=${s.id},data-sub=${s.substanceCode},data-code=${s.sampleCode}"
                             onclick="location.href='/blims/laboratory/approval?selected='+this.dataset.id">
                             <td th:text="${s.sampleCode}"></td><td th:text="${s.batchCode}"></td>
                             <td style="white-space:nowrap">
-                                <th:block th:replace="~{blims/layout :: stageBadge(${s.status})}"></th:block>
-                                <button type="button" class="xl-see xl-icobtn" title="Lihat progres sample"
-                                        th:attr="data-st=${s.status},data-code=${s.sampleCode}"
-                                        onclick="event.stopPropagation();xlSeeStatus(this)">
-                                    <span class="material-icons">timeline</span></button></td>
+                                <th:block th:replace="~{blims/layout :: stageBadge(${s.status})}"></th:block></td>
                             <td>
                                 <th:block th:if="${s.finalApproverName != null}">
                                     <div style="font-weight:600" th:text="${s.finalApproverName}"></div>
@@ -93,7 +93,7 @@
                             <td th:text="${s.sampleSize + ' ' + s.sizeUnit}"></td>
                             <td th:text="${s.containerType}"></td><td th:text="${s.location}"></td>
                             <td><span th:if="${!#strings.isEmpty(s.analyst)}" style="background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11.5px;white-space:nowrap" th:text="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">—</span></td>
-                        </tr>
+                        <td class="re-progres"><button type="button" class="xl-see xl-icobtn" title="Lihat progres sample" th:attr="data-st=${s.status},data-code=${s.sampleCode}" onclick="event.stopPropagation();xlSeeStatus(this)"><span class="material-icons">timeline</span></button></td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -125,7 +125,13 @@
                 </th:block>
                 <div th:unless="${selectedId != null and idBolehLepas.contains(selectedId)}" class="ap-blok">
                     <span th:if="${selectedId == null}">Pilih satu sample dulu.</span>
-                    <span th:unless="${selectedId == null}">Anda bukan manajer penyetuju sample ini.</span>
+                    <!-- Penolakan yang BERBICARA: menyebut siapa yang berhak, bukan
+                         cuma menyatakan Anda bukan salah satunya. -->
+                    <span th:unless="${selectedId == null}">
+                        Anda belum berhak melepas hasil sample ini. Yang berhak:
+                        manajer penyetuju yang tercatat, supervisor yang sedang bertugas
+                        menurut roster, atau akun ber-peran Manager/Supervisor/Admin.
+                    </span>
                 </div>
                 <a class="xl-act" th:classappend="${selectedId==null}?'disabled'" target="_blank"
                    th:href="${selectedId != null} ? @{'/laboratory/report/' + ${selectedId}} : '#'">

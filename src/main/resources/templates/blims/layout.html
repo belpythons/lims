@@ -264,7 +264,12 @@
                         if (window.blimsIcons) { window.blimsIcons.refresh(tombol); }
                     }
                 }
-                pasang(tersimpan === '1');
+                /* TERTUTUP secara bawaan. Panel filter memakan sepertiga lebar
+                   layar padahal yang dicari orang biasanya tabelnya, dan sebagian
+                   besar halaman dibuka untuk melihat daftar, bukan menyaring.
+                   Yang PERNAH membukanya sendiri tetap dihormati: hanya nilai
+                   '0' yang berarti "biarkan terbuka". */
+                pasang(tersimpan !== '0');
 
                 tombol.addEventListener('click', function () {
                     var lipat = !p.classList.contains('collapsed');
@@ -283,6 +288,9 @@
 </div>
 
 <style th:fragment="styles">
+    /* Kolom tombol "Lihat progres sample" — paling kanan, selebar tombolnya saja. */
+    .xl-table th.re-progres, .xl-table td.re-progres{width:40px;text-align:center;padding-left:0;padding-right:6px}
+
     /* onebar-30jul */
     /* twobar-30jul */
     /* headact-account-30jul */
