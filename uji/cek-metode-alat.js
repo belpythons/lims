@@ -47,10 +47,20 @@ const MAP = BASE + '/laboratory/maintenance/general?tab=param-mapping';
         .then(() => page.$$eval(sel, th => th.map(x => x.textContent.trim().replace(/\s*⇅\s*/g, ''))));
 
     const kPrep = await kepala(BASE + '/laboratory/preparation', 'table.xl-re thead th');
-    console.log('  Preparation   : ' + kPrep.join(' | '));
-    cek('Preparation: Order -> Number', kPrep.includes('Number'));
-    cek('Preparation: Test Code -> Parameter', kPrep.includes('Parameter'));
-    cek('Preparation: ada kolom Metode Uji', kPrep.includes('Metode Uji'));
+    console.log('  Preparation   : ' + (kPrep.length ? kPrep.join(' | ') : '(tabelnya kosong)'));
+    /* Kepala tabel Preparation baru dirender kalau ADA sample di tahap itu.
+       Di instance yang kebetulan sedang tidak punya sample Preparation, ketiga
+       pemeriksaan di bawah akan gagal padahal aplikasinya baik-baik saja --
+       dan uji yang berteriak palsu lebih buruk daripada tidak ada uji. Jadi
+       dilewati dengan terang-terangan, bukan dihitung gagal. */
+    if (!kPrep.length) {
+        console.log('  DILEWATI  penggantian nama kolom Preparation ' +
+                    '(tidak ada sample di tahap Preparation, kepala tabelnya belum dirender)');
+    } else {
+        cek('Preparation: Order -> Number', kPrep.includes('Number'));
+        cek('Preparation: Test Code -> Parameter', kPrep.includes('Parameter'));
+        cek('Preparation: ada kolom Metode Uji', kPrep.includes('Metode Uji'));
+    }
     cek('Preparation: tidak ada lagi "Test Code"/"Test Description"',
         !kPrep.some(h => /Test Code|Test Description/i.test(h)), kPrep.join(','));
 

@@ -5,11 +5,26 @@ tanpa bergantung pada riwayat percakapan sebelumnya. Baca ini dulu sebelum menga
 tindakan apa pun. Aturan keras (data client, no-sudo, dll.) ada di `CLAUDE.md` di folder
 ini — dokumen ini fokus pada **apa yang sudah dikerjakan, apa yang belum, dan kenapa**.
 
-Terakhir diperbarui: 2026-08-24.
+Terakhir diperbarui: 2026-08-24 (basis data pindah ke Oracle XE).
 
 > **Kerja di rumah / tanpa VM:** baca `LANJUT-DI-RUMAH.md` di folder ini. Salinan lokal
 > sudah disegarkan 20 Agu 2026 (branch `fitur/alur-approval-register` ikut masuk, repo
 > `blims-gitea` ikut diklon), build offline dan boot lokal sudah diuji ulang dan berhasil.
+
+---
+
+## Basis data pindah dari H2 ke Oracle XE — SELESAI dan **SUDAH LIVE di 8103** (24 Agu 2026)
+
+`spring.profiles.active=oracle`, `Oracle10gDialect`, `ddl-auto=validate` lolos,
+boot 10,3 detik, nol ERROR. **21.273 baris ke 56 tabel**, 59 foreign key menyala
+kembali dengan `ENABLE VALIDATE`, 43 sequence disetel, nol peringatan. Jumlah
+baris dicocokkan dari dua sisi (H2 beku vs Oracle) untuk empat tabel utama.
+
+Uji sesudah pindah: `cek-alur`, `cek-jadwal`, `cek-register-rutin` SEMUA LOLOS.
+
+Keterangan lengkap, jalan pulang, dan enam jebakan yang sempat kena ada di
+`docs/ORACLE.md`. **Berkas H2 lamanya sengaja tidak dihapus** — itu jalan pulang
+satu-satunya.
 
 ---
 
