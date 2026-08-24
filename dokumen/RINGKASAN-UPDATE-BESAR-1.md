@@ -70,10 +70,29 @@ Diketik langsung di kotak **Nilai** pada tabelnya. Tidak ada berkas, tidak ada u
 dan sekarang Langkah 1 mengatakan itu.
 
 **"Pas di approval itu kok saya kayak gabisa setujui dan lepas hasil yang kek gini Roster
-hari ini belum diisi…"**
-Itu **cuma pemberitahuan**, tombolnya selalu ada dan selalu bisa ditekan. Kalimatnya
-terbaca seperti syarat yang belum terpenuhi, jadi kalimatnya dihapus; penolakan yang
-sungguhan (kalau memang tidak berhak) sekarang menyebut **siapa** yang berhak.
+hari ini belum diisi…"** dan **"Kok saya belum bisa approval?"**
+
+Dua hal, dan yang kedua ternyata jauh lebih serius daripada dugaan pertama saya.
+
+Kalimat "Roster hari ini belum diisi…" memang **cuma pemberitahuan** — ia terbaca seperti
+syarat yang belum terpenuhi, jadi dihapus; penolakan yang sungguhan sekarang menyebut
+**siapa** yang berhak.
+
+Tapi tombolnya sendiri **memang tidak pernah bekerja**. Bukan soal peran, bukan soal
+roster: ia tidak pernah mengirim apa pun ke server. Log 8103 menunjukkan **nol**
+permintaan approve selama dua hari penuh. Penyebabnya satu baris JavaScript yang membaca
+alamat form dengan cara yang tertutupi oleh salah satu isian di dalam form itu sendiri,
+sehingga fungsinya mati sebelum sempat mengirim. Tombolnya kelihatan hidup dan sebenarnya
+mati.
+
+Sekarang tombol itu form biasa — tidak ada kode yang perlu menebak alamatnya — dengan
+konfirmasi sebelum hasil dilepas. Sudah dibuktikan ujung-ke-ujung: ditekan, sample-nya
+pindah ke **Disetujui manager**. Tombol **Prepare** di Preparation ikut diperbaiki karena
+memakai jalur yang sama.
+
+> Saya sempat melaporkan pada putaran sebelumnya bahwa tombolnya "selalu ada dan selalu
+> bisa ditekan". Itu keliru: yang saya periksa waktu itu keberadaan tombolnya, bukan
+> apakah menekannya benar-benar melakukan sesuatu.
 
 **"Ada gas, ada water, dan gatau ada apalagi, nanti aku tambahin deh"**
 Pilihan jenisnya diambil dari master **Sample Type** (sekarang: Liquid, Powder, Gas,

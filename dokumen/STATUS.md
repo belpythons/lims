@@ -5,12 +5,70 @@ tanpa bergantung pada riwayat percakapan sebelumnya. Baca ini dulu sebelum menga
 tindakan apa pun. Aturan keras (data client, no-sudo, dll.) ada di `CLAUDE.md` di folder
 ini — dokumen ini fokus pada **apa yang sudah dikerjakan, apa yang belum, dan kenapa**.
 
-Terakhir diperbarui: 2026-08-24 (Validation satu layar, pemilih jenis Register
-Routine, perapihan tata letak menyeluruh, dua kebocoran yang menutupi sebab).
+Terakhir diperbarui: 2026-08-24 (tombol Setujui & Lepas Hasil diperbaiki,
+Validation satu layar, pemilih jenis Register Routine, perapihan tata letak
+menyeluruh, dua kebocoran yang menutupi sebab).
 
 > **Kerja di rumah / tanpa VM:** baca `LANJUT-DI-RUMAH.md` di folder ini. Salinan lokal
 > sudah disegarkan 20 Agu 2026 (branch `fitur/alur-approval-register` ikut masuk, repo
 > `blims-gitea` ikut diklon), build offline dan boot lokal sudah diuji ulang dan berhasil.
+
+---
+
+## Tombol "Setujui & Lepas Hasil" memang tidak pernah bekerja — SELESAI dan **SUDAH LIVE di 8103** (24 Agu 2026, commit `61a925a`)
+
+Client: *"Kok saya belum bisa approval? setujui & lepas hasil?"* — dan ia benar.
+
+Bukan soal peran, bukan soal roster. **Tombolnya tidak pernah mengirim apa pun.** Log
+8103 menunjukkan **nol** permintaan `approval/approve` selama dua hari penuh.
+
+### Sebabnya: jebakan DOM
+
+Form-nya berisi `<input type="hidden" name="action" value="Accept">`, dan di HTML sebuah
+kontrol bernama `action` **menutupi properti bawaan `form.action`**. Jadi:
+
+```js
+var url = document.getElementById('xlApprForm').action;   // ELEMEN input, bukan string
+var id  = url.split('/').pop();                           // -> "url.split is not a function"
+```
+
+Handler-nya mati di baris kedua: `fetch` tidak pernah dipanggil, tidak ada request yang
+dikirim, tidak ada apa pun yang terjadi. **Tombolnya kelihatan hidup dan sebenarnya
+mati.**
+
+Tidak terlihat dari membaca kode, dan **tidak** tertangkap `cek-jserror`: galatnya baru
+muncul waktu tombolnya DITEKAN, bukan waktu halamannya dimuat. Yang menemukannya adalah
+menekan tombolnya sungguhan di instance lokal sambil merekam request.
+
+### Perbaikan
+
+Jalur JS itu dibuang seluruhnya. Tombolnya sekarang **submit sungguhan di dalam form-nya
+sendiri**, jadi tidak ada nama yang perlu dibaca dari DOM sama sekali — plus konfirmasi
+sebelum hasil dilepas, karena pelepasan hasil tidak bisa dibatalkan dari layar itu.
+
+### Sekalian: `xlStatusAction()` dibuang sampai habis
+
+Ia melakukan `fetch` POST lalu — di dalam `.then()`, yang berjalan untuk respons **apa
+pun** termasuk 403 dan 500 — mengumumkan berhasil dan menghapus baris sample dari layar.
+Cabang `.catch()` hanya kena kalau jaringannya putus, bukan kalau server menolak.
+
+Pemakai terakhirnya (tombol **Prepare / Un-Receive** di Preparation) ikut diubah jadi
+submit form biasa; formulir kosong `<form id="xlPostForm" method="post">` memang sudah ada
+di halaman itu, jelas dulu dipakai begini sebelum diganti fetch. Sesudah ini ketiga
+pemakainya (Validation, Approval, Preparation) memakai submit sungguhan.
+
+Di `preparation.html` action dipasang lewat `setAttribute('action', ...)`, bukan
+`f.action = ...`, supaya jebakan yang sama tidak bisa kembali lewat pintu itu.
+
+### Verifikasi
+
+`uji/cek-approval-lepas.js` baru: bentuk tombolnya, **penyisir seluruh templat** untuk
+memastikan tidak ada lagi yang MEMBACA `.action` dari form ber-`<input name="action">`,
+dan penekanan sungguhan ujung-ke-ujung (hanya di instance lokal — ia mengubah data).
+
+Dibuktikan sebelum dan sesudah: sebelum, klik = `url.split is not a function` dan nol
+request; sesudah, `POST … 302` dan sample 2607-0038 pindah ke **Disetujui manager**.
+Tombol Prepare juga diuji sungguhan: `POST … 302`, "Sample prepared".
 
 ---
 
