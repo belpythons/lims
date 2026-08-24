@@ -1,7 +1,8 @@
 # Ringkasan Update Besar 1 — B-LIMS
 
-**Status: SELESAI.** Gelombang A sampai F semuanya sudah live di 8103 per
-21 Agustus 2026.
+**Status: Gelombang A–F selesai dan live di 8103 sejak 21 Agustus 2026.**
+Putaran kedua (permintaan 24 Agustus) sedang dikerjakan — lihat bagian 0 di bawah:
+lima dari enam sudah live, sisa satu.
 
 Dokumen ini ringkasan singkat. Rinciannya:
 
@@ -9,6 +10,67 @@ Dokumen ini ringkasan singkat. Rinciannya:
 |---|---|
 | `PEMETAAN-UPDATE-BESAR-1.md` | Peta kerja lengkap: 74 kebutuhan R-01…R-74, transkripsi `Parameter.jpeg`, penelusuran notulensi satu per satu |
 | `../STATUS.md` | Status seluruh modul B-LIMS, termasuk pekerjaan sebelum Update Besar 1 |
+
+---
+
+## 0. Putaran kedua — permintaan 24 Agustus 2026
+
+| # | Permintaan Anda | Status |
+|---|---|---|
+| 1 | Basis data pindah ke Oracle XE, *"jangan pakai H2 lagi yaa"* | **LIVE di 8103** |
+| 2 | Rapikan berkas/folder di VM, hapus yang bukan kerjaan kita | **selesai**, ±10 GB kembali |
+| 3 | Register Routine ditaruh di kanan Register Non-Routine, alurnya dibedakan | **LIVE di 8103** |
+| 4 | Result Entry *"terlalu banyak teks yang ga penting"*, alurnya diperjelas | **LIVE di 8103** |
+| 5 | Validation: daftar sudah/belum divalidasi, hanya SPV, buang by-sample/by-test | **LIVE di 8103** |
+| 6 | Register Routine: pilihan jenis rutin (gas, water, dst.) + tampilannya dirapikan | **LIVE di 8103** |
+| 7 | Rapikan tata letak **semua** section dari Register Sample sampai Reporting | **belum** — masih dikerjakan |
+
+### Pertanyaan Anda, dijawab langsung
+
+**"Kalau saya upload CSV lagi, masuknya ke running kedua ga sii?"**
+Sekarang **ya**. Dulu tidak: unggahan kedua menimpa hasil pertama, karena injeksinya
+tidak pernah disimpan — yang tersimpan cuma angka rata-ratanya. Sudah dibuktikan:
+rata-rata Oxygen bergeser `0.0485` → `0.048333` waktu Running 3 masuk, lalu balik ke
+`0.0485` waktu satu injeksi dikeluarkan.
+
+**"Kenapa saya harus centang juga disitu dan dibawahnya yang Periksa tabel hasilnya?"**
+Karena dulu ada **dua lapis** kotak centang untuk dua maksud yang sama sekali berbeda:
+memilih injeksi mana yang ikut dirata-rata, dan memilih parameter mana yang lanjut ke
+Validation. Lapisan pertama sudah dihapus — unggahan langsung mengisi tabel.
+
+**"Hasil & Remark / Raw Data (audit) itu untuk apa?"**
+Sudah diganti **Nilai** dan **Bukti**. Kolom remark itu ternyata **operator pembanding**
+(`<`, `>`, `~`) seperti "IRON < 0.07" di PODS, bukan catatan bebas — sekarang tertulis di
+tempatnya. "Bukti" cuma tempat lampiran dan riwayat; ia dipersempit jadi kolom ikon karena
+selebar kolom biasa ia terbaca seperti wajib diisi.
+
+**"Pas saya upload csv yang ada parameter parameter tuh kok di blims itu ga kedata ya?"**
+Yang terbaca otomatis **hanya** berkas *Gas Analysis Report* dari GC. Berkas lain harus
+punya kolom parameter/nilai yang bisa dikenali; kalau kodenya tidak cocok dengan master
+TEST, parameternya tidak ketemu dan tidak diisi. Teks Langkah 1 sekarang menyebut hal ini
+dalam empat baris, bukan sepuluh baris yang tidak menjawabnya.
+
+**"Yang di isi cuma kayak CFU/g dll nya, itu gimana?"**
+Diketik langsung di kotak **Nilai** pada tabelnya. Tidak ada berkas, tidak ada unggahan —
+dan sekarang Langkah 1 mengatakan itu.
+
+**"Pas di approval itu kok saya kayak gabisa setujui dan lepas hasil yang kek gini Roster
+hari ini belum diisi…"**
+Itu **cuma pemberitahuan**, tombolnya selalu ada dan selalu bisa ditekan. Kalimatnya
+terbaca seperti syarat yang belum terpenuhi, jadi kalimatnya dihapus; penolakan yang
+sungguhan (kalau memang tidak berhak) sekarang menyebut **siapa** yang berhak.
+
+**"Ada gas, ada water, dan gatau ada apalagi, nanti aku tambahin deh"**
+Pilihan jenisnya diambil dari master **Sample Type** (sekarang: Liquid, Powder, Gas,
+Solid), jadi Anda bisa menambah sendiri tanpa memanggil IT. Catatan penting: di 8103
+**seluruh 22 sample point rutin masih berjenis Liquid — belum ada satu pun sample point
+gas.** Tombol Gas sudah ada dan angkanya 0; begitu sample point gas dimasukkan lewat
+Maintenance → Substance, layarnya langsung terisi. Tidak ada sample point gas yang saya
+karang.
+
+Untuk gas, pengelompokannya per **Train** mengikuti PODS, dan kolom yang dibaca sebagai
+train adalah kolom **Plant** di master Substance. Kalau di lab train disimpan di tempat
+lain, beri tahu — yang perlu diubah cuma satu baris.
 
 ---
 
@@ -129,7 +191,7 @@ dua kertas menyebut nomor berbeda untuk pekerjaan yang sama.
 
 ---
 
-## 5. Empat bug lama yang ikut ketemu dan diperbaiki
+## 5. Enam bug lama yang ikut ketemu dan diperbaiki
 
 1. **Blok `<script>` halaman Approval mati total** — ada string JavaScript yang tidak
    pernah ditutup, menelan 17 baris CSS dan dua fragment. Akibatnya gaya halaman
@@ -155,6 +217,23 @@ dua kertas menyebut nomor berbeda untuk pekerjaan yang sama.
    > Bug ini baru ketahuan waktu skrip ujinya dijalankan ulang berkali-kali —
    > persis pola pemakaian analis yang mengulang satu sample. Sekali dua kali coba,
    > semuanya tampak baik-baik saja.
+
+5. **Kolom riwayat nilai per parameter punya penyakit yang sama, dan lebih cepat
+   kena.** Setiap kali nilai sebuah parameter ditimpa, nilai lamanya ditambahkan ke
+   kolom riwayat selebar 2000 karakter beserta siapa dan kapan — dan parameter GC
+   dihitung ulang **setiap kali** satu injeksi ditambah atau dikeluarkan. Sesudah
+   beberapa puluh kali, *setiap* penyimpanan hasil untuk parameter itu balas 500:
+   Result Entry sample tersebut mati permanen. Sekarang dipangkas dari baris tertua
+   dengan penanda, sama seperti catatan sample. (24 Agu 2026, sudah live di 8103)
+
+6. **Halaman error 500 sendiri melempar error, dan itu menyembunyikan sebab
+   aslinya.** Halaman 500 (dan 404) yang dipakai bersama seluruh aplikasi platform
+   membaca token CSRF tanpa penjaga; B-LIMS mematikan CSRF, jadi halaman errornya
+   ikut gagal. Yang sampai ke layar dan ke puncak log adalah error KEDUA itu —
+   error nomor 5 di atas tampil sebagai "masalah CSRF", dan sebab sebenarnya harus
+   dicari ratusan baris log ke bawah. B-LIMS sekarang punya halaman 404 dan 500
+   sendiri. Tidak menyentuh 13 aplikasi lain yang memakai jar yang sama.
+   (24 Agu 2026, sudah live di 8103)
 
 ---
 
@@ -189,11 +268,20 @@ Akun dan jalur Chrome juga bisa diganti lewat `BLIMS_USER` / `BLIMS_PASS` /
 | `cek-metode-alat.js` | pemetaan metode/alat + penggantian nama kolom |
 | `cek-impor-rangkap.js` | impor berkas biasa, penanganan nama parameter rangkap |
 | `cek-jserror.js` | error JavaScript di delapan halaman alur sample |
+| `cek-validation.js` | layar Validation dua daftar (hanya membaca — aman di 8103) |
+| `cek-jenis-rutin.js` | pemilih jenis rutin + tabrakan tata letak pada 3 lebar layar |
+| `cek-tata-letak.js` | kolom kepala = kolom baris, tombol progres di pojok kanan |
+| `cek-halaman-galat.js` | halaman 404/500 tidak melempar galatnya sendiri |
 
-**Hasil terakhir (24 Agu 2026):** semuanya lolos terhadap instance lokal, termasuk
-`cek-gc.js` yang dijalankan sekali lagi dengan kolom `notes` sengaja diisi sampai
-hampir penuh — untuk membuktikan jalur pemangkasannya benar-benar jalan, bukan cuma
-lolos di uji unit.
+**Hasil terakhir (24 Agu 2026):** **19 skrip lolos** terhadap instance lokal, dan
+delapan skrip yang aman dijalankan di 8103 (hanya membaca) juga lolos di sana.
+
+`cek-gc.js` sekarang **bisa dijalankan berulang**: ia mengosongkan injeksi lama dulu,
+tetapi hanya kalau alamatnya localhost. Terhadap server sungguhan ia beralih ke
+pemeriksaan relatif, karena Running yang ada di sana bisa milik pekerjaan orang lain.
+
+Dua cacat yang ketemu justru **karena** skrip itu dijalankan berulang, bukan karena
+dicari — lihat bagian 5 nomor 5 dan 6.
 
 ---
 

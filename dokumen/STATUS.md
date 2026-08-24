@@ -5,11 +5,183 @@ tanpa bergantung pada riwayat percakapan sebelumnya. Baca ini dulu sebelum menga
 tindakan apa pun. Aturan keras (data client, no-sudo, dll.) ada di `CLAUDE.md` di folder
 ini — dokumen ini fokus pada **apa yang sudah dikerjakan, apa yang belum, dan kenapa**.
 
-Terakhir diperbarui: 2026-08-24 (basis data pindah ke Oracle XE).
+Terakhir diperbarui: 2026-08-24 (Validation satu layar, pemilih jenis Register
+Routine, dua kebocoran yang menutupi sebab).
 
 > **Kerja di rumah / tanpa VM:** baca `LANJUT-DI-RUMAH.md` di folder ini. Salinan lokal
 > sudah disegarkan 20 Agu 2026 (branch `fitur/alur-approval-register` ikut masuk, repo
 > `blims-gitea` ikut diklon), build offline dan boot lokal sudah diuji ulang dan berhasil.
+
+---
+
+## Validation jadi satu layar — SELESAI dan **SUDAH LIVE di 8103** (24 Agu 2026, commit `b276ebb`)
+
+Client: *"pas di validation itu saya ingin seperti kayak ada bisa lihat daftar yang sudah
+di validasi dan belum divalidasi, dan yang bisa validasi itu cuma spv, dan kenapa ada by
+sample dan by test? keknya ribet deh, kebanyakan"*.
+
+Tab **By Sample** dan **By Test** (plus varian `by-runsheet` yang tidak punya tab tetapi
+tetap bisa dicapai lewat URL) menampilkan isi yang sama dengan pengelompokan berbeda, dan
+tidak satu pun menjawab pertanyaan yang sebenarnya dibawa supervisor ke layar itu: mana
+yang masih menunggu saya, mana yang sudah selesai saya periksa. Daftarnya malah hanya
+memuat sample berstatus `Tested`, jadi begitu sebuah sample divalidasi ia **lenyap dari
+layar tanpa jejak** — satu-satunya cara memastikan pekerjaan tadi tercatat adalah pindah
+menu ke Approval.
+
+Sekarang dua daftar berdampingan, masing-masing dengan angka jumlah dan kolom **Lolos**
+`x/y`:
+
+- **Belum divalidasi** — sample berstatus `Tested`. Sample yang parameternya baru lolos
+  sebagian tetap di sini; statusnya memang masih `Tested` sampai parameter terakhir lolos
+  (`refreshSampleStatus`).
+- **Sudah divalidasi** — `Validated`, `Approved`, `Reported`. Sekali lolos ia tidak pernah
+  kembali jadi "belum", jadi yang sudah disetujui manajer dan sudah dilaporkan ikut
+  tampil, berikut **divalidasi oleh siapa dan kapan**.
+
+Keterangan siapa/kapan diturunkan dari `validatedBy` / `validatedAt` milik
+**parameternya**, bukan dari kolom di sample: `BlimsSample` tidak punya kolom itu, dan
+menambahkannya berarti satu perubahan skema Oracle untuk data yang sudah tersimpan
+lengkap di tingkat parameter.
+
+Kemampuan tab By Test tidak dibuang, hanya pindah ke tempat yang wajar: tombol kecil di
+baris parameter yang memang sedang dibaca, dan hanya untuk parameter berstatus `Tested`.
+Redirect-nya kembali ke sample yang sama.
+
+Pembatasan peran (hanya Supervisor / Manager / Admin) sudah dipasang di sisi server pada
+commit `1d41968`; sekarang peran itu juga **disebut di muka**: akun yang tidak berhak
+tidak melihat tombol, ia melihat kalimat yang menyebut siapa yang berhak.
+
+### Dua cacat yang ikut ketemu
+
+- Aksi seluruh-sample dulu memakai `xlStatusAction()`, yang **mengumumkan berhasil pada
+  respons apa pun** lalu menghapus barisnya dari layar. Untuk aksi yang baru dijaga peran
+  itu justru kebalikan dari yang dibutuhkan: akun yang tidak berhak akan melihat "Sample
+  divalidasi", barisnya hilang, dan tidak ada apa pun yang benar-benar terjadi. Sekarang
+  form biasa.
+- Status parameter tidak lagi dirender lewat fragment `stageBadge`. Fragment itu
+  menerjemahkan status **sample**; status parameter yang tidak dikenalinya (`Not Started`)
+  jatuh ke cabang terakhir dan tampil **hijau tua seolah selesai**.
+
+URL baris tabel memakai nilai `from`/`to` **mentah**, bukan yang sudah diberi bawaan
+setahun-terakhir oleh `addFilters` — kalau tidak, sekadar mengeklik satu baris akan
+diam-diam menyempitkan daftarnya dan sample yang lebih tua ikut hilang.
+
+Dua kolom mati di panel filter (Source dan Site, keduanya `select` tanpa `name` sehingga
+tidak pernah ikut ke query) dibuang.
+
+### Verifikasi
+
+`uji/cek-validation.js` baru: 20 pemeriksaan, semuanya lolos di lokal **dan** di 8103.
+Aksinya juga diuji sungguhan di basis data lokal: loloskan satu parameter → `Lolos` 0/2
+jadi 1/2 dan sample **tetap** di daftar belum; validasi seluruh parameter → pindah ke
+daftar sudah dengan `admin · 24/08/2026 13:49`; sesudah itu tombolnya hilang dan diganti
+penjelasan. `cek-tata-letak` sekarang ikut memeriksa validation.
+
+---
+
+## Register Routine: pemilih jenis + perapihan tata letak — SELESAI dan **SUDAH LIVE di 8103** (24 Agu 2026, commit `d987ec3`)
+
+Client: *"Saya ingin di register routine itu dibuatkan kayak pilihan kan untuk routine itu
+sendiri ada gas, ada water, dan gatau ada apalagi, nanti aku tambahin deh"* dan *"untuk
+tampilan di register routine itu masih jelek dan banyak tabrakan"*.
+
+Pilihan jenis **bukan daftar tetap di dalam kode**: ia master `SAMPLETYPE` (Liquid,
+Powder, Gas, Solid) dicocokkan dengan kolom Sample Type master `SUBSTANCE`. Menambah jenis
+baru atau menambah sample point gas tidak perlu satu baris kode pun berubah.
+
+**Keadaan data di 8103 sekarang: seluruh 22 sample point rutin berjenis `Liquid`. Belum
+ada satu pun sample point gas.** Tidak ada yang dikarang untuk mengisinya. Jenis yang
+jumlahnya 0 tetap ditampilkan dengan angkanya — kalau disembunyikan, Gas seolah tidak ada
+di sistem padahal yang belum ada cuma datanya — dan layar kosongnya menyebutkan ke mana
+harus pergi: **Maintenance → Substance** (kolom Sample Type diisi `Gas`), lalu
+**Maintenance → Test Maintenance → Jadwal Rutin**.
+
+Jenis bawaan adalah yang sample point-nya **terbanyak**, jadi analis Wet Lab tidak perlu
+memilih apa pun sebelum bisa bekerja.
+
+Untuk gas, pengelompokan memakai kolom **Plant** master Substance sebagai **Train**
+(bentuk PODS: satu formulir per train). Asumsi itu **ditulis di layar kosongnya**, supaya
+kalau lab menyimpan train di kolom lain hal itu ketahuan sekarang, bukan sesudah data
+masuk.
+
+### Tabrakan yang benar-benar ada, dan sebabnya
+
+- Label **HARI** langsung menempel pada tombol **Pagi**: jarak antar kolom bilah atas 14px
+  dan tidak ada lebar minimum per kolom. → 22px + lebar minimum sendiri.
+- Kartu sample point **ditarik setinggi kartu tertinggi di barisnya**, jadi titik
+  berparameter satu menyisakan lubang sebesar titik berparameter enam. →
+  `align-items:start`.
+- 22 kartu setinggi penuh — sebagian besar tidak dikerjakan hari itu — harus dilewati
+  sebelum sampai ke yang perlu dicentang. → yang tidak terjadwal diringkas satu baris di
+  dalam `<details>`, tetap bisa dibuka dan dicentang kalau unitnya ternyata beroperasi
+  (R-40).
+- Tombol kirim memakai `.xl-actions`, yaitu **kolom aksi 184px `position:sticky`** yang
+  dirancang jadi anak `.xl-body` (baris flex tiga kolom). Halaman ini tidak punya
+  `.xl-body`, jadi kolom itu jatuh sendirian di ujung halaman dan harus digulir sampai
+  habis untuk ditemukan. → bilah menempel di bawah, dengan ringkasan jumlah di sebelah
+  tombolnya.
+- Mengganti **tanggal** diam-diam menghapus **shift**: tombol shift adalah submit button
+  bernama `shift`, dan hanya yang diklik yang terkirim. → shift dan jenis pindah ke input
+  tersembunyi.
+
+Diuji tanpa tumpang-tindih pada **1600 / 1280 / 1024 px**, dan isi terakhir halaman tidak
+tertutup bilah kirim sesudah digulir habis.
+
+---
+
+## Dua kebocoran yang saling menutupi — SELESAI dan **SUDAH LIVE di 8103** (24 Agu 2026, commit `d987ec3`)
+
+Ketemu karena `cek-gc.js` gagal, bukan karena dicari.
+
+### 1. `raw_data_history` tidak pernah dipangkas
+
+Setiap penimpaan nilai menambah satu baris berisi nilai lama, satuan, pengisi, dan waktu
+lengkap ke kolom `VARCHAR(2000)`. Parameter GC — yang dihitung ulang **setiap kali** satu
+injeksi ditambah atau dikeluarkan — melewati 2000 dalam hitungan puluhan kali. Sesudah
+itu **setiap** penyimpanan hasil untuk parameter itu gagal 500: Result Entry sample
+tersebut **mati permanen**.
+
+Kelas kesalahan yang sama seperti kolom `notes` yang diperbaiki pagi itu — waktu itu hanya
+`notes` yang diperbaiki. `rapikanCatatan` sekarang menerima batas bita, dan **keempat**
+penulisan riwayat melewatinya (`simpanHasil`, `enterResultDual`, `backToAnalyst`,
+`validateTest`). Batasnya 1900 dari 2000, sisa 100 bita seperti `notes`.
+
+`BlimsCatatanSampleTest`: 3 uji baru, 11 uji semuanya lolos.
+
+### 2. Halaman 500 platform melempar galatnya sendiri
+
+`error/500.html` di dalam jar platform `layout:decorate` ke `layout/base`, dan layout itu
+membaca `${_csrf.token}` **tanpa penjaga null**. B-LIMS mematikan CSRF
+(`SecurityConfig: csrf.disable()`), jadi `_csrf` selalu null → `EL1007E`.
+
+Exception **kedua** itulah yang sampai ke browser dan ke puncak log, sehingga sebab
+aslinya terkubur: `Value too long for column RAW_DATA_HISTORY` tampil sebagai galat
+`_csrf`, dan butuh membaca ratusan baris log ke bawah untuk menemukannya. **404 punya
+penyakit yang sama** — alamat salah ketik terlihat seperti aplikasi rusak.
+
+Ditimpa di B-LIMS (`src/main/resources/templates/error/404.html` dan `500.html`; resource
+aplikasi didahulukan atas resource di dalam jar), **bukan** diperbaiki di platform: jar
+itu dipakai bersama 13 aplikasi lain di server yang sama. 403 sudah ditimpa sejak dulu,
+jadi sekarang ketiganya.
+
+Pesan exception sengaja **tidak** ditampilkan (`server.error.include-message` dibiarkan
+`never`): ia bisa memuat potongan SQL dan nama kolom. Yang ditampilkan waktu dan alamat
+halaman — itu yang dipakai menemukan barisnya di log.
+
+`uji/cek-halaman-galat.js` baru: 404 memberi 404 dan bukan 500, tanpa jejak `_csrf`.
+
+### `cek-gc.js` dibuat bisa dijalankan berulang
+
+Ia menambah dua Running setiap kali dijalankan — **benar sesuai rancangan** — jadi jalanan
+kedelapan menemukan 8 Running dan seluruh rata-rata yang dipatok tepat mustahil cocok.
+Sekarang ia mengosongkan injeksi lama dulu, tetapi **hanya kalau BASE-nya localhost**; di
+server sungguhan ia beralih ke pemeriksaan relatif, karena Running yang ada bisa milik
+pekerjaan orang lain.
+
+Sekaligus: setiap POST di skrip itu sekarang **menunggu halaman tujuan**.
+`waitForNavigation` bisa selesai sebelum GET sesudah 302 terpasang, dan ujinya lalu
+memeriksa `/result-entry/save/<id>` yang memang tidak punya kotak unggah. Dulu lolos
+karena kebetulan waktunya pas.
 
 ---
 

@@ -61,7 +61,11 @@ const HALAMAN = ['reception', 'preparation', 'result-entry', 'approval', 'valida
             const tbl = document.querySelector('table.xl-table');
             if (!tbl) return null;
             const th = [...tbl.querySelectorAll('thead th')];
-            const baris = tbl.querySelector('tbody tr');
+            /* Baris pertama yang BUKAN baris "kosong" berkolspan: tabel yang
+               datanya nihil merender satu <td colspan=N> berisi keterangan, dan
+               itu bukan baris data yang jumlah kolomnya bisa dibandingkan. */
+            const baris = [...tbl.querySelectorAll('tbody tr')]
+                .find(tr => !tr.querySelector('td[colspan]')) || null;
             const td = baris ? [...baris.querySelectorAll('td')] : [];
             const tombol = tbl.querySelector('.xl-see');
             return {
