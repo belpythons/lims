@@ -149,12 +149,16 @@ const ISI = [
     const pesanCampur = await bacaFlash();
     console.log('  pesan : ' + pesanCampur.replace(/\s+/g, ' ').slice(0, 260));
 
-    const adaGc = await page.$('.gc-tbl');
+    /* Sejak Result Entry dirombak, berkas GC TIDAK lagi menghasilkan layar
+       pratinjau: nilainya langsung tersimpan dan injeksinya muncul sebagai
+       Running di strip. Yang diuji di sini karena itu berubah -- bukan
+       "pratinjau GC tampil" melainkan "injeksinya benar-benar tersimpan". */
+    const adaChipGc = await page.$('.gc-chip');
     const adaUmum = await page.$('.re-prev:not(.gc-prev)');
-    cek('pratinjau GC tampil', !!adaGc);
+    cek('injeksi GC tersimpan sebagai Running', !!adaChipGc);
     cek('pratinjau berkas biasa ikut tampil', !!adaUmum);
     cek('pesan menyebut keduanya',
-        /injeksi GC terbaca/.test(pesanCampur) && /baris terbaca/.test(pesanCampur));
+        /Running \d+ ditambahkan/.test(pesanCampur) && /baris terbaca/.test(pesanCampur));
 
     const barisCampur = await bacaTabel();
     cek('berkas biasa tetap 5 baris di unggahan campuran',

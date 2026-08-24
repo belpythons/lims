@@ -268,6 +268,79 @@ public class BlimsService {
         }
     }
 
+    /* ==================================================================
+       INJEKSI GC (blims_gc_run)
+
+       Satu hasil uji gas lahir dari beberapa injeksi yang dirata-ratakan.
+       Injeksinya disimpan, bukan cuma ditampilkan sekilas, supaya mengunggah
+       berkas kedua MENAMBAH "Running 2" alih-alih menimpa yang pertama --
+       dan supaya masih bisa dilihat injeksi mana yang membentuk sebuah angka.
+       ================================================================== */
+
+    /** Seluruh injeksi sebuah sample, urut dari Running 1. */
+    public List<BlimsGcRun> gcRuns(Long sampleId) {
+        return this.em.createQuery(
+                "select r from BlimsGcRun r where r.sampleId = :id order by r.urutan, r.id",
+                BlimsGcRun.class).setParameter("id", (Object) sampleId).getResultList();
+    }
+
+    /** Hanya injeksi yang ikut dirata-ratakan. */
+    public List<BlimsGcRun> gcRunsDipakai(Long sampleId) {
+        java.util.List<BlimsGcRun> hasil = new java.util.ArrayList<BlimsGcRun>();
+        for (BlimsGcRun r : this.gcRuns(sampleId)) {
+            if (r.isDipakai()) {
+                hasil.add(r);
+            }
+        }
+        return hasil;
+    }
+
+    public BlimsGcRun gcRun(Long id) {
+        return id == null ? null : this.em.find(BlimsGcRun.class, id);
+    }
+
+    /**
+     * Nomor Running berikutnya untuk sebuah sample.
+     *
+     * <p>Dihitung dari urutan TERTINGGI yang pernah ada, bukan dari jumlah
+     * baris: kalau Running 2 dihapus, unggahan berikutnya harus jadi Running 4,
+     * bukan Running 3 yang menyerupai nomor yang sudah pernah dipakai.
+     */
+    public int gcRunBerikutnya(Long sampleId) {
+        Integer maks = this.em.createQuery(
+                "select max(r.urutan) from BlimsGcRun r where r.sampleId = :id", Integer.class)
+                .setParameter("id", (Object) sampleId).getSingleResult();
+        return maks == null ? 1 : maks.intValue() + 1;
+    }
+
+    @Transactional
+    public BlimsGcRun simpanGcRun(BlimsGcRun r) {
+        if (r.getId() == null) {
+            this.em.persist(r);
+            return r;
+        }
+        return this.em.merge(r);
+    }
+
+    /** Mengeluarkan/memasukkan satu injeksi dari perhitungan rata-rata. */
+    @Transactional
+    public void setGcRunDipakai(Long runId, boolean dipakai) {
+        BlimsGcRun r = this.gcRun(runId);
+        if (r != null) {
+            r.setDipakai(dipakai);
+            this.em.merge(r);
+        }
+    }
+
+    /** Menghapus satu injeksi. Dipakai kalau berkasnya memang salah unggah. */
+    @Transactional
+    public void hapusGcRun(Long runId) {
+        BlimsGcRun r = this.gcRun(runId);
+        if (r != null) {
+            this.em.remove(r);
+        }
+    }
+
     public List<BlimsSampleTest> testsOf(Long sampleId) {
         return this.em.createQuery("select t from BlimsSampleTest t where t.sample.id = :id order by t.orderNo, t.id", BlimsSampleTest.class).setParameter("id", (Object)sampleId).getResultList();
     }

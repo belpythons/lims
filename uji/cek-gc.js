@@ -3,10 +3,12 @@
  *   node cek-gc.js
  *   BLIMS_BASE=http://127.0.0.1:8103/blims node cek-gc.js
  *
- * Alurnya persis seperti yang dikerjakan analis: login, buka sample,
- * unggah dua berkas CSV GC, lihat baris rata-rata yang dihitung halaman,
- * lepas centang satu injeksi untuk memastikan rata-ratanya ikut berubah,
- * pasang lagi, lalu tekan Terapkan dan periksa nilai yang tersimpan.
+ * Alurnya persis seperti yang dikerjakan analis SESUDAH perombakan:
+ * login, buka sample, unggah dua berkas CSV GC — nilainya LANGSUNG
+ * mendarat di tabel hasil tanpa layar pratinjau dan tanpa tombol Terapkan
+ * — lalu unggah lagi untuk memastikan injeksinya MENUMPUK jadi Running
+ * berikutnya, dan keluarkan satu injeksi untuk memastikan rata-ratanya
+ * dihitung ulang.
  */
 const puppeteer = require('puppeteer-core');
 const fs = require('fs');
@@ -82,7 +84,7 @@ const [CSV1, CSV2] = cariBerkasGc();
 
     /* Nilai G-O2 sengaja dikotori dulu. Kalau tidak, uji "tersimpan 0.0485"
        bisa lolos hanya karena nilainya memang sudah ada dari jalanan
-       sebelumnya -- bukan karena tombol Terapkan benar-benar menimpanya. */
+       sebelumnya -- bukan karena unggahannya benar-benar menimpanya. */
     /* Kode parameter dibaca dari .re-kode, bukan dari nomor kolom: sejak
        Gelombang F kolom "Parameter" menampilkan NAMA parameternya (pH) dan
        kodenya pindah ke baris kecil di bawahnya. */
@@ -122,88 +124,89 @@ const [CSV1, CSV2] = cariBerkasGc();
         }),
     ]);
 
-    // --- pratinjau ---------------------------------------------------------
+    // --- nilainya harus LANGSUNG tersimpan, tanpa Terapkan -----------------
     // Pesan server tidak digambar sebagai banner; layout menitipkannya di
     // atribut #xlFlashData lalu JS memunculkannya sebagai toast.
     const bacaFlash = () => page.$eval('#xlFlashData',
         e => ((e.getAttribute('data-ok') || '') + (e.getAttribute('data-err') || '')).trim())
         .catch(() => '');
 
-    const pesan = await bacaFlash();
-    console.log('  pesan : ' + pesan.replace(/\s+/g, ' ').slice(0, 200));
+    console.log('  pesan : ' + (await bacaFlash()).replace(/\s+/g, ' ').slice(0, 200));
 
-    const ada = await page.$('.gc-tbl');
-    cek('tabel Running tampil', !!ada);
+    cek('TIDAK ada lagi layar pratinjau GC', !(await page.$('.gc-tbl')));
+    const adaTerapkan = await page.$$eval('button', b => b.some(x => /Terapkan/i.test(x.textContent)));
+    cek('TIDAK ada lagi tombol Terapkan', !adaTerapkan);
 
-    const baris = await page.$$eval('.gc-row', r => r.length).catch(() => 0);
-    cek('dua injeksi terbaca', baris === 2, 'baris=' + baris);
+    const bacaChip = () => page.$$eval('.gc-chip', c => c.map(x => ({
+        nama: ((x.querySelector('.gc-chip-nama b') || {}).textContent || '').trim(),
+        dipakai: !x.classList.contains('gc-off'),
+        manual: !!x.querySelector('.gc-manual'),
+    })));
 
-    const manual = await page.$$eval('.gc-manual', r => r.length).catch(() => 0);
-    cek('penanda Manual Mod. muncul 1x', manual === 1, 'jumlah=' + manual);
+    let chip = await bacaChip();
+    console.log('  injeksi : ' + chip.map(c => c.nama + (c.dipakai ? '[v]' : '[ ]')).join(' '));
+    cek('dua injeksi tersimpan sebagai Running', chip.length === 2, 'jumlah=' + chip.length);
+    cek('penanda Manual Mod. tepat pada satu injeksi',
+        chip.filter(c => c.manual).length === 1,
+        'jumlah=' + chip.filter(c => c.manual).length);
 
-    const kolomTanpaParam = await page.$$eval('.gc-nomatch', r => r.length).catch(() => 0);
-    cek('semua senyawa punya parameter', kolomTanpaParam === 0,
-        'kolom tanpa parameter=' + kolomTanpaParam);
-
-    // --- baris rata-rata dihitung halaman ----------------------------------
-    const avg2 = await page.$$eval('.gc-avg [data-avg]',
-        t => t.map(x => x.getAttribute('data-avg') + '=' + x.textContent.trim()));
-    console.log('  rata-rata (2 injeksi) : ' + avg2.join('  '));
-    const cariAvg = (k, arr) => {
+    const bacaNilai = () => page.$$eval('table.xl-re tbody tr', tr => tr.map(r => {
+        const k = r.querySelector('.re-kode');
+        const v = r.querySelector('input[name=value].re-in');
+        return k && v ? k.textContent.trim() + '=' + v.value.trim() : '';
+    }).filter(Boolean));
+    const ambil = (arr, k) => {
         const s = arr.find(x => x.startsWith(k + '='));
-        return s === undefined ? null : s.slice(k.length + 1);
+        return s ? s.slice(k.length + 1) : null;
     };
-    // Oxygen: 0.048 dan 0.049 -> 0.0485
-    cek('rata-rata Oxygen 0.0485', cariAvg('0', avg2) === '0.0485', 'dapat ' + cariAvg('0', avg2));
-    // HHV: 1090.6 dan 1090.7 -> 1090.65
-    cek('rata-rata HHV 1090.65', cariAvg('hhv', avg2) === '1090.65', 'dapat ' + cariAvg('hhv', avg2));
 
-    // --- lepas centang injeksi kedua, rata-rata harus ikut berubah ---------
-    await page.evaluate(() => {
-        const c = document.querySelectorAll('.gc-pick');
-        c[1].checked = false;
-        c[1].dispatchEvent(new Event('change', { bubbles: true }));
-    });
-    const avg1 = await page.$$eval('.gc-avg [data-avg]',
-        t => t.map(x => x.getAttribute('data-avg') + '=' + x.textContent.trim()));
-    cek('lepas centang -> Oxygen jadi 0.048', cariAvg('0', avg1) === '0.048',
-        'dapat ' + cariAvg('0', avg1));
-    cek('lepas centang -> HHV jadi 1090.6', cariAvg('hhv', avg1) === '1090.6',
-        'dapat ' + cariAvg('hhv', avg1));
+    let nilai = await bacaNilai();
+    console.log('  tersimpan : ' + nilai.filter(x => x.startsWith('G-')).join('  '));
+    cek('G-O2 = rata-rata 2 injeksi (0.0485)', ambil(nilai, 'G-O2') === '0.0485', 'dapat ' + ambil(nilai, 'G-O2'));
+    cek('G-C1 = 93.205', ambil(nilai, 'G-C1') === '93.205', 'dapat ' + ambil(nilai, 'G-C1'));
+    cek('G-C2 = 3.454', ambil(nilai, 'G-C2') === '3.454', 'dapat ' + ambil(nilai, 'G-C2'));
+    cek('G-HHV = 1090.65', ambil(nilai, 'G-HHV') === '1090.65', 'dapat ' + ambil(nilai, 'G-HHV'));
 
-    // --- pasang lagi lalu Terapkan -----------------------------------------
-    await page.evaluate(() => {
-        const c = document.querySelectorAll('.gc-pick');
-        c[1].checked = true;
-        c[1].dispatchEvent(new Event('change', { bubbles: true }));
-    });
+    // --- unggah LAGI: harus jadi Running berikutnya, bukan menimpa ----------
+    const input2 = await page.$('input[type=file]');
+    await input2.uploadFile(CSV1);
     await Promise.all([
         page.waitForNavigation({ waitUntil: 'networkidle2' }),
-        page.evaluate(() => {
-            document.querySelector('.gc-tbl').closest('form').submit();
-        }),
+        page.evaluate(() => document.querySelector('input[type=file]').closest('form').submit()),
     ]);
+    chip = await bacaChip();
+    console.log('  sesudah unggah ulang : ' + chip.map(c => c.nama).join(' '));
+    cek('unggahan kedua MENAMBAH Running, bukan menimpa', chip.length === 3, 'jumlah=' + chip.length);
+    cek('nomor Running berurut', chip.map(c => c.nama).join('|') === 'Running 1|Running 2|Running 3',
+        chip.map(c => c.nama).join('|'));
 
-    const pesan2 = await bacaFlash();
-    console.log('  pesan : ' + pesan2.replace(/\s+/g, ' ').slice(0, 220));
-    cek('ada pesan "diterapkan"', /diterapkan/i.test(pesan2));
+    /* 1150 Oxygen 0.048, 1151 Oxygen 0.049, lalu 1150 lagi 0.048
+       -> (0.048 + 0.049 + 0.048) / 3 = 0.048333 */
+    nilai = await bacaNilai();
+    cek('rata-rata ikut berubah jadi 3 injeksi',
+        (ambil(nilai, 'G-O2') || '').indexOf('0.0483') === 0, 'dapat ' + ambil(nilai, 'G-O2'));
 
-    // --- nilai tersimpan di Associated Tests -------------------------------
-    const tersimpan = await page.$$eval('table.xl-re tbody tr', tr => tr.map(r => {
-        const k = r.querySelector('.re-kode');
-        const kode = k ? k.textContent.trim() : '';
-        const inp = r.querySelector('input[name=value].re-in');
-        return kode + '=' + (inp ? inp.value.trim() : '');
-    }));
-    const nilai = k => {
-        const s = tersimpan.find(x => x.startsWith(k + '='));
-        return s === undefined ? null : s.slice(k.length + 1);
-    };
-    console.log('  tersimpan : ' + tersimpan.filter(x => x.startsWith('G-')).join('  '));
-    cek('G-O2 tersimpan 0.0485', nilai('G-O2') === '0.0485', 'dapat ' + nilai('G-O2'));
-    cek('G-C1 tersimpan 93.205', nilai('G-C1') === '93.205', 'dapat ' + nilai('G-C1'));
-    cek('G-C2 tersimpan 3.454', nilai('G-C2') === '3.454', 'dapat ' + nilai('G-C2'));
-    cek('G-HHV tersimpan 1090.65', nilai('G-HHV') === '1090.65', 'dapat ' + nilai('G-HHV'));
+    // --- keluarkan satu injeksi: rata-rata harus dihitung ulang -------------
+    await Promise.all([
+        page.waitForNavigation({ waitUntil: 'networkidle2' }),
+        page.evaluate(() => document.querySelectorAll('.gc-chip form')[0].submit()),
+    ]);
+    chip = await bacaChip();
+    cek('injeksi yang dikeluarkan TIDAK hilang, hanya ditandai',
+        chip.length === 3 && chip.filter(c => !c.dipakai).length === 1,
+        chip.map(c => c.nama + (c.dipakai ? '[v]' : '[ ]')).join(' '));
+    nilai = await bacaNilai();
+    cek('rata-rata dihitung ulang tanpa injeksi itu',
+        (ambil(nilai, 'G-O2') || '').indexOf('0.0485') === 0, 'dapat ' + ambil(nilai, 'G-O2'));
+
+    // --- kembalikan supaya sample-nya tidak ditinggal setengah jalan --------
+    await Promise.all([
+        page.waitForNavigation({ waitUntil: 'networkidle2' }),
+        page.evaluate(() => document.querySelectorAll('.gc-chip form')[0].submit()),
+    ]);
+    chip = await bacaChip();
+    cek('bisa dipakai lagi', chip.filter(c => c.dipakai).length === 3,
+        chip.map(c => c.nama + (c.dipakai ? '[v]' : '[ ]')).join(' '));
 
     console.log('\n  galat JS : ' + (galat.length ? galat.join(' | ') : 'bersih'));
     if (galat.length) gagal++;

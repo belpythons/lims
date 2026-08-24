@@ -102,139 +102,65 @@
                         Pilih satu baris sample di tabel atas dulu.
                     </div>
                     <div class="re-hint">
-                        CSV, TXT, atau Excel &mdash; <b>boleh beberapa berkas sekaligus</b>. Kolom parameter,
-                        nilai, dan satuan dikenali otomatis dari nama kolomnya. Hasil bacanya
-                        <b>ditampilkan dulu</b>: tidak ada nilai yang tersimpan sebelum Anda mencentang
-                        lalu menekan Terapkan.
-                        <div style="margin-top:5px">
-                            Berkas <b>Gas Analysis Report</b> dari GC dikenali sendiri dan ditampilkan
-                            beda: <b>satu berkas = satu injeksi</b>, senyawanya jadi kolom, dan yang
-                            tersimpan adalah <b>rata-rata injeksi yang Anda centang</b>. Unggah semua
-                            injeksi sekaligus. Yang diambil hanya <b>Norm. Amount (%)</b> dan <b>HHV</b>.
-                        </div>
+                        Hanya berkas <b>Gas Analysis Report</b> dari GC yang terbaca otomatis.
+                        Satu berkas = satu injeksi; nilainya langsung masuk ke tabel di bawah,
+                        dan mengunggah lagi menambah <b>Running</b> berikutnya.
+                        Parameter lain (CFU/g, pH, dan seterusnya) diketik langsung di tabelnya.
                     </div>
                 </div>
 
-                <!-- ============ Pratinjau khusus GC (Gelombang E, 21 Agu 2026) ============
-                     Satu berkas GC = satu INJEKSI, dan satu hasil uji lahir dari
-                     beberapa injeksi yang dirata-ratakan. Jadi bentuknya tabel
-                     Running 1..N dengan SENYAWA SEBAGAI KOLOM -- kebalikan dari
-                     berkas aslinya yang menurun ke bawah -- persis seperti yang
-                     diminta di rapat 20 Agu.
+                <!-- ============ Injeksi GC yang tersimpan ============
+                     Menggantikan panel pratinjau yang dulu ada di sini.
 
-                     Yang diambil hanya Norm. Amount (%) dan HHV; kolom Amount,
-                     Peak Area, dan RF sengaja tidak dipakai. -->
-                <div th:if="${gcRuns != null}" class="re-prev gc-prev">
-                    <div class="xl-panel-title" style="margin-top:14px">
-                        Hasil GC &mdash; centang injeksi yang dipakai, rata-ratanya dihitung dari yang tercentang</div>
+                     Yang lama: unggahan menghasilkan tabel pratinjau sesaat berisi
+                     kotak centang per injeksi, dan tidak ada nilai yang tersimpan
+                     sebelum tombol Terapkan ditekan. Tiga akibatnya semuanya
+                     dikeluhkan analis: ada DUA lapis kotak centang untuk dua maksud
+                     yang sama sekali berbeda (memilih injeksi vs memilih parameter
+                     yang lanjut ke Validation), mengunggah berkas kedua MENIMPA
+                     hasil pertama alih-alih jadi Running 2, dan tabel hasil di
+                     bawahnya terbaca seperti pekerjaan kedua yang terpisah.
 
-                    <ul th:if="${imporCatatan != null and !#lists.isEmpty(imporCatatan)}" class="re-note">
-                        <li th:each="c : ${imporCatatan}" th:text="${c}"></li>
-                    </ul>
-
-                    <!-- keterangan tiap injeksi -->
-                    <div class="gc-meta">
-                        <div class="gc-run" th:each="r,st : ${gcRuns}">
-                            <b th:text="'Running ' + ${st.index + 1}">Running 1</b>
-                            <span class="gc-file" th:text="${r.berkas}"></span>
-                            <span th:if="${r.manualMod}" class="gc-manual" title="Data sempat diubah tangan di software alat">
-                                MANUAL MOD.</span>
-                            <div class="gc-sub">
-                                <span th:if="${r.namaSample}">Sample <b th:text="${r.namaSample}"></b></span>
-                                <span th:if="${r.instrumen}">&middot; Alat <b th:text="${r.instrumen}"></b></span>
-                                <span th:if="${r.metode}">&middot; Metode <b th:text="${r.metode}"></b></span>
-                                <span th:if="${r.tanggalInjeksi}">&middot; Injeksi <b th:text="${r.tanggalInjeksi}"></b></span>
-                                <span th:if="${r.evaluasi}">&middot; Evaluation <b th:text="${r.evaluasi}"></b></span>
-                            </div>
-                            <div class="gc-sub" th:if="${r.evaluasiCatatan}">
-                                <span th:text="${r.evaluasiCatatan}"></span>
-                                <span th:if="${r.hhvHitungUlang}">&rarr; HHV <b th:text="${r.hhvHitungUlang}"></b></span>
-                            </div>
-                            <button type="button" class="gc-raw-btn" th:attr="data-run=${st.index}"
-                                    onclick="gcLihatMentah(this)">Lihat CSV mentah</button>
-                            <div class="gc-raw" th:attr="id='gcRaw' + ${st.index}" style="display:none">
-                                <table class="xl-table gc-rawtbl">
-                                    <tr th:each="baris : ${r.mentah}">
-                                        <td th:each="sel : ${baris}" th:text="${sel}"></td>
-                                    </tr>
-                                </table>
-                            </div>
-                        </div>
+                     Yang sekarang: injeksinya TERSIMPAN, nilainya sudah mendarat
+                     di tabel hasil begitu diunggah, dan yang tersisa di sini cuma
+                     satu baris ringkas per injeksi untuk mengeluarkannya dari
+                     rata-rata kalau ternyata meleset. -->
+                <div class="gc-strip" th:if="${!#lists.isEmpty(gcRunsTersimpan)}">
+                    <div class="gc-strip-judul">
+                        <span class="material-icons">science</span>
+                        <b th:text="'Injeksi GC (' + ${#lists.size(gcRunsTersimpan)} + ')'">Injeksi GC</b>
+                        <span class="gc-strip-ket">nilai di tabel bawah adalah rata-rata injeksi yang tercentang</span>
                     </div>
-
-                    <form method="post" th:action="@{'/laboratory/result-entry/gc-apply/' + ${selectedId}}">
-                        <input type="hidden" name="gcHhvTestId" th:value="${gcHhvTestId}">
-                        <div class="xl-tablewrap" style="max-height:340px">
-                            <table class="xl-table gc-tbl">
-                                <thead>
-                                <tr>
-                                    <th style="width:54px">Pakai</th>
-                                    <th style="min-width:96px">Running</th>
-                                    <th th:each="k,ks : ${gcKolom}"
-                                        th:classappend="${k.cocok == 'ya' ? '' : 'gc-nomatch'}"
-                                        th:title="${k.cocok == 'ya' ? 'Parameter: ' + k.testCode : 'Belum ada parameter berkode/bernama ini di sample'}">
-                                        <span th:text="${k.compound}"></span>
-                                        <div class="gc-th-sub" th:text="${k.cocok == 'ya' ? k.testCode : 'tidak ada parameter'}"></div>
-                                    </th>
-                                    <th class="gc-total">TOTAL</th>
-                                    <th class="gc-total"
-                                        th:classappend="${gcHhvCocok == 'ya' ? '' : 'gc-nomatch'}">HHV</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                <tr th:each="r,st : ${gcRuns}" class="gc-row">
-                                    <td style="text-align:center">
-                                        <input type="checkbox" name="pakai" class="gc-pick"
-                                               th:value="${st.index}" checked onchange="gcHitung()">
-                                        <input type="hidden" th:name="'berkas' + ${st.index}" th:value="${r.berkas}">
-                                        <input type="hidden" th:name="'hhv' + ${st.index}"
-                                               th:value="${r.hhvHitungUlang ?: r.totalHhv}">
-                                    </td>
-                                    <td style="white-space:nowrap">
-                                        <b th:text="'Running ' + ${st.index + 1}"></b>
-                                        <span th:if="${r.manualMod}" class="gc-manual-kecil" title="Manual Mod.">M</span>
-                                    </td>
-                                    <td th:each="k,ks : ${gcKolom}" class="gc-num">
-                                        <span th:text="${r.norm.containsKey(k.compound) ? r.norm.get(k.compound) : '—'}"></span>
-                                        <input type="hidden" th:name="'n' + ${st.index} + '_' + ${ks.index}"
-                                               th:value="${r.norm.containsKey(k.compound) ? r.norm.get(k.compound) : ''}">
-                                    </td>
-                                    <td class="gc-num gc-total" th:text="${r.totalNorm}"></td>
-                                    <td class="gc-num gc-total"
-                                        th:text="${r.hhvHitungUlang ?: r.totalHhv}"></td>
-                                </tr>
-                                <tr class="gc-avg">
-                                    <td colspan="2" style="text-align:right;white-space:nowrap"><b>Rata-rata</b></td>
-                                    <td th:each="k,ks : ${gcKolom}" class="gc-num"
-                                        th:attr="data-avg=${ks.index}">—</td>
-                                    <td class="gc-num gc-total" data-avg="total">—</td>
-                                    <td class="gc-num gc-total" data-avg="hhv">—</td>
-                                </tr>
-                                <tr class="gc-old">
-                                    <td colspan="2" style="text-align:right;white-space:nowrap">Nilai sekarang</td>
-                                    <td th:each="k,ks : ${gcKolom}" class="gc-num"
-                                        th:text="${#strings.isEmpty(k.nilaiLama) ? '(kosong)' : k.nilaiLama}"
-                                        th:styleappend="${#strings.isEmpty(k.nilaiLama) ? 'color:#bbb' : 'color:#8a6100;font-weight:600'}"></td>
-                                    <td class="gc-num gc-total">—</td>
-                                    <td class="gc-num gc-total"
-                                        th:text="${#strings.isEmpty(gcHhvNilaiLama) ? '(kosong)' : gcHhvNilaiLama}"
-                                        th:styleappend="${#strings.isEmpty(gcHhvNilaiLama) ? 'color:#bbb' : 'color:#8a6100;font-weight:600'}"></td>
-                                </tr>
-                                </tbody>
-                            </table>
+                    <div class="gc-chip" th:each="g : ${gcRunsTersimpan}"
+                         th:classappend="${g.dipakai} ? '' : 'gc-off'">
+                        <form method="post" style="margin:0"
+                              th:action="@{'/laboratory/result-entry/gc-run/' + ${g.id} + '/pakai'}">
+                            <input type="hidden" name="dipakai" th:value="${g.dipakai} ? 'false' : 'true'">
+                            <button type="submit" class="gc-chip-tog"
+                                    th:title="${g.dipakai} ? 'Keluarkan dari rata-rata' : 'Pakai lagi'">
+                                <span class="material-icons" th:text="${g.dipakai} ? 'check_box' : 'check_box_outline_blank'">check_box</span>
+                            </button>
+                        </form>
+                        <div class="gc-chip-isi">
+                            <div class="gc-chip-nama">
+                                <b th:text="'Running ' + ${g.urutan}">Running 1</b>
+                                <span class="gc-manual" th:if="${g.manualMod}" title="Datanya sempat diubah tangan di software alat">Manual Mod.</span>
+                            </div>
+                            <div class="gc-chip-sub">
+                                <span th:text="${g.tanggalInjeksi}">-</span>
+                                <span th:if="${!#strings.isEmpty(g.instrumen)}" th:text="' · ' + ${g.instrumen}"></span>
+                                <span th:if="${!#strings.isEmpty(g.totalHhv)}" th:text="' · HHV ' + ${g.totalHhv}"></span>
+                            </div>
+                            <div class="gc-chip-berkas" th:text="${g.berkas}" th:title="${g.berkas}">-</div>
                         </div>
-
-                        <input type="hidden" th:each="k,ks : ${gcKolom}" name="compound" th:value="${k.compound}">
-                        <input type="hidden" th:each="k,ks : ${gcKolom}" th:name="'cTest' + ${ks.index}" th:value="${k.testId}">
-                        <input type="hidden" name="gcManual" id="gcManualList" value="">
-
-                        <button class="xl-apply" style="width:auto;padding:6px 16px;margin-top:9px">
-                            <span class="material-icons" style="font-size:15px;vertical-align:-3px">done_all</span>
-                            Terapkan Rata-rata</button>
-                        <span style="font-size:11.5px;color:#8a6100;margin-left:10px">
-                            Yang tersimpan adalah <b>rata-rata injeksi yang dicentang</b>, dihitung ulang di server.
-                            Nilai lama pindah ke Raw Data (audit).</span>
-                    </form>
+                        <form method="post" style="margin:0"
+                              th:action="@{'/laboratory/result-entry/gc-run/' + ${g.id} + '/hapus'}"
+                              onsubmit="return confirm('Hapus injeksi ini? Hasilnya dihitung ulang tanpa injeksi tersebut.')">
+                            <button type="submit" class="gc-chip-hapus" title="Hapus injeksi ini (salah unggah)">
+                                <span class="material-icons">close</span>
+                            </button>
+                        </form>
+                    </div>
                 </div>
 
                 <!-- Pratinjau hasil baca. Muncul hanya sesudah berkas dibaca. -->
@@ -322,8 +248,13 @@
                                  kecil di samping kotak nilai, tapi di situ ia tidak bisa
                                  dipindai sekilas ke bawah waktu memeriksa selembar hasil. -->
                             <th style="width:70px">Unit</th>
-                            <th style="width:330px">Hasil &amp; Remark</th>
-                            <th>Raw Data (audit)</th>
+                            <th style="width:300px">Nilai</th>
+                            <!-- Dulu berjudul "Raw Data (audit)" dan selebar kolom biasa,
+                                 sehingga terbaca seperti sesuatu yang harus diisi setiap
+                                 kali padahal ia cuma tempat melampirkan bukti mentah dan
+                                 melihat riwayat nilai yang pernah ditimpa. Dipersempit
+                                 jadi kolom ikon. -->
+                            <th style="width:86px" title="Lampiran bukti mentah dari alat, dan riwayat nilai yang pernah ditimpa">Bukti</th>
                         </tr></thead>
                         <tbody>
                         <tr th:each="t : ${associatedTests}">
@@ -364,8 +295,14 @@
                                     <span class="re-unit"
                                           th:with="u=${(unitByTest != null and unitByTest.containsKey(t.testCode)) ? unitByTest.get(t.testCode) : t.resultUnits}"
                                           th:text="${u}"></span>
-                                    <input name="remark" th:value="${t.remark}" class="re-in" style="width:130px"
-                                           placeholder="remark" title="Remark">
+                                    <!-- Remark itu OPERATOR PEMBANDING, bukan catatan bebas.
+                                         Di PODS ia dipakai menandai hasil di bawah batas
+                                         deteksi: "IRON < 0.07". Placeholder-nya sekarang
+                                         menunjukkan itu; sebelumnya cuma tertulis "remark"
+                                         dan tidak seorang pun bisa menebak isinya apa. -->
+                                    <input name="remark" th:value="${t.remark}" class="re-in" style="width:64px"
+                                           placeholder="&lt; &gt; ~"
+                                           title="Tanda pembanding di depan nilai, mis. < untuk di bawah batas deteksi. Kosongkan kalau nilainya pasti.">
                                     <button class="xl-apply" style="width:auto;padding:3px 9px;font-size:12px">Save</button>
                                 </form>
                             </td>
@@ -463,37 +400,35 @@
                         background:#f6e3c9;color:#7a4e12;font-size:10px;font-weight:700;letter-spacing:.5px}
                     .re-hist{font-size:10.5px;color:#8a6100;cursor:help;margin-bottom:2px}
 
-                    /* ---- tabel injeksi GC (Gelombang E, 21 Agu 2026) ---- */
-                    .gc-meta{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}
-                    .gc-run{flex:1 1 300px;border:1px solid var(--lc-line);border-radius:8px;
-                        background:var(--lc-card);padding:9px 11px;font-size:12px}
-                    .gc-file{color:#6b7a86;font-size:11.3px;margin-left:6px;word-break:break-all}
-                    .gc-sub{color:#6b7a86;font-size:11.3px;margin-top:3px;line-height:1.5}
+                    /* ---- strip injeksi GC ----
+                       Menggantikan seluruh gaya tabel pratinjau yang dulu di sini.
+                       Bentuknya sengaja KECIL: injeksi bukan pekerjaan utama layar
+                       ini, ia cuma sumber angka yang sudah mendarat di tabel hasil. */
+                    .gc-strip{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;
+                        margin:12px 0 4px;padding:10px 11px;border:1px solid var(--lc-line);
+                        border-radius:var(--lc-radius);background:var(--lc-card)}
+                    .gc-strip-judul{flex:1 1 100%;display:flex;align-items:center;gap:7px;
+                        font-size:12.6px;color:#40525c;margin-bottom:2px}
+                    .gc-strip-judul .material-icons{font-size:17px;color:var(--xl-blue)}
+                    .gc-strip-ket{color:#6b7a86;font-size:11.6px}
+                    .gc-chip{display:flex;align-items:flex-start;gap:4px;flex:0 1 300px;
+                        border:1px solid var(--lc-line);border-radius:8px;padding:6px 4px 6px 6px;
+                        background:#fbfcfd}
+                    .gc-chip.gc-off{opacity:.5;background:#f4f5f6}
+                    .gc-chip-isi{flex:1 1 auto;min-width:0}
+                    .gc-chip-nama{font-size:12.2px;color:#2f3e46}
+                    .gc-chip-sub{font-size:11px;color:#6b7a86;margin-top:1px}
+                    .gc-chip-berkas{font-size:10.3px;color:#8b98a1;margin-top:2px;
+                        white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+                    .gc-chip-tog,.gc-chip-hapus{border:none;background:none;cursor:pointer;
+                        padding:0 2px;color:#6b7a86;line-height:1}
+                    .gc-chip-tog .material-icons{font-size:18px;color:var(--xl-blue)}
+                    .gc-chip.gc-off .gc-chip-tog .material-icons{color:#9aa6ad}
+                    .gc-chip-hapus .material-icons{font-size:15px}
+                    .gc-chip-hapus:hover{color:#7a1f1a}
                     .gc-manual{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;
                         background:#fdf1f0;color:#7a1f1a;border:1px solid #f0cfcc;
                         font-size:10px;font-weight:700;letter-spacing:.6px}
-                    .gc-manual-kecil{display:inline-block;width:15px;height:15px;line-height:15px;
-                        text-align:center;border-radius:50%;background:#7a1f1a;color:#fff;
-                        font-size:9.5px;font-weight:700;margin-left:4px}
-                    .gc-raw-btn{margin-top:6px;padding:3px 9px;border:1px solid var(--lc-line);
-                        border-radius:6px;background:none;color:var(--xl-blue);font-family:inherit;
-                        font-size:11.3px;font-weight:600;cursor:pointer}
-                    .gc-raw-btn:hover{background:rgba(14,147,132,.07)}
-                    .gc-raw{margin-top:7px;max-height:230px;overflow:auto;border:1px solid var(--lc-line);
-                        border-radius:6px;background:#fbfdfc}
-                    .gc-rawtbl td{font-size:10.8px;white-space:nowrap;padding:2px 7px;
-                        border-bottom:1px solid #eef2f1;color:#40525c}
-                    .gc-tbl th{white-space:nowrap;vertical-align:top}
-                    .gc-th-sub{font-size:9.8px;font-weight:500;color:#6b7a86;letter-spacing:0;
-                        text-transform:none;margin-top:2px}
-                    .gc-tbl th.gc-nomatch{background:#fdf6ee}
-                    .gc-tbl th.gc-nomatch .gc-th-sub{color:#a4712a}
-                    .gc-num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-                    .gc-total{background:#f6f9f8}
-                    .gc-avg td{background:#eaf6f4;font-weight:700;color:#0b5f56;
-                        border-top:2px solid var(--xl-blue)}
-                    .gc-old td{font-size:11.5px}
-                    .gc-row.gc-off td{opacity:.42}
                 </style>
                 <div th:replace="~{blims/layout :: substanceCard}"></div>
             </div>
@@ -533,70 +468,6 @@
         <script>
             function xlEditSample(){ var m=document.getElementById('xlEditModal'); if(m) m.style.display='flex'; }
 
-            /* ---- tabel injeksi GC (Gelombang E) --------------------------------
-               Rata-rata di layar dihitung ulang tiap kali centang berubah supaya
-               analis melihat langsung akibat pilihannya. Angka yang BENAR-BENAR
-               tersimpan tetap dihitung ulang di server dari nilai per injeksi --
-               yang di sini murni tampilan. */
-            function gcHitung(){
-                var pick = [].slice.call(document.querySelectorAll('.gc-pick'));
-                var dipakai = [];
-                pick.forEach(function(cb){
-                    var tr = cb.closest('tr');
-                    if (tr) tr.classList.toggle('gc-off', !cb.checked);
-                    if (cb.checked) dipakai.push(parseInt(cb.value, 10));
-                });
-
-                var sel = document.querySelectorAll('.gc-avg [data-avg]');
-                [].forEach.call(sel, function(td){
-                    var kunci = td.getAttribute('data-avg');
-                    var nilai = [];
-                    dipakai.forEach(function(r){
-                        var v;
-                        if (kunci === 'hhv') {
-                            var h = document.getElementsByName('hhv' + r)[0];
-                            v = h ? h.value : '';
-                        } else if (kunci === 'total') {
-                            var baris = document.querySelector('.gc-pick[value="' + r + '"]').closest('tr');
-                            var tds = baris.querySelectorAll('td.gc-total');
-                            v = tds.length ? tds[0].textContent : '';
-                        } else {
-                            var el = document.getElementsByName('n' + r + '_' + kunci)[0];
-                            v = el ? el.value : '';
-                        }
-                        var d = parseFloat(String(v).trim().replace(',', '.'));
-                        if (!isNaN(d)) nilai.push(d);
-                    });
-                    if (!nilai.length) { td.textContent = '—'; return; }
-                    var jumlah = nilai.reduce(function(a, b){ return a + b; }, 0);
-                    /* dibulatkan ke 6 desimal lalu ekor nolnya dibuang, sama
-                       seperti sisi server -- kalau tidak, layar menampilkan
-                       3.4539999999999997 sementara yang tersimpan 3.454 */
-                    td.textContent = String(parseFloat((jumlah / nilai.length).toFixed(6)));
-                });
-
-                var manual = [];
-                pick.forEach(function(cb){
-                    if (!cb.checked) return;
-                    var tr = cb.closest('tr');
-                    if (tr && tr.querySelector('.gc-manual-kecil')) {
-                        var b = document.getElementsByName('berkas' + cb.value)[0];
-                        manual.push(b ? b.value : ('#' + (parseInt(cb.value, 10) + 1)));
-                    }
-                });
-                var box = document.getElementById('gcManualList');
-                if (box) box.value = manual.join(', ');
-            }
-
-            function gcLihatMentah(btn){
-                var kotak = document.getElementById('gcRaw' + btn.getAttribute('data-run'));
-                if (!kotak) return;
-                var buka = kotak.style.display === 'none';
-                kotak.style.display = buka ? 'block' : 'none';
-                btn.textContent = buka ? 'Sembunyikan CSV mentah' : 'Lihat CSV mentah';
-            }
-
-            if (document.querySelector('.gc-pick')) { gcHitung(); }
         </script>
 
         <div class="xl-body" th:if="${tab=='by-test'}">

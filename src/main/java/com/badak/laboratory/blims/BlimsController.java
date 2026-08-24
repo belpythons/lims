@@ -1658,6 +1658,12 @@ public class BlimsController {
             model.addAttribute("selectedId", sel);
             model.addAttribute("selectedSample", sel != null ? this.svc.sample(sel) : null);
             model.addAttribute("associatedTests", sel != null ? this.svc.testsOf(sel) : Collections.emptyList());
+            /* Injeksi GC yang TERSIMPAN untuk sample ini. Selalu di-put walau
+               kosong: fragment yang membacanya berjalan tanpa syarat, dan atribut
+               yang kadang ada kadang tidak adalah cara paling mudah membuat
+               halaman diam-diam gagal render. */
+            model.addAttribute("gcRunsTersimpan",
+                    sel != null ? this.svc.gcRuns(sel) : Collections.emptyList());
         }
         return "blims/result-entry";
     }
@@ -1765,6 +1771,7 @@ public class BlimsController {
     @PostMapping(value={"/laboratory/result-entry/import/{sampleId}"})
     public String imporHasil(@PathVariable Long sampleId,
                              @RequestParam(required=false) MultipartFile[] files,
+                             Principal principal,
                              RedirectAttributes ra) {
         List<String> catatan = new ArrayList<>();
 
@@ -1775,7 +1782,15 @@ public class BlimsController {
            jadi satu unggahan campuran tetap terbaca dua-duanya. */
         List<MultipartFile> bukanGc = new ArrayList<>();
         List<BlimsGcReader.Run> gcRuns = this.gcReader.baca(files, catatan, bukanGc);
-        String pesanGc = gcRuns.isEmpty() ? null : this.pratinjauGc(sampleId, gcRuns, ra);
+        /* TIDAK ada layar pratinjau lagi. Injeksinya disimpan sebagai Running
+           dan nilainya langsung mendarat di tabel hasil. Sebelumnya unggahan
+           cuma menghasilkan pratinjau sesaat yang harus di-Terapkan, dan itu
+           melahirkan tiga kebingungan sekaligus: dua lapis kotak centang untuk
+           dua maksud berbeda, unggahan kedua yang MENIMPA yang pertama alih-alih
+           jadi Running 2, dan tabel hasil di bawah yang terbaca seperti
+           pekerjaan kedua yang terpisah. */
+        String pesanGc = gcRuns.isEmpty() ? null
+                : this.simpanInjeksiGc(sampleId, gcRuns, principal);
 
         /* Yang dibaca parser umum adalah SISANYA, bukan seluruh unggahan: kalau
            berkas GC ikut dibaca dua kali, senyawanya muncul lagi sebagai baris
@@ -1935,83 +1950,181 @@ public class BlimsController {
        21 Agu 2026. Kolom Amount, Peak Area, dan RF sengaja tidak dipakai.
        ================================================================== */
 
+    /** Parameter sample yang namanya (lalu kodenya) sama dengan {@code nama}. */
     /**
-     * Menyusun pratinjau tabel Running untuk ditampilkan di Result Entry.
+     * Menyimpan injeksi GC yang baru diunggah, lalu menghitung ulang hasilnya.
      *
-     * <p>Mengisi atribut flash-nya sendiri dan MENGEMBALIKAN kalimat ringkasnya,
-     * bukan langsung redirect: berkas GC boleh diunggah bareng berkas biasa, dan
-     * kedua pratinjaunya tampil di halaman yang sama. Yang menyusun pesan akhir
-     * adalah pemanggilnya, supaya tidak ada laporan yang saling menimpa.
+     * <p>Tiap berkas jadi satu Running. Mengunggah lagi MENAMBAH Running
+     * berikutnya, tidak menimpa — itu yang diharapkan analis, karena satu hasil
+     * gas memang lahir dari beberapa injeksi.
      */
-    private String pratinjauGc(Long sampleId, List<BlimsGcReader.Run> runs,
-                               RedirectAttributes ra) {
-        /* Kolom tabel = gabungan senyawa dari SELURUH injeksi, urut kemunculan.
-           Bukan diambil dari injeksi pertama saja: kalau satu senyawa tidak
-           terdeteksi di satu injeksi, kolomnya harus tetap ada supaya selisih
-           antar injeksi kelihatan, bukan tersembunyi. */
-        List<String> compound = new ArrayList<>();
+    private String simpanInjeksiGc(Long sampleId, List<BlimsGcReader.Run> runs, Principal principal) {
+        String user = principal != null ? principal.getName() : "admin";
+        int urutan = this.svc.gcRunBerikutnya(sampleId);
+        List<String> nomor = new ArrayList<>();
         for (BlimsGcReader.Run r : runs) {
-            for (String c : r.getCompound()) {
-                if (!compound.contains(c)) {
-                    compound.add(c);
-                }
-            }
+            BlimsGcRun g = new BlimsGcRun();
+            g.setSampleId(sampleId);
+            g.setUrutan(Integer.valueOf(urutan));
+            g.setDipakai(true);
+            g.setBerkas(r.getBerkas());
+            g.setNamaSample(r.getNamaSample());
+            g.setMetode(r.getMetode());
+            g.setInstrumen(r.getInstrumen());
+            g.setTanggalInjeksi(r.getTanggalInjeksi());
+            g.setKalibrasiTerakhir(r.getKalibrasiTerakhir());
+            g.setManualMod(r.isManualMod());
+            g.setEvaluasi(r.getEvaluasi());
+            g.setEvaluasiCatatan(r.getEvaluasiCatatan());
+            g.setTotalNorm(r.getTotalNorm());
+            g.setTotalHhv(r.getTotalHhv());
+            g.setHhvHitungUlang(r.getHhvHitungUlang());
+            g.setNilaiDariPeta(r.getNorm());
+            g.setDiunggahOleh(user);
+            g.setDiunggahPada(LocalDateTime.now());
+            this.svc.simpanGcRun(g);
+            nomor.add("Running " + urutan);
+            urutan++;
         }
+        String hasil = this.hitungUlangGc(sampleId, user);
+        return String.join(", ", nomor) + " ditambahkan. " + hasil;
+    }
 
+    /**
+     * Menghitung ulang seluruh hasil uji gas dari injeksi yang DIPAKAI.
+     *
+     * <p>Dipanggil setiap kali daftar injeksi berubah: sesudah unggahan baru,
+     * sesudah satu injeksi dikeluarkan, dan sesudah satu injeksi dihapus.
+     * Nilainya selalu turunan dari injeksi yang ada — tidak pernah ada angka
+     * yang "sudah terlanjur diterapkan" lalu tidak cocok lagi dengan sumbernya.
+     *
+     * <p>Kalau tidak ada satu pun injeksi yang dipakai, hasilnya TIDAK dikosongkan.
+     * Mengosongkan hasil yang sudah divalidasi karena orang iseng melepas centang
+     * jauh lebih merugikan daripada meninggalkan angka terakhir apa adanya; yang
+     * dilakukan cuma memberitahu.
+     */
+    private String hitungUlangGc(Long sampleId, String user) {
+        List<BlimsGcRun> dipakai = this.svc.gcRunsDipakai(sampleId);
+        if (dipakai.isEmpty()) {
+            return "Tidak ada injeksi yang dipakai, jadi hasilnya dibiarkan seperti terakhir kali.";
+        }
         List<BlimsSampleTest> parameter = this.svc.testsOf(sampleId);
         List<BlimsMasterItem> testMasters = this.svc.masters("TEST");
 
-        /* Pemetaan senyawa -> parameter sample. Dicocokkan lewat NAMA parameter
-           lebih dulu, baru kodenya: nama senyawa di berkas alat ("Methane")
-           adalah istilah baku, sedangkan kodenya urusan internal yang bisa
-           diganti admin lab kapan saja. */
-        List<Map<String, String>> kolom = new ArrayList<>();
-        int cocok = 0;
-        for (String c : compound) {
-            BlimsSampleTest t = cariParameter(parameter, testMasters, c);
-            Map<String, String> k = new java.util.LinkedHashMap<>();
-            k.put("compound", c);
-            k.put("testId", t == null ? "" : String.valueOf(t.getId()));
-            k.put("testCode", t == null || t.getTestCode() == null ? "" : t.getTestCode());
-            k.put("nilaiLama", t == null || t.getResult() == null ? "" : t.getResult());
-            k.put("cocok", t == null ? "tidak" : "ya");
-            kolom.add(k);
-            if (t != null) {
-                cocok++;
+        /* Senyawa dikumpulkan menurut URUTAN KEMUNCULAN di injeksi pertama,
+           supaya pesan dan jejaknya terbaca sama dengan berkas aslinya. */
+        java.util.Map<String, List<Double>> per = new java.util.LinkedHashMap<>();
+        for (BlimsGcRun g : dipakai) {
+            for (java.util.Map.Entry<String, String> e : g.nilaiSebagaiPeta().entrySet()) {
+                Double d = angka(e.getValue());
+                if (d == null) {
+                    continue;
+                }
+                List<Double> daftar = per.get(e.getKey());
+                if (daftar == null) {
+                    daftar = new ArrayList<>();
+                    per.put(e.getKey(), daftar);
+                }
+                daftar.add(d);
             }
         }
 
-        /* HHV total ikut dicarikan parameternya. Nilainya diambil dari baris
-           Evaluation ("HHV Recalculate to1090.6") kalau ada -- itu angka yang
-           sudah dihitung ulang alat -- dan baru jatuh ke baris TOTAL kalau
-           tidak ada. Keduanya ditampilkan supaya bisa dibandingkan. */
+        int terisi = 0;
+        List<String> tanpaParameter = new ArrayList<>();
+        for (java.util.Map.Entry<String, List<Double>> e : per.entrySet()) {
+            BlimsSampleTest t = cariParameter(parameter, testMasters, e.getKey());
+            if (t == null) {
+                tanpaParameter.add(e.getKey());
+                continue;
+            }
+            this.svc.setSatuanBilaKosong(t.getId(), "%");
+            this.svc.simpanHasil(t.getId(), rerata(e.getValue()), null, user);
+            terisi++;
+        }
+
+        /* HHV total: satu angka per injeksi. Yang dipakai hasil hitung ulang alat
+           kalau ada (baris Evaluation), baru jatuh ke baris TOTAL. */
         BlimsSampleTest tHhv = cariParameter(parameter, testMasters, "HHV");
-        ra.addFlashAttribute("gcHhvTestId", tHhv == null ? "" : String.valueOf(tHhv.getId()));
-        ra.addFlashAttribute("gcHhvCocok", tHhv == null ? "tidak" : "ya");
-        ra.addFlashAttribute("gcHhvNilaiLama", tHhv == null || tHhv.getResult() == null ? "" : tHhv.getResult());
-
-        ra.addFlashAttribute("gcRuns", runs);
-        ra.addFlashAttribute("gcKolom", kolom);
-
-        int manual = 0;
-        for (BlimsGcReader.Run r : runs) {
-            if (r.isManualMod()) {
-                manual++;
+        if (tHhv != null) {
+            List<Double> hhv = new ArrayList<>();
+            for (BlimsGcRun g : dipakai) {
+                Double d = angka(g.getHhvHitungUlang());
+                if (d == null) {
+                    d = angka(g.getTotalHhv());
+                }
+                if (d != null) {
+                    hhv.add(d);
+                }
+            }
+            if (!hhv.isEmpty()) {
+                this.svc.simpanHasil(tHhv.getId(), rerata(hhv), null, user);
+                terisi++;
             }
         }
+
+        StringBuilder jejak = new StringBuilder("HASIL GC dihitung dari ")
+                .append(dipakai.size()).append(" injeksi (");
+        List<String> nama = new ArrayList<>();
+        boolean adaManual = false;
+        for (BlimsGcRun g : dipakai) {
+            nama.add("Running " + g.getUrutan());
+            adaManual = adaManual || g.isManualMod();
+        }
+        jejak.append(String.join(", ", nama)).append("), ").append(terisi).append(" parameter terisi");
+        if (adaManual) {
+            jejak.append(" | ADA injeksi bertanda Manual Mod.");
+        }
+        jejak.append(" | oleh ").append(user);
+        this.svc.appendSampleNote(sampleId, jejak.toString());
+
         StringBuilder pesan = new StringBuilder();
-        pesan.append(runs.size()).append(" injeksi GC terbaca, ")
-             .append(compound.size()).append(" senyawa, ")
-             .append(cocok).append(" cocok dengan parameter sample ini.");
-        if (manual > 0) {
-            pesan.append(" PERHATIAN: ").append(manual)
-                 .append(" injeksi bertanda Manual Mod.")
-                 .append(" — datanya sempat diubah tangan di software alat.");
+        pesan.append(terisi).append(" parameter terisi dari rata-rata ")
+             .append(dipakai.size()).append(" injeksi");
+        if (!tanpaParameter.isEmpty()) {
+            pesan.append(". ").append(tanpaParameter.size())
+                 .append(" senyawa tidak punya parameter di sample ini dan dilewati: ")
+                 .append(String.join(", ", tanpaParameter));
+        }
+        if (adaManual) {
+            pesan.append(". PERHATIAN: ada injeksi bertanda Manual Mod.");
         }
         return pesan.toString();
     }
 
-    /** Parameter sample yang namanya (lalu kodenya) sama dengan {@code nama}. */
+    /** Mengeluarkan atau memasukkan satu injeksi, lalu menghitung ulang. */
+    @PostMapping(value={"/laboratory/result-entry/gc-run/{runId}/pakai"})
+    public String gcRunPakai(@PathVariable Long runId, @RequestParam boolean dipakai,
+                             Principal principal, RedirectAttributes ra) {
+        BlimsGcRun g = this.svc.gcRun(runId);
+        if (g == null) {
+            ra.addFlashAttribute("flashError", "Injeksi itu sudah tidak ada.");
+            return "redirect:/laboratory/result-entry";
+        }
+        this.svc.setGcRunDipakai(runId, dipakai);
+        String pesan = this.hitungUlangGc(g.getSampleId(),
+                principal != null ? principal.getName() : "admin");
+        ra.addFlashAttribute("flash", "Running " + g.getUrutan()
+                + (dipakai ? " dipakai lagi. " : " dikeluarkan. ") + pesan);
+        return "redirect:/laboratory/result-entry?selected=" + g.getSampleId();
+    }
+
+    /** Menghapus satu injeksi (salah unggah), lalu menghitung ulang. */
+    @PostMapping(value={"/laboratory/result-entry/gc-run/{runId}/hapus"})
+    public String gcRunHapus(@PathVariable Long runId, Principal principal, RedirectAttributes ra) {
+        BlimsGcRun g = this.svc.gcRun(runId);
+        if (g == null) {
+            ra.addFlashAttribute("flashError", "Injeksi itu sudah tidak ada.");
+            return "redirect:/laboratory/result-entry";
+        }
+        Long sampleId = g.getSampleId();
+        Integer urutan = g.getUrutan();
+        this.svc.hapusGcRun(runId);
+        String pesan = this.hitungUlangGc(sampleId,
+                principal != null ? principal.getName() : "admin");
+        ra.addFlashAttribute("flash", "Running " + urutan + " dihapus. " + pesan);
+        return "redirect:/laboratory/result-entry?selected=" + sampleId;
+    }
+
     private static BlimsSampleTest cariParameter(List<BlimsSampleTest> parameter,
                                                  List<BlimsMasterItem> testMasters, String nama) {
         if (nama == null || nama.trim().isEmpty()) {
@@ -2037,108 +2150,6 @@ public class BlimsController {
             }
         }
         return null;
-    }
-
-    /**
-     * Menerapkan rata-rata injeksi yang dicentang ke parameter sample.
-     *
-     * <p>Rata-ratanya dihitung DI SINI dari nilai per injeksi, bukan diambil
-     * dari angka yang dikirim browser: yang tersimpan di basis data harus benar
-     * -benar rerata dari injeksi yang ditampilkan, bukan apa pun yang kebetulan
-     * ada di kotak tersembunyi halaman.
-     */
-    @PostMapping(value={"/laboratory/result-entry/gc-apply/{sampleId}"})
-    public String terapkanGc(@PathVariable Long sampleId,
-                             @RequestParam(required=false) List<Integer> pakai,
-                             @RequestParam(required=false) List<String> compound,
-                             @RequestParam Map<String, String> semua,
-                             Principal principal, RedirectAttributes ra) {
-        String balik = "redirect:/laboratory/result-entry?selected=" + sampleId;
-        if (pakai == null || pakai.isEmpty()) {
-            ra.addFlashAttribute("flashError", "Centang dulu injeksi mana yang dipakai.");
-            return balik;
-        }
-        if (compound == null || compound.isEmpty()) {
-            ra.addFlashAttribute("flashError", "Tidak ada senyawa yang bisa diterapkan.");
-            return balik;
-        }
-        String user = principal != null ? principal.getName() : "admin";
-        int n = 0;
-        int lewat = 0;
-        for (int k = 0; k < compound.size(); k++) {
-            String testId = semua.get("cTest" + k);
-            if (testId == null || testId.trim().isEmpty()) {
-                lewat++;
-                continue;
-            }
-            List<Double> nilai = new ArrayList<>();
-            for (Integer r : pakai) {
-                Double d = angka(semua.get("n" + r + "_" + k));
-                if (d != null) {
-                    nilai.add(d);
-                }
-            }
-            if (nilai.isEmpty()) {
-                lewat++;
-                continue;
-            }
-            Long id;
-            try {
-                id = Long.valueOf(testId.trim());
-            }
-            catch (NumberFormatException e) {
-                lewat++;
-                continue;
-            }
-            this.svc.setSatuanBilaKosong(id, "%");
-            this.svc.simpanHasil(id, rerata(nilai), null, user);
-            n++;
-        }
-
-        /* HHV total: satu nilai per injeksi, dirata-ratakan dengan cara sama. */
-        String hhvTestId = semua.get("gcHhvTestId");
-        if (hhvTestId != null && !hhvTestId.trim().isEmpty()) {
-            List<Double> nilai = new ArrayList<>();
-            for (Integer r : pakai) {
-                Double d = angka(semua.get("hhv" + r));
-                if (d != null) {
-                    nilai.add(d);
-                }
-            }
-            if (!nilai.isEmpty()) {
-                try {
-                    this.svc.simpanHasil(Long.valueOf(hhvTestId.trim()), rerata(nilai), null, user);
-                    n++;
-                }
-                catch (NumberFormatException ignore) {
-                    // id tidak masuk akal -- dilewati, bukan menggagalkan sisanya
-                }
-            }
-        }
-
-        /* Jejak di catatan sample: injeksi mana yang dipakai dan apakah ada yang
-           bertanda Manual Mod. Tanpa ini angka rata-rata di hasil uji tidak bisa
-           ditelusuri balik ke berkas asalnya waktu audit. */
-        StringBuilder jejak = new StringBuilder("IMPOR GC: rata-rata dari injeksi ");
-        List<String> namaBerkas = new ArrayList<>();
-        for (Integer r : pakai) {
-            String b = semua.get("berkas" + r);
-            namaBerkas.add(b == null || b.trim().isEmpty() ? ("#" + (r + 1)) : b.trim());
-        }
-        jejak.append(String.join(", ", namaBerkas));
-        String manual = semua.get("gcManual");
-        if (manual != null && !manual.trim().isEmpty()) {
-            jejak.append(" | Manual Mod. pada: ").append(manual.trim());
-        }
-        jejak.append(" | oleh ").append(user);
-        this.svc.appendSampleNote(sampleId, jejak.toString());
-
-        ra.addFlashAttribute(n > 0 ? "flash" : "flashError", n > 0
-                ? n + " hasil diterapkan sebagai rata-rata " + pakai.size() + " injeksi"
-                  + (lewat > 0 ? " (" + lewat + " senyawa dilewati: belum ada parameternya di sample ini)" : "")
-                  + ". Centang kolom Lanjut untuk mengirimnya ke Validation."
-                : "Tidak ada senyawa yang cocok dengan parameter sample ini, jadi tidak ada yang diterapkan.");
-        return balik;
     }
 
     /** Angka dari teks berkas alat; koma desimal ikut diterima. */

@@ -2,13 +2,14 @@
 -- Dibuat oleh: mvn -o test -Dtest=BuatDdlOracleTest -Dblims.buat-ddl=<berkas>
 -- Sumber kebenarannya kelas @Entity, bukan berkas ini. Jalankan ulang
 -- pembuatnya setiap kali ada perubahan entity.
--- Dihasilkan: 24 Agustus 2026, dari 53 entity (56 tabel, 43 sequence).
+-- Dihasilkan: 24 Agustus 2026, dari 54 entity (57 tabel, 44 sequence).
 
 create sequence seq_activity_logs start with 1 increment by  1;
 create sequence seq_app_job start with 1 increment by  1;
 create sequence seq_app_menu start with 1 increment by  1;
 create sequence seq_app_page start with 1 increment by  1;
 create sequence seq_app_role start with 1 increment by  1;
+create sequence seq_blims_gc_run start with 1 increment by  1;
 create sequence seq_blims_master_item start with 1 increment by  1;
 create sequence seq_blims_runsheet start with 1 increment by  1;
 create sequence seq_blims_sample start with 1 increment by  1;
@@ -225,6 +226,29 @@ create sequence seq_water_routine start with 1 increment by  1;
         added_by varchar2(50 char),
         added_date timestamp,
         primary key (role_id, user_id)
+    );
+
+    create table blims_gc_run (
+       id number(19,0) not null,
+        berkas varchar2(300 char),
+        dipakai number(1,0) not null,
+        diunggah_oleh varchar2(60 char),
+        diunggah_pada timestamp,
+        evaluasi varchar2(60 char),
+        evaluasi_catatan varchar2(300 char),
+        hhv_hitung_ulang varchar2(40 char),
+        instrumen varchar2(60 char),
+        kalibrasi_terakhir varchar2(60 char),
+        manual_mod number(1,0) not null,
+        metode varchar2(120 char),
+        nama_sample varchar2(120 char),
+        nilai varchar2(2000 char),
+        sample_id number(19,0) not null,
+        tanggal_injeksi varchar2(60 char),
+        total_hhv varchar2(40 char),
+        total_norm varchar2(40 char),
+        urutan number(10,0) not null,
+        primary key (id)
     );
 
     create table blims_master_item (

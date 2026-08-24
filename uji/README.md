@@ -56,7 +56,7 @@ BLIMS_BASE=http://10.10.1.187:8103/blims node cek-jadwal.js
 | `cek-register-rutin.js` | Register Routine: centang otomatis, shift sebagai pilihan | ya **kecuali** `BLIMS_UJI_DAFTAR=1` |
 | `cek-metode-alat.js` | pemetaan metode/alat per parameter + penggantian nama kolom | ya, pemetaannya dikembalikan |
 | `cek-impor-rangkap.js` | impor berkas biasa, penanganan nama parameter rangkap | ya, tidak pernah menerapkan hasil |
-| `cek-gc.js` | impor GC ujung-ke-ujung sampai nilai tersimpan | **TIDAK** — menulis hasil uji |
+| `cek-gc.js` | impor GC ujung-ke-ujung: nilai langsung tersimpan, unggahan kedua jadi Running berikutnya, injeksi bisa dikeluarkan | **TIDAK** — menulis hasil uji |
 | `cek-filter-lipat.js` | filter kiri bisa dilipat, pilihannya diingat | ya |
 | `cek-apnote.js` | pembersihan teks halaman Approval | ya |
 | `cek-approval.js`, `cek-resultentry.js`, `cek-ikon-lipat.js`, `cek-ikon-qms.js`, `cek-register-substance.js` | pemeriksaan dari gelombang sebelumnya | ya |
