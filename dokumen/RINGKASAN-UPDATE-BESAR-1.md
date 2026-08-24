@@ -1,8 +1,7 @@
 # Ringkasan Update Besar 1 — B-LIMS
 
 **Status: Gelombang A–F selesai dan live di 8103 sejak 21 Agustus 2026.**
-Putaran kedua (permintaan 24 Agustus) sedang dikerjakan — lihat bagian 0 di bawah:
-lima dari enam sudah live, sisa satu.
+Putaran kedua (permintaan 24 Agustus) juga **sudah live seluruhnya** — lihat bagian 0.
 
 Dokumen ini ringkasan singkat. Rinciannya:
 
@@ -23,7 +22,23 @@ Dokumen ini ringkasan singkat. Rinciannya:
 | 4 | Result Entry *"terlalu banyak teks yang ga penting"*, alurnya diperjelas | **LIVE di 8103** |
 | 5 | Validation: daftar sudah/belum divalidasi, hanya SPV, buang by-sample/by-test | **LIVE di 8103** |
 | 6 | Register Routine: pilihan jenis rutin (gas, water, dst.) + tampilannya dirapikan | **LIVE di 8103** |
-| 7 | Rapikan tata letak **semua** section dari Register Sample sampai Reporting | **belum** — masih dikerjakan |
+| 7 | Rapikan tata letak **semua** section dari Register Sample sampai Reporting | **LIVE di 8103** |
+
+Nomor 7 dikerjakan dengan penyisir, bukan dengan menebak: satu skrip menyisir sembilan
+halaman alur sample pada tiga lebar layar dan memeriksa tumpang-tindih, guliran samping,
+jumlah kolom tabel, isian yang tergencet, kepala tabel terpotong, dan kontrol mati. Yang
+ditemukan:
+
+- **Sembilan kotak filter yang tidak menyaring apa pun** di lima halaman — Sample Source,
+  Source, Site, Submitter, Batch. Semuanya tidak pernah ikut terkirim waktu Apply Filters
+  ditekan. "Site" bahkan terpilih bawaan **"Lakeville"**, nama dari data demo produk
+  aslinya. Dibuang.
+- **Formulir Register tergencet di layar 1024px** — kotak "Amount of Sample" dan
+  Description menyusut jadi 23px, Container Type melimpah keluar kotaknya. Formulirnya
+  sekarang menyusun sendiri: dua kolom kalau muat, satu kolom kalau tidak.
+- **Kolom "Bukti" yang isinya tidak muat** — di kolom selebar 86px dijejalkan tautan,
+  teks riwayat, kotak pilih berkas selebar 110px, dan tombol "Up". Sekarang ikon, dan
+  **memilih berkas langsung mengunggah** tanpa tombol kedua.
 
 ### Pertanyaan Anda, dijawab langsung
 

@@ -80,9 +80,10 @@ const PERIKSA = () => {
     /* --- 3. kolom thead vs tbody ------------------------------------------- */
     document.querySelectorAll('table.xl-table').forEach((tbl, i) => {
         const th = tbl.querySelectorAll('thead tr:last-child th').length;
+        if (th === 0) return;                   // tanpa kepala: tidak ada yang bisa dibandingkan
         const baris = [...tbl.querySelectorAll('tbody tr')]
             .find(tr => !tr.querySelector('td[colspan]'));
-        if (!baris) return;                     // tabel kosong: tidak ada yang bisa dibandingkan
+        if (!baris) return;                     // tabel kosong: sama saja
         const td = baris.querySelectorAll('td').length;
         if (th !== td) hasil.kolom.push('tabel#' + i + ' th=' + th + ' td=' + td);
     });

@@ -6,11 +6,87 @@ tindakan apa pun. Aturan keras (data client, no-sudo, dll.) ada di `CLAUDE.md` d
 ini — dokumen ini fokus pada **apa yang sudah dikerjakan, apa yang belum, dan kenapa**.
 
 Terakhir diperbarui: 2026-08-24 (Validation satu layar, pemilih jenis Register
-Routine, dua kebocoran yang menutupi sebab).
+Routine, perapihan tata letak menyeluruh, dua kebocoran yang menutupi sebab).
 
 > **Kerja di rumah / tanpa VM:** baca `LANJUT-DI-RUMAH.md` di folder ini. Salinan lokal
 > sudah disegarkan 20 Agu 2026 (branch `fitur/alur-approval-register` ikut masuk, repo
 > `blims-gitea` ikut diklon), build offline dan boot lokal sudah diuji ulang dan berhasil.
+
+---
+
+## Tata letak seluruh alur sample dirapikan — SELESAI dan **SUDAH LIVE di 8103** (24 Agu 2026, commit `a11c294`)
+
+Client: *"saya ingin anda kayak merapikan kembali semua layout yang berantakan dan kurang
+cocok disemua section dari register sample sampai reportingnya"*.
+
+Dikerjakan dengan **penyisir**, bukan dengan menebak. `uji/cek-tata-letak-semua.js`
+menyisir sembilan halaman alur sample pada tiga lebar layar (1600 / 1280 / 1024) dan
+memeriksa enam hal per halaman:
+
+1. blok tata letak yang tumpang-tindih (elemen menempel dikecualikan — melintas di atas
+   isi yang digulir memang gunanya),
+2. guliran samping seluruh halaman (tabel lebar boleh digulir, tapi di dalam
+   `.xl-tablewrap`-nya sendiri),
+3. jumlah kolom `thead` vs `tbody`,
+4. isian yang tergencet (< 40px) atau melimpah keluar induknya,
+5. kepala tabel yang terpotong,
+6. kontrol mati.
+
+Ia menemukan tiga hal. Ketiganya nyata.
+
+### 1. Sembilan kontrol filter yang tidak menyaring apa pun
+
+`<select>` tanpa atribut `name` sama sekali di lima halaman — Reception, Preparation,
+Result Entry, Approval, Reporting: **Sample Source, Source, Site, Submitter, Batch
+(Completed Only)**. Tanpa `name` ia tidak pernah ikut terkirim waktu Apply Filters
+ditekan. **Site** bahkan terpilih bawaan **"Lakeville"** — nama dari data demo produk
+aslinya, bukan lokasi PT Badak mana pun.
+
+Panel filter yang setengah isinya janji palsu membuat orang berhenti memercayai yang
+setengahnya lagi. Dibuang. Kalau Source atau Submitter memang mau dipakai menyaring,
+keduanya menunjuk kolom yang benar-benar ada di `BlimsSample` (`source`,
+`submitterCode`) dan yang perlu ditambah hanya parameter di `findSamples`.
+
+### 2. Formulir Register tergencet di 1024px
+
+`.xl-formgrid` dua kolom **tetap**. Pada lebar jendela 1024px satu kolom hanya menyisakan
+sekitar 170px untuk kotak input sesudah label 150px: "Amount of Sample" dan textarea
+Description menyusut ke **23px**, sementara Container Type dan Taken by **melimpah 61px**
+keluar kotaknya. Itu di ATAS kedua breakpoint responsif yang ada (900px dan 820px), jadi
+tidak ada aturan yang menolongnya.
+
+Sekarang `repeat(auto-fit, minmax(360px, 1fr))` — dua kolom selama masing-masing masih
+dapat 360px, satu kolom kalau tidak. Tidak ada breakpoint baru yang harus dijaga selaras
+dengan lebar label.
+
+### 3. Kolom "Bukti" yang isinya tidak muat
+
+Di dalam kolom selebar 86px ada tautan lampiran, teks "riwayat nilai tersimpan", satu
+`<input type=file>` selebar 110px, **dan** tombol berlabel **"Up"**. Isinya melimpah
+keluar kolom dan terlihat terpotong; "Up" sendiri bukan kata yang bisa dibaca siapa pun.
+
+Sekarang ikon: unduh lampiran, riwayat nilai (isinya di tooltip), lampirkan berkas.
+**Memilih berkas langsung mengunggah** — tombol kedua sesudah memilih berkas cuma
+menambah satu langkah yang gampang terlupa, dan hasilnya keluhan "sudah saya pilih kok
+tidak masuk". Pesannya ikut disamakan: "Bukti dilampirkan", bukan "Raw data attached".
+
+Satu sisa nama lama ikut: pilihan pertama form Register masih berbunyi
+`-- pilih source location --` padahal labelnya sudah "Sample Type" sejak R-10.
+
+### Verifikasi
+
+`cek-tata-letak-semua` **SEMUA LOLOS** di lokal dan di 8103. `uji/cek-bukti.js` baru
+menguji bentuk kolomnya **dan** unggahan sungguhan ujung-ke-ujung; nama berkasnya dibuat
+unik per jalanan karena lampiran baru MENGGANTI yang lama — jumlahnya tetap satu, jadi
+yang membuktikan unggahan kali ini mendarat adalah namanya. Ia menolak jalan terhadap
+alamat non-lokal kecuali dipaksa, karena ia benar-benar menulis lampiran ke sample.
+
+Dua aturan penyisir sempat terlalu kasar dan **dipertajam**, bukan dilonggarkan begitu
+saja: "select mati" sekarang berarti tanpa `name`, tanpa `id`, **dan** tanpa `onchange`
+(penyaring sisi-klien di Register memang tanpa `name` tapi bekerja lewat id + onchange);
+dan tabel tanpa `<thead>` dilewati (di Preparation ada satu `table.xl-table` tanpa kepala
+yang dipakai semata-mata sebagai kotak pesan, dan ia hanya muncul kalau belum ada sample
+yang dipilih — keadaan yang tidak terjadi di lokal tapi terjadi di 8103).
 
 ---
 
