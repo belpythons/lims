@@ -206,43 +206,64 @@ Yang tinggal cuma yang tidak bisa dihasilkan ulang: kredensial
 (`config/oracle.properties`, 0600), dua skrip penjalan di `bin/`, folder kerja
 instance pembanding, dan `snapshot/` untuk salinan H2 waktu cutover.
 
-## Cutover 8103 — urutannya, dan kenapa harus satu jendela
+## Cutover 8103 — perintah persisnya
 
-**Penyalinan data dan pemindahan HARUS satu paket.** Selama 8103 masih hidup di
+**Penyalinan data dan pemindahan HARUS satu jendela.** Selama 8103 masih di
 atas H2, setiap sample yang didaftarkan analis masuk ke H2. Kalau datanya
 disalin sekarang lalu dipindahkan nanti sore, seluruh pekerjaan di antaranya
-hilang tanpa jejak. Jadi: berhenti, salin, pindah, hidupkan — sekali jalan.
+hilang tanpa jejak.
 
-Perkiraan berhenti: **5 menit** (salinan 19 ribu baris tadi makan 20 detik;
-sisanya boot).
+Cadangannya **sudah diambil** 24 Agustus dan ada di `xlims-work/tpl-backups/`:
+`jar-sebelum-cutover-oracle-20260824.jar`,
+`application.properties-sebelum-cutover-20260824`,
+`secrets.properties-sebelum-cutover-20260824`,
+`laboratory_db-sebelum-cutover-20260824.mv.db`.
 
 ```bash
-# 1. Cadangkan
-cp /home/alfian/labcore/laboratory-inventory-1.0.0.jar  <tpl-backups>/...
-cp /home/alfian/labcore/data/laboratory_db.mv.db        <tpl-backups>/...
+# ---- 1. jar baru + alihkan konfigurasi (aplikasi masih jalan, belum terbaca)
+cp -f /home/alfian/blims-live/target/blims.war       /home/alfian/labcore/laboratory-inventory-1.0.0.jar
 
-# 2. HENTIKAN 8103 dulu -- salinan H2 yang diambil sewaktu aplikasi hidup
-#    memberi potret setengah jadi. Sudah terbukti: salinan panas berisi 8 baris
-#    sample padahal aslinya ratusan.
-systemctl show xlims-8103.service -p MainPID   # lalu kill -9 <PID>
-#    ...dan cegah systemd menghidupkannya lagi selama penyalinan
-#    (paling mudah: sisipkan berkas jar yang sengaja tidak sah, atau kerjakan
-#    cepat -- systemd Restart=on-failure menghidupkan ulang dalam hitungan detik,
-#    jadi salin berkasnya SEGERA sesudah PID mati).
+printf '
+spring.profiles.active=oracle
+' >> /home/alfian/labcore/application.properties
 
-# 3. Salin berkas H2-nya ke tempat lain, lalu jalankan alat salinnya
-mvn -o test -Dtest=SalinH2KeOracleTest -DfailIfNoSpecifiedTests=false     -Dblims.salin.h2=/jalur/salinan_db     -Dblims.salin.ora.url=jdbc:oracle:thin:@//localhost:1521/XE     -Dblims.salin.ora.user=blims -Dblims.salin.ora.pw=...     -Dblims.salin.kosongkan=ya
+. /home/alfian/blims-oracle/config/oracle.properties
+sed -i "s|^spring.datasource.password=.*|spring.datasource.password=$BLIMS_ORA_PW|"        /home/alfian/labcore/config/secrets.properties
 
-# 4. Alihkan konfigurasinya
-#    labcore/application.properties      -> spring.profiles.active=oracle
-#    labcore/config/secrets.properties   -> spring.datasource.password=<sandi Oracle>
-#    (kedua perubahan HARUS bersamaan: begitu sandinya diganti, sambungan H2
-#     ikut gagal karena basis data H2-nya bersandi kosong)
+# ---- 2. matikan, lalu SEGERA bekukan berkas H2
+systemctl show xlims-8103.service -p MainPID --value     # catat PID-nya
+kill -9 <PID>
+cp -f /home/alfian/labcore/data/laboratory_db.mv.db       /home/alfian/blims-oracle/snapshot/h2-cutover.mv.db
 
-# 5. Hidupkan lagi, lalu periksa
-curl -s -o /dev/null -w '%{http_code}' http://localhost:8103/blims/login
-journalctl -u xlims-8103.service -n 200 | grep -iE 'Oracle10gDialect|Schema-validation|ERROR'
+# ---- 3. salin datanya (SEGERA, jangan ditunda)
+cd /home/alfian/blims-live
+JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64 mvn -B -o test   -Dtest=SalinH2KeOracleTest -DfailIfNoSpecifiedTests=false   -Dblims.salin.h2=/home/alfian/blims-oracle/snapshot/h2-cutover   -Dblims.salin.ora.url="$BLIMS_ORA_URL"   -Dblims.salin.ora.user="$BLIMS_ORA_USER"   -Dblims.salin.ora.pw="$BLIMS_ORA_PW"   -Dblims.salin.kosongkan=ya
+
+# ---- 4. periksa
+curl -s -o /dev/null -w '%{http_code}
+' http://localhost:8103/blims/login
+journalctl -u xlims-8103.service -n 150 --no-pager   | grep -iE 'Oracle10gDialect|Schema-validation|ERROR'
 ```
+
+### Kenapa urutannya begitu
+
+Konfigurasi diubah **sebelum** proses lama dimatikan. Akibatnya, begitu systemd
+menghidupkannya kembali beberapa detik kemudian, aplikasi sudah memakai Oracle
+dan **tidak pernah membuka berkas H2 lagi**. Berkas H2 dengan sendirinya beku
+sejak detik proses lama mati — jadi salinannya konsisten tanpa perlu menahan
+systemd, yang memang tidak bisa dilakukan tanpa `sudo`.
+
+Salinan H2 diambil **sesudah** kill, bukan sebelum: salinan yang diambil
+sewaktu aplikasi masih hidup memberi potret setengah jadi. Sudah terbukti —
+salinan panas berisi 8 baris sample padahal aslinya ratusan.
+
+### Satu hal yang perlu diketahui waktu menjalankannya
+
+Antara langkah 2 dan selesainya langkah 3 (**sekitar dua menit**), 8103 sudah
+hidup di atas Oracle tapi isinya masih data uji, belum data produksi. Kalau ada
+analis yang membuka aplikasi tepat di jendela itu, yang dia lihat bukan
+datanya. Jadi langkah 3 jangan ditunda, dan sebaiknya dikerjakan waktu lab
+sepi.
 
 ## Jalan pulang
 
