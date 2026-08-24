@@ -156,4 +156,57 @@ class BlimsCatatanSampleTest {
             assertEquals('—', hasil.charAt(i), "karakter ke-" + i + " berubah");
         }
     }
+
+    /* =================================================================
+       Jejak per parameter (raw_data_history, VARCHAR2(2000)) memakai batas
+       sendiri yang jauh lebih sempit daripada catatan sample.
+
+       Ini yang benar-benar terjadi sebelum diperbaiki: setiap penimpaan nilai
+       menambah satu baris ke jejak, dan penghitungan ulang rata-rata GC
+       memanggilnya setiap kali satu injeksi ditambah atau dikeluarkan.
+       Sesudah cukup banyak kali, penyimpanan hasil gagal dengan
+       "Value too long for column RAW_DATA_HISTORY" -- dan karena halaman 500
+       platform ikut melempar galat sendiri, yang terlihat malah EL1007E soal
+       _csrf. Result Entry sample itu mati permanen.
+       ================================================================= */
+
+    private static final int RIWAYAT_MAKS = 1900;
+
+    @Test
+    void jejakParameterTidakPernahMelewatiBatasKolomnya() {
+        String jejak = "";
+        for (int i = 0; i < 400; i++) {
+            jejak = BlimsService.rapikanCatatan(jejak,
+                    "0.0485 % (admin 2026-08-21T14:35:26.486)", RIWAYAT_MAKS);
+            assertTrue(bita(jejak) <= RIWAYAT_MAKS,
+                    "penimpaan ke-" + i + " sudah " + bita(jejak) + " bita");
+        }
+    }
+
+    @Test
+    void jejakParameterMempertahankanBarisTerbaru() {
+        String jejak = "";
+        for (int i = 0; i < 200; i++) {
+            jejak = BlimsService.rapikanCatatan(jejak, "nilai-" + i, RIWAYAT_MAKS);
+        }
+        assertTrue(jejak.endsWith("nilai-199"), "baris terbaru harus selalu bertahan: " + jejak);
+    }
+
+    @Test
+    void batasCatatanSampleDanJejakParameterTidakSalingMengikat() {
+        StringBuilder panjang = new StringBuilder();
+        for (int i = 0; i < 120; i++) {
+            panjang.append("baris jejak nomor ").append(i).append('\n');
+        }
+        String isi = panjang.toString();
+
+        String jejak = BlimsService.rapikanCatatan(isi, "terbaru", RIWAYAT_MAKS);
+        String catatan = BlimsService.rapikanCatatan(isi, "terbaru");
+
+        assertTrue(bita(jejak) <= RIWAYAT_MAKS, "jejak: " + bita(jejak));
+        assertTrue(bita(catatan) <= MAKS_BITA, "catatan: " + bita(catatan));
+        assertTrue(bita(catatan) > bita(jejak),
+                "catatan sample punya ruang lebih luas: catatan=" + bita(catatan)
+                        + " jejak=" + bita(jejak));
+    }
 }

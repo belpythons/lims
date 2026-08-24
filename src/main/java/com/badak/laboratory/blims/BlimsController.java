@@ -843,6 +843,7 @@ public class BlimsController {
     @GetMapping(value={"/laboratory/register-routine"})
     public String registerRoutine(@RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate tanggal,
                                   @RequestParam(required=false) String shift,
+                                  @RequestParam(required=false) String jenis,
                                   @RequestParam(required=false) String batch,
                                   Model model) {
         model.addAttribute("active", "register");
@@ -874,17 +875,72 @@ public class BlimsController {
             satuanTest.put(t.getCode(), t.getC4());
         }
 
-        Map<String, List<Map<String, Object>>> perPlant = new LinkedHashMap<>();
+        /* ---------------- JENIS rutin ----------------
+           Pilihannya BUKAN daftar tetap di dalam kode, melainkan master
+           SAMPLETYPE (sekarang: Liquid, Powder, Gas, Solid) dicocokkan dengan
+           kolom sample type milik master Substance. Jadi begitu lab menambah
+           jenis baru atau menambah sample point gas, layar ini ikut tanpa satu
+           baris kode pun berubah -- persis yang diminta ("ada gas, ada water,
+           dan nanti aku tambahin").
+
+           Jenis yang belum punya sample point sekali pun TETAP ditampilkan,
+           lengkap dengan angka 0. Menyembunyikannya berarti Gas seolah tidak
+           ada di sistem, padahal yang belum ada cuma datanya. */
+        Map<String, Integer> jumlahPerJenis = new LinkedHashMap<>();
+        for (BlimsMasterItem st : this.svc.masters("SAMPLETYPE")) {
+            String nm = st.getName() == null ? "" : st.getName().trim();
+            if (!nm.isEmpty() && !"Inactive".equalsIgnoreCase(st.getStatus())) {
+                jumlahPerJenis.put(nm, Integer.valueOf(0));
+            }
+        }
+        List<BlimsMasterItem> substansiRutin = new ArrayList<>();
+        for (BlimsMasterItem sub : this.svc.masters("SUBSTANCE")) {
+            if ("Inactive".equalsIgnoreCase(sub.getStatus())
+                    || this.jadwal.untukSubstance(sub.getCode()).isEmpty()) {
+                continue;   // bukan sample point rutin
+            }
+            substansiRutin.add(sub);
+            String j = sub.getC1() == null || sub.getC1().trim().isEmpty()
+                    ? "Tanpa jenis" : sub.getC1().trim();
+            Integer n = jumlahPerJenis.get(j);
+            jumlahPerJenis.put(j, Integer.valueOf(n == null ? 1 : n.intValue() + 1));
+        }
+
+        /* Bawaan: jenis yang punya sample point rutin TERBANYAK. Dengan begitu
+           perilaku hari ini tidak berubah bagi analis Wet Lab, dan tidak ada
+           layar kosong yang harus diisi dulu sebelum bisa bekerja. */
+        String jenisDipakai = null;
+        if (jenis != null && jumlahPerJenis.containsKey(jenis.trim())) {
+            jenisDipakai = jenis.trim();
+        } else {
+            int terbanyak = -1;
+            for (Map.Entry<String, Integer> e : jumlahPerJenis.entrySet()) {
+                if (e.getValue().intValue() > terbanyak) {
+                    terbanyak = e.getValue().intValue();
+                    jenisDipakai = e.getKey();
+                }
+            }
+        }
+        model.addAttribute("jenisPilihan", jumlahPerJenis);
+        model.addAttribute("jenis", jenisDipakai);
+        /* Gas dikelompokkan per TRAIN, bukan per Plant (bentuk PODS). Kolom yang
+           dibaca tetap kolom Plant milik master Substance -- di situlah lab
+           mencatat train-nya; yang berubah cuma namanya di layar. Kalau ternyata
+           train disimpan di kolom lain, yang perlu diubah cuma baris ini. */
+        boolean gas = jenisDipakai != null && jenisDipakai.toLowerCase().contains("gas");
+        model.addAttribute("labelKelompok", gas ? "Train" : "Plant");
+        model.addAttribute("gasMode", Boolean.valueOf(gas));
+
+        Map<String, Map<String, Object>> perPlant = new LinkedHashMap<>();
         int totalTerjadwal = 0;
         int totalTitik = 0;
-        for (BlimsMasterItem sub : this.svc.masters("SUBSTANCE")) {
-            if ("Inactive".equalsIgnoreCase(sub.getStatus())) {
+        for (BlimsMasterItem sub : substansiRutin) {
+            String jenisnya = sub.getC1() == null || sub.getC1().trim().isEmpty()
+                    ? "Tanpa jenis" : sub.getC1().trim();
+            if (jenisDipakai != null && !jenisDipakai.equals(jenisnya)) {
                 continue;
             }
             List<BlimsMasterItem> jadwalnya = this.jadwal.untukSubstance(sub.getCode());
-            if (jadwalnya.isEmpty()) {
-                continue;   // bukan sample point rutin
-            }
             List<String> terjadwal = shiftDipakai == null
                     ? new ArrayList<>()
                     : this.jadwal.parameterUntuk(sub.getCode(), hari, shiftDipakai);
@@ -917,11 +973,20 @@ public class BlimsController {
             totalTitik++;
 
             String plant = sub.getC3() == null || sub.getC3().trim().isEmpty()
-                    ? "Tanpa Plant" : sub.getC3().trim();
+                    ? ("Tanpa " + (gas ? "Train" : "Plant")) : sub.getC3().trim();
             if (!perPlant.containsKey(plant)) {
-                perPlant.put(plant, new ArrayList<>());
+                Map<String, Object> kel = new LinkedHashMap<>();
+                /* SEMUA kunci diisi di sini, tidak ada yang di-put() bersyarat:
+                   MapAccessor Spring hanya menangani kunci yang benar-benar ada,
+                   dan kunci yang tidak pernah di-put() melempar EL1008E di
+                   template, bukan menghasilkan null. */
+                kel.put("terjadwal", new ArrayList<Map<String, Object>>());
+                kel.put("tidak", new ArrayList<Map<String, Object>>());
+                perPlant.put(plant, kel);
             }
-            perPlant.get(plant).add(baris);
+            Map<String, Object> kel = perPlant.get(plant);
+            ((List<Map<String, Object>>) kel.get("ya".equals(baris.get("adaJadwal")) ? "terjadwal" : "tidak"))
+                    .add(baris);
         }
 
         model.addAttribute("perPlant", perPlant);
@@ -940,6 +1005,7 @@ public class BlimsController {
     @PostMapping(value={"/laboratory/register-routine"})
     public String doRegisterRoutine(@RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate tanggal,
                                     @RequestParam(required=false) String shift,
+                                    @RequestParam(required=false) String jenis,
                                     @RequestParam String submitterCode,
                                     @RequestParam(required=false) String submitterNik,
                                     @RequestParam(required=false) String submitterEmail,
@@ -949,8 +1015,10 @@ public class BlimsController {
                                     Principal principal, RedirectAttributes ra) {
         LocalDate hariIni = tanggal != null ? tanggal : LocalDate.now();
         String shiftDipakai = shift == null ? "" : shift.trim().toUpperCase();
+        String bawaJenis = jenis == null || jenis.trim().isEmpty()
+                ? "" : "&jenis=" + BlimsController.urlAman(jenis.trim());
         String balik = "redirect:/laboratory/register-routine?tanggal=" + hariIni
-                + (shiftDipakai.isEmpty() ? "" : "&shift=" + shiftDipakai);
+                + (shiftDipakai.isEmpty() ? "" : "&shift=" + shiftDipakai) + bawaJenis;
 
         if (!BlimsRoutineSchedule.SHIFT.contains(shiftDipakai)) {
             ra.addFlashAttribute("flashError", "Pilih shift dulu (Pagi / Sore / Malam).");
@@ -1077,7 +1145,7 @@ public class BlimsController {
         }
         ra.addFlashAttribute("flash", pesan.toString());
         ra.addFlashAttribute("lastCode", kodePertama);
-        return "redirect:/laboratory/register-routine?tanggal=" + hariIni
+        return "redirect:/laboratory/register-routine?tanggal=" + hariIni + bawaJenis
                 + "&shift=" + shiftDipakai + "&batch=" + rls;
     }
 
@@ -3659,6 +3727,21 @@ public class BlimsController {
         model.addAttribute("fLotNumber", lotNumber);
         model.addAttribute("fFrom", from != null ? from : LocalDate.now().minusYears(1L));
         model.addAttribute("fTo", to != null ? to : LocalDate.now());
+    }
+
+    /**
+     * Menyandikan satu nilai untuk ditempel di query string redirect.
+     *
+     * <p>Nama jenis datang dari master, jadi bisa berisi spasi ("Gas Alam") dan
+     * di kemudian hari mungkin karakter lain. Tanpa ini, redirect-nya diam-diam
+     * terpotong di spasi pertama.
+     */
+    private static String urlAman(String v) {
+        try {
+            return java.net.URLEncoder.encode(v, "UTF-8");
+        } catch (java.io.UnsupportedEncodingException e) {
+            return v;   // UTF-8 selalu ada; cabang ini cuma menyenangkan compiler
+        }
     }
 
     private static String emptyToNull(String v) {

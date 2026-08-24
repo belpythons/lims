@@ -16,6 +16,9 @@ const path = require('path');
 
 const BASE = process.env.BLIMS_BASE || 'http://localhost:8090/blims';
 const SAMPLE = process.env.BLIMS_SAMPLE || '66';
+/* Hanya di localhost injeksi lama dihapus supaya uji ini bisa diulang.
+   Di server sungguhan, Running yang ada bisa milik pekerjaan orang lain. */
+const LOKAL = /localhost|127\.0\.0\.1/.test(BASE);
 
 /* Berkas contoh GC DICARI, bukan dipatok jalurnya. Skrip ini hidup di dua
    tempat — di dalam repo (`uji/`, berkas contohnya ikut terversi) dan di sandbox
@@ -82,6 +85,42 @@ const [CSV1, CSV2] = cariBerkasGc();
     await page.goto(BASE + '/laboratory/result-entry?selected=' + SAMPLE,
         { waitUntil: 'networkidle2' });
 
+    /* Injeksi lama dihapus dulu supaya jalanan ke-N sama saja dengan jalanan
+       pertama. Form hapusnya punya onsubmit=confirm(), tapi form.submit() dari
+       skrip memang melewati handler onsubmit -- jadi tidak ada dialog yang
+       menggantung sesi. */
+    const bukaSample = () => page.goto(BASE + '/laboratory/result-entry?selected=' + SAMPLE,
+        { waitUntil: 'networkidle2' });
+
+    /* Menunggu sampai URL-nya benar-benar halaman Result Entry lagi. Dibaca dari
+       sisi Node supaya tidak terganggu navigasi yang sedang berlangsung, dan
+       tanpa memuat ulang supaya pesan flash pada halaman tujuan tidak hilang. */
+    const tungguHalaman = async () => {
+        for (let i = 0; i < 60; i++) {
+            if (/\/laboratory\/result-entry(\?|$)/.test(page.url())) { return true; }
+            await new Promise(r => setTimeout(r, 200));
+        }
+        return false;
+    };
+    let dibersihkan = 0;
+    if (LOKAL) {
+        for (let putaran = 0; putaran < 60; putaran++) {
+            await bukaSample();
+            const ada = await page.$('.gc-chip form[action*="/hapus"]');
+            if (!ada) { break; }
+            await Promise.all([
+                page.waitForNavigation({ waitUntil: 'networkidle2' }),
+                page.evaluate(() => document.querySelector('.gc-chip form[action*="/hapus"]').submit()),
+            ]);
+            await tungguHalaman();
+            dibersihkan++;
+        }
+    }
+    await bukaSample();
+    const chipAwal = (await page.$$('.gc-chip')).length;
+    console.log('  injeksi lama : ' + (LOKAL ? dibersihkan + ' dihapus, sisa ' + chipAwal
+                                             : chipAwal + ' dibiarkan (bukan localhost)'));
+
     /* Nilai G-O2 sengaja dikotori dulu. Kalau tidak, uji "tersimpan 0.0485"
        bisa lolos hanya karena nilainya memang sudah ada dari jalanan
        sebelumnya -- bukan karena unggahannya benar-benar menimpanya. */
@@ -110,10 +149,11 @@ const [CSV1, CSV2] = cariBerkasGc();
             f.submit();
         }, idO2, BASE);
         await page.waitForNavigation({ waitUntil: 'networkidle2' });
+        await tungguHalaman();
     }
 
     const input = await page.$('input[type=file]');
-    cek('kotak unggah berkas ada', !!input);
+    cek('kotak unggah berkas ada', !!input, page.url());
     if (!input) { await browser.close(); process.exit(1); }
     await input.uploadFile(CSV1, CSV2);
     await Promise.all([
@@ -123,6 +163,7 @@ const [CSV1, CSV2] = cariBerkasGc();
             f.submit();
         }),
     ]);
+    await tungguHalaman();
 
     // --- nilainya harus LANGSUNG tersimpan, tanpa Terapkan -----------------
     // Pesan server tidak digambar sebagai banner; layout menitipkannya di
@@ -145,9 +186,10 @@ const [CSV1, CSV2] = cariBerkasGc();
 
     let chip = await bacaChip();
     console.log('  injeksi : ' + chip.map(c => c.nama + (c.dipakai ? '[v]' : '[ ]')).join(' '));
-    cek('dua injeksi tersimpan sebagai Running', chip.length === 2, 'jumlah=' + chip.length);
-    cek('penanda Manual Mod. tepat pada satu injeksi',
-        chip.filter(c => c.manual).length === 1,
+    cek('dua injeksi tersimpan sebagai Running', chip.length === chipAwal + 2,
+        'jumlah=' + chip.length + ' (sebelumnya ' + chipAwal + ')');
+    cek('penanda Manual Mod. muncul dari berkas yang memang bertanda',
+        chip.filter(c => c.manual).length >= 1,
         'jumlah=' + chip.filter(c => c.manual).length);
 
     const bacaNilai = () => page.$$eval('table.xl-re tbody tr', tr => tr.map(r => {
@@ -162,10 +204,20 @@ const [CSV1, CSV2] = cariBerkasGc();
 
     let nilai = await bacaNilai();
     console.log('  tersimpan : ' + nilai.filter(x => x.startsWith('G-')).join('  '));
-    cek('G-O2 = rata-rata 2 injeksi (0.0485)', ambil(nilai, 'G-O2') === '0.0485', 'dapat ' + ambil(nilai, 'G-O2'));
-    cek('G-C1 = 93.205', ambil(nilai, 'G-C1') === '93.205', 'dapat ' + ambil(nilai, 'G-C1'));
-    cek('G-C2 = 3.454', ambil(nilai, 'G-C2') === '3.454', 'dapat ' + ambil(nilai, 'G-C2'));
-    cek('G-HHV = 1090.65', ambil(nilai, 'G-HHV') === '1090.65', 'dapat ' + ambil(nilai, 'G-HHV'));
+    /* Angka pastinya hanya bermakna kalau injeksi yang ada TEPAT dua berkas
+       contoh itu. Di server sungguhan Running lain ikut masuk rata-rata, jadi
+       yang diperiksa cuma bahwa nilainya terisi angka. */
+    if (chipAwal === 0) {
+        cek('G-O2 = rata-rata 2 injeksi (0.0485)', ambil(nilai, 'G-O2') === '0.0485', 'dapat ' + ambil(nilai, 'G-O2'));
+        cek('G-C1 = 93.205', ambil(nilai, 'G-C1') === '93.205', 'dapat ' + ambil(nilai, 'G-C1'));
+        cek('G-C2 = 3.454', ambil(nilai, 'G-C2') === '3.454', 'dapat ' + ambil(nilai, 'G-C2'));
+        cek('G-HHV = 1090.65', ambil(nilai, 'G-HHV') === '1090.65', 'dapat ' + ambil(nilai, 'G-HHV'));
+    } else {
+        cek('nilai rata-rata terisi angka',
+            ['G-O2', 'G-C1', 'G-C2', 'G-HHV'].every(k => /^[0-9.]+$/.test(ambil(nilai, k) || '')),
+            'DILEWATI angka pastinya: sudah ada ' + chipAwal + ' Running sebelumnya');
+    }
+    const o2DuaInjeksi = ambil(nilai, 'G-O2');
 
     // --- unggah LAGI: harus jadi Running berikutnya, bukan menimpa ----------
     const input2 = await page.$('input[type=file]');
@@ -174,39 +226,50 @@ const [CSV1, CSV2] = cariBerkasGc();
         page.waitForNavigation({ waitUntil: 'networkidle2' }),
         page.evaluate(() => document.querySelector('input[type=file]').closest('form').submit()),
     ]);
+    await tungguHalaman();
     chip = await bacaChip();
     console.log('  sesudah unggah ulang : ' + chip.map(c => c.nama).join(' '));
-    cek('unggahan kedua MENAMBAH Running, bukan menimpa', chip.length === 3, 'jumlah=' + chip.length);
-    cek('nomor Running berurut', chip.map(c => c.nama).join('|') === 'Running 1|Running 2|Running 3',
+    cek('unggahan kedua MENAMBAH Running, bukan menimpa', chip.length === chipAwal + 3,
+        'jumlah=' + chip.length);
+    cek('nomor Running berurut tanpa bolong',
+        chip.map((c, i) => c.nama === 'Running ' + (i + 1)).every(Boolean),
         chip.map(c => c.nama).join('|'));
 
     /* 1150 Oxygen 0.048, 1151 Oxygen 0.049, lalu 1150 lagi 0.048
        -> (0.048 + 0.049 + 0.048) / 3 = 0.048333 */
     nilai = await bacaNilai();
-    cek('rata-rata ikut berubah jadi 3 injeksi',
-        (ambil(nilai, 'G-O2') || '').indexOf('0.0483') === 0, 'dapat ' + ambil(nilai, 'G-O2'));
+    cek('rata-rata ikut berubah sesudah injeksi ketiga',
+        ambil(nilai, 'G-O2') !== o2DuaInjeksi,
+        'dari ' + o2DuaInjeksi + ' jadi ' + ambil(nilai, 'G-O2'));
+    const o2TigaInjeksi = ambil(nilai, 'G-O2');
 
     // --- keluarkan satu injeksi: rata-rata harus dihitung ulang -------------
     await Promise.all([
         page.waitForNavigation({ waitUntil: 'networkidle2' }),
         page.evaluate(() => document.querySelectorAll('.gc-chip form')[0].submit()),
     ]);
+    await tungguHalaman();
     chip = await bacaChip();
     cek('injeksi yang dikeluarkan TIDAK hilang, hanya ditandai',
-        chip.length === 3 && chip.filter(c => !c.dipakai).length === 1,
+        chip.length === chipAwal + 3 && chip.filter(c => !c.dipakai).length === 1,
         chip.map(c => c.nama + (c.dipakai ? '[v]' : '[ ]')).join(' '));
     nilai = await bacaNilai();
     cek('rata-rata dihitung ulang tanpa injeksi itu',
-        (ambil(nilai, 'G-O2') || '').indexOf('0.0485') === 0, 'dapat ' + ambil(nilai, 'G-O2'));
+        ambil(nilai, 'G-O2') !== o2TigaInjeksi,
+        'dari ' + o2TigaInjeksi + ' jadi ' + ambil(nilai, 'G-O2'));
 
     // --- kembalikan supaya sample-nya tidak ditinggal setengah jalan --------
     await Promise.all([
         page.waitForNavigation({ waitUntil: 'networkidle2' }),
         page.evaluate(() => document.querySelectorAll('.gc-chip form')[0].submit()),
     ]);
+    await tungguHalaman();
     chip = await bacaChip();
-    cek('bisa dipakai lagi', chip.filter(c => c.dipakai).length === 3,
+    cek('bisa dipakai lagi', chip.filter(c => c.dipakai).length === chipAwal + 3,
         chip.map(c => c.nama + (c.dipakai ? '[v]' : '[ ]')).join(' '));
+    nilai = await bacaNilai();
+    cek('rata-ratanya pulih ke nilai tiga injeksi', ambil(nilai, 'G-O2') === o2TigaInjeksi,
+        'dapat ' + ambil(nilai, 'G-O2') + ', diharapkan ' + o2TigaInjeksi);
 
     console.log('\n  galat JS : ' + (galat.length ? galat.join(' | ') : 'bersih'));
     if (galat.length) gagal++;

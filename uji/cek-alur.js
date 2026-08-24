@@ -124,7 +124,7 @@ function cek(nama, ok, ket) {
         await page.goto(BASE + '/laboratory/register-routine', { waitUntil: 'networkidle2' });
         // pilih shift pertama yang tersedia supaya parameternya tercentang
         const adaShift = await page.evaluate(() => {
-            const b = document.querySelector('.rr-shift button, .rr-shift a, button[name=shift]');
+            const b = document.querySelector('.rr-fld-shift .rr-sbtn, .rr-shift button, button[name=shift]');
             if (b) { b.click(); return true; }
             return false;
         });

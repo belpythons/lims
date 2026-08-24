@@ -62,7 +62,9 @@ const DAFTAR = process.env.BLIMS_UJI_DAFTAR === '1';
     cek('hari diturunkan dari tanggal', hari === 'SENIN', hari);
     cek('ada peringatan "pilih shift dulu"', !!(await page.$('.rr-kosong')));
     cek('form pendaftaran belum muncul', (await page.$('#rrForm')) === null);
-    const shiftAktif = await page.$$eval('.rr-sbtn.on', b => b.length);
+    /* Dipersempit ke .rr-fld-shift: .rr-sbtn juga dipakai tombol JENIS rutin,
+       dan salah satunya selalu aktif. */
+    const shiftAktif = await page.$$eval('.rr-fld-shift .rr-sbtn.on', b => b.length);
     cek('tidak ada shift yang tertebak sendiri', shiftAktif === 0, 'aktif=' + shiftAktif);
 
     // -------------------------------------------------- 2. Senin pagi
@@ -72,7 +74,7 @@ const DAFTAR = process.env.BLIMS_UJI_DAFTAR === '1';
 
     cek('form muncul setelah shift dipilih', !!(await page.$('#rrForm')));
     cek('tombol Pagi tersorot',
-        (await page.$eval('.rr-sbtn.on', e => e.textContent.trim())) === 'Pagi');
+        (await page.$eval('.rr-fld-shift .rr-sbtn.on', e => e.textContent.trim())) === 'Pagi');
 
     const plant = await page.$$eval('.rr-plant-judul > span:first-child', s => s.map(x => x.textContent.trim()));
     console.log('  plant : ' + plant.join(' | '));

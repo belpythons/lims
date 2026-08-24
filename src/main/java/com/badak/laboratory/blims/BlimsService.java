@@ -526,8 +526,10 @@ public class BlimsService {
             return;
         }
         if (StringUtils.hasText(t.getResult())) {
-            String hist = t.getRawDataHistory() == null ? "" : t.getRawDataHistory() + "\n";
-            t.setRawDataHistory(hist + t.getResult() + " " + (t.getResultUnits() == null ? "" : t.getResultUnits()) + " (" + t.getEnteredBy() + " " + String.valueOf(t.getEnteredAt()) + ")");
+            t.setRawDataHistory(rapikanCatatan(t.getRawDataHistory(),
+                    t.getResult() + " " + (t.getResultUnits() == null ? "" : t.getResultUnits())
+                            + " (" + t.getEnteredBy() + " " + String.valueOf(t.getEnteredAt()) + ")",
+                    RIWAYAT_MAKS_BITA));
         }
         t.setResult(result);
         t.setResultUnits(units);
@@ -562,10 +564,11 @@ public class BlimsService {
             return;   // tidak ada perubahan, jangan mengotori riwayat
         }
         if (StringUtils.hasText(t.getResult())) {
-            String hist = t.getRawDataHistory() == null ? "" : t.getRawDataHistory() + "\n";
-            t.setRawDataHistory(hist + t.getResult() + " "
-                    + (t.getResultUnits() == null ? "" : t.getResultUnits())
-                    + " (" + t.getEnteredBy() + " " + String.valueOf(t.getEnteredAt()) + ")");
+            t.setRawDataHistory(rapikanCatatan(t.getRawDataHistory(),
+                    t.getResult() + " "
+                            + (t.getResultUnits() == null ? "" : t.getResultUnits())
+                            + " (" + t.getEnteredBy() + " " + String.valueOf(t.getEnteredAt()) + ")",
+                    RIWAYAT_MAKS_BITA));
         }
         t.setResult(baru);
         if (!StringUtils.hasText(t.getResultUnits())) {
@@ -633,6 +636,19 @@ public class BlimsService {
     private static final int NOTES_MAKS_BITA = 3900;
 
     /**
+     * Batas jejak nilai per parameter ({@code blims_sample_test.raw_data_history},
+     * {@code VARCHAR2(2000)}), disisakan 100 bita seperti catatan sample.
+     *
+     * <p>Sebelum ini jejaknya tidak pernah dipangkas: setiap penimpaan nilai
+     * menambah satu baris berisi nilai lama, satuan, nama pengisi, dan waktu
+     * lengkap. Parameter GC yang nilainya dihitung ulang setiap kali satu
+     * injeksi ditambah atau dikeluarkan melewati 2000 bita dalam hitungan
+     * puluhan kali, dan sesudah itu SETIAP penyimpanan hasil untuk parameter
+     * itu gagal dengan 500 -- Result Entry sample tersebut mati permanen.
+     */
+    private static final int RIWAYAT_MAKS_BITA = 1900;
+
+    /**
      * Menambahkan satu baris jejak ke catatan sample.
      *
      * <p>Isinya DIPANGKAS supaya tidak pernah melewati daya tampung kolomnya.
@@ -670,9 +686,21 @@ public class BlimsService {
      * </ul>
      */
     static String rapikanCatatan(String lama, String baris) {
+        return rapikanCatatan(lama, baris, NOTES_MAKS_BITA);
+    }
+
+    /**
+     * Sama, dengan batas bita yang ditentukan pemanggil.
+     *
+     * <p>Ada karena kolom jejak per parameter jauh lebih sempit
+     * ({@code VARCHAR2(2000)}) daripada kolom catatan sample
+     * ({@code VARCHAR2(4000)}), dan keduanya tidak boleh dipangkas dengan angka
+     * yang sama.
+     */
+    static String rapikanCatatan(String lama, String baris, int maksBita) {
         String awal = lama == null ? "" : lama;
         String gabung = awal.isEmpty() ? baris : awal + "\n" + baris;
-        if (bita(gabung) <= NOTES_MAKS_BITA) {
+        if (bita(gabung) <= maksBita) {
             return gabung;
         }
         String penanda = "… (catatan lama dipangkas karena kolomnya penuh)";
@@ -685,7 +713,7 @@ public class BlimsService {
         for (String b : tersisa) {
             panjang += bita(b) + 1;
         }
-        while (tersisa.size() > 1 && panjang > NOTES_MAKS_BITA) {
+        while (tersisa.size() > 1 && panjang > maksBita) {
             panjang -= bita(tersisa.remove(0)) + 1;
         }
         tersisa.add(0, penanda);
@@ -694,7 +722,7 @@ public class BlimsService {
            EKOR per karakter sampai muat — per karakter, bukan per bita, supaya
            tidak pernah memotong di tengah rangkaian UTF-8 dan menghasilkan
            karakter rusak. */
-        while (bita(gabung) > NOTES_MAKS_BITA && gabung.length() > 0) {
+        while (bita(gabung) > maksBita && gabung.length() > 0) {
             gabung = gabung.substring(1);
         }
         return gabung;
@@ -743,8 +771,11 @@ public class BlimsService {
         }
         for (BlimsSampleTest t : this.testsOf(sampleId)) {
             if (StringUtils.hasText(t.getResult())) {
-                String hist = t.getRawDataHistory() == null ? "" : t.getRawDataHistory() + "\n";
-                t.setRawDataHistory(hist + "REVISION requested (" + user + "): was " + t.getResult() + " " + (t.getResultUnits() == null ? "" : t.getResultUnits()) + " — " + (reason == null ? "" : reason));
+                t.setRawDataHistory(rapikanCatatan(t.getRawDataHistory(),
+                        "REVISION requested (" + user + "): was " + t.getResult() + " "
+                                + (t.getResultUnits() == null ? "" : t.getResultUnits())
+                                + " — " + (reason == null ? "" : reason),
+                        RIWAYAT_MAKS_BITA));
             }
             t.setResult(null);
             t.setResultInitial(null);
@@ -765,8 +796,9 @@ public class BlimsService {
         }
         if (reject) {
             t.setStatus("Not Started");
-            String hist = t.getRawDataHistory() == null ? "" : t.getRawDataHistory() + "\n";
-            t.setRawDataHistory(hist + "REJECTED by " + user + " at " + String.valueOf(LocalDateTime.now()));
+            t.setRawDataHistory(rapikanCatatan(t.getRawDataHistory(),
+                    "REJECTED by " + user + " at " + String.valueOf(LocalDateTime.now()),
+                    RIWAYAT_MAKS_BITA));
             t.setResult(null);
         } else {
             t.setStatus("Validated");
