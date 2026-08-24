@@ -13,7 +13,7 @@ Terakhir diperbarui: 2026-08-24.
 
 ---
 
-## Kolom `notes` penuh membuat Terapkan impor GC balas 500 — SELESAI (24 Agu 2026)
+## Kolom `notes` penuh membuat Terapkan impor GC balas 500 — SELESAI dan **SUDAH LIVE di 8103** (24 Agu 2026, commit `12f42d4` + `7522b64`)
 
 **Gejalanya.** Tombol **Terapkan** di impor GC membalas halaman 500 dan hasil ujinya
 tidak jadi tersimpan. Tidak muncul di sample mana pun kecuali yang sudah sering dipakai.
@@ -64,7 +64,30 @@ Lima uji, ikut jalan setiap build. Lalu ujung ke ujung: kolom `notes` sample 66 
 dijalankan, hasilnya **SEMUA LOLOS** dan isi kolomnya tinggal 480 karakter — penanda
 pemangkasan di atas, baris impor terbaru di bawah.
 
-**Belum di-deploy ke 8103.** Bug-nya laten di sana sekarang.
+**Sudah di-deploy ke 8103** (24 Agu 2026). Buktinya ada di log service:
+
+```
+BlimsSkemaMigrasi : [skema] blims_sample.notes dilebarkan dari 2000 ke 8000 karakter
+```
+
+Boot 11,8 detik, `/blims/login` balas 200, nol baris ERROR sesudah boot, dan enam
+halaman alur sample balas 200/302. Cadangan sebelum deploy:
+
+- `/home/alfian/xlims-work/tpl-backups/jar-sebelum-notesfix-20260824.jar`
+- `/home/alfian/xlims-work/tpl-backups/laboratory_db-sebelum-notesfix-20260824.mv.db`
+
+Rollback = salin balik jar itu lalu `kill -9` PID. Basis datanya **tidak perlu**
+dikembalikan: kolom yang lebih lebar tetap bisa dipakai jar lama.
+
+`cek-gc.js` sengaja TIDAK dijalankan di 8103 — skrip itu menulis hasil uji sungguhan.
+Bukti pelebarannya diambil dari log, bukan dari menulis data ke instance client.
+
+> **Catatan urutan deploy.** `scripts/deploy.sh` menyalin jar baru DULU baru
+> `kill -9`. Di sela itu (sekitar 20 detik) JVM lama tidak bisa lagi memuat kelas
+> dari berkas jar yang sudah tertimpa, dan setiap request yang masuk melempar
+> `NoClassDefFoundError: ch/qos/logback/classic/spi/ThrowableProxy`. Tidak berbahaya
+> (prosesnya memang mau dimatikan) tapi sela itu bisa dihilangkan kalau urutannya
+> dibalik. Belum diubah karena `deploy.sh` dipakai bersama rekan kerja.
 
 ---
 

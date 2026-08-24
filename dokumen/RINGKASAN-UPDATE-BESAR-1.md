@@ -150,7 +150,7 @@ dua kertas menyebut nomor berbeda untuk pekerjaan yang sama.
    penanda terang-terangan, bukan potongan diam-diam), dan pelebarannya dijalankan
    lewat `BlimsSkemaMigrasi` karena `ddl-auto=update` **tidak pernah** mengubah lebar
    kolom yang sudah ada — mengganti `@Column(length=...)` saja tidak berpengaruh
-   apa-apa pada basis data yang sudah jalan. (24 Agu 2026)
+   apa-apa pada basis data yang sudah jalan. (24 Agu 2026, sudah live di 8103)
 
    > Bug ini baru ketahuan waktu skrip ujinya dijalankan ulang berkali-kali —
    > persis pola pemakaian analis yang mengulang satu sample. Sekali dua kali coba,
