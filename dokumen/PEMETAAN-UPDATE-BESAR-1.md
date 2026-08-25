@@ -170,8 +170,8 @@ Kode: **N** = nomor notulensi, **T** = blok transkrip. Status: `ADA` sudah jalan
 | R-25 | Lab boleh **menolak** sample saat evaluasi/receive | T81 | SEBAGIAN |
 | R-26 | Setiap Return/Reject **wajib disertai notes** | N43 + Bag.3 | SEBAGIAN (Reject belum wajib notes) |
 | R-27 | Revisi tidak boleh menghapus jejak; berkas versi awal tetap tersimpan | N43 + Bag.3 | BELUM |
-| R-28 | Sesudah Validation sample harus masuk ke Approval | N45 + Bag.3 | ADA (dibetulkan 19 Agu) — **perlu uji ulang** |
-| R-29 | Tampilan Validation disamakan dengan Approval awal | N45 + Bag.3 | BELUM |
+| R-28 | Sesudah Validation sample harus masuk ke Approval | N45 + Bag.3 | ADA — diuji ulang ujung-ke-ujung 24 Agu |
+| R-29 | Tampilan Validation disamakan dengan Approval awal | N45 + Bag.3 | ADA — Validation jadi satu layar, 24 Agu (`b276ebb`) |
 | R-30 | DOA saat atasan cuti (perlu konfirmasi Mas Fatur soal LDAP) | Bag.3 | BELUM — menunggu IT |
 | R-31 | Semua supervisor selevel boleh approve | Bag.3 | ADA |
 | R-32 | Report rutin boleh dilihat siapa saja; non-rutin hanya requester | N40 + Bag.3 | BELUM |
@@ -750,8 +750,41 @@ diukur dengan metode berbeda.
 
 ### Belum dijadwalkan (menunggu keputusan / pihak lain)
 R-30 DOA (menunggu Mas Fatur), R-67 B-SIGN (menunggu tim B-SIGN), R-68 font aman
-(urusan IT internal), R-56…R-65 QMS personel (paket besar tersendiri), R-70 perampingan
-menu (perlu keputusan Pak Aul).
+(urusan IT internal), R-57 personel realtime Oracle HR (menunggu akses), R-70
+perampingan menu (perlu keputusan Pak Aul).
+
+### Masih terbuka tapi TIDAK menunggu siapa pun
+
+Ini pekerjaan kode yang bisa dimulai kapan saja — daftarnya dipisahkan supaya Bagian 9
+tidak terbaca seolah seluruh sisa pekerjaan terhalang client.
+
+| # | Pekerjaan | Keadaan sekarang | Perkiraan |
+|---|---|---|---|
+| R-56…R-65 | **Paket QMS personel** — disposisi menurut kompetensi, CV dari template, evidence yang hanya atasan boleh lihat, org chart | Paket besar tersendiri, belum disentuh | Terbesar dari semuanya |
+| R-27 | Revisi tidak menghapus jejak; **berkas versi awal tetap tersimpan** | Belum; unggahan baru menggantikan yang lama | Sedang — perlu tabel versi lampiran |
+| R-19/20/21 | Daftar alat (foto, nomor aset) di QMS → **dropdown instrumen Preparation menarik dari situ** | Dropdown-nya masih daftar terpisah | Sedang |
+| R-45 | **Ekspor report** berfilter tanggal/plant/unit/sub unit | Baru ada satu ekspor CSV daftar sample di Lab Management; halaman Report belum punya | Kecil–sedang |
+| R-66 | **Responsif HP/tablet** | `blims.css` naik dari 2 ke **7** media query lewat perapihan tata letak; `landing.css` punya 17 | Sedang, dan tidak ada habisnya kalau tanpa daftar layar prioritas |
+| R-53 | Gabung section **"Input Hasil"** dan **"Associated Tests"** | Sebagian; keduanya masih dua blok | Kecil |
+| R-25 | Lab boleh **menolak** sample saat evaluasi/receive | Sebagian | Kecil |
+| R-03 | Unik sample ≠ unik RLS (1 RLS bisa 10 sample) | Sebagian | Kecil |
+| R-74 | Halaman **"workflow registration"** yang tidak jelas → hapus atau jadikan petunjuk alur | Masih ada apa adanya | Kecil |
+| R-69/R-71 | Flow diagram supaya bisa dilanjut programer lain; penamaan modul menyesuaikan konten | Belum | Kecil, tapi butuh keputusan nama |
+
+### Sisa urusan operasional (bukan permintaan rapat)
+
+- **Akun bawaan `admin/admin123` masih di-seed `DataInitializer`** dan aktif di 8103.
+  `/h2-console/**` sudah **tidak** lagi `permitAll` (sekarang `hasRole('ADMIN')`), dan
+  timeout sesi sudah dipasang 60 menit — dua dari tiga temuan audit lama sudah tertutup.
+- **CSRF masih `disable()`** — sengaja, dan alasannya ditulis di `SecurityConfig`:
+  menyalakannya mematahkan halaman-halaman platform lama yang dipakai 13 aplikasi lain.
+  Menyalakannya adalah pekerjaan tersendiri, bukan satu baris.
+- **Hikari mencatat "Apparent connection leak detected" 3× sekitar semenit sesudah tiap
+  boot 8103.** Muncul karena `leak-detection-threshold=60000` yang saya pasang sendiri
+  waktu pindah ke Oracle. Belum ditelusuri; belum pernah berujung kehabisan koneksi.
+- **Berkas H2 lama `labcore/data/laboratory_db.mv.db` masih di tempatnya** — sengaja,
+  itu satu-satunya jalan pulang kalau Oracle bermasalah. Diarsipkan setelah Oracle
+  berjalan mulus beberapa hari, **jangan dihapus**.
 
 ---
 
@@ -777,35 +810,50 @@ menu (perlu keputusan Pak Aul).
 
 ## 9. Yang saya butuhkan sebelum lanjut
 
-Gelombang C **tidak jadi berhenti** menunggu jawaban: bagian yang tidak bergantung pada
-baris ❓ dikerjakan lebih dulu, dan yang tidak terbaca dibiarkan kosong secara terbuka.
-Yang di bawah ini tetap dibutuhkan supaya isinya lengkap dan benar.
+Dikelompokkan menurut **siapa yang bisa menjawabnya**, supaya daftar ini bisa dibawa apa
+adanya ke Lab. Tidak ada satu pun yang memblokir pekerjaan kode: yang bisa dikerjakan
+tanpa menebak sudah dikerjakan, dan yang belum terjawab dibiarkan **kosong secara
+terbuka** — layarnya mengatakan apa adanya bahwa isinya belum ada, bukan diisi tebakan
+yang terlihat seperti sudah benar.
 
-**Masih ditunggu**
+### 9.1 Data yang hanya Lab yang punya
 
-1. **Jadwal empat pasangan yang tidak terbaca di foto** — BFW Iron & Copper,
-   Boiler Water Iron & Sodium. Sudah muncul di layar **Jadwal Rutin** sebagai
-   "belum dijadwalkan"; tinggal diisi lewat tombol Tambah Jadwal.
-2. **Pemeriksaan lima baris "Perlu Konfirmasi"** — Jacket Water, A/C Fan,
-   Cooling Tower, dan dua Cooling Water. Dibaca di bagian foto yang paling melengkung.
-   Tetap dipakai (supaya pekerjaan Jumat tidak diam-diam hilang) tapi ditandai.
-3. **Pemetaan metode uji dan alat per parameter** (R-17/R-18) — layarnya sudah ada di
-   *Metode & Alat per Parameter*, isinya **sengaja kosong**. Metode mana yang sah untuk
-   parameter mana adalah keputusan mutu lab, bukan tebakan dari judul dokumen.
-4. **Satuan `G-HHV` dan batas spesifikasi 11 parameter gas** — tidak ada di berkas GC.
-5. **Berkas CSV "model kedua"** (nama sample berulang dalam satu berkas, transkrip
-   [170]–[171]) — dijanjikan di rapat, belum diterima. R-51 dan R-54 tergantung ini.
-6. Contoh **LHU** dan format nomornya (R-33) — dijanjikan di rapat, belum diterima.
-7. **R-42** — kalau shift yang sama didaftarkan dua kali di hari yang sama, sistem harus
-   **menolak** atau cukup **memperingatkan**? Menolak diam-diam bisa memblokir
-   pengambilan ulang yang sah.
-8. **Tafsiran "Wujud Sample"** — label `Sample Type` yang lama (Liquid/Solid) diganti
-   supaya tidak bertabrakan dengan hasil R-10. Mohon dipastikan namanya cocok.
-9. **Kolom Sample Type (`SUBSTANCE.c6`) semua 22 sample point masih kosong** — isinya
-   dulu memang tidak terpakai ("112", "hhy"). Akibatnya penyaring Sample Type di pemilih
-   Substance tidak menyaring apa-apa (semua sample point tetap muncul). Tidak diisi
-   sendiri karena menggolongkan Plant 31 sebagai "Utilities" atau bukan adalah keputusan
-   client.
+| # | Yang ditanyakan | Kenapa perlu | Akibat kalau belum ada |
+|---|---|---|---|
+| D1 | Jadwal **BFW Iron & Copper** dan **Boiler Water Iron & Sodium** — hari + shift | Empat pasangan ini melengkung di foto `Parameter.jpeg` dan tidak terbaca | Sudah muncul di layar Jadwal Rutin sebagai "belum dijadwalkan"; parameternya tidak pernah tercentang otomatis |
+| D2 | Pemeriksaan 5 baris **"Perlu Konfirmasi"** — Jacket Water, A/C Fan, Cooling Tower, dua Cooling Water | Dibaca di bagian foto yang paling melengkung | Tetap dipakai tapi ditandai; kalau salah, jadwalnya salah tanpa ada yang tahu |
+| D3 | **Metode uji dan alat yang sah untuk tiap parameter** (R-17/R-18) | Keputusan mutu laboratorium, tidak bisa disimpulkan dari judul dokumen | Baru **0 dari 58** parameter terpetakan; dropdown-nya menampilkan SELURUH 177 metode TKI/TKPA |
+| D4 | **Satuan `G-HHV`** dan **batas spesifikasi 11 parameter gas** (`G-*`) | Tidak ada di berkas CSV GC mana pun | Kolom satuan dan spec kosong; penanda off-spec tidak bisa jalan untuk parameter gas |
+| D5 | **Berkas CSV "model kedua"** — satu berkas memuat nama sample berulang (transkrip [170]–[171]) | Dijanjikan di rapat, belum diterima | R-51 dan R-54 berhenti di tengah: kolom Baris + penanda rangkap sudah ada, format keduanya belum bisa diurai |
+| D6 | **Contoh LHU** dan **format nomornya** (R-33) | Dijanjikan di rapat, belum diterima | B-LIMS belum menerbitkan LHU sama sekali |
+| D7 | **Sample Type tiap sample point** (`SUBSTANCE.c6`, 22 baris) | Isinya dulu memang sampah ("112", "hhy") lalu dikosongkan | Penyaring Sample Type di pemilih Substance tidak menyaring apa-apa |
+| D8 | **Bug checkbox parameter hilang di Result Entry** (notulensi 44 / R-73) — sample mana, halaman mana, langkahnya apa | Belum bisa direproduksi; checkbox-nya ada dan berfungsi di semua percobaan | Tidak bisa diperbaiki tanpa tahu keadaan yang memunculkannya |
+
+> D7 tidak diisi sendiri karena menggolongkan Plant 31 sebagai "Utilities" atau bukan
+> adalah keputusan client, bukan tebakan yang boleh diambil IT.
+
+### 9.2 Keputusan yang harus datang dari client
+
+| # | Pertanyaan | Kenapa tidak bisa saya putuskan sendiri |
+|---|---|---|
+| K1 | **R-42** — kalau shift yang sama didaftarkan dua kali di hari yang sama, sistem harus **menolak** atau cukup **memperingatkan**? | Menolak diam-diam bisa memblokir pengambilan ulang yang sah |
+| K2 | **R-32** — report **rutin** boleh dilihat siapa saja, **non-rutin** hanya requester. Siapa persisnya "siapa saja": semua user B-LIMS, atau hanya orang lab? | Ini aturan akses data hasil uji, bukan preferensi tampilan |
+| K3 | **R-22/R-23** — matriks lengkap Priority → level approval. Rutin + Normal cukup supervisor, Critical naik ke manajer. **High** yang mana? | Rapat menyebut tiga tingkat priority tapi hanya dua tingkat approval |
+| K4 | **R-26** — Return sudah wajib notes. **Reject** juga wajib? | Notulensi 43 menyebut "return/reject wajib notes"; Reject sekarang belum mewajibkan |
+| K5 | **R-43** — bentuk bulk report rutin: formulirnya sama persis dengan form request, tinggal diisi hasil. Satu layar per shift, atau per plant? | Bentuk layarnya menentukan seluruh rancangannya |
+| K6 | **R-44** — penanda off-spec sekarang ada di **Approval**, **Report**, dan **Shift Report** (lengkap dengan hitungannya). Perlu ditambah di **Result Entry** (supaya analis tahu saat itu juga), di **dashboard**, dan/atau dikirim lewat **surel**? | Menambah surel otomatis punya konsekuensi ke inbox orang lain |
+| K7 | **R-70** — menu utama dirasa terlalu banyak, mau diringkas jadi 3–4. Pengelompokannya seperti apa? | Perlu keputusan Pak Aul; salah kelompok = semua orang kehilangan jalan yang sudah hafal |
+| K8 | Konfirmasi label **"Wujud Sample"** — nama lama `Sample Type` (Liquid/Solid) diganti supaya tidak bertabrakan dengan R-10 | Ini tafsiran saya, bukan permintaan langsung; transkrip [68] mencampuradukkan "sample type", "kategori", dan "substance" |
+
+### 9.3 Menunggu pihak lain, bukan Lab
+
+- **R-30 DOA saat atasan cuti** — menunggu konfirmasi Mas Fatur soal apa yang bisa
+  dibaca dari LDAP.
+- **R-67 LHU lewat B-SIGN** — menunggu tim B-SIGN; tergantung D6 juga.
+- **R-68 PDF aman** (font khusus Badak LNG, teks tidak bisa diekstrak) — urusan IT
+  internal.
+- **R-57 personel realtime dari Oracle HR** — menunggu akses; sekarang personel masih
+  dari basis data B-LIMS sendiri.
 
 **Sudah dijawab**
 
@@ -814,6 +862,9 @@ Yang di bawah ini tetap dibutuhkan supaya isinya lengkap dan benar.
 - ~~Konfirmasi 8 baris dummy~~ — 21 Agu: hapus seluruh 30 baris SUBSTANCE lalu isi
   ulang dari gambar. Lihat Gelombang B.
 - ~~Kolom mana yang jadi hasil resmi GC~~ — 21 Agu: `Norm. Amount` dan `HHV`. Terpasang.
+- ~~Tampilan Validation disamakan dengan Approval~~ (R-29) — 24 Agu: jadi satu layar
+  "belum divalidasi" / "sudah divalidasi". Terpasang.
+- ~~Sesudah Validation masuk ke Approval~~ (R-28) — 24 Agu: diuji ulang ujung-ke-ujung.
 
 ---
 
@@ -876,7 +927,7 @@ kebutuhan di Bagian 3, supaya tidak ada poin mentah yang hilang tanpa jejak.
 | 42 | Submitter routine di-link ke LDAP | Bag.3 | R-41 | Cocok |
 | 43 | Tiap revisi tidak boleh hilang jejaknya; return/reject wajib notes | Bag.3 | R-26, R-27 | Cocok |
 | 44 | Bug: checkbox parameter di Result Entry hilang | Bag.3 | R-73 | **Perlu direproduksi ulang** — belum ketemu penyebabnya |
-| 45 | Validation dibuat seperti approval awal; setelah divalidasi masuk approval | Bag.3 | R-28, R-29 | Bagian "masuk approval" sudah diperbaiki 19 Agu, tampilannya belum |
+| 45 | Validation dibuat seperti approval awal; setelah divalidasi masuk approval | Bag.3 | R-28, R-29 | Keduanya selesai 24 Agu — Validation jadi satu layar, alur ke Approval diuji ulang |
 | 46 | Belum ada nomor LHU | Bag.3 | R-33 | Contoh LHU dijanjikan, belum diterima |
 | catatan 1 | Pakai PDF secure, bisa dengan font khusus BADAK LNG | [130]–[135] | R-68 | Cocok |
 
