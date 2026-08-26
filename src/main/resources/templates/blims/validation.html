@@ -123,12 +123,66 @@
                     <span class="va-ket" th:if="${selectedSudah}">sudah divalidasi &#8212; ditampilkan untuk dibaca saja</span>
                 </div>
 
-                <div class="va-info" th:if="${selectedSample != null}">
-                    <div><span class="k">Substance</span><span class="v" th:text="${#strings.isEmpty(selectedSample.substanceCode) ? '—' : selectedSample.substanceCode}"></span></div>
-                    <div><span class="k">Plant / Unit</span><span class="v" th:text="${(#strings.isEmpty(selectedSample.plant) ? '—' : selectedSample.plant) + ' / ' + (#strings.isEmpty(selectedSample.unitName) ? '—' : selectedSample.unitName)}"></span></div>
-                    <div><span class="k">Analyst</span><span class="v" th:text="${#strings.isEmpty(selectedSample.analyst) ? '—' : selectedSample.analyst}"></span></div>
-                    <div><span class="k">Tanggal sampling</span><span class="v" th:text="${selectedSample.dateOfSampling != null ? #temporals.format(selectedSample.dateOfSampling,'dd/MM/yyyy') : '—'}"></span></div>
-                    <div><span class="k">Lot</span><span class="v" th:text="${#strings.isEmpty(selectedSample.lotNumber) ? '—' : selectedSample.lotNumber}"></span></div>
+                <!-- Dulu lima kolom (Substance, Plant/Unit, Analyst, Tanggal, Lot)
+                     yang SEMUANYA sudah ada di tabel daftar di atas -- mengulang
+                     tanpa menambah apa pun. Yang dibutuhkan supervisor waktu
+                     memutuskan lolos atau tidak justru yang tidak ada di situ.
+                     Seluruh isinya dari data yang memang sudah dimuat; tidak ada
+                     permintaan tambahan ke server. -->
+                <div class="va-detail" th:if="${selectedSample != null}">
+                    <div class="vd-blok">
+                        <div class="vd-judul">Sample</div>
+                        <div><span class="k">Kode</span><span class="v" th:text="${selectedSample.sampleCode}"></span></div>
+                        <div><span class="k">No. RLS</span><span class="v" th:text="${#strings.isEmpty(selectedSample.batchCode) ? '—' : selectedSample.batchCode}"></span></div>
+                        <div><span class="k">Jenis</span>
+                            <span class="v"><span class="xl-rut"
+                                  th:classappend="${selectedSample.rutin} ? 'r-ya' : 'r-no'"
+                                  th:text="${selectedSample.rutin} ? 'ROUTINE' : 'NON-ROUTINE'"></span></span></div>
+                        <div><span class="k">Substance</span><span class="v" th:text="${#strings.isEmpty(selectedSample.substanceCode) ? '—' : selectedSample.substanceCode}"></span></div>
+                        <div><span class="k">Wujud</span><span class="v" th:text="${#strings.isEmpty(selectedSample.sampleType) ? '—' : selectedSample.sampleType}"></span></div>
+                    </div>
+
+                    <div class="vd-blok">
+                        <div class="vd-judul">Asal</div>
+                        <div><span class="k">Plant</span><span class="v" th:text="${#strings.isEmpty(selectedSample.plant) ? '—' : selectedSample.plant}"></span></div>
+                        <div><span class="k">Unit</span><span class="v" th:text="${#strings.isEmpty(selectedSample.unitName) ? '—' : selectedSample.unitName}"></span></div>
+                        <div><span class="k">Sub Unit</span><span class="v" th:text="${#strings.isEmpty(selectedSample.subUnit) ? '—' : selectedSample.subUnit}"></span></div>
+                        <div><span class="k">Lot</span><span class="v" th:text="${#strings.isEmpty(selectedSample.lotNumber) ? '—' : selectedSample.lotNumber}"></span></div>
+                        <div><span class="k">Ukuran</span><span class="v"
+                             th:text="${selectedSample.sampleSize != null ? (selectedSample.sampleSize + ' ' + (selectedSample.sizeUnit ?: '')) : '—'}"></span></div>
+                    </div>
+
+                    <div class="vd-blok">
+                        <div class="vd-judul">Orang</div>
+                        <div><span class="k">Pemohon</span><span class="v" th:text="${#strings.isEmpty(selectedSample.submitterCode) ? '—' : selectedSample.submitterCode}"></span></div>
+                        <div><span class="k">Analis</span><span class="v" th:text="${#strings.isEmpty(selectedSample.analyst) ? '—' : selectedSample.analyst}"></span></div>
+                        <div><span class="k">Didaftarkan</span><span class="v" th:text="${#strings.isEmpty(selectedSample.registeredBy) ? '—' : selectedSample.registeredBy}"></span></div>
+                    </div>
+
+                    <div class="vd-blok">
+                        <div class="vd-judul">Waktu</div>
+                        <div><span class="k">Sampling</span><span class="v" th:text="${selectedSample.dateOfSampling != null ? #temporals.format(selectedSample.dateOfSampling,'dd/MM/yyyy') : '—'}"></span></div>
+                        <div><span class="k">Diterima lab</span><span class="v" th:text="${selectedSample.receivedAt != null ? #temporals.format(selectedSample.receivedAt,'dd/MM/yyyy HH:mm') : '—'}"></span></div>
+                        <div><span class="k">Siap diuji</span><span class="v" th:text="${selectedSample.preparedAt != null ? #temporals.format(selectedSample.preparedAt,'dd/MM/yyyy HH:mm') : '—'}"></span></div>
+                        <!-- Batas waktu ditandai merah kalau sudah lewat: itu yang
+                             membuat supervisor tahu mana yang perlu didahulukan. -->
+                        <div><span class="k">Target selesai</span>
+                            <span class="v" th:classappend="${selectedSample.targetCompletionDate != null
+                                     and selectedSample.targetCompletionDate.isBefore(T(java.time.LocalDate).now())} ? 'vd-lewat' : ''"
+                                  th:text="${selectedSample.targetCompletionDate != null ? #temporals.format(selectedSample.targetCompletionDate,'dd/MM/yyyy') : '—'}"></span></div>
+                    </div>
+
+                    <div class="vd-blok vd-lebar">
+                        <div class="vd-judul">Hasil analisa</div>
+                        <div><span class="k">Parameter</span><span class="v"
+                             th:text="${#lists.size(associatedTests)} + ' parameter'"></span></div>
+                        <div><span class="k">Sudah lolos</span><span class="v"
+                             th:with="lolos=${#lists.size(associatedTests)}"
+                             th:text="${lolosValidasi} + ' dari ' + ${#lists.size(associatedTests)}"></span></div>
+                        <div th:if="${!#strings.isEmpty(selectedSample.description)}" class="vd-ket">
+                            <span class="k">Keterangan</span>
+                            <span class="v" th:text="${selectedSample.description}"></span></div>
+                    </div>
                 </div>
 
                 <div class="xl-tablewrap" style="max-height:320px">
@@ -296,6 +350,21 @@
     .va-blok{display:flex;gap:9px;align-items:flex-start;font-size:11.8px;color:#5e6c76;background:#f6f9f8;
         border:1px dashed #d7e0dd;border-radius:7px;padding:10px 11px;line-height:1.5}
     .va-blok .material-icons{font-size:19px;color:#8b98a1;flex:0 0 auto}
+    .va-detail{display:grid;gap:10px;margin:0 0 12px;
+            grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+            background:var(--lc-card);border:1px solid var(--lc-line);
+            border-radius:var(--lc-radius);padding:13px 15px}
+        .vd-blok{min-width:0}
+        .vd-blok.vd-lebar{grid-column:span 2}
+        .vd-judul{font-size:10.2px;font-weight:800;letter-spacing:1px;text-transform:uppercase;
+            color:var(--xl-blue);margin:0 0 6px}
+        .va-detail .k{display:block;font-size:10.2px;color:#9aa6b0;letter-spacing:.3px;
+            text-transform:uppercase}
+        .va-detail .v{display:block;font-size:12.6px;color:var(--lc-ink);font-weight:600;
+            margin:0 0 6px;word-break:break-word}
+        .va-detail .vd-lewat{color:#b3261e}
+        .vd-ket .v{font-weight:400;line-height:1.5}
+        @media (max-width:760px){ .vd-blok.vd-lebar{grid-column:span 1} }
     .va-info{display:flex;flex-wrap:wrap;gap:6px 22px;padding:9px 12px;margin:0 0 8px;background:#f7fafb;
         border:1px solid #e4ebef;border-radius:7px}
     .va-info>div{display:flex;flex-direction:column;gap:1px;min-width:0}

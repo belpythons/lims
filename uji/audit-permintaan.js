@@ -152,15 +152,31 @@ const cek = (no, minta, lulus, bukti) => {
 
     /* Sample gas contoh yang sudah sampai Preparation -- tanpa ini alur gas
        berhenti di Allocation karena LDAP tidak tersambung di laptop. */
+    /* Dicari di SELURUH tahap, bukan cuma Preparation. Sample contoh itu memang
+       DIBUAT di Preparation, tapi begitu skrip uji lain menekan "Prepare" ia
+       maju ke Result Entry -- itu pemakaian normal, bukan kegagalan. Yang perlu
+       dijaga: sample gas contohnya ADA dan analisnya sudah terisi, karena
+       itulah yang membuatnya bisa dipakai tanpa LDAP. */
     const gasContoh = await page.evaluate(async (base) => {
-        const r = await fetch(base + '/laboratory/preparation', { credentials: 'same-origin' });
-        const d = new DOMParser().parseFromString(await r.text(), 'text/html');
-        const tr = [...d.querySelectorAll('.xl-table tbody tr')]
-            .find(x => (x.getAttribute('data-code') || '').startsWith('UJI-GAS-'));
-        return tr ? tr.getAttribute('data-code') : '';
+        for (const tahap of ['Preparation', 'Result Entry', 'Validation', 'Approval', 'Reporting']) {
+            const r = await fetch(base + '/laboratory/samples?tahap=' + encodeURIComponent(tahap),
+                { credentials: 'same-origin' });
+            const d = new DOMParser().parseFromString(await r.text(), 'text/html');
+            for (const tr of d.querySelectorAll('.xl-table tbody tr:not(.xl-grup)')) {
+                const sel = tr.querySelector('td');
+                const kode = sel ? sel.textContent.replace(/\s+/g, ' ').trim() : '';
+                if (kode.indexOf('UJI-GAS-') === 0) {
+                    const an = tr.querySelector('.ls-an');
+                    return kode.split(' ')[0] + ' @ ' + tahap
+                        + (an ? ' (analis: ' + an.textContent.trim() + ')' : ' (TANPA ANALIS)');
+                }
+            }
+        }
+        return '';
     }, BASE);
     cek('37', '"membuatkan 1 contoh uji coba sample GAS routine yang udah sampe Preparation"',
-        !!gasContoh, gasContoh || 'tidak ada sample UJI-GAS- di Preparation');
+        !!gasContoh && gasContoh.indexOf('TANPA ANALIS') < 0,
+        gasContoh || 'tidak ada sample UJI-GAS- di tahap mana pun');
 
     console.log('\n===== PREPARATION =====');
     const pr = await doc('/laboratory/preparation', (d) => ({

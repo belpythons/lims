@@ -193,7 +193,19 @@
         pending_actions: '<path d="M9.5 4H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h4.5"/><rect x="8" y="2" width="8" height="4" rx="1"/><circle cx="17.5" cy="16.5" r="4.5"/><path d="M17.5 14.4v2.3l1.6.9"/>',
         production_quantity_limits: '<circle cx="9" cy="20" r="1.4"/><circle cx="16.5" cy="20" r="1.4"/><path d="M2 3h2.3l2.2 12.2a1.6 1.6 0 0 0 1.6 1.3h8.6"/><path d="M6 6.5h8"/><path d="M19.5 3v5.5M19.5 11.4h.01"/>',
         swap_vert: '<path d="M7.5 20V4"/><path d="m4 7.5 3.5-3.5L11 7.5"/><path d="M16.5 4v16"/><path d="m13 16.5 3.5 3.5 3.5-3.5"/>',
-        trending_down: '<path d="m3 7 6 6 4-4 8 8"/><path d="M21 12v5h-5"/>'
+        trending_down: '<path d="m3 7 6 6 4-4 8 8"/><path d="M21 12v5h-5"/>',
+        /* 2026-08-26: tujuh nama yang dipakai template tetapi belum punya
+           gambar, ketahuan waktu client bertanya kenapa kolom "Dipakai" di tabel
+           komposisi gas tidak ada centangnya. Tombolnya ada dan bisa diklik;
+           yang tidak ada gambarnya, jadi TERCENTANG dan TIDAK TERCENTANG
+           tergambar sama persis sebagai FALLBACK (lingkaran bergaris). */
+        check_box: '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="m8 12.3 2.6 2.6L16.5 9"/>',
+        check_box_outline_blank: '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/>',
+        radio_button_unchecked: '<circle cx="12" cy="12" r="8.5"/>',
+        play_arrow: '<path d="M8 5.5v13l10-6.5z"/>',
+        attach_file: '<path d="M20 11.5 12.4 19a4.6 4.6 0 0 1-6.5-6.5l7.8-7.8a3 3 0 0 1 4.3 4.3l-7.7 7.7a1.5 1.5 0 0 1-2.1-2.1l7-7"/>',
+        layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3.5 12.5 8.5 4.7 8.5-4.7"/><path d="m3.5 16.5 8.5 4.7 8.5-4.7"/>',
+        touch_app: '<path d="M10 10V6a2 2 0 1 1 4 0v7"/><path d="M14 11.5a2 2 0 0 1 4 0V16a5 5 0 0 1-5 5h-1.2a4 4 0 0 1-3-1.4l-3.2-3.8a1.8 1.8 0 0 1 2.6-2.4L10 15"/>'
     };
 
     var FALLBACK = '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>';

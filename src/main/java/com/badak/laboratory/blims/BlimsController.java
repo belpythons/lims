@@ -3726,8 +3726,20 @@ public class BlimsController {
         BlimsSample ss = sel != null ? this.svc.sample(sel) : null;
         model.addAttribute("selectedId", sel);
         model.addAttribute("selectedSample", ss);
-        model.addAttribute("associatedTests", sel != null ? this.svc.testsOf(sel) : Collections.emptyList());
+        List<BlimsSampleTest> paramSel = sel != null ? this.svc.testsOf(sel) : Collections.<BlimsSampleTest>emptyList();
+        model.addAttribute("associatedTests", paramSel);
         model.addAttribute("selectedSudah", ss != null && STATUS_SUDAH_VALIDASI.contains(ss.getStatus()));
+        /* Berapa parameter yang SUDAH lolos, untuk kartu detail di bawah tabel.
+           Dihitung di sini, bukan di template: menghitung isi daftar lewat SpEL
+           menghasilkan ekspresi panjang yang gagal senyap kalau satu statusnya null. */
+        int lolos = 0;
+        for (BlimsSampleTest x : paramSel) {
+            String st = x.getStatus();
+            if ("Validated".equals(st) || "Approved".equals(st) || "Published".equals(st)) {
+                lolos++;
+            }
+        }
+        model.addAttribute("lolosValidasi", Integer.valueOf(lolos));
         return "blims/validation";
     }
 

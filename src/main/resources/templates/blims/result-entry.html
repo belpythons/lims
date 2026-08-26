@@ -390,7 +390,14 @@
                     </div>
                 </div>
 
-                    <div class="re-step" style="margin-top:16px">
+                    <!-- Langkah 2 hanya digambar kalau ADA parameter yang perlu
+                         diketik tangan. Untuk sample gas seluruh senyawanya masuk
+                         tabel komposisi di atas, jadi tabel ini kosong -- dan
+                         judul "Isi manual & periksa" di atas tabel kosong membuat
+                         orang mencari isian yang memang tidak ada.
+                         Client bertanya persis itu: "itu memang ga ada kah". -->
+                    <div class="re-step" style="margin-top:16px"
+                         th:if="${!#lists.isEmpty(testTunggal)}">
                         <span class="re-step-no">2</span>
                         <div>
                             <b>Isi manual &amp; periksa.</b> Centang yang sudah benar.
