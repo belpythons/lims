@@ -269,6 +269,83 @@ const INDO = /\b(Isi|Simpan|Batal|Kembalikan|Tolak|Pilih|Semua|Analis|Bukti|Nila
             campur.join(' | ') || tombol.length + ' tombol bersih');
     }
 
+    /* Client: "masih banyak permintaan saya sebelumnya yang belum anda kerjakan
+       kayak pembagian antara sample routine dan non-routine". Lencana per baris
+       menjawab "baris ini yang mana"; yang diminta juga "tunjukkan yang rutin
+       saja". Delapan layar kerja harus punya penyaringnya, dengan nama parameter
+       yang SAMA -- satu layar yang memakai nama lain akan tampil normal dan
+       diam-diam tidak menyaring apa pun. */
+    console.log('\n[7] penyaring Routine / Non-Routine di semua layar kerja');
+    const LAYAR = [
+        ['Reception',        '/laboratory/reception'],
+        ['Preparation',      '/laboratory/preparation'],
+        ['Result Entry',     '/laboratory/result-entry'],
+        ['Validation',       '/laboratory/validation'],
+        ['Approval',         '/laboratory/approval'],
+        ['Reporting',        '/laboratory/reporting'],
+        ['Submit & Approval','/laboratory/sample-approval'],
+        ['Fast Track',       '/laboratory/lab-management'],
+        ['List Sample',      '/laboratory/samples'],
+    ];
+    let adaData = 0;
+    for (const [nama, jalan] of LAYAR) {
+        const h = await page.evaluate(async (base, jalan) => {
+            const amb = async (q) => {
+                const r = await fetch(base + jalan + q, { credentials: 'same-origin' });
+                const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+                return {
+                    doc,
+                    /* Lencana, bukan jumlah <tr>: baris "tidak ada data" juga
+                       satu <tr>, dan menghitungnya membuat daftar kosong
+                       terlihat seperti daftar berisi satu. */
+                    rut: [...doc.querySelectorAll('.xl-table tbody .xl-rut')]
+                        .map(x => x.textContent.trim()),
+                };
+            };
+            const pisah = jalan.indexOf('?') >= 0 ? '&' : '?';
+            const a = await amb('');
+            const sel = a.doc.querySelector('.xl-filter select[name=jenis]');
+            const opsi = sel ? [...sel.options].map(o => o.value) : [];
+            const r = await amb(pisah + 'jenis=rutin');
+            const n = await amb(pisah + 'jenis=non');
+            /* Nilai yang dipilih harus BERTAHAN sesudah Apply Filters, kalau
+               tidak penyaringnya bekerja sekali lalu tampak kembali ke "All". */
+            const selR = r.doc.querySelector('.xl-filter select[name=jenis]');
+            const terpilih = selR ? (selR.querySelector('option[selected]') || {}).value : null;
+            return {
+                ada: !!sel, opsi, terpilih,
+                semua: a.rut.length, rutin: r.rut, non: n.rut,
+            };
+        }, BASE, jalan);
+
+        cek(nama + ': ada penyaring Type dengan tiga pilihan',
+            h.ada && h.opsi.join(',') === 'semua,rutin,non',
+            h.ada ? h.opsi.join(',') : 'tidak ada select[name=jenis]');
+        cek(nama + ': pilihannya bertahan sesudah disaring',
+            h.terpilih === 'rutin', 'terpilih=' + h.terpilih);
+
+        if (h.semua === 0) {
+            console.log('       (' + nama + ' kosong di basis data ini — penyaringan isinya tidak diuji)');
+            continue;
+        }
+        adaData++;
+        cek(nama + ': "Routine" hanya memuat baris ROUTINE',
+            h.rutin.every(x => x === 'ROUTINE'),
+            h.rutin.length + ' baris: ' + [...new Set(h.rutin)].join(','));
+        cek(nama + ': "Non-Routine" hanya memuat baris NON-ROUTINE',
+            h.non.every(x => x === 'NON-ROUTINE'),
+            h.non.length + ' baris: ' + [...new Set(h.non)].join(','));
+        /* Tidak ada baris yang hilang dari kedua penyaring: itu yang membuat
+           orang mengira sample-nya lenyap. */
+        cek(nama + ': rutin + non-rutin = seluruh daftar',
+            h.rutin.length + h.non.length === h.semua,
+            h.rutin.length + ' + ' + h.non.length + ' vs ' + h.semua);
+    }
+    /* Kalau SELURUH layar kebetulan kosong, uji ini cuma memeriksa bentuk
+       kontrolnya. Dikatakan apa adanya, bukan dilaporkan sebagai lolos penuh. */
+    cek('setidaknya satu layar punya data untuk menguji penyaringannya',
+        adaData > 0, adaData + ' layar berisi data');
+
     cek('tidak ada galat JS', galat.length === 0, galat.join(' || '));
     await browser.close();
     console.log('\n' + (gagal === 0 ? 'SEMUA LOLOS' : gagal + ' GAGAL'));
