@@ -8,7 +8,9 @@ ini — dokumen ini fokus pada **apa yang sudah dikerjakan, apa yang belum, dan 
 Terakhir diperbarui: 2026-08-26 (Gelombang I: gas routine akhirnya bisa
 didaftarkan, seluruh jalur pengubah dijaga antar-analis, layar List Sample,
 Allocation banyak sample sekaligus, lencana Routine/Non-Routine, label layar
-disamakan jadi Inggris, dan **seluruh data Oracle HR dicabut dari BLIMS**).
+disamakan jadi Inggris, **seluruh data Oracle HR dicabut dari BLIMS**, dan
+**H2 berhenti jadi basis data** — Oracle XE kini bawaannya, drivernya tidak
+ikut di war).
 
 > **Kerja di rumah / tanpa VM:** baca `LANJUT-DI-RUMAH.md` di folder ini. Salinan lokal
 > sudah disegarkan 20 Agu 2026 (branch `fitur/alur-approval-register` ikut masuk, repo
@@ -150,6 +152,51 @@ belakangan memakai bahasa Indonesia — hasilnya satu baris tab berbunyi
 
 Kalimat penjelasan dan komentar kode **tetap** bahasa Indonesia: itu tidak
 dikeluhkan, dan menerjemahkannya cuma menambah risiko tanpa menambah kejelasan.
+
+### 9. H2 berhenti jadi basis data; Oracle XE jadi bawaannya
+
+Client: *"kok ini databasenya belum ke oracle, saya ingin semuanya migrasi ke
+oracle XE"* dan *"intinya ganti H2, kita gapake lagi itu"*.
+
+Yang perlu diluruskan lebih dulu: **8103 sudah berjalan di Oracle XE sejak 24 Agu
+2026**. Yang masih H2 adalah **konfigurasi bawaan di dalam jar** —
+`application.properties` menunjuk `jdbc:h2:file:./data/laboratory_db`, dan Oracle
+cuma menang karena produksi menyetel `spring.profiles.active=oracle` dari luar jar.
+
+Jadi keluhannya tepat sasaran, dan lebih dari sekadar tampilan berkas:
+`java -jar blims.war` tanpa profil **berhasil boot — di atas basis data yang
+salah, diam-diam, tanpa satu pun peringatan.**
+
+| Sesudah | |
+|---|---|
+| `application.properties` | Oracle XE bawaan, batas kolam koneksi, `ddl-auto=validate` |
+| `application-oracle.properties` | dikosongkan, keterangannya ditinggal (produksi masih boleh menyetel profilnya, tidak mengubah apa pun) |
+| `pom.xml` | driver H2 turun ke `<scope>test</scope>` — **0 entri h2 di `blims.war`**, `ojdbc8` ada |
+| konsol H2 | dimatikan |
+| `migrateXlimsToBlimsTables()` | berhenti dengan kalimat untuk URL non-H2, bukan lewat `ClassNotFoundException` yang terbaca seperti kerusakan |
+
+**Buktinya di log 8103 sesudah baris profil ikut dicabut dari produksi:**
+
+```
+No active profile set, falling back to 1 default profile: "default"
+HHH000400: Using dialect: org.hibernate.dialect.Oracle10gDialect
+Started LaboratoryInventoryApplication in 10.646 seconds
+```
+
+**Kerja di laptop jadi butuh schema Oracle sendiri.** Profil `dev` sengaja tidak
+menyebut datasource sama sekali: mengarahkannya ke H2 berarti kembali ke keadaan
+yang baru saja dibereskan, dan mengarahkannya ke schema `blims` berarti setiap
+percobaan menulis ke **data client sungguhan**. Berikan lewat `BLIMS_ORA_URL` /
+`BLIMS_ORA_USER` / `BLIMS_ORA_PW`. User `blims` cuma punya CONNECT + RESOURCE
+sehingga **tidak bisa membuat user baru** — schema dev harus dibuat lewat
+`sqlplus -S "/ as sysdba"`. Selama itu belum ada, verifikasi dilakukan dengan uji
+**read-only** ke 8103.
+
+Satu-satunya H2 yang tersisa: basis data di memori untuk `mvn test`.
+`application-test.properties` kini **wajib** menyebut `H2Dialect` sendiri — tanpa
+itu Hibernate memakai Oracle10gDialect warisan `application.properties`, DDL
+Oracle dijalankan di atas H2, seluruh tabel gagal dibuat, dan konteks ujinya tidak
+pernah hidup. Ketahuan langsung waktu uji dijalankan, bukan nanti.
 
 ### Verifikasi
 
