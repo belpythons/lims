@@ -82,9 +82,16 @@ const INDUK = 'UJI-GAS-COMP';
         const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
         return [...doc.querySelectorAll('table tbody tr')].map(tr => {
             const f = tr.querySelector('form[action*="/induk"]');
+            /* Induk ASLI dicatat sekarang, sebelum apa pun diubah. Tanpa ini
+               pembersihan di langkah [5] mengosongkan induk senyawa yang memang
+               SUDAH punya induk sah sebelum uji ini berjalan (GAS-COMP dari
+               BlimsGasSeeder) -- uji yang meninggalkan keadaan lebih buruk
+               daripada yang ia temukan. */
+            const terpilih = f ? f.querySelector('option[selected]') : null;
             return {
                 kode: tr.querySelector('td b') ? tr.querySelector('td b').textContent.trim() : '',
                 aksiInduk: f ? f.getAttribute('action') : null,
+                indukAsli: terpilih ? (terpilih.value || '') : '',
                 opsi: f ? [...f.querySelectorAll('option')].map(o => ({ v: o.value, t: o.textContent.trim() })) : [],
             };
         }).filter(x => /^G-/.test(x.kode));
@@ -304,17 +311,48 @@ const INDUK = 'UJI-GAS-COMP';
         }
     }
 
-    console.log('\n[5] bersihkan data uji');
-    /* Induk uji dilepas dari semua anaknya lalu dinonaktifkan. Baris master
-       parameter TIDAK dihapus dari sini — layar admin memang sengaja tidak
-       punya aksi hapus. */
-    let lepas = 0;
+    console.log('\n[5] kembalikan seperti semula');
+    /* DIKEMBALIKAN ke induk aslinya, bukan dikosongkan. Yang tadinya kosong
+       dikosongkan lagi; yang tadinya sudah punya induk sah (GAS-COMP) dipasang
+       kembali ke sana.
+
+       Yang lama mengirim `indukId=` kosong ke SEMUA senyawa, jadi sesudah satu
+       kali menjalankan regresi, tabel komposisi gas lenyap dan Result Entry
+       untuk sample gas kembali jadi 14 baris tegak. Uji yang merusak data yang
+       bukan miliknya bukan uji yang bisa dipercaya.
+
+       Baris master parameter TIDAK dihapus dari sini — layar admin memang
+       sengaja tidak punya aksi hapus. */
+    let pulih = 0;
+    let dikembalikan = 0;
     for (const d of daftar) {
         if (!d.aksiInduk) continue;
-        const h = await kirim(d.aksiInduk.replace(/^.*\/blims/, ''), 'indukId=');
-        if (!h.err) lepas++;
+        const h = await kirim(d.aksiInduk.replace(/^.*\/blims/, ''), 'indukId=' + (d.indukAsli || ''));
+        if (!h.err) { pulih++; if (d.indukAsli) dikembalikan++; }
     }
-    cek('pengelompokan uji dilepas kembali', lepas === daftar.length, lepas + ' dari ' + daftar.length);
+    cek('setiap senyawa kembali ke induk semula', pulih === daftar.length,
+        pulih + ' dari ' + daftar.length + ' (' + dikembalikan + ' punya induk sah sebelum uji)');
+
+    /* Diperiksa dari layarnya, bukan dipercaya begitu saja: kalau pemulihannya
+       gagal, yang rusak adalah data gas yang dipakai layar lain. */
+    const sesudah = await page.evaluate(async (base) => {
+        const r = await fetch(base + '/laboratory/access/parameter?q=G-', { credentials: 'same-origin' });
+        const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+        const h = {};
+        for (const tr of doc.querySelectorAll('table tbody tr')) {
+            const b = tr.querySelector('td b');
+            const f = tr.querySelector('form[action*="/induk"]');
+            const sel = f ? f.querySelector('option[selected]') : null;
+            if (b && /^G-/.test(b.textContent.trim())) {
+                h[b.textContent.trim()] = sel ? (sel.value || '') : '';
+            }
+        }
+        return h;
+    }, BASE);
+    const meleset = daftar.filter(d => (sesudah[d.kode] || '') !== (d.indukAsli || ''))
+        .map(d => d.kode);
+    cek('keadaan induk senyawa persis seperti sebelum uji', meleset.length === 0,
+        meleset.join(', ') || daftar.length + ' senyawa sama seperti semula');
 
     cek('tidak ada galat JS', galat.length === 0, galat.join(' || '));
     await browser.close();
