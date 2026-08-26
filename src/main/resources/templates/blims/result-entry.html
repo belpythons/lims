@@ -16,7 +16,7 @@
             <a class="xl-tab" th:classappend="${tab=='multi'}?'active'" th:href="@{/laboratory/result-entry(tab='multi')}">Batch Entry</a>
             <!-- Layar kerja memuat pekerjaan SENDIRI; gambaran lab seluruhnya
                  ada di sini. Satu halaman bersama, bukan salinan per tahap. -->
-            <a class="xl-tab" th:href="@{/laboratory/samples(tahap='Result Entry')}">List Sample</a>
+            <a class="xl-tab" th:href="@{/laboratory/samples(tahap='Result Entry',dari='Result Entry')}">List Sample</a>
         </div>
 
         <div class="xl-body" th:if="${tab=='by-sample'}">
@@ -24,7 +24,7 @@
                     <span class="material-icons">filter_alt</span>
                     <span>Menampilkan pekerjaan Anda saja.
                         <b th:text="${disembunyikan}">0</b> sample lain ditugaskan ke analis lain &mdash;
-                        <a th:href="@{/laboratory/samples(tahap='Result Entry')}">lihat semuanya di List Sample</a>.</span>
+                        <a th:href="@{/laboratory/samples(tahap='Result Entry',dari='Result Entry')}">lihat semuanya di List Sample</a>.</span>
                 </div>
             <form class="xl-filter" method="get" th:action="@{/laboratory/result-entry}">
                 <h3>Filter Results</h3>
@@ -1113,10 +1113,13 @@
         </div>
     </main>
 <style>
+    /* Tema B-LIMS itu teal (--xl-blue: #0e9384), bukan biru. Kotak ini sempat
+       memakai biru sendiri dan terlihat seperti tempelan dari aplikasi lain. */
     .xl-milikku{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 12px;
-        background:#eef4fb;border:1px solid #cfe0f2;border-radius:7px;font-size:12.2px;color:#2c5372}
-    .xl-milikku .material-icons{font-size:17px;color:#1f6fb2}
-    .xl-milikku a{color:#1f6fb2;font-weight:600}
+        background:#eef7f5;border:1px solid #cfe6e1;border-radius:8px;font-size:12.2px;
+        color:var(--lc-ink-soft)}
+    .xl-milikku .material-icons{font-size:17px;color:var(--xl-blue)}
+    .xl-milikku a{color:var(--xl-blue);font-weight:600}
 </style>
 
 <div th:replace="~{blims/layout :: paramEditor}"></div>

@@ -818,6 +818,7 @@ public class BlimsController {
 
     @GetMapping(value={"/laboratory/samples"})
     public String daftarSample(@RequestParam(required=false) String tahap,
+                               @RequestParam(required=false) String dari,
                                @RequestParam(required=false) String sampleCode,
                                @RequestParam(required=false) String substance,
                                @RequestParam(required=false) String analyst,
@@ -843,6 +844,21 @@ public class BlimsController {
         model.addAttribute("jumlahTahap", jumlahTahap);
         model.addAttribute("tahap", dipakai);
         model.addAttribute("layarTahap", TAHAP_LAYAR.get(dipakai));
+
+        /* Tombol kembali ke layar ASAL. Client: "misalkan saya buka di
+           preparation, yahh kembali ke preparation gitu. jangan malah pindah ke
+           section lain."
+
+           Yang dikirim NAMA TAHAP, bukan URL, dan alamatnya dicari sendiri di
+           TAHAP_LAYAR. Menerima URL dari parameter berarti alamat mana pun bisa
+           dititipkan lewat tautan -- termasuk alamat di luar aplikasi ini.
+           Nama tahap yang tidak dikenal diperlakukan sebagai tidak ada asal,
+           bukan sebagai kesalahan: halaman ini juga bisa dibuka langsung dari
+           menu Laboratory, dan waktu itu memang tidak ada tempat untuk kembali. */
+        String asal = dari != null && TAHAP_LAYAR.containsKey(dari.trim()) ? dari.trim() : null;
+        model.addAttribute("dari", asal);
+        model.addAttribute("kembaliUrl", asal == null ? null : TAHAP_LAYAR.get(asal));
+        model.addAttribute("kembaliNama", asal);
 
         List<BlimsSample> daftar = this.svc.findSamples(sampleCode, substance, null,
                 TAHAP_DAFTAR.get(dipakai), null, from, to, null);

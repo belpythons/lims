@@ -140,6 +140,77 @@ const INDO = /\b(Isi|Simpan|Batal|Kembalikan|Tolak|Pilih|Semua|Analis|Bukti|Nila
         'rutin=[' + [...new Set(saringan.rutin)].join(',') + '] non=['
         + [...new Set(saringan.non)].join(',') + ']');
 
+    /* Client: "misalkan saya buka di preparation, yahh kembali ke preparation
+       gitu. jangan malah pindah ke section lain." Tanpa ini satu-satunya jalan
+       keluar dari List Sample adalah menu di kiri, yang membuang orang ke tempat
+       yang bukan tempatnya bekerja tadi. */
+    console.log('\n[4b] tombol kembali ke layar asal');
+    for (const [asal, jalan] of [['Preparation', '/laboratory/preparation'],
+                                 ['Result Entry', '/laboratory/result-entry'],
+                                 ['Reception & Allocation', '/laboratory/reception']]) {
+        const dari = await page.evaluate(async (base, jalan) => {
+            /* Ditelusuri DARI layar kerjanya, bukan dengan menyusun URL sendiri:
+               yang diuji justru apakah tab-nya membawa asalnya. */
+            const r0 = await fetch(base + jalan, { credentials: 'same-origin' });
+            const d0 = new DOMParser().parseFromString(await r0.text(), 'text/html');
+            const tab = [...d0.querySelectorAll('.xl-tabs .xl-tab')]
+                .find(a => /List Sample/i.test(a.textContent));
+            if (!tab) { return { tab: false }; }
+            const url = new URL(tab.getAttribute('href'), base + '/');
+            const r = await fetch(url.toString(), { credentials: 'same-origin' });
+            const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+            const back = doc.querySelector('.xl-wfnav .xl-wfbtn');
+            /* Tombol tahap harus ikut membawa asalnya; kalau tidak, asalnya
+               hilang begitu tahap lain ditekan. */
+            const tahapBawaAsal = [...doc.querySelectorAll('.ls-tahap .xl-tab')]
+                .every(a => /dari=/.test(a.getAttribute('href') || ''));
+            return {
+                tab: true,
+                href: tab.getAttribute('href'),
+                teks: back ? back.textContent.replace(/\s+/g, ' ').trim() : '',
+                tujuan: back ? back.getAttribute('href') : '',
+                tahapBawaAsal,
+                saringBawaAsal: !!doc.querySelector('.xl-filter input[name=dari]'),
+            };
+        }, BASE, jalan);
+        cek('tab List Sample di ' + asal + ' membawa asalnya',
+            dari.tab && /dari=/.test(dari.href || ''), dari.href || 'tab tidak ada');
+        cek('ada tombol kembali ke ' + asal,
+            (dari.teks || '').indexOf('Kembali ke ' + asal) >= 0,
+            dari.teks || '(tidak ada tombol kembali)');
+        cek('tujuannya layar ' + asal + ', bukan section lain',
+            (dari.tujuan || '').indexOf(jalan) >= 0, dari.tujuan || '-');
+        cek('asalnya ikut terbawa ke tombol tahap & penyaring',
+            dari.tahapBawaAsal === true && dari.saringBawaAsal === true,
+            'tahap=' + dari.tahapBawaAsal + ' saring=' + dari.saringBawaAsal);
+    }
+
+    /* Dibuka LANGSUNG dari menu Laboratory: memang tidak ada tempat untuk
+       kembali, dan tombolnya harus absen -- bukan mengarah ke tebakan. */
+    const tanpaAsal = await page.evaluate(async (base) => {
+        const r = await fetch(base + '/laboratory/samples', { credentials: 'same-origin' });
+        const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+        return !!doc.querySelector('.xl-wfnav .xl-wfbtn');
+    }, BASE);
+    cek('dibuka dari menu: tidak ada tombol kembali yang mengarah ke tebakan',
+        tanpaAsal === false, tanpaAsal ? 'ada tombol padahal tidak ada asal' : 'tidak ada, benar');
+
+    console.log('\n[4c] tampilannya ikut tema B-LIMS, bukan biru sendiri');
+    const warna = await page.evaluate(async (base) => {
+        const r = await fetch(base + '/laboratory/samples?tahap=Preparation', { credentials: 'same-origin' });
+        const html = await r.text();
+        /* Tema B-LIMS itu teal (--xl-blue: #0e9384) walau namanya "blue".
+           Yang dicari: kode warna biru yang ditulis sendiri di halaman ini. */
+        return {
+            biru: (html.match(/#1f6fb2/g) || []).length,
+            pakaiTab: /class="xl-tabs ls-tahap"/.test(html),
+        };
+    }, BASE);
+    cek('tidak ada warna biru yang ditulis sendiri di List Sample',
+        warna.biru === 0, warna.biru + ' kemunculan #1f6fb2');
+    cek('tombol tahap memakai .xl-tab bersama, bukan gaya sendiri',
+        warna.pakaiTab, '');
+
     console.log('\n[5] data Oracle HR tidak muncul di mana pun');
     const halaman = ['/laboratory/reception', '/laboratory/register', '/media',
                      '/library/about', '/library/stats', '/mps/manpower'];

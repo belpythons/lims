@@ -19,7 +19,7 @@
             <a class="xl-tab" th:classappend="${tab=='scan'}?'active'" th:href="@{/laboratory/reception(tab='scan')}">Scan Samples</a>
             <!-- Layar kerja memuat pekerjaan SENDIRI; gambaran lab seluruhnya
                  ada di sini. Satu halaman bersama, bukan salinan per tahap. -->
-            <a class="xl-tab" th:href="@{/laboratory/samples(tahap='Reception & Allocation')}">List Sample</a>
+            <a class="xl-tab" th:href="@{/laboratory/samples(tahap='Reception & Allocation',dari='Reception & Allocation')}">List Sample</a>
         </div>
 
         <div class="xl-body">
@@ -262,7 +262,11 @@
     .xl-apick-terpilih{font-size:12px;color:#0d7a63;margin:10px 2px 0;min-height:17px}
     .xl-apick-kaki{display:flex;gap:8px;justify-content:flex-end;padding:14px 18px 16px}
     .xl-apick-btn{display:flex;align-items:center;gap:6px;justify-content:center;padding:9px;border:1px solid #b9b9b9;background:#fff;border-radius:4px;cursor:pointer;font-size:13px;font-family:Ubuntu}
-    .xl-apick-btn.primary{background:#1f6fb2;color:#fff;border-color:#1f6fb2}
+    /* Teal, sama dengan tombol utama di seluruh B-LIMS (--xl-blue). Biru
+       #1f6fb2 di sini terbawa dari pemilih submitter waktu pemilih analis
+       dibuat menirunya. */
+    .xl-apick-btn.primary{background:var(--xl-blue);color:#fff;border-color:var(--xl-blue)}
+    .xl-apick-btn.primary:hover{background:#0b7a6d;border-color:#0b7a6d}
     .xl-apick-btn:disabled{opacity:.5;cursor:not-allowed}
 </style>
 <script>
