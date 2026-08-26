@@ -156,7 +156,20 @@
                                 <span th:if="${!#strings.isEmpty(g.instrumen)}" th:text="' · ' + ${g.instrumen}"></span>
                                 <span th:if="${!#strings.isEmpty(g.totalHhv)}" th:text="' · HHV ' + ${g.totalHhv}"></span>
                             </div>
-                            <div class="gc-chip-berkas" th:text="${g.berkas}" th:title="${g.berkas}">-</div>
+                            <!-- Tautan ke berkas CSV mentahnya (permintaan client 26 Agu).
+                                 Injeksi yang diunggah SEBELUM penyimpanan berkas dipasang
+                                 tidak punya berkasnya, dan namanya tetap ditampilkan sebagai
+                                 teks biasa -- tautan yang berujung halaman kosong lebih buruk
+                                 daripada tidak ada tautan. -->
+                            <a class="gc-chip-berkas gc-chip-lihat"
+                               th:if="${berkasGcAda != null and berkasGcAda.containsKey(g.id) and berkasGcAda.get(g.id)}"
+                               th:href="@{'/laboratory/result-entry/gc-run/' + ${g.id} + '/berkas'}"
+                               th:title="${'Lihat isi berkas: ' + g.berkas}">
+                                <span class="material-icons">table_view</span>
+                                <span th:text="${g.berkas}">-</span></a>
+                            <div class="gc-chip-berkas"
+                                 th:unless="${berkasGcAda != null and berkasGcAda.containsKey(g.id) and berkasGcAda.get(g.id)}"
+                                 th:text="${g.berkas}" th:title="${g.berkas}">-</div>
                         </div>
                         <form method="post" style="margin:0"
                               th:action="@{'/laboratory/result-entry/gc-run/' + ${g.id} + '/hapus'}"
@@ -311,11 +324,19 @@
                                     <button class="xl-apply" style="width:auto;padding:3px 9px;font-size:12px">Save</button>
                                 </form>
                             </td>
-                            <td class="re-bukti">
+                            <td class="re-bukti"
+                                th:with="nv=${versiBukti != null and versiBukti.containsKey(t.id) ? versiBukti.get(t.id) : 0}">
                                 <a th:if="${!#strings.isEmpty(t.attachmentName)}" class="re-ico"
                                    th:href="@{'/laboratory/test-attachment/' + ${t.id}}"
                                    th:title="${'Unduh bukti: ' + t.attachmentName}">
                                     <span class="material-icons">attach_file</span></a>
+                                <!-- Satu-satunya jalan menuju bukti yang PERNAH ditimpa (R-27):
+                                     kolom attachmentPath hanya menyimpan yang terakhir. -->
+                                <a th:if="${!#strings.isEmpty(t.attachmentName)}" class="re-ico re-ico-ver"
+                                   th:href="@{'/laboratory/result-entry/bukti/' + ${t.id}}"
+                                   th:title="${nv &gt; 1} ? ${nv + ' versi bukti tercatat — versi lama tetap bisa diunduh'} : 'Riwayat bukti parameter ini'">
+                                    <span class="material-icons">layers</span>
+                                    <span class="re-vbadge" th:if="${nv &gt; 1}" th:text="${nv}">2</span></a>
                                 <span th:if="${!#strings.isEmpty(t.rawDataHistory)}" class="re-ico re-ico-hist"
                                       th:title="${t.rawDataHistory}">
                                     <span class="material-icons">history</span></span>
@@ -405,11 +426,22 @@
                     /* Kolom Bukti: ikon, bukan kontrol penuh. Isian file bawaan browser
            selebar 110px plus tombol tidak akan pernah muat di kolom 86px, dan
            yang terlihat analis adalah kolom yang isinya terpotong. */
-        .xl-table th.re-bukti, .xl-table td.re-bukti{width:74px;text-align:center;white-space:nowrap}
+        /* 98px, bukan 74px lagi: kolom ini sekarang bisa memuat empat ikon
+           (unduh, riwayat versi, riwayat nilai, unggah). Dengan 74px ikon
+           keempat membungkus ke baris berikutnya dan tingginya baris ikut
+           melar di SELURUH tabel. */
+        .xl-table th.re-bukti, .xl-table td.re-bukti{width:98px;text-align:center;white-space:nowrap}
         .re-ico{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;
-            border-radius:6px;border:1px solid transparent;color:#6b7a86;cursor:pointer;vertical-align:middle}
+            border-radius:6px;border:1px solid transparent;color:#6b7a86;cursor:pointer;vertical-align:middle;
+            position:relative;text-decoration:none}
         .re-ico:hover{background:#eef4f3;border-color:#cfdcd9;color:var(--xl-blue)}
         .re-ico .material-icons{font-size:17px}
+        .re-ico-ver{color:#5a6c9a}
+        /* Lencana angka hanya muncul kalau versinya lebih dari satu -- angka "1"
+           di sebelah ikon tidak memberi tahu apa pun. */
+        .re-vbadge{position:absolute;top:-3px;right:-3px;min-width:13px;height:13px;padding:0 2px;
+            border-radius:7px;background:#5a6c9a;color:#fff;font-size:9px;line-height:13px;
+            font-weight:700;text-align:center}
         .re-ico-hist{cursor:help;color:#a4712a}
         .re-ico-add{color:var(--xl-blue)}
         .re-ico-add input[type=file]{display:none}
@@ -439,6 +471,13 @@
                     .gc-chip-sub{font-size:11px;color:#6b7a86;margin-top:1px}
                     .gc-chip-berkas{font-size:10.3px;color:#8b98a1;margin-top:2px;
                         white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+                    /* Berkas yang bisa dibuka: warna tautan dan ikon tabel, supaya
+                       terlihat bedanya dari nama berkas yang cuma teks. */
+                    a.gc-chip-lihat{display:flex;align-items:center;gap:3px;color:var(--xl-blue);
+                        text-decoration:none;max-width:100%}
+                    a.gc-chip-lihat:hover{text-decoration:underline}
+                    a.gc-chip-lihat .material-icons{font-size:13px;flex:none}
+                    a.gc-chip-lihat span:last-child{overflow:hidden;text-overflow:ellipsis}
                     .gc-chip-tog,.gc-chip-hapus{border:none;background:none;cursor:pointer;
                         padding:0 2px;color:#6b7a86;line-height:1}
                     .gc-chip-tog .material-icons{font-size:18px;color:var(--xl-blue)}

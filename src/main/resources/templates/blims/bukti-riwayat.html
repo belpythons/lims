@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Riwayat Bukti')}"></head>
+<body class="blims">
+<style th:replace="~{blims/layout :: styles}"></style>
+<div th:replace="~{blims/layout :: shell(${active})}"></div>
+<main class="ld-main">
+    <div class="xl-title">Riwayat Bukti Parameter</div>
+    <div class="xl-body" style="display:block">
+
+        <!-- R-27 (notulensi 43): "tiap revisi tidak boleh hilang jejaknya".
+             Halaman ini ADA supaya bukti yang pernah ditimpa tetap bisa
+             diunduh. Sebelum ini kolom attachmentName/attachmentPath cuma
+             satu pasang, jadi unggahan kedua membuat yang pertama tidak bisa
+             ditemukan siapa pun lagi walau berkasnya masih di disk. -->
+
+        <div class="bk-wrap" th:if="${test != null}">
+            <div class="bk-head">
+                <div>
+                    <div class="bk-param" th:text="${#strings.isEmpty(test.description) ? test.testCode : test.description}">Parameter</div>
+                    <div class="bk-sub">
+                        <span th:text="${test.testCode}">KODE</span>
+                        <span th:if="${sample != null}"> &middot; sample
+                            <b th:text="${sample.sampleCode}">kode</b></span>
+                    </div>
+                </div>
+                <a class="xl-act" th:href="@{'/laboratory/result-entry'} + (${sample != null} ? '?selected=' + ${sample.id} : '')">
+                    <span class="material-icons">arrow_back</span> Kembali ke Result Entry</a>
+            </div>
+
+            <div class="bk-kosong" th:if="${#lists.isEmpty(versi)}">
+                <span class="material-icons">folder_open</span>
+                <div>
+                    <b>Belum ada bukti yang tercatat versinya.</b>
+                    <div th:if="${!#strings.isEmpty(test.attachmentName)}">
+                        Ada satu lampiran yang diunggah sebelum pencatatan versi dipasang:
+                        <a th:href="@{'/laboratory/test-attachment/' + ${test.id}}"
+                           th:text="${test.attachmentName}">berkas</a>.
+                        Ia akan tercatat sebagai <b>v1</b> begitu bukti berikutnya diunggah.
+                    </div>
+                    <div th:if="${#strings.isEmpty(test.attachmentName)}">
+                        Parameter ini belum pernah dilampiri bukti apa pun.
+                    </div>
+                </div>
+            </div>
+
+            <div class="xl-tablewrap" th:if="${!#lists.isEmpty(versi)}">
+                <table class="xl-table">
+                    <thead><tr>
+                        <th style="width:60px">Versi</th>
+                        <th>Nama berkas</th>
+                        <th style="width:150px">Diunggah oleh</th>
+                        <th style="width:170px">Waktu</th>
+                        <th style="width:90px">Ukuran</th>
+                        <th style="width:110px">Keadaan</th>
+                        <th style="width:90px">Unduh</th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="v : ${versi}">
+                        <td><b th:text="${v.code}">v1</b></td>
+                        <td th:text="${v.name}">berkas.csv</td>
+                        <!-- Unggahan lama memang tidak punya pengunggah tercatat.
+                             Ditulis apa adanya, bukan diisi nama yang mengarang. -->
+                        <td th:text="${#strings.isEmpty(v.c1) ? 'tidak tercatat' : v.c1}"
+                            th:classappend="${#strings.isEmpty(v.c1)} ? 'bk-nil' : ''">-</td>
+                        <!-- LocalDateTime.toString() selalu minimal 16 karakter
+                             ("2026-08-26T10:15"), jadi substring(0,16) aman. -->
+                        <td th:text="${#strings.isEmpty(v.c2) ? 'tidak tercatat' : #strings.replace(#strings.substring(v.c2, 0, 16), 'T', ' ')}"
+                            th:classappend="${#strings.isEmpty(v.c2)} ? 'bk-nil' : ''">-</td>
+                        <td th:text="${#strings.isEmpty(v.c4) ? '-' : v.c4}">-</td>
+                        <td>
+                            <span th:if="${v.status == 'Active'}" class="bk-pill bk-aktif">dipakai sekarang</span>
+                            <span th:unless="${v.status == 'Active'}" class="bk-pill bk-lama">versi lama</span>
+                        </td>
+                        <td>
+                            <a class="bk-unduh" th:href="@{'/laboratory/result-entry/bukti-versi/' + ${v.id}}"
+                               th:title="${'Unduh ' + v.name}">
+                                <span class="material-icons">download</span></a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="bk-nota" th:if="${!#lists.isEmpty(versi)}">
+                Versi lama <b>tidak pernah dihapus</b>. Yang bertanda
+                <i>versi lama</i> sudah tidak dipakai sebagai bukti resmi hasil uji,
+                tapi tetap bisa diunduh untuk penelusuran audit.
+            </div>
+        </div>
+
+        <div class="bk-wrap" th:if="${test == null}">
+            <div class="bk-kosong">
+                <span class="material-icons">error_outline</span>
+                <div><b>Parameter tidak ditemukan.</b>
+                    <div>Kemungkinan sample-nya sudah dihapus.
+                        <a th:href="@{/laboratory/result-entry}">Kembali ke Result Entry</a>.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<style>
+    .bk-wrap{max-width:1000px;padding:4px 2px 24px}
+    .bk-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;
+        flex-wrap:wrap;margin:0 0 14px}
+    .bk-param{font-family:Ubuntu,sans-serif;font-size:17px;font-weight:600;color:#123}
+    .bk-sub{font-size:12.5px;color:#6b7a86;margin-top:2px}
+    .bk-head .xl-act{width:auto;padding:6px 14px;text-decoration:none;white-space:nowrap}
+    .bk-kosong{display:flex;gap:12px;align-items:flex-start;background:#f7f9fb;
+        border:1px solid #e2e8ee;border-radius:6px;padding:16px 18px;font-size:13px;color:#42525e}
+    .bk-kosong .material-icons{color:#9bb0c0;font-size:22px}
+    .bk-nil{color:#93a3ae;font-style:italic}
+    .bk-pill{display:inline-block;padding:2px 9px;border-radius:11px;font-size:11px;
+        font-weight:600;letter-spacing:.2px;white-space:nowrap}
+    .bk-aktif{background:#e6f4ea;color:#1c6b36}
+    .bk-lama{background:#eef1f4;color:#6b7a86}
+    .bk-unduh{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;
+        border-radius:5px;color:#2a6ebb;text-decoration:none}
+    .bk-unduh:hover{background:#eaf2fb}
+    .bk-unduh .material-icons{font-size:18px}
+    .bk-nota{margin:12px 2px 0;font-size:12.5px;color:#6b7a86;line-height:1.55}
+    @media (max-width:640px){
+        .bk-head{flex-direction:column}
+        .bk-head .xl-act{width:100%}
+    }
+</style>
+</body>
+</html>

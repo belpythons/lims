@@ -203,6 +203,29 @@ const DAFTAR = process.env.BLIMS_UJI_DAFTAR === '1';
         }
         const baris = await page.$$eval('.xl-tablewrap table tbody tr', r => r.length).catch(() => 0);
         cek('sample-nya terdaftar dan tampil', baris >= 1, 'baris=' + baris);
+
+        /* R-03 (transkrip [50]): "substance code strip tahunnya berapa tahun
+           analisa, tahun sama unik uniknya", dan nomor uniknya BEDA dari nomor
+           unik RLS karena satu RLS bisa menaungi sepuluh sample. */
+        const kodeBaru = await page.evaluate(() => {
+            const kolomKode = [...document.querySelectorAll('.xl-tablewrap table tbody tr')]
+                .map(tr => tr.querySelector('td'))
+                .filter(Boolean).map(td => td.textContent.trim());
+            return kolomKode.slice(0, 5);
+        });
+        console.log('  kode sample : ' + kodeBaru.join(', '));
+        const bentukR03 = /^[A-Z0-9][A-Z0-9-]*-\d{4}-\d{4}$/;
+        const cocok = kodeBaru.filter(k => bentukR03.test(k));
+        cek('kode sample berbentuk <SubstanceCode>-<tahun>-<unik>',
+            cocok.length >= 1, kodeBaru.join(', ') || '(tidak ada baris)');
+        if (cocok.length && rls) {
+            /* Nomor unik sample tidak boleh sekadar menyalin nomor RLS. */
+            const unikSample = cocok[0].slice(-4);
+            const unikRls = rls.slice(-5);
+            cek('nomor unik sample berbeda dari nomor unik RLS',
+                parseInt(unikSample, 10) !== parseInt(unikRls, 10),
+                'sample=' + unikSample + ' rls=' + unikRls);
+        }
     }
 
     console.log('\n  galat JS : ' + (galat.length ? galat.join(' | ') : 'bersih'));

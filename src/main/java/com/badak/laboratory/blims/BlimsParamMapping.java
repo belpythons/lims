@@ -86,6 +86,9 @@ public class BlimsParamMapping {
      * apa pun sampai admin selesai memetakan seluruh 69 parameter — pekerjaan
      * lab berhenti karena data master belum lengkap, dan itu tidak sepadan.
      */
+    /** Register alat Maintenance -- sumber sah daftar alat (R-19/R-21). */
+    private static final String MODUL_ASET = "MNT_ASSET";
+
     public List<BlimsMasterItem> metodeUntuk(String parameter) {
         List<String> dipetakan = kodeTerpetakan(MODUL_METODE, parameter);
         List<BlimsMasterItem> keluar = new ArrayList<BlimsMasterItem>();
@@ -103,16 +106,67 @@ public class BlimsParamMapping {
     /**
      * Alat yang boleh dipakai untuk parameter ini. Sama seperti metode: belum
      * dipetakan berarti seluruh alat, bukan tidak ada satu pun.
+     *
+     * <p>R-21 (notulensi 3, transkrip [8]-[10]): sumbernya adalah
+     * <b>register alat Maintenance</b> ({@code MNT_ASSET}) -- daftar yang sama
+     * yang memuat merk, nomor seri, lokasi, penanggung jawab, jadwal kalibrasi,
+     * dan fotonya. Daftar alat kedua di modul lain berarti dua daftar yang pasti
+     * berbeda isinya suatu saat nanti, dan yang dipakai menandatangani hasil uji
+     * harus daftar yang dikendalikan mutu.
+     *
+     * <p>Master {@code INSTRUMENT} yang lama TETAP ikut ditawarkan di urutan
+     * belakang. Sembilan hasil uji sudah menunjuk kode dari daftar itu;
+     * menghilangkannya akan membuat pilihan yang sudah tersimpan tidak lagi ada
+     * di dropdown-nya sendiri, dan tersimpan diam-diam sebagai kosong pada
+     * penyimpanan berikutnya.
+     *
+     * <p>Alat berstatus "Non-aktif" atau "Rusak" tidak ditawarkan: menugaskan
+     * pengujian ke alat yang sedang rusak adalah kekeliruan yang baru ketahuan
+     * jauh di belakang.
      */
     public List<BlimsMasterItem> alatUntuk(String parameter) {
         List<String> dipetakan = kodeTerpetakan(MODUL_ALAT, parameter);
         List<BlimsMasterItem> keluar = new ArrayList<BlimsMasterItem>();
+        java.util.Set<String> sudah = new java.util.HashSet<String>();
+        for (BlimsMasterItem m : this.svc.masters(MODUL_ASET)) {
+            String status = m.getC5() == null ? "" : m.getC5().trim();
+            if ("Non-aktif".equalsIgnoreCase(status) || "Rusak".equalsIgnoreCase(status)) {
+                continue;
+            }
+            if (dipetakan.isEmpty() || dipetakan.contains(m.getCode())) {
+                keluar.add(m);
+                if (m.getCode() != null) {
+                    sudah.add(m.getCode());
+                }
+            }
+        }
         for (BlimsMasterItem m : this.svc.masters("INSTRUMENT")) {
+            if (m.getCode() != null && sudah.contains(m.getCode())) {
+                continue;
+            }
             if (dipetakan.isEmpty() || dipetakan.contains(m.getCode())) {
                 keluar.add(m);
             }
         }
         return keluar;
+    }
+
+    /** Berapa alat yang ada di register Maintenance -- untuk keterangan di layar. */
+    public int jumlahAsetTerdaftar() {
+        return this.svc.masters(MODUL_ASET).size();
+    }
+
+    /** Benar kalau kode ini datang dari register alat Maintenance, bukan master lama. */
+    public boolean dariRegisterAset(String kode) {
+        if (kode == null || kode.trim().isEmpty()) {
+            return false;
+        }
+        for (BlimsMasterItem m : this.svc.masters(MODUL_ASET)) {
+            if (kode.trim().equalsIgnoreCase(m.getCode())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Nama metode untuk sebuah kode, atau kodenya sendiri kalau tidak ketemu. */

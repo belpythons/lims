@@ -19,7 +19,7 @@
          lab "bulk" berarti pengambilan RUTIN, sedangkan tab ini sebenarnya
          cuma mendaftarkan beberapa salinan sample non-rutin sekaligus. -->
         <a class="xl-tab" th:classappend="${tab=='bulk'}?'active'" th:href="@{/laboratory/register(tab='bulk')}">Beberapa Sample Sekaligus</a>
-        <a class="xl-tab" th:classappend="${tab=='workflow'}?'active'" th:href="@{/laboratory/register(tab='workflow')}">Workflow Registration</a>
+        <a class="xl-tab" th:classappend="${tab=='workflow'}?'active'" th:href="@{/laboratory/register(tab='workflow')}">Alur Kerja Sample</a>
     </div>
 
     <!-- ============ 1. Hari & shift ============

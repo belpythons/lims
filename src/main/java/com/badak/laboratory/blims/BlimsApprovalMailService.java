@@ -389,6 +389,64 @@ public class BlimsApprovalMailService {
         }
     }
 
+    /**
+     * Memberitahu pendaftar bahwa Lab MENOLAK sample-nya (R-25).
+     *
+     * <p>Terpisah dari {@link #kirimHasilKePendaftar}: yang itu bicara soal hasil
+     * uji yang sudah ada, yang ini soal pekerjaan yang tidak jadi dikerjakan sama
+     * sekali. Dua kabar yang berbeda, dan menumpangkannya pada surel "dikembalikan
+     * untuk ditinjau" membuat pemohon mengira hasilnya sudah ada.
+     */
+    public String kirimPenolakanLab(BlimsSample s, String alasan, String oleh, String alamat) {
+        if (!this.aktif) {
+            return "MATI";
+        }
+        JavaMailSender sender = this.mailSender.getIfAvailable();
+        if (sender == null) {
+            return "MATI (spring.mail.host belum diisi)";
+        }
+        boolean dialihkan = this.alihkanKe != null && this.alihkanKe.contains("@");
+        boolean adaAlamatAsli = alamat != null && alamat.contains("@");
+        if (!adaAlamatAsli && !dialihkan) {
+            return "TANPA ALAMAT";
+        }
+        String tujuan = dialihkan ? this.alihkanKe.trim() : alamat.trim();
+        String alamatAsli = adaAlamatAsli ? alamat.trim()
+                : "TANPA ALAMAT (email pendaftar tidak ketemu)";
+        try {
+            javax.mail.internet.MimeMessage mm = sender.createMimeMessage();
+            org.springframework.mail.javamail.MimeMessageHelper h =
+                    new org.springframework.mail.javamail.MimeMessageHelper(mm, true, "UTF-8");
+            h.setFrom(this.pengirim);
+            h.setTo(tujuan);
+            h.setSubject((dialihkan ? "[UJI] " : "") + "[B-LIMS] Sample " + nz(s.getSampleCode())
+                    + " - ditolak laboratorium");
+            StringBuilder b = new StringBuilder();
+            if (dialihkan) {
+                b.append("*** SUREL UJI COBA *** aslinya akan dikirim ke: ").append(alamatAsli).append("\n\n");
+            }
+            b.append("Laboratorium TIDAK dapat mengerjakan permintaan uji berikut.\n\n");
+            b.append("  Sample Code : ").append(isiAtau(s.getSampleCode())).append('\n');
+            b.append("  No. RLS     : ").append(isiAtau(s.getBatchCode())).append('\n');
+            b.append("  Substance   : ").append(isiAtau(s.getSubstanceCode())).append('\n');
+            b.append("  Ditolak oleh: ").append(isiAtau(oleh)).append('\n');
+            b.append("  Alasan      : ").append(isiAtau(alasan)).append('\n');
+            b.append("\nSilakan hubungi laboratorium bila perlu mendaftarkan ulang dengan"
+                    + " sample atau keterangan yang sesuai.\n");
+            b.append('\n').append(this.baseUrl).append("/laboratory/my-dashboard\n");
+            b.append("\n-- \nSurel ini dikirim otomatis oleh B-LIMS. Mohon tidak dibalas.\n");
+            h.setText(b.toString());
+            sender.send(mm);
+            log.info("Surel penolakan lab {} terkirim ke {}{}", s.getSampleCode(), tujuan,
+                    dialihkan ? " (seharusnya " + alamatAsli + ")" : "");
+            return (dialihkan ? "UJI, dialihkan ke " : "TERKIRIM ke ") + tujuan;
+        }
+        catch (Exception e) {
+            log.warn("Surel penolakan lab {} GAGAL: {}", s.getSampleCode(), e.toString());
+            return "GAGAL";
+        }
+    }
+
     private String tautanApproval(BlimsSample s) {
         return this.baseUrl + "/laboratory/approval?sampleCode=" + nz(s.getSampleCode());
     }

@@ -112,19 +112,33 @@
                                                 th:text="${m.kode} + ' — ' + ${m.nama}"
                                                 th:selected="${m.kode == t.metodeUji}"></option>
                                     </select>
-                                    <div class="pr-catat"
+                                    <!-- Kelas pembeda: sejak kolom Alat punya catatannya
+                                         sendiri, ".pr-catat" saja tidak lagi cukup untuk
+                                         menunjuk catatan yang mana. -->
+                                    <div class="pr-catat pr-catat-metode"
                                          th:if="${metodeBelumDipetakan.get(#strings.toString(t.id)) == 'ya'}">
                                         belum dipetakan &mdash; semua metode aktif ditampilkan
                                     </div>
                                 </td>
                                 <td>
+                                    <!-- R-21: isinya datang dari register alat Maintenance
+                                         (MNT_ASSET), yang memuat merk, nomor seri, lokasi,
+                                         penanggung jawab, dan jadwal kalibrasi. Kode dari
+                                         master INSTRUMENT lama tetap ikut, ditandai
+                                         "(lama)" -- sembilan hasil uji sudah menunjuk ke
+                                         sana dan pilihan yang hilang dari dropdown-nya
+                                         sendiri akan tersimpan diam-diam jadi kosong. -->
                                     <select th:name="${'alat_' + t.id}" class="pr-instr">
                                         <option value="">&mdash; belum ditentukan &mdash;</option>
                                         <option th:each="i : ${alatPerTest.get(#strings.toString(t.id))}"
                                                 th:value="${i.kode}"
-                                                th:text="${i.kode} + ' - ' + ${i.nama}"
+                                                th:text="${i.sumber == 'lama'} ? ${i.kode + ' - ' + i.nama + '  (lama)'} : ${i.kode + ' - ' + i.nama}"
                                                 th:selected="${i.kode == t.instrument}"></option>
                                     </select>
+                                    <div class="pr-catat pr-catat-alat" th:if="${jumlahAset == 0}">
+                                        register alat masih kosong &mdash;
+                                        <a th:href="@{/mnt/asset}">daftarkan alat</a>
+                                    </div>
                                 </td>
                                 <td>
                                     <span th:if="${t.instrument != null and t.metodeUji != null}" class="pr-ok">metode &amp; alat sudah dipilih</span>

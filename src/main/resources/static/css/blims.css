@@ -249,7 +249,14 @@ body.blims {
    auto-fit + minmax menyusun sendiri: dua kolom selama masing-masing masih dapat
    360px, satu kolom kalau tidak. Tidak ada breakpoint baru yang harus dijaga
    selaras dengan lebar label. */
-.xl-formgrid { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 14px; min-width: 0; }
+.xl-formgrid {
+    flex: 1; display: grid; gap: 14px; min-width: 0;
+    /* min(360px, 100%), BUKAN 360px polos. Di layar 390px badan halaman hanya
+       menyisakan ~330px, dan jalur grid selebar 360px tetap dipaksa 360px --
+       sehingga halaman Register meluber ke samping justru di layar yang paling
+       sempit. min() membuat jalurnya menyerah pada lebar yang ada. */
+    grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+}
 .xl-box {
     border: 1px solid var(--lc-line); border-radius: var(--lc-radius); padding: 16px 18px;
     background: var(--lc-card); box-shadow: var(--lc-shadow);

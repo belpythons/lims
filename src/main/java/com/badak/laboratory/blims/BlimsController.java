@@ -818,7 +818,9 @@ public class BlimsController {
         }
         model.addAttribute("substNames", substNames);
         model.addAttribute("batchSamples", batch != null && !batch.trim().isEmpty() ? this.svc.samplesByBatch(batch) : this.svc.findSamples(null, null, null, null, null, null, null, null).stream().sorted(java.util.Comparator.comparing(BlimsSample::getId, java.util.Comparator.nullsLast(java.util.Comparator.reverseOrder()))).limit(50L).collect(Collectors.toList()));
-        model.addAttribute("workflows", this.svc.masters("WORKFLOW"));
+        /* master WORKFLOW tidak lagi dibaca di sini: tab yang memakainya sudah
+           jadi petunjuk alur (R-74), dan isinya empat baris data demo produk
+           aslinya. Layar Maintenance > Workflows masih membacanya. */
         model.addAttribute("batches", this.svc.findSamples(null, null, null, null, null, null, null, null).stream().map(BlimsSample::getBatchCode).filter(b -> b != null && !b.trim().isEmpty()).distinct().sorted().collect(Collectors.toList()));
         model.addAttribute("batchMasters", this.svc.masters("BATCH"));
         return "blims/register";
@@ -1079,7 +1081,7 @@ public class BlimsController {
             }
 
             BlimsSample s = BlimsSample.builder()
-                    .sampleCode(this.svc.nextSampleCode())
+                    .sampleCode(this.svc.nextSampleCode(master.getCode()))
                     .batchCode(rls)
                     .substanceCode(master.getCode())
                     .sampleType(BlimsController.emptyToNull(master.getC1()))
@@ -1206,7 +1208,7 @@ public class BlimsController {
             }
         }
         for (int i = 0; i < Math.max(1, Math.min(copies, 50)); ++i) {
-            BlimsSample s = BlimsSample.builder().sampleCode(this.svc.nextSampleCode()).batchCode(rls).substanceCode(substanceCode).sampleType(sampleType).submitterCode(submitterCode).sampleSize(sampleSize).sizeUnit(sizeUnit).containerType(BlimsController.emptyToNull(containerType)).storageLocation(BlimsController.emptyToNull(storageLocation)).site(site).dateOfSampling(dateOfSampling).timeSampled(BlimsController.emptyToNull(timeSampled)).dueDate(dueDate).availableDate(availableDate).targetCompletionDate(targetCompletionDate).courier(BlimsController.emptyToNull(courier)).lotNumber(BlimsController.emptyToNull(lotNumber)).description(BlimsController.emptyToNull(description)).quoteReference(BlimsController.emptyToNull(quoteReference)).highPriority(prioritasTinggi(priority)).selectiveTesting(false).status("Registered").registeredAt(LocalDateTime.now()).registeredBy(user).source("Manual").build();
+            BlimsSample s = BlimsSample.builder().sampleCode(this.svc.nextSampleCode(substanceCode)).batchCode(rls).substanceCode(substanceCode).sampleType(sampleType).submitterCode(submitterCode).sampleSize(sampleSize).sizeUnit(sizeUnit).containerType(BlimsController.emptyToNull(containerType)).storageLocation(BlimsController.emptyToNull(storageLocation)).site(site).dateOfSampling(dateOfSampling).timeSampled(BlimsController.emptyToNull(timeSampled)).dueDate(dueDate).availableDate(availableDate).targetCompletionDate(targetCompletionDate).courier(BlimsController.emptyToNull(courier)).lotNumber(BlimsController.emptyToNull(lotNumber)).description(BlimsController.emptyToNull(description)).quoteReference(BlimsController.emptyToNull(quoteReference)).highPriority(prioritasTinggi(priority)).selectiveTesting(false).status("Registered").registeredAt(LocalDateTime.now()).registeredBy(user).source("Manual").build();
             s.setSubmitterPhone(BlimsController.emptyToNull(submitterPhone));
             s.setSubmitterEmail(BlimsController.emptyToNull(submitterEmail));
             /* Employee Number submitter — kunci pencarian atasan di Oracle HR
@@ -1495,6 +1497,32 @@ public class BlimsController {
         return "redirect:/laboratory/reception";
     }
 
+    /**
+     * Lab menolak sample (R-25, transkrip [81]).
+     *
+     * <p>Alasannya WAJIB (R-26). Dijaga di dua tempat: layar menandai kotaknya
+     * required, dan {@link BlimsService#tolakOlehLab} menolak alasan kosong lagi
+     * -- kotak required cuma menjaga orang yang memakai formulirnya.
+     */
+    @PostMapping(value={"/laboratory/reception/reject/{id}"})
+    public String tolakSampleLab(@PathVariable Long id, @RequestParam(required=false) String reason,
+                                 Principal principal, RedirectAttributes ra) {
+        BlimsSample s = this.svc.sample(id);
+        String user = principal != null ? principal.getName() : "admin";
+        String gagal = this.svc.tolakOlehLab(id, user, reason);
+        if (gagal != null) {
+            ra.addFlashAttribute("flashError", gagal);
+            return "redirect:/laboratory/reception";
+        }
+        String surel = s == null ? "TANPA ALAMAT"
+                : this.approvalMail.kirimPenolakanLab(s, reason, user, s.getSubmitterEmail());
+        /* Hasil pengiriman surel ikut ditulis apa adanya. Penolakan yang tidak
+           sampai ke pemohon sama saja dengan sample yang hilang tanpa kabar,
+           dan itu harus terlihat saat itu juga -- bukan cuma di log. */
+        ra.addFlashAttribute("flash", "Sample ditolak. Pemberitahuan ke pemohon: " + surel);
+        return "redirect:/laboratory/reception";
+    }
+
     @PostMapping(value={"/laboratory/sample/edit/{id}"})
     public String editSample(@PathVariable Long id, @RequestParam String sampleCode, @RequestParam(required=false) String description, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) String back, RedirectAttributes ra) {
         BlimsSample s = this.svc.sample(id);
@@ -1580,6 +1608,11 @@ public class BlimsController {
                     Map<String, String> p = new LinkedHashMap<>();
                     p.put("kode", m.getCode());
                     p.put("nama", m.getName() == null ? m.getCode() : m.getName());
+                    /* Dari register alat Maintenance atau dari master INSTRUMENT
+                       lama. Dibedakan di layar supaya terlihat mana yang punya
+                       nomor seri, lokasi, dan jadwal kalibrasi -- dan mana yang
+                       cuma nama tanpa riwayat apa pun. */
+                    p.put("sumber", "MNT_ASSET".equals(m.getModule()) ? "aset" : "lama");
                     alat.add(p);
                 }
                 metodePerTest.put(kunci, metode);
@@ -1590,6 +1623,10 @@ public class BlimsController {
         model.addAttribute("metodePerTest", metodePerTest);
         model.addAttribute("alatPerTest", alatPerTest);
         model.addAttribute("metodeBelumDipetakan", belumDipetakan);
+        /* Nol berarti register alat Maintenance masih kosong. Ditampilkan apa
+           adanya di Preparation bersama jalan menuju layarnya -- register alat
+           adalah data client, bukan sesuatu yang boleh diisi sendiri di sini. */
+        model.addAttribute("jumlahAset", Integer.valueOf(this.petaParam.jumlahAsetTerdaftar()));
     }
 
     /**
@@ -1732,6 +1769,29 @@ public class BlimsController {
                halaman diam-diam gagal render. */
             model.addAttribute("gcRunsTersimpan",
                     sel != null ? this.svc.gcRuns(sel) : Collections.emptyList());
+            /* Berapa versi bukti per parameter, untuk lencana angka di kolom
+               Bukti. Semua id di-put termasuk yang nol, supaya SpEL tidak jatuh
+               ke ReflectivePropertyAccessor waktu key-nya tidak ada. */
+            java.util.Map<Long, Integer> versiBukti = new java.util.LinkedHashMap<Long, Integer>();
+            if (sel != null) {
+                for (BlimsSampleTest bt : this.svc.testsOf(sel)) {
+                    versiBukti.put(bt.getId(),
+                            Integer.valueOf(this.svc.jumlahVersiLampiran(BlimsService.ATT_TEST, bt.getId())));
+                }
+            }
+            model.addAttribute("versiBukti", versiBukti);
+            /* Injeksi GC mana yang berkas mentahnya tersimpan. Injeksi lama
+               (sebelum penyimpanan berkas dipasang) tidak punya, dan tautan
+               yang menjanjikan berkas lalu berujung halaman kosong lebih buruk
+               daripada tidak ada tautan sama sekali. */
+            java.util.Map<Long, Boolean> berkasGcAda = new java.util.LinkedHashMap<Long, Boolean>();
+            if (sel != null) {
+                for (BlimsGcRun g : this.svc.gcRuns(sel)) {
+                    berkasGcAda.put(g.getId(), Boolean.valueOf(
+                            !this.svc.versiLampiran(BlimsService.ATT_GC, g.getId()).isEmpty()));
+                }
+            }
+            model.addAttribute("berkasGcAda", berkasGcAda);
         }
         return "blims/result-entry";
     }
@@ -1772,8 +1832,18 @@ public class BlimsController {
         return "redirect:/laboratory/result-entry?tab=multi";
     }
 
+    /**
+     * Melampirkan bukti mentah pada satu parameter uji.
+     *
+     * <p>R-27 (notulensi 43): unggahan kedua TIDAK lagi menghapus jejak yang
+     * pertama. Berkas fisiknya memang sejak dulu tidak pernah saling menimpa
+     * (nama simpannya diberi cap waktu), tapi penunjuk di basis data cuma satu,
+     * jadi begitu ditimpa berkas lamanya tidak bisa ditemukan siapa pun lagi.
+     * Sekarang tiap unggahan dicatat sebagai satu versi, lengkap dengan siapa
+     * dan kapan, dan semuanya tetap bisa diunduh.
+     */
     @PostMapping(value={"/laboratory/result-entry/test-attachment/{testId}"})
-    public String uploadTestAttachment(@PathVariable Long testId, @RequestParam(required=false) MultipartFile file, @RequestParam(required=false) Long selected, @RequestParam(required=false) String tab, RedirectAttributes ra) {
+    public String uploadTestAttachment(@PathVariable Long testId, @RequestParam(required=false) MultipartFile file, @RequestParam(required=false) Long selected, @RequestParam(required=false) String tab, Principal principal, RedirectAttributes ra) {
         BlimsSampleTest t = this.svc.sampleTest(testId);
         if (t != null && file != null && !file.isEmpty()) {
             try {
@@ -1784,10 +1854,21 @@ public class BlimsController {
                 String stored = System.currentTimeMillis() + "_t" + testId + "_" + orig.replaceAll("[^A-Za-z0-9._-]", "_");
                 Path dest = dir.resolve(stored);
                 file.transferTo(dest);
+                /* Lampiran yang sudah ada SEBELUM fitur versi ini dipasang
+                   dinaikkan dulu jadi v1. Tanpa langkah ini ia jadi satu-satunya
+                   berkas yang tetap hilang jejaknya — persis cacat yang sedang
+                   diperbaiki, cuma sekali saja. */
+                this.svc.pastikanVersiAwal(BlimsService.ATT_TEST, testId,
+                        t.getAttachmentName(), t.getAttachmentPath());
                 t.setAttachmentName(orig);
                 t.setAttachmentPath(dest.toString());
                 this.svc.save(t);
-                ra.addFlashAttribute("flash", "Bukti dilampirkan: " + orig);
+                this.svc.catatVersiLampiran(BlimsService.ATT_TEST, testId, orig, dest.toString(),
+                        principal != null ? principal.getName() : null,
+                        Long.valueOf(file.getSize()));
+                int jml = this.svc.jumlahVersiLampiran(BlimsService.ATT_TEST, testId);
+                ra.addFlashAttribute("flash", "Bukti dilampirkan: " + orig
+                        + (jml > 1 ? " (versi " + jml + " \u2014 versi sebelumnya tetap tersimpan)" : ""));
             }
             catch (Exception e) {
                 ra.addFlashAttribute("flashError", "Upload failed: " + e.getMessage());
@@ -1800,6 +1881,44 @@ public class BlimsController {
             return "redirect:/laboratory/result-entry?tab=multi";
         }
         return "redirect:/laboratory/result-entry" + (String)(selected != null ? "?selected=" + selected : "");
+    }
+
+    /**
+     * Riwayat lengkap bukti yang pernah dilampirkan pada satu parameter.
+     *
+     * <p>Halaman tersendiri, bukan modal: isinya tautan unduh yang harus tetap
+     * bisa dibuka di tab baru, dan daftar begini tidak muat di dalam sel tabel
+     * selebar 74px.
+     */
+    @GetMapping(value={"/laboratory/result-entry/bukti/{testId}"})
+    public String riwayatBukti(@PathVariable Long testId, Model model) {
+        BlimsSampleTest t = this.svc.sampleTest(testId);
+        model.addAttribute("active", "result-entry");
+        model.addAttribute("test", t);
+        model.addAttribute("sample", t != null ? t.getSample() : null);
+        /* Selalu di-put, walau kosong: atribut yang kadang ada kadang tidak
+           adalah cara termudah membuat halaman Thymeleaf gagal senyap. */
+        model.addAttribute("versi", t == null
+                ? Collections.emptyList()
+                : this.svc.versiLampiran(BlimsService.ATT_TEST, testId));
+        return "blims/bukti-riwayat";
+    }
+
+    /** Mengunduh SATU versi lampiran menurut baris riwayatnya. */
+    @GetMapping(value={"/laboratory/result-entry/bukti-versi/{versiId}"})
+    public ResponseEntity<byte[]> unduhVersiBukti(@PathVariable Long versiId) throws IOException {
+        BlimsMasterItem v = this.svc.master(versiId);
+        if (v == null || !BlimsService.ATT_TEST.equals(v.getModule()) || v.getDescription() == null) {
+            return ResponseEntity.notFound().build();
+        }
+        Path p = Paths.get(v.getDescription());
+        if (!Files.exists(p)) {
+            return ResponseEntity.notFound().build();
+        }
+        String name = v.getName() != null ? v.getName() : p.getFileName().toString();
+        return ((ResponseEntity.BodyBuilder)ResponseEntity.ok()
+                .header("Content-Disposition", "attachment; filename=\"" + name + "\""))
+                .contentType(MediaType.APPLICATION_OCTET_STREAM).body(Files.readAllBytes(p));
     }
 
     @GetMapping(value={"/laboratory/test-attachment/{testId}"})
@@ -1850,6 +1969,43 @@ public class BlimsController {
            jadi satu unggahan campuran tetap terbaca dua-duanya. */
         List<MultipartFile> bukanGc = new ArrayList<>();
         List<BlimsGcReader.Run> gcRuns = this.gcReader.baca(files, catatan, bukanGc);
+
+        /* Berkas GC-nya DISIMPAN, bukan cuma hasil uraiannya. Bukti hasil uji
+           harus bisa dibaca ulang apa adanya berbulan-bulan kemudian, termasuk
+           baris yang parser hari ini belum mengerti. Disalin lewat
+           Files.copy(getInputStream()), BUKAN transferTo(): transferTo boleh
+           MEMINDAHKAN berkas sementaranya, dan sesudah itu berkas yang sama
+           tidak bisa dibaca lagi di permintaan ini. */
+        Map<String, String> berkasGcTersimpan = new java.util.LinkedHashMap<>();
+        if (!gcRuns.isEmpty() && files != null) {
+            java.util.Set<String> namaGc = new HashSet<>();
+            for (BlimsGcReader.Run r : gcRuns) {
+                if (r.getBerkas() != null) {
+                    namaGc.add(r.getBerkas());
+                }
+            }
+            for (MultipartFile f : files) {
+                if (f == null || f.isEmpty()) {
+                    continue;
+                }
+                String asli = f.getOriginalFilename() == null ? "gc.csv" : f.getOriginalFilename();
+                if (!namaGc.contains(asli)) {
+                    continue;
+                }
+                try {
+                    Path dir = Paths.get("uploads", "blims-gc").toAbsolutePath();
+                    Files.createDirectories(dir);
+                    String bersih = asli.replaceAll(".*[/\\\\]", "").replaceAll("[^A-Za-z0-9._-]", "_");
+                    Path dest = dir.resolve(System.currentTimeMillis() + "_s" + sampleId + "_" + bersih);
+                    Files.copy(f.getInputStream(), dest);
+                    berkasGcTersimpan.put(asli, dest.toString());
+                }
+                catch (Exception e) {
+                    catatan.add(asli + ": berkas mentahnya gagal disimpan (" + e.getClass().getSimpleName()
+                            + "), nilainya tetap terbaca tapi buktinya tidak bisa dilihat lagi.");
+                }
+            }
+        }
         /* TIDAK ada layar pratinjau lagi. Injeksinya disimpan sebagai Running
            dan nilainya langsung mendarat di tabel hasil. Sebelumnya unggahan
            cuma menghasilkan pratinjau sesaat yang harus di-Terapkan, dan itu
@@ -1858,7 +2014,7 @@ public class BlimsController {
            jadi Running 2, dan tabel hasil di bawah yang terbaca seperti
            pekerjaan kedua yang terpisah. */
         String pesanGc = gcRuns.isEmpty() ? null
-                : this.simpanInjeksiGc(sampleId, gcRuns, principal);
+                : this.simpanInjeksiGc(sampleId, gcRuns, principal, berkasGcTersimpan);
 
         /* Yang dibaca parser umum adalah SISANYA, bukan seluruh unggahan: kalau
            berkas GC ikut dibaca dua kali, senyawanya muncul lagi sebagai baris
@@ -2026,7 +2182,8 @@ public class BlimsController {
      * berikutnya, tidak menimpa — itu yang diharapkan analis, karena satu hasil
      * gas memang lahir dari beberapa injeksi.
      */
-    private String simpanInjeksiGc(Long sampleId, List<BlimsGcReader.Run> runs, Principal principal) {
+    private String simpanInjeksiGc(Long sampleId, List<BlimsGcReader.Run> runs, Principal principal,
+                                   Map<String, String> berkasTersimpan) {
         String user = principal != null ? principal.getName() : "admin";
         int urutan = this.svc.gcRunBerikutnya(sampleId);
         List<String> nomor = new ArrayList<>();
@@ -2051,6 +2208,21 @@ public class BlimsController {
             g.setDiunggahOleh(user);
             g.setDiunggahPada(LocalDateTime.now());
             this.svc.simpanGcRun(g);
+            /* Berkas mentahnya ditautkan ke Running ini. Satu berkas boleh
+               memuat beberapa injeksi, jadi beberapa Running bisa menunjuk
+               berkas yang sama -- itu memang keadaannya, bukan penggandaan. */
+            String path = berkasTersimpan == null ? null : berkasTersimpan.get(r.getBerkas());
+            if (path != null && g.getId() != null) {
+                long ukuran = 0L;
+                try {
+                    ukuran = Files.size(Paths.get(path));
+                }
+                catch (Exception ignored) {
+                    // ukuran cuma untuk ditampilkan; gagal membacanya bukan alasan gagal
+                }
+                this.svc.catatVersiLampiran(BlimsService.ATT_GC, g.getId(), r.getBerkas(), path,
+                        user, Long.valueOf(ukuran));
+            }
             nomor.add("Running " + urutan);
             urutan++;
         }
@@ -2160,6 +2332,80 @@ public class BlimsController {
     }
 
     /** Mengeluarkan atau memasukkan satu injeksi, lalu menghitung ulang. */
+    /**
+     * Menampilkan berkas CSV mentah sebuah injeksi GC, apa adanya, lengkap
+     * dengan kolom-kolomnya seperti di berkasnya (R-51).
+     *
+     * <p>Diurai ulang dari BERKASNYA setiap kali dibuka, bukan dari hasil
+     * uraian yang tersimpan: yang harus bisa dipertanggungjawabkan sebagai
+     * bukti adalah isi berkasnya, bukan tafsiran parser terhadapnya.
+     */
+    @GetMapping(value={"/laboratory/result-entry/gc-run/{runId}/berkas"})
+    public String berkasGc(@PathVariable Long runId, Model model) {
+        model.addAttribute("active", "result-entry");
+        BlimsGcRun g = this.svc.gcRun(runId);
+        model.addAttribute("run", g);
+        model.addAttribute("sample", g != null ? this.svc.sample(g.getSampleId()) : null);
+        /* Semua atribut SELALU di-put walau kosong. */
+        model.addAttribute("baris", Collections.emptyList());
+        model.addAttribute("barisKepala", Integer.valueOf(-1));
+        model.addAttribute("lebarKolom", Integer.valueOf(0));
+        model.addAttribute("adaBerkas", Boolean.FALSE);
+        model.addAttribute("namaBerkas", g != null ? g.getBerkas() : null);
+        model.addAttribute("sebab", null);
+
+        List<BlimsMasterItem> lampiran = g == null
+                ? Collections.<BlimsMasterItem>emptyList()
+                : this.svc.versiLampiran(BlimsService.ATT_GC, runId);
+        if (lampiran.isEmpty()) {
+            model.addAttribute("sebab", "Berkas mentahnya tidak tersimpan. Injeksi ini diunggah"
+                    + " sebelum penyimpanan berkas mentah dipasang; nilainya tetap sah,"
+                    + " tapi berkas aslinya tidak ada lagi di sistem.");
+            return "blims/gc-berkas";
+        }
+        BlimsMasterItem v = lampiran.get(0);
+        model.addAttribute("namaBerkas", v.getName());
+        model.addAttribute("ukuran", v.getC4());
+        Path p = Paths.get(v.getDescription() == null ? "" : v.getDescription());
+        if (!Files.exists(p)) {
+            model.addAttribute("sebab", "Berkasnya tercatat tapi tidak ada lagi di penyimpanan.");
+            return "blims/gc-berkas";
+        }
+        try {
+            List<List<String>> tabel = this.gcReader.muatDariBerkas(p);
+            int lebar = 0;
+            for (List<String> b : tabel) {
+                lebar = Math.max(lebar, b.size());
+            }
+            model.addAttribute("baris", tabel);
+            model.addAttribute("barisKepala", Integer.valueOf(this.gcReader.nomorBarisKepala(tabel)));
+            model.addAttribute("lebarKolom", Integer.valueOf(lebar));
+            model.addAttribute("adaBerkas", Boolean.TRUE);
+        }
+        catch (Exception e) {
+            model.addAttribute("sebab", "Berkasnya ada tapi gagal dibaca: " + e.getClass().getSimpleName());
+        }
+        return "blims/gc-berkas";
+    }
+
+    /** Mengunduh berkas CSV mentah sebuah injeksi GC apa adanya. */
+    @GetMapping(value={"/laboratory/result-entry/gc-run/{runId}/berkas/unduh"})
+    public ResponseEntity<byte[]> unduhBerkasGc(@PathVariable Long runId) throws IOException {
+        List<BlimsMasterItem> lampiran = this.svc.versiLampiran(BlimsService.ATT_GC, runId);
+        if (lampiran.isEmpty() || lampiran.get(0).getDescription() == null) {
+            return ResponseEntity.notFound().build();
+        }
+        Path p = Paths.get(lampiran.get(0).getDescription());
+        if (!Files.exists(p)) {
+            return ResponseEntity.notFound().build();
+        }
+        String nama = lampiran.get(0).getName() != null
+                ? lampiran.get(0).getName() : p.getFileName().toString();
+        return ((ResponseEntity.BodyBuilder)ResponseEntity.ok()
+                .header("Content-Disposition", "attachment; filename=\"" + nama + "\""))
+                .contentType(MediaType.APPLICATION_OCTET_STREAM).body(Files.readAllBytes(p));
+    }
+
     @PostMapping(value={"/laboratory/result-entry/gc-run/{runId}/pakai"})
     public String gcRunPakai(@PathVariable Long runId, @RequestParam boolean dipakai,
                              Principal principal, RedirectAttributes ra) {
@@ -2708,15 +2954,156 @@ public class BlimsController {
         return null;
     }
 
+    /** Status yang isinya sudah sah dilaporkan. */
+    private static final List<String> STATUS_LAPORAN =
+            Collections.unmodifiableList(Arrays.asList("Approved", "Reported"));
+
     @GetMapping(value={"/laboratory/reporting"})
-    public String reporting(@RequestParam(defaultValue="reporting") String tab, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
+    public String reporting(@RequestParam(defaultValue="reporting") String tab, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String plant, @RequestParam(required=false) String unit, @RequestParam(required=false) String subUnit, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
         model.addAttribute("active", "reporting");
         model.addAttribute("tab", tab);
         this.addMasters(model);
         this.addFilters(model, sampleCode, substance, null, from, to);
-        model.addAttribute("samples", this.svc.findSamples(sampleCode, substance, null, Arrays.asList("Approved", "Reported"), null, from, to, null));
+        this.addFilterLaporan(model, plant, unit, subUnit);
+        model.addAttribute("samples", this.svc.findSamplesLaporan(sampleCode, substance,
+                STATUS_LAPORAN, from, to, plant, unit, subUnit));
         model.addAttribute("priceLists", this.svc.masters("PRICELIST"));
         return "blims/reporting";
+    }
+
+    /**
+     * Nilai terpilih dan daftar pilihan Plant/Unit/Sub Unit (R-45).
+     *
+     * <p>Semua key selalu di-put walau kosong. Atribut yang kadang ada kadang
+     * tidak membuat Thymeleaf jatuh ke ReflectivePropertyAccessor dan melempar
+     * EL1008E di tengah render, bukan memberi nilai kosong.
+     */
+    private void addFilterLaporan(Model model, String plant, String unit, String subUnit) {
+        model.addAttribute("fPlant", plant);
+        model.addAttribute("fUnit", unit);
+        model.addAttribute("fSubUnit", subUnit);
+        model.addAttribute("plantList", this.svc.nilaiSampleUnik("plant"));
+        model.addAttribute("unitList", this.svc.nilaiSampleUnik("unitName"));
+        model.addAttribute("subUnitList", this.svc.nilaiSampleUnik("subUnit"));
+    }
+
+    /**
+     * Ekspor hasil uji ke CSV, memakai penyaring yang sedang aktif (R-45,
+     * "report bisa diekspor CSV/Excel, filter tanggal/plant/unit/sub unit").
+     *
+     * <p>SATU BARIS PER PARAMETER, bukan per sample. Laporan rutin dibaca
+     * per parameter ("semua Iron di Boiler Water bulan lalu"), dan satu baris
+     * per sample memaksa orang membongkarnya sendiri di Excel.
+     */
+    @GetMapping(value={"/laboratory/reporting/export"})
+    public ResponseEntity<byte[]> exportLaporan(@RequestParam(required=false) String sampleCode,
+                                                @RequestParam(required=false) String substance,
+                                                @RequestParam(required=false) String plant,
+                                                @RequestParam(required=false) String unit,
+                                                @RequestParam(required=false) String subUnit,
+                                                @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from,
+                                                @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to) {
+        List<BlimsSample> samples = this.svc.findSamplesLaporan(sampleCode, substance,
+                STATUS_LAPORAN, from, to, plant, unit, subUnit);
+        List<BlimsMasterItem> testMasters = this.svc.masters("TEST");
+
+        StringBuilder b = new StringBuilder();
+        /* "sep=," adalah petunjuk yang dibaca Excel dan LibreOffice sebelum
+           membaca isinya. Tanpa itu, Excel dengan setelan wilayah Indonesia
+           memakai titik-koma sebagai pemisah daftar dan seluruh baris mendarat
+           di satu kolom. Berkasnya tetap CSV biasa buat pembaca lain, cuma
+           dengan satu baris pertama yang aneh. */
+        b.append("sep=,\n");
+        b.append("Sample Code,No. RLS,Substance,Plant,Unit,Sub Unit,Wujud,Tanggal Sampling,")
+         .append("Status Sample,Parameter,Deskripsi,Metode Uji,Instrumen,Nilai,Tanda,Satuan,")
+         .append("Batas Spesifikasi,Di Luar Spesifikasi,Diisi Oleh,Waktu Diisi,")
+         .append("Divalidasi Oleh,Waktu Validasi,Disetujui Oleh,Waktu Approval\n");
+
+        for (BlimsSample s : samples) {
+            for (BlimsSampleTest x : this.svc.testsOf(s.getId())) {
+                BlimsMasterItem tm = testMasters.stream()
+                        .filter(m -> Objects.equals(m.getCode(), x.getTestCode())).findFirst().orElse(null);
+                Double min = tm != null ? tm.getNum1() : null;
+                Double max = tm != null ? tm.getNum2() : null;
+                String spec = "";
+                if (min != null && max != null) {
+                    spec = fmtNum(min) + " - " + fmtNum(max);
+                } else if (min != null) {
+                    spec = ">= " + fmtNum(min);
+                } else if (max != null) {
+                    spec = "<= " + fmtNum(max);
+                }
+                Double v = parseNum(x.getResult());
+                boolean off = v != null && ((min != null && v < min) || (max != null && v > max));
+                String satuan = tm != null && tm.getC4() != null && !tm.getC4().trim().isEmpty()
+                        ? tm.getC4() : n(x.getResultUnits());
+
+                csv(b, s.getSampleCode()); csv(b, s.getBatchCode()); csv(b, s.getSubstanceCode());
+                csv(b, s.getPlant()); csv(b, s.getUnitName()); csv(b, s.getSubUnit());
+                csv(b, s.getSampleType());
+                csv(b, s.getDateOfSampling() == null ? "" : s.getDateOfSampling().toString());
+                csv(b, s.getStatus());
+                csv(b, x.getTestCode()); csv(b, x.getDescription()); csv(b, x.getMetodeUji());
+                csv(b, x.getInstrument()); csv(b, x.getResult()); csv(b, x.getRemark()); csv(b, satuan);
+                csv(b, spec);
+                /* Kosong, bukan "tidak": parameter yang belum ada nilainya atau
+                   yang batasnya belum diisi Lab BUKAN parameter yang di dalam
+                   spesifikasi, dan menulis "tidak" di situ adalah kesimpulan
+                   yang tidak pernah dihitung siapa pun. */
+                csv(b, v == null || spec.isEmpty() ? "" : (off ? "YA" : "tidak"));
+                csv(b, x.getEnteredBy());
+                csv(b, x.getEnteredAt() == null ? "" : x.getEnteredAt().toString());
+                csv(b, x.getValidatedBy());
+                csv(b, x.getValidatedAt() == null ? "" : x.getValidatedAt().toString());
+                csv(b, s.getApprovedBy());
+                csvAkhir(b, s.getApprovedAt() == null ? "" : s.getApprovedAt().toString());
+            }
+        }
+
+        String nama = "blims-hasil-uji-" + LocalDate.now() + ".csv";
+        /* BOM UTF-8 supaya Excel tidak membaca "µS/cm" jadi "ÂµS/cm". */
+        byte[] isi;
+        try {
+            byte[] teks = b.toString().getBytes("UTF-8");
+            isi = new byte[teks.length + 3];
+            isi[0] = (byte) 0xEF; isi[1] = (byte) 0xBB; isi[2] = (byte) 0xBF;
+            System.arraycopy(teks, 0, isi, 3, teks.length);
+        }
+        catch (java.io.UnsupportedEncodingException e) {
+            isi = b.toString().getBytes();
+        }
+        return ((ResponseEntity.BodyBuilder)ResponseEntity.ok()
+                .header("Content-Disposition", "attachment; filename=" + nama))
+                .contentType(MediaType.parseMediaType("text/csv; charset=UTF-8")).body(isi);
+    }
+
+    /** Satu sel CSV plus koma pemisah. */
+    private static void csv(StringBuilder b, String nilai) {
+        b.append(selCsv(nilai)).append(',');
+    }
+
+    /** Sel CSV terakhir pada baris: diakhiri newline, bukan koma. */
+    private static void csvAkhir(StringBuilder b, String nilai) {
+        b.append(selCsv(nilai)).append('\n');
+    }
+
+    /**
+     * Mengutip satu sel CSV.
+     *
+     * <p>Deskripsi parameter dan catatan analis memang boleh berisi koma, tanda
+     * kutip, dan ganti baris. Tanpa pengutipan, satu koma di dalam deskripsi
+     * menggeser SELURUH kolom di sebelah kanannya satu langkah -- dan berkasnya
+     * tetap terbuka di Excel, cuma isinya salah.
+     */
+    static String selCsv(String nilai) {
+        if (nilai == null) {
+            return "";
+        }
+        String v = nilai.replace("\r\n", " ").replace("\n", " ").replace("\r", " ");
+        if (v.indexOf(',') < 0 && v.indexOf('"') < 0) {
+            return v;
+        }
+        return "\"" + v.replace("\"", "\"\"") + "\"";
     }
 
     @GetMapping(value={"/laboratory/reporting/coa/{sampleId}"})
@@ -2755,7 +3142,11 @@ public class BlimsController {
 
     @GetMapping(value={"/laboratory/lab-management/export"})
     public ResponseEntity<String> exportSamples() {
-        String csv = this.svc.findSamples(null, null, null, null, null, null, null, null).stream().map(s -> String.join((CharSequence)",", BlimsController.n(s.getSampleCode()), BlimsController.n(s.getSubstanceCode()), BlimsController.n(s.getSubmitterCode()), BlimsController.n(s.getStatus()), s.getDueDate() != null ? s.getDueDate().toString() : "", BlimsController.n(s.getLotNumber()), BlimsController.n(s.getSource()), BlimsController.n(s.getBatchCode()), BlimsController.n(s.getSite()))).collect(Collectors.joining("\n", "SampleCode,Substance,Submitter,Status,DueDate,LotNumber,Source,Batch,Site\n", "\n"));
+        /* Nilainya dikutip lewat selCsv. Sebelumnya dirangkai dengan
+           String.join(",") apa adanya, jadi satu koma di dalam Lot Number atau
+           Site menggeser seluruh kolom di kanannya -- berkasnya tetap terbuka,
+           cuma isinya salah, dan itu tidak kelihatan sampai ada yang memakainya. */
+        String csv = this.svc.findSamples(null, null, null, null, null, null, null, null).stream().map(s -> String.join((CharSequence)",", selCsv(s.getSampleCode()), selCsv(s.getSubstanceCode()), selCsv(s.getSubmitterCode()), selCsv(s.getStatus()), s.getDueDate() != null ? s.getDueDate().toString() : "", selCsv(s.getLotNumber()), selCsv(s.getSource()), selCsv(s.getBatchCode()), selCsv(s.getSite()))).collect(Collectors.joining("\n", "SampleCode,Substance,Submitter,Status,DueDate,LotNumber,Source,Batch,Site\n", "\n"));
         return ((ResponseEntity.BodyBuilder)ResponseEntity.ok().header("Content-Disposition", "attachment; filename=blims-samples.csv")).contentType(MediaType.parseMediaType("text/csv")).body(csv);
     }
 

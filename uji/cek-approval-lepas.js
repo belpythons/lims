@@ -89,8 +89,13 @@ const cek = (n, ok, k) => { if (!ok) gagal++; console.log('  ' + (ok ? 'OK   ' :
     console.log('\n[2] bentuk tombolnya');
     await page.goto(BASE + '/laboratory/approval', { waitUntil: 'networkidle2' });
     const bentuk = await page.evaluate(() => {
+        /* Jumlah baris dihitung LEBIH DULU dan selalu dikembalikan. Sebelumnya
+           ia cuma ada di cabang "tombolnya ketemu", jadi justru pada keadaan
+           yang mau dibedakan (tombol tidak ada) nilainya undefined. */
+        const baris = [...document.querySelectorAll('.xl-grid table.xl-table')[0]
+            .querySelectorAll('tbody tr')].filter(x => !x.querySelector('td[colspan]')).length;
         const t = document.querySelector('.ap-lepas');
-        if (!t) return { ada: false };
+        if (!t) return { ada: false, baris: baris };
         const f = t.closest('form');
         return {
             ada: true,
@@ -103,13 +108,19 @@ const cek = (n, ok, k) => { if (!ok) gagal++; console.log('  ' + (ok ? 'OK   ' :
             /* Tabel PERTAMA saja: di bawah daftar sample ada tabel Associated
                Tests yang juga .xl-table, dan mencampurnya membuat hitungan baris
                tidak ada artinya. */
-            baris: [...document.querySelectorAll('.xl-grid table.xl-table')[0]
-                .querySelectorAll('tbody tr')].filter(x => !x.querySelector('td[colspan]')).length,
+            baris: baris,
         };
     });
-    if (!bentuk.ada) {
+    if (!bentuk.ada && bentuk.baris === 0) {
+        /* Antrean approval memang kosong. Itu keadaan data, bukan cacat:
+           tombolnya tidak seharusnya ada kalau tidak ada yang bisa disetujui.
+           Sebelumnya dilaporkan GAGAL, dan alarm palsu yang berulang membuat
+           hasil uji berhenti dibaca orang. */
+        console.log('  DILEWATI — tidak ada sample yang menunggu approval di instance ini.');
+    } else if (!bentuk.ada) {
         cek('tombol Setujui & Lepas Hasil ada', false,
-            'tidak ada — tidak ada sample Validated, atau akun ini tidak berhak');
+            'ada ' + bentuk.baris + ' sample di antrean tapi tombolnya tidak ada'
+            + ' — akun ini mungkin tidak berhak melepas hasilnya');
     } else {
         cek('tombolnya submit, bukan onclick yang menyusun URL sendiri',
             bentuk.tipe === 'submit' && !bentuk.onclick,

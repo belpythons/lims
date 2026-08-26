@@ -54,11 +54,210 @@ public class BlimsService {
         }
     }
 
+    /* ==================================================================
+       RIWAYAT VERSI LAMPIRAN  (R-27, notulensi 43: "tiap revisi tidak boleh
+       hilang jejaknya")
+
+       Sebelum ini BlimsSampleTest hanya punya SATU pasang kolom
+       attachmentName/attachmentPath. Mengunggah bukti kedua menimpa penunjuk
+       ke bukti pertama. Berkas fisiknya sebenarnya masih ada di disk (nama
+       simpannya diberi cap waktu, jadi tidak pernah saling menimpa) — yang
+       hilang adalah satu-satunya jalan untuk menemukannya lagi. Untuk berkas
+       bukti hasil uji itu sama saja dengan hilang.
+
+       Disimpan di tabel generik blims_master_item, BUKAN tabel baru:
+
+         module      "TEST_ATT" (lampiran per parameter) / "SMPL_ATT" (per sample)
+         parentId    id BlimsSampleTest / BlimsSample
+         orderNo     nomor versi, mulai 1
+         code        "v1", "v2", ...
+         name        nama berkas asli seperti yang diunggah
+         description path simpan absolut
+         c1          siapa yang mengunggah
+         c2          kapan (ISO)
+         c3          ukuran dalam bita
+         status      "Active" untuk yang terbaru, "Superseded" untuk yang lama
+
+       Tabel baru berarti DDL di Oracle XE yang dipakai bersama 13 aplikasi
+       lain, sementara ddl-auto memang sengaja disetel validate. QMS sudah
+       memakai pola kunci-modul yang sama di tabel ini.
+       ================================================================== */
+
+    /** Lampiran bukti per parameter uji. */
+    public static final String ATT_TEST = "TEST_ATT";
+    /** Lampiran per sample (berkas yang menyertai permintaan). */
+    public static final String ATT_SAMPLE = "SMPL_ATT";
+    /** Berkas CSV mentah per injeksi GC (parentId = id BlimsGcRun). */
+    public static final String ATT_GC = "GC_FILE";
+
+    /** Versi terbaru lebih dulu. Kosong kalau belum pernah ada yang tercatat. */
+    public List<BlimsMasterItem> versiLampiran(String modul, Long parentId) {
+        if (parentId == null) {
+            return new ArrayList<BlimsMasterItem>();
+        }
+        return this.em.createQuery(
+                "select m from BlimsMasterItem m where m.module = :mod and m.parentId = :pid"
+                        + " order by m.orderNo desc", BlimsMasterItem.class)
+                .setParameter("mod", (Object) modul)
+                .setParameter("pid", (Object) parentId)
+                .getResultList();
+    }
+
+    /** Berapa versi yang tercatat — untuk lencana angka di layar. */
+    public int jumlahVersiLampiran(String modul, Long parentId) {
+        return this.versiLampiran(modul, parentId).size();
+    }
+
+    /**
+     * Mencatat satu versi lampiran. Yang sebelumnya ditandai "Superseded",
+     * tidak dihapus dan tidak ditimpa.
+     *
+     * @param oleh boleh null untuk unggahan lama yang penggunanya tidak tercatat
+     */
+    public BlimsMasterItem catatVersiLampiran(String modul, Long parentId, String namaAsli,
+                                              String path, String oleh, Long ukuran) {
+        List<BlimsMasterItem> lama = this.versiLampiran(modul, parentId);
+        for (BlimsMasterItem x : lama) {
+            if (!"Superseded".equals(x.getStatus())) {
+                x.setStatus("Superseded");
+                this.save(x);
+            }
+        }
+        int nomor = lama.isEmpty() ? 1 : (lama.get(0).getOrderNo() == null ? lama.size() : lama.get(0).getOrderNo()) + 1;
+        BlimsMasterItem v = BlimsMasterItem.builder()
+                .module(modul)
+                .parentId(parentId)
+                .orderNo(nomor)
+                .code("v" + nomor)
+                .name(potong(namaAsli, 250))
+                .description(potong(path, 1000))
+                .c1(potong(oleh, 255))
+                .c2(LocalDateTime.now().toString())
+                .c3(ukuran == null ? null : String.valueOf(ukuran))
+                /* Ukuran yang sudah siap tampil disimpan berdampingan dengan
+                   angka bitanya. Aritmetika dan T(java.lang.Long) di dalam
+                   ekspresi Thymeleaf memang bisa, tapi ia gagal saat render
+                   tanpa melempar apa pun kalau isinya di luar dugaan --
+                   dan isinya di sini datang dari basis data. */
+                .c4(ukuran == null ? null : ukuranTerbaca(ukuran.longValue()))
+                .status("Active")
+                .build();
+        this.em.persist(v);
+        return v;
+    }
+
+    /**
+     * Menaikkan lampiran yang SUDAH ada ke daftar versi kalau belum tercatat.
+     *
+     * <p>Dipanggil tepat sebelum unggahan baru. Tanpa ini, bukti yang sudah
+     * terlampir sebelum fitur ini dipasang akan hilang penunjuknya begitu
+     * seseorang mengunggah bukti kedua — persis cacat yang sedang diperbaiki,
+     * cuma sekali saja.
+     */
+    public void pastikanVersiAwal(String modul, Long parentId, String namaAsli, String path) {
+        if (parentId == null || path == null || path.trim().isEmpty()) {
+            return;
+        }
+        if (!this.versiLampiran(modul, parentId).isEmpty()) {
+            return;
+        }
+        this.catatVersiLampiran(modul, parentId, namaAsli, path, null, null);
+    }
+
+    /** "834 bita", "12,4 KB", "3,1 MB" -- untuk ditampilkan apa adanya. */
+    static String ukuranTerbaca(long bita) {
+        if (bita < 1024L) {
+            return bita + " bita";
+        }
+        double kb = bita / 1024.0;
+        if (kb < 1024.0) {
+            return String.format(java.util.Locale.forLanguageTag("id"), "%.1f KB", kb);
+        }
+        return String.format(java.util.Locale.forLanguageTag("id"), "%.1f MB", kb / 1024.0);
+    }
+
+    private static String potong(String s, int maks) {
+        if (s == null) {
+            return null;
+        }
+        return s.length() <= maks ? s : s.substring(0, maks);
+    }
+
     public long countMasters() {
         return this.em.createQuery("select count(m) from BlimsMasterItem m", Long.class).getSingleResult();
     }
 
+    /* ==================================================================
+       KODE SAMPLE  (R-03, transkrip [44]-[50])
+
+       Yang diminta rapat: "substance code strip tahunnya berapa tahun analisa,
+       tahun sama unik uniknya" [50], dan nomor uniknya BEDA dari nomor unik RLS
+       karena "1 RLS ... bisa aja sampelnya 10" [50].
+
+       Jadi bentuknya <SubstanceCode>-<tahun 4 digit>-<urut 4 digit>, dengan
+       urutan yang dihitung PER substance PER tahun. WL-P49-FI-2026-0001 adalah
+       sample pertama dari titik itu tahun ini, dan penomorannya sama sekali
+       tidak bergantung pada nomor RLS yang menaunginya.
+
+       Kode lama berbentuk "yyMM-####" pada sample yang sudah ada SENGAJA tidak
+       diubah, alasannya sama dengan nomor RLS: menomori ulang identitas yang
+       sudah tercetak di kertas berarti dua dokumen menyebut nomor berbeda untuk
+       benda yang sama.
+       ================================================================== */
+
+    /** Bentuk lama, dipakai kalau substance-nya tidak diketahui. */
     public String nextSampleCode() {
+        return this.nextSampleCode(null);
+    }
+
+    /**
+     * Kode sample berikutnya untuk sebuah substance.
+     *
+     * @param substanceCode kode substance; null/kosong jatuh ke bentuk lama
+     */
+    public String nextSampleCode(String substanceCode) {
+        String sc = substanceCode == null ? "" : substanceCode.trim().toUpperCase();
+        /* Kolom sampleCode selebar 30 karakter. Ekor "-YYYY-NNNN" makan 10,
+           jadi kode substance yang lebih panjang dari 20 tidak akan muat.
+           Dalam keadaan itu dipakai bentuk lama -- memotong kode substance
+           akan membuat dua substance berbeda berbagi awalan yang sama, dan
+           nomor urutnya dihitung per awalan. */
+        if (sc.isEmpty() || sc.length() > 20) {
+            if (!sc.isEmpty()) {
+                LOG_RLS.warn("Kode substance {} terlalu panjang untuk kode sample R-03 ({} karakter,"
+                        + " maksimum 20); dipakai bentuk lama yyMM-####", sc, sc.length());
+            }
+            return this.nextSampleCodeLama();
+        }
+        String prefix = sc + "-" + LocalDate.now().getYear() + "-";
+        List<String> ada = this.em.createQuery(
+                "select s.sampleCode from BlimsSample s where s.sampleCode like :p", String.class)
+                .setParameter("p", (Object) (prefix + "%")).getResultList();
+        int tertinggi = 0;
+        for (String kode : ada) {
+            if (kode == null || kode.length() <= prefix.length()) {
+                continue;
+            }
+            /* Hanya ekor yang seluruhnya angka yang dihitung. Substance
+               WL-P49-FI dan WL-P49-FO tidak saling mengganggu karena
+               awalannya memang berbeda, tapi kode yang pernah diedit
+               tangan bisa saja berbentuk lain. */
+            String ekor = kode.substring(prefix.length()).trim();
+            int n;
+            try {
+                n = Integer.parseInt(ekor);
+            }
+            catch (NumberFormatException e) {
+                continue;
+            }
+            if (n > tertinggi) {
+                tertinggi = n;
+            }
+        }
+        return String.format("%s%04d", prefix, tertinggi + 1);
+    }
+
+    private String nextSampleCodeLama() {
         String prefix = LocalDate.now().format(DateTimeFormatter.ofPattern("yyMM"));
         List latest = this.em.createQuery("select s.sampleCode from BlimsSample s where s.sampleCode like :p order by s.sampleCode desc", String.class).setParameter("p", (Object)(prefix + "-%")).setMaxResults(1).getResultList();
         int next = 1;
@@ -187,6 +386,75 @@ public class BlimsService {
         }
         this.em.createQuery("delete from BlimsSampleTest t where t.sample.id = :id").setParameter("id", (Object)id).executeUpdate();
         this.em.remove(s);
+    }
+
+    /* ==================================================================
+       PENYARING LAPORAN  (R-45)
+
+       findSamples yang lama tidak punya Plant/Unit/Sub Unit sama sekali,
+       padahal ketiganya sudah lama jadi kolom di BlimsSample dan justru
+       itulah cara orang lab memikirkan laporannya ("semua Boiler Water di
+       Plant 31 bulan lalu"). Dibuat sebagai metode tersendiri, bukan dengan
+       menambah tiga parameter lagi ke findSamples: metode itu sudah dipanggil
+       dari sebelas tempat dengan delapan argumen.
+       ================================================================== */
+
+    /**
+     * Mencari sample untuk laporan, dengan penyaring Plant/Unit/Sub Unit.
+     *
+     * <p>Ketiganya dicocokkan persis (bukan LIKE): nilainya datang dari daftar
+     * pilihan yang isinya diambil dari basis data itu sendiri, jadi pencocokan
+     * separuh justru akan menyatukan "Plant 31" dengan "Plant 31 A".
+     */
+    public List<BlimsSample> findSamplesLaporan(String codeLike, String substance, List<String> statusIn,
+                                                LocalDate from, LocalDate to,
+                                                String plant, String unit, String subUnit) {
+        StringBuilder q = new StringBuilder("select s from BlimsSample s where 1=1");
+        if (real(codeLike)) { q.append(" and lower(s.sampleCode) like :code"); }
+        if (real(substance)) { q.append(" and s.substanceCode = :sub"); }
+        if (statusIn != null && !statusIn.isEmpty()) { q.append(" and s.status in :stIn"); }
+        if (from != null) { q.append(" and s.dateOfSampling >= :from"); }
+        if (to != null) { q.append(" and s.dateOfSampling <= :to"); }
+        if (real(plant)) { q.append(" and s.plant = :plant"); }
+        if (real(unit)) { q.append(" and s.unitName = :unit"); }
+        if (real(subUnit)) { q.append(" and s.subUnit = :subUnit"); }
+        q.append(" order by s.id desc");
+        TypedQuery<BlimsSample> tq = this.em.createQuery(q.toString(), BlimsSample.class);
+        if (real(codeLike)) { tq.setParameter("code", (Object) like(codeLike)); }
+        if (real(substance)) { tq.setParameter("sub", (Object) substance); }
+        if (statusIn != null && !statusIn.isEmpty()) { tq.setParameter("stIn", statusIn); }
+        if (from != null) { tq.setParameter("from", (Object) from); }
+        if (to != null) { tq.setParameter("to", (Object) to); }
+        if (real(plant)) { tq.setParameter("plant", (Object) plant.trim()); }
+        if (real(unit)) { tq.setParameter("unit", (Object) unit.trim()); }
+        if (real(subUnit)) { tq.setParameter("subUnit", (Object) subUnit.trim()); }
+        return tq.getResultList();
+    }
+
+    /**
+     * Nilai Plant / Unit / Sub Unit yang BENAR-BENAR ada pada sample.
+     *
+     * <p>Diambil dari sample, bukan dari master: daftar pilihan yang memuat
+     * nilai yang tidak pernah dipakai membuat orang menyaring lalu mendapat
+     * tabel kosong tanpa tahu sebabnya. Nama kolomnya dibatasi daftar putih --
+     * ia masuk ke JPQL sebagai teks, dan satu-satunya pengaman yang bisa
+     * diandalkan untuk itu adalah tidak menerima teks dari luar sama sekali.
+     */
+    public List<String> nilaiSampleUnik(String namaKolom) {
+        String kolom;
+        if ("plant".equals(namaKolom)) {
+            kolom = "plant";
+        } else if ("unitName".equals(namaKolom)) {
+            kolom = "unitName";
+        } else if ("subUnit".equals(namaKolom)) {
+            kolom = "subUnit";
+        } else {
+            return new ArrayList<String>();
+        }
+        return this.em.createQuery(
+                "select distinct s." + kolom + " from BlimsSample s where s." + kolom
+                        + " is not null and s." + kolom + " <> '' order by s." + kolom,
+                String.class).getResultList();
     }
 
     public List<BlimsSample> findSamples(String codeLike, String substance, String status, List<String> statusIn, String lotNumber, LocalDate from, LocalDate to, String batchCode) {
@@ -452,6 +720,54 @@ public class BlimsService {
                 ? "Ditolak oleh " + user : "Ditolak oleh " + user + ": " + note.trim());
         this.appendSampleNote(sampleId, s.getSuperiorNote());
         this.save(s);
+    }
+
+    /** Status sample yang ditolak Lab. Bukan alur normal, jadi diberi nama sendiri. */
+    public static final String DITOLAK_LAB = "Rejected by Lab";
+
+    /**
+     * Lab menolak sample saat evaluasi atau sesudah diterima (R-25, transkrip [81]:
+     * "lab itu boleh menolak sampel ... kita evaluate kita receive kemudian
+     * mengevaluasi ini sanggup atau tidak, ini cukup atau tidak").
+     *
+     * <p>Berlaku untuk DUA status, bukan satu: {@code Approved by Superior}
+     * (sample belum disentuh, ditolak saat dievaluasi) dan {@code Received}
+     * (sudah diterima, baru ketahuan tidak sanggup atau tidak cukup).
+     *
+     * <p>Sample yang parameternya SUDAH ada hasilnya tidak bisa ditolak. Menolak
+     * pekerjaan yang sudah dikerjakan berarti mengambangkan hasil uji yang sudah
+     * tercatat: hasilnya tetap ada di basis data tapi sample-nya tidak ada lagi
+     * di antrean mana pun, sehingga tidak akan pernah divalidasi maupun dihapus.
+     * Untuk keadaan itu jalannya lewat Validation/Approval, bukan lewat sini.
+     *
+     * @return null kalau berhasil; kalau gagal, kalimat sebabnya untuk ditampilkan
+     */
+    public String tolakOlehLab(Long sampleId, String user, String alasan) {
+        BlimsSample s = this.sample(sampleId);
+        if (s == null) {
+            return "Sample tidak ditemukan.";
+        }
+        if (alasan == null || alasan.trim().isEmpty()) {
+            /* R-26 (notulensi 43): tiap return/reject WAJIB disertai catatan.
+               Dijaga di sini juga, bukan cuma di layar: penolakan tanpa alasan
+               yang lolos lewat jalan lain tetap penolakan tanpa alasan. */
+            return "Alasan penolakan wajib diisi.";
+        }
+        if (!"Approved by Superior".equals(s.getStatus()) && !"Received".equals(s.getStatus())) {
+            return "Hanya sample yang menunggu diterima lab atau sudah diterima yang bisa ditolak"
+                    + " (status sekarang: " + s.getStatus() + ").";
+        }
+        for (BlimsSampleTest x : this.testsOf(sampleId)) {
+            boolean adaHasil = x.getResult() != null && !x.getResult().trim().isEmpty();
+            if (adaHasil || !"Not Started".equals(x.getStatus())) {
+                return "Sample ini sudah dikerjakan (parameter " + x.getTestCode()
+                        + " sudah punya hasil), jadi tidak bisa ditolak dari Reception.";
+            }
+        }
+        s.setStatus(DITOLAK_LAB);
+        this.save(s);
+        this.appendSampleNote(sampleId, "Ditolak lab oleh " + user + ": " + alasan.trim());
+        return null;
     }
 
     /**

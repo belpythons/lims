@@ -48,7 +48,18 @@ implements CommandLineRunner {
         this.test("DIELDRIN", "Dieldrin", "Main Lab", null, null);
         this.test("DILUTION", "Dilution calculation", "Demo", null, null);
         this.test("E_COLI", "e.coliform", "Main Lab", null, null);
-        this.test("GC", "GC", "Main Lab", "Analytical GC 001", "GC");
+        /* BARIS test("GC", ...) DIBUANG (26 Agu 2026, koreksi client:
+           "GC itu instrument, bukan parameter").
+
+           GC adalah alatnya; yang diukur GC adalah Methane, Ethane, HHV,
+           dan seterusnya -- itulah parameternya, dan semuanya sudah ada
+           sebagai G-*. Sebagai parameter, "GC" muncul di daftar pilihan
+           Register dan bisa dicentang untuk sebuah sample, menghasilkan
+           baris hasil uji bernama GC yang tidak pernah bisa diisi angka
+           apa pun -- dan pada tiga sample di 8103 itu memang terjadi,
+           dua di antaranya bahkan sempat ditetapkan alat "Balance #2".
+
+           GC yang benar tetap ada sebagai INSTRUMENT di bawah. */
         this.test("HEAVY METALS", "Heavy Metals", "Main Lab", null, null);
         this.test("MALAOXON", "Malaoxon", "Main Lab", null, null);
         this.test("MALATHION", "Malathion", "Main Lab", null, null);
@@ -62,7 +73,10 @@ implements CommandLineRunner {
         this.instr("MG_LABSTAR PH111 02", "MG Orion Lab Star PH111 bench pH/mV meter", "PH_METER");
         this.instr("pH Meter 3", "Calibrated pH Meter", "PH_METER");
         this.substance("FP0005", "Finished Product 0005", "Liquid", "HEAVY METALS");
-        this.substance("GC", "GC Reference Substance", "Liquid", "GC");
+        /* BARIS substance("GC", ...) juga DIBUANG, alasan yang sama: GC bukan
+           jenis sample. Baris ini sudah tidak ada di 8103 (ikut terhapus waktu
+           master SUBSTANCE dibangun ulang dari gambar di Gelombang B), tapi
+           masih akan lahir lagi di basis data baru mana pun kalau dibiarkan. */
         this.substance("RAW-W01", "Raw Water Plant 1", "Liquid", "PH,APPEARANCE");
         this.substance("MILK01", "Raw Milk", "Liquid", "APC,E_COLI,TEMPERATURE");
         this.submitter("Autoscribe", "Autoscribe");

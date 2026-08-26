@@ -72,7 +72,11 @@ const cek = (n, ok, k) => { if (!ok) gagal++; console.log('  ' + (ok ? 'OK   ' :
     });
     if (!bentuk) { console.log('  tidak ada sel .re-bukti — sample ini tidak punya parameter'); process.exit(2); }
     console.log('  sel Bukti : ' + JSON.stringify(bentuk));
-    cek('kolom Bukti ramping', bentuk.lebar <= 90, bentuk.lebar + 'px');
+    /* Ambangnya naik dari 90 ke 120 px waktu ikon KEEMPAT ditambahkan
+       (riwayat versi bukti, R-27): unduh, riwayat versi, riwayat nilai, unggah.
+       Empat ikon 24px plus jarak memang tidak muat di 90px, dan yang penting
+       tetap dijaga di baris berikutnya: isinya tidak boleh melimpah keluar. */
+    cek('kolom Bukti ramping', bentuk.lebar <= 120, bentuk.lebar + 'px');
     cek('isian file bawaan browser tidak terlihat lagi', !bentuk.fileTerlihat, '');
     cek('tombol "Up" yang tidak terbaca sudah tidak ada', !bentuk.adaTombolUp, '');
     cek('ikonnya tidak melimpah keluar kolom', !bentuk.melimpah, '');

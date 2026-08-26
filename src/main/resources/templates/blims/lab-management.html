@@ -86,7 +86,7 @@
                     <tbody>
                     <tr th:each="s : ${samples.?[status=='Registered' or status=='Received']}">
                         <td th:text="${s.sampleCode}"></td><td th:text="${s.substanceCode}"></td><td th:text="${s.submitterCode}"></td>
-                        <td><span class="xl-badge" th:classappend="${s.status}" th:text="${s.status}"></span></td>
+                        <td><th:block th:replace="~{blims/layout :: stageBadge(${s.status})}"></th:block></td>
                         <td><span class="xl-steps" th:with="stg=${s.status=='Reported'?5:(s.status=='Approved'?4:(s.status=='Validated'?3:((s.status=='Prepared' or s.status=='Tested')?2:1)))}"><span class="stp" th:classappend="${stg>=1}?'on'"></span><span class="stp" th:classappend="${stg>=2}?'on'"></span><span class="stp" th:classappend="${stg>=3}?'on'"></span><span class="stp" th:classappend="${stg>=4}?'on'"></span><span class="stp" th:classappend="${stg>=5}?'on'"></span></span></td>
                         <td th:text="${s.registeredAt != null ? #temporals.format(s.registeredAt,'MM/dd/yyyy') : ''}"></td>
                         <td th:text="${s.dueDate}"></td>
@@ -110,7 +110,7 @@
                     <tbody>
                     <tr th:each="s : ${samples.?[status=='Validated']}">
                         <td th:text="${s.sampleCode}"></td><td th:text="${s.substanceCode}"></td><td th:text="${s.submitterCode}"></td>
-                        <td><span class="xl-badge" th:classappend="${s.status}" th:text="${s.status}"></span></td>
+                        <td><th:block th:replace="~{blims/layout :: stageBadge(${s.status})}"></th:block></td>
                         <td><span class="xl-steps" th:with="stg=${s.status=='Reported'?5:(s.status=='Approved'?4:(s.status=='Validated'?3:((s.status=='Prepared' or s.status=='Tested')?2:1)))}"><span class="stp" th:classappend="${stg>=1}?'on'"></span><span class="stp" th:classappend="${stg>=2}?'on'"></span><span class="stp" th:classappend="${stg>=3}?'on'"></span><span class="stp" th:classappend="${stg>=4}?'on'"></span><span class="stp" th:classappend="${stg>=5}?'on'"></span></span></td>
                         <td th:text="${s.registeredAt != null ? #temporals.format(s.registeredAt,'MM/dd/yyyy') : ''}"></td>
                         <td th:text="${s.dueDate}"></td>
@@ -134,7 +134,7 @@
                     <tbody>
                     <tr th:each="s : ${samples.?[status=='Approved']}">
                         <td th:text="${s.sampleCode}"></td><td th:text="${s.substanceCode}"></td><td th:text="${s.submitterCode}"></td>
-                        <td><span class="xl-badge" th:classappend="${s.status}" th:text="${s.status}"></span></td>
+                        <td><th:block th:replace="~{blims/layout :: stageBadge(${s.status})}"></th:block></td>
                         <td><span class="xl-steps" th:with="stg=${s.status=='Reported'?5:(s.status=='Approved'?4:(s.status=='Validated'?3:((s.status=='Prepared' or s.status=='Tested')?2:1)))}"><span class="stp" th:classappend="${stg>=1}?'on'"></span><span class="stp" th:classappend="${stg>=2}?'on'"></span><span class="stp" th:classappend="${stg>=3}?'on'"></span><span class="stp" th:classappend="${stg>=4}?'on'"></span><span class="stp" th:classappend="${stg>=5}?'on'"></span></span></td>
                         <td th:text="${s.approvedBy}"></td>
                         <td th:text="${s.registeredAt != null ? #temporals.format(s.registeredAt,'MM/dd/yyyy') : ''}"></td>
@@ -158,7 +158,7 @@
                     <tbody>
                     <tr th:each="s : ${samples.?[status=='Reported']}">
                         <td th:text="${s.sampleCode}"></td><td th:text="${s.substanceCode}"></td><td th:text="${s.submitterCode}"></td>
-                        <td><span class="xl-badge" th:classappend="${s.status}" th:text="${s.status}"></span></td>
+                        <td><th:block th:replace="~{blims/layout :: stageBadge(${s.status})}"></th:block></td>
                         <td><span class="xl-steps" th:with="stg=${s.status=='Reported'?5:(s.status=='Approved'?4:(s.status=='Validated'?3:((s.status=='Prepared' or s.status=='Tested')?2:1)))}"><span class="stp" th:classappend="${stg>=1}?'on'"></span><span class="stp" th:classappend="${stg>=2}?'on'"></span><span class="stp" th:classappend="${stg>=3}?'on'"></span><span class="stp" th:classappend="${stg>=4}?'on'"></span><span class="stp" th:classappend="${stg>=5}?'on'"></span></span></td>
                         <td th:text="${s.approvedBy}"></td>
                         <td th:text="${s.registeredAt != null ? #temporals.format(s.registeredAt,'MM/dd/yyyy') : ''}"></td>
@@ -213,7 +213,8 @@
                             th:attr="data-id=${s.id}"
                             onclick="location.href='/blims/laboratory/lab-management?selected='+this.dataset.id">
                             <td th:text="${s.sampleCode}"></td><td th:text="${s.substanceCode}"></td>
-                            <td th:text="${s.submitterCode}"></td><td th:text="${s.status}"></td>
+                            <td th:text="${s.submitterCode}"></td>
+                            <td><th:block th:replace="~{blims/layout :: stageBadge(${s.status})}"></th:block></td>
                             <td th:text="${s.dueDate}"></td><td th:text="${s.lotNumber}"></td>
                             <td th:text="${s.source}"></td><td th:text="${s.description}"></td>
                             <td th:text="${s.registeredAt != null ? #temporals.format(s.registeredAt,'MM/dd/yyyy') : ''}"></td>

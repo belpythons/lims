@@ -514,10 +514,45 @@
 <!-- ================= FLASH + DIALOG ================= -->
 <th:block th:fragment="stageBadge(st)">
     <!-- Satu tempat menerjemahkan status teknis jadi kalimat yang dimengerti
-         analis ("Submitted" -> "Menunggu persetujuan atasan"). Semua cabang
-         ternary dibungkus SATU ${...}: kalau variabel di cabangnya dibiarkan
-         telanjang, Thymeleaf merender nama variabelnya sebagai teks. -->
-    <span class="xl-stage" th:classappend="${st == 'Registered' ? 'g-draft' : (st == 'Submitted' ? 'g-wait' : (st == 'Approved by Superior' ? 'g-appr' : (st == 'Received' ? 'g-recv' : (st == 'Prepared' ? 'g-prep' : (st == 'Tested' ? 'g-test' : (st == 'Validated' ? 'g-val' : 'g-done'))))))}" th:text="${st == 'Registered' ? 'Belum di-submit' : (st == 'Submitted' ? 'Menunggu persetujuan atasan' : (st == 'Approved by Superior' ? 'Menunggu diterima lab' : (st == 'Received' ? 'Sudah diterima lab' : (st == 'Prepared' ? 'Preparation / isi hasil' : (st == 'Tested' ? 'Menunggu validasi' : (st == 'Validated' ? 'Menunggu approval manager' : (st == 'Approved' ? 'Disetujui manager' : (st == 'Reported' ? 'Report terbit' : st))))))))}"></span>
+         analis ("Submitted" -> "Menunggu persetujuan atasan").
+
+         DULU sebuah rantai ternary bersarang sembilan tingkat, dan cabang
+         terakhirnya 'g-done' -- hijau pekat, artinya selesai. Akibatnya status
+         apa pun yang tidak dikenali tampil sebagai lencana HIJAU bertuliskan
+         nama status Inggrisnya. Untuk "Rejected by Lab" itu kebalikan dari yang
+         sebenarnya terjadi: sample yang ditolak terlihat seperti sample yang
+         beres. Sekarang pencarian tabel dengan cabang tak-dikenal yang netral.
+
+         th:with ditaruh di th:block PEMBUNGKUS, bukan di elemen span-nya:
+         urutan baku Thymeleaf menjalankan th:if (tier 3) sebelum th:with
+         (tier 4), dan menaruh keduanya di satu elemen adalah cara termudah
+         membuat fragment gagal senyap tanpa melempar apa pun. -->
+    <th:block th:with="LBL=${ {'Registered':'Belum di-submit',
+                               'Submitted':'Menunggu persetujuan atasan',
+                               'Approved by Superior':'Menunggu diterima lab',
+                               'Received':'Sudah diterima lab',
+                               'Prepared':'Preparation / isi hasil',
+                               'Tested':'Menunggu validasi',
+                               'Validated':'Menunggu approval manager',
+                               'Approved':'Disetujui manager',
+                               'Reported':'Report terbit',
+                               'Rejected by Lab':'Ditolak lab',
+                               'Rejected':'Ditolak'} },
+                       CLS=${ {'Registered':'g-draft',
+                               'Submitted':'g-wait',
+                               'Approved by Superior':'g-appr',
+                               'Received':'g-recv',
+                               'Prepared':'g-prep',
+                               'Tested':'g-test',
+                               'Validated':'g-val',
+                               'Approved':'g-done',
+                               'Reported':'g-done',
+                               'Rejected by Lab':'g-tolak',
+                               'Rejected':'g-tolak'} }">
+        <span class="xl-stage"
+              th:classappend="${CLS.containsKey(st) ? CLS.get(st) : 'g-lain'}"
+              th:text="${LBL.containsKey(st) ? LBL.get(st) : st}"></span>
+    </th:block>
 </th:block>
 <style th:fragment="stageBadgeStyle">
     .xl-stage{display:inline-block;padding:2px 9px;border-radius:11px;font-size:10.8px;
@@ -530,6 +565,10 @@
     .xl-stage.g-test {background:#f0e9fb;color:#5b34a8}
     .xl-stage.g-val  {background:#e4f4e4;color:#128a12}
     .xl-stage.g-done {background:#128a12;color:#fff}
+    .xl-stage.g-tolak{background:#fdecea;color:#b3261e}
+    /* Status yang belum punya terjemahan: abu-abu bergaris, supaya terlihat
+       sebagai "belum diterjemahkan" dan bukan sebagai tahap yang sah. */
+    .xl-stage.g-lain {background:#f4f5f6;color:#5b6770;border:1px dashed #c8ced4}
 </style>
 
 <div th:fragment="statusTimeline">
@@ -675,6 +714,8 @@
            lewat fetch, jadi tidak bisa memakai fragmen Thymeleaf. Daftarnya harus
            tetap sama dengan yang di stageBadge kalau salah satunya diubah. */
         var XL_TAHAP = {
+            'Rejected by Lab':'Ditolak lab',
+            'Rejected':'Ditolak',
             'Registered':'Belum di-submit',
             'Submitted':'Menunggu persetujuan atasan',
             'Approved by Superior':'Menunggu diterima lab',

@@ -88,18 +88,19 @@
                 <a class="xl-act" href="#" onclick="xlChangeSubstance();return false;"><span class="material-icons">edit</span> Change Substance</a>
                 <a class="xl-act plain" href="#" onclick="window.print();return false;">
                     <span class="material-icons">print</span> Print Labels</a>
-                <form id="xlReceiveForm" method="post"></form>
-                <script>
-                    function xlReceive() {
-                        const sel = document.querySelector('.xl-table tbody tr.sel');
-                        if (!sel) { xlDialog('Receive', 'Select a sample row first.'); return; }
-                        var code = sel.children[0] ? sel.children[0].textContent.trim() : '';
-                        if (!confirm('Ubah status sample ' + code + ' menjadi Received?')) return;
-                        const f = document.getElementById('xlReceiveForm');
-                        f.action = /*[[@{/laboratory/reception/receive/}]]*/ '/blims/laboratory/reception/receive/' + sel.dataset.id;
-                        f.submit();
-                    }
-                </script>
+
+                <!-- R-25 (transkrip [81]): "lab itu boleh menolak sampel ... kita
+                     evaluate kita receive kemudian mengevaluasi ini sanggup atau
+                     tidak, ini cukup atau tidak". Berlaku untuk sample yang belum
+                     maupun yang sudah diterima -- keduanya ada di daftar ini. -->
+                <a class="xl-act danger" href="#" onclick="xlTolakSample();return false;">
+                    <span class="material-icons">block</span> Tolak Sample</a>
+
+                <!-- xlReceive() DIBUANG: sudah tidak punya pemanggil sejak tombol
+                     "Allocate &amp; Receive" dihapus 21 Agu, sementara komentarnya
+                     masih mengaku dipakai. Penerimaan sample sekarang selalu lewat
+                     "Assign Analyst &amp; Receive", yang memang sekaligus menetapkan
+                     analisnya. -->
             </div>
         </div>
     </main>
@@ -110,6 +111,35 @@
         <option th:each="s : ${substances}" th:value="${s.code}" th:text="${s.code + ' — ' + s.name}"></option>
     </select>
 </template>
+<!-- ===== Modal penolakan oleh Lab (R-25 + R-26) =====
+     Alasannya WAJIB. Kotaknya required supaya tidak terkirim kosong, dan
+     BlimsService.tolakOlehLab menolaknya sekali lagi di sisi server -- required
+     hanya menjaga orang yang memakai formulir ini. -->
+<div id="xlTolakModal" class="xl-modal-bg">
+    <form id="xlTolakForm" method="post" class="xl-modal" style="min-width:430px">
+        <h3 style="margin:0 0 4px;font-family:Ubuntu">Tolak Sample</h3>
+        <div style="font-size:12.5px;color:#6b7a86;margin-bottom:13px">
+            Sample <b id="xlTolakKode">-</b> tidak akan dikerjakan laboratorium.
+            Pemohon diberi tahu lewat surel beserta alasannya.
+        </div>
+        <label style="display:block;font-size:13px;margin-bottom:4px;font-family:Ubuntu">
+            Alasan penolakan <span style="color:#b3261e">*</span></label>
+        <textarea name="reason" required rows="3" maxlength="480"
+                  placeholder="mis. volume sample tidak cukup untuk 4 parameter, atau lab tidak punya metode untuk parameter ini"
+                  style="width:100%;padding:8px;border:1px solid #b9b9b9;border-radius:4px;
+                         font-family:inherit;font-size:13px;resize:vertical"></textarea>
+        <div style="font-size:11.8px;color:#8a6100;margin-top:7px;line-height:1.5">
+            Sample yang parameternya sudah punya hasil tidak bisa ditolak dari sini.
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+            <button type="button" class="xl-act"
+                    onclick="document.getElementById('xlTolakModal').style.display='none'">Batal</button>
+            <button type="submit" class="xl-act danger">
+                <span class="material-icons">block</span> Tolak Sample</button>
+        </div>
+    </form>
+</div>
+
 <div id="xlEditModal" class="xl-modal-bg">
     <form id="xlEditForm" method="post" class="xl-modal">
         <input type="hidden" name="back" value="/laboratory/reception">
@@ -127,6 +157,21 @@
 </style>
 <script>
     function xlSelRow(){ return document.querySelector('.xl-table tbody tr.sel'); }
+    function xlTolakSample(){
+        const sel = xlSelRow();
+        if (!sel) { xlDialog('Tolak Sample', 'Pilih baris sample dulu.'); return; }
+        document.getElementById('xlTolakKode').textContent =
+            sel.children[0] ? sel.children[0].textContent.trim() : '';
+        const f = document.getElementById('xlTolakForm');
+        /* setAttribute, BUKAN f.action = ... : sebuah kontrol bernama "action" di
+           dalam form akan menutupi properti bawaannya, dan penugasan lewat properti
+           jadi memodifikasi elemen input alih-alih alamat kirimnya. Form ini
+           kebetulan belum punya kontrol seperti itu; setAttribute menutup pintunya. */
+        f.setAttribute('action', '/blims/laboratory/reception/reject/' + sel.dataset.id);
+        f.reset();
+        document.getElementById('xlTolakModal').style.display = 'flex';
+        setTimeout(function(){ const a = f.querySelector('textarea'); if (a) a.focus(); }, 30);
+    }
     function xlEditSample(){
         var sel=xlSelRow(); if(!sel){xlDialog('Edit Sample','Select a sample row first.');return;}
         document.getElementById('xlEditForm').action='/blims/laboratory/sample/edit/'+sel.dataset.id;

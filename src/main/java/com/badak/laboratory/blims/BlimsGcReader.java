@@ -127,6 +127,37 @@ public class BlimsGcReader {
 
     /* ------------------------------------------------------------------ baca */
 
+    /**
+     * Membaca berkas yang SUDAH tersimpan di disk menjadi tabel baris/kolom.
+     *
+     * <p>Dipakai layar "berkas mentah": bukti hasil uji harus bisa dilihat
+     * lagi berbulan-bulan sesudah unggahannya, dan MultipartFile hanya hidup
+     * selama satu permintaan.
+     */
+    public List<List<String>> muatDariBerkas(java.nio.file.Path p) throws Exception {
+        List<List<String>> tabel = new ArrayList<List<String>>();
+        BufferedReader r = new BufferedReader(new InputStreamReader(
+                new java.io.FileInputStream(p.toFile()), StandardCharsets.UTF_8));
+        try {
+            String b;
+            while ((b = r.readLine()) != null) {
+                if (b.trim().isEmpty()) {
+                    continue;
+                }
+                tabel.add(pecah(b));
+            }
+        }
+        finally {
+            r.close();
+        }
+        return tabel;
+    }
+
+    /** Nomor baris kepala tabel senyawa, atau -1 kalau bukan laporan GC. */
+    public int nomorBarisKepala(List<List<String>> tabel) {
+        return barisKepala(tabel);
+    }
+
     private List<List<String>> muat(MultipartFile f) throws Exception {
         List<List<String>> tabel = new ArrayList<List<String>>();
         BufferedReader r = new BufferedReader(

@@ -24,14 +24,32 @@
                     <option th:each="s : ${substances}" th:value="${s.code}" th:text="${s.code}"
                             th:selected="${s.code==fSubstance}"></option>
                 </select>
-                <!-- Panel ini pernah memuat kontrol filter yang tidak pernah
-                     menyaring apa pun: <select> tanpa atribut name sama sekali,
-                     jadi ia tidak ikut terkirim waktu Apply Filters ditekan.
-                     "Site" bahkan terpilih bawaan "Lakeville" -- nama dari data
-                     demo produk aslinya, bukan lokasi PT Badak mana pun.
-                     Dibuang; kalau salah satunya memang mau dipakai menyaring,
-                     kolomnya sudah ada di BlimsSample dan yang perlu ditambah
-                     hanya parameter di findSamples. -->
+                <!-- R-45: Plant / Unit / Sub Unit. Isi daftarnya diambil dari
+                     nilai yang BENAR-BENAR ada pada sample (nilaiSampleUnik),
+                     bukan dari master. Daftar pilihan yang memuat nilai tak
+                     terpakai membuat orang menyaring lalu mendapat tabel kosong
+                     tanpa tahu apakah datanya memang tidak ada atau filternya
+                     salah.
+
+                     Panel ini dulu memuat kontrol yang tidak menyaring apa pun:
+                     <select> tanpa atribut name sama sekali, jadi tidak pernah
+                     ikut terkirim. Yang ini punya name, dan sisi servernya
+                     benar-benar memakainya. -->
+                <label>Plant</label>
+                <select name="plant"><option value="">semua</option>
+                    <option th:each="v : ${plantList}" th:value="${v}" th:text="${v}"
+                            th:selected="${v == fPlant}"></option>
+                </select>
+                <label>Unit</label>
+                <select name="unit"><option value="">semua</option>
+                    <option th:each="v : ${unitList}" th:value="${v}" th:text="${v}"
+                            th:selected="${v == fUnit}"></option>
+                </select>
+                <label>Sub Unit</label>
+                <select name="subUnit"><option value="">semua</option>
+                    <option th:each="v : ${subUnitList}" th:value="${v}" th:text="${v}"
+                            th:selected="${v == fSubUnit}"></option>
+                </select>
                 <div class="spacer"></div>
                 <button type="button" class="xl-reset" onclick="location.href=this.form.action">
                     <span class="material-icons" style="font-size:16px">replay</span> Reset Filters</button>
@@ -52,16 +70,30 @@
                             <td th:text="${s.substanceCode}"></td><td th:text="${s.submitterCode}"></td>
                             <td th:text="${s.lotNumber}"></td><td th:text="${s.description}"></td>
                             <td th:text="${s.registeredAt != null ? #temporals.format(s.registeredAt,'MM/dd/yyyy') : ''}"></td>
-                            <td th:text="${s.status}"></td>
+                            <td><th:block th:replace="~{blims/layout :: stageBadge(${s.status})}"></th:block></td>
                         </tr>
                         </tbody>
                     </table>
+                </div>
+                <div class="rp-nota">
+                    Daftar ini berisi sample yang hasilnya <b>sudah disetujui</b>
+                    (status Approved atau Reported). Tombol <b>Ekspor Hasil (CSV)</b>
+                    di kanan mengunduh isinya <b>satu baris per parameter</b>, mengikuti
+                    penyaring yang sedang aktif &mdash; termasuk Plant, Unit, dan Sub Unit.
                 </div>
             </div>
 
             <div class="xl-actions">
                 <button class="xl-act primary" onclick="xlCoa()">
                     <span class="material-icons">history_edu</span> Certificate of Analysis</button>
+                <!-- R-45. Tautan biasa, BUKAN fetch: unduhan yang dijalankan dari
+                     JS tidak memberi tahu apa pun kalau servernya menolak, dan
+                     yang terlihat pemakai cuma tombol yang tidak melakukan apa-apa.
+                     Penyaring yang sedang aktif ikut lewat query string yang sama
+                     persis dengan yang dipakai tabelnya. -->
+                <a class="xl-act" id="xlEksporCsv"
+                   th:href="@{/laboratory/reporting/export(sampleCode=${fSampleCode},substance=${fSubstance},plant=${fPlant},unit=${fUnit},subUnit=${fSubUnit},from=${fFrom},to=${fTo})}">
+                    <span class="material-icons">table_view</span> Ekspor Hasil (CSV)</a>
                 <button class="xl-act primary2" onclick="xlCoa()">
                     <span class="material-icons">history_edu</span> Batch Report</button>
                 <a class="xl-act disabled"><span class="material-icons">visibility</span> View Sample</a>
@@ -99,6 +131,9 @@
             </div>
         </div>
     </main>
+<style>
+    .rp-nota{margin:10px 2px 0;font-size:12.3px;color:#6b7a86;line-height:1.55}
+</style>
 <div th:replace="~{blims/layout :: flash}"></div>
 <script th:replace="~{blims/layout :: scripts}"></script>
 </body>

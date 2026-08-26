@@ -178,7 +178,10 @@ const MAP = BASE + '/laboratory/maintenance/general?tab=param-mapping';
                 const sel = tr.querySelector('select[name^="metode_"]');
                 return {
                     jumlah: sel ? sel.options.length : -1,
-                    catat: !!tr.querySelector('.pr-catat'),
+                    /* .pr-catat-metode, bukan .pr-catat: kolom Alat sekarang
+                       punya catatannya sendiri dengan kelas dasar yang sama,
+                       dan selektor lama ikut mengenainya. */
+                    catat: !!tr.querySelector('.pr-catat-metode'),
                 };
             }
         }

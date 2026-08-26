@@ -19,7 +19,9 @@
                  lab "bulk" berarti pengambilan RUTIN, sedangkan tab ini sebenarnya
                  cuma mendaftarkan beberapa salinan sample non-rutin sekaligus. -->
             <a class="xl-tab" th:classappend="${tab=='bulk'}?'active'" th:href="@{/laboratory/register(tab='bulk')}">Beberapa Sample Sekaligus</a>
-            <a class="xl-tab" th:classappend="${tab=='workflow'}?'active'" th:href="@{/laboratory/register(tab='workflow')}">Workflow Registration</a>
+            <!-- R-71: namanya menyesuaikan isinya. "Workflow Registration" menjanjikan
+                 tempat mendaftarkan workflow; isinya sekarang petunjuk alur. -->
+            <a class="xl-tab" th:classappend="${tab=='workflow'}?'active'" th:href="@{/laboratory/register(tab='workflow')}">Alur Kerja Sample</a>
         </div>
 
         <!-- ============ single / bulk registration ============ -->
@@ -191,7 +193,7 @@
                                 <td th:text="${s.dateOfSampling != null ? s.dateOfSampling + (s.timeSampled != null ? ' ' + s.timeSampled : '') : ''}"></td>
                                 <td th:text="${s.targetCompletionDate != null ? s.targetCompletionDate + (s.targetCompletionTime != null ? ' ' + s.targetCompletionTime : '') : ''}"></td>
                                 <td th:text="${s.submitterCode}"></td>
-                                <td style="white-space:nowrap"><span th:text="${s.status}"></span>
+                                <td style="white-space:nowrap"><th:block th:replace="~{blims/layout :: stageBadge(${s.status})}"></th:block>
                                     <button type="button" class="xl-see" th:attr="data-st=${s.status},data-code=${s.sampleCode}"
                                         onclick="xlSeeStatus(this)">See Status</button></td>
                                 <td style="white-space:nowrap">
@@ -236,30 +238,200 @@
         </form>
 
         <!-- ============ workflow registration ============ -->
-        <div th:if="${tab=='workflow'}" class="xl-body">
-            <div class="xl-grid">
-                <div class="xl-tablewrap">
-                    <table class="xl-table">
-                        <thead><tr><th>Name <span class="sort">⇅</span></th><th>Version</th>
-                            <th>Category</th><th>Auto Approve?</th></tr></thead>
-                        <tbody>
-                        <tr th:each="w : ${workflows}" onclick="xlSelectRow(this)">
-                            <td th:text="${w.name}"></td><td th:text="${w.c1}"></td>
-                            <td th:text="${w.c2}"></td><td th:text="${w.c3}"></td>
-                        </tr>
-                        </tbody>
-                    </table>
-                </div>
-                <p style="font-family:Arial;font-size:13px;color:#555">Select a workflow template, then press Start Workflow.
-                    Samples are created automatically by the workflow steps.</p>
+        <!-- ============ Alur Kerja Sample (R-74 + R-69) ============
+             Menggantikan tabel template workflow yang isinya data demo produk
+             aslinya, kalimat "samples are created automatically by the workflow
+             steps" yang tidak pernah benar di B-LIMS, dan tombol "Start Workflow"
+             yang cuma menautkan balik ke halaman ini.
+
+             Yang tertulis di bawah dibaca dari kode yang benar-benar berjalan:
+             nama status persis seperti yang disimpan BlimsSample.status, dan
+             aturan naik-tahapnya persis seperti refreshSampleStatus(). Kalau
+             alurnya diubah, halaman ini ikut diubah -- petunjuk alur yang
+             ketinggalan lebih menyesatkan daripada tidak ada. -->
+        <div th:if="${tab=='workflow'}" class="xl-body" style="display:block">
+            <div class="wf-intro">
+                <b>Perjalanan satu sample, dari didaftarkan sampai laporannya terbit.</b>
+                Tiap kotak menyebut siapa yang mengerjakan, layar mana yang dipakai, dan
+                status apa yang tersimpan sesudahnya. Nama status di sini sama persis
+                dengan yang tersimpan di basis data.
             </div>
-            <div class="xl-actions">
-                <a class="xl-act primary" th:href="@{/laboratory/register}"><span class="material-icons">play_circle</span> Start Workflow</a>
-                <a class="xl-act" th:href="@{/laboratory/maintenance/workflows}"><span class="material-icons">account_tree</span> Maintain Workflows</a>
+
+            <ol class="wf-alur">
+                <li class="wf-step">
+                    <div class="wf-no">1</div>
+                    <div class="wf-isi">
+                        <div class="wf-judul">Register Sample</div>
+                        <div class="wf-siapa">Pemohon (non-rutin) &middot; analis lab (rutin)</div>
+                        <p>Non-rutin didaftarkan satu per satu di <a th:href="@{/laboratory/register}">Register Sample</a>;
+                            rutin didaftarkan sekaligus per shift di
+                            <a th:href="@{/laboratory/register-routine}">Register Routine</a>, dengan parameter yang
+                            sudah tercentang menurut jadwal hari itu.</p>
+                        <div class="wf-st">
+                            <span class="wf-pil">Registered</span>
+                            <span class="wf-cat">non-rutin, menunggu di-submit</span>
+                        </div>
+                        <div class="wf-st">
+                            <span class="wf-pil wf-lompat">Approved by Superior</span>
+                            <span class="wf-cat">rutin &mdash; langsung masuk antrean lab, tanpa persetujuan atasan:
+                                pengambilannya memang sudah dijadwalkan lab sendiri</span>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="wf-step">
+                    <div class="wf-no">2</div>
+                    <div class="wf-isi">
+                        <div class="wf-judul">Submit &amp; Approval</div>
+                        <div class="wf-siapa">Atasan pemohon (ditelusuri lewat Oracle HR / LDAP)</div>
+                        <p>Pemohon menekan Submit, atasannya menerima surel berisi tautan
+                            <a th:href="@{/laboratory/sample-approval}">Submit &amp; Approval</a>.
+                            Hanya sample yang disetujui atasan yang boleh diterima lab.</p>
+                        <div class="wf-st"><span class="wf-pil">Submitted</span>
+                            <span class="wf-cat">menunggu atasan</span></div>
+                        <div class="wf-st"><span class="wf-pil">Approved by Superior</span>
+                            <span class="wf-cat">disetujui</span></div>
+                        <div class="wf-st"><span class="wf-pil wf-balik">Registered</span>
+                            <span class="wf-cat">ditolak atasan &mdash; kembali ke pemohon beserta catatannya</span></div>
+                    </div>
+                </li>
+
+                <li class="wf-step">
+                    <div class="wf-no">3</div>
+                    <div class="wf-isi">
+                        <div class="wf-judul">Reception and Allocation</div>
+                        <div class="wf-siapa">Lab &amp; EC</div>
+                        <p>Lab mengevaluasi sample-nya: cukup atau tidak, sanggup atau tidak.
+                            Menerimanya sekaligus menunjuk analis di
+                            <a th:href="@{/laboratory/reception}">Reception and Allocation</a>.
+                            Lab juga boleh <b>menolak</b>, dan alasannya wajib diisi.</p>
+                        <div class="wf-st"><span class="wf-pil">Received</span>
+                            <span class="wf-cat">diterima, analis sudah ditunjuk</span></div>
+                        <div class="wf-st"><span class="wf-pil wf-tolak">Rejected by Lab</span>
+                            <span class="wf-cat">ditolak &mdash; pemohon diberi tahu lewat surel beserta alasannya</span></div>
+                    </div>
+                </li>
+
+                <li class="wf-step">
+                    <div class="wf-no">4</div>
+                    <div class="wf-isi">
+                        <div class="wf-judul">Preparation</div>
+                        <div class="wf-siapa">Analis</div>
+                        <p>Tiap parameter ditetapkan <b>metode ujinya</b> (dari dokumen TKI/TKPA)
+                            dan <b>alatnya</b> (dari register alat Maintenance) di
+                            <a th:href="@{/laboratory/preparation}">Preparation</a>.</p>
+                        <div class="wf-st"><span class="wf-pil">Prepared</span>
+                            <span class="wf-cat">siap diuji</span></div>
+                    </div>
+                </li>
+
+                <li class="wf-step">
+                    <div class="wf-no">5</div>
+                    <div class="wf-isi">
+                        <div class="wf-judul">Result Entry</div>
+                        <div class="wf-siapa">Analis</div>
+                        <p>Nilainya diketik langsung, atau dibaca dari berkas keluaran alat
+                            (baru GC yang terbaca otomatis) di
+                            <a th:href="@{/laboratory/result-entry}">Result Entry</a>.
+                            Bukti mentahnya dilampirkan per parameter; <b>tiap unggahan
+                            tersimpan sebagai versi tersendiri</b> dan yang lama tidak pernah
+                            dihapus. Analis lalu mencentang parameter mana yang dilanjutkan.</p>
+                        <!-- wf-param: ini status per PARAMETER, bukan status sample.
+                             Dibedakan supaya pembaca (dan uji cek-alur-kerja) tidak
+                             mencarinya di daftar status sample dan tidak menemukannya. -->
+                        <div class="wf-st"><span class="wf-pil wf-param">Entered</span>
+                            <span class="wf-cat">status per parameter &mdash; ada nilainya, belum dilanjutkan</span></div>
+                        <div class="wf-st"><span class="wf-pil">Tested</span>
+                            <span class="wf-cat">sample naik ke sini kalau <b>semua</b> parameternya sudah dilanjutkan</span></div>
+                    </div>
+                </li>
+
+                <li class="wf-step">
+                    <div class="wf-no">6</div>
+                    <div class="wf-isi">
+                        <div class="wf-judul">Validation</div>
+                        <div class="wf-siapa">Supervisor</div>
+                        <p>Supervisor memeriksa nilainya di
+                            <a th:href="@{/laboratory/validation}">Validation</a> &mdash; satu layar berisi
+                            daftar yang <b>belum</b> dan yang <b>sudah</b> divalidasi. Boleh divalidasi
+                            per parameter maupun sekaligus satu sample.</p>
+                        <div class="wf-st"><span class="wf-pil">Validated</span>
+                            <span class="wf-cat">sample naik ke sini hanya kalau <b>semua</b> parameternya divalidasi</span></div>
+                        <div class="wf-st"><span class="wf-pil wf-balik">kembali ke analis</span>
+                            <span class="wf-cat">parameter yang ditolak dikembalikan untuk diuji ulang</span></div>
+                    </div>
+                </li>
+
+                <li class="wf-step">
+                    <div class="wf-no">7</div>
+                    <div class="wf-isi">
+                        <div class="wf-judul">Approval</div>
+                        <div class="wf-siapa">Manajer Lab &amp; EC</div>
+                        <p>Hasil dilepas jadi resmi lewat tombol <b>Setujui &amp; Lepas Hasil</b> di
+                            <a th:href="@{/laboratory/approval}">Approval</a>. Pemohon diberi tahu lewat surel.
+                            Kalau dikembalikan, alasannya wajib diisi.</p>
+                        <div class="wf-st"><span class="wf-pil">Approved</span>
+                            <span class="wf-cat">hasil resmi, report boleh diterbitkan</span></div>
+                        <div class="wf-st"><span class="wf-pil wf-balik">Tested</span>
+                            <span class="wf-cat">dikembalikan untuk ditinjau ulang &mdash; turun satu tahap ke Validation,
+                                bukan diulang dari awal</span></div>
+                    </div>
+                </li>
+
+                <li class="wf-step">
+                    <div class="wf-no">8</div>
+                    <div class="wf-isi">
+                        <div class="wf-judul">Reporting and Invoicing</div>
+                        <div class="wf-siapa">Lab &amp; EC</div>
+                        <p>Laporan hasil uji dan Certificate of Analysis diterbitkan di
+                            <a th:href="@{/laboratory/reporting}">Reporting</a>. Hasilnya juga bisa
+                            diekspor ke CSV, mengikuti penyaring tanggal, plant, unit, dan sub unit.</p>
+                        <div class="wf-st"><span class="wf-pil wf-akhir">Reported</span>
+                            <span class="wf-cat">selesai</span></div>
+                    </div>
+                </li>
+            </ol>
+
+            <div class="wf-nota">
+                <b>Yang belum ada di alur ini:</b> nomor LHU dan penerbitannya lewat B-SIGN
+                masih menunggu contoh formulir dan format nomornya dari client, dan
+                pendelegasian saat atasan cuti (DOA) masih menunggu kepastian apa yang bisa
+                dibaca dari LDAP. Keduanya tercatat di peta kerja, bukan terlupa.
             </div>
         </div>
     </main>
 <style>
+    /* ===== Petunjuk alur (tab Alur Kerja Sample) ===== */
+    .wf-intro{max-width:900px;font-size:13.2px;color:#42525e;line-height:1.65;margin:2px 2px 18px}
+    .wf-alur{list-style:none;margin:0;padding:0;max-width:900px}
+    .wf-step{display:flex;gap:14px;position:relative;padding:0 0 22px 0}
+    /* Garis penyambung antar langkah, berhenti di langkah terakhir. */
+    .wf-step:not(:last-child)::before{content:"";position:absolute;left:15px;top:34px;bottom:0;
+        width:2px;background:#dce4ea}
+    .wf-no{flex:0 0 32px;height:32px;border-radius:50%;background:var(--xl-blue,#0e9384);color:#fff;
+        display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;
+        font-family:Ubuntu,sans-serif;position:relative;z-index:1}
+    .wf-isi{flex:1;min-width:0;padding-top:3px}
+    .wf-judul{font-family:Ubuntu,sans-serif;font-size:15px;font-weight:600;color:#123}
+    .wf-siapa{font-size:11.8px;color:#6b7a86;margin:1px 0 7px;letter-spacing:.2px}
+    .wf-isi p{margin:0 0 9px;font-size:13px;color:#42525e;line-height:1.62}
+    .wf-st{display:flex;gap:9px;align-items:baseline;margin:0 0 5px;flex-wrap:wrap}
+    .wf-pil{display:inline-block;padding:2px 10px;border-radius:11px;font-size:11px;font-weight:700;
+        background:#e4f4ef;color:#0d7a63;white-space:nowrap}
+    .wf-pil.wf-lompat{background:#e8f1ff;color:#0a49a8}
+    .wf-pil.wf-balik{background:#fff3cd;color:#8a6100}
+    .wf-pil.wf-tolak{background:#fdecea;color:#b3261e}
+    .wf-pil.wf-akhir{background:#128a12;color:#fff}
+    .wf-pil.wf-param{background:#f0e9fb;color:#5b34a8}
+    .wf-cat{font-size:12.2px;color:#6b7a86;line-height:1.5}
+    .wf-nota{max-width:900px;margin:6px 2px 20px;padding:13px 16px;background:#f7f9fb;
+        border:1px solid #e2e8ee;border-radius:6px;font-size:12.5px;color:#42525e;line-height:1.6}
+    @media (max-width:600px){
+        .wf-step{gap:10px}
+        .wf-no{flex-basis:26px;height:26px;font-size:12px}
+        .wf-step:not(:last-child)::before{left:12px;top:28px}
+    }
+
     .xl-emp-results{position:absolute;top:100%;left:0;right:0;z-index:60;background:#fff;border:1px solid #b9b9b9;
         max-height:230px;overflow:auto;display:none;box-shadow:0 8px 22px rgba(0,0,0,.16);border-radius:6px}
     .xl-emp-item{padding:7px 11px;cursor:pointer;font-size:13px;border-bottom:1px solid #eee;line-height:1.25}
