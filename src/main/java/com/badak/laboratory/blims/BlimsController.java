@@ -2444,6 +2444,7 @@ public class BlimsController {
     public String simpanSemuaHasil(@PathVariable Long sampleId,
                                    @RequestParam Map<String, String> semua,
                                    @RequestParam(required=false) List<String> pilih,
+                                   @RequestParam(required=false) List<Long> gcpakai,
                                    @RequestParam(required=false) String lanjutkan,
                                    Principal principal, RedirectAttributes ra) {
         String tolak = this.tolakUbahSample(sampleId, principal);
@@ -2452,6 +2453,28 @@ public class BlimsController {
             return "redirect:/laboratory/result-entry?selected=" + sampleId;
         }
         String user = principal != null ? principal.getName() : "admin";
+
+        /* Centang "Pakai" di tabel komposisi ikut tersimpan di sini, bukan lewat
+           kiriman tersendiri per klik. Yang dulu: satu klik = satu POST = seluruh
+           halaman digambar ulang ("kayak ke refresh", kata client) dan posisi
+           gulirnya hilang.
+
+           Kotak centang yang TIDAK tercentang memang tidak ikut terkirim -- itu
+           perilaku HTML, bukan kelalaian. Jadi yang benar bukan "setel yang
+           terkirim", melainkan menyetel SELURUH injeksi sample ini menurut ada
+           atau tidaknya id-nya di daftar. Kalau tidak, mengosongkan centang
+           terakhir tidak akan pernah tersimpan. */
+        List<BlimsGcRun> injeksi = this.svc.gcRuns(sampleId);
+        if (!injeksi.isEmpty()) {
+            java.util.Set<Long> dipakai = gcpakai == null
+                    ? new java.util.HashSet<Long>() : new java.util.HashSet<>(gcpakai);
+            for (BlimsGcRun r : injeksi) {
+                boolean mau = dipakai.contains(r.getId());
+                if (r.isDipakai() != mau) {
+                    this.svc.setGcRunDipakai(r.getId(), mau);
+                }
+            }
+        }
         int nNilai = 0;
         int nLain = 0;
         for (BlimsSampleTest t : this.svc.testsOf(sampleId)) {

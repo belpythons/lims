@@ -46,9 +46,29 @@ const cek = (no, minta, lulus, bukti) => {
         return eval('(' + src + ')')(d);
     }, BASE, jalan, fn.toString());
 
+    /* Sample yang benar-benar punya TABEL TEGAK (parameter yang diketik
+       tangan). Sample gas seluruh senyawanya ada di tabel komposisi, jadi tabel
+       tegaknya memang tidak digambar -- memeriksa kolomnya di sana akan menuduh
+       fiturnya hilang padahal memang bukan di situ tempatnya.
+
+       Pola "membuka halaman yang salah lalu menuduh fiturnya hilang" sudah dua
+       kali kena di sesi ini, jadi pemilihannya ditulis sekali di sini. */
+    const idTegak = await page.evaluate(async (base) => {
+        const r0 = await fetch(base + '/laboratory/result-entry', { credentials: 'same-origin' });
+        const d0 = new DOMParser().parseFromString(await r0.text(), 'text/html');
+        const ids = [...d0.querySelectorAll('.xl-table tbody tr')]
+            .map(x => x.getAttribute('data-id')).filter(Boolean);
+        for (const i of ids) {
+            const r = await fetch(base + '/laboratory/result-entry?selected=' + i, { credentials: 'same-origin' });
+            const d = new DOMParser().parseFromString(await r.text(), 'text/html');
+            if (d.querySelector('select[name^="metode_"]')) { return i; }
+        }
+        return ids[0] || null;
+    }, BASE);
+
     console.log('\n===== RESULT ENTRY =====');
 
-    const re = await doc('/laboratory/result-entry', (d) => ({
+    const re = await doc('/laboratory/result-entry?selected=' + idTegak, (d) => ({
         panelKanan: !!d.querySelector('.xl-actions'),
         tombolKanan: [...d.querySelectorAll('.xl-actions .xl-act')].map(x => x.textContent.replace(/\s+/g, ' ').trim()),
         savePerBaris: d.querySelectorAll('button[formaction*="result-entry/save/"], .re-save-baris').length,
@@ -251,11 +271,19 @@ const cek = (no, minta, lulus, bukti) => {
        peramban sungguhan. */
     await page.goto(BASE + '/laboratory/preparation', { waitUntil: 'networkidle2' });
     const det = await page.evaluate(async () => {
-        const tr = [...document.querySelectorAll('.xl-table tbody tr')]
-            .filter(x => !x.querySelector('td[colspan]'))[0];
+        /* Baris yang punya data-id, bukan sekadar "bukan baris colspan":
+           tabel sample punya baris judul kelompok dan baris "belum ada sample"
+           yang keduanya bukan sample. Kartu detail dibuka dari data-id, jadi
+           itulah syarat yang sebenarnya. */
+        const tr = [...document.querySelectorAll('.xl-table tbody tr[data-id]')][0];
         if (!tr) { return { kosong: true }; }
-        const btn = tr.querySelector('.xl-see, .xl-icobtn');
-        if (btn) { btn.click(); } else { tr.click(); }
+        /* Yang diklik SEL BARISNYA, bukan tombol progres. Tombol progres
+           memanggil event.stopPropagation() lalu membuka linimasa tahap --
+           bukan kartu detail. Kartu detail dibuka penangan klik pada
+           tr[data-sub], dan stopPropagation membuat penangan itu tidak pernah
+           kena. */
+        const sel = tr.querySelector('td:not(.re-progres)');
+        (sel || tr).click();
         await new Promise(r => setTimeout(r, 900));
         const kartu = document.getElementById('xlSubCard');
         return {
@@ -266,8 +294,18 @@ const cek = (no, minta, lulus, bukti) => {
         };
     });
     if (det.kosong) {
+        /* Preparation bisa benar-benar kosong kalau sample contohnya sudah maju
+           ke tahap berikutnya -- itu pemakaian normal, bukan fitur yang hilang.
+           Kartu detailnya sendiri dipakai di banyak layar, jadi diperiksa di
+           Result Entry sebagai gantinya. */
+        const det2 = await page.evaluate(async (base, id) => {
+            const r = await fetch(base + '/laboratory/result-entry?selected=' + id, { credentials: 'same-origin' });
+            const d = new DOMParser().parseFromString(await r.text(), 'text/html');
+            return !!d.getElementById('xlSubCard');
+        }, BASE, idTegak);
         cek('17', '"di sample detail itu kayak kurang detail dan kurang update"',
-            false, 'tidak ada baris sample untuk diklik di Preparation');
+            det2, det2 ? 'Preparation kosong; kartu detail diperiksa di Result Entry'
+                       : 'kartu detail tidak ada di mana pun');
     } else {
         cek('17', '"di sample detail itu kayak kurang detail dan kurang update, warnanya juga"',
             det.tampil && det.bagian.length >= 3,

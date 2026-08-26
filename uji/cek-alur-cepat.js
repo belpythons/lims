@@ -64,6 +64,26 @@ const cek = (n, ok, k) => { if (!ok) gagal++; console.log('  ' + (ok ? 'OK   ' :
         panel.adaEditSample, '');
 
     console.log('\n[2] Langkah 2 jadi satu formulir');
+    /* Dibuka pada sample yang benar-benar punya TABEL TEGAK, bukan yang
+       kebetulan pertama di daftar. Sample gas seluruh senyawanya ada di tabel
+       komposisi, jadi tabel tegaknya memang tidak digambar -- memilihnya membuat
+       pemeriksa di bawah menuduh kotak nilai/metode/alat hilang, padahal memang
+       bukan di situ tempatnya. */
+    const idTegak = await page.evaluate(async (base) => {
+        const r0 = await fetch(base + '/laboratory/result-entry', { credentials: 'same-origin' });
+        const d0 = new DOMParser().parseFromString(await r0.text(), 'text/html');
+        const ids = [...d0.querySelectorAll('.xl-table tbody tr')]
+            .map(x => x.getAttribute('data-id')).filter(Boolean);
+        for (const i of ids) {
+            const r = await fetch(base + '/laboratory/result-entry?selected=' + i, { credentials: 'same-origin' });
+            const d = new DOMParser().parseFromString(await r.text(), 'text/html');
+            if (d.querySelector('select[name^="metode_"]')) { return i; }
+        }
+        return ids[0] || null;
+    }, BASE);
+    if (idTegak) {
+        await page.goto(BASE + '/laboratory/result-entry?selected=' + idTegak, { waitUntil: 'networkidle2' });
+    }
     const bentuk = await page.evaluate(() => {
         const f = document.getElementById('reForm');
         if (!f) return { ada: false };

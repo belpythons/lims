@@ -199,6 +199,12 @@ const INDUK = 'UJI-GAS-COMP';
             const kp = document.querySelector('.kp');
             if (!kp) return null;
             const kepala = [...kp.querySelectorAll('thead th')].map(th => th.textContent.trim().split('\n')[0].trim());
+            /* Hanya kolom SENYAWA, sepadan satu-satu dengan .sel di bawah. */
+            const kepalaSenyawa = [...kp.querySelectorAll('thead th')]
+                .filter(th => !th.classList.contains('kp-pakai')
+                           && !th.classList.contains('kp-baris')
+                           && !th.classList.contains('kp-total'))
+                .map(th => th.textContent.trim().split(String.fromCharCode(10))[0].trim());
             const baris = [...kp.querySelectorAll('tbody tr')].map(tr => ({
                 kelas: tr.className,
                 label: tr.querySelector('.kp-baris') ? tr.querySelector('.kp-baris').textContent.replace(/\s+/g, ' ').trim() : '',
@@ -209,11 +215,20 @@ const INDUK = 'UJI-GAS-COMP';
                    sample yang sama di semua kolom -- terlihat persis seperti
                    nilai yang salah dihitung. */
                 total: tr.querySelector('.kp-total') ? tr.querySelector('.kp-total').textContent.trim() : '',
-                sel: [...tr.querySelectorAll('td')].slice(1, -2)
+                /* Sel senyawa = SEMUA td kecuali kolom Pakai, Baris, dan Total.
+                   Dulu slice(1, -2) -- "buang satu di depan, dua di belakang" --
+                   dan itu patah begitu kolom Pakai pindah ke depan. Menyaring
+                   berdasarkan KELAS kolomnya tidak bergeser walau susunannya
+                   berubah lagi. */
+                sel: [...tr.querySelectorAll('td')]
+                    .filter(td => !td.classList.contains('kp-pakai')
+                                && !td.classList.contains('kp-baris')
+                                && !td.classList.contains('kp-total'))
                     .map(td => { const i = td.querySelector('input[name^="v_"]'); return i ? i.value : td.textContent.trim(); }),
             }));
             return {
                 kepala,
+                kepalaSenyawa,
                 baris,
                 jumlahGrup: document.querySelectorAll('.kp').length,
                 /* Parameter tunggal yang masih tampil di tabel tegak. */
@@ -267,7 +282,9 @@ const INDUK = 'UJI-GAS-COMP';
                bukan sebagai baris Compound. Kalau kolomnya kosong di baris
                Running sementara baris rata-rata terisi, angkanya terbaca muncul
                entah dari mana. */
-            const iHhv = tabel.kepala.indexOf('HHV') - 1;
+            /* Kepala kolom disaring dengan cara yang sama, jadi nomornya sepadan
+               dengan .sel tanpa penyesuaian -1/-2 apa pun. */
+            const iHhv = tabel.kepalaSenyawa.indexOf('HHV');
             if (iHhv >= 0 && running.length) {
                 cek('kolom HHV terisi juga di tiap baris Running',
                     running.every(r => r.sel[iHhv] && r.sel[iHhv] !== '—'),

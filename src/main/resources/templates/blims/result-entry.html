@@ -271,6 +271,27 @@
 
                      Yang menentukan senyawa mana masuk grup mana adalah master TEST
                      (kolom Induk di Access > Parameter), bukan tebakan dari nama. -->
+                <!-- LANGKAH 2 membungkus KEDUA tabel. Sebelumnya tabel komposisi
+                     digambar di luar alur tiga langkah, jadi urutan di layar berbunyi:
+                     Langkah 1 -> tabel komposisi -> Langkah 2 -> tabel manual ->
+                     Langkah 3, seolah komposisi bukan bagian dari mengisi hasil.
+
+                     Judulnya menyesuaikan ISINYA, karena memang berbeda per sample:
+                     sample gas punya tabel komposisi melintang, sample biasa punya
+                     tabel tegak, dan sebuah sample bisa punya dua-duanya. -->
+                <div class="re-step" style="margin-top:16px"
+                     th:if="${!#lists.isEmpty(grupKomposisi) or !#lists.isEmpty(testTunggal)}">
+                    <span class="re-step-no">2</span>
+                    <div th:with="adaKomposisi=${!#lists.isEmpty(grupKomposisi)},
+                                  adaManual=${!#lists.isEmpty(testTunggal)}">
+                        <b th:if="${adaKomposisi and !adaManual}">Periksa hasil komposisi.</b>
+                        <b th:if="${!adaKomposisi and adaManual}">Isi manual &amp; periksa.</b>
+                        <b th:if="${adaKomposisi and adaManual}">Periksa &amp; lengkapi hasilnya.</b>
+                        <span th:if="${adaKomposisi}">Centang Running yang ikut dirata-ratakan.</span>
+                        <span th:if="${adaManual}">Centang parameter yang sudah benar.</span>
+                    </div>
+                </div>
+
                 <div class="kp" th:each="g : ${grupKomposisi}">
                     <div class="kp-judul">
                         <span class="material-icons">science</span>
@@ -305,18 +326,35 @@
                     <div class="xl-tablewrap kp-wrap">
                         <table class="xl-table kp-tabel">
                             <thead><tr>
+                                <!-- "Dipakai" di kolom PERTAMA. Dulu di ujung kanan,
+                                     sesudah 14 kolom senyawa: untuk memutuskan Running
+                                     mana yang ikut, orang harus menggulir ke ujung dulu. -->
+                                <th class="kp-pakai" title="Centang Running yang ikut dirata-ratakan">Pakai</th>
                                 <th class="kp-baris">Baris</th>
                                 <th th:each="k : ${g.kolom}" th:title="${k.nama + (#strings.isEmpty(k.spec) ? '' : ' — spesifikasi ' + k.spec)}">
                                     <span th:text="${k.judul}">C1</span>
                                     <small th:if="${!#strings.isEmpty(k.satuan)}" th:text="${k.satuan}">%</small>
                                 </th>
                                 <th class="kp-total">Total</th>
-                                <th class="kp-pakai">Dipakai</th>
                             </tr></thead>
                             <tbody>
                             <!-- Satu baris per Running: nilai MENTAH dari berkas alat,
                                  hanya-baca. Yang boleh disunting cuma baris rata-rata. -->
-                            <tr th:each="r : ${g.running}" th:classappend="${r.dipakai} ? '' : 'kp-off'">
+                            <tr th:each="r : ${g.running}" th:classappend="${r.dipakai} ? '' : 'kp-off'"
+                                th:attr="data-run=${r.id}">
+                                <!-- Kotak centang BIASA, bukan form POST tersendiri.
+                                     Yang lama: satu klik = satu kiriman ke server =
+                                     seluruh halaman digambar ulang dan posisi gulir
+                                     hilang -- itu yang client sebut "kayak ke refresh".
+                                     Sekarang rata-ratanya dihitung ulang di peramban
+                                     seketika, dan keadaannya ikut tersimpan bersama
+                                     tombol Simpan di Langkah 3. -->
+                                <td class="kp-pakai">
+                                    <input type="checkbox" class="kp-cb" name="gcpakai" form="reForm"
+                                           th:value="${r.id}" th:checked="${r.dipakai}"
+                                           onchange="kpHitung(this)"
+                                           title="Ikutkan Running ini dalam rata-rata">
+                                </td>
                                 <td class="kp-baris">
                                     <a th:if="${r.adaBerkas}" class="kp-run"
                                        th:href="@{'/laboratory/result-entry/gc-run/' + ${r.id} + '/berkas'}"
@@ -334,16 +372,6 @@
                                      utuh, dan menghitung ulang berarti menyembunyikan
                                      ketidakcocokan kalau ada. -->
                                 <td class="kp-total" th:text="${#strings.isEmpty(r.total) ? '—' : r.total}">-</td>
-                                <td class="kp-pakai">
-                                    <form method="post" style="margin:0"
-                                          th:action="@{'/laboratory/result-entry/gc-run/' + ${r.id} + '/pakai'}">
-                                        <input type="hidden" name="dipakai" th:value="${r.dipakai} ? 'false' : 'true'">
-                                        <button type="submit" class="kp-tog"
-                                                th:title="${r.dipakai} ? 'Keluarkan dari rata-rata' : 'Pakai lagi'">
-                                            <span class="material-icons" th:text="${r.dipakai} ? 'check_box' : 'check_box_outline_blank'">check_box</span>
-                                        </button>
-                                    </form>
-                                </td>
                             </tr>
 
                             <!-- Baris rata-rata: INILAH hasil uji yang tersimpan. Tiap
@@ -351,6 +379,7 @@
                                  spesifikasi, penanda di luar spesifikasi, validasi, dan
                                  ekspor tetap bekerja per senyawa seperti parameter lain. -->
                             <tr class="kp-rata">
+                                <td class="kp-pakai"></td>
                                 <td class="kp-baris">
                                     <b th:text="${g.adaRunning} ? 'Rata-rata' : 'Hasil'">Rata-rata</b>
                                     <div class="kp-kecil" th:if="${g.adaRunning}">dari Running yang dicentang</div>
@@ -368,9 +397,9 @@
                                            th:title="${k.nama + (#strings.isEmpty(k.spec) ? '' : ' — spesifikasi ' + k.spec)}"
                                            th:classappend="${k.off} ? 'kp-in-luar' : ''">
                                 </td>
-                                <td class="kp-total" th:text="${#strings.isEmpty(g.totalRata) ? '—' : g.totalRata}"
+                                <td class="kp-total kp-total-rata"
+                                    th:text="${#strings.isEmpty(g.totalRata) ? '—' : g.totalRata}"
                                     title="Jumlah seluruh senyawa di baris ini (HHV tidak ikut). Komposisi yang utuh berjumlah 100.">-</td>
-                                <td class="kp-pakai"></td>
                             </tr>
                             </tbody>
                         </table>
@@ -390,23 +419,6 @@
                     </div>
                 </div>
 
-                    <!-- Langkah 2 hanya digambar kalau ADA parameter yang perlu
-                         diketik tangan. Untuk sample gas seluruh senyawanya masuk
-                         tabel komposisi di atas, jadi tabel ini kosong -- dan
-                         judul "Isi manual & periksa" di atas tabel kosong membuat
-                         orang mencari isian yang memang tidak ada.
-                         Client bertanya persis itu: "itu memang ga ada kah". -->
-                    <div class="re-step" style="margin-top:16px"
-                         th:if="${!#lists.isEmpty(testTunggal)}">
-                        <span class="re-step-no">2</span>
-                        <div>
-                            <b>Isi manual &amp; periksa.</b> Centang yang sudah benar.
-                            <!-- Penjelasan panjang tentang kolom Evidence dipindah ke
-                                 title kolomnya (26 Agu, "terlalu banyak teks penjelasan
-                                 yang ga penting"). Jawabannya tetap ada, tapi cuma
-                                 muncul kalau memang ditanyakan. -->
-                        </div>
-                    </div>
                 <!-- SATU formulir untuk seluruh tabel (dan untuk tabel komposisi di
                      atas). Sebelum ini tiap parameter punya tombol Save sendiri, dan
                      kotak centang "Lanjut" hanya muncul untuk parameter yang statusnya
@@ -417,7 +429,14 @@
                 <form id="reForm" method="post"
                       th:action="@{'/laboratory/result-entry/simpan-semua/' + ${selectedId}}"
                       th:if="${selectedId != null}">
-                <div class="xl-tablewrap" style="max-height:280px">
+                <!-- Tabel parameter tegak hanya digambar kalau ADA isinya. Untuk
+                     sample gas seluruh senyawanya ada di tabel komposisi, jadi yang
+                     tersisa cuma kepala kolom di atas satu kalimat "semua parameter
+                     ada di tabel komposisi" -- tabel kosong yang tidak menambah apa
+                     pun selain ruang. Formulirnya sendiri TETAP digambar: kotak nilai
+                     baris rata-rata menyambung ke sini lewat atribut form=. -->
+                <div class="xl-tablewrap" style="max-height:280px"
+                     th:if="${!#lists.isEmpty(testTunggal)}">
                     <table class="xl-table xl-re">
                         <thead><tr>
                             <th style="width:58px" title="Centang parameter yang dilanjutkan ke Validation">
@@ -735,6 +754,8 @@
         .kp-tabel th small{display:block;font-size:9.6px;color:#8b98a1;font-weight:400;
             text-transform:none;letter-spacing:0}
         .kp-tabel td{text-align:center;padding:4px 7px}
+        .kp-tabel th.kp-pakai,.kp-tabel td.kp-pakai{width:44px;text-align:center;padding-left:9px}
+        .kp-cb{width:16px;height:16px;cursor:pointer;accent-color:var(--xl-blue)}
         .kp-tabel th.kp-baris,.kp-tabel td.kp-baris{text-align:left;width:132px;
             position:sticky;left:0;background:#fff;z-index:1;border-right:1px solid #eef2f4}
         .kp-tabel tr.kp-off td.kp-baris{background:#f7f8f9}
@@ -964,5 +985,63 @@
 <div th:replace="~{blims/layout :: statusTimeline}"></div>
 <div th:replace="~{blims/layout :: flash}"></div>
 <script th:replace="~{blims/layout :: scripts}"></script>
+<script>
+    /* Rata-rata dihitung ULANG DI PERAMBAN begitu centang Running diubah.
+       Sebelumnya tiap klik mengirim form tersendiri ke server dan seluruh
+       halaman digambar ulang -- "kayak ke refresh", kata client, dan posisi
+       gulirnya hilang tiap kali.
+
+       Yang dihitung PERSIS seperti di server: rata-rata aritmetik dari sel
+       Running yang tercentang, sel kosong DILEWATI (bukan dianggap nol -- nol
+       itu hasil pengukuran, kosong berarti tidak terukur). Kalau tidak ada satu
+       pun angka, kotaknya dikosongkan, bukan diisi 0.
+
+       Keadaan centangnya sendiri ikut terkirim bersama tombol Simpan di Langkah
+       3 sebagai gcpakai=<id>, jadi tetap satu kiriman untuk seluruh layar. */
+    function kpHitung(el) {
+        var tabel = el.closest('table');
+        if (!tabel) { return; }
+        var baris = [].slice.call(tabel.querySelectorAll('tbody tr[data-run]'));
+        var rata = tabel.querySelector('tbody tr.kp-rata');
+        if (!rata) { return; }
+
+        baris.forEach(function (tr) {
+            var cb = tr.querySelector('.kp-cb');
+            tr.classList.toggle('kp-off', !(cb && cb.checked));
+        });
+
+        var kotak = [].slice.call(rata.querySelectorAll('input.kp-in'));
+        kotak.forEach(function (inp, i) {
+            var jml = 0, n = 0;
+            baris.forEach(function (tr) {
+                var cb = tr.querySelector('.kp-cb');
+                if (!cb || !cb.checked) { return; }
+                /* +2: kolom pertama kotak centang, kolom kedua nama Running. */
+                var sel = tr.children[i + 2];
+                if (!sel) { return; }
+                var v = parseFloat((sel.textContent || '').trim().replace(',', '.'));
+                if (!isNaN(v)) { jml += v; n++; }
+            });
+            inp.value = n === 0 ? '' : String(Math.round((jml / n) * 1e6) / 1e6);
+        });
+
+        /* Total baris rata-rata ikut dihitung ulang. HHV tidak ikut dijumlah:
+           ia bukan persentase komposisi, dan menjumlahkannya membuat Total
+           melompat ke ribuan. */
+        var totalSel = rata.querySelector('.kp-total-rata');
+        if (totalSel) {
+            var kepala = [].slice.call(tabel.querySelectorAll('thead th'));
+            var total = 0, ada = false;
+            kotak.forEach(function (inp, i) {
+                var th = kepala[i + 2];
+                var nama = th ? (th.textContent || '').trim().toUpperCase() : '';
+                if (nama.indexOf('HHV') === 0) { return; }
+                var v = parseFloat(inp.value);
+                if (!isNaN(v)) { total += v; ada = true; }
+            });
+            totalSel.textContent = ada ? String(Math.round(total * 1000) / 1000) : '—';
+        }
+    }
+</script>
 </body>
 </html>
