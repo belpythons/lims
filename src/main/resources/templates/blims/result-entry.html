@@ -10,8 +10,10 @@
 
         <div class="xl-tabs">
             <a class="xl-tab" th:classappend="${tab=='by-sample'}?'active'" th:href="@{/laboratory/result-entry}">By Sample</a>
-            <a class="xl-tab" th:classappend="${tab=='by-test'}?'active'" th:href="@{/laboratory/result-entry(tab='by-test')}">By Test</a>
-            <a class="xl-tab" th:classappend="${tab=='multi'}?'active'" th:href="@{/laboratory/result-entry(tab='multi')}">Multi Sample</a>
+            <a class="xl-tab" th:classappend="${tab=='by-test'}?'active'" th:href="@{/laboratory/result-entry(tab='by-test')}">Per Parameter</a>
+            <!-- Namanya menyebut kegunaannya. "Multi Sample" tidak memberi tahu
+                 apa pun soal kapan tab ini dipakai (R-71). -->
+            <a class="xl-tab" th:classappend="${tab=='multi'}?'active'" th:href="@{/laboratory/result-entry(tab='multi')}">Isi Satu Putaran</a>
         </div>
 
         <div class="xl-body" th:if="${tab=='by-sample'}">
@@ -872,38 +874,105 @@
 
         </script>
 
-        <div class="xl-body" th:if="${tab=='by-test'}">
-            <div class="xl-grid">
-                <div class="xl-panel-title" style="margin-top:0">Pending Tests (all samples)</div>
-                <div class="xl-tablewrap" style="max-height:480px">
-                    <table class="xl-table">
-                        <thead><tr><th>Sample</th><th>Parameter</th><th>Description</th><th>Status</th>
-                            <th>Result</th><th>Hasil &amp; Remark</th></tr></thead>
-                        <tbody>
-                        <tr th:each="t : ${pendingTests}">
-                            <td th:text="${t.sample.sampleCode}"></td><td th:text="${t.testCode}"></td>
-                            <td th:text="${t.description}"></td><td th:text="${t.status}"></td>
-                            <td style="font-weight:600"
-                                th:with="u=${(unitByTest != null and unitByTest.containsKey(t.testCode)) ? unitByTest.get(t.testCode) : t.resultUnits}"
-                                th:text="${#strings.isEmpty(t.result) ? '—' : ((#strings.contains(t.result,' ') or #strings.isEmpty(u)) ? t.result : (t.result + ' ' + u))}"></td>
-                            <td>
-                                <form th:action="@{'/laboratory/result-entry/save/' + ${t.id}}" method="post"
-                                      style="display:flex;gap:5px;margin:0;align-items:center;flex-wrap:wrap">
-                                    <input type="hidden" name="tab" value="by-test">
-                                    <input name="value" th:value="${t.result}" class="re-in"
-                                           placeholder="ketik nilai" title="Nilai hasil">
-                                    <input name="remark" th:value="${t.remark}" placeholder="remark" class="re-in" style="width:160px">
-                                    <button class="xl-apply" style="width:auto;padding:3px 9px;font-size:12px">Save</button>
-                                </form>
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
+        <div class="xl-body" th:if="${tab=='by-test'}" style="display:block">
+            <!-- ================= PER PARAMETER =================
+                 Untuk cara kerja "hari ini saya mengerjakan pH untuk semua
+                 titik". Parameternya dipilih lebih dulu, lalu seluruh sample
+                 yang menunggu parameter itu tampil dalam satu kolom nilai.
+
+                 Sebelumnya tab ini bernama "By Test" tapi menampilkan SELURUH
+                 parameter yang belum diisi dari seluruh sample tanpa satu pun
+                 cara menyaring per parameter -- isinya sama saja dengan "semua
+                 yang belum dikerjakan", disusun acak. -->
+            <div class="pp-pilih">
+                <span>Parameter yang dikerjakan:</span>
+                <div class="pp-chips">
+                    <a th:each="p : ${paramPilihan}" class="pp-chip"
+                       th:classappend="${p.kode == fParam} ? 'aktif' : ''"
+                       th:href="@{/laboratory/result-entry(tab='by-test',param=${p.kode})}">
+                        <b th:text="${p.kode}">KODE</b>
+                        <span th:text="${p.jumlah}">0</span>
+                    </a>
+                </div>
+                <div class="pp-kosong" th:if="${#lists.isEmpty(paramPilihan)}">
+                    Tidak ada parameter yang sedang menunggu diisi.
+                </div>
+            </div>
+
+            <div class="pp-arah" th:if="${fParam == null and !#lists.isEmpty(paramPilihan)}">
+                <span class="material-icons">touch_app</span>
+                <div>Pilih satu parameter di atas. Angka di sebelah kodenya adalah berapa
+                    sample yang sedang menunggu parameter itu.</div>
+            </div>
+
+            <div class="xl-grid" th:if="${fParam != null}">
+                <div class="xl-panel-title" style="margin-top:0"
+                     th:text="'Sample yang menunggu ' + ${fParam}">-</div>
+                <form th:action="@{/laboratory/result-entry/save-multi}" method="post">
+                    <input type="hidden" name="tab" value="by-test">
+                    <input type="hidden" name="param" th:value="${fParam}">
+                    <div class="xl-tablewrap" style="max-height:520px">
+                        <table class="xl-table">
+                            <thead><tr>
+                                <th>Sample</th><th>Substance</th><th>Plant / Unit</th><th>Analis</th>
+                                <th style="width:70px">Satuan</th>
+                                <th style="width:70px">Tanda</th><th style="width:150px">Nilai</th>
+                            </tr></thead>
+                            <tbody>
+                            <tr th:each="t : ${pendingTests}">
+                                <td><b th:text="${t.sample.sampleCode}"></b></td>
+                                <td th:text="${t.sample.substanceCode}"></td>
+                                <td th:text="${(t.sample.plant ?: '') + (t.sample.unitName != null ? ' / ' + t.sample.unitName : '')}"></td>
+                                <td th:text="${#strings.isEmpty(t.sample.analyst) ? '—' : t.sample.analyst}"
+                                    th:classappend="${#strings.isEmpty(t.sample.analyst)} ? 'pp-belum' : ''"></td>
+                                <td th:with="u=${(unitByTest != null and unitByTest.containsKey(t.testCode)) ? unitByTest.get(t.testCode) : t.resultUnits}"
+                                    th:text="${#strings.isEmpty(u) ? '—' : u}"></td>
+                                <td><input th:name="${'rm_' + t.id}" th:value="${t.remark}" class="re-in"
+                                           style="width:52px;text-align:center" placeholder="&lt; &gt;"></td>
+                                <td><input th:name="${'v_' + t.id}" th:value="${t.result}" class="re-in"
+                                           placeholder="ketik nilai"></td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(pendingTests)}">
+                                <td colspan="7" style="text-align:center;color:#999;padding:22px;white-space:normal">
+                                    Tidak ada sample yang menunggu parameter ini.
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="re-aksi" style="justify-content:flex-end" th:if="${!#lists.isEmpty(pendingTests)}">
+                        <button type="submit" class="xl-act primary">
+                            <span class="material-icons">save</span> Simpan Semua</button>
+                    </div>
+                </form>
+                <div class="gp-nota">
+                    Menyimpan di sini hanya mengisi nilainya. Melanjutkan ke Validation
+                    tetap dilakukan per sample di tab <b>By Sample</b>, karena yang
+                    dilanjutkan adalah sample yang seluruh parameternya sudah mantap.
                 </div>
             </div>
             <style>
-                .re-in{width:110px;padding:3px 6px;border:1px solid #b9b9b9;font-size:12.5px}
-                .re-in.locked{background:#ececec;color:#555;border-style:dashed;cursor:not-allowed}
+                .pp-pilih{margin:0 0 12px}
+                .pp-pilih > span{display:block;font-size:12px;color:#6b7a86;margin-bottom:7px}
+                .pp-chips{display:flex;flex-wrap:wrap;gap:7px}
+                .pp-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;
+                    border:1px solid var(--lc-line);background:var(--lc-card);text-decoration:none;
+                    font-size:12px;color:#42525e}
+                .pp-chip b{font-weight:600}
+                .pp-chip span{background:#eef2f4;color:#6b7a86;border-radius:20px;padding:0 7px;
+                    font-size:10.5px;font-weight:700}
+                .pp-chip:hover{border-color:var(--xl-blue);color:var(--xl-blue)}
+                .pp-chip.aktif{background:var(--xl-blue);border-color:var(--xl-blue);color:#fff}
+                .pp-chip.aktif span{background:rgba(255,255,255,.25);color:#fff}
+                .pp-arah{display:flex;gap:10px;align-items:flex-start;background:#f7f9fb;
+                    border:1px solid #e2e8ee;border-radius:8px;padding:13px 15px;font-size:12.5px;
+                    color:#42525e;line-height:1.55;max-width:640px}
+                .pp-arah .material-icons{color:#9bb0c0;font-size:20px}
+                .pp-belum{color:#a4712a;font-style:italic}
+                .pp-kosong{font-size:12.5px;color:#8b98a1}
+                .re-in{width:110px;padding:4px 7px;border:1px solid #cfd8d6;border-radius:6px;
+                    font-size:12.5px;font-family:inherit;background:#fff;color:var(--lc-ink);outline:none}
+                .re-in:focus{border-color:var(--xl-blue);box-shadow:0 0 0 3px rgba(14,147,132,.13)}
             </style>
         </div>
 
@@ -924,36 +993,97 @@
                 <button class="xl-apply"><span class="material-icons" style="font-size:16px">filter_alt</span> Apply Filters</button>
             </form>
             <div class="xl-grid">
-                <div class="xl-panel-title" style="margin-top:0">Multi Sample Result Entry — isi nilai semua sample &amp; parameter, lalu Save All</div>
+                <!-- ================= GRID SATU PUTARAN =================
+                     Sample jadi BARIS, parameter jadi KOLOM -- bentuk lembar
+                     kerja yang dipakai orang lab untuk mengisi satu putaran
+                     rutin sekaligus.
+
+                     Yang lama satu baris per pasangan sample+parameter, jadi
+                     satu putaran berisi 12 titik x 7 parameter menghasilkan 84
+                     baris berurutan: daftar, bukan lembar kerja. Mengisi kolom
+                     pH untuk seluruh titik berarti menggulir melewati enam
+                     parameter lain di antara tiap barisnya.
+
+                     Kolomnya GABUNGAN parameter seluruh sample di daftar.
+                     Sample yang tidak punya parameter tertentu mendapat sel
+                     kosong yang tidak bisa diisi -- bukan kotak yang bisa
+                     diketik lalu hilang tanpa pemberitahuan waktu disimpan. -->
+                <div class="xl-panel-title" style="margin-top:0">Isi Hasil Satu Putaran</div>
+                <div class="gp-nota">
+                    Satu baris per sample, satu kolom per parameter. Isi yang perlu saja,
+                    lalu simpan sekali. Sel <b>abu-abu</b> berarti parameter itu tidak
+                    diminta untuk sample tersebut; sel <b>bergaris</b> berarti hasilnya
+                    sudah dilanjutkan ke Validation dan tidak bisa diubah dari sini.
+                </div>
+
                 <form th:action="@{/laboratory/result-entry/save-multi}" method="post">
-                    <div class="xl-tablewrap" style="max-height:520px">
-                        <table class="xl-table">
-                            <thead><tr><th>Sample</th><th>Batch</th><th>Parameter</th><th>Result</th>
-                                <th>Hasil</th><th>Remark</th></tr></thead>
+                    <div class="xl-tablewrap gp-wrap">
+                        <table class="xl-table gp-tabel">
+                            <thead><tr>
+                                <th class="gp-kepala">Sample</th>
+                                <th th:each="k : ${gridKolom}"
+                                    th:title="${k.nama} + (${#strings.isEmpty(k.satuan)} ? '' : ' — ' + ${k.satuan})">
+                                    <span th:text="${k.judul}">P</span>
+                                    <small th:if="${!#strings.isEmpty(k.satuan)}" th:text="${k.satuan}">%</small>
+                                </th>
+                            </tr></thead>
                             <tbody>
-                            <tr th:each="t : ${multiTests}">
-                                <td th:text="${t.sample.sampleCode}"></td>
-                                <td th:text="${t.sample.batchCode}"></td>
-                                <td th:text="${t.testCode}"></td>
-                                <td style="font-weight:600"
-                                    th:with="u=${(unitByTest != null and unitByTest.containsKey(t.testCode)) ? unitByTest.get(t.testCode) : t.resultUnits}"
-                                    th:text="${#strings.isEmpty(u) ? '—' : u}"></td>
-                                <td><input th:name="${'v_' + t.id}" th:value="${t.result}" class="re-in"
-                                           placeholder="ketik nilai" title="Nilai hasil"></td>
-                                <td><input th:name="'rm_'+${t.id}" th:value="${t.remark}" placeholder="remark" class="re-in" style="width:150px"></td>
+                            <tr th:each="b : ${gridBaris}">
+                                <td class="gp-kepala">
+                                    <b th:text="${b.kode}">-</b>
+                                    <div class="gp-kecil">
+                                        <span th:text="${b.substance}">-</span>
+                                        <span th:if="${!#strings.isEmpty(b.plant)}" th:text="' · ' + ${b.plant}"></span>
+                                    </div>
+                                    <div class="gp-kecil" th:if="${!#strings.isEmpty(b.analis)}"
+                                         th:text="${b.analis}"></div>
+                                </td>
+                                <td th:each="c : ${b.sel}" th:classappend="${c.ada} ? '' : 'gp-nihil'">
+                                    <input th:if="${c.ada and !c.kunci}" th:name="${'v_' + c.testId}"
+                                           th:value="${c.nilai}" class="gp-in"
+                                           th:classappend="${c.off} ? 'gp-luar' : ''">
+                                    <input th:if="${c.ada and c.kunci}" th:value="${c.nilai}" class="gp-in gp-kunci"
+                                           readonly title="Sudah dilanjutkan ke Validation — tidak bisa diubah dari sini">
+                                    <span th:unless="${c.ada}" class="gp-strip">&middot;</span>
+                                </td>
                             </tr>
-                            <tr th:if="${#lists.isEmpty(multiTests)}"><td colspan="6" style="text-align:center;color:#888;padding:14px">No samples ready for result entry.</td></tr>
+                            <tr th:if="${#lists.isEmpty(gridBaris)}">
+                                <td th:attr="colspan=${#lists.size(gridKolom) + 1}"
+                                    style="text-align:center;color:#999;padding:22px;white-space:normal">
+                                    Tidak ada sample yang siap diisi hasilnya pada penyaring ini.
+                                </td>
+                            </tr>
                             </tbody>
                         </table>
                     </div>
-                    <div style="margin-top:10px;text-align:right">
-                        <button class="xl-apply" style="width:auto;padding:7px 16px"><span class="material-icons" style="font-size:15px">save</span> Save All</button>
+                    <div class="re-aksi" style="justify-content:flex-end" th:if="${!#lists.isEmpty(gridBaris)}">
+                        <button type="submit" class="xl-act primary">
+                            <span class="material-icons">save</span> Simpan Seluruh Grid</button>
                     </div>
                 </form>
             </div>
             <style>
-                .re-in{width:110px;padding:3px 6px;border:1px solid #b9b9b9;font-size:12.5px}
-                .re-in.locked{background:#ececec;color:#555;border-style:dashed;cursor:not-allowed}
+                .gp-nota{font-size:12.2px;color:#6b7a86;line-height:1.55;margin:0 2px 10px}
+                .gp-wrap{max-height:560px}
+                /* Grid ini memang lebar. Ia digeser di dalam kotaknya sendiri, dan
+                   kolom kepalanya menempel supaya kode sample-nya tidak hilang
+                   waktu menggeser ke kanan. */
+                .gp-tabel{font-size:12px;white-space:nowrap}
+                .gp-tabel th{text-align:center;vertical-align:bottom;padding:6px 7px}
+                .gp-tabel th small{display:block;font-size:9.6px;color:#8b98a1;font-weight:400;
+                    text-transform:none;letter-spacing:0}
+                .gp-tabel td{text-align:center;padding:4px 6px}
+                .gp-tabel th.gp-kepala,.gp-tabel td.gp-kepala{text-align:left;width:170px;
+                    position:sticky;left:0;background:#fff;z-index:1;border-right:1px solid #eef2f4}
+                .gp-kecil{font-size:10px;color:#8b98a1;white-space:normal;line-height:1.35}
+                .gp-in{width:100%;min-width:56px;box-sizing:border-box;padding:4px 5px;font-size:12px;
+                    text-align:center;border:1px solid #cfd8d6;border-radius:6px;font-family:inherit;
+                    background:#fff;color:var(--lc-ink);outline:none}
+                .gp-in:focus{border-color:var(--xl-blue);box-shadow:0 0 0 3px rgba(14,147,132,.13)}
+                .gp-in.gp-luar{border-color:#e6a6a6;background:#fdecea;color:#b3261e;font-weight:700}
+                .gp-in.gp-kunci{background:#f4f6f7;color:#6b7a86;border-style:dashed;cursor:not-allowed}
+                .gp-nihil{background:#fafbfc}
+                .gp-strip{color:#d3dade}
             </style>
         </div>
 

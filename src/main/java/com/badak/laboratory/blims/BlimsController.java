@@ -1940,21 +1940,50 @@ public class BlimsController {
     }
 
     @GetMapping(value={"/laboratory/result-entry"})
-    public String resultEntry(@RequestParam(defaultValue="by-sample") String tab, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) Long selected, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
+    public String resultEntry(@RequestParam(defaultValue="by-sample") String tab, @RequestParam(required=false) String param, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) Long selected, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
         model.addAttribute("active", "result-entry");
         model.addAttribute("tab", tab);
         this.addMasters(model);
         this.addFilters(model, sampleCode, substance, lotNumber, from, to);
         model.addAttribute("unitByTest", this.svc.masters("TEST").stream().filter(m -> m.getC4() != null && !m.getC4().trim().isEmpty()).collect(Collectors.toMap(BlimsMasterItem::getCode, BlimsMasterItem::getC4, (a, b) -> a)));
         if ("multi".equals(tab)) {
-            List<BlimsSample> msamples = this.svc.findSamples(sampleCode, substance, null, Arrays.asList("Prepared", "Received", "Tested"), lotNumber, from, to, null);
-            java.util.List<BlimsSampleTest> mt = new java.util.ArrayList<BlimsSampleTest>();
-            for (BlimsSample s : msamples) {
-                mt.addAll(this.svc.testsOf(s.getId()));
-            }
-            model.addAttribute("multiTests", mt);
+            this.tambahGridPutaran(model,
+                    this.svc.findSamples(sampleCode, substance, null,
+                            Arrays.asList("Prepared", "Received", "Tested"), lotNumber, from, to, null));
         } else if ("by-test".equals(tab)) {
-            model.addAttribute("pendingTests", this.svc.testsByStatus(Arrays.asList("Not Started")));
+            /* Parameternya DIPILIH lebih dulu. Tanpa itu daftarnya cuma "semua
+               yang belum dikerjakan" disusun acak -- tab yang namanya menjanjikan
+               penyaringan per parameter tapi tidak pernah menyaring apa pun. */
+            List<BlimsSampleTest> menunggu = this.svc.testsByStatus(
+                    Arrays.asList("Not Started", "Entered"));
+            java.util.LinkedHashMap<String, Integer> pilihan = new LinkedHashMap<>();
+            for (BlimsSampleTest x : menunggu) {
+                String k = n(x.getTestCode());
+                if (!k.isEmpty()) {
+                    pilihan.merge(k, Integer.valueOf(1), Integer::sum);
+                }
+            }
+            List<Map<String, Object>> daftarParam = new ArrayList<>();
+            for (Map.Entry<String, Integer> e : pilihan.entrySet()) {
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("kode", e.getKey());
+                m.put("jumlah", e.getValue());
+                daftarParam.add(m);
+            }
+            daftarParam.sort((a, b) -> String.valueOf(a.get("kode")).compareToIgnoreCase(String.valueOf(b.get("kode"))));
+            model.addAttribute("paramPilihan", daftarParam);
+
+            String dipilih = param == null || param.trim().isEmpty() ? null : param.trim();
+            model.addAttribute("fParam", dipilih);
+            List<BlimsSampleTest> tampil = new ArrayList<>();
+            if (dipilih != null) {
+                for (BlimsSampleTest x : menunggu) {
+                    if (dipilih.equalsIgnoreCase(x.getTestCode())) {
+                        tampil.add(x);
+                    }
+                }
+            }
+            model.addAttribute("pendingTests", tampil);
         } else {
             List<BlimsSample> samples = this.svc.findSamples(sampleCode, substance, null, Arrays.asList("Prepared", "Received", "Tested"), lotNumber, from, to, null);
             model.addAttribute("samples", samples);
@@ -2016,9 +2045,13 @@ public class BlimsController {
     }
 
     @PostMapping(value={"/laboratory/result-entry/save-multi"})
-    public String saveMulti(@RequestParam Map<String, String> params, Principal principal, RedirectAttributes ra) {
+    public String saveMulti(@RequestParam Map<String, String> params,
+                            @RequestParam(required=false) String tab,
+                            @RequestParam(required=false) String param,
+                            Principal principal, RedirectAttributes ra) {
         String user = principal != null ? principal.getName() : "admin";
         int count = 0;
+        java.util.LinkedHashSet<String> ditolak = new java.util.LinkedHashSet<>();
         for (String key : params.keySet()) {
             if (!key.startsWith("v_")) continue;
             String idStr = key.substring(2);
@@ -2032,12 +2065,34 @@ public class BlimsController {
             String v = params.get("v_" + idStr);
             String rm = params.get("rm_" + idStr);
             boolean has = v != null && !v.trim().isEmpty() || rm != null && !rm.trim().isEmpty();
-            if (has) {
-                this.svc.simpanHasil(testId, v, rm, user);
-                ++count;
+            if (!has) {
+                continue;
             }
+            /* Batas antar analis berlaku di SINI juga. Layar ini menampilkan
+               sample milik banyak orang sekaligus, jadi tanpa penjagaan yang
+               sama, satu tombol Simpan bisa menulis ke pekerjaan seluruh lab --
+               justru jalan yang paling mudah untuk menembus aturannya. */
+            BlimsSampleTest tt = this.svc.sampleTest(testId);
+            String tolak = tt == null ? null : this.tolakUbah(tt.getSample(), principal);
+            if (tolak != null) {
+                ditolak.add(tt.getSample() == null ? "?" : n(tt.getSample().getSampleCode()));
+                continue;
+            }
+            this.svc.simpanHasil(testId, v, rm, user);
+            ++count;
         }
-        ra.addFlashAttribute("flash", count + " result(s) saved");
+        StringBuilder pesan = new StringBuilder(count + " nilai tersimpan");
+        if (!ditolak.isEmpty()) {
+            pesan.append(" \u00b7 dilewati karena ditugaskan ke analis lain: ")
+                    .append(String.join(", ", ditolak));
+        }
+        ra.addFlashAttribute(ditolak.isEmpty() ? "flash" : "flashError", pesan.toString() + ".");
+        /* Kembali ke tab ASALNYA. Sebelumnya selalu ke tab multi, jadi menyimpan
+           dari tab Per Parameter melemparkan orang ke layar lain tanpa sebab. */
+        if ("by-test".equals(tab)) {
+            return "redirect:/laboratory/result-entry?tab=by-test"
+                    + (param == null || param.trim().isEmpty() ? "" : "&param=" + urlAman(param.trim()));
+        }
         return "redirect:/laboratory/result-entry?tab=multi";
     }
 
@@ -2799,6 +2854,100 @@ public class BlimsController {
                 principal != null ? principal.getName() : "admin");
         ra.addFlashAttribute("flash", "Running " + urutan + " dihapus. " + pesan);
         return "redirect:/laboratory/result-entry?selected=" + sampleId;
+    }
+
+    /**
+     * Grid satu putaran: sample jadi BARIS, parameter jadi KOLOM.
+     *
+     * <p>Bentuk yang dipakai orang lab untuk mengisi hasil satu putaran rutin
+     * sekaligus &mdash; lembar yang dikirim client persis begini: titik sample
+     * menurun di kiri, parameter menyamping di atas, satu kotak nilai di tiap
+     * persilangan.
+     *
+     * <p>Yang lama satu baris per pasangan sample+parameter, jadi satu putaran
+     * berisi 12 titik &times; 7 parameter jadi 84 baris berurutan: daftar, bukan
+     * lembar kerja.
+     *
+     * <p>Kolomnya adalah GABUNGAN parameter dari seluruh sample di daftar, urut
+     * kemunculan. Sample yang tidak punya parameter tertentu mendapat sel kosong
+     * yang tidak bisa diisi &mdash; bukan kotak kosong yang bisa diketik lalu
+     * hilang tanpa pemberitahuan waktu disimpan.
+     */
+    private void tambahGridPutaran(Model model, List<BlimsSample> samples) {
+        List<Map<String, Object>> kolom = new ArrayList<>();
+        List<Map<String, Object>> baris = new ArrayList<>();
+        java.util.LinkedHashMap<String, Integer> indeks = new LinkedHashMap<>();
+        List<BlimsMasterItem> testMasters = this.svc.masters("TEST");
+
+        /* Dua lintasan: yang pertama menetapkan susunan kolom dari seluruh
+           sample, yang kedua mengisi selnya. Sekali lintasan tidak cukup --
+           sample pertama belum tentu punya semua parameter. */
+        for (BlimsSample s : samples) {
+            for (BlimsSampleTest x : this.svc.testsOf(s.getId())) {
+                String kode = n(x.getTestCode());
+                if (kode.isEmpty() || indeks.containsKey(kode)) {
+                    continue;
+                }
+                BlimsMasterItem m = testMasters.stream()
+                        .filter(y -> Objects.equals(y.getCode(), x.getTestCode())).findFirst().orElse(null);
+                Map<String, Object> k = new LinkedHashMap<>();
+                k.put("kode", kode);
+                k.put("judul", ringkasKodeSenyawa(kode));
+                k.put("nama", m != null && m.getName() != null ? m.getName() : n(x.getDescription()));
+                k.put("satuan", m != null && m.getC4() != null ? m.getC4() : n(x.getResultUnits()));
+                k.put("min", m == null ? null : m.getNum1());
+                k.put("max", m == null ? null : m.getNum2());
+                indeks.put(kode, Integer.valueOf(kolom.size()));
+                kolom.add(k);
+            }
+        }
+
+        for (BlimsSample s : samples) {
+            List<Map<String, Object>> sel = new ArrayList<>();
+            for (int i = 0; i < kolom.size(); i++) {
+                Map<String, Object> kosong = new LinkedHashMap<>();
+                kosong.put("ada", Boolean.FALSE);
+                kosong.put("testId", null);
+                kosong.put("nilai", "");
+                kosong.put("off", Boolean.FALSE);
+                kosong.put("kunci", Boolean.FALSE);
+                sel.add(kosong);
+            }
+            for (BlimsSampleTest x : this.svc.testsOf(s.getId())) {
+                Integer i = indeks.get(n(x.getTestCode()));
+                if (i == null) {
+                    continue;
+                }
+                Map<String, Object> k = kolom.get(i.intValue());
+                Double min = (Double) k.get("min");
+                Double max = (Double) k.get("max");
+                Double v = parseNum(x.getResult());
+                Map<String, Object> c = new LinkedHashMap<>();
+                c.put("ada", Boolean.TRUE);
+                c.put("testId", x.getId());
+                c.put("nilai", n(x.getResult()));
+                c.put("off", Boolean.valueOf(v != null
+                        && ((min != null && v < min) || (max != null && v > max))));
+                /* Parameter yang sudah dilanjutkan ke Validation tidak boleh
+                   diubah dari sini: ia sudah jadi pekerjaan supervisor. */
+                c.put("kunci", Boolean.valueOf(!"Not Started".equals(x.getStatus())
+                        && !"Entered".equals(x.getStatus())));
+                sel.set(i.intValue(), c);
+            }
+            Map<String, Object> b = new LinkedHashMap<>();
+            b.put("id", s.getId());
+            b.put("kode", n(s.getSampleCode()));
+            b.put("substance", n(s.getSubstanceCode()));
+            b.put("plant", n(s.getPlant()));
+            b.put("unit", n(s.getUnitName()));
+            b.put("status", n(s.getStatus()));
+            b.put("analis", n(s.getAnalyst()));
+            b.put("sel", sel);
+            baris.add(b);
+        }
+
+        model.addAttribute("gridKolom", kolom);
+        model.addAttribute("gridBaris", baris);
     }
 
     /**
