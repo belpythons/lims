@@ -13,7 +13,9 @@
                     Switch the active site / system context. Screens filter their data to the selected site.</p>
                 <div class="xl-field"><label>Site</label>
                     <select id="siteSel">
-                        <option th:each="s : ${sites}" th:text="${s.name}" th:selected="${s.name=='Lakeville'}"></option>
+                        <!-- Tidak lagi memilih "Lakeville" sebagai bawaan: itu nama dari
+                             data demo produk aslinya, bukan lokasi PT Badak mana pun. -->
+                        <option th:each="s : ${sites}" th:text="${s.name}"></option>
                     </select></div>
                 <button class="xl-apply" style="margin-top:12px"
                         onclick="xlDialog('Change System','Active system changed to ' + document.getElementById('siteSel').value + '.')">

@@ -119,7 +119,8 @@
                                     <div class="pr-kode" th:text="${t.testCode}"></div>
                                 </td>
                                 <td>
-                                    <select th:name="${'metode_' + t.id}" class="pr-instr">
+                                    <select th:name="${'metode_' + t.id}" class="pr-instr"
+                                            th:classappend="${#strings.isEmpty(t.metodeUji)} ? 'kosong' : ''">
                                         <option value=""></option>
                                         <option th:each="m : ${metodePerTest.get(#strings.toString(t.id))}"
                                                 th:value="${m.kode}"
@@ -142,7 +143,8 @@
                                          "(lama)" -- sembilan hasil uji sudah menunjuk ke
                                          sana dan pilihan yang hilang dari dropdown-nya
                                          sendiri akan tersimpan diam-diam jadi kosong. -->
-                                    <select th:name="${'alat_' + t.id}" class="pr-instr">
+                                    <select th:name="${'alat_' + t.id}" class="pr-instr"
+                                            th:classappend="${#strings.isEmpty(t.instrument)} ? 'kosong' : ''">
                                         <option value=""></option>
                                         <option th:each="i : ${alatPerTest.get(#strings.toString(t.id))}"
                                                 th:value="${i.kode}"
@@ -153,10 +155,10 @@
                                          permintaan client. -->
                                 </td>
                                 <td>
-                                    <span th:if="${t.instrument != null and t.metodeUji != null}" class="pr-ok">metode &amp; alat sudah dipilih</span>
-                                    <span th:if="${t.instrument != null and t.metodeUji == null}" class="pr-non">metode belum dipilih</span>
-                                    <span th:if="${t.instrument == null and t.metodeUji != null}" class="pr-non">alat belum dipilih</span>
-                                    <span th:if="${t.instrument == null and t.metodeUji == null}" class="pr-non">belum dipilih</span>
+                                    <span th:if="${t.instrument != null and t.metodeUji != null}" class="pr-ok">Siap</span>
+                                    <span th:if="${t.instrument != null and t.metodeUji == null}" class="pr-non">Metode belum</span>
+                                    <span th:if="${t.instrument == null and t.metodeUji != null}" class="pr-non">Alat belum</span>
+                                    <span th:if="${t.instrument == null and t.metodeUji == null}" class="pr-non">Belum diisi</span>
                                 </td>
                             </tr>
                             <tr th:if="${#lists.isEmpty(associatedTests)}">
@@ -183,10 +185,34 @@
                     </table>
                 </div>
                 <style>
-                    .pr-instr{width:100%;padding:4px 7px;border:1px solid #b9b9b9;border-radius:4px;
-                        font-family:inherit;font-size:12.5px;background:#fff;color:var(--lc-ink)}
-                    .pr-ok{font-size:11px;font-weight:700;color:#128a12}
-                    .pr-non{font-size:11px;font-weight:700;color:#a4712a}
+                    /* Dropdown metode & alat: bentuknya mengikuti tema, bukan gaya
+                       bawaan peramban. Yang lama border #b9b9b9 radius 4px --
+                       satu-satunya kontrol di layar ini yang tidak sepadan dengan
+                       sisanya, dan itu yang terbaca sebagai "kotak biasa".
+
+                       appearance:none + panah digambar sendiri sebagai background
+                       SVG: panah bawaan tiap peramban berbeda tinggi dan warnanya,
+                       jadi kotaknya terlihat berbeda-beda di mesin yang berbeda. */
+                    .pr-instr{width:100%;padding:7px 30px 7px 11px;
+                        border:1px solid var(--lc-line);border-radius:8px;
+                        font-family:inherit;font-size:12.6px;background-color:var(--lc-card);
+                        color:var(--lc-ink);appearance:none;-webkit-appearance:none;
+                        background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%235b6f69' stroke-width='1.6'%3E%3Cpath d='M4 6.5 8 10.5 12 6.5'/%3E%3C/svg%3E");
+                        background-repeat:no-repeat;background-position:right 9px center;
+                        background-size:14px;cursor:pointer;
+                        transition:border-color .15s, box-shadow .15s}
+                    .pr-instr:hover{border-color:#9fb8c9}
+                    .pr-instr:focus{outline:none;border-color:var(--xl-blue);
+                        box-shadow:0 0 0 3px rgba(14,147,132,.13)}
+                    /* Belum dipilih: dibedakan tipis supaya baris yang masih perlu
+                       diisi terlihat tanpa harus membaca kolom Status. */
+                    .pr-instr.kosong{color:#98a5ad;background-color:#fbfcfc}
+
+                    /* Status: lencana, bukan tulisan berwarna yang menempel di sel. */
+                    .pr-ok,.pr-non{display:inline-block;padding:3px 10px;border-radius:999px;
+                        font-size:10.8px;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+                    .pr-ok{background:#e4f4ef;color:#0b6f61;border:1px solid #c2e4db}
+                    .pr-non{background:#fff8e6;color:#8a6100;border:1px solid #f0dfb0}
                     .pr-kode{font-size:10.3px;color:#8b98a1;letter-spacing:.2px;margin-top:1px}
                     .pr-catat{font-size:10.3px;color:#a4712a;margin-top:3px;line-height:1.4}
                 </style>
