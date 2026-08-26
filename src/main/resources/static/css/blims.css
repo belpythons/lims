@@ -240,23 +240,63 @@ body.blims {
 .xl-check input { accent-color: var(--xl-blue); }
 
 /* ---------- forms ---------- */
-/* Dua kolom TETAP menyempitkan setiap kolom sampai isinya tergencet: pada lebar
-   jendela 1024px, satu kolom hanya menyisakan sekitar 170px untuk kotak input
-   sesudah label 150px, dan kotak "Amount of Sample" maupun textarea Description
-   ikut menyusut ke 23px. Itu di ATAS kedua breakpoint responsif yang ada (900px
-   dan 820px), jadi tidak ada aturan yang menolongnya.
+/* Formulir Register: DUA kolom, dan hanya dua.
 
-   auto-fit + minmax menyusun sendiri: dua kolom selama masing-masing masih dapat
-   360px, satu kolom kalau tidak. Tidak ada breakpoint baru yang harus dijaga
-   selaras dengan lebar label. */
+   Riwayatnya perlu ditulis supaya tidak diputar balik lagi:
+
+   1. Semula "1fr 1fr" tetap di semua lebar. Pada jendela 1024px satu kolom cuma
+      menyisakan sekitar 170px untuk kotak input sesudah label 150px, dan kotak
+      "Amount of Sample" maupun textarea Description menyusut sampai 23px. Itu di
+      ATAS kedua breakpoint responsif yang ada (900px dan 820px), jadi tidak ada
+      aturan yang menolongnya.
+
+   2. Diganti "repeat(auto-fit, minmax(360px, 1fr))" supaya menyusun sendiri.
+      Itu KELIRU untuk halaman ini. auto-fit memang mengempiskan jalur kosong --
+      tapi hanya jalur yang benar-benar kosong, dan .xl-box.full memakai
+      grid-column: 1 / -1 sehingga menempati SELURUH jalur termasuk yang ketiga.
+      Tidak ada jalur yang kosong, tidak ada yang dikempiskan. Di layar 1920px
+      hasilnya tiga jalur 380px: formulirnya berdesakan di dua jalur dan jalur
+      ketiga menganga sebagai ruang kosong selebar sepertiga halaman. Di 1600px
+      belum kelihatan (masih dua jalur), jadi cacat ini lolos dari pemeriksaan
+      tata letak yang cuma memakai satu lebar.
+
+   3. Mematoknya jadi "repeat(2, ...)" juga keliru, ke arah sebaliknya: di
+      jendela 1024px badan grid tinggal 598px, dan dua jalur di situ berarti
+      292px per kolom -- persis keluhan nomor 1 yang mau diperbaiki.
+
+   Yang dipakai sekarang membaca begini: "sebanyak yang muat, tapi tiap jalur
+   minimal SETENGAH badan grid, jadi tidak pernah lebih dari dua."
+
+       max(360px, (100% - 14px) / 2)   batas bawah jalur. Begitu badannya lega,
+                                       batas bawahnya ikut jadi setengah badan,
+                                       sehingga jalur ketiga tidak pernah muat.
+       min(..., 100%)                  di badan yang lebih sempit dari 360px,
+                                       jalurnya menyerah pada lebar yang ada --
+                                       tanpa ini halaman meluber di layar 390px.
+
+   Hasilnya: 1920px -> 2 x 578, 1366px -> 2 x 437, 1024px -> 1 x 598,
+   390px -> 1 x 259. Tidak ada angka breakpoint yang harus dijaga selaras dengan
+   lebar panel filter maupun panel aksi -- kalau salah satunya berubah, rumus ini
+   ikut menyesuaikan sendiri. Itu sebabnya rumus dipilih daripada media query:
+   seluruh kekacauan di atas berasal dari aturan yang benar di satu lebar dan
+   salah di lebar lain. */
 .xl-formgrid {
     flex: 1; display: grid; gap: 14px; min-width: 0;
-    /* min(360px, 100%), BUKAN 360px polos. Di layar 390px badan halaman hanya
-       menyisakan ~330px, dan jalur grid selebar 360px tetap dipaksa 360px --
-       sehingga halaman Register meluber ke samping justru di layar yang paling
-       sempit. min() membuat jalurnya menyerah pada lebar yang ada. */
-    grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(max(360px, (100% - 14px) / 2), 100%), 1fr));
 }
+/* Satu sel grid yang isinya beberapa kotak bertumpuk. Kotak TERAKHIR memanjang
+   mengisi sisa tinggi: grid meregangkan sel-selnya sama tinggi, jadi kalau kolom
+   sebelah lebih panjang, kotak-kotak di sini berhenti di tengah dan menyisakan
+   ruang kosong di pojok bawahnya -- terbaca seperti ada isi yang belum termuat,
+   bukan seperti tata letak yang disengaja.
+
+   Namanya .xl-formcol, BUKAN .xl-col: kelas .xl-col sudah dipakai
+   contact-person, lab-layout, dan trending sebagai .xl-body.xl-col dengan arti
+   yang lain, dan aturan turunan di sini akan ikut mengenai kotak di halaman
+   itu. */
+.xl-formcol { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.xl-formcol > .xl-box:last-child { flex: 1 1 auto; }
+
 .xl-box {
     border: 1px solid var(--lc-line); border-radius: var(--lc-radius); padding: 16px 18px;
     background: var(--lc-card); box-shadow: var(--lc-shadow);

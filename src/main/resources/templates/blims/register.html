@@ -109,7 +109,12 @@
                     </div>
                 </div>
 
-                <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+                <!-- Kolom kanan berisi tiga kotak bertumpuk. Diberi kelas supaya
+                     kotak TERAKHIR bisa memanjang mengisi sisa tinggi kolom:
+                     tanpa itu kolom kanan berhenti lebih tinggi daripada kolom
+                     kiri dan menyisakan ruang kosong di pojok kanan bawah
+                     formulir, yang terbaca seperti ada yang belum termuat. -->
+                <div class="xl-formcol">
                     <div class="xl-box">
                         <div class="xl-field"><label>Amount of Sample *</label>
                             <input type="number" name="amountOfSample" value="1" min="1" step="1" required style="max-width:120px">

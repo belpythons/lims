@@ -12,10 +12,19 @@
         .xl-trend .th b { font-size: 13px; color: var(--xl-navy); }
         .xl-trend .th small { color: #7d8a86; font-size: 11.5px; }
         .xl-trend .tctl { display: grid; grid-template-columns: 1.4fr 1.4fr .8fr .8fr .8fr .8fr; gap: 10px; align-items: end; }
+        /* min-width:0 pada label DAN kontrolnya. Tanpa itu, <select> melebar
+           mengikuti pilihan TERPANJANG di dalamnya dan mendorong seluruh panel
+           melewati tepi layar. Baru ketahuan waktu kode sample berubah jadi
+           bentuk R-03 (WL-DM-AN-2026-0001) yang lebih panjang daripada bentuk
+           lama (2608-0041): tata letaknya tidak berubah sedikit pun, isinya yang
+           bertambah panjang. Batas bawah baku jalur grid adalah min-content,
+           jadi jalurnya ikut melebar bersama isinya. */
         .xl-trend label { display: flex; flex-direction: column; gap: 4px; font-size: 10.5px; font-weight: 700;
-            color: #6b7a76; text-transform: uppercase; letter-spacing: .4px; }
+            color: #6b7a76; text-transform: uppercase; letter-spacing: .4px; min-width: 0; }
+        .xl-trend .tctl > * { min-width: 0; }
         .xl-trend select, .xl-trend input { border: 1px solid #dfe4e3; border-radius: 7px; padding: 6px 8px;
-            font-size: 12.4px; font-family: inherit; outline: none; background: #fff; color: #26312e; }
+            font-size: 12.4px; font-family: inherit; outline: none; background: #fff; color: #26312e;
+            min-width: 0; max-width: 100%; box-sizing: border-box; }
         .xl-trend select[multiple] { padding: 3px; height: 92px; }
         .xl-trend select:focus, .xl-trend input:focus { border-color: var(--xl-blue); box-shadow: 0 0 0 3px rgba(14,147,132,.13); }
         .xl-trend .tbtns { display: flex; gap: 7px; margin-top: 11px; align-items: center; flex-wrap: wrap; }
@@ -33,7 +42,8 @@
         .xl-trend .tempty { padding: 30px; text-align: center; color: #8d9a96; font-size: 12.5px; }
         .xl-trend .thint { font-size: 10.8px; color: #9aa8a4; margin-top: 3px; font-weight: 500;
             text-transform: none; letter-spacing: 0; }
-        @media (max-width: 1200px) { .xl-trend .tctl { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 1200px) { .xl-trend .tctl { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+        @media (max-width: 520px) { .xl-trend .tctl { grid-template-columns: minmax(0, 1fr); } }
     </style>
 </th:block>
 

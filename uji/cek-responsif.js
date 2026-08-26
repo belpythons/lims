@@ -43,8 +43,12 @@ const HALAMAN = [
     ['MPS', '/mps'],
 ];
 
-/* 390 = iPhone 14, 768 = iPad tegak, 1024 = iPad mendatar / laptop kecil. */
-const LEBAR = [390, 768, 1024];
+/* 390 = iPhone 14, 768 = iPad tegak, 1024 = iPad mendatar / laptop kecil,
+   1920 = monitor kantor. 1920 ADA di daftar ini karena satu cacat tata letak
+   pernah lolos justru karena pemeriksaannya berhenti di layar kecil: formulir
+   Register menumbuhkan kolom KETIGA yang kosong di layar lebar, dan di 1600px
+   pun belum kelihatan. Layar sempit bukan satu-satunya arah yang bisa rusak. */
+const LEBAR = [390, 768, 1024, 1920];
 
 (async () => {
     const browser = await puppeteer.launch({
@@ -96,7 +100,25 @@ const LEBAR = [390, 768, 1024];
                 const filter = document.querySelector('.xl-filter');
                 const aksi = document.querySelector('.xl-actions');
                 const badan = document.querySelector('.xl-body');
+                const grid = document.querySelector('.xl-formgrid');
+                let kolomForm = null;
+                if (grid) {
+                    const teks = getComputedStyle(grid).gridTemplateColumns;
+                    /* Anak yang menempati baris PERTAMA saja: yang membentang
+                       penuh (grid-column 1/-1) ada di baris berikutnya dan tidak
+                       mengatakan apa pun soal berapa jalur yang terpakai. */
+                    const atasPertama = grid.children.length
+                        ? grid.children[0].getBoundingClientRect().top : 0;
+                    const anakBarisPertama = [...grid.children]
+                        .filter(el => Math.abs(el.getBoundingClientRect().top - atasPertama) < 2).length;
+                    kolomForm = {
+                        teks: teks,
+                        jumlah: teks.trim().split(/\s+/).filter(Boolean).length,
+                        anakBarisPertama: anakBarisPertama,
+                    };
+                }
                 return {
+                    kolomForm,
                     lebarLayar,
                     lebarBadan: de.scrollWidth,
                     biang,
@@ -111,6 +133,21 @@ const LEBAR = [390, 768, 1024];
             const meluber = h.lebarBadan > h.lebarLayar + 2;
             cek(nama + ' tidak meluber ke samping', !meluber,
                 meluber ? (h.lebarBadan + ' > ' + h.lebarLayar + (h.biang.length ? ' oleh ' + h.biang.join(', ') : '')) : '');
+
+            /* Formulir Register: paling banyak DUA kolom, dan tiap kolom harus
+               benar-benar terisi. auto-fit mengempiskan jalur kosong, tapi hanya
+               yang benar-benar kosong -- kotak "Sample List" memakai
+               grid-column: 1/-1 sehingga menempati seluruh jalur, dan jalur
+               ketiga pun tidak pernah dikempiskan. Yang terlihat pemakai: ruang
+               kosong selebar sepertiga halaman. */
+            if (h.kolomForm) {
+                cek(nama + ': formulir paling banyak dua kolom',
+                    h.kolomForm.jumlah <= 2, h.kolomForm.jumlah + ' kolom: ' + h.kolomForm.teks);
+                cek(nama + ': tiap kolom formulir ada isinya',
+                    h.kolomForm.jumlah <= h.kolomForm.anakBarisPertama,
+                    h.kolomForm.jumlah + ' kolom tapi baris pertamanya cuma '
+                    + h.kolomForm.anakBarisPertama + ' kotak');
+            }
 
             if (lebar <= 768 && h.arahBadan) {
                 cek(nama + ': panel bertumpuk, bukan berdesakan',
