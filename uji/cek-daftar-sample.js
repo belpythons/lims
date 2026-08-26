@@ -1,0 +1,205 @@
+/*
+ * Gelombang I — keluhan client 26 Agu (pesan kedua & ketiga).
+ *
+ *  1. Tabel rutin vs non-rutin bisa dibedakan sekilas.
+ *  2. Allocation bisa mencentang lebih dari satu sample.
+ *  3. Preparation: Edit Sample Code, Tests, dan Un-Receive sudah tidak ada.
+ *  4. List Sample ada, memuat seluruh sample per tahap, dan punya penyaring
+ *     Routine / Non-Routine yang benar-benar menyaring.
+ *  5. Data Oracle HR tidak muncul di mana pun.
+ *  6. Tab dan tombol layar kerja berbahasa Inggris, tidak campur.
+ *
+ *   node cek-daftar-sample.js
+ *   BLIMS_BASE=http://10.10.1.187:8103/blims node cek-daftar-sample.js
+ */
+const puppeteer = require('puppeteer-core');
+
+const BASE = process.env.BLIMS_BASE || 'http://localhost:8090/blims';
+let gagal = 0;
+const cek = (n, ok, k) => { if (!ok) gagal++; console.log('  ' + (ok ? 'OK   ' : 'GAGAL') + ' ' + n + (k ? '  -- ' + k : '')); };
+
+/* Kata yang menandai label Indonesia yang tersisa di layar kerja. Sengaja
+   kata utuh (\b) supaya "Validation" tidak tertangkap gara-gara memuat "ali". */
+const INDO = /\b(Isi|Simpan|Batal|Kembalikan|Tolak|Pilih|Semua|Analis|Bukti|Nilai|Metode|Alat|Putaran|Pegawai|Tetapkan|Terima)\b/;
+
+(async () => {
+    const browser = await puppeteer.launch({
+        executablePath: process.env.BLIMS_CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+        headless: 'new', args: ['--no-sandbox', '--disable-dev-shm-usage'],
+    });
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1700, height: 1300 });
+    const galat = [];
+    page.on('pageerror', e => galat.push(String(e.message || e)));
+
+    await page.goto(BASE + '/login', { waitUntil: 'networkidle2' });
+    await page.type('input[name=username]', process.env.BLIMS_USER || 'admin');
+    await page.type('input[name=password]', process.env.BLIMS_PASS || 'admin123');
+    await Promise.all([
+        page.waitForNavigation({ waitUntil: 'networkidle2' }),
+        page.click('button[type=submit], input[type=submit]'),
+    ]);
+
+    console.log('\n[1] rutin vs non-rutin terbaca di daftar');
+    const lencana = await page.evaluate(async (base) => {
+        const r = await fetch(base + '/laboratory/reception', { credentials: 'same-origin' });
+        const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+        const b = [...doc.querySelectorAll('.xl-table tbody .xl-rut')];
+        return { total: b.length, teks: [...new Set(b.map(x => x.textContent.trim()))] };
+    }, BASE);
+    cek('tiap baris sample punya lencana ROUTINE / NON-ROUTINE',
+        lencana.total > 0 && lencana.teks.every(x => x === 'ROUTINE' || x === 'NON-ROUTINE'),
+        lencana.total + ' baris: ' + lencana.teks.join(', '));
+
+    console.log('\n[2] Allocation bisa centang banyak sample');
+    const cbox = await page.evaluate(async (base) => {
+        const r = await fetch(base + '/laboratory/reception', { credentials: 'same-origin' });
+        const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+        const f = doc.querySelector('#xlAnalystForm');
+        return {
+            baris: doc.querySelectorAll('.xl-table tbody .rc-cb').length,
+            semua: !!doc.querySelector('#rcAll'),
+            wadahIds: !!doc.querySelector('#anIds'),
+            multi: /assign-analyst-multi/.test(doc.body.innerHTML),
+        };
+    }, BASE);
+    cek('ada kotak centang per baris + "pilih semua"',
+        cbox.baris > 0 && cbox.semua, cbox.baris + ' kotak');
+    cek('pemilih analis mengirim daftar id ke rute multi',
+        cbox.wadahIds && cbox.multi, '');
+
+    console.log('\n[3] Preparation: tombol yang tidak berguna sudah dibuang');
+    const prep = await page.evaluate(async (base) => {
+        const r = await fetch(base + '/laboratory/preparation', { credentials: 'same-origin' });
+        const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+        return [...doc.querySelectorAll('.xl-actions .xl-act')]
+            .map(x => x.textContent.replace(/\s+/g, ' ').replace(/^[a-z_]+ /, '').trim());
+    }, BASE);
+    console.log('  tombol: ' + prep.join(' | '));
+    cek('"Edit Sample Code" tidak ada lagi', !prep.some(x => /Edit Sample Code/i.test(x)), '');
+    cek('"Tests" tidak ada lagi', !prep.some(x => /^Tests?$/i.test(x)), '');
+    /* Un-Receive dan Return to Reception memindahkan status yang sama persis
+       (Received -> Approved by Superior). Yang lebih lengkap yang disisakan. */
+    cek('"Un-Receive" dibuang, "Return to Reception" tetap ada',
+        !prep.some(x => /Un-?Receive/i.test(x)) && prep.some(x => /Return to Reception/i.test(x)), '');
+
+    console.log('\n[4] List Sample');
+    for (const th of ['Preparation', 'Result Entry', 'Validation']) {
+        const ls = await page.evaluate(async (base, th) => {
+            const r = await fetch(base + '/laboratory/samples?tahap=' + encodeURIComponent(th),
+                { credentials: 'same-origin' });
+            const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+            return {
+                judul: ((doc.querySelector('.xl-panel-head span') || {}).textContent || '').trim(),
+                tombolTahap: [...doc.querySelectorAll('.ls-tbtn')].map(x => x.textContent.replace(/\s+/g, ' ').trim()),
+                baris: doc.querySelectorAll('.xl-table tbody tr').length,
+                saring: !!doc.querySelector('select[name=jenis]'),
+                aksi: doc.querySelectorAll('.ls-act').length,
+            };
+        }, BASE, th);
+        cek('tahap "' + th + '" tampil', ls.judul === th,
+            'judul: ' + ls.judul + ' | ' + ls.baris + ' baris | ' + ls.aksi + ' tombol aksi');
+        if (th === 'Preparation') {
+            console.log('  tahap: ' + ls.tombolTahap.join(' | '));
+            cek('ada penyaring Routine / Non-Routine', ls.saring, '');
+            cek('semua tahap alur punya tombolnya', ls.tombolTahap.length >= 8,
+                ls.tombolTahap.length + ' tahap');
+        }
+    }
+
+    /* Penyaringnya harus benar-benar MENYARING, bukan sekadar ada. Tahapnya
+       dipilih otomatis: yang paling banyak isinya, supaya uji ini tidak jadi
+       "lolos karena kosong" di basis data mana pun. */
+    const saringan = await page.evaluate(async (base) => {
+        const hit = async (tahap, j) => {
+            const r = await fetch(base + '/laboratory/samples?tahap=' + encodeURIComponent(tahap)
+                + '&jenis=' + j, { credentials: 'same-origin' });
+            const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+            return [...doc.querySelectorAll('.xl-table tbody .xl-rut')].map(x => x.textContent.trim());
+        };
+        const r0 = await fetch(base + '/laboratory/samples', { credentials: 'same-origin' });
+        const d0 = new DOMParser().parseFromString(await r0.text(), 'text/html');
+        let tahap = 'Preparation', n = -1;
+        for (const b of d0.querySelectorAll('.ls-tbtn')) {
+            const jml = parseInt((b.querySelector('b') || {}).textContent || '0', 10);
+            const nama = (b.childNodes[1] || b).textContent.trim().split('\n')[0].trim();
+            if (jml > n) { n = jml; tahap = nama; }
+        }
+        return {
+            tahap, semua: await hit(tahap, 'semua'),
+            rutin: await hit(tahap, 'rutin'), non: await hit(tahap, 'non'),
+        };
+    }, BASE);
+    console.log('  tahap terbanyak "' + saringan.tahap + '" — semua ' + saringan.semua.length
+        + ', rutin ' + saringan.rutin.length + ', non-rutin ' + saringan.non.length);
+    cek('penyaring jenis benar-benar menyaring',
+        saringan.semua.length > 0
+        && saringan.rutin.every(x => x === 'ROUTINE')
+        && saringan.non.every(x => x === 'NON-ROUTINE')
+        && saringan.rutin.length + saringan.non.length === saringan.semua.length,
+        'rutin=[' + [...new Set(saringan.rutin)].join(',') + '] non=['
+        + [...new Set(saringan.non)].join(',') + ']');
+
+    console.log('\n[5] data Oracle HR tidak muncul di mana pun');
+    const halaman = ['/laboratory/reception', '/laboratory/register', '/media',
+                     '/library/about', '/library/stats', '/mps/manpower'];
+    const jejakHr = [];
+    for (const h of halaman) {
+        const ada = await page.evaluate(async (base, h) => {
+            const r = await fetch(base + h, { credentials: 'same-origin' });
+            const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+            /* script & style dibuang dulu: di dokumen hasil DOMParser (tanpa
+               layout) innerText jatuh ke textContent, sehingga KOMENTAR di
+               dalam <script> ikut terbaca. Yang diperiksa di sini teks yang
+               benar-benar dilihat pemakai, bukan komentar kode. */
+            doc.querySelectorAll('script, style').forEach(x => x.remove());
+            return /Oracle HR|Data Karyawan|PS_EMPL_ACTV|POS_REPORT_TO/i.test(doc.body.textContent || '');
+        }, BASE, h);
+        if (ada) jejakHr.push(h);
+    }
+    cek('tidak ada halaman yang menyebut Oracle HR', jejakHr.length === 0,
+        jejakHr.join(', ') || halaman.length + ' halaman bersih');
+    const pencarian = await page.evaluate(async (base) => {
+        const r = await fetch(base + '/laboratory/api/employees?q=a', { credentials: 'same-origin' });
+        const j = await r.json();
+        return { jumlah: j.length, adaSumberHr: j.some(e => e.sumber === 'HR') };
+    }, BASE);
+    cek('pencarian orang tidak lagi mengembalikan baris bersumber HR',
+        !pencarian.adaSumberHr, pencarian.jumlah + ' hasil dari akun B-LIMS/LDAP');
+    const hrPage = await page.evaluate(async (base) => {
+        const r = await fetch(base + '/media/hr', { credentials: 'same-origin', redirect: 'follow' });
+        return { status: r.status, url: r.url };
+    }, BASE);
+    cek('halaman Data Karyawan (HR) sudah tidak ada',
+        !/\/media\/hr$/.test(hrPage.url), 'status ' + hrPage.status + ' -> ' + hrPage.url);
+
+    console.log('\n[6] label layar tidak campur bahasa');
+    const tab = await page.evaluate(async (base) => {
+        const r = await fetch(base + '/laboratory/result-entry', { credentials: 'same-origin' });
+        const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+        return [...doc.querySelectorAll('.xl-tabs .xl-tab')].map(x => x.textContent.trim());
+    }, BASE);
+    console.log('  tab Result Entry: ' + tab.join(' | '));
+    cek('tab Result Entry seluruhnya Inggris', !tab.some(x => INDO.test(x)),
+        tab.filter(x => INDO.test(x)).join(', ') || 'bersih');
+
+    for (const [nama, jalan] of [['Result Entry', '/laboratory/result-entry'],
+                                 ['Preparation', '/laboratory/preparation'],
+                                 ['Allocation', '/laboratory/reception']]) {
+        const tombol = await page.evaluate(async (base, jalan) => {
+            const r = await fetch(base + jalan, { credentials: 'same-origin' });
+            const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+            return [...doc.querySelectorAll('.xl-act, .xl-apick-btn')]
+                .map(x => x.textContent.replace(/\s+/g, ' ').replace(/^[a-z_]+ /, '').trim())
+                .filter(Boolean);
+        }, BASE, jalan);
+        const campur = tombol.filter(x => INDO.test(x));
+        cek('tombol ' + nama + ' seluruhnya Inggris', campur.length === 0,
+            campur.join(' | ') || tombol.length + ' tombol bersih');
+    }
+
+    cek('tidak ada galat JS', galat.length === 0, galat.join(' || '));
+    await browser.close();
+    console.log('\n' + (gagal === 0 ? 'SEMUA LOLOS' : gagal + ' GAGAL'));
+    process.exit(gagal === 0 ? 0 : 1);
+})();

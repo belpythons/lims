@@ -6,7 +6,7 @@
  * Notulensi 43: tiap return/reject wajib disertai notes.
  *
  * Yang diperiksa:
- *  1. Tombol "Tolak Sample" ada di Reception dan membuka formulir beralasan.
+ *  1. Tombol "Reject Sample" ada di Reception dan membuka formulir beralasan.
  *  2. Kotak alasannya `required` — tidak bisa terkirim kosong dari formulir.
  *  3. Sisi SERVER juga menolak alasan kosong, bukan cuma kotaknya. Kotak
  *     required hanya menjaga orang yang memakai formulir itu.
@@ -52,7 +52,7 @@ const cek = (n, ok, k) => { if (!ok) gagal++; console.log('  ' + (ok ? 'OK   ' :
     await page.goto(BASE + '/laboratory/reception', { waitUntil: 'networkidle2' });
     const bentuk = await page.evaluate(() => {
         const tombol = [...document.querySelectorAll('.xl-actions .xl-act')]
-            .find(a => /tolak sample/i.test(a.textContent));
+            .find(a => /reject sample/i.test(a.textContent));
         const f = document.getElementById('xlTolakForm');
         const ta = f ? f.querySelector('textarea[name=reason]') : null;
         return {
@@ -67,7 +67,7 @@ const cek = (n, ok, k) => { if (!ok) gagal++; console.log('  ' + (ok ? 'OK   ' :
                 .filter(x => !x.querySelector('td[colspan]')).length,
         };
     });
-    cek('tombol "Tolak Sample" ada di panel aksi', bentuk.adaTombol, '');
+    cek('tombol "Reject Sample" ada di panel aksi', bentuk.adaTombol, '');
     cek('formulir penolakan berupa POST', bentuk.adaForm && bentuk.metode === 'post', bentuk.metode);
     cek('kotak alasan ditandai wajib', bentuk.wajib === true, 'required=' + bentuk.wajib);
     cek('xlReceive() yang sudah tak dipanggil siapa pun sudah dibuang',
@@ -110,10 +110,14 @@ const cek = (n, ok, k) => { if (!ok) gagal++; console.log('  ' + (ok ? 'OK   ' :
             /wajib/i.test(balas.pesan), 'pesan: ' + (balas.pesan || '(tidak ada)') + ' / HTTP ' + balas.status);
 
         console.log('\n[3] menolak sungguhan (basis data lokal)');
+        /* data-code, BUKAN td pertama: sejak Allocation bisa mencentang banyak
+           sample, kolom pertama adalah kotak centang dan teksnya kosong. Kode
+           yang kosong lalu dicocokkan dengan baris mana pun -> uji ini menuduh
+           sample "masih di daftar" padahal penolakannya berhasil. */
         const kodeSebelum = await page.evaluate(() => {
             const tr = [...document.querySelectorAll('.xl-table tbody tr')]
                 .filter(x => !x.querySelector('td[colspan]'))[0];
-            return tr ? tr.querySelector('td').textContent.trim() : null;
+            return tr ? (tr.dataset.code || '').trim() : null;
         });
         await page.evaluate(() => {
             const tr = [...document.querySelectorAll('.xl-table tbody tr')]
@@ -131,8 +135,8 @@ const cek = (n, ok, k) => { if (!ok) gagal++; console.log('  ' + (ok ? 'OK   ' :
         cek('POST penolakan benar-benar terkirim', dikirim.length >= 1, dikirim.join(','));
 
         const sesudah = await page.evaluate((kode) => {
-            const ada = [...document.querySelectorAll('.xl-table tbody tr')]
-                .some(x => x.querySelector('td') && x.querySelector('td').textContent.trim() === kode);
+            const ada = kode ? [...document.querySelectorAll('.xl-table tbody tr')]
+                .some(x => (x.dataset.code || '').trim() === kode) : false;
             const flash = document.querySelector('#xlFlashData');
             return {
                 masihDiDaftar: ada,

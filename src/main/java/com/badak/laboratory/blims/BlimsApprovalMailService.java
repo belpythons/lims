@@ -1,6 +1,5 @@
 package com.badak.laboratory.blims;
 
-import com.badak.laboratory.service.HrEmployeeService;
 import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
@@ -34,7 +33,6 @@ public class BlimsApprovalMailService {
 
     private static final Logger log = LoggerFactory.getLogger(BlimsApprovalMailService.class);
 
-    private final HrEmployeeService hr;
     private final ObjectProvider<JavaMailSender> mailSender;
 
     @Value("${blims.approval.mail.enabled:true}")
@@ -59,8 +57,7 @@ public class BlimsApprovalMailService {
     @Value("${blims.approval.mail.override-to:}")
     private String alihkanKe;
 
-    public BlimsApprovalMailService(HrEmployeeService hr, ObjectProvider<JavaMailSender> mailSender) {
-        this.hr = hr;
+    public BlimsApprovalMailService(ObjectProvider<JavaMailSender> mailSender) {
         this.mailSender = mailSender;
     }
 
@@ -68,15 +65,29 @@ public class BlimsApprovalMailService {
      * Mencari atasan submitter lalu menyalin identitasnya ke sample.
      * Tidak menyimpan; pemanggil yang melakukan save.
      *
-     * <p>Kalau satu jabatan atasan dipegang lebih dari satu orang (terjadi di
-     * data HR, mis. SUPERVISOR SHIFT A dipegang dua orang), yang pertama secara
-     * alfabet yang dipakai sebagai penanggung jawab, dan sisanya ikut dikirimi
-     * surel — supaya tidak ada permintaan yang menggantung karena menunggu
-     * orang yang sedang tidak bertugas.
+     * <p>Sejak data Oracle HR dicabut (26 Agu 2026) tidak ada lagi sumber yang
+     * mencatat hubungan atasan-bawahan, jadi method ini selalu mengosongkan
+     * identitas atasan di sample. Dibiarkan hidup, bukan dihapus: pemanggilnya
+     * mengandalkan pengosongan itu, dan begitu Lab memberi daftar atasan yang
+     * resmi, yang perlu diganti cuma isi method ini.
      */
     public List<Map<String, String>> tetapkanAtasan(BlimsSample s) {
-        List<Map<String, String>> atasan =
-                this.hr.atasanDari(s.getSubmitterNik(), s.getSubmitterCode());
+        /* Rantai atasan DICABUT 26 Agu 2026 bersama seluruh data Oracle HR
+           ("data HR itu ga resmi, jangan sampai muncul di BLIMS"). POS_REPORT_TO
+           -- satu-satunya tempat hubungan atasan-bawahan tercatat -- ada di view
+           HR itu, jadi tanpa HR memang tidak ada yang bisa ditelusuri.
+
+           Yang TIDAK dilakukan: menebak atasan dari peran, atau menulis nama
+           siapa pun di kode. Keduanya menghasilkan permintaan persetujuan yang
+           dikirim ke orang yang salah, dan itu lebih buruk daripada tidak ada
+           surel sama sekali.
+
+           Akibatnya, dan ini disengaja: setiap sample kini "tanpa atasan", dan
+           BlimsController.bolehSetujuSample() sudah punya jalur untuk itu sejak
+           awal -- haknya turun ke peran (ADMIN/MANAGER/SUPERVISOR) lewat layar
+           Submit & Approval. Alur persetujuannya tetap jalan; yang hilang cuma
+           surel otomatis ke alamat atasan tertentu. */
+        List<Map<String, String>> atasan = java.util.Collections.emptyList();
         if (atasan.isEmpty()) {
             s.setSuperiorNik(null);
             s.setSuperiorName(null);
@@ -140,7 +151,7 @@ public class BlimsApprovalMailService {
         String sebabKosong = null;
         java.util.List<String> tujuan = new java.util.ArrayList<>();
         if (atasan == null || atasan.isEmpty()) {
-            sebabKosong = "TANPA ATASAN (POS_REPORT_TO submitter tidak ketemu di HR)";
+            sebabKosong = "TANPA ATASAN (rantai atasan dicabut bersama data HR)";
         } else {
             for (Map<String, String> a : atasan) {
                 String em = a.get("email");
@@ -149,7 +160,7 @@ public class BlimsApprovalMailService {
                 }
             }
             if (tujuan.isEmpty()) {
-                sebabKosong = "TANPA ALAMAT (atasan ketemu tapi email kosong di HR)";
+                sebabKosong = "TANPA ALAMAT (atasan ketemu tapi emailnya kosong)";
             }
         }
         if (sebabKosong != null && !dialihkan) {
@@ -218,16 +229,20 @@ public class BlimsApprovalMailService {
      * Mencari manajer yang berwenang melepas hasil, lalu menyalin identitasnya
      * ke sample. Tidak menyimpan; pemanggil yang melakukan save.
      *
-     * <p>Ditelusuri dari pendaftar sample ke atas lewat POS_REPORT_TO sampai
-     * ketemu jabatan yang mengandung kata kunci (bawaan "MANAGER"). Tidak ada
-     * satu nama pun yang ditulis di kode: jabatan dan orangnya berubah, dan
-     * menuliskannya berarti approval menggantung pada orang yang mungkin sudah
-     * pindah.
+     * <p>Penelusuran POS_REPORT_TO ikut tercabut bersama data HR, jadi sekarang
+     * selalu kosong. Tidak ada satu nama pun yang ditulis di kode sebagai
+     * gantinya: jabatan dan orangnya berubah, dan menuliskannya berarti approval
+     * menggantung pada orang yang mungkin sudah pindah.
      */
     public List<Map<String, String>> tetapkanPenyetujuAkhir(BlimsSample s, List<String> jejak) {
-        List<Map<String, String>> manajer = this.hr.atasanBerjabatan(
-                s.getSubmitterNik(), s.getSubmitterCode(),
-                this.jabatanPenyetujuAkhir, this.maksLangkahAtasan, jejak);
+        /* Sama seperti tetapkanAtasan: penelusuran POS_REPORT_TO ikut tercabut
+           bersama data HR. Approval akhir tetap bisa dilakukan manajer lewat
+           layar Approval -- yang hilang penetapan otomatis siapa orangnya. */
+        List<Map<String, String>> manajer = java.util.Collections.emptyList();
+        if (jejak != null) {
+            jejak.add("Rantai atasan tidak ditelusuri: data Oracle HR dicabut dari BLIMS"
+                    + " atas permintaan client (26 Agu 2026).");
+        }
         if (manajer.isEmpty()) {
             s.setFinalApproverNik(null);
             s.setFinalApproverName(null);

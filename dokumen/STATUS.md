@@ -5,15 +5,167 @@ tanpa bergantung pada riwayat percakapan sebelumnya. Baca ini dulu sebelum menga
 tindakan apa pun. Aturan keras (data client, no-sudo, dll.) ada di `CLAUDE.md` di folder
 ini — dokumen ini fokus pada **apa yang sudah dikerjakan, apa yang belum, dan kenapa**.
 
-Terakhir diperbarui: 2026-08-26 (Gelombang H: Result Entry tanpa "Save dulu",
-tiga tabnya jadi punya kegunaan masing-masing, mundur satu tahap, lompatan antar
-tahap, Submit & Approval bergaya Approval akhir, Reporting dirapikan & Invoicing
-dibuang, Sample Detail dilengkapi, dashboard per peran, dan analis tidak bisa
-mengubah pekerjaan analis lain).
+Terakhir diperbarui: 2026-08-26 (Gelombang I: gas routine akhirnya bisa
+didaftarkan, seluruh jalur pengubah dijaga antar-analis, layar List Sample,
+Allocation banyak sample sekaligus, lencana Routine/Non-Routine, label layar
+disamakan jadi Inggris, dan **seluruh data Oracle HR dicabut dari BLIMS**).
 
 > **Kerja di rumah / tanpa VM:** baca `LANJUT-DI-RUMAH.md` di folder ini. Salinan lokal
 > sudah disegarkan 20 Agu 2026 (branch `fitur/alur-approval-register` ikut masuk, repo
 > `blims-gitea` ikut diklon), build offline dan boot lokal sudah diuji ulang dan berhasil.
+
+---
+
+## Gelombang I — gas routine, batas antar-analis, dan pencabutan data HR (26 Agu 2026)
+
+### 1. Gas routine: "di register routine itu yang gas saya gabisa isi apa apa"
+
+Client benar, dan sebabnya **bukan layarnya**. Tiga hal menumpuk:
+
+| Sebab | Bukti | Perbaikan |
+|---|---|---|
+| Tidak ada satu pun titik sample gas | master `SUBSTANCE` di 8103 berisi 22 baris, **semuanya `WL-*`** (Wet Lab) | `BlimsGasSeeder` mentranskrip 7 titik + 14 senyawa dari lembar yang client kirim |
+| Titik tanpa jadwal dibuang sebelum digambar | `jadwal.untukSubstance(kode).isEmpty()` → `continue` | jenis yang punya titik tapi **nol** baris jadwal tetap ditampilkan, dengan keterangan |
+| Kartunya muncul tanpa satu chip parameter pun | chip dibangun dari BARIS JADWAL, bukan dari daftar parameter titiknya | kalau tidak ada jadwal, parameternya diambil dari kolom parameter master sample point |
+
+Yang **tidak** ditebak, dan sengaja dibiarkan kosong menunggu Lab: Plant / Unit /
+Sub Unit tiap titik, batas spesifikasi tiap senyawa, satuan HHV, dan jadwal rutin
+gasnya. Titiknya juga **tidak tercentang otomatis** — tidak ada jadwal yang bisa
+dipakai menentukannya, dan mencentang berdasarkan tebakan berarti mendaftarkan
+sample yang tidak pernah diambil.
+
+> `BlimsGasSeeder` **tidak berjalan sendiri**: hanya kalau `blims.seed-gas=true`
+> disetel di `application.properties` di luar jar — pola yang sama dengan
+> `BlimsMasterCleanup`. Baris yang kodenya sudah ada tidak ditimpa, jadi
+> menjalankannya dua kali aman. Hapus propertinya sesudah log menunjukkan selesai.
+
+Diuji `uji/cek-gas-rutin.js` — 7 titik, 98 chip parameter di layar Register.
+
+### 2. "Analyst di result entry bisa kembalikan sample ke preparation, padahal bukan samplenya"
+
+Penjaga antar-analis dipasang di Gelombang H, tapi hanya di jalur yang **mengisi
+hasil**. Aturannya "tidak boleh mengubah pekerjaan analis lain", bukan "tidak
+boleh mengisi hasil analis lain". Client menemukan satu yang bocor.
+
+Yang dilakukan: **seluruh `@PostMapping` disisir**, bukan ditambal satu. Sembilan
+jalur lain ternyata terbuka dengan cara yang sama. Sekarang **17 jalur** dijaga,
+dan `uji/cek-peran.js` langkah [0] membaca SUMBERNYA — jadi endpoint baru yang
+lupa dijaga ketahuan tanpa harus ada yang menemukannya di layar lebih dulu.
+
+### 3. Layar kerja = pekerjaan sendiri; List Sample = seluruh lab
+
+Client: *"kalau mereka udah di alocation itu, mereka cuma bisa melihat sample yang
+di alocate ke mereka aja, dan dibuatkan tempat baru di samping scan samples itu
+dibuatkan List sample."*
+
+Ini **menajamkan** aturan Gelombang H, bukan membatalkannya. Dulu semua orang
+melihat semua sample di layar kerja tapi hanya boleh mengubah miliknya — akibatnya
+antrean Preparation seorang analis berisi belasan sample yang bukan bagiannya.
+
+- **Preparation** dan **Result Entry** (ketiga tabnya) kini memuat sample milik
+  sendiri, plus yang analisnya **belum ditetapkan** — kalau yang terakhir ikut
+  disembunyikan, sample tanpa analis tidak muncul di layar siapa pun dan
+  menggantung selamanya. Syaratnya sengaja sama persis dengan penjaga `tolakUbah()`.
+- Kalau ada yang disaring, layarnya **mengatakannya** berikut tautan ke List Sample.
+  Daftar yang diam-diam lebih pendek membuat orang mengira sample-nya hilang.
+- **List Sample** (`/laboratory/samples`, ada di menu Laboratory dan sebagai tab di
+  samping Scan Samples) memuat SELURUH sample per tahap, dengan penyaring
+  Routine / Non-Routine dan tombol *Work on* yang mengikuti jawaban penjaga yang
+  sama — jadi tidak ada tombol yang tampil lalu berujung "bukan sample Anda".
+
+Satu halaman bersama, bukan satu salinan per tahap: isinya sama persis, yang
+berbeda cuma tahap mana yang sedang dilihat.
+
+### 4. Routine vs Non-Routine terbaca sekilas
+
+Bukan kolom baru: dibaca dari nomor RLS-nya, yang jatahnya memang sudah dipisah
+sejak awal (1..5000 non-rutin, 5001 ke atas rutin). Menambah kolom untuk sesuatu
+yang sudah tersimpan berarti dua sumber kebenaran yang bisa berselisih.
+Lencananya satu fragment bersama, dipakai di tujuh layar.
+
+### 5. Allocation: satu analis untuk banyak sample sekaligus
+
+Satu putaran rutin menghasilkan belasan sample yang analisnya satu orang.
+Sekarang: centang barisnya, pilih namanya sekali. Cara lama (klik satu baris lalu
+tetapkan) tetap bekerja persis seperti sebelumnya.
+
+### 6. Preparation: tiga tombol dibuang
+
+| Tombol | Kenapa |
+|---|---|
+| **Edit Sample Code** | client: *"sample code gabisa di edit"* |
+| **Tests** | cuma menautkan ke Maintenance, bukan aksi Preparation |
+| **Un-Receive** | **mengerjakan hal yang sama persis** dengan *Return to Reception* (`Received` → `Approved by Superior`); yang kedua lebih lengkap — alasan wajib, tercatat di jejak sample, dan menolak kalau parameternya sudah masuk antrean Validation |
+
+Ikut ketemu waktu memeriksa: `xlChangeSubstance()` membaca `children[3]` untuk
+substance yang sebenarnya ada di kolom ke-5, jadi pilihan yang tersorot **selalu
+meleset satu kolom**. Sekarang dibaca dari `data-sub`.
+
+### 7. Data Oracle HR DICABUT SELURUHNYA
+
+Client: *"saya ingin anda menghapus yang data HR, itu ga resmi, jangan sampai
+muncul di BLIMS."*
+
+Sebelumnya view `HR_USER.PS_EMPL_ACTV_SIMPLE_V` (577 karyawan) jadi sumber utama
+di lima tempat. Yang dilakukan:
+
+| Tempat | Sesudah |
+|---|---|
+| Pemilih Submitter & Analis | **akun B-LIMS sendiri** (`app_user`, hanya yang aktif) + LDAP |
+| Halaman Data Karyawan (HR) | dihapus; `/media/hr` mengantar ke Media Center dengan keterangan, bukan 404 putih |
+| MPS Manpower — "Ambil dari HR" | dibuang; personel didaftarkan lewat *Tambah Personel* |
+| Library — Personel & statistik | angka karyawan HR dibuang |
+| Rantai atasan untuk surel approval | `BlimsApprovalMailService` tidak lagi menelusuri `POS_REPORT_TO` |
+
+`BlimsHrService`, `BlimsHrController`, dan `access-hr.html` **dihapus dari repo**.
+
+**Yang ikut hilang, dan ini disengaja:** penetapan atasan penyetuju otomatis.
+`POS_REPORT_TO` satu-satunya tempat hubungan atasan-bawahan tercatat. Yang TIDAK
+dilakukan sebagai gantinya: menebak atasan dari peran, atau menulis nama siapa pun
+di kode — keduanya menghasilkan permintaan persetujuan yang dikirim ke orang yang
+salah, dan itu lebih buruk daripada tidak ada surel sama sekali. Alur
+persetujuannya sendiri **tetap jalan**: `bolehSetujuSample()` sudah punya cabang
+"tanpa atasan" sejak awal, dan haknya turun ke peran (ADMIN/MANAGER/SUPERVISOR).
+
+**Yang TIDAK dihapus:** baris `MPS_PERSON` hasil sinkron sebelumnya. Sebagiannya
+mungkin sudah disunting lab (shift/crew, work time, company), dan penghapusan
+borongan data personel bukan keputusan yang boleh diambil aplikasi. Kalau memang
+harus bersih, hapus barisnya satu per satu di layar Manpower.
+
+### 8. Teks penjelasan dipangkas, label disamakan jadi Inggris
+
+Client: *"terlalu banyak teks penjelasan yang ga penting"* dan *"kenapa beberapa
+menu jadi bahasa indonesia? kayak per parameter atau beberapa sample sekaligus"*.
+
+Keduanya benar. Judul, tab, dan kolom aplikasi ini bahasa Inggris sejak awal
+("Sample Preparation", "By Sample", "Substance"), lalu layar yang ditambahkan
+belakangan memakai bahasa Indonesia — hasilnya satu baris tab berbunyi
+*"By Sample | Per Parameter | Isi Satu Putaran"*.
+
+- Tab: **By Parameter**, **Batch Entry**, **List Sample**.
+- Tombol: Save · Save & Send to Validation · Return to Preparation / Reception ·
+  Reject Sample · Assign & Receive · Approve · Export Results (CSV) · Cancel.
+- Paragraf panjang jadi satu kalimat; penjelasannya pindah ke `title` kolomnya.
+  Yang dihapus tidak hilang — ia muncul kalau memang ditanyakan.
+
+Kalimat penjelasan dan komentar kode **tetap** bahasa Indonesia: itu tidak
+dikeluhkan, dan menerjemahkannya cuma menambah risiko tanpa menambah kejelasan.
+
+### Verifikasi
+
+`uji/cek-gas-rutin.js` (baru) dan `uji/cek-daftar-sample.js` (baru) — keduanya
+LOLOS penuh. Seluruh uji lama ikut dijalankan ulang: `cek-peran`, `cek-alur-cepat`,
+`cek-tab-result-entry`, `cek-komposisi`, `cek-alur-kerja`, `cek-responsif`,
+`cek-bukti-versi`, `cek-tolak-sample`, `cek-ekspor-laporan`, `cek-gc-berkas` —
+semuanya LOLOS. Unit test: 31 jalan, 0 gagal.
+
+> Dua uji lama sempat gagal karena **ujinya sendiri** yang ketinggalan, bukan
+> aplikasinya. `cek-tolak-sample` membaca kode sample dari `<td>` pertama; sejak
+> Allocation punya kotak centang, kolom pertama itu kotak centang dan teksnya
+> kosong — kode kosong lalu cocok dengan baris mana pun, sehingga ujinya menuduh
+> sample "masih di daftar" padahal penolakannya berhasil. Sekarang dibaca dari
+> `data-code`. Ikut ketemu juga: `cek-peran.js` punya dua string literal yang
+> terpotong baris baru sungguhan, jadi berkasnya tidak bisa di-parse sama sekali.
 
 ---
 

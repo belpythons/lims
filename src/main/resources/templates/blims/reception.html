@@ -17,6 +17,9 @@
         <div class="xl-tabs">
             <a class="xl-tab" th:classappend="${tab=='allocation'}?'active'" th:href="@{/laboratory/reception}">Allocation</a>
             <a class="xl-tab" th:classappend="${tab=='scan'}?'active'" th:href="@{/laboratory/reception(tab='scan')}">Scan Samples</a>
+            <!-- Layar kerja memuat pekerjaan SENDIRI; gambaran lab seluruhnya
+                 ada di sini. Satu halaman bersama, bukan salinan per tahap. -->
+            <a class="xl-tab" th:href="@{/laboratory/samples(tahap='Reception & Allocation')}">List Sample</a>
         </div>
 
         <div class="xl-body">
@@ -56,14 +59,22 @@
                 <div class="xl-tablewrap" style="max-height:520px">
                     <table class="xl-table">
                         <thead><tr>
+                            <th class="rc-cbcol" th:if="${tab=='allocation'}">
+                                <input type="checkbox" id="rcAll" onclick="rcSemua(this)"
+                                       title="Select all"></th>
                             <th>Sample <span class="sort">⇅</span></th><th>Status</th><th>RLS Code</th><th>Substance</th>
                             <th>Date <span class="sort">⇅</span></th><th>Submitter</th><th>Description</th>
                             <th>Sample Size</th><th>Container Type <span class="sort">⇅</span></th><th>Analyst</th>
-                        <th class="re-progres" title="Riwayat perpindahan tahap"></th></tr></thead>
+                        <th class="re-progres" title="Sample progress"></th></tr></thead>
                         <tbody>
                         <tr th:each="s : ${samples}" onclick="xlSelectRow(this)"
                             th:attr="data-id=${s.id},data-sub=${s.substanceCode},data-code=${s.sampleCode},data-analyst=${s.analyst}">
-                            <td th:text="${s.sampleCode}"></td>
+                            <td class="rc-cbcol" th:if="${tab=='allocation'}"
+                                onclick="event.stopPropagation()">
+                                <input type="checkbox" class="rc-cb" name="ids"
+                                       th:value="${s.id}" onclick="rcHitung()"></td>
+                            <td><span th:text="${s.sampleCode}"></span>
+                                <span th:replace="~{blims/layout :: tandaRutin(${s})}"></span></td>
                             <td style="white-space:nowrap">
                                 <th:block th:replace="~{blims/layout :: stageBadge(${s.status})}"></th:block></td><td th:text="${s.batchCode}"></td>
                             <td th:text="${s.substanceCode}"></td><td th:text="${s.dateOfSampling}"></td>
@@ -71,7 +82,7 @@
                             <td th:text="${s.sampleSize + ' ' + s.sizeUnit}"></td>
                             <td th:text="${s.containerType}"></td>
                             <td><span th:if="${!#strings.isEmpty(s.analyst)}" style="background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11.5px;white-space:nowrap" th:text="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">—</span></td>
-                        <td class="re-progres"><button type="button" class="xl-see xl-icobtn" title="Lihat progres sample" th:attr="data-st=${s.status},data-code=${s.sampleCode}" onclick="event.stopPropagation();xlSeeStatus(this)"><span class="material-icons">progres_sample</span></button></td></tr>
+                        <td class="re-progres"><button type="button" class="xl-see xl-icobtn" title="Sample progress" th:attr="data-st=${s.status},data-code=${s.sampleCode}" onclick="event.stopPropagation();xlSeeStatus(this)"><span class="material-icons">progres_sample</span></button></td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -83,7 +94,8 @@
                      tujuannya cuma memindahkan ke tab Allocation, yang sekarang
                      jadi tab bawaan. -->
                 <a class="xl-act primary" th:if="${tab=='allocation'}" href="#" onclick="xlOpenAnalyst();return false;">
-                    <span class="material-icons">person_add</span> Assign Analyst &amp; Receive</a>
+                    <span class="material-icons">person_add</span>
+                    Assign Analyst &amp; Receive<span id="rcJml"></span></a>
                 <a class="xl-act" href="#" onclick="xlEditParams();return false;"><span class="material-icons">edit_note</span> Edit Sample</a>
                 <a class="xl-act" href="#" onclick="xlChangeSubstance();return false;"><span class="material-icons">edit</span> Change Substance</a>
                 <a class="xl-act plain" href="#" onclick="window.print();return false;">
@@ -94,7 +106,7 @@
                      tidak, ini cukup atau tidak". Berlaku untuk sample yang belum
                      maupun yang sudah diterima -- keduanya ada di daftar ini. -->
                 <a class="xl-act danger" href="#" onclick="xlTolakSample();return false;">
-                    <span class="material-icons">block</span> Tolak Sample</a>
+                    <span class="material-icons">block</span> Reject Sample</a>
 
                 <!-- xlReceive() DIBUANG: sudah tidak punya pemanggil sejak tombol
                      "Allocate &amp; Receive" dihapus 21 Agu, sementara komentarnya
@@ -117,7 +129,7 @@
      hanya menjaga orang yang memakai formulir ini. -->
 <div id="xlTolakModal" class="xl-modal-bg">
     <form id="xlTolakForm" method="post" class="xl-modal" style="min-width:430px">
-        <h3 style="margin:0 0 4px;font-family:Ubuntu">Tolak Sample</h3>
+        <h3 style="margin:0 0 4px;font-family:Ubuntu">Reject Sample</h3>
         <div style="font-size:12.5px;color:#6b7a86;margin-bottom:13px">
             Sample <b id="xlTolakKode">-</b> tidak akan dikerjakan laboratorium.
             Pemohon diberi tahu lewat surel beserta alasannya.
@@ -133,9 +145,9 @@
         </div>
         <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
             <button type="button" class="xl-act"
-                    onclick="document.getElementById('xlTolakModal').style.display='none'">Batal</button>
+                    onclick="document.getElementById('xlTolakModal').style.display='none'">Cancel</button>
             <button type="submit" class="xl-act danger">
-                <span class="material-icons">block</span> Tolak Sample</button>
+                <span class="material-icons">block</span> Reject Sample</button>
         </div>
     </form>
 </div>
@@ -159,7 +171,7 @@
     function xlSelRow(){ return document.querySelector('.xl-table tbody tr.sel'); }
     function xlTolakSample(){
         const sel = xlSelRow();
-        if (!sel) { xlDialog('Tolak Sample', 'Pilih baris sample dulu.'); return; }
+        if (!sel) { xlDialog('Reject Sample', 'Pilih baris sample dulu.'); return; }
         document.getElementById('xlTolakKode').textContent =
             sel.children[0] ? sel.children[0].textContent.trim() : '';
         const f = document.getElementById('xlTolakForm');
@@ -172,27 +184,19 @@
         document.getElementById('xlTolakModal').style.display = 'flex';
         setTimeout(function(){ const a = f.querySelector('textarea'); if (a) a.focus(); }, 30);
     }
-    function xlEditSample(){
-        var sel=xlSelRow(); if(!sel){xlDialog('Edit Sample','Select a sample row first.');return;}
-        document.getElementById('xlEditForm').action='/blims/laboratory/sample/edit/'+sel.dataset.id;
-        document.getElementById('xlEditTitle').textContent='Edit Sample';
-        var code=sel.children[0].textContent.trim().replace(/"/g,'&quot;');
-        document.getElementById('xlEditFields').innerHTML='<label style="display:block;font-size:13px;margin-bottom:4px;font-family:Ubuntu">Sample Code</label><input name="sampleCode" value="'+code+'" style="width:100%;padding:7px;border:1px solid #b9b9b9">';
-        document.getElementById('xlEditModal').style.display='flex';
-    }
     function xlChangeSubstance(){
         var sel=xlSelRow(); if(!sel){xlDialog('Change Substance','Select a sample row first.');return;}
         document.getElementById('xlEditForm').action='/blims/laboratory/sample/change-substance/'+sel.dataset.id;
         document.getElementById('xlEditTitle').textContent='Change Substance';
         document.getElementById('xlEditFields').innerHTML=document.getElementById('xlSubstanceOptions').innerHTML;
-        var cur=sel.children[2].textContent.trim();
+        var cur=(sel.dataset.sub||'').trim();
         var selEl=document.querySelector('#xlEditFields select');
         if(selEl){ for(var i=0;i<selEl.options.length;i++){ if(selEl.options[i].value===cur){selEl.selectedIndex=i;break;} } }
         document.getElementById('xlEditModal').style.display='flex';
     }
 </script>
 <!-- Bentuknya mengikuti pemilih submitter di Register Sample: satu kotak cari,
-     hasilnya daftar nama dengan baris kecil berisi sumber, nomor pekerja, dan
+     hasilnya daftar nama dengan baris kecil berisi nomor pekerja dan
      surel. Yang lama berupa tabel tiga kolom dengan dua kotak cari terpisah dan
      tombol Search sendiri -- dua pemilih orang di aplikasi yang sama dengan cara
      pakai yang berbeda.
@@ -203,11 +207,16 @@
     <form id="xlAnalystForm" method="post" class="xl-apick">
         <div class="xl-apick-title">
             <span class="material-icons" style="font-size:19px;vertical-align:-4px">person_add</span>
-            Pilih Analis &mdash; <span id="anSample" style="color:#bcd6f2"></span>
+            Select Analyst &mdash; <span id="anSample" style="color:#bcd6f2"></span>
         </div>
         <input type="hidden" name="analyst" id="anChosen">
+        <!-- Daftar id yang dicentang disalin ke sini waktu pemilih dibuka.
+             Kotak centang di tabel tidak berada di dalam form mana pun (form
+             filter sudah ditutup di atas tabel), jadi tanpa penyalinan ini
+             tidak ada satu id pun yang ikut terkirim. -->
+        <div id="anIds" hidden></div>
         <div class="xl-apick-body">
-            <label class="xl-apick-lbl">Cari nama atau nomor pekerja</label>
+            <label class="xl-apick-lbl">Search by name or employee number</label>
             <input id="anName" class="xl-apick-cari" autocomplete="off"
                    placeholder="Ketik minimal 2 huruf&hellip;"
                    oninput="xlAnDeb()"
@@ -219,16 +228,18 @@
         </div>
         <div class="xl-apick-kaki">
             <button type="button" class="xl-apick-btn"
-                    onclick="document.getElementById('xlAnalystPicker').style.display='none'">Batal</button>
+                    onclick="document.getElementById('xlAnalystPicker').style.display='none'">Cancel</button>
             <!-- Tombol SUBMIT sungguhan, bukan fetch. Yang lama mengumumkan
                  berhasil untuk respons apa pun lalu menulis namanya sendiri ke
                  baris tabel; kalau server menolak, yang terlihat tetap "berhasil". -->
             <button type="submit" class="xl-apick-btn primary" id="anAssignBtn" disabled>
-                <span class="material-icons">check</span> Tetapkan &amp; Terima Sample</button>
+                <span class="material-icons">check</span> Assign &amp; Receive</button>
         </div>
     </form>
 </div>
 <style>
+    .rc-cbcol{width:30px;text-align:center;padding-left:8px;padding-right:0}
+    .rc-cbcol input{cursor:pointer;width:15px;height:15px}
     .xl-apick-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:300;display:none;align-items:center;justify-content:center}
     .xl-apick{background:#f4f6f8;border-radius:8px;width:790px;max-width:94vw;box-shadow:0 16px 50px rgba(0,0,0,.4);overflow:hidden}
     .xl-apick-title{background:linear-gradient(180deg,#1e5047 0%,#1a463d 100%);color:#fff;
@@ -259,14 +270,48 @@
        baris tabel dari sisi browser tanpa menunggu jawaban server. Sekarang
        halamannya benar-benar dimuat ulang, jadi barisnya datang dari server. */
     var anTimer;
+    /* Kotak centang: daftar sample yang akan ditetapkan. Kalau tidak ada yang
+       dicentang, yang dipakai baris yang sedang tersorot -- supaya cara lama
+       (klik baris lalu tetapkan) tetap bekerja persis seperti sebelumnya. */
+    function rcCentang(){
+        return Array.prototype.slice.call(document.querySelectorAll('.rc-cb:checked'));
+    }
+    function rcSemua(el){
+        Array.prototype.forEach.call(document.querySelectorAll('.rc-cb'), function(cb){
+            cb.checked = el.checked;
+        });
+        rcHitung();
+    }
+    function rcHitung(){
+        var n=rcCentang().length;
+        var lbl=document.getElementById('rcJml');
+        if(lbl) lbl.textContent = n>1 ? ' ('+n+')' : '';
+        var all=document.getElementById('rcAll');
+        if(all){
+            var total=document.querySelectorAll('.rc-cb').length;
+            all.checked = total>0 && n===total;
+            all.indeterminate = n>0 && n<total;
+        }
+    }
     function xlOpenAnalyst(){
-        var sel=document.querySelector('.xl-table tbody tr.sel');
-        if(!sel){ xlDialog('Pilih Analis','Pilih baris sample dulu.'); return; }
-        var id=sel.dataset.id, code=sel.children[0].textContent.trim();
+        var centang=rcCentang();
+        var baris=centang.map(function(cb){ return cb.closest('tr'); });
+        if(!baris.length){
+            var sel=document.querySelector('.xl-table tbody tr.sel');
+            if(!sel){ xlDialog('Pilih Analis','Centang sample dulu, atau klik satu barisnya.'); return; }
+            baris=[sel];
+        }
+        var kotak=document.getElementById('anIds');
+        kotak.innerHTML=baris.map(function(tr){
+            return '<input type="hidden" name="ids" value="'+tr.dataset.id+'">';
+        }).join('');
+        var code = baris.length===1
+            ? (baris[0].dataset.code||'')
+            : baris.length+' sample';
         /* setAttribute, BUKAN f.action = ... : kontrol bernama "action" di dalam
            form menutupi properti bawaannya. */
         document.getElementById('xlAnalystForm').setAttribute('action',
-            '/blims/laboratory/allocation/assign-analyst/'+id);
+            '/blims/laboratory/allocation/assign-analyst-multi');
         document.getElementById('anSample').textContent=code;
         document.getElementById('anChosen').value='';
         document.getElementById('anPicked').textContent='';
@@ -276,6 +321,7 @@
         document.getElementById('xlAnalystPicker').style.display='flex';
         setTimeout(function(){document.getElementById('anName').focus();},60);
     }
+    if (document.querySelector('.rc-cb')) { rcHitung(); }
     function xlAnDeb(){ clearTimeout(anTimer); anTimer=setTimeout(xlAnSearch,350); }
     function xlAnSearch(){
         var q=(document.getElementById('anName').value||'').trim();
@@ -293,16 +339,8 @@
                 }).join('');
             }).catch(function(){ box.innerHTML='<div class="xl-apick-kosong" style="color:#c0392b">Gagal memuat daftar.</div>'; });
     }
-    /* Penanda sumber, sama seperti di pemilih submitter Register: entri LDAP
-       tidak punya catatan HR. Untuk analis dampaknya lebih kecil daripada untuk
-       submitter (tidak ada rantai atasan yang dicari), tapi menyembunyikan
-       bedanya di satu layar dan menampilkannya di layar lain justru membuat
-       orang mengira keduanya sumber yang sama. */
-    function xlAnSumber(e){
-        if(e.sumber==='HR')   return '<b style="color:#128a12">HR</b> ';
-        if(e.sumber==='LDAP') return '<b style="color:#a4712a" title="Akun LDAP tanpa catatan HR">LDAP</b> ';
-        return '';
-    }
+    /* Penanda sumber dibuang bersama data Oracle HR (26 Agu 2026). */
+    function xlAnSumber(e){ return ''; }
     function xlAnPick(el){
         var semua=el.parentNode.querySelectorAll('.xl-apick-item');
         for(var i=0;i<semua.length;i++){ semua[i].classList.remove('apsel'); }

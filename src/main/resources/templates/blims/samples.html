@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('List Sample')}"></head>
+<body class="blims">
+<style th:replace="~{blims/layout :: styles}"></style>
+<div th:replace="~{blims/layout :: shell(${active})}"></div>
+<main class="ld-main">
+    <div class="xl-title">List Sample</div>
+
+    <!-- Layar kerja (Preparation, Result Entry) memuat pekerjaan SENDIRI.
+         Di sini seluruh sample lab, apa pun analisnya. -->
+    <div class="ls-tahap">
+        <a class="ls-tbtn" th:each="e : ${jumlahTahap}"
+           th:classappend="${e.key == tahap} ? 'on' : ''"
+           th:href="@{/laboratory/samples(tahap=${e.key},jenis=${jenis})}">
+            <span th:text="${e.key}">Tahap</span>
+            <b th:text="${e.value}">0</b>
+        </a>
+    </div>
+
+    <div class="xl-body">
+        <form class="xl-filter" method="get" th:action="@{/laboratory/samples}">
+            <input type="hidden" name="tahap" th:value="${tahap}">
+            <h3>Filter Results</h3>
+            <label>Sample Code</label><input name="sampleCode" th:value="${fSampleCode}" placeholder="*">
+            <label>Substance</label>
+            <select name="substance"><option value="*">*</option>
+                <option th:each="s : ${substances}" th:value="${s.code}" th:text="${s.code}"
+                        th:selected="${s.code==fSubstance}"></option>
+            </select>
+            <label>Analyst</label><input name="analyst" th:value="${fAnalyst}" placeholder="*">
+            <label>Type</label>
+            <select name="jenis">
+                <option value="semua" th:selected="${jenis=='semua'}">All</option>
+                <option value="rutin" th:selected="${jenis=='rutin'}">Routine</option>
+                <option value="non"   th:selected="${jenis=='non'}">Non-Routine</option>
+            </select>
+            <label>From</label><input type="date" name="from" th:value="${fFrom}">
+            <label>To</label><input type="date" name="to" th:value="${fTo}">
+            <div class="spacer"></div>
+            <button type="button" class="xl-reset" onclick="location.href=this.form.action">
+                <span class="material-icons">refresh</span> Reset</button>
+            <button type="submit" class="xl-apply"><span class="material-icons">search</span> Apply</button>
+        </form>
+
+        <div class="xl-panel">
+            <div class="xl-panel-head">
+                <span th:text="${tahap}">Tahap</span>
+                <span class="ls-jml" th:text="${#lists.size(samples)} + ' sample'">0</span>
+                <div style="flex:1"></div>
+                <a class="ls-buka" th:href="@{${layarTahap}}">
+                    <span class="material-icons">open_in_new</span>
+                    <span th:text="'Open ' + ${tahap}">Open</span></a>
+            </div>
+            <div class="xl-tablewrap" style="max-height:560px">
+                <table class="xl-table">
+                    <thead><tr>
+                        <th>Sample</th><th>Status</th><th>RLS Code</th><th>Substance</th>
+                        <th>Sample Type</th><th>Sampling Date</th><th>Analyst</th><th></th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="s : ${samples}">
+                        <td><span th:text="${s.sampleCode}"></span>
+                            <span th:replace="~{blims/layout :: tandaRutin(${s})}"></span></td>
+                        <td style="white-space:nowrap">
+                            <th:block th:replace="~{blims/layout :: stageBadge(${s.status})}"></th:block></td>
+                        <td th:text="${s.batchCode}"></td>
+                        <td th:text="${s.substanceCode}"></td>
+                        <td th:text="${s.sampleType}"></td>
+                        <td th:text="${s.dateOfSampling}"></td>
+                        <td><span th:if="${!#strings.isEmpty(s.analyst)}" class="ls-an"
+                                  th:text="${s.analyst}"></span>
+                            <span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">—</span></td>
+                        <!-- Tombolnya mengikuti jawaban penjaga yang sama yang akan
+                             menolak nanti, jadi tidak ada tombol yang tampil lalu
+                             berujung pesan "bukan sample Anda". -->
+                        <td style="text-align:right;white-space:nowrap">
+                            <a class="ls-act" th:if="${bolehKerja.get(s.id)}"
+                               th:href="@{${layarTahap}(selected=${s.id})}">
+                                <span class="material-icons">play_arrow</span> Work on</a>
+                            <span class="ls-act off" th:unless="${bolehKerja.get(s.id)}"
+                                  th:title="'Assigned to ' + ${s.analyst}">
+                                <span class="material-icons">lock</span> View only</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(samples)}">
+                        <td colspan="8" style="padding:22px;text-align:center;color:#8b98a1">
+                            No sample at this stage.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<style>
+    .ls-tahap{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+    .ls-tbtn{display:flex;align-items:center;gap:7px;padding:7px 13px;border:1px solid var(--lc-line);
+        border-radius:18px;background:var(--lc-card);color:var(--lc-ink);text-decoration:none;
+        font-size:12.5px;font-family:Ubuntu}
+    .ls-tbtn b{background:#eef1f4;color:#5b6770;border-radius:10px;padding:1px 8px;font-size:11px}
+    .ls-tbtn:hover{border-color:#9fb8c9}
+    .ls-tbtn.on{background:#1f6fb2;border-color:#1f6fb2;color:#fff}
+    .ls-tbtn.on b{background:rgba(255,255,255,.22);color:#fff}
+    .ls-jml{background:#eef1f4;color:#5b6770;border-radius:10px;padding:1px 9px;font-size:11px;
+        margin-left:8px;font-weight:600}
+    .ls-buka{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#1f6fb2;
+        text-decoration:none;font-family:Ubuntu}
+    .ls-buka .material-icons{font-size:16px}
+    .ls-an{background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;
+        font-size:11.5px;white-space:nowrap}
+    .ls-act{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:5px;
+        font-size:11.6px;font-family:Ubuntu;text-decoration:none;border:1px solid #1f6fb2;
+        color:#1f6fb2;background:#fff}
+    .ls-act .material-icons{font-size:15px}
+    .ls-act:hover{background:#1f6fb2;color:#fff}
+    .ls-act.off{border-color:#dde1e5;color:#9aa6b0;background:#f7f8f9;cursor:default}
+    .ls-act.off:hover{background:#f7f8f9;color:#9aa6b0}
+    @media (max-width:760px){
+        .ls-tbtn{font-size:11.6px;padding:6px 10px}
+    }
+</style>
+<style th:replace="~{blims/layout :: stageBadgeStyle}"></style>
+<div th:replace="~{blims/layout :: flash}"></div>
+<script th:replace="~{blims/layout :: scripts}"></script>
+</body>
+</html>

@@ -101,7 +101,7 @@
                         <h3>Cuti &amp; Pengganti Hari Ini</h3>
                         <p>Siapa tidak hadir, berapa lama, dan siapa yang menggantikan.
                             Kalau pengganti belum ditentukan, ditampilkan usulan dari atasannya
-                            (berdasarkan data jabatan Oracle HR).</p>
+                            (berdasarkan kolom jabatan personel di Manpower).</p>
                     </div>
                     <div class="mps-cardact">
                         <button type="button" class="mps-btn primary" th:if="${canWrite}"
@@ -191,7 +191,7 @@
                         <b>Semua personel hadir hari ini</b>
                         <p th:if="${kpi.total > 0}">Tidak ada cuti, dinas, atau ketidakhadiran lain
                             yang tercatat untuk hari ini.</p>
-                        <p th:if="${kpi.total == 0}">Data personel masih kosong — tarik dari Oracle HR
+                        <p th:if="${kpi.total == 0}">Data personel masih kosong — tambahkan di Manpower
                             lewat menu <b>Manpower</b> &rarr; <b>Ambil dari HR</b>.</p>
                     </div>
                 </div>

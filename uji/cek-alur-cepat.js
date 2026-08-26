@@ -92,8 +92,11 @@ const cek = (n, ok, k) => { if (!ok) gagal++; console.log('  ' + (ok ? 'OK   ' :
             && bentuk.pilihMetode > 0 && bentuk.pilihAlat > 0,
             'nilai=' + bentuk.kotakNilai + ' satuan=' + bentuk.kotakSatuan
             + ' metode=' + bentuk.pilihMetode + ' alat=' + bentuk.pilihAlat);
+        /* Label layar disamakan jadi Inggris 26 Agu ("kenapa beberapa menu jadi
+           bahasa indonesia?"), jadi yang dicari "Send to Validation", bukan
+           "Lanjutkan". */
         cek('ada dua tombol: simpan saja, dan simpan+lanjutkan',
-            bentuk.tombol.length === 2 && /Lanjutkan/i.test(bentuk.tombol.join(' ')),
+            bentuk.tombol.length === 2 && /Send to Validation/i.test(bentuk.tombol.join(' ')),
             bentuk.tombol.join(' | '));
     }
 
@@ -148,23 +151,23 @@ const cek = (n, ok, k) => { if (!ok) gagal++; console.log('  ' + (ok ? 'OK   ' :
     await page.goto(BASE + '/laboratory/result-entry', { waitUntil: 'networkidle2' });
     const mundurRe = await page.evaluate(() => {
         const b = [...document.querySelectorAll('.xl-act')]
-            .find(x => /Kembalikan ke Preparation/i.test(x.textContent));
+            .find(x => /Return to Preparation/i.test(x.textContent));
         const f = document.querySelector('#reMundurModal form');
         const ta = f ? f.querySelector('textarea[name=reason]') : null;
         return { tombol: !!b, form: !!f, metode: f ? f.method : null, wajib: ta ? ta.required : null };
     });
-    cek('Result Entry punya "Kembalikan ke Preparation"', mundurRe.tombol, '');
+    cek('Result Entry punya "Return to Preparation"', mundurRe.tombol, '');
     cek('alasannya wajib', mundurRe.form && mundurRe.metode === 'post' && mundurRe.wajib === true,
         mundurRe.metode + ' required=' + mundurRe.wajib);
 
     await page.goto(BASE + '/laboratory/preparation', { waitUntil: 'networkidle2' });
     const mundurPr = await page.evaluate(() => {
         const b = [...document.querySelectorAll('.xl-act')]
-            .find(x => /Kembalikan ke Reception/i.test(x.textContent));
+            .find(x => /Return to Reception/i.test(x.textContent));
         const ta = document.querySelector('#prMundurForm textarea[name=reason]');
         return { tombol: !!b, wajib: ta ? ta.required : null };
     });
-    cek('Preparation punya "Kembalikan ke Reception"', mundurPr.tombol, '');
+    cek('Preparation punya "Return to Reception"', mundurPr.tombol, '');
     cek('alasannya wajib juga', mundurPr.wajib === true, 'required=' + mundurPr.wajib);
 
     console.log('\n[5] mundur ditolak kalau sudah masuk antrean supervisor');

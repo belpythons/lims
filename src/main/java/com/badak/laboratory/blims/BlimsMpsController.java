@@ -40,11 +40,9 @@ public class BlimsMpsController {
 
     private final BlimsService svc;
     /** data karyawan Oracle HR — sumber identitas personel (bukan LDAP) */
-    private final BlimsHrService hr;
 
-    public BlimsMpsController(BlimsService svc, BlimsHrService hr) {
+    public BlimsMpsController(BlimsService svc) {
         this.svc = svc;
-        this.hr = hr;
     }
 
     /* ---------- pemetaan kode roster -> label yang dipahami user ----------
@@ -703,119 +701,28 @@ public class BlimsMpsController {
      * TIDAK dihapus — hanya dihitung dan dilaporkan, karena bisa jadi personel
      * kontrak/pihak ketiga yang memang tidak ada di HR.
      */
+    /**
+     * Sinkron personel dari Oracle HR &mdash; <b>DICABUT 26 Agu 2026</b>.
+     *
+     * <p>Client: <i>"saya ingin anda menghapus yang data HR, itu ga resmi,
+     * jangan sampai muncul di BLIMS."</i>
+     *
+     * <p>Rutenya dibiarkan hidup dan menolak dengan kalimat, bukan dihapus:
+     * tombolnya sudah dibuang dari layar, tapi alamat yang hilang menjawab 404
+     * putih kepada siapa pun yang masih menyimpan tautannya, dan 404 tidak
+     * memberi tahu apa pun tentang APA yang terjadi.
+     *
+     * <p>Baris MPS_PERSON hasil sinkron sebelumnya TIDAK dihapus dari sini.
+     * Sebagiannya mungkin sudah disunting lab (shift/crew, work time, company),
+     * dan penghapusan borongan data personel bukan keputusan yang boleh diambil
+     * aplikasi. Kalau memang harus bersih, hapus barisnya satu per satu di layar
+     * Manpower.
+     */
     @PostMapping({"/mps/person/sync-hr"})
     public String syncHr(Authentication auth, RedirectAttributes ra) {
-        String back = "/mps/manpower";
-        if (!canWrite(auth)) return deny(ra, back);
-
-        Map<String, Object> diag = this.hr.diagnosa();
-        if (!Boolean.TRUE.equals(diag.get("tersambung"))) {
-            ra.addFlashAttribute("err", "Oracle HR tidak bisa dihubungi, jadi tidak ada yang diubah. "
-                    + "Cek Administration > Data Karyawan (HR). Pesan: " + diag.get("pesan"));
-            return "redirect:" + back;
-        }
-
-        List<Map<String, String>> hrRows = this.hr.personilSection(BlimsHrService.SECTION_LAB);
-        if (hrRows.isEmpty()) {
-            ra.addFlashAttribute("err", "HR tersambung tetapi tidak ada personel di section "
-                    + BlimsHrService.SECTION_LAB_NAMA + ", jadi tidak ada yang diubah.");
-            return "redirect:" + back;
-        }
-
-        /* indeks personel MPS berdasarkan NIK */
-        Map<String, BlimsMasterItem> perNik = new LinkedHashMap<>();
-        /* indeks cadangan: nama -> baris yang NIK-nya KOSONG. Dipakai supaya baris
-           yang kehilangan NIK tidak berubah jadi duplikat saat sinkron. */
-        Map<String, BlimsMasterItem> perNama = new LinkedHashMap<>();
-        for (BlimsMasterItem p : people()) {
-            String k = nz(p.getCode()).trim().toUpperCase(Locale.ROOT);
-            if (!k.isEmpty()) {
-                perNik.put(k, p);
-            } else {
-                String n = nz(p.getName()).trim().toUpperCase(Locale.ROOT);
-                if (!n.isEmpty()) perNama.putIfAbsent(n, p);
-            }
-        }
-
-        int baru = 0, diperbarui = 0, samaSaja = 0, dipulihkan = 0;
-        for (Map<String, String> h : hrRows) {
-            String nik = nz(h.get("nik")).trim();
-            if (nik.isEmpty()) continue;
-            String nama = nz(h.get("nama")).trim();
-            String posisi = nz(h.get("jabatan")).trim();
-            String section = nz(h.get("section")).trim();
-            String atasan = nz(h.get("atasanNama")).trim();
-
-            BlimsMasterItem p = perNik.get(nik.toUpperCase(Locale.ROOT));
-            boolean diangkat = false;
-            if (p == null) {
-                /* belum cocok lewat NIK: coba nama persis di antara baris tanpa NIK,
-                   supaya baris yang NIK-nya terhapus dipulihkan, bukan diduplikasi. */
-                BlimsMasterItem tanpaNik = perNama.get(nama.toUpperCase(Locale.ROOT));
-                if (tanpaNik != null) {
-                    p = tanpaNik;
-                    p.setCode(nik);
-                    perNik.put(nik.toUpperCase(Locale.ROOT), p);
-                    perNama.remove(nama.toUpperCase(Locale.ROOT));
-                    diangkat = true;
-                }
-            }
-            if (p == null) {
-                p = BlimsMasterItem.builder().module("MPS_PERSON")
-                        .orderNo(people().size() + 1).status("Active").build();
-                p.setCode(nik);
-                p.setName(nama);
-                p.setC1(posisi);
-                p.setC5(section);
-                p.setC6(atasan);
-                this.svc.save(p);
-                baru++;
-            } else {
-                boolean ubah = diangkat
-                        || !nama.equals(nz(p.getName()).trim())
-                        || !posisi.equals(nz(p.getC1()).trim())
-                        || !section.equals(nz(p.getC5()).trim())
-                        || !atasan.equals(nz(p.getC6()).trim());
-                if (ubah) {
-                    p.setName(nama);
-                    p.setC1(posisi);
-                    p.setC5(section);
-                    p.setC6(atasan);
-                    /* c2 company, c3 crew, c4 work time, dan status SENGAJA tidak disentuh */
-                    this.svc.save(p);
-                    if (diangkat) dipulihkan++; else diperbarui++;
-                } else {
-                    samaSaja++;
-                }
-            }
-        }
-
-        /* personel MPS yang tidak ada di HR — tidak dihapus, hanya dilaporkan */
-        java.util.Set<String> nikHr = new java.util.LinkedHashSet<>();
-        for (Map<String, String> h : hrRows) nikHr.add(nz(h.get("nik")).trim().toUpperCase(Locale.ROOT));
-        int diluarHr = 0;
-        for (BlimsMasterItem p : people()) {
-            String k = nz(p.getCode()).trim().toUpperCase(Locale.ROOT);
-            if (k.isEmpty() || !nikHr.contains(k)) diluarHr++;
-        }
-
-        StringBuilder pesan = new StringBuilder();
-        pesan.append("Sinkron dari Oracle HR section ").append(BlimsHrService.SECTION_LAB_NAMA)
-             .append(" selesai: ").append(baru).append(" personel baru, ")
-             .append(diperbarui).append(" diperbarui, ")
-             .append(samaSaja).append(" sudah sama.");
-        if (dipulihkan > 0) {
-            pesan.append(" ").append(dipulihkan)
-                 .append(" baris yang NIK-nya kosong dipulihkan dan disambungkan kembali ke HR")
-                 .append(" (bukan dibuat duplikat).");
-        }
-        if (diluarHr > 0) {
-            pesan.append(" ").append(diluarHr)
-                 .append(" personel di MPS tidak ada di HR — dibiarkan, tidak ada yang dihapus.");
-        }
-        pesan.append(" Shift/crew, work time, company, dan status tidak diubah.");
-        ra.addFlashAttribute("msg", pesan.toString());
-        return "redirect:" + back;
+        ra.addFlashAttribute("err", "Pengambilan data dari Oracle HR sudah dicabut dari B-LIMS."
+                + " Personel didaftarkan langsung lewat tombol \"Tambah Personel\".");
+        return "redirect:/mps/manpower";
     }
 
     @PostMapping({"/mps/person/save"})

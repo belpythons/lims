@@ -554,6 +554,11 @@
               th:text="${LBL.containsKey(st) ? LBL.get(st) : st}"></span>
     </th:block>
 </th:block>
+<th:block th:fragment="tandaRutin(s)">
+    <span class="xl-rut" th:classappend="${s.rutin} ? 'r-ya' : 'r-no'"
+          th:text="${s.rutin} ? 'ROUTINE' : 'NON-ROUTINE'"
+          th:title="${s.batchCode}"></span>
+</th:block>
 <style th:fragment="stageBadgeStyle">
     .xl-stage{display:inline-block;padding:2px 9px;border-radius:11px;font-size:10.8px;
         font-weight:700;white-space:nowrap;letter-spacing:.2px}
@@ -569,6 +574,15 @@
     /* Status yang belum punya terjemahan: abu-abu bergaris, supaya terlihat
        sebagai "belum diterjemahkan" dan bukan sebagai tahap yang sah. */
     .xl-stage.g-lain {background:#f4f5f6;color:#5b6770;border:1px dashed #c8ced4}
+
+    /* Rutin vs non-rutin. Sengaja TIDAK memakai warna status di atas: ini
+       bukan tahap, melainkan asal sample, dan dua skala warna yang mirip di
+       satu baris justru membuat keduanya sulit dibaca sekilas. */
+    .xl-rut{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;
+        font-size:9.3px;font-weight:800;letter-spacing:.4px;white-space:nowrap;
+        vertical-align:middle}
+    .xl-rut.r-ya{background:#e8f1ff;color:#0a49a8;border:1px solid #c3d9f5}
+    .xl-rut.r-no{background:#f4f5f6;color:#6b757d;border:1px solid #dde1e5}
 </style>
 
 <div th:fragment="statusTimeline">

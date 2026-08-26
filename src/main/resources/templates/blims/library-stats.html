@@ -3,8 +3,8 @@
 <!--
   Library > Data & Statistik.
   SEMUA angka di halaman ini dihitung saat halaman dibuka, langsung dari database
-  (blims_master_item / tabel sample) dan dari Oracle HR. Tidak ada satu angka pun
-  yang ditulis tetap di template. Kalau Oracle HR tidak tersambung, nilainya
+  (blims_master_item / tabel sample). Tidak ada satu angka pun
+  yang ditulis tetap di template. Kalau sumbernya kosong, nilainya
   ditampilkan sebagai "—", bukan diganti angka tebakan.
 -->
 <head th:replace="~{blims/layout :: head('Data &amp; Statistik B-LIMS')}"></head>
@@ -75,10 +75,6 @@
         <span class="material-icons">info</span>
         <span>
             Angka pengujian, mutu, alat, dan bahan dibaca dari database B-LIMS.
-            <span th:if="${hrConnected}">Jumlah karyawan dibaca langsung dari
-                <b>Oracle HR (PeopleSoft)</b> secara hanya-baca.</span>
-            <span th:unless="${hrConnected}"><b>Oracle HR sedang tidak tersambung</b>, jadi angka
-                karyawan ditampilkan sebagai &ldquo;—&rdquo; dan bukan angka perkiraan.</span>
             Angka yang bernilai 0 berarti modulnya memang belum diisi data, bukan gagal dibaca.
         </span>
     </div>

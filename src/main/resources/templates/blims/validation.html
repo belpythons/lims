@@ -62,7 +62,8 @@
                         <tr th:each="s : ${belum}" th:classappend="${s.id==selectedId}?'sel'" style="cursor:pointer"
                             th:attr="data-id=${s.id},data-code=${s.sampleCode},data-url=@{/laboratory/validation(selected=${s.id},sampleCode=${fSampleCode},substance=${fSubstance},lotNumber=${fLotNumber},from=${fFromParam},to=${fToParam})}"
                             onclick="location.href=this.getAttribute('data-url')">
-                            <td th:text="${s.sampleCode}"></td>
+                            <td><span th:text="${s.sampleCode}"></span>
+                                <span th:replace="~{blims/layout :: tandaRutin(${s})}"></span></td>
                             <td style="white-space:nowrap">
                                 <th:block th:replace="~{blims/layout :: stageBadge(${s.status})}"></th:block></td>
                             <td th:text="${s.substanceCode}"></td>
@@ -95,7 +96,8 @@
                         <tr th:each="s : ${sudah}" th:classappend="${s.id==selectedId}?'sel'" style="cursor:pointer"
                             th:attr="data-id=${s.id},data-code=${s.sampleCode},data-url=@{/laboratory/validation(selected=${s.id},sampleCode=${fSampleCode},substance=${fSubstance},lotNumber=${fLotNumber},from=${fFromParam},to=${fToParam})}"
                             onclick="location.href=this.getAttribute('data-url')">
-                            <td th:text="${s.sampleCode}"></td>
+                            <td><span th:text="${s.sampleCode}"></span>
+                                <span th:replace="~{blims/layout :: tandaRutin(${s})}"></span></td>
                             <td style="white-space:nowrap">
                                 <th:block th:replace="~{blims/layout :: stageBadge(${s.status})}"></th:block></td>
                             <td th:text="${s.substanceCode}"></td>
@@ -130,7 +132,7 @@
 
                 <div class="xl-tablewrap" style="max-height:320px">
                     <table class="xl-table">
-                        <thead><tr><th>No</th><th>Parameter</th><th>Metode Uji</th>
+                        <thead><tr><th>No</th><th>Parameter</th><th>Test Method</th>
                             <th>Status</th><th>Nilai</th><th>Diisi oleh</th><th>Remark</th>
                             <th class="va-aksi">Aksi</th></tr></thead>
                         <tbody>
@@ -235,7 +237,7 @@
                     perlu mengukur ulang.</p>
                 <textarea name="reason" required rows="3" style="width:100%;padding:8px;border:1px solid #b9b9b9" placeholder="Alasan uji ulang..."></textarea>
                 <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
-                    <button type="button" class="xl-act" onclick="document.getElementById('xlRejectModal').style.display='none'">Batal</button>
+                    <button type="button" class="xl-act" onclick="document.getElementById('xlRejectModal').style.display='none'">Cancel</button>
                     <button type="submit" class="xl-act primary">Minta uji ulang</button>
                 </div>
             </form>
@@ -249,7 +251,7 @@
                     riwayat parameter lebih dulu. Sample kembali ke <b>Preparation</b>.</p>
                 <textarea name="reason" required rows="3" style="width:100%;padding:8px;border:1px solid #b9b9b9" placeholder="Alasan revisi (salah ketik, dll)..."></textarea>
                 <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
-                    <button type="button" class="xl-act" onclick="document.getElementById('xlRevModal').style.display='none'">Batal</button>
+                    <button type="button" class="xl-act" onclick="document.getElementById('xlRevModal').style.display='none'">Cancel</button>
                     <button type="submit" class="xl-act primary">Kirim untuk dibetulkan</button>
                 </div>
             </form>

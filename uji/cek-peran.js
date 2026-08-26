@@ -18,6 +18,8 @@
  *   BLIMS_BASE=http://10.10.1.187:8103/blims node cek-peran.js
  */
 const puppeteer = require('puppeteer-core');
+const fs = require('fs');
+const path = require('path');
 
 const BASE = process.env.BLIMS_BASE || 'http://localhost:8090/blims';
 let gagal = 0;
@@ -40,6 +42,28 @@ const cek = (n, ok, k) => { if (!ok) gagal++; console.log('  ' + (ok ? 'OK   ' :
         page.waitForNavigation({ waitUntil: 'networkidle2' }),
         page.click('button[type=submit], input[type=submit]'),
     ]);
+
+    console.log('\n[0] SETIAP jalur yang mengubah pekerjaan analis punya penjaganya');
+    /* Disisir dari SUMBERNYA, bukan dari layar. Client menemukan satu jalur yang
+       bocor -- "analyst di result entry bisa kembalikan sample ke preparation,
+       padahal bukan samplenya" -- karena waktu penjaganya dipasang saya cuma
+       memasangnya di jalur yang MENGISI hasil lalu berhenti. Menambal satu per
+       satu berarti lubang berikutnya menunggu ditemukan client lagi. */
+    const sumber = fs.readFileSync(path.resolve(__dirname, '..', 'src', 'main', 'java',
+        'com', 'badak', 'laboratory', 'blims', 'BlimsController.java'), 'utf8');
+    const WAJIB = ['setInstrument', 'unreceive', 'saveResult', 'imporHasil', 'terapkanImpor',
+        'addTest', 'saveSampleParams', 'gcRunPakai', 'gcRunHapus', 'lepasKeValidasi',
+        'simpanSemuaHasil', 'saveMulti', 'uploadTestAttachment', 'simpanAlatSekaligus',
+        'prepare', 'kembaliKePreparation', 'kembaliKeReception'];
+    const tanpaPenjaga = [];
+    for (const nama of WAJIB) {
+        const i = sumber.indexOf('public String ' + nama + '(');
+        if (i < 0) { tanpaPenjaga.push(nama + ' (tidak ada lagi?)'); continue; }
+        const j = sumber.indexOf('\n    }\n', i);
+        if (sumber.slice(i, j).indexOf('tolakUbah') < 0) { tanpaPenjaga.push(nama); }
+    }
+    cek('seluruh ' + WAJIB.length + ' jalur pengubah punya penjaga antar-analis',
+        tanpaPenjaga.length === 0, tanpaPenjaga.join(', '));
 
     console.log('\n[1] panel pekerjaan di dashboard');
     await page.goto(BASE + '/laboratory', { waitUntil: 'networkidle2' });

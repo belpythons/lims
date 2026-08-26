@@ -197,3 +197,41 @@ satu pun di sistem (G3). Membangunnya sekarang menghasilkan tabel tanpa baris de
 kolom yang belum tentu benar (G1). Begitu G1 dan G3 terjawab, yang tersisa tinggal
 menyusun barisnya — tabel melintangnya, perata-rataan Running-nya, dan penanda
 off-spec-nya sudah jadi dan sudah diuji.
+
+---
+
+## 7. Apa yang SUDAH dikerjakan sesudah dokumen ini ditulis (26 Agu 2026)
+
+**G3 dijawab sebagian, dari lembar Anda sendiri.** Tujuh titik sample gas dan dua
+belas senyawanya sudah masuk master B-LIMS — ditranskrip dari lembar yang Anda
+kirim, bukan dikarang. Tab **Gas** di Register Routine sekarang benar-benar
+menampilkan ketujuhnya, masing-masing berikut chip parameternya (7 × 14 = 98 chip),
+dan sample gas sudah bisa didaftarkan.
+
+Sumbernya `BlimsGasSeeder`, dan ia **tidak berjalan sendiri** — hanya kalau
+`blims.seed-gas=true` disetel sekali di luar jar. Baris yang kodenya sudah ada
+tidak ditimpa, jadi kalau Lab memperbaiki nama atau satuan senyawa, perbaikan itu
+tetap seperti apa adanya.
+
+**Yang tetap KOSONG karena lembar Anda memang tidak menyebutnya:**
+
+| Kosong | Pertanyaannya |
+|---|---|
+| Plant / Unit / Sub Unit tiap titik | G3 |
+| Batas spesifikasi tiap senyawa | D4 |
+| Satuan HHV | D4 |
+| Jadwal rutin gas (hari & shift) | G4 |
+
+Mengisinya dengan tebakan akan menghasilkan penanda merah "di luar spesifikasi"
+yang tidak pernah dihitung siapa pun, dan Plant yang salah di laporan resmi.
+
+**Karena jadwalnya belum ada**, tab Gas menampilkan seluruh titiknya **tanpa satu
+pun tercentang otomatis**, dan layarnya mengatakan apa adanya: *"Jadwal rutin Gas
+belum dibuat … centang sendiri titik yang memang diambil shift ini."* Analis tahu
+titik mana yang ia ambil hari ini; yang belum diketahui sistem cuma jadwalnya.
+Begitu jadwalnya dibuat di **Maintenance → Jadwal Rutin**, parameternya akan
+tercentang sendiri menurut hari dan shift, persis seperti Wet Lab.
+
+**G1, G2, G5 masih menunggu jawaban** dan tidak ada yang ditebak untuk menutupinya.
+
+Diverifikasi ujung-ke-ujung oleh `uji/cek-gas-rutin.js`.

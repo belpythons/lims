@@ -236,6 +236,33 @@ public class BlimsSample {
         return this.batchCode;
     }
 
+    /**
+     * Sample rutin atau bukan. Bukan kolom baru: dibaca dari nomor RLS-nya,
+     * karena jatah nomornya memang sudah dipisah sejak awal &mdash; 1..5000
+     * non-rutin, 5001 ke atas rutin (lihat {@code BlimsService.nextRlsNumber}).
+     * Menambah kolom untuk sesuatu yang sudah tersimpan berarti dua sumber
+     * kebenaran yang bisa berselisih.
+     *
+     * <p>Hibernate memakai akses FIELD di kelas ini (@Id ada di field), jadi
+     * getter turunan seperti ini tidak ikut dipetakan &mdash; penting, karena
+     * {@code ddl-auto=validate} akan menolak kolom yang tidak ada di Oracle.
+     */
+    public boolean isRutin() {
+        if (this.batchCode == null) {
+            return false;
+        }
+        int garis = this.batchCode.lastIndexOf(45);
+        if (garis < 0 || garis + 1 >= this.batchCode.length()) {
+            return false;
+        }
+        try {
+            return Integer.parseInt(this.batchCode.substring(garis + 1).trim()) > 5000;
+        }
+        catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
     public String getSubstanceCode() {
         return this.substanceCode;
     }

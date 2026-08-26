@@ -29,19 +29,11 @@
                         </div>
                         <button type="button" class="mps-btn" id="mpsReset">
                             <span class="material-icons">refresh</span> Reset</button>
-                        <!-- Tarik identitas personel dari Oracle HR (section laboratorium).
-                             Kolom yang dikelola lokal (shift/crew, work time, company,
-                             status) TIDAK ditimpa, dan tidak ada personel yang dihapus. -->
-                        <form method="post" th:if="${canWrite}" style="display:inline"
-                              th:action="@{/mps/person/sync-hr}"
-                              onsubmit="return confirm('Tarik data personel laboratorium dari Oracle HR?
-
-Yang disegarkan: nama, NIK, jabatan, section, dan atasan.
-Yang TIDAK diubah: shift/crew, work time, company, dan status.
-Tidak ada personel yang dihapus.')">
-                            <button type="submit" class="mps-btn">
-                                <span class="material-icons">cloud_download</span> Ambil dari HR</button>
-                        </form>
+                        <!-- Tombol "Ambil dari HR" DIBUANG 26 Agu 2026: data Oracle HR
+                             dicabut dari BLIMS atas permintaan client ("itu ga resmi").
+                             Personel didaftarkan lewat "Tambah Personel" di sebelah.
+                             Baris yang sudah pernah tersinkron TIDAK dihapus otomatis --
+                             menghapus data personel borongan bukan keputusan aplikasi. -->
                         <button type="button" class="mps-btn primary" th:if="${canWrite}"
                                 onclick="mpsOpen('pnBg', {status: 'Active', __title: 'Tambah Personel'})">
                             <span class="material-icons">person_add</span> Tambah Personel</button>

@@ -77,7 +77,7 @@
                         <tr th:each="s : ${samples}" th:classappend="${s.id==selectedId}?'sel'"
                             th:attr="data-id=${s.id},data-sub=${s.substanceCode},data-code=${s.sampleCode}"
                             onclick="location.href='/blims/laboratory/approval?selected='+this.dataset.id">
-                            <td th:text="${s.sampleCode}"></td><td th:text="${s.batchCode}"></td>
+                            <td th:text="${s.sampleCode}"></td><td><span th:text="${s.batchCode}"></span> <span th:replace="~{blims/layout :: tandaRutin(${s})}"></span></td>
                             <td style="white-space:nowrap">
                                 <th:block th:replace="~{blims/layout :: stageBadge(${s.status})}"></th:block></td>
                             <td>
@@ -87,7 +87,7 @@
                                          th:text="${s.finalApproverPosition}"></div>
                                 </th:block>
                                 <span th:if="${s.finalApproverName == null}" style="color:#c0392b;font-size:11.5px"
-                                      title="Rantai atasan pendaftar tidak sampai ke jabatan Manager di Oracle HR. Persetujuan jatuh ke peran.">
+                                      title="Penetapan penyetuju otomatis dicabut bersama data Oracle HR. Persetujuan jatuh ke peran Manager/Admin.">
                                     manajer tidak ketemu<br><span style="color:#a4712a">disetujui lewat peran</span></span>
                             </td>
                             <td class="ap-mail" th:title="${s.finalMailStatus}"
@@ -143,19 +143,17 @@
                           onsubmit="return confirm('Setujui dan lepas hasil sample ini? Hasilnya jadi resmi dan report bisa diterbitkan.')">
                         <input type="hidden" name="action" value="Accept">
                         <button type="submit" class="xl-act ap-lepas">
-                            <span class="material-icons">verified</span> Setujui &amp; Lepas Hasil</button>
+                            <span class="material-icons">verified</span> Approve &amp; Release Results</button>
                     </form>
                     <button type="button" class="xl-act ap-balik" onclick="xlOpenModal('xlApprRejectModal')">
-                        <span class="material-icons">undo</span> Kembalikan</button>
+                        <span class="material-icons">undo</span> Return</button>
                 </th:block>
                 <div th:unless="${selectedId != null and idBolehLepas.contains(selectedId)}" class="ap-blok">
                     <span th:if="${selectedId == null}">Pilih satu sample dulu.</span>
                     <!-- Penolakan yang BERBICARA: menyebut siapa yang berhak, bukan
                          cuma menyatakan Anda bukan salah satunya. -->
                     <span th:unless="${selectedId == null}">
-                        Anda belum berhak melepas hasil sample ini. Yang berhak:
-                        manajer penyetuju yang tercatat, supervisor yang sedang bertugas
-                        menurut roster, atau akun ber-peran Manager/Supervisor/Admin.
+                        Anda belum berhak melepas hasil sample ini.
                     </span>
                 </div>
                 <a class="xl-act" th:classappend="${selectedId==null}?'disabled'" target="_blank"

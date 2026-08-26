@@ -10,13 +10,22 @@
 
         <div class="xl-tabs">
             <a class="xl-tab" th:classappend="${tab=='by-sample'}?'active'" th:href="@{/laboratory/result-entry}">By Sample</a>
-            <a class="xl-tab" th:classappend="${tab=='by-test'}?'active'" th:href="@{/laboratory/result-entry(tab='by-test')}">Per Parameter</a>
+            <a class="xl-tab" th:classappend="${tab=='by-test'}?'active'" th:href="@{/laboratory/result-entry(tab='by-test')}">By Parameter</a>
             <!-- Namanya menyebut kegunaannya. "Multi Sample" tidak memberi tahu
                  apa pun soal kapan tab ini dipakai (R-71). -->
-            <a class="xl-tab" th:classappend="${tab=='multi'}?'active'" th:href="@{/laboratory/result-entry(tab='multi')}">Isi Satu Putaran</a>
+            <a class="xl-tab" th:classappend="${tab=='multi'}?'active'" th:href="@{/laboratory/result-entry(tab='multi')}">Batch Entry</a>
+            <!-- Layar kerja memuat pekerjaan SENDIRI; gambaran lab seluruhnya
+                 ada di sini. Satu halaman bersama, bukan salinan per tahap. -->
+            <a class="xl-tab" th:href="@{/laboratory/samples(tahap='Result Entry')}">List Sample</a>
         </div>
 
         <div class="xl-body" th:if="${tab=='by-sample'}">
+                <div class="xl-milikku" th:if="${disembunyikan != null and disembunyikan > 0}">
+                    <span class="material-icons">filter_alt</span>
+                    <span>Menampilkan pekerjaan Anda saja.
+                        <b th:text="${disembunyikan}">0</b> sample lain ditugaskan ke analis lain &mdash;
+                        <a th:href="@{/laboratory/samples(tahap='Result Entry')}">lihat semuanya di List Sample</a>.</span>
+                </div>
             <form class="xl-filter" method="get" th:action="@{/laboratory/result-entry}">
                 <h3>Filter Results</h3>
                 <label>Sample Code</label><input name="sampleCode" th:value="${fSampleCode}">
@@ -55,7 +64,8 @@
                         <tr th:each="s : ${samples}" th:classappend="${s.id==selectedId}?'sel'"
                             th:attr="data-id=${s.id},data-sub=${s.substanceCode},data-code=${s.sampleCode}"
                             onclick="location.href='/blims/laboratory/result-entry?selected='+this.dataset.id">
-                            <td th:text="${s.sampleCode}"></td>
+                            <td><span th:text="${s.sampleCode}"></span>
+                                <span th:replace="~{blims/layout :: tandaRutin(${s})}"></span></td>
                             <td style="white-space:nowrap">
                                 <th:block th:replace="~{blims/layout :: stageBadge(${s.status})}"></th:block></td><td th:text="${s.batchCode}"></td>
                             <td th:text="${s.substanceCode}"></td><td th:text="${s.description}"></td>
@@ -87,7 +97,7 @@
                 <div class="re-hasil">
                     <!-- SATU bagian, bukan dua panel terpisah (R-53, notulensi 33:
                          "Section Upload CSV dan Associated Test digabung").
-                         Dulu "Input Hasil dari Berkas Alat" dan "Associated Tests"
+                         Dulu "Import Results from Instrument File" dan "Associated Tests"
                          berdiri sebagai dua panel sederajat, sehingga sesudah membaca
                          berkas alat orang wajar mengira tabel di bawahnya pekerjaan
                          KEDUA yang terpisah. Padahal tabel itulah tempat nilainya
@@ -95,11 +105,8 @@
                          tabelnya tidak lagi punya nama sendiri. -->
                     <div class="re-step">
                         <span class="re-step-no">1</span>
-                        <div>
-                            <b>Isi nilainya.</b> Ada dua jalan dan keduanya mengisi tabel
-                            yang sama di Langkah 2 &mdash; baca berkas keluaran alat di bawah
-                            ini, atau ketik langsung di kotak nilai pada tabelnya.
-                        </div>
+                        <div><b>Isi nilainya.</b> Baca berkas alat di bawah, atau ketik
+                            langsung di tabel Langkah&nbsp;2.</div>
                     </div>
                 <div class="re-imp">
                     <form th:if="${selectedId != null}" method="post" enctype="multipart/form-data"
@@ -374,15 +381,12 @@
                     </div>
 
                     <div class="kp-nota">
-                        <span th:if="${g.adaRunning}">
-                            Nilai di baris <b>Rata-rata</b> dihitung ulang otomatis setiap kali
-                            centang Running berubah. Menyuntingnya sendiri boleh &mdash; ikut
-                            tersimpan oleh tombol di Langkah&nbsp;3 &mdash; tapi unggahan
-                            berikutnya akan menghitungnya ulang.
+                        <span th:if="${g.adaRunning}"
+                              title="Menyuntingnya sendiri boleh dan ikut tersimpan, tapi unggahan berikutnya menghitung ulang.">
+                            Baris <b>Rata-rata</b> dihitung ulang tiap centang Running berubah.
                         </span>
                         <span th:unless="${g.adaRunning}">
-                            Belum ada berkas GC yang diunggah untuk sample ini. Nilainya bisa
-                            diketik langsung, atau baca berkas alat di Langkah&nbsp;1.
+                            Belum ada berkas GC. Ketik langsung, atau baca berkas alat di Langkah&nbsp;1.
                         </span>
                         <span th:if="${#lists.isEmpty(g.kolom)}">
                             Grup ini belum punya sub-parameter.
@@ -393,23 +397,12 @@
                     <div class="re-step" style="margin-top:16px">
                         <span class="re-step-no">2</span>
                         <div>
-                            <b>Isi dan periksa hasilnya.</b> Nilai dari berkas alat mendarat di
-                            sini; parameter yang alatnya tidak mengeluarkan berkas diketik
-                            langsung di sini juga, berikut satuan, metode uji, dan alatnya.
-                            Centang <b>Lanjut</b> pada yang sudah benar, lalu tekan satu tombol
-                            di bawah tabel &mdash; <b>tidak perlu Save satu per satu dulu</b>.
-                            <!-- Client bertanya "terus bukti itu untuk apa?" -- pertanyaan
-                                 yang wajar, karena sebelum ini kolomnya cuma berjudul
-                                 "Bukti" dengan keterangan yang hanya muncul kalau
-                                 kursornya berhenti di atasnya. -->
-                            <div class="re-ket">
-                                Kolom <b>Bukti</b> di ujung kanan adalah berkas mentah dari alat
-                                untuk parameter itu &mdash; kertas hasil, cetakan, atau berkas
-                                keluaran instrumen. Ia jadi lampiran yang bisa ditunjukkan waktu
-                                hasilnya dipertanyakan atau diaudit. Mengunggah berkas kedua
-                                <b>tidak menimpa</b> yang pertama: keduanya tersimpan sebagai versi
-                                dan yang lama tetap bisa diunduh.
-                            </div>
+                            <b>Isi dan periksa hasilnya.</b> Centang <b>Lanjut</b> pada yang sudah
+                            benar, lalu tekan tombol di bawah tabel.
+                            <!-- Penjelasan panjang tentang kolom Evidence dipindah ke
+                                 title kolomnya (26 Agu, "terlalu banyak teks penjelasan
+                                 yang ga penting"). Jawabannya tetap ada, tapi cuma
+                                 muncul kalau memang ditanyakan. -->
                         </div>
                     </div>
                 <!-- SATU formulir untuk seluruh tabel (dan untuk tabel komposisi di
@@ -427,7 +420,7 @@
                         <thead><tr>
                             <th style="width:58px" title="Centang parameter yang dilanjutkan ke Validation">
                                 <input type="checkbox" id="rePickAll" onclick="rePilihSemua(this)"> Lanjut</th>
-                            <th style="width:52px">Number</th><th>Parameter</th><th>Metode Uji</th>
+                            <th style="width:52px">Number</th><th>Parameter</th><th>Test Method</th>
                             <th>Instrument</th>
                             <!-- Kolom Unit tersendiri (R-15). Satuannya memang sudah tertulis
                                  kecil di samping kotak nilai, tapi di situ ia tidak bisa
@@ -439,7 +432,7 @@
                                  kali padahal ia cuma tempat melampirkan bukti mentah dan
                                  melihat riwayat nilai yang pernah ditimpa. Dipersempit
                                  jadi kolom ikon. -->
-                            <th class="re-bukti" title="Lampiran bukti mentah dari alat, dan riwayat nilai yang pernah ditimpa">Bukti</th>
+                            <th class="re-bukti" title="Lampiran bukti mentah dari alat, dan riwayat nilai yang pernah ditimpa">Evidence</th>
                         </tr></thead>
                         <tbody>
                         <!-- testTunggal, BUKAN associatedTests: parameter yang punya
@@ -580,17 +573,15 @@
                     <div class="re-step re-step-akhir" style="margin-top:14px">
                         <span class="re-step-no">3</span>
                         <div>
-                            <b>Simpan.</b> Satu tombol menyimpan seluruh isian di Langkah 2.
-                            Kalau yang ditekan tombol kanan, parameter yang tercentang
-                            sekaligus dilanjutkan ke Validation &mdash; termasuk yang nilainya
-                            baru diketik barusan.
+                            <b>Simpan.</b> Tombol kanan sekaligus melanjutkan yang tercentang
+                            ke Validation.
                             <div class="re-aksi">
                                 <button type="submit" class="xl-act"
                                         title="Simpan semua isian tanpa melanjutkan ke Validation">
-                                    <span class="material-icons">save</span> Simpan saja</button>
+                                    <span class="material-icons">save</span> Save</button>
                                 <button type="submit" name="lanjutkan" value="1" class="xl-act primary"
                                         title="Simpan semua isian, lalu kirim yang dicentang ke Validation">
-                                    <span class="material-icons">fact_check</span> Simpan &amp; Lanjutkan ke Validation</button>
+                                    <span class="material-icons">fact_check</span> Save &amp; Send to Validation</button>
                             </div>
                         </div>
                     </div>
@@ -616,13 +607,12 @@
                          "langkah 4" oleh apa pun yang membaca urutan langkahnya. -->
                     <span class="re-mundur-ikon">&#8592;</span>
                     <div>
-                        <b>Salah alat atau metode?</b> Kembalikan sample ini ke Preparation.
-                        Nilai yang sudah diisi <b>tidak dihapus</b> &mdash; yang salah alatnya,
-                        bukan angkanya.
+                        <b>Salah alat atau metode?</b> Kembalikan ke Preparation &mdash;
+                        nilai yang sudah diisi tidak dihapus.
                         <div class="re-aksi">
                             <button type="button" class="xl-act danger"
                                     onclick="reBuka('reMundurModal')">
-                                <span class="material-icons">undo</span> Kembalikan ke Preparation</button>
+                                <span class="material-icons">undo</span> Return to Preparation</button>
                         </div>
                     </div>
                 </div>
@@ -635,7 +625,7 @@
                      data. Jejak audit yang tidak bisa dibaca siapa pun bukan jejak
                      audit, jadi ditampilkan di sini apa adanya, hanya-baca. -->
                 <div th:if="${selectedSample != null and !#strings.isEmpty(selectedSample.notes)}">
-                    <div class="xl-panel-title" style="margin-top:14px">Jejak Sample (catatan otomatis, hanya-baca)</div>
+                    <div class="xl-panel-title" style="margin-top:14px">Sample Trail (auto-recorded, read-only)</div>
                     <pre class="re-jejak" th:text="${selectedSample.notes}"></pre>
                 </div>
 
@@ -837,11 +827,9 @@
                   th:action="@{'/laboratory/result-entry/kembali-preparation/' + ${selectedId}}">
                 <h3 style="margin:0 0 4px;font-family:Ubuntu">Kembalikan ke Preparation</h3>
                 <p style="margin:0 0 12px;font-size:12.5px;color:#6b7a86;line-height:1.55">
-                    Sample kembali ke tahap Preparation supaya metode uji dan alatnya bisa
+                    Sample kembali ke Preparation supaya metode dan alatnya bisa
                     ditetapkan ulang. <b>Nilai yang sudah diisi tidak dihapus.</b>
-                    Parameter yang sudah terlanjur dilanjutkan ke Validation membuat sample
-                    ini tidak bisa mundur dari sini &mdash; mintalah supervisor
-                    mengembalikannya lewat Validation.
+                    Parameter yang sudah dilanjutkan ke Validation tidak bisa mundur dari sini.
                 </p>
                 <label style="display:block;font-size:13px;margin-bottom:4px;font-family:Ubuntu">
                     Alasan <span style="color:#b3261e">*</span></label>
@@ -851,9 +839,9 @@
                                  font-family:inherit;font-size:13px;resize:vertical"></textarea>
                 <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
                     <button type="button" class="xl-act"
-                            onclick="document.getElementById('reMundurModal').style.display='none'">Batal</button>
+                            onclick="document.getElementById('reMundurModal').style.display='none'">Cancel</button>
                     <button type="submit" class="xl-act danger">
-                        <span class="material-icons">undo</span> Kembalikan</button>
+                        <span class="material-icons">undo</span> Return</button>
                 </div>
             </form>
         </div>
@@ -928,7 +916,7 @@
                     <div class="xl-tablewrap" style="max-height:520px">
                         <table class="xl-table">
                             <thead><tr>
-                                <th>Sample</th><th>Substance</th><th>Plant / Unit</th><th>Analis</th>
+                                <th>Sample</th><th>Substance</th><th>Plant / Unit</th><th>Analyst</th>
                                 <th style="width:70px">Satuan</th>
                                 <th style="width:70px">Tanda</th><th style="width:150px">Nilai</th>
                             </tr></thead>
@@ -1022,7 +1010,7 @@
                      Sample yang tidak punya parameter tertentu mendapat sel
                      kosong yang tidak bisa diisi -- bukan kotak yang bisa
                      diketik lalu hilang tanpa pemberitahuan waktu disimpan. -->
-                <div class="xl-panel-title" style="margin-top:0">Isi Hasil Satu Putaran</div>
+                <div class="xl-panel-title" style="margin-top:0">Batch Result Entry</div>
                 <div class="gp-nota">
                     Satu baris per sample, satu kolom per parameter. Isi yang perlu saja,
                     lalu simpan sekali. Sel <b>abu-abu</b> berarti parameter itu tidak
@@ -1072,7 +1060,7 @@
                     </div>
                     <div class="re-aksi" style="justify-content:flex-end" th:if="${!#lists.isEmpty(gridBaris)}">
                         <button type="submit" class="xl-act primary">
-                            <span class="material-icons">save</span> Simpan Seluruh Grid</button>
+                            <span class="material-icons">save</span> Save Grid</button>
                     </div>
                 </form>
             </div>
@@ -1109,21 +1097,28 @@
         <div class="xl-body" th:if="${tab=='import'}">
             <div class="xl-grid">
                 <div class="xl-box">
-                    <h4>Impor Hasil dari Berkas Alat</h4>
+                    <h4>Import Results from Instrument File</h4>
                     <p style="font-size:13px;color:#555;line-height:1.6">
                         Impor sekarang ada di tab <b>By Sample</b>: pilih dulu sample-nya,
-                        lalu unggah berkas pada panel <b>Input Hasil dari Berkas Alat</b>.
+                        lalu unggah berkas pada panel <b>Import Results from Instrument File</b>.
                         Sample harus dipilih lebih dulu karena nilai yang terbaca dicocokkan
                         ke parameter milik sample itu.
                     </p>
                     <a class="xl-apply" style="width:auto;display:inline-block;padding:6px 16px;text-decoration:none"
                        th:href="@{/laboratory/result-entry}">
                         <span class="material-icons" style="font-size:15px;vertical-align:-3px">arrow_forward</span>
-                        Buka tab By Sample</a>
+                        Open the By Sample tab</a>
                 </div>
             </div>
         </div>
     </main>
+<style>
+    .xl-milikku{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 12px;
+        background:#eef4fb;border:1px solid #cfe0f2;border-radius:7px;font-size:12.2px;color:#2c5372}
+    .xl-milikku .material-icons{font-size:17px;color:#1f6fb2}
+    .xl-milikku a{color:#1f6fb2;font-weight:600}
+</style>
+
 <div th:replace="~{blims/layout :: paramEditor}"></div>
 <script th:inline="javascript">xlSelectedId = /*[[${selectedId}]]*/ null;</script>
 <script th:inline="javascript">

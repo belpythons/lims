@@ -95,7 +95,7 @@
                         </tr></thead>
                         <tbody>
                         <tr th:each="s : ${samples}" onclick="xlSelectRow(this)" th:attr="data-id=${s.id}">
-                            <td th:text="${s.sampleCode}"></td><td th:text="${s.batchCode}"></td>
+                            <td th:text="${s.sampleCode}"></td><td><span th:text="${s.batchCode}"></span> <span th:replace="~{blims/layout :: tandaRutin(${s})}"></span></td>
                             <td th:text="${s.substanceCode}"></td><td th:text="${s.submitterCode}"></td>
                             <td th:text="${s.lotNumber}"></td><td th:text="${s.description}"></td>
                             <td th:text="${s.registeredAt != null ? #temporals.format(s.registeredAt,'MM/dd/yyyy') : ''}"></td>
@@ -115,7 +115,7 @@
                 </div>
                 <div class="rp-nota">
                     Daftar ini berisi sample yang hasilnya <b>sudah disetujui</b>
-                    (status Approved atau Reported). Tombol <b>Ekspor Hasil (CSV)</b>
+                    (status Approved atau Reported). Tombol <b>Export Results (CSV)</b>
                     di kanan mengunduh isinya <b>satu baris per parameter</b>, mengikuti
                     penyaring yang sedang aktif &mdash; termasuk Plant, Unit, dan Sub Unit.
                 </div>
@@ -131,7 +131,7 @@
                      persis dengan yang dipakai tabelnya. -->
                 <a class="xl-act" id="xlEksporCsv"
                    th:href="@{/laboratory/reporting/export(sampleCode=${fSampleCode},substance=${fSubstance},plant=${fPlant},unit=${fUnit},subUnit=${fSubUnit},from=${fFrom},to=${fTo})}">
-                    <span class="material-icons">table_view</span> Ekspor Hasil (CSV)</a>
+                    <span class="material-icons">table_view</span> Export Results (CSV)</a>
                 <!-- Enam tombol DIBUANG. "Batch Report" memanggil xlCoa() yang sama
                      persis dengan tombol di atasnya -- dua tombol berbeda nama untuk
                      satu perbuatan. Lima sisanya ber-class "disabled" sejak awal:
@@ -143,7 +143,7 @@
                      berapa pun baris yang dipilih orang -- terlihat seperti tombol
                      yang mengabaikan pilihannya. -->
                 <button class="xl-act" onclick="rpLihatLhu()">
-                    <span class="material-icons">description</span> Lihat LHU</button>
+                    <span class="material-icons">description</span> View CoA</button>
                 <script>
                     function rpBarisTerpilih() {
                         return document.querySelector('.xl-table tbody tr.sel');

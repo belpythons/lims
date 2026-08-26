@@ -96,7 +96,7 @@
                     <div class="xl-field"><label>Email *</label>
                         <input id="submitterEmailInput" name="submitterEmail" type="email" required placeholder="Email address"></div>
                     <!-- Employee Number submitter, diisi otomatis oleh pemilih karyawan.
-                         Dipakai mencari atasan (POS_REPORT_TO) di Oracle HR saat Submit. -->
+                         Disimpan bersama sample sebagai identitas pemohon. -->
                     <input type="hidden" id="submitterNikInput" name="submitterNik">
                     <div class="xl-field"><label>Phone</label>
                         <input id="submitterPhoneInput" name="submitterPhone" type="tel" placeholder="Phone number"></div>
@@ -167,11 +167,11 @@
                     <style>.xl-flt{padding:7px 9px;border:1px solid #cfd8d6;border-radius:8px;font-size:12.4px;box-sizing:border-box;width:100%;font-family:inherit;background:#fbfdfc;color:var(--lc-ink);outline:none}
     .xl-flt:focus{border-color:var(--xl-blue);box-shadow:0 0 0 3px rgba(14,147,132,.13)}</style>
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-bottom:8px">
-                        <select id="flSite" class="xl-flt" onchange="xlSlFilter('site')"><option value="">Semua Sample Type</option></select>
-                        <select id="flPlant" class="xl-flt" onchange="xlSlFilter('plant')"><option value="">Semua Plant</option></select>
-                        <select id="flUnit" class="xl-flt" onchange="xlSlFilter('unit')"><option value="">Semua Unit</option></select>
-                        <select id="flSubUnit" class="xl-flt" onchange="xlSlFilter('subunit')"><option value="">Semua Sub Unit</option></select>
-                        <select id="flStatus" class="xl-flt" onchange="xlSlApply()"><option value="">Semua Status</option>
+                        <select id="flSite" class="xl-flt" onchange="xlSlFilter('site')"><option value="">All Sample Types</option></select>
+                        <select id="flPlant" class="xl-flt" onchange="xlSlFilter('plant')"><option value="">All Plants</option></select>
+                        <select id="flUnit" class="xl-flt" onchange="xlSlFilter('unit')"><option value="">All Units</option></select>
+                        <select id="flSubUnit" class="xl-flt" onchange="xlSlFilter('subunit')"><option value="">All Sub Units</option></select>
+                        <select id="flStatus" class="xl-flt" onchange="xlSlApply()"><option value="">All Statuses</option>
                             <option>Registered</option><option>Received</option><option>Prepared</option><option>Tested</option><option>Validated</option><option>Approved</option><option>Reported</option></select>
                         <input id="flQ" class="xl-flt" placeholder="Cari RLS / Code / Substance / Submitter…" oninput="xlSlApply()">
                     </div>
@@ -257,9 +257,7 @@
         <div th:if="${tab=='workflow'}" class="xl-body" style="display:block">
             <div class="wf-intro">
                 <b>Perjalanan satu sample, dari didaftarkan sampai laporannya terbit.</b>
-                Tiap kotak menyebut siapa yang mengerjakan, layar mana yang dipakai, dan
-                status apa yang tersimpan sesudahnya. Nama status di sini sama persis
-                dengan yang tersimpan di basis data.
+                Tiap kotak menyebut pelakunya, layarnya, dan status yang tersimpan.
             </div>
 
             <ol class="wf-alur">
@@ -288,7 +286,7 @@
                     <div class="wf-no">2</div>
                     <div class="wf-isi">
                         <div class="wf-judul">Submit &amp; Approval</div>
-                        <div class="wf-siapa">Atasan pemohon (ditelusuri lewat Oracle HR / LDAP)</div>
+                        <div class="wf-siapa">Admin / Manager / Supervisor</div>
                         <p>Pemohon menekan Submit, atasannya menerima surel berisi tautan
                             <a th:href="@{/laboratory/sample-approval}">Submit &amp; Approval</a>.
                             Hanya sample yang disetujui atasan yang boleh diterima lab.</p>
@@ -398,10 +396,8 @@
             </ol>
 
             <div class="wf-nota">
-                <b>Yang belum ada di alur ini:</b> nomor LHU dan penerbitannya lewat B-SIGN
-                masih menunggu contoh formulir dan format nomornya dari client, dan
-                pendelegasian saat atasan cuti (DOA) masih menunggu kepastian apa yang bisa
-                dibaca dari LDAP. Keduanya tercatat di peta kerja, bukan terlupa.
+                <b>Belum ada di alur ini:</b> nomor LHU / B-SIGN dan pendelegasian saat
+                atasan cuti (DOA) &mdash; keduanya menunggu keterangan dari Lab.
             </div>
         </div>
     </main>
@@ -519,15 +515,11 @@
                 }).catch(function(){box.style.display='none';});
         },300);
     }
-    /* Pemilih ini menggabungkan DUA sumber: Oracle HR (punya nomor karyawan asli
-       dan kolom POS_REPORT_TO) dan LDAP (cuma akun login). Rantai persetujuan
-       dibangun dari POS_REPORT_TO, jadi submitter yang dipilih dari entri LDAP
-       TIDAK akan ketemu atasannya. Ditandai supaya bisa dibedakan sebelum dipilih. */
-    function xlSumber(e){
-        if(e.sumber==='HR')   return '<b style="color:#128a12">HR</b> ';
-        if(e.sumber==='LDAP') return '<b style="color:#a4712a" title="Akun LDAP tanpa catatan HR: atasan penyetuju tidak bisa ditentukan otomatis">LDAP</b> ';
-        return '';
-    }
+    /* Penanda sumber DIBUANG 26 Agu 2026 bersama data Oracle HR. Yang tersisa
+       cuma satu sumber -- akun B-LIMS sendiri (ditambah LDAP kalau akun
+       service-nya diisi) -- dan penanda untuk satu sumber tidak membedakan
+       apa pun. */
+    function xlSumber(e){ return ''; }
     function xlEmpPick(el){
         document.getElementById('submitterInput').value=el.getAttribute('data-name');
         var em=el.getAttribute('data-email'); if(em) document.getElementById('submitterEmailInput').value=em;
@@ -698,7 +690,7 @@
         <div class="xl-pick-main">
             <div class="xl-pick-filter">
                 <h4><span class="material-icons">filter_alt</span> Filter Results</h4>
-                <label>Cari Pegawai</label>
+                <label>Search Employee</label>
                 <input id="fSubmQ" oninput="xlSubmDebounce()" placeholder="Employee No / Nama / Dept / Section / Position">
                 <button type="button" class="xl-pick-btn primary" style="margin-top:12px;width:100%" onclick="xlSubmitterSearch()"><span class="material-icons">search</span> Search</button>
             </div>

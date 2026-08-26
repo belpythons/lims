@@ -84,9 +84,25 @@
         <span class="material-icons">schedule</span>
         <div>
             <b>Pilih shift dulu</b> — Pagi, Sore, atau Malam.
-            Parameter dicentang otomatis menurut jadwal rutin hari itu, jadi shift harus
-            ditentukan lebih dulu. Jadwalnya diatur di
+            Parameternya tercentang menurut jadwal hari itu. Jadwal diatur di
             <b>Maintenance &rarr; Test Maintenance &rarr; Jadwal Rutin</b>.
+        </div>
+    </div>
+
+    <!-- Jenis yang titiknya ada tapi JADWALNYA belum pernah dibuat. Layarnya
+         mengatakan apa adanya alih-alih tampil kosong tanpa sebab: analis tahu
+         titik mana yang ia ambil hari ini; yang belum diketahui sistem cuma
+         jadwalnya. Tidak ada yang tercentang otomatis -- mencentang berdasarkan
+         tebakan berarti mendaftarkan sample yang tidak pernah diambil. -->
+    <div class="rr-belumjadwal" th:if="${tanpaJadwal}">
+        <span class="material-icons">event_busy</span>
+        <div>
+            <b th:text="'Jadwal rutin ' + ${jenis} + ' belum dibuat.'">Jadwal belum dibuat.</b>
+            Seluruh titik sample <span th:text="${jenis}">jenis</span> ditampilkan di bawah,
+            tapi <b>tidak ada yang tercentang otomatis</b> &mdash; centang sendiri titik yang
+            memang diambil shift ini. Begitu jadwalnya dibuat di
+            <a th:href="@{/laboratory/maintenance/general(tab='routine-sched')}">Jadwal Rutin</a>,
+            parameternya akan tercentang sendiri menurut hari dan shift seperti Wet Lab.
         </div>
     </div>
 
@@ -98,7 +114,7 @@
              jenis yang sama, bukan melompat ke jenis bawaan. -->
         <input type="hidden" name="jenis" th:value="${jenis}">
 
-        <!-- ============ 2. Submitter ============ R-41: dari Oracle HR / LDAP,
+        <!-- ============ 2. Submitter ============ R-41: dari akun B-LIMS / LDAP,
              sama seperti Register Non-Routine. Entri LDAP ditandai karena
              atasan penyetujunya tidak bisa ditentukan otomatis. -->
         <div class="rr-box">
@@ -142,7 +158,9 @@
         <div th:each="plant : ${perPlant}" class="rr-plant">
             <div class="rr-plant-judul">
                 <span th:text="${plant.key}">Plant</span>
-                <span class="rr-plant-jml"
+                <span class="rr-plant-jml" th:if="${tanpaJadwal}"
+                      th:text="${#lists.size(plant.value.terjadwal)} + ' sample point'"></span>
+                <span class="rr-plant-jml" th:unless="${tanpaJadwal}"
                       th:text="${#lists.size(plant.value.terjadwal) + ' terjadwal, '
                              + #lists.size(plant.value.tidak) + ' tidak'}"></span>
             </div>
@@ -151,7 +169,7 @@
                 <div th:each="t : ${plant.value.terjadwal}" class="rr-titik">
                     <label class="rr-titik-head">
                         <input type="checkbox" name="titik" class="rr-titik-cb"
-                               th:value="${t.kode}" checked
+                               th:value="${t.kode}" th:checked="${t.pilih == 'ya'}"
                                th:attr="data-kode=${t.kode}"
                                onchange="rrHitung()">
                         <span>
@@ -178,7 +196,7 @@
                                   th:text="${p.satuan}"></span>
                         </label>
                         <span class="rr-param-kosong" th:if="${#lists.isEmpty(t.parameter)}">
-                            belum ada parameter berjadwal</span>
+                            titik ini belum punya parameter</span>
                     </div>
                 </div>
             </div>
@@ -212,7 +230,7 @@
                                 <span th:text="${p.nama}">Parameter</span>
                             </label>
                             <span class="rr-param-kosong" th:if="${#lists.isEmpty(t.parameter)}">
-                                belum ada parameter berjadwal</span>
+                                titik ini belum punya parameter</span>
                         </div>
                     </div>
                 </div>
@@ -290,6 +308,11 @@
         .rr-fld>input{padding:5px 9px;border:1px solid #b9b9b9;border-radius:5px;font-size:13px;
             font-family:inherit;min-width:170px}
         .rr-hari{font-family:Arial;font-size:13px;font-weight:700;color:var(--xl-blue);padding:3px 0 0}
+        .rr-belumjadwal{display:flex;gap:11px;align-items:flex-start;margin:0 0 14px;
+            padding:12px 15px;background:#fff8e6;border:1px solid #f0dfb0;border-radius:8px;
+            font-size:12.6px;color:#6b5320;line-height:1.6;max-width:900px}
+        .rr-belumjadwal .material-icons{color:#b8860b;font-size:21px;flex:0 0 auto;margin-top:1px}
+        .rr-belumjadwal a{color:#8a6100;font-weight:600}
         .rr-seg{display:flex;gap:5px;flex-wrap:wrap}
         .rr-sbtn{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;
             border:1px solid var(--lc-line);border-radius:6px;background:#fff;
@@ -376,11 +399,9 @@
     </style>
 
     <script>
-        /* ---- pemilih submitter (R-41) ----
-           Sumber HR dan LDAP DITANDAI berbeda: rantai persetujuan dibangun dari
-           POS_REPORT_TO milik Oracle HR, jadi submitter yang dipilih dari entri
-           LDAP tidak akan ketemu atasannya. Lebih baik kelihatan sebelum dipilih
-           daripada baru ketahuan waktu surelnya tidak sampai ke siapa pun. */
+        /* Pemilih submitter: akun B-LIMS sendiri, ditambah LDAP kalau akun
+           service-nya diisi. Pengambilan data kepegawaian dari sistem lain
+           dicabut 26 Agu 2026. */
         var rrTimer;
         function rrCariPegawai(q) {
             clearTimeout(rrTimer);
@@ -398,11 +419,8 @@
                         }
                         box.innerHTML = list.map(function (e) {
                             var nm = (e.name || '').replace(/"/g, '&quot;');
-                            var sumber = e.sumber === 'HR'
-                                ? '<b style="color:#128a12">HR</b> '
-                                : (e.sumber === 'LDAP'
-                                    ? '<b style="color:#a4712a" title="Akun LDAP tanpa catatan HR: atasan penyetuju tidak bisa ditentukan otomatis">LDAP</b> '
-                                    : '');
+                            /* Penanda sumber dibuang bersama data Oracle HR. */
+                            var sumber = '';
                             return '<div class="rr-item" data-name="' + nm + '" data-nik="' + (e.nik || '')
                                 + '" data-email="' + (e.email || '') + '" data-phone="' + (e.phone || '')
                                 + '" onmousedown="rrPilihPegawai(this)">' + (e.name || '')

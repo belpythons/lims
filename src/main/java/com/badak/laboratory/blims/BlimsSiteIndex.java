@@ -94,9 +94,9 @@ final class BlimsSiteIndex {
         ENTRIES.add(new Entry(MC, "News & Pengumuman", "/media", "notes", true));
         ENTRIES.add(new Entry(MC, "Annual Report", "/media", "picture_as_pdf", true));
         ENTRIES.add(new Entry(MC, "Foto & Media Situs", "/media", "grid_view", true));
-        // Dipindah dari Laboratory Data ke sini 3 Agu 2026 -- data kepegawaian bukan
-        // data laboratorium, dan halamannya memang sudah ROLE_ADMIN sejak awal.
-        ENTRIES.add(new Entry(MC, "Data Karyawan (HR)", "/media/hr", "badge", true));
+        // "Data Karyawan (HR)" DICABUT 26 Agu 2026 bersama seluruh data Oracle HR.
+        // Dibuang juga dari indeks pencarian: hasil cari yang mengantar ke halaman
+        // yang tidak ada lebih buruk daripada tidak ada hasil sama sekali.
     }
 
     /** cari lintas module berdasar kata kunci pada judul halaman (dan nama module).
