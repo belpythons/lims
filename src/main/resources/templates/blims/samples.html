@@ -112,6 +112,14 @@
     .ls-tahap{flex-wrap:wrap;row-gap:6px}
     .ls-tahap .xl-tab{display:inline-flex;align-items:center;gap:7px;
         border-color:var(--lc-line);background:var(--lc-card)}
+    /* WAJIB ditulis ulang di sini. Aturan .xl-tab di atas sama kuatnya dengan
+       .xl-tab.active milik blims.css (dua-duanya 0-2-0) tapi ditulis BELAKANGAN,
+       jadi latar putihnya menang -- sementara color:#fff dari .xl-tab.active
+       tetap berlaku. Hasilnya tombol tahap yang sedang aktif jadi PUTIH KOSONG:
+       tulisan putih di atas latar putih, dan tahap yang sedang dibuka justru
+       satu-satunya yang tidak bisa dibaca. */
+    .ls-tahap .xl-tab.active{background:var(--xl-blue);border-color:var(--xl-blue);
+        color:#fff}
     .ls-tahap .xl-tab .ls-jml{background:#eef3f1;color:var(--lc-ink-soft);
         border-radius:999px;padding:0 7px;font-size:10.5px;font-weight:700}
     .ls-tahap .xl-tab.active .ls-jml{background:rgba(255,255,255,.24);color:#fff}

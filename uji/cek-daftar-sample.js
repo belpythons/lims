@@ -211,6 +211,24 @@ const INDO = /\b(Isi|Simpan|Batal|Kembalikan|Tolak|Pilih|Semua|Analis|Bukti|Nila
     cek('tombol tahap memakai .xl-tab bersama, bukan gaya sendiri',
         warna.pakaiTab, '');
 
+    /* Tombol tahap yang AKTIF sempat jadi putih kosong: aturan .ls-tahap .xl-tab
+       ditulis belakangan dan sama kuatnya dengan .xl-tab.active, jadi latar
+       putihnya menang sementara color:#fff tetap berlaku -- tulisan putih di
+       atas latar putih. Diperiksa dari warna yang BENAR-BENAR dihitung peramban,
+       bukan dari ada-tidaknya kelas: kelasnya memang ada, justru itu masalahnya. */
+    await page.goto(BASE + '/laboratory/samples?tahap=Preparation', { waitUntil: 'networkidle2' });
+    const aktif = await page.evaluate(() => {
+        const el = document.querySelector('.ls-tahap .xl-tab.active');
+        if (!el) { return null; }
+        const g = getComputedStyle(el);
+        return { latar: g.backgroundColor, teks: g.color, isi: el.textContent.replace(/\s+/g, ' ').trim() };
+    });
+    cek('tombol tahap yang aktif terbaca, bukan putih di atas putih',
+        aktif !== null && aktif.latar !== aktif.teks
+        && !/rgba?\(0, 0, 0, 0\)|rgb\(255, 255, 255\)/.test(aktif.latar),
+        aktif ? ('"' + aktif.isi + '" latar ' + aktif.latar + ' teks ' + aktif.teks)
+              : 'tidak ada tombol tahap yang aktif');
+
     console.log('\n[5] data Oracle HR tidak muncul di mana pun');
     const halaman = ['/laboratory/reception', '/laboratory/register', '/media',
                      '/library/about', '/library/stats', '/mps/manpower'];
