@@ -1792,6 +1792,11 @@ public class BlimsController {
                 }
             }
             model.addAttribute("berkasGcAda", berkasGcAda);
+            /* Komposisi (parameter ber-induk) dipisah dari parameter tunggal:
+               yang pertama tampil sebagai satu tabel melintang, yang kedua tetap
+               sebagai tabel tegak seperti biasa. */
+            this.tambahGrupKomposisi(model, sel,
+                    sel != null ? this.svc.testsOf(sel) : Collections.<BlimsSampleTest>emptyList());
         }
         return "blims/result-entry";
     }
@@ -2439,6 +2444,199 @@ public class BlimsController {
         return "redirect:/laboratory/result-entry?selected=" + sampleId;
     }
 
+    /**
+     * Menyusun parameter sebuah sample jadi GRUP komposisi + sisanya.
+     *
+     * <p>Pengujian yang menghasilkan banyak angka sekaligus &mdash; komposisi gas
+     * dari satu injeksi GC &mdash; ditampilkan sebagai satu tabel melintang:
+     * senyawanya jadi KOLOM, tiap Running jadi BARIS, dan baris terakhir adalah
+     * rata-rata yang benar-benar tersimpan sebagai hasil uji. Sebelas baris
+     * tegak yang masing-masing bernama satu senyawa tidak terbaca sebagai satu
+     * analisa, padahal memang satu analisa.
+     *
+     * <p>Yang menentukan senyawa mana masuk grup mana adalah master TEST
+     * (parentId), bukan tebakan dari nama atau awalan kode.
+     */
+    private void tambahGrupKomposisi(Model model, Long sampleId, List<BlimsSampleTest> tests) {
+        List<Map<String, Object>> grup = new ArrayList<>();
+        List<BlimsSampleTest> sisa = new ArrayList<>();
+        /* Semua atribut SELALU di-put walau kosong. */
+        if (sampleId == null || tests == null || tests.isEmpty()) {
+            model.addAttribute("grupKomposisi", grup);
+            model.addAttribute("testTunggal", sisa);
+            return;
+        }
+
+        Map<String, String> indukDari = this.svc.petaIndukParameter();
+        List<BlimsMasterItem> testMasters = this.svc.masters("TEST");
+        Map<String, BlimsMasterItem> masterKode = new LinkedHashMap<>();
+        for (BlimsMasterItem m : testMasters) {
+            if (m.getCode() != null) {
+                masterKode.put(m.getCode(), m);
+            }
+        }
+
+        /* Kelompokkan sambil MENJAGA URUTAN kemunculan parameter di sample,
+           supaya susunan kolomnya sama dengan susunan di berkas alat. */
+        Map<String, List<BlimsSampleTest>> perInduk = new LinkedHashMap<>();
+        for (BlimsSampleTest x : tests) {
+            String induk = x.getTestCode() == null ? null : indukDari.get(x.getTestCode());
+            if (induk == null) {
+                sisa.add(x);
+                continue;
+            }
+            perInduk.computeIfAbsent(induk, k -> new ArrayList<BlimsSampleTest>()).add(x);
+        }
+
+        List<BlimsGcRun> runs = this.svc.gcRuns(sampleId);
+        for (Map.Entry<String, List<BlimsSampleTest>> e : perInduk.entrySet()) {
+            BlimsMasterItem mInduk = masterKode.get(e.getKey());
+            List<BlimsSampleTest> anak = e.getValue();
+
+            List<Map<String, Object>> kolom = new ArrayList<>();
+            for (BlimsSampleTest x : anak) {
+                BlimsMasterItem m = masterKode.get(x.getTestCode());
+                Double min = m != null ? m.getNum1() : null;
+                Double max = m != null ? m.getNum2() : null;
+                Double v = parseNum(x.getResult());
+                Map<String, Object> k = new LinkedHashMap<>();
+                k.put("testId", x.getId());
+                k.put("kode", n(x.getTestCode()));
+                /* Judul kolom: kode pendek kalau ada, karena tabel melintang
+                   dengan judul "Carbon Dioxide" jadi selebar layar sendiri. */
+                k.put("judul", ringkasKodeSenyawa(x.getTestCode()));
+                k.put("nama", m != null && m.getName() != null ? m.getName() : n(x.getDescription()));
+                k.put("satuan", m != null && m.getC4() != null ? m.getC4() : n(x.getResultUnits()));
+                k.put("nilai", n(x.getResult()));
+                k.put("status", n(x.getStatus()));
+                String spec = "";
+                if (min != null && max != null) {
+                    spec = fmtNum(min) + " – " + fmtNum(max);
+                } else if (min != null) {
+                    spec = "≥ " + fmtNum(min);
+                } else if (max != null) {
+                    spec = "≤ " + fmtNum(max);
+                }
+                k.put("spec", spec);
+                k.put("off", Boolean.valueOf(v != null
+                        && ((min != null && v < min) || (max != null && v > max))));
+                kolom.add(k);
+            }
+
+            /* Baris per Running. Nilainya dibaca dari injeksi yang tersimpan dan
+               DISEJAJARKAN dengan urutan kolom di atas, supaya template cukup
+               berjalan menurut indeks tanpa mencocokkan nama lagi. */
+            List<Map<String, Object>> baris = new ArrayList<>();
+            for (BlimsGcRun g : runs) {
+                Map<String, String> nilai = g.nilaiSebagaiPeta();
+                List<String> sel = new ArrayList<>();
+                for (Map<String, Object> k : kolom) {
+                    String cari = String.valueOf(k.get("nama"));
+                    /* HHV bukan senyawa: berkas alat menaruhnya sebagai SATU angka
+                       per injeksi di baris TOTAL (atau di baris Evaluation kalau
+                       alat menghitungnya ulang), bukan sebagai baris Compound.
+                       Tanpa cabang ini kolom HHV kosong di tiap baris Running
+                       sementara baris rata-rata terisi -- terbaca seperti angka
+                       yang muncul entah dari mana. */
+                    if ("HHV".equalsIgnoreCase(cari) || "HHV".equalsIgnoreCase(String.valueOf(k.get("judul")))) {
+                        String h = g.getHhvHitungUlang() != null && !g.getHhvHitungUlang().trim().isEmpty()
+                                ? g.getHhvHitungUlang() : g.getTotalHhv();
+                        sel.add(h == null ? "" : h);
+                        continue;
+                    }
+                    String v = nilai.get(cari);
+                    if (v == null) {
+                        /* Nama senyawa di berkas alat tidak selalu persis sama
+                           dengan nama parameter; dicocokkan tanpa peduli besar
+                           kecil huruf sebelum menyerah. */
+                        for (Map.Entry<String, String> n : nilai.entrySet()) {
+                            if (n.getKey() != null && n.getKey().trim().equalsIgnoreCase(cari)) {
+                                v = n.getValue();
+                                break;
+                            }
+                        }
+                    }
+                    sel.add(v == null ? "" : v);
+                }
+                Map<String, Object> b = new LinkedHashMap<>();
+                b.put("id", g.getId());
+                b.put("urutan", g.getUrutan());
+                b.put("dipakai", Boolean.valueOf(g.isDipakai()));
+                b.put("manual", Boolean.valueOf(g.isManualMod()));
+                b.put("tanggal", n(g.getTanggalInjeksi()));
+                b.put("berkas", n(g.getBerkas()));
+                b.put("total", n(g.getTotalNorm()));
+                b.put("hhv", g.getHhvHitungUlang() != null && !g.getHhvHitungUlang().trim().isEmpty()
+                        ? g.getHhvHitungUlang() : n(g.getTotalHhv()));
+                b.put("adaBerkas", Boolean.valueOf(
+                        !this.svc.versiLampiran(BlimsService.ATT_GC, g.getId()).isEmpty()));
+                b.put("sel", sel);
+                baris.add(b);
+            }
+
+            /* Jumlah seluruh senyawa pada baris rata-rata. Berkas alat menyebutnya
+               TOTAL dan nilainya harus 100 -- itu pemeriksaan yang dipakai analis
+               untuk tahu komposisinya utuh, jadi ditampilkan di sini juga.
+               HHV dikecualikan: ia bukan bagian dari komposisi, satuannya lain. */
+            double jml = 0.0;
+            boolean adaAngka = false;
+            for (Map<String, Object> k : kolom) {
+                if ("HHV".equalsIgnoreCase(String.valueOf(k.get("nama")))
+                        || "HHV".equalsIgnoreCase(String.valueOf(k.get("judul")))) {
+                    continue;
+                }
+                Double v = parseNum(String.valueOf(k.get("nilai")));
+                if (v != null) {
+                    jml += v.doubleValue();
+                    adaAngka = true;
+                }
+            }
+
+            Map<String, Object> gr = new LinkedHashMap<>();
+            gr.put("totalRata", adaAngka ? fmtNum(Double.valueOf(Math.round(jml * 1000.0) / 1000.0)) : "");
+            gr.put("kode", e.getKey());
+            gr.put("nama", mInduk != null && mInduk.getName() != null ? mInduk.getName() : e.getKey());
+            gr.put("metode", n(anak.get(0).getMetodeUji()));
+            gr.put("alat", n(anak.get(0).getInstrument()));
+            gr.put("kolom", kolom);
+            gr.put("running", baris);
+            gr.put("adaRunning", Boolean.valueOf(!baris.isEmpty()));
+            /* Bisa dilanjutkan kalau ADA senyawa yang sudah terisi dan belum
+               pernah dikirim; sudah dilanjutkan kalau tidak ada satu pun yang
+               tersisa dan memang sudah ada yang lewat. */
+            boolean bisa = false;
+            boolean sudah = false;
+            for (BlimsSampleTest x : anak) {
+                if ("Entered".equals(x.getStatus())) bisa = true;
+                if ("Tested".equals(x.getStatus()) || "Validated".equals(x.getStatus())
+                        || "Approved".equals(x.getStatus())) sudah = true;
+            }
+            gr.put("bisaLanjut", Boolean.valueOf(bisa));
+            gr.put("sudahLanjut", Boolean.valueOf(!bisa && sudah));
+            grup.add(gr);
+        }
+
+        model.addAttribute("grupKomposisi", grup);
+        model.addAttribute("testTunggal", sisa);
+    }
+
+    /**
+     * Judul kolom pendek untuk sebuah senyawa: "G-CO2" jadi "CO2".
+     *
+     * <p>Hanya membuang awalan "G-" yang memang dipakai menandai parameter gas.
+     * Kalau kodenya bukan bentuk itu, dipakai apa adanya -- menebak singkatan
+     * dari nama senyawa akan melahirkan judul kolom yang tidak dikenal siapa pun
+     * di lab.
+     */
+    static String ringkasKodeSenyawa(String kode) {
+        if (kode == null) {
+            return "";
+        }
+        String k = kode.trim();
+        return k.toUpperCase(java.util.Locale.ROOT).startsWith("G-") && k.length() > 2
+                ? k.substring(2) : k;
+    }
+
     private static BlimsSampleTest cariParameter(List<BlimsSampleTest> parameter,
                                                  List<BlimsMasterItem> testMasters, String nama) {
         if (nama == null || nama.trim().isEmpty()) {
@@ -2527,6 +2725,20 @@ public class BlimsController {
     public String addTest(@PathVariable Long sampleId, @RequestParam String testCode, RedirectAttributes ra) {
         BlimsSample s = this.svc.sample(sampleId);
         if (s != null) {
+            /* Parameter yang SAMA tidak boleh terpasang dua kali pada satu sample.
+               Dulu bisa, dan akibatnya bukan sekadar baris kembar: satu besaran
+               yang diukur sekali punya DUA kotak nilai, pengisi berkas alat cuma
+               mengisi salah satunya (cariParameter berhenti di kecocokan pertama),
+               dan yang satunya tinggal memegang angka lama tanpa ada yang tahu
+               mana yang sah. Baru kelihatan waktu komposisi ditampilkan melintang:
+               kolom senyawanya muncul dua kali berjajar. */
+            for (BlimsSampleTest ada : this.svc.testsOf(sampleId)) {
+                if (ada.getTestCode() != null && ada.getTestCode().equalsIgnoreCase(testCode.trim())) {
+                    ra.addFlashAttribute("flashError", "Parameter " + testCode
+                            + " sudah ada di sample ini, jadi tidak ditambahkan lagi.");
+                    return "redirect:/laboratory/result-entry?selected=" + sampleId;
+                }
+            }
             String desc = this.svc.masters("TEST").stream().filter(t -> Objects.equals(t.getCode(), testCode)).map(BlimsMasterItem::getName).findFirst().orElse(testCode);
             int next = this.svc.testsOf(sampleId).size() + 1;
             this.svc.save(BlimsSampleTest.builder().sample(s).testCode(testCode).description(desc).orderNo(next).build());

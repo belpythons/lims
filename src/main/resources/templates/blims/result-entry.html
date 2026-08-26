@@ -246,6 +246,138 @@
                     </form>
                 </div>
 
+                <!-- ================= KOMPOSISI (parameter ber-sub-parameter) =================
+                     Satu injeksi GC menghasilkan SELURUH komposisi sekaligus: N2, C1,
+                     CO2, C2, C3, dan seterusnya, dari satu analisa, satu metode, satu
+                     alat. Menampilkannya sebagai belasan baris tegak yang masing-masing
+                     bernama satu senyawa membuatnya terbaca seperti belasan pengujian
+                     terpisah -- padahal satu.
+
+                     Jadi di sini senyawanya jadi KOLOM, tiap Running jadi BARIS, dan
+                     baris terakhir adalah rata-rata yang benar-benar tersimpan sebagai
+                     hasil uji. Nilai per senyawa tetap bisa disunting di baris rata-rata:
+                     itu yang dibaca Validation, Approval, dan Report.
+
+                     Yang menentukan senyawa mana masuk grup mana adalah master TEST
+                     (kolom Induk di Access > Parameter), bukan tebakan dari nama. -->
+                <div class="kp" th:each="g : ${grupKomposisi}">
+                    <div class="kp-judul">
+                        <span class="material-icons">science</span>
+                        <b th:text="${g.nama}">Komposisi</b>
+                        <span class="kp-sub" th:if="${!#strings.isEmpty(g.metode)}"
+                              th:text="'metode ' + ${g.metode}"></span>
+                        <span class="kp-sub" th:if="${!#strings.isEmpty(g.alat)}"
+                              th:text="'alat ' + ${g.alat}"></span>
+                        <span class="kp-sub" th:text="${#lists.size(g.kolom)} + ' sub-parameter'"></span>
+
+                        <!-- Lanjut ke Validation untuk SELURUH komposisi sekaligus.
+                             Satu injeksi menghasilkan seluruh senyawa, jadi
+                             melanjutkan sebagiannya saja berarti mengirim potongan
+                             analisa yang jumlahnya tidak lagi 100.
+
+                             Kotak per senyawa tetap ada tapi tersembunyi: fungsi
+                             reLanjutkan() dan "Lanjut semua" di tabel bawah
+                             mengumpulkan .re-pick, dan tanpa ini komposisi tidak
+                             akan pernah bisa dikirim ke Validation sama sekali. -->
+                        <label class="kp-lanjut" th:if="${g.bisaLanjut}">
+                            <input type="checkbox" th:attr="data-grup=${g.kode}"
+                                   onclick="kpPilihGrup(this)">
+                            Lanjutkan ke Validation
+                        </label>
+                        <span class="kp-sub kp-sudah" th:if="${g.sudahLanjut}">sudah dilanjutkan</span>
+                        <span th:each="k : ${g.kolom}" th:if="${k.status == 'Entered'}" style="display:none">
+                            <input type="checkbox" class="re-pick" th:value="${k.testId}"
+                                   th:attr="data-grup=${g.kode}"></span>
+                    </div>
+
+                    <div class="xl-tablewrap kp-wrap">
+                        <table class="xl-table kp-tabel">
+                            <thead><tr>
+                                <th class="kp-baris">Baris</th>
+                                <th th:each="k : ${g.kolom}" th:title="${k.nama + (#strings.isEmpty(k.spec) ? '' : ' — spesifikasi ' + k.spec)}">
+                                    <span th:text="${k.judul}">C1</span>
+                                    <small th:if="${!#strings.isEmpty(k.satuan)}" th:text="${k.satuan}">%</small>
+                                </th>
+                                <th class="kp-total">Total</th>
+                                <th class="kp-pakai">Dipakai</th>
+                            </tr></thead>
+                            <tbody>
+                            <!-- Satu baris per Running: nilai MENTAH dari berkas alat,
+                                 hanya-baca. Yang boleh disunting cuma baris rata-rata. -->
+                            <tr th:each="r : ${g.running}" th:classappend="${r.dipakai} ? '' : 'kp-off'">
+                                <td class="kp-baris">
+                                    <a th:if="${r.adaBerkas}" class="kp-run"
+                                       th:href="@{'/laboratory/result-entry/gc-run/' + ${r.id} + '/berkas'}"
+                                       th:title="${'Lihat isi berkas: ' + r.berkas}">
+                                        <b th:text="'Running ' + ${r.urutan}">Running 1</b></a>
+                                    <b th:unless="${r.adaBerkas}" th:text="'Running ' + ${r.urutan}">Running 1</b>
+                                    <div class="kp-kecil" th:text="${r.tanggal}"></div>
+                                    <span class="kp-manual" th:if="${r.manual}"
+                                          title="Datanya sempat diubah tangan di software alat">Manual Mod.</span>
+                                </td>
+                                <td th:each="v : ${r.sel}" th:text="${#strings.isEmpty(v) ? '—' : v}"
+                                    th:classappend="${#strings.isEmpty(v)} ? 'kp-kosong' : ''">-</td>
+                                <!-- Total dari berkasnya sendiri, bukan dihitung ulang:
+                                     inilah angka yang dipakai alat menyatakan komposisinya
+                                     utuh, dan menghitung ulang berarti menyembunyikan
+                                     ketidakcocokan kalau ada. -->
+                                <td class="kp-total" th:text="${#strings.isEmpty(r.total) ? '—' : r.total}">-</td>
+                                <td class="kp-pakai">
+                                    <form method="post" style="margin:0"
+                                          th:action="@{'/laboratory/result-entry/gc-run/' + ${r.id} + '/pakai'}">
+                                        <input type="hidden" name="dipakai" th:value="${r.dipakai} ? 'false' : 'true'">
+                                        <button type="submit" class="kp-tog"
+                                                th:title="${r.dipakai} ? 'Keluarkan dari rata-rata' : 'Pakai lagi'">
+                                            <span class="material-icons" th:text="${r.dipakai} ? 'check_box' : 'check_box_outline_blank'">check_box</span>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+
+                            <!-- Baris rata-rata: INILAH hasil uji yang tersimpan. Tiap
+                                 kotak adalah satu BlimsSampleTest tersendiri, jadi batas
+                                 spesifikasi, penanda di luar spesifikasi, validasi, dan
+                                 ekspor tetap bekerja per senyawa seperti parameter lain. -->
+                            <tr class="kp-rata">
+                                <td class="kp-baris">
+                                    <b th:text="${g.adaRunning} ? 'Rata-rata' : 'Hasil'">Rata-rata</b>
+                                    <div class="kp-kecil" th:if="${g.adaRunning}">dari Running yang dicentang</div>
+                                    <div class="kp-kecil" th:unless="${g.adaRunning}">diketik manual</div>
+                                </td>
+                                <td th:each="k : ${g.kolom}" th:classappend="${k.off} ? 'kp-luar' : ''">
+                                    <form th:action="@{'/laboratory/result-entry/save/' + ${k.testId}}" method="post"
+                                          style="margin:0" class="kp-form">
+                                        <input type="hidden" name="selected" th:value="${selectedId}">
+                                        <input name="value" th:value="${k.nilai}" class="kp-in"
+                                               th:title="${k.nama + (#strings.isEmpty(k.spec) ? '' : ' — spesifikasi ' + k.spec)}"
+                                               th:classappend="${k.off} ? 'kp-in-luar' : ''">
+                                    </form>
+                                </td>
+                                <td class="kp-total" th:text="${#strings.isEmpty(g.totalRata) ? '—' : g.totalRata}"
+                                    title="Jumlah seluruh senyawa di baris ini (HHV tidak ikut). Komposisi yang utuh berjumlah 100.">-</td>
+                                <td class="kp-pakai"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="kp-nota">
+                        <span th:if="${g.adaRunning}">
+                            Nilai di baris <b>Rata-rata</b> dihitung ulang otomatis setiap kali
+                            centang Running berubah. Menyuntingnya sendiri boleh &mdash; tekan
+                            Enter untuk menyimpan &mdash; tapi unggahan berikutnya akan
+                            menghitungnya ulang.
+                        </span>
+                        <span th:unless="${g.adaRunning}">
+                            Belum ada berkas GC yang diunggah untuk sample ini. Nilainya bisa
+                            diketik langsung, atau baca berkas alat di Langkah&nbsp;1.
+                        </span>
+                        <span th:if="${#lists.isEmpty(g.kolom)}">
+                            Grup ini belum punya sub-parameter.
+                        </span>
+                    </div>
+                </div>
+
                     <div class="re-step" style="margin-top:16px">
                         <span class="re-step-no">2</span>
                         <div>
@@ -275,7 +407,11 @@
                             <th class="re-bukti" title="Lampiran bukti mentah dari alat, dan riwayat nilai yang pernah ditimpa">Bukti</th>
                         </tr></thead>
                         <tbody>
-                        <tr th:each="t : ${associatedTests}">
+                        <!-- testTunggal, BUKAN associatedTests: parameter yang punya
+                             induk sudah tampil di tabel komposisi melintang di atas, dan
+                             menampilkannya dua kali berarti dua kotak nilai untuk angka
+                             yang sama. -->
+                        <tr th:each="t : ${testTunggal}">
                             <!-- Sengaja DI LUAR form penyimpan nilai di kolom sebelah:
                                  form bersarang tidak sah di HTML. Dikumpulkan lewat JS. -->
                             <td style="text-align:center">
@@ -353,9 +489,12 @@
                                 </form>
                             </td>
                         </tr>
-                        <tr th:if="${#lists.isEmpty(associatedTests)}">
+                        <tr th:if="${#lists.isEmpty(testTunggal)}">
                             <td colspan="8" style="text-align:center;color:#999;padding:20px;white-space:normal">
-                                Pilih satu baris sample di tabel atas untuk mengisi hasilnya.
+                                <span th:if="${#lists.isEmpty(associatedTests)}">
+                                    Pilih satu baris sample di tabel atas untuk mengisi hasilnya.</span>
+                                <span th:unless="${#lists.isEmpty(associatedTests)}">
+                                    Seluruh parameter sample ini sudah tampil di tabel komposisi di atas.</span>
                             </td>
                         </tr>
                         </tbody>
@@ -445,6 +584,51 @@
         .re-ico-hist{cursor:help;color:#a4712a}
         .re-ico-add{color:var(--xl-blue)}
         .re-ico-add input[type=file]{display:none}
+        /* ===== tabel komposisi melintang ===== */
+        .kp{margin:0 0 16px}
+        .kp-judul{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 7px}
+        .kp-judul .material-icons{font-size:17px;color:var(--xl-blue)}
+        .kp-judul b{font-size:13.2px;color:var(--xl-navy);font-family:Ubuntu,sans-serif}
+        .kp-sub{font-size:11px;color:#6b7a86;background:#eef2f4;border-radius:20px;padding:2px 9px;
+            white-space:nowrap}
+        .kp-wrap{max-height:none}
+        /* Senyawa banyak, jadi tabelnya memang lebar dan digeser di dalam
+           kotaknya sendiri -- yang tidak boleh adalah BADAN halaman ikut geser. */
+        .kp-tabel{font-size:12px;white-space:nowrap;min-width:100%}
+        .kp-tabel th{text-align:center;vertical-align:bottom;padding:6px 7px}
+        .kp-tabel th small{display:block;font-size:9.6px;color:#8b98a1;font-weight:400;
+            text-transform:none;letter-spacing:0}
+        .kp-tabel td{text-align:center;padding:4px 7px}
+        .kp-tabel th.kp-baris,.kp-tabel td.kp-baris{text-align:left;width:132px;
+            position:sticky;left:0;background:#fff;z-index:1;border-right:1px solid #eef2f4}
+        .kp-tabel tr.kp-off td.kp-baris{background:#f7f8f9}
+        .kp-tabel tr.kp-rata td.kp-baris{background:#f4faf8}
+        .kp-tabel th.kp-pakai,.kp-tabel td.kp-pakai{width:58px}
+        .kp-tabel th.kp-total,.kp-tabel td.kp-total{width:66px;background:#f7f9fb;font-weight:600;
+            color:#42525e;border-left:1px solid #eef2f4}
+        .kp-baris b{font-size:12px;color:#2f3e46}
+        .kp-kecil{font-size:10px;color:#8b98a1;white-space:normal;line-height:1.35}
+        .kp-run{color:var(--xl-blue);text-decoration:none}
+        .kp-run:hover{text-decoration:underline}
+        .kp-manual{display:inline-block;margin-top:2px;font-size:9.4px;font-weight:700;
+            background:#fff3cd;color:#8a6100;border-radius:9px;padding:1px 6px}
+        .kp-off td{opacity:.5}
+        .kp-kosong{color:#c4ccd1}
+        .kp-rata td{background:#f4faf8;border-top:2px solid #d6e8e3}
+        .kp-form{display:block}
+        .kp-in{width:100%;min-width:52px;box-sizing:border-box;padding:4px 5px;font-size:12px;
+            text-align:center;border:1px solid #cfd8d6;border-radius:6px;font-family:inherit;
+            background:#fff;color:var(--lc-ink);outline:none}
+        .kp-in:focus{border-color:var(--xl-blue);box-shadow:0 0 0 3px rgba(14,147,132,.13)}
+        /* Di luar spesifikasi: merah, sama seperti di Approval dan Report supaya
+           tidak ada dua bahasa warna untuk hal yang sama. */
+        .kp-in-luar{border-color:#e6a6a6;background:#fdecea;color:#b3261e;font-weight:700}
+        .kp-lanjut{display:inline-flex;align-items:center;gap:5px;font-size:11.6px;
+            color:var(--xl-blue);font-weight:600;cursor:pointer;background:#e9f5f3;
+            border-radius:20px;padding:2px 11px 2px 8px;white-space:nowrap}
+        .kp-lanjut input{accent-color:var(--xl-blue);margin:0}
+        .kp-sudah{background:#e4f4ef;color:#0d7a63;font-weight:700}
+        .kp-nota{font-size:11.6px;color:#6b7a86;line-height:1.5;margin:7px 2px 0}
         .re-hint{font-size:11.8px;color:#6b7a86;line-height:1.5;margin-top:8px}
                     .re-note{margin:8px 0 0;padding-left:18px;font-size:11.8px;color:#a4712a}
                     .re-dup td{background:#fdf6ee}
@@ -653,6 +837,14 @@
     var RE_BASE = /*[[@{/}]]*/ '/';
     var RE_SEL  = /*[[${selectedId}]]*/ null;
     var RE_TAB  = /*[[${tab}]]*/ 'by-sample';
+
+    /* Mencentang seluruh senyawa satu grup sekaligus. Kotak per senyawanya
+       sengaja tersembunyi -- yang dilihat analis cuma satu kotak per komposisi. */
+    function kpPilihGrup(kotak) {
+        var grup = kotak.getAttribute('data-grup');
+        var anak = document.querySelectorAll('.re-pick[data-grup="' + grup + '"]');
+        for (var i = 0; i < anak.length; i++) anak[i].checked = kotak.checked;
+    }
 
     function rePilihSemua(kepala) {
         var kotak = document.querySelectorAll('.re-pick');

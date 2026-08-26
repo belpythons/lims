@@ -83,6 +83,156 @@ public class BlimsService {
        memakai pola kunci-modul yang sama di tabel ini.
        ================================================================== */
 
+    /* ==================================================================
+       SUB-PARAMETER  (koreksi client 26 Agu 2026)
+
+       "parameternya itu kayak pH dll, sedangkan komposisi itu kayak oxygen,
+       nitrogen dll itu SUB PARAMETER nya."
+
+       Sebagian pengujian menghasilkan SATU angka: pH sebuah sample air adalah
+       satu nilai. Sebagian lain menghasilkan BANYAK angka sekaligus: satu
+       injeksi GC menghasilkan seluruh komposisi -- N2, C1, CO2, C2, C3, dan
+       seterusnya -- dari satu kali analisa, satu metode, satu alat.
+
+       Yang keliru sebelum ini: tiap senyawa didaftarkan sebagai parameter
+       tersendiri yang setara dengan pH. Akibatnya mendaftarkan satu sample gas
+       berarti mencentang selusin kotak senyawa satu per satu di layar Register,
+       berdampingan dengan pH dan Iron seolah sederajat -- persis yang client
+       sebut "parameternya nggak nyambung".
+
+       Yang dipakai sekarang: senyawa TETAP satu baris BlimsSampleTest
+       masing-masing -- itu yang membuat batas spesifikasi per senyawa,
+       penanda di luar spesifikasi, validasi, dan ekspor tetap bekerja apa
+       adanya -- tapi master TEST-nya diberi INDUK lewat kolom parentId yang
+       memang sudah ada di blims_master_item dan selama ini tidak terpakai untuk
+       modul TEST (semua baris parentId-nya null).
+
+       Jadi:
+         TEST "GAS-COMP"  Komposisi Gas (GC)      <- induk, yang dicentang orang
+           +- TEST "G-N2"   Nitrogen              <- sub-parameter
+           +- TEST "G-C1"   Methane
+           +- ...
+
+       Tidak ada tabel baru, tidak ada kolom baru, dan tidak ada satu pun
+       layar hilir yang harus tahu soal ini kalau ia tidak mau.
+       ================================================================== */
+
+    /** Modul master parameter uji. */
+    public static final String MOD_TEST = "TEST";
+
+    /**
+     * Sub-parameter sebuah induk, urut sesuai orderNo lalu kode.
+     *
+     * @param kodeInduk kode parameter induk; null/kosong menghasilkan daftar kosong
+     */
+    public List<BlimsMasterItem> subParameter(String kodeInduk) {
+        List<BlimsMasterItem> keluar = new ArrayList<BlimsMasterItem>();
+        if (kodeInduk == null || kodeInduk.trim().isEmpty()) {
+            return keluar;
+        }
+        BlimsMasterItem induk = null;
+        List<BlimsMasterItem> semua = this.masters(MOD_TEST);
+        for (BlimsMasterItem m : semua) {
+            if (kodeInduk.trim().equalsIgnoreCase(m.getCode())) {
+                induk = m;
+                break;
+            }
+        }
+        if (induk == null) {
+            return keluar;
+        }
+        for (BlimsMasterItem m : semua) {
+            if (induk.getId().equals(m.getParentId())) {
+                keluar.add(m);
+            }
+        }
+        return keluar;
+    }
+
+    /**
+     * Peta kode parameter &rarr; kode induknya, hanya untuk yang punya induk.
+     *
+     * <p>Dibaca sekali lalu dipakai berkali-kali: layar Result Entry perlu
+     * mengelompokkan belasan baris hasil uji, dan menanyakan induk satu per
+     * satu berarti membaca master TEST belasan kali untuk satu halaman.
+     */
+    public Map<String, String> petaIndukParameter() {
+        Map<String, String> peta = new LinkedHashMap<String, String>();
+        Map<Long, String> kodeMenurutId = new LinkedHashMap<Long, String>();
+        List<BlimsMasterItem> semua = this.masters(MOD_TEST);
+        for (BlimsMasterItem m : semua) {
+            if (m.getId() != null && m.getCode() != null) {
+                kodeMenurutId.put(m.getId(), m.getCode());
+            }
+        }
+        for (BlimsMasterItem m : semua) {
+            if (m.getParentId() == null || m.getCode() == null) {
+                continue;
+            }
+            String indukKode = kodeMenurutId.get(m.getParentId());
+            if (indukKode != null) {
+                peta.put(m.getCode(), indukKode);
+            }
+        }
+        return peta;
+    }
+
+    /** Parameter yang PUNYA sub-parameter, yaitu yang layak dicentang di Register. */
+    public List<BlimsMasterItem> parameterInduk() {
+        List<BlimsMasterItem> keluar = new ArrayList<BlimsMasterItem>();
+        java.util.Set<Long> punyaAnak = new java.util.HashSet<Long>();
+        List<BlimsMasterItem> semua = this.masters(MOD_TEST);
+        for (BlimsMasterItem m : semua) {
+            if (m.getParentId() != null) {
+                punyaAnak.add(m.getParentId());
+            }
+        }
+        for (BlimsMasterItem m : semua) {
+            if (m.getId() != null && punyaAnak.contains(m.getId())) {
+                keluar.add(m);
+            }
+        }
+        return keluar;
+    }
+
+    /**
+     * Menetapkan induk sebuah parameter. {@code indukId} null melepas induknya.
+     *
+     * @return kalimat sebab kalau ditolak, null kalau berhasil
+     */
+    public String setIndukParameter(Long paramId, Long indukId) {
+        BlimsMasterItem anak = this.master(paramId);
+        if (anak == null || !MOD_TEST.equals(anak.getModule())) {
+            return "Parameter tidak ditemukan.";
+        }
+        if (indukId == null) {
+            anak.setParentId(null);
+            this.save(anak);
+            return null;
+        }
+        if (indukId.equals(paramId)) {
+            return "Sebuah parameter tidak bisa jadi induk dirinya sendiri.";
+        }
+        BlimsMasterItem induk = this.master(indukId);
+        if (induk == null || !MOD_TEST.equals(induk.getModule())) {
+            return "Parameter induk tidak ditemukan.";
+        }
+        /* Satu tingkat saja. Induk yang punya induk lagi berarti layar hilir
+           harus menelusuri rantai yang panjangnya tidak diketahui, dan tidak
+           ada satu pun kebutuhan lab yang meminta itu. */
+        if (induk.getParentId() != null) {
+            return "Parameter " + induk.getCode() + " sudah jadi sub-parameter,"
+                    + " jadi ia tidak bisa sekaligus jadi induk. Pengelompokan hanya satu tingkat.";
+        }
+        if (!this.subParameter(anak.getCode()).isEmpty()) {
+            return "Parameter " + anak.getCode() + " sudah punya sub-parameter sendiri,"
+                    + " jadi ia tidak bisa sekaligus jadi sub-parameter. Pengelompokan hanya satu tingkat.";
+        }
+        anak.setParentId(indukId);
+        this.save(anak);
+        return null;
+    }
+
     /** Lampiran bukti per parameter uji. */
     public static final String ATT_TEST = "TEST_ATT";
     /** Lampiran per sample (berkas yang menyertai permintaan). */
