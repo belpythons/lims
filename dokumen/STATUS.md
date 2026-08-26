@@ -198,6 +198,33 @@ itu Hibernate memakai Oracle10gDialect warisan `application.properties`, DDL
 Oracle dijalankan di atas H2, seluruh tabel gagal dibuat, dan konteks ujinya tidak
 pernah hidup. Ketahuan langsung waktu uji dijalankan, bukan nanti.
 
+### 10. Mencoba B-LIMS di laptop (tanpa Oracle)
+
+```
+git pull
+mvn spring-boot:run -Dspring-boot.run.profiles=h2
+```
+
+Buka `http://localhost:8090/blims/` — **admin / admin123**.
+
+- Basis datanya `./data-lokal/blims_lokal.mv.db`, berkas BARU dan **terpisah**
+  dari `data/laboratory_db.mv.db` (salinan beku data client sebelum pindah
+  Oracle). Jangan pernah mengarahkan profil ini ke berkas itu.
+- Waktu pertama dijalankan, `BlimsContohSeeder` mengisi **delapan sample
+  contoh** — satu di tiap tahap alur, separuh rutin separuh non-rutin — supaya
+  layarnya ada isinya dan penyaring Routine/Non-Routine punya sesuatu untuk
+  disaring. Semuanya berawalan `UJI-` dan boleh dihapus.
+- Seeder itu punya **dua kunci**: properti `blims.seed-contoh=true` DAN basis
+  datanya harus benar-benar H2. Kalau propertinya terbawa ke tempat yang basis
+  datanya Oracle, ia menolak dengan kalimat dan tidak menulis apa pun.
+
+**Ini tidak membatalkan pemindahan ke Oracle.** Yang menjaga produksi bukan
+ketiadaan driver H2, melainkan BAWAANNYA: Oracle adalah default sejak `9fc52e7`,
+dan H2 hanya menyala kalau profil `h2` diketik dengan sengaja. Sebelum 26 Agu
+justru kebalikannya — H2 bawaan, Oracle harus diminta — dan itulah yang membuat
+`java -jar blims.war` tanpa profil berhasil boot di atas basis data yang salah
+tanpa satu pun peringatan.
+
 ### Verifikasi
 
 `uji/cek-gas-rutin.js` (baru) dan `uji/cek-daftar-sample.js` (baru) — keduanya
