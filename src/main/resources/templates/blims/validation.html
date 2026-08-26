@@ -69,7 +69,7 @@
                             <td th:text="${s.lotNumber}"></td><td th:text="${s.description}"></td>
                             <td><span th:if="${!#strings.isEmpty(s.analyst)}" class="va-orang" th:text="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">&#8212;</span></td>
                             <td><span class="va-lolos" th:text="${lolosDari.containsKey(s.id) ? lolosDari.get(s.id) : '-'}">0/0</span></td>
-                            <td class="re-progres"><button type="button" class="xl-see xl-icobtn" title="Lihat progres sample" th:attr="data-st=${s.status},data-code=${s.sampleCode}" onclick="event.stopPropagation();xlSeeStatus(this)"><span class="material-icons">timeline</span></button></td></tr>
+                            <td class="re-progres"><button type="button" class="xl-see xl-icobtn" title="Lihat progres sample" th:attr="data-st=${s.status},data-code=${s.sampleCode}" onclick="event.stopPropagation();xlSeeStatus(this)"><span class="material-icons">progres_sample</span></button></td></tr>
                         <tr th:if="${#lists.isEmpty(belum)}">
                             <td colspan="8" style="text-align:center;color:#8fa0ab;padding:14px">
                                 Tidak ada sample yang menunggu validasi.</td></tr>
@@ -105,7 +105,7 @@
                                  dan jejaknya memang tersimpan di tingkat parameter. -->
                             <td th:text="${(validatorInfo.containsKey(s.id) and !#strings.isEmpty(validatorInfo.get(s.id))) ? validatorInfo.get(s.id) : '—'}"></td>
                             <td><span class="va-lolos va-lolos-ok" th:text="${lolosDari.containsKey(s.id) ? lolosDari.get(s.id) : '-'}">0/0</span></td>
-                            <td class="re-progres"><button type="button" class="xl-see xl-icobtn" title="Lihat progres sample" th:attr="data-st=${s.status},data-code=${s.sampleCode}" onclick="event.stopPropagation();xlSeeStatus(this)"><span class="material-icons">timeline</span></button></td></tr>
+                            <td class="re-progres"><button type="button" class="xl-see xl-icobtn" title="Lihat progres sample" th:attr="data-st=${s.status},data-code=${s.sampleCode}" onclick="event.stopPropagation();xlSeeStatus(this)"><span class="material-icons">progres_sample</span></button></td></tr>
                         <tr th:if="${#lists.isEmpty(sudah)}">
                             <td colspan="8" style="text-align:center;color:#8fa0ab;padding:14px">
                                 Belum ada hasil yang divalidasi pada rentang filter ini.</td></tr>
@@ -163,9 +163,9 @@
                                             <span class="material-icons">check</span></button>
                                     </form>
                                     <form th:action="@{'/laboratory/validation/validate-test/' + ${t.id}}" method="post" style="margin:0"
-                                          onsubmit="return confirm('Kembalikan parameter ini ke analis? Nilainya dikosongkan dan tercatat di riwayat.')">
+                                          onsubmit="return confirm('Minta UJI ULANG parameter ini? Nilainya dikosongkan (dicatat dulu ke riwayat) dan analis mengukur ulang. Kalau yang salah cuma angkanya, pakai Revisi angka di panel kanan.')">
                                         <input type="hidden" name="reject" value="1">
-                                        <button class="va-mini va-no" title="Kembalikan parameter ini ke analis">
+                                        <button class="va-mini va-no" title="Minta uji ulang parameter ini — nilainya dikosongkan">
                                             <span class="material-icons">close</span></button>
                                     </form>
                                 </div>
@@ -190,10 +190,17 @@
                         <button class="xl-act primary" type="submit">
                             <span class="material-icons">check</span> Validasi seluruh parameter</button>
                     </form>
-                    <button type="button" class="xl-act" onclick="xlOpenModal('xlRejectModal')">
-                        <span class="material-icons">replay</span> Tolak (uji ulang)</button>
-                    <button type="button" class="xl-act" onclick="xlOpenModal('xlRevModal')">
-                        <span class="material-icons">undo</span> Kembalikan untuk revisi</button>
+                    <!-- Bedanya ditulis DI TOMBOLNYA, bukan cuma di dalam modal yang
+                         baru terbaca sesudah diklik. Client: "apa bedanya? tolong
+                         perbaiki karena kurang jelas". -->
+                    <button type="button" class="xl-act va-aksi-panjang" onclick="xlOpenModal('xlRejectModal')">
+                        <span class="material-icons">replay</span>
+                        <span>Uji ulang
+                            <small>pengukurannya diulang &middot; nilai dikosongkan</small></span></button>
+                    <button type="button" class="xl-act va-aksi-panjang" onclick="xlOpenModal('xlRevModal')">
+                        <span class="material-icons">undo</span>
+                        <span>Revisi angka
+                            <small>salah ketik &middot; nilai tetap ada, tinggal dibetulkan</small></span></button>
                 </th:block>
 
                 <div class="va-blok" th:unless="${canValidate}">
@@ -219,25 +226,31 @@
         <div id="xlRejectModal" class="xl-modal-bg">
             <form method="post" class="xl-modal" th:action="@{'/laboratory/validation/validate/' + ${selectedId}}">
                 <input type="hidden" name="reject" value="1">
-                <h3 style="margin:0 0 8px;font-family:Ubuntu">Tolak (uji ulang) &#8212; alasan</h3>
-                <p style="font-size:12px;color:#888;margin:0 0 8px">Kenapa perlu uji ulang? Nilai yang sekarang
-                    tetap <b>tersimpan di riwayat</b>, analis mengerjakan pengujian ulang.</p>
+                <h3 style="margin:0 0 8px;font-family:Ubuntu">Uji ulang &#8212; alasan</h3>
+                <p style="font-size:12.5px;color:#5e6c76;margin:0 0 10px;line-height:1.6">
+                    Untuk hasil yang <b>pengukurannya harus diulang</b> &mdash; bukan sekadar salah
+                    ketik. Nilai sekarang <b>dikosongkan</b>, tapi dicatat lebih dulu ke riwayat
+                    parameter berikut angkanya, dan sample kembali ke <b>Preparation</b>.
+                    Kalau yang salah cuma angkanya, pakai <b>Revisi angka</b> supaya analis tidak
+                    perlu mengukur ulang.</p>
                 <textarea name="reason" required rows="3" style="width:100%;padding:8px;border:1px solid #b9b9b9" placeholder="Alasan uji ulang..."></textarea>
                 <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
                     <button type="button" class="xl-act" onclick="document.getElementById('xlRejectModal').style.display='none'">Batal</button>
-                    <button type="submit" class="xl-act primary">Tolak</button>
+                    <button type="submit" class="xl-act primary">Minta uji ulang</button>
                 </div>
             </form>
         </div>
         <div id="xlRevModal" class="xl-modal-bg">
             <form method="post" class="xl-modal" th:action="@{'/laboratory/validation/back-to-analyst/' + ${selectedId}}">
-                <h3 style="margin:0 0 8px;font-family:Ubuntu">Kembalikan untuk revisi</h3>
-                <p style="font-size:12px;color:#888;margin:0 0 8px">Untuk <b>revisi data</b> (mis. salah ketik),
-                    <b>bukan</b> uji ulang. Nilai lama dipindah ke riwayat dan sample kembali ke tahap Prepared.</p>
+                <h3 style="margin:0 0 8px;font-family:Ubuntu">Revisi angka</h3>
+                <p style="font-size:12.5px;color:#5e6c76;margin:0 0 10px;line-height:1.6">
+                    Untuk <b>salah ketik</b> &mdash; bukan uji ulang. Nilainya <b>tetap ada</b> supaya
+                    analis tinggal membetulkannya di Result Entry; nilai saat ini ikut dicatat ke
+                    riwayat parameter lebih dulu. Sample kembali ke <b>Preparation</b>.</p>
                 <textarea name="reason" required rows="3" style="width:100%;padding:8px;border:1px solid #b9b9b9" placeholder="Alasan revisi (salah ketik, dll)..."></textarea>
                 <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
                     <button type="button" class="xl-act" onclick="document.getElementById('xlRevModal').style.display='none'">Batal</button>
-                    <button type="submit" class="xl-act primary">Kirim ke analis</button>
+                    <button type="submit" class="xl-act primary">Kirim untuk dibetulkan</button>
                 </div>
             </form>
         </div>
@@ -249,6 +262,13 @@
     .va-judul .material-icons{font-size:18px}
     .va-ico-belum{color:#c98a13}
     .va-ico-sudah{color:#1aa251}
+    /* Tombol beralasan dua baris: nama aksinya di atas, akibatnya di bawah.
+       Panel aksi memang sempit, jadi ikonnya disejajarkan ke atas supaya
+       barisan teksnya tidak tergeser. */
+    .va-aksi-panjang{align-items:flex-start;text-align:left;line-height:1.35;height:auto;padding:8px 12px}
+    .va-aksi-panjang .material-icons{margin-top:1px}
+    .va-aksi-panjang small{display:block;font-size:10.4px;font-weight:500;color:#7d8a94;
+        margin-top:2px;white-space:normal}
     .va-count{background:#0a3d62;color:#fff;font-size:11px;font-weight:700;border-radius:100px;padding:1px 9px;min-width:20px;text-align:center}
     .va-count-ok{background:#1aa251}
     .va-ket{font-weight:400;font-size:11.5px;color:#8b98a1;font-family:Arial,Helvetica,sans-serif}

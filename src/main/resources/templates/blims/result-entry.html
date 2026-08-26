@@ -61,7 +61,7 @@
                             <td th:text="${s.source}"></td><td th:text="${s.sampleSize + ' ' + s.sizeUnit}"></td>
                             <td th:text="${s.containerType}"></td><td th:text="${s.location}"></td>
                             <td><span th:if="${!#strings.isEmpty(s.analyst)}" style="background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11.5px;white-space:nowrap" th:text="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">—</span></td>
-                        <td class="re-progres"><button type="button" class="xl-see xl-icobtn" title="Lihat progres sample" th:attr="data-st=${s.status},data-code=${s.sampleCode}" onclick="event.stopPropagation();xlSeeStatus(this)"><span class="material-icons">timeline</span></button></td></tr>
+                        <td class="re-progres"><button type="button" class="xl-see xl-icobtn" title="Lihat progres sample" th:attr="data-st=${s.status},data-code=${s.sampleCode}" onclick="event.stopPropagation();xlSeeStatus(this)"><span class="material-icons">progres_sample</span></button></td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -75,7 +75,13 @@
                      Kolom Initial/Resampling DIHAPUS atas permintaan client: cukup
                      satu kotak nilai. Nilai lama tidak hilang -- sebelum ditimpa ia
                      dipindah ke Raw Data (audit) lengkap dengan siapa dan kapan. -->
-                <div class="xl-panel-title">Hasil Uji</div>
+                <div class="xl-panel-title re-judul">
+                    <span>Hasil Uji</span>
+                    <a class="re-edit" th:if="${selectedSample != null}" href="#"
+                       onclick="xlEditParams();return false;"
+                       title="Ubah kode, deskripsi, atau lot number sample ini">
+                        <span class="material-icons">edit_note</span> Edit Sample</a>
+                </div>
                 <div class="re-hasil">
                     <!-- SATU bagian, bukan dua panel terpisah (R-53, notulensi 33:
                          "Section Upload CSV dan Associated Test digabung").
@@ -276,18 +282,19 @@
                              analisa yang jumlahnya tidak lagi 100.
 
                              Kotak per senyawa tetap ada tapi tersembunyi: fungsi
-                             reLanjutkan() dan "Lanjut semua" di tabel bawah
-                             mengumpulkan .re-pick, dan tanpa ini komposisi tidak
-                             akan pernah bisa dikirim ke Validation sama sekali. -->
-                        <label class="kp-lanjut" th:if="${g.bisaLanjut}">
+                             formulir Langkah 2 mengumpulkan name="pilih", dan tanpa
+                             ini komposisi tidak akan pernah bisa dikirim ke Validation
+                             sama sekali. -->
+                        <label class="kp-lanjut" th:if="${g.bisaLanjut or g.belumDiisi}">
                             <input type="checkbox" th:attr="data-grup=${g.kode}"
                                    onclick="kpPilihGrup(this)">
                             Lanjutkan ke Validation
                         </label>
                         <span class="kp-sub kp-sudah" th:if="${g.sudahLanjut}">sudah dilanjutkan</span>
-                        <span th:each="k : ${g.kolom}" th:if="${k.status == 'Entered'}" style="display:none">
-                            <input type="checkbox" class="re-pick" th:value="${k.testId}"
-                                   th:attr="data-grup=${g.kode}"></span>
+                        <span th:each="k : ${g.kolom}"
+                              th:if="${k.status == 'Entered' or k.status == 'Not Started'}" style="display:none">
+                            <input type="checkbox" class="re-pick" name="pilih" form="reForm"
+                                   th:value="${k.testId}" th:attr="data-grup=${g.kode}"></span>
                     </div>
 
                     <div class="xl-tablewrap kp-wrap">
@@ -344,14 +351,17 @@
                                     <div class="kp-kecil" th:if="${g.adaRunning}">dari Running yang dicentang</div>
                                     <div class="kp-kecil" th:unless="${g.adaRunning}">diketik manual</div>
                                 </td>
+                                <!-- form="reForm": kotak ini berada DI LUAR formulir
+                                     penyimpannya (tabel komposisi digambar sebelum
+                                     Langkah 2), dan atribut form HTML5 menyambungkannya
+                                     tanpa perlu form bersarang -- yang memang tidak sah.
+                                     Namanya sama dengan tabel tegak (v_<id>), jadi satu
+                                     tombol menyimpan keduanya sekaligus. -->
                                 <td th:each="k : ${g.kolom}" th:classappend="${k.off} ? 'kp-luar' : ''">
-                                    <form th:action="@{'/laboratory/result-entry/save/' + ${k.testId}}" method="post"
-                                          style="margin:0" class="kp-form">
-                                        <input type="hidden" name="selected" th:value="${selectedId}">
-                                        <input name="value" th:value="${k.nilai}" class="kp-in"
-                                               th:title="${k.nama + (#strings.isEmpty(k.spec) ? '' : ' — spesifikasi ' + k.spec)}"
-                                               th:classappend="${k.off} ? 'kp-in-luar' : ''">
-                                    </form>
+                                    <input th:name="${'v_' + k.testId}" form="reForm"
+                                           th:value="${k.nilai}" class="kp-in"
+                                           th:title="${k.nama + (#strings.isEmpty(k.spec) ? '' : ' — spesifikasi ' + k.spec)}"
+                                           th:classappend="${k.off} ? 'kp-in-luar' : ''">
                                 </td>
                                 <td class="kp-total" th:text="${#strings.isEmpty(g.totalRata) ? '—' : g.totalRata}"
                                     title="Jumlah seluruh senyawa di baris ini (HHV tidak ikut). Komposisi yang utuh berjumlah 100.">-</td>
@@ -364,9 +374,9 @@
                     <div class="kp-nota">
                         <span th:if="${g.adaRunning}">
                             Nilai di baris <b>Rata-rata</b> dihitung ulang otomatis setiap kali
-                            centang Running berubah. Menyuntingnya sendiri boleh &mdash; tekan
-                            Enter untuk menyimpan &mdash; tapi unggahan berikutnya akan
-                            menghitungnya ulang.
+                            centang Running berubah. Menyuntingnya sendiri boleh &mdash; ikut
+                            tersimpan oleh tombol di Langkah&nbsp;3 &mdash; tapi unggahan
+                            berikutnya akan menghitungnya ulang.
                         </span>
                         <span th:unless="${g.adaRunning}">
                             Belum ada berkas GC yang diunggah untuk sample ini. Nilainya bisa
@@ -381,12 +391,23 @@
                     <div class="re-step" style="margin-top:16px">
                         <span class="re-step-no">2</span>
                         <div>
-                            <b>Periksa tabel hasilnya.</b> Nilai dari berkas alat mendarat di
-                            sini, dan parameter yang alatnya tidak mengeluarkan berkas diketik
-                            langsung di sini juga. Centang kolom <b>Lanjut</b> pada parameter
-                            yang sudah benar.
+                            <b>Isi dan periksa hasilnya.</b> Nilai dari berkas alat mendarat di
+                            sini; parameter yang alatnya tidak mengeluarkan berkas diketik
+                            langsung di sini juga, berikut satuan, metode uji, dan alatnya.
+                            Centang <b>Lanjut</b> pada yang sudah benar, lalu tekan satu tombol
+                            di bawah tabel &mdash; <b>tidak perlu Save satu per satu dulu</b>.
                         </div>
                     </div>
+                <!-- SATU formulir untuk seluruh tabel (dan untuk tabel komposisi di
+                     atas). Sebelum ini tiap parameter punya tombol Save sendiri, dan
+                     kotak centang "Lanjut" hanya muncul untuk parameter yang statusnya
+                     sudah "Entered" -- yaitu hanya SESUDAH di-Save dan halaman dimuat
+                     ulang. Jadi urutannya wajib: ketik, Save, tunggu muat ulang,
+                     centang, Lanjutkan. Untuk sepuluh parameter itu sepuluh kali muat
+                     ulang sebelum boleh mencentang apa pun. -->
+                <form id="reForm" method="post"
+                      th:action="@{'/laboratory/result-entry/simpan-semua/' + ${selectedId}}"
+                      th:if="${selectedId != null}">
                 <div class="xl-tablewrap" style="max-height:280px">
                     <table class="xl-table xl-re">
                         <thead><tr>
@@ -415,9 +436,14 @@
                             <!-- Sengaja DI LUAR form penyimpan nilai di kolom sebelah:
                                  form bersarang tidak sah di HTML. Dikumpulkan lewat JS. -->
                             <td style="text-align:center">
-                                <input type="checkbox" class="re-pick" th:value="${t.id}"
-                                       th:if="${t.status == 'Entered'}"
-                                       title="Lanjutkan parameter ini ke Validation">
+                                <!-- name="pilih", ikut terkirim bersama formulirnya.
+                                     Muncul untuk parameter yang BELUM pernah dilanjutkan,
+                                     bukan hanya yang statusnya sudah "Entered": nilai yang
+                                     baru diketik detik ini belum punya status apa pun, dan
+                                     itulah yang membuat orang harus menyimpan dulu. -->
+                                <input type="checkbox" class="re-pick" name="pilih" th:value="${t.id}"
+                                       th:if="${t.status == 'Entered' or t.status == 'Not Started'}"
+                                       title="Lanjutkan parameter ini ke Validation setelah disimpan">
                                 <span th:if="${t.status == 'Tested'}" class="re-st re-wait"
                                       title="Sudah dilanjutkan, menunggu Validation">&#10003;</span>
                                 <span th:if="${t.status == 'Validated' or t.status == 'Approved'}"
@@ -430,35 +456,59 @@
                                 <b th:text="${#strings.isEmpty(t.description) ? t.testCode : t.description}"></b>
                                 <div class="re-kode" th:text="${t.testCode}"></div>
                             </td>
+                            <!-- Metode & alat bisa DIPERBAIKI di sini, tidak lagi
+                                 hanya-baca. Keduanya memang ditetapkan di Preparation,
+                                 tapi salah alat baru ketahuan waktu hasilnya diisi, dan
+                                 memaksa analis kembali ke layar sebelumnya hanya untuk
+                                 mengganti satu dropdown membuat orang membiarkannya
+                                 salah. Untuk mengulang seluruh tahapnya tetap ada
+                                 tombol "Kembalikan ke Preparation" di bawah. -->
                             <td>
-                                <span th:if="${!#strings.isEmpty(t.metodeUji)}" th:text="${t.metodeUji}"
-                                      th:title="${t.metodeUji}"></span>
-                                <span th:if="${#strings.isEmpty(t.metodeUji)}" class="re-belum"
-                                      title="Metode uji dipilih di tahap Preparation">belum dipilih</span>
+                                <select th:name="${'metode_' + t.id}" class="re-sel">
+                                    <option value="">&mdash; belum dipilih &mdash;</option>
+                                    <option th:each="m : ${metodePerTest.get(#strings.toString(t.id))}"
+                                            th:value="${m.kode}" th:text="${m.kode}"
+                                            th:selected="${m.kode == t.metodeUji}"></option>
+                                </select>
                             </td>
-                            <td th:text="${t.instrument != null ? t.instrument : '-'}"></td>
-                            <td class="re-satuan"
-                                th:with="u=${(unitByTest != null and unitByTest.containsKey(t.testCode)) ? unitByTest.get(t.testCode) : t.resultUnits}"
-                                th:text="${#strings.isEmpty(u) ? '—' : u}"></td>
                             <td>
-                                <form th:action="@{'/laboratory/result-entry/save/' + ${t.id}}" method="post"
-                                      style="display:flex;gap:5px;margin:0;align-items:center;flex-wrap:wrap">
-                                    <input type="hidden" name="selected" th:value="${selectedId}">
-                                    <input name="value" th:value="${t.result}" class="re-in"
-                                           placeholder="ketik nilai" title="Nilai hasil">
-                                    <span class="re-unit"
-                                          th:with="u=${(unitByTest != null and unitByTest.containsKey(t.testCode)) ? unitByTest.get(t.testCode) : t.resultUnits}"
-                                          th:text="${u}"></span>
+                                <select th:name="${'alat_' + t.id}" class="re-sel">
+                                    <option value="">&mdash; belum dipilih &mdash;</option>
+                                    <option th:each="i : ${alatPerTest.get(#strings.toString(t.id))}"
+                                            th:value="${i.kode}" th:text="${i.kode}"
+                                            th:selected="${i.kode == t.instrument}"></option>
+                                </select>
+                            </td>
+                            <!-- Satuan sekarang bisa diisi, bukan cuma dibaca. Master
+                                 parameter memang menyimpan satuan bakunya, tapi sebagian
+                                 parameter gas satuannya memang belum diisi Lab, dan
+                                 sebelum ini tidak ada satu pun layar yang bisa
+                                 mengisinya untuk satu hasil uji. -->
+                            <td class="re-satuan">
+                                <!-- Kotaknya DIBIARKAN KOSONG kalau hasil uji ini belum punya
+                                     satuan sendiri; satuan dari master parameter cuma jadi
+                                     placeholder. Kalau ia diisi otomatis, menekan Simpan
+                                     tanpa mengubah apa pun akan menulis belasan "perubahan
+                                     satuan" yang tidak pernah diminta siapa pun -- dan
+                                     pesan hasilnya berbohong soal apa yang barusan terjadi. -->
+                                <input th:name="${'st_' + t.id}" class="re-in re-in-st"
+                                       th:value="${t.resultUnits}"
+                                       th:placeholder="${(unitByTest != null and unitByTest.containsKey(t.testCode)) ? unitByTest.get(t.testCode) : 'satuan'}"
+                                       title="Satuan khusus untuk hasil uji ini. Kosongkan untuk memakai satuan dari master parameter.">
+                            </td>
+                            <!-- TIDAK lagi form tersendiri per baris: seluruh tabel
+                                 ini satu form, disimpan sekali di bawah. -->
+                            <td>
+                                <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
                                     <!-- Remark itu OPERATOR PEMBANDING, bukan catatan bebas.
                                          Di PODS ia dipakai menandai hasil di bawah batas
-                                         deteksi: "IRON < 0.07". Placeholder-nya sekarang
-                                         menunjukkan itu; sebelumnya cuma tertulis "remark"
-                                         dan tidak seorang pun bisa menebak isinya apa. -->
-                                    <input name="remark" th:value="${t.remark}" class="re-in" style="width:64px"
-                                           placeholder="&lt; &gt; ~"
+                                         deteksi: "IRON < 0.07". -->
+                                    <input th:name="${'rm_' + t.id}" th:value="${t.remark}" class="re-in re-in-rm"
+                                           placeholder="&lt; &gt;"
                                            title="Tanda pembanding di depan nilai, mis. < untuk di bawah batas deteksi. Kosongkan kalau nilainya pasti.">
-                                    <button class="xl-apply" style="width:auto;padding:3px 9px;font-size:12px">Save</button>
-                                </form>
+                                    <input th:name="${'v_' + t.id}" th:value="${t.result}" class="re-in"
+                                           placeholder="ketik nilai" title="Nilai hasil">
+                                </div>
                             </td>
                             <td class="re-bukti"
                                 th:with="nv=${versiBukti != null and versiBukti.containsKey(t.id) ? versiBukti.get(t.id) : 0}">
@@ -478,15 +528,21 @@
                                     <span class="material-icons">history</span></span>
                                 <!-- Memilih berkas langsung mengunggah: tombol kedua sesudah
                                      memilih berkas cuma menambah satu langkah yang gampang
-                                     terlupa, dan hasilnya "sudah saya pilih kok tidak masuk". -->
-                                <form th:action="@{'/laboratory/result-entry/test-attachment/' + ${t.id}}" method="post"
-                                      enctype="multipart/form-data" style="margin:0;display:inline-flex">
-                                    <input type="hidden" name="selected" th:value="${selectedId}">
-                                    <label class="re-ico re-ico-add" title="Lampirkan berkas bukti dari alat">
-                                        <span class="material-icons">upload_file</span>
-                                        <input type="file" name="file" required onchange="this.form.submit()">
-                                    </label>
-                                </form>
+                                     terlupa, dan hasilnya "sudah saya pilih kok tidak masuk".
+
+                                     form="unggah_<id>" menunjuk form yang digambar SESUDAH
+                                     formulir penyimpan ditutup. Sebelumnya form unggahnya
+                                     ada di sini, dan begitu seluruh tabel dibungkus satu
+                                     form ia jadi form BERSARANG -- peramban membuang tag
+                                     dalamnya, kotak berkas required-nya jadi milik form
+                                     penyimpan, dan tombol Simpan berhenti bekerja tanpa
+                                     pesan apa pun. -->
+                                <label class="re-ico re-ico-add" title="Lampirkan berkas bukti dari alat">
+                                    <span class="material-icons">upload_file</span>
+                                    <input type="file" name="file" required
+                                           th:attr="form='unggah_' + ${t.id}"
+                                           onchange="this.form.submit()">
+                                </label>
                             </td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(testTunggal)}">
@@ -510,16 +566,49 @@
                     <div class="re-step re-step-akhir" style="margin-top:14px">
                         <span class="re-step-no">3</span>
                         <div>
-                            <b>Kirim ke Validation.</b> Hanya parameter yang tercentang di
-                            Langkah 2 yang dikirim. Yang belum ada nilainya tidak punya kotak
-                            centang.
-                            <div style="margin-top:8px">
-                                <button type="button" class="xl-act primary" onclick="reLanjutkan()"
-                                        title="Kirim parameter yang dicentang ke tahap Validation">
-                                    <span class="material-icons">fact_check</span> Lanjutkan ke Validation</button>
+                            <b>Simpan.</b> Satu tombol menyimpan seluruh isian di Langkah 2.
+                            Kalau yang ditekan tombol kanan, parameter yang tercentang
+                            sekaligus dilanjutkan ke Validation &mdash; termasuk yang nilainya
+                            baru diketik barusan.
+                            <div class="re-aksi">
+                                <button type="submit" class="xl-act"
+                                        title="Simpan semua isian tanpa melanjutkan ke Validation">
+                                    <span class="material-icons">save</span> Simpan saja</button>
+                                <button type="submit" name="lanjutkan" value="1" class="xl-act primary"
+                                        title="Simpan semua isian, lalu kirim yang dicentang ke Validation">
+                                    <span class="material-icons">fact_check</span> Simpan &amp; Lanjutkan ke Validation</button>
                             </div>
                         </div>
                     </div>
+                </form>
+
+                <!-- Form unggah bukti, satu per parameter. Digambar DI SINI, sesudah
+                     formulir penyimpan ditutup, dan disambungkan ke kotak berkasnya di
+                     dalam tabel lewat atribut form= HTML5. -->
+                <div style="display:none">
+                    <form th:each="t : ${testTunggal}" th:id="'unggah_' + ${t.id}" method="post"
+                          enctype="multipart/form-data"
+                          th:action="@{'/laboratory/result-entry/test-attachment/' + ${t.id}}">
+                        <input type="hidden" name="selected" th:value="${selectedId}">
+                    </form>
+                </div>
+
+                <!-- Mundur satu tahap. DI LUAR formulir di atas: form bersarang tidak
+                     sah di HTML, dan tombol mundur di dalam form penyimpan akan ikut
+                     mengirim seluruh isian ke alamat yang salah. -->
+                <div class="re-step re-step-akhir" style="margin-top:12px" th:if="${selectedId != null}">
+                    <span class="re-step-no re-step-no-mundur">&#8592;</span>
+                    <div>
+                        <b>Salah alat atau metode?</b> Kembalikan sample ini ke Preparation.
+                        Nilai yang sudah diisi <b>tidak dihapus</b> &mdash; yang salah alatnya,
+                        bukan angkanya.
+                        <div class="re-aksi">
+                            <button type="button" class="xl-act danger"
+                                    onclick="reBuka('reMundurModal')">
+                                <span class="material-icons">undo</span> Kembalikan ke Preparation</button>
+                        </div>
+                    </div>
+                </div>
                 </div>
 
                 <!-- ============ Jejak sample ============
@@ -539,7 +628,28 @@
                         box-shadow:var(--lc-shadow);max-height:150px;overflow:auto;
                         font-family:inherit;font-size:11.6px;line-height:1.65;color:#40525c;
                         white-space:pre-wrap;word-break:break-word}
-                    .re-in{width:110px;padding:3px 6px;border:1px solid #b9b9b9;border-radius:4px;font-size:12.5px}
+                    .re-in{width:110px;padding:4px 7px;border:1px solid #cfd8d6;border-radius:6px;
+                        font-size:12.5px;font-family:inherit;background:#fff;color:var(--lc-ink);outline:none}
+                    .re-in:focus{border-color:var(--xl-blue);box-shadow:0 0 0 3px rgba(14,147,132,.13)}
+                    /* Tanda pembanding sengaja SEBELUM kotak nilai dan sempit: ia
+                       memang dibaca di depan angkanya ("< 0.07"), dan menaruhnya di
+                       belakang membuat orang mengira itu catatan. */
+                    .re-in-rm{width:42px;text-align:center}
+                    .re-in-st{width:62px}
+                    .re-sel{width:100%;min-width:0;max-width:180px;box-sizing:border-box;
+                        padding:4px 6px;font-size:12px;border:1px solid #cfd8d6;border-radius:6px;
+                        font-family:inherit;background:#fff;color:var(--lc-ink);outline:none}
+                    .re-sel:focus{border-color:var(--xl-blue);box-shadow:0 0 0 3px rgba(14,147,132,.13)}
+                    .re-aksi{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+                    .re-aksi .xl-act{width:auto;padding:6px 14px}
+                    .re-step-no-mundur{background:#8a6100;font-size:13px}
+                    .re-judul{display:flex;align-items:center;justify-content:space-between;gap:12px;
+                        flex-wrap:wrap}
+                    .re-edit{display:inline-flex;align-items:center;gap:4px;font-size:11.8px;
+                        font-weight:600;color:var(--xl-blue);text-decoration:none;text-transform:none;
+                        letter-spacing:0}
+                    .re-edit:hover{text-decoration:underline}
+                    .re-edit .material-icons{font-size:15px}
                     .re-unit{font-size:11.5px;color:#777;min-width:34px}
                     .re-kode{font-size:10.3px;color:#8b98a1;letter-spacing:.2px;margin-top:1px}
                     .re-satuan{font-size:11.8px;color:#4a5a64;white-space:nowrap}
@@ -684,11 +794,47 @@
                 <div th:replace="~{blims/layout :: substanceCard}"></div>
             </div>
 
-            <div class="xl-actions">
-                <a class="xl-act primary" th:href="@{/laboratory/result-entry}"><span class="material-icons">edit_square</span> Results Entry</a>
-                <a class="xl-act primary2" th:href="@{/laboratory/result-entry(tab='multi')}"><span class="material-icons">table_view</span> Multi Sample Results Entry</a>
-                <a class="xl-act" th:classappend="${selectedSample == null} ? 'disabled'" href="#" onclick="xlEditParams();return false;"><span class="material-icons">edit_note</span> Edit Sample</a>
-            </div>
+            <!-- Panel aksi kanan DIBUANG (permintaan client 26 Agu: "tombol result
+                 entry di kanan itu dihapus aja, ga guna").
+
+                 Dua dari tiga tombolnya memang tidak melakukan apa pun yang baru:
+                 "Results Entry" menautkan ke halaman yang sedang dibuka, dan "Multi
+                 Sample Results Entry" menautkan ke tab yang sudah ada di atas. Yang
+                 ketiga, Edit Sample, memang bekerja -- dipindah ke sebelah judul
+                 panel hasil, tempat ia benar-benar berhubungan dengan sample yang
+                 sedang dibuka.
+
+                 Efek sampingnya bagus: tabel komposisi yang lebar dapat 184px lebih
+                 lega. -->
+        </div>
+
+        <!-- Alasan mundur WAJIB. Sample yang tiba-tiba kembali ke antrean
+             sebelumnya tanpa keterangan membuat orang di tahap itu menebak apa
+             yang salah, dan alasannya ikut tercatat di jejak sample. -->
+        <div id="reMundurModal" class="xl-modal-bg" th:if="${tab=='by-sample'}">
+            <form method="post" class="xl-modal"
+                  th:action="@{'/laboratory/result-entry/kembali-preparation/' + ${selectedId}}">
+                <h3 style="margin:0 0 4px;font-family:Ubuntu">Kembalikan ke Preparation</h3>
+                <p style="margin:0 0 12px;font-size:12.5px;color:#6b7a86;line-height:1.55">
+                    Sample kembali ke tahap Preparation supaya metode uji dan alatnya bisa
+                    ditetapkan ulang. <b>Nilai yang sudah diisi tidak dihapus.</b>
+                    Parameter yang sudah terlanjur dilanjutkan ke Validation membuat sample
+                    ini tidak bisa mundur dari sini &mdash; mintalah supervisor
+                    mengembalikannya lewat Validation.
+                </p>
+                <label style="display:block;font-size:13px;margin-bottom:4px;font-family:Ubuntu">
+                    Alasan <span style="color:#b3261e">*</span></label>
+                <textarea name="reason" required rows="3" maxlength="480"
+                          placeholder="mis. alat yang tercatat bukan yang dipakai, atau metode ujinya keliru"
+                          style="width:100%;padding:8px;border:1px solid #b9b9b9;border-radius:4px;
+                                 font-family:inherit;font-size:13px;resize:vertical"></textarea>
+                <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+                    <button type="button" class="xl-act"
+                            onclick="document.getElementById('reMundurModal').style.display='none'">Batal</button>
+                    <button type="submit" class="xl-act danger">
+                        <span class="material-icons">undo</span> Kembalikan</button>
+                </div>
+            </form>
         </div>
 
         <div id="xlEditModal" class="xl-modal-bg" th:if="${tab=='by-sample'}">
@@ -851,34 +997,13 @@
         for (var i = 0; i < kotak.length; i++) kotak[i].checked = kepala.checked;
     }
 
-    function reLanjutkan() {
-        var kotak = document.querySelectorAll('.re-pick:checked');
-        if (!kotak.length) {
-            xlDialog('Lanjutkan ke Validation',
-                'Centang dulu parameter yang mau dilanjutkan. Hanya parameter yang sudah ada '
-                + 'hasilnya dan belum pernah dilanjutkan yang punya kotak centang.');
-            return;
-        }
-        if (!confirm('Lanjutkan ' + kotak.length + ' parameter ke Validation?')) return;
-        var f = document.createElement('form');
-        f.method = 'post';
-        f.action = RE_BASE.replace(/\/$/, '') + '/laboratory/result-entry/release';
-        for (var i = 0; i < kotak.length; i++) {
-            var x = document.createElement('input');
-            x.type = 'hidden'; x.name = 'testIds'; x.value = kotak[i].value;
-            f.appendChild(x);
-        }
-        if (RE_SEL != null) {
-            var sel = document.createElement('input');
-            sel.type = 'hidden'; sel.name = 'selected'; sel.value = RE_SEL;
-            f.appendChild(sel);
-        }
-        var tb = document.createElement('input');
-        tb.type = 'hidden'; tb.name = 'tab'; tb.value = RE_TAB;
-        f.appendChild(tb);
-        document.body.appendChild(f);
-        f.submit();
-    }
+    /* reLanjutkan() DIBUANG seluruhnya. Tombolnya sekarang tombol submit di dalam
+       formulir Langkah 2, jadi menyimpan dan melanjutkan terjadi dalam SATU
+       permintaan -- itulah inti perubahan yang diminta client ("kok saya harus
+       save dulu"). Yang lama menyusun form sendiri lewat JS dan cuma mengirim
+       testIds, jadi nilai yang belum tersimpan hilang tanpa tanda. */
+
+    function reBuka(id) { document.getElementById(id).style.display = 'flex'; }
 </script>
 <style th:replace="~{blims/layout :: stageBadgeStyle}"></style>
 <div th:replace="~{blims/layout :: statusTimeline}"></div>

@@ -55,6 +55,13 @@
         search_off: '<path d="M18 11a7 7 0 0 0-9.8-6.4"/><path d="M4.6 8.2A7 7 0 0 0 14.5 17.7"/><path d="m21 21-4.3-4.3"/><path d="m3 3 18 18"/>',
         travel_explore: '<circle cx="11" cy="11" r="8"/><path d="M3 11h16M11 3c2.2 2.4 3.3 5.1 3.3 8s-1.1 5.6-3.3 8c-2.2-2.4-3.3-5.1-3.3-8S8.8 5.4 11 3"/><path d="m21 21-3.5-3.5"/>',
         timeline: '<path d="m3 16 5-5 4 4 5-6 4 4"/><circle cx="8" cy="11" r="1.6"/><circle cx="12" cy="15" r="1.6"/><circle cx="17" cy="9" r="1.6"/>',
+        /* Ikon "progres sample" (client 26 Agu: yang lama "jelek sekali").
+           Yang lama memakai `timeline` -- garis zig-zag naik-turun dengan tiga
+           titik, yaitu gambar GRAFIK TREN. Sample tidak naik-turun; ia berjalan
+           lurus melewati tahap-tahap yang berurutan. Jadi digambar sebagai rel
+           mendatar dengan tiga perhentian: dua yang sudah dilewati terisi
+           penuh, satu yang sedang berjalan masih lingkaran kosong. */
+        progres_sample: '<path d="M4 12h16"/><circle cx="5" cy="12" r="2.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="2.4"/>',
         insights: '<path d="M3 20h18"/><path d="m5 15 4-5 4 3 5-7"/><circle cx="18" cy="6" r="1.8"/>',
         analytics: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 17v-4M12 17V8M16 17v-6"/>',
         add_chart: '<path d="M3 21V5"/><path d="M3 21h16"/><path d="M8 17v-6M13 17v-9"/><path d="M18 4v7M14.5 7.5h7"/>',

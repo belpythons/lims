@@ -195,13 +195,15 @@ const INDUK = 'UJI-GAS-COMP';
             const baris = [...kp.querySelectorAll('tbody tr')].map(tr => ({
                 kelas: tr.className,
                 label: tr.querySelector('.kp-baris') ? tr.querySelector('.kp-baris').textContent.replace(/\s+/g, ' ').trim() : '',
-                /* input[name=value], BUKAN input pertama: sel baris rata-rata
-                   memuat <input type="hidden" name="selected"> lebih dulu, dan
-                   membacanya menghasilkan id sample yang sama di semua kolom --
-                   terlihat persis seperti nilai yang salah dihitung. */
+                /* input[name^="v_"], BUKAN input pertama dan bukan name="value":
+                   sejak Langkah 2 jadi SATU formulir, kotak nilai komposisi
+                   bernama v_<testId> dan ikut form penyimpan yang sama dengan
+                   tabel tegak. Membaca input pertama pernah menghasilkan id
+                   sample yang sama di semua kolom -- terlihat persis seperti
+                   nilai yang salah dihitung. */
                 total: tr.querySelector('.kp-total') ? tr.querySelector('.kp-total').textContent.trim() : '',
                 sel: [...tr.querySelectorAll('td')].slice(1, -2)
-                    .map(td => { const i = td.querySelector('input[name=value]'); return i ? i.value : td.textContent.trim(); }),
+                    .map(td => { const i = td.querySelector('input[name^="v_"]'); return i ? i.value : td.textContent.trim(); }),
             }));
             return {
                 kepala,

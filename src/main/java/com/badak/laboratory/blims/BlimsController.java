@@ -635,8 +635,16 @@ public class BlimsController {
     @PostMapping(value={"/laboratory/allocation/assign-analyst/{id}"})
     public String assignAnalyst(@PathVariable Long id, @RequestParam(required=false) String analyst, RedirectAttributes ra) {
         this.svc.assignAnalyst(id, analyst);
-        ra.addFlashAttribute("flash", analyst != null && !analyst.trim().isEmpty() ? "Analyst assigned: " + analyst.trim() : "Analyst cleared");
-        return "redirect:/laboratory/reception?tab=allocation";
+        boolean ada = analyst != null && !analyst.trim().isEmpty();
+        ra.addFlashAttribute("flash", ada
+                ? "Analis ditetapkan: " + analyst.trim() + ". Sample sudah masuk antrean Preparation."
+                : "Analis dikosongkan.");
+        /* Sesudah analisnya ditetapkan, pekerjaannya memang berlanjut di
+           Preparation -- itu tahap berikutnya, dan analis yang ditunjuk tidak
+           punya urusan lagi di layar Reception. Kalau analisnya justru
+           dikosongkan, tetap di Reception karena penetapannya belum selesai. */
+        return ada ? "redirect:/laboratory/preparation?selected=" + id
+                   : "redirect:/laboratory/reception?tab=allocation";
     }
 
     @GetMapping(value={"/laboratory/api/sample-detail/{id}"})
@@ -1262,7 +1270,14 @@ public class BlimsController {
         }
         ra.addFlashAttribute("flash", pesan.toString());
         ra.addFlashAttribute("lastCode", firstCode);
-        return "redirect:/laboratory/register?batch=" + rls;
+        /* Langsung ke Submit & Approval, bukan kembali ke Register (permintaan
+           client: "biar kita gausah klik 2 kali"). Nomor RLS-nya TIDAK ikut
+           sebagai parameter: layar Submit & Approval tidak punya penyaring
+           batch, dan parameter yang tidak dikenali diam-diam diabaikan Spring --
+           tautan yang terlihat menyaring padahal tidak. Nomornya sudah disebut
+           di pesan flash. Halaman Register tetap bisa dibuka lagi dari tabnya
+           untuk mendaftarkan sample berikutnya. */
+        return "redirect:/laboratory/sample-approval";
     }
 
     /**
@@ -1642,6 +1657,30 @@ public class BlimsController {
      * halaman. Parameter milik sample lain diabaikan, jadi nama field yang
      * dikarang tidak bisa dipakai menyentuh data sample lain.
      */
+    /**
+     * Mengembalikan sample dari Preparation ke Reception &amp; Allocation.
+     *
+     * <p>Client: <i>"di preparation bisa kembali karena salah assign analyst"</i>.
+     * Analis ditetapkan waktu sample diterima, dan sebelum ini penetapan yang
+     * keliru hanya bisa diperbaiki dengan menyuruh orangnya mengerjakan sample
+     * yang bukan bagiannya.
+     */
+    @PostMapping(value={"/laboratory/preparation/kembali-reception/{sampleId}"})
+    public String kembaliKeReception(@PathVariable Long sampleId,
+                                     @RequestParam(required=false) String reason,
+                                     Principal principal, RedirectAttributes ra) {
+        String user = principal != null ? principal.getName() : "admin";
+        String gagal = this.svc.kembaliKeTahap(sampleId, "Received", "Approved by Superior",
+                reason, user, "dikembalikan ke Reception");
+        if (gagal != null) {
+            ra.addFlashAttribute("flashError", gagal);
+            return "redirect:/laboratory/preparation?selected=" + sampleId;
+        }
+        ra.addFlashAttribute("flash", "Sample dikembalikan ke Reception & Allocation. "
+                + "Analisnya bisa ditetapkan ulang di sana.");
+        return "redirect:/laboratory/reception";
+    }
+
     @PostMapping(value={"/laboratory/preparation/instrument-multi/{sampleId}"})
     public String simpanAlatSekaligus(@PathVariable Long sampleId,
                                       @RequestParam Map<String, String> semua,
@@ -1703,8 +1742,11 @@ public class BlimsController {
     @PostMapping(value={"/laboratory/preparation/prepare/{id}"})
     public String prepare(@PathVariable Long id, RedirectAttributes ra) {
         this.svc.prepare(id);
-        ra.addFlashAttribute("flash", "Sample prepared");
-        return "redirect:/laboratory/preparation";
+        ra.addFlashAttribute("flash", "Sample siap diuji. Isi hasilnya di sini.");
+        /* Langsung ke Result Entry dengan sample-nya sudah terpilih: sesudah
+           menekan Prepare, satu-satunya hal berikutnya yang dilakukan analis
+           memang mengisi hasil sample itu. */
+        return "redirect:/laboratory/result-entry?selected=" + id;
     }
 
     @PostMapping(value={"/laboratory/preparation/unreceive/{id}"})
@@ -1797,6 +1839,11 @@ public class BlimsController {
                sebagai tabel tegak seperti biasa. */
             this.tambahGrupKomposisi(model, sel,
                     sel != null ? this.svc.testsOf(sel) : Collections.<BlimsSampleTest>emptyList());
+            /* Pilihan metode & alat per parameter. Sejak keduanya bisa diperbaiki
+               langsung di Result Entry, layar ini butuh daftar yang sama dengan
+               Preparation -- tanpa ini metodePerTest bernilai null dan seluruh
+               halaman gagal render dengan EL1011E. */
+            this.tambahPilihanMetode(model, sel);
         }
         return "blims/result-entry";
     }
@@ -1847,6 +1894,149 @@ public class BlimsController {
      * Sekarang tiap unggahan dicatat sebagai satu versi, lengkap dengan siapa
      * dan kapan, dan semuanya tetap bisa diunduh.
      */
+    /**
+     * Menyimpan SELURUH isian satu sample sekaligus, dan &mdash; kalau diminta &mdash;
+     * langsung melanjutkan yang tercentang ke Validation.
+     *
+     * <p>Sebelum ini tiap parameter punya tombol Save-nya sendiri, dan mengisi
+     * sepuluh parameter berarti sepuluh kali muat ulang halaman sebelum boleh
+     * mencentang apa pun. Yang lebih buruk: nilai yang sudah diketik tapi belum
+     * di-Save tidak punya kotak centang (kotaknya cuma muncul untuk parameter
+     * berstatus "Entered"), jadi urutannya WAJIB ketik &rarr; Save &rarr; muat
+     * ulang &rarr; centang &rarr; Lanjutkan. Client menyebutnya apa adanya:
+     * "kok saya harus save dulu".
+     *
+     * <p>Sekarang satu formulir memuat nilai, tanda pembanding, satuan, metode
+     * uji, dan alat untuk semua parameter sekaligus. Menyimpan dulu baru
+     * melepas, dalam satu permintaan, sehingga parameter yang baru diisi
+     * detik itu juga sudah boleh dilanjutkan.
+     */
+    @PostMapping(value={"/laboratory/result-entry/simpan-semua/{sampleId}"})
+    public String simpanSemuaHasil(@PathVariable Long sampleId,
+                                   @RequestParam Map<String, String> semua,
+                                   @RequestParam(required=false) List<String> pilih,
+                                   @RequestParam(required=false) String lanjutkan,
+                                   Principal principal, RedirectAttributes ra) {
+        String user = principal != null ? principal.getName() : "admin";
+        int nNilai = 0;
+        int nLain = 0;
+        for (BlimsSampleTest t : this.svc.testsOf(sampleId)) {
+            String id = String.valueOf(t.getId());
+
+            /* Satuan, metode, dan alat disimpan LEBIH DULU: simpanHasil menulis
+               satuan lama ke riwayat waktu nilainya berubah, jadi kalau satuannya
+               ikut diperbaiki di layar yang sama, riwayatnya harus sudah memakai
+               satuan yang benar. */
+            String satuan = semua.get("st_" + id);
+            if (satuan != null && !java.util.Objects.equals(emptyToNull(satuan), t.getResultUnits())) {
+                t.setResultUnits(emptyToNull(satuan));
+                nLain++;
+            }
+            String metode = semua.get("metode_" + id);
+            if (metode != null && !java.util.Objects.equals(emptyToNull(metode), t.getMetodeUji())) {
+                t.setMetodeUji(emptyToNull(metode));
+                nLain++;
+            }
+            String alat = semua.get("alat_" + id);
+            if (alat != null && !java.util.Objects.equals(emptyToNull(alat), t.getInstrument())) {
+                t.setInstrument(emptyToNull(alat));
+                nLain++;
+            }
+            this.svc.save(t);
+
+            String nilai = semua.get("v_" + id);
+            String remark = semua.get("rm_" + id);
+            if (nilai != null || remark != null) {
+                String lama = t.getResult();
+                this.svc.simpanHasil(t.getId(), nilai, remark, user);
+                BlimsSampleTest sesudah = this.svc.sampleTest(t.getId());
+                if (sesudah != null && !java.util.Objects.equals(lama, sesudah.getResult())) {
+                    nNilai++;
+                }
+            }
+        }
+
+        StringBuilder pesan = new StringBuilder();
+        pesan.append(nNilai).append(" nilai tersimpan");
+        if (nLain > 0) {
+            pesan.append(", ").append(nLain).append(" perubahan satuan/metode/alat");
+        }
+
+        if (lanjutkan != null && pilih != null && !pilih.isEmpty()) {
+            /* Dibaca ULANG sesudah penyimpanan di atas: parameter yang baru diisi
+               detik ini statusnya sudah "Entered", dan itulah inti perubahannya. */
+            List<Long> ids = new ArrayList<>();
+            List<String> ditolak = new ArrayList<>();
+            for (String raw : pilih) {
+                Long testId;
+                try {
+                    testId = Long.valueOf(raw.trim());
+                }
+                catch (NumberFormatException e) {
+                    continue;
+                }
+                BlimsSampleTest t = this.svc.sampleTest(testId);
+                /* Milik sample INI saja: nama field boleh dikarang siapa pun, dan
+                   tanpa penjagaan ini satu permintaan bisa melepas hasil sample lain. */
+                if (t == null || t.getSample() == null
+                        || !sampleId.equals(t.getSample().getId())) {
+                    continue;
+                }
+                if (t.getResult() == null || t.getResult().trim().isEmpty()) {
+                    ditolak.add(t.getTestCode());
+                    continue;
+                }
+                ids.add(testId);
+            }
+            int nLanjut = this.svc.lepasKeValidasi(ids, user);
+            pesan.append(" \u00b7 ").append(nLanjut).append(" parameter dilanjutkan ke Validation");
+            if (!ditolak.isEmpty()) {
+                pesan.append(" \u00b7 dilewati karena belum ada nilainya: ")
+                        .append(String.join(", ", ditolak));
+            }
+            ra.addFlashAttribute("flash", pesan.toString() + ".");
+            /* Ke Validation, tapi HANYA kalau memang ada yang dilanjutkan. Kalau
+               tidak ada satu pun yang lolos, memindahkan orang ke layar lain
+               menyembunyikan sebabnya -- ia tetap di Result Entry dan membaca
+               pesan "dilewati karena belum ada nilainya". */
+            if (nLanjut > 0) {
+                return "redirect:/laboratory/validation?selected=" + sampleId;
+            }
+            return "redirect:/laboratory/result-entry?selected=" + sampleId;
+        }
+        ra.addFlashAttribute("flash", pesan.toString() + ".");
+        return "redirect:/laboratory/result-entry?selected=" + sampleId;
+    }
+
+    /**
+     * Mengembalikan sample dari Result Entry ke Preparation.
+     *
+     * <p>Client: <i>"misal di result entry saya mau kembaliin samplenya ke
+     * preparation karena salah instrument"</i>. Metode uji dan alat memang
+     * ditetapkan di Preparation, dan sebelum ini satu-satunya jalan memperbaikinya
+     * adalah lewat Validation &mdash; yaitu sesudah hasilnya terlanjur diisi dan
+     * dikirim ke supervisor.
+     *
+     * <p>Nilai yang sudah diisi TIDAK dihapus. Yang salah alatnya, bukan angkanya;
+     * kalau pengukurannya memang harus diulang, itu keputusan analis sesudah
+     * alatnya betul, bukan efek samping menekan tombol ini.
+     */
+    @PostMapping(value={"/laboratory/result-entry/kembali-preparation/{sampleId}"})
+    public String kembaliKePreparation(@PathVariable Long sampleId,
+                                       @RequestParam(required=false) String reason,
+                                       Principal principal, RedirectAttributes ra) {
+        String user = principal != null ? principal.getName() : "admin";
+        String gagal = this.svc.kembaliKeTahap(sampleId, "Prepared", "Received", reason, user,
+                "dikembalikan ke Preparation");
+        if (gagal != null) {
+            ra.addFlashAttribute("flashError", gagal);
+            return "redirect:/laboratory/result-entry?selected=" + sampleId;
+        }
+        ra.addFlashAttribute("flash", "Sample dikembalikan ke Preparation. "
+                + "Nilai yang sudah diisi tetap tersimpan.");
+        return "redirect:/laboratory/preparation?selected=" + sampleId;
+    }
+
     @PostMapping(value={"/laboratory/result-entry/test-attachment/{testId}"})
     public String uploadTestAttachment(@PathVariable Long testId, @RequestParam(required=false) MultipartFile file, @RequestParam(required=false) Long selected, @RequestParam(required=false) String tab, Principal principal, RedirectAttributes ra) {
         BlimsSampleTest t = this.svc.sampleTest(testId);
@@ -2613,6 +2803,14 @@ public class BlimsController {
             }
             gr.put("bisaLanjut", Boolean.valueOf(bisa));
             gr.put("sudahLanjut", Boolean.valueOf(!bisa && sudah));
+            /* Belum diisi sama sekali: kotak "Lanjutkan" tetap ditampilkan supaya
+               nilai yang baru diketik detik ini bisa langsung dicentang, tanpa
+               harus disimpan dan halaman dimuat ulang lebih dulu. */
+            boolean belum = false;
+            for (BlimsSampleTest x : anak) {
+                if ("Not Started".equals(x.getStatus())) belum = true;
+            }
+            gr.put("belumDiisi", Boolean.valueOf(belum));
             grup.add(gr);
         }
 
@@ -2855,8 +3053,16 @@ public class BlimsController {
             if (!"Tested".equals(t.getStatus())) continue;
             this.svc.validateTest(t.getId(), reject != null, user);
         }
-        if (reject != null && reason != null && !reason.trim().isEmpty()) {
-            this.svc.appendSampleNote(sampleId, "REJECTED (retest) by " + user + ": " + reason.trim());
+        if (reject != null) {
+            if (reason != null && !reason.trim().isEmpty()) {
+                this.svc.appendSampleNote(sampleId, "UJI ULANG diminta oleh " + user
+                        + ": " + reason.trim() + " (nilai lama tercatat di riwayat parameter)");
+            }
+            /* Status sample ikut TURUN. refreshSampleStatus hanya menaikkan, jadi
+               tanpa ini sample tetap berstatus "Tested" dan tinggal di antrean
+               Validation padahal seluruh parameternya sudah dikosongkan --
+               supervisor melihat pekerjaan yang tidak bisa dikerjakan siapa pun. */
+            this.svc.turunkanKePrepared(sampleId);
         }
         if (reject == null) {
             /* Baru dipanggil di sini, bukan di dalam perulangan di atas: sample
@@ -2864,7 +3070,7 @@ public class BlimsController {
             this.mintaApprovalAkhir(sampleId);
         }
         ra.addFlashAttribute("flash", reject != null
-                ? "Sample ditolak \u2014 analis melakukan pengujian ulang."
+                ? "Sample dikembalikan untuk UJI ULANG \u2014 nilainya dikosongkan dan tercatat di riwayat, dan sample kembali ke Preparation."
                 : "Sample divalidasi. Sekarang menunggu approval manajer.");
         return "redirect:/laboratory/validation";
     }
@@ -2877,7 +3083,8 @@ public class BlimsController {
         }
         String user = principal != null ? principal.getName() : "admin";
         this.svc.backToAnalyst(sampleId, reason, user);
-        ra.addFlashAttribute("flash", "Sample dikembalikan ke analis untuk revisi data.");
+        ra.addFlashAttribute("flash", "Sample dikembalikan untuk REVISI \u2014 nilainya "
+                + "DIPERTAHANKAN supaya analis tinggal membetulkannya di Result Entry.");
         return "redirect:/laboratory/validation";
     }
 

@@ -1230,6 +1230,54 @@ public class BlimsService {
         this.refreshSampleStatus(s);
     }
 
+    /**
+     * Mengembalikan sample SATU tahap ke belakang, dengan alasan yang tercatat.
+     *
+     * <p>Selama ini alur sample cuma bisa maju. Kalau alat atau analisnya salah
+     * ditetapkan, satu-satunya jalan memperbaikinya adalah meneruskan sample
+     * sampai Validation lalu meminta supervisor mengembalikannya &mdash; yaitu
+     * sesudah hasilnya terlanjur diisi dengan alat yang salah, dan sesudah
+     * pekerjaan itu terlanjur masuk antrean orang lain.
+     *
+     * <p><b>Hasil yang sudah diisi TIDAK dihapus.</b> Yang salah alatnya atau
+     * analisnya, bukan angkanya; menghapus nilai sebagai efek samping menekan
+     * tombol "kembali" berarti membuang pekerjaan yang mungkin masih sah. Kalau
+     * pengukurannya memang harus diulang, itu keputusan tersendiri sesudah
+     * alatnya betul.
+     *
+     * @param dari   status yang sample-nya harus punya sekarang
+     * @param ke     status tujuan
+     * @return kalimat sebab kalau ditolak, null kalau berhasil
+     */
+    public String kembaliKeTahap(Long sampleId, String dari, String ke,
+                                 String alasan, String user, String uraian) {
+        BlimsSample s = this.sample(sampleId);
+        if (s == null) {
+            return "Sample tidak ditemukan.";
+        }
+        if (!dari.equals(s.getStatus())) {
+            return "Hanya sample berstatus \"" + dari + "\" yang bisa " + uraian
+                    + " (status sekarang: " + s.getStatus() + ").";
+        }
+        /* Sesudah ada hasil yang DILANJUTKAN ke Validation, mundurnya bukan lagi
+           urusan analis: hasil itu sudah masuk antrean supervisor, dan menariknya
+           diam-diam dari sana membuat supervisor kehilangan pekerjaan yang sedang
+           ia periksa tanpa pemberitahuan apa pun. */
+        for (BlimsSampleTest x : this.testsOf(sampleId)) {
+            if ("Tested".equals(x.getStatus()) || "Validated".equals(x.getStatus())
+                    || "Approved".equals(x.getStatus())) {
+                return "Parameter " + x.getTestCode() + " sudah dilanjutkan ke Validation,"
+                        + " jadi sample ini tidak bisa " + uraian + " dari sini."
+                        + " Mintalah supervisor mengembalikannya lewat Validation.";
+            }
+        }
+        s.setStatus(ke);
+        this.save(s);
+        this.appendSampleNote(sampleId, "MUNDUR ke " + ke + " oleh " + user
+                + (alasan == null || alasan.trim().isEmpty() ? "" : ": " + alasan.trim()));
+        return null;
+    }
+
     public void backToAnalyst(Long sampleId, String reason, String user) {
         BlimsSample s = this.sample(sampleId);
         if (s == null) {
@@ -1238,19 +1286,51 @@ public class BlimsService {
         for (BlimsSampleTest t : this.testsOf(sampleId)) {
             if (StringUtils.hasText(t.getResult())) {
                 t.setRawDataHistory(rapikanCatatan(t.getRawDataHistory(),
-                        "REVISION requested (" + user + "): was " + t.getResult() + " "
+                        "REVISI diminta (" + user + "): nilai saat itu " + t.getResult() + " "
                                 + (t.getResultUnits() == null ? "" : t.getResultUnits())
                                 + " — " + (reason == null ? "" : reason),
                         RIWAYAT_MAKS_BITA));
             }
-            t.setResult(null);
-            t.setResultInitial(null);
-            t.setResultResampling(null);
-            t.setStatus("Not Started");
+            /* NILAINYA DIPERTAHANKAN. Revisi berarti angkanya salah ketik, dan
+               salah ketik dibetulkan dengan mengetik ulang -- bukan dengan
+               mengosongkan kotaknya lalu menyuruh analis mengukur lagi. Yang
+               dulu: setResult(null) di sini, sehingga "revisi" dan "uji ulang"
+               melakukan hal yang persis sama dan analis kehilangan angka yang
+               cuma perlu diperbaiki satu digit.
+
+               Status kembali ke "Entered" (bukan "Not Started") supaya nilainya
+               tetap terbaca sebagai hasil yang sudah ada, tinggal dibetulkan. */
+            t.setStatus(StringUtils.hasText(t.getResult()) ? "Entered" : "Not Started");
             this.save(t);
         }
         String note = s.getNotes() == null ? "" : s.getNotes() + "\n";
-        s.setNotes(note + LocalDateTime.now() + " — BACK TO ANALYST (revision) by " + user + ": " + (reason == null ? "" : reason));
+        s.setNotes(note + LocalDateTime.now() + " — DIKEMBALIKAN untuk REVISI oleh " + user
+                + ": " + (reason == null ? "" : reason) + " (nilai lama tetap ada, tinggal dibetulkan)");
+        s.setStatus("Prepared");
+        this.save(s);
+    }
+
+    /**
+     * Menurunkan status sample kembali ke {@code Prepared} sesudah seluruh
+     * parameternya dikembalikan ke analis.
+     *
+     * <p>Ada karena {@link #refreshSampleStatus} hanya MENAIKKAN status, tidak
+     * pernah menurunkannya. Akibatnya sesudah "uji ulang", sample tetap berstatus
+     * {@code Tested} sementara seluruh parameternya sudah kosong: ia tinggal di
+     * antrean Validation sebagai "belum divalidasi", dan supervisor melihat
+     * pekerjaan yang tidak bisa dikerjakan siapa pun.
+     */
+    public void turunkanKePrepared(Long sampleId) {
+        BlimsSample s = this.sample(sampleId);
+        if (s == null) {
+            return;
+        }
+        for (BlimsSampleTest t : this.testsOf(sampleId)) {
+            if ("Tested".equals(t.getStatus()) || "Validated".equals(t.getStatus())
+                    || "Approved".equals(t.getStatus())) {
+                return;   // masih ada yang menunggu supervisor, jangan diturunkan
+            }
+        }
         s.setStatus("Prepared");
         this.save(s);
     }
@@ -1261,10 +1341,17 @@ public class BlimsService {
             return;
         }
         if (reject) {
+            /* Angkanya DICATAT LEBIH DULU, baru dihapus. Yang dulu cuma menulis
+               "REJECTED by <user> at <waktu>" lalu setResult(null) -- jadi nilai
+               yang ditolak hilang tanpa jejak, sementara layarnya menjanjikan
+               "nilai yang sekarang tetap tersimpan di riwayat". */
+            if (StringUtils.hasText(t.getResult())) {
+                t.setRawDataHistory(rapikanCatatan(t.getRawDataHistory(),
+                        "UJI ULANG diminta (" + user + "): nilai yang ditolak " + t.getResult()
+                                + " " + (t.getResultUnits() == null ? "" : t.getResultUnits()),
+                        RIWAYAT_MAKS_BITA));
+            }
             t.setStatus("Not Started");
-            t.setRawDataHistory(rapikanCatatan(t.getRawDataHistory(),
-                    "REJECTED by " + user + " at " + String.valueOf(LocalDateTime.now()),
-                    RIWAYAT_MAKS_BITA));
             t.setResult(null);
         } else {
             t.setStatus("Validated");

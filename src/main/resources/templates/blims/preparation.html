@@ -65,7 +65,7 @@
                             <td th:text="${s.sampleSize + ' ' + s.sizeUnit}"></td>
                             <td th:text="${s.containerType}"></td><td th:text="${s.location}"></td>
                             <td><span th:if="${!#strings.isEmpty(s.analyst)}" style="background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11.5px;white-space:nowrap" th:text="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">—</span></td>
-                        <td class="re-progres"><button type="button" class="xl-see xl-icobtn" title="Lihat progres sample" th:attr="data-st=${s.status},data-code=${s.sampleCode}" onclick="event.stopPropagation();xlSeeStatus(this)"><span class="material-icons">timeline</span></button></td></tr>
+                        <td class="re-progres"><button type="button" class="xl-see xl-icobtn" title="Lihat progres sample" th:attr="data-st=${s.status},data-code=${s.sampleCode}" onclick="event.stopPropagation();xlSeeStatus(this)"><span class="material-icons">progres_sample</span></button></td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -191,6 +191,14 @@
                 <a class="xl-act" href="#" onclick="xlEditSample();return false;"><span class="material-icons">tag</span> Edit Sample Code</a>
                 <a class="xl-act" href="#" onclick="xlChangeSubstance();return false;"><span class="material-icons">edit</span> Change Substance</a>
                 <a class="xl-act" th:href="@{/laboratory/maintenance/general}"><span class="material-icons">list_alt</span> Tests</a>
+
+                <!-- Mundur satu tahap (permintaan client 26 Agu: "di preparation
+                     bisa kembali karena salah assign analyst"). Analis ditetapkan
+                     waktu sample diterima, dan sebelum ini penetapan yang keliru
+                     hanya bisa diperbaiki dengan menyuruh orangnya mengerjakan
+                     sample yang bukan bagiannya. -->
+                <a class="xl-act danger" href="#" onclick="prBukaMundur();return false;">
+                    <span class="material-icons">undo</span> Kembalikan ke Reception</a>
                 <form id="xlPostForm" method="post"></form>
                 <script>
                     /* Submit form SUNGGUHAN, bukan fetch. xlStatusAction() dulu
@@ -273,6 +281,45 @@
 <div th:replace="~{blims/layout :: paramEditor}"></div>
 <style th:replace="~{blims/layout :: stageBadgeStyle}"></style>
 <div th:replace="~{blims/layout :: statusTimeline}"></div>
+<!-- Alasan mundur WAJIB: sample yang tiba-tiba kembali ke antrean Reception
+     tanpa keterangan membuat orang di sana menebak apa yang salah. -->
+<div id="prMundurModal" class="xl-modal-bg">
+    <form id="prMundurForm" method="post" class="xl-modal" style="min-width:430px">
+        <h3 style="margin:0 0 4px;font-family:Ubuntu">Kembalikan ke Reception</h3>
+        <p style="margin:0 0 12px;font-size:12.5px;color:#6b7a86;line-height:1.55">
+            Sample <b id="prMundurKode">-</b> kembali ke <b>Reception &amp; Allocation</b>
+            supaya analisnya bisa ditetapkan ulang. Metode uji dan alat yang sudah dipilih
+            <b>tidak dihapus</b>. Sample yang parameternya sudah dilanjutkan ke Validation
+            tidak bisa mundur dari sini.
+        </p>
+        <label style="display:block;font-size:13px;margin-bottom:4px;font-family:Ubuntu">
+            Alasan <span style="color:#b3261e">*</span></label>
+        <textarea name="reason" required rows="3" maxlength="480"
+                  placeholder="mis. analis yang ditunjuk sedang cuti, atau bukan bidangnya"
+                  style="width:100%;padding:8px;border:1px solid #b9b9b9;border-radius:4px;
+                         font-family:inherit;font-size:13px;resize:vertical"></textarea>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+            <button type="button" class="xl-act"
+                    onclick="document.getElementById('prMundurModal').style.display='none'">Batal</button>
+            <button type="submit" class="xl-act danger">
+                <span class="material-icons">undo</span> Kembalikan</button>
+        </div>
+    </form>
+</div>
+<script>
+    function prBukaMundur() {
+        const sel = document.querySelector('.xl-table tbody tr.sel');
+        if (!sel) { xlDialog('Kembalikan ke Reception', 'Pilih baris sample dulu.'); return; }
+        document.getElementById('prMundurKode').textContent =
+            sel.children[0] ? sel.children[0].textContent.trim() : '';
+        /* setAttribute, BUKAN f.action = ... : sebuah kontrol bernama "action" di
+           dalam form menutupi properti bawaannya, dan itu persis yang dulu
+           mematikan tombol "Setujui & Lepas Hasil" di halaman Approval. */
+        document.getElementById('prMundurForm').setAttribute('action',
+            '/blims/laboratory/preparation/kembali-reception/' + sel.dataset.id);
+        document.getElementById('prMundurModal').style.display = 'flex';
+    }
+</script>
 <div th:replace="~{blims/layout :: flash}"></div>
 <script th:replace="~{blims/layout :: scripts}"></script>
 </body>
