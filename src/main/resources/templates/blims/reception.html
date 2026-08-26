@@ -191,108 +191,130 @@
         document.getElementById('xlEditModal').style.display='flex';
     }
 </script>
+<!-- Bentuknya mengikuti pemilih submitter di Register Sample: satu kotak cari,
+     hasilnya daftar nama dengan baris kecil berisi sumber, nomor pekerja, dan
+     surel. Yang lama berupa tabel tiga kolom dengan dua kotak cari terpisah dan
+     tombol Search sendiri -- dua pemilih orang di aplikasi yang sama dengan cara
+     pakai yang berbeda.
+
+     Penanda HR / LDAP ikut, sama seperti di Register: entri LDAP tidak punya
+     catatan HR, dan itu penting diketahui SEBELUM memilih. -->
 <div id="xlAnalystPicker" class="xl-apick-bg">
-    <form id="xlAnalystForm" method="post" class="xl-apick" onsubmit="return xlAnSubmit()">
-        <div class="xl-apick-title">Select Analyst — <span id="anSample" style="color:#bcd6f2"></span></div>
+    <form id="xlAnalystForm" method="post" class="xl-apick">
+        <div class="xl-apick-title">
+            <span class="material-icons" style="font-size:19px;vertical-align:-4px">person_add</span>
+            Pilih Analis &mdash; <span id="anSample" style="color:#bcd6f2"></span>
+        </div>
         <input type="hidden" name="analyst" id="anChosen">
-        <div class="xl-apick-main">
-            <div class="xl-apick-filter">
-                <h4>Filter Results</h4>
-                <label>Name</label><input id="anName" oninput="xlAnDeb()" onkeydown="if(event.key==='Enter'){event.preventDefault();xlAnSearch();}" placeholder="Nama analis" autocomplete="off">
-                <label>Employee Number</label><input id="anNik" oninput="xlAnDeb()" onkeydown="if(event.key==='Enter'){event.preventDefault();xlAnSearch();}" placeholder="No. pekerja" autocomplete="off">
-                <button type="button" class="xl-apick-btn primary" style="margin-top:12px;width:100%" onclick="xlAnSearch()"><span class="material-icons">search</span> Search</button>
-                <div id="anPicked" style="font-size:11.5px;color:#128a12;margin-top:12px"></div>
+        <div class="xl-apick-body">
+            <label class="xl-apick-lbl">Cari nama atau nomor pekerja</label>
+            <input id="anName" class="xl-apick-cari" autocomplete="off"
+                   placeholder="Ketik minimal 2 huruf&hellip;"
+                   oninput="xlAnDeb()"
+                   onkeydown="if(event.key==='Enter'){event.preventDefault();xlAnSearch();}">
+            <div id="anRows" class="xl-apick-list">
+                <div class="xl-apick-kosong">Ketik nama atau nomor pekerjanya.</div>
             </div>
-            <div class="xl-apick-grid">
-                <table class="xl-table"><thead><tr><th>Name</th><th>Employee No</th><th>Email</th></tr></thead>
-                    <tbody id="anRows"><tr><td colspan="3" style="color:#999;padding:12px">Ketik nama atau no. pekerja lalu Search…</td></tr></tbody></table>
-            </div>
-            <div class="xl-apick-side">
-                <button type="submit" class="xl-apick-btn primary" id="anAssignBtn" disabled><span class="material-icons">check</span> Assign</button>
-                <button type="button" class="xl-apick-btn" onclick="document.getElementById('xlAnalystPicker').style.display='none'"><span class="material-icons">close</span> Exit</button>
-            </div>
+            <div id="anPicked" class="xl-apick-terpilih"></div>
+        </div>
+        <div class="xl-apick-kaki">
+            <button type="button" class="xl-apick-btn"
+                    onclick="document.getElementById('xlAnalystPicker').style.display='none'">Batal</button>
+            <!-- Tombol SUBMIT sungguhan, bukan fetch. Yang lama mengumumkan
+                 berhasil untuk respons apa pun lalu menulis namanya sendiri ke
+                 baris tabel; kalau server menolak, yang terlihat tetap "berhasil". -->
+            <button type="submit" class="xl-apick-btn primary" id="anAssignBtn" disabled>
+                <span class="material-icons">check</span> Tetapkan &amp; Terima Sample</button>
         </div>
     </form>
 </div>
 <style>
     .xl-apick-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:300;display:none;align-items:center;justify-content:center}
     .xl-apick{background:#f4f6f8;border-radius:8px;width:790px;max-width:94vw;box-shadow:0 16px 50px rgba(0,0,0,.4);overflow:hidden}
-    .xl-apick-title{background:#0a3d62;color:#fff;padding:13px 20px;font-size:18px;font-weight:700;font-family:Ubuntu}
-    .xl-apick-main{display:grid;grid-template-columns:215px 1fr 140px;gap:12px;padding:16px}
-    .xl-apick-filter{font-size:12px}
-    .xl-apick-filter h4{color:#153f6b;text-align:center;margin:0 0 10px}
-    .xl-apick-filter label{display:block;color:#555;margin:8px 0 2px}
-    .xl-apick-filter input{width:100%;padding:6px 8px;border:1px solid #bbb;border-radius:4px;box-sizing:border-box}
-    .xl-apick-grid{max-height:340px;overflow:auto;background:#fff;border:1px solid #dfe3e7}
-    .xl-apick-grid table{width:100%}
-    .xl-apick-grid tbody tr{cursor:pointer}
-    .xl-apick-grid tbody tr:hover{background:#eef5ff}
-    .xl-apick-grid tbody tr.apsel{background:#cfe0f2}
-    .xl-apick-side{display:flex;flex-direction:column;gap:8px}
+    .xl-apick-title{background:linear-gradient(180deg,#1e5047 0%,#1a463d 100%);color:#fff;
+        padding:13px 20px;font-size:16px;font-weight:600;font-family:Ubuntu}
+    .xl-apick-body{padding:16px 18px 4px}
+    .xl-apick-lbl{display:block;font-size:12px;color:#5b6770;margin-bottom:5px;font-family:Ubuntu}
+    .xl-apick-cari{width:100%;box-sizing:border-box;padding:9px 11px;font-size:13.5px;
+        border:1px solid #cfd8d6;border-radius:8px;font-family:inherit;background:#fff;
+        color:var(--lc-ink);outline:none}
+    .xl-apick-cari:focus{border-color:var(--xl-blue);box-shadow:0 0 0 3px rgba(14,147,132,.13)}
+    .xl-apick-list{margin-top:10px;max-height:320px;overflow:auto;background:#fff;
+        border:1px solid #e2e8ee;border-radius:8px}
+    .xl-apick-item{padding:9px 12px;cursor:pointer;font-size:13.5px;border-bottom:1px solid #f1f4f6;
+        line-height:1.3}
+    .xl-apick-item:last-child{border-bottom:none}
+    .xl-apick-item small{display:block;font-size:11px;color:#7d8a94;margin-top:2px}
+    .xl-apick-item:hover{background:#f2f9f8}
+    .xl-apick-item.apsel{background:#e4f4ef}
+    .xl-apick-kosong{padding:16px 12px;color:#9aa6b0;font-size:12.5px;text-align:center}
+    .xl-apick-terpilih{font-size:12px;color:#0d7a63;margin:10px 2px 0;min-height:17px}
+    .xl-apick-kaki{display:flex;gap:8px;justify-content:flex-end;padding:14px 18px 16px}
     .xl-apick-btn{display:flex;align-items:center;gap:6px;justify-content:center;padding:9px;border:1px solid #b9b9b9;background:#fff;border-radius:4px;cursor:pointer;font-size:13px;font-family:Ubuntu}
     .xl-apick-btn.primary{background:#1f6fb2;color:#fff;border-color:#1f6fb2}
     .xl-apick-btn:disabled{opacity:.5;cursor:not-allowed}
 </style>
 <script>
-    var anTimer, xlAnRow=null;
+    /* xlAnRow DIBUANG bersama xlAnSubmit(): ia dipakai menulis nama analis ke
+       baris tabel dari sisi browser tanpa menunggu jawaban server. Sekarang
+       halamannya benar-benar dimuat ulang, jadi barisnya datang dari server. */
+    var anTimer;
     function xlOpenAnalyst(){
         var sel=document.querySelector('.xl-table tbody tr.sel');
-        if(!sel){ xlDialog('Assign Analyst','Pilih sample dulu.'); return; }
-        xlAnRow=sel;
+        if(!sel){ xlDialog('Pilih Analis','Pilih baris sample dulu.'); return; }
         var id=sel.dataset.id, code=sel.children[0].textContent.trim();
-        document.getElementById('xlAnalystForm').action='/blims/laboratory/allocation/assign-analyst/'+id;
+        /* setAttribute, BUKAN f.action = ... : kontrol bernama "action" di dalam
+           form menutupi properti bawaannya. */
+        document.getElementById('xlAnalystForm').setAttribute('action',
+            '/blims/laboratory/allocation/assign-analyst/'+id);
         document.getElementById('anSample').textContent=code;
         document.getElementById('anChosen').value='';
         document.getElementById('anPicked').textContent='';
         document.getElementById('anAssignBtn').disabled=true;
-        document.getElementById('anRows').innerHTML='<tr><td colspan="3" style="color:#999;padding:12px">Ketik nama atau no. pekerja lalu Search…</td></tr>';
-        document.getElementById('anName').value=''; document.getElementById('anNik').value='';
+        document.getElementById('anRows').innerHTML='<div class="xl-apick-kosong">Ketik nama atau nomor pekerjanya.</div>';
+        document.getElementById('anName').value='';
         document.getElementById('xlAnalystPicker').style.display='flex';
         setTimeout(function(){document.getElementById('anName').focus();},60);
     }
     function xlAnDeb(){ clearTimeout(anTimer); anTimer=setTimeout(xlAnSearch,350); }
     function xlAnSearch(){
-        var nm=(document.getElementById('anName').value||'').trim();
-        var nik=(document.getElementById('anNik').value||'').trim();
-        var q=nm||nik, box=document.getElementById('anRows');
-        if(q.length<2){ box.innerHTML='<tr><td colspan="3" style="color:#999;padding:12px">Ketik minimal 2 karakter…</td></tr>'; return; }
-        box.innerHTML='<tr><td colspan="3" style="padding:12px;color:#888">Mencari…</td></tr>';
+        var q=(document.getElementById('anName').value||'').trim();
+        var box=document.getElementById('anRows');
+        if(q.length<2){ box.innerHTML='<div class="xl-apick-kosong">Ketik minimal 2 huruf.</div>'; return; }
+        box.innerHTML='<div class="xl-apick-kosong">Mencari&hellip;</div>';
         fetch('/blims/laboratory/api/employees?q='+encodeURIComponent(q),{headers:{'Accept':'application/json'}})
             .then(function(r){return r.json();}).then(function(list){
-                var f=(list||[]).filter(function(e){
-                    var okN=!nm||((e.name||'').toLowerCase().indexOf(nm.toLowerCase())>=0);
-                    var okK=!nik||((e.nik||'').toLowerCase().indexOf(nik.toLowerCase())>=0);
-                    return okN&&okK;
-                });
-                if(!f.length){ box.innerHTML='<tr><td colspan="3" style="color:#999;padding:12px">Tidak ada hasil</td></tr>'; return; }
-                box.innerHTML=f.map(function(e){
-                    var nm2=(e.name||'').replace(/"/g,'&quot;');
-                    return '<tr data-name="'+nm2+'" onclick="xlAnPick(this)" ondblclick="xlAnPick(this);document.getElementById(\'anAssignBtn\').click();"><td>'+(e.name||'')+'</td><td>'+(e.nik||'')+'</td><td style="color:#555">'+(e.email||'')+'</td></tr>';
+                if(!list||!list.length){ box.innerHTML='<div class="xl-apick-kosong">Tidak ada hasil.</div>'; return; }
+                box.innerHTML=list.map(function(e){
+                    var nm=(e.name||'').replace(/"/g,'&quot;');
+                    return '<div class="xl-apick-item" data-name="'+nm+'" onclick="xlAnPick(this)">'+
+                           (e.name||'')+'<small>'+xlAnSumber(e)+(e.nik||'')+
+                           (e.email?' &middot; '+e.email:'')+'</small></div>';
                 }).join('');
-            }).catch(function(){ box.innerHTML='<tr><td colspan="3" style="color:#c0392b;padding:12px">Gagal memuat</td></tr>'; });
+            }).catch(function(){ box.innerHTML='<div class="xl-apick-kosong" style="color:#c0392b">Gagal memuat daftar.</div>'; });
     }
-    function xlAnPick(tr){
-        var rows=tr.parentNode.querySelectorAll('tr');
-        for(var i=0;i<rows.length;i++){ rows[i].classList.remove('apsel'); }
-        tr.classList.add('apsel');
-        var nm=tr.getAttribute('data-name');
+    /* Penanda sumber, sama seperti di pemilih submitter Register: entri LDAP
+       tidak punya catatan HR. Untuk analis dampaknya lebih kecil daripada untuk
+       submitter (tidak ada rantai atasan yang dicari), tapi menyembunyikan
+       bedanya di satu layar dan menampilkannya di layar lain justru membuat
+       orang mengira keduanya sumber yang sama. */
+    function xlAnSumber(e){
+        if(e.sumber==='HR')   return '<b style="color:#128a12">HR</b> ';
+        if(e.sumber==='LDAP') return '<b style="color:#a4712a" title="Akun LDAP tanpa catatan HR">LDAP</b> ';
+        return '';
+    }
+    function xlAnPick(el){
+        var semua=el.parentNode.querySelectorAll('.xl-apick-item');
+        for(var i=0;i<semua.length;i++){ semua[i].classList.remove('apsel'); }
+        el.classList.add('apsel');
+        var nm=el.getAttribute('data-name');
         document.getElementById('anChosen').value=nm;
-        document.getElementById('anPicked').textContent='Terpilih: '+nm;
+        document.getElementById('anPicked').innerHTML='Terpilih: <b>'+nm.replace(/</g,'&lt;')+'</b>';
         document.getElementById('anAssignBtn').disabled=false;
     }
-    function xlAnSubmit(){
-        var v=document.getElementById('anChosen').value;
-        if(!v) return false;
-        var action=document.getElementById('xlAnalystForm').action;
-        var code=document.getElementById('anSample').textContent;
-        fetch(action,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'analyst='+encodeURIComponent(v),redirect:'manual'})
-            .then(function(){
-                xlToast('Analyst "'+v+'" di-assign · '+code+' → Received by Lab','success');
-                if(xlAnRow){ var c=xlAnRow.lastElementChild; if(c){ c.innerHTML='<span style="background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11.5px">'+v.replace(/</g,'&lt;')+'</span>'; } }
-            }).catch(function(){ xlToast('Gagal assign analyst','error'); });
-        document.getElementById('xlAnalystPicker').style.display='none';
-        return false;
-    }
+    /* xlAnSubmit() DIBUANG. Formulirnya sekarang submit biasa, jadi hasil
+       sungguhan dari server yang tampil dan lompatan ke Preparation ikut
+       terjadi -- yang lama tidak pernah berpindah halaman sama sekali. */
 </script>
 <div th:replace="~{blims/layout :: paramEditor}"></div>
 <style th:replace="~{blims/layout :: stageBadgeStyle}"></style>

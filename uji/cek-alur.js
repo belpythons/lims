@@ -97,7 +97,10 @@ function cek(nama, ok, ket) {
         return {
             judul: judul,
             adaAssociated: document.body.innerText.indexOf('Associated Tests') >= 0,
-            adaHasilUji: judul.indexOf('Hasil Uji') >= 0,
+            /* Judul panelnya sekarang memuat tautan "Edit Sample" di sebelah
+               kanannya, jadi teksnya tidak lagi persis "Hasil Uji". Yang
+               diperiksa keberadaannya, bukan kesamaan hurufnya. */
+            adaHasilUji: judul.some(function (j) { return j.indexOf('Hasil Uji') >= 0; }),
             langkah: langkah,
             tombolAda: !!tombol,
             // Tombolnya harus SATU induk dengan tabel (di dalam kotak .re-hasil),

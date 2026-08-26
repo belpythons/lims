@@ -597,7 +597,10 @@
                      sah di HTML, dan tombol mundur di dalam form penyimpan akan ikut
                      mengirim seluruh isian ke alamat yang salah. -->
                 <div class="re-step re-step-akhir" style="margin-top:12px" th:if="${selectedId != null}">
-                    <span class="re-step-no re-step-no-mundur">&#8592;</span>
+                    <!-- BUKAN .re-step-no: ini penanda arah, bukan langkah bernomor.
+                         Memakai kelas yang sama membuatnya terhitung sebagai
+                         "langkah 4" oleh apa pun yang membaca urutan langkahnya. -->
+                    <span class="re-mundur-ikon">&#8592;</span>
                     <div>
                         <b>Salah alat atau metode?</b> Kembalikan sample ini ke Preparation.
                         Nilai yang sudah diisi <b>tidak dihapus</b> &mdash; yang salah alatnya,
@@ -642,7 +645,9 @@
                     .re-sel:focus{border-color:var(--xl-blue);box-shadow:0 0 0 3px rgba(14,147,132,.13)}
                     .re-aksi{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
                     .re-aksi .xl-act{width:auto;padding:6px 14px}
-                    .re-step-no-mundur{background:#8a6100;font-size:13px}
+                    .re-mundur-ikon{flex:0 0 auto;width:20px;height:20px;border-radius:50%;
+                        background:#8a6100;color:#fff;font-size:13px;font-weight:700;
+                        display:flex;align-items:center;justify-content:center;margin-top:1px}
                     .re-judul{display:flex;align-items:center;justify-content:space-between;gap:12px;
                         flex-wrap:wrap}
                     .re-edit{display:inline-flex;align-items:center;gap:4px;font-size:11.8px;

@@ -714,6 +714,11 @@
            lewat fetch, jadi tidak bisa memakai fragmen Thymeleaf. Daftarnya harus
            tetap sama dengan yang di stageBadge kalau salah satunya diubah. */
         var XL_TAHAP = {
+            /* Dua status PER PARAMETER, bukan per sample. Kartu Sample Detail
+               memakai penerjemah yang sama untuk kolom Status parameternya,
+               dan tanpa keduanya ia menampilkan "Not Started" apa adanya. */
+            'Not Started':'Belum diisi',
+            'Entered':'Sudah diisi, belum dilanjutkan',
             'Rejected by Lab':'Ditolak lab',
             'Rejected':'Ditolak',
             'Registered':'Belum di-submit',
@@ -835,8 +840,13 @@
     <style>
         .xl-detailcard{display:none;margin:16px 0 0;background:#fff;border:1px solid #d7dee4;border-radius:12px;
             box-shadow:0 2px 4px rgba(17,40,60,.04),0 12px 34px rgba(17,40,60,.07);overflow:hidden}
+        /* Warnanya mengikuti tema aplikasi (teal), bukan navy sendiri. Kartu ini
+           satu-satunya tempat di seluruh alur sample yang memakai #0a3d62 di
+           kepalanya, dan client menyebut warnanya sebagai salah satu yang
+           mengganggu. */
         .xl-detailcard .dc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;
-            padding:13px 20px;background:#0a3d62;color:#fff;font-family:Ubuntu}
+            padding:13px 20px;background:linear-gradient(180deg,#1e5047 0%,#1a463d 100%);
+            color:#fff;font-family:Ubuntu}
         .xl-detailcard .dc-title{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
         .xl-detailcard .dc-pill{margin-left:auto;font-size:10.5px;font-weight:700;padding:4px 14px;border-radius:100px;
             letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;background:rgba(255,255,255,.22);color:#fff}
@@ -860,10 +870,35 @@
         .xl-detailcard .dc-table tr:last-child td{border-bottom:none}
         .xl-detailcard .dc-res{font-weight:700}
         .xl-detailcard .dc-empty{color:#9aa6b0;font-size:13px;padding:6px 0}
+        .xl-detailcard .dc-sec{font-size:10.6px;font-weight:700;color:var(--xl-blue,#0e9384);
+            text-transform:uppercase;letter-spacing:.09em;margin:16px 0 9px;padding-top:12px;
+            border-top:1px solid #eef2f5}
+        .xl-detailcard .dc-sec:first-child{margin-top:0;padding-top:0;border-top:none}
+        .xl-detailcard .dc-ket{font-size:13px;color:#2a3a45;line-height:1.6;white-space:pre-wrap;
+            background:#f7f9fb;border:1px solid #eef2f5;border-radius:8px;padding:10px 13px}
+        .xl-detailcard .dc-sub{font-size:11px;color:#8a97a3;margin-top:1px;font-weight:400}
+        .xl-detailcard tr.dc-off td{background:#fdf5f4}
+        .xl-detailcard tr.dc-off .dc-res{color:#b3261e}
+        .xl-detailcard .dc-offtag{display:inline-block;margin-left:5px;padding:1px 7px;border-radius:9px;
+            background:#fdecea;color:#b3261e;font-size:9.6px;font-weight:700;vertical-align:1px}
+        .xl-detailcard .dc-pri{display:inline-block;padding:2px 10px;border-radius:11px;
+            font-size:11.5px;font-weight:700}
+        .xl-detailcard .dc-pri.dc-p1{background:#eef1f4;color:#5b6770}
+        .xl-detailcard .dc-pri.dc-p2{background:#fff3cd;color:#8a6100}
+        .xl-detailcard .dc-pri.dc-p3{background:#fdecea;color:#b3261e}
     </style>
     <script>
         function xlEsc(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
         function xlField(k,v){ return '<div class="dc-field"><span class="k">'+k+'</span><span class="v">'+(v?xlEsc(v):'—')+'</span></div>'; }
+        /* Prioritas diberi warna: Critical dan High memang harus menonjol dari
+           Normal, dan menuliskannya sebagai teks biasa membuat ketiganya sama
+           saja waktu dipindai sekilas. */
+        function xlPrioritas(v){
+            if(!v) return xlField('Prioritas','');
+            var k = /critical/i.test(v) ? 'dc-p3' : (/high/i.test(v) ? 'dc-p2' : 'dc-p1');
+            return '<div class="dc-field"><span class="k">Prioritas</span>'+
+                   '<span class="v"><span class="dc-pri '+k+'">'+xlEsc(v)+'</span></span></div>';
+        }
         function xlShowDetail(id){
             var card=document.getElementById('xlSubCard'), body=document.getElementById('xlSubCardBody');
             if(!card||!id){ return; }
@@ -880,31 +915,73 @@
                     badge.className='dc-pill '+((st==='Approved'||st==='Reported')?'s-done':(st==='Registered'?'s-start':'s-active'));
                     var ps=d.params||[];
                     var rows=ps.map(function(p){
-                        return '<tr><td><b>'+xlEsc(p.code)+'</b></td><td>'+xlEsc(p.name)+'</td>'+
-                               '<td>'+(p.unit?xlEsc(p.unit):'—')+'</td><td>'+(p.spec?xlEsc(p.spec):'—')+'</td>'+
-                               '<td class="dc-res">'+(p.result?xlEsc(p.result):'—')+'</td>'+
-                               '<td>'+(p.tstatus?xlEsc(p.tstatus):'—')+'</td></tr>';
-                    }).join('') || '<tr><td colspan="6" class="dc-empty">Belum ada parameter.</td></tr>';
+                        /* Hasil di luar spesifikasi ditandai MERAH di sini juga --
+                           warna yang sama dengan Approval, Report, dan Result Entry.
+                           Kartu yang menampilkan angka off-spec seperti angka biasa
+                           membuat orang harus menghitung sendiri terhadap kolom
+                           spesifikasi di sebelahnya. */
+                        var off = String(p.off)==='true';
+                        return '<tr'+(off?' class="dc-off"':'')+'>'+
+                               '<td><b>'+xlEsc(p.code)+'</b><div class="dc-sub">'+xlEsc(p.name)+'</div></td>'+
+                               '<td>'+(p.metode?xlEsc(p.metode):'—')+'</td>'+
+                               '<td>'+(p.alat?xlEsc(p.alat):'—')+'</td>'+
+                               '<td>'+(p.unit?xlEsc(p.unit):'—')+'</td>'+
+                               '<td>'+(p.spec?xlEsc(p.spec):'—')+'</td>'+
+                               '<td class="dc-res">'+(p.remark?xlEsc(p.remark)+' ':'')+
+                                   (p.result?xlEsc(p.result):'—')+
+                                   (off?' <span class="dc-offtag">di luar spec</span>':'')+'</td>'+
+                               '<td>'+(p.tstatus?xlLabelTahap(p.tstatus):'—')+'</td></tr>';
+                    }).join('') || '<tr><td colspan="7" class="dc-empty">Belum ada parameter.</td></tr>';
+                    /* Dikelompokkan, bukan satu grid panjang berisi empat belas
+                       kotak berurutan. Yang dicari orang di kartu ini biasanya
+                       satu dari tiga hal: sample ini dari mana, kapan harus
+                       selesai, atau sudah lewat tangan siapa -- dan mencampur
+                       ketiganya membuat semuanya sama-sama sulit ditemukan. */
                     body.innerHTML=
+                        '<div class="dc-sec">Identitas</div>'+
                         '<div class="dc-grid">'+
-                            xlField('Submitter', d.submitter)+
-                            xlField('Analyst', d.analyst)+
+                            xlField('No. RLS', d.batchCode)+
                             xlField('Substance', (d.substanceCode||'')+(d.substanceName?' — '+d.substanceName:''))+
+                            xlField('Jenis Analisa', d.analysisType==='ROUTINE'?'Rutin':(d.analysisType?'Non-rutin':''))+
                             xlField('Wujud Sample', d.sampleType)+
-                            xlField('Batch', d.batchCode)+
-                            xlField('Sample Size', d.sampleSize)+
-                            xlField('Container', d.containerType)+
                             xlField('Sample Type', d.site)+
                             xlField('Lot Number', d.lotNumber)+
-                            xlField('Date of Sampling', d.dateOfSampling)+
-                            xlField('Due Date', d.dueDate)+
-                            xlField('Email', d.submitterEmail)+
-                            xlField('Phone', d.submitterPhone)+
-                            xlField('Description', d.description)+
+                            xlField('Ukuran', d.sampleSize)+
+                            xlField('Wadah', d.containerType)+
                         '</div>'+
-                        '<div class="dc-ptitle">Parameters &amp; Results ('+ps.length+')</div>'+
+                        '<div class="dc-sec">Asal &amp; Prioritas</div>'+
+                        '<div class="dc-grid">'+
+                            xlField('Plant', d.plant)+
+                            xlField('Unit', d.unit)+
+                            xlField('Sub Unit', d.subUnit)+
+                            xlPrioritas(d.priority)+
+                            xlField('Pengambilan', (d.dateOfSampling||'')+(d.timeSampled?' '+d.timeSampled:''))+
+                            xlField('Target Selesai', d.targetCompletion)+
+                        '</div>'+
+                        '<div class="dc-sec">Orang</div>'+
+                        '<div class="dc-grid">'+
+                            xlField('Submitter', d.submitter)+
+                            xlField('Email', d.submitterEmail)+
+                            xlField('Telepon', d.submitterPhone)+
+                            xlField('Atasan Penyetuju', d.superiorName)+
+                            xlField('Analis', d.analyst)+
+                            xlField('Disetujui Manajer', d.approvedBy)+
+                        '</div>'+
+                        '<div class="dc-sec">Perjalanan</div>'+
+                        '<div class="dc-grid">'+
+                            xlField('Didaftarkan', (d.registeredAt||'')+(d.registeredBy?' — '+d.registeredBy:''))+
+                            xlField('Di-submit', d.submittedAt)+
+                            xlField('Disetujui atasan', d.superiorApprovedAt)+
+                            xlField('Diterima lab', d.receivedAt)+
+                            xlField('Siap diuji', d.preparedAt)+
+                            xlField('Disetujui manajer', d.approvedAt)+
+                        '</div>'+
+                        (d.description ? '<div class="dc-sec">Keterangan</div>'+
+                            '<div class="dc-ket">'+xlEsc(d.description)+'</div>' : '')+
+                        '<div class="dc-sec">Parameter &amp; Hasil ('+ps.length+')</div>'+
                         '<div class="dc-tblwrap"><table class="dc-table"><thead><tr>'+
-                        '<th>Code</th><th>Description</th><th>Unit</th><th>Spec</th><th>Result</th><th>Status</th>'+
+                        '<th>Parameter</th><th>Metode</th><th>Alat</th><th>Satuan</th>'+
+                        '<th>Spesifikasi</th><th>Hasil</th><th>Status</th>'+
                         '</tr></thead><tbody>'+rows+'</tbody></table></div>';
                     try{ card.scrollIntoView({behavior:'smooth',block:'nearest'}); }catch(e){}
                 }).catch(function(){ body.innerHTML='<div class="dc-empty" style="color:#c0392b">Gagal memuat detail row.</div>'; });

@@ -129,7 +129,10 @@ public class BlimsController {
         workflow.items.add(new String[]{"result-entry", "Result Entry", "/laboratory/result-entry"});
         workflow.items.add(new String[]{"validation", "Validation", "/laboratory/validation"});
         workflow.items.add(new String[]{"approval", "Approval", "/laboratory/approval"});
-        workflow.items.add(new String[]{"reporting", "Reporting and Invoicing", "/laboratory/reporting"});
+        /* Namanya "Reporting" saja: tab Invoicing dibuang karena isinya daftar
+           harga klien luar bawaan produk aslinya (AUD/GBP), dan nama menu yang
+           menjanjikan fitur yang tidak ada adalah bentuk lain dari tombol mati. */
+        workflow.items.add(new String[]{"reporting", "Reporting", "/laboratory/reporting"});
 
         BlimsQmsController.Cat laboratory = new BlimsQmsController.Cat("laboratory", "Laboratory");
         laboratory.items.add(new String[]{"lab-management", "Fast Track", "/laboratory/lab-management"});
@@ -211,6 +214,75 @@ public class BlimsController {
                 "ROLE_ADMIN".equals(x.getAuthority())
              || "ROLE_MANAGER".equals(x.getAuthority())
              || "ROLE_SUPERVISOR".equals(x.getAuthority()));
+    }
+
+    /* ==================================================================
+       SIAPA BOLEH MENGUBAH PEKERJAAN SIAPA  (client 26 Agu 2026)
+
+       "tiap analyst itu gabisa ... otak atik kerjaan para analyst lainnya,
+       bisa lihat tapi gabisa otak atik gitu."
+
+       Melihat tetap bebas: analis perlu tahu antrean lab secara keseluruhan,
+       dan menyembunyikan pekerjaan orang lain justru membuat serah-terima
+       antar shift jadi menebak. Yang dibatasi MENGUBAH.
+
+       Aturannya satu kalimat: sample yang analisnya sudah ditetapkan hanya
+       boleh diubah oleh analis itu sendiri, atau oleh supervisor ke atas.
+       Sample yang belum punya analis boleh dikerjakan siapa saja -- kalau
+       tidak, sample tanpa analis jadi tidak bisa disentuh siapa pun.
+
+       Nama analis dicocokkan dengan NAMA LENGKAP akun, bukan username:
+       pemilih analis menyimpan e.name dari data HR/LDAP, sementara principal
+       berisi username login. Membandingkan keduanya langsung akan menolak
+       semua orang.
+       ================================================================== */
+
+    /** Nama lengkap akun yang sedang login, atau username-nya kalau tidak ada. */
+    private String namaSaya(Principal principal) {
+        if (principal == null || principal.getName() == null) {
+            return null;
+        }
+        User u = this.userRepository.findByUsername(principal.getName()).orElse(null);
+        if (u != null && u.getFullName() != null && !u.getFullName().trim().isEmpty()) {
+            return u.getFullName().trim();
+        }
+        return principal.getName();
+    }
+
+    /**
+     * Boleh mengubah pekerjaan pada sample ini?
+     *
+     * @return null kalau boleh; kalau tidak, kalimat sebabnya
+     */
+    private String tolakUbahSample(Long sampleId, Principal principal) {
+        BlimsSample s = this.svc.sample(sampleId);
+        if (s == null) {
+            return "Sample tidak ditemukan.";
+        }
+        return this.tolakUbah(s, principal);
+    }
+
+    private String tolakUbah(BlimsSample s, Principal principal) {
+        if (s == null) {
+            return "Sample tidak ditemukan.";
+        }
+        /* Supervisor ke atas selalu boleh: merekalah yang membereskan kalau
+           analisnya berhalangan, dan tanpa jalan itu sample bisa terkunci
+           permanen pada seseorang yang sedang cuti. */
+        if (BlimsController.bolehSetujuAtasan()) {
+            return null;
+        }
+        String analis = s.getAnalyst();
+        if (analis == null || analis.trim().isEmpty()) {
+            return null;   // belum ada yang ditunjuk
+        }
+        String saya = this.namaSaya(principal);
+        if (saya != null && analis.trim().equalsIgnoreCase(saya)) {
+            return null;
+        }
+        return "Sample " + s.getSampleCode() + " ditugaskan ke " + analis.trim()
+                + ". Anda boleh melihatnya, tapi hanya analis itu atau supervisor"
+                + " yang bisa mengubah hasilnya.";
     }
 
     /** Satu kalimat penolakan untuk seluruh aksi Validation, supaya tidak berbeda-beda. */
@@ -673,6 +745,32 @@ public class BlimsController {
         r.put("dateOfSampling", s.getDateOfSampling() == null ? "" : s.getDateOfSampling().toString());
         r.put("dueDate", s.getDueDate() == null ? "" : s.getDueDate().toString());
         r.put("description", s.getDescription() == null ? "" : s.getDescription());
+
+        /* Ditambahkan 26 Agu 2026 (client: "di sample detail itu kayak kurang
+           menurutku, kayak ga detail dan kurang update"). Yang hilang sebelumnya
+           justru yang paling sering ditanyakan orang tentang sebuah sample:
+           dari plant mana, sepenting apa, kapan harus selesai, dan sudah lewat
+           tangan siapa saja. Semua di-put walau kosong -- sisi JS membacanya
+           tanpa syarat. */
+        r.put("plant", n(s.getPlant()));
+        r.put("unit", n(s.getUnitName()));
+        r.put("subUnit", n(s.getSubUnit()));
+        r.put("priority", n(s.getPriority()));
+        r.put("analysisType", n(s.getAnalysisType()));
+        r.put("source", n(s.getSource()));
+        r.put("targetCompletion", (s.getTargetCompletionDate() == null ? ""
+                : s.getTargetCompletionDate().toString())
+                + (s.getTargetCompletionTime() == null ? "" : " " + s.getTargetCompletionTime()));
+        r.put("timeSampled", n(s.getTimeSampled()));
+        r.put("registeredAt", s.getRegisteredAt() == null ? "" : waktuRingkas(s.getRegisteredAt()));
+        r.put("registeredBy", n(s.getRegisteredBy()));
+        r.put("submittedAt", s.getSubmittedAt() == null ? "" : waktuRingkas(s.getSubmittedAt()));
+        r.put("superiorApprovedAt", s.getSuperiorApprovedAt() == null ? "" : waktuRingkas(s.getSuperiorApprovedAt()));
+        r.put("superiorName", n(s.getSuperiorName()));
+        r.put("receivedAt", s.getReceivedAt() == null ? "" : waktuRingkas(s.getReceivedAt()));
+        r.put("preparedAt", s.getPreparedAt() == null ? "" : waktuRingkas(s.getPreparedAt()));
+        r.put("approvedAt", s.getApprovedAt() == null ? "" : waktuRingkas(s.getApprovedAt()));
+        r.put("approvedBy", n(s.getApprovedBy()));
         List<BlimsSampleTest> tests = this.svc.testsOf(id);
         List<BlimsMasterItem> tm = this.svc.masters("TEST");
         java.util.ArrayList<Map<String, String>> params = new java.util.ArrayList<Map<String, String>>();
@@ -690,6 +788,18 @@ public class BlimsController {
             p.put("spec", spec);
             p.put("result", t.getResult() != null ? t.getResult() : "");
             p.put("tstatus", t.getStatus() != null ? t.getStatus() : "");
+            /* Metode, alat, dan penanda di luar spesifikasi. Sebuah hasil uji
+               tanpa keterangan metode dan alatnya bukan hasil uji yang bisa
+               dipertanggungjawabkan, dan angka di luar batas yang tidak ditandai
+               harus dihitung ulang sendiri oleh yang membacanya. */
+            p.put("metode", n(t.getMetodeUji()));
+            p.put("alat", n(t.getInstrument()));
+            p.put("remark", n(t.getRemark()));
+            p.put("olehIsi", n(t.getEnteredBy()));
+            p.put("olehValidasi", n(t.getValidatedBy()));
+            Double v = parseNum(t.getResult());
+            p.put("off", String.valueOf(v != null
+                    && ((smn != null && v < smn) || (smx != null && v > smx))));
             params.add(p);
         }
         r.put("params", params);
@@ -764,6 +874,7 @@ public class BlimsController {
     public String dashboard(Model model, Principal principal) {
         model.addAttribute("active", "dashboard");
         model.addAttribute("displayName", principal != null ? principal.getName() : "Administrator Account");
+        this.tambahPekerjaanSaya(model, principal);
         model.addAttribute("assignedTests", this.svc.allTests());
         model.addAttribute("testCodes", this.trendTestCodes());
         model.addAttribute("sampleCodes", this.trendSampleCodes());
@@ -1324,6 +1435,7 @@ public class BlimsController {
 
     @GetMapping(value={"/laboratory/sample-approval"})
     public String sampleApproval(@RequestParam(defaultValue="waiting") String tab,
+                                 @RequestParam(required=false) Long selected,
                                  @RequestParam(required=false) String sampleCode,
                                  @RequestParam(required=false) String substance,
                                  @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from,
@@ -1380,6 +1492,41 @@ public class BlimsController {
         model.addAttribute("nikSaya", nikSaya);
         model.addAttribute("adminSekarang", BlimsController.adminSekarang());
         model.addAttribute("hanyaAtasan", this.hanyaAtasan);
+
+        /* Sample terpilih untuk panel aksi kanan (permintaan client 26 Agu:
+           bentuknya disamakan dengan Approval akhir). Bawaannya baris pertama,
+           supaya panelnya tidak selalu dibuka dalam keadaan kosong.
+
+           SEMUA atribut di-put walau null: atribut yang kadang ada kadang tidak
+           membuat SpEL jatuh ke ReflectivePropertyAccessor dan melempar EL1008E
+           di tengah render. */
+        List<BlimsSample> daftar = (List<BlimsSample>) model.getAttribute("samples");
+        Long sel = selected;
+        if (sel == null && daftar != null && !daftar.isEmpty()) {
+            sel = daftar.get(0).getId();
+        }
+        BlimsSample sSel = sel != null ? this.svc.sample(sel) : null;
+        /* Hanya sample yang memang ada di daftar tab ini: id dari query string
+           boleh dikarang siapa pun, dan panel aksi yang menunjuk sample di luar
+           daftar akan menawarkan aksi yang tidak masuk akal untuk tab itu. */
+        boolean adaDiDaftar = false;
+        if (sSel != null && daftar != null) {
+            for (BlimsSample x : daftar) {
+                if (x.getId().equals(sSel.getId())) {
+                    adaDiDaftar = true;
+                    break;
+                }
+            }
+        }
+        if (!adaDiDaftar) {
+            sSel = null;
+            sel = null;
+        }
+        model.addAttribute("selectedId", sel);
+        model.addAttribute("selectedSample", sSel);
+        model.addAttribute("selectedStatus", sSel == null ? null : sSel.getStatus());
+        model.addAttribute("bolehSetujuTerpilih",
+                Boolean.valueOf(sSel != null && idBolehSetuju.contains(sSel.getId())));
         return "blims/sample-approval";
     }
 
@@ -1684,7 +1831,12 @@ public class BlimsController {
     @PostMapping(value={"/laboratory/preparation/instrument-multi/{sampleId}"})
     public String simpanAlatSekaligus(@PathVariable Long sampleId,
                                       @RequestParam Map<String, String> semua,
-                                      RedirectAttributes ra) {
+                                      Principal principal, RedirectAttributes ra) {
+        String tolakSimpan = this.tolakUbahSample(sampleId, principal);
+        if (tolakSimpan != null) {
+            ra.addFlashAttribute("flashError", tolakSimpan);
+            return "redirect:/laboratory/preparation?selected=" + sampleId;
+        }
         /* Alat DAN metode uji disimpan dalam satu tombol. Dulu hanya alat.
            Dipisah jadi dua tombol berarti analis bisa mengganti metodenya lalu
            menekan tombol yang salah dan kehilangan suntingannya tanpa tanda. */
@@ -1740,7 +1892,12 @@ public class BlimsController {
     }
 
     @PostMapping(value={"/laboratory/preparation/prepare/{id}"})
-    public String prepare(@PathVariable Long id, RedirectAttributes ra) {
+    public String prepare(@PathVariable Long id, Principal principal, RedirectAttributes ra) {
+        String tolakPrep = this.tolakUbahSample(id, principal);
+        if (tolakPrep != null) {
+            ra.addFlashAttribute("flashError", tolakPrep);
+            return "redirect:/laboratory/preparation?selected=" + id;
+        }
         this.svc.prepare(id);
         ra.addFlashAttribute("flash", "Sample siap diuji. Isi hasilnya di sini.");
         /* Langsung ke Result Entry dengan sample-nya sudah terpilih: sesudah
@@ -1917,6 +2074,11 @@ public class BlimsController {
                                    @RequestParam(required=false) List<String> pilih,
                                    @RequestParam(required=false) String lanjutkan,
                                    Principal principal, RedirectAttributes ra) {
+        String tolak = this.tolakUbahSample(sampleId, principal);
+        if (tolak != null) {
+            ra.addFlashAttribute("flashError", tolak);
+            return "redirect:/laboratory/result-entry?selected=" + sampleId;
+        }
         String user = principal != null ? principal.getName() : "admin";
         int nNilai = 0;
         int nLain = 0;
@@ -2040,6 +2202,11 @@ public class BlimsController {
     @PostMapping(value={"/laboratory/result-entry/test-attachment/{testId}"})
     public String uploadTestAttachment(@PathVariable Long testId, @RequestParam(required=false) MultipartFile file, @RequestParam(required=false) Long selected, @RequestParam(required=false) String tab, Principal principal, RedirectAttributes ra) {
         BlimsSampleTest t = this.svc.sampleTest(testId);
+        String tolakUnggah = t == null ? null : this.tolakUbah(t.getSample(), principal);
+        if (tolakUnggah != null) {
+            ra.addFlashAttribute("flashError", tolakUnggah);
+            return "redirect:/laboratory/result-entry" + (selected != null ? "?selected=" + selected : "");
+        }
         if (t != null && file != null && !file.isEmpty()) {
             try {
                 Path dir = Paths.get("uploads", "blims-rawdata").toAbsolutePath();
@@ -3384,9 +3551,45 @@ public class BlimsController {
         this.addMasters(model);
         this.addFilters(model, sampleCode, substance, null, from, to);
         this.addFilterLaporan(model, plant, unit, subUnit);
-        model.addAttribute("samples", this.svc.findSamplesLaporan(sampleCode, substance,
-                STATUS_LAPORAN, from, to, plant, unit, subUnit));
-        model.addAttribute("priceLists", this.svc.masters("PRICELIST"));
+        List<BlimsSample> daftar = this.svc.findSamplesLaporan(sampleCode, substance,
+                STATUS_LAPORAN, from, to, plant, unit, subUnit);
+        model.addAttribute("samples", daftar);
+
+        /* Ringkasan dihitung dari daftar yang SEDANG tampil, bukan dari seluruh
+           basis data: angka yang tidak berubah waktu penyaringnya diubah membuat
+           orang mengira filternya tidak jalan.
+
+           Sample terpilih dan peta off-spec SELALU di-put walau kosong -- atribut
+           yang kadang ada kadang tidak membuat SpEL melempar EL1008E saat render. */
+        List<BlimsMasterItem> testMasters = this.svc.masters("TEST");
+        java.util.Map<Long, Integer> offPerSample = new java.util.LinkedHashMap<>();
+        int totalOff = 0;
+        int totalParam = 0;
+        int belumTerbit = 0;
+        for (BlimsSample s : daftar) {
+            if (!"Reported".equals(s.getStatus())) {
+                belumTerbit++;
+            }
+            int off = 0;
+            for (BlimsSampleTest x : this.svc.testsOf(s.getId())) {
+                totalParam++;
+                BlimsMasterItem m = testMasters.stream()
+                        .filter(y -> Objects.equals(y.getCode(), x.getTestCode())).findFirst().orElse(null);
+                Double min = m != null ? m.getNum1() : null;
+                Double max = m != null ? m.getNum2() : null;
+                Double v = parseNum(x.getResult());
+                if (v != null && ((min != null && v < min) || (max != null && v > max))) {
+                    off++;
+                }
+            }
+            offPerSample.put(s.getId(), Integer.valueOf(off));
+            totalOff += off;
+        }
+        model.addAttribute("rpOffPerSample", offPerSample);
+        model.addAttribute("rpOffSpec", Integer.valueOf(totalOff));
+        model.addAttribute("rpParameter", Integer.valueOf(totalParam));
+        model.addAttribute("rpBelumTerbit", Integer.valueOf(belumTerbit));
+        model.addAttribute("selectedId", daftar.isEmpty() ? null : daftar.get(0).getId());
         return "blims/reporting";
     }
 
@@ -4517,6 +4720,109 @@ public class BlimsController {
         }
     }
 
+    /* ==================================================================
+       PEKERJAAN SAYA  (client 26 Agu 2026)
+
+       Dashboard sebelumnya cuma menampilkan angka SELURUH lab: total sampel,
+       yang sedang diproses, yang lewat batas waktu. Berguna untuk manajer,
+       tidak menjawab pertanyaan pertama seorang analis waktu membuka aplikasi:
+       "hari ini bagian saya apa, dan sudah sampai mana?"
+
+       Analis melihat sample yang DITUGASKAN kepadanya; supervisor, manajer, dan
+       admin melihat seluruhnya berikut rinciannya per analis. Pembedanya peran,
+       bukan tombol -- supaya tidak ada yang perlu diingat untuk menyalakannya.
+       ================================================================== */
+    private void tambahPekerjaanSaya(Model model, Principal principal) {
+        boolean semua = BlimsController.bolehSetujuAtasan();
+        String saya = this.namaSaya(principal);
+
+        /* Tahap yang masih jadi pekerjaan lab. Sample yang sudah "Approved" atau
+           "Reported" tidak lagi menunggu siapa pun, jadi tidak ikut. */
+        List<BlimsSample> aktif = this.svc.findSamples(null, null, null,
+                Arrays.asList("Approved by Superior", "Received", "Prepared", "Tested", "Validated"),
+                null, null, null, null);
+
+        List<Map<String, Object>> baris = new ArrayList<>();
+        int nMenunggu = 0, nPreparation = 0, nHasil = 0, nValidasi = 0;
+        java.util.Map<String, int[]> perAnalis = new LinkedHashMap<>();
+
+        for (BlimsSample s : aktif) {
+            String analis = s.getAnalyst() == null ? "" : s.getAnalyst().trim();
+            boolean punyaSaya = !analis.isEmpty() && saya != null && analis.equalsIgnoreCase(saya);
+            if (!semua && !punyaSaya) {
+                continue;
+            }
+
+            /* Kolom "sudah sampai mana" dihitung dari parameternya, bukan dari
+               status sample: status cuma bilang tahapnya, sementara yang ingin
+               diketahui analis adalah berapa dari sekian parameter yang sudah
+               ia isi. */
+            List<BlimsSampleTest> tests = this.svc.testsOf(s.getId());
+            int total = tests.size();
+            int terisi = 0;
+            for (BlimsSampleTest x : tests) {
+                if (x.getResult() != null && !x.getResult().trim().isEmpty()) {
+                    terisi++;
+                }
+            }
+
+            String st = s.getStatus();
+            String tahap;
+            if ("Approved by Superior".equals(st))      { tahap = "Menunggu diterima lab"; nMenunggu++; }
+            else if ("Received".equals(st))             { tahap = "Preparation";           nPreparation++; }
+            else if ("Prepared".equals(st))             { tahap = "Result Entry";          nHasil++; }
+            else                                        { tahap = "Menunggu validasi";     nValidasi++; }
+
+            Map<String, Object> b = new LinkedHashMap<>();
+            b.put("id", s.getId());
+            b.put("kode", n(s.getSampleCode()));
+            b.put("substance", n(s.getSubstanceCode()));
+            b.put("status", n(s.getStatus()));
+            b.put("tahap", tahap);
+            b.put("analis", analis.isEmpty() ? "" : analis);
+            b.put("total", Integer.valueOf(total));
+            b.put("terisi", Integer.valueOf(terisi));
+            b.put("persen", Integer.valueOf(total == 0 ? 0 : (terisi * 100 / total)));
+            b.put("target", s.getTargetCompletionDate() == null ? "" : s.getTargetCompletionDate().toString());
+            b.put("milikSaya", Boolean.valueOf(punyaSaya));
+            baris.add(b);
+
+            if (semua) {
+                String kunci = analis.isEmpty() ? "(belum ditugaskan)" : analis;
+                int[] c = perAnalis.get(kunci);
+                if (c == null) {
+                    c = new int[]{0, 0, 0};
+                    perAnalis.put(kunci, c);
+                }
+                c[0]++;
+                c[1] += total;
+                c[2] += terisi;
+            }
+        }
+
+        List<Map<String, Object>> ringkasAnalis = new ArrayList<>();
+        for (Map.Entry<String, int[]> e : perAnalis.entrySet()) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("analis", e.getKey());
+            m.put("sample", Integer.valueOf(e.getValue()[0]));
+            m.put("parameter", Integer.valueOf(e.getValue()[1]));
+            m.put("terisi", Integer.valueOf(e.getValue()[2]));
+            m.put("persen", Integer.valueOf(e.getValue()[1] == 0 ? 0
+                    : (e.getValue()[2] * 100 / e.getValue()[1])));
+            ringkasAnalis.add(m);
+        }
+
+        /* SEMUA atribut selalu di-put walau kosong. */
+        model.addAttribute("kerjaSemua", Boolean.valueOf(semua));
+        model.addAttribute("kerjaNama", saya == null ? "" : saya);
+        model.addAttribute("kerjaBaris", baris);
+        model.addAttribute("kerjaPerAnalis", ringkasAnalis);
+        model.addAttribute("kerjaMenunggu", Integer.valueOf(nMenunggu));
+        model.addAttribute("kerjaPreparation", Integer.valueOf(nPreparation));
+        model.addAttribute("kerjaHasil", Integer.valueOf(nHasil));
+        model.addAttribute("kerjaValidasi", Integer.valueOf(nValidasi));
+    }
+
     private void addMasters(Model model) {
         model.addAttribute("substances", this.svc.masters("SUBSTANCE"));
         model.addAttribute("submitters", this.svc.masters("SUBMITTER"));
@@ -4556,6 +4862,11 @@ public class BlimsController {
 
     private static String emptyToNull(String v) {
         return v == null || v.trim().isEmpty() ? null : v;
+    }
+
+    /** "26/08/2026 09:14" -- cukup untuk dibaca manusia, tanpa detik dan zona. */
+    private static String waktuRingkas(LocalDateTime w) {
+        return w == null ? "" : w.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"));
     }
 
     private static String n(String v) {

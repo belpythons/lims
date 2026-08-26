@@ -49,6 +49,97 @@
     <div class="xl-body" style="padding-top:16px">
         <div style="flex:1;min-width:0">
 
+            <!-- ====== PEKERJAAN SAYA ======
+                 Dashboard ini sebelumnya cuma menampilkan angka SELURUH lab.
+                 Berguna untuk manajer, tapi tidak menjawab pertanyaan pertama
+                 seorang analis waktu membuka aplikasi: "hari ini bagian saya
+                 apa, dan sudah sampai mana?"
+
+                 Analis melihat sample yang ditugaskan kepadanya; supervisor,
+                 manajer, dan admin melihat seluruhnya berikut rincian per
+                 analis. Pembedanya PERAN, bukan tombol -- supaya tidak ada yang
+                 perlu diingat untuk menyalakannya. -->
+            <div class="xl-widget" style="margin-bottom:16px">
+                <div class="wtitle">
+                    <span th:text="${kerjaSemua} ? 'Pekerjaan Lab' : 'Pekerjaan Saya'">Pekerjaan Saya</span>
+                    <span class="wsub" th:if="${kerjaSemua}">seluruh analis &middot; Anda supervisor ke atas</span>
+                    <span class="wsub" th:unless="${kerjaSemua}"
+                          th:text="${#strings.isEmpty(kerjaNama) ? 'ditugaskan kepada Anda' : 'ditugaskan kepada ' + kerjaNama}">-</span>
+                </div>
+
+                <div class="pk-kpi">
+                    <div class="pk-kotak"><b th:text="${kerjaMenunggu}">0</b><span>menunggu diterima lab</span></div>
+                    <div class="pk-kotak"><b th:text="${kerjaPreparation}">0</b><span>di Preparation</span></div>
+                    <div class="pk-kotak"><b th:text="${kerjaHasil}">0</b><span>di Result Entry</span></div>
+                    <div class="pk-kotak"><b th:text="${kerjaValidasi}">0</b><span>menunggu validasi</span></div>
+                </div>
+
+                <div class="pk-kosong" th:if="${#lists.isEmpty(kerjaBaris)}">
+                    <span class="material-icons">task_alt</span>
+                    <div th:if="${kerjaSemua}">Tidak ada sample yang sedang dikerjakan lab saat ini.</div>
+                    <div th:unless="${kerjaSemua}">
+                        Belum ada sample yang ditugaskan kepada Anda.
+                        Analis ditetapkan di <a th:href="@{/laboratory/reception}">Reception and Allocation</a>.
+                    </div>
+                </div>
+
+                <div class="xl-tablewrap" th:if="${!#lists.isEmpty(kerjaBaris)}" style="max-height:340px">
+                    <table class="xl-table">
+                        <thead><tr>
+                            <th>Sampel</th><th>Substance</th><th>Tahap</th>
+                            <th th:if="${kerjaSemua}">Analis</th>
+                            <th style="width:190px">Hasil terisi</th>
+                            <th>Target selesai</th><th style="width:110px"></th>
+                        </tr></thead>
+                        <tbody>
+                        <tr th:each="b : ${kerjaBaris}" th:classappend="${b.milikSaya and kerjaSemua} ? 'pk-saya' : ''">
+                            <td><b th:text="${b.kode}">-</b></td>
+                            <td th:text="${b.substance}">-</td>
+                            <td><th:block th:replace="~{blims/layout :: stageBadge(${b.status})}"></th:block></td>
+                            <td th:if="${kerjaSemua}"
+                                th:text="${#strings.isEmpty(b.analis) ? 'belum ditugaskan' : b.analis}"
+                                th:classappend="${#strings.isEmpty(b.analis)} ? 'pk-belum' : ''">-</td>
+                            <!-- Kemajuan dihitung dari PARAMETERNYA, bukan dari status
+                                 sample: status cuma menyebut tahapnya, sementara yang
+                                 ingin diketahui analis adalah berapa dari sekian
+                                 parameter yang sudah ia isi. -->
+                            <td>
+                                <div class="pk-bar"><span th:style="'width:' + ${b.persen} + '%'"></span></div>
+                                <div class="pk-angka" th:text="${b.terisi} + ' dari ' + ${b.total} + ' parameter'">-</div>
+                            </td>
+                            <td th:text="${#strings.isEmpty(b.target) ? '—' : b.target}">-</td>
+                            <td>
+                                <a class="pk-buka" th:href="@{'/laboratory/' + ${b.tahap == 'Preparation' ? 'preparation' : (b.tahap == 'Result Entry' ? 'result-entry' : (b.tahap == 'Menunggu validasi' ? 'validation' : 'reception'))} + '?selected=' + ${b.id}}"
+                                   th:text="${b.tahap == 'Menunggu diterima lab' ? 'Reception' : b.tahap}">buka</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Rincian per analis: hanya untuk yang memang melihat seluruh lab. -->
+                <div th:if="${kerjaSemua and !#lists.isEmpty(kerjaPerAnalis)}">
+                    <div class="pk-subjudul">Beban per analis</div>
+                    <div class="xl-tablewrap" style="max-height:230px">
+                        <table class="xl-table">
+                            <thead><tr><th>Analis</th><th style="width:90px">Sampel</th>
+                                <th style="width:220px">Parameter terisi</th></tr></thead>
+                            <tbody>
+                            <tr th:each="a : ${kerjaPerAnalis}">
+                                <td th:text="${a.analis}"
+                                    th:classappend="${a.analis == '(belum ditugaskan)'} ? 'pk-belum' : ''">-</td>
+                                <td th:text="${a.sample}">0</td>
+                                <td>
+                                    <div class="pk-bar"><span th:style="'width:' + ${a.persen} + '%'"></span></div>
+                                    <div class="pk-angka" th:text="${a.terisi} + ' dari ' + ${a.parameter}">-</div>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
             <!-- ====== PERLU PERHATIAN: batas waktu terdekat ======
                  Hanya tampil kalau memang ada. Sumbernya sama dengan lonceng
                  notifikasi, jadi angkanya konsisten. -->
@@ -191,6 +282,28 @@
         </div>
     </div>
 
+<style>
+    .pk-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));
+        gap:10px;margin:2px 0 14px}
+    .pk-kotak{background:#f7f9fb;border:1px solid #e2e8ee;border-radius:8px;padding:10px 13px;min-width:0}
+    .pk-kotak b{display:block;font-family:Ubuntu,sans-serif;font-size:20px;color:var(--xl-navy);line-height:1.1}
+    .pk-kotak span{display:block;font-size:11px;color:#6b7a86;margin-top:3px;line-height:1.35}
+    .pk-kosong{display:flex;gap:11px;align-items:flex-start;background:#f7f9fb;border:1px solid #e2e8ee;
+        border-radius:8px;padding:15px 17px;font-size:13px;color:#42525e;line-height:1.55}
+    .pk-kosong .material-icons{color:#9bb0c0;font-size:21px}
+    .pk-kosong a{color:var(--xl-blue);font-weight:600}
+    /* Baris milik sendiri disorot waktu supervisor melihat seluruh lab -- tanpa
+       itu pekerjaannya sendiri tenggelam di antara pekerjaan semua orang. */
+    .pk-saya td{background:#f2f9f8}
+    .pk-belum{color:#a4712a;font-style:italic}
+    .pk-bar{height:6px;border-radius:4px;background:#e8edf1;overflow:hidden}
+    .pk-bar span{display:block;height:100%;background:var(--xl-blue,#0e9384);border-radius:4px}
+    .pk-angka{font-size:10.6px;color:#8b98a1;margin-top:3px;white-space:nowrap}
+    .pk-buka{font-size:11.5px;font-weight:600;color:var(--xl-blue);text-decoration:none;white-space:nowrap}
+    .pk-buka:hover{text-decoration:underline}
+    .pk-subjudul{font-size:11px;font-weight:700;color:var(--xl-blue,#0e9384);text-transform:uppercase;
+        letter-spacing:.08em;margin:16px 0 8px}
+</style>
 </main>
 <div th:replace="~{blims/layout :: flash}"></div>
 <th:block th:replace="~{blims/trend :: scripts}"></th:block>
