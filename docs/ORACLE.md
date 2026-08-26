@@ -2,6 +2,23 @@
 
 **Sudah pindah 24 Agustus 2026, 02:50 UTC.** Instance 8103 tidak lagi memakai H2.
 
+> **26 Agustus 2026 — H2 dicabut seluruhnya.** Sampai tanggal itu Oracle hanya
+> menang karena produksi menyetel `spring.profiles.active=oracle` dari luar jar;
+> konfigurasi BAWAAN di dalam jar masih menunjuk `jdbc:h2:file:./data/laboratory_db`.
+> Artinya `java -jar blims.war` tanpa profil tetap **berhasil boot** — di atas basis
+> data yang salah, tanpa satu pun peringatan. Sekarang Oracle adalah bawaannya,
+> `application-oracle.properties` tinggal keterangan kosong, driver H2 turun ke
+> `<scope>test</scope>` sehingga **tidak ikut di dalam war**, dan konsol H2 dimatikan.
+> Satu-satunya H2 yang tersisa adalah basis data di memori untuk `mvn test`, supaya
+> uji otomatis tidak butuh server basis data.
+>
+> Akibatnya untuk kerja di laptop: profil `dev` tidak lagi punya basis data sendiri.
+> Ia butuh **schema Oracle terpisah** (mis. `blims_dev`) yang diberikan lewat
+> `BLIMS_ORA_URL` / `BLIMS_ORA_USER` / `BLIMS_ORA_PW`. Mengarahkannya ke schema
+> `blims` di 10.10.1.187 berarti setiap percobaan menulis ke data client sungguhan —
+> jangan. Schema `blims` sendiri cuma punya CONNECT + RESOURCE, jadi ia **tidak bisa
+> membuat user baru**; permintaan schema dev harus lewat yang memegang DBA.
+
 ## Kenapa pindah
 
 H2 embedded dipakai sejak awal sebagai basis data pengembangan, lalu ikut

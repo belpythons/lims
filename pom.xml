@@ -134,15 +134,20 @@
         </dependency>
 
         <!--
-            H2 is the application's REAL database here, not a test fixture: production
-            runs jdbc:h2:file:./data/laboratory_db. Hence runtime scope, and it must
-            ship inside the artifact.
+            H2 SUDAH BUKAN basis data aplikasi ini (26 Agu 2026, permintaan client:
+            "intinya ganti H2, kita gapake lagi itu"). Produksi berjalan di Oracle XE
+            dan sekarang itulah bawaannya, jadi driver H2 TIDAK ikut terkirim di war.
+
+            Scope test, bukan dihapus: uji otomatis memakai H2 di memori
+            (application-test.properties) supaya `mvn test` bisa jalan tanpa server
+            basis data. Itu perkakas uji, bukan tempat data disimpan, dan tidak ada
+            satu byte pun darinya yang sampai ke artefak yang di-deploy.
         -->
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
             <version>2.2.224</version>
-            <scope>runtime</scope>
+            <scope>test</scope>
         </dependency>
 
         <!-- Oracle JDBC — read-only HR employee directory (config/HrDataSourceConfig) -->

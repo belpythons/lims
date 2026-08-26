@@ -55,6 +55,21 @@ public class LaboratoryInventoryApplication {
             System.out.println("[BlimsMigration] no spring.datasource.url configured, skipping");
             return;
         }
+        /* Migrasi ini peninggalan MASA H2: ia mengganti nama tabel xlims_* jadi
+           blims_* lewat JDBC polos, sebelum Spring hidup. Sejak 26 Agu 2026
+           basis data B-LIMS adalah Oracle XE dan driver H2 tidak lagi ikut di
+           war, jadi untuk URL selain H2 ia berhenti di sini -- dengan kalimat,
+           bukan lewat ClassNotFoundException yang terbaca seperti kerusakan.
+
+           Tidak dihapus: kalau suatu saat ada berkas H2 lama yang perlu dibuka
+           lagi untuk membaca sesuatu, penggantian nama tabelnya masih dibutuhkan
+           dan sudah teruji. */
+        if (!url.startsWith("jdbc:h2:")) {
+            System.out.println("[BlimsMigration] basis data bukan H2 (" 
+                    + url.replaceAll("(?i)password=[^;&]*", "password=***")
+                    + "), migrasi nama tabel xlims_* dilewati -- memang hanya untuk H2.");
+            return;
+        }
         // IFEXISTS=TRUE: rename tabel lama hanya masuk akal pada database yang SUDAH ada.
         // Tanpa ini koneksi di bawah MEMBUAT file database baru memakai sandi apa pun
         // yang terbaca di sini -- dan pada lingkungan yang benar-benar baru itu bikin
