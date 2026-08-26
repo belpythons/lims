@@ -224,7 +224,12 @@ const INDUK = 'UJI-GAS-COMP';
                     .filter(td => !td.classList.contains('kp-pakai')
                                 && !td.classList.contains('kp-baris')
                                 && !td.classList.contains('kp-total'))
-                    .map(td => { const i = td.querySelector('input[name^="v_"]'); return i ? i.value : td.textContent.trim(); }),
+                    /* input APA PUN di dalam sel, bukan hanya name^="v_": sejak
+                       nilai Running bisa dibetulkan, sel Running berisi kotak
+                       bernama gcv_<runId>_<testId>. Membaca textContent-nya
+                       menghasilkan kosong, dan itu terbaca persis seperti
+                       "nilai mentahnya hilang". */
+                    .map(td => { const i = td.querySelector('input'); return i ? i.value : td.textContent.trim(); }),
             }));
             return {
                 kepala,

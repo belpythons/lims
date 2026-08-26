@@ -149,14 +149,20 @@
                     </div>
                     <div class="gc-chip" th:each="g : ${gcRunsTersimpan}"
                          th:classappend="${g.dipakai} ? '' : 'gc-off'">
-                        <form method="post" style="margin:0"
-                              th:action="@{'/laboratory/result-entry/gc-run/' + ${g.id} + '/pakai'}">
-                            <input type="hidden" name="dipakai" th:value="${g.dipakai} ? 'false' : 'true'">
-                            <button type="submit" class="gc-chip-tog"
-                                    th:title="${g.dipakai} ? 'Keluarkan dari rata-rata' : 'Pakai lagi'">
-                                <span class="material-icons" th:text="${g.dipakai} ? 'check_box' : 'check_box_outline_blank'">check_box</span>
-                            </button>
-                        </form>
+                        <!-- Kotak centang biasa, BUKAN form POST per klik. Dulu satu
+                             klik di sini = satu kiriman ke server = seluruh halaman
+                             digambar ulang; client menyebutnya "kayak ke refresh".
+
+                             INILAH yang ikut terkirim bersama tombol Simpan
+                             (name="gcpakai", form="reForm"). Centang yang di dalam
+                             tabel komposisi tidak punya name -- ia menggerakkan yang
+                             ini, supaya tidak ada nilai gcpakai kembar untuk satu
+                             injeksi yang sama. -->
+                        <input type="checkbox" class="gc-cb" name="gcpakai" form="reForm"
+                               th:value="${g.id}" th:checked="${g.dipakai}"
+                               th:attr="data-run=${g.id}"
+                               onchange="gcSinkron(this)"
+                               title="Ikutkan injeksi ini dalam rata-rata">
                         <div class="gc-chip-isi">
                             <div class="gc-chip-nama">
                                 <b th:text="'Running ' + ${g.urutan}">Running 1</b>
@@ -350,9 +356,15 @@
                                      seketika, dan keadaannya ikut tersimpan bersama
                                      tombol Simpan di Langkah 3. -->
                                 <td class="kp-pakai">
-                                    <input type="checkbox" class="kp-cb" name="gcpakai" form="reForm"
+                                    <!-- TANPA name: yang terkirim ke server adalah centang
+                                         di chip "Injeksi GC" di atas. Kalau keduanya
+                                         terkirim, satu injeksi menghasilkan dua nilai
+                                         gcpakai yang sama -- tidak merusak, tapi
+                                         menyesatkan siapa pun yang membaca kirimannya. -->
+                                    <input type="checkbox" class="kp-cb"
                                            th:value="${r.id}" th:checked="${r.dipakai}"
-                                           onchange="kpHitung(this)"
+                                           th:attr="data-run=${r.id}"
+                                           onchange="kpSinkron(this)"
                                            title="Ikutkan Running ini dalam rata-rata">
                                 </td>
                                 <td class="kp-baris">
@@ -365,8 +377,27 @@
                                     <span class="kp-manual" th:if="${r.manual}"
                                           title="Datanya sempat diubah tangan di software alat">Manual Mod.</span>
                                 </td>
-                                <td th:each="v : ${r.sel}" th:text="${#strings.isEmpty(v) ? '—' : v}"
-                                    th:classappend="${#strings.isEmpty(v)} ? 'kp-kosong' : ''">-</td>
+                                <!-- Nilai Running BISA DISUNTING. Dulu hanya-baca dengan
+                                     alasan "nilai mentah dari berkas alat" -- alasan yang
+                                     tetap benar untuk BERKASNYA, dan berkasnya memang tidak
+                                     disentuh: tersimpan utuh sebagai bukti dan tetap bisa
+                                     diunduh lewat tautan di kolom Baris.
+
+                                     Yang disunting adalah angka yang DIPAKAI B-LIMS, dan itu
+                                     kadang memang perlu dibetulkan -- integrasi puncak yang
+                                     meleset di software alat, misalnya. Rata-ratanya ikut
+                                     berubah seketika. -->
+                                <!-- Diiterasi lewat KOLOM, bukan lewat r.sel, supaya tiap
+                                     kotak tahu testId sub-parameternya. Nomor kolom hanya
+                                     unik di dalam satu grup; testId unik di seluruh
+                                     sample, jadi dua grup komposisi tidak bisa saling
+                                     menimpa kiriman. -->
+                                <td th:each="k,ks : ${g.kolom}">
+                                    <input class="kp-in kp-in-run"
+                                           th:name="${'gcv_' + r.id + '_' + k.testId}" form="reForm"
+                                           th:value="${r.sel[ks.index]}" oninput="kpHitung(this)"
+                                           title="Nilai dari berkas alat. Boleh dibetulkan; berkas aslinya tetap tersimpan.">
+                                </td>
                                 <!-- Total dari berkasnya sendiri, bukan dihitung ulang:
                                      inilah angka yang dipakai alat menyatakan komposisinya
                                      utuh, dan menghitung ulang berarti menyembunyikan
@@ -658,17 +689,76 @@
                      injeksi ..." dan catatan persetujuan atasan hanya ada di basis
                      data. Jejak audit yang tidak bisa dibaca siapa pun bukan jejak
                      audit, jadi ditampilkan di sini apa adanya, hanya-baca. -->
-                <div th:if="${selectedSample != null and !#strings.isEmpty(selectedSample.notes)}">
-                    <div class="xl-panel-title" style="margin-top:14px">Sample Trail (auto-recorded, read-only)</div>
-                    <pre class="re-jejak" th:text="${selectedSample.notes}"></pre>
+                <div th:if="${selectedSample != null and !#strings.isEmpty(selectedSample.notes)}"
+                     style="margin-top:14px">
+                    <!-- Di balik TOMBOL, tidak lagi menempel di bawah layar kerja.
+                         Isinya berguna waktu ada yang dipertanyakan, dan mengganggu
+                         di semua waktu lainnya. -->
+                    <button type="button" class="xl-act jk-buka" onclick="jkBuka()">
+                        <span class="material-icons">history</span>
+                        Sample Trail<span class="jk-n" id="jkN"></span>
+                    </button>
+                    <!-- Teks mentahnya disimpan di sini, bukan digambar: yang
+                         digambar daftar berwaktu hasil pecahnya. -->
+                    <script type="text/plain" id="jkData" th:text="${selectedSample.notes}"></script>
+                </div>
+
+                <div class="jk-bg" id="jkModal" onclick="if(event.target===this)jkTutup()">
+                    <div class="jk-kotak">
+                        <div class="jk-kepala">
+                            <span class="material-icons">history</span>
+                            <b>Sample Trail</b>
+                            <span class="jk-sub" th:text="${selectedSample != null ? selectedSample.sampleCode : ''}"></span>
+                            <div style="flex:1"></div>
+                            <button type="button" class="jk-x" onclick="jkTutup()" title="Tutup">
+                                <span class="material-icons">close</span></button>
+                        </div>
+                        <div class="jk-cari-baris">
+                            <span class="material-icons">search</span>
+                            <input id="jkCari" class="jk-cari" placeholder="Cari di dalam jejak&hellip;"
+                                   oninput="jkSaring()">
+                            <span class="jk-hitung" id="jkHitung"></span>
+                        </div>
+                        <div class="jk-isi" id="jkIsi"></div>
+                    </div>
                 </div>
 
                 <style>
-                    .re-jejak{margin:0;padding:10px 13px;border:1px solid var(--lc-line);
-                        border-radius:var(--lc-radius);background:var(--lc-card);
-                        box-shadow:var(--lc-shadow);max-height:150px;overflow:auto;
-                        font-family:inherit;font-size:11.6px;line-height:1.65;color:#40525c;
-                        white-space:pre-wrap;word-break:break-word}
+                    .jk-buka{width:auto;padding:7px 14px}
+                    .jk-n{margin-left:7px;background:#eef3f1;color:var(--lc-ink-soft);
+                        border-radius:999px;padding:1px 8px;font-size:10.6px;font-weight:700}
+                    .jk-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:320;
+                        display:none;align-items:center;justify-content:center;padding:24px}
+                    .jk-bg.on{display:flex}
+                    .jk-kotak{background:var(--lc-card);border-radius:12px;width:820px;max-width:96vw;
+                        max-height:82vh;display:flex;flex-direction:column;overflow:hidden;
+                        box-shadow:0 18px 54px rgba(0,0,0,.35)}
+                    .jk-kepala{display:flex;align-items:center;gap:9px;padding:13px 18px;
+                        background:linear-gradient(180deg,#1e5047 0%,#1a463d 100%);color:#fff;
+                        font-family:Ubuntu;font-size:15px}
+                    .jk-kepala .jk-sub{font-size:12px;color:#bcd6f2;font-weight:400}
+                    .jk-x{background:none;border:none;color:#cfe3de;cursor:pointer;padding:2px;
+                        display:flex;align-items:center}
+                    .jk-x:hover{color:#fff}
+                    .jk-cari-baris{display:flex;align-items:center;gap:8px;padding:10px 18px;
+                        border-bottom:1px solid var(--lc-line)}
+                    .jk-cari-baris .material-icons{font-size:18px;color:#9aa6b0}
+                    .jk-cari{flex:1;border:1px solid var(--lc-line);border-radius:8px;padding:7px 11px;
+                        font-family:inherit;font-size:12.8px;background:var(--lc-card);
+                        color:var(--lc-ink);outline:none}
+                    .jk-cari:focus{border-color:var(--xl-blue);box-shadow:0 0 0 3px rgba(14,147,132,.13)}
+                    .jk-hitung{font-size:11.4px;color:#9aa6b0;white-space:nowrap}
+                    .jk-isi{overflow:auto;padding:6px 0 10px}
+                    .jk-baris{display:grid;grid-template-columns:150px 1fr;gap:14px;
+                        padding:9px 18px;border-bottom:1px solid #f1f4f6;font-size:12.4px}
+                    .jk-baris:last-child{border-bottom:none}
+                    .jk-baris:hover{background:#f7fafb}
+                    .jk-waktu{color:#8fa0ab;font-size:11.4px;line-height:1.5;white-space:nowrap}
+                    .jk-waktu b{display:block;color:var(--lc-ink);font-size:12px;font-weight:600}
+                    .jk-teks{color:#40525c;line-height:1.6;word-break:break-word}
+                    .jk-oleh{color:#9aa6b0;font-size:11.2px}
+                    .jk-kosong{padding:24px;text-align:center;color:#9aa6b0;font-size:12.5px}
+                    @media (max-width:620px){ .jk-baris{grid-template-columns:1fr;gap:2px} }
                     .re-in{width:110px;padding:4px 7px;border:1px solid #cfd8d6;border-radius:6px;
                         font-size:12.5px;font-family:inherit;background:#fff;color:var(--lc-ink);outline:none}
                     .re-in:focus{border-color:var(--xl-blue);box-shadow:0 0 0 3px rgba(14,147,132,.13)}
@@ -755,7 +845,12 @@
             text-transform:none;letter-spacing:0}
         .kp-tabel td{text-align:center;padding:4px 7px}
         .kp-tabel th.kp-pakai,.kp-tabel td.kp-pakai{width:44px;text-align:center;padding-left:9px}
-        .kp-cb{width:16px;height:16px;cursor:pointer;accent-color:var(--xl-blue)}
+        .kp-cb,.gc-cb{width:16px;height:16px;cursor:pointer;accent-color:var(--xl-blue)}
+        /* Kotak nilai Running dibedakan tipis dari baris rata-rata: yang di atas
+           angka per injeksi, yang di bawah angka yang benar-benar tersimpan
+           sebagai hasil uji. */
+        .kp-in-run{background:#fcfdfd;border-color:#e6ecea;color:#4a5966}
+        .kp-in-run:focus{background:#fff}
         .kp-tabel th.kp-baris,.kp-tabel td.kp-baris{text-align:left;width:132px;
             position:sticky;left:0;background:#fff;z-index:1;border-right:1px solid #eef2f4}
         .kp-tabel tr.kp-off td.kp-baris{background:#f7f8f9}
@@ -998,6 +1093,102 @@
 
        Keadaan centangnya sendiri ikut terkirim bersama tombol Simpan di Langkah
        3 sebagai gcpakai=<id>, jadi tetap satu kiriman untuk seluruh layar. */
+    /* Chip di atas dan centang di tabel mengatur hal yang SAMA. Keduanya
+       diseragamkan tanpa satu pun kiriman ke server; yang tersimpan menyusul
+       waktu tombol Simpan ditekan. */
+    function gcSinkron(el) {
+        var id = el.getAttribute('data-run');
+        var pasangan = document.querySelector('.kp-cb[data-run="' + id + '"]');
+        var chip = el.closest('.gc-chip');
+        if (chip) { chip.classList.toggle('gc-off', !el.checked); }
+        if (pasangan) {
+            pasangan.checked = el.checked;
+            kpHitung(pasangan);
+        }
+    }
+
+    function kpSinkron(el) {
+        var id = el.getAttribute('data-run');
+        var pasangan = document.querySelector('.gc-cb[data-run="' + id + '"]');
+        if (pasangan) {
+            pasangan.checked = el.checked;
+            var chip = pasangan.closest('.gc-chip');
+            if (chip) { chip.classList.toggle('gc-off', !el.checked); }
+        }
+        kpHitung(el);
+    }
+
+    /* ================= Jejak sample =================
+       Catatannya satu kolom teks berisi banyak baris. Dipecah DI SINI, bukan di
+       server: memecahnya di server berarti menambah bentuk data baru untuk
+       sesuatu yang cuma dibaca mata.
+
+       Baris yang TIDAK berawalan waktu tetap ditampilkan apa adanya, bukan
+       dibuang -- catatan lama tidak semuanya berformat sama, dan membuang yang
+       tidak cocok pola berarti menyembunyikan justru bagian yang paling perlu
+       dibaca kalau ada yang dipertanyakan. */
+    var jkBaris = [];
+    function jkPecah() {
+        var el = document.getElementById('jkData');
+        if (!el) { return []; }
+        return (el.textContent || '').split('\n')
+            .map(function (b) { return b.trim(); })
+            .filter(function (b) { return b.length > 0; })
+            .map(function (b) {
+                var m = b.match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})(?::\d{2}(?:\.\d+)?)?\s*[—-]\s*(.*)$/);
+                if (!m) { return { tgl: '', jam: '', teks: b, cari: b.toLowerCase() }; }
+                return { tgl: m[1], jam: m[2], teks: m[3], cari: b.toLowerCase() };
+            })
+            .reverse();   /* terbaru di atas: itu yang dicari orang lebih dulu */
+    }
+    function jkEsc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function jkGambar(daftar) {
+        var isi = document.getElementById('jkIsi');
+        if (!daftar.length) {
+            isi.innerHTML = '<div class="jk-kosong">Tidak ada baris yang cocok.</div>';
+            return;
+        }
+        isi.innerHTML = daftar.map(function (b) {
+            /* "| oleh admin" dipisah jadi baris kecil sendiri: ia menempel di
+               setiap catatan dan menenggelamkan kejadiannya kalau dibiarkan
+               segaris. */
+            var teks = b.teks, oleh = '';
+            var p = teks.lastIndexOf('| oleh ');
+            if (p > 0) { oleh = teks.slice(p + 2); teks = teks.slice(0, p).trim(); }
+            return '<div class="jk-baris">'
+                 + '<div class="jk-waktu">' + (b.tgl ? '<b>' + jkEsc(b.tgl) + '</b>' + jkEsc(b.jam) : '&mdash;') + '</div>'
+                 + '<div class="jk-teks">' + jkEsc(teks)
+                 + (oleh ? '<div class="jk-oleh">' + jkEsc(oleh) + '</div>' : '')
+                 + '</div></div>';
+        }).join('');
+    }
+    function jkSaring() {
+        var q = (document.getElementById('jkCari').value || '').trim().toLowerCase();
+        var hasil = q ? jkBaris.filter(function (b) { return b.cari.indexOf(q) >= 0; }) : jkBaris;
+        jkGambar(hasil);
+        document.getElementById('jkHitung').textContent =
+            hasil.length + ' dari ' + jkBaris.length + ' baris';
+    }
+    function jkBuka() {
+        jkBaris = jkPecah();
+        document.getElementById('jkCari').value = '';
+        jkSaring();
+        document.getElementById('jkModal').classList.add('on');
+    }
+    function jkTutup() { document.getElementById('jkModal').classList.remove('on'); }
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { jkTutup(); }
+    });
+    /* Jumlah barisnya ditulis di tombolnya, supaya orang tahu ada berapa
+       sebelum membukanya. */
+    (function () {
+        var n = jkPecah().length;
+        var lbl = document.getElementById('jkN');
+        if (lbl && n) { lbl.textContent = n; }
+    })();
+
     function kpHitung(el) {
         var tabel = el.closest('table');
         if (!tabel) { return; }
@@ -1019,7 +1210,12 @@
                 /* +2: kolom pertama kotak centang, kolom kedua nama Running. */
                 var sel = tr.children[i + 2];
                 if (!sel) { return; }
-                var v = parseFloat((sel.textContent || '').trim().replace(',', '.'));
+                /* Sejak nilai Running bisa disunting, angkanya ada di kotak
+                   isian -- bukan lagi di teks selnya. Membaca textContent akan
+                   selalu menghasilkan kosong dan rata-ratanya jadi hampa. */
+                var kotak = sel.querySelector('input');
+                var teks = kotak ? kotak.value : (sel.textContent || '');
+                var v = parseFloat(String(teks).trim().replace(',', '.'));
                 if (!isNaN(v)) { jml += v; n++; }
             });
             inp.value = n === 0 ? '' : String(Math.round((jml / n) * 1e6) / 1e6);

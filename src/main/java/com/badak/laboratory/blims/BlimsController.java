@@ -2160,7 +2160,15 @@ public class BlimsController {
         ra.addFlashAttribute(n > 0 ? "flash" : "flashError", n > 0
                 ? "Tersimpan: " + nAlat + " perubahan alat, " + nMetode + " perubahan metode uji."
                 : "Tidak ada perubahan untuk disimpan.");
-        return "redirect:/laboratory/preparation?selected=" + sampleId;
+        /* #panel-alat: menyimpan memang HARUS memuat ulang -- ini POST lalu
+           redirect, pola yang membuat tombol refresh peramban tidak mengirim
+           ulang kiriman yang sama. Yang mengganggu bukan muat ulangnya,
+           melainkan terlempar ke ATAS halaman: panel alat ada jauh di bawah
+           tabel sample, jadi sesudah menyimpan orang harus menggulir turun
+           lagi setiap kali. Client menyebutnya "kayak refresh".
+
+           Jangkar ini mengembalikannya ke panel yang tadi dikerjakan. */
+        return "redirect:/laboratory/preparation?selected=" + sampleId + "#panel-alat";
     }
 
     @PostMapping(value={"/laboratory/preparation/instrument/{testId}"})
@@ -2465,6 +2473,79 @@ public class BlimsController {
            atau tidaknya id-nya di daftar. Kalau tidak, mengosongkan centang
            terakhir tidak akan pernah tersimpan. */
         List<BlimsGcRun> injeksi = this.svc.gcRuns(sampleId);
+
+        /* Nilai per senyawa di baris Running boleh dibetulkan (permintaan client:
+           "angkanya juga tetap bisa diubah ... running 1 N2 itu 0.052, saya mau
+           ganti jadi 0,53"). Kotaknya bernama gcv_<runId>_<index>.
+
+           BERKAS ASLINYA TIDAK DISENTUH: ia tetap tersimpan utuh sebagai bukti
+           dan tetap bisa diunduh. Itu yang membuat penyuntingan ini boleh ada --
+           angka yang dipakai B-LIMS boleh dibetulkan justru karena angka
+           aslinya tidak ikut hilang. */
+        /* testId -> nama senyawa, dengan nama yang SAMA PERSIS dengan yang
+           dipakai waktu tabelnya digambar (nama master TEST, atau deskripsi
+           parameter kalau masternya tidak ada). Kalau keduanya berbeda, nilai
+           yang disimpan tidak akan pernah ketemu lagi waktu dibaca. */
+        Map<String, BlimsMasterItem> masterTest = new LinkedHashMap<>();
+        for (BlimsMasterItem m : this.svc.masters("TEST")) {
+            if (m.getCode() != null) {
+                masterTest.put(m.getCode(), m);
+            }
+        }
+        Map<Long, String> senyawaDariTest = new LinkedHashMap<>();
+        for (BlimsSampleTest x : this.svc.testsOf(sampleId)) {
+            BlimsMasterItem m = masterTest.get(x.getTestCode());
+            String nama = m != null && m.getName() != null ? m.getName() : n(x.getDescription());
+            if (nama != null && !nama.trim().isEmpty()) {
+                senyawaDariTest.put(x.getId(), nama);
+            }
+        }
+
+        int nGc = 0;
+        for (BlimsGcRun r : injeksi) {
+            Map<String, String> peta = r.nilaiSebagaiPeta();
+            boolean ubah = false;
+            String awalan = "gcv_" + r.getId() + "_";
+            for (Map.Entry<String, String> e : semua.entrySet()) {
+                if (e.getKey() == null || !e.getKey().startsWith(awalan)) {
+                    continue;
+                }
+                Long testId;
+                try {
+                    testId = Long.valueOf(e.getKey().substring(awalan.length()));
+                }
+                catch (NumberFormatException ex) {
+                    continue;
+                }
+                String nama = senyawaDariTest.get(testId);
+                if (nama == null) {
+                    continue;
+                }
+                /* Koma diterima sebagai pemisah desimal: itu yang diketik orang
+                   di sini, dan menolaknya diam-diam menghasilkan sel kosong. */
+                String baruNilai = e.getValue() == null ? "" : e.getValue().trim().replace(',', '.');
+                String lamaNilai = peta.get(nama) == null ? "" : peta.get(nama);
+                if (!baruNilai.equals(lamaNilai)) {
+                    if (baruNilai.isEmpty()) {
+                        peta.remove(nama);
+                    } else {
+                        peta.put(nama, baruNilai);
+                    }
+                    ubah = true;
+                }
+            }
+            if (ubah) {
+                r.setNilaiDariPeta(peta);
+                this.svc.simpanGcRun(r);
+                nGc++;
+            }
+        }
+        if (nGc > 0) {
+            this.svc.appendSampleNote(sampleId, "NILAI INJEKSI GC dibetulkan tangan pada "
+                    + nGc + " injeksi oleh " + user
+                    + " (berkas asli tetap tersimpan sebagai bukti)");
+        }
+
         if (!injeksi.isEmpty()) {
             java.util.Set<Long> dipakai = gcpakai == null
                     ? new java.util.HashSet<Long>() : new java.util.HashSet<>(gcpakai);
