@@ -27,7 +27,8 @@ tetap dipasang, jadi standarnya diikuti penuh tanpa memindahkan siapa pun.
 ## 2. Yang sudah tercapai
 
 Semuanya di cabang `standarisasi/platform`. Rincian dan buktinya di
-`STANDARISASI.md`; hak aksesnya di `RENCANA-RBAC.md`.
+`STANDARISASI.md`; hak aksesnya di `RENCANA-RBAC.md`. Alur approval berjenjang
+yang menjadi lanjutannya — belum dikerjakan — dirancang di `RENCANA-APPROVAL.md`.
 
 | Kebutuhan yang mendorong perubahan | Status |
 |---|---|

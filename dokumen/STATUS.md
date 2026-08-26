@@ -3436,6 +3436,11 @@ Menunggu keputusan user, prioritas dari atas ke bawah:
 8. Import data Manpower dari `Lab&EC Dashboard.xlsx` — perlu alur
    preview/validate/confirm yang aman, belum dibangun.
 9. Temuan audit keamanan (section 6) — semua menunggu keputusan user.
+10. **Alur approval berjenjang (Analis → Supervisor → Manajer), meniru mansuite** —
+    belum dikerjakan sama sekali. Rancangan lengkap + catatan serah-terima ada di
+    `docs/RENCANA-APPROVAL.md`. Langkah pertama bagi penerus: **temui admin/DBA
+    untuk minta schema Oracle `blims` + `GRANT SELECT` ke `maints.app_position_view`**
+    (daftar permintaannya sudah disiapkan di §7 dokumen itu).
 
 ---
 
