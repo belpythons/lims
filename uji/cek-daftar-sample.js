@@ -90,8 +90,8 @@ const INDO = /\b(Isi|Simpan|Batal|Kembalikan|Tolak|Pilih|Semua|Analis|Bukti|Nila
                 { credentials: 'same-origin' });
             const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
             return {
-                judul: ((doc.querySelector('.xl-panel-head span') || {}).textContent || '').trim(),
-                tombolTahap: [...doc.querySelectorAll('.ls-tbtn')].map(x => x.textContent.replace(/\s+/g, ' ').trim()),
+                judul: ((doc.querySelector('.xl-panel-title span') || {}).textContent || '').trim(),
+                tombolTahap: [...doc.querySelectorAll('.ls-tahap .xl-tab')].map(x => x.textContent.replace(/\s+/g, ' ').trim()),
                 baris: doc.querySelectorAll('.xl-table tbody tr').length,
                 saring: !!doc.querySelector('select[name=jenis]'),
                 aksi: doc.querySelectorAll('.ls-act').length,
@@ -120,7 +120,7 @@ const INDO = /\b(Isi|Simpan|Batal|Kembalikan|Tolak|Pilih|Semua|Analis|Bukti|Nila
         const r0 = await fetch(base + '/laboratory/samples', { credentials: 'same-origin' });
         const d0 = new DOMParser().parseFromString(await r0.text(), 'text/html');
         let tahap = 'Preparation', n = -1;
-        for (const b of d0.querySelectorAll('.ls-tbtn')) {
+        for (const b of d0.querySelectorAll('.ls-tahap .xl-tab')) {
             const jml = parseInt((b.querySelector('b') || {}).textContent || '0', 10);
             const nama = (b.childNodes[1] || b).textContent.trim().split('\n')[0].trim();
             if (jml > n) { n = jml; tahap = nama; }
