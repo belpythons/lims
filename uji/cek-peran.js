@@ -110,6 +110,12 @@ const cek = (n, ok, k) => { if (!ok) gagal++; console.log('  ' + (ok ? 'OK   ' :
             adaPanel: !!panel,
             tombolBaris: document.querySelectorAll('.sa-table tbody .xl-see').length,
             barisBisaDiklik: !!document.querySelector('.sa-table tbody tr[onclick]'),
+            /* Antrean yang memang kosong bukan cacat. Tanpa hitungan ini, uji
+               melaporkan "baris tidak bisa diklik" untuk instance yang cuma
+               sedang tidak punya pekerjaan -- alarm palsu yang berulang membuat
+               hasil uji berhenti dibaca orang. */
+            jumlahBaris: [...document.querySelectorAll('.sa-table tbody tr')]
+                .filter(x => !x.querySelector('td[colspan]')).length,
             aksi: panel ? [...panel.querySelectorAll('.xl-act')].map(x => x.textContent.replace(/\s+/g, ' ').trim()) : [],
             modalAlasanWajib: (() => {
                 const ta = document.querySelector('#saTolakForm textarea[name=note]');
@@ -132,7 +138,11 @@ const cek = (n, ok, k) => { if (!ok) gagal++; console.log('  ' + (ok ? 'OK   ' :
     });
     cek('panel aksi kanan ada', sa.adaPanel, sa.aksi.join(' | '));
     cek('tidak ada lagi tombol aksi per baris', sa.tombolBaris === 0, sa.tombolBaris + ' tombol');
-    cek('baris bisa diklik untuk dipilih', sa.barisBisaDiklik, '');
+    if (sa.jumlahBaris === 0) {
+        console.log('  DILEWATI — tidak ada sample menunggu persetujuan di instance ini.');
+    } else {
+        cek('baris bisa diklik untuk dipilih', sa.barisBisaDiklik, sa.jumlahBaris + ' baris');
+    }
     cek('alasan pengembalian wajib', sa.modalAlasanWajib === true, 'required=' + sa.modalAlasanWajib);
     cek('prompt() bawaan peramban sudah tidak dipakai', !sa.masihPakaiPrompt, '');
 

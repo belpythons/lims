@@ -5,14 +5,157 @@ tanpa bergantung pada riwayat percakapan sebelumnya. Baca ini dulu sebelum menga
 tindakan apa pun. Aturan keras (data client, no-sudo, dll.) ada di `CLAUDE.md` di folder
 ini — dokumen ini fokus pada **apa yang sudah dikerjakan, apa yang belum, dan kenapa**.
 
-Terakhir diperbarui: 2026-08-26 (Gelombang G: seluruh sisa pekerjaan yang tidak
-menunggu jawaban client — jejak versi bukti, penolakan oleh Lab, kode sample R-03,
-ekspor laporan, alat dari register Maintenance, petunjuk alur, responsif — plus
-koreksi "GC itu instrument, bukan parameter" dan berkas CSV GC yang ikut tersimpan).
+Terakhir diperbarui: 2026-08-26 (Gelombang H: Result Entry tanpa "Save dulu",
+tiga tabnya jadi punya kegunaan masing-masing, mundur satu tahap, lompatan antar
+tahap, Submit & Approval bergaya Approval akhir, Reporting dirapikan & Invoicing
+dibuang, Sample Detail dilengkapi, dashboard per peran, dan analis tidak bisa
+mengubah pekerjaan analis lain).
 
 > **Kerja di rumah / tanpa VM:** baca `LANJUT-DI-RUMAH.md` di folder ini. Salinan lokal
 > sudah disegarkan 20 Agu 2026 (branch `fitur/alur-approval-register` ikut masuk, repo
 > `blims-gitea` ikut diklon), build offline dan boot lokal sudah diuji ulang dan berhasil.
+
+---
+
+## Gelombang H — sekumpulan keluhan alur kerja — SELESAI dan **SUDAH LIVE di 8103** (26 Agu 2026, commit `87aa2f1`)
+
+Client mengirim satu pesan panjang berisi lebih dari lima belas hal sekaligus.
+Semuanya dikerjakan; yang di bawah ini yang paling penting diketahui penerus.
+
+### Result Entry
+
+| Keluhan | Yang berubah |
+|---|---|
+| *"tombol result entry di kanan itu dihapus aja, ga guna"* | Dua dari tiga tombolnya memang tidak melakukan apa pun yang baru: **"Results Entry"** menautkan ke halaman yang sedang dibuka, **"Multi Sample Results Entry"** ke tab yang sudah ada di atasnya. Panel dibuang; Edit Sample pindah ke sebelah judul panel hasil. Tabel komposisi dapat 184px lebih lega. |
+| *"kok saya harus save dulu nilai sama sebelahnya"* | Seluruh Langkah 2 jadi **satu formulir**, dua tombol: *Simpan saja* dan *Simpan & Lanjutkan ke Validation*. |
+| *"input manual emang cuma bisa input nilai sama yang disebelahnya?"* | Satuan, metode uji, dan alat sekarang bisa diisi/diperbaiki langsung di sini. |
+| *"terus bukti itu untuk apa?"* | Dijelaskan di layarnya, bukan cuma di tooltip. |
+| *"by test itu untuk apa, multi sample itu untuk apa"* | Lihat bagian tabnya di bawah. |
+
+**Kenapa "Save dulu" itu bukan sekadar tombol.** Kotak centang "Lanjut" hanya
+muncul untuk parameter berstatus `Entered` — yaitu HANYA sesudah di-Save dan
+halaman dimuat ulang. Jadi urutannya wajib: ketik → Save → tunggu muat ulang →
+centang → Lanjutkan. Untuk sepuluh parameter itu sepuluh kali muat ulang sebelum
+boleh mencentang apa pun.
+
+> **Jebakan yang saya buat sendiri lalu ketemu lewat uji.** Begitu seluruh tabel
+> dibungkus satu `<form>`, form unggah bukti per baris jadi form **bersarang**.
+> Peramban membuang tag dalamnya, belasan `<input type="file" required>` yang
+> tersembunyi di dalam label jadi milik form penyimpan, dan validasi bawaan
+> peramban MEMBATALKAN pengiriman **tanpa pesan apa pun** — tombol Simpan ditekan
+> dan tidak terjadi apa-apa. Persis yang diperingatkan komentar aslinya.
+> Diperbaiki dengan atribut `form=` HTML5.
+
+### Tiga tab Result Entry
+
+| Tab | Dulu | Sekarang |
+|---|---|---|
+| **By Sample** | satu sample, seluruh parameternya | tidak berubah — ini jalur utama |
+| **Per Parameter** (dulu *By Test*) | menampilkan SELURUH parameter belum diisi dari seluruh sample, tanpa penyaring per parameter sama sekali | parameternya dipilih dulu dari daftar chip berikut hitungan sample yang menunggunya |
+| **Isi Satu Putaran** (dulu *Multi Sample*) | satu baris per pasangan sample+parameter | **grid silang**: sample jadi baris, parameter jadi kolom |
+
+Grid silang itu bentuk lembar kerja yang client kirimkan sendiri. Yang lama: satu
+putaran rutin berisi 12 titik × 7 parameter menghasilkan 84 baris berurutan —
+daftar, bukan lembar kerja. Diuji: **18 sample × 21 kolom parameter**.
+
+Sample yang tidak punya parameter tertentu mendapat sel abu-abu **tanpa kotak
+isian** — bukan kotak yang bisa diketik lalu diabaikan diam-diam waktu disimpan.
+
+### Uji ulang vs Revisi — bedanya nyata sekarang
+
+Diperiksa: keduanya melakukan hampir **persis hal yang sama**, dan tiga bedanya
+semuanya cacat:
+
+1. Modal "Tolak" berbunyi *"Nilai yang sekarang tetap tersimpan di riwayat"*.
+   **Itu tidak benar.** `validateTest(reject)` menulis `"REJECTED by <user> at
+   <waktu>"` — tanpa nilainya — lalu `setResult(null)`.
+2. Sesudah Tolak, status sample **tidak diturunkan**. `refreshSampleStatus` hanya
+   menaikkan, jadi sample tetap `Tested`: ia tinggal di antrean Validation sebagai
+   "belum divalidasi" padahal seluruh parameternya sudah kosong.
+3. Revisi menghapus nilainya juga — padahal alasannya sendiri "salah ketik".
+
+Sesudah ini: **Uji ulang** mengosongkan nilai (dicatat dulu ke riwayat berikut
+angkanya) dan menurunkan sample ke Prepared; **Revisi** MEMPERTAHANKAN nilai
+supaya analis tinggal membetulkannya. Bedanya ditulis di tombolnya.
+
+### Mundur satu tahap, dan lompatan antar tahap
+
+- Result Entry → Preparation (salah alat/metode), Preparation → Reception (salah
+  analis). Alasannya wajib, tercatat di jejak sample, **nilai tidak dihapus**.
+  Ditolak kalau parameternya sudah dilanjutkan ke Validation.
+- Register → Submit & Approval · Assign Analyst & Receive → Preparation ·
+  Prepare → Result Entry · Simpan & Lanjutkan → Validation (hanya kalau memang
+  ada yang dilanjutkan — kalau tidak, orang tetap di tempat dan membaca sebabnya).
+
+### Dashboard per peran, dan batas antar analis
+
+Dashboard sebelumnya cuma menampilkan angka SELURUH lab. Berguna untuk manajer,
+tidak menjawab pertanyaan pertama seorang analis: *"hari ini bagian saya apa, dan
+sudah sampai mana?"* Analis kini melihat sample yang ditugaskan kepadanya;
+supervisor ke atas melihat seluruhnya plus beban per analis. Kemajuannya dihitung
+dari **parameternya**, bukan dari status sample.
+
+Analis **boleh melihat** pekerjaan analis lain — menyembunyikannya membuat
+serah-terima antar shift jadi menebak — tapi tidak boleh **mengubahnya**. Dijaga
+di SISI SERVER pada lima jalur: simpan hasil, simpan grid/per-parameter, unggah
+bukti, simpan alat & metode, dan Prepare. Supervisor ke atas selalu boleh: tanpa
+itu sample bisa terkunci permanen pada seseorang yang sedang cuti.
+
+> Nama analis dicocokkan dengan **nama lengkap akun**, bukan username: pemilih
+> analis menyimpan nama dari HR/LDAP sementara principal berisi username login.
+> Membandingkan keduanya langsung akan menolak semua orang.
+
+### Dua bug "mengumumkan berhasil padahal belum tentu"
+
+Pola yang sama sudah dua kali ketemu sebelumnya (`xlStatusAction`, tombol
+*Setujui & Lepas Hasil*). Kali ini dua lagi:
+
+1. **`xlAnSubmit()`** di pemilih analis: `fetch().then()` lalu mengumumkan
+   berhasil untuk respons **apa pun** — termasuk 403 dan 500 — menulis nama
+   analis ke barisnya sendiri dari sisi browser, dan menutup modalnya. Cabang
+   `.catch()` cuma kena kalau jaringannya putus. Efek sampingnya: karena tidak
+   pernah berpindah halaman, lompatan otomatis ke Preparation tidak akan pernah
+   terjadi.
+2. **Tombol Reject di Submit & Approval** memakai `prompt()` — dialog bawaan
+   peramban yang membekukan halaman, tidak bisa diberi keterangan, dan tidak bisa
+   diuji otomatis. Prompt yang dikosongkan lalu ditekan OK tetap terkirim sebagai
+   penolakan tanpa alasan.
+
+### Reporting & Invoicing
+
+Reporting dapat ringkasan angka (dihitung dari daftar yang **sedang tampil**,
+bukan dari seluruh basis data), kolom **di luar spec** per sample, dan **enam
+tombol dibuang**: "Batch Report" memanggil fungsi yang sama persis dengan tombol
+di atasnya, lima sisanya ber-class `disabled` sejak awal tanpa penangan apa pun.
+
+**Invoicing dibuang.** Isinya lima daftar harga bawaan produk aslinya — *"AUS 5%
+general discount"*, *"UK Best Rates"*, mata uang AUD dan GBP — yaitu fitur
+laboratorium komersial yang MENJUAL jasa uji ke klien luar. Lab PT Badak menguji
+sample plant sendiri. **Barisnya tidak dihapus dari basis data**: itu keputusan
+client, dan Fase 2 memang menyebut user eksternal.
+
+### Lain-lain
+
+- **Sample Detail** dilengkapi dan dikelompokkan (Identitas / Asal & Prioritas /
+  Orang / Perjalanan / Parameter). Metode & alat per parameter ikut, hasil di luar
+  spesifikasi ditandai merah, warna kepalanya mengikuti tema aplikasi.
+- **Pemilih analis** disamakan bentuknya dengan pemilih submitter di Register,
+  berikut penanda sumber HR/LDAP.
+- **Ikon progres sample** diganti. Yang lama `timeline` — garis zig-zag naik-turun,
+  yaitu gambar GRAFIK TREN. Sample tidak naik-turun; ia berjalan lurus melewati
+  tahap berurutan. Digambar ulang sebagai rel mendatar dengan tiga perhentian.
+- **`th:onclick` menolak ekspresi String** ("Only variable expressions returning
+  numbers or booleans are allowed in this context") dan penolakannya membuat
+  SELURUH halaman Submit & Approval gagal render — bukan cuma barisnya.
+- **Parameter kembar** pada satu sample sekarang ditolak `add-test`.
+
+### Verifikasi
+
+Empat skrip uji baru: `cek-alur-cepat`, `cek-peran`, `cek-tab-result-entry`, dan
+`cek-komposisi` dari gelombang sebelumnya ikut disegarkan. Yang penting:
+`cek-peran` bagian [3] menguji **penolakan dari sisi server** dengan memanggil
+endpoint langsung, bukan dengan memeriksa ada-tidaknya tombol — tombol bisa
+disembunyikan dan endpoint-nya tetap terbuka.
 
 ---
 
