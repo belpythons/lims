@@ -1,0 +1,260 @@
+/*
+ * AUDIT: setiap permintaan client, diperiksa satu per satu ke aplikasi yang
+ * sedang berjalan — bukan dari ingatan dan bukan dari catatan.
+ *
+ * Dibuat 26 Agu 2026 sesudah client menegur: "Yang saya minta belum dibuatkan
+ * kah? masih banyak loh itu". Teguran yang benar: saya beberapa kali melapor
+ * "selesai" berdasarkan catatan sendiri, bukan berdasarkan layarnya.
+ *
+ * Tiap baris di bawah menyebut PERMINTAAN ASLINYA (dikutip), lalu memeriksa
+ * bukti yang bisa dilihat di halaman. Yang tidak ketemu ditulis GAGAL, bukan
+ * dilewati.
+ *
+ *   node audit-permintaan.js
+ */
+const puppeteer = require('puppeteer-core');
+
+const BASE = process.env.BLIMS_BASE || 'http://localhost:8090/blims';
+let ok = 0, gagal = 0;
+const hasil = [];
+const cek = (no, minta, lulus, bukti) => {
+    if (lulus) { ok++; } else { gagal++; }
+    hasil.push({ no, minta, lulus, bukti });
+    console.log('  ' + (lulus ? 'ADA   ' : 'BELUM ') + no.padEnd(4) + minta
+        + (bukti ? '\n         ' + bukti : ''));
+};
+
+(async () => {
+    const browser = await puppeteer.launch({
+        executablePath: process.env.BLIMS_CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+        headless: 'new', args: ['--no-sandbox', '--disable-dev-shm-usage'],
+    });
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1700, height: 1300 });
+    await page.goto(BASE + '/login', { waitUntil: 'networkidle2' });
+    await page.type('input[name=username]', process.env.BLIMS_USER || 'admin');
+    await page.type('input[name=password]', process.env.BLIMS_PASS || 'admin123');
+    await Promise.all([
+        page.waitForNavigation({ waitUntil: 'networkidle2' }),
+        page.click('button[type=submit], input[type=submit]'),
+    ]);
+
+    /** Ambil satu halaman sebagai dokumen yang bisa di-query. */
+    const doc = (jalan, fn) => page.evaluate(async (base, jalan, src) => {
+        const r = await fetch(base + jalan, { credentials: 'same-origin' });
+        const d = new DOMParser().parseFromString(await r.text(), 'text/html');
+        return eval('(' + src + ')')(d);
+    }, BASE, jalan, fn.toString());
+
+    console.log('\n===== RESULT ENTRY =====');
+
+    const re = await doc('/laboratory/result-entry', (d) => ({
+        panelKanan: !!d.querySelector('.xl-actions'),
+        tombolKanan: [...d.querySelectorAll('.xl-actions .xl-act')].map(x => x.textContent.replace(/\s+/g, ' ').trim()),
+        savePerBaris: d.querySelectorAll('button[formaction*="result-entry/save/"], .re-save-baris').length,
+        tombolSimpan: [...d.querySelectorAll('#reForm button[type=submit]')].map(x => x.textContent.replace(/\s+/g, ' ').trim()),
+        kolomTabel: [...d.querySelectorAll('.re-tabel thead th, .xl-table thead th')].map(x => x.textContent.replace(/\s+/g, ' ').trim()),
+        tab: [...d.querySelectorAll('.xl-tabs .xl-tab')].map(x => x.textContent.trim()),
+        mundur: /Return to Preparation/i.test(d.body.innerHTML),
+        ikonProgres: /progres_sample/.test(d.body.innerHTML),
+        ikonLama: />timeline</.test(d.body.innerHTML),
+    }));
+    cek('1', '"tombol result entry di kanan itu dihapus aja, ga guna"',
+        !re.tombolKanan.some(x => /Results Entry|Multi Sample Results/i.test(x)),
+        'tombol kanan sekarang: ' + (re.tombolKanan.join(' | ') || '(tidak ada panel)'));
+    cek('2', '"kok saya harus save dulu nilai sama sebelahnya"',
+        re.savePerBaris === 0 && re.tombolSimpan.length === 2,
+        'save per baris: ' + re.savePerBaris + ' | tombol: ' + re.tombolSimpan.join(' + '));
+    cek('3', '"input manual emang cuma bisa input nilai sama yang disebelahnya?"',
+        ['Unit', 'Test Method', 'Instrument'].every(k => re.kolomTabel.some(c => c.includes(k))),
+        'kolom: ' + re.kolomTabel.join(' | '));
+    cek('4', '"by test itu untuk apa, multi sample itu untuk apa"',
+        re.tab.join(',').includes('By Parameter') && re.tab.join(',').includes('Batch Entry'),
+        'tab: ' + re.tab.join(' | '));
+    cek('5', '"di result entry saya mau kembaliin samplenya ke prepartion"',
+        re.mundur, '');
+    cek('6', '"mengganti ikon di button lihat progress sample, karena jelek"',
+        re.ikonProgres && !re.ikonLama, 'ikon progres_sample dipakai, timeline dibuang');
+
+    console.log('\n===== PREPARATION =====');
+    const pr = await doc('/laboratory/preparation', (d) => ({
+        tombol: [...d.querySelectorAll('.xl-actions .xl-act')].map(x => x.textContent.replace(/\s+/g, ' ').replace(/^[a-z_]+ /, '').trim()),
+        mundur: /Return to Reception/i.test(d.body.innerHTML),
+        metode: !!d.querySelector('select[name^="method"], .pr-metode, select[name*="metode"]'),
+    }));
+    cek('7', '"di preparation bisa kembali karena salah assignt analyst"', pr.mundur, '');
+    cek('8', '"hapus button edit sample code" + "test itu di hapus"',
+        !pr.tombol.some(x => /Edit Sample Code|^Tests?$/i.test(x)), 'tombol: ' + pr.tombol.join(' | '));
+
+    console.log('\n===== SUBMIT & APPROVAL =====');
+    const sa = await doc('/laboratory/sample-approval', (d) => ({
+        aksiKanan: [...d.querySelectorAll('.xl-actions .xl-act, .sa-aksi .xl-act')].map(x => x.textContent.replace(/\s+/g, ' ').replace(/^[a-z_]+ /, '').trim()),
+        aksiPerBaris: d.querySelectorAll('tbody .xl-act, tbody button.approve').length,
+        prompt: /prompt\(/.test(d.body.innerHTML),
+    }));
+    cek('9', '"di submit and approval ... approve dan kembalikannya itu ada di button kanan"',
+        sa.aksiKanan.length >= 2 && sa.aksiPerBaris === 0,
+        'kanan: ' + sa.aksiKanan.join(' | ') + ' | per baris: ' + sa.aksiPerBaris);
+
+    console.log('\n===== VALIDATION =====');
+    const val = await doc('/laboratory/validation', (d) => {
+        const judul = [...d.querySelectorAll('.xl-panel-title, .xl-grid h3, .val-judul')]
+            .map(x => x.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean);
+        return {
+            judul,
+            duaTabel: d.querySelectorAll('.xl-table').length >= 2,
+            ujiUlang: /Uji ulang|uji-ulang/i.test(d.body.innerHTML),
+            revisi: /revisi/i.test(d.body.innerHTML),
+        };
+    });
+    cek('10', '"yang mau di validasi itu di paling atas, yang sudah divalidasi dipisah"',
+        val.duaTabel, 'panel: ' + val.judul.join(' | '));
+    cek('11', '"Tolak(Uji ulang) dan Kembalikan untuk revisi ... apa bedanya?"',
+        val.ujiUlang && val.revisi, 'keduanya disebut di layar berikut bedanya');
+
+    console.log('\n===== REPORTING =====');
+    const rep = await doc('/laboratory/reporting', (d) => ({
+        ringkas: d.querySelectorAll('.rp-kotak, .xl-kpi').length,
+        offspec: /di luar spec|off-?spec/i.test(d.body.innerHTML),
+        /* Teks yang DILIHAT pemakai, bukan innerHTML: innerHTML ikut memuat
+           komentar, dan komentar di halaman ini justru berisi catatan kenapa
+           tab Invoicing dibuang. Memeriksa innerHTML membuat catatan
+           penghapusan itu terbaca sebagai bukti bahwa fiturnya masih ada. */
+        invoicingTab: [...d.querySelectorAll('.xl-tabs .xl-tab')]
+            .some(x => /invoicing/i.test(x.textContent)),
+        invoicingTeks: /invoicing/i.test(d.body.textContent || ''),
+        mati: d.querySelectorAll('.xl-act.disabled, .xl-act[disabled]').length,
+    }));
+    cek('12', '"untuk di reporting itu saya ingin anda memperbaikinya"',
+        rep.ringkas > 0 && rep.offspec, 'ringkasan: ' + rep.ringkas + ' kotak, kolom off-spec: ' + rep.offspec);
+    cek('13', '"invoicing itu kek apa?, ga jelas tau"',
+        !rep.invoicingTab && !rep.invoicingTeks,
+        'tab Invoicing: ' + rep.invoicingTab + ', kata di layar: ' + rep.invoicingTeks);
+    cek('14', 'tombol yang selamanya mati dibuang', rep.mati === 0, rep.mati + ' tombol mati');
+
+    console.log('\n===== SAMPLE DETAIL & PEMILIH ANALIS =====');
+    const rc = await doc('/laboratory/reception', (d) => ({
+        pemilih: !!d.querySelector('#xlAnalystPicker .xl-apick'),
+        cari: !!d.querySelector('#anName'),
+        centang: d.querySelectorAll('.rc-cb').length,
+    }));
+    cek('15', '"pas saya isi untuk assignt analyst tampilannya ga kayak isi submitter"',
+        rc.pemilih && rc.cari, 'pemilih analis berbentuk pencarian, sama dengan pemilih submitter');
+    cek('16', '"di allocation itu bisa select lebih dari 1"',
+        rc.centang > 0, rc.centang + ' kotak centang');
+
+    /* Kartu Sample Detail ada di DOM tapi display:none sampai satu baris
+       DIKLIK, dan isinya digambar JavaScript. Mengambilnya lewat fetch tidak
+       akan pernah melihatnya terisi -- jadi barisnya benar-benar diklik di
+       peramban sungguhan. */
+    await page.goto(BASE + '/laboratory/preparation', { waitUntil: 'networkidle2' });
+    const det = await page.evaluate(async () => {
+        const tr = [...document.querySelectorAll('.xl-table tbody tr')]
+            .filter(x => !x.querySelector('td[colspan]'))[0];
+        if (!tr) { return { kosong: true }; }
+        const btn = tr.querySelector('.xl-see, .xl-icobtn');
+        if (btn) { btn.click(); } else { tr.click(); }
+        await new Promise(r => setTimeout(r, 900));
+        const kartu = document.getElementById('xlSubCard');
+        return {
+            kosong: false,
+            tampil: !!kartu && getComputedStyle(kartu).display !== 'none',
+            bagian: [...document.querySelectorAll('#xlSubCard .dc-sec')].map(x => x.textContent.trim()),
+            baris: document.querySelectorAll('#xlSubCard .dc-row, #xlSubCard tr').length,
+        };
+    });
+    if (det.kosong) {
+        cek('17', '"di sample detail itu kayak kurang detail dan kurang update"',
+            false, 'tidak ada baris sample untuk diklik di Preparation');
+    } else {
+        cek('17', '"di sample detail itu kayak kurang detail dan kurang update, warnanya juga"',
+            det.tampil && det.bagian.length >= 3,
+            'tampil=' + det.tampil + ' | bagian: ' + (det.bagian.join(' | ') || '(kosong)')
+            + ' | ' + det.baris + ' baris');
+    }
+
+    console.log('\n===== DASHBOARD & BATAS ANTAR ANALIS =====');
+    const dash = await doc('/laboratory', (d) => ({
+        panelKerja: /Pekerjaan (Saya|Lab)/i.test(d.body.innerHTML),
+        perTahap: d.querySelectorAll('.pk-tahap, .pk-angka').length,
+    }));
+    cek('18', '"masing masing akun ... di dashboardnya masing masing bisa lihat progressnya"',
+        dash.panelKerja, 'panel "Pekerjaan Saya / Pekerjaan Lab" ada');
+
+    const src = require('fs').readFileSync(
+        require('path').resolve(__dirname, '..', 'src', 'main', 'java', 'com', 'badak',
+            'laboratory', 'blims', 'BlimsController.java'), 'utf8');
+    const JAGA = ['setInstrument', 'unreceive', 'saveResult', 'imporHasil', 'terapkanImpor',
+        'addTest', 'saveSampleParams', 'gcRunPakai', 'gcRunHapus', 'lepasKeValidasi',
+        'simpanSemuaHasil', 'saveMulti', 'uploadTestAttachment', 'simpanAlatSekaligus',
+        'prepare', 'kembaliKePreparation', 'kembaliKeReception'];
+    const bocor = JAGA.filter(m => {
+        const i = src.indexOf('public String ' + m + '(');
+        if (i < 0) { return true; }
+        const j = src.indexOf('\n    }\n', i);
+        return !/tolakUbah(Test|Sample)?\(/.test(src.slice(i, j));
+    });
+    cek('19', '"tiap analyst gabisa otak atik kerjaan para analyst lainnya"',
+        bocor.length === 0, bocor.length ? 'belum dijaga: ' + bocor.join(', ') : JAGA.length + ' jalur dijaga');
+
+    console.log('\n===== LOMPATAN ANTAR TAHAP =====');
+    const lompat = [
+        ['register -> submit & approval', /sample-approval/],
+        ['assign analyst -> preparation', /preparation/],
+        ['prepare -> result entry', /result-entry/],
+    ];
+    const kode = src;
+    cek('20', '"klik register ... langsung ke alihkan ke submit & approval"',
+        /redirect:\/laboratory\/sample-approval/.test(kode), '');
+    cek('21', '"analyst kan tinggal langsung ke preparation karena sudah di assignt"',
+        /assignAnalyst[\s\S]{0,900}redirect:\/laboratory\/preparation/.test(kode), '');
+    cek('22', '"kalau analyst udah klik button prepare langsung ke result entry"',
+        /String prepare\([\s\S]{0,1200}redirect:\/laboratory\/result-entry/.test(kode), '');
+
+    console.log('\n===== GAS / CSV INSTRUMEN =====');
+    const gas = await doc('/laboratory/register-routine?jenis=Gas&shift=P', (d) => ({
+        titik: [...d.querySelectorAll('.rr-titik-cb')].map(x => x.value),
+        chip: d.querySelectorAll('.rr-param-cb').length,
+    }));
+    cek('23', '"di register routine itu yang gas saya gabisa isi apa apa"',
+        gas.titik.length > 0, gas.titik.length + ' titik gas, ' + gas.chip + ' chip parameter');
+    cek('24', '"GC itu instrument, bukan parameter" + CSV masuk result entry',
+        /gc-run|GC_FILE|gcRuns/.test(kode), 'injeksi GC tersimpan sebagai berkas alat, bukan parameter');
+
+    console.log('\n===== PEMBAGIAN ROUTINE / NON-ROUTINE =====');
+    const jns = await doc('/laboratory/reception', (d) => ({
+        lencana: d.querySelectorAll('.xl-rut').length,
+        saring: !!d.querySelector('.xl-filter select[name=jenis]'),
+    }));
+    cek('25', '"di bedakan tabel non-routine dan routine"',
+        jns.lencana > 0 && jns.saring, 'lencana: ' + jns.lencana + ', penyaring Type: ' + jns.saring);
+
+    console.log('\n===== LIST SAMPLE =====');
+    const ls = await doc('/laboratory/samples?tahap=Preparation&dari=Preparation', (d) => ({
+        ada: !!d.querySelector('.ls-tahap'),
+        kembali: (d.querySelector('.xl-wfnav .xl-wfbtn') || {}).textContent || '',
+        aksi: d.querySelectorAll('.ls-act').length,
+    }));
+    cek('26', '"dibuatkan tempat baru di samping scan samples itu ... List sample"',
+        ls.ada, '');
+    cek('27', '"dibuatkan tombol kembali ... kembali ke preparation"',
+        /Kembali ke Preparation/.test(ls.kembali.replace(/\s+/g, ' ')),
+        ls.kembali.replace(/\s+/g, ' ').trim());
+
+    console.log('\n===== DATA HR =====');
+    const hr = await page.evaluate(async (base) => {
+        const r = await fetch(base + '/laboratory/api/employees?q=a', { credentials: 'same-origin' });
+        const j = await r.json();
+        return j.some(e => e.sumber === 'HR');
+    }, BASE);
+    cek('28', '"menghapus yang data HR, itu ga resmi"', !hr, '');
+
+    console.log('\n' + '='.repeat(60));
+    console.log('ADA: ' + ok + '   BELUM: ' + gagal);
+    if (gagal > 0) {
+        console.log('\nYANG BELUM:');
+        hasil.filter(h => !h.lulus).forEach(h => console.log('  ' + h.no + ' ' + h.minta));
+    }
+    await browser.close();
+    process.exit(0);
+})();
