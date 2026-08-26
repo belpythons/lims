@@ -35,6 +35,7 @@
                     <option th:each="s : ${substances}" th:value="${s.code}" th:text="${s.code}"
                             th:selected="${s.code==fSubstance}"></option>
                 </select>
+                <th:block th:replace="~{blims/layout :: saringJenis}"></th:block>
                 <label>Lot Number</label><input name="lotNumber" th:value="${fLotNumber}" placeholder="*">
                 <div class="spacer"></div>
                 <button type="button" class="xl-reset" onclick="location.href=this.form.action">

@@ -134,20 +134,28 @@
         </dependency>
 
         <!--
-            H2 SUDAH BUKAN basis data aplikasi ini (26 Agu 2026, permintaan client:
-            "intinya ganti H2, kita gapake lagi itu"). Produksi berjalan di Oracle XE
-            dan sekarang itulah bawaannya, jadi driver H2 TIDAK ikut terkirim di war.
+            H2 BUKAN LAGI basis data produksi (26 Agu 2026: "intinya ganti H2, kita
+            gapake lagi itu"). Produksi berjalan di Oracle XE, dan sejak commit
+            9fc52e7 itulah BAWAANNYA; tidak ada lagi jalan untuk tidak sengaja
+            menyalakan aplikasi di atas H2.
 
-            Scope test, bukan dihapus: uji otomatis memakai H2 di memori
-            (application-test.properties) supaya `mvn test` bisa jalan tanpa server
-            basis data. Itu perkakas uji, bukan tempat data disimpan, dan tidak ada
-            satu byte pun darinya yang sampai ke artefak yang di-deploy.
+            Drivernya tetap runtime, bukan test, karena permintaan berikutnya:
+            "untuk databasenya pakaikan aja H2 agar bisa saya coba dirumah". Di
+            rumah tidak ada Oracle, dan profil h2 tidak bisa bekerja kalau
+            drivernya tidak ada di artefak yang dibawa pulang.
+
+            Yang menjaga produksi BUKAN ketiadaan driver ini, melainkan
+            bawaannya: H2 hanya menyala kalau seseorang mengetik
+            spring.profiles.active=h2 dengan sengaja. Sebelum 26 Agu justru
+            kebalikannya (H2 bawaan, Oracle harus diminta), dan itulah yang
+            membuat java -jar blims.war tanpa profil berhasil boot di atas
+            basis data yang salah tanpa satu pun peringatan.
         -->
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
             <version>2.2.224</version>
-            <scope>test</scope>
+            <scope>runtime</scope>
         </dependency>
 
         <!-- Oracle JDBC — read-only HR employee directory (config/HrDataSourceConfig) -->

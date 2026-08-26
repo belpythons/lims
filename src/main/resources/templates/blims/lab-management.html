@@ -180,6 +180,7 @@
                     <option th:each="s : ${substances}" th:value="${s.code}" th:text="${s.code}"
                             th:selected="${s.code==fSubstance}"></option>
                 </select>
+                <th:block th:replace="~{blims/layout :: saringJenis}"></th:block>
                 <label>Status</label>
                 <select name="status"><option value="*">*</option>
                     <option th:each="st : ${allStatuses}" th:value="${st}" th:text="${st}"

@@ -554,6 +554,18 @@
               th:text="${LBL.containsKey(st) ? LBL.get(st) : st}"></span>
     </th:block>
 </th:block>
+<th:block th:fragment="saringJenis">
+    <!-- Penyaring Routine / Non-Routine. Satu fragment dipakai delapan layar
+         supaya bentuk, urutan, dan nama parameternya tidak menyimpang antar
+         layar -- kalau tiap layar menulis sendiri, cepat atau lambat ada satu
+         yang memakai nama parameter berbeda dan diam-diam tidak menyaring. -->
+    <label>Type</label>
+    <select name="jenis">
+        <option value="semua" th:selected="${fJenis == null or fJenis == 'semua'}">All</option>
+        <option value="rutin" th:selected="${fJenis == 'rutin'}">Routine</option>
+        <option value="non"   th:selected="${fJenis == 'non'}">Non-Routine</option>
+    </select>
+</th:block>
 <th:block th:fragment="tandaRutin(s)">
     <span class="xl-rut" th:classappend="${s.rutin} ? 'r-ya' : 'r-no'"
           th:text="${s.rutin} ? 'ROUTINE' : 'NON-ROUTINE'"

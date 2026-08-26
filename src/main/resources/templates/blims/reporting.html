@@ -31,6 +31,7 @@
                     <option th:each="s : ${substances}" th:value="${s.code}" th:text="${s.code}"
                             th:selected="${s.code==fSubstance}"></option>
                 </select>
+                <th:block th:replace="~{blims/layout :: saringJenis}"></th:block>
                 <!-- R-45: Plant / Unit / Sub Unit. Isi daftarnya diambil dari
                      nilai yang BENAR-BENAR ada pada sample (nilaiSampleUnik),
                      bukan dari master. Daftar pilihan yang memuat nilai tak

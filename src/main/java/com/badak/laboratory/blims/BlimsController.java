@@ -828,7 +828,7 @@ public class BlimsController {
                                Principal principal, Model model) {
         model.addAttribute("active", "samples");
         this.addMasters(model);
-        this.addFilters(model, sampleCode, substance, null, from, to);
+        this.addFilters(model, sampleCode, substance, null, from, to, jenis);
 
         String dipakai = tahap != null && TAHAP_DAFTAR.containsKey(tahap.trim())
                 ? tahap.trim() : "Preparation";
@@ -1706,7 +1706,7 @@ public class BlimsController {
             "Approved by Superior", "Received", "Prepared", "Tested", "Validated", "Approved", "Reported");
 
     @GetMapping(value={"/laboratory/sample-approval"})
-    public String sampleApproval(@RequestParam(defaultValue="waiting") String tab,
+    public String sampleApproval(@RequestParam(required=false) String jenis,@RequestParam(defaultValue="waiting") String tab,
                                  @RequestParam(required=false) Long selected,
                                  @RequestParam(required=false) String sampleCode,
                                  @RequestParam(required=false) String substance,
@@ -1716,7 +1716,7 @@ public class BlimsController {
         model.addAttribute("active", "sample-approval");
         model.addAttribute("tab", tab);
         this.addMasters(model);
-        this.addFilters(model, sampleCode, substance, null, from, to);
+        this.addFilters(model, sampleCode, substance, null, from, to, jenis);
         model.addAttribute("canApprove", BlimsController.bolehSetujuAtasan());
 
         List<String> status;
@@ -1724,8 +1724,8 @@ public class BlimsController {
         else if ("draft".equals(tab))    status = Arrays.asList("Registered");
         else if ("all".equals(tab))      status = null;
         else                             status = Arrays.asList("Submitted");
-        model.addAttribute("samples",
-                this.svc.findSamples(sampleCode, substance, null, status, null, from, to, null));
+        model.addAttribute("samples", BlimsController.saringJenis(
+                this.svc.findSamples(sampleCode, substance, null, status, null, from, to, null), jenis));
 
         /* Angka di tab — dihitung dari data nyata, bukan ditulis tangan. */
         model.addAttribute("nWaiting",  this.svc.findSamples(null, null, "Submitted", null, null, null, null, null).size());
@@ -1905,11 +1905,11 @@ public class BlimsController {
     }
 
     @GetMapping(value={"/laboratory/reception"})
-    public String reception(@RequestParam(defaultValue="allocation") String tab, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
+    public String reception(@RequestParam(defaultValue="allocation") String tab, @RequestParam(required=false) String jenis, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
         model.addAttribute("active", "reception");
         model.addAttribute("tab", tab);
         this.addMasters(model);
-        this.addFilters(model, sampleCode, substance, lotNumber, from, to);
+        this.addFilters(model, sampleCode, substance, lotNumber, from, to, jenis);
         /* Hanya sample yang SUDAH disetujui atasan yang boleh muncul di sini.
            Sebelumnya daftarnya memakai "Registered", sehingga sample yang baru
            didaftarkan langsung bisa di-Receive tanpa submit & persetujuan.
@@ -1920,7 +1920,8 @@ public class BlimsController {
            cabang dengan tab receive, dan kalau dibiarkan, sample yang sudah
            Received tidak akan ketemu waktu barcode-nya dipindai. */
         List<String> statuses = Arrays.asList("Approved by Superior", "Received");
-        model.addAttribute("samples", this.svc.findSamples(sampleCode, substance, null, statuses, lotNumber, from, to, null));
+        model.addAttribute("samples", BlimsController.saringJenis(
+                this.svc.findSamples(sampleCode, substance, null, statuses, lotNumber, from, to, null), jenis));
         return "blims/reception";
     }
 
@@ -1995,12 +1996,13 @@ public class BlimsController {
     }
 
     @GetMapping(value={"/laboratory/preparation"})
-    public String preparation(@RequestParam(defaultValue="preparation") String tab, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) Long selected, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Principal principal, Model model) {
+    public String preparation(@RequestParam(defaultValue="preparation") String tab, @RequestParam(required=false) String jenis, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) Long selected, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Principal principal, Model model) {
         model.addAttribute("active", "preparation");
         model.addAttribute("tab", tab);
         this.addMasters(model);
-        this.addFilters(model, sampleCode, substance, lotNumber, from, to);
-        List<BlimsSample> semua = this.svc.findSamples(sampleCode, substance, null, Arrays.asList("Received"), lotNumber, from, to, null);
+        this.addFilters(model, sampleCode, substance, lotNumber, from, to, jenis);
+        List<BlimsSample> semua = BlimsController.saringJenis(
+                this.svc.findSamples(sampleCode, substance, null, Arrays.asList("Received"), lotNumber, from, to, null), jenis);
         List<BlimsSample> samples = this.punyaSaya(semua, principal);
         model.addAttribute("samples", samples);
         model.addAttribute("lihatSemua", Boolean.valueOf(BlimsController.bolehSetujuAtasan()));
@@ -2236,18 +2238,18 @@ public class BlimsController {
     }
 
     @GetMapping(value={"/laboratory/result-entry"})
-    public String resultEntry(@RequestParam(defaultValue="by-sample") String tab, @RequestParam(required=false) String param, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) Long selected, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Principal principal, Model model) {
+    public String resultEntry(@RequestParam(defaultValue="by-sample") String tab, @RequestParam(required=false) String jenis, @RequestParam(required=false) String param, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) Long selected, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Principal principal, Model model) {
         model.addAttribute("active", "result-entry");
         model.addAttribute("tab", tab);
         this.addMasters(model);
-        this.addFilters(model, sampleCode, substance, lotNumber, from, to);
+        this.addFilters(model, sampleCode, substance, lotNumber, from, to, jenis);
         model.addAttribute("unitByTest", this.svc.masters("TEST").stream().filter(m -> m.getC4() != null && !m.getC4().trim().isEmpty()).collect(Collectors.toMap(BlimsMasterItem::getCode, BlimsMasterItem::getC4, (a, b) -> a)));
         model.addAttribute("lihatSemua", Boolean.valueOf(BlimsController.bolehSetujuAtasan()));
         model.addAttribute("disembunyikan", Integer.valueOf(0));
         if ("multi".equals(tab)) {
             this.tambahGridPutaran(model,
-                    this.punyaSaya(this.svc.findSamples(sampleCode, substance, null,
-                            Arrays.asList("Prepared", "Received", "Tested"), lotNumber, from, to, null),
+                    this.punyaSaya(BlimsController.saringJenis(this.svc.findSamples(sampleCode, substance, null,
+                            Arrays.asList("Prepared", "Received", "Tested"), lotNumber, from, to, null), jenis),
                             principal));
         } else if ("by-test".equals(tab)) {
             /* Parameternya DIPILIH lebih dulu. Tanpa itu daftarnya cuma "semua
@@ -2292,7 +2294,8 @@ public class BlimsController {
             }
             model.addAttribute("pendingTests", tampil);
         } else {
-            List<BlimsSample> semua = this.svc.findSamples(sampleCode, substance, null, Arrays.asList("Prepared", "Received", "Tested"), lotNumber, from, to, null);
+            List<BlimsSample> semua = BlimsController.saringJenis(
+                    this.svc.findSamples(sampleCode, substance, null, Arrays.asList("Prepared", "Received", "Tested"), lotNumber, from, to, null), jenis);
             List<BlimsSample> samples = this.punyaSaya(semua, principal);
             model.addAttribute("samples", samples);
             model.addAttribute("disembunyikan", Integer.valueOf(semua.size() - samples.size()));
@@ -3660,12 +3663,12 @@ public class BlimsController {
      * dari berapa.
      */
     @GetMapping(value={"/laboratory/validation"})
-    public String validation(@RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) Long selected, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
+    public String validation(@RequestParam(required=false) String jenis,@RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) Long selected, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
         model.addAttribute("active", "validation");
         model.addAttribute("canValidate", BlimsController.bolehValidasi());
         model.addAttribute("tolakValidasi", TOLAK_VALIDASI);
         this.addMasters(model);
-        this.addFilters(model, sampleCode, substance, lotNumber, from, to);
+        this.addFilters(model, sampleCode, substance, lotNumber, from, to, jenis);
         /* Nilai MENTAH dari/sampai, bukan yang sudah diberi bawaan oleh
            addFilters. URL yang dipasang pada setiap baris tabel memakai ini:
            kalau yang dipakai nilai berbawaan (setahun terakhir), sekadar
@@ -3675,8 +3678,10 @@ public class BlimsController {
         model.addAttribute("fToParam", to);
         model.addAttribute("unitByTest", this.svc.masters("TEST").stream().filter(m -> m.getC4() != null && !m.getC4().trim().isEmpty()).collect(Collectors.toMap(BlimsMasterItem::getCode, BlimsMasterItem::getC4, (a, b) -> a)));
 
-        List<BlimsSample> belum = this.svc.findSamples(sampleCode, substance, "Tested", null, lotNumber, from, to, null);
-        List<BlimsSample> sudah = this.svc.findSamples(sampleCode, substance, null, STATUS_SUDAH_VALIDASI, lotNumber, from, to, null);
+        List<BlimsSample> belum = BlimsController.saringJenis(
+                this.svc.findSamples(sampleCode, substance, "Tested", null, lotNumber, from, to, null), jenis);
+        List<BlimsSample> sudah = BlimsController.saringJenis(
+                this.svc.findSamples(sampleCode, substance, null, STATUS_SUDAH_VALIDASI, lotNumber, from, to, null), jenis);
         model.addAttribute("belum", belum);
         model.addAttribute("sudah", sudah);
 
@@ -3918,15 +3923,16 @@ public class BlimsController {
     }
 
     @GetMapping(value={"/laboratory/approval"})
-    public String approval(Principal principal, @RequestParam(defaultValue="sample") String tab, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) Long selected, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
+    public String approval(@RequestParam(required=false) String jenis,Principal principal, @RequestParam(defaultValue="sample") String tab, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) Long selected, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
         model.addAttribute("active", "approval");
         model.addAttribute("tab", tab);
         this.addMasters(model);
-        this.addFilters(model, sampleCode, substance, null, from, to);
+        this.addFilters(model, sampleCode, substance, null, from, to, jenis);
         /* Dulu "Validated" ATAU "Tested". "Tested" berarti BELUM divalidasi --
            memasukkannya ke sini berarti hasil bisa dilepas tanpa pernah melewati
            Validation, dan justru tahap ini yang paling tidak boleh dilewati. */
-        List<BlimsSample> samples = this.svc.findSamples(sampleCode, substance, null, Arrays.asList("Validated"), null, from, to, null);
+        List<BlimsSample> samples = BlimsController.saringJenis(
+                this.svc.findSamples(sampleCode, substance, null, Arrays.asList("Validated"), null, from, to, null), jenis);
         model.addAttribute("samples", samples);
         Long sel = selected != null ? selected : (samples.isEmpty() ? null : samples.get(0).getId());
         model.addAttribute("selectedId", sel);
@@ -4062,14 +4068,14 @@ public class BlimsController {
             Collections.unmodifiableList(Arrays.asList("Approved", "Reported"));
 
     @GetMapping(value={"/laboratory/reporting"})
-    public String reporting(@RequestParam(defaultValue="reporting") String tab, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String plant, @RequestParam(required=false) String unit, @RequestParam(required=false) String subUnit, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
+    public String reporting(@RequestParam(defaultValue="reporting") String tab, @RequestParam(required=false) String jenis, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String plant, @RequestParam(required=false) String unit, @RequestParam(required=false) String subUnit, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
         model.addAttribute("active", "reporting");
         model.addAttribute("tab", tab);
         this.addMasters(model);
-        this.addFilters(model, sampleCode, substance, null, from, to);
+        this.addFilters(model, sampleCode, substance, null, from, to, jenis);
         this.addFilterLaporan(model, plant, unit, subUnit);
-        List<BlimsSample> daftar = this.svc.findSamplesLaporan(sampleCode, substance,
-                STATUS_LAPORAN, from, to, plant, unit, subUnit);
+        List<BlimsSample> daftar = BlimsController.saringJenis(this.svc.findSamplesLaporan(sampleCode, substance,
+                STATUS_LAPORAN, from, to, plant, unit, subUnit), jenis);
         model.addAttribute("samples", daftar);
 
         /* Ringkasan dihitung dari daftar yang SEDANG tampil, bukan dari seluruh
@@ -4255,15 +4261,16 @@ public class BlimsController {
     }
 
     @GetMapping(value={"/laboratory/lab-management"})
-    public String labManagement(@RequestParam(defaultValue="samples") String tab, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String status, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) String batchCode, @RequestParam(required=false) Long selected, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
+    public String labManagement(@RequestParam(defaultValue="samples") String tab, @RequestParam(required=false) String jenis, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String status, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) String batchCode, @RequestParam(required=false) Long selected, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
         model.addAttribute("active", "lab-management");
         model.addAttribute("tab", tab);
         this.addMasters(model);
-        this.addFilters(model, sampleCode, substance, lotNumber, from, to);
+        this.addFilters(model, sampleCode, substance, lotNumber, from, to, jenis);
         model.addAttribute("statusFilter", status);
         model.addAttribute("batchCode", batchCode);
         model.addAttribute("allStatuses", MENU_STATUSES);
-        List<BlimsSample> samples = this.svc.findSamples(sampleCode, substance, status, null, lotNumber, from, to, batchCode);
+        List<BlimsSample> samples = BlimsController.saringJenis(
+                this.svc.findSamples(sampleCode, substance, status, null, lotNumber, from, to, batchCode), jenis);
         model.addAttribute("samples", samples);
         Long sel = selected != null ? selected : (samples.isEmpty() ? null : samples.get(0).getId());
         model.addAttribute("selectedId", sel);
@@ -5355,11 +5362,57 @@ public class BlimsController {
     }
 
     private void addFilters(Model model, String sampleCode, String substance, String lotNumber, LocalDate from, LocalDate to) {
+        this.addFilters(model, sampleCode, substance, lotNumber, from, to, null);
+    }
+
+    private void addFilters(Model model, String sampleCode, String substance, String lotNumber, LocalDate from, LocalDate to, String jenis) {
         model.addAttribute("fSampleCode", sampleCode);
         model.addAttribute("fSubstance", substance);
         model.addAttribute("fLotNumber", lotNumber);
         model.addAttribute("fFrom", from != null ? from : LocalDate.now().minusYears(1L));
         model.addAttribute("fTo", to != null ? to : LocalDate.now());
+        /* SELALU di-put, walau null: fragment penyaringnya berjalan tanpa syarat,
+           dan atribut yang kadang ada kadang tidak adalah cara paling mudah
+           membuat halaman gagal render dengan EL1008E. */
+        model.addAttribute("fJenis", BlimsController.jenisDipakai(jenis));
+    }
+
+    /* ==================================================================
+       ROUTINE vs NON-ROUTINE
+
+       "Rutin" BUKAN kolom: ia dibaca dari jatah nomor RLS-nya (1..5000
+       non-rutin, 5001 ke atas rutin -- lihat BlimsService.nextRlsNumber).
+       Karena itu penyaringnya di sini, bukan di query: menyaringnya di basis
+       data berarti lebih dulu menambah kolom, yaitu menambah sumber kebenaran
+       KEDUA untuk sesuatu yang sudah tersimpan dan bisa berselisih dengannya.
+
+       Daftar sample satu layar paling banyak ratusan baris, jadi menyaringnya
+       di Java tidak menimbulkan masalah yang perlu ditukar dengan itu.
+       ================================================================== */
+
+    /** "semua" | "rutin" | "non" -- nilai lain diperlakukan sebagai "semua". */
+    static String jenisDipakai(String jenis) {
+        if (jenis == null) {
+            return "semua";
+        }
+        String j = jenis.trim().toLowerCase(java.util.Locale.ROOT);
+        return "rutin".equals(j) || "non".equals(j) ? j : "semua";
+    }
+
+    /** Menyaring daftar sample menurut rutin/non-rutin. "semua" mengembalikan daftar apa adanya. */
+    static List<BlimsSample> saringJenis(List<BlimsSample> daftar, String jenis) {
+        String j = BlimsController.jenisDipakai(jenis);
+        if ("semua".equals(j) || daftar == null || daftar.isEmpty()) {
+            return daftar;
+        }
+        boolean mauRutin = "rutin".equals(j);
+        List<BlimsSample> hasil = new ArrayList<>();
+        for (BlimsSample s : daftar) {
+            if (s.isRutin() == mauRutin) {
+                hasil.add(s);
+            }
+        }
+        return hasil;
     }
 
     /**
