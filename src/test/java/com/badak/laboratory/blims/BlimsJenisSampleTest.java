@@ -140,12 +140,53 @@ class BlimsJenisSampleTest {
     }
 
     @Test
-    @DisplayName("\"semua\" mengembalikan daftar apa adanya, tanpa menyalin")
+    @DisplayName("\"semua\" tidak membuang apa pun, tapi mengelompokkan rutin dulu")
     void semuaTidakMenyaring() {
+        /* Sampai 26 Agu malam uji ini menuntut assertSame -- daftar yang SAMA
+           PERSIS dikembalikan. Lalu client minta rutin dan non-rutin DIPISAH,
+           bukan cuma bisa disaring, dan pemisahan itu paling dibutuhkan justru
+           saat keduanya muncul bersama. Jadi "semua" sekarang mengembalikan
+           daftar yang sudah dikelompokkan: daftar baru, bukan daftar yang sama.
+
+           Yang dijaga sekarang lebih tepat daripada identitas objeknya. */
+        for (String jenis : new String[]{"semua", null, "tidak-dikenal"}) {
+            List<BlimsSample> asli = contoh();
+            List<BlimsSample> hasil = BlimsController.saringJenis(asli, jenis);
+
+            assertEquals(asli.size(), hasil.size(), "tidak ada yang hilang: " + jenis);
+            assertTrue(hasil.containsAll(asli), "isinya sama persis: " + jenis);
+
+            /* Rutin harus mendahului seluruh non-rutin, tanpa terselang. */
+            boolean sudahNon = false;
+            for (BlimsSample s : hasil) {
+                if (!s.isRutin()) {
+                    sudahNon = true;
+                } else {
+                    assertFalse(sudahNon, "rutin muncul sesudah non-rutin: " + jenis);
+                }
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("mengelompokkan tidak mengubah daftar asalnya")
+    void mengelompokkanTidakMerusakAsal() {
+        /* Daftar ini datang langsung dari query dan di beberapa layar dipakai
+           lagi sesudahnya untuk menghitung ringkasan. Mengurutkan di tempat akan
+           mengubah angka-angka itu diam-diam. */
         List<BlimsSample> asli = contoh();
-        assertSame(asli, BlimsController.saringJenis(asli, "semua"));
-        assertSame(asli, BlimsController.saringJenis(asli, null));
-        assertSame(asli, BlimsController.saringJenis(asli, "tidak-dikenal"));
+        List<String> sebelum = kode(asli);
+        BlimsController.saringJenis(asli, "semua");
+        assertEquals(sebelum, kode(asli));
+    }
+
+    @Test
+    @DisplayName("daftar berisi satu baris atau kosong tidak dijamah")
+    void terlaluPendekUntukDikelompokkan() {
+        List<BlimsSample> satu = new ArrayList<>();
+        satu.add(sample("UJI-1", "RLS-2026-9"));
+        assertSame(satu, BlimsController.urutRutinDulu(satu));
+        assertEquals(null, BlimsController.urutRutinDulu(null));
     }
 
     @Test
