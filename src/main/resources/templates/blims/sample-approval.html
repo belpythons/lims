@@ -127,26 +127,8 @@
                                 th:text="${s.approvalMailStatus ?: '—'}"></td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(samples)}">
-                            <td colspan="12" style="text-align:center;color:#999;padding:26px;white-space:normal">
-                                Tidak ada sample pada tab ini.
-                                <div th:if="${tab == 'waiting' and nDraft > 0}" style="margin-top:8px;color:#a4712a">
-                                    Tapi ada <b th:text="${nDraft}"></b> sample yang sudah didaftarkan
-                                    dan <b>belum di-submit</b> &mdash; sample baru muncul di sini
-                                    setelah di-submit.
-                                    <a th:href="@{/laboratory/sample-approval(tab='draft')}"
-                                       style="color:var(--xl-blue);font-weight:600">Open the Not Submitted tab</a>
-                                    untuk men-submit-nya.
-                                </div>
-                                <div th:if="${tab == 'waiting' and nDraft == 0 and nApproved > 0}" style="margin-top:8px">
-                                    Semua sample sudah disetujui.
-                                    <a th:href="@{/laboratory/reception}"
-                                       style="color:var(--xl-blue);font-weight:600">Lanjut ke Reception and Allocation</a>.
-                                </div>
-                                <div th:if="${tab == 'waiting' and nDraft == 0 and nApproved == 0}" style="margin-top:8px">
-                                    Belum ada sample sama sekali.
-                                    <a th:href="@{/laboratory/register}"
-                                       style="color:var(--xl-blue);font-weight:600">Daftarkan sample</a> dulu.
-                                </div>
+                            <td colspan="12" style="text-align:center;color:#8fa0ab;padding:26px">
+                                Belum ada sample.
                             </td>
                         </tr>
                         </tbody>

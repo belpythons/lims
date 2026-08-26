@@ -554,6 +554,21 @@
               th:text="${LBL.containsKey(st) ? LBL.get(st) : st}"></span>
     </th:block>
 </th:block>
+<th:block th:fragment="grupRutin(daftar, s, idx, kolom)">
+    <!-- Baris judul kelompok, muncul HANYA di batas antara rutin dan non-rutin.
+         Client: "memisahkan atau membagi Routine sample dan Non-routine sample
+         ... biar lebih enak pemisahannya". Penyaring menuntut orang memilih
+         dulu; ini memperlihatkan keduanya sekaligus tanpa tercampur.
+
+         Daftarnya sudah diurutkan rutin-dulu di controller, jadi batasnya cukup
+         diperiksa terhadap baris SEBELUMNYA. -->
+    <tr class="xl-grup" th:if="${idx == 0 or daftar[idx - 1].rutin != s.rutin}">
+        <td th:attr="colspan=${kolom}">
+            <span class="xl-rut" th:classappend="${s.rutin} ? 'r-ya' : 'r-no'"
+                  th:text="${s.rutin} ? 'ROUTINE' : 'NON-ROUTINE'"></span>
+        </td>
+    </tr>
+</th:block>
 <th:block th:fragment="saringJenis">
     <!-- Penyaring Routine / Non-Routine. Satu fragment dipakai delapan layar
          supaya bentuk, urutan, dan nama parameternya tidak menyimpang antar
@@ -593,6 +608,10 @@
     .xl-rut{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;
         font-size:9.3px;font-weight:800;letter-spacing:.4px;white-space:nowrap;
         vertical-align:middle}
+    /* Baris judul kelompok rutin / non-rutin di dalam tabel sample. */
+    tr.xl-grup td{background:#f4f7f6;border-bottom:1px solid #e2e8e6;padding:5px 9px}
+    tr.xl-grup .xl-rut{margin-left:0}
+    tr.xl-grup:hover td{background:#f4f7f6}
     .xl-rut.r-ya{background:#e4f4ef;color:#0b6f61;border:1px solid #c2e4db}
     .xl-rut.r-no{background:#f4f5f6;color:#6b757d;border:1px solid #dde1e5}
 </style>
@@ -970,7 +989,12 @@
                             xlField('Substance', (d.substanceCode||'')+(d.substanceName?' — '+d.substanceName:''))+
                             xlField('Jenis Analisa', d.analysisType==='ROUTINE'?'Rutin':(d.analysisType?'Non-rutin':''))+
                             xlField('Wujud Sample', d.sampleType)+
-                            xlField('Sample Type', d.site)+
+                            /* Ini kolom SITE, bukan sample type. Labelnya keliru sejak
+                               kartu ini dibuat: "Wujud Sample" di sebelahnya sudah
+                               memuat sampleType, jadi dua kolom bersebelahan
+                               mengaku hal yang sama sementara salah satunya
+                               sebenarnya lokasi. */
+                            xlField('Site', d.site)+
                             xlField('Lot Number', d.lotNumber)+
                             xlField('Ukuran', d.sampleSize)+
                             xlField('Wadah', d.containerType)+

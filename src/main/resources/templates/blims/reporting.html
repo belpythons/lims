@@ -95,7 +95,9 @@
                             <th style="width:120px" title="Berapa parameter yang nilainya di luar batas spesifikasi">Di luar spec</th>
                         </tr></thead>
                         <tbody>
-                        <tr th:each="s : ${samples}" onclick="xlSelectRow(this)" th:attr="data-id=${s.id}">
+                        <th:block th:each="s,st : ${samples}">
+                            <th:block th:replace="~{blims/layout :: grupRutin(${samples}, ${s}, ${st.index}, 9)}"></th:block>
+                        <tr onclick="xlSelectRow(this)" th:attr="data-id=${s.id}">
                             <td th:text="${s.sampleCode}"></td><td><span th:text="${s.batchCode}"></span> <span th:replace="~{blims/layout :: tandaRutin(${s})}"></span></td>
                             <td th:text="${s.substanceCode}"></td><td th:text="${s.submitterCode}"></td>
                             <td th:text="${s.lotNumber}"></td><td th:text="${s.description}"></td>
@@ -111,6 +113,7 @@
                                 <span th:unless="${n > 0}" class="rp-aman">semua dalam spec</span>
                             </td>
                         </tr>
+                        </th:block>
                         </tbody>
                     </table>
                 </div>

@@ -160,19 +160,27 @@
                                  yang sudah lolos tidak bisa diloloskan dua kali, dan yang belum
                                  diisi tidak ada yang bisa diperiksa. -->
                             <td class="va-aksi">
-                                <div class="va-aksi-baris" th:if="${canValidate and t.status == 'Tested'}">
+                                <!-- Tombol ✗ (uji ulang per parameter) DIBUANG: ia
+                                     mengerjakan hal yang sama dengan "Uji ulang" di panel
+                                     kanan tapi tanpa alasan wajib dan tanpa keterangan
+                                     akibatnya, padahal akibatnya mengosongkan nilai.
+
+                                     ✓ hanya muncul kalau parameternya LEBIH DARI SATU.
+                                     Untuk sample berparameter satu ia cuma menduplikasi
+                                     "Validasi seluruh parameter" di kanan; untuk sample gas
+                                     berisi 14 senyawa, meloloskan 13 dan menahan 1 tidak
+                                     bisa dilakukan dari panel kanan sama sekali. -->
+                                <div class="va-aksi-baris"
+                                     th:if="${canValidate and t.status == 'Tested'
+                                             and #lists.size(associatedTests) > 1}">
                                     <form th:action="@{'/laboratory/validation/validate-test/' + ${t.id}}" method="post" style="margin:0">
                                         <button class="va-mini va-ok" title="Loloskan parameter ini saja">
                                             <span class="material-icons">check</span></button>
                                     </form>
-                                    <form th:action="@{'/laboratory/validation/validate-test/' + ${t.id}}" method="post" style="margin:0"
-                                          onsubmit="return confirm('Minta UJI ULANG parameter ini? Nilainya dikosongkan (dicatat dulu ke riwayat) dan analis mengukur ulang. Kalau yang salah cuma angkanya, pakai Revisi angka di panel kanan.')">
-                                        <input type="hidden" name="reject" value="1">
-                                        <button class="va-mini va-no" title="Minta uji ulang parameter ini — nilainya dikosongkan">
-                                            <span class="material-icons">close</span></button>
-                                    </form>
                                 </div>
-                                <span th:unless="${canValidate and t.status == 'Tested'}" style="color:#c9d2d8">&#8212;</span>
+                                <span th:unless="${canValidate and t.status == 'Tested'
+                                                   and #lists.size(associatedTests) > 1}"
+                                      style="color:#c9d2d8">&#8212;</span>
                             </td>
                         </tr>
                         <tr th:if="${associatedTests == null or #lists.isEmpty(associatedTests)}">
@@ -199,11 +207,13 @@
                     <button type="button" class="xl-act va-aksi-panjang" onclick="xlOpenModal('xlRejectModal')">
                         <span class="material-icons">replay</span>
                         <span>Uji ulang
-                            <small>pengukurannya diulang &middot; nilai dikosongkan</small></span></button>
+                            <small>kembali ke Result Entry &middot; nilai DIKOSONGKAN,
+                                analis mengukur ulang</small></span></button>
                     <button type="button" class="xl-act va-aksi-panjang" onclick="xlOpenModal('xlRevModal')">
                         <span class="material-icons">undo</span>
                         <span>Revisi angka
-                            <small>salah ketik &middot; nilai tetap ada, tinggal dibetulkan</small></span></button>
+                            <small>kembali ke Result Entry &middot; nilai TETAP ADA,
+                                tinggal dibetulkan</small></span></button>
                 </th:block>
 
                 <div class="va-blok" th:unless="${canValidate}">

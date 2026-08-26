@@ -44,7 +44,11 @@ import org.springframework.transaction.annotation.Transactional;
  * padahal yang salah datanya.
  */
 @Component
-@Order(value = 55)
+/* SESUDAH BlimsGasSeeder (@Order 62): sample gas contoh butuh titik sample gas
+   sudah ada. Waktu urutannya masih 55, sample gasnya dilewati setiap kali
+   dengan pesan "titik sample gas belum ada" -- benar isi pesannya, salah
+   waktunya. */
+@Order(value = 65)
 public class BlimsContohSeeder implements CommandLineRunner {
 
     /** {kode, status sample, status hasil, nilai, rutin?} */
@@ -84,10 +88,33 @@ public class BlimsContohSeeder implements CommandLineRunner {
                     + this.urlBasisData + "). Sample contoh hanya untuk mencoba di laptop.");
             return;
         }
+        /* Dua penjaga TERPISAH. Kalau digabung, sample gas tidak akan pernah
+           dibuat begitu delapan contoh umum sudah ada -- persis yang terjadi
+           waktu urutannya masih salah. */
+        boolean adaContoh = false;
+        boolean adaGas = false;
         for (BlimsSample s : this.svc.findSamples(null, null, null, null, null, null, null, null)) {
-            if (s.getSampleCode() != null && s.getSampleCode().startsWith("UJI-CONTOH-")) {
-                return;   // sudah pernah dibuat
+            String k = s.getSampleCode();
+            if (k == null) {
+                continue;
             }
+            if (k.startsWith("UJI-CONTOH-")) {
+                adaContoh = true;
+            }
+            if (k.startsWith("UJI-GAS-")) {
+                adaGas = true;
+            }
+        }
+        if (adaContoh && adaGas) {
+            return;
+        }
+        if (adaContoh) {
+            List<String> hanyaGas = new ArrayList<>();
+            this.sampleGas(LocalDate.now().getYear(), 5900, hanyaGas);
+            for (String d : hanyaGas) {
+                System.out.println("[blims.seed-contoh]   + " + d);
+            }
+            return;
         }
 
         String substansi = this.substansiPertama();
@@ -141,6 +168,9 @@ public class BlimsContohSeeder implements CommandLineRunner {
             if (rutin) {
                 s.setAnalyst("UJI Analis");
             }
+            /* site dibiarkan KOSONG. Builder memberi bawaan "Lakeville" -- nama
+               dari data demo produk aslinya, bukan lokasi PT Badak mana pun. */
+            s.setSite(null);
             s = this.svc.save(s);
 
             BlimsSampleTest t = BlimsSampleTest.builder()
@@ -159,11 +189,89 @@ public class BlimsContohSeeder implements CommandLineRunner {
             dibuat.add(kode + " " + batch + " (" + (rutin ? "rutin" : "non-rutin") + ", " + statusSample + ")");
         }
 
+        this.sampleGas(tahun, nomorRutin, dibuat);
+
         System.out.println("[blims.seed-contoh] " + dibuat.size() + " sample contoh dibuat:");
         for (String d : dibuat) {
             System.out.println("[blims.seed-contoh]   + " + d);
         }
         System.out.println("[blims.seed-contoh] Semuanya berawalan UJI- dan boleh dihapus kapan saja.");
+    }
+
+    /**
+     * Satu sample GAS ROUTINE yang sudah sampai Preparation.
+     *
+     * <p>Client: <i>"saya ingin anda membuatkan 1 contoh uji coba sample GAS
+     * routine yang udah sampe Preparation, karena disini kan LDAP ga kesambung,
+     * jadi otomatis pas saya tes itu cuma mentok di allocation, gabisa di
+     * assignt karena ga ada data."</i>
+     *
+     * <p>Benar: pemilih analis mencari ke akun B-LIMS dan LDAP, dan di laptop
+     * LDAP tidak tersambung. Tanpa analis, sample tidak pernah lewat Allocation
+     * &mdash; jadi alur gas berhenti sebelum bagian yang justru ingin dilihat.
+     * Sample ini melompati langkah itu dengan analis yang sudah terisi.
+     *
+     * <p>Parameternya SELURUH senyawa titik gas itu, bukan satu, karena yang mau
+     * dicoba justru tabel komposisi melintang dan impor berkas GC-nya.
+     */
+    private void sampleGas(int tahun, int nomorRutin, List<String> dibuat) {
+        BlimsMasterItem titik = null;
+        for (BlimsMasterItem m : this.svc.masters("SUBSTANCE")) {
+            if ("Gas".equalsIgnoreCase(m.getC1()) && !"Inactive".equalsIgnoreCase(m.getStatus())) {
+                titik = m;
+                break;
+            }
+        }
+        if (titik == null) {
+            System.out.println("[blims.seed-contoh] titik sample gas belum ada,"
+                    + " sample gas contoh dilewati (setel blims.seed-gas=true).");
+            return;
+        }
+        String kode = "UJI-GAS-01";
+        for (BlimsSample ada : this.svc.findSamples(null, null, null, null, null, null, null, null)) {
+            if (kode.equals(ada.getSampleCode())) {
+                return;
+            }
+        }
+        BlimsSample s = BlimsSample.builder()
+                .sampleCode(kode)
+                .batchCode("RLS-" + tahun + "-" + nomorRutin)
+                .substanceCode(titik.getCode())
+                .sampleType("Gas")
+                .submitterCode("UJI Submitter")
+                .sampleSize(Double.valueOf(1.0))
+                .sizeUnit("L")
+                .containerType("Gas Cylinder")
+                .dateOfSampling(LocalDate.now().minusDays(1L))
+                .dueDate(LocalDate.now().plusDays(3L))
+                .targetCompletionDate(LocalDate.now().plusDays(2L))
+                .description("Contoh gas routine — sudah sampai Preparation, analis sudah ditetapkan.")
+                .status("Received")
+                .registeredAt(LocalDateTime.now().minusDays(1L))
+                .registeredBy("admin")
+                .source("Manual")
+                .build();
+        /* Analis SUDAH terisi. Itu inti sample ini: di laptop, Allocation tidak
+           bisa menetapkan analis karena pemilihnya mencari ke LDAP. */
+        s.setAnalyst("UJI Analis");
+        s.setSite(null);   // lihat catatan di atas soal "Lakeville"
+        s.setReceivedAt(LocalDateTime.now().minusHours(6L));
+        s = this.svc.save(s);
+
+        int urut = 1;
+        String daftar = titik.getC2() == null ? "" : titik.getC2();
+        for (String kodeParam : daftar.split(",")) {
+            kodeParam = kodeParam.trim();
+            if (kodeParam.isEmpty()) {
+                continue;
+            }
+            this.svc.save(BlimsSampleTest.builder()
+                    .sample(s).testCode(kodeParam).description(kodeParam)
+                    .orderNo(Integer.valueOf(urut++)).status("Not Started")
+                    .build());
+        }
+        dibuat.add(kode + " " + s.getBatchCode() + " (GAS rutin, Received — siap di Preparation, "
+                + (urut - 1) + " parameter)");
     }
 
     private String substansiPertama() {

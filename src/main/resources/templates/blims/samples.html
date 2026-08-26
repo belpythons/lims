@@ -71,7 +71,9 @@
                         <th>Sample Type</th><th>Sampling Date</th><th>Analyst</th><th></th>
                     </tr></thead>
                     <tbody>
-                    <tr th:each="s : ${samples}">
+                    <th:block th:each="s,st : ${samples}">
+                        <th:block th:replace="~{blims/layout :: grupRutin(${samples}, ${s}, ${st.index}, 8)}"></th:block>
+                    <tr>
                         <td><span th:text="${s.sampleCode}"></span>
                             <span th:replace="~{blims/layout :: tandaRutin(${s})}"></span></td>
                         <td style="white-space:nowrap">
@@ -95,6 +97,7 @@
                                 <span class="material-icons">lock</span> View only</span>
                         </td>
                     </tr>
+                        </th:block>
                     <tr th:if="${#lists.isEmpty(samples)}">
                         <td colspan="8" style="padding:22px;text-align:center;color:#8b98a1">
                             No sample at this stage.</td>

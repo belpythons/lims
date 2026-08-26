@@ -5399,11 +5399,40 @@ public class BlimsController {
         return "rutin".equals(j) || "non".equals(j) ? j : "semua";
     }
 
+    /**
+     * Mengurutkan daftar sample: yang RUTIN lebih dulu, lalu yang non-rutin.
+     *
+     * <p>Client: <i>"saya ingin anda memisahkan atau membagi Routine sample dan
+     * Non-routine sample gitunah di preparation dan seterusnya gitu biar lebih
+     * enak pemisahannya"</i>. Penyaring saja tidak cukup: penyaring menuntut
+     * orang memilih dulu, sedangkan yang diminta adalah melihat keduanya
+     * SEKALIGUS tapi tidak tercampur.
+     *
+     * <p>Urutannya STABIL &mdash; urutan asli di dalam tiap kelompok tidak
+     * berubah, jadi pengurutan yang sudah dilakukan query (mis. terbaru dulu)
+     * tetap berlaku di dalam kelompoknya.
+     */
+    static List<BlimsSample> urutRutinDulu(List<BlimsSample> daftar) {
+        if (daftar == null || daftar.size() < 2) {
+            return daftar;
+        }
+        List<BlimsSample> rutin = new ArrayList<>();
+        List<BlimsSample> non = new ArrayList<>();
+        for (BlimsSample s : daftar) {
+            (s.isRutin() ? rutin : non).add(s);
+        }
+        rutin.addAll(non);
+        return rutin;
+    }
+
     /** Menyaring daftar sample menurut rutin/non-rutin. "semua" mengembalikan daftar apa adanya. */
     static List<BlimsSample> saringJenis(List<BlimsSample> daftar, String jenis) {
         String j = BlimsController.jenisDipakai(jenis);
         if ("semua".equals(j) || daftar == null || daftar.isEmpty()) {
-            return daftar;
+            /* Tidak menyaring bukan berarti tidak mengelompokkan: "All" justru
+               saat kedua jenis muncul bersama, dan di situlah pemisahannya
+               paling dibutuhkan. */
+            return BlimsController.urutRutinDulu(daftar);
         }
         boolean mauRutin = "rutin".equals(j);
         List<BlimsSample> hasil = new ArrayList<>();

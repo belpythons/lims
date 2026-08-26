@@ -68,13 +68,99 @@ const cek = (no, minta, lulus, bukti) => {
     cek('3', '"input manual emang cuma bisa input nilai sama yang disebelahnya?"',
         ['Unit', 'Test Method', 'Instrument'].every(k => re.kolomTabel.some(c => c.includes(k))),
         'kolom: ' + re.kolomTabel.join(' | '));
-    cek('4', '"by test itu untuk apa, multi sample itu untuk apa"',
-        re.tab.join(',').includes('By Parameter') && re.tab.join(',').includes('Batch Entry'),
+    /* Jawabannya berbalik 26 Agu malam. Mula-mula kedua tab itu DIBERI kegunaan
+       yang jelas (By Test -> By Parameter, Multi Sample -> Batch Entry). Lalu
+       client memutuskan keduanya memang tidak dipakai: "untuk di result entry
+       itu by parameter itu dihapus aja, bacth entry juga hapus". Jadi yang
+       diperiksa sekarang kebalikannya. */
+    cek('4', '"by parameter itu dihapus aja, bacth entry juga hapus"',
+        !re.tab.join(',').includes('By Parameter') && !re.tab.join(',').includes('Batch Entry'),
         'tab: ' + re.tab.join(' | '));
     cek('5', '"di result entry saya mau kembaliin samplenya ke prepartion"',
         re.mundur, '');
     cek('6', '"mengganti ikon di button lihat progress sample, karena jelek"',
         re.ikonProgres && !re.ikonLama, 'ikon progres_sample dipakai, timeline dibuang');
+
+    /* Permintaan 26 Agu malam: teks panjang dipendekkan, placeholder dropdown
+       dan kotak misterius "< >" dibuang, kotak centang untuk tiap parameter.
+       Diambil dengan satu sample TERPILIH, karena tabel Langkah 2 baru
+       tergambar sesudah sample dipilih. */
+    /* Sample yang benar-benar punya TABEL LANGKAH 2, bukan sekadar baris
+       pertama: sample gas parameternya semua masuk tabel komposisi melintang,
+       sehingga tabel parameter tunggalnya kosong dan pemeriksa di bawah tidak
+       menemukan apa pun untuk diperiksa -- lalu menuduh fiturnya belum ada. */
+    const idRe = await page.evaluate(async (base) => {
+        const r0 = await fetch(base + '/laboratory/result-entry', { credentials: 'same-origin' });
+        const d0 = new DOMParser().parseFromString(await r0.text(), 'text/html');
+        const ids = [...d0.querySelectorAll('.xl-table tbody tr')]
+            .map(x => x.getAttribute('data-id')).filter(Boolean);
+        for (const id of ids) {
+            const r = await fetch(base + '/laboratory/result-entry?selected=' + id, { credentials: 'same-origin' });
+            const d = new DOMParser().parseFromString(await r.text(), 'text/html');
+            if (d.querySelector('select[name^="rm_"]')) { return id; }
+        }
+        return ids[0] || null;
+    }, BASE);
+    const re2 = await page.evaluate(async (base, id) => {
+        const r = await fetch(base + '/laboratory/result-entry?selected=' + id, { credentials: 'same-origin' });
+        const d = new DOMParser().parseFromString(await r.text(), 'text/html');
+        const teks = d.body.textContent || '';
+        return {
+            langkah1: /Isi nilai otomatis/i.test(teks),
+            paragrafPanjang: /Parameter lain \(CFU/.test(teks),
+            kalimatLangkah2: /ketik langsung di tabel Langkah/i.test(teks),
+            belumDipilih: /belum dipilih/i.test(teks),
+            kurungMisterius: /placeholder="&lt; &gt;"/.test(d.body.innerHTML),
+            adaSelectTanda: !!d.querySelector('select[name^="rm_"]'),
+            centang: d.querySelectorAll('input.re-pick, tbody input[type=checkbox]').length,
+            kepalaLanjut: />\s*Lanjut\s*<\/th>/.test(d.body.innerHTML),
+        };
+    }, BASE, idRe);
+    cek('29', '"Isi nilainya itu ganti jadi Isi Nilai Otomatis"', re2.langkah1, '');
+    cek('30', 'paragraf panjang berkas GC dipendekkan', !re2.paragrafPanjang, '');
+    cek('31', '"Baca berkas alat di bawah, atau ketik langsung di tabel Langkah 2. juga hapus"',
+        !re2.kalimatLangkah2, '');
+    cek('32', '"hapus teks -belum dipilih- di dropdown no 2"', !re2.belumDipilih, '');
+    cek('33', '"saya bingung < > itu apa?"',
+        !re2.kurungMisterius && re2.adaSelectTanda, 'diganti pilihan =  <  >');
+    cek('34', '"teks lanjut itu ... jadi lanjut itu ga ada, cuma kotak centang aja"',
+        !re2.kepalaLanjut, '');
+    cek('35', '"kotak centangnya itu dimunculin juga untuk tiap parameternya"',
+        re2.centang > 0, re2.centang + ' kotak centang');
+
+    /* Pemisahan rutin / non-rutin BUKAN cuma penyaring: barisnya dikelompokkan
+       dengan judul kelompok di dalam tabelnya. */
+    const grup = await page.evaluate(async (base) => {
+        const hit = async (u) => {
+            const r = await fetch(base + u, { credentials: 'same-origin' });
+            const d = new DOMParser().parseFromString(await r.text(), 'text/html');
+            return {
+                judul: [...d.querySelectorAll('tr.xl-grup')].map(x => x.textContent.trim()),
+                baris: d.querySelectorAll('.xl-table tbody tr:not(.xl-grup)').length,
+            };
+        };
+        return {
+            prep: await hit('/laboratory/preparation'),
+            rec: await hit('/laboratory/reception'),
+            ls: await hit('/laboratory/samples?tahap=Reception %26 Allocation'),
+        };
+    }, BASE);
+    cek('36', '"memisahkan atau membagi Routine sample dan Non-routine sample"',
+        grup.prep.judul.length > 0 || grup.rec.judul.length > 0,
+        'Preparation: [' + grup.prep.judul.join(' , ') + '] Reception: ['
+        + grup.rec.judul.join(' , ') + ']');
+
+    /* Sample gas contoh yang sudah sampai Preparation -- tanpa ini alur gas
+       berhenti di Allocation karena LDAP tidak tersambung di laptop. */
+    const gasContoh = await page.evaluate(async (base) => {
+        const r = await fetch(base + '/laboratory/preparation', { credentials: 'same-origin' });
+        const d = new DOMParser().parseFromString(await r.text(), 'text/html');
+        const tr = [...d.querySelectorAll('.xl-table tbody tr')]
+            .find(x => (x.getAttribute('data-code') || '').startsWith('UJI-GAS-'));
+        return tr ? tr.getAttribute('data-code') : '';
+    }, BASE);
+    cek('37', '"membuatkan 1 contoh uji coba sample GAS routine yang udah sampe Preparation"',
+        !!gasContoh, gasContoh || 'tidak ada sample UJI-GAS- di Preparation');
 
     console.log('\n===== PREPARATION =====');
     const pr = await doc('/laboratory/preparation', (d) => ({

@@ -75,7 +75,9 @@
                             <th>Container</th><th>Location <span class="sort">⇅</span></th><th>Analyst</th>
                         <th class="re-progres" title="Riwayat perpindahan tahap"></th></tr></thead>
                         <tbody>
-                        <tr th:each="s : ${samples}" th:classappend="${s.id==selectedId}?'sel'"
+                        <th:block th:each="s,st : ${samples}">
+                            <th:block th:replace="~{blims/layout :: grupRutin(${samples}, ${s}, ${st.index}, 10)}"></th:block>
+                        <tr th:classappend="${s.id==selectedId}?'sel'"
                             th:attr="data-id=${s.id},data-sub=${s.substanceCode},data-code=${s.sampleCode}"
                             onclick="location.href='/blims/laboratory/approval?selected='+this.dataset.id">
                             <td th:text="${s.sampleCode}"></td><td><span th:text="${s.batchCode}"></span> <span th:replace="~{blims/layout :: tandaRutin(${s})}"></span></td>
@@ -100,11 +102,12 @@
                             <td th:text="${s.containerType}"></td><td th:text="${s.location}"></td>
                             <td><span th:if="${!#strings.isEmpty(s.analyst)}" style="background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11.5px;white-space:nowrap" th:text="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">—</span></td>
                         <td class="re-progres"><button type="button" class="xl-see xl-icobtn" title="Lihat progres sample" th:attr="data-st=${s.status},data-code=${s.sampleCode}" onclick="event.stopPropagation();xlSeeStatus(this)"><span class="material-icons">progres_sample</span></button></td></tr>
+                        </th:block>
                         </tbody>
                     </table>
                 </div>
 
-                <div class="xl-panel-title">Associated Tests — hasil &amp; spec (merah = off-spec)</div>
+                <div class="xl-panel-title">Hasil Uji</div>
                 <div class="xl-tablewrap" style="max-height:200px">
                     <table class="xl-table">
                         <thead><tr><th>Parameter</th><th>Test Status</th><th>Result</th><th>Spec</th></tr></thead>
