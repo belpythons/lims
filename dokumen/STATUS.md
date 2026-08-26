@@ -5,13 +5,115 @@ tanpa bergantung pada riwayat percakapan sebelumnya. Baca ini dulu sebelum menga
 tindakan apa pun. Aturan keras (data client, no-sudo, dll.) ada di `CLAUDE.md` di folder
 ini — dokumen ini fokus pada **apa yang sudah dikerjakan, apa yang belum, dan kenapa**.
 
-Terakhir diperbarui: 2026-08-24 (tombol Setujui & Lepas Hasil diperbaiki,
-Validation satu layar, pemilih jenis Register Routine, perapihan tata letak
-menyeluruh, dua kebocoran yang menutupi sebab).
+Terakhir diperbarui: 2026-08-26 (Gelombang G: seluruh sisa pekerjaan yang tidak
+menunggu jawaban client — jejak versi bukti, penolakan oleh Lab, kode sample R-03,
+ekspor laporan, alat dari register Maintenance, petunjuk alur, responsif — plus
+koreksi "GC itu instrument, bukan parameter" dan berkas CSV GC yang ikut tersimpan).
 
 > **Kerja di rumah / tanpa VM:** baca `LANJUT-DI-RUMAH.md` di folder ini. Salinan lokal
 > sudah disegarkan 20 Agu 2026 (branch `fitur/alur-approval-register` ikut masuk, repo
 > `blims-gitea` ikut diklon), build offline dan boot lokal sudah diuji ulang dan berhasil.
+
+---
+
+## Gelombang G — semua yang tidak menunggu siapa pun — SELESAI dan **SUDAH LIVE di 8103** (26 Agu 2026, commit `a28d95c`)
+
+Client: *"Tolong anda kerjakan semua yang bisa dikerjakan."*
+
+Delapan kebutuhan yang selama ini terbuka **tapi tidak terhalang siapa pun**,
+dikerjakan sekaligus. Yang tersisa sesudah ini hanya paket QMS personel (R-56…R-65)
+dan hal-hal yang memang menunggu data atau keputusan client — daftarnya di Bagian 9
+peta kerja.
+
+| Kebutuhan | Yang berubah |
+|---|---|
+| **R-27** | Tiap unggahan bukti jadi versi tersendiri; yang lama tetap bisa diunduh |
+| **R-25/R-26** | Lab boleh menolak sample di dua status, alasannya wajib di layar dan di server |
+| **R-03** | Kode sample jadi `WL-P49-FI-2026-0001` — substance, tahun, urut per substance |
+| **R-45** | Reporting bisa disaring Plant/Unit/Sub Unit dan diekspor CSV per parameter |
+| **R-21** | Dropdown alat menarik dari register alat Maintenance (`MNT_ASSET`) |
+| **R-74/R-69/R-71** | Tab "Workflow Registration" jadi petunjuk alur delapan tahap |
+| **R-66** | `.xl-formgrid` tidak lagi memaksa 360px di layar 390px |
+| **R-51** | Berkas CSV GC tersimpan dan tampil seluruh baris/kolomnya |
+
+### Yang paling penting dari gelombang ini
+
+**Bukti hasil uji tidak lagi bisa hilang.** `BlimsSampleTest` cuma punya satu pasang
+kolom lampiran, jadi unggahan kedua menimpa penunjuk ke yang pertama. Berkas fisiknya
+memang tidak pernah saling menimpa — nama simpannya diberi cap waktu — tapi tanpa
+penunjuknya tidak ada yang bisa menemukannya lagi, dan untuk bukti hasil uji itu sama
+saja dengan hilang. Sekarang tiap unggahan tercatat sebagai versi lengkap dengan siapa
+dan kapan, dan lampiran yang sudah ada sebelum fitur ini dinaikkan jadi v1 pada
+unggahan berikutnya.
+
+**Lencana status hijau untuk sample yang ditolak.** Fragmen `stageBadge` memakai rantai
+ternary sembilan tingkat yang cabang terakhirnya `g-done` — hijau pekat, artinya
+selesai. Status apa pun yang tidak dikenal tampil hijau. Begitu `Rejected by Lab` ada,
+sample yang ditolak akan terlihat persis seperti sample yang beres. Diganti pencarian
+tabel. Empat sel status di Fast Track juga masih memakai `class="xl-badge"` yang tidak
+pernah didefinisikan di CSS mana pun; dipindah ke fragmen yang sama.
+
+**Ekspor CSV yang menggeser kolom.** Ekspor daftar sample di Fast Track merangkai nilai
+dengan `String.join(",")` apa adanya. Satu koma di dalam Lot Number menggeser SELURUH
+kolom di kanannya, dan berkasnya tetap terbuka di Excel — cuma isinya salah. Dijaga
+sekarang oleh `BlimsEksporCsvTest`, 8 pemeriksaan.
+
+### Koreksi client: "GC itu instrument, bukan parameter"
+
+`BlimsDataInitializer` menyemai `test("GC", ...)` **dan** `substance("GC", ...)`,
+dua-duanya data demo produk aslinya. Sebagai parameter, GC bisa dicentang untuk sebuah
+sample dan menghasilkan baris hasil uji yang tidak pernah bisa diisi angka apa pun.
+Pada tiga sample di 8103 itu memang terjadi — 2608-0002, 2608-0003, 2608-0006 — dua di
+antaranya bahkan sempat ditetapkan alat **"Balance #2"**, yaitu timbangan.
+
+Kedua baris semai dibuang supaya tidak lahir lagi di basis data baru. Baris `TEST:GC`
+yang sudah ada di 8103 **dinonaktifkan**, bukan dihapus: tiga hasil uji masih menunjuk
+kode itu, dan menghapus masternya membuat baris-baris itu menunjuk parameter yang tidak
+ada. Dilakukan lewat layar admin aplikasinya sendiri
+(`/laboratory/access/parameter/23/toggle`), bukan UPDATE SQL langsung.
+
+Sebelas parameter gas `G-*` — Methane, Ethane, Propane, CO2, HHV, i-C4, i-C5, N2,
+n-C4, n-C5, O2 — **tidak tersentuh dan tetap Active**. Itulah parameter yang sebenarnya
+diukur GC.
+
+> **Masih menggantung, perlu keputusan client:** tiga sample tadi bersubstance `GC`,
+> padahal tidak ada baris `SUBSTANCE:GC` — ikut terhapus waktu master Substance
+> dibangun ulang dari gambar di Gelombang B. Jadi ketiganya menunjuk substance yang
+> tidak ada. Tidak diapa-apakan: menebak seharusnya substance apa berarti mengarang
+> data client.
+
+### Berkas CSV GC ikut tersimpan (permintaan client 26 Agu)
+
+`BlimsGcReader` sudah lama mengurai seluruh baris berkas ke `Run.mentah`, komentarnya
+bahkan berbunyi *"untuk ditampilkan sebagai bukti"* — tapi `simpanInjeksiGc` tidak
+pernah menyimpannya, jadi begitu permintaan HTTP-nya selesai bukti mentahnya hilang dan
+yang tersisa cuma angka hasil uraiannya.
+
+Sekarang **berkasnya** yang disimpan, bukan hasil uraiannya: bukti hasil uji harus bisa
+dibaca ulang apa adanya, termasuk baris yang parser hari ini belum mengerti. Tiap chip
+injeksi punya tautan ke layar yang menampilkan seluruh baris dan seluruh kolom seperti
+di CSV-nya (Compound, RT, Peak Area, RF, Amount, Norm. Amount %, HHV), dengan baris
+kepala ditandai, plus unduhan berkas asli. Disalin dengan
+`Files.copy(getInputStream())` dan **bukan** `transferTo()`: `transferTo` boleh
+memindahkan berkas sementaranya, dan sesudah itu berkas yang sama tidak bisa dibaca
+lagi di permintaan yang sama.
+
+### Verifikasi
+
+Enam skrip uji baru: `cek-bukti-versi`, `cek-tolak-sample`, `cek-ekspor-laporan`,
+`cek-alur-kerja`, `cek-responsif`, `cek-gc-berkas`. Semuanya menekan tombolnya
+sungguhan dan memeriksa datanya benar-benar berubah, bukan cuma memeriksa elemennya
+ada. `cek-gc-berkas` membandingkan **sel demi sel** dengan berkas di disk dan
+memastikan unduhannya sama byte demi byte.
+
+`cek-responsif` menguji 17 halaman × 3 lebar (390/768/1024) dan menandai elemen mana
+yang menyebabkan halaman meluber, bukan cuma bilang meluber.
+
+> **Satu kecerobohan saya:** `cek-metode-alat` sempat saya jalankan terhadap 8103,
+> padahal ia MENULIS pemetaan metode. Ia berhenti sebelum menulis apa pun (parameter
+> yang dipilihnya kebetulan `GC`, yang barusan dinonaktifkan) dan `PARAM_METODE`
+> maupun `PARAM_ALAT` di 8103 diperiksa: tetap **0 baris**. Uji itu sekarang berhenti
+> sendiri kalau `BLIMS_BASE` menunjuk ke luar localhost.
 
 ---
 

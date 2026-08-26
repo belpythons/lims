@@ -131,7 +131,7 @@ Kode: **N** = nomor notulensi, **T** = blok transkrip. Status: `ADA` sudah jalan
 |---|---|---|---|
 | R-01 | RLS = `RLS-<tahun>-<unik 5 digit>`, nomor kontinu | N + T47–T50 | SEBAGIAN (D) — format RLS-<tahun>-<5 digit> berurut sudah dipakai; nomor NR-* lama dibiarkan sebagai riwayat |
 | R-02 | Non-rutin < 5000, **rutin mulai 5001** dalam ruang nomor yang sama | Bag.3 | ADA (D) |
-| R-03 | Sample Code = `<SubstanceCode>-<tahun>-<unik>`; unik sample ≠ unik RLS (1 RLS bisa 10 sample) | N + T42–T50 | SEBAGIAN |
+| R-03 | Sample Code = `<SubstanceCode>-<tahun>-<unik>`; unik sample ≠ unik RLS (1 RLS bisa 10 sample) | N + T42–T50 | ADA (G) — mis. `WL-P49-FI-2026-0001`; kode lama dibiarkan sebagai riwayat |
 | R-04 | Kode digenerate sistem, user tidak pernah memilih kode | T59–T60 | ADA |
 | R-05 | Di Select Substance hanya Substance Code yang wajib | N + T36 | ADA |
 | R-06 | Substance terkatalog otomatis muncul di dropdown | N + T39 | ADA |
@@ -158,7 +158,7 @@ Kode: **N** = nomor notulensi, **T** = blok transkrip. Status: `ADA` sudah jalan
 | R-18 | Satu parameter punya banyak instrumen | N8 + T92 | ADA (F) — mekanismenya; pemetaannya menunggu Lab |
 | R-19 | Daftar alat (foto, nomor aset, kode singkat) di QMS | N9 + T93 | SEBAGIAN |
 | R-20 | Menu Maintenance & Calibration masuk ke QMS | N10 + T94–T97 | SEBAGIAN |
-| R-21 | Dropdown instrumen di Preparation menarik dari daftar alat itu | N3 + T8–T10 | SEBAGIAN |
+| R-21 | Dropdown instrumen di Preparation menarik dari daftar alat itu | N3 + T8–T10 | ADA (G) — sumbernya `MNT_ASSET`; registernya masih kosong dan layarnya bilang apa adanya |
 
 ### 3.4 Alur & persetujuan
 
@@ -167,9 +167,9 @@ Kode: **N** = nomor notulensi, **T** = blok transkrip. Status: `ADA` sudah jalan
 | R-22 | Priority Normal / High / Critical menentukan level approval | T77–T78 | SEBAGIAN |
 | R-23 | Rutin & normal cukup sampai **supervisor**; critical naik ke **manajer** | N3 + T79–T80 | SEBAGIAN |
 | R-24 | Atasan ditelusuri lewat LDAP/Oracle HR | N + T2 | ADA |
-| R-25 | Lab boleh **menolak** sample saat evaluasi/receive | T81 | SEBAGIAN |
-| R-26 | Setiap Return/Reject **wajib disertai notes** | N43 + Bag.3 | SEBAGIAN (Reject belum wajib notes) |
-| R-27 | Revisi tidak boleh menghapus jejak; berkas versi awal tetap tersimpan | N43 + Bag.3 | BELUM |
+| R-25 | Lab boleh **menolak** sample saat evaluasi/receive | T81 | ADA (G) — di dua status, dan sample yang sudah ada hasilnya tidak bisa ditolak |
+| R-26 | Setiap Return/Reject **wajib disertai notes** | N43 + Bag.3 | ADA (G) — dijaga di layar DAN di sisi server |
+| R-27 | Revisi tidak boleh menghapus jejak; berkas versi awal tetap tersimpan | N43 + Bag.3 | ADA (G) — tiap unggahan bukti jadi versi tersendiri, yang lama tetap bisa diunduh |
 | R-28 | Sesudah Validation sample harus masuk ke Approval | N45 + Bag.3 | ADA — diuji ulang ujung-ke-ujung 24 Agu |
 | R-29 | Tampilan Validation disamakan dengan Approval awal | N45 + Bag.3 | ADA — Validation jadi satu layar, 24 Agu (`b276ebb`) |
 | R-30 | DOA saat atasan cuti (perlu konfirmasi Mas Fatur soal LDAP) | Bag.3 | BELUM — menunggu IT |
@@ -192,7 +192,7 @@ Kode: **N** = nomor notulensi, **T** = blok transkrip. Status: `ADA` sudah jalan
 | R-42 | Rutin sekali sehari; tambahan → "extra" lewat request terpisah | Bag.3 | BELUM — perlu keputusan client: tolak, atau cukup peringatkan |
 | R-43 | Bulk report rutin: formulirnya sama persis dengan form request, tinggal diisi hasil | Bag.3 | BELUM |
 | R-44 | Nilai off-spec di-highlight merah + muncul di dashboard & surel | Bag.3 | BELUM |
-| R-45 | Report bisa diekspor CSV/Excel, filter tanggal/plant/unit/sub unit | Bag.3 | SEBAGIAN |
+| R-45 | Report bisa diekspor CSV/Excel, filter tanggal/plant/unit/sub unit | Bag.3 | ADA (G) — satu baris per parameter, ber-BOM UTF-8 dan `sep=,` untuk Excel |
 
 ### 3.6 CSV / GC
 
@@ -203,9 +203,9 @@ Kode: **N** = nomor notulensi, **T** = blok transkrip. Status: `ADA` sudah jalan
 | R-48 | Baris Evaluation → `=RIGHT(sel,6)` untuk HHV hasil recalculate | N28 + Bag.2 | ADA (E) |
 | R-49 | Tiap upload = satu "Running"; checkbox pilih yang dipakai | N27, N30 + T143–T147 | ADA (E) |
 | R-50 | Baris **rata-rata** dari yang dicentang | N34 + Bag.3 | ADA (E) |
-| R-51 | CSV mentah ditampilkan penuh sebagai tabel (evidence) | T149–T152 | SEBAGIAN (E) — sudah untuk berkas GC; berkas non-GC menunggu contohnya |
+| R-51 | CSV mentah ditampilkan penuh sebagai tabel (evidence) | T149–T152 | ADA (G) untuk GC — berkasnya tersimpan dan tampil seluruh baris/kolom; berkas non-GC menunggu contohnya |
 | R-52 | Compound jadi **kolom** (dibalik dari CSV yang menurun) | Bag.3 | ADA (E) |
-| R-53 | Section "Input Hasil" dan "Associated Tests" digabung | N33 + Bag.3 | SEBAGIAN |
+| R-53 | Section "Input Hasil" dan "Associated Tests" digabung | N33 + Bag.3 | ADA — sudah jadi satu kotak bernomor langkah |
 | R-54 | Nama sample duplikat dalam satu CSV → dipilih lewat checkbox | T170–T171 | SEBAGIAN (E) — kolom Baris, penanda rangkap, centang dikosongkan; format model kedua menunggu berkas contoh |
 | R-55 | `Manual Mod.: Yes` ditandai sebagai intervensi manual | T154–T155 | ADA (E) |
 
@@ -228,15 +228,15 @@ Kode: **N** = nomor notulensi, **T** = blok transkrip. Status: `ADA` sudah jalan
 
 | # | Kebutuhan | Sumber |
 |---|---|---|
-| R-66 | Responsif HP/tablet | N24 + T128 |
-| R-67 | LHU lewat workflow **B-SIGN** (tanda tangan digital) | N25 + T135–T137 |
+| R-66 | Responsif HP/tablet | N24 + T128 | ADA (G) untuk seluruh alur sample — diuji 17 halaman × 3 lebar |
+| R-67 | LHU lewat workflow **B-SIGN** (tanda tangan digital) | N25 + T135–T137 | menunggu tim B-SIGN |
 | R-68 | PDF aman: font khusus Badak LNG, teks tidak bisa diekstrak | Catatan N1 + T130–T135 |
-| R-69 | Flow diagram / workflow supaya bisa dilanjut programer lain | N6 + T24–T26 |
-| R-70 | Menu utama dirasa terlalu banyak — pertimbangkan diringkas jadi 3–4 | T23–T24 |
-| R-71 | Penamaan modul menyesuaikan konten | N5 + T23 |
+| R-69 | Flow diagram / workflow supaya bisa dilanjut programer lain | N6 + T24–T26 | ADA (G) — tab **Alur Kerja Sample** |
+| R-70 | Menu utama dirasa terlalu banyak — pertimbangkan diringkas jadi 3–4 | T23–T24 | menunggu keputusan Pak Aul |
+| R-71 | Penamaan modul menyesuaikan konten | N5 + T23 | SEBAGIAN (G) — tab Workflow Registration jadi Alur Kerja Sample |
 | R-72 | User eksternal (lab luar) → **Fase 2**, bukan sekarang | T67 |
-| R-73 | Bug: checkbox parameter di Result Entry hilang | N44 |
-| R-74 | Halaman "workflow registration" yang tidak jelas → hapus atau jadikan petunjuk alur | Bag.3 |
+| R-73 | Bug: checkbox parameter di Result Entry hilang | N44 | BELUM — belum bisa direproduksi, lihat D8 di Bagian 9 |
+| R-74 | Halaman "workflow registration" yang tidak jelas → hapus atau jadikan petunjuk alur | Bag.3 | ADA (G) — dijadikan petunjuk alur, bukan dihapus |
 
 ---
 
@@ -755,21 +755,132 @@ perampingan menu (perlu keputusan Pak Aul).
 
 ### Masih terbuka tapi TIDAK menunggu siapa pun
 
-Ini pekerjaan kode yang bisa dimulai kapan saja — daftarnya dipisahkan supaya Bagian 9
-tidak terbaca seolah seluruh sisa pekerjaan terhalang client.
+Sesudah **Gelombang G** (26 Agu 2026, commit `a28d95c`) daftar ini tinggal satu baris.
 
 | # | Pekerjaan | Keadaan sekarang | Perkiraan |
 |---|---|---|---|
-| R-56…R-65 | **Paket QMS personel** — disposisi menurut kompetensi, CV dari template, evidence yang hanya atasan boleh lihat, org chart | Paket besar tersendiri, belum disentuh | Terbesar dari semuanya |
-| R-27 | Revisi tidak menghapus jejak; **berkas versi awal tetap tersimpan** | Belum; unggahan baru menggantikan yang lama | Sedang — perlu tabel versi lampiran |
-| R-19/20/21 | Daftar alat (foto, nomor aset) di QMS → **dropdown instrumen Preparation menarik dari situ** | Dropdown-nya masih daftar terpisah | Sedang |
-| R-45 | **Ekspor report** berfilter tanggal/plant/unit/sub unit | Baru ada satu ekspor CSV daftar sample di Lab Management; halaman Report belum punya | Kecil–sedang |
-| R-66 | **Responsif HP/tablet** | `blims.css` naik dari 2 ke **7** media query lewat perapihan tata letak; `landing.css` punya 17 | Sedang, dan tidak ada habisnya kalau tanpa daftar layar prioritas |
-| R-53 | Gabung section **"Input Hasil"** dan **"Associated Tests"** | Sebagian; keduanya masih dua blok | Kecil |
-| R-25 | Lab boleh **menolak** sample saat evaluasi/receive | Sebagian | Kecil |
-| R-03 | Unik sample ≠ unik RLS (1 RLS bisa 10 sample) | Sebagian | Kecil |
-| R-74 | Halaman **"workflow registration"** yang tidak jelas → hapus atau jadikan petunjuk alur | Masih ada apa adanya | Kecil |
-| R-69/R-71 | Flow diagram supaya bisa dilanjut programer lain; penamaan modul menyesuaikan konten | Belum | Kecil, tapi butuh keputusan nama |
+| R-56…R-65 | **Paket QMS personel** — disposisi menurut kompetensi, CV dari template, evidence yang hanya atasan boleh lihat, org chart | Paket besar tersendiri, belum disentuh | Terbesar dari semuanya, jauh melebihi sisanya digabung |
+
+Yang sudah selesai di Gelombang G: R-03, R-25, R-26, R-27, R-45, R-21, R-51 (untuk GC),
+R-66, R-69, R-74, dan sebagian R-71. Rinciannya di bawah.
+
+### Gelombang G — sisa pekerjaan yang tidak menunggu siapa pun — **SELESAI dan SUDAH LIVE di 8103** (26 Agu 2026, commit `a28d95c`)
+
+**R-27 — bukti yang ditimpa tidak lagi hilang jejaknya.**
+`BlimsSampleTest` hanya punya SATU pasang kolom `attachmentName`/`attachmentPath`,
+jadi unggahan kedua menimpa penunjuk ke yang pertama. Berkas fisiknya sebenarnya
+masih ada di disk — nama simpannya diberi cap waktu sehingga tidak pernah saling
+menimpa — yang hilang adalah satu-satunya jalan untuk menemukannya lagi. Untuk
+berkas bukti hasil uji itu sama saja dengan hilang. Sekarang tiap unggahan tercatat
+sebagai versi lengkap dengan siapa dan kapan, semuanya tetap bisa diunduh, dan
+lampiran yang sudah ada sebelum fitur ini dinaikkan jadi **v1** pada unggahan
+berikutnya. Disimpan di tabel generik `blims_master_item` (modul `TEST_ATT`),
+BUKAN tabel baru: Oracle XE dipakai bersama 13 aplikasi lain dan `ddl-auto` memang
+sengaja `validate`.
+
+**R-25 + R-26 — Lab boleh menolak sample, alasannya wajib.**
+Berlaku untuk DUA status, sesuai transkrip [81]: `Approved by Superior` (ditolak saat
+dievaluasi) dan `Received` (sudah diterima, baru ketahuan tidak sanggup atau tidak
+cukup). Sample yang parameternya **sudah punya hasil** tidak bisa ditolak — menolak
+pekerjaan yang sudah dikerjakan akan mengambangkan hasil uji yang sudah tercatat:
+tetap ada di basis data tapi tidak di antrean mana pun. Alasannya dijaga di layar
+(`required`) **dan** di sisi server; kotak required hanya menjaga orang yang memakai
+formulirnya.
+
+**R-03 — kode sample `<SubstanceCode>-<tahun>-<unik>`.**
+Mis. `WL-P49-FI-2026-0001`, urut per substance per tahun, dan nomor uniknya lepas
+sepenuhnya dari nomor RLS — transkrip [50]: *"unik dari sampel code sama RLS number
+itu beda dong"*. Kode lama berbentuk `yyMM-####` dibiarkan sebagai riwayat, alasannya
+sama dengan nomor RLS: menomori ulang identitas yang sudah tercetak di kertas berarti
+dua dokumen menyebut nomor berbeda untuk benda yang sama.
+
+**R-45 — Reporting bisa disaring dan diekspor.**
+Panel filter Reporting dulu memuat `<select>` **tanpa atribut name sama sekali**, jadi
+tidak pernah ikut terkirim: kontrol yang terlihat menyaring tapi tidak menyaring apa
+pun. Sekarang Plant/Unit/Sub Unit benar-benar menyaring, isinya diambil dari nilai yang
+memang ada pada sample (bukan dari master — daftar pilihan berisi nilai tak terpakai
+membuat orang menyaring lalu mendapat tabel kosong tanpa tahu sebabnya). Ekspornya
+**satu baris per parameter**, mengikuti penyaring yang aktif, ber-BOM UTF-8 dan
+berbaris pertama `sep=,` supaya Excel dengan setelan wilayah Indonesia tidak menaruh
+seluruh baris di satu kolom.
+
+> Ekspor lama di Fast Track ikut diperbaiki. Ia merangkai nilai dengan
+> `String.join(",")` apa adanya, jadi satu koma di dalam Lot Number atau Site
+> menggeser SELURUH kolom di kanannya — dan berkasnya tetap terbuka di Excel, cuma
+> isinya salah. Delapan pemeriksaan pengutipan CSV dipasang sebagai unit test.
+
+**R-21 — dropdown alat menarik dari register alat Maintenance.**
+Sumbernya `MNT_ASSET`, daftar yang memuat merk, nomor seri, lokasi, penanggung jawab,
+dan jadwal kalibrasi. Master `INSTRUMENT` lama tetap ditawarkan di urutan belakang
+bertanda **(lama)**: sembilan hasil uji sudah menunjuk ke sana, dan pilihan yang hilang
+dari dropdown-nya sendiri akan tersimpan diam-diam jadi kosong pada penyimpanan
+berikutnya. Alat berstatus Rusak/Non-aktif tidak ditawarkan. **Registernya masih
+kosong**, dan layarnya mengatakan itu apa adanya beserta jalan menuju layarnya — mengisi
+register alat adalah pekerjaan Lab.
+
+**R-74 + R-69 + R-71 — tab "Alur Kerja Sample".**
+Isinya dulu: tabel empat baris data demo produk aslinya (*Test Example*, *BSR Sample
+Registration*, *Dry Samples*), kalimat *"Samples are created automatically by the
+workflow steps"* yang tidak pernah benar di B-LIMS, dan tombol **Start Workflow** yang
+cuma menautkan balik ke halaman yang sama. Tidak ada satu pun bagiannya yang melakukan
+sesuatu. Client memberi dua pilihan (Bag.3): hapus, atau jadikan petunjuk alur —
+dipilih yang kedua karena sekaligus menjawab R-69. Isinya delapan tahap: siapa
+mengerjakan, layar mana, status apa yang tersimpan sesudahnya, dibaca dari kode yang
+benar-benar berjalan.
+
+**R-66 — satu cacat responsif yang sungguhan.**
+`.xl-formgrid` memakai `minmax(360px, 1fr)`. Di layar 390px badan halaman hanya
+menyisakan ~330px, tapi jalur grid selebar 360px tetap dipaksa 360px — sehingga halaman
+Register meluber ke samping justru di layar yang paling sempit. Diganti
+`minmax(min(360px, 100%), 1fr)`. Diuji di **17 halaman × 3 lebar** (390/768/1024);
+sisanya sudah tertangani lapisan responsif 30 Juli.
+
+**Tiga cacat yang ikut ketemu:**
+
+1. Fragmen `stageBadge` memakai rantai ternary sembilan tingkat yang cabang terakhirnya
+   `g-done` — **hijau pekat, artinya selesai**. Status apa pun yang tidak dikenal tampil
+   sebagai lencana hijau. Begitu `Rejected by Lab` ada, sample yang ditolak akan terlihat
+   persis seperti sample yang beres. Diganti pencarian tabel dengan cabang tak-dikenal
+   yang netral (abu-abu bergaris).
+2. Empat sel status di Fast Track memakai `class="xl-badge"` yang **tidak pernah
+   didefinisikan di CSS mana pun**, dengan `th:classappend="${s.status}"` yang
+   menempelkan status berisi spasi sehingga jadi tiga kelas omong kosong. Hasilnya teks
+   polos berbahasa Inggris. Dipindah ke `stageBadge`.
+3. `xlReceive()` di Reception sudah tidak punya pemanggil sejak tombol *Allocate &
+   Receive* dihapus 21 Agu, sementara komentarnya masih mengaku dipakai. Dibuang.
+
+**Koreksi client 26 Agu: "GC itu instrument, bukan parameter".**
+`BlimsDataInitializer` menyemai `test("GC", ...)` **dan** `substance("GC", ...)`,
+dua-duanya data demo produk aslinya. Sebagai parameter, GC bisa dicentang untuk sebuah
+sample dan menghasilkan baris hasil uji yang tidak pernah bisa diisi angka apa pun —
+pada **tiga sample di 8103** itu memang terjadi (2608-0002, 2608-0003, 2608-0006), dua
+di antaranya bahkan sempat ditetapkan alat *"Balance #2"*. Kedua baris semai dibuang
+supaya tidak lahir lagi di basis data baru, dan baris `TEST:GC` yang sudah ada di 8103
+**dinonaktifkan** lewat layar admin aplikasinya sendiri — bukan dihapus, karena tiga
+hasil uji masih menunjuk kode itu. Sebelas parameter gas `G-*` (Methane, Ethane, …,
+HHV) tidak tersentuh; itulah parameter yang sebenarnya diukur GC. GC yang benar tetap
+ada sebagai INSTRUMENT.
+
+**Berkas CSV GC sekarang ikut tersimpan dan bisa dilihat.**
+`BlimsGcReader` sudah lama mengurai seluruh baris berkas ke `Run.mentah` — komentarnya
+bahkan berbunyi *"untuk ditampilkan sebagai bukti"* — tapi `simpanInjeksiGc` tidak
+pernah menyimpannya, jadi begitu permintaan HTTP-nya selesai bukti mentahnya hilang.
+Sekarang **berkasnya** yang disimpan, bukan hasil uraiannya: bukti hasil uji harus bisa
+dibaca ulang apa adanya, termasuk baris yang parser hari ini belum mengerti. Tiap chip
+injeksi punya tautan ke layar yang menampilkan seluruh baris dan seluruh kolom seperti
+di CSV-nya, dengan baris kepala tabel senyawa ditandai, plus unduhan berkas asli.
+
+**Verifikasi.** Enam skrip uji baru — `cek-bukti-versi`, `cek-tolak-sample`,
+`cek-ekspor-laporan`, `cek-alur-kerja`, `cek-responsif`, `cek-gc-berkas` — plus
+`BlimsEksporCsvTest` (8 pemeriksaan). Semuanya dijalankan ujung-ke-ujung terhadap
+instance lokal, dan bagian yang tidak mengubah data juga terhadap 8103.
+
+> Tiga uji lama ikut diperbaiki karena **harapannya** yang usang, bukan produknya:
+> ambang lebar kolom Bukti (sekarang ada ikon keempat), selektor `.pr-catat` yang kini
+> mengenai dua catatan berbeda, dan antrean approval kosong yang dilaporkan GAGAL
+> padahal itu keadaan data. `cek-metode-alat` juga diberi penjaga: ia MENULIS pemetaan
+> metode, jadi sekarang berhenti kalau `BLIMS_BASE` menunjuk ke luar localhost.
+
 
 ### Sisa urusan operasional (bukan permintaan rapat)
 

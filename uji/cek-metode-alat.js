@@ -5,11 +5,22 @@
  *
  * Pemetaan uji yang dibuat DIKEMBALIKAN ke keadaan semula di akhir, jadi tidak
  * ada pemetaan karangan yang tertinggal.
+ *
+ * HANYA UNTUK INSTANCE LOKAL. Uji ini MENULIS pemetaan metode dan alat, dan
+ * pemetaan metode-uji adalah keputusan mutu laboratorium -- pemetaan karangan
+ * yang sempat mampir di basis data client, walau sebentar, tetap pemetaan
+ * karangan. Kalau BLIMS_BASE menunjuk ke luar localhost, uji ini berhenti.
  */
 const puppeteer = require('puppeteer-core');
 
 const BASE = process.env.BLIMS_BASE || 'http://localhost:8090/blims';
 const MAP = BASE + '/laboratory/maintenance/general?tab=param-mapping';
+
+if (!/localhost|127\.0\.0\.1/.test(BASE)) {
+    console.log('DIHENTIKAN: uji ini menulis pemetaan metode & alat, jadi hanya boleh');
+    console.log('            dijalankan terhadap instance lokal. BLIMS_BASE = ' + BASE);
+    process.exit(2);
+}
 
 (async () => {
     const browser = await puppeteer.launch({
@@ -101,16 +112,29 @@ const MAP = BASE + '/laboratory/maintenance/general?tab=param-mapping';
        bukan kode tetap: kalau kodenya dipatok dan kebetulan tidak dipakai sample
        mana pun, uji "dropdown ikut menyempit" terlewat diam-diam dan kelihatan
        seperti lolos. */
+    /* Kandidatnya diambil dari Preparation, lalu disaring ke yang BENAR-BENAR
+       ada di layar pemetaan. Parameter nonaktif tetap tampil di Preparation
+       untuk sample lama yang sudah memakainya, tapi tidak lagi bisa dipetakan --
+       dan memilihnya membuat uji ini gagal di "tombol Petakan ada" seolah
+       layarnya rusak. Itu persis yang terjadi waktu parameter "GC"
+       dinonaktifkan (GC itu instrumen, bukan parameter). */
     await page.goto(BASE + '/laboratory/preparation', { waitUntil: 'networkidle2' });
-    const PARAM = await page.evaluate(() => {
-        const k = document.querySelector('table.xl-re tbody .pr-kode');
-        return k ? k.textContent.trim() : null;
-    });
+    const kandidat = await page.evaluate(() =>
+        [...document.querySelectorAll('table.xl-re tbody .pr-kode')].map(k => k.textContent.trim()));
+    await page.goto(MAP, { waitUntil: 'networkidle2' });
+    const bisaDipetakan = await page.evaluate(() =>
+        [...document.querySelectorAll('.xl-tablewrap table tbody .pm-kode')].map(k => k.textContent.trim()));
+    const PARAM = kandidat.find(k => bisaDipetakan.includes(k)) || null;
+    if (kandidat.length && !PARAM) {
+        console.log('  parameter di Preparation: ' + kandidat.join(', '));
+        console.log('  yang bisa dipetakan     : ' + bisaDipetakan.slice(0, 8).join(', ') + ' ...');
+    }
     console.log('\n  parameter uji yang dipakai : ' + (PARAM || '(tidak ada sample di Preparation)'));
     if (!PARAM) {
-        console.log('  TIDAK BISA DIUJI: tidak ada sample di Preparation.');
+        console.log('  TIDAK BISA DIUJI: tidak ada parameter di Preparation yang juga'
+            + ' bisa dipetakan (mungkin tidak ada sample, atau semuanya nonaktif).');
         await browser.close();
-        process.exit(1);
+        process.exit(2);
     }
 
     // ------------------------------------------------ 3. petakan lalu kembalikan
