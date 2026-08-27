@@ -153,13 +153,22 @@ const adaNamaLama = (teks) => /Media Center/.test(
     if (cari.gagal) {
         cek('endpoint saran pencarian menjawab', false, 'HTTP ' + cari.gagal);
     } else {
-        const modul = [...new Set((cari.hasil || [])
-            .map(x => x.module || x.modul || '').filter(Boolean))];
-        const punyaMC = modul.some(m => m === NAMA);
-        const punyaLama = modul.some(m => adaNamaLama(m));
-        cek('hasil pencarian memakai nama baru', punyaMC || modul.length === 0,
-            modul.join(' | ') || '(tidak ada hasil)');
-        cek('tidak ada label module bernama lama', !punyaLama, modul.join(' | '));
+        /* Ladangnya bernama "subtitle", bukan "module" -- lihat suggestion() di
+           BlimsLibraryController. Versi pertama uji ini membaca x.module, selalu
+           mendapat kosong, lalu LOLOS karena syaratnya memaafkan daftar kosong.
+           Uji yang lolos tanpa memeriksa apa pun lebih buruk daripada tidak ada
+           uji: ia memberi rasa aman. */
+        const halaman = (cari.hasil || []).filter(x => x.type === 'page');
+        const modul = [...new Set(halaman.map(x => x.subtitle || '').filter(Boolean))];
+        if (!modul.length) {
+            cek('pencarian "media" mengembalikan sesuatu', false,
+                'nol hasil halaman dari ' + (cari.hasil || []).length + ' saran');
+        } else {
+            cek('label module pada hasil pencarian memakai nama baru',
+                modul.some(m => m === NAMA), modul.join(' | '));
+            cek('tidak ada label module bernama lama',
+                !modul.some(m => adaNamaLama(m)), modul.join(' | '));
+        }
     }
 
     // ------------------------------------------------------------------ [5]
