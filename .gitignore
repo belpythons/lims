@@ -59,3 +59,15 @@ uji/*.png
 Thumbs.db
 nohup.out
 *.log
+
+# ============================================================
+# Berkas runtime instance 8103. Folder ini sekaligus WorkingDirectory
+# service (symlink labcore menunjuk ke sini), jadi state produksi
+# berdampingan dengan source. Tak satu pun boleh masuk git --
+# data/ dan uploads/ sudah dicegah di atas, ini sisanya.
+# ============================================================
+/application.properties
+/application.properties.*
+/app.pid
+/start.sh
+/backup/

@@ -86,7 +86,7 @@ supaya tidak perlu diingat mencabutnya.
    Kalau nanti benar-benar dipindah ke WebLogic, itu harus diuji tersendiri.
 
 3. **Database masih H2**, sedangkan standar perusahaan memakai Oracle. Skema
-   sudah didokumentasikan di `sql/01_ddl.sql` dan seluruh SQL yang kami tulis
+   sudah didokumentasikan di `db/01_ddl.sql` dan seluruh SQL yang kami tulis
    sengaja portabel, tapi perpindahannya sendiri belum direncanakan dan bukan
    pekerjaan kecil — data client ada di dalamnya.
 

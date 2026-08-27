@@ -1,4 +1,4 @@
-# `sql/` — skema database
+# `db/` — skema database
 
 | Berkas | Isi | Cara dibuat |
 |---|---|---|
@@ -30,7 +30,7 @@ JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64 mvn -o clean package -DskipTests
 java -jar target/blims.war \
      --spring.datasource.url="jdbc:h2:mem:ddlgen;DB_CLOSE_DELAY=-1" \
      --spring.jpa.properties.javax.persistence.schema-generation.scripts.action=create \
-     --spring.jpa.properties.javax.persistence.schema-generation.scripts.create-target=sql/01_ddl.sql
+     --spring.jpa.properties.javax.persistence.schema-generation.scripts.create-target=db/01_ddl.sql
 ```
 
 Perintah itu **berhenti dengan kode 1** setelah berkasnya jadi — dalam mode

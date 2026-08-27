@@ -21,13 +21,39 @@ hilang tertimpa. Repo ini menggantikan semua itu — **riwayat git adalah backup
 | `src/main/resources/application-dev.properties` | Selisih konfigurasi untuk pengembangan lokal (`mvn spring-boot:run -Pdev`) |
 | `src/main/webapp/WEB-INF/weblogic.xml` | Deskriptor WAR untuk WebLogic (standar perusahaan) |
 | `src/test/java/` | Uji asap konteks Spring |
-| `sql/` | Skema database — **dihasilkan** dari pemetaan JPA, lihat `sql/README.md` |
+| `db/` | Skema database — **dihasilkan** dari pemetaan JPA, lihat `db/README.md` |
 | `scripts/` | Skrip build & deploy |
 | `docs/` | Dokumentasi teknis |
 
 Ukuran repo **±7 MB**. Yang **tidak** disimpan di sini: jar dependency, hasil build,
 database, berkas unggahan, dan kredensial — semuanya bisa dibuat ulang atau memang tidak
 boleh masuk git (lihat `.gitignore`).
+
+## Folder ini di server
+
+Sejak **27 Agustus 2026** repo dan runtime tinggal di satu folder,
+`/home/alfian/B-LIMS/`, mengikuti pola aplikasi lain di server ini (B-iFAMS, mansuite).
+Sebelumnya source ada di `blims-live/` dan runtime di `labcore/` — dua folder terpisah
+yang gampang tertukar. `labcore` sekarang cuma **symlink** ke folder ini.
+
+| Isi folder | Masuk git? | Keterangan |
+|---|---|---|
+| `src/ scripts/ db/ docs/ dokumen/ uji/ pom.xml README.md` | **ya** | source |
+| `target/` | tidak | hasil `mvn package` → `target/blims.war` |
+| `laboratory-inventory-1.0.0.jar` | tidak | yang benar-benar dijalankan systemd |
+| `application.properties` | tidak | konfigurasi instance 8103 |
+| `config/secrets.properties` | tidak | kredensial (mode 0600) |
+| `data/` | tidak | sisa H2 sebelum pindah Oracle |
+| `uploads/` | tidak | dokumen QMS yang diunggah user |
+| `backup/` | tidak | arsip jar pra-git + snapshot `application.properties` lama |
+| `app.log` `app.pid` `start.sh` | tidak | sisa cara start manual sebelum systemd |
+
+> **PERINGATAN — jangan pernah menjalankan `git clean -xdf` di folder ini.**
+> Karena runtime berbagi folder dengan repo, semua berkas produksi di tabel atas
+> berstatus *ignored*, dan `git clean -x` menghapus justru berkas ignored:
+> `uploads/` (dokumen client), `config/secrets.properties`, `application.properties`,
+> dan jar yang sedang berjalan ikut hilang. Kalau perlu membersihkan hasil build,
+> pakai `mvn clean` — itu hanya menyentuh `target/`.
 
 ## Aplikasi ini apa
 
@@ -36,7 +62,7 @@ boleh masuk git (lihat `.gitignore`).
 | Framework | Spring Boot 2.7.18, Java 8 |
 | Pustaka bersama | `com.badaklng:platform` 1.2.1 — layar admin, tabel `app_*`, `PageAccessGuard` |
 | Build | Maven (`mvn clean package`) → `target/blims.war` |
-| Database | H2 file (`data/laboratory_db`) + Oracle HR (baca-saja) + LDAP untuk login |
+| Database | Oracle XE 11.2 (sejak 26 Agu 2026; sebelumnya H2 file `data/laboratory_db`) + LDAP untuk login |
 | Package utama | `com.badak.laboratory` |
 | Kelas utama | `LaboratoryInventoryApplication` |
 

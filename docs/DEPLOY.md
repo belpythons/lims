@@ -25,7 +25,7 @@ tidak ada lagi decompile. Kalau perlu kembali ke versi sebelumnya, pakai `git re
 ### Build
 
 ```bash
-cd /home/alfian/blims-live
+cd /home/alfian/B-LIMS
 bash scripts/build.sh
 ```
 
@@ -44,9 +44,14 @@ yang sudah tertulis di `pom.xml`.
 bash scripts/deploy.sh
 ```
 
+> `/home/alfian/labcore` adalah **symlink** ke `/home/alfian/B-LIMS` — dua nama untuk
+> satu folder yang sama. Path `labcore/…` di seluruh dokumen ini tetap benar; dipakai
+> karena unit systemd menyebut nama itu dan menggantinya butuh sudo.
+
 Yang dilakukan:
 1. Salin `target/blims.war` → `/home/alfian/labcore/laboratory-inventory-1.0.0.jar`
-2. Ambil PID lewat `systemctl show blims-8103.service -p MainPID`
+2. Ambil PID lewat `systemctl show xlims-8103.service -p MainPID` — **`xlims-`**, bukan
+   `blims-`: unit systemd tidak ikut berganti nama saat aplikasi jadi BLIMS (butuh sudo)
 3. `kill -9 <PID>` — systemd (`Restart=on-failure`) menyalakan ulang otomatis
 4. Tunggu ±32 detik, lalu `curl` untuk memastikan HTTP 200
 

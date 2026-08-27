@@ -2,15 +2,22 @@
 
 ## 1. Folder mana yang mana? (bacaan wajib)
 
-Dulu ada 3 folder di server tanpa penjelasan, dan gampang tertukar. Ini peta jelasnya:
+Dulu ada beberapa folder terpisah di server dan gampang tertukar. **Sejak 27 Agustus 2026
+semuanya disatukan ke satu folder saja**, mengikuti pola aplikasi lain di server ini
+(B-iFAMS, mansuite): repo git dan berkas runtime tinggal berdampingan di folder yang sama.
 
-| Folder di server | Perannya | Boleh diedit? |
-|---|---|---|
-| `/home/alfian/labcore/` | **Tempat aplikasi BERJALAN.** Isinya jar yang sudah jadi + folder `data/` berisi database client asli. Ibarat "ruang server". | **JANGAN.** Hanya diisi hasil deploy. |
-| `/home/alfian/blims-live/` | **Tempat KERJA — repo git ini.** Semua source code ada di sini. Ibarat "meja kerja". | **YA.** Semua perubahan dimulai di sini. |
-| `/home/alfian/blims-work-lama/` | **Cara kerja LAMA** (decompile + edit jar + backup manual). Dipertahankan sementara sebagai jaring pengaman, akan dipensiunkan. | Tidak perlu lagi. |
+| Folder di server | Perannya |
+|---|---|
+| `/home/alfian/B-LIMS/` | **Satu-satunya folder yang dipakai.** Repo git ini sekaligus `WorkingDirectory` service 8103. Source code, hasil build, konfigurasi, dan data unggahan semuanya di sini. |
+| `/home/alfian/labcore` | **Symlink** ke `B-LIMS/`. Bukan folder tersendiri. Dipertahankan karena `xlims-8103.service` dan sebagian skrip lama masih menyebut path ini. |
 
-**Aturan sederhana: edit di `blims-live`, hasilnya masuk ke `labcore`. Titik.**
+Yang **masuk git** hanya source: `src/ scripts/ db/ docs/ dokumen/ uji/ pom.xml README.md`.
+Yang **tidak** masuk git (dijaga `.gitignore`) adalah state produksi yang tinggal di folder
+yang sama: `application.properties`, `config/`, `data/`, `uploads/`, `target/`,
+`laboratory-inventory-1.0.0.jar`, `backup/`, dan `*.log`.
+
+**Aturan sederhana: edit di `B-LIMS/src`, build ke `B-LIMS/target`, deploy jadi
+`B-LIMS/laboratory-inventory-1.0.0.jar`. Semua di satu tempat.**
 
 ## 2. Kenapa dulu ada "decompile"? Apakah itu normal?
 
@@ -69,7 +76,7 @@ src/main/resources/
 └── application-dev.properties   ← selisih untuk pengembangan lokal
 
 src/test/java/com/badak/laboratory/     ← uji otomatis (mvn test)
-sql/01_ddl.sql                          ← skema, DIHASILKAN dari pemetaan JPA
+db/01_ddl.sql                          ← skema, DIHASILKAN dari pemetaan JPA
 src/main/webapp/WEB-INF/weblogic.xml    ← deskriptor WAR untuk WebLogic
 ```
 
@@ -189,8 +196,8 @@ jadi biarkan saja di kode — dia yang menjamin database lama mana pun ikut ter-
 
 | Sekarang | Dulu |
 |---|---|
-| `blims-live/` | *(baru)* |
-| `blims-work-lama/` | `xlims-work/` |
+| `B-LIMS/` | `labcore/` (runtime) + `blims-live/` (repo) — digabung 27 Agu 2026 |
+| ~~`blims-work-lama/`~~ | `xlims-work/` — sudah dihapus |
 | `blims-my-changes-lama/` | `xlims-my-changes/` |
 | `blims-pub-lama/` | `xlims-pub/` |
 | `xlims-test/` | **tidak diubah** — dipakai service 8104 yang berjalan |

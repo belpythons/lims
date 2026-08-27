@@ -91,7 +91,7 @@ mulus beberapa hari. Salinan bekunya ada juga di
 | Dialect | `Oracle10gDialect` — XE 11.2 belum punya identity column maupun `OFFSET/FETCH` |
 | `ddl-auto` | `validate`, bukan `update`: skema dibangun dari DDL yang ditinjau, bukan ditebak Hibernate saat boot |
 | Kolam koneksi | maksimum 10, leak detection menyala |
-| DDL | `sql/03_blims_oracle.sql` — **dihasilkan**, jangan disunting tangan |
+| DDL | `db/03_blims_oracle.sql` — **dihasilkan**, jangan disunting tangan |
 | Kredensial | `labcore/config/secrets.properties` (0600). **Satu definisi saja** — profil `oracle` sengaja tidak menyebut `spring.datasource.password`, supaya pemenangnya tidak bergantung pada aturan prioritas config-data Spring Boot |
 
 Membuat ulang DDL-nya sesudah kelas `@Entity` berubah:

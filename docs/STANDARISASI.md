@@ -32,7 +32,7 @@ Bentuk yang dituntut standar:
 | Berkas mati ikut terkirim | `jar uf` tidak pernah menghapus entri lama — `templates/blims/mps-training.html` sudah dihapus di commit `f3bbab5` tapi tetap ada di jar produksi |
 | Versi kerangka kerja tidak sesuai standar | Spring Boot 3.2.5 / Java 17 / `jakarta`, sedangkan pustaka perusahaan di 2.7.18 / Java 8 / `javax` |
 | Tidak memakai pustaka bersama | Manajemen user/role ditulis sendiri, hak akses hardcode |
-| Tidak ada `weblogic.xml`, profil dev/prod, `src/test`, maupun `sql/` | — |
+| Tidak ada `weblogic.xml`, profil dev/prod, `src/test`, maupun `db/` | — |
 
 ## 3. Yang sudah dikerjakan
 
@@ -124,7 +124,7 @@ module 200, dan `/admin/user` + `/admin/role` **200 pada boot pertama**.
 | Profil `dev` / `prod` | Ada (`application-dev.properties`) |
 | `weblogic.xml` | Ada |
 | `src/test/java` | Ada — 2 uji, `mvn test` hijau |
-| `sql/01_ddl.sql` | Ada — **dihasilkan** dari pemetaan JPA, bukan ditulis tangan |
+| `db/01_ddl.sql` | Ada — **dihasilkan** dari pemetaan JPA, bukan ditulis tangan |
 | Registry Gitea PTB_IT | Ada (`<repositories>` + `<distributionManagement>`) |
 
 ## 4. Cara membuktikan "desain tidak berubah"
