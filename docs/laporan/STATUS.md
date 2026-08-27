@@ -5,7 +5,9 @@ tanpa bergantung pada riwayat percakapan sebelumnya. Baca ini dulu sebelum menga
 tindakan apa pun. Aturan keras (data client, no-sudo, dll.) ada di `CLAUDE.md` di folder
 ini — dokumen ini fokus pada **apa yang sudah dikerjakan, apa yang belum, dan kenapa**.
 
-Terakhir diperbarui: 2026-08-27 (Gelombang M: module "Media Center" jadi
+Terakhir diperbarui: 2026-08-27 (Gelombang N: "Save & Send to Validation"
+akhirnya benar-benar mengirim, layar menyebut apa yang menahan sample, dan
+Preparation bisa menyamakan metode/alat ke semua parameter. Gelombang M: module "Media Center" jadi
 "Control Media Center", dan mengganti jenis/shift/tanggal di Register Routine
 tidak lagi menghapus Submitter yang sudah diisi. Gelombang L: pindah tahap tidak lagi
 melempar halaman ke bawah, menyimpan tidak lagi berkedip, komposisi GC
@@ -23,6 +25,78 @@ ikut di war).
 > **Kerja di rumah / tanpa VM:** baca `LANJUT-DI-RUMAH.md` di folder ini. Salinan lokal
 > sudah disegarkan 20 Agu 2026 (branch `fitur/alur-approval-register` ikut masuk, repo
 > `blims-gitea` ikut diklon), build offline dan boot lokal sudah diuji ulang dan berhasil.
+
+---
+
+## Gelombang N — Save & Send yang akhirnya mengirim (27 Agu 2026, commit `5f1ff4d`)
+
+### "Save & Send to Validation" tidak mengirim apa pun — GC
+
+Ditelusuri ke 8103 pada sample gas `1E-1-2026-0002`, bukan ditebak. **Dua sebab,
+dan keduanya diam.**
+
+**Sebab 1 — tombolnya tidak menepati namanya.** Pelepasan hanya mengenai
+parameter yang kotak `pilih`-nya tercentang. Untuk komposisi, kotak itu
+digerakkan label "Lanjutkan ke Validation" di kepala grup, dan label itu **tidak
+tercentang secara bawaan**. Jadi menekan tombol bertuliskan "Save & Send to
+Validation" tanpa lebih dulu menemukan dan mencentang label terpisah itu = tidak
+ada yang dikirim, tanpa satu keluhan pun.
+
+Bukti dari instance sungguhan: sebelas senyawa berstatus "Terisi" (layak
+dilepas), tidak satu pun berpindah, kotak pilih tercentang **nol**. Sisi
+peramban diperiksa terpisah dan ternyata benar — 14 `name="pilih"` dan
+`name="lanjutkan"` memang ikut dalam kiriman *kalau* dicentang. Jadi bukan
+kiriman yang hilang; memang tidak ada yang dicentang.
+
+Sekarang: tombol ditekan tanpa satu pun centang → yang dikirim **seluruh**
+parameter yang layak. Itu satu-satunya bacaan masuk akal dari kalimat di
+tombolnya. Centang tetap dihormati kalau ada — itu jalannya kalau analis
+sengaja mengirim sebagian.
+
+**Sebab 2 — sample tidak pindah walau parameternya sudah dikirim.** Sample baru
+berstatus `Tested` (= muncul di layar Validation) kalau **seluruh** parameternya
+`Tested`. Sample gas itu punya tiga senyawa tanpa nilai (Ethylene, Neopentane,
+Hexane plus) karena GC memang tidak melaporkannya. Sebelas yang lain boleh
+dikirim, dan sample-nya tetap tinggal di Result Entry.
+
+Pesan lama berhenti di "N parameter dilanjutkan" lalu diam. Sekarang dua-duanya:
+pesannya menyebut sample-nya pindah atau tidak dan **parameter mana** yang
+menahan (namanya, bukan jumlahnya), dan Result Entry menuliskannya **di layar**
+di Langkah 3 — sebelum tombolnya ditekan. Di tabel komposisi selebar empat belas
+kolom, tiga sel kosong tidak kelihatan.
+
+> **Menunggu keputusan lab:** berapa nilai senyawa yang **tidak terdeteksi** GC —
+> `0`, atau tanda "tidak terdeteksi"? Selama itu belum ditentukan, sample gas
+> tetap tertahan di Result Entry. Program tidak mengisinya sendiri: itu keputusan
+> mutu, bukan keputusan yang boleh diambil kode.
+
+### Preparation: isi satu metode/alat, samakan ke semua
+
+Tombol kecil di samping tiap dropdown; menekannya menyalin pilihan baris itu ke
+seluruh baris lain pada kolom yang sama.
+
+Yang **tidak** boleh disederhanakan: daftar opsi tiap baris **berbeda**
+(`metodePerTest`/`alatPerTest` disusun per parameter). Menyalin buta ke `<select>`
+yang tidak punya opsi itu mengosongkan dropdown-nya, dan waktu Simpan ditekan
+metode yang tadinya **sudah benar** ikut terhapus — diam-diam, di baris yang
+bahkan tidak sedang dikerjakan. Jadi tiap sasaran diperiksa dulu, dan yang
+dilewati disebut namanya.
+
+### Verifikasi di 8103 — tanpa satu pun POST
+
+Diperiksa dengan penjaga yang menggagalkan uji kalau ada POST terjadi, supaya
+data sample client tidak tersentuh: peringatan penahan muncul dan menyebut
+"Ethylene, Neopentane, Hexane plus"; tombol "semua" ada di kedua kolom tiap
+baris; menekannya menyalin ke baris lain dan **tidak** mengosongkan baris yang
+tidak punya opsi itu.
+
+### Folder `uji/` — keputusan client: dihapus
+
+Client memutuskan uji otomatis tidak dipertahankan. Folder `uji/` tetap tercabut
+dari repo. Seluruh 43 berkasnya masih utuh di riwayat commit `33b68ec` kalau
+suatu saat dibutuhkan lagi. Sejak ini, verifikasi dilakukan dengan memeriksa isi
+WAR sebelum dipasang dan memeriksa layar 8103 sesudahnya — skripnya tidak
+disimpan di repo.
 
 ---
 
