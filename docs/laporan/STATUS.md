@@ -5,7 +5,9 @@ tanpa bergantung pada riwayat percakapan sebelumnya. Baca ini dulu sebelum menga
 tindakan apa pun. Aturan keras (data client, no-sudo, dll.) ada di `CLAUDE.md` di folder
 ini — dokumen ini fokus pada **apa yang sudah dikerjakan, apa yang belum, dan kenapa**.
 
-Terakhir diperbarui: 2026-08-27 (Gelombang L: pindah tahap tidak lagi
+Terakhir diperbarui: 2026-08-27 (Gelombang M: module "Media Center" jadi
+"Control Media Center", dan mengganti jenis/shift/tanggal di Register Routine
+tidak lagi menghapus Submitter yang sudah diisi. Gelombang L: pindah tahap tidak lagi
 melempar halaman ke bawah, menyimpan tidak lagi berkedip, komposisi GC
 terlihat supervisor di Validation, sample point rutin tampil tanpa memilih
 shift, dan Reporting memperlihatkan hasil analis. Gelombang K: repo dan runtime disatukan
@@ -21,6 +23,92 @@ ikut di war).
 > **Kerja di rumah / tanpa VM:** baca `LANJUT-DI-RUMAH.md` di folder ini. Salinan lokal
 > sudah disegarkan 20 Agu 2026 (branch `fitur/alur-approval-register` ikut masuk, repo
 > `blims-gitea` ikut diklon), build offline dan boot lokal sudah diuji ulang dan berhasil.
+
+---
+
+## Gelombang M — nama module, dan Submitter yang berhenti terhapus (27 Agu 2026, commit `33b68ec` + `66f5dfa`)
+
+### 1. "Media Center" jadi "Control Media Center"
+
+Permintaan client. Namanya ternyata ada di **enam berkas**, dan mengganti satu
+lalu meninggalkan yang lain adalah pola yang sudah pernah kejadian di proyek ini.
+Yang diganti: judul kartu Pilih Module, `alt` gambar, `aria-label`, dan
+`data-name` (yang ini bukan sekadar penanda — ia dipakai label tombol titik
+navigasi dan pesan toast); judul halaman `/media` dan judul tab; header layout;
+daftar module di Library dan jawaban FAQ; nama module di indeks pencarian
+lintas-module; label slot foto "Card Module: …".
+
+**Yang sengaja TIDAK ikut**, dan alasannya ditulis di kodenya:
+
+| Tetap | Kenapa |
+|---|---|
+| rute `/media` | ada di bookmark orang, dan jadi tujuan redirect `/media/hr` yang dipasang waktu Data Karyawan dicabut |
+| kunci slot `mod-media-center` | kunci BARIS BASIS DATA (master `MEDIA_SLOT`). Menggantinya membuat foto yang sudah diunggah admin tidak lagi ketemu — kartu module kembali kosong tanpa ada yang tahu sebabnya |
+| nama berkas & prefiks `.mc-` | nama internal; menggantinya menambah risiko tanpa menambah apa pun yang dilihat pengguna |
+| kutipan client di komentar | "semuanya bisa diganti/diedit di Media Center" (31 Jul 2026) adalah catatan tentang apa yang **dikatakan** waktu itu. Menulis ulang kutipan berarti memalsukannya |
+
+### 2. Ganti jenis/shift/tanggal tidak lagi menghapus Submitter
+
+Client: *"kalau di register routine itu kalau pilih jenis routine dan shift itu
+ga ke refresh, masalahnya saya udah isi submitter, terus saya ganti malah
+kehapus/refresh"*.
+
+Sebabnya: `rrSet()` mengisi input tersembunyi lalu **men-submit formulir GET**
+`#rrBar`. Itu memuat ulang seluruh halaman, dan formulir POST `#rrForm` — yang
+memuat kotak Submitter — dibangun ulang dari nol. Input tanggal punya cacat yang
+sama lewat `onchange="this.form.submit()"`; ikut diperbaiki, karena memperbaiki
+dua dari tiga hanya menyisakan jebakannya di tempat ketiga.
+
+Sekarang halamannya **tidak dimuat ulang**. Yang diambil ulang dari server cuma
+bagian yang memang bergantung pada jenis/shift/tanggal, lalu ditukar di tempat:
+`#rrBar`, `#rrNotaJadwal`, `#rrTitikArea`, `#rrKirimArea`, plus input tersembunyi
+`tanggal`/`shift`/`jenis` di dalam `#rrForm`. Kotak Submitter berada **di luar**
+wilayah itu (diperiksa dengan parser HTML: Submitter baris 128, wilayah 152–264).
+
+Tiga hal yang membuatnya tidak menipu — sama seperti `xlSimpanDiTempat`:
+isinya **HTML yang baru saja dirender server** (bukan susunan peramban); gagal
+apa pun **jatuh kembali ke pengiriman formulir GET**, yaitu perilaku lama; dan
+alamat di bilah peramban ikut disamakan sehingga F5 memberi layar yang sama.
+Kalau salah satu wilayah tidak ketemu di respons, **tidak ada yang ditukar sama
+sekali** — halaman setengah tertukar lebih membingungkan daripada satu muat ulang.
+
+**Yang sengaja tidak dipertahankan:** centang sample point dan parameter.
+Pilihan itu diturunkan DARI jadwal shift yang bersangkutan; membawanya ke shift
+lain berarti mendaftarkan pengambilan yang tidak dijadwalkan.
+
+Jebakan yang hampir terlewat: penangan `change` chip parameter dipasang lewat
+`addEventListener`, jadi **tidak ikut** waktu DOM-nya diganti. Dipisah jadi
+`rrPasangChip()` dan dipanggil ulang tiap kali bagiannya ditukar — tanpa itu chip
+berhenti menyala/padam sesudah pergantian pertama, dan yang terlihat tidak lagi
+sama dengan yang akan terkirim.
+
+### Verifikasi di 8103 (Oracle, data client)
+
+Keduanya diuji ke instance sungguhan, bukan ke laptop:
+
+- nama module: 20 pemeriksaan lolos — termasuk bahwa rute `/media` dan kunci
+  slot `mod-media-center` **tidak** ikut berpindah, dan `/media/hr` masih
+  diantar, bukan 404.
+- Submitter: diisi sungguhan, lalu shift/jenis/tanggal diganti sungguhan.
+  Nama/email/phone tetap; halaman terbukti tidak dimuat ulang (penanda di
+  `window` bertahan); dan isinya terbukti **benar-benar berganti**
+  (22 → 7 sample point waktu jenis diganti, 0 → 24 parameter tercentang waktu
+  shift dipilih) — tanpa itu, "Submitter tetap" akan lolos dengan sendirinya
+  dan tidak membuktikan apa pun.
+
+### Catatan: folder `uji/` dicabut dari repo
+
+Sesi paralel mencabut folder `uji/` dalam dua commit (`cbb75c0`, lalu `4a5d07f`
+yang ikut menghapus berkas uji yang baru dibuat sejam sebelumnya). Yang hilang
+dari repo: 43 berkas — 37 skrip regresi, berkas contoh GC, `audit-permintaan.js`
+yang memeriksa tiap permintaan client satu per satu, dan `hanya-lokal.js` yaitu
+penjaga yang mencegah uji penulis menyentuh data client di 8103.
+
+Semuanya **utuh di riwayat git** (commit `33b68ec`) dan bisa dikembalikan dengan
+satu perintah. Belum dikembalikan: itu keputusan struktural yang diambil sesi
+lain, dan membatalkannya diam-diam bukan wewenang sesi ini. **Menunggu keputusan
+client.** Sementara itu, uji perilaku untuk kedua pekerjaan di atas disimpan di
+luar repo dan tetap dijalankan; hasilnya dilampirkan di atas.
 
 ---
 
