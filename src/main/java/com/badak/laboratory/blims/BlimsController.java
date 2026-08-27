@@ -2355,6 +2355,35 @@ public class BlimsController {
                sebagai tabel tegak seperti biasa. */
             this.tambahGrupKomposisi(model, sel,
                     sel != null ? this.svc.testsOf(sel) : Collections.<BlimsSampleTest>emptyList());
+
+            /* Parameter yang belum ada nilainya -- inilah satu-satunya hal yang
+               menahan sample berpindah ke Validation (refreshSampleStatus minta
+               SELURUH parameter sudah Tested).
+
+               Ditampilkan di layar, bukan cuma di pesan sesudah tombol ditekan:
+               di tabel komposisi selebar empat belas kolom, tiga sel kosong tidak
+               kelihatan, dan analis tidak punya cara menebak mana yang menahan.
+
+               SELALU di-put walau kosong: atribut yang kadang ada kadang tidak
+               membuat SpEL melempar EL1008E di tengah render. */
+            List<String> belumTerisi = new ArrayList<>();
+            if (sel != null) {
+                Map<String, BlimsMasterItem> namaT = new LinkedHashMap<>();
+                for (BlimsMasterItem m : this.svc.masters("TEST")) {
+                    if (m.getCode() != null) {
+                        namaT.put(m.getCode(), m);
+                    }
+                }
+                for (BlimsSampleTest x : this.svc.testsOf(sel)) {
+                    if (x.getResult() != null && !x.getResult().trim().isEmpty()) {
+                        continue;
+                    }
+                    BlimsMasterItem m = namaT.get(x.getTestCode());
+                    belumTerisi.add(m != null && m.getName() != null && !m.getName().trim().isEmpty()
+                            ? m.getName() : n(x.getTestCode()));
+                }
+            }
+            model.addAttribute("belumTerisi", belumTerisi);
             /* Pilihan metode & alat per parameter. Sejak keduanya bisa diperbaiki
                langsung di Result Entry, layar ini butuh daftar yang sama dengan
                Preparation -- tanpa ini metodePerTest bernilai null dan seluruh
@@ -2610,12 +2639,27 @@ public class BlimsController {
             pesan.append(", ").append(nLain).append(" perubahan satuan/metode/alat");
         }
 
-        if (lanjutkan != null && pilih != null && !pilih.isEmpty()) {
+        if (lanjutkan != null) {
+            /* Tombolnya bertuliskan "Save & Send to Validation". Kalau tidak ada
+               satu pun centang, yang dimaksud orang jelas: kirim SEMUANYA.
+               Sebelum ini permintaan itu dijawab dengan diam -- tidak ada yang
+               dikirim, tidak ada yang dikatakan.
+
+               Centang tetap dihormati kalau ada: itu jalannya kalau analis
+               memang sengaja mengirim sebagian saja. */
+            List<String> dipilih = pilih;
+            boolean semuanya = dipilih == null || dipilih.isEmpty();
+            if (semuanya) {
+                dipilih = new ArrayList<>();
+                for (BlimsSampleTest x : this.svc.testsOf(sampleId)) {
+                    dipilih.add(String.valueOf(x.getId()));
+                }
+            }
             /* Dibaca ULANG sesudah penyimpanan di atas: parameter yang baru diisi
                detik ini statusnya sudah "Entered", dan itulah inti perubahannya. */
             List<Long> ids = new ArrayList<>();
             List<String> ditolak = new ArrayList<>();
-            for (String raw : pilih) {
+            for (String raw : dipilih) {
                 Long testId;
                 try {
                     testId = Long.valueOf(raw.trim());
@@ -2638,19 +2682,53 @@ public class BlimsController {
             }
             int nLanjut = this.svc.lepasKeValidasi(ids, user);
             pesan.append(" \u00b7 ").append(nLanjut).append(" parameter dilanjutkan ke Validation");
+
+            /* SAMPLE-nya pindah ke Validation hanya kalau SELURUH parameternya
+               sudah Tested (lihat refreshSampleStatus). Pesan lama berhenti di
+               "N parameter dilanjutkan" lalu diam: analis membaca angkanya,
+               mencari sample-nya di Validation, dan tidak menemukannya tanpa satu
+               kalimat pun yang menjelaskan kenapa.
+
+               Jadi yang menahan disebut NAMANYA, bukan cuma jumlahnya. */
+            List<String> menahan = new ArrayList<>();
+            BlimsSample sesudah = this.svc.sample(sampleId);
+            /* "Tested" = muncul di layar Validation (itu status yang dicari
+               query-nya). Validated/Approved/Reported berarti sudah melewatinya. */
+            boolean pindah = sesudah != null
+                    && ("Tested".equals(sesudah.getStatus())
+                        || STATUS_SUDAH_VALIDASI.contains(sesudah.getStatus()));
+            if (!pindah) {
+                Map<String, BlimsMasterItem> namaTest = new LinkedHashMap<>();
+                for (BlimsMasterItem m : this.svc.masters("TEST")) {
+                    if (m.getCode() != null) {
+                        namaTest.put(m.getCode(), m);
+                    }
+                }
+                for (BlimsSampleTest x : this.svc.testsOf(sampleId)) {
+                    String st = x.getStatus();
+                    if ("Tested".equals(st) || "Validated".equals(st) || "Approved".equals(st)) {
+                        continue;
+                    }
+                    BlimsMasterItem m = namaTest.get(x.getTestCode());
+                    String nm = m != null && m.getName() != null && !m.getName().trim().isEmpty()
+                            ? m.getName() : n(x.getTestCode());
+                    menahan.add(nm);
+                }
+            }
             if (!ditolak.isEmpty()) {
                 pesan.append(" \u00b7 dilewati karena belum ada nilainya: ")
                         .append(String.join(", ", ditolak));
             }
-            ra.addFlashAttribute("flash", pesan.toString() + ".");
-            /* Ke Validation, tapi HANYA kalau memang ada yang dilanjutkan. Kalau
-               tidak ada satu pun yang lolos, memindahkan orang ke layar lain
-               menyembunyikan sebabnya -- ia tetap di Result Entry dan membaca
-               pesan "dilewati karena belum ada nilainya". */
-            if (nLanjut > 0) {
-                return "redirect:/laboratory/validation?selected=" + sampleId;
+            if (!pindah) {
+                pesan.append(" \u00b7 SAMPLE BELUM MASUK VALIDATION: sample baru pindah "
+                        + "kalau SELURUH parameternya sudah terisi dan dilanjutkan. "
+                        + "Yang masih menahan (").append(menahan.size()).append("): ")
+                        .append(String.join(", ", menahan));
+                ra.addFlashAttribute("flashError", pesan.toString() + ".");
+                return "redirect:/laboratory/result-entry?selected=" + sampleId;
             }
-            return "redirect:/laboratory/result-entry?selected=" + sampleId;
+            ra.addFlashAttribute("flash", pesan.toString() + ".");
+            return "redirect:/laboratory/validation?selected=" + sampleId;
         }
         ra.addFlashAttribute("flash", pesan.toString() + ".");
         return "redirect:/laboratory/result-entry?selected=" + sampleId;

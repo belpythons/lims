@@ -649,6 +649,22 @@
                         <div>
                             <b>Simpan.</b> Tombol kanan sekaligus melanjutkan yang tercentang
                             ke Validation.
+                            <!-- Apa yang menahan sample berpindah, DI LAYAR, sebelum
+                                 tombolnya ditekan. Sebelum ini keterangannya cuma lewat
+                                 sebagai toast SESUDAH menekan: analis membaca "11
+                                 parameter dilanjutkan", mencari sample-nya di Validation,
+                                 dan tidak menemukannya. Di tabel komposisi selebar empat
+                                 belas kolom, tiga sel kosong tidak kelihatan. -->
+                            <div class="re-tahan" th:if="${!#lists.isEmpty(belumTerisi)}">
+                                <span class="material-icons">error_outline</span>
+                                <div>
+                                    <b th:text="${#lists.size(belumTerisi)} + ' parameter belum ada nilainya.'">-</b>
+                                    Sample baru pindah ke <b>Validation</b> kalau
+                                    <b>seluruh</b> parameternya sudah terisi.
+                                    <div class="re-tahan-daftar"
+                                         th:text="${#strings.listJoin(belumTerisi, ', ')}"></div>
+                                </div>
+                            </div>
                             <div class="re-aksi">
                                 <button type="submit" class="xl-act"
                                         title="Simpan semua isian tanpa melanjutkan ke Validation">
@@ -810,6 +826,12 @@
                         background:#fbfcfd;padding:13px 14px 15px;box-shadow:var(--lc-shadow)}
                     .re-step{display:flex;gap:10px;align-items:flex-start;
                         font-size:12.4px;color:#40525c;line-height:1.55;margin-bottom:10px}
+                    .re-tahan{display:flex;gap:9px;align-items:flex-start;margin:0 0 10px;
+                        padding:9px 12px;border:1px solid #f0d9a8;background:#fff8e8;
+                        border-radius:var(--lc-radius);font-size:12.4px;line-height:1.55;color:#6b5320}
+                    .re-tahan .material-icons{font-size:19px;color:#b8860b;flex:0 0 auto;margin-top:1px}
+                    .re-tahan b{color:#5a4413}
+                    .re-tahan-daftar{margin-top:3px;font-size:11.8px;color:#8a6f36;word-break:break-word}
                     .re-step-no{flex:0 0 auto;width:20px;height:20px;border-radius:50%;
                         background:var(--xl-blue);color:#fff;font-size:11.5px;font-weight:700;
                         display:flex;align-items:center;justify-content:center;margin-top:1px}

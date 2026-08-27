@@ -132,6 +132,10 @@
                                                 th:text="${m.kode} + ' — ' + ${m.nama}"
                                                 th:selected="${m.kode == t.metodeUji}"></option>
                                     </select>
+                                    <button type="button" class="pr-samakan" onclick="prSamakan(this)"
+                                            title="Pakai metode ini untuk SEMUA parameter sample ini">
+                                        <span class="material-icons">low_priority</span>
+                                        <span>semua</span></button>
                                     <!-- Kelas pembeda: sejak kolom Alat punya catatannya
                                          sendiri, ".pr-catat" saja tidak lagi cukup untuk
                                          menunjuk catatan yang mana. -->
@@ -156,6 +160,10 @@
                                                 th:text="${i.sumber == 'lama'} ? ${i.kode + ' - ' + i.nama + '  (lama)'} : ${i.kode + ' - ' + i.nama}"
                                                 th:selected="${i.kode == t.instrument}"></option>
                                     </select>
+                                    <button type="button" class="pr-samakan" onclick="prSamakan(this)"
+                                            title="Pakai alat ini untuk SEMUA parameter sample ini">
+                                        <span class="material-icons">low_priority</span>
+                                        <span>semua</span></button>
                                     <!-- Catatan "register alat masih kosong" dibuang atas
                                          permintaan client. -->
                                 </td>
@@ -219,6 +227,14 @@
                     .pr-ok{background:#e4f4ef;color:#0b6f61;border:1px solid #c2e4db}
                     .pr-non{background:#fff8e6;color:#8a6100;border:1px solid #f0dfb0}
                     .pr-kode{font-size:10.3px;color:#8b98a1;letter-spacing:.2px;margin-top:1px}
+                    /* Kecil dan tenang: ia berdiri di samping tiap dropdown, jadi
+                       tidak boleh bersaing perhatian dengan isinya. */
+                    .pr-samakan{display:inline-flex;align-items:center;gap:3px;margin-top:4px;
+                        padding:2px 8px;border:1px solid var(--lc-line);border-radius:999px;
+                        background:var(--lc-card);color:#6b7a86;font-size:10.8px;cursor:pointer;
+                        font-family:inherit;line-height:1.6}
+                    .pr-samakan:hover{border-color:var(--xl-blue);color:var(--xl-blue);background:#f2f8f7}
+                    .pr-samakan .material-icons{font-size:13px}
                     .pr-catat{font-size:10.3px;color:#a4712a;margin-top:3px;line-height:1.4}
                 </style>
 
@@ -299,6 +315,63 @@
     /* Klik baris sample: tandai seperti biasa (dipakai tombol Prepare/Un-Receive)
        DAN muat ulang halaman dengan ?selected=<id> supaya panel "Parameter & Alat"
        di bawahnya ikut berganti. Parameter penyaring yang sedang aktif dipertahankan. */
+    /* Menyalin pilihan satu baris ke SELURUH baris lain pada kolom yang sama.
+
+       Daftar opsi tiap baris BERBEDA (metodePerTest/alatPerTest disusun per
+       parameter), jadi tiap sasaran diperiksa dulu: disetel hanya kalau opsinya
+       memang ada di sana. Menyalin buta akan mengosongkan dropdown yang tidak
+       punya opsi itu, dan waktu Simpan ditekan metode yang tadinya sudah benar
+       ikut terhapus -- diam-diam, di baris yang bahkan tidak sedang dikerjakan.
+
+       Yang dilewati disebutkan, bukan didiamkan. */
+    function prSamakan(tombol) {
+        var sel = tombol.closest('td').querySelector('select');
+        if (!sel) { return; }
+        var nilai = sel.value;
+        if (!nilai) {
+            xlDialog('Samakan semua', 'Pilih dulu isinya di baris ini, baru bisa disamakan.');
+            return;
+        }
+        var nama = sel.getAttribute('name') || '';
+        var awalan = nama.indexOf('metode_') === 0 ? 'metode_' : 'alat_';
+        var apa = awalan === 'metode_' ? 'Test Method' : 'Instrument';
+        var teks = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : nilai;
+
+        var kena = 0;
+        var lewat = [];
+        var semua = document.querySelectorAll('#prAlatForm select[name^="' + awalan + '"]');
+        for (var i = 0; i < semua.length; i++) {
+            var s = semua[i];
+            if (s === sel) { continue; }
+            var punya = false;
+            for (var j = 0; j < s.options.length; j++) {
+                if (s.options[j].value === nilai) { punya = true; break; }
+            }
+            if (!punya) {
+                /* Nama parameternya diambil dari baris yang sama, supaya yang
+                   dilewati bisa dikenali orang -- bukan "3 dilewati" tanpa rupa. */
+                var b = s.closest('tr') ? s.closest('tr').querySelector('td b') : null;
+                lewat.push(b ? b.textContent.trim() : '(parameter)');
+                continue;
+            }
+            if (s.value !== nilai) {
+                s.value = nilai;
+                s.classList.remove('kosong');
+            }
+            kena++;
+        }
+
+        var pesan = apa + ' "' + teks + '" dipakai untuk ' + kena + ' parameter lain.';
+        if (lewat.length) {
+            pesan += ' ' + lewat.length + ' dilewati karena pilihan itu tidak tersedia '
+                   + 'untuk parameter tersebut: ' + lewat.join(', ') + '.';
+        }
+        pesan += ' Tekan Simpan Alat supaya tersimpan.';
+        if (typeof xlToast === 'function') {
+            xlToast(pesan, lewat.length ? 'warn' : 'info');
+        }
+    }
+
     function prPilih(tr){
         if (typeof xlSelectRow === 'function') xlSelectRow(tr);
         var id = tr.getAttribute('data-id');
