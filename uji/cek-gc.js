@@ -15,6 +15,8 @@ const fs = require('fs');
 const path = require('path');
 
 const BASE = process.env.BLIMS_BASE || 'http://localhost:8090/blims';
+const hanyaLokal = require('./hanya-lokal');
+hanyaLokal(BASE, 'uji ini menghapus lalu menambah injeksi GC pada sample sungguhan');
 const SAMPLE = process.env.BLIMS_SAMPLE || '66';
 /* Hanya di localhost injeksi lama dihapus supaya uji ini bisa diulang.
    Di server sungguhan, Running yang ada bisa milik pekerjaan orang lain. */

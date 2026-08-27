@@ -10,6 +10,8 @@
 const puppeteer = require('puppeteer-core');
 
 const BASE = process.env.BLIMS_BASE || 'http://localhost:8090/blims';
+const hanyaLokal = require('./hanya-lokal');
+hanyaLokal(BASE, 'uji ini menyimpan dan menghapus baris jadwal rutin');
 const URL = BASE + '/laboratory/maintenance/general?tab=routine-schedule';
 
 (async () => {

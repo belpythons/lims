@@ -23,6 +23,8 @@
 const puppeteer = require('puppeteer-core');
 
 const BASE = process.env.BLIMS_BASE || 'http://localhost:8090/blims';
+const hanyaLokal = require('./hanya-lokal');
+hanyaLokal(BASE, 'uji ini menyunting nilai injeksi GC lalu menyimpannya');
 let gagal = 0;
 const cek = (n, ok, k) => { if (!ok) gagal++; console.log('  ' + (ok ? 'OK   ' : 'GAGAL') + ' ' + n + (k ? '  -- ' + k : '')); };
 

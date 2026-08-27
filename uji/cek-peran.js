@@ -22,6 +22,8 @@ const fs = require('fs');
 const path = require('path');
 
 const BASE = process.env.BLIMS_BASE || 'http://localhost:8090/blims';
+const hanyaLokal = require('./hanya-lokal');
+hanyaLokal(BASE, 'uji ini menembakkan POST atas nama analis lain untuk membuktikan ia ditolak');
 let gagal = 0;
 const cek = (n, ok, k) => { if (!ok) gagal++; console.log('  ' + (ok ? 'OK   ' : 'GAGAL') + ' ' + n + (k ? '  -- ' + k : '')); };
 

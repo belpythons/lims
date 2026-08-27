@@ -15,12 +15,19 @@
 const puppeteer = require('puppeteer-core');
 
 const BASE = process.env.BLIMS_BASE || 'http://localhost:8090/blims';
-let ok = 0, gagal = 0;
+const LOKAL = /localhost|127\.0\.0\.1/.test(BASE);
+let ok = 0, gagal = 0, na = 0;
 const hasil = [];
+/* lulus === null berarti TIDAK BERLAKU di instance ini -- bukan lulus, bukan
+   gagal. Dipakai hanya kalau sebabnya terbukti dari layar (antreannya memang
+   kosong, atau instance-nya memang bukan laptop). Tanpa keadaan ketiga ini,
+   audit terpaksa memilih antara menakut-nakuti soal yang tidak rusak, atau
+   melonggarkan pemeriksaan sampai ia lulus dengan sendirinya. */
 const cek = (no, minta, lulus, bukti) => {
-    if (lulus) { ok++; } else { gagal++; }
+    if (lulus === null) { na++; } else if (lulus) { ok++; } else { gagal++; }
     hasil.push({ no, minta, lulus, bukti });
-    console.log('  ' + (lulus ? 'ADA   ' : 'BELUM ') + no.padEnd(4) + minta
+    const tanda = lulus === null ? 'n/a   ' : (lulus ? 'ADA   ' : 'BELUM ');
+    console.log('  ' + tanda + no.padEnd(4) + minta
         + (bukti ? '\n         ' + bukti : ''));
 };
 
@@ -194,9 +201,14 @@ const cek = (no, minta, lulus, bukti) => {
         }
         return '';
     }, BASE);
+    /* Sample contoh itu alat bantu MENCOBA DI LAPTOP: disemai BlimsContohSeeder
+       yang hanya berjalan di atas H2. Di Oracle produksi ia memang tidak boleh
+       ada -- sample karangan di basis data client bukan "fitur yang berhasil". */
     cek('37', '"membuatkan 1 contoh uji coba sample GAS routine yang udah sampe Preparation"',
-        !!gasContoh && gasContoh.indexOf('TANPA ANALIS') < 0,
-        gasContoh || 'tidak ada sample UJI-GAS- di tahap mana pun');
+        !LOKAL && !gasContoh ? null
+            : (!!gasContoh && gasContoh.indexOf('TANPA ANALIS') < 0),
+        gasContoh || (LOKAL ? 'tidak ada sample UJI-GAS- di tahap mana pun'
+                            : 'instance ini bukan laptop; sample contoh sengaja tidak disemai ke Oracle'));
 
     console.log('\n===== PREPARATION =====');
     const pr = await doc('/laboratory/preparation', (d) => ({
@@ -213,10 +225,18 @@ const cek = (no, minta, lulus, bukti) => {
         aksiKanan: [...d.querySelectorAll('.xl-actions .xl-act, .sa-aksi .xl-act')].map(x => x.textContent.replace(/\s+/g, ' ').replace(/^[a-z_]+ /, '').trim()),
         aksiPerBaris: d.querySelectorAll('tbody .xl-act, tbody button.approve').length,
         prompt: /prompt\(/.test(d.body.innerHTML),
+        baris: d.querySelectorAll('.xl-table tbody tr[data-id]').length,
+        kosongBerbunyi: /Belum ada sample/i.test(d.body.textContent || ''),
     }));
+    /* Tombol kanan baru digambar kalau ada yang bisa dikerjakan. Antrean kosong
+       BUKAN tombol yang hilang -- dan tabel kosongnya sendiri masih bisa
+       diperiksa: client minta ia menulis "Belum ada sample." */
     cek('9', '"di submit and approval ... approve dan kembalikannya itu ada di button kanan"',
-        sa.aksiKanan.length >= 2 && sa.aksiPerBaris === 0,
-        'kanan: ' + sa.aksiKanan.join(' | ') + ' | per baris: ' + sa.aksiPerBaris);
+        sa.baris === 0 ? null : (sa.aksiKanan.length >= 2 && sa.aksiPerBaris === 0),
+        sa.baris === 0
+            ? 'antrean kosong di instance ini; tabelnya menulis "Belum ada sample.": '
+              + sa.kosongBerbunyi
+            : 'kanan: ' + sa.aksiKanan.join(' | ') + ' | per baris: ' + sa.aksiPerBaris);
 
     console.log('\n===== VALIDATION =====');
     const val = await doc('/laboratory/validation', (d) => {
@@ -270,29 +290,46 @@ const cek = (no, minta, lulus, bukti) => {
        akan pernah melihatnya terisi -- jadi barisnya benar-benar diklik di
        peramban sungguhan. */
     await page.goto(BASE + '/laboratory/preparation', { waitUntil: 'networkidle2' });
-    const det = await page.evaluate(async () => {
+    /* Preparation memilih baris dengan BERPINDAH HALAMAN ke ?selected=<id>
+       (lihat prPilih di preparation.html), bukan membuka kartu di tempat.
+       Barisnya lalu dirender ber-class 'sel', dan penangan window 'load' di
+       layout.html itulah yang memanggil xlShowDetail.
+
+       Versi sebelumnya mengklik baris lalu menunggu di dalam page.evaluate.
+       Di laptop tabel Preparation kosong sehingga cabang itu tidak pernah
+       jalan; di 8103 ada isinya, halaman berpindah, dan konteks evaluate-nya
+       mati di tengah penantian. Sekarang ditempuh persis seperti aplikasinya. */
+    const idPrep = await page.evaluate(() => {
         /* Baris yang punya data-id, bukan sekadar "bukan baris colspan":
            tabel sample punya baris judul kelompok dan baris "belum ada sample"
-           yang keduanya bukan sample. Kartu detail dibuka dari data-id, jadi
-           itulah syarat yang sebenarnya. */
-        const tr = [...document.querySelectorAll('.xl-table tbody tr[data-id]')][0];
-        if (!tr) { return { kosong: true }; }
-        /* Yang diklik SEL BARISNYA, bukan tombol progres. Tombol progres
-           memanggil event.stopPropagation() lalu membuka linimasa tahap --
-           bukan kartu detail. Kartu detail dibuka penangan klik pada
-           tr[data-sub], dan stopPropagation membuat penangan itu tidak pernah
-           kena. */
-        const sel = tr.querySelector('td:not(.re-progres)');
-        (sel || tr).click();
-        await new Promise(r => setTimeout(r, 900));
-        const kartu = document.getElementById('xlSubCard');
-        return {
-            kosong: false,
-            tampil: !!kartu && getComputedStyle(kartu).display !== 'none',
-            bagian: [...document.querySelectorAll('#xlSubCard .dc-sec')].map(x => x.textContent.trim()),
-            baris: document.querySelectorAll('#xlSubCard .dc-row, #xlSubCard tr').length,
-        };
+           yang keduanya bukan sample. */
+        const tr = document.querySelector('.xl-table tbody tr[data-id]');
+        return tr ? tr.getAttribute('data-id') : null;
     });
+    let det = { kosong: true };
+    if (idPrep) {
+        await page.goto(BASE + '/laboratory/preparation?selected=' + idPrep,
+                        { waitUntil: 'networkidle2' });
+        /* Isinya diambil lewat fetch sesudah 'load', jadi ditunggu sampai
+           benar-benar terisi -- bukan ditunggu sekian milidetik dan berharap. */
+        await page.waitForFunction(
+            () => {
+                const k = document.getElementById('xlSubCard');
+                return k && getComputedStyle(k).display !== 'none'
+                    && !/Memuat detail/.test(k.textContent || '');
+            },
+            { timeout: 12000 },
+        ).catch(() => {});
+        det = await page.evaluate(() => {
+            const kartu = document.getElementById('xlSubCard');
+            return {
+                kosong: false,
+                tampil: !!kartu && getComputedStyle(kartu).display !== 'none',
+                bagian: [...document.querySelectorAll('#xlSubCard .dc-sec')].map(x => x.textContent.trim()),
+                baris: document.querySelectorAll('#xlSubCard .dc-row, #xlSubCard tr').length,
+            };
+        });
+    }
     if (det.kosong) {
         /* Preparation bisa benar-benar kosong kalau sample contohnya sudah maju
            ke tahap berikutnya -- itu pemakaian normal, bukan fitur yang hilang.
@@ -390,11 +427,21 @@ const cek = (no, minta, lulus, bukti) => {
     cek('28', '"menghapus yang data HR, itu ga resmi"', !hr, '');
 
     console.log('\n' + '='.repeat(60));
-    console.log('ADA: ' + ok + '   BELUM: ' + gagal);
+    console.log('ADA: ' + ok + '   BELUM: ' + gagal
+        + (na ? '   n/a: ' + na + ' (tidak berlaku di instance ini)' : ''));
     if (gagal > 0) {
         console.log('\nYANG BELUM:');
-        hasil.filter(h => !h.lulus).forEach(h => console.log('  ' + h.no + ' ' + h.minta));
+        /* === false, BUKAN !h.lulus: null juga falsy, dan memakai !h.lulus
+           akan menyeret yang n/a ke daftar ini -- persis kebohongan yang baru
+           saja dihilangkan. */
+        hasil.filter(h => h.lulus === false).forEach(h => console.log('  ' + h.no + ' ' + h.minta));
+    }
+    if (na > 0) {
+        console.log('\nTIDAK BERLAKU DI SINI:');
+        hasil.filter(h => h.lulus === null).forEach(h => console.log('  ' + h.no + ' ' + h.minta));
     }
     await browser.close();
-    process.exit(0);
+    /* Keluar 1 kalau ada yang BELUM. Audit yang selalu keluar 0 tidak bisa
+       dipakai sebagai penjaga di skrip mana pun -- ia cuma mencetak. */
+    process.exit(gagal === 0 ? 0 : 1);
 })();

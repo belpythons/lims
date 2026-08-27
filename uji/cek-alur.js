@@ -19,7 +19,11 @@
 const puppeteer = require('puppeteer-core');
 
 const BASE = process.env.BLIMS_BASE || 'http://localhost:8090/blims';
-const DAFTAR = process.env.BLIMS_UJI_DAFTAR === '1';
+/* DAN harus lokal: variabel lingkungan saja tidak menahan apa pun kalau
+   BLIMS_BASE kebetulan menunjuk 8103, yang berisi data client asli.
+   Bagian BACA uji ini tetap boleh dijalankan terhadap server. */
+const DAFTAR = process.env.BLIMS_UJI_DAFTAR === '1'
+    && require('./hanya-lokal').lokal(BASE);
 let gagal = 0;
 
 function cek(nama, ok, ket) {
@@ -85,15 +89,31 @@ function cek(nama, ok, ket) {
 
     // -------------------------------------------------------------------- [4]
     console.log('\n[3] Result Entry: satu bagian "Hasil Uji"');
-    await page.goto(BASE + '/laboratory/result-entry?selected=' + (process.env.BLIMS_SAMPLE || '66'),
+    /* Sample-nya DIAMBIL dari antrean di layar, tidak dipaku. Id 66 dulu
+       dipatok dari basis data laptop; di Oracle ia tidak menunjuk apa pun,
+       halamannya terbuka tanpa sample terpilih, dan Langkah 2 yang memang
+       tidak punya apa-apa untuk digambar terbaca seolah hilang. */
+    await page.goto(BASE + '/laboratory/result-entry', { waitUntil: 'networkidle2' });
+    const idRe = process.env.BLIMS_SAMPLE || await page.evaluate(() => {
+        const tr = document.querySelector('.xl-table tbody tr[data-id]');
+        return tr ? tr.getAttribute('data-id') : '';
+    });
+    if (!idRe) {
+        console.log('  DILEWATI - antrean Result Entry kosong di instance ini');
+    } else {
+    await page.goto(BASE + '/laboratory/result-entry?selected=' + idRe,
                     { waitUntil: 'networkidle2' });
     const re = await page.evaluate(() => {
         const judul = [...document.querySelectorAll('.xl-panel-title')].map(e => e.textContent.trim());
         const langkah = [...document.querySelectorAll('.re-step-no')].map(e => e.textContent.trim());
         const tblWrap = document.querySelector('.xl-re') &&
                         document.querySelector('.xl-re').closest('.xl-tablewrap');
+        /* Jalan ke Validation ada di Langkah 3: "Save & Send to Validation".
+           Tulisan "Lanjutkan ke Validation" sekarang label+kotak centang di
+           dalam grup komposisi, dan sample tanpa komposisi memang tidak
+           punya -- mencarinya sebagai <button> selalu gagal di sana. */
         const tombol = [...document.querySelectorAll('button')]
-            .find(b => /Lanjutkan ke Validation/.test(b.textContent));
+            .find(b => /Send to Validation/i.test(b.textContent));
         return {
             judul: judul,
             adaAssociated: document.body.innerText.indexOf('Associated Tests') >= 0,
@@ -113,10 +133,11 @@ function cek(nama, ok, ket) {
     cek('nama "Associated Tests" sudah tidak ada', !re.adaAssociated);
     cek('ada satu panel "Hasil Uji"', re.adaHasilUji);
     cek('langkahnya 1-2-3', re.langkah.join(',') === '1,2,3', re.langkah.join(','));
-    cek('tombol Lanjutkan ke Validation ada', re.tombolAda);
+    cek('tombol "Save & Send to Validation" ada di Langkah 3', re.tombolAda);
     cek('tabel dan tombolnya satu kotak dengan unggahan berkas',
         re.tabelDiKotakHasil && re.tombolDiKotakHasil,
         'tabel=' + re.tabelDiKotakHasil + ' tombol=' + re.tombolDiKotakHasil);
+    }
 
     // -------------------------------------------------------------------- [5]
     console.log('\n[4] alur rutin: masuk Reception, bukan Submit & Approval');

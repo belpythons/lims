@@ -66,21 +66,40 @@ const cek = (n, ok, k) => { if (!ok) gagal++; console.log('  ' + (ok ? 'OK   ' :
         jenis.filter(j => j.jml === '0').every(j => j.kosong), '');
 
     console.log('\n[2] jenis yang belum punya sample point');
-    const gasNama = (jenis.find(j => /gas/i.test(j.nama)) || {}).nama;
-    if (gasNama) {
+    /* Jenis kosongnya DICARI dari angka jumlah di layar, bukan dipatok "Gas".
+       Waktu uji ini ditulis Gas memang belum punya titik sama sekali; sejak
+       titik sample gas dimasukkan, Gas punya isi -- dan uji ini melaporkan
+       GAGAL untuk pekerjaan yang justru berhasil. Kalau tidak ada satu pun
+       jenis yang kosong, pemeriksaan ini tidak berlaku: itu keadaan yang baik.
+       Gas didahulukan kalau ia kebetulan kosong, supaya kalimat "Train" masih
+       ada yang memeriksanya. */
+    const jKosong = jenis.filter(j => j.jml === '0');
+    const jPilih = jKosong.find(j => /gas/i.test(j.nama)) || jKosong[0];
+    if (jPilih) {
+        const gasNama = jPilih.nama;
+        const iniGas = /gas/i.test(gasNama);
         await page.goto(BASE + '/laboratory/register-routine?shift=P&jenis=' + encodeURIComponent(gasNama),
             { waitUntil: 'networkidle2' });
         const kosong = await page.$$eval('.rr-kosong', d => d.map(x => x.textContent.replace(/\s+/g, ' ').trim()));
+        console.log('  jenis : ' + gasNama + ' (jumlah 0)');
         console.log('  pesan : ' + kosong.join(' | ').slice(0, 220));
         cek('menjelaskan ke mana harus pergi',
             kosong.some(k => /Maintenance/.test(k) && /Substance/.test(k)), '');
-        cek('menyebut Train untuk gas', kosong.some(k => /Train/.test(k)), '');
+        if (iniGas) {
+            /* Train itu istilah kilang untuk titik gas; menuntutnya muncul di
+               pesan kosong jenis Powder tidak masuk akal. */
+            cek('menyebut Train untuk gas', kosong.some(k => /Train/.test(k)), '');
+        }
         cek('tidak ada tombol kirim ketika tidak ada sample point',
             !(await page.$('.rr-kirim')), '');
         const aktif2 = await page.$$eval('.rr-fld-jenis .rr-sbtn.on span', s => s[0] ? s[0].textContent.trim() : '');
         cek('jenis yang dipilih tetap tersorot', aktif2 === gasNama, aktif2 + ' vs ' + gasNama);
     } else {
-        cek('jenis kosong', false, 'master SAMPLETYPE tidak punya entri Gas');
+        /* Tidak ada jenis berjumlah 0 = setiap jenis sudah punya sample point.
+           Itu keadaan yang BAIK, bukan kegagalan -- layar kosongnya memang
+           tidak punya kesempatan tampil, dan memaksanya GAGAL akan menghukum
+           instance yang datanya justru paling lengkap. */
+        console.log('  n/a   semua jenis sudah punya sample point; layar kosong tidak muncul');
     }
 
     console.log('\n[3] mengganti tanggal tidak menghapus shift');

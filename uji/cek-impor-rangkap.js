@@ -14,6 +14,8 @@ const os = require('os');
 const path = require('path');
 
 const BASE = process.env.BLIMS_BASE || 'http://localhost:8090/blims';
+const hanyaLokal = require('./hanya-lokal');
+hanyaLokal(BASE, 'uji ini mengunggah berkas alat ke sample sungguhan');
 const SAMPLE = process.env.BLIMS_SAMPLE || '66';
 /* Berkas contoh GC DICARI, bukan dipatok jalurnya — alasannya sama seperti di
    cek-gc.js: skrip ini hidup di dalam repo (uji/, berkas contohnya ikut

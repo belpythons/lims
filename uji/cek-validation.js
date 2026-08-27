@@ -133,8 +133,22 @@ function cek(nama, ok, ket) {
     });
     if (perParam && perParam.length) {
         console.log('    parameter: ' + perParam.map(p => p.status + (p.adaAksi ? '[aksi]' : '')).join(' , '));
-        cek('aksi per parameter hanya untuk yang menunggu validasi',
-            perParam.every(p => p.adaAksi === /Menunggu validasi/.test(p.status)), '');
+        /* Aturan layarnya (validation.html): tombol per baris muncul kalau
+           menunggu validasi DAN parameternya LEBIH DARI SATU. Untuk sample
+           berparameter satu ia cuma menduplikasi "Validasi seluruh parameter"
+           di panel kanan, jadi memang tidak digambar.
+
+           Aturannya ditulis utuh di sini, bukan disederhanakan jadi "menunggu
+           validasi = harus ada tombol": versi sederhana itu melaporkan GAGAL
+           untuk perilaku yang benar begitu sample terpilihnya berparameter
+           satu. Bentuk === menjaga kedua arah sekaligus -- tombol yang hilang
+           waktu seharusnya ada, dan tombol yang muncul waktu seharusnya
+           tidak. */
+        const banyakParam = perParam.length > 1;
+        cek('aksi per parameter hanya untuk yang menunggu validasi'
+            + (banyakParam ? '' : ' (parameter tunggal: tombol per baris memang tidak digambar)'),
+            perParam.every(p => p.adaAksi === (banyakParam && /Menunggu validasi/.test(p.status))),
+            perParam.length + ' parameter'); 
         cek('"Belum diisi" tidak tampil sebagai badge selesai',
             perParam.every(p => !/Belum diisi/.test(p.status) || !/va-st-done/.test(p.kelas)), '');
     } else {

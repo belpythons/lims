@@ -17,7 +17,11 @@
 const puppeteer = require('puppeteer-core');
 
 const BASE = process.env.BLIMS_BASE || 'http://localhost:8090/blims';
-const DAFTAR = process.env.BLIMS_UJI_DAFTAR === '1';
+/* DAN harus lokal: variabel lingkungan saja tidak menahan apa pun kalau
+   BLIMS_BASE kebetulan menunjuk 8103, yang berisi data client asli.
+   Bagian BACA uji ini tetap boleh dijalankan terhadap server. */
+const DAFTAR = process.env.BLIMS_UJI_DAFTAR === '1'
+    && require('./hanya-lokal').lokal(BASE);
 
 (async () => {
     const browser = await puppeteer.launch({
