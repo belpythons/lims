@@ -5,7 +5,8 @@ tanpa bergantung pada riwayat percakapan sebelumnya. Baca ini dulu sebelum menga
 tindakan apa pun. Aturan keras (data client, no-sudo, dll.) ada di `CLAUDE.md` di folder
 ini — dokumen ini fokus pada **apa yang sudah dikerjakan, apa yang belum, dan kenapa**.
 
-Terakhir diperbarui: 2026-08-27 (Gelombang J: sebelas commit dari kerja di
+Terakhir diperbarui: 2026-08-27 (Gelombang K: repo dan runtime disatukan
+ke satu folder `/home/alfian/B-LIMS`, mengikuti pola B-iFAMS. Gelombang J: sebelas commit dari kerja di
 rumah dipasang ke 8103 di atas Oracle, dan seluruh uji yang menulis akhirnya
 berpenjaga host. Gelombang I: gas routine akhirnya bisa
 didaftarkan, seluruh jalur pengubah dijaga antar-analis, layar List Sample,
@@ -17,6 +18,73 @@ ikut di war).
 > **Kerja di rumah / tanpa VM:** baca `LANJUT-DI-RUMAH.md` di folder ini. Salinan lokal
 > sudah disegarkan 20 Agu 2026 (branch `fitur/alur-approval-register` ikut masuk, repo
 > `blims-gitea` ikut diklon), build offline dan boot lokal sudah diuji ulang dan berhasil.
+
+---
+
+## Gelombang K — satu folder saja: `B-LIMS` (27 Agu 2026)
+
+Sampai hari ini source dan runtime tinggal di dua folder berbeda di server:
+`blims-live/` (repo git) dan `B-LIMS/` (`WorkingDirectory` service, diakses lewat
+symlink `labcore`). Itu **kecelakaan sejarah**, bukan pola Spring Boot — folder runtime
+sudah ada sejak era decompile, dan repo dibuat di sebelahnya 29 Juli. Aplikasi lain di
+server yang sama (B-iFAMS, mansuite) justru menaruh repo + runtime dalam satu folder,
+dan itu yang dianggap sesuai kriteria perusahaan.
+
+Isi `blims-live/` dipindahkan **masuk** ke `B-LIMS/`, lalu `blims-live/` dihapus.
+
+| Sebelum | Sesudah |
+|---|---|
+| `blims-live/{src,scripts,sql,docs,dokumen,uji,target,pom.xml,README.md,.git,.gitignore}` | pindah ke `B-LIMS/` |
+| `B-LIMS/arsip-jar-lama/` | `B-LIMS/backup/` (nama B-iFAMS) |
+| `blims-live/sql/` | `B-LIMS/db/` (nama B-iFAMS, lewat `git mv`) |
+| `B-LIMS/application.properties.sebelum-*` | pindah ke `B-LIMS/backup/` |
+
+Susunan akhir sejajar dengan `B-iFAMS/` (`app.log backup db pom.xml README.md scripts
+src target`), ditambah berkas runtime yang memang **wajib** tinggal di
+`WorkingDirectory` dan tidak boleh dipindah: `application.properties`, `config/`,
+`uploads/`, `data/`, dan `laboratory-inventory-1.0.0.jar` (path absolut di
+`ExecStart` systemd).
+
+### Kenapa tidak ada downtime dan tidak ada yang rusak
+
+- `labcore` **sudah** symlink ke `B-LIMS` sejak 6 Agu, jadi tidak ada symlink yang perlu
+  ditukar dan unit systemd tidak perlu disentuh (mengubahnya butuh sudo).
+- Yang dipindah cuma berkas *source* yang tidak pernah dibaca aplikasi saat berjalan.
+  Jar, konfigurasi, dan data tidak bergerak sedikit pun.
+- `scripts/build.sh` dan `scripts/deploy.sh` memakai `cd "$(dirname "$0")/.."`, jadi
+  keduanya ikut pindah root tanpa perlu diedit.
+
+Diverifikasi sesudahnya: `git status` bersih kecuali perubahan yang disengaja, `HEAD`
+tetap `c011b35`, `mvn compile` dari lokasi baru EXIT=0, 8103 tetap HTTP 200, dan
+`target/blims.war` masih sama besar dengan jar yang ter-deploy (88.707.022 byte).
+
+### Jebakan baru yang wajib diingat
+
+**`git clean -xdf` di `B-LIMS` = bencana.** Karena runtime kini berbagi folder dengan
+repo, seluruh berkas produksi berstatus *ignored* — dan `git clean -x` justru menghapus
+yang ignored: `uploads/` (dokumen QMS client asli), `config/secrets.properties`,
+`application.properties`, dan jar yang sedang berjalan. Untuk membersihkan hasil build
+pakai `mvn clean` (hanya `target/`). Peringatan ini sudah ditulis di `README.md` repo,
+`docs/STRUKTUR.md`, dan `CLAUDE.md`.
+
+### Dokumen yang ikut diperbarui
+
+`README.md` (bagian baru "Folder ini di server" + baris Database dibetulkan dari H2 ke
+Oracle XE), `docs/STRUKTUR.md` (peta folder ditulis ulang), `docs/DEPLOY.md`,
+`docs/ORACLE.md`, `docs/STANDARISASI.md`, `docs/ROADMAP.md`, `docs/RENCANA-ORACLE.md`
+(rujukan `sql/` → `db/`), `config/secrets.properties`, `backup/BACA-INI.md`, serta
+`CLAUDE.md` di folder induk dan di `LIMS/`.
+
+`docs/RENCANA-APPROVAL.md` **sengaja tidak** diubah — `sql/Minimal/*.sql` di situ milik
+skema MAINTS, bukan folder kita. Begitu juga `sql/02_seed_data.sql` di `db/README.md`
+yang milik pustaka `platform`.
+
+### Belum dikerjakan
+
+Perubahan ini belum di-commit — rekan kerja aktif di repo yang sama, jadi `git pull`
+dulu. Yang menunggu commit: rename `sql/` → `db/`, `.gitignore`, `README.md`, dan enam
+berkas `docs/`. Klon lokal di `LIMS/B-LIMS/` masih memakai nama `sql/`; akan ikut
+menyesuaikan begitu commit-nya di-push dan di-pull.
 
 ---
 
