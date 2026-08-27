@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{blims/layout :: head('Media Center')}"></head>
+<head th:replace="~{blims/layout :: head('Control Media Center')}"></head>
 <body class="blims">
 <th:block th:replace="~{blims/mc-layout :: styles}"></th:block>
 
 <div th:replace="~{blims/mc-layout :: shell('media')}"></div>
 
 <main class="mc-main">
-    <h1 class="mc-title">Media Center</h1>
+    <h1 class="mc-title">Control Media Center</h1>
     <p class="mc-sub">Kelola News, Annual Report, dan foto/media yang tampil di halaman login &amp; kartu module — khusus admin.</p>
 
     <div class="mc-flash ok" th:if="${msg}" role="status">

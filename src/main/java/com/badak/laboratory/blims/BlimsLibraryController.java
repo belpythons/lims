@@ -186,7 +186,7 @@ public class BlimsLibraryController {
                 "/inv", "inventory_2", "#0891b2"));
         l.add(mod("Environment Control", "Folder dan dokumen pengendalian lingkungan.",
                 "/env", "eco", "#16a34a"));
-        l.add(mod("Media Center", "Berita, pengumuman, laporan tahunan, dan galeri foto laboratorium.",
+        l.add(mod("Control Media Center", "Berita, pengumuman, laporan tahunan, dan galeri foto laboratorium.",
                 "/media", "campaign", "#db2777"));
         l.add(mod("Library", "Halaman yang sedang Anda buka: penjelasan B-LIMS, FAQ, data sistem, "
                 + "dan panduan yang bisa diunduh.",
@@ -338,7 +338,7 @@ public class BlimsLibraryController {
              + "berisi penjelasan, FAQ, data sistem, dan panduan yang bisa diunduh."},
             {"Module apa saja yang ada di B-LIMS?",
              "Ada delapan: Laboratory Data, Quality Management System (QMS), Manpower & Schedule, "
-             + "Maintenance & Calibration, Inventory, Environment Control, Media Center, dan Library. "
+             + "Maintenance & Calibration, Inventory, Environment Control, Control Media Center, dan Library. "
              + "Rincian tiap module ada di halaman Tentang B-LIMS."},
             {"Bagaimana cara berpindah antar module?",
              "Lewat tombol \"Pilih Module\" di kanan atas setiap halaman. Halaman itu menampilkan "

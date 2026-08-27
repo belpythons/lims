@@ -274,19 +274,27 @@
                         Belum tersedia</span>
                 </div>
             </a>
-            <!-- Media Center: khusus ROLE_ADMIN (permintaan client 31 Jul 2026), tidak
-                 ikut daftar modules() karena hanya boleh muncul untuk admin. -->
+            <!-- Control Media Center: khusus ROLE_ADMIN (permintaan client 31 Jul
+                 2026), tidak ikut daftar modules() karena hanya boleh muncul untuk
+                 admin.
+
+                 Namanya berganti dari "Media Center" 27 Agu 2026 atas permintaan
+                 client. Yang berganti cuma nama TAMPIL. Rutenya tetap /media
+                 (alamat itu sudah ada di bookmark orang dan jadi tujuan redirect
+                 /media/hr), dan kunci slot fotonya tetap mod-media-center -- itu
+                 kunci baris basis data, menggantinya membuat foto yang sudah
+                 diunggah admin tidak lagi ketemu. -->
             <a class="ms-card" th:if="${isAdmin}" draggable="false" th:href="@{/media}"
-               data-available="true" data-name="Media Center"
-               role="group" aria-label="Media Center — Admin Only">
+               data-available="true" data-name="Control Media Center"
+               role="group" aria-label="Control Media Center — Admin Only">
                 <div class="ms-img">
-                    <img th:src="@{/media-slot/mod-media-center}" alt="Media Center"
+                    <img th:src="@{/media-slot/mod-media-center}" alt="Control Media Center"
                          width="700" height="437" draggable="false">
                 </div>
                 <div class="ms-scrim"></div>
                 <span class="ms-badge ok"><span class="dot"></span><span>Admin Only</span></span>
                 <div class="ms-body">
-                    <h3>Media Center</h3>
+                    <h3>Control Media Center</h3>
                     <p>Kelola News &amp; Announcement dan Annual Report yang tampil di halaman login.</p>
                     <span class="ms-cta">Buka Modul
                         <svg viewBox="0 0 24 24"><path d="M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z"/></svg></span>

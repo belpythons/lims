@@ -90,7 +90,7 @@ final class BlimsSiteIndex {
         /* admin-only: dikelola lewat Media Center (/blims/media), tidak ada halaman
            terpisah untuk non-admin melihatnya selagi login -- disembunyikan dari
            pencarian untuk pengguna biasa supaya tidak jadi jalan buntu. */
-        String MC = "Media Center";
+        String MC = "Control Media Center";
         ENTRIES.add(new Entry(MC, "News & Pengumuman", "/media", "notes", true));
         ENTRIES.add(new Entry(MC, "Annual Report", "/media", "picture_as_pdf", true));
         ENTRIES.add(new Entry(MC, "Foto & Media Situs", "/media", "grid_view", true));

@@ -29,7 +29,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
- * Media Center -- admin-only, permintaan client 31 Jul 2026. Mengelola News dan Annual
+ * Control Media Center -- admin-only, permintaan client 31 Jul 2026. Mengelola News dan Annual
  * Report yang tampil di halaman login publik (landing.html). Kartunya di Module
  * Selection HANYA muncul untuk ROLE_ADMIN (lihat BlimsLandingController), dan setiap
  * endpoint di sini mengulang pengecekan yang sama -- akses langsung lewat URL pun
@@ -42,6 +42,16 @@ public class BlimsMediaController {
     private static final long MAX_BYTES = 25L * 1024 * 1024;
 
     static final String M_SLOT = "MEDIA_SLOT";
+
+    /* NAMA TAMPIL modul ini "Control Media Center" sejak 27 Agu 2026 (sebelumnya
+       "Media Center"). Nama INTERNAL sengaja tidak ikut: rute /media, view
+       media-center.html, prefiks CSS .mc-, kunci slot mod-media-center, dan
+       modul master MEDIA_SLOT semuanya tetap.
+
+       Bukan karena malas: /media sudah ada di bookmark orang dan jadi tujuan
+       redirect /media/hr, sedangkan kunci slot adalah kunci BARIS BASIS DATA --
+       menggantinya membuat foto yang sudah diunggah admin tidak lagi ketemu dan
+       kartu module kembali kosong tanpa ada yang tahu sebabnya. */
 
     /** Direktori foto/media yang bisa diganti admin -- permintaan client 31 Jul 2026:
         "semua foto foto atau media, kek di card module, yang di login page, itu
@@ -62,7 +72,7 @@ public class BlimsMediaController {
         // terlihat berbeda sendiri di antara 7 card lain. Foto default-nya kolase dari
         // foto milik situs ini sendiri -- pas karena modul inilah yang mengelolanya --
         // dan kini bisa diganti admin lewat Media Center seperti slot lainnya.
-        SLOTS.put("mod-media-center", new String[]{"Card Module: Media Center", "mod-media-center.webp", "Card Module Selection"});
+        SLOTS.put("mod-media-center", new String[]{"Card Module: Control Media Center", "mod-media-center.webp", "Card Module Selection"});
 
         SLOTS.put("hero-1", new String[]{"Hero Slide 1 (Fasilitas)", "hero-1-facility.webp", "Halaman Login"});
         SLOTS.put("hero-2", new String[]{"Hero Slide 2 (Pengujian)", "hero-2-testing.webp", "Halaman Login"});
