@@ -11,10 +11,10 @@ semuanya disatukan ke satu folder saja**, mengikuti pola aplikasi lain di server
 | `/home/alfian/B-LIMS/` | **Satu-satunya folder yang dipakai.** Repo git ini sekaligus `WorkingDirectory` service 8103. Source code, hasil build, konfigurasi, dan data unggahan semuanya di sini. |
 | `/home/alfian/labcore` | **Symlink** ke `B-LIMS/`. Bukan folder tersendiri. Dipertahankan karena `xlims-8103.service` dan sebagian skrip lama masih menyebut path ini. |
 
-Yang **masuk git** hanya source: `src/ scripts/ sql/ docs/ uji/ pom.xml README.md`.
+Yang **masuk git** hanya source: `src/ scripts/ sql/ docs/ pom.xml README.md`.
 Yang **tidak** masuk git (dijaga `.gitignore`) adalah state produksi yang tinggal di folder
-yang sama: `application.properties`, `config/`, `uploads/`, `target/`,
-`laboratory-inventory-1.0.0.jar`, `backup/`, dan `*.log`.
+yang sama: `config/` (berisi `application.properties` instance + `secrets.properties`),
+`uploads/`, `target/`, `laboratory-inventory-1.0.0.jar`, `backup/`, dan `*.log`.
 
 **Aturan sederhana: edit di `B-LIMS/src`, build ke `B-LIMS/target`, deploy jadi
 `B-LIMS/laboratory-inventory-1.0.0.jar`. Semua di satu tempat.**
@@ -197,7 +197,7 @@ jadi biarkan saja di kode — dia yang menjamin database lama mana pun ikut ter-
 | Sekarang | Dulu |
 |---|---|
 | `B-LIMS/` | `labcore/` (runtime) + `blims-live/` (repo) — digabung 27 Agu 2026 |
-| ~~`blims-work-lama/`~~ | `xlims-work/` — sudah dihapus |
+| `xlims-work/` | **masih ada** — sisa cara kerja lama; `tpl-backups/` di dalamnya menyimpan snapshot H2 pra-cutover 24 Agu. Belum dipensiunkan |
 | `blims-my-changes-lama/` | `xlims-my-changes/` |
 | `blims-pub-lama/` | `xlims-pub/` |
 | `xlims-test/` | **tidak diubah** — dipakai service 8104 yang berjalan |

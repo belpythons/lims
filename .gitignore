@@ -9,8 +9,12 @@ data-dev/
 *.trace.db
 *.lock.db
 
-# --- Kredensial ---
-config/secrets.properties
+# --- Konfigurasi instance + kredensial: SELURUH folder config/ ---
+# Dikunci per-folder, bukan per-berkas. application.properties pindah ke sini
+# 27 Agu 2026 (lokasi bawaan Spring Boot `optional:file:./config/`), dan begitu
+# ada berkas tak-terdaftar di dalamnya, `config/` langsung muncul sebagai
+# untracked dan gampang ikut ter-commit. Jangan diganti jadi daftar per-berkas.
+/config/
 application-local.properties
 *.env
 
@@ -42,12 +46,11 @@ build/
 tpl-backups/
 
 # ============================================================
-# Dependensi skrip uji (uji/package.json) — ambil ulang dengan npm install
+# Dependensi & keluaran skrip Node, di mana pun letaknya
 # ============================================================
 node_modules/
 package-lock.json
-# Tangkapan layar hasil skrip uji — dibuat ulang tiap kali dijalankan
-uji/*.png
+/*.png
 
 # ============================================================
 # Editor / OS
@@ -75,3 +78,4 @@ nohup.out
 /app.pid
 /start.sh
 /backup/
+/*.log

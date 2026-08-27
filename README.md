@@ -38,14 +38,13 @@ yang gampang tertukar. `labcore` sekarang cuma **symlink** ke folder ini.
 
 | Isi folder | Masuk git? | Keterangan |
 |---|---|---|
-| `src/ scripts/ sql/ docs/ uji/ pom.xml README.md` | **ya** | source |
+| `src/ scripts/ sql/ docs/ pom.xml README.md` | **ya** | source |
 | `target/` | tidak | hasil `mvn package` → `target/blims.war` |
 | `laboratory-inventory-1.0.0.jar` | tidak | yang benar-benar dijalankan systemd |
-| `application.properties` | tidak | konfigurasi instance 8103 |
-| `config/secrets.properties` | tidak | kredensial (mode 0600) |
+| `config/` | tidak | konfigurasi instance 8103 (`application.properties`) + kredensial (`secrets.properties`, mode 0600). **Seluruh folder dikunci `.gitignore`** |
 | `uploads/` | tidak | dokumen QMS yang diunggah user |
-| `backup/` | tidak | arsip jar pra-git, snapshot `application.properties` lama, sisa H2 (`data-h2-lama/`), dan relik `start.sh`/`app.pid` |
-| `app.log` | tidak | log; `app.pid` & `start.sh` sudah dipindah ke `backup/` |
+| `backup/` | tidak | satu jar rollback, snapshot `application.properties`, dan H2 pra-Oracle (`data-h2-lama/`). Lihat `backup/BACA-INI.md` |
+| `app.log` | tidak | log dari cara start manual dulu; sekarang log ada di `journalctl -u xlims-8103.service` |
 
 ### Kenapa akarnya lebih ramai dari template
 
@@ -57,11 +56,9 @@ tambahan yang tidak bisa dihilangkan:
 | Tambahan | Kenapa tidak bisa dipindah |
 |---|---|
 | `laboratory-inventory-1.0.0.jar` | path absolutnya ada di `ExecStart` unit systemd; menggantinya butuh sudo |
-| `application.properties` | dibaca `file:./` dari `WorkingDirectory` |
-| `config/` | `spring.config.import=optional:file:./config/secrets.properties` |
+| `config/` | `application.properties` instance dipindah ke sini 27 Agu 2026 supaya akar bersih — `optional:file:./config/` adalah lokasi bawaan Spring Boot dan prioritasnya **lebih tinggi** dari `./`. Sudah dibuktikan dengan jar yang sama di folder terpisah, bukan diasumsikan. `secrets.properties` juga di sini (`spring.config.import`) |
 | `uploads/` | path di-hardcode `~/labcore/uploads/…` di 12 berkas Java |
 | `target/` `app.log` `scripts/` `backup/` | hasil build, log, dan skrip operasi — sama seperti `B-iFAMS/` dan `motor-overhaul/` di server yang sama |
-| `uji/` | 41 skrip uji UI berbasis Node. Tidak ada padanannya di template (template tidak punya uji end-to-end sama sekali), jadi ditaruh di akar sejajar `src/` |
 
 Penamaan **`sql/`** — bukan `db/` — mengikuti `platform/sql/01_ddl.sql` dan
 `mansuite/sql/`. `B-iFAMS/db/` adalah pengecualian, bukan acuan.
@@ -69,8 +66,8 @@ Penamaan **`sql/`** — bukan `db/` — mengikuti `platform/sql/01_ddl.sql` dan
 > **PERINGATAN — jangan pernah menjalankan `git clean -xdf` di folder ini.**
 > Karena runtime berbagi folder dengan repo, semua berkas produksi di tabel atas
 > berstatus *ignored*, dan `git clean -x` menghapus justru berkas ignored:
-> `uploads/` (dokumen client), `config/secrets.properties`, `application.properties`,
-> dan jar yang sedang berjalan ikut hilang. Kalau perlu membersihkan hasil build,
+> `uploads/` (dokumen client), seluruh `config/`, `backup/`, dan jar yang sedang
+> berjalan ikut hilang. Kalau perlu membersihkan hasil build,
 > pakai `mvn clean` — itu hanya menyentuh `target/`.
 
 ## Aplikasi ini apa
