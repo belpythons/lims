@@ -38,7 +38,9 @@
 
         <div class="rr-fld">
             <label>Tanggal</label>
-            <input type="date" name="tanggal" th:value="${tanggal}" onchange="this.form.submit()">
+            <!-- Cacat yang sama dengan tombol jenis/shift: submit = muat ulang =
+                 Submitter yang sudah diisi hilang. Lewat jalur yang sama. -->
+            <input type="date" name="tanggal" th:value="${tanggal}" onchange="rrMuatBagian()">
             <div class="rr-hari" th:text="${hari}">—</div>
         </div>
 
@@ -85,6 +87,10 @@
          titik mana yang ia ambil hari ini; yang belum diketahui sistem cuma
          jadwalnya. Tidak ada yang tercentang otomatis -- mencentang berdasarkan
          tebakan berarti mendaftarkan sample yang tidak pernah diambil. -->
+    <!-- Pembungkusnya SELALU ada walau isinya kosong. Bagian ini ditukar tiap
+         kali jenis/shift berganti, dan wadah yang kadang ada kadang tidak
+         memaksa penukarnya menebak harus menyisipkan di sebelah mana. -->
+    <div id="rrNotaJadwal">
     <div class="rr-belumjadwal" th:if="${tanpaJadwal}">
         <span class="material-icons">event_busy</span>
         <div>
@@ -95,6 +101,7 @@
             <a th:href="@{/laboratory/maintenance/general(tab='routine-sched')}">Jadwal Rutin</a>,
             parameternya akan tercentang sendiri menurut hari dan shift seperti Wet Lab.
         </div>
+    </div>
     </div>
 
     <!-- TANPA th:if shift: sample point-nya tampil sejak halaman dibuka.
@@ -139,6 +146,10 @@
              R-35 tab per Plant, R-37 sub unit dicentang manual (user yang tahu
              unit mana beroperasi), R-36 parameter tercentang otomatis dari
              jadwal, R-40 tetap bisa disunting. -->
+        <!-- Wilayah yang ditukar waktu jenis/shift/tanggal berganti. Kotak
+             Submitter di ATAS ini sengaja berada di luar, supaya isinya tidak
+             ikut terhapus -- itu keluhan yang memicu perubahan ini. -->
+        <div id="rrTitikArea">
         <div class="rr-alat">
             <button type="button" class="rr-btn" onclick="rrSemua(true)">Centang semua yang terjadwal</button>
             <button type="button" class="rr-btn" onclick="rrSemua(false)">Kosongkan semua</button>
@@ -250,6 +261,7 @@
                 </div>
             </div>
         </div>
+        </div><!-- /rrTitikArea -->
     </form>
 
     <!-- Tombol kirim: bilah menempel di bawah, bukan lagi .xl-actions.
@@ -257,6 +269,7 @@
          dirancang jadi anak .xl-body (baris flex tiga kolom). Halaman ini tidak
          punya .xl-body, jadi kolom itu jatuh sendirian di ujung halaman: harus
          digulir sampai habis untuk menemukan satu-satunya tombol kirim. -->
+    <div id="rrKirimArea">
     <div class="rr-kirim" th:if="${!#maps.isEmpty(perPlant)}">
         <span class="rr-ringkas" id="rrRingkas2">—</span>
         <!-- Peringatan shift ditulis di bilahnya sendiri, bukan sebagai blok
@@ -267,6 +280,7 @@
         <button class="xl-act primary" id="rrKirim" type="submit" form="rrForm">
             <span class="material-icons">playlist_add_check</span> Register Routine</button>
     </div>
+    </div><!-- /rrKirimArea -->
 
     <div class="rr-sisa"></div>
 
@@ -379,6 +393,9 @@
             color:#8a5a00;background:#fff5e0;border:1px solid #f0d9a8;
             border-radius:999px;padding:4px 11px;white-space:nowrap}
         .rr-perlu-shift .material-icons{font-size:15px}
+        /* Selagi bagiannya diambil ulang. Dipudarkan, bukan disembunyikan:
+           tinggi halaman tidak berubah sehingga layarnya tidak melompat. */
+        .rr-sibuk{opacity:.45;pointer-events:none;transition:opacity .12s}
         .rr-sisa{height:12px}
         .rr-titik{border:1px solid var(--lc-line);border-radius:var(--lc-radius);background:var(--lc-card);
             box-shadow:var(--lc-shadow);padding:10px 12px}
@@ -453,8 +470,95 @@
         /* ---- bilah atas: mengubah satu isian tersembunyi lalu submit ---- */
         function rrSet(id, nilai) {
             var el = document.getElementById(id);
-            el.value = nilai;
-            document.getElementById('rrBar').submit();
+            if (el) { el.value = nilai; }
+            rrMuatBagian();
+        }
+
+        /* Mengambil ULANG bagian yang bergantung pada jenis/shift/tanggal, tanpa
+           memuat ulang halaman.
+
+           Dulu di sini formulir GET langsung di-submit. Itu membangun ulang
+           SELURUH halaman, termasuk formulir POST yang memuat kotak Submitter --
+           jadi nama yang sudah diketik hilang setiap kali orang mengganti shift.
+
+           Kotak Submitter sengaja berada di LUAR wilayah yang ditukar. Centang
+           sample point memang TIDAK dipertahankan: pilihan itu diturunkan dari
+           jadwal shift yang bersangkutan, dan membawanya ke shift lain berarti
+           mendaftarkan pengambilan yang tidak dijadwalkan. */
+        var rrSedangMuat = false;
+        function rrMuatBagian() {
+            var bar = document.getElementById('rrBar');
+            if (!bar) { return; }
+            /* Jalan mundur ke perilaku lama untuk peramban tanpa fetch/DOMParser,
+               dan untuk setiap keadaan yang tidak bisa dipastikan. Lebih baik
+               Submitter hilang sekali daripada layar diam tanpa sebab. */
+            var mundur = function () { try { bar.submit(); } catch (e) { location.reload(); } };
+            if (!window.fetch || !window.DOMParser || !window.URLSearchParams) { mundur(); return; }
+            if (rrSedangMuat) { return; }
+            rrSedangMuat = true;
+
+            var q;
+            try { q = new URLSearchParams(new FormData(bar)).toString(); }
+            catch (e) { rrSedangMuat = false; mundur(); return; }
+            var alamat = bar.getAttribute('action') + (q ? '?' + q : '');
+
+            var wil = document.getElementById('rrTitikArea');
+            if (wil) { wil.classList.add('rr-sibuk'); }
+
+            fetch(alamat, { credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } })
+                .then(function (r) {
+                    if (!r.ok) { throw new Error('HTTP ' + r.status); }
+                    return r.text();
+                })
+                .then(function (html) {
+                    var doc = new DOMParser().parseFromString(html, 'text/html');
+                    /* Kalau salah satu wilayah tidak ketemu, JANGAN tukar
+                       sebagian -- halaman setengah tertukar lebih membingungkan
+                       daripada satu kali muat ulang. */
+                    var id = ['rrBar', 'rrNotaJadwal', 'rrTitikArea', 'rrKirimArea'];
+                    var baru = {};
+                    for (var i = 0; i < id.length; i++) {
+                        var b = doc.getElementById(id[i]);
+                        var l = document.getElementById(id[i]);
+                        if (!b || !l) { throw new Error('bagian hilang: ' + id[i]); }
+                        baru[id[i]] = b;
+                    }
+                    for (var k = 0; k < id.length; k++) {
+                        document.getElementById(id[k]).replaceWith(baru[id[k]].cloneNode(true));
+                    }
+                    /* Input tersembunyi di formulir POST ikut disamakan -- itulah
+                       yang benar-benar terkirim waktu Register Routine ditekan.
+                       Dicari dengan awalan #rrForm karena bilah GET punya input
+                       bernama sama. */
+                    ['tanggal', 'shift', 'jenis'].forEach(function (n) {
+                        var l = document.querySelector('#rrForm input[name="' + n + '"]');
+                        var b = doc.querySelector('#rrForm input[name="' + n + '"]');
+                        if (l && b) { l.value = b.getAttribute('value') || ''; }
+                    });
+                    /* Alamat di bilah peramban ikut disamakan: menekan F5 memberi
+                       layar yang sama, dan tautannya masih bisa disalin. */
+                    try { window.history.replaceState(null, '', alamat); } catch (e) {}
+                    rrPasangChip();
+                    if (document.querySelector('.rr-titik')) { rrHitung(); }
+                    rrSedangMuat = false;
+                })
+                .catch(function () { rrSedangMuat = false; mundur(); });
+        }
+
+        /* Dipisah dari DOMContentLoaded: penangannya dipasang lewat
+           addEventListener, jadi TIDAK ikut waktu DOM-nya diganti. Tanpa
+           dipanggil ulang, chip berhenti menyala/padam sesudah pergantian
+           pertama -- dan yang terlihat tidak lagi sama dengan yang akan
+           terkirim. */
+        function rrPasangChip() {
+            Array.prototype.forEach.call(document.querySelectorAll('.rr-param-cb'), function (cb) {
+                if (cb.dataset.chipTerpasang === '1') { return; }
+                cb.dataset.chipTerpasang = '1';
+                cb.addEventListener('change', function () {
+                    var chip = cb.closest('.rr-pchip');
+                    if (chip) { chip.classList.toggle('on', cb.checked); }
+                });
+            });
         }
 
         /* ---- centang massal & ringkasan ---- */
@@ -545,12 +649,10 @@
 
         document.addEventListener('DOMContentLoaded', function () {
             /* Chip ikut menyala/padam mengikuti centangnya, supaya yang terlihat
-               selalu sama dengan yang akan terkirim. */
-            Array.prototype.forEach.call(document.querySelectorAll('.rr-param-cb'), function (cb) {
-                cb.addEventListener('change', function () {
-                    cb.closest('.rr-pchip').classList.toggle('on', cb.checked);
-                });
-            });
+               selalu sama dengan yang akan terkirim. Isinya dipindah ke
+               rrPasangChip() karena harus dipanggil lagi tiap kali bagian
+               sample point ditukar. */
+            rrPasangChip();
             if (document.querySelector('.rr-titik')) { rrHitung(); }
         });
     </script>
