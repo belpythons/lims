@@ -5,7 +5,10 @@ tanpa bergantung pada riwayat percakapan sebelumnya. Baca ini dulu sebelum menga
 tindakan apa pun. Aturan keras (data client, no-sudo, dll.) ada di `CLAUDE.md` di folder
 ini — dokumen ini fokus pada **apa yang sudah dikerjakan, apa yang belum, dan kenapa**.
 
-Terakhir diperbarui: 2026-08-27 (Gelombang K: repo dan runtime disatukan
+Terakhir diperbarui: 2026-08-27 (Gelombang L: pindah tahap tidak lagi
+melempar halaman ke bawah, menyimpan tidak lagi berkedip, komposisi GC
+terlihat supervisor di Validation, sample point rutin tampil tanpa memilih
+shift, dan Reporting memperlihatkan hasil analis. Gelombang K: repo dan runtime disatukan
 ke satu folder `/home/alfian/B-LIMS`, mengikuti pola B-iFAMS. Gelombang J: sebelas commit dari kerja di
 rumah dipasang ke 8103 di atas Oracle, dan seluruh uji yang menulis akhirnya
 berpenjaga host. Gelombang I: gas routine akhirnya bisa
@@ -18,6 +21,145 @@ ikut di war).
 > **Kerja di rumah / tanpa VM:** baca `LANJUT-DI-RUMAH.md` di folder ini. Salinan lokal
 > sudah disegarkan 20 Agu 2026 (branch `fitur/alur-approval-register` ikut masuk, repo
 > `blims-gitea` ikut diklon), build offline dan boot lokal sudah diuji ulang dan berhasil.
+
+---
+
+## Gelombang L — tidak ada lompatan, tidak ada kedipan (27 Agu 2026, commit `0e3cbd9`)
+
+Tujuh permintaan client, semuanya diperiksa ke aplikasi yang berjalan lewat
+`uji/cek-tanpa-lompat.js` — posisi gulir benar-benar **diukur**, dan yang
+tersimpan **dibaca ulang dari server**, bukan disimpulkan dari layar.
+
+### 1. Pindah tahap melempar halaman ke bawah
+
+Terukur, bukan ditebak: Result Entry melompat **2663 px**, Approval 596 px.
+
+Sebabnya kartu Sample Detail. Server sudah memilihkan satu baris (barisnya
+dirender ber-class `sel`), penangan `window load` di `layout.html` membukanya,
+dan `scrollIntoView` di akhir `xlShowDetail` menyeret halaman yang baru saja
+dibuka ke kartu yang tidak diminta siapa pun.
+
+`scrollIntoView`-nya sendiri **benar** waktu orang MENGKLIK baris di tabel
+panjang. Yang salah: perlakuan yang sama diterapkan waktu kartunya terbuka
+sendiri. Bedanya bukan "kartu terbuka", melainkan **siapa yang membukanya** —
+jadi `xlShowDetail(id, gulir)`: klik mengirim `true`, load mengirim `false`.
+Bukan dihapus; menghapusnya mematikan gunanya.
+
+### 2 & 3. "Save instrument kayak ke refresh", begitu juga Save & Send
+
+Jawaban sebelumnya — POST-redirect-GET memang harus memuat ulang — benar sebagai
+alasan tapi **tidak menjawab keluhannya**. Yang dialami orang: layar berkedip
+putih dan seluruh halaman dibangun ulang untuk mengubah satu dropdown alat.
+
+`xlSimpanDiTempat` (layout.html), dipasang pada form yang diberi
+`data-simpan-ditempat="<selector>"`. Ia **tidak mengarang keberhasilan** —
+kesalahan yang di proyek ini sudah empat kali terjadi (lihat memory
+`fetch-then-mengumumkan-berhasil`):
+
+| Keadaan | Yang dilakukan |
+|---|---|
+| Respons bukan 2xx | form dikirim **sungguhan**; halaman galat aslinya muncul apa adanya |
+| Server mengalihkan ke halaman lain | peramban **benar-benar pindah** — Save & Send ke Validation itu tujuannya, bukan refresh yang tidak perlu |
+| Kembali ke halaman yang sama | wilayahnya diganti HTML yang **baru saja dirender server**; sama persis dengan hasil muat ulang, tanpa kedipannya |
+| Pesan | diambil dari `#xlFlashData` milik respons — kalimat server, bukan "Berhasil" tempelan peramban |
+| Galat apa pun | jatuh kembali ke pengiriman form biasa |
+
+Terpasang di dua tempat: panel alat Preparation (`#prAlatForm`) dan seluruh
+Langkah 1–3 Result Entry (`.re-hasil`). Form lain tidak tersentuh — ini bukan
+perubahan menyeluruh yang diam-diam mengenai semua form.
+
+### 4. Validation memperlihatkan komposisi GC ke supervisor
+
+Yang dilihat supervisor sebelumnya cuma daftar tegak: empat belas baris bernama
+O2, N2, CO2 … masing-masing satu angka. Itu bukan cara komposisi dibaca. Yang
+diperiksa orang waktu menyetujui adalah: **jumlahnya 100 atau bukan**, **konsisten
+antar-injeksi atau tidak**, dan **injeksi mana yang dipakai**. Tidak satu pun bisa
+dilihat dari daftar tegak.
+
+Sekarang senyawa jadi KOLOM, tiap injeksi jadi BARIS, baris rata-rata adalah
+hasil yang tersimpan, kolom Total memperlihatkan keutuhannya. **Hanya baca** —
+tidak ada satu pun kotak isian; keputusan validasi tetap lewat tombol yang sudah
+ada. Memakai penyusun yang **sama** dengan Result Entry (`tambahGrupKomposisi`),
+bukan susunan kedua yang bisa berbeda diam-diam — supervisor harus menyetujui
+angka yang sama dengan yang dilihat analis.
+
+### 5 & 6. Register Routine: titik tampil tanpa memilih shift
+
+Blok "Pilih shift dulu — Pagi, Sore, atau Malam …" dibuang. Sample point
+(termasuk **FEED GAS**) tampil sejak halaman dibuka.
+
+Datanya memang **sudah** dibangun tanpa syarat shift — `perPlant` tidak pernah
+bergantung padanya; yang menyembunyikan cuma `th:if` di template.
+
+**Shift tetap tidak ditebak dari jam server.** Keputusan itu sudah ada di
+controller dengan alasannya, dan alasannya masih berlaku: sample rutin yang
+terdaftar di bawah shift yang salah adalah data yang salah, dan tebakan yang
+terlanjur terisi di layar terbaca seperti fakta. Yang diminta client adalah
+TITIKNYA muncul, bukan shift-nya diisikan. Pendaftaran ditahan `rrValidasi` dan
+oleh pemeriksaan server yang memang sudah ada.
+
+Satu penyesuaian menyusul: chip parameter untuk titik **tanpa jadwal** kini
+menyala hanya SESUDAH shift dipilih. 98 chip menyala sejak halaman dibuka
+terbaca seperti "ini yang dijadwalkan hari ini" — padahal titik itu justru yang
+tidak punya jadwal sama sekali. Titiknya tetap tidak tercentang dan chip yang
+menyala tetap dimatikan selama titiknya belum dicentang, jadi tidak ada yang
+bisa terkirim diam-diam; yang diperbaiki kesan yang ditimbulkannya.
+
+### 7. Reporting didetailkan
+
+Layar ini dulu berhenti di daftar sample; angka hasilnya baru terlihat dengan
+membuka CoA atau mengunduh CSV. Jadi orang yang memutuskan boleh-tidaknya
+diterbitkan **tidak bisa melihat apa yang akan ia terbitkan**.
+
+Memilih satu baris kini membuka hasil per parameter: metode, alat, satuan, batas
+spesifikasi, nilai, penanda di luar spec, status, **diisi oleh siapa dan kapan**,
+**divalidasi oleh siapa dan kapan** — plus komposisi GC melintang di bawahnya.
+Master TEST juga dipetakan sekali, bukan `stream().filter()` di dalam loop
+bersarang.
+
+### Uji yang ikut dibetulkan — satu di antaranya berbahaya
+
+**`cek-gc` akan MENGHAPUS injeksi.** Ia memakai
+`document.querySelectorAll('.gc-chip form')[0].submit()` untuk "mengeluarkan satu
+injeksi dari rata-rata". Waktu itu ditulis, chip memang punya form saklar. Sejak
+chip diubah jadi kotak centang (e5edcaf), satu-satunya form yang tersisa di dalam
+chip adalah **form hapus injeksi**. Di basis data kosong ia cuma melempar
+TypeError — itulah sebabnya belum ketahuan; pada sample yang ada isinya ia akan
+benar-benar menghapus. Diganti: mengubah centang lalu menyimpan.
+
+Selain itu: `cek-gc` & `cek-impor-rangkap` tidak lagi memaku sample id `66`;
+`cek-gc` membaca nilai senyawa dari tabel komposisi (tabel tegak sudah tidak
+memuatnya); `cek-register-rutin` & `cek-jenis-rutin` menyebutkan jenis yang
+diperiksa alih-alih menumpang "jenis dengan titik terbanyak" yang berpindah
+antar basis data; `cek-alur` menerima tabel komposisi sebagai tabel hasil.
+`cek-tab-result-entry` **dihapus** — seluruh isinya menguji tab By Parameter dan
+Batch Entry yang dihapus atas permintaan client; `audit-permintaan` #4 sudah
+menjamin kedua tab itu tidak kembali.
+
+### Hasil verifikasi
+
+| Di mana | Hasil |
+|---|---|
+| Laptop (H2) | `cek-tanpa-lompat`, `cek-gc`, `cek-komposisi`, `cek-komposisi-langkah2`, `cek-gc-tanpa-muat-ulang`, `cek-alur` — semua lolos; `mvn test` 42 lolos |
+| 8103 (Oracle, data client) | seluruh uji baca-saja: **27 lolos, 10 ditahan penjaga, 0 gagal**; ketujuh permintaan diverifikasi ulang di sana |
+
+Satu yang tidak bisa diverifikasi di 8103: panel komposisi Validation, karena
+belum ada sample gas yang sampai antrean validasi di sana. Markupnya ikut
+ter-deploy dan sudah dibuktikan di laptop terhadap komposisi sungguhan (15
+injeksi, Total 100).
+
+### Catatan tentang basis data laptop
+
+Beberapa uji (`cek-jadwal`, `cek-register-rutin` bagian Wet Lab,
+`cek-jenis-rutin` bagian ringkasan, `cek-daftar-sample`) **gagal di laptop tapi
+lolos di 8103**. Sebabnya bukan cacat: basis data laptop hanya punya **3 sample
+point Liquid** dan **nol baris jadwal rutin**, sementara 8103 punya 22 titik dan
+jadwal lengkap. Diverifikasi dengan menjalankan uji yang sama terhadap kode
+SEBELUM perubahan hari ini — kegagalannya identik, jadi bukan regresi.
+
+`jalankan-lokal.sh` juga dibetulkan (ia tidak menyetel profil `h2`, sehingga
+menjalankannya sesuai dokumentasi mencoba Oracle dan gagal) — tapi berkas itu
+ada di `.git/info/exclude`, sengaja lokal, jadi perbaikannya tidak ikut ter-commit.
 
 ---
 
