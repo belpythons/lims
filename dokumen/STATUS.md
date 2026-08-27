@@ -5,7 +5,9 @@ tanpa bergantung pada riwayat percakapan sebelumnya. Baca ini dulu sebelum menga
 tindakan apa pun. Aturan keras (data client, no-sudo, dll.) ada di `CLAUDE.md` di folder
 ini — dokumen ini fokus pada **apa yang sudah dikerjakan, apa yang belum, dan kenapa**.
 
-Terakhir diperbarui: 2026-08-26 (Gelombang I: gas routine akhirnya bisa
+Terakhir diperbarui: 2026-08-27 (Gelombang J: sebelas commit dari kerja di
+rumah dipasang ke 8103 di atas Oracle, dan seluruh uji yang menulis akhirnya
+berpenjaga host. Gelombang I: gas routine akhirnya bisa
 didaftarkan, seluruh jalur pengubah dijaga antar-analis, layar List Sample,
 Allocation banyak sample sekaligus, lencana Routine/Non-Routine, label layar
 disamakan jadi Inggris, **seluruh data Oracle HR dicabut dari BLIMS**, dan
@@ -15,6 +17,79 @@ ikut di war).
 > **Kerja di rumah / tanpa VM:** baca `LANJUT-DI-RUMAH.md` di folder ini. Salinan lokal
 > sudah disegarkan 20 Agu 2026 (branch `fitur/alur-approval-register` ikut masuk, repo
 > `blims-gitea` ikut diklon), build offline dan boot lokal sudah diuji ulang dan berhasil.
+
+---
+
+## Gelombang J — e5edcaf naik ke 8103 di atas Oracle (27 Agu 2026, commit `a149f3e`)
+
+Sebelas commit yang menumpuk selama kerja di rumah (`b3d0919..e5edcaf`) akhirnya
+dipasang ke 8103. Instance-nya **sudah** Oracle sejak 26 Agu — dikonfirmasi dari
+log boot, bukan dari niat: `jdbc:oracle:thin:@//localhost:1521/XE`,
+`Oracle10gDialect`, `ddl-auto=validate` lolos tanpa satu pun galat skema.
+
+### Yang diperiksa SEBELUM dipasang
+
+`build.sh` berhasil bukan bukti bahwa isinya benar — revert diam-diam pernah
+terjadi di antara patch dan build. Jadi WAR-nya dibongkar dan diperiksa lebih
+dulu (`/tmp/cek-war.sh`): tombol Sample Trail, kotak `gcv_`, centang chip dan
+tabel beserta penyeragamnya, jangkar `panel-alat`, dan yang harus **hilang**
+(`re-jejak`, tab By Parameter). Sekaligus dipastikan bawaan di dalam WAR bukan
+H2 dan `blims.seed-contoh` tidak menyala di sana.
+
+Dua hal yang membuat pemasangan ini aman terhadap data client:
+
+| Risiko | Kenapa tidak terjadi |
+|---|---|
+| Kolom/tabel baru di Oracle | `git diff b3d0919..e5edcaf -- src/main/java` tidak menyentuh satu pun entity; `ddl-auto=validate` lolos |
+| Sample karangan masuk Oracle | `BlimsContohSeeder` terkunci **dua** lapis: `blims.seed-contoh=true` DAN URL basis data harus `jdbc:h2:`. Log boot 8103 tidak memuat satu pun baris `[blims.seed-contoh]` |
+
+Jar lama diarsipkan ke `B-LIMS/arsip-jar-lama/laboratory-inventory-1.0.0.jar.sebelum-e5edcaf-20260827`
+sebelum ditimpa.
+
+### Uji terhadap data client asli: 27 lolos, 10 ditahan penjaga, 0 gagal
+
+Seluruh uji dijalankan ke 8103. Yang ketahuan **bukan** cacat aplikasinya —
+aplikasinya bersih — tapi cacat ujinya sendiri, dan dua di antaranya berbahaya.
+
+**Tujuh skrip memanggil jalur TULIS tanpa satu pun pemeriksaan host:**
+`cek-gc`, `cek-impor-rangkap`, `cek-jadwal`, `cek-peran`, `cek-tab-result-entry`,
+dan dua yang ditulis paling akhir (`cek-gc-tanpa-muat-ulang`,
+`cek-komposisi-langkah2`). Satu `BLIMS_BASE` yang tertinggal di shell sudah
+cukup untuk menembakkannya ke data client. Dua lagi (`cek-alur`,
+`cek-register-rutin`) cuma bergerbang `BLIMS_UJI_DAFTAR`, yang tidak menahan
+apa pun kalau BASE-nya kebetulan 8103.
+
+Sekarang satu berkas: **`uji/hanya-lokal.js`**. Sengaja bukan disalin ke tiap
+skrip — penjaga yang disalin persis begitu cara gagalnya: yang baru dibuat lupa
+ikut dijaga. Pencocokannya ke **awal** URL, bukan "mengandung localhost", supaya
+tidak bisa dikelabui alamat seperti `http://10.10.1.187/?x=localhost`.
+
+**Tiga uji terikat data laptop, dan melaporkan GAGAL untuk perilaku yang benar:**
+
+| Uji | Anggapan yang basi | Sekarang |
+|---|---|---|
+| `cek-alur` | sample id `66` dipaku — nomor dari basis data laptop; di Oracle tidak menunjuk apa pun, Langkah 2 tidak digambar karena tidak ada yang bisa diisi, terbaca seolah hilang | sample diambil dari antrean di layar; tombol ke Validation dicari sebagai "Send to Validation" di Langkah 3, karena tulisan "Lanjutkan ke Validation" sudah pindah jadi kotak centang di dalam grup komposisi |
+| `cek-jenis-rutin` | Gas dipatok sebagai contoh jenis kosong — sejak titik sample gas masuk, Gas punya 7 titik, **hasil pekerjaan yang diminta client** | jenis kosong dicari dari angka jumlah di layar; kalau tidak ada yang kosong itu keadaan baik, bukan kegagalan |
+| `cek-validation` | menuntut tombol aksi di setiap baris "Menunggu validasi" | mengikuti aturan layarnya: tombol per baris hanya digambar kalau parameternya **lebih dari satu** (untuk parameter tunggal ia cuma menduplikasi tombol panel kanan) |
+
+**`audit-permintaan` dapat keadaan ketiga: `n/a`.** Antrean Submit & Approval
+yang kosong bukan tombol yang hilang, dan sample contoh `UJI-GAS-` memang
+sengaja tidak disemai ke Oracle. Melaporkan keduanya BELUM itu menakut-nakuti
+soal yang tidak rusak; melonggarkannya jadi lulus juga bohong. Ringkasannya juga
+berhenti memakai `!h.lulus` (null ikut falsy, jadi yang n/a terseret ke daftar
+"YANG BELUM") dan kini keluar 1 kalau ada yang BELUM — audit yang selalu keluar
+0 tidak bisa dipakai sebagai penjaga di skrip mana pun.
+
+Hasil akhir: **audit 35 ADA / 0 BELUM / 2 n/a**, `mvn test` **42 lolos**.
+
+### Yang TIDAK dikerjakan, dan kenapa
+
+Sample contoh gas (`UJI-GAS-01`) **tidak** dibuat di 8103. Ia alat bantu mencoba
+di laptop, lahir waktu LDAP tidak terjangkau dari rumah sehingga analis tidak
+bisa ditetapkan. Di 8103 LDAP tersambung, jadi sample gas sungguhan bisa
+didaftarkan lewat layarnya sendiri — dan sample karangan di basis data client
+bukan sesuatu yang layak ditambahkan diam-diam. Kalau memang diinginkan di sana,
+itu keputusan client, bukan keputusan yang diambil sendiri.
 
 ---
 
