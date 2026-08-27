@@ -90,6 +90,42 @@ data sample client tidak tersentuh: peringatan penahan muncul dan menyebut
 baris; menekannya menyalin ke baris lain dan **tidak** mengosongkan baris yang
 tidak punya opsi itu.
 
+### Susulan — dua tabrakan tata letak, dua-duanya akibat perubahan di atas
+
+Client mengirim tangkapan layar. Keduanya benar, dan keduanya salah saya.
+
+**Validation.** Panel komposisi disisipkan **sesudah** `</div>` penutup
+`.xl-grid`, bukan di dalamnya. `.xl-body` adalah baris flex, jadi panel itu jadi
+**kolom ketiga** di samping isi dan kolom aksi — dan karena tabelnya selebar 17
+kolom, ia mendesak kolom kiri sampai teksnya tinggal satu kata per baris.
+
+Ditelusuri lewat rantai leluhur, bukan dilihat sekilas: `.xl-grid` 46→246
+sementara `.vk` di baris 254. Sesudah diperbaiki: `.xl-grid` 46→327, `.vk` di
+dalamnya, `.xl-actions` menyusul di 333. Ditambah `min-width:0` — tanpa itu anak
+flex/grid memakai `min-width:auto` (selebar isinya) dan tetap mendorong
+tetangganya alih-alih menggulir di kotaknya sendiri.
+
+**Preparation.** `.xl-table td` memakai `white-space:nowrap`. Dropdown-nya
+`width:100%`, jadi tombol "semua" tidak bisa turun baris dan meluber ke sel
+sebelah. Dibalik jadi `white-space:normal` **hanya** untuk sel yang memuat
+dropdown (kelas `.pr-sel`); kolom Number/Parameter/Status tetap `nowrap` supaya
+tidak terpotong dua baris.
+
+**Ikonnya juga salah.** `low_priority` tidak ada di `blims-icons.js`, jadi ia
+jatuh ke lambang cadangan — lingkaran bergaris, yang justru terbaca sebagai
+"dilarang/nonaktif" pada tombol yang gunanya menerapkan pilihan. Jebakan yang
+sama pernah kejadian waktu `check_box`/`check_box_outline_blank` belum ada:
+ikon tercentang dan tidak tercentang tampak identik. Diganti `done_all`, yang
+memang ada di set. **Ikon yang dipakai templat harus dipastikan ada, bukan
+diasumsikan ada karena namanya masuk akal.**
+
+Diukur di 8103 dengan membandingkan kotak tiap elemen, bukan dengan melihat
+gambarnya: panel 99–1404 di dalam kolom isi 99–1404, kolom aksi mulai 1420,
+lebar judul kolom kiri kembali 1305 px, halaman tidak menggulir ke samping, dan
+keenam tombol "semua" berada di bawah dropdown-nya tanpa keluar dari selnya.
+Tabel komposisi muat utuh pada 1680 px dan menggulir di dalam kotaknya pada 1366
+dan 1024 px.
+
 ### Folder `uji/` — keputusan client: dihapus
 
 Client memutuskan uji otomatis tidak dipertahankan. Folder `uji/` tetap tercabut
