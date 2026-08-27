@@ -80,8 +80,10 @@ kill -9 $(systemctl show xlims-8103.service -p MainPID --value)
 ```
 
 **Jangan hapus `labcore/data/laboratory_db.mv.db`** sampai Oracle berjalan
-mulus beberapa hari. Salinan bekunya ada juga di
-`blims-oracle/snapshot/h2-cutover.mv.db`.
+mulus beberapa hari. Salinan beku H2 pra-cutover masih ada di
+`backup/data-h2-lama/` dan di `/home/alfian/xlims-work/tpl-backups/`.
+(`blims-oracle/snapshot/h2-cutover.mv.db` sudah dihapus 27 Agu 2026 bersama
+seluruh folder `blims-oracle/` — lihat bagian berikutnya.)
 
 ## Bentuknya sekarang
 
@@ -125,7 +127,18 @@ sqlplus -S "/ as sysdba"
 ```
 
 Tidak perlu sandi, tidak perlu `sudo`. Untuk masuk sebagai user aplikasi:
-`bash /home/alfian/blims-oracle/bin/sqlblims.sh`.
+
+```bash
+bash /home/alfian/B-LIMS/scripts/sqlblims.sh            # interaktif
+bash /home/alfian/B-LIMS/scripts/sqlblims.sh @kueri.sql # jalankan berkas
+```
+
+**Pindah 27 Agu 2026.** Dulu letaknya `/home/alfian/blims-oracle/bin/sqlblims.sh`;
+folder `blims-oracle/` sudah dihapus dan isinya yang masih terpakai pindah ke
+dalam repo: skripnya ke `scripts/`, kredensial schema `blims` ke
+`config/oracle.properties` (tetap di luar git lewat aturan `/config/` di
+`.gitignore`, sama seperti `secrets.properties`). Sandi di berkas itu identik
+dengan `spring.datasource.password`, jadi tidak ada rahasia yang hilang.
 
 ## Jebakan yang sudah kena, semuanya sekali
 

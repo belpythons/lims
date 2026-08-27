@@ -64,3 +64,76 @@ Sisa 605 MB di `arsip-jar-lama` masih bisa dihapus seluruhnya. Yang hilang
 kalau itu dilakukan: satu-satunya rekaman aplikasi **sebelum 29 Juli 2026**,
 tanggal riwayat git dimulai. Tidak ada salinan lain di mana pun.
 
+
+---
+
+# Lanjutan 27 Agustus 2026 — `blims-deploy-backup/` dan `blims-oracle/` dihapus
+
+Permintaan client: rapikan lagi, hapus yang tidak terpakai. Keduanya sudah
+**tidak ada lagi**.
+
+## `blims-deploy-backup/` (11 M) — dihapus utuh
+
+Isinya empat snapshot **H2** dari 5–19 Agustus. Sejak cutover 26 Agustus
+aplikasi berjalan di **Oracle XE**, jadi mesin yang bisa membaca berkas itu
+sudah tidak dijalankan lagi di 8103.
+
+Sebelum dihapus, dua `application.properties` di dalamnya dipindahkan ke
+`backup/` supaya tidak ikut hilang (keduanya di luar git, jadi tidak ada
+salinan lain):
+
+- `application.properties.sebelum-login-success-url-20260819-0551`
+- `application.properties.sebelum-surel-uji-20260819-0627`
+
+**Yang benar-benar hilang:** empat titik rollback H2 tertanggal 5 dan 19
+Agustus. Laporan di atas (24 Agu) sengaja mempertahankannya dengan alasan
+"snapshot basis data client tidak bisa dibangun ulang" — alasan itu masih
+benar untuk berkas-berkas itu sendiri. Yang membuat penghapusannya diterima
+sekarang: keadaan H2 yang **lebih baru** masih utuh di tiga tempat —
+`backup/data-h2-lama/` (26 Agu, H2 terakhir sebelum cutover) dan empat berkas
+di `xlims-work/tpl-backups/` (24 Agu) — dan data yang hidup sekarang ada di
+Oracle. Jadi yang hilang adalah titik rollback perantara, bukan keadaan
+terakhir yang diketahui baik.
+
+## `blims-oracle/` (4,6 M) — dihapus, isinya pindah ke dalam repo
+
+Baris di tabel "TIDAK disentuh" di atas sudah **kedaluwarsa**: migrasinya sudah
+selesai 26 Agustus, jadi folder itu bukan lagi "ruang kerja migrasi yang sedang
+berjalan". `README.md`-nya pun sudah tidak cocok dengan isinya — masih
+menyebut `bin/jalankan-instance.sh` dan `instance/` yang sudah tidak ada, dan
+masih menulis "8103 masih memakai H2".
+
+Yang masih terpakai dipindahkan, bukan dibuang:
+
+| Dari | Ke |
+|---|---|
+| `blims-oracle/bin/sqlblims.sh` | `scripts/sqlblims.sh` (masuk git; tidak berisi rahasia) |
+| `blims-oracle/config/oracle.properties` | `config/oracle.properties` (di luar git lewat aturan `/config/`) |
+
+Skripnya ditulis ulang supaya mencari kredensial secara relatif
+(`$(dirname $0)/../config/`) dan berhenti dengan pesan jelas kalau berkas itu
+tidak ada. Sudah diuji dari lokasi baru: kueri ke schema `blims` berhasil.
+
+Sandi di `oracle.properties` **identik** dengan `spring.datasource.password`
+di `config/secrets.properties` (diperiksa, sama persis), jadi memindahkannya
+tidak menambah tempat rahasia disimpan.
+
+`snapshot/h2-cutover.mv.db` (4,8 M) ikut terhapus — H2 pra-cutover masih ada
+di `backup/data-h2-lama/` dan `xlims-work/tpl-backups/`.
+
+Semua yang ditunjuk `README.md` lama sudah lebih dulu ada di repo:
+`docs/ORACLE.md` (runbook + perintah `BuatDdlOracleTest`/`SalinH2KeOracleTest`)
+dan `scripts/konversi-sequence.py`.
+
+## `B-LIMS/uji/` — dihapus
+
+Dicabut lewat `git rm`, jadi masih bisa dikembalikan penuh:
+`git checkout 8cce5d6 -- uji`.
+
+## `uploads/` — TIDAK dihapus
+
+Sempat ditanyakan client. Ini **gudang dokumen yang hidup**, bukan berkas
+sisa: 31 controller menulis/membacanya, 12 baris `BLIMS_MASTER_ITEM` menyimpan
+nama berkas di dalamnya sebagai kolom `c1`, dan berkas terbaru ditulis hari
+ini juga (impor GC). Menghapusnya membuat tombol unduh di QMS jadi mati
+sementara barisnya tetap ada di basis data.

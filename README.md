@@ -22,7 +22,7 @@ hilang tertimpa. Repo ini menggantikan semua itu — **riwayat git adalah backup
 | `src/main/webapp/WEB-INF/weblogic.xml` | Deskriptor WAR untuk WebLogic (standar perusahaan) |
 | `src/test/java/` | Uji asap konteks Spring |
 | `sql/` | Skema database — **dihasilkan** dari pemetaan JPA, lihat `sql/README.md` |
-| `scripts/` | Skrip build & deploy |
+| `scripts/` | Skrip build & deploy, plus `sqlblims.sh` (shell SQL ke Oracle) |
 | `docs/` | Dokumentasi teknis; laporan & STATUS ada di `docs/laporan/` |
 
 Ukuran repo **±7 MB**. Yang **tidak** disimpan di sini: jar dependency, hasil build,
@@ -41,8 +41,8 @@ yang gampang tertukar. `labcore` sekarang cuma **symlink** ke folder ini.
 | `src/ scripts/ sql/ docs/ pom.xml README.md` | **ya** | source |
 | `target/` | tidak | hasil `mvn package` → `target/blims.war` |
 | `laboratory-inventory-1.0.0.jar` | tidak | yang benar-benar dijalankan systemd |
-| `config/` | tidak | konfigurasi instance 8103 (`application.properties`) + kredensial (`secrets.properties`, mode 0600). **Seluruh folder dikunci `.gitignore`** |
-| `uploads/` | tidak | dokumen QMS yang diunggah user |
+| `config/` | tidak | konfigurasi instance 8103 (`application.properties`) + kredensial (`secrets.properties`, `oracle.properties`, mode 0600). **Seluruh folder dikunci `.gitignore`** |
+| `uploads/` | tidak | **gudang dokumen yang hidup — jangan dihapus.** 31 controller menulis/membacanya dan nama berkasnya tersimpan sebagai kolom `c1` di `BLIMS_MASTER_ITEM`; menghapusnya membuat tombol unduh QMS mati sementara barisnya tetap ada |
 | `backup/` | tidak | satu jar rollback, snapshot `application.properties`, dan H2 pra-Oracle (`data-h2-lama/`). Lihat `backup/BACA-INI.md` |
 | `app.log` | tidak | log dari cara start manual dulu; sekarang log ada di `journalctl -u xlims-8103.service` |
 
@@ -57,7 +57,7 @@ tambahan yang tidak bisa dihilangkan:
 |---|---|
 | `laboratory-inventory-1.0.0.jar` | path absolutnya ada di `ExecStart` unit systemd; menggantinya butuh sudo |
 | `config/` | `application.properties` instance dipindah ke sini 27 Agu 2026 supaya akar bersih — `optional:file:./config/` adalah lokasi bawaan Spring Boot dan prioritasnya **lebih tinggi** dari `./`. Sudah dibuktikan dengan jar yang sama di folder terpisah, bukan diasumsikan. `secrets.properties` juga di sini (`spring.config.import`) |
-| `uploads/` | path di-hardcode `~/labcore/uploads/…` di 12 berkas Java |
+| `uploads/` | path di-hardcode `~/labcore/uploads/…` di 12 berkas Java, dan isinya dirujuk baris basis data |
 | `target/` `app.log` `scripts/` `backup/` | hasil build, log, dan skrip operasi — sama seperti `B-iFAMS/` dan `motor-overhaul/` di server yang sama |
 
 Penamaan **`sql/`** — bukan `db/` — mengikuti `platform/sql/01_ddl.sql` dan
