@@ -106,8 +106,12 @@ function cek(nama, ok, ket) {
     const re = await page.evaluate(() => {
         const judul = [...document.querySelectorAll('.xl-panel-title')].map(e => e.textContent.trim());
         const langkah = [...document.querySelectorAll('.re-step-no')].map(e => e.textContent.trim());
-        const tblWrap = document.querySelector('.xl-re') &&
-                        document.querySelector('.xl-re').closest('.xl-tablewrap');
+        /* Tabel tegak .xl-re TIDAK digambar kalau seluruh parameter sample itu
+           ada di tabel komposisi -- persis keadaan sample gas. Menuntutnya ada
+           berarti menuduh Result Entry rusak setiap kali sample yang terpilih
+           kebetulan gas. Yang sebenarnya dijaga: tabel hasilnya, apa pun
+           bentuknya, berada di dalam kotak yang sama dengan unggahan berkas. */
+        const tblWrap = (document.querySelector('.xl-re') || document.querySelector('.kp-tabel'));
         /* Jalan ke Validation ada di Langkah 3: "Save & Send to Validation".
            Tulisan "Lanjutkan ke Validation" sekarang label+kotak centang di
            dalam grup komposisi, dan sample tanpa komposisi memang tidak

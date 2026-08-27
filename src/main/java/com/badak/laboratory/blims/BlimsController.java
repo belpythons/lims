@@ -1342,7 +1342,17 @@ public class BlimsController {
                     p.put("nama", namaTest.containsKey(kode) ? namaTest.get(kode) : kode);
                     p.put("satuan", satuanTest.get(kode) == null ? "" : satuanTest.get(kode));
                     p.put("jadwal", "belum ada jadwal rutin");
-                    p.put("terjadwal", "ya");
+                    /* Menyala hanya SESUDAH shift dipilih. Sejak sample point
+                       tampil tanpa memilih shift (permintaan client), chip yang
+                       menyala sejak halaman dibuka terbaca seperti "ini yang
+                       dijadwalkan hari ini" -- padahal titik ini justru yang
+                       TIDAK punya jadwal sama sekali.
+
+                       Titiknya sendiri tetap tidak tercentang, dan chip yang
+                       menyala tetap dimatikan selama titiknya belum dicentang,
+                       jadi tidak ada yang bisa terkirim diam-diam. Yang
+                       diperbaiki di sini kesan yang ditimbulkannya. */
+                    p.put("terjadwal", shiftDipakai == null ? "tidak" : "ya");
                     param.add(p);
                 }
             }
@@ -3832,6 +3842,18 @@ public class BlimsController {
         model.addAttribute("selectedSample", ss);
         List<BlimsSampleTest> paramSel = sel != null ? this.svc.testsOf(sel) : Collections.<BlimsSampleTest>emptyList();
         model.addAttribute("associatedTests", paramSel);
+        /* Komposisi (mis. gas dari satu injeksi GC) ikut disusun MELINTANG untuk
+           supervisor: senyawa jadi kolom, tiap Running jadi baris, baris terakhir
+           rata-rata yang benar-benar tersimpan. Empat belas baris tegak bernama
+           O2/N2/CO2 tidak memperlihatkan hal yang justru diperiksa orang --
+           apakah jumlahnya 100, apakah antar-injeksi konsisten, dan injeksi mana
+           yang dipakai.
+
+           Memakai penyusun yang SAMA dengan Result Entry, bukan menyusun ulang di
+           sini: dua susunan untuk data yang sama akan berbeda diam-diam begitu
+           salah satunya diperbaiki, dan supervisor akan menyetujui angka yang
+           bukan angka yang dilihat analis. */
+        this.tambahGrupKomposisi(model, sel, paramSel);
         model.addAttribute("selectedSudah", ss != null && STATUS_SUDAH_VALIDASI.contains(ss.getStatus()));
         /* Berapa parameter yang SUDAH lolos, untuk kartu detail di bawah tabel.
            Dihitung di sini, bukan di template: menghitung isi daftar lewat SpEL
@@ -4184,7 +4206,7 @@ public class BlimsController {
             Collections.unmodifiableList(Arrays.asList("Approved", "Reported"));
 
     @GetMapping(value={"/laboratory/reporting"})
-    public String reporting(@RequestParam(defaultValue="reporting") String tab, @RequestParam(required=false) String jenis, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String plant, @RequestParam(required=false) String unit, @RequestParam(required=false) String subUnit, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
+    public String reporting(@RequestParam(defaultValue="reporting") String tab, @RequestParam(required=false) String jenis, @RequestParam(required=false) String sampleCode, @RequestParam(required=false) String substance, @RequestParam(required=false) String plant, @RequestParam(required=false) String unit, @RequestParam(required=false) String subUnit, @RequestParam(required=false) Long selected, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate from, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate to, Model model) {
         model.addAttribute("active", "reporting");
         model.addAttribute("tab", tab);
         this.addMasters(model);
@@ -4200,7 +4222,16 @@ public class BlimsController {
 
            Sample terpilih dan peta off-spec SELALU di-put walau kosong -- atribut
            yang kadang ada kadang tidak membuat SpEL melempar EL1008E saat render. */
-        List<BlimsMasterItem> testMasters = this.svc.masters("TEST");
+        /* Master TEST dipetakan SEKALI. Yang lama memanggil stream().filter()
+           di dalam loop bersarang -- sekali untuk tiap parameter dari tiap
+           sample. Petanya juga dipakai panel detail di bawah, jadi sekalian
+           satu peta untuk keduanya. */
+        Map<String, BlimsMasterItem> masterTest = new LinkedHashMap<>();
+        for (BlimsMasterItem m : this.svc.masters("TEST")) {
+            if (m.getCode() != null) {
+                masterTest.put(m.getCode(), m);
+            }
+        }
         java.util.Map<Long, Integer> offPerSample = new java.util.LinkedHashMap<>();
         int totalOff = 0;
         int totalParam = 0;
@@ -4212,8 +4243,7 @@ public class BlimsController {
             int off = 0;
             for (BlimsSampleTest x : this.svc.testsOf(s.getId())) {
                 totalParam++;
-                BlimsMasterItem m = testMasters.stream()
-                        .filter(y -> Objects.equals(y.getCode(), x.getTestCode())).findFirst().orElse(null);
+                BlimsMasterItem m = masterTest.get(x.getTestCode());
                 Double min = m != null ? m.getNum1() : null;
                 Double max = m != null ? m.getNum2() : null;
                 Double v = parseNum(x.getResult());
@@ -4228,7 +4258,75 @@ public class BlimsController {
         model.addAttribute("rpOffSpec", Integer.valueOf(totalOff));
         model.addAttribute("rpParameter", Integer.valueOf(totalParam));
         model.addAttribute("rpBelumTerbit", Integer.valueOf(belumTerbit));
-        model.addAttribute("selectedId", daftar.isEmpty() ? null : daftar.get(0).getId());
+
+        /* ---- Hasil analis untuk sample terpilih ----
+           Sebelum ini layar ini berhenti di daftar: angka hasilnya baru terlihat
+           dengan membuka CoA atau mengunduh CSV. Jadi orang yang memutuskan
+           "boleh diterbitkan atau belum" tidak bisa melihat apa yang akan ia
+           terbitkan.
+
+           Sample terpilih dibatasi pada DAFTAR YANG SEDANG TAMPIL. Menerima id
+           apa pun dari query string berarti layar Reporting bisa dipakai
+           membaca hasil sample yang tersaring keluar -- termasuk yang belum
+           disetujui. */
+        Long selId = null;
+        for (BlimsSample s : daftar) {
+            if (selected != null && selected.equals(s.getId())) {
+                selId = s.getId();
+                break;
+            }
+        }
+        if (selId == null) {
+            selId = daftar.isEmpty() ? null : daftar.get(0).getId();
+        }
+        model.addAttribute("selectedId", selId);
+        BlimsSample sampleTerpilih = selId != null ? this.svc.sample(selId) : null;
+        model.addAttribute("selectedSample", sampleTerpilih);
+
+        List<BlimsSampleTest> paramLap = selId != null
+                ? this.svc.testsOf(selId) : Collections.<BlimsSampleTest>emptyList();
+        java.time.format.DateTimeFormatter fmtLap =
+                java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+        List<Map<String, Object>> hasilLap = new ArrayList<>();
+        for (BlimsSampleTest x : paramLap) {
+            BlimsMasterItem m = masterTest.get(x.getTestCode());
+            Double min = m != null ? m.getNum1() : null;
+            Double max = m != null ? m.getNum2() : null;
+            Double v = parseNum(x.getResult());
+            String spec = "";
+            if (min != null && max != null) {
+                spec = fmtNum(min) + " \u2013 " + fmtNum(max);
+            } else if (min != null) {
+                spec = "\u2265 " + fmtNum(min);
+            } else if (max != null) {
+                spec = "\u2264 " + fmtNum(max);
+            }
+            Map<String, Object> r = new LinkedHashMap<>();
+            r.put("kode", n(x.getTestCode()));
+            r.put("nama", m != null && m.getName() != null ? m.getName() : n(x.getDescription()));
+            r.put("metode", n(x.getMetodeUji()));
+            r.put("alat", n(x.getInstrument()));
+            r.put("satuan", m != null && m.getC4() != null && !m.getC4().trim().isEmpty()
+                    ? m.getC4() : n(x.getResultUnits()));
+            r.put("spec", spec);
+            r.put("nilai", n(x.getResult()));
+            r.put("off", Boolean.valueOf(v != null
+                    && ((min != null && v < min) || (max != null && v > max))));
+            r.put("status", n(x.getStatus()));
+            r.put("catatan", n(x.getRemark()));
+            /* SIAPA dan KAPAN. Inilah yang membuat angka bisa dipertanggung-
+               jawabkan waktu laporan sudah keluar dan ada yang mempertanyakan. */
+            r.put("diisiOleh", n(x.getEnteredBy()));
+            r.put("diisiPada", x.getEnteredAt() == null ? "" : fmtLap.format(x.getEnteredAt()));
+            r.put("divalidasiOleh", n(x.getValidatedBy()));
+            r.put("divalidasiPada", x.getValidatedAt() == null ? "" : fmtLap.format(x.getValidatedAt()));
+            hasilLap.add(r);
+        }
+        model.addAttribute("hasilLaporan", hasilLap);
+        /* Komposisi GC ikut, dengan penyusun yang SAMA seperti Result Entry dan
+           Validation -- supaya angka di laporan bisa ditelusuri ke injeksi yang
+           menghasilkannya, bukan cuma muncul sebagai satu baris rata-rata. */
+        this.tambahGrupKomposisi(model, selId, paramLap);
         return "blims/reporting";
     }
 

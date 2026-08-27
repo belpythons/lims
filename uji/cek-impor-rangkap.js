@@ -16,7 +16,9 @@ const path = require('path');
 const BASE = process.env.BLIMS_BASE || 'http://localhost:8090/blims';
 const hanyaLokal = require('./hanya-lokal');
 hanyaLokal(BASE, 'uji ini mengunggah berkas alat ke sample sungguhan');
-const SAMPLE = process.env.BLIMS_SAMPLE || '66';
+/* Id-nya TIDAK dipaku -- alasan sama seperti di cek-gc.js: '66' nomor dari
+   basis data laptop yang lama. Diisi dari layar sesudah login. */
+let SAMPLE = process.env.BLIMS_SAMPLE || '';
 /* Berkas contoh GC DICARI, bukan dipatok jalurnya — alasannya sama seperti di
    cek-gc.js: skrip ini hidup di dalam repo (uji/, berkas contohnya ikut
    terversi) dan di sandbox kerja (LIMS/kerja/uicheck/, yang punya node_modules
@@ -95,6 +97,16 @@ const ISI = [
     ]);
 
     const unggah = async (daftar) => {
+        if (!SAMPLE) {
+            SAMPLE = await page.evaluate(async (base) => {
+                const d = new DOMParser().parseFromString(
+                    await (await fetch(base + '/laboratory/result-entry',
+                        { credentials: 'same-origin' })).text(), 'text/html');
+                const brs = [...d.querySelectorAll('.xl-table tbody tr[data-id]')];
+                const gas = brs.find(x => (x.getAttribute('data-code') || '').startsWith('UJI-GAS-'));
+                return (gas || brs[0]) ? (gas || brs[0]).getAttribute('data-id') : '';
+            }, BASE);
+        }
         await page.goto(BASE + '/laboratory/result-entry?selected=' + SAMPLE,
             { waitUntil: 'networkidle2' });
         const inp = await page.$('input[type=file]');

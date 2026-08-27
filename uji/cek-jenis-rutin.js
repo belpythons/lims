@@ -121,6 +121,17 @@ const cek = (n, ok, k) => { if (!ok) gagal++; console.log('  ' + (ok ? 'OK   ' :
     cek('tanggalnya benar-benar berubah', /tanggal=2026-08-21/.test(url), url.split('?')[1]);
 
     console.log('\n[4] yang tidak terjadwal diringkas');
+    /* Bagian ini memeriksa RINGKASAN titik yang tidak dijadwalkan, jadi ia butuh
+       jenis yang PUNYA jadwal. Jenis bawaan adalah yang titiknya terbanyak, dan
+       begitu itu jatuh ke Gas -- yang justru belum punya jadwal sama sekali --
+       tidak ada yang bisa diringkas dan pemeriksaannya gagal tanpa ada yang
+       rusak. Jadi jenisnya disebutkan. */
+    const jBerjadwal = (jenis.find(j => j.jml !== '0' && !/gas/i.test(j.nama)) || {}).nama;
+    if (jBerjadwal) {
+        await page.goto(BASE + '/laboratory/register-routine?shift=P&jenis='
+            + encodeURIComponent(jBerjadwal), { waitUntil: 'networkidle2' });
+        console.log('  jenis : ' + jBerjadwal);
+    }
     await page.goto(BASE + '/laboratory/register-routine?shift=P', { waitUntil: 'networkidle2' });
     const ringkas = await page.evaluate(() => {
         const det = [...document.querySelectorAll('.rr-lipat')];

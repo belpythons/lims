@@ -95,7 +95,12 @@
                         &mdash; sample <b th:text="${selectedSample.sampleCode}"></b>
                         (<span th:text="${selectedSample.substanceCode}"></span>)</span>
                 </div>
-                <form th:if="${selectedSample != null}" method="post"
+                <!-- Disimpan DI TEMPAT: yang diganti sesudahnya adalah formulir ini
+                     sendiri, digambar ulang oleh server. Mengubah satu dropdown alat
+                     tidak lagi membangun ulang seluruh halaman. Kalau servernya
+                     menolak, form ini dikirim sungguhan supaya galatnya terlihat. -->
+                <form th:if="${selectedSample != null}" method="post" id="prAlatForm"
+                      data-simpan-ditempat="#prAlatForm"
                       th:action="@{'/laboratory/preparation/instrument-multi/' + ${selectedId}}">
                     <div class="xl-tablewrap" style="max-height:280px">
                         <table class="xl-table xl-re">

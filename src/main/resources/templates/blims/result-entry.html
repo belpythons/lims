@@ -457,7 +457,16 @@
                      ulang. Jadi urutannya wajib: ketik, Save, tunggu muat ulang,
                      centang, Lanjutkan. Untuk sepuluh parameter itu sepuluh kali muat
                      ulang sebelum boleh mencentang apa pun. -->
-                <form id="reForm" method="post"
+                <!-- Disimpan DI TEMPAT. Yang diganti seluruh kotak .re-hasil, karena
+                     menyimpan memang mengubah lebih dari formulirnya sendiri: rata-rata
+                     komposisi, status tiap parameter, dan jejaknya ikut berubah. HTML
+                     penggantinya datang dari render server yang sama dengan muat ulang
+                     biasa -- yang hilang cuma kedipannya.
+
+                     "Save & Send to Validation" tidak ikut ditahan di sini: server
+                     mengalihkannya ke layar Validation, dan penyimpannya mengenali
+                     tujuan yang berbeda halaman lalu benar-benar pindah ke sana. -->
+                <form id="reForm" method="post" data-simpan-ditempat=".re-hasil"
                       th:action="@{'/laboratory/result-entry/simpan-semua/' + ${selectedId}}"
                       th:if="${selectedId != null}">
                 <!-- Tabel parameter tegak hanya digambar kalau ADA isinya. Untuk

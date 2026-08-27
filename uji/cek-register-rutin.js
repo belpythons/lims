@@ -62,10 +62,60 @@ const DAFTAR = process.env.BLIMS_UJI_DAFTAR === '1'
     console.log('\n[1] shift belum dipilih');
     await page.goto(BASE + '/laboratory/register-routine?tanggal=' + TGL, { waitUntil: 'networkidle2' });
 
+    /* Jenis yang diperiksa DISEBUTKAN, tidak menumpang bawaan. Bawaan halaman
+       ini adalah jenis dengan sample point terbanyak; begitu Gas menang (7
+       titik di basis data yang baru disemai), seluruh pemeriksaan yang menyebut
+       titik Wet Lab gagal padahal tidak ada yang rusak.
+
+       Namanya dicari dari layar, bukan dipaku "Liquid", supaya tetap ikut kalau
+       lab mengganti namanya lewat master. */
+    const JENIS = await page.evaluate(() => {
+        const tb = [...document.querySelectorAll('.rr-fld-jenis .rr-sbtn')]
+            .map(b => ({
+                nama: (b.querySelector('span') || b).textContent.replace(/\s+/g, ' ').trim().split(' ')[0],
+                jml: parseInt((b.textContent.match(/(\d+)\s*$/) || [0, '0'])[1], 10),
+            }))
+            .filter(x => x.jml > 0 && !/gas/i.test(x.nama));
+        return tb.length ? tb[0].nama : '';
+    });
+    const qJenis = JENIS ? '&jenis=' + encodeURIComponent(JENIS) : '';
+    console.log('  jenis diperiksa : ' + (JENIS || '(bawaan)'));
+    if (qJenis) {
+        await page.goto(BASE + '/laboratory/register-routine?tanggal=' + TGL + qJenis,
+            { waitUntil: 'networkidle2' });
+    }
+
     const hari = await page.$eval('.rr-hari', e => e.textContent.trim());
     cek('hari diturunkan dari tanggal', hari === 'SENIN', hari);
-    cek('ada peringatan "pilih shift dulu"', !!(await page.$('.rr-kosong')));
-    cek('form pendaftaran belum muncul', (await page.$('#rrForm')) === null);
+    /* Sejak 27 Agu 2026 sample point TAMPIL tanpa memilih shift (client: "saya
+       ingin FEED GAS 1E-1 atau semuanya itu langsung muncul tanpa harus klik
+       shift dulu"), dan blok petunjuk ".rr-kosong" dibuang. Jadi dua
+       pemeriksaan lama di sini -- ada peringatan, form belum muncul -- memang
+       tidak berlaku lagi.
+
+       Yang justru dijaga sekarang: tanpa shift TIDAK ADA satu parameter pun
+       yang tercentang. Mendaftarkan sample rutin dengan centang atas dasar
+       tebakan berarti mencatat pengambilan yang tidak pernah terjadi. */
+    cek('sample point tampil walau shift belum dipilih',
+        (await page.$$('.rr-titik')).length > 0);
+    cek('form pendaftaran ikut tampil', (await page.$('#rrForm')) !== null);
+    cek('bilah kirim mengatakan shift belum dipilih',
+        (await page.$('.rr-perlu-shift')) !== null);
+    /* Yang dijaga: tidak ada apa pun yang BISA TERKIRIM sebelum orang memilih.
+       Titik tidak tercentang, dan parameter apa pun yang tergambar menyala
+       tetap dimatikan selama titiknya belum dicentang -- itu yang membuat
+       ringkasannya berbunyi "0 sample point · 0 parameter". */
+    const tanpaShift = await page.evaluate(() => ({
+        titik: document.querySelectorAll('.rr-titik-cb:checked').length,
+        paramAktif: document.querySelectorAll('.rr-param-cb:checked:not(:disabled)').length,
+        ringkas: (document.getElementById('rrRingkas2') || {}).textContent || '',
+    }));
+    cek('tanpa shift tidak ada sample point yang tercentang',
+        tanpaShift.titik === 0, 'titik=' + tanpaShift.titik);
+    cek('tanpa shift tidak ada parameter yang bisa terkirim',
+        tanpaShift.paramAktif === 0, 'aktif=' + tanpaShift.paramAktif);
+    cek('ringkasannya berbunyi nol',
+        /(^|\D)0 sample point/.test(tanpaShift.ringkas), tanpaShift.ringkas.trim());
     /* Dipersempit ke .rr-fld-shift: .rr-sbtn juga dipakai tombol JENIS rutin,
        dan salah satunya selalu aktif. */
     const shiftAktif = await page.$$eval('.rr-fld-shift .rr-sbtn.on', b => b.length);
@@ -73,7 +123,7 @@ const DAFTAR = process.env.BLIMS_UJI_DAFTAR === '1'
 
     // -------------------------------------------------- 2. Senin pagi
     console.log('\n[2] Senin PAGI — parameter tercentang otomatis');
-    await page.goto(BASE + '/laboratory/register-routine?tanggal=' + TGL + '&shift=P',
+    await page.goto(BASE + '/laboratory/register-routine?tanggal=' + TGL + '&shift=P' + qJenis,
         { waitUntil: 'networkidle2' });
 
     cek('form muncul setelah shift dipilih', !!(await page.$('#rrForm')));
@@ -131,7 +181,7 @@ const DAFTAR = process.env.BLIMS_UJI_DAFTAR === '1'
 
     // -------------------------------------------------- 3. Senin sore
     console.log('\n[3] Senin SORE — centangnya harus berubah');
-    await page.goto(BASE + '/laboratory/register-routine?tanggal=' + TGL + '&shift=S',
+    await page.goto(BASE + '/laboratory/register-routine?tanggal=' + TGL + '&shift=S' + qJenis,
         { waitUntil: 'networkidle2' });
 
     const pinS = await kartu('WL-DM-PIN');
@@ -176,7 +226,7 @@ const DAFTAR = process.env.BLIMS_UJI_DAFTAR === '1'
         console.log('\n[5] pendaftaran DILEWATI (set BLIMS_UJI_DAFTAR=1 untuk menjalankannya)');
     } else {
         console.log('\n[5] daftarkan satu sample point saja');
-        await page.goto(BASE + '/laboratory/register-routine?tanggal=' + TGL + '&shift=P',
+        await page.goto(BASE + '/laboratory/register-routine?tanggal=' + TGL + '&shift=P' + qJenis,
             { waitUntil: 'networkidle2' });
         // Sisakan satu titik saja supaya jumlah sample yang dibuat terkendali.
         await page.evaluate(() => {

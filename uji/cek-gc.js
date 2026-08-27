@@ -17,7 +17,10 @@ const path = require('path');
 const BASE = process.env.BLIMS_BASE || 'http://localhost:8090/blims';
 const hanyaLokal = require('./hanya-lokal');
 hanyaLokal(BASE, 'uji ini menghapus lalu menambah injeksi GC pada sample sungguhan');
-const SAMPLE = process.env.BLIMS_SAMPLE || '66';
+/* Id-nya TIDAK dipaku. '66' dulu nomor dari basis data laptop yang lama; di
+   basis data yang baru disemai ia tidak menunjuk apa pun dan seluruh uji ini
+   gagal dengan "Sample tidak ditemukan". Diisi dari layar sesudah login. */
+let SAMPLE = process.env.BLIMS_SAMPLE || '';
 /* Hanya di localhost injeksi lama dihapus supaya uji ini bisa diulang.
    Di server sungguhan, Running yang ada bisa milik pekerjaan orang lain. */
 const LOKAL = /localhost|127\.0\.0\.1/.test(BASE);
@@ -83,6 +86,23 @@ const [CSV1, CSV2] = cariBerkasGc();
         page.click('button[type=submit], input[type=submit]'),
     ]);
 
+    // --- sample gas dicari di antrean, bukan dipaku ------------------------
+    if (!SAMPLE) {
+        SAMPLE = await page.evaluate(async (base) => {
+            const d = new DOMParser().parseFromString(
+                await (await fetch(base + '/laboratory/result-entry',
+                    { credentials: 'same-origin' })).text(), 'text/html');
+            const brs = [...d.querySelectorAll('.xl-table tbody tr[data-id]')];
+            const gas = brs.find(x => (x.getAttribute('data-code') || '').startsWith('UJI-GAS-'));
+            return (gas || brs[0]) ? (gas || brs[0]).getAttribute('data-id') : '';
+        }, BASE);
+    }
+    if (!SAMPLE) {
+        console.log('DILEWATI: tidak ada sample di antrean Result Entry.');
+        await browser.close();
+        process.exit(0);
+    }
+
     // --- unggah dua berkas GC ---------------------------------------------
     await page.goto(BASE + '/laboratory/result-entry?selected=' + SAMPLE,
         { waitUntil: 'networkidle2' });
@@ -129,29 +149,40 @@ const [CSV1, CSV2] = cariBerkasGc();
     /* Kode parameter dibaca dari .re-kode, bukan dari nomor kolom: sejak
        Gelombang F kolom "Parameter" menampilkan NAMA parameternya (pH) dan
        kodenya pindah ke baris kecil di bawahnya. */
-    const idO2 = await page.$$eval('table.xl-re tbody tr', tr => {
-        for (const r of tr) {
-            const k = r.querySelector('.re-kode');
-            if (k && k.textContent.trim() === 'G-O2') {
-                const f = r.querySelector('form[action*="/result-entry/save/"]');
-                return f ? f.getAttribute('action').replace(/.*\/save\//, '') : null;
-            }
-        }
-        return null;
+    /* Dikotori lewat kotak nilai di baris rata-rata tabel komposisi, lalu
+       disimpan dengan tombol Save yang sama seperti yang dipakai orang.
+
+       Tombol Save PER PARAMETER yang dulu dipakai di sini sudah tidak ada --
+       seluruh Langkah 1-3 kini satu formulir dengan satu tombol. Mencarinya
+       akan selalu menghasilkan null, dan uji ini gagal tanpa ada yang rusak. */
+    const idO2 = await page.evaluate(() => {
+        const tbl = document.querySelector('.kp-tabel');
+        if (!tbl) { return null; }
+        const th = [...tbl.querySelectorAll('thead th')];
+        const i = th.findIndex(h => /^O2$/i.test(
+            ((h.querySelector('span') || {}).textContent || '').trim()));
+        if (i < 0) { return null; }
+        const rata = tbl.querySelector('tr.kp-rata');
+        const inp = rata ? rata.children[i].querySelector('input') : null;
+        return inp ? inp.name : null;
     });
-    cek('parameter G-O2 terpasang di sample', !!idO2, 'id=' + idO2);
+    cek('parameter G-O2 terpasang di sample', !!idO2, 'kotak=' + idO2);
     if (idO2) {
-        await page.evaluate((id, base) => {
-            const f = document.createElement('form');
-            f.method = 'post';
-            f.action = base + '/laboratory/result-entry/save/' + id;
-            f.innerHTML = '<input name="selected" value="' + (new URL(location.href)).searchParams.get('selected') + '">'
-                        + '<input name="value" value="999">';
-            document.body.appendChild(f);
-            f.submit();
-        }, idO2, BASE);
-        await page.waitForNavigation({ waitUntil: 'networkidle2' });
-        await tungguHalaman();
+        /* Diketik lalu disimpan lewat tombol Save yang sama seperti orang.
+           Menyimpan sekarang terjadi DI TEMPAT, jadi yang ditunggu bukan
+           navigasi melainkan sampai nilainya benar-benar tergambar ulang. */
+        await page.evaluate((nama) => {
+            const inp = document.querySelector('input[name="' + nama + '"]');
+            if (inp) { inp.value = '999'; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+            const f = document.getElementById('reForm');
+            const b = [...f.querySelectorAll('button[type=submit]')].find(x => !x.hasAttribute('name'));
+            (b || f).click();
+        }, idO2);
+        await page.waitForFunction((nama) => {
+            const inp = document.querySelector('input[name="' + nama + '"]');
+            return inp && inp.value.trim() === '999';
+        }, { timeout: 15000 }, idO2).catch(() => {});
+        await new Promise(r => setTimeout(r, 700));
     }
 
     const input = await page.$('input[type=file]');
@@ -180,6 +211,27 @@ const [CSV1, CSV2] = cariBerkasGc();
     const adaTerapkan = await page.$$eval('button', b => b.some(x => /Terapkan/i.test(x.textContent)));
     cek('TIDAK ada lagi tombol Terapkan', !adaTerapkan);
 
+    /* Mengubah centang satu injeksi lalu menyimpannya. Penyimpanan sekarang
+       terjadi DI TEMPAT (tidak berpindah halaman), jadi yang ditunggu bukan
+       navigasi melainkan sampai chip-nya benar-benar tergambar ulang dengan
+       keadaan yang diminta. Menunggu sekian milidetik lalu berharap akan
+       menghasilkan uji yang lulus-gagal bergantian tanpa sebab. */
+    const ubahCentang = async (indeks, mau) => {
+        await page.evaluate((i, m) => {
+            const cb = document.querySelectorAll('.gc-cb')[i];
+            if (!cb) { return; }
+            if (cb.checked !== m) { cb.click(); }
+            const f = document.getElementById('reForm');
+            const b = [...f.querySelectorAll('button[type=submit]')].find(x => !x.hasAttribute('name'));
+            (b || f).click ? (b || f).click() : f.submit();
+        }, indeks, mau);
+        await page.waitForFunction((i, m) => {
+            const cb = document.querySelectorAll('.gc-cb')[i];
+            return cb && cb.checked === m;
+        }, { timeout: 15000 }, indeks, mau).catch(() => {});
+        await new Promise(r => setTimeout(r, 900));
+    };
+
     const bacaChip = () => page.$$eval('.gc-chip', c => c.map(x => ({
         nama: ((x.querySelector('.gc-chip-nama b') || {}).textContent || '').trim(),
         dipakai: !x.classList.contains('gc-off'),
@@ -194,14 +246,40 @@ const [CSV1, CSV2] = cariBerkasGc();
         chip.filter(c => c.manual).length >= 1,
         'jumlah=' + chip.filter(c => c.manual).length);
 
-    const bacaNilai = () => page.$$eval('table.xl-re tbody tr', tr => tr.map(r => {
-        const k = r.querySelector('.re-kode');
-        const v = r.querySelector('input[name=value].re-in');
-        return k && v ? k.textContent.trim() + '=' + v.value.trim() : '';
-    }).filter(Boolean));
+    /* Nilai dibaca dari DUA tempat, karena memang ada di dua tempat:
+         - tabel tegak  -> parameter biasa
+         - tabel komposisi, baris rata-rata -> senyawa gas
+       Membaca satu tempat saja membuat seluruh pemeriksaan nilai berbunyi null
+       dan menuduh tanpa dasar, padahal angkanya tersimpan dengan benar. */
+    const bacaNilai = () => page.evaluate(() => {
+        const out = [];
+        document.querySelectorAll('table.xl-re tbody tr').forEach(r => {
+            const k = r.querySelector('.re-kode');
+            const v = r.querySelector('input.re-in');
+            if (k && v) { out.push(k.textContent.trim() + '=' + v.value.trim()); }
+        });
+        document.querySelectorAll('.kp-tabel').forEach(tbl => {
+            const th = [...tbl.querySelectorAll('thead th')];
+            const rata = tbl.querySelector('tr.kp-rata');
+            if (!rata) { return; }
+            const td = [...rata.children];
+            th.forEach((h, i) => {
+                const judul = ((h.querySelector('span') || {}).textContent || '').trim();
+                const inp = td[i] ? td[i].querySelector('input') : null;
+                if (judul && inp) { out.push(judul + '=' + inp.value.trim()); }
+            });
+        });
+        return out;
+    });
+    /* Judul kolom komposisi memakai kode pendek ("O2"), karena tabel melintang
+       dengan judul panjang jadi selebar layar sendiri. Jadi dicoba kode penuh
+       lebih dulu, lalu bentuk pendeknya. */
     const ambil = (arr, k) => {
-        const s = arr.find(x => x.startsWith(k + '='));
-        return s ? s.slice(k.length + 1) : null;
+        for (const kunci of [k, k.replace(/^G-/, '')]) {
+            const s = arr.find(x => x.startsWith(kunci + '='));
+            if (s) { return s.slice(kunci.length + 1); }
+        }
+        return null;
     };
 
     let nilai = await bacaNilai();
@@ -245,12 +323,13 @@ const [CSV1, CSV2] = cariBerkasGc();
         'dari ' + o2DuaInjeksi + ' jadi ' + ambil(nilai, 'G-O2'));
     const o2TigaInjeksi = ambil(nilai, 'G-O2');
 
-    // --- keluarkan satu injeksi: rata-rata harus dihitung ulang -------------
-    await Promise.all([
-        page.waitForNavigation({ waitUntil: 'networkidle2' }),
-        page.evaluate(() => document.querySelectorAll('.gc-chip form')[0].submit()),
-    ]);
-    await tungguHalaman();
+    /* Mengeluarkan injeksi dari rata-rata = MENGUBAH CENTANG lalu menyimpan,
+       persis seperti yang dilakukan orang.
+
+       BUKAN `.gc-chip form` — sejak chip jadi kotak centang biasa, satu-satunya
+       form yang tersisa di dalam chip adalah form HAPUS INJEKSI, dan baris lama
+       di sini akan benar-benar menghapusnya. */
+    await ubahCentang(0, false);
     chip = await bacaChip();
     cek('injeksi yang dikeluarkan TIDAK hilang, hanya ditandai',
         chip.length === chipAwal + 3 && chip.filter(c => !c.dipakai).length === 1,
@@ -261,11 +340,7 @@ const [CSV1, CSV2] = cariBerkasGc();
         'dari ' + o2TigaInjeksi + ' jadi ' + ambil(nilai, 'G-O2'));
 
     // --- kembalikan supaya sample-nya tidak ditinggal setengah jalan --------
-    await Promise.all([
-        page.waitForNavigation({ waitUntil: 'networkidle2' }),
-        page.evaluate(() => document.querySelectorAll('.gc-chip form')[0].submit()),
-    ]);
-    await tungguHalaman();
+    await ubahCentang(0, true);
     chip = await bacaChip();
     cek('bisa dipakai lagi', chip.filter(c => c.dipakai).length === chipAwal + 3,
         chip.map(c => c.nama + (c.dipakai ? '[v]' : '[ ]')).join(' '));

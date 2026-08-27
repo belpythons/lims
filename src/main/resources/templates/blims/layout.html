@@ -788,6 +788,100 @@
             tr.classList.add('sel');
         }
 
+
+        /* ============ Simpan tanpa halaman berkedip ============
+           Dipakai form yang diberi data-simpan-ditempat="<selector>".
+           Baca alasan lengkapnya di komentar besar; ringkasnya: yang tergambar
+           sesudah menyimpan SELALU HTML yang baru dirender server, dan setiap
+           keraguan jatuh kembali ke pengiriman form biasa. */
+        function xlSimpanDiTempat(form, ev) {
+            var sasaran = form.getAttribute('data-simpan-ditempat');
+            if (!sasaran || !window.fetch || !window.DOMParser) { return true; }
+            if (form.enctype && form.enctype.indexOf('multipart') === 0) { return true; }
+
+            var data;
+            try { data = new FormData(form); } catch (e) { return true; }
+            /* Tombol yang DITEKAN ikut terkirim. Tanpa ini "Save" dan
+               "Save & Send to Validation" jadi tidak bisa dibedakan server --
+               yang membedakan cuma name="lanjutkan" milik tombolnya. */
+            var tekan = ev && ev.submitter ? ev.submitter : null;
+            if (tekan && tekan.name) { data.append(tekan.name, tekan.value || ''); }
+
+            var badan;
+            try {
+                badan = new URLSearchParams();
+                data.forEach(function (v, k) {
+                    if (typeof v === 'string') { badan.append(k, v); }
+                });
+            } catch (e) { return true; }
+
+            if (ev) { ev.preventDefault(); }
+            var tombol = form.querySelectorAll('button[type=submit], input[type=submit]');
+            Array.prototype.forEach.call(tombol, function (b) { b.disabled = true; });
+            var kembalikan = function () {
+                Array.prototype.forEach.call(tombol, function (b) { b.disabled = false; });
+            };
+            /* Jalan mundur: kirim form sungguhan. Dipakai untuk SETIAP keadaan
+               yang tidak bisa dipastikan -- lebih baik halaman berkedip
+               daripada perubahan yang tidak jelas tersimpan atau tidak. */
+            var mundur = function () { kembalikan(); form.submit(); };
+
+            fetch(form.action, {
+                method: 'POST',
+                body: badan,
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                credentials: 'same-origin',
+                redirect: 'follow',
+            }).then(function (res) {
+                if (!res.ok) { mundur(); return null; }
+                var tujuan;
+                try { tujuan = new URL(res.url, window.location.href); }
+                catch (e) { mundur(); return null; }
+                /* Server memindahkan orang ke layar lain (mis. Save & Send ke
+                   Validation). Itu tujuannya, bukan refresh yang tidak perlu --
+                   jadi benar-benar pindah. */
+                if (tujuan.pathname !== window.location.pathname) {
+                    window.location.href = res.url;
+                    return null;
+                }
+                return res.text().then(function (html) { return { html: html, url: res.url }; });
+            }).then(function (hasil) {
+                if (!hasil) { return; }
+                var doc = new DOMParser().parseFromString(hasil.html, 'text/html');
+                var baru = doc.querySelector(sasaran);
+                var lama = document.querySelector(sasaran);
+                if (!baru || !lama) { mundur(); return; }
+
+                var gulir = window.scrollY;
+                lama.replaceWith(baru.cloneNode(true));
+                window.scrollTo(0, gulir);
+
+                /* Alamatnya ikut disamakan dengan tujuan redirect, supaya menekan
+                   F5 sesudah ini memberi layar yang sama -- bukan mengirim ulang
+                   formulir yang sudah tersimpan. */
+                try { window.history.replaceState(null, '', hasil.url); } catch (e) {}
+
+                /* Pesannya kalimat SERVER, diambil dari respons. Bukan "Berhasil"
+                   yang ditempel peramban tanpa tahu apa yang terjadi. */
+                var fd = doc.getElementById('xlFlashData');
+                if (fd) {
+                    var ok = fd.getAttribute('data-ok');
+                    var err = fd.getAttribute('data-err');
+                    if (err) { xlToast(err, 'error'); }
+                    else if (ok) { xlToast(ok, 'success'); }
+                }
+                kembalikan();
+            }).catch(function () { mundur(); });
+            return false;
+        }
+
+        document.addEventListener('submit', function (e) {
+            var f = e.target;
+            if (f && f.getAttribute && f.getAttribute('data-simpan-ditempat')) {
+                xlSimpanDiTempat(f, e);
+            }
+        });
+
         /* type: 'success' | 'error' | 'info' | 'warn'.
            Judul boleh dikosongkan -- kalau kosong dipakai judul bawaan per jenis. */
         function xlToast(msg, type, title) {
@@ -944,7 +1038,11 @@
             return '<div class="dc-field"><span class="k">Prioritas</span>'+
                    '<span class="v"><span class="dc-pri '+k+'">'+xlEsc(v)+'</span></span></div>';
         }
-        function xlShowDetail(id){
+        /* gulir: true kalau kartunya dibuka karena orang MENGKLIK baris, false
+           kalau ia terbuka sendiri waktu halaman dimuat. Tanpa pembedaan ini,
+           membuka halaman tahap langsung melempar layar ke bawah (Result Entry
+           terukur 2663 px) ke kartu yang tidak diminta siapa pun. */
+        function xlShowDetail(id, gulir){
             var card=document.getElementById('xlSubCard'), body=document.getElementById('xlSubCardBody');
             if(!card||!id){ return; }
             card.style.display='block';
@@ -1033,16 +1131,23 @@
                         '<th>Parameter</th><th>Metode</th><th>Alat</th><th>Satuan</th>'+
                         '<th>Spesifikasi</th><th>Hasil</th><th>Status</th>'+
                         '</tr></thead><tbody>'+rows+'</tbody></table></div>';
-                    try{ card.scrollIntoView({behavior:'smooth',block:'nearest'}); }catch(e){}
+                    /* Hanya kalau kartunya dibuka oleh klik. Waktu ia terbuka
+                       sendiri saat halaman dimuat, menggulir berarti memindahkan
+                       layar orang tanpa ia meminta apa pun. */
+                    if(gulir){ try{ card.scrollIntoView({behavior:'smooth',block:'nearest'}); }catch(e){} }
                 }).catch(function(){ body.innerHTML='<div class="dc-empty" style="color:#c0392b">Gagal memuat detail row.</div>'; });
         }
         document.addEventListener('click', function(e){
             var tr=e.target.closest ? e.target.closest('tr[data-sub]') : null;
-            if(tr && tr.getAttribute('data-id')){ xlShowDetail(tr.getAttribute('data-id')); }
+            /* DIKLIK: kartunya dibawa ke pandangan, karena di tabel panjang ia
+               bisa jatuh jauh di bawah baris yang barusan ditekan. */
+            if(tr && tr.getAttribute('data-id')){ xlShowDetail(tr.getAttribute('data-id'), true); }
         });
         window.addEventListener('load', function(){
             var sel=document.querySelector('tr.sel[data-sub][data-id]');
-            if(sel){ xlShowDetail(sel.getAttribute('data-id')); }
+            /* TERBUKA SENDIRI: kartunya diisi, tapi layarnya dibiarkan di tempat.
+               Halaman yang baru dibuka harus mulai dari atas. */
+            if(sel){ xlShowDetail(sel.getAttribute('data-id'), false); }
         });
     </script>
 </div>

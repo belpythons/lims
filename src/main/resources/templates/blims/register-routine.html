@@ -80,15 +80,6 @@
         </div>
     </form>
 
-    <div class="rr-kosong" th:if="${shift == null}">
-        <span class="material-icons">schedule</span>
-        <div>
-            <b>Pilih shift dulu</b> — Pagi, Sore, atau Malam.
-            Parameternya tercentang menurut jadwal hari itu. Jadwal diatur di
-            <b>Maintenance &rarr; Test Maintenance &rarr; Jadwal Rutin</b>.
-        </div>
-    </div>
-
     <!-- Jenis yang titiknya ada tapi JADWALNYA belum pernah dibuat. Layarnya
          mengatakan apa adanya alih-alih tampil kosong tanpa sebab: analis tahu
          titik mana yang ia ambil hari ini; yang belum diketahui sistem cuma
@@ -106,7 +97,12 @@
         </div>
     </div>
 
-    <form method="post" th:action="@{/laboratory/register-routine}" th:if="${shift != null}"
+    <!-- TANPA th:if shift: sample point-nya tampil sejak halaman dibuka.
+         Controller memang sudah membangun perPlant tanpa syarat shift; yang
+         kosong waktu shift belum dipilih cuma daftar parameter TERJADWAL, jadi
+         tidak ada yang tercentang sendiri. Shift-nya sendiri tetap tidak
+         ditebak -- pendaftaran ditahan rrValidasi sampai ia dipilih. -->
+    <form method="post" th:action="@{/laboratory/register-routine}"
           id="rrForm" onsubmit="return rrValidasi()">
         <input type="hidden" name="tanggal" th:value="${tanggal}">
         <input type="hidden" name="shift" th:value="${shift}">
@@ -261,8 +257,13 @@
          dirancang jadi anak .xl-body (baris flex tiga kolom). Halaman ini tidak
          punya .xl-body, jadi kolom itu jatuh sendirian di ujung halaman: harus
          digulir sampai habis untuk menemukan satu-satunya tombol kirim. -->
-    <div class="rr-kirim" th:if="${shift != null and !#maps.isEmpty(perPlant)}">
+    <div class="rr-kirim" th:if="${!#maps.isEmpty(perPlant)}">
         <span class="rr-ringkas" id="rrRingkas2">—</span>
+        <!-- Peringatan shift ditulis di bilahnya sendiri, bukan sebagai blok
+             petunjuk terpisah di atas layar: di sinilah orang berada waktu
+             hendak mengirim, dan di sini pula ia tertahan. -->
+        <span class="rr-perlu-shift" th:if="${shift == null}">
+            <span class="material-icons">schedule</span> Pilih shift dulu</span>
         <button class="xl-act primary" id="rrKirim" type="submit" form="rrForm">
             <span class="material-icons">playlist_add_check</span> Register Routine</button>
     </div>
@@ -374,6 +375,10 @@
             border-top:1px solid var(--lc-line);box-shadow:0 -3px 14px rgba(17,40,60,.08);
             padding:10px 18px;margin:14px -18px 0}
         .rr-kirim .xl-act{width:auto;flex:none}
+        .rr-perlu-shift{display:inline-flex;align-items:center;gap:5px;font-size:12.2px;
+            color:#8a5a00;background:#fff5e0;border:1px solid #f0d9a8;
+            border-radius:999px;padding:4px 11px;white-space:nowrap}
+        .rr-perlu-shift .material-icons{font-size:15px}
         .rr-sisa{height:12px}
         .rr-titik{border:1px solid var(--lc-line);border-radius:var(--lc-radius);background:var(--lc-card);
             box-shadow:var(--lc-shadow);padding:10px 12px}
@@ -500,6 +505,23 @@
         }
 
         function rrValidasi() {
+            /* Shift diperiksa DULU. Ia tidak ditebak dari jam server (sample
+               rutin di bawah shift yang salah adalah data yang salah), jadi
+               tanpa dipilih pendaftaran memang tidak boleh jalan. Server juga
+               menolaknya; yang di sini supaya orang tahu sebelum kehilangan
+               isian yang sudah dicentang. */
+            var shiftKini = document.getElementById('rrShift');
+            if (!shiftKini || !shiftKini.value) {
+                /* Kalimatnya sengaja BUKAN pengulangan blok petunjuk yang barusan
+                   dibuang atas permintaan client. Yang perlu disampaikan di sini
+                   cuma sebabnya, sekali, tepat waktu ia menghalangi. */
+                alert('Shift belum ditentukan.\n\n'
+                    + 'Sample rutin dicatat per shift, jadi shift-nya tidak bisa ditebak '
+                    + 'dari jam. Tentukan di bagian Shift di atas.');
+                var seg = document.querySelector('.rr-fld-shift');
+                if (seg) { seg.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+                return false;
+            }
             var dipilih = document.querySelectorAll('.rr-titik-cb:checked').length;
             if (!dipilih) {
                 alert('Centang dulu sample point yang hari ini beroperasi.');
