@@ -33,7 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
  *   <li>Batas spesifikasi tiap senyawa, dan satuan HHV.</li>
  * </ul>
  * Keduanya sudah lama tercatat sebagai pertanyaan terbuka (D4 dan G3 di
- * {@code dokumen/ALUR-GAS-GC.md}). Mengisinya dengan tebakan akan menghasilkan
+ * {@code docs/laporan/ALUR-GAS-GC.md}). Mengisinya dengan tebakan akan menghasilkan
  * penanda "di luar spesifikasi" yang tidak pernah dihitung siapa pun.
  *
  * <p><b>TIDAK berjalan sendiri.</b> Ia hanya bekerja kalau properti di bawah

@@ -23,7 +23,7 @@ hilang tertimpa. Repo ini menggantikan semua itu — **riwayat git adalah backup
 | `src/test/java/` | Uji asap konteks Spring |
 | `db/` | Skema database — **dihasilkan** dari pemetaan JPA, lihat `db/README.md` |
 | `scripts/` | Skrip build & deploy |
-| `docs/` | Dokumentasi teknis |
+| `docs/` | Dokumentasi teknis; laporan & STATUS ada di `docs/laporan/` |
 
 Ukuran repo **±7 MB**. Yang **tidak** disimpan di sini: jar dependency, hasil build,
 database, berkas unggahan, dan kredensial — semuanya bisa dibuat ulang atau memang tidak
@@ -38,15 +38,14 @@ yang gampang tertukar. `labcore` sekarang cuma **symlink** ke folder ini.
 
 | Isi folder | Masuk git? | Keterangan |
 |---|---|---|
-| `src/ scripts/ db/ docs/ dokumen/ uji/ pom.xml README.md` | **ya** | source |
+| `src/ scripts/ db/ docs/ uji/ pom.xml README.md` | **ya** | source |
 | `target/` | tidak | hasil `mvn package` → `target/blims.war` |
 | `laboratory-inventory-1.0.0.jar` | tidak | yang benar-benar dijalankan systemd |
 | `application.properties` | tidak | konfigurasi instance 8103 |
 | `config/secrets.properties` | tidak | kredensial (mode 0600) |
-| `data/` | tidak | sisa H2 sebelum pindah Oracle |
 | `uploads/` | tidak | dokumen QMS yang diunggah user |
-| `backup/` | tidak | arsip jar pra-git + snapshot `application.properties` lama |
-| `app.log` `app.pid` `start.sh` | tidak | sisa cara start manual sebelum systemd |
+| `backup/` | tidak | arsip jar pra-git, snapshot `application.properties` lama, sisa H2 (`data-h2-lama/`), dan relik `start.sh`/`app.pid` |
+| `app.log` | tidak | log; `app.pid` & `start.sh` sudah dipindah ke `backup/` |
 
 > **PERINGATAN — jangan pernah menjalankan `git clean -xdf` di folder ini.**
 > Karena runtime berbagi folder dengan repo, semua berkas produksi di tabel atas

@@ -65,6 +65,10 @@ nohup.out
 # service (symlink labcore menunjuk ke sini), jadi state produksi
 # berdampingan dengan source. Tak satu pun boleh masuk git --
 # data/ dan uploads/ sudah dicegah di atas, ini sisanya.
+#
+# /app.pid dan /start.sh sudah dipindah ke backup/ (relik cara start manual
+# sebelum systemd). Polanya sengaja dipertahankan: kalau start.sh dijalankan
+# lagi, keduanya muncul kembali di akar dan tetap tidak boleh masuk git.
 # ============================================================
 /application.properties
 /application.properties.*

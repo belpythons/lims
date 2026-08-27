@@ -1173,7 +1173,7 @@ Bukti pelebarannya diambil dari log, bukan dari menulis data ke instance client.
 Dulu tercecer di folder kerja pribadi laptop (`LIMS/kerja/uicheck/`,
 `LIMS/Berkas Update Besar 1 B-LIMS/`). Sekarang:
 
-- `B-LIMS/dokumen/` — PEMETAAN, RINGKASAN, STATUS, transkrip meeting, `Parameter.jpeg`
+- `B-LIMS/docs/laporan/` (dulu `dokumen/`) — PEMETAAN, RINGKASAN, STATUS, transkrip meeting, `Parameter.jpeg`
 - `B-LIMS/uji/` — 13 skrip `cek-*.js`, `README.md`, `package.json`, dan
   `contoh-gc/` berisi dua CSV keluaran GC sungguhan yang dipakai `cek-gc.js`
 

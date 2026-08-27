@@ -336,7 +336,7 @@ dicari — lihat bagian 5 nomor 5 dan 6.
   autoconfigure Spring Boot tidak membuat yang bawaan. Kalau perlu JDBC langsung ke
   basis data utama, minta `DataSource` dengan `@Qualifier("dataSource")` secara
   eksplisit.
-- **Dokumen dan skrip uji sekarang ikut di-commit** (`B-LIMS/dokumen/`, `B-LIMS/uji/`),
+- **Dokumen dan skrip uji sekarang ikut di-commit** (`B-LIMS/docs/laporan/`, `B-LIMS/uji/`),
   jadi sesi berikutnya tidak perlu bergantung pada folder kerja pribadi di laptop.
 - **`sed -i` di Git Bash mengubah akhiran baris LF → CRLF.** Sempat membuat enam
   templat terlihat "berubah seluruhnya" di `git diff` (662 baris untuk satu
