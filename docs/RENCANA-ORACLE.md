@@ -12,10 +12,10 @@ dan pilihannya menentukan siapa yang mengontrol perubahan skema:
 | Cara | Cara kerja | Cocok untuk |
 |---|---|---|
 | **A. Otomatis** | Set `spring.jpa.hibernate.ddl-auto=update` menunjuk ke Oracle. Hibernate membuat tabel sendiri saat aplikasi pertama kali boot — **persis mekanisme yang dipakai H2 sekarang**. | Cepat, tapi aplikasi diberi izin `CREATE TABLE`/`ALTER TABLE` langsung ke Oracle produksi. Kebanyakan tim DBA **tidak mengizinkan** ini untuk database produksi. |
-| **B. Terkendali (disarankan)** | DBA menjalankan `db/01_ddl.sql` (dihasilkan ulang dengan dialek Oracle) secara manual/lewat migration tool. Sesudah tabel ada, aplikasi diset `ddl-auto=validate` (cuma mengecek skema cocok, tidak mengubah apa pun) atau `none`. | Standar korporat: DBA me-review dulu sebelum apa pun menyentuh Oracle. **Ini yang saya rekomendasikan.** |
+| **B. Terkendali (disarankan)** | DBA menjalankan `sql/01_ddl.sql` (dihasilkan ulang dengan dialek Oracle) secara manual/lewat migration tool. Sesudah tabel ada, aplikasi diset `ddl-auto=validate` (cuma mengecek skema cocok, tidak mengubah apa pun) atau `none`. | Standar korporat: DBA me-review dulu sebelum apa pun menyentuh Oracle. **Ini yang saya rekomendasikan.** |
 
 Cara B lebih sesuai dengan cara kerja Oracle di perusahaan pada umumnya —
-skemanya dikontrol tim DBA, bukan aplikasi. `db/01_ddl.sql` yang sudah ada di
+skemanya dikontrol tim DBA, bukan aplikasi. `sql/01_ddl.sql` yang sudah ada di
 repo ini justru disiapkan untuk skenario itu: tinggal dihasilkan ulang dengan
 `--spring.jpa.database-platform=org.hibernate.dialect.Oracle12cDialect`,
 diserahkan ke DBA untuk direview, baru dijalankan.
@@ -45,9 +45,9 @@ java -jar target/blims.war \
      --spring.datasource.url="jdbc:h2:mem:ddlgen;DB_CLOSE_DELAY=-1" \
      --spring.jpa.database-platform=org.hibernate.dialect.Oracle12cDialect \
      --spring.jpa.properties.javax.persistence.schema-generation.scripts.action=create \
-     --spring.jpa.properties.javax.persistence.schema-generation.scripts.create-target=db/01_ddl_oracle.sql
+     --spring.jpa.properties.javax.persistence.schema-generation.scripts.create-target=sql/01_ddl_oracle.sql
 
-# 2. Serahkan db/01_ddl_oracle.sql ke DBA untuk direview
+# 2. Serahkan sql/01_ddl_oracle.sql ke DBA untuk direview
 # 3. DBA menjalankannya di schema Oracle yang baru (kosong)
 ```
 

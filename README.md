@@ -21,7 +21,7 @@ hilang tertimpa. Repo ini menggantikan semua itu — **riwayat git adalah backup
 | `src/main/resources/application-dev.properties` | Selisih konfigurasi untuk pengembangan lokal (`mvn spring-boot:run -Pdev`) |
 | `src/main/webapp/WEB-INF/weblogic.xml` | Deskriptor WAR untuk WebLogic (standar perusahaan) |
 | `src/test/java/` | Uji asap konteks Spring |
-| `db/` | Skema database — **dihasilkan** dari pemetaan JPA, lihat `db/README.md` |
+| `sql/` | Skema database — **dihasilkan** dari pemetaan JPA, lihat `sql/README.md` |
 | `scripts/` | Skrip build & deploy |
 | `docs/` | Dokumentasi teknis; laporan & STATUS ada di `docs/laporan/` |
 
@@ -38,7 +38,7 @@ yang gampang tertukar. `labcore` sekarang cuma **symlink** ke folder ini.
 
 | Isi folder | Masuk git? | Keterangan |
 |---|---|---|
-| `src/ scripts/ db/ docs/ uji/ pom.xml README.md` | **ya** | source |
+| `src/ scripts/ sql/ docs/ uji/ pom.xml README.md` | **ya** | source |
 | `target/` | tidak | hasil `mvn package` → `target/blims.war` |
 | `laboratory-inventory-1.0.0.jar` | tidak | yang benar-benar dijalankan systemd |
 | `application.properties` | tidak | konfigurasi instance 8103 |
@@ -46,6 +46,25 @@ yang gampang tertukar. `labcore` sekarang cuma **symlink** ke folder ini.
 | `uploads/` | tidak | dokumen QMS yang diunggah user |
 | `backup/` | tidak | arsip jar pra-git, snapshot `application.properties` lama, sisa H2 (`data-h2-lama/`), dan relik `start.sh`/`app.pid` |
 | `app.log` | tidak | log; `app.pid` & `start.sh` sudah dipindah ke `backup/` |
+
+### Kenapa akarnya lebih ramai dari template
+
+Template perusahaan (`platform`, `mansuite`, `engineering`) akarnya cuma
+`README.md pom.xml src/ docs/ sql/` — karena ketiganya **repo source murni**, tidak
+menampung aplikasi yang sedang berjalan. Repo ini menampung keduanya, jadi ada
+tambahan yang tidak bisa dihilangkan:
+
+| Tambahan | Kenapa tidak bisa dipindah |
+|---|---|
+| `laboratory-inventory-1.0.0.jar` | path absolutnya ada di `ExecStart` unit systemd; menggantinya butuh sudo |
+| `application.properties` | dibaca `file:./` dari `WorkingDirectory` |
+| `config/` | `spring.config.import=optional:file:./config/secrets.properties` |
+| `uploads/` | path di-hardcode `~/labcore/uploads/…` di 12 berkas Java |
+| `target/` `app.log` `scripts/` `backup/` | hasil build, log, dan skrip operasi — sama seperti `B-iFAMS/` dan `motor-overhaul/` di server yang sama |
+| `uji/` | 41 skrip uji UI berbasis Node. Tidak ada padanannya di template (template tidak punya uji end-to-end sama sekali), jadi ditaruh di akar sejajar `src/` |
+
+Penamaan **`sql/`** — bukan `db/` — mengikuti `platform/sql/01_ddl.sql` dan
+`mansuite/sql/`. `B-iFAMS/db/` adalah pengecualian, bukan acuan.
 
 > **PERINGATAN — jangan pernah menjalankan `git clean -xdf` di folder ini.**
 > Karena runtime berbagi folder dengan repo, semua berkas produksi di tabel atas

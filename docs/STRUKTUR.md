@@ -11,7 +11,7 @@ semuanya disatukan ke satu folder saja**, mengikuti pola aplikasi lain di server
 | `/home/alfian/B-LIMS/` | **Satu-satunya folder yang dipakai.** Repo git ini sekaligus `WorkingDirectory` service 8103. Source code, hasil build, konfigurasi, dan data unggahan semuanya di sini. |
 | `/home/alfian/labcore` | **Symlink** ke `B-LIMS/`. Bukan folder tersendiri. Dipertahankan karena `xlims-8103.service` dan sebagian skrip lama masih menyebut path ini. |
 
-Yang **masuk git** hanya source: `src/ scripts/ db/ docs/ uji/ pom.xml README.md`.
+Yang **masuk git** hanya source: `src/ scripts/ sql/ docs/ uji/ pom.xml README.md`.
 Yang **tidak** masuk git (dijaga `.gitignore`) adalah state produksi yang tinggal di folder
 yang sama: `application.properties`, `config/`, `uploads/`, `target/`,
 `laboratory-inventory-1.0.0.jar`, `backup/`, dan `*.log`.
@@ -76,7 +76,7 @@ src/main/resources/
 └── application-dev.properties   ← selisih untuk pengembangan lokal
 
 src/test/java/com/badak/laboratory/     ← uji otomatis (mvn test)
-db/01_ddl.sql                          ← skema, DIHASILKAN dari pemetaan JPA
+sql/01_ddl.sql                          ← skema, DIHASILKAN dari pemetaan JPA
 src/main/webapp/WEB-INF/weblogic.xml    ← deskriptor WAR untuk WebLogic
 ```
 
