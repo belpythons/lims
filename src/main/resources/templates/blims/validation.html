@@ -243,9 +243,6 @@
                         </tbody>
                     </table>
                 </div>
-            </div>
-
-
             <!-- ===== Komposisi (GC) untuk supervisor - HANYA BACA =====
                  Daftar tegak empat belas baris O2/N2/CO2 tidak memperlihatkan
                  hal yang justru diperiksa waktu menyetujui komposisi. Susunannya
@@ -325,6 +322,8 @@
                     <span th:unless="${g.adaRunning}">Tidak ada berkas GC; nilainya diketik analis.</span>
                     <span class="vk-luar-ket">Sel bertanda merah berada di luar spesifikasi.</span>
                 </div>
+            </div>
+
             </div>
 
             <!-- Kolom aksi. Tombol seluruh-sample sengaja TIDAK muncul untuk sample
@@ -448,8 +447,12 @@
         .vd-ket .v{font-weight:400;line-height:1.5}
         @media (max-width:760px){ .vd-blok.vd-lebar{grid-column:span 1} }
     /* ===== Panel komposisi hanya-baca (Validation) ===== */
+    /* min-width:0 WAJIB: tanpa itu anak flex/grid memakai min-width:auto --
+       yaitu selebar isinya -- dan tabel 17 kolom ini akan mendorong kolom
+       tetangganya alih-alih menggulir di dalam kotaknya sendiri. */
     .vk{border:1px solid var(--lc-line);border-radius:var(--lc-radius);background:var(--lc-card);
-        box-shadow:var(--lc-shadow);padding:12px 13px;margin-top:12px}
+        box-shadow:var(--lc-shadow);padding:12px 13px;margin-top:12px;min-width:0;max-width:100%}
+    .vk-wrap{overflow-x:auto}
     .vk-judul{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:9px}
     .vk-judul .material-icons{font-size:19px;color:var(--xl-blue)}
     .vk-judul b{font-family:Ubuntu;font-size:14.5px;color:var(--lc-ink)}

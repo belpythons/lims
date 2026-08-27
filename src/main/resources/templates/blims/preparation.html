@@ -123,7 +123,7 @@
                                     <b th:text="${#strings.isEmpty(t.description) ? t.testCode : t.description}"></b>
                                     <div class="pr-kode" th:text="${t.testCode}"></div>
                                 </td>
-                                <td>
+                                <td class="pr-sel">
                                     <select th:name="${'metode_' + t.id}" class="pr-instr"
                                             th:classappend="${#strings.isEmpty(t.metodeUji)} ? 'kosong' : ''">
                                         <option value=""></option>
@@ -144,7 +144,7 @@
                                          daftar yang panjang sudah cukup memberi tahu
                                          bahwa belum ada penyempitan. -->
                                 </td>
-                                <td>
+                                <td class="pr-sel">
                                     <!-- R-21: isinya datang dari register alat Maintenance
                                          (MNT_ASSET), yang memuat merk, nomor seri, lokasi,
                                          penanggung jawab, dan jadwal kalibrasi. Kode dari
@@ -229,6 +229,11 @@
                     .pr-kode{font-size:10.3px;color:#8b98a1;letter-spacing:.2px;margin-top:1px}
                     /* Kecil dan tenang: ia berdiri di samping tiap dropdown, jadi
                        tidak boleh bersaing perhatian dengan isinya. */
+                    /* .xl-table td memakai white-space:nowrap, jadi tombol di bawah
+                       dropdown tidak bisa turun baris dan meluber ke sel sebelah.
+                       Dibalik HANYA untuk sel yang memuat dropdown -- kolom
+                       Number/Parameter/Status tetap nowrap supaya tidak terpotong. */
+                    .xl-table td.pr-sel{white-space:normal}
                     .pr-samakan{display:inline-flex;align-items:center;gap:3px;margin-top:4px;
                         padding:2px 8px;border:1px solid var(--lc-line);border-radius:999px;
                         background:var(--lc-card);color:#6b7a86;font-size:10.8px;cursor:pointer;
