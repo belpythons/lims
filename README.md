@@ -108,11 +108,15 @@ B-LIMS/
 ├── docs/
 │   └── USER_GUIDE.md       # Panduan lengkap pengguna & pengembang
 ├── legacy-archive/         # Arsip modul pra-blims yang telah dipensiunkan
+├── scripts/
+│   ├── build.sh            # mvn clean package (JDK 8) -> target/blims.war
+│   ├── deploy.sh           # pasang ke instance 8103 + restart + verifikasi
+│   └── sqlblims.sh         # shell SQL*Plus ke schema Oracle BLIMS
 ├── sql/
-│   ├── 01_platform_ddl.sql # DDL tabel RBAC platform
-│   ├── 02_platform_seed.sql# Seed data platform
-│   ├── 03_blims_ddl_oracle.sql # DDL skema B-LIMS Oracle
-│   └── migration_*.sql     # Skrip migrasi tambahan
+│   ├── 01_ddl.sql          # DDL seluruh tabel, dihasilkan dari pemetaan JPA
+│   ├── 03_blims_oracle.sql # DDL skema B-LIMS untuk Oracle, dihasilkan
+│   ├── migration_*.sql     # Skrip migrasi kolom, idempoten
+│   └── sequences.txt       # Daftar sequence
 ├── src/
 │   ├── main/java/          # Kode sumber Java (controller, model, service, seeder)
 │   ├── main/resources/

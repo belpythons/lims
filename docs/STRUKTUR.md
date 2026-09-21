@@ -11,7 +11,7 @@ semuanya disatukan ke satu folder saja**, mengikuti pola aplikasi lain di server
 | `/home/alfian/B-LIMS/` | **Satu-satunya folder yang dipakai.** Repo git ini sekaligus `WorkingDirectory` service 8103. Source code, hasil build, konfigurasi, dan data unggahan semuanya di sini. |
 | `/home/alfian/labcore` | **Symlink** ke `B-LIMS/`. Bukan folder tersendiri. Dipertahankan karena `xlims-8103.service` dan sebagian skrip lama masih menyebut path ini. |
 
-Yang **masuk git** hanya source: `src/ scripts/ sql/ docs/ pom.xml README.md`.
+Yang **masuk git** hanya source: `src/ scripts/ sql/ docs/ legacy-archive/ pom.xml README.md`.
 Yang **tidak** masuk git (dijaga `.gitignore`) adalah state produksi yang tinggal di folder
 yang sama: `config/` (berisi `application.properties` instance + `secrets.properties`),
 `uploads/`, `target/`, `laboratory-inventory-1.0.0.jar`, `backup/`, dan `*.log`.
@@ -115,7 +115,7 @@ yang salah selama berminggu-minggu.
 | `BlimsQms*Controller` (±25 berkas) | Quality Management System: dokumen, audit, CAPA, training, kompetensi, dsb |
 | `BlimsMpsController` | Manpower & Schedule — jadwal kerja / roster |
 | `BlimsMntController` | Maintenance & Calibration — register alat, kalibrasi, PM, kerusakan alat |
-| `BlimsMasterItem` | Satu tabel generik (`blims_master_item`) dipakai bersama banyak modul lewat kolom `module` + `c1`–`c6`. Sengaja begitu sejak awal, supaya tidak perlu bikin tabel baru tiap fitur. |
+| `BlimsMasterItem` | Satu tabel generik (`blims_master_item`) dipakai bersama banyak modul lewat kolom `module` + `c1`–`c9` (`c7`/`c8`/`c9` = Rak/Shelf/Posisi, ditambah 19 Sep 2026). Sengaja begitu sejak awal, supaya tidak perlu bikin tabel baru tiap fitur. |
 | `BlimsLandingController` | Halaman depan sebelum login. `BlimsLandingData.modules()` juga yang menentukan kartu mana yang aktif di halaman Module Selection |
 
 ### Empat module yang bisa dibuka pengguna
@@ -159,12 +159,19 @@ berkasnya selalu 404. Module Maintenance sengaja memakai endpoint sendiri
 
 | Datasource | Isi |
 |---|---|
-| H2 file `data/laboratory_db` | **Data client asli** — seluruh data aplikasi |
+| Oracle XE schema `blims` (di 10.10.1.187:1521/XE) | **Data client asli** — seluruh data aplikasi. Menggantikan H2 sejak cutover 26 Agu 2026; snapshot H2 terakhir ada di `backup/data-h2-lama/` |
 | Oracle `hr-datasource` | Data kepegawaian (baca-saja, sistem HR perusahaan) |
 | LDAP | Autentikasi login karyawan |
+| H2 file `data-lokal/blims_lokal` | **Hanya laptop**, dan hanya kalau profil `h2` diminta secara sengaja. Tidak pernah aktif di 8103 |
 
-`ddl-auto=update` → Hibernate menyesuaikan struktur tabel otomatis saat aplikasi start.
-Artinya **mengubah kelas entity akan mengubah tabel di database produksi.** Hati-hati.
+`ddl-auto=validate` → Hibernate **tidak** mengubah tabel; ia hanya memeriksa bahwa skema
+Oracle cocok dengan entity, lalu menolak boot kalau tidak. Artinya **menambah kolom di kelas
+entity tidak cukup** — DDL-nya harus dijalankan lebih dulu ke schema Oracle, kalau tidak
+aplikasi gagal start setelah deploy.
+
+Alurnya: regenerasi `sql/03_blims_oracle.sql` dari entity, tulis satu skrip migrasi idempoten
+di `sql/` (contoh: `sql/migration_20260919_inventory_location.sql`), jalankan dengan
+`bash scripts/sqlblims.sh @sql/<berkas>.sql`, **baru** `scripts/build.sh` + `scripts/deploy.sh`.
 
 ## 5. Sisa nama "xlims" — yang mana boleh diganti, yang mana JANGAN
 

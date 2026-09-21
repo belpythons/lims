@@ -9,6 +9,8 @@ edit kode di src/
    ↓
 git add + git commit          ← ini menggantikan bikin file .bak
    ↓
+ADA KOLOM ENTITY BARU?        ← kalau ya, jalankan migrasi Oracle DULU (lihat di bawah)
+   ↓
 bash scripts/build.sh         ← mvn clean package → menghasilkan target/blims.war
    ↓
 bash scripts/deploy.sh        ← pasang ke 8103 + restart + verifikasi
@@ -21,6 +23,25 @@ tidak ada lagi decompile. Kalau perlu kembali ke versi sebelumnya, pakai `git re
 `git checkout`, bukan menyalin file jar.
 
 ## Perintah rinci
+
+### Migrasi skema Oracle (hanya kalau entity berubah)
+
+Produksi 8103 berjalan di Oracle XE dengan `ddl-auto=validate`. Hibernate **tidak** mengubah
+tabel — ia hanya memeriksa, lalu **menolak boot** kalau entity dan skema tidak cocok. Jadi
+kolom baru harus sudah ada di database **sebelum** jar barunya dipasang.
+
+```bash
+cd /home/alfian/B-LIMS
+bash scripts/sqlblims.sh @sql/migration_<tanggal>_<nama>.sql
+```
+
+Tulis skripnya idempoten — cek `user_tab_cols` dulu, baru `ALTER TABLE`, seperti
+`sql/migration_20260919_inventory_location.sql`. Dengan begitu aman dijalankan ulang, dan
+aman juga untuk instance lain yang skemanya sudah lebih dulu terurus.
+
+> `sqlblims.sh` yang dipanggil dengan `@berkas.sql` **tidak keluar sendiri** kalau berkasnya
+> tidak diakhiri `exit` — sesi SQL\*Plus-nya akan menggantung. Untuk kueri cepat, kirim lewat
+> pipe dan sertakan `exit` di baris terakhir.
 
 ### Build
 

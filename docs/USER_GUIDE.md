@@ -83,10 +83,13 @@ Mode ini digunakan saat menguji integrasi dengan database Oracle XE atau server 
    - **Port**: `1521`
    - **SID / Service Name**: `XE`
 5. Eksekusi skrip DDL pendukung secara bertahap pada schema `blims`:
-   - `sql/01_platform_ddl.sql` (tabel-tabel RBAC platform)
-   - `sql/02_platform_seed.sql` (data dasar menu & privilege platform)
-   - `sql/03_blims_ddl_oracle.sql` (tabel-tabel, kolom, dan sequence B-LIMS)
-   - *(Opsional)* `sql/migration_20260919_inventory_location.sql` (kolom lokasi rak inventory)
+   - `sql/01_ddl.sql` (seluruh sequence, tabel, constraint, dan index aplikasi)
+   - `sql/03_blims_oracle.sql` (varian DDL yang sama untuk dialek Oracle)
+   - `sql/migration_20260919_inventory_location.sql` (kolom lokasi rak inventory)
+
+   Tabel RBAC platform (`app_page`, `app_menu`, `app_cat`, `app_parameter`) **tidak** punya
+   berkas SQL: isiannya dikerjakan saat boot oleh `PlatformRbacBridge`. Alasannya ada di
+   `sql/README.md`.
 
 ### 3.2 Konfigurasi Parameter Koneksi
 Kredensial database tidak disimpan di dalam repositori Git. Anda dapat memberikannya melalui **Environment Variables** atau **CLI Arguments**:

@@ -3,6 +3,9 @@
 | Berkas | Isi | Cara dibuat |
 |---|---|---|
 | `01_ddl.sql` | Seluruh sequence, tabel, constraint, dan index aplikasi | **Dihasilkan** dari pemetaan JPA, bukan ditulis tangan |
+| `03_blims_oracle.sql` | DDL yang sama untuk dialek Oracle | **Dihasilkan**, jangan disunting tangan |
+| `migration_*.sql` | Perubahan kolom pada skema yang sudah berisi data | Ditulis tangan, **wajib idempoten** |
+| `sequences.txt` | Daftar sequence beserta pemakainya | Catatan pendamping |
 
 ## Kenapa tidak ada `02_seed_data.sql`
 
@@ -41,12 +44,22 @@ menyentuh `data/`.
 
 ## Database produksi
 
-Produksi memakai **H2 file** (`data/laboratory_db`) dengan
-`spring.jpa.hibernate.ddl-auto=update`, sehingga skema terbentuk sendiri.
-Standar perusahaan memakai Oracle; kalau nanti pindah, hasilkan ulang DDL ini
-dengan `--spring.jpa.database-platform=org.hibernate.dialect.Oracle12cDialect`
-dan pindahkan datanya lebih dulu - jangan berharap `ddl-auto` yang
-menanganinya.
+Produksi (instance 8103) memakai **Oracle XE 11.2**, schema `blims`, sejak cutover
+26 Agustus 2026. H2 sudah tidak dipakai di produksi; snapshot terakhirnya disimpan di
+`backup/data-h2-lama/`.
+
+`spring.jpa.hibernate.ddl-auto=validate` - Hibernate **tidak** membentuk atau mengubah
+skema. Ia hanya memeriksa bahwa tabel Oracle cocok dengan entity, lalu **menolak boot**
+kalau tidak. Konsekuensinya untuk setiap kolom entity baru:
+
+1. Hasilkan ulang `01_ddl.sql` dan `03_blims_oracle.sql` (lihat bagian di atas).
+2. Tulis satu `migration_<tanggal>_<nama>.sql` yang idempoten - cek `user_tab_cols`
+   dulu, baru `ALTER TABLE`. Contohnya `migration_20260919_inventory_location.sql`.
+3. Jalankan ke produksi: `bash scripts/sqlblims.sh @sql/<berkas>.sql`.
+4. **Baru** build dan deploy.
+
+Urutan itu bukan kehati-hatian berlebihan: membalik langkah 3 dan 4 membuat aplikasi
+gagal start sesudah jar barunya terpasang.
 
 ## Catatan Tabel Legacy & Arsitektur Inventory
 
