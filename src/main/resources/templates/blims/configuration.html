@@ -42,11 +42,11 @@
                 </div>
             </div>
             <div class="xl-actions">
-                <button class="xl-act primary" onclick="xlOpenAdd('COUNTER','/blims/laboratory/configuration')">
+                <button class="xl-act primary" onclick="xlOpenAdd('COUNTER','/laboratory/configuration')">
                     <span class="material-icons">add</span> Add</button>
-                <button class="xl-act" onclick="xlOpenEdit('COUNTER','/blims/laboratory/configuration')">
+                <button class="xl-act" onclick="xlOpenEdit('COUNTER','/laboratory/configuration')">
                     <span class="material-icons">edit_note</span> Update</button>
-                <button class="xl-act danger" onclick="xlDeleteSel('/blims/laboratory/configuration')">
+                <button class="xl-act danger" onclick="xlDeleteSel('/laboratory/configuration')">
                     <span class="material-icons">delete</span> Delete</button>
             </div>
         </div>
@@ -54,7 +54,7 @@
         <div class="xl-body" th:if="${tab!='counters'}">
             <div class="xl-grid">
                 <p style="font-family:Arial;font-size:13px;color:#555">
-                    <b th:text="${tab}"></b> — configuration workbench (list editor, menu designer, report designer,
+                    <b th:text="${tab}"></b> - configuration workbench (list editor, menu designer, report designer,
                     UI translations, rule based actions and advanced system parameters). Reserved for system
                     administrators; changes take effect after users next sign in.</p>
             </div>

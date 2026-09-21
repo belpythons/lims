@@ -34,7 +34,7 @@
 
     <div class="qms-card">
         <h3>Standar Acuan (Reference Standard)</h3>
-        <p class="sub" th:text="'Dokumen standar acuan dikelompokkan per badan penerbit — '
+        <p class="sub" th:text="'Dokumen standar acuan dikelompokkan per badan penerbit - '
             + ${total} + ' berkas tersimpan.'">-</p>
         <div class="ac-grid">
             <a class="ac-card" th:each="f : ${folders}" th:href="@{'/qms/acuan/' + ${f.kode}}">
@@ -47,7 +47,7 @@
         </div>
         <p class="qms-note"><span class="material-icons">info</span>
             <span>Folder ini sengaja dibiarkan kosong sampai dokumen standar milik
-            laboratorium diunggah — tidak ada daftar contoh yang dibuat sendiri.</span></p>
+            laboratorium diunggah - tidak ada daftar contoh yang dibuat sendiri.</span></p>
     </div>
 </main>
 <script th:replace="~{blims/qms-layout :: scripts}"></script>

@@ -9,13 +9,15 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Index;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
 @Entity
 @Table(name="blims_master_item", indexes={@Index(name="idx_blims_master_module", columnList="module")})
 public class BlimsMasterItem {
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="blims_master_item_seq")
+    @SequenceGenerator(name="blims_master_item_seq", sequenceName="SEQ_BLIMS_MASTER_ITEM", allocationSize=1)
     private Long id;
     @Column(nullable=false, length=30)
     private String module;
@@ -31,6 +33,9 @@ public class BlimsMasterItem {
     private String c4;
     private String c5;
     private String c6;
+    private String c7; /* id baris INV_RAK (master rak) */
+    private String c8; /* nomor shelf */
+    private String c9; /* nomor posisi */
     private Double num1;
     private Double num2;
     private Long parentId;
@@ -156,6 +161,29 @@ public class BlimsMasterItem {
     public void setC6(String c6) {
         this.c6 = c6;
     }
+    public String getC7() {
+        return this.c7;
+    }
+
+    public void setC7(String c7) {
+        this.c7 = c7;
+    }
+
+    public String getC8() {
+        return this.c8;
+    }
+
+    public void setC8(String c8) {
+        this.c8 = c8;
+    }
+
+    public String getC9() {
+        return this.c9;
+    }
+
+    public void setC9(String c9) {
+        this.c9 = c9;
+    }
 
     public void setNum1(Double num1) {
         this.num1 = num1;
@@ -182,7 +210,7 @@ public class BlimsMasterItem {
         this.status = BlimsMasterItem.$default$status();
     }
 
-    public BlimsMasterItem(Long id, String module, String code, String name, String description, String c1, String c2, String c3, String c4, String c5, String c6, Double num1, Double num2, Long parentId, Integer orderNo, String status) {
+    public BlimsMasterItem(Long id, String module, String code, String name, String description, String c1, String c2, String c3, String c4, String c5, String c6, String c7, String c8, String c9, Double num1, Double num2, Long parentId, Integer orderNo, String status) {
         this.id = id;
         this.module = module;
         this.code = code;
@@ -194,6 +222,9 @@ public class BlimsMasterItem {
         this.c4 = c4;
         this.c5 = c5;
         this.c6 = c6;
+        this.c7 = c7;
+        this.c8 = c8;
+        this.c9 = c9;
         this.num1 = num1;
         this.num2 = num2;
         this.parentId = parentId;
@@ -213,6 +244,9 @@ public class BlimsMasterItem {
         private String c4;
         private String c5;
         private String c6;
+        private String c7; /* id baris INV_RAK */
+        private String c8; /* nomor shelf */
+        private String c9; /* nomor posisi */
         private Double num1;
         private Double num2;
         private Long parentId;
@@ -278,6 +312,20 @@ public class BlimsMasterItem {
             this.c6 = c6;
             return this;
         }
+        public BlimsMasterItemBuilder c7(String c7) {
+            this.c7 = c7;
+            return this;
+        }
+
+        public BlimsMasterItemBuilder c8(String c8) {
+            this.c8 = c8;
+            return this;
+        }
+
+        public BlimsMasterItemBuilder c9(String c9) {
+            this.c9 = c9;
+            return this;
+        }
 
         public BlimsMasterItemBuilder num1(Double num1) {
             this.num1 = num1;
@@ -315,7 +363,7 @@ public class BlimsMasterItem {
             if (!this.status$set) {
                 status$value = BlimsMasterItem.$default$status();
             }
-            return new BlimsMasterItem(this.id, this.module, this.code, this.name, this.description, this.c1, this.c2, this.c3, this.c4, this.c5, this.c6, this.num1, this.num2, this.parentId, orderNo$value, status$value);
+            return new BlimsMasterItem(this.id, this.module, this.code, this.name, this.description, this.c1, this.c2, this.c3, this.c4, this.c5, this.c6, this.c7, this.c8, this.c9, this.num1, this.num2, this.parentId, orderNo$value, status$value);
         }
 
         public String toString() {

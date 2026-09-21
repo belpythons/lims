@@ -296,3 +296,19 @@ body {
 }
 .menu-launcher .menu-tile.text-dark,
 .menu-launcher .menu-tile.text-dark:hover { color: #2d3436 !important; }
+
+/* Fixed visual tables - no inner scrollers */
+.table-responsive {
+    overflow: visible !important;
+    max-height: none !important;
+    width: 100% !important;
+}
+.table {
+    table-layout: fixed;
+    width: 100%;
+}
+.table th, .table td {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+

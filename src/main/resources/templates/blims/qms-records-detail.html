@@ -56,6 +56,12 @@
                 <span class="material-icons">upload_file</span> Tambah Berkas Bukti</button>
             <button type="button" class="qms-btn" onclick="show('stBg')">
                 <span class="material-icons">rule</span> Ubah Status</button>
+            <form th:action="@{'/qms/record/' + ${d.id} + '/delete'}" method="post" style="display:inline"
+                  onsubmit="return confirm('Yakin ingin menghapus rekaman ini beserta seluruh berkas buktinya?');">
+                <button type="submit" class="qms-btn" style="color:#d32f2f;border-color:#eab8b4">
+                    <span class="material-icons">delete</span> Hapus Rekaman
+                </button>
+            </form>
         </div>
     </div>
 
@@ -188,7 +194,7 @@
                 <label>Periode / Keterangan <input name="periode" class="xl-field" placeholder="mis. Triwulan I 2026"></label>
                 <label>Tanggal <input type="date" name="fileDate" class="xl-field"></label>
             </div>
-            <label>Berkas * <small>(PDF, DOCX, XLSX — maks 25 MB)</small>
+            <label>Berkas * <small>(PDF, DOCX, XLSX - maks 25 MB)</small>
                 <input type="file" name="file" accept=".pdf,.docx,.xlsx" required class="xl-field"></label>
             <div class="qms-actions">
                 <button type="submit" class="qms-btn primary"><span class="material-icons">upload_file</span> Tambah</button>

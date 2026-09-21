@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
- * Pengisian dari DAFTAR RESMI Badak LNG — bukan data contoh.
+ * Pengisian dari DAFTAR RESMI Badak LNG - bukan data contoh.
  *
  * Isi ketiga daftar di bawah disalin apa adanya dari dokumen terkendali milik
  * Laboratory & Environment Control yang diberikan client:
@@ -57,13 +57,13 @@ public class BlimsQmsStandardController {
             {"Evaluasi Pemasok", ""},
             {"Uji Banding Antar Analyst Wet Lab", ""},
             {"Uji Banding Antar Analyst Gas Lab", ""},
-            {"Komparasi Test Antar GC — Gas Lab & LNG Lab", ""},
-            {"Komparasi Test Antar GC — Antar GC Gas Lab", ""},
-            {"Komparasi Test Antar GC — Antar GC LNG Lab (atm/Vacuum)", ""},
-            {"Komparasi Test Wet Lab — AAS", ""},
-            {"Komparasi Test Wet Lab — pH Meter", ""},
-            {"Komparasi Test Wet Lab — Spectrophotometer", ""},
-            {"Komparasi Test Wet Lab — Conductometer", ""},
+            {"Komparasi Test Antar GC - Gas Lab & LNG Lab", ""},
+            {"Komparasi Test Antar GC - Antar GC Gas Lab", ""},
+            {"Komparasi Test Antar GC - Antar GC LNG Lab (atm/Vacuum)", ""},
+            {"Komparasi Test Wet Lab - AAS", ""},
+            {"Komparasi Test Wet Lab - pH Meter", ""},
+            {"Komparasi Test Wet Lab - Spectrophotometer", ""},
+            {"Komparasi Test Wet Lab - Conductometer", ""},
             {"Korelasi Eksternal Feed Gas (ILM)", ""},
             {"Korelasi Eksternal LNG (DS LNG)", ""},
             {"Uji Profisiensi Air Limbah (WP ERA)", ""},
@@ -72,7 +72,7 @@ public class BlimsQmsStandardController {
             {"Evaluasi Umpan Balik Customer", ""},
     };
 
-    /** Sumber: PM/008 §4.4.3.2 — agenda minimal kaji ulang manajemen. */
+    /** Sumber: PM/008 §4.4.3.2 - agenda minimal kaji ulang manajemen. */
     static final String[] AGENDA = {
             "Kecocokan kebijakan dan prosedur serta keefektifannya",
             "Laporan dari staf manajerial dan personil Shift Supervisor",
@@ -87,7 +87,7 @@ public class BlimsQmsStandardController {
             "Faktor-faktor relevan lainnya",
     };
 
-    /** Sumber: PM/008 §4.2.1.3 — Penyusunan rencana dan persiapan Internal Audit (FL/ADK.04). */
+    /** Sumber: PM/008 §4.2.1.3 - Penyusunan rencana dan persiapan Internal Audit (FL/ADK.04). */
     static final String[] AUDIT_AGENDA = {
             "Tujuan dan ruang lingkup audit",
             "Identifikasi orang-orang yang bertanggung jawab langsung atas implementasi sistem manajemen laboratorium",
@@ -119,7 +119,7 @@ public class BlimsQmsStandardController {
     }
 
     private static String hasil(int tambah, int lewat, String satuan) {
-        if (tambah == 0) return "Semua " + satuan + " standar sudah ada — tidak ada yang ditambahkan.";
+        if (tambah == 0) return "Semua " + satuan + " standar sudah ada - tidak ada yang ditambahkan.";
         return tambah + " " + satuan + " ditambahkan"
                 + (lewat > 0 ? ", " + lewat + " dilewati karena sudah ada." : ".");
     }
@@ -177,14 +177,14 @@ public class BlimsQmsStandardController {
             BlimsMasterItem it = BlimsMasterItem.builder()
                     .module("QMS_JADWALITEM").parentId(id)
                     .name(k[0]).code(k[1])
-                    .c4("")                       /* bulan dikosongkan — dicentang sendiri */
+                    .c4("")                       /* bulan dikosongkan - dicentang sendiri */
                     .c5("Planned")
                     .orderNo(++urut).build();
             this.svc.save(it);
             tambah++;
         }
         ra.addFlashAttribute("msg", hasil(tambah, lewat, "kegiatan")
-                + (tambah > 0 ? " Bulan pelaksanaan belum diisi — silakan centang sesuai rencana tahun ini." : ""));
+                + (tambah > 0 ? " Bulan pelaksanaan belum diisi - silakan centang sesuai rencana tahun ini." : ""));
         return back;
     }
 

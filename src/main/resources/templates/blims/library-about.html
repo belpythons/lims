@@ -23,7 +23,7 @@
         <span class="eyebrow"><span class="material-icons">info</span>Tentang</span>
         <h1>Apa itu B-LIMS?</h1>
         <p><b>B-LIMS</b> (Badak Laboratory Information Management System) adalah aplikasi yang dipakai
-            Laboratorium PT Badak NGL untuk mengelola seluruh pekerjaan laboratorium secara elektronik —
+            Laboratorium PT Badak NGL untuk mengelola seluruh pekerjaan laboratorium secara elektronik -
             mulai dari contoh uji didaftarkan, dianalisa, divalidasi, disetujui, hingga laporan hasil
             ujinya diterbitkan. Selain data pengujian, B-LIMS juga menampung sistem mutu, data alat,
             bahan, dan personel laboratorium dalam satu tempat.</p>
@@ -36,24 +36,16 @@
     </div>
     <div class="lib-card">
         <p style="margin:0 0 12px;font-size:13.4px;line-height:1.75;color:#4a5966">
-            B-LIMS dijalankan oleh section
-            <b th:text="${sectionName}">LAB &amp; ENVIRONMENT CONT</b> di bawah department
+            B-LIMS dijalankan oleh section laboratorium di bawah department
             <b>TECHNICAL</b>. Saat ini tercatat
             <b th:text="${labPeople}">0</b> personel laboratorium di module Manpower &amp; Schedule.
         </p>
         <div class="lib-note">
             <span class="material-icons">info</span>
-            <span th:if="${hrCount != null}">
-                Data personel tidak diketik ulang di B-LIMS — diambil dari <b>Oracle HR (PeopleSoft)</b>
-                yang saat ini berisi <b th:text="${hrCount}">0</b> karyawan aktif, dan sifatnya
-                <b>hanya baca</b>. Personel laboratorium adalah bagian dari data tersebut, disaring
-                berdasarkan section. Kalau ada data personel yang keliru, perbaikannya dilakukan di
-                Oracle HR — perubahannya akan terbawa otomatis ke B-LIMS.
-            </span>
-            <span th:if="${hrCount == null}">
-                Data personel tidak diketik ulang di B-LIMS — diambil dari <b>Oracle HR (PeopleSoft)</b>
-                dan sifatnya <b>hanya baca</b>. Saat halaman ini dibuka, koneksi ke Oracle HR sedang
-                tidak tersedia sehingga jumlah karyawannya tidak bisa ditampilkan.
+            <span>
+                Daftar personel laboratorium didaftarkan langsung di B-LIMS lewat
+                <b>Manpower &amp; Schedule</b>. Tidak ada data kepegawaian yang ditarik dari
+                sistem lain.
             </span>
         </div>
     </div>
@@ -84,7 +76,7 @@
     <div class="lib-sec">
         <span class="material-icons">apps</span>
         <h2>Module di dalam B-LIMS</h2>
-        <span class="sub">8 module</span>
+        <span class="sub">7 module</span>
     </div>
     <div class="lib-modgrid">
         <a class="lib-modcard" th:each="m : ${modules}" th:href="@{${m.url}}" th:style="'--c:' + ${m.color}">
@@ -109,14 +101,6 @@
             </span>
             <p>Masuk ke B-LIMS memakai akun jaringan perusahaan. B-LIMS tidak membuat kata sandi
                 sendiri untuk akun LDAP.</p>
-        </div>
-        <div class="lib-modcard" style="--c:#7c3aed;cursor:default">
-            <span class="top">
-                <span class="ic"><span class="material-icons">badge</span></span>
-                <b>Identitas dari Oracle HR</b>
-            </span>
-            <p>Nama, jabatan, section, dan atasan dibaca dari Oracle HR. Kolom atasan itulah dasar
-                rantai approval dan penentuan pengganti. Sifatnya hanya baca.</p>
         </div>
         <div class="lib-modcard" style="--c:#0e9384;cursor:default">
             <span class="top">

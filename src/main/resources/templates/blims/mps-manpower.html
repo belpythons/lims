@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{blims/layout :: head('Manpower - Manpower & Schedule')}"></head>
-<body class="blims">
+<body class="blims" th:attr="data-today=${todayIso}">
 <style th:replace="~{blims/mps-layout :: styles}"></style>
 <div th:replace="~{blims/mps-layout :: shell('mps-manpower')}"></div>
 <main class="mps-main">
@@ -14,125 +14,184 @@
             <div class="mps-flash err" th:if="${err}">
                 <span class="material-icons">error_outline</span><span th:text="${err}">-</span></div>
 
-            <!-- ====== PENCARIAN & FILTER ====== -->
+            <!-- ====== GRID PERSONEL x TANGGAL ====== -->
             <div class="mps-card">
                 <div class="mps-cardhead">
                     <div>
-                        <h3>Data Personel</h3>
-                        <p>Personel Laboratory &amp; Environment Control.</p>
+                        <h3>Roster Bulanan</h3>
+                        <p>Klik satu sel, atau klik-tahan-geser sepanjang beberapa tanggal pada satu baris,
+                            lalu pilih kode jadwal. Kolom paling kanan menghitung total setahun per kategori.</p>
                     </div>
                     <div class="mps-cardact">
                         <span class="mps-count" id="mpsCount"></span>
                         <div class="mps-search">
                             <span class="material-icons">search</span>
-                            <input type="search" id="mpsSearch" placeholder="Cari nama, employee no, posisi...">
+                            <input type="search" id="mpsSearch" placeholder="Cari nama / posisi...">
                         </div>
-                        <button type="button" class="mps-btn" id="mpsReset">
-                            <span class="material-icons">refresh</span> Reset</button>
-                        <!-- Tarik identitas personel dari Oracle HR (section laboratorium).
-                             Kolom yang dikelola lokal (shift/crew, work time, company,
-                             status) TIDAK ditimpa, dan tidak ada personel yang dihapus. -->
-                        <form method="post" th:if="${canWrite}" style="display:inline"
-                              th:action="@{/mps/person/sync-hr}"
-                              onsubmit="return confirm('Tarik data personel laboratorium dari Oracle HR?
-
-Yang disegarkan: nama, NIK, jabatan, section, dan atasan.
-Yang TIDAK diubah: shift/crew, work time, company, dan status.
-Tidak ada personel yang dihapus.')">
-                            <button type="submit" class="mps-btn">
-                                <span class="material-icons">cloud_download</span> Ambil dari HR</button>
-                        </form>
-                        <button type="button" class="mps-btn primary" th:if="${canWrite}"
+                        <button type="button" class="mps-btn primary" th:if="${canWrite}" data-addpn
                                 onclick="mpsOpen('pnBg', {status: 'Active', __title: 'Tambah Personel'})">
                             <span class="material-icons">person_add</span> Tambah Personel</button>
                     </div>
                 </div>
 
-                <!-- nilai filter diambil dari database, bukan hardcode di frontend -->
                 <div class="mps-cardbody">
-                    <div class="mps-filters">
-                        <label>Perusahaan
-                            <select id="fCompany" data-col="3">
-                                <option value="">Semua</option>
-                                <option th:each="o : ${refCompany}" th:value="${o}" th:text="${o}">-</option>
-                            </select>
-                        </label>
-                        <label>Posisi
-                            <select id="fPosition" data-col="2">
-                                <option value="">Semua</option>
-                                <option th:each="o : ${refPosition}" th:value="${o}" th:text="${o}">-</option>
-                            </select>
-                        </label>
-                        <label>Unit / Area
-                            <select id="fUnit" data-col="4">
-                                <option value="">Semua</option>
-                                <option th:each="o : ${refUnit}" th:value="${o}" th:text="${o}">-</option>
-                            </select>
-                        </label>
-                        <label>Crew
-                            <select id="fCrew" data-col="5">
-                                <option value="">Semua</option>
-                                <option th:each="o : ${refCrew}" th:value="${o}" th:text="${o}">-</option>
-                            </select>
-                        </label>
-                        <label>Work Time
-                            <select id="fWorkTime" data-col="6">
-                                <option value="">Semua</option>
-                                <option th:each="o : ${refWorkTime}" th:value="${o}" th:text="${o}">-</option>
-                            </select>
-                        </label>
-                        <label>Status
-                            <select id="fStatus" data-col="7">
-                                <option value="">Semua</option>
-                                <option th:each="o : ${refStatus}" th:value="${o}" th:text="${o}">-</option>
-                            </select>
-                        </label>
+                    <div class="mps-legend">
+                        <span class="lbl">Kode:</span>
+                        <span class="mps-badge" th:each="o : ${rosterOptions}" th:classappend="${o[2]}"
+                              th:text="${o[0]} + ' ' + ${o[1]}"><i></i>-</span>
                     </div>
                 </div>
 
-                <div class="mps-cardbody flush" th:if="${!#lists.isEmpty(people)}">
-                    <div class="mps-tablewrap">
-                        <table class="xl-table" id="mpsTable">
+                <div class="mps-cardbody flush" th:if="${!#lists.isEmpty(rows)}">
+                    <div class="mps-gridwrap">
+                        <table class="mps-gridtable" id="mgrid">
                             <thead>
+                            <!-- Filter Bulan & Tahun ditempel LANGSUNG di atas kolom yang dikendalikannya --
+                                 satu baris tabel, bukan div terpisah, supaya penempatannya selalu pas
+                                 walau ukuran kolom berubah (tidak ada scroller yang bisa menggeser keduanya). -->
+                            <tr class="mps-gridnav">
+                                <th class="mps-gname"></th>
+                                <th th:attr="colspan=${#lists.size(days)}">
+                                    <div class="mps-calnav center">
+                                        <a class="mps-btn" th:href="@{/mps/manpower(month=${prevMonth},year=${tahun})}"
+                                           title="Bulan sebelumnya"><span class="material-icons">chevron_left</span></a>
+                                        <b th:text="${monthTitle}">-</b>
+                                        <a class="mps-btn" th:href="@{/mps/manpower(month=${nextMonth},year=${tahun})}"
+                                           title="Bulan berikutnya"><span class="material-icons">chevron_right</span></a>
+                                    </div>
+                                </th>
+                                <th th:attr="colspan=${#lists.size(indicatorLegend)}">
+                                    <div class="mps-calnav center">
+                                        <a class="mps-btn" th:href="@{/mps/manpower(month=${monthIso},year=${prevTahun})}"
+                                           title="Tahun sebelumnya"><span class="material-icons">chevron_left</span></a>
+                                        <b th:text="${tahun}">-</b>
+                                        <a class="mps-btn" th:href="@{/mps/manpower(month=${monthIso},year=${nextTahun})}"
+                                           title="Tahun berikutnya"><span class="material-icons">chevron_right</span></a>
+                                    </div>
+                                </th>
+                            </tr>
                             <tr>
-                                <th>Personel</th><th>Employee No.</th><th>Posisi</th><th>Perusahaan</th>
-                                <th>Unit / Area</th><th>Crew</th><th>Work Time</th>
-                                <th>Status</th><th>Status Hari Ini</th><th>Supervisor</th>
-                                <th th:if="${canWrite}">Aksi</th>
+                                <th class="mps-gname">Personel</th>
+                                <th th:each="d : ${days}" th:classappend="${d.weekend}?'mps-gweekend'"
+                                    th:text="${d.day}">1</th>
+                                <th class="mps-gcounter" th:each="o : ${indicatorLegend}" th:classappend="${o[2]}" th:text="${o[0]}">B</th>
                             </tr>
                             </thead>
                             <tbody>
-                            <tr th:each="p : ${people}">
-                                <td>
-                                    <span class="mps-person">
-                                        <span class="mps-ava" th:text="${p.initials}">--</span>
-                                        <span>
-                                            <b th:text="${p.name}">-</b>
-                                            <small th:text="${p.position}">-</small>
+                            <th:block th:each="r : ${rows}">
+                                <tr th:if="${r.isGroup}" class="mps-grouprow">
+                                    <td th:attr="colspan=${1 + #lists.size(days) + #lists.size(indicatorLegend)}"
+                                        th:text="${r.label}">SECTION</td>
+                                </tr>
+                                <tr th:unless="${r.isGroup}" th:data-person="${r.id}" th:data-name="${r.name}">
+                                    <td class="mps-gname">
+                                        <span class="mps-person">
+                                            <span><b th:text="${r.name}">-</b><small th:text="${r.position}">-</small></span>
+                                            <button type="button" class="mps-act mps-editpn" th:if="${canWrite}"
+                                                    style="margin-left:auto;padding:2px 6px"
+                                                    th:data-id="${r.id}" th:data-name="${r.name}"
+                                                    th:data-employeeno="${r.rEmployeeNo}" th:data-position="${r.rPosition}"
+                                                    th:data-company="${r.rCompany}" th:data-unit="${r.rUnit}"
+                                                    th:data-crew="${r.rCrew}" th:data-worktime="${r.rWorkTime}"
+                                                    th:data-supervisor="${r.rSupervisor}" th:data-status="${r.rStatus}"
+                                                    title="Ubah data personel"><span class="material-icons" style="font-size:14px">edit</span></button>
                                         </span>
-                                    </span>
+                                    </td>
+                                    <td th:each="c : ${r.cells}" class="mps-gridcell"
+                                        th:classappend="${c.cls}" th:data-date="${c.iso}"
+                                        th:title="${c.iso} + (${#strings.isEmpty(c.label)} ? '' : ' — ' + ${c.label})"
+                                        th:text="${c.code}">-</td>
+                                    <td class="mps-gcounter" th:each="cc : ${r.counters}" th:text="${cc.count}">0</td>
+                                </tr>
+                            </th:block>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="mps-empty" th:if="${#lists.isEmpty(rows)}">
+                    <span class="material-icons">badge</span>
+                    <b>Belum ada data personel</b>
+                    <p>Tambahkan personel satu per satu lewat tombol di atas — nama wajib diisi, sisanya boleh menyusul.</p>
+                    <button type="button" class="mps-btn primary" th:if="${canWrite}" style="margin-top:6px" data-addpn
+                            onclick="mpsOpen('pnBg', {status: 'Active', __title: 'Tambah Personel'})">
+                        <span class="material-icons">person_add</span> Tambah Personel</button>
+                </div>
+            </div>
+
+            <div class="mps-note">
+                <span class="material-icons">info</span>
+                <span>Kolom paling kanan tabel (B/C/L/T/A/blank/V/E/SJ) adalah total hari kategori itu
+                    untuk personel tsb sepanjang tahun counter yang dipilih — independen dari bulan
+                    yang sedang ditampilkan pada grid.</span>
+            </div>
+
+            <!-- ====== TABEL AGENDA KEGIATAN ====== -->
+            <div class="mps-card" id="agenda" style="margin-top:20px">
+                <div class="mps-cardhead">
+                    <div>
+                        <h3>Agenda Kegiatan</h3>
+                        <p>Tanggal pelaksanaan, durasi, dan status registrasi personel. Status
+                            <b>Sudah Diregistrasi</b> berarti field Personnel sudah diisi.</p>
+                    </div>
+                    <div class="mps-cardact">
+                        <button type="button" class="mps-btn primary" th:if="${canWrite}" data-addev
+                                onclick="mpsOpen('evBg', {date: document.body.dataset.today, durasi: 1, __title: 'Tambah Agenda'})">
+                            <span class="material-icons">add</span> Tambah Agenda</button>
+                    </div>
+                </div>
+
+                <!-- Tabs Filter Agenda -->
+                <div class="xl-tabs" style="padding: 10px 16px 0; border-bottom: 1px solid #eef2f1;" id="agendaTabs">
+                    <button type="button" class="xl-tab" th:classappend="${filter == 'semua' || filter == null} ? 'active'" data-filter="semua">
+                        Semua (<span th:text="${totalAgenda}">0</span>)
+                    </button>
+                    <button type="button" class="xl-tab" th:classappend="${filter == 'belum'} ? 'active'" data-filter="belum">
+                        Belum Diregistrasi (<span th:text="${belumCount}">0</span>)
+                    </button>
+                    <button type="button" class="xl-tab" th:classappend="${filter == 'sudah'} ? 'active'" data-filter="sudah">
+                        Sudah Diregistrasi (<span th:text="${sudahCount}">0</span>)
+                    </button>
+                </div>
+
+                <div class="mps-cardbody flush" th:if="${!#lists.isEmpty(agenda)}">
+                    <div class="mps-tablewrap">
+                        <table class="xl-table" id="agendaTable">
+                            <thead>
+                            <tr><th>Agenda</th><th>Kategori</th><th style="width:170px">Tanggal / Durasi</th>
+                                <th>Waktu</th><th>Lokasi</th><th>Personel</th>
+                                <th style="width:150px">Status Registrasi</th><th>Catatan</th>
+                                <th th:if="${canWrite}">Aksi</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="a : ${agenda}" th:data-assigned="${a.assigned}">
+                                <td th:text="${a.title}">-</td>
+                                <td th:text="${#strings.isEmpty(a.category)} ? '—' : ${a.category}">—</td>
+                                <td><span th:text="${a.rangeLabel}">-</span>
+                                    <small style="display:block;color:#9aa8a4" th:text="${a.durasi} + ' hari'">-</small></td>
+                                <td th:text="${a.timeLabel}">—</td>
+                                <td th:text="${a.location}">—</td>
+                                <td th:text="${a.people}">—</td>
+                                <td>
+                                    <span class="mps-badge mps-b-assigned" th:if="${a.assigned}">
+                                        <i></i> Sudah Diregistrasi</span>
+                                    <span class="mps-badge mps-b-unassigned" th:unless="${a.assigned}">
+                                        <i></i> Belum Diregistrasi</span>
                                 </td>
-                                <td th:text="${p.employeeNo}">—</td>
-                                <td th:text="${p.position}">-</td>
-                                <td th:text="${p.company}">-</td>
-                                <td th:text="${p.unit}">—</td>
-                                <td th:text="${p.crew}">-</td>
-                                <td th:text="${p.workTime}">-</td>
-                                <td th:text="${p.status}">-</td>
-                                <td><span class="mps-badge" th:classappend="${p.shiftClass}"><i></i>
-                                    <span th:text="${p.shiftLabel}">-</span></span></td>
-                                <td th:text="${p.supervisor}">—</td>
+                                <td th:text="${a.note}">—</td>
                                 <td th:if="${canWrite}">
                                     <span class="mps-acts">
-                                        <button type="button" class="mps-act mps-editpn"
-                                                th:data-id="${p.id}" th:data-name="${p.name}"
-                                                th:data-employeeno="${p.rEmployeeNo}" th:data-position="${p.rPosition}"
-                                                th:data-company="${p.rCompany}" th:data-unit="${p.rUnit}"
-                                                th:data-crew="${p.rCrew}" th:data-worktime="${p.rWorkTime}"
-                                                th:data-supervisor="${p.rSupervisor}" th:data-status="${p.rStatus}">Ubah</button>
-                                        <form th:action="@{'/mps/person/' + ${p.id} + '/delete'}" method="post"
+                                        <button type="button" class="mps-act mps-editev"
+                                                th:data-id="${a.id}" th:data-title="${a.title}"
+                                                th:data-category="${a.category}" th:data-date="${a.dateIso}"
+                                                th:data-durasi="${a.durasi}"
+                                                th:data-start="${a.start}" th:data-end="${a.end}"
+                                                th:data-location="${a.locationRaw}" th:data-people="${a.peopleRaw}"
+                                                th:data-note="${a.noteRaw}" th:data-status="${a.status}">Ubah</button>
+                                        <form th:action="@{'/mps/event/' + ${a.id} + '/delete'}" method="post"
                                               style="display:inline"
-                                              onsubmit="return confirm('Hapus personel ini? Seluruh roster miliknya ikut terhapus.')">
+                                              onsubmit="return confirm('Hapus agenda ini? Tindakan ini tidak dapat dibatalkan.')">
+                                            <input type="hidden" name="back" th:value="@{/mps/manpower(month=${monthIso},year=${tahun}) + '#agenda'}">
                                             <button type="submit" class="mps-act danger">Hapus</button>
                                         </form>
                                     </span>
@@ -141,76 +200,71 @@ Tidak ada personel yang dihapus.')">
                             </tbody>
                         </table>
                     </div>
-                    <!-- muncul bila pencarian/filter tidak menghasilkan apa pun -->
-                    <div class="mps-empty" id="mpsNoHit" style="display:none">
-                        <span class="material-icons">search_off</span>
-                        <b>Tidak ada personel yang cocok</b>
-                        <p>Ubah kata kunci pencarian atau kembalikan filter ke "Semua".</p>
-                    </div>
                 </div>
 
-                <div class="mps-empty" th:if="${#lists.isEmpty(people)}">
-                    <span class="material-icons">badge</span>
-                    <b>Belum ada data personel</b>
-                    <p>Sesuai kesepakatan, data asli tidak diisi otomatis. Tambahkan personel satu per satu
-                        lewat tombol di bawah — nama wajib diisi, sisanya boleh menyusul.</p>
-                    <button type="button" class="mps-btn primary" th:if="${canWrite}" style="margin-top:6px"
-                            onclick="mpsOpen('pnBg', {status: 'Active', __title: 'Tambah Personel'})">
-                        <span class="material-icons">person_add</span> Tambah Personel</button>
-                </div>
-            </div>
-
-            <!-- ====== NILAI REFERENSI (ISI DROPDOWN) ====== -->
-            <div class="mps-card" th:if="${canWrite}">
-                <div class="mps-cardhead">
-                    <div>
-                        <h3>Nilai Referensi</h3>
-                        <p>Isi pilihan Perusahaan, Posisi, Unit, Crew, Work Time, dan Status
-                            supaya form personel tinggal memilih — tidak perlu mengetik ulang.</p>
-                    </div>
-                </div>
-                <div class="mps-cardbody">
-                    <form th:action="@{/mps/ref/save}" method="post"
-                          style="display:flex;gap:9px;align-items:flex-end;flex-wrap:wrap;margin-bottom:6px">
-                        <label style="display:flex;flex-direction:column;gap:4px;font-size:10.4px;font-weight:800;color:#9aa8a4;text-transform:uppercase;letter-spacing:.7px">
-                            Grup
-                            <select name="group" class="xl-field" required
-                                    style="border:1px solid #dfe4e3;border-radius:8px;padding:7px 8px;font-size:12.4px;font-family:inherit">
-                                <option th:each="g : ${refGroups}" th:value="${g}" th:text="${g}">-</option>
-                            </select>
-                        </label>
-                        <label style="display:flex;flex-direction:column;gap:4px;font-size:10.4px;font-weight:800;color:#9aa8a4;text-transform:uppercase;letter-spacing:.7px;flex:1;min-width:220px">
-                            Nilai
-                            <input name="value" required maxlength="80" placeholder="mis. Shift A / Gas Lab / PTB"
-                                   style="border:1px solid #dfe4e3;border-radius:8px;padding:7px 9px;font-size:12.4px;font-family:inherit">
-                        </label>
-                        <button type="submit" class="mps-btn primary">
-                            <span class="material-icons">add</span> Tambah Nilai</button>
-                    </form>
-
-                    <div th:each="g : ${refGroups}">
-                        <div class="mps-refgrp" th:text="${g}">GRUP</div>
-                        <div class="mps-chips">
-                            <span class="mps-chip" th:each="r : ${refs}" th:if="${#strings.equalsIgnoreCase(r.c1, g)}">
-                                <span th:text="${r.name}">-</span>
-                                <form th:action="@{'/mps/ref/' + ${r.id} + '/delete'}" method="post"
-                                      onsubmit="return confirm('Hapus nilai referensi ini?')">
-                                    <button type="submit" title="Hapus"><span class="material-icons">close</span></button>
-                                </form>
-                            </span>
-                        </div>
-                    </div>
+                <div class="mps-empty" id="agendaEmpty" th:style="${#lists.isEmpty(agenda)} ? '' : 'display:none'">
+                    <span class="material-icons">event_note</span>
+                    <b>Belum ada agenda</b>
+                    <p>Tambahkan agenda lewat tombol <b>Tambah Agenda</b> di atas.</p>
                 </div>
             </div>
 
             <div class="mps-note">
                 <span class="material-icons">info</span>
-                <span>Halaman detail personel (jadwal terdekat, riwayat aktivitas &amp; training) dan
-                    import massal dari spreadsheet manning belum dibuat — untuk sekarang personel
-                    ditambahkan satu per satu lewat form.</span>
+                <span>Status registrasi murni dari field <b>Personel Terkait</b> — kosong berarti
+                    <b>Belum Diregistrasi</b>, terisi berarti <b>Sudah Diregistrasi</b>. Status
+                    Planned/Ongoing/Completed/Cancelled tetap tersimpan sebagai info tambahan.</span>
             </div>
         </div>
 </main>
+
+<!-- ====== MODAL: ISI ROSTER (dipicu drag-select pada grid) ====== -->
+<div class="mps-modalbg" id="rsBg" th:if="${canWrite}" onclick="mpsClose('rsBg', event)">
+    <div class="mps-modal" role="dialog" aria-modal="true" aria-labelledby="rsTitle">
+        <div class="mps-modalhead">
+            <b id="rsTitle" data-title="Isi Roster">Isi Roster</b>
+            <button type="button" class="mps-x" onclick="mpsClose('rsBg')" aria-label="Tutup">
+                <span class="material-icons">close</span></button>
+        </div>
+
+        <form class="mps-form" th:action="@{/mps/roster/save}" method="post"
+              th:if="${!#lists.isEmpty(rows)}">
+            <input type="hidden" name="month" th:value="${monthIso}">
+            <input type="hidden" name="year" th:value="${tahun}">
+
+            <label>Personel *
+                <select name="personId" required>
+                    <option value="">— pilih personel —</option>
+                    <option th:each="r : ${rows}" th:if="${!r.isGroup}" th:value="${r.id}" th:text="${r.name}">-</option>
+                </select>
+            </label>
+
+            <div class="g2">
+                <label>Tanggal *
+                    <input type="date" name="date" required></label>
+                <label>Sampai Tanggal <small>terisi otomatis dari drag-select</small>
+                    <input type="date" name="dateTo"></label>
+            </div>
+
+            <label>Kode Jadwal
+                <select name="code">
+                    <option value="">— kosongkan roster tanggal tersebut —</option>
+                    <option th:each="o : ${rosterOptions}" th:value="${o[0]}" th:text="${o[0]} + ' — ' + ${o[1]}">-</option>
+                </select>
+            </label>
+
+            <p class="mps-hint">Drag beberapa sel tanggal pada satu baris personel untuk mengisi
+                rentang tanggal sekaligus dengan kode yang sama. Memilih "kosongkan roster" menghapus
+                jadwal pada tanggal tersebut.</p>
+
+            <div class="mps-formact">
+                <button type="submit" class="mps-btn primary">
+                    <span class="material-icons">save</span> Simpan Roster</button>
+                <button type="button" class="mps-btn" onclick="mpsClose('rsBg')">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
 
 <!-- ====== MODAL: TAMBAH / UBAH PERSONEL ====== -->
 <div class="mps-modalbg" id="pnBg" th:if="${canWrite}" onclick="mpsClose('pnBg', event)">
@@ -276,8 +330,8 @@ Tidak ada personel yang dihapus.')">
                 </label>
             </div>
 
-            <p class="mps-hint">Jadwal kerja harian tidak diisi di sini — roster diatur pada halaman
-                <b>Schedule</b> agar bisa dipilih per tanggal atau per rentang tanggal.</p>
+            <p class="mps-hint">Jadwal kerja harian tidak diisi di sini — geser (drag) langsung pada
+                grid roster untuk mengisi tanggal per tanggal atau sekaligus banyak tanggal.</p>
 
             <div class="mps-formact">
                 <button type="submit" class="mps-btn primary">
@@ -285,11 +339,150 @@ Tidak ada personel yang dihapus.')">
                 <button type="button" class="mps-btn" onclick="mpsClose('pnBg')">Batal</button>
             </div>
         </form>
+
+        <!-- hanya muncul saat sedang mengubah personel yang sudah ada -->
+        <div id="pnDelete" style="display:none;padding:0 16px 16px">
+            <form method="post" action=""
+                  onsubmit="return confirm('Hapus personel ini? Seluruh roster miliknya ikut terhapus.')">
+                <button type="submit" class="mps-btn" style="border-color:#f0c4c4;color:#c02626">
+                    <span class="material-icons">delete</span> Hapus Personel Ini</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL: TAMBAH / UBAH AGENDA ====== -->
+<div class="mps-modalbg" id="evBg" th:if="${canWrite}" onclick="mpsClose('evBg', event)">
+    <div class="mps-modal" role="dialog" aria-modal="true" aria-labelledby="evTitle">
+        <div class="mps-modalhead">
+            <b id="evTitle" data-title="Tambah Agenda">Tambah Agenda</b>
+            <button type="button" class="mps-x" onclick="mpsClose('evBg')" aria-label="Tutup">
+                <span class="material-icons">close</span></button>
+        </div>
+        <form class="mps-form" th:action="@{/mps/event/save}" method="post">
+            <input type="hidden" name="id">
+            <input type="hidden" name="back" th:value="@{/mps/manpower(month=${monthIso},year=${tahun}) + '#agenda'}">
+
+            <label>Judul Agenda *
+                <input name="title" required maxlength="150" placeholder="mis. Audit External ISO 17025"></label>
+
+            <div class="g2">
+                <label>Tanggal Mulai *
+                    <input type="date" name="date" required></label>
+                <label>Durasi (hari) *
+                    <input type="number" name="durasi" min="1" max="366" value="1" required></label>
+            </div>
+
+            <div class="g2">
+                <label>Lokasi
+                    <input name="location" maxlength="120" placeholder="mis. Ruang Meeting Lab"></label>
+                <label>Personel Terkait <small>kosong = belum diregistrasi</small>
+                    <input name="people" maxlength="200" placeholder="mis. Ahmad Fauzi, Dewi Anggraini"></label>
+            </div>
+
+            <p class="mps-hint">Isi <b>Personel Terkait</b> dengan nama sesuai data Manpower (pisahkan
+                dengan koma) supaya agenda ini ikut dihitung pada "Kandidat Prioritas" di Dashboard.</p>
+
+            <div class="mps-formact">
+                <button type="submit" class="mps-btn primary">
+                    <span class="material-icons">save</span> Simpan</button>
+                <button type="button" class="mps-btn" onclick="mpsClose('evBg')">Batal</button>
+            </div>
+        </form>
+
+        <!-- hanya muncul saat sedang mengubah agenda yang sudah ada -->
+        <div id="evDelete" style="display:none;padding:0 16px 16px">
+            <form method="post" action=""
+                  onsubmit="return confirm('Hapus agenda ini? Tindakan ini tidak dapat dibatalkan.')">
+                <input type="hidden" name="back" th:value="@{/mps/manpower(month=${monthIso},year=${tahun}) + '#agenda'}">
+                <button type="submit" class="mps-btn" style="border-color:#f0c4c4;color:#c02626">
+                    <span class="material-icons">delete</span> Hapus Agenda Ini</button>
+            </form>
+        </div>
     </div>
 </div>
 
 <script th:replace="~{blims/mps-layout :: scripts}"></script>
 <script>
+    /* Pencarian nama/posisi pada grid: menyaring baris tbody langsung. */
+    (function () {
+        var table = document.getElementById('mgrid');
+        if (!table) return;
+        var search = document.getElementById('mpsSearch');
+        var count = document.getElementById('mpsCount');
+        /* baris judul section (DAILY/SHIFT A/dst) tetap tampil apa adanya --
+           bukan baris personel, jadi tidak ikut dihitung atau disaring. */
+        var rows = [].slice.call(table.tBodies[0].rows).filter(function (r) {
+            return !r.classList.contains('mps-grouprow');
+        });
+        var haystack = rows.map(function (r) { return r.cells[0].textContent.toLowerCase(); });
+
+        function apply() {
+            var q = (search.value || '').trim().toLowerCase();
+            var shown = 0;
+            rows.forEach(function (r, idx) {
+                var ok = !q || haystack[idx].indexOf(q) !== -1;
+                r.style.display = ok ? '' : 'none';
+                if (ok) shown++;
+            });
+            count.textContent = shown === rows.length ? rows.length + ' personel'
+                    : shown + ' dari ' + rows.length + ' personel';
+        }
+        search.addEventListener('input', apply);
+        apply();
+    })();
+
+    /* Drag-select sel tanggal pada satu baris personel -> buka modal Isi Roster
+       dengan personId, tanggal awal, dan tanggal akhir sudah terisi otomatis. */
+    (function () {
+        var table = document.getElementById('mgrid');
+        if (!table) return;
+        var dragging = false, startCell = null;
+
+        function cellsInRow(row) { return [].slice.call(row.querySelectorAll('.mps-gridcell')); }
+        function indexOfCell(td) { return cellsInRow(td.closest('tr')).indexOf(td); }
+        function clearSel() {
+            [].slice.call(document.querySelectorAll('.mps-gridcell.sel')).forEach(function (c) {
+                c.classList.remove('sel');
+            });
+        }
+        function selectRange(row, i1, i2) {
+            clearSel();
+            var lo = Math.min(i1, i2), hi = Math.max(i1, i2);
+            var cells = cellsInRow(row);
+            for (var i = lo; i <= hi; i++) cells[i].classList.add('sel');
+        }
+
+        table.addEventListener('mousedown', function (ev) {
+            var td = ev.target.closest('.mps-gridcell');
+            if (!td) return;
+            ev.preventDefault();
+            dragging = true;
+            startCell = td;
+            selectRange(td.closest('tr'), indexOfCell(td), indexOfCell(td));
+        });
+        table.addEventListener('mouseover', function (ev) {
+            if (!dragging) return;
+            var td = ev.target.closest('.mps-gridcell');
+            if (!td || td.closest('tr') !== startCell.closest('tr')) return;
+            selectRange(startCell.closest('tr'), indexOfCell(startCell), indexOfCell(td));
+        });
+        document.addEventListener('mouseup', function () {
+            if (!dragging) return;
+            dragging = false;
+            var sel = [].slice.call(document.querySelectorAll('.mps-gridcell.sel'));
+            clearSel();
+            if (!sel.length) return;
+            var dates = sel.map(function (c) { return c.dataset.date; }).sort();
+            var row = startCell.closest('tr');
+            mpsOpen('rsBg', {
+                personId: row.dataset.person,
+                date: dates[0], dateTo: dates[dates.length - 1],
+                __title: 'Isi Roster — ' + row.dataset.name + ' (' + dates.length + ' hari)'
+            });
+        });
+    })();
+
     document.addEventListener('click', function (ev) {
         var b = ev.target.closest ? ev.target.closest('.mps-editpn') : null;
         if (!b) return;
@@ -299,65 +492,82 @@ Tidak ada personel yang dihapus.')">
             crew: b.dataset.crew, workTime: b.dataset.worktime,
             supervisor: b.dataset.supervisor, status: b.dataset.status, __title: 'Ubah Personel'
         });
+        var del = document.getElementById('pnDelete');
+        if (del) {
+            del.style.display = '';
+            del.querySelector('form').action = '/blims/mps/person/' + b.dataset.id + '/delete';
+        }
     });
-</script>
+    document.addEventListener('click', function (ev) {
+        var b = ev.target.closest ? ev.target.closest('[data-addpn]') : null;
+        if (!b) return;
+        var del = document.getElementById('pnDelete');
+        if (del) del.style.display = 'none';
+    });
 
-<script>
-    /* Pencarian dan keenam filter sebelumnya hanya berupa kotak kosong — tidak ada
-       kode yang menjalankannya. Sekarang menyaring baris tabel secara langsung. */
+    /* Event listener untuk modal Tambah / Ubah Agenda */
+    document.addEventListener('click', function (ev) {
+        var b = ev.target.closest ? ev.target.closest('.mps-editev') : null;
+        if (!b) return;
+        mpsOpen('evBg', {
+            id: b.dataset.id, title: b.dataset.title, category: b.dataset.category,
+            date: b.dataset.date, durasi: b.dataset.durasi, start: b.dataset.start, end: b.dataset.end,
+            location: b.dataset.location, people: b.dataset.people,
+            note: b.dataset.note, status: b.dataset.status, __title: 'Ubah Agenda'
+        });
+        var del = document.getElementById('evDelete');
+        if (del) {
+            del.style.display = '';
+            del.querySelector('form').action = '/blims/mps/event/' + b.dataset.id + '/delete';
+        }
+    });
+    document.addEventListener('click', function (ev) {
+        var b = ev.target.closest ? ev.target.closest('[data-addev]') : null;
+        if (!b) return;
+        var del = document.getElementById('evDelete');
+        if (del) del.style.display = 'none';
+    });
+
+    /* Filter tab agenda (Semua / Belum Diregistrasi / Sudah Diregistrasi) */
     (function () {
-        var table = document.getElementById('mpsTable');
-        if (!table) return;
-        var search = document.getElementById('mpsSearch');
-        var reset = document.getElementById('mpsReset');
-        var count = document.getElementById('mpsCount');
-        var noHit = document.getElementById('mpsNoHit');
-        var selects = [].slice.call(document.querySelectorAll('.mps-filters select'));
-        var rows = [].slice.call(table.tBodies[0].rows);
+        var tabWrap = document.getElementById('agendaTabs');
+        var table = document.getElementById('agendaTable');
+        var empty = document.getElementById('agendaEmpty');
+        if (!tabWrap || !table) return;
 
-        function cell(row, i) {
-            var td = row.cells[i];
-            return td ? td.textContent.trim() : '';
-        }
+        var tabs = tabWrap.querySelectorAll('.xl-tab');
+        var rows = [].slice.call(table.querySelectorAll('tbody tr'));
 
-        /* teks pencarian tidak boleh memuat isi kolom Aksi ("Ubah"/"Hapus"),
-           supaya kata itu tidak ikut cocok saat pengguna mengetik. */
-        var haystack = rows.map(function (r) {
-            return [].slice.call(r.cells)
-                .filter(function (td) { return !td.querySelector('.mps-acts'); })
-                .map(function (td) { return td.textContent; })
-                .join(' ').toLowerCase();
-        });
-
-        function apply() {
-            var q = (search.value || '').trim().toLowerCase();
-            var shown = 0;
-            rows.forEach(function (r, idx) {
-                var ok = !q || haystack[idx].indexOf(q) !== -1;
-                if (ok) {
-                    for (var i = 0; i < selects.length; i++) {
-                        var s = selects[i];
-                        if (!s.value) continue;
-                        if (cell(r, parseInt(s.dataset.col, 10)) !== s.value) { ok = false; break; }
-                    }
-                }
-                r.style.display = ok ? '' : 'none';
-                if (ok) shown++;
+        function applyFilter(mode) {
+            tabs.forEach(function (t) {
+                t.classList.toggle('active', t.dataset.filter === mode);
             });
-            count.textContent = shown === rows.length
-                ? rows.length + ' personel'
-                : shown + ' dari ' + rows.length + ' personel';
-            noHit.style.display = shown === 0 ? '' : 'none';
+            var visibleCount = 0;
+            rows.forEach(function (r) {
+                var assigned = r.dataset.assigned === 'true';
+                var show = true;
+                if (mode === 'sudah') show = assigned;
+                else if (mode === 'belum') show = !assigned;
+                r.style.display = show ? '' : 'none';
+                if (show) visibleCount++;
+            });
+            if (empty) {
+                empty.style.display = (visibleCount === 0 && rows.length > 0) ? '' : (rows.length === 0 ? '' : 'none');
+            }
         }
 
-        search.addEventListener('input', apply);
-        selects.forEach(function (s) { s.addEventListener('change', apply); });
-        reset.addEventListener('click', function () {
-            search.value = '';
-            selects.forEach(function (s) { s.value = ''; });
-            apply();
+        tabWrap.addEventListener('click', function (e) {
+            var btn = e.target.closest('.xl-tab');
+            if (!btn) return;
+            var mode = btn.dataset.filter || 'semua';
+            applyFilter(mode);
         });
-        apply();
+
+        var urlParams = new URLSearchParams(window.location.search);
+        var initialFilter = urlParams.get('filter');
+        if (initialFilter === 'sudah' || initialFilter === 'belum') {
+            applyFilter(initialFilter);
+        }
     })();
 </script>
 </body>

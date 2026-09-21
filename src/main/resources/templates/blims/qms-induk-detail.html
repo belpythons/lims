@@ -31,31 +31,34 @@
                 <tr><th>Judul</th><td th:text="${d.name}">-</td></tr>
                 <tr><th>Jenis Dokumen</th><td th:text="${#strings.isEmpty(d.c1)} ? '-' : ${d.c1}">-</td></tr>
                 <tr><th>Bagian / Divisi</th><td th:text="${#strings.isEmpty(d.c2)} ? '-' : ${d.c2}">-</td></tr>
-                <tr><th>Distribusi</th><td th:text="${#strings.isEmpty(d.c3)} ? '-' : ${d.c3}">-</td></tr>
+                <tr th:if="${!#strings.isEmpty(d.c3)}"><th>Distribusi</th><td th:text="${d.c3}">-</td></tr>
                 <tr><th>Masa Simpan / Retensi</th><td th:text="${#strings.isEmpty(d.c4)} ? '-' : ${d.c4}">-</td></tr>
                 <tr><th>Nomor Revisi</th>
-                    <td><b th:text="${cur == null or #strings.isEmpty(cur.code)} ? '-' : ${cur.code}">-</b>
-                        <small th:if="${cur == null or #strings.isEmpty(cur.code)}"
-                               style="color:#9aa8a4"> (tidak tercantum pada dokumen)</small></td></tr>
+                    <td><span class="qms-badge" th:text="${cur == null or #strings.isEmpty(cur.code)} ? 'Rev 00' : 'Rev ' + cur.code">Rev 00</span></td></tr>
                 <tr><th>Tanggal Terbit</th><td th:text="${cur == null} ? '-' : ${cur.c2}">-</td></tr>
-                <tr><th>Tanggal Berlaku</th><td th:text="${cur == null} ? '-' : ${cur.c3}">-</td></tr>
+                <tr th:if="${cur != null and !#strings.isEmpty(cur.c3)}"><th>Tanggal Berlaku</th><td th:text="${cur.c3}">-</td></tr>
                 <tr><th>Status</th>
                     <td><span class="qms-badge"
                               th:classappend="${d.status == 'Berlaku'} ? 'ok' : (${d.status == 'Kadaluarsa' or d.status == 'Ditarik'} ? 'bad' : 'plan')"
                               th:text="${d.status}">-</span></td></tr>
-                <tr><th>Keterangan</th><td th:text="${#strings.isEmpty(d.description)} ? '-' : ${d.description}">-</td></tr>
+                <tr th:if="${!#strings.isEmpty(d.description)}"><th>Keterangan</th><td th:text="${d.description}">-</td></tr>
                 <tr th:if="${!#strings.isEmpty(d.c5)}"><th>Sumber Dokumen</th>
                     <td><a class="qms-link" th:href="${d.c5}" th:text="${d.c5}" target="_blank" rel="noopener">-</a></td></tr>
                 <tr><th>Original Filename</th><td th:text="${cur == null} ? '-' : ${cur.name}">-</td></tr>
             </table>
 
-            <div class="qms-actions" th:if="${curId != null}">
-                <a class="qms-btn primary" th:href="@{'/qms/docs/file/' + ${curId}(download=true)}">
+            <div class="qms-actions">
+                <a class="qms-btn primary" th:if="${curId != null}" th:href="@{'/qms/docs/file/' + ${curId}(download=true)}">
                     <span class="material-icons">download</span> Download</a>
-                <a class="qms-btn" th:href="@{'/qms/docs/file/' + ${curId}}" target="_blank">
+                <a class="qms-btn" th:if="${curId != null}" th:href="@{'/qms/docs/file/' + ${curId}}" target="_blank">
                     <span class="material-icons">open_in_new</span> Buka di tab baru</a>
                 <button type="button" class="qms-btn" th:if="${canWrite}" onclick="idOpenRev()">
                     <span class="material-icons">upload_file</span> Upload Revisi</button>
+                <form th:if="${canWrite}" th:action="@{'/qms/induk/' + ${d.id} + '/delete'}" method="post"
+                      style="display:inline" onsubmit="return confirm('Hapus dokumen ini beserta seluruh riwayat revisinya? Tindakan ini tidak dapat dibatalkan.');">
+                    <button type="submit" class="qms-btn danger" style="background:#b3261e;color:#fff;border-color:#b3261e">
+                        <span class="material-icons">delete</span> Hapus Dokumen</button>
+                </form>
             </div>
 
             <form th:if="${canWrite}" th:action="@{'/qms/induk/' + ${d.id} + '/status'}" method="post"
@@ -107,10 +110,10 @@
                     <td>
                         <span th:if="${stat.index + 1 &lt; hist.size()}" th:with="pr=${hist[stat.index + 1].rev}"
                               th:text="${#strings.isEmpty(pr) or pr == '-' ? 'versi sebelumnya' : 'Rev ' + pr}">Rev 00</span>
-                        <span th:unless="${stat.index + 1 &lt; hist.size()}" style="color:#9aa">— (terbitan awal)</span>
+                        <span th:unless="${stat.index + 1 &lt; hist.size()}" style="color:#9aa">- (terbitan awal)</span>
                     </td>
-                    <td><b th:text="${#strings.isEmpty(h.rev) or h.rev == '-' ? '—' : 'Rev ' + h.rev}">Rev 01</b></td>
-                    <td th:text="${#strings.isEmpty(h.notes) ? '—' : h.notes}">-</td>
+                    <td><b th:text="${#strings.isEmpty(h.rev) or h.rev == '-' ? '-' : 'Rev ' + h.rev}">Rev 01</b></td>
+                    <td th:text="${#strings.isEmpty(h.notes) ? '-' : h.notes}">-</td>
                     <td th:text="${h.by}">-</td>
                     <td>
                         <span class="qms-badge ok" th:if="${h.current}">Current</span>
@@ -159,14 +162,19 @@
                     Tidak ada berkas lama yang dihapus.</span>
             </div>
             <div class="g2">
-                <label>Nomor Revisi <input name="rev" class="xl-field" placeholder="mis. 01"></label>
+                <label>Nomor Revisi
+                    <div class="qms-counter">
+                        <button type="button" class="qms-counter-btn" onclick="qmsStep('idRevNext', -1)">−</button>
+                        <input name="rev" id="idRevNext" class="xl-field qms-counter-input" th:value="${nextRev != null ? nextRev : '01'}">
+                        <button type="button" class="qms-counter-btn" onclick="qmsStep('idRevNext', 1)">+</button>
+                    </div>
+                </label>
                 <label>Tanggal Terbit <input type="date" name="issueDate" class="xl-field"></label>
-                <label>Tanggal Berlaku <input type="date" name="effectiveDate" class="xl-field"></label>
             </div>
-            <label>Uraian Perubahan <small>(Bagian, Halaman &amp; alasan — sesuai format riwayat revisi PM/008)</small>
+            <label>Uraian Perubahan <small>(Bagian, Halaman &amp; alasan - sesuai format riwayat revisi PM/008)</small>
                 <textarea name="notes" rows="3" class="xl-field"
-                          placeholder="mis. Bagian 5.2 hal. 7 — memperjelas langkah verifikasi koreksi"></textarea></label>
-            <label>Berkas * <small>(PDF, DOCX, XLSX — maks 25 MB)</small>
+                          placeholder="mis. Bagian 5.2 hal. 7 - memperjelas langkah verifikasi koreksi"></textarea></label>
+            <label>Berkas * <small>(PDF, DOCX, XLSX - maks 25 MB)</small>
                 <input type="file" name="file" accept=".pdf,.docx,.xlsx" required class="xl-field">
             </label>
             <div class="qms-actions">

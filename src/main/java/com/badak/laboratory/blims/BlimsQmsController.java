@@ -59,6 +59,9 @@ public class BlimsQmsController {
         a.items.add(new String[]{"monthly-report", "Monthly Report", "2"});
         a.items.add(new String[]{"kaji-ulang", "Kaji Ulang Manajemen", "2"});
         a.items.add(new String[]{"kaji-ulang-dokumen", "Kaji Ulang Dokumen", "2"});
+        a.items.add(new String[]{"uji-banding", "Uji Banding (Interlaboratory Comparison)", "7"});
+        a.items.add(new String[]{"uji-profisiensi", "Uji Profisiensi (Proficiency Testing)", "7"});
+        a.items.add(new String[]{"sertifikat-pt", "Sertifikat Uji Profisiensi", "7"});
 
         Cat b = new Cat("qa", "Quality Assurance");
         b.items.add(new String[]{"internal-audit", "Internal Audit", "3"});
@@ -66,6 +69,13 @@ public class BlimsQmsController {
         /* Survey Kepuasan Pelanggan menyatu di halaman Customer Related
            (kartu Form & Laporan) — bukan submenu terpisah lagi. */
         b.items.add(new String[]{"customer-feedback", "Customer Related", "3"});
+
+        Cat g = new Cat("method", "Method & Standard");
+        g.items.add(new String[]{"metode-uji", "Metode Uji (Test Method)", "8"});
+        g.items.add(new String[]{"standar-acuan", "Standar Acuan (Reference Standard)", "8"});
+        g.items.add(new String[]{"validasi-metode", "Validasi & Verifikasi Metode", "8"});
+        g.items.add(new String[]{"ketidakpastian", "Estimasi Ketidakpastian", "8"});
+        g.items.add(new String[]{"standar-eksternal", "Daftar Standar Eksternal", "8"});
 
         Cat c = new Cat("personnel", "Personnel & Competency");
         c.items.add(new String[]{"biodata", "Biodata Personil Laboratorium", "4"});
@@ -83,23 +93,21 @@ public class BlimsQmsController {
         e.items.add(new String[]{"subkontrak", "Laboratorium Subkontrak", "6"});
         e.items.add(new String[]{"vendor-evaluation", "Vendor Evaluation", "6"});
 
-        /* Method & Standard — submenu ini USULAN (pola umum ISO/IEC 17025),
-           bukan dari dokumen resmi client. Menunggu koreksi client. */
-        Cat g = new Cat("method", "Method & Standard");
-        g.items.add(new String[]{"metode-uji", "Metode Uji (Test Method)", "8"});
-        g.items.add(new String[]{"standar-acuan", "Standar Acuan (Reference Standard)", "8"});
-        g.items.add(new String[]{"validasi-metode", "Validasi & Verifikasi Metode", "8"});
-        g.items.add(new String[]{"ketidakpastian", "Estimasi Ketidakpastian", "8"});
-        g.items.add(new String[]{"standar-eksternal", "Daftar Standar Eksternal", "8"});
+        Cat h = new Cat("maintenance-manpower", "Maintenance, Calibration & Manpower");
+        h.items.add(new String[]{"/mnt/asset", "Register Alat (Equipment)", "7"});
+        h.items.add(new String[]{"/mnt/calibration", "Kalibrasi (Calibration)", "7"});
+        h.items.add(new String[]{"/mnt/pm", "Preventive Maintenance", "7"});
+        h.items.add(new String[]{"/mnt/damage", "Kerusakan Alat", "7"});
+        h.items.add(new String[]{"/mps/manpower", "Manpower & Schedule", "7"});
 
-        Cat f = new Cat("uji", "Uji Banding & Uji Profisiensi");
-        f.items.add(new String[]{"uji-banding", "Uji Banding (Interlaboratory Comparison)", "7"});
-        f.items.add(new String[]{"uji-profisiensi", "Uji Profisiensi (Proficiency Testing)", "7"});
-        f.items.add(new String[]{"sertifikat-pt", "Sertifikat Uji Profisiensi", "7"});
-
-        MENU.add(a); MENU.add(b); MENU.add(g); MENU.add(c); MENU.add(d); MENU.add(e); MENU.add(f);
+        MENU.add(a); MENU.add(b); MENU.add(g); MENU.add(c); MENU.add(d); MENU.add(e); MENU.add(h);
         for (Cat cat : MENU) {
-            for (String[] it : cat.items) INDEX.put(it[0], new String[]{it[1], cat.name, it[2], cat.slug});
+            for (String[] it : cat.items) {
+                INDEX.put(it[0], new String[]{it[1], cat.name, it[2], cat.slug});
+                if (it[0].startsWith("/")) {
+                    INDEX.put(it[0].substring(1), new String[]{it[1], cat.name, it[2], cat.slug});
+                }
+            }
         }
     }
 
@@ -399,6 +407,15 @@ public class BlimsQmsController {
     /** Halaman submenu. Tahap 1: kerangka + keterangan tahap pengerjaannya. */
     @GetMapping({"/qms/p/{slug}"})
     public String page(@PathVariable String slug, Model model) {
+        // Routing kompatibilitas: redirect ke route langsung modul Maintenance & Manpower
+        if ("register-alat".equals(slug) || "mnt/asset".equals(slug)) return "redirect:/mnt/asset";
+        if ("kalibrasi".equals(slug) || "mnt/calibration".equals(slug)) return "redirect:/mnt/calibration";
+        if ("preventive-maintenance".equals(slug) || "mnt/pm".equals(slug)) return "redirect:/mnt/pm";
+        if ("kerusakan-alat".equals(slug) || "mnt/damage".equals(slug)) return "redirect:/mnt/damage";
+        if ("manpower".equals(slug) || "mps/manpower".equals(slug)) return "redirect:/mps/manpower";
+        if ("schedule".equals(slug) || "mps/schedule".equals(slug)) return "redirect:/mps/manpower";
+        if ("manpower-schedule".equals(slug)) return "redirect:/mps/manpower";
+
         // Catatan: /p/training-record dan /p/akta-sk punya controller sendiri (path persis).
         // Spring memilih path persis di atas pola {slug}, jadi tidak perlu penanganan khusus.
         String[] meta = INDEX.get(slug);

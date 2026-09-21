@@ -8,6 +8,7 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import java.time.LocalDateTime;
 
@@ -15,7 +16,8 @@ import java.time.LocalDateTime;
 @Table(name="activity_logs")
 public class ActivityLog {
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="activity_logs_seq")
+    @SequenceGenerator(name="activity_logs_seq", sequenceName="SEQ_ACTIVITY_LOGS", allocationSize=1)
     private Long id;
     @Column(nullable=false, length=50)
     private String username;

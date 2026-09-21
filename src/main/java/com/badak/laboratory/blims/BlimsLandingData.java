@@ -115,21 +115,15 @@ public class BlimsLandingData {
         l.add(mod("Laboratory Data", "mod-laboratory-data",
                 "Registrasi contoh uji, hasil analisa, validasi, approval, dan pelaporan (LIMS).",
                 true, "/laboratory", "Available"));
-        l.add(mod("Maintenance & Calibration", "mod-maintenance",
-                "Jadwal kalibrasi & preventive maintenance, hasil kalibrasi, dan data kerusakan alat.",
-                true, "/mnt", "Available"));
         l.add(mod("Laboratory Inventory", "mod-inventory",
                 "Stok bahan, reagen, dan consumable: master bahan, batch & kedaluwarsa, transaksi.",
                 true, "/inv", "Available"));
-        l.add(mod("Environment Control", "mod-environment",
-                "Penyimpanan dokumen & data laboratory per folder -- unggah berkas, riwayat revisi, dan tanda tangan digital (B-Sign).",
-                true, "/env", "Available"));
-        l.add(mod("Manpower & Schedule", "mod-manpower",
-                "Personel, jadwal kerja, dan kompetensi/training.",
-                true, "/mps", "Available"));
         l.add(mod("Quality Management System", "mod-qms",
                 "Dokumen mutu, prosedur, dan pengendalian kualitas.",
                 true, "/qms", "Available"));
+        l.add(mod("Environment Control", "mod-environment",
+                "Penyimpanan dokumen & data laboratory per folder -- unggah berkas, riwayat revisi, dan tanda tangan digital (B-Sign).",
+                true, "/env", "Available"));
         l.add(mod("Library", "mod-library",
                 "Pusat informasi B-LIMS untuk departemen pengguna: pencarian, FAQ, data sistem, dan panduan.",
                 true, "/library", "Available"));

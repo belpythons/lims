@@ -51,7 +51,7 @@
         <div class="qms-listhead">
             <div>
                 <h3>Monthly Report (Laporan Bulanan)</h3>
-                <p class="sub" th:text="'Tahun ' + ${selYear} + ' — ' + ${reported} + ' dari 12 bulan terlapor'">-</p>
+                <p class="sub" th:text="'Tahun ' + ${selYear} + ' - ' + ${reported} + ' dari 12 bulan terlapor'">-</p>
             </div>
             <div class="qms-listact" th:if="${canWrite}">
                 <button type="button" class="qms-btn" onclick="mrWriteOpen()">
@@ -100,6 +100,10 @@
                        th:text="${m.hasBody} ? 'Edit Isi' : 'Tulis'">Tulis</a>
                     <a th:if="${m.has and m.verId != null}" class="qms-act"
                        th:href="@{'/qms/docs/file/' + ${m.verId}}" target="_blank">Preview</a>
+                    <button th:if="${m.has and canWrite}" type="button" class="qms-act"
+                            th:attr="data-month=${m.month},data-id=${m.id},data-year=${selYear},data-name=${m.name},
+                                      data-title=${m.rTitle},data-code=${m.rCode},data-jenis=${m.rJenis},data-penyusun=${m.rPenyusun}"
+                            onclick="mrCopy(this)">Salin ke Bulan Ini</button>
                     <button th:if="${!m.has and canWrite}" type="button" class="qms-act"
                             th:attr="data-month=${m.month},data-name=${m.name}" onclick="mrWritePrefill(this)">Tulis</button>
                     <button th:if="${!m.has and canWrite}" type="button" class="qms-act"
@@ -183,13 +187,58 @@
             <label>Ringkasan / Keterangan <textarea name="description" rows="2" class="xl-field"></textarea></label>
             <label>Source URL (opsional) <input name="sourceUrl" class="xl-field" placeholder="tautan Drive sumber, bila ada"></label>
             <label>Catatan Perubahan <textarea name="notes" rows="2" class="xl-field"></textarea></label>
-            <label>Berkas * <small>(PDF, DOCX, XLSX — maks 25 MB)</small>
+            <label>Berkas * <small>(PDF, DOCX, XLSX - maks 25 MB)</small>
                 <input type="file" name="file" accept=".pdf,.docx,.xlsx" required class="xl-field">
             </label>
             <div class="qms-actions">
                 <button type="submit" class="qms-btn primary">
                     <span class="material-icons">save</span> Simpan Laporan</button>
                 <button type="button" class="qms-btn" onclick="mrClose()">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ====== MODAL SALIN LAPORAN ====== -->
+<div class="qms-modalbg" id="mrCopyBg" th:if="${canWrite}" onclick="mrCopyClose(event)">
+    <div class="qms-modal" role="dialog" aria-modal="true" aria-labelledby="mrCopyTitle">
+        <div class="qms-modalhead">
+            <b id="mrCopyTitle">Salin Laporan</b>
+            <button type="button" class="qms-x" onclick="mrCopyClose()" aria-label="Tutup">
+                <span class="material-icons">close</span></button>
+        </div>
+        <form id="mrCopyForm" method="post" class="qms-form">
+            <div class="qms-note">
+                <span class="material-icons">content_copy</span>
+                <span id="mrCopyNote">Menyalin data dari laporan sumber.</span>
+            </div>
+            <div class="g2">
+                <label>Tahun Tujuan *
+                    <input name="year" id="mrCopyYear" required type="number" min="2000" max="2100" class="xl-field">
+                </label>
+                <label>Bulan Tujuan *
+                    <select name="month" id="mrCopyMonth" required class="xl-field">
+                        <option th:each="mn, s : ${monthNames}" th:value="${s.index + 1}" th:text="${mn}">-</option>
+                    </select>
+                </label>
+            </div>
+            <label>Judul Laporan *
+                <input name="title" id="mrCopyTitleInput" required class="xl-field">
+            </label>
+            <div class="g2">
+                <label>No. Laporan <input name="code" id="mrCopyCode" class="xl-field" placeholder="opsional"></label>
+                <label>Jenis Laporan <input name="jenis" id="mrCopyJenis" class="xl-field"></label>
+            </div>
+            <label>Penyusun / Bagian <input name="penyusun" id="mrCopyPenyusun" class="xl-field"></label>
+            <div class="qms-note">
+                <span class="material-icons">info</span>
+                <span>Laporan baru dibuat berstatus <b>Draft</b> tanpa berkas - unggah berkas
+                    aslinya lewat tombol <b>Upload Revisi</b> pada halaman detail laporan setelah ini disimpan.</span>
+            </div>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary">
+                    <span class="material-icons">content_copy</span> Salin Laporan</button>
+                <button type="button" class="qms-btn" onclick="mrCopyClose()">Batal</button>
             </div>
         </form>
     </div>
@@ -206,7 +255,7 @@
         <form th:action="@{/qms/mreport/create-blank}" method="post" class="qms-form">
             <div class="qms-note">
                 <span class="material-icons">edit_note</span>
-                <span>Laporan dibuat kosong lalu langsung dibuka di editor untuk ditulis &mdash;
+                <span>Laporan dibuat kosong lalu langsung dibuka di editor untuk ditulis -
                     tanpa mengunggah berkas. Bisa diekspor ke PDF setelah diisi.</span>
             </div>
             <div class="g2">
@@ -295,11 +344,40 @@
         t.value = 'Laporan Bulanan Laboratorium - ' + nm;
         mrWriteOpen();
     }
+    function mrCopyOpen() { document.getElementById('mrCopyBg').classList.add('on'); }
+    function mrCopyClose(e) {
+        if (e && e.target !== document.getElementById('mrCopyBg')) return;
+        document.getElementById('mrCopyBg').classList.remove('on');
+    }
+    /* Tombol "Salin ke Bulan Ini": semua data sumber sudah dikirim server lewat
+       atribut data-* (tidak perlu AJAX) -- modal Salin Laporan diisi otomatis
+       dan tetap bisa diedit sebelum disimpan. Default bulan tujuan = bulan
+       sumber + 1 (bukan bulan sumber sendiri, supaya tidak langsung bentrok). */
+    function mrCopy(btn) {
+        var srcId = btn.getAttribute('data-id');
+        var srcMonth = parseInt(btn.getAttribute('data-month'), 10);
+        var srcYear = parseInt(btn.getAttribute('data-year'), 10);
+        var srcName = btn.getAttribute('data-name') || '';
+
+        var targetMonth = (srcMonth % 12) + 1;
+        var targetYear = srcMonth === 12 ? srcYear + 1 : srcYear;
+
+        document.getElementById('mrCopyForm').action = '/blims/qms/mreport/' + srcId + '/copy';
+        document.getElementById('mrCopyNote').textContent = 'Menyalin data dari laporan ' + srcName + ' ' + srcYear + '.';
+        document.getElementById('mrCopyYear').value = targetYear;
+        document.getElementById('mrCopyMonth').value = targetMonth;
+        document.getElementById('mrCopyTitleInput').value = btn.getAttribute('data-title') || '';
+        document.getElementById('mrCopyCode').value = btn.getAttribute('data-code') || '';
+        document.getElementById('mrCopyJenis').value = btn.getAttribute('data-jenis') || '';
+        document.getElementById('mrCopyPenyusun').value = btn.getAttribute('data-penyusun') || '';
+        mrCopyOpen();
+    }
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
             var b = document.getElementById('mrBg'); if (b) b.classList.remove('on');
             var w = document.getElementById('mrWriteBg'); if (w) w.classList.remove('on');
             var y = document.getElementById('mrYearBg'); if (y) y.classList.remove('on');
+            var c = document.getElementById('mrCopyBg'); if (c) c.classList.remove('on');
         }
     });
 </script>

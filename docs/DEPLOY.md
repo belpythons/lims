@@ -9,6 +9,8 @@ edit kode di src/
    ↓
 git add + git commit          ← ini menggantikan bikin file .bak
    ↓
+ADA KOLOM ENTITY BARU?        ← kalau ya, jalankan migrasi Oracle DULU (lihat di bawah)
+   ↓
 bash scripts/build.sh         ← mvn clean package → menghasilkan target/blims.war
    ↓
 bash scripts/deploy.sh        ← pasang ke 8103 + restart + verifikasi
@@ -22,10 +24,29 @@ tidak ada lagi decompile. Kalau perlu kembali ke versi sebelumnya, pakai `git re
 
 ## Perintah rinci
 
+### Migrasi skema Oracle (hanya kalau entity berubah)
+
+Produksi 8103 berjalan di Oracle XE dengan `ddl-auto=validate`. Hibernate **tidak** mengubah
+tabel — ia hanya memeriksa, lalu **menolak boot** kalau entity dan skema tidak cocok. Jadi
+kolom baru harus sudah ada di database **sebelum** jar barunya dipasang.
+
+```bash
+cd /home/alfian/B-LIMS
+bash scripts/sqlblims.sh @sql/migration_<tanggal>_<nama>.sql
+```
+
+Tulis skripnya idempoten — cek `user_tab_cols` dulu, baru `ALTER TABLE`, seperti
+`sql/migration_20260919_inventory_location.sql`. Dengan begitu aman dijalankan ulang, dan
+aman juga untuk instance lain yang skemanya sudah lebih dulu terurus.
+
+> `sqlblims.sh` yang dipanggil dengan `@berkas.sql` **tidak keluar sendiri** kalau berkasnya
+> tidak diakhiri `exit` — sesi SQL\*Plus-nya akan menggantung. Untuk kueri cepat, kirim lewat
+> pipe dan sertakan `exit` di baris terakhir.
+
 ### Build
 
 ```bash
-cd /home/alfian/blims-live
+cd /home/alfian/B-LIMS
 bash scripts/build.sh
 ```
 
@@ -44,9 +65,14 @@ yang sudah tertulis di `pom.xml`.
 bash scripts/deploy.sh
 ```
 
+> `/home/alfian/labcore` adalah **symlink** ke `/home/alfian/B-LIMS` — dua nama untuk
+> satu folder yang sama. Path `labcore/…` di seluruh dokumen ini tetap benar; dipakai
+> karena unit systemd menyebut nama itu dan menggantinya butuh sudo.
+
 Yang dilakukan:
 1. Salin `target/blims.war` → `/home/alfian/labcore/laboratory-inventory-1.0.0.jar`
-2. Ambil PID lewat `systemctl show blims-8103.service -p MainPID`
+2. Ambil PID lewat `systemctl show xlims-8103.service -p MainPID` — **`xlims-`**, bukan
+   `blims-`: unit systemd tidak ikut berganti nama saat aplikasi jadi BLIMS (butuh sudo)
 3. `kill -9 <PID>` — systemd (`Restart=on-failure`) menyalakan ulang otomatis
 4. Tunggu ±32 detik, lalu `curl` untuk memastikan HTTP 200
 

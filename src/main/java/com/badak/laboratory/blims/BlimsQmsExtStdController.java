@@ -25,7 +25,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.Arrays;
 
 /**
- * Daftar Standar Eksternal — kategori Method &amp; Standard.
+ * Daftar Standar Eksternal - kategori Method &amp; Standard.
  *
  * Ini daftar KENDALI dokumen yang berasal dari luar (standar/metode terbitan
  * badan lain) sebagaimana diminta ISO/IEC 17025: nomor standar, edisi, status
@@ -33,9 +33,9 @@ import java.util.Arrays;
  * dan siapa penanggung jawabnya. Berbeda peran dengan Standar Acuan yang
  * menyimpan berkas standarnya per badan penerbit.
  *
- * Daftarnya mulai KOSONG — isinya milik laboratorium, tidak diisi contoh.
+ * Daftarnya mulai KOSONG - isinya milik laboratorium, tidak diisi contoh.
  *
- * TANPA tabel baru — memakai blims_master_item:
+ * TANPA tabel baru - memakai blims_master_item:
  *   QMS_EXTSTD     : code=No. Standar, name=Judul, c1=badan penerbit,
  *                    c2=edisi/tahun, c3=status keberlakuan,
  *                    c4=tanggal verifikasi terakhir, c5=lokasi simpan,

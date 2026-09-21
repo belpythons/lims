@@ -25,14 +25,14 @@ import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 /**
- * Jembatan RBAC — menghidupkan tabel platform (app_*) di database aplikasi ini.
+ * Jembatan RBAC - menghidupkan tabel platform (app_*) di database aplikasi ini.
  *
  * Dua pekerjaan, keduanya idempoten (cek-dulu-baru-insert), aman dijalankan pada
  * setiap boot:
  *
  * 1. SEED STRUKTUR: halaman admin platform (app_page), menu Administration
  *    (app_menu), katalog (PAGE_ACTION / BOOL / JOB_SCHEDULE), dan parameter
- *    dasar. Ini murni struktur — TIDAK ada data laboratorium yang dikarang.
+ *    dasar. Ini murni struktur - TIDAK ada data laboratorium yang dikarang.
  *
  * 2. SINKRON PENGGUNA: menyalin users/roles/user_roles milik aplikasi ke
  *    app_user/app_role/app_user_role. users tetap SUMBER KEBENARAN untuk
@@ -40,12 +40,12 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
  *    PageAccessGuard dan layar admin platform. Sinkron berjalan satu arah
  *    (users -> app_user) supaya tidak pernah mengubah data login.
  *
- * Catatan SQL: semua upsert ditulis portabel — SELECT COUNT dulu, baru INSERT
- * atau UPDATE — bukan `MERGE ... KEY` khas H2. Database aplikasi saat ini H2,
+ * Catatan SQL: semua upsert ditulis portabel - SELECT COUNT dulu, baru INSERT
+ * atau UPDATE - bukan `MERGE ... KEY` khas H2. Database aplikasi saat ini H2,
  * tetapi standar perusahaan memakai Oracle; SQL di sini sah di keduanya
  * sehingga pemindahan database tidak menyentuh berkas ini.
  *
- * Hanya role ADMIN yang diberi hibah penuh atas halaman admin — mencerminkan
+ * Hanya role ADMIN yang diberi hibah penuh atas halaman admin - mencerminkan
  * aturan lama "/admin/** hasRole ADMIN" yang juga tetap berlaku di
  * SecurityConfig sebagai lapisan kedua.
  */
@@ -56,7 +56,7 @@ public class PlatformRbacBridge {
 
     private static final String ALL_ACTIONS = ",READ,CREATE,UPDATE,DELETE,ADD,REMOVE,SUBMIT,";
 
-    /** {page_id, page_name, page_url, page_desc} — sama dengan seed resmi platform. */
+    /** {page_id, page_name, page_url, page_desc} - sama dengan seed resmi platform. */
     private static final String[][] ADMIN_PAGES = {
             {"1", "User Management", "/admin/user", "View user list"},
             {"2", "User Form", "/admin/user/form", "Create / edit / delete users"},
@@ -76,9 +76,10 @@ public class PlatformRbacBridge {
             {"16", "Job Form", "/admin/job/form", "Create / edit / delete scheduled jobs"},
             {"17", "Scheduler Monitor", "/admin/scheduler", "Monitor and start/stop Quartz schedulers"},
             {"18", "Mail Log", "/admin/mail", "View outbound email queue and delivery status"},
+            {"19", "Media Center (CMS)", "/media", "Kelola berita, laporan tahunan, dan foto konten"},
     };
 
-    /** {menu_id, menu_name, page_id|null, icon, order, parent|null} — pohon Administration platform. */
+    /** {menu_id, menu_name, page_id|null, icon, order, parent|null} - pohon Administration platform. */
     private static final String[][] ADMIN_MENUS = {
             {"1", "Administration", null, "bi-gear-wide-connected", "10", null},
             {"2", "System Adm.", null, "bi-sliders", "10", "1"},
@@ -93,6 +94,8 @@ public class PlatformRbacBridge {
             {"11", "Job Management", "15", "bi-clock-history", "90", "2"},
             {"12", "Scheduler Monitor", "17", "bi-stopwatch", "100", "2"},
             {"13", "Mail Log", "18", "bi-envelope-paper", "110", "2"},
+            {"20", "Content Management (CMS)", null, "bi-collection-play", "20", null},
+            {"21", "Media Center", "19", "bi-images", "10", "20"},
     };
 
     private final JdbcTemplate jdbc;
@@ -102,7 +105,7 @@ public class PlatformRbacBridge {
      *
      * Aplikasi ini punya dua DataSource: "dataSource" (H2, data aplikasi) dan
      * "hrDataSource" (Oracle HR, hanya baca). Menyuntik JdbcTemplate menurut
-     * tipe pernah menyambungkan jembatan ini ke Oracle HR — semua SQL app_* di
+     * tipe pernah menyambungkan jembatan ini ke Oracle HR - semua SQL app_* di
      * bawah dijalankan di database HR dan gagal dengan ORA-00942. Penyebutan
      * nama di sini membuat sambungan tidak bisa salah lagi, terlepas dari bean
      * JdbcTemplate mana yang kebetulan @Primary.
@@ -140,6 +143,8 @@ public class PlatformRbacBridge {
     public void bootstrap() {
         try {
             migratePageUrlPrefix();
+            cleanupDeletedItems();
+            migrateMediaCenterMenuAndPage();
             seedParameters();
             seedCatalogs();
             seedAdminPages();
@@ -154,7 +159,82 @@ public class PlatformRbacBridge {
         } catch (Exception e) {
             // Jangan blokir boot: tanpa jembatan ini aplikasi tetap berjalan persis
             // seperti sebelum platform dipasang (semua pengecekan lama masih ada).
-            log.error("[PlatformRbacBridge] gagal — aplikasi lanjut tanpa sinkron RBAC", e);
+            log.error("[PlatformRbacBridge] gagal - aplikasi lanjut tanpa sinkron RBAC", e);
+        }
+    }
+
+    private void cleanupDeletedItems() {
+        try {
+            int n = jdbc.update("DELETE FROM blims_master_item WHERE id = 263 OR parent_id = 263");
+            if (n > 0) {
+                log.info("[PlatformRbacBridge] Deleted {} rows for item ID 263", n);
+            }
+        } catch (Exception e) {
+            log.warn("[PlatformRbacBridge] cleanupDeletedItems: {}", e.getMessage());
+        }
+    }
+
+    private void migrateMediaCenterMenuAndPage() {
+        try {
+            // 1. Pastikan page_id 19 ada dan memiliki URL /media
+            if (!exists("SELECT COUNT(*) FROM app_page WHERE page_id = 19")) {
+                jdbc.update("INSERT INTO app_page (page_id, page_name, page_url, page_desc, active_flag, "
+                        + "created_by, created_date) VALUES (19, 'Media Center (CMS)', '/media', "
+                        + "'Kelola berita, laporan tahunan, dan foto konten', 'Y', 'system', CURRENT_TIMESTAMP)");
+                log.info("[PlatformRbacBridge] Didaftarkan app_page 19 -> /media");
+            } else {
+                jdbc.update("UPDATE app_page SET page_name = 'Media Center (CMS)', page_url = '/media', "
+                        + "page_desc = 'Kelola berita, laporan tahunan, dan foto konten', active_flag = 'Y' "
+                        + "WHERE page_id = 19");
+            }
+
+            // Hapus duplikat /media jika pernah terdaftar di page_id lain (selain 19)
+            List<Long> otherMediaIds = jdbc.queryForList(
+                    "SELECT page_id FROM app_page WHERE page_url = '/media' AND page_id != 19", Long.class);
+            for (Long oid : otherMediaIds) {
+                jdbc.update("UPDATE app_menu SET page_id = 19 WHERE page_id = ?", oid);
+                jdbc.update("DELETE FROM app_role_page WHERE page_id = ?", oid);
+                jdbc.update("DELETE FROM app_page WHERE page_id = ?", oid);
+            }
+
+            // 2. Pastikan menu_id 20 (parent CMS) ada terlebih dahulu sebelum mereferensikan parent_menu_id = 20
+            if (!exists("SELECT COUNT(*) FROM app_menu WHERE menu_id = 20")) {
+                jdbc.update("INSERT INTO app_menu (menu_id, menu_name, page_id, menu_icon, menu_order, "
+                        + "active_flag, parent_menu_id, created_by, created_date) "
+                        + "VALUES (20, 'Content Management (CMS)', null, 'bi-collection-play', 20, 'Y', null, 'system', CURRENT_TIMESTAMP)");
+            } else {
+                jdbc.update("UPDATE app_menu SET menu_name = 'Content Management (CMS)', menu_icon = 'bi-collection-play', "
+                        + "active_flag = 'Y' WHERE menu_id = 20");
+            }
+
+            // 3. Pastikan menu_id 21 mengarah ke page_id 19 di bawah menu_id 20
+            if (exists("SELECT COUNT(*) FROM app_menu WHERE menu_id = 21")) {
+                jdbc.update("UPDATE app_menu SET page_id = 19, menu_name = 'Media Center', menu_icon = 'bi-images', "
+                        + "active_flag = 'Y', parent_menu_id = 20 WHERE menu_id = 21");
+            } else {
+                jdbc.update("INSERT INTO app_menu (menu_id, menu_name, page_id, menu_icon, menu_order, "
+                        + "active_flag, parent_menu_id, created_by, created_date) "
+                        + "VALUES (21, 'Media Center', 19, 'bi-images', 10, 'Y', 20, 'system', CURRENT_TIMESTAMP)");
+            }
+
+            // 4. Beri akses ADMIN ke page 19, menu 20, dan menu 21
+            List<Long> adminRoles = jdbc.queryForList("SELECT role_id FROM app_role WHERE role_name = 'ADMIN'", Long.class);
+            for (Long adminRole : adminRoles) {
+                if (!exists("SELECT COUNT(*) FROM app_role_page WHERE role_id = ? AND page_id = 19", adminRole)) {
+                    jdbc.update("INSERT INTO app_role_page (role_id, page_id, action_code, added_by, added_date) "
+                            + "VALUES (?, 19, ?, 'system', CURRENT_TIMESTAMP)", adminRole, ALL_ACTIONS);
+                }
+                if (!exists("SELECT COUNT(*) FROM app_role_menu WHERE role_id = ? AND menu_id = 20", adminRole)) {
+                    jdbc.update("INSERT INTO app_role_menu (role_id, menu_id, added_by, added_date) "
+                            + "VALUES (?, 20, 'system', CURRENT_TIMESTAMP)", adminRole);
+                }
+                if (!exists("SELECT COUNT(*) FROM app_role_menu WHERE role_id = ? AND menu_id = 21", adminRole)) {
+                    jdbc.update("INSERT INTO app_role_menu (role_id, menu_id, added_by, added_date) "
+                            + "VALUES (?, 21, 'system', CURRENT_TIMESTAMP)", adminRole);
+                }
+            }
+        } catch (Exception e) {
+            log.warn("[PlatformRbacBridge] migrateMediaCenterMenuAndPage: {}", e.getMessage(), e);
         }
     }
 
@@ -247,13 +327,22 @@ public class PlatformRbacBridge {
     }
 
     private void seedAdminMenus() {
+        if (exists("SELECT COUNT(*) FROM app_menu WHERE menu_id = 14 AND parent_menu_id = 2")) {
+            jdbc.update("DELETE FROM app_role_menu WHERE menu_id = 14");
+            jdbc.update("DELETE FROM app_menu WHERE menu_id = 14");
+        }
         for (String[] m : ADMIN_MENUS) {
+            Long pid = m[2] == null ? null : Long.parseLong(m[2]);
+            Long parentId = m[5] == null ? null : Long.parseLong(m[5]);
             if (!exists("SELECT COUNT(*) FROM app_menu WHERE menu_id = ?", Long.parseLong(m[0]))) {
                 jdbc.update("INSERT INTO app_menu (menu_id, menu_name, page_id, menu_icon, menu_order, "
                         + "active_flag, parent_menu_id, created_by, created_date) "
                         + "VALUES (?, ?, ?, ?, ?, 'Y', ?, 'system', CURRENT_TIMESTAMP)",
-                        Long.parseLong(m[0]), m[1], m[2] == null ? null : Long.parseLong(m[2]), m[3],
-                        Integer.parseInt(m[4]), m[5] == null ? null : Long.parseLong(m[5]));
+                        Long.parseLong(m[0]), m[1], pid, m[3],
+                        Integer.parseInt(m[4]), parentId);
+            } else {
+                jdbc.update("UPDATE app_menu SET menu_name = ?, page_id = ?, menu_icon = ?, menu_order = ?, parent_menu_id = ? WHERE menu_id = ?",
+                        m[1], pid, m[3], Integer.parseInt(m[4]), parentId, Long.parseLong(m[0]));
             }
         }
     }
@@ -327,7 +416,7 @@ public class PlatformRbacBridge {
         List<Long> adminRoles = jdbc.queryForList(
                 "SELECT role_id FROM app_role WHERE role_name = 'ADMIN'", Long.class);
         if (adminRoles.isEmpty()) {
-            log.info("[PlatformRbacBridge] role ADMIN belum ada — hibah layar admin dilewati");
+            log.info("[PlatformRbacBridge] role ADMIN belum ada - hibah layar admin dilewati");
             return;
         }
         Long adminRole = adminRoles.get(0);
@@ -354,14 +443,64 @@ public class PlatformRbacBridge {
         advance("seq_app_role", "app_role", "role_id");
     }
 
-    /** Naikkan satu sequence ke atas ID tertinggi yang sudah ada di tabel-nya. */
+    /**
+     * Naikkan satu sequence ke atas ID tertinggi yang sudah ada di tabel-nya.
+     *
+     * <p><b>Oracle tidak punya {@code ALTER SEQUENCE ... RESTART WITH}</b> -
+     * sintaks itu H2/PostgreSQL. Di Oracle ia gagal dengan
+     * {@code ORA-02286: no options specified for ALTER SEQUENCE}, dan sebelum
+     * ini kegagalannya cuma jadi baris WARN di setiap boot. Peringatan yang
+     * muncul setiap kali dan tidak pernah bisa ditindaklanjuti akan berhenti
+     * dibaca orang, lalu peringatan berikutnya yang benar-benar penting ikut
+     * terlewat.
+     *
+     * <p>Caranya di Oracle: majukan dengan {@code INCREMENT BY} sekali lompat
+     * lalu kembalikan ke 1. Bukan drop-lalu-buat-lagi - itu akan menghapus hak
+     * akses yang menempel pada sequence-nya dan membatalkan cache-nya.
+     */
     private void advance(String seq, String table, String idCol) {
         Long max = jdbc.queryForObject("SELECT COALESCE(MAX(" + idCol + "), 0) FROM " + table, Long.class);
+        long sasaran = (max == null ? 0L : max.longValue()) + 1L;
         try {
-            jdbc.execute("ALTER SEQUENCE " + seq + " RESTART WITH " + (max + 1));
+            if (this.oracle()) {
+                this.advanceOracle(seq, sasaran);
+            } else {
+                jdbc.execute("ALTER SEQUENCE " + seq + " RESTART WITH " + sasaran);
+            }
         } catch (Exception e) {
             log.warn("[PlatformRbacBridge] tidak bisa memajukan {}: {}", seq, e.getMessage());
         }
+    }
+
+    /** true kalau basis datanya Oracle. */
+    private boolean oracle() {
+        try {
+            String produk = jdbc.getDataSource().getConnection().getMetaData().getDatabaseProductName();
+            return produk != null && produk.toUpperCase().indexOf("ORACLE") >= 0;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /**
+     * Memajukan sequence Oracle ke {@code sasaran} tanpa membuangnya.
+     *
+     * <p>Kalau ia sudah berada di atas sasaran, tidak ada yang dilakukan -
+     * memundurkan sequence justru yang berbahaya, karena id yang sudah terpakai
+     * akan dikeluarkan lagi.
+     */
+    private void advanceOracle(String seq, long sasaran) {
+        Long sekarang = jdbc.queryForObject(
+                "SELECT last_number FROM user_sequences WHERE sequence_name = UPPER('" + seq + "')",
+                Long.class);
+        if (sekarang == null || sekarang >= sasaran) {
+            return;
+        }
+        long lompat = sasaran - sekarang;
+        jdbc.execute("ALTER SEQUENCE " + seq + " INCREMENT BY " + lompat);
+        jdbc.queryForObject("SELECT " + seq + ".NEXTVAL FROM dual", Long.class);
+        jdbc.execute("ALTER SEQUENCE " + seq + " INCREMENT BY 1");
+        log.info("[PlatformRbacBridge] {} dimajukan dari {} ke {}", seq, sekarang, sasaran);
     }
 
     /* ---------------- pendaftaran halaman module (Tahap 2c) ---------------- */
@@ -386,7 +525,7 @@ public class PlatformRbacBridge {
      * {"",  "/"} -- stripTrailingSlash menormalkan keduanya jadi "").
      */
     private static final Set<String> PAGE_NEVER = new LinkedHashSet<String>(Arrays.asList(
-            "", "/modules-select", "/account"));
+            "", "/modules-select", "/account", "/media"));
 
     /** Potongan URL yang menandakan endpoint data/berkas, bukan halaman. */
     private static final String[] PAGE_SKIP_PARTS = {
@@ -438,7 +577,7 @@ public class PlatformRbacBridge {
         Set<String> urls = new LinkedHashSet<String>();
         RequestMappingHandlerMapping handlerMapping = handlerMappingProvider.getIfAvailable();
         if (handlerMapping == null) {
-            log.warn("[PlatformRbacBridge] RequestMappingHandlerMapping tidak tersedia — "
+            log.warn("[PlatformRbacBridge] RequestMappingHandlerMapping tidak tersedia - "
                     + "pendaftaran halaman module dilewati");
             return java.util.Collections.emptyList();
         }
@@ -582,7 +721,10 @@ public class PlatformRbacBridge {
     private static final String[] CUSTOMER_KECUALI = {"/laboratory/access"};
 
     /** Terapkan CUSTOMER_KECUALI/CUSTOMER_BOLEH di atas; role selain CUSTOMER selalu boleh. */
-    private static boolean isRoleAllowedPage(String roleName, String pageUrl) {
+    static boolean isRoleAllowedPage(String roleName, String pageUrl) {
+        if ("/media".equals(pageUrl) || pageUrl.startsWith("/media/")) {
+            return "ADMIN".equalsIgnoreCase(roleName);
+        }
         if (!"CUSTOMER".equalsIgnoreCase(roleName)) {
             return true;
         }
@@ -624,7 +766,7 @@ public class PlatformRbacBridge {
      */
     private void grantRoleAllModulePages(long roleId, String roleName) {
         List<Map<String, Object>> pages = jdbc.queryForList(
-                "SELECT page_id, page_url FROM app_page WHERE page_url NOT LIKE '/admin%'");
+                "SELECT page_id, page_url FROM app_page WHERE page_url NOT LIKE '/admin%' AND page_url != '/media'");
         for (Map<String, Object> p : pages) {
             if (isRoleAllowedPage(roleName, String.valueOf(p.get("page_url")))) {
                 insertGrant(roleId, ((Number) p.get("page_id")).longValue());
@@ -668,14 +810,14 @@ public class PlatformRbacBridge {
     }
 
     /**
-     * URL halaman module yang terdaftar dan aktif — dipakai interceptor.
+     * URL halaman module yang terdaftar dan aktif - dipakai interceptor.
      * Fase C: lihat komentar grantRoleAllModulePages soal NOT LIKE '/admin%'
      * menggantikan LIKE '/blims%' untuk memisahkan halaman module dari 18
      * halaman admin platform yang berbagi tabel app_page yang sama.
      */
     public Set<String> registeredPageUrls() {
         return new LinkedHashSet<String>(jdbc.queryForList(
-                "SELECT page_url FROM app_page WHERE active_flag = 'Y' AND page_url NOT LIKE '/admin%'",
+                "SELECT page_url FROM app_page WHERE active_flag = 'Y' AND page_url NOT LIKE '/admin%' AND page_url != '/media'",
                 String.class));
     }
 

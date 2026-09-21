@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Halaman 500 milik B-LIMS sendiri, menimpa milik platform.
+
+  Yang di platform (`error/500.html` di dalam jar) memakai `layout:decorate`
+  ke `layout/base`, dan di baris 9 layout itu ada:
+
+      <meta name="_csrf" th:content="${_csrf.token}"/>
+
+  tanpa penjaga null. B-LIMS mematikan CSRF (SecurityConfig: csrf.disable()),
+  jadi `_csrf` SELALU null di sini dan halaman 500-nya sendiri melempar
+  `SpelEvaluationException EL1007E: Property or field 'token' cannot be found
+  on null`.
+
+  Akibatnya bukan sekadar halaman jelek: exception KEDUA itu yang sampai ke
+  browser dan ke puncak log, sehingga sebab aslinya terkubur. Satu galat
+  `Value too long for column RAW_DATA_HISTORY` tampil sebagai "EL1007E _csrf"
+  dan butuh membaca log ratusan baris ke bawah untuk menemukan sebabnya.
+
+  Ditimpa di sini, bukan diperbaiki di platform: jar platform dipakai bersama
+  13 aplikasi lain di server yang sama, dan resource milik aplikasi memang
+  didahulukan atas resource di dalam jar. Berdiri sendiri juga: halaman error
+  dirender BasicErrorController yang tidak menyiapkan data untuk fragment
+  sidebar/topbar.
+-->
+<head th:replace="~{blims/layout :: head('Terjadi kesalahan')}"></head>
+<body class="blims" style="background:#f4f6f8">
+
+<main style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px">
+    <section style="max-width:620px;width:100%;background:#fff;border:1px solid #e3e8ee;
+                    border-radius:14px;padding:32px;text-align:center;
+                    box-shadow:0 6px 24px rgba(16,32,58,.06)">
+
+        <span class="material-icons" style="font-size:48px;color:#c0392b">error_outline</span>
+
+        <h1 style="margin:12px 0 6px;font-size:22px;color:#16324f">Terjadi kesalahan di server</h1>
+
+        <p style="margin:0 0 18px;color:#5b6b7c;line-height:1.6">
+            Permintaan Anda gagal diproses. Kesalahannya sudah tercatat di log aplikasi.
+            Kalau berulang, sampaikan <b>waktu</b> dan <b>alamat halaman</b> di bawah ini
+            ke administrator B-LIMS - dua hal itu yang dipakai menemukan barisnya
+            di log.
+        </p>
+
+        <!-- Blok pesan hanya muncul kalau `server.error.include-message` memang
+             dinyalakan. Bawaannya `never` dan sengaja dibiarkan: pesan exception
+             bisa memuat potongan SQL dan nama kolom. Bloknya tetap ada supaya
+             lingkungan uji yang menyalakannya langsung memperlihatkannya tanpa
+             perlu mengubah template. -->
+        <div th:if="${message != null and message != ''}"
+             style="text-align:left;background:#fdf1f0;border:1px solid #f0cfcc;border-left:4px solid #7a1f1a;
+                    border-radius:8px;padding:11px 13px;margin:0 0 18px;font-size:12.5px;color:#5b2a26;
+                    line-height:1.55;word-break:break-word">
+            <b th:if="${error != null}" th:text="${error}">Error</b>
+            <div th:text="${message}">pesan</div>
+        </div>
+
+        <p style="margin:0 0 22px;color:#8794a3;font-size:13px">
+            <span th:if="${status != null}">Status <b th:text="${status}">500</b></span>
+            <span th:if="${path != null}">
+                &middot; Halaman
+                <code th:text="${path}" style="background:#f4f6f8;padding:2px 6px;border-radius:6px">-</code>
+            </span>
+            <span th:if="${timestamp != null}" th:text="' · ' + ${timestamp}"></span>
+        </p>
+
+        <a th:href="@{/modules-select}"
+           style="display:inline-block;background:#0b6b53;color:#fff;text-decoration:none;
+                  padding:10px 20px;border-radius:8px;font-weight:600">
+            Kembali ke pilihan module
+        </a>
+    </section>
+</main>
+
+</body>
+</html>

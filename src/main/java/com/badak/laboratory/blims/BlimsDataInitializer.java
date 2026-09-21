@@ -48,7 +48,18 @@ implements CommandLineRunner {
         this.test("DIELDRIN", "Dieldrin", "Main Lab", null, null);
         this.test("DILUTION", "Dilution calculation", "Demo", null, null);
         this.test("E_COLI", "e.coliform", "Main Lab", null, null);
-        this.test("GC", "GC", "Main Lab", "Analytical GC 001", "GC");
+        /* BARIS test("GC", ...) DIBUANG (26 Agu 2026, koreksi client:
+           "GC itu instrument, bukan parameter").
+
+           GC adalah alatnya; yang diukur GC adalah Methane, Ethane, HHV,
+           dan seterusnya -- itulah parameternya, dan semuanya sudah ada
+           sebagai G-*. Sebagai parameter, "GC" muncul di daftar pilihan
+           Register dan bisa dicentang untuk sebuah sample, menghasilkan
+           baris hasil uji bernama GC yang tidak pernah bisa diisi angka
+           apa pun -- dan pada tiga sample di 8103 itu memang terjadi,
+           dua di antaranya bahkan sempat ditetapkan alat "Balance #2".
+
+           GC yang benar tetap ada sebagai INSTRUMENT di bawah. */
         this.test("HEAVY METALS", "Heavy Metals", "Main Lab", null, null);
         this.test("MALAOXON", "Malaoxon", "Main Lab", null, null);
         this.test("MALATHION", "Malathion", "Main Lab", null, null);
@@ -62,7 +73,10 @@ implements CommandLineRunner {
         this.instr("MG_LABSTAR PH111 02", "MG Orion Lab Star PH111 bench pH/mV meter", "PH_METER");
         this.instr("pH Meter 3", "Calibrated pH Meter", "PH_METER");
         this.substance("FP0005", "Finished Product 0005", "Liquid", "HEAVY METALS");
-        this.substance("GC", "GC Reference Substance", "Liquid", "GC");
+        /* BARIS substance("GC", ...) juga DIBUANG, alasan yang sama: GC bukan
+           jenis sample. Baris ini sudah tidak ada di 8103 (ikut terhapus waktu
+           master SUBSTANCE dibangun ulang dari gambar di Gelombang B), tapi
+           masih akan lahir lagi di basis data baru mana pun kalau dibiarkan. */
         this.substance("RAW-W01", "Raw Water Plant 1", "Liquid", "PH,APPEARANCE");
         this.substance("MILK01", "Raw Milk", "Liquid", "APC,E_COLI,TEMPERATURE");
         this.submitter("Autoscribe", "Autoscribe");
@@ -171,19 +185,17 @@ implements CommandLineRunner {
         this.item("SITE", null, "MG_Headquarters", null, null, null, null, null, "Active");
         this.item("TESTSUITE", "WATER_FULL", "Full Water Analysis Suite", null, null, null, null, null, "Active");
         this.item("TESTSUITE", "PESTICIDES", "Pesticide Screen", null, null, null, null, null, "Active");
-        this.seedSamples();
+        /* seedSamples() DIHAPUS. Dulu memasukkan 7 sample karangan
+           (2107-0003..2107-0007 atas nama "Autoscribe", 2108-0033/0034 atas nama
+           "John Doe") yang bercampur dengan sample uji sungguhan dan menyulitkan
+           pembacaan daftar. Master data di atas TIDAK diubah -- yang dibuang hanya
+           sample contohnya. Untuk menghapus sample contoh yang terlanjur ada di
+           basis data, lihat BlimsSampleCleanup + properti blims.hapus-sample. */
     }
 
-    private void seedSamples() {
-        this.sample("2107-0003", "Autoscribe", "FP0005", "HEAVY METALS", "Tested", "Tested", "10.2 ppm");
-        this.sample("2107-0004", "Autoscribe", "FP0005", "HEAVY METALS", "Registered", "Not Started", null);
-        this.sample("2107-0005", "Autoscribe", "FP0005", "HEAVY METALS", "Registered", "Not Started", null);
-        this.sample("2107-0006", "Autoscribe", "FP0005", "HEAVY METALS", "Received", "Not Started", null);
-        this.sample("2107-0007", "Autoscribe", "FP0005", "HEAVY METALS", "Prepared", "Not Started", null);
-        this.sample("2108-0033", "John Doe", "GC", "GC", "Tested", "Tested", "98.4 %");
-        this.sample("2108-0034", "John Doe", "GC", "GC", "Validated", "Validated", "97.1 %");
-    }
-
+    /** Tidak dipakai lagi sejak seedSamples() dihapus; disimpan agar mudah dihidupkan
+     *  kembali di lingkungan demo/kosong bila memang dibutuhkan. */
+    @SuppressWarnings("unused")
     private void sample(String code, String submitter, String substance, String testCode, String sampleStatus, String testStatus, String result) {
         BlimsSample s = BlimsSample.builder().sampleCode(code).batchCode("B-" + code.substring(0, 4)).substanceCode(substance).sampleType("Liquid").submitterCode(submitter).sampleSize(100.0).sizeUnit("ml").containerType("Bottle").site("Lakeville").dateOfSampling(LocalDate.now().minusDays(3L)).dueDate(LocalDate.now().plusDays(7L)).availableDate(LocalDate.now().minusDays(1L)).targetCompletionDate(LocalDate.now().plusDays(5L)).status(sampleStatus).registeredAt(LocalDateTime.now().minusDays(3L)).registeredBy("admin").source("Manual").location("Main Lab").build();
         if (!"Registered".equals(sampleStatus)) {

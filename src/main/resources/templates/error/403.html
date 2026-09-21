@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <!--
-  Halaman 403 — muncul kalau role pengguna tidak punya hibah atas halaman yang
+  Halaman 403 - muncul kalau role pengguna tidak punya hibah atas halaman yang
   dibuka (app_role_page). Dibuat berdiri sendiri: hanya memakai fragment head
   dan blims.css, TANPA sidebar/topbar, karena halaman error dirender oleh
   BasicErrorController yang tidak menyediakan data untuk fragment shell.
@@ -25,7 +25,7 @@
 
         <p style="margin:0 0 22px;color:#8794a3;font-size:13px">
             Halaman:
-            <code th:text="${path}" style="background:#f4f6f8;padding:2px 6px;border-radius:6px">—</code>
+            <code th:text="${path}" style="background:#f4f6f8;padding:2px 6px;border-radius:6px">-</code>
         </p>
 
         <a th:href="@{/modules-select}"

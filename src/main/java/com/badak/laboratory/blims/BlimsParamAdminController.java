@@ -23,8 +23,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  * KENAPA HALAMAN INI ADA
  * ---------------------
  * Master parameter uji (blims_master_item module "TEST") masih memuat sisa data
- * contoh dari vendor aplikasi asli — CANNABINOIDS, BLOOD-CBC, MASTITIS, dan
- * sederet nama pestisida — yang jelas bukan parameter Laboratorium Badak LNG.
+ * contoh dari vendor aplikasi asli - CANNABINOIDS, BLOOD-CBC, MASTITIS, dan
+ * sederet nama pestisida - yang jelas bukan parameter Laboratorium Badak LNG.
  * Baris-baris itu ikut tampil di daftar Validasi &amp; Verifikasi, Estimasi
  * Ketidakpastian, dan dropdown Runsheet.
  *
@@ -38,8 +38,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  *     menampilkan nama, satuan, dan batas spesifikasinya seperti semula.
  *   - Kalau dihapus, informasi itu hilang permanen dan tidak bisa dikembalikan.
  *
- * Halaman ini juga memperlihatkan PEMAKAIAN tiap parameter — berapa hasil uji
- * sampel yang memakainya dan substance mana yang mendaftarkannya — supaya
+ * Halaman ini juga memperlihatkan PEMAKAIAN tiap parameter - berapa hasil uji
+ * sampel yang memakainya dan substance mana yang mendaftarkannya - supaya
  * terlihat jelas mana yang aman dinonaktifkan dan mana yang tidak boleh
  * disentuh. Hanya untuk ROLE_ADMIN.
  */
@@ -61,7 +61,7 @@ public class BlimsParamAdminController {
 
     /**
      * Parameter dianggap aktif kecuali statusnya memang "Inactive".
-     * Baris lama yang statusnya kosong/null tetap dihitung aktif — jadi
+     * Baris lama yang statusnya kosong/null tetap dihitung aktif - jadi
      * menambahkan penyaringan ini tidak mengubah apa pun sampai ada yang
      * benar-benar dinonaktifkan dari halaman ini.
      */
@@ -94,6 +94,18 @@ public class BlimsParamAdminController {
                 if (c.isEmpty()) continue;
                 pakaiSubstance.computeIfAbsent(c, k -> new LinkedHashSet<>())
                         .add(nz(s.getCode()).isEmpty() ? nz(s.getName()) : nz(s.getCode()));
+            }
+        }
+
+        /* kode induk menurut id, dan berapa sub-parameter yang dipunyai tiap induk */
+        Map<Long, String> kodeMenurutId = new LinkedHashMap<>();
+        Map<Long, Integer> anakPerInduk = new LinkedHashMap<>();
+        for (BlimsMasterItem x : this.svc.masters(MOD)) {
+            if (x.getId() != null) {
+                kodeMenurutId.put(x.getId(), nz(x.getCode()));
+            }
+            if (x.getParentId() != null) {
+                anakPerInduk.merge(x.getParentId(), 1, Integer::sum);
             }
         }
 
@@ -133,8 +145,27 @@ public class BlimsParamAdminController {
             m.put("pakaiSampel", ps);
             m.put("substance", new ArrayList<>(sub));
             m.put("terpakai", terpakai);
+            /* Sub-parameter (26 Agu 2026). SEMUA key di-put walau kosong:
+               Map yang key-nya kadang ada kadang tidak membuat SpEL jatuh ke
+               ReflectivePropertyAccessor dan melempar EL1008E saat render. */
+            m.put("indukId", t.getParentId());
+            m.put("induk", t.getParentId() == null ? "" : nz(kodeMenurutId.get(t.getParentId())));
+            m.put("jmlAnak", Integer.valueOf(anakPerInduk.getOrDefault(t.getId(), Integer.valueOf(0))));
             rows.add(m);
         }
+        /* Calon induk: parameter yang BUKAN sub-parameter. Pengelompokan sengaja
+           dibatasi satu tingkat, jadi yang sudah punya induk tidak boleh jadi
+           induk lagi. */
+        List<Map<String, Object>> calonInduk = new ArrayList<>();
+        for (BlimsMasterItem x : semua) {
+            if (x.getParentId() != null || nz(x.getCode()).isEmpty()) continue;
+            Map<String, Object> c = new LinkedHashMap<>();
+            c.put("id", x.getId());
+            c.put("kode", nz(x.getCode()));
+            c.put("nama", nz(x.getName()));
+            calonInduk.add(c);
+        }
+        model.addAttribute("calonInduk", calonInduk);
         model.addAttribute("rows", rows);
         model.addAttribute("q", nz(q));
         model.addAttribute("saring", f);
@@ -148,7 +179,7 @@ public class BlimsParamAdminController {
 
     /**
      * Nonaktifkan / aktifkan satu parameter. TIDAK ADA aksi hapus di controller
-     * ini — itu memang disengaja, supaya tidak ada jalan untuk menghilangkan
+     * ini - itu memang disengaja, supaya tidak ada jalan untuk menghilangkan
      * data master milik client dari halaman ini.
      */
     @PostMapping({"/laboratory/access/parameter/{id}/toggle"})
@@ -166,7 +197,41 @@ public class BlimsParamAdminController {
         this.svc.save(t);
         ra.addFlashAttribute("flash", "Parameter " + nz(t.getCode()) + " sekarang "
                 + (jadiAktif ? "AKTIF dan kembali muncul di daftar pilihan."
-                             : "NONAKTIF — disembunyikan dari daftar pilihan, datanya tetap tersimpan."));
+                             : "NONAKTIF - disembunyikan dari daftar pilihan, datanya tetap tersimpan."));
+        return back;
+    }
+
+    /**
+     * Menetapkan atau melepas induk sebuah parameter (sub-parameter).
+     *
+     * <p>Yang menentukan senyawa mana milik pengujian mana adalah Lab, bukan
+     * IT: dari judul "Nitrogen" saja tidak ada cara mengetahui ia bagian dari
+     * komposisi gas GC atau pengujian lain. Jadi yang dibangun mekanismenya,
+     * dan layar ini tempat Lab mengisinya.
+     */
+    @PostMapping({"/laboratory/access/parameter/{id}/induk"})
+    public String induk(@PathVariable Long id, @RequestParam(required = false) String indukId,
+                        Authentication auth, RedirectAttributes ra) {
+        String back = "redirect:/laboratory/access/parameter";
+        if (!isAdmin(auth)) return "redirect:/laboratory";
+        Long target = null;
+        if (indukId != null && !indukId.trim().isEmpty()) {
+            try {
+                target = Long.valueOf(indukId.trim());
+            } catch (NumberFormatException e) {
+                ra.addFlashAttribute("flashError", "Induk tidak dikenali.");
+                return back;
+            }
+        }
+        String gagal = this.svc.setIndukParameter(id, target);
+        if (gagal != null) {
+            ra.addFlashAttribute("flashError", gagal);
+            return back;
+        }
+        BlimsMasterItem t = this.svc.master(id);
+        ra.addFlashAttribute("flash", target == null
+                ? "Parameter " + nz(t == null ? null : t.getCode()) + " sekarang berdiri sendiri."
+                : "Parameter " + nz(t == null ? null : t.getCode()) + " sekarang jadi sub-parameter.");
         return back;
     }
 

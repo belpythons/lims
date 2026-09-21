@@ -20,12 +20,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.Arrays;
 
 /**
- * Competency Matrix — matriks kompetensi personil laboratorium (Personnel & Competency).
+ * Competency Matrix - matriks kompetensi personil laboratorium (Personnel & Competency).
  *
  * Personel TIDAK diduplikasi: baris matriks dibaca dari MPS_PERSON milik
  * Manpower & Schedule. Kompetensi (kolom) dan penilaian (sel) milik QMS.
  *
- * TANPA tabel baru — memakai blims_master_item:
+ * TANPA tabel baru - memakai blims_master_item:
  *   QMS_COMPETENCY : code=Kode, name=Nama Kompetensi, c1=Kategori, c2=Deskripsi,
  *                    orderNo, status (Aktif/Nonaktif)
  *   QMS_COMPASSESS : c1=employeeNo, c2=nama, c3=id kompetensi, c4=Level,
@@ -254,8 +254,8 @@ public class BlimsQmsCompetencyController {
         a.setC4(nz(level)); a.setC5(nz(assessDate)); a.setC6(nz(reviewDate));
         a.setCode(nz(assessor)); a.setDescription(nz(notes));
         this.svc.save(a);
-        log("Assessment", p, "Penilaian: " + empName + " — " + comp.getName() + " → " + level);
-        ra.addFlashAttribute("msg", "Penilaian kompetensi tersimpan: " + empName + " — " + comp.getName() + ".");
+        log("Assessment", p, "Penilaian: " + empName + " - " + comp.getName() + " → " + level);
+        ra.addFlashAttribute("msg", "Penilaian kompetensi tersimpan: " + empName + " - " + comp.getName() + ".");
         return "redirect:/qms/p/competency-matrix";
     }
 

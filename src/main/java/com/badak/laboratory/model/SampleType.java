@@ -8,13 +8,15 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
 @Entity
 @Table(name="lab_sample_type")
 public class SampleType {
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="lab_sample_type_seq")
+    @SequenceGenerator(name="lab_sample_type_seq", sequenceName="SEQ_LAB_SAMPLE_TYPE", allocationSize=1)
     private Long id;
     @Column(nullable=false, length=120)
     private String name;

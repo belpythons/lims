@@ -6,7 +6,7 @@
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #0e9384;padding-bottom:14px">
         <div>
             <div style="font-size:26px;font-weight:700;color:#14312c">Certificate of Analysis</div>
-            <div style="font-size:13px;color:#555">LIMS — PT Badak NGL Laboratory</div>
+            <div style="font-size:13px;color:#555">LIMS - PT Badak NGL Laboratory</div>
         </div>
         <div style="text-align:right;font-size:13px;color:#333">
             <b th:text="${sample.sampleCode}">2107-0003</b><br>
@@ -18,7 +18,7 @@
         <tr><td style="padding:4px 0;width:200px;color:#555">Sample Code</td><td th:text="${sample.sampleCode}"></td>
             <td style="padding:4px 0;width:200px;color:#555">Batch Code</td><td th:text="${sample.batchCode}"></td></tr>
         <tr><td style="padding:4px 0;color:#555">Substance</td><td th:text="${sample.substanceCode}"></td>
-            <td style="padding:4px 0;color:#555">Sample Type</td><td th:text="${sample.sampleType}"></td></tr>
+            <td style="padding:4px 0;color:#555">Wujud Sample</td><td th:text="${sample.sampleType}"></td></tr>
         <tr><td style="padding:4px 0;color:#555">Submitter</td><td th:text="${sample.submitterCode}"></td>
             <td style="padding:4px 0;color:#555">Site</td><td th:text="${sample.site}"></td></tr>
         <tr><td style="padding:4px 0;color:#555">Date of Sampling</td><td th:text="${sample.dateOfSampling}"></td>
@@ -31,7 +31,7 @@
     <table style="width:100%;border-collapse:collapse;font-size:13.5px">
         <thead>
         <tr style="background:#0e9384;color:#fff">
-            <th style="padding:7px 10px;text-align:left">Test Code</th>
+            <th style="padding:7px 10px;text-align:left">Parameter</th>
             <th style="padding:7px 10px;text-align:left">Description</th>
             <th style="padding:7px 10px;text-align:left">Result</th>
             <th style="padding:7px 10px;text-align:left">Units</th>

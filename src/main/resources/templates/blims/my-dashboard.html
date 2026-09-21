@@ -20,6 +20,10 @@
         box-shadow: var(--lc-shadow); padding: 9px 13px; }
     .xl-bar .dt { font-size: 14px; font-weight: 700; color: var(--xl-navy); }
     .xl-bar .qn { font-size: 12px; font-weight: 700; color: #6b7a76; font-variant-numeric: tabular-nums; }
+    .md-contoh{margin:2px 0 10px;padding:0 0 0 18px;text-align:left;display:inline-block;
+        font-size:12.4px;color:var(--lc-ink-soft);line-height:1.85}
+    .md-contoh b{color:var(--lc-ink)}
+    .md-milik{font-size:11.8px;color:#8fa0ab;margin:0 0 12px}
     .xl-badge { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px;
         border-radius: 20px; padding: 2px 8px; background: #e8f5f2; color: #0e7c70; border: 1px solid #cbe9e3; }
     .xl-badge.shared { background: #eef2ff; color: #4155b8; border-color: #d8e0fb; }
@@ -49,11 +53,11 @@
     .xl-kpi .kv { font-size: 32px; font-weight: 800; color: var(--xl-blue); font-variant-numeric: tabular-nums; line-height: 1.1; }
     .xl-kpi .kv .ku { font-size: 14px; color: #7d8a86; font-weight: 700; }
     .xl-kpi .kl { font-size: 11px; color: #7d8a86; margin-top: 4px; }
-    .xl-wtable { height: 100%; overflow: auto; }
-    .xl-wtable table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    .xl-wtable { height: 100%; overflow: visible; width: 100%; }
+    .xl-wtable table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 11.5px; }
     .xl-wtable th { position: sticky; top: 0; background: #f6f9f8; color: #6b7a76; text-align: left;
-        padding: 5px 7px; font-weight: 700; border-bottom: 1px solid #e6eae9; }
-    .xl-wtable td { padding: 4px 7px; border-bottom: 1px solid #f2f5f4; color: #3a4744; }
+        padding: 5px 7px; font-weight: 700; border-bottom: 1px solid #e6eae9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .xl-wtable td { padding: 4px 7px; border-bottom: 1px solid #f2f5f4; color: #3a4744; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     .xl-canvas-empty { padding: 60px 20px; text-align: center; color: #97a3a0; }
     .xl-canvas-empty .material-icons { font-size: 42px; color: #c6cfcc; }
@@ -147,10 +151,22 @@
                 <div class="xl-empty-slot">
                     <span class="material-icons">dashboard_customize</span>
                     <h4 th:text="'Dashboard ' + ${slot} + ' masih kosong'">Slot kosong</h4>
-                    <p>Buat dashboard monitoring Anda sendiri di slot ini. Tersimpan di akun
-                        <b th:text="${me}">user</b> dan tidak terlihat user lain tanpa persetujuan Anda.</p>
+                    <!-- Halamannya sendiri sudah lengkap; yang tidak ada cuma isinya.
+                         Jadi yang perlu dijelaskan bukan cara memakainya, melainkan
+                         UNTUK APA halaman ini dan dari data mana grafiknya diambil. -->
+                    <p>Grafik dari <b>hasil uji yang sudah tersimpan</b> di B-LIMS -
+                        pilih parameternya, sample-nya, dan periodenya, lalu susun
+                        kotaknya sesuka Anda.</p>
+                    <ul class="md-contoh">
+                        <li>Tren <b>pH</b> satu titik sample sepanjang bulan</li>
+                        <li>Perbandingan <b>komposisi gas</b> antar titik</li>
+                        <li>Berapa hasil yang <b>di luar spesifikasi</b> per parameter</li>
+                    </ul>
+                    <p class="md-milik">Tersimpan di akun <b th:text="${me}">user</b> dan tidak
+                        terlihat user lain sampai Anda membagikannya.</p>
                     <form method="post" th:action="@{/laboratory/my-dashboard/create}" class="xl-newf">
-                        <input type="text" name="title" required maxlength="60" placeholder="cth. Monitoring Harian GC">
+                        <input type="text" name="title" required maxlength="60"
+                               placeholder="cth. Tren pH Wet Lab">
                         <button type="submit" class="xl-btn pri" style="padding:8px 15px">
                             <span class="material-icons">add</span> Buat Dashboard</button>
                     </form>

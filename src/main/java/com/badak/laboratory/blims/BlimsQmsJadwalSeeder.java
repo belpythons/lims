@@ -10,7 +10,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 /**
- * Seed Jadwal Kegiatan Mutu 2024 — IDEMPOTENT.
+ * Seed Jadwal Kegiatan Mutu 2024 - IDEMPOTENT.
  *
  * Metadata diambil dari berkas asli client
  * "FL ACT.03 Jadwal Kegiatan Mutu (015) 2024.pdf":
@@ -25,7 +25,7 @@ import org.springframework.stereotype.Component;
  *
  * CATATAN PENTING: penanda BULAN pada dokumen berupa arsiran di dalam gambar
  * hasil scan, sehingga TIDAK dapat dibaca secara andal. Bulan sengaja
- * DIKOSONGKAN — tidak ditebak — dan diisi sendiri oleh user lewat UI.
+ * DIKOSONGKAN - tidak ditebak - dan diisi sendiri oleh user lewat UI.
  */
 @Component
 @Order(20)

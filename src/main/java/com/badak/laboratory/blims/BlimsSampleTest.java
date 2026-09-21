@@ -12,6 +12,7 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import java.time.LocalDateTime;
 
@@ -19,7 +20,8 @@ import java.time.LocalDateTime;
 @Table(name="blims_sample_test")
 public class BlimsSampleTest {
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="blims_sample_test_seq")
+    @SequenceGenerator(name="blims_sample_test_seq", sequenceName="SEQ_BLIMS_SAMPLE_TEST", allocationSize=1)
     private Long id;
     @ManyToOne(fetch=FetchType.EAGER, optional=false)
     @JoinColumn(name="sample_id")
@@ -37,6 +39,11 @@ public class BlimsSampleTest {
     private String attachmentPath;
     private String resultUnits;
     private String instrument;
+    /** Metode uji yang dipakai - kode dokumen di master {@code QMS_METODE}.
+     *  Satu parameter boleh punya banyak metode (R-17), jadi metodenya melekat
+     *  pada HASIL UJI, bukan pada definisi parameternya: dua sample dengan
+     *  parameter yang sama boleh diukur dengan metode berbeda. */
+    private String metodeUji;
     private boolean inService;
     private boolean validationRequired;
     private String enteredBy;
@@ -122,6 +129,10 @@ public class BlimsSampleTest {
         return this.instrument;
     }
 
+    public String getMetodeUji() {
+        return this.metodeUji;
+    }
+
     public boolean isInService() {
         return this.inService;
     }
@@ -204,6 +215,10 @@ public class BlimsSampleTest {
 
     public void setInstrument(String instrument) {
         this.instrument = instrument;
+    }
+
+    public void setMetodeUji(String metodeUji) {
+        this.metodeUji = metodeUji;
     }
 
     public void setInService(boolean inService) {

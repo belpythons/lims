@@ -8,6 +8,7 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -16,7 +17,8 @@ import java.time.LocalDateTime;
 @Table(name="blims_sample")
 public class BlimsSample {
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="blims_sample_seq")
+    @SequenceGenerator(name="blims_sample_seq", sequenceName="SEQ_BLIMS_SAMPLE", allocationSize=1)
     private Long id;
     @Column(nullable=false, unique=true, length=30)
     private String sampleCode;
@@ -55,7 +57,29 @@ public class BlimsSample {
     private LocalDateTime approvedAt;
     private String approvedBy;
     private String location;
-    @Column(length=2000)
+    /**
+     * Jejak otomatis sample: persetujuan atasan, "REGISTER RUTIN: ...",
+     * "IMPOR GC: rata-rata dari injeksi ...".
+     *
+     * <p>Dilebarkan dari 2000 (21 Agu 2026). Satu baris jejak impor GC memuat
+     * nama berkas keluaran alat yang panjang, jadi 2000 karakter cuma cukup
+     * untuk sekitar sepuluh impor. Sesudah itu penyimpanan GAGAL dengan
+     * "Value too long for column NOTES" dan tombol Terapkan balas 500 - bukan
+     * pesan yang bisa dimengerti analis, dan hasil ujinya tidak jadi tersimpan.
+     *
+     * <p><b>Kenapa 4000 dan bukan lebih.</b> Sempat 8000, lalu diturunkan waktu
+     * DDL Oracle-nya dibuat: {@code VARCHAR2} di Oracle 11g dibatasi <b>4000
+     * bita</b>, dan Hibernate memetakan apa pun di atas itu ke tipe
+     * {@code LONG} - tipe usang yang cuma boleh satu per tabel dan tidak bisa
+     * dipakai di kebanyakan ekspresi SQL. 4000 membuat kolomnya tetap
+     * {@code VARCHAR2} biasa di Oracle sekaligus {@code VARCHAR} di H2.
+     *
+     * <p>Perhatikan satuannya: <b>bita, bukan karakter</b>. Basis data Oracle-nya
+     * AL32UTF8, dan em-dash pada setiap baris jejak makan 3 bita. Karena itu
+     * {@code BlimsService.rapikanCatatan} memangkas berdasarkan panjang UTF-8,
+     * bukan {@code String.length()}, dengan sisa ruang sebagai pengaman.
+     */
+    @Column(length=4000)
     private String notes;
     // === Register Non-Routine Sample: field tambahan (additive; di-set via setter) ===
     private String analysisType;
@@ -67,6 +91,95 @@ public class BlimsSample {
     private String subUnit;
     private LocalDate issueDate;
     private String targetCompletionTime;
+
+    // === Alur persetujuan atasan: field tambahan (additive; di-set via setter) ===
+    /* Menggantikan kotak centang High Priority. Nilai: "Normal", "High Priority",
+       "Critical". Field boolean highPriority di atas TETAP diisi (turunan dari
+       priority) supaya kode lama yang membacanya tidak berubah perilaku. */
+    private String priority;
+    private LocalDateTime submittedAt;
+    private String submittedBy;
+    private LocalDateTime superiorApprovedAt;
+    private String superiorApprovedBy;
+    @Column(length=500)
+    private String superiorNote;
+    /* Employee Number submitter, diambil dari pemilih karyawan di form Register.
+       Dipakai mencari atasan lewat POS_REPORT_TO di Oracle HR. Sample lama tidak
+       punya ini, jadi pencarian atasan jatuh ke pencocokan nama. */
+    private String submitterNik;
+    /* Atasan yang harus menyetujui, DIBEKUKAN saat submit. Sengaja disalin ke
+       sini, bukan dicari ulang tiap kali halaman dibuka: kalau orangnya pindah
+       jabatan atau HR tidak terjangkau, riwayat persetujuan tetap terbaca. */
+    private String superiorNik;
+    private String superiorName;
+    private String superiorEmail;
+    private String superiorPosition;
+    /* Satu jabatan atasan bisa dipegang lebih dari satu orang, dan SEMUANYA
+       dikirimi surel permintaan persetujuan. Karena itu hak menyetujui juga
+       harus dipegang mereka semua, bukan cuma superiorNik yang kebetulan
+       pertama secara alfabet. Disimpan sebagai daftar NIK dipisah koma. */
+    @Column(length=200)
+    private String superiorNikList;
+    /* Hasil pengiriman surel pemberitahuan ke atasan: TERKIRIM / GAGAL: <sebab> /
+       MATI (fitur dimatikan) / TANPA ALAMAT. Kegagalan surel TIDAK boleh
+       menggagalkan submit - statusnya cuma dicatat di sini dan ditampilkan. */
+    @Column(length=300)
+    private String approvalMailStatus;
+
+    /* ---- Approval AKHIR (setelah Validation) ----
+       Penyetujunya BUKAN atasan langsung pendaftar, melainkan manajer
+       laboratorium di atasnya -- ini persetujuan pelepasan hasil uji, bukan
+       persetujuan pengambilan sample, jadi wewenangnya beda. Sama seperti
+       persetujuan atasan, identitasnya DIBEKUKAN saat sample masuk tahap ini
+       supaya riwayatnya tetap terbaca kalau orangnya pindah jabatan. */
+    private String finalApproverNik;
+    private String finalApproverName;
+    private String finalApproverEmail;
+    private String finalApproverPosition;
+    @Column(length=200)
+    private String finalApproverNikList;
+    @Column(length=300)
+    private String finalMailStatus;
+
+    public String getSubmitterNik() { return this.submitterNik; }
+    public void setSubmitterNik(String submitterNik) { this.submitterNik = submitterNik; }
+    public String getSuperiorNik() { return this.superiorNik; }
+    public void setSuperiorNik(String superiorNik) { this.superiorNik = superiorNik; }
+    public String getSuperiorName() { return this.superiorName; }
+    public void setSuperiorName(String superiorName) { this.superiorName = superiorName; }
+    public String getSuperiorEmail() { return this.superiorEmail; }
+    public void setSuperiorEmail(String superiorEmail) { this.superiorEmail = superiorEmail; }
+    public String getSuperiorPosition() { return this.superiorPosition; }
+    public void setSuperiorPosition(String superiorPosition) { this.superiorPosition = superiorPosition; }
+    public String getSuperiorNikList() { return this.superiorNikList; }
+    public void setSuperiorNikList(String superiorNikList) { this.superiorNikList = superiorNikList; }
+    public String getFinalApproverNik() { return this.finalApproverNik; }
+    public void setFinalApproverNik(String v) { this.finalApproverNik = v; }
+    public String getFinalApproverName() { return this.finalApproverName; }
+    public void setFinalApproverName(String v) { this.finalApproverName = v; }
+    public String getFinalApproverEmail() { return this.finalApproverEmail; }
+    public void setFinalApproverEmail(String v) { this.finalApproverEmail = v; }
+    public String getFinalApproverPosition() { return this.finalApproverPosition; }
+    public void setFinalApproverPosition(String v) { this.finalApproverPosition = v; }
+    public String getFinalApproverNikList() { return this.finalApproverNikList; }
+    public void setFinalApproverNikList(String v) { this.finalApproverNikList = v; }
+    public String getFinalMailStatus() { return this.finalMailStatus; }
+    public void setFinalMailStatus(String v) { this.finalMailStatus = v; }
+    public String getApprovalMailStatus() { return this.approvalMailStatus; }
+    public void setApprovalMailStatus(String approvalMailStatus) { this.approvalMailStatus = approvalMailStatus; }
+
+    public String getPriority() { return this.priority; }
+    public void setPriority(String priority) { this.priority = priority; }
+    public LocalDateTime getSubmittedAt() { return this.submittedAt; }
+    public void setSubmittedAt(LocalDateTime submittedAt) { this.submittedAt = submittedAt; }
+    public String getSubmittedBy() { return this.submittedBy; }
+    public void setSubmittedBy(String submittedBy) { this.submittedBy = submittedBy; }
+    public LocalDateTime getSuperiorApprovedAt() { return this.superiorApprovedAt; }
+    public void setSuperiorApprovedAt(LocalDateTime superiorApprovedAt) { this.superiorApprovedAt = superiorApprovedAt; }
+    public String getSuperiorApprovedBy() { return this.superiorApprovedBy; }
+    public void setSuperiorApprovedBy(String superiorApprovedBy) { this.superiorApprovedBy = superiorApprovedBy; }
+    public String getSuperiorNote() { return this.superiorNote; }
+    public void setSuperiorNote(String superiorNote) { this.superiorNote = superiorNote; }
 
     public String getAnalysisType() { return this.analysisType; }
     public void setAnalysisType(String analysisType) { this.analysisType = analysisType; }
@@ -121,6 +234,33 @@ public class BlimsSample {
 
     public String getBatchCode() {
         return this.batchCode;
+    }
+
+    /**
+     * Sample rutin atau bukan. Bukan kolom baru: dibaca dari nomor RLS-nya,
+     * karena jatah nomornya memang sudah dipisah sejak awal - 1..5000
+     * non-rutin, 5001 ke atas rutin (lihat {@code BlimsService.nextRlsNumber}).
+     * Menambah kolom untuk sesuatu yang sudah tersimpan berarti dua sumber
+     * kebenaran yang bisa berselisih.
+     *
+     * <p>Hibernate memakai akses FIELD di kelas ini (@Id ada di field), jadi
+     * getter turunan seperti ini tidak ikut dipetakan - penting, karena
+     * {@code ddl-auto=validate} akan menolak kolom yang tidak ada di Oracle.
+     */
+    public boolean isRutin() {
+        if (this.batchCode == null) {
+            return false;
+        }
+        int garis = this.batchCode.lastIndexOf(45);
+        if (garis < 0 || garis + 1 >= this.batchCode.length()) {
+            return false;
+        }
+        try {
+            return Integer.parseInt(this.batchCode.substring(garis + 1).trim()) > 5000;
+        }
+        catch (NumberFormatException e) {
+            return false;
+        }
     }
 
     public String getSubstanceCode() {

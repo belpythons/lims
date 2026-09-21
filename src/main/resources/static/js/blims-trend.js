@@ -1,4 +1,4 @@
-/* BLIMS Graphic Trend engine — dipakai halaman Trending Data & Graphic Trend di Dashboard.
+/* BLIMS Graphic Trend engine - dipakai halaman Trending Data & Graphic Trend di Dashboard.
    Butuh Chart.js (chart.umd.js) yang di-bundle lokal. Tanpa koneksi internet. */
 (function (w) {
     'use strict';

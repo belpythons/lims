@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Register Routine')}"></head>
+<body class="blims">
+<style th:replace="~{blims/layout :: styles}"></style>
+<div th:replace="~{blims/layout :: shell(${active})}"></div>
+<main class="ld-main">
+    <div class="xl-title">Register Sample</div>
+    <div th:replace="~{blims/layout :: workflowNav(${active})}"></div>
+
+    <div class="xl-tabs">
+        <a class="xl-tab" th:classappend="${tab=='single'}?'active'" th:href="@{/laboratory/register}">Register Non-Routine Sample</a>
+        <!-- Register Routine duduk PERSIS di sebelah kanan Non-Routine: keduanya
+         pintu masuk yang saling menggantikan untuk tahap alur yang sama, dan
+         alur lanjutannya berbeda - non-rutin ke Submit & Approval, rutin
+         langsung ke Reception & Allocation. -->
+        <a class="xl-tab" th:classappend="${aktifRutin}?'active'" th:href="@{/laboratory/register-routine}">Register Routine</a>
+        <!-- Dulu tertulis "Bulk Sample Registration". Diganti (R-14) karena di
+         lab "bulk" berarti pengambilan RUTIN, sedangkan tab ini sebenarnya
+         cuma mendaftarkan beberapa salinan sample non-rutin sekaligus. -->
+        <a class="xl-tab" th:classappend="${tab=='bulk'}?'active'" th:href="@{/laboratory/register(tab='bulk')}">Beberapa Sample Sekaligus</a>
+        <a class="xl-tab" th:classappend="${tab=='workflow'}?'active'" th:href="@{/laboratory/register(tab='workflow')}">Alur Kerja Sample</a>
+    </div>
+
+    <!-- ============ 1. Hari & shift ============
+         Shift adalah PILIHAN, bukan jam sistem (R-38). Analis shift malam boleh
+         mendaftarkan pekerjaan shift sore yang tertinggal, dan pergantian shift
+         tidak pernah tepat di jam bulat. Sebelum shift dipilih, tidak ada satu
+         pun parameter yang tercentang - layar tidak menebak. -->
+    <form method="get" th:action="@{/laboratory/register-routine}" class="rr-bar" id="rrBar">
+        <!-- Shift dan jenis disimpan di input TERSEMBUNYI, tombolnya cuma
+             mengubah isinya lalu submit. Dulu tombol shift adalah submit button
+             bernama "shift", jadi mengubah TANGGAL diam-diam menghapus shift
+             (hanya submit button yang diklik yang terkirim) dan layarnya kembali
+             ke "pilih shift dulu" tanpa alasan yang kelihatan. -->
+        <input type="hidden" name="shift" id="rrShift" th:value="${shift}">
+        <input type="hidden" name="jenis" id="rrJenis" th:value="${jenis}">
+
+        <div class="rr-fld">
+            <label>Tanggal</label>
+            <!-- Cacat yang sama dengan tombol jenis/shift: submit = muat ulang =
+                 Submitter yang sudah diisi hilang. Lewat jalur yang sama. -->
+            <input type="date" name="tanggal" th:value="${tanggal}" onchange="rrMuatBagian()">
+            <div class="rr-hari" th:text="${hari}">-</div>
+        </div>
+
+        <!-- ============ Jenis rutin ============
+             Pilihannya datang dari master SAMPLETYPE, bukan daftar tetap di
+             template: begitu lab menambah jenis atau menambah sample point gas,
+             tombolnya muncul sendiri. Jenis yang belum punya sample point tetap
+             ditampilkan dengan angka 0 -- kalau disembunyikan, Gas seolah tidak
+             ada di sistem padahal yang belum ada cuma datanya. -->
+        <div class="rr-fld rr-fld-jenis">
+            <label>Jenis rutin</label>
+            <div class="rr-seg">
+                <button type="button" class="rr-sbtn" th:each="j : ${jenisPilihan}"
+                        th:classappend="${j.key == jenis ? 'on' : (j.value == 0 ? 'kosong' : '')}"
+                        th:attr="data-v=${j.key}" onclick="rrSet('rrJenis', this.dataset.v)"
+                        th:title="${j.value} + ' sample point rutin'">
+                    <span th:text="${j.key}">Jenis</span>
+                    <span class="rr-jml" th:text="${j.value}">0</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="rr-fld rr-fld-shift">
+            <label>Shift</label>
+            <div class="rr-seg">
+                <button type="button" class="rr-sbtn" th:classappend="${shift == 'P'} ? 'on' : ''"
+                        onclick="rrSet('rrShift','P')">Pagi</button>
+                <button type="button" class="rr-sbtn" th:classappend="${shift == 'S'} ? 'on' : ''"
+                        onclick="rrSet('rrShift','S')">Sore</button>
+                <button type="button" class="rr-sbtn" th:classappend="${shift == 'M'} ? 'on' : ''"
+                        onclick="rrSet('rrShift','M')">Malam</button>
+            </div>
+        </div>
+
+        <div class="rr-fld rr-ring" th:if="${shift != null}">
+            <label>Terjadwal hari ini</label>
+            <div class="rr-hari"
+                 th:text="${totalTerjadwal} + ' parameter di ' + ${totalTitik} + ' sample point'">-</div>
+        </div>
+    </form>
+
+    <!-- Jenis yang titiknya ada tapi JADWALNYA belum pernah dibuat. Layarnya
+         mengatakan apa adanya alih-alih tampil kosong tanpa sebab: analis tahu
+         titik mana yang ia ambil hari ini; yang belum diketahui sistem cuma
+         jadwalnya. Tidak ada yang tercentang otomatis -- mencentang berdasarkan
+         tebakan berarti mendaftarkan sample yang tidak pernah diambil. -->
+    <!-- Pembungkusnya SELALU ada walau isinya kosong. Bagian ini ditukar tiap
+         kali jenis/shift berganti, dan wadah yang kadang ada kadang tidak
+         memaksa penukarnya menebak harus menyisipkan di sebelah mana. -->
+    <div id="rrNotaJadwal">
+    <div class="rr-belumjadwal" th:if="${tanpaJadwal}">
+        <span class="material-icons">event_busy</span>
+        <div>
+            <b th:text="'Jadwal rutin ' + ${jenis} + ' belum dibuat.'">Jadwal belum dibuat.</b>
+            Seluruh titik sample <span th:text="${jenis}">jenis</span> ditampilkan di bawah,
+            tapi <b>tidak ada yang tercentang otomatis</b> - centang sendiri titik yang
+            memang diambil shift ini. Begitu jadwalnya dibuat di
+            <a th:href="@{/laboratory/maintenance/general(tab='routine-sched')}">Jadwal Rutin</a>,
+            parameternya akan tercentang sendiri menurut hari dan shift seperti Wet Lab.
+        </div>
+    </div>
+    </div>
+
+    <!-- TANPA th:if shift: sample point-nya tampil sejak halaman dibuka.
+         Controller memang sudah membangun perPlant tanpa syarat shift; yang
+         kosong waktu shift belum dipilih cuma daftar parameter TERJADWAL, jadi
+         tidak ada yang tercentang sendiri. Shift-nya sendiri tetap tidak
+         ditebak -- pendaftaran ditahan rrValidasi sampai ia dipilih. -->
+    <form method="post" th:action="@{/laboratory/register-routine}"
+          id="rrForm" onsubmit="return rrValidasi()">
+        <input type="hidden" name="tanggal" th:value="${tanggal}">
+        <input type="hidden" name="shift" th:value="${shift}">
+        <!-- Jenis ikut terkirim supaya sesudah mendaftar layarnya kembali ke
+             jenis yang sama, bukan melompat ke jenis bawaan. -->
+        <input type="hidden" name="jenis" th:value="${jenis}">
+
+        <!-- ============ 2. Submitter ============ R-41: dari akun B-LIMS / LDAP,
+             sama seperti Register Non-Routine. Entri LDAP ditandai karena
+             atasan penyetujunya tidak bisa ditentukan otomatis. -->
+        <div class="rr-box">
+            <div class="xl-panel-title" style="margin-top:0">Submitter</div>
+            <div class="rr-subm">
+                <div class="rr-fld" style="position:relative">
+                    <label>Nama *</label>
+                    <input id="rrSubm" name="submitterCode" required autocomplete="off"
+                           placeholder="Ketik nama / Employee No…"
+                           oninput="rrCariPegawai(this.value)">
+                    <div id="rrHasil" class="rr-hasil"></div>
+                </div>
+                <div class="rr-fld">
+                    <label>Email</label>
+                    <input id="rrEmail" name="submitterEmail" type="email" placeholder="Email">
+                </div>
+                <div class="rr-fld">
+                    <label>Phone</label>
+                    <input id="rrPhone" name="submitterPhone" type="tel" placeholder="Phone">
+                </div>
+                <input type="hidden" id="rrNik" name="submitterNik">
+            </div>
+        </div>
+
+        <!-- ============ 3. Sample point per Plant ============
+             R-35 tab per Plant, R-37 sub unit dicentang manual (user yang tahu
+             unit mana beroperasi), R-36 parameter tercentang otomatis dari
+             jadwal, R-40 tetap bisa disunting. -->
+        <!-- Wilayah yang ditukar waktu jenis/shift/tanggal berganti. Kotak
+             Submitter di ATAS ini sengaja berada di luar, supaya isinya tidak
+             ikut terhapus -- itu keluhan yang memicu perubahan ini. -->
+        <div id="rrTitikArea">
+        <div class="rr-alat">
+            <button type="button" class="rr-btn" onclick="rrSemua(true)">Centang semua yang terjadwal</button>
+            <button type="button" class="rr-btn" onclick="rrSemua(false)">Kosongkan semua</button>
+            <span class="rr-ringkas" id="rrRingkas">-</span>
+        </div>
+
+        <!-- Yang TERJADWAL shift ini dan yang TIDAK dipisah. Sebelumnya keduanya
+             satu grid berisi kartu setinggi sama, jadi 22 kartu -- yang sebagian
+             besar tidak dikerjakan hari itu -- harus dilewati dulu sebelum sampai
+             ke yang benar-benar perlu dicentang. Yang tidak terjadwal sekarang
+             satu baris ringkas, tetap bisa dicentang kalau unitnya ternyata
+             beroperasi (R-40: analis tetap boleh menyunting). -->
+        <div th:each="plant : ${perPlant}" class="rr-plant">
+            <div class="rr-plant-judul">
+                <span th:text="${plant.key}">Plant</span>
+                <span class="rr-plant-jml" th:if="${tanpaJadwal}"
+                      th:text="${#lists.size(plant.value.terjadwal)} + ' sample point'"></span>
+                <span class="rr-plant-jml" th:unless="${tanpaJadwal}"
+                      th:text="${#lists.size(plant.value.terjadwal) + ' terjadwal, '
+                             + #lists.size(plant.value.tidak) + ' tidak'}"></span>
+            </div>
+
+            <div class="rr-titik-grid" th:if="${!#lists.isEmpty(plant.value.terjadwal)}">
+                <div th:each="t : ${plant.value.terjadwal}" class="rr-titik">
+                    <label class="rr-titik-head">
+                        <input type="checkbox" name="titik" class="rr-titik-cb"
+                               th:value="${t.kode}" th:checked="${t.pilih == 'ya'}"
+                               th:attr="data-kode=${t.kode}"
+                               onchange="rrHitung()">
+                        <span>
+                            <b th:text="${t.nama}">Nama</b>
+                            <span class="rr-kode" th:text="${t.kode}"></span>
+                        </span>
+                    </label>
+                    <div class="rr-titik-meta">
+                        <span th:if="${!#strings.isEmpty(t.unit)}" th:text="'Unit: ' + ${t.unit}"></span>
+                        <span th:if="${!#strings.isEmpty(t.subUnit)}" th:text="'Sub Unit: ' + ${t.subUnit}"></span>
+                    </div>
+                    <div class="rr-param">
+                        <label th:each="p : ${t.parameter}" class="rr-pchip"
+                               th:classappend="${p.terjadwal == 'ya'} ? 'on' : ''"
+                               th:title="'Jadwal: ' + ${p.jadwal}">
+                            <input type="checkbox" class="rr-param-cb"
+                                   th:name="'p_' + ${t.kode} + '_' + ${p.kode}"
+                                   th:value="${p.kode}"
+                                   th:checked="${p.terjadwal == 'ya'}"
+                                   th:attr="data-titik=${t.kode}"
+                                   onchange="rrHitung()">
+                            <span th:text="${p.nama}">Parameter</span>
+                            <span class="rr-sat" th:if="${!#strings.isEmpty(p.satuan)}"
+                                  th:text="${p.satuan}"></span>
+                        </label>
+                        <span class="rr-param-kosong" th:if="${#lists.isEmpty(t.parameter)}">
+                            titik ini belum punya parameter</span>
+                    </div>
+                </div>
+            </div>
+
+            <details class="rr-lipat" th:if="${!#lists.isEmpty(plant.value.tidak)}">
+                <summary>
+                    <span th:text="${#lists.size(plant.value.tidak)
+                        + ' sample point tidak dijadwalkan pada shift ini'}">-</span>
+                    <span class="rr-lipat-ket">buka kalau unitnya ternyata beroperasi</span>
+                </summary>
+                <div class="rr-titik-grid rr-titik-grid-ringkas">
+                    <div th:each="t : ${plant.value.tidak}" class="rr-titik rr-titik-off">
+                        <label class="rr-titik-head">
+                            <input type="checkbox" name="titik" class="rr-titik-cb"
+                                   th:value="${t.kode}"
+                                   th:attr="data-kode=${t.kode}"
+                                   onchange="rrHitung()">
+                            <span>
+                                <b th:text="${t.nama}">Nama</b>
+                                <span class="rr-kode" th:text="${t.kode}"></span>
+                            </span>
+                        </label>
+                        <div class="rr-param">
+                            <label th:each="p : ${t.parameter}" class="rr-pchip"
+                                   th:title="'Jadwal: ' + ${p.jadwal}">
+                                <input type="checkbox" class="rr-param-cb"
+                                       th:name="'p_' + ${t.kode} + '_' + ${p.kode}"
+                                       th:value="${p.kode}"
+                                       th:attr="data-titik=${t.kode}"
+                                       onchange="rrHitung()">
+                                <span th:text="${p.nama}">Parameter</span>
+                            </label>
+                            <span class="rr-param-kosong" th:if="${#lists.isEmpty(t.parameter)}">
+                                titik ini belum punya parameter</span>
+                        </div>
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- Jenis yang belum punya sample point: kosongnya dijelaskan, termasuk
+             KE MANA harus pergi untuk mengisinya. Untuk gas disebut juga kolom
+             mana yang dibaca sebagai Train, supaya kalau lab menyimpannya di
+             tempat lain hal itu ketahuan sekarang, bukan sesudah data masuk. -->
+        <div class="rr-kosong" th:if="${#maps.isEmpty(perPlant)}">
+            <span class="material-icons">gpp_maybe</span>
+            <div>
+                <b th:text="${'Belum ada sample point rutin berjenis ' + jenis + '.'}">Belum ada.</b>
+                Tambahkan sample point-nya di <b>Maintenance &rarr; Substance</b>
+                (kolom <b>Sample Type</b> diisi <b th:text="${jenis}">jenis</b>), lalu atur jadwalnya di
+                <b>Maintenance &rarr; Test Maintenance &rarr; Jadwal Rutin</b>.
+                <div th:if="${gasMode}" style="margin-top:5px">
+                    Untuk gas, pengelompokan di layar ini memakai kolom <b>Plant</b> master Substance
+                    sebagai <b>Train</b> (bentuk PODS: satu formulir per train).
+                </div>
+            </div>
+        </div>
+        </div><!-- /rrTitikArea -->
+    </form>
+
+    <!-- Tombol kirim: bilah menempel di bawah, bukan lagi .xl-actions.
+         .xl-actions adalah KOLOM aksi selebar 184px yang position:sticky dan
+         dirancang jadi anak .xl-body (baris flex tiga kolom). Halaman ini tidak
+         punya .xl-body, jadi kolom itu jatuh sendirian di ujung halaman: harus
+         digulir sampai habis untuk menemukan satu-satunya tombol kirim. -->
+    <div id="rrKirimArea">
+    <div class="rr-kirim" th:if="${!#maps.isEmpty(perPlant)}">
+        <span class="rr-ringkas" id="rrRingkas2">-</span>
+        <!-- Peringatan shift ditulis di bilahnya sendiri, bukan sebagai blok
+             petunjuk terpisah di atas layar: di sinilah orang berada waktu
+             hendak mengirim, dan di sini pula ia tertahan. -->
+        <span class="rr-perlu-shift" th:if="${shift == null}">
+            <span class="material-icons">schedule</span> Pilih shift dulu</span>
+        <button class="xl-act primary" id="rrKirim" type="submit" form="rrForm">
+            <span class="material-icons">playlist_add_check</span> Register Routine</button>
+    </div>
+    </div><!-- /rrKirimArea -->
+
+    <div class="rr-sisa"></div>
+
+    <!-- ============ 4. Hasil pendaftaran terakhir ============ -->
+    <div th:if="${batchSamples != null and !#lists.isEmpty(batchSamples)}">
+        <div class="xl-panel-title" style="margin-top:16px"
+             th:text="'Sample pada RLS ' + ${batch}">Sample</div>
+        <div class="xl-tablewrap">
+            <table class="xl-table">
+                <thead><tr>
+                    <th>Sample Code</th><th>Sample Point</th><th>Plant</th><th>Unit</th>
+                    <th>Sub Unit</th><th>Sampling</th><th>Status</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="s : ${batchSamples}">
+                    <td th:text="${s.sampleCode}"></td>
+                    <td th:text="${s.substanceCode}"></td>
+                    <td th:text="${s.plant}"></td>
+                    <td th:text="${s.unitName}"></td>
+                    <td th:text="${s.subUnit}"></td>
+                    <td th:text="${s.dateOfSampling}"></td>
+                    <td><span th:replace="~{blims/layout :: stageBadge(${s.status})}"></span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <style>
+        /* Bilah atas: gap 22px antar kolom (dulu 14px, dan label HARI langsung
+           menempel pada tombol Pagi sehingga terlihat bertabrakan), dan setiap
+           kolom punya lebar minimum sendiri supaya tidak saling menghimpit
+           waktu jendelanya menyempit. */
+        .rr-bar{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:flex-end;
+            border:1px solid var(--lc-line);border-radius:var(--lc-radius);background:var(--lc-card);
+            box-shadow:var(--lc-shadow);padding:12px 15px;margin-bottom:12px}
+        .rr-fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+        .rr-fld>label{font-family:Arial;font-size:11px;font-weight:700;color:#6b7a86;
+            text-transform:uppercase;letter-spacing:.5px}
+        .rr-fld>input{padding:5px 9px;border:1px solid #b9b9b9;border-radius:5px;font-size:13px;
+            font-family:inherit;min-width:170px}
+        .rr-hari{font-family:Arial;font-size:13px;font-weight:700;color:var(--xl-blue);padding:3px 0 0}
+        .rr-belumjadwal{display:flex;gap:11px;align-items:flex-start;margin:0 0 14px;
+            padding:12px 15px;background:#fff8e6;border:1px solid #f0dfb0;border-radius:8px;
+            font-size:12.6px;color:#6b5320;line-height:1.6;max-width:900px}
+        .rr-belumjadwal .material-icons{color:#b8860b;font-size:21px;flex:0 0 auto;margin-top:1px}
+        .rr-belumjadwal a{color:#8a6100;font-weight:600}
+        .rr-seg{display:flex;gap:5px;flex-wrap:wrap}
+        .rr-sbtn{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;
+            border:1px solid var(--lc-line);border-radius:6px;background:#fff;
+            font-family:inherit;font-size:12.5px;font-weight:600;color:#4a5a64;cursor:pointer}
+        .rr-sbtn:hover{background:rgba(14,147,132,.07)}
+        .rr-sbtn.on{background:var(--xl-blue);border-color:var(--xl-blue);color:#fff}
+        .rr-sbtn.kosong{color:#96a3ac;border-style:dashed}
+        .rr-jml{font-size:10.5px;font-weight:700;background:#eef3f2;color:#5a6a74;
+            border-radius:100px;padding:0 6px;min-width:16px;text-align:center}
+        .rr-sbtn.on .rr-jml{background:rgba(255,255,255,.28);color:#fff}
+        .rr-ring{margin-left:auto;text-align:right}
+
+        .rr-kosong{display:flex;gap:11px;align-items:flex-start;border:1px solid #f0d9b5;
+            background:#fdf6ee;border-radius:var(--lc-radius);padding:13px 16px;
+            font-family:Arial;font-size:12.8px;color:#7a4e12;line-height:1.6;margin-bottom:12px}
+        .rr-kosong .material-icons{font-size:20px;flex:none}
+
+        .rr-box{border:1px solid var(--lc-line);border-radius:var(--lc-radius);background:var(--lc-card);
+            box-shadow:var(--lc-shadow);padding:12px 15px;margin-bottom:12px}
+        .rr-subm{display:flex;flex-wrap:wrap;gap:14px}
+        .rr-hasil{display:none;position:absolute;top:100%;left:0;z-index:40;min-width:340px;
+            max-height:260px;overflow:auto;background:#fff;border:1px solid var(--lc-line);
+            border-radius:7px;box-shadow:0 8px 22px rgba(0,0,0,.13)}
+        .rr-hasil.on{display:block}
+        .rr-item{padding:7px 11px;cursor:pointer;font-size:12.5px;border-bottom:1px solid #eef2f1}
+        .rr-item:hover{background:rgba(14,147,132,.07)}
+        .rr-item small{display:block;color:#6b7a86;font-size:11px}
+
+        .rr-alat{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+        .rr-btn{padding:5px 13px;border:1px solid var(--lc-line);border-radius:6px;background:#fff;
+            font-family:inherit;font-size:12px;font-weight:600;color:var(--xl-blue);cursor:pointer}
+        .rr-btn:hover{background:rgba(14,147,132,.08)}
+        .rr-ringkas{margin-left:auto;font-family:Arial;font-size:12.5px;font-weight:700;color:#0b5f56;
+            background:#eaf6f4;border-radius:6px;padding:5px 12px}
+
+        .rr-plant{margin-bottom:13px}
+        .rr-plant-judul{display:flex;align-items:baseline;gap:9px;font-family:Arial;font-size:13.5px;
+            font-weight:700;color:var(--xl-blue);border-bottom:2px solid var(--xl-blue);
+            padding-bottom:5px;margin-bottom:9px}
+        .rr-plant-jml{font-size:11.3px;font-weight:500;color:#8b98a1}
+        /* align-items:start -- tanpa ini setiap kartu ditarik setinggi kartu
+           tertinggi di barisnya, dan sample point berparameter satu menyisakan
+           lubang kosong sebesar sample point berparameter enam. */
+        .rr-titik-grid{display:grid;gap:9px;align-items:start;
+            grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+        .rr-titik-grid-ringkas{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-top:8px}
+        .rr-lipat{margin-top:4px}
+        .rr-lipat>summary{cursor:pointer;font-family:Arial;font-size:12px;color:#6b7a86;
+            padding:5px 2px;display:flex;gap:9px;align-items:baseline;flex-wrap:wrap}
+        .rr-lipat>summary:hover{color:var(--xl-blue)}
+        .rr-lipat-ket{font-size:11px;color:#9aa6ae}
+        /* Bilah menempel di bawah. Ia memang melintas di atas isi halaman selagi
+           digulir -- itu gunanya. Yang TIDAK boleh terjadi: isi terakhir halaman
+           berhenti persis di bawah bilah sehingga tidak pernah bisa dibaca. Itu
+           dicegah oleh ruang bawah tambahan di .rr-sisa, bukan dengan membuat
+           bilahnya tidak menempel. */
+        .rr-kirim{position:sticky;bottom:0;z-index:30;display:flex;gap:14px;align-items:center;
+            justify-content:flex-end;flex-wrap:wrap;background:var(--lc-card);
+            border-top:1px solid var(--lc-line);box-shadow:0 -3px 14px rgba(17,40,60,.08);
+            padding:10px 18px;margin:14px -18px 0}
+        .rr-kirim .xl-act{width:auto;flex:none}
+        .rr-perlu-shift{display:inline-flex;align-items:center;gap:5px;font-size:12.2px;
+            color:#8a5a00;background:#fff5e0;border:1px solid #f0d9a8;
+            border-radius:999px;padding:4px 11px;white-space:nowrap}
+        .rr-perlu-shift .material-icons{font-size:15px}
+        /* Selagi bagiannya diambil ulang. Dipudarkan, bukan disembunyikan:
+           tinggi halaman tidak berubah sehingga layarnya tidak melompat. */
+        .rr-sibuk{opacity:.45;pointer-events:none;transition:opacity .12s}
+        .rr-sisa{height:12px}
+        .rr-titik{border:1px solid var(--lc-line);border-radius:var(--lc-radius);background:var(--lc-card);
+            box-shadow:var(--lc-shadow);padding:10px 12px}
+        .rr-titik-off{background:#fafbfb;opacity:.72}
+        .rr-titik-head{display:flex;gap:8px;align-items:flex-start;cursor:pointer;font-size:13px}
+        .rr-titik-head b{font-weight:700;color:var(--lc-ink)}
+        .rr-kode{display:block;font-size:10.3px;color:#8b98a1;letter-spacing:.2px}
+        .rr-titik-meta{display:flex;flex-wrap:wrap;gap:9px;margin:5px 0 7px 22px;
+            font-size:11px;color:#6b7a86}
+        .rr-nojadwal{color:#a4712a;font-weight:600}
+        .rr-param{display:flex;flex-wrap:wrap;gap:5px;margin-left:22px}
+        .rr-pchip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:11px;
+            border:1px solid var(--lc-line);background:#fff;font-size:11.5px;cursor:pointer;color:#5a6a74}
+        .rr-pchip.on{background:#eaf6f4;border-color:#8fcfc7;color:#0b5f56;font-weight:600}
+        .rr-pchip input{margin:0}
+        .rr-sat{color:#8b98a1;font-size:10.3px}
+        .rr-param-kosong{font-size:11.3px;color:#a4712a}
+
+        @media (max-width: 900px){
+            .rr-ring{margin-left:0;text-align:left}
+            .rr-titik-grid{grid-template-columns:1fr}
+        }
+    </style>
+
+    <script>
+        /* Pemilih submitter: akun B-LIMS sendiri, ditambah LDAP kalau akun
+           service-nya diisi. Pengambilan data kepegawaian dari sistem lain
+           dicabut 26 Agu 2026. */
+        var rrTimer;
+        function rrCariPegawai(q) {
+            clearTimeout(rrTimer);
+            var box = document.getElementById('rrHasil');
+            if (!q || q.trim().length < 2) { box.classList.remove('on'); return; }
+            rrTimer = setTimeout(function () {
+                fetch('/blims/laboratory/api/employees?q=' + encodeURIComponent(q.trim()),
+                      { headers: { 'Accept': 'application/json' } })
+                    .then(function (r) { return r.json(); })
+                    .then(function (list) {
+                        if (!list || !list.length) {
+                            box.innerHTML = '<div class="rr-item"><small>Tidak ada hasil</small></div>';
+                            box.classList.add('on');
+                            return;
+                        }
+                        box.innerHTML = list.map(function (e) {
+                            var nm = (e.name || '').replace(/"/g, '&quot;');
+                            /* Penanda sumber dibuang bersama data Oracle HR. */
+                            var sumber = '';
+                            return '<div class="rr-item" data-name="' + nm + '" data-nik="' + (e.nik || '')
+                                + '" data-email="' + (e.email || '') + '" data-phone="' + (e.phone || '')
+                                + '" onmousedown="rrPilihPegawai(this)">' + (e.name || '')
+                                + '<small>' + sumber + (e.nik || '')
+                                + (e.dept ? ' · ' + e.dept : '') + (e.email ? ' · ' + e.email : '')
+                                + '</small></div>';
+                        }).join('');
+                        box.classList.add('on');
+                    })
+                    .catch(function () { box.classList.remove('on'); });
+            }, 300);
+        }
+        function rrPilihPegawai(el) {
+            document.getElementById('rrSubm').value = el.dataset.name || '';
+            document.getElementById('rrNik').value = el.dataset.nik || '';
+            if (el.dataset.email) { document.getElementById('rrEmail').value = el.dataset.email; }
+            if (el.dataset.phone) { document.getElementById('rrPhone').value = el.dataset.phone; }
+            document.getElementById('rrHasil').classList.remove('on');
+        }
+        document.addEventListener('click', function (e) {
+            var box = document.getElementById('rrHasil');
+            if (box && !box.contains(e.target) && e.target.id !== 'rrSubm') { box.classList.remove('on'); }
+        });
+
+        /* ---- bilah atas: mengubah satu isian tersembunyi lalu submit ---- */
+        function rrSet(id, nilai) {
+            var el = document.getElementById(id);
+            if (el) { el.value = nilai; }
+            rrMuatBagian();
+        }
+
+        /* Mengambil ULANG bagian yang bergantung pada jenis/shift/tanggal, tanpa
+           memuat ulang halaman.
+
+           Dulu di sini formulir GET langsung di-submit. Itu membangun ulang
+           SELURUH halaman, termasuk formulir POST yang memuat kotak Submitter --
+           jadi nama yang sudah diketik hilang setiap kali orang mengganti shift.
+
+           Kotak Submitter sengaja berada di LUAR wilayah yang ditukar. Centang
+           sample point memang TIDAK dipertahankan: pilihan itu diturunkan dari
+           jadwal shift yang bersangkutan, dan membawanya ke shift lain berarti
+           mendaftarkan pengambilan yang tidak dijadwalkan. */
+        var rrSedangMuat = false;
+        function rrMuatBagian() {
+            var bar = document.getElementById('rrBar');
+            if (!bar) { return; }
+            /* Jalan mundur ke perilaku lama untuk peramban tanpa fetch/DOMParser,
+               dan untuk setiap keadaan yang tidak bisa dipastikan. Lebih baik
+               Submitter hilang sekali daripada layar diam tanpa sebab. */
+            var mundur = function () { try { bar.submit(); } catch (e) { location.reload(); } };
+            if (!window.fetch || !window.DOMParser || !window.URLSearchParams) { mundur(); return; }
+            if (rrSedangMuat) { return; }
+            rrSedangMuat = true;
+
+            var q;
+            try { q = new URLSearchParams(new FormData(bar)).toString(); }
+            catch (e) { rrSedangMuat = false; mundur(); return; }
+            var alamat = bar.getAttribute('action') + (q ? '?' + q : '');
+
+            var wil = document.getElementById('rrTitikArea');
+            if (wil) { wil.classList.add('rr-sibuk'); }
+
+            fetch(alamat, { credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } })
+                .then(function (r) {
+                    if (!r.ok) { throw new Error('HTTP ' + r.status); }
+                    return r.text();
+                })
+                .then(function (html) {
+                    var doc = new DOMParser().parseFromString(html, 'text/html');
+                    /* Kalau salah satu wilayah tidak ketemu, JANGAN tukar
+                       sebagian -- halaman setengah tertukar lebih membingungkan
+                       daripada satu kali muat ulang. */
+                    var id = ['rrBar', 'rrNotaJadwal', 'rrTitikArea', 'rrKirimArea'];
+                    var baru = {};
+                    for (var i = 0; i < id.length; i++) {
+                        var b = doc.getElementById(id[i]);
+                        var l = document.getElementById(id[i]);
+                        if (!b || !l) { throw new Error('bagian hilang: ' + id[i]); }
+                        baru[id[i]] = b;
+                    }
+                    for (var k = 0; k < id.length; k++) {
+                        document.getElementById(id[k]).replaceWith(baru[id[k]].cloneNode(true));
+                    }
+                    /* Input tersembunyi di formulir POST ikut disamakan -- itulah
+                       yang benar-benar terkirim waktu Register Routine ditekan.
+                       Dicari dengan awalan #rrForm karena bilah GET punya input
+                       bernama sama. */
+                    ['tanggal', 'shift', 'jenis'].forEach(function (n) {
+                        var l = document.querySelector('#rrForm input[name="' + n + '"]');
+                        var b = doc.querySelector('#rrForm input[name="' + n + '"]');
+                        if (l && b) { l.value = b.getAttribute('value') || ''; }
+                    });
+                    /* Alamat di bilah peramban ikut disamakan: menekan F5 memberi
+                       layar yang sama, dan tautannya masih bisa disalin. */
+                    try { window.history.replaceState(null, '', alamat); } catch (e) {}
+                    rrPasangChip();
+                    if (document.querySelector('.rr-titik')) { rrHitung(); }
+                    rrSedangMuat = false;
+                })
+                .catch(function () { rrSedangMuat = false; mundur(); });
+        }
+
+        /* Dipisah dari DOMContentLoaded: penangannya dipasang lewat
+           addEventListener, jadi TIDAK ikut waktu DOM-nya diganti. Tanpa
+           dipanggil ulang, chip berhenti menyala/padam sesudah pergantian
+           pertama -- dan yang terlihat tidak lagi sama dengan yang akan
+           terkirim. */
+        function rrPasangChip() {
+            Array.prototype.forEach.call(document.querySelectorAll('.rr-param-cb'), function (cb) {
+                if (cb.dataset.chipTerpasang === '1') { return; }
+                cb.dataset.chipTerpasang = '1';
+                cb.addEventListener('change', function () {
+                    var chip = cb.closest('.rr-pchip');
+                    if (chip) { chip.classList.toggle('on', cb.checked); }
+                });
+            });
+        }
+
+        /* ---- centang massal & ringkasan ---- */
+        function rrSemua(nyala) {
+            /* "Centang semua yang terjadwal" mengembalikan keadaan ke jadwal, bukan
+               mencentang segalanya: mencentang parameter yang tidak dijadwalkan
+               berarti meminta pekerjaan yang tidak diminta siapa pun. */
+            Array.prototype.forEach.call(document.querySelectorAll('.rr-titik'), function (kartu) {
+                /* Kartu yang tidak terjadwal ditandai .rr-titik-off dan sekarang
+                   berada di dalam <details>. Ia tetap ikut dihitung: kalau analis
+                   sudah membukanya dan mencentang, "Kosongkan semua" harus benar
+                   ikut mengosongkannya. */
+                var terjadwal = kartu.classList.contains('rr-titik-off') === false;
+                var cbTitik = kartu.querySelector('.rr-titik-cb');
+                cbTitik.checked = nyala && terjadwal;
+                Array.prototype.forEach.call(kartu.querySelectorAll('.rr-pchip'), function (chip) {
+                    var cb = chip.querySelector('.rr-param-cb');
+                    cb.checked = nyala && chip.classList.contains('on');
+                });
+            });
+            rrHitung();
+        }
+
+        function rrHitung() {
+            var titik = 0, param = 0;
+            Array.prototype.forEach.call(document.querySelectorAll('.rr-titik'), function (kartu) {
+                var cbTitik = kartu.querySelector('.rr-titik-cb');
+                var n = 0;
+                Array.prototype.forEach.call(kartu.querySelectorAll('.rr-param-cb'), function (cb) {
+                    /* Parameter hanya ikut terkirim kalau sample point-nya juga
+                       dicentang. disabled dipakai, bukan disembunyikan, supaya
+                       yang terkirim ke server sama persis dengan yang terlihat. */
+                    cb.disabled = !cbTitik.checked;
+                    if (cb.checked && cbTitik.checked) { n++; }
+                });
+                if (cbTitik.checked) { titik++; param += n; }
+                kartu.style.opacity = cbTitik.checked ? '' : '.62';
+            });
+            var pesan = titik + ' sample point · ' + param + ' parameter akan didaftarkan';
+            /* Dua tempat: yang di atas grid dan yang di bilah kirim melekat di
+               bawah. Keduanya diisi di sini, bukan salah satu, supaya angka yang
+               dibaca analis di dekat tombol tidak pernah berbeda dari yang di
+               atas. */
+            ['rrRingkas', 'rrRingkas2'].forEach(function (id) {
+                var el = document.getElementById(id);
+                if (el) { el.textContent = pesan; }
+            });
+        }
+
+        function rrValidasi() {
+            /* Shift diperiksa DULU. Ia tidak ditebak dari jam server (sample
+               rutin di bawah shift yang salah adalah data yang salah), jadi
+               tanpa dipilih pendaftaran memang tidak boleh jalan. Server juga
+               menolaknya; yang di sini supaya orang tahu sebelum kehilangan
+               isian yang sudah dicentang. */
+            var shiftKini = document.getElementById('rrShift');
+            if (!shiftKini || !shiftKini.value) {
+                /* Kalimatnya sengaja BUKAN pengulangan blok petunjuk yang barusan
+                   dibuang atas permintaan client. Yang perlu disampaikan di sini
+                   cuma sebabnya, sekali, tepat waktu ia menghalangi. */
+                alert('Shift belum ditentukan.\n\n'
+                    + 'Sample rutin dicatat per shift, jadi shift-nya tidak bisa ditebak '
+                    + 'dari jam. Tentukan di bagian Shift di atas.');
+                var seg = document.querySelector('.rr-fld-shift');
+                if (seg) { seg.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+                return false;
+            }
+            var dipilih = document.querySelectorAll('.rr-titik-cb:checked').length;
+            if (!dipilih) {
+                alert('Centang dulu sample point yang hari ini beroperasi.');
+                return false;
+            }
+            var tanpaParam = [];
+            Array.prototype.forEach.call(document.querySelectorAll('.rr-titik'), function (kartu) {
+                var cbTitik = kartu.querySelector('.rr-titik-cb');
+                if (!cbTitik.checked) { return; }
+                var ada = Array.prototype.some.call(kartu.querySelectorAll('.rr-param-cb'),
+                    function (cb) { return cb.checked; });
+                if (!ada) { tanpaParam.push(kartu.querySelector('b').textContent.trim()); }
+            });
+            if (tanpaParam.length) {
+                return confirm('Sample point ini dicentang tapi belum ada parameternya:\n\n'
+                    + tanpaParam.join('\n')
+                    + '\n\nSample tanpa parameter tidak bisa dikerjakan, jadi akan dilewati. Lanjutkan?');
+            }
+            return true;
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            /* Chip ikut menyala/padam mengikuti centangnya, supaya yang terlihat
+               selalu sama dengan yang akan terkirim. Isinya dipindah ke
+               rrPasangChip() karena harus dipanggil lagi tiap kali bagian
+               sample point ditukar. */
+            rrPasangChip();
+            if (document.querySelector('.rr-titik')) { rrHitung(); }
+        });
+    </script>
+</main>
+<div th:replace="~{blims/layout :: statusTimeline}"></div>
+<div th:replace="~{blims/layout :: stageBadgeStyle}"></div>
+<div th:replace="~{blims/layout :: flash}"></div>
+<script th:replace="~{blims/layout :: scripts}"></script>
+</body>
+</html>

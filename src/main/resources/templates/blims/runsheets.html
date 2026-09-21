@@ -30,7 +30,7 @@
                     <button class="xl-act primary2" style="width:auto" onclick="document.getElementById('newRun').classList.add('show')">
                         <span class="material-icons">add</span> Create New Run</button>
                 </div>
-                <div class="xl-tablewrap" style="max-height:420px">
+                <div class="xl-tablewrap">
                     <table class="xl-table">
                         <thead><tr>
                             <th>RunCode <span class="sort">⇅</span></th><th>Analyst <span class="sort">⇅</span></th>
@@ -88,13 +88,13 @@
                     <form th:action="@{/laboratory/runsheets/create}" method="post">
                         <div class="xl-field"><label>Assigned Analyst</label>
                             <select name="analyst"><option value="">(me)</option>
-                                <option th:each="a : ${analysts}" th:value="${a.code}" th:text="${a.code + ' — ' + a.name}"></option>
+                                <option th:each="a : ${analysts}" th:value="${a.code}" th:text="${a.code + ' - ' + a.name}"></option>
                             </select></div>
                         <div class="xl-field"><label>Instrument</label>
                             <select name="instrument"><option value=""></option>
                                 <option th:each="i : ${instruments}" th:value="${i.code}" th:text="${i.code}"></option>
                             </select></div>
-                        <div class="xl-field"><label>Test Code</label>
+                        <div class="xl-field"><label>Parameter</label>
                             <select name="testCode"><option value=""></option>
                                 <option th:each="t : ${tests}" th:value="${t.code}" th:text="${t.code}"></option>
                             </select></div>

@@ -1,4 +1,4 @@
-/* ===== BLIMS Landing / Login — PT Badak NGL =====
+/* ===== BLIMS Landing / Login - PT Badak NGL =====
    Identitas visual mengikuti blims.css (teal #0e9384, navy #14312c). Tanpa CDN. */
 :root {
     --lp-teal: #0e9384;
@@ -374,7 +374,7 @@ a { color: var(--lp-teal); }
 }
 .lp-cursorglow.on { opacity: 1; }
 
-/* kartu Visi & Misi: cahaya tidak lagi menunggu hover — selalu terlihat */
+/* kartu Visi & Misi: cahaya tidak lagi menunggu hover - selalu terlihat */
 .lp-vmglow { opacity: .55; }
 
 /* ---------- KEBIJAKAN MUTU (circular) ---------- */
@@ -403,7 +403,7 @@ a { color: var(--lp-teal); }
 /* klik segmen: jangan munculkan kotak fokus bawaan browser (kotak hitam) */
 .lp-seg:focus { outline: none; }
 .lp-seg:focus:not(:focus-visible) { outline: none; }
-/* pengguna keyboard tetap dapat penanda — berupa garis tepi putih, bukan kotak */
+/* pengguna keyboard tetap dapat penanda - berupa garis tepi putih, bukan kotak */
 .lp-seg:focus-visible { outline: none; }
 .lp-seg:focus-visible path { stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
 .lp-seg.on path { opacity: 1; filter: drop-shadow(0 10px 22px rgba(9, 32, 28, .38)); }
@@ -652,6 +652,7 @@ a { color: var(--lp-teal); }
     }
     .rv { opacity: 1; transform: none; }
     .lp-slide { transition: none; }
+    .lp-dots button.on i { animation: none !important; width: 100% !important; }
 }
 
 /* ---------- NEWS (existing) ---------- */
@@ -765,7 +766,7 @@ a.lp-citem:hover .lp-ctxt span { color: var(--lp-teal-lt); }
 @media (max-width: 640px) { .lp-cform .row2 { grid-template-columns: 1fr; } }
 
 /* =====================================================================
-   LANDING FX — transisi scroll dua arah + interaksi hover menyeluruh
+   LANDING FX - transisi scroll dua arah + interaksi hover menyeluruh
    Ditambahkan di akhir agar menimpa aturan sebelumnya bila perlu.
    Seluruh efek dimatikan saat prefers-reduced-motion: reduce.
    ===================================================================== */
@@ -808,7 +809,7 @@ a.lp-citem:hover .lp-ctxt span { color: var(--lp-teal-lt); }
                 box-shadow .45s ease, border-color .35s ease;
 }
 /* Lapisan cahaya mengikuti posisi cursor di dalam kartu.
-   CATATAN: .lp-vmcard dan .lp-lab TIDAK diikutkan — ::after miliknya sudah
+   CATATAN: .lp-vmcard dan .lp-lab TIDAK diikutkan - ::after miliknya sudah
    dipakai sebagai gradien overlay foto; menimpanya akan merusak tampilan.
    Keduanya sudah punya efek cursor sendiri (.lp-vmglow / gradien hover). */
 .lp-ncard::after, .lp-rcard::after,
@@ -915,7 +916,7 @@ a.lp-citem:hover .lp-ctxt span { color: var(--lp-teal-lt); }
 /* ---------- 11. HOVER INSTAN (perbaikan) ----------
    Kartu interaktif memakai kelas .rv.dN untuk animasi "muncul bertahap" (stagger),
    yang menaruh transition-delay pada elemen. Karena spesifisitas .rv.dN lebih tinggi
-   dari transition milik kartu, delay itu ikut terpakai saat :hover — kartu jadi
+   dari transition milik kartu, delay itu ikut terpakai saat :hover - kartu jadi
    terangkat dengan jeda yang terasa lambat/tersendat. Di sini delay dinolkan pada
    kartu sehingga respon hover langsung. Animasi muncul tetap ada (hanya serentak,
    tidak lagi bertahap) sehingga tidak ada lagi efek "kedorong dengan delay". */

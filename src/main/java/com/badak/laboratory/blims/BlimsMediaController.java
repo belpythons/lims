@@ -18,6 +18,7 @@ import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -29,7 +30,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
- * Media Center -- admin-only, permintaan client 31 Jul 2026. Mengelola News dan Annual
+ * Control Media Center -- admin-only, permintaan client 31 Jul 2026. Mengelola News dan Annual
  * Report yang tampil di halaman login publik (landing.html). Kartunya di Module
  * Selection HANYA muncul untuk ROLE_ADMIN (lihat BlimsLandingController), dan setiap
  * endpoint di sini mengulang pengecekan yang sama -- akses langsung lewat URL pun
@@ -42,6 +43,16 @@ public class BlimsMediaController {
     private static final long MAX_BYTES = 25L * 1024 * 1024;
 
     static final String M_SLOT = "MEDIA_SLOT";
+
+    /* NAMA TAMPIL modul ini "Control Media Center" sejak 27 Agu 2026 (sebelumnya
+       "Media Center"). Nama INTERNAL sengaja tidak ikut: rute /media, view
+       media-center.html, prefiks CSS .mc-, kunci slot mod-media-center, dan
+       modul master MEDIA_SLOT semuanya tetap.
+
+       Bukan karena malas: /media sudah ada di bookmark orang dan jadi tujuan
+       redirect /media/hr, sedangkan kunci slot adalah kunci BARIS BASIS DATA --
+       menggantinya membuat foto yang sudah diunggah admin tidak lagi ketemu dan
+       kartu module kembali kosong tanpa ada yang tahu sebabnya. */
 
     /** Direktori foto/media yang bisa diganti admin -- permintaan client 31 Jul 2026:
         "semua foto foto atau media, kek di card module, yang di login page, itu
@@ -62,7 +73,7 @@ public class BlimsMediaController {
         // terlihat berbeda sendiri di antara 7 card lain. Foto default-nya kolase dari
         // foto milik situs ini sendiri -- pas karena modul inilah yang mengelolanya --
         // dan kini bisa diganti admin lewat Media Center seperti slot lainnya.
-        SLOTS.put("mod-media-center", new String[]{"Card Module: Media Center", "mod-media-center.webp", "Card Module Selection"});
+        SLOTS.put("mod-media-center", new String[]{"Card Module: Control Media Center", "mod-media-center.webp", "Card Module Selection"});
 
         SLOTS.put("hero-1", new String[]{"Hero Slide 1 (Fasilitas)", "hero-1-facility.webp", "Halaman Login"});
         SLOTS.put("hero-2", new String[]{"Hero Slide 2 (Pengujian)", "hero-2-testing.webp", "Halaman Login"});
@@ -92,10 +103,16 @@ public class BlimsMediaController {
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
     }
 
+    private void requireAdmin(Authentication auth) {
+        if (!isAdmin(auth)) {
+            throw new AccessDeniedException("Akses hanya untuk Administrator");
+        }
+    }
+
     /* ================= halaman utama ================= */
     @GetMapping({"/media"})
     public String page(Model model, Authentication auth) {
-        if (!isAdmin(auth)) return "redirect:/modules-select";
+        requireAdmin(auth);
         List<NewsItem> news = this.newsRepo.findAllByOrderBySortOrderAscPublishedAtDesc();
         List<BlimsMasterItem> reports = new ArrayList<>(this.svc.masters(BlimsLandingData.M_REPORT));
         reports.sort((a, b) -> nz(b.getCode()).compareTo(nz(a.getCode())));
@@ -131,7 +148,7 @@ public class BlimsMediaController {
     @PostMapping({"/media/slot/{key}"})
     public String slotUpload(@PathVariable String key, @RequestParam("file") MultipartFile file,
                               Authentication auth, RedirectAttributes ra) {
-        if (!isAdmin(auth)) return "redirect:/modules-select";
+        requireAdmin(auth);
         String[] def = SLOTS.get(key);
         if (def == null) return "redirect:/media";
         if (file == null || file.isEmpty()) {
@@ -162,7 +179,7 @@ public class BlimsMediaController {
 
     @PostMapping({"/media/slot/{key}/reset"})
     public String slotReset(@PathVariable String key, Authentication auth, RedirectAttributes ra) {
-        if (!isAdmin(auth)) return "redirect:/modules-select";
+        requireAdmin(auth);
         BlimsMasterItem slot = findSlot(key);
         if (slot != null && slot.getC1() != null && !slot.getC1().isEmpty()) {
             try { Files.deleteIfExists(Paths.get(DIR + "slots/" + slot.getC1())); } catch (IOException ignored) { }
@@ -213,7 +230,7 @@ public class BlimsMediaController {
                             @RequestParam(required = false) Integer sortOrder,
                             @RequestParam(required = false) MultipartFile image,
                             Authentication auth, RedirectAttributes ra) {
-        if (!isAdmin(auth)) return "redirect:/modules-select";
+        requireAdmin(auth);
         if (title == null || title.trim().isEmpty()) {
             ra.addFlashAttribute("err", "Judul news wajib diisi.");
             return "redirect:/media";
@@ -244,7 +261,7 @@ public class BlimsMediaController {
 
     @PostMapping({"/media/news/{id}/toggle"})
     public String newsToggle(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        if (!isAdmin(auth)) return "redirect:/modules-select";
+        requireAdmin(auth);
         NewsItem n = this.newsRepo.findById(id).orElse(null);
         if (n == null) return "redirect:/media";
         n.setActive(!n.isActive());
@@ -255,7 +272,7 @@ public class BlimsMediaController {
 
     @PostMapping({"/media/news/{id}/delete"})
     public String newsDelete(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        if (!isAdmin(auth)) return "redirect:/modules-select";
+        requireAdmin(auth);
         this.newsRepo.deleteById(id);
         ra.addFlashAttribute("msg", "News dihapus.");
         return "redirect:/media";
@@ -267,7 +284,7 @@ public class BlimsMediaController {
                               @RequestParam String year,
                               @RequestParam(required = false) String description,
                               Authentication auth, RedirectAttributes ra) {
-        if (!isAdmin(auth)) return "redirect:/modules-select";
+        requireAdmin(auth);
         String y = year == null ? "" : year.trim();
         if (!y.matches("\\d{4}")) {
             ra.addFlashAttribute("err", "Tahun harus 4 digit angka, mis. 2027.");
@@ -297,7 +314,7 @@ public class BlimsMediaController {
     @PostMapping({"/media/report/{id}/file"})
     public String reportFile(@PathVariable Long id, @RequestParam("file") MultipartFile file,
                               Authentication auth, RedirectAttributes ra) {
-        if (!isAdmin(auth)) return "redirect:/modules-select";
+        requireAdmin(auth);
         BlimsMasterItem it = this.svc.master(id);
         if (it == null || !BlimsLandingData.M_REPORT.equals(it.getModule())) return "redirect:/media";
         if (file == null || file.isEmpty()) {
@@ -331,7 +348,7 @@ public class BlimsMediaController {
 
     @PostMapping({"/media/report/{id}/hide"})
     public String reportHide(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        if (!isAdmin(auth)) return "redirect:/modules-select";
+        requireAdmin(auth);
         BlimsMasterItem it = this.svc.master(id);
         if (it == null || !BlimsLandingData.M_REPORT.equals(it.getModule())) return "redirect:/media";
         boolean nowDraft = !"Draft".equalsIgnoreCase(nz(it.getStatus()));
@@ -343,7 +360,7 @@ public class BlimsMediaController {
 
     @PostMapping({"/media/report/{id}/delete"})
     public String reportDelete(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        if (!isAdmin(auth)) return "redirect:/modules-select";
+        requireAdmin(auth);
         BlimsMasterItem it = this.svc.master(id);
         if (it == null || !BlimsLandingData.M_REPORT.equals(it.getModule())) return "redirect:/media";
         if (it.getC1() != null && !it.getC1().isEmpty()) {

@@ -26,13 +26,13 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.Arrays;
 
 /**
- * Authorization Record — catatan penunjukan/otorisasi personil (Personnel & Competency).
+ * Authorization Record - catatan penunjukan/otorisasi personil (Personnel & Competency).
  *
  * Menetapkan siapa berwenang melakukan aktivitas apa (metode uji, operasi alat,
  * verifikasi/pengesahan hasil) beserta dasar penunjukan dan masa berlakunya.
  * Personel dibaca dari MPS_PERSON (tidak diduplikasi).
  *
- * TANPA tabel baru — memakai blims_master_item:
+ * TANPA tabel baru - memakai blims_master_item:
  *   QMS_AUTH    : code=No. Otorisasi, name=Nama Personil, c1=employeeNo,
  *                 c2=Ruang Lingkup/Aktivitas, c3=Jenis, c4=Diberikan Oleh,
  *                 c5=Tgl Efektif, c6=Tgl Review, description=Dasar/Catatan,
@@ -196,7 +196,7 @@ public class BlimsQmsAuthController {
         else if (!nz(status).isEmpty()) d.setStatus(status);
         d = this.svc.save(d);
         log(d.getId(), isNew ? "Create" : "Update", p,
-                isNew ? "Otorisasi dibuat: " + empName + " — " + nz(jenis) : "Data otorisasi diperbarui");
+                isNew ? "Otorisasi dibuat: " + empName + " - " + nz(jenis) : "Data otorisasi diperbarui");
         ra.addFlashAttribute("msg", isNew ? "Otorisasi " + d.getCode() + " dibuat." : "Data diperbarui.");
         return "redirect:/qms/auth/" + d.getId();
     }
@@ -214,7 +214,7 @@ public class BlimsQmsAuthController {
         String old = nz(d.getStatus());
         d.setStatus(status);
         this.svc.save(d);
-        log(id, "Status", p, "Status: " + old + " → " + status + (nz(note).isEmpty() ? "" : " — " + note.trim()));
+        log(id, "Status", p, "Status: " + old + " → " + status + (nz(note).isEmpty() ? "" : " - " + note.trim()));
         ra.addFlashAttribute("msg", "Status otorisasi diubah menjadi " + status + ".");
         return "redirect:/qms/auth/" + id;
     }

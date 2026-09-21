@@ -10,12 +10,18 @@
 
         <div class="xl-tabs">
             <a class="xl-tab" th:classappend="${tab=='by-sample'}?'active'" th:href="@{/laboratory/result-entry}">By Sample</a>
-            <a class="xl-tab" th:classappend="${tab=='by-test'}?'active'" th:href="@{/laboratory/result-entry(tab='by-test')}">By Test</a>
-            <a class="xl-tab" th:classappend="${tab=='multi'}?'active'" th:href="@{/laboratory/result-entry(tab='multi')}">Multi Sample</a>
-            <a class="xl-tab" th:classappend="${tab=='import'}?'active'" th:href="@{/laboratory/result-entry(tab='import')}">Result Import</a>
+            <!-- Layar kerja memuat pekerjaan SENDIRI; gambaran lab seluruhnya
+                 ada di sini. Satu halaman bersama, bukan salinan per tahap. -->
+            <a class="xl-tab" th:href="@{/laboratory/samples(tahap='Result Entry',dari='Result Entry')}">List Sample</a>
         </div>
 
         <div class="xl-body" th:if="${tab=='by-sample'}">
+                <div class="xl-milikku" th:if="${disembunyikan != null and disembunyikan > 0}">
+                    <span class="material-icons">filter_alt</span>
+                    <span>Menampilkan pekerjaan Anda saja.
+                        <b th:text="${disembunyikan}">0</b> sample lain ditugaskan ke analis lain -
+                        <a th:href="@{/laboratory/samples(tahap='Result Entry',dari='Result Entry')}">lihat semuanya di List Sample</a>.</span>
+                </div>
             <form class="xl-filter" method="get" th:action="@{/laboratory/result-entry}">
                 <h3>Filter Results</h3>
                 <label>Sample Code</label><input name="sampleCode" th:value="${fSampleCode}">
@@ -26,10 +32,16 @@
                     <option th:each="s : ${substances}" th:value="${s.code}" th:text="${s.code}"
                             th:selected="${s.code==fSubstance}"></option>
                 </select>
-                <label>Source</label><select><option>*</option></select>
+                <th:block th:replace="~{blims/layout :: saringJenis}"></th:block>
                 <label>Lot Number</label><input name="lotNumber" th:value="${fLotNumber}" placeholder="*">
-                <label>Site</label>
-                <select><option th:each="s : ${sites}" th:text="${s.name}" th:selected="${s.name=='Lakeville'}"></option></select>
+                <!-- Panel ini pernah memuat kontrol filter yang tidak pernah
+                     menyaring apa pun: <select> tanpa atribut name sama sekali,
+                     jadi ia tidak ikut terkirim waktu Apply Filters ditekan.
+                     "Site" bahkan terpilih bawaan "Lakeville" -- nama dari data
+                     demo produk aslinya, bukan lokasi PT Badak mana pun.
+                     Dibuang; kalau salah satunya memang mau dipakai menyaring,
+                     kolomnya sudah ada di BlimsSample dan yang perlu ditambah
+                     hanya parameter di findSamples. -->
                 <div class="spacer"></div>
                 <button type="button" class="xl-reset" onclick="location.href=this.form.action">
                     <span class="material-icons" style="font-size:16px">replay</span> Reset Filters</button>
@@ -37,90 +49,962 @@
             </form>
 
             <div class="xl-grid">
-                <div class="xl-tablewrap" style="max-height:300px">
+                <div class="xl-tablewrap">
                     <table class="xl-table">
                         <thead><tr>
-                            <th>Sample <span class="sort">⇅</span></th><th>RLS Code</th><th>Substance</th>
+                            <th>Sample <span class="sort">⇅</span></th><th>Status</th><th>RLS Code</th><th>Substance</th>
                             <th>Description</th><th>Submitter</th><th>Prep Date <span class="sort">⇅</span></th>
                             <th>Source <span class="sort">⇅</span></th><th>Sample Size</th><th>Container</th>
                             <th>Location <span class="sort">⇅</span></th><th>Analyst</th>
-                        </tr></thead>
+                        <th class="re-progres" title="Riwayat perpindahan tahap"></th></tr></thead>
                         <tbody>
-                        <tr th:each="s : ${samples}" th:classappend="${s.id==selectedId}?'sel'"
+                        <th:block th:each="s,st : ${samples}">
+                            <th:block th:replace="~{blims/layout :: grupRutin(${samples}, ${s}, ${st.index}, 8)}"></th:block>
+                        <tr th:classappend="${s.id==selectedId}?'sel'"
                             th:attr="data-id=${s.id},data-sub=${s.substanceCode},data-code=${s.sampleCode}"
                             onclick="location.href='/blims/laboratory/result-entry?selected='+this.dataset.id">
-                            <td th:text="${s.sampleCode}"></td><td th:text="${s.batchCode}"></td>
+                            <td><span th:text="${s.sampleCode}"></span>
+                                <span th:replace="~{blims/layout :: tandaRutin(${s})}"></span></td>
+                            <td style="white-space:nowrap">
+                                <th:block th:replace="~{blims/layout :: stageBadge(${s.status})}"></th:block></td><td th:text="${s.batchCode}"></td>
                             <td th:text="${s.substanceCode}"></td><td th:text="${s.description}"></td>
                             <td th:text="${s.submitterCode}"></td><td th:text="${s.preparedAt != null ? #temporals.format(s.preparedAt,'MM/dd/yyyy') : ''}"></td>
                             <td th:text="${s.source}"></td><td th:text="${s.sampleSize + ' ' + s.sizeUnit}"></td>
                             <td th:text="${s.containerType}"></td><td th:text="${s.location}"></td>
-                            <td><span th:if="${!#strings.isEmpty(s.analyst)}" style="background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11.5px;white-space:nowrap" th:text="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">—</span></td>
+                            <td><span th:if="${!#strings.isEmpty(s.analyst)}" style="background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11.5px;white-space:nowrap" th:text="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">-</span></td>
+                        <td class="re-progres"><button type="button" class="xl-see xl-icobtn" title="Lihat progres sample" th:attr="data-st=${s.status},data-code=${s.sampleCode}" onclick="event.stopPropagation();xlSeeStatus(this)"><span class="material-icons">progres_sample</span></button></td></tr>
+                        </th:block>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- ================= INPUT HASIL =================
+                     Dua jalan masuk yang sama sahnya dan berdampingan: baca berkas
+                     keluaran alat, atau ketik manual. Tidak semua parameter bisa
+                     diimpor otomatis (tidak semua alat mengeluarkan berkas), jadi
+                     salah satunya saja tidak cukup.
+
+                     Kolom Initial/Resampling DIHAPUS atas permintaan client: cukup
+                     satu kotak nilai. Nilai lama tidak hilang -- sebelum ditimpa ia
+                     dipindah ke Raw Data (audit) lengkap dengan siapa dan kapan. -->
+                <div class="xl-panel-title re-judul">
+                    <span>Hasil Uji</span>
+                    <a class="re-edit" th:if="${selectedSample != null}" href="#"
+                       onclick="xlEditParams();return false;"
+                       title="Ubah kode, deskripsi, atau lot number sample ini">
+                        <span class="material-icons">edit_note</span> Edit Sample</a>
+                </div>
+                <div class="re-hasil">
+                    <!-- SATU bagian, bukan dua panel terpisah (R-53, notulensi 33:
+                         "Section Upload CSV dan Associated Test digabung").
+                         Dulu "Import Results from Instrument File" dan "Associated Tests"
+                         berdiri sebagai dua panel sederajat, sehingga sesudah membaca
+                         berkas alat orang wajar mengira tabel di bawahnya pekerjaan
+                         KEDUA yang terpisah. Padahal tabel itulah tempat nilainya
+                         mendarat. Sekarang keduanya satu kotak bernomor langkah, dan
+                         tabelnya tidak lagi punya nama sendiri. -->
+                    <div class="re-step">
+                        <span class="re-step-no">1</span>
+                        <div><b>Isi nilai otomatis.</b> Dari berkas keluaran alat.</div>
+                    </div>
+                <div class="re-imp">
+                    <form th:if="${selectedId != null}" method="post" enctype="multipart/form-data"
+                          th:action="@{'/laboratory/result-entry/import/' + ${selectedId}}"
+                          style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0">
+                        <input type="file" name="files" multiple required class="re-file"
+                               accept=".csv,.txt,.tsv,.dat,.xlsx,.xls">
+                        <button class="xl-apply" style="width:auto;padding:5px 14px">
+                            <span class="material-icons" style="font-size:15px;vertical-align:-3px">upload_file</span>
+                            Baca Berkas</button>
+                    </form>
+                    <div th:if="${selectedId == null}" style="color:#999;font-size:12.5px">
+                        Pilih satu baris sample di tabel atas dulu.
+                    </div>
+                    <div class="re-hint">
+                        Berkas GC terbaca otomatis. Satu berkas = satu Running.
+                    </div>
+                </div>
+
+                <!-- ============ Injeksi GC yang tersimpan ============
+                     Menggantikan panel pratinjau yang dulu ada di sini.
+
+                     Yang lama: unggahan menghasilkan tabel pratinjau sesaat berisi
+                     kotak centang per injeksi, dan tidak ada nilai yang tersimpan
+                     sebelum tombol Terapkan ditekan. Tiga akibatnya semuanya
+                     dikeluhkan analis: ada DUA lapis kotak centang untuk dua maksud
+                     yang sama sekali berbeda (memilih injeksi vs memilih parameter
+                     yang lanjut ke Validation), mengunggah berkas kedua MENIMPA
+                     hasil pertama alih-alih jadi Running 2, dan tabel hasil di
+                     bawahnya terbaca seperti pekerjaan kedua yang terpisah.
+
+                     Yang sekarang: injeksinya TERSIMPAN, nilainya sudah mendarat
+                     di tabel hasil begitu diunggah, dan yang tersisa di sini cuma
+                     satu baris ringkas per injeksi untuk mengeluarkannya dari
+                     rata-rata kalau ternyata meleset. -->
+                <div class="gc-strip" th:if="${!#lists.isEmpty(gcRunsTersimpan)}">
+                    <div class="gc-strip-judul">
+                        <span class="material-icons">science</span>
+                        <b th:text="'Injeksi GC (' + ${#lists.size(gcRunsTersimpan)} + ')'">Injeksi GC</b>
+                        <span class="gc-strip-ket">nilai di tabel bawah adalah rata-rata injeksi yang tercentang</span>
+                    </div>
+                    <div class="gc-chip" th:each="g : ${gcRunsTersimpan}"
+                         th:classappend="${g.dipakai} ? '' : 'gc-off'">
+                        <!-- Kotak centang biasa, BUKAN form POST per klik. Dulu satu
+                             klik di sini = satu kiriman ke server = seluruh halaman
+                             digambar ulang; client menyebutnya "kayak ke refresh".
+
+                             INILAH yang ikut terkirim bersama tombol Simpan
+                             (name="gcpakai", form="reForm"). Centang yang di dalam
+                             tabel komposisi tidak punya name -- ia menggerakkan yang
+                             ini, supaya tidak ada nilai gcpakai kembar untuk satu
+                             injeksi yang sama. -->
+                        <input type="checkbox" class="gc-cb" name="gcpakai" form="reForm"
+                               th:value="${g.id}" th:checked="${g.dipakai}"
+                               th:attr="data-run=${g.id}"
+                               onchange="gcSinkron(this)"
+                               title="Ikutkan injeksi ini dalam rata-rata">
+                        <div class="gc-chip-isi">
+                            <div class="gc-chip-nama">
+                                <b th:text="'Running ' + ${g.urutan}">Running 1</b>
+                                <span class="gc-manual" th:if="${g.manualMod}" title="Datanya sempat diubah tangan di software alat">Manual Mod.</span>
+                            </div>
+                            <div class="gc-chip-sub">
+                                <span th:text="${g.tanggalInjeksi}">-</span>
+                                <span th:if="${!#strings.isEmpty(g.instrumen)}" th:text="' · ' + ${g.instrumen}"></span>
+                                <span th:if="${!#strings.isEmpty(g.totalHhv)}" th:text="' · HHV ' + ${g.totalHhv}"></span>
+                            </div>
+                            <!-- Tautan ke berkas CSV mentahnya (permintaan client 26 Agu).
+                                 Injeksi yang diunggah SEBELUM penyimpanan berkas dipasang
+                                 tidak punya berkasnya, dan namanya tetap ditampilkan sebagai
+                                 teks biasa -- tautan yang berujung halaman kosong lebih buruk
+                                 daripada tidak ada tautan. -->
+                            <a class="gc-chip-berkas gc-chip-lihat"
+                               th:if="${berkasGcAda != null and berkasGcAda.containsKey(g.id) and berkasGcAda.get(g.id)}"
+                               th:href="@{'/laboratory/result-entry/gc-run/' + ${g.id} + '/berkas'}"
+                               th:title="${'Lihat isi berkas: ' + g.berkas}">
+                                <span class="material-icons">table_view</span>
+                                <span th:text="${g.berkas}">-</span></a>
+                            <div class="gc-chip-berkas"
+                                 th:unless="${berkasGcAda != null and berkasGcAda.containsKey(g.id) and berkasGcAda.get(g.id)}"
+                                 th:text="${g.berkas}" th:title="${g.berkas}">-</div>
+                        </div>
+                        <form method="post" style="margin:0"
+                              th:action="@{'/laboratory/result-entry/gc-run/' + ${g.id} + '/hapus'}"
+                              onsubmit="return confirm('Hapus injeksi ini? Hasilnya dihitung ulang tanpa injeksi tersebut.')">
+                            <button type="submit" class="gc-chip-hapus" title="Hapus injeksi ini (salah unggah)">
+                                <span class="material-icons">close</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Pratinjau hasil baca. Muncul hanya sesudah berkas dibaca. -->
+                <div th:if="${imporBaris != null}" class="re-prev">
+                    <div class="xl-panel-title" style="margin-top:14px">
+                        Pratinjau Hasil Baca - centang yang mau dipakai</div>
+                    <ul th:if="${imporCatatan != null and !#lists.isEmpty(imporCatatan)}" class="re-note">
+                        <li th:each="c : ${imporCatatan}" th:text="${c}"></li>
+                    </ul>
+                    <form method="post" th:action="@{'/laboratory/result-entry/import-apply/' + ${selectedId}}">
+                        <div class="xl-tablewrap">
+                            <table class="xl-table">
+                                <thead><tr>
+                                    <th style="width:56px">
+                                        <!-- Tidak lagi checked bawaan: begitu ada baris rangkap
+                                             yang sengaja dikosongkan, kotak "semua" yang tercentang
+                                             berbohong soal keadaan tabel di bawahnya. -->
+                                        <input type="checkbox" onclick="rePrevSemua(this)"> Pakai</th>
+                                    <th>Berkas</th>
+                                    <th style="width:52px" title="Nomor baris di dalam berkas - dipakai untuk membedakan baris yang nama parameternya sama">Baris</th>
+                                    <th>Parameter di berkas</th><th>Nilai</th><th>Satuan</th>
+                                    <th>Cocok ke parameter</th><th>Nilai sekarang</th>
+                                </tr></thead>
+                                <tbody>
+                                <!-- Baris rangkap (nama parameter yang sama muncul lebih dari
+                                     sekali di berkas) sengaja TIDAK dicentang otomatis: harus
+                                     dipilih sendiri, kalau tidak yang tersimpan adalah baris
+                                     terakhir yang kebetulan diproses tanpa ada yang memutuskan. -->
+                                <tr th:each="r,st : ${imporBaris}"
+                                    th:classappend="${r.duplikat == 'ya'} ? 're-dup' : ''">
+                                    <td style="text-align:center">
+                                        <input type="checkbox" class="re-prev-pick" name="pilih"
+                                               th:value="${st.index}"
+                                               th:disabled="${r.cocok != 'ya'}"
+                                               th:checked="${r.cocok == 'ya' and r.duplikat != 'ya'}">
+                                        <input type="hidden" th:name="${'rTest' + st.index}" th:value="${r.testId}">
+                                        <input type="hidden" th:name="${'rNilai' + st.index}" th:value="${r.nilai}">
+                                        <input type="hidden" th:name="${'rSatuan' + st.index}" th:value="${r.satuan}">
+                                    </td>
+                                    <td style="font-size:11px;color:#777" th:text="${r.berkas}"></td>
+                                    <td style="text-align:right;color:#6b7a86;font-variant-numeric:tabular-nums"
+                                        th:text="${#strings.isEmpty(r.baris) ? '-' : r.baris}"></td>
+                                    <td th:text="${r.kode}"></td>
+                                    <td style="font-weight:600" th:text="${r.nilai}"></td>
+                                    <td th:text="${r.satuan}"></td>
+                                    <td>
+                                        <span th:if="${r.cocok == 'ya'}" style="color:#128a12;font-weight:600"
+                                              th:text="${r.testCode}"></span>
+                                        <span th:unless="${r.cocok == 'ya'}" style="color:#c0392b;font-size:11.5px">
+                                            tidak ada parameter berkode ini di sample</span>
+                                        <span th:if="${r.duplikat == 'ya'}" class="re-dup-tag"
+                                              title="Nama parameter ini muncul lebih dari sekali di berkas - pilih salah satu">rangkap</span>
+                                    </td>
+                                    <td th:text="${#strings.isEmpty(r.nilaiLama) ? '(kosong)' : r.nilaiLama}"
+                                        th:styleappend="${#strings.isEmpty(r.nilaiLama) ? 'color:#bbb' : 'color:#8a6100;font-weight:600'}"></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <button class="xl-apply" style="width:auto;padding:6px 16px;margin-top:9px">
+                            <span class="material-icons" style="font-size:15px;vertical-align:-3px">done_all</span>
+                            Terapkan yang Dicentang</button>
+                        <span style="font-size:11.5px;color:#8a6100;margin-left:10px">
+                            Nilai yang sudah terisi akan ditimpa, nilai lamanya pindah ke Raw Data (audit).</span>
+                    </form>
+                </div>
+
+                <!-- ================= KOMPOSISI (parameter ber-sub-parameter) =================
+                     Satu injeksi GC menghasilkan SELURUH komposisi sekaligus: N2, C1,
+                     CO2, C2, C3, dan seterusnya, dari satu analisa, satu metode, satu
+                     alat. Menampilkannya sebagai belasan baris tegak yang masing-masing
+                     bernama satu senyawa membuatnya terbaca seperti belasan pengujian
+                     terpisah -- padahal satu.
+
+                     Jadi di sini senyawanya jadi KOLOM, tiap Running jadi BARIS, dan
+                     baris terakhir adalah rata-rata yang benar-benar tersimpan sebagai
+                     hasil uji. Nilai per senyawa tetap bisa disunting di baris rata-rata:
+                     itu yang dibaca Validation, Approval, dan Report.
+
+                     Yang menentukan senyawa mana masuk grup mana adalah master TEST
+                     (kolom Induk di Access > Parameter), bukan tebakan dari nama. -->
+                <!-- LANGKAH 2 membungkus KEDUA tabel. Sebelumnya tabel komposisi
+                     digambar di luar alur tiga langkah, jadi urutan di layar berbunyi:
+                     Langkah 1 -> tabel komposisi -> Langkah 2 -> tabel manual ->
+                     Langkah 3, seolah komposisi bukan bagian dari mengisi hasil.
+
+                     Judulnya menyesuaikan ISINYA, karena memang berbeda per sample:
+                     sample gas punya tabel komposisi melintang, sample biasa punya
+                     tabel tegak, dan sebuah sample bisa punya dua-duanya. -->
+                <div class="re-step" style="margin-top:16px"
+                     th:if="${!#lists.isEmpty(grupKomposisi) or !#lists.isEmpty(testTunggal)}">
+                    <span class="re-step-no">2</span>
+                    <div th:with="adaKomposisi=${!#lists.isEmpty(grupKomposisi)},
+                                  adaManual=${!#lists.isEmpty(testTunggal)}">
+                        <b th:if="${adaKomposisi and !adaManual}">Periksa hasil komposisi.</b>
+                        <b th:if="${!adaKomposisi and adaManual}">Isi manual &amp; periksa.</b>
+                        <b th:if="${adaKomposisi and adaManual}">Periksa &amp; lengkapi hasilnya.</b>
+                        <span th:if="${adaKomposisi}">Centang Running yang ikut dirata-ratakan.</span>
+                        <span th:if="${adaManual}">Centang parameter yang sudah benar.</span>
+                    </div>
+                </div>
+
+                <div class="kp" th:each="g : ${grupKomposisi}">
+                    <div class="kp-judul">
+                        <span class="material-icons">science</span>
+                        <b th:text="${g.nama}">Komposisi</b>
+                        <span class="kp-sub" th:if="${!#strings.isEmpty(g.metode)}"
+                              th:text="'metode ' + ${g.metode}"></span>
+                        <span class="kp-sub" th:if="${!#strings.isEmpty(g.alat)}"
+                              th:text="'alat ' + ${g.alat}"></span>
+                        <span class="kp-sub" th:text="${#lists.size(g.kolom)} + ' sub-parameter'"></span>
+
+                        <!-- Lanjut ke Validation untuk SELURUH komposisi sekaligus.
+                             Satu injeksi menghasilkan seluruh senyawa, jadi
+                             melanjutkan sebagiannya saja berarti mengirim potongan
+                             analisa yang jumlahnya tidak lagi 100.
+
+                             Kotak per senyawa tetap ada tapi tersembunyi: fungsi
+                             formulir Langkah 2 mengumpulkan name="pilih", dan tanpa
+                             ini komposisi tidak akan pernah bisa dikirim ke Validation
+                             sama sekali. -->
+                        <label class="kp-lanjut" th:if="${g.bisaLanjut or g.belumDiisi}">
+                            <input type="checkbox" th:attr="data-grup=${g.kode}"
+                                   onclick="kpPilihGrup(this)">
+                            Lanjutkan ke Validation
+                        </label>
+                        <span class="kp-sub kp-sudah" th:if="${g.sudahLanjut}">sudah dilanjutkan</span>
+                        <span th:each="k : ${g.kolom}"
+                              th:if="${k.status == 'Entered' or k.status == 'Not Started'}" style="display:none">
+                            <input type="checkbox" class="re-pick" name="pilih" form="reForm"
+                                   th:value="${k.testId}" th:attr="data-grup=${g.kode}"></span>
+                    </div>
+
+                    <div class="xl-tablewrap kp-wrap">
+                        <table class="xl-table kp-tabel">
+                            <thead><tr>
+                                <!-- "Dipakai" di kolom PERTAMA. Dulu di ujung kanan,
+                                     sesudah 14 kolom senyawa: untuk memutuskan Running
+                                     mana yang ikut, orang harus menggulir ke ujung dulu. -->
+                                <th class="kp-pakai" title="Centang Running yang ikut dirata-ratakan">Pakai</th>
+                                <th class="kp-baris">Baris</th>
+                                <th th:each="k : ${g.kolom}" th:title="${k.nama + (#strings.isEmpty(k.spec) ? '' : ' - spesifikasi ' + k.spec)}">
+                                    <span th:text="${k.judul}">C1</span>
+                                    <small th:if="${!#strings.isEmpty(k.satuan)}" th:text="${k.satuan}">%</small>
+                                </th>
+                                <th class="kp-total">Total</th>
+                            </tr></thead>
+                            <tbody>
+                            <!-- Satu baris per Running: nilai MENTAH dari berkas alat,
+                                 hanya-baca. Yang boleh disunting cuma baris rata-rata. -->
+                            <tr th:each="r : ${g.running}" th:classappend="${r.dipakai} ? '' : 'kp-off'"
+                                th:attr="data-run=${r.id}">
+                                <!-- Kotak centang BIASA, bukan form POST tersendiri.
+                                     Yang lama: satu klik = satu kiriman ke server =
+                                     seluruh halaman digambar ulang dan posisi gulir
+                                     hilang -- itu yang client sebut "kayak ke refresh".
+                                     Sekarang rata-ratanya dihitung ulang di peramban
+                                     seketika, dan keadaannya ikut tersimpan bersama
+                                     tombol Simpan di Langkah 3. -->
+                                <td class="kp-pakai">
+                                    <!-- TANPA name: yang terkirim ke server adalah centang
+                                         di chip "Injeksi GC" di atas. Kalau keduanya
+                                         terkirim, satu injeksi menghasilkan dua nilai
+                                         gcpakai yang sama -- tidak merusak, tapi
+                                         menyesatkan siapa pun yang membaca kirimannya. -->
+                                    <input type="checkbox" class="kp-cb"
+                                           th:value="${r.id}" th:checked="${r.dipakai}"
+                                           th:attr="data-run=${r.id}"
+                                           onchange="kpSinkron(this)"
+                                           title="Ikutkan Running ini dalam rata-rata">
+                                </td>
+                                <td class="kp-baris">
+                                    <a th:if="${r.adaBerkas}" class="kp-run"
+                                       th:href="@{'/laboratory/result-entry/gc-run/' + ${r.id} + '/berkas'}"
+                                       th:title="${'Lihat isi berkas: ' + r.berkas}">
+                                        <b th:text="'Running ' + ${r.urutan}">Running 1</b></a>
+                                    <b th:unless="${r.adaBerkas}" th:text="'Running ' + ${r.urutan}">Running 1</b>
+                                    <div class="kp-kecil" th:text="${r.tanggal}"></div>
+                                    <span class="kp-manual" th:if="${r.manual}"
+                                          title="Datanya sempat diubah tangan di software alat">Manual Mod.</span>
+                                </td>
+                                <!-- Nilai Running BISA DISUNTING. Dulu hanya-baca dengan
+                                     alasan "nilai mentah dari berkas alat" -- alasan yang
+                                     tetap benar untuk BERKASNYA, dan berkasnya memang tidak
+                                     disentuh: tersimpan utuh sebagai bukti dan tetap bisa
+                                     diunduh lewat tautan di kolom Baris.
+
+                                     Yang disunting adalah angka yang DIPAKAI B-LIMS, dan itu
+                                     kadang memang perlu dibetulkan -- integrasi puncak yang
+                                     meleset di software alat, misalnya. Rata-ratanya ikut
+                                     berubah seketika. -->
+                                <!-- Diiterasi lewat KOLOM, bukan lewat r.sel, supaya tiap
+                                     kotak tahu testId sub-parameternya. Nomor kolom hanya
+                                     unik di dalam satu grup; testId unik di seluruh
+                                     sample, jadi dua grup komposisi tidak bisa saling
+                                     menimpa kiriman. -->
+                                <td th:each="k,ks : ${g.kolom}">
+                                    <input class="kp-in kp-in-run"
+                                           th:name="${'gcv_' + r.id + '_' + k.testId}" form="reForm"
+                                           th:value="${r.sel[ks.index]}" oninput="kpHitung(this)"
+                                           title="Nilai dari berkas alat. Boleh dibetulkan; berkas aslinya tetap tersimpan.">
+                                </td>
+                                <!-- Total dari berkasnya sendiri, bukan dihitung ulang:
+                                     inilah angka yang dipakai alat menyatakan komposisinya
+                                     utuh, dan menghitung ulang berarti menyembunyikan
+                                     ketidakcocokan kalau ada. -->
+                                <td class="kp-total" th:text="${#strings.isEmpty(r.total) ? '-' : r.total}">-</td>
+                            </tr>
+
+                            <!-- Baris rata-rata: INILAH hasil uji yang tersimpan. Tiap
+                                 kotak adalah satu BlimsSampleTest tersendiri, jadi batas
+                                 spesifikasi, penanda di luar spesifikasi, validasi, dan
+                                 ekspor tetap bekerja per senyawa seperti parameter lain. -->
+                            <tr class="kp-rata">
+                                <td class="kp-pakai"></td>
+                                <td class="kp-baris">
+                                    <b th:text="${g.adaRunning} ? 'Rata-rata' : 'Hasil'">Rata-rata</b>
+                                    <div class="kp-kecil" th:if="${g.adaRunning}">dari Running yang dicentang</div>
+                                    <div class="kp-kecil" th:unless="${g.adaRunning}">diketik manual</div>
+                                </td>
+                                <!-- form="reForm": kotak ini berada DI LUAR formulir
+                                     penyimpannya (tabel komposisi digambar sebelum
+                                     Langkah 2), dan atribut form HTML5 menyambungkannya
+                                     tanpa perlu form bersarang -- yang memang tidak sah.
+                                     Namanya sama dengan tabel tegak (v_<id>), jadi satu
+                                     tombol menyimpan keduanya sekaligus. -->
+                                <td th:each="k : ${g.kolom}" th:classappend="${k.off} ? 'kp-luar' : ''">
+                                    <input th:name="${'v_' + k.testId}" form="reForm"
+                                           th:value="${k.nilai}" class="kp-in"
+                                           th:title="${k.nama + (#strings.isEmpty(k.spec) ? '' : ' - spesifikasi ' + k.spec)}"
+                                           th:classappend="${k.off} ? 'kp-in-luar' : ''">
+                                </td>
+                                <td class="kp-total kp-total-rata"
+                                    th:text="${#strings.isEmpty(g.totalRata) ? '-' : g.totalRata}"
+                                    title="Jumlah seluruh senyawa di baris ini (HHV tidak ikut). Komposisi yang utuh berjumlah 100.">-</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="kp-nota">
+                        <span th:if="${g.adaRunning}"
+                              title="Menyuntingnya sendiri boleh dan ikut tersimpan, tapi unggahan berikutnya menghitung ulang.">
+                            Baris <b>Rata-rata</b> dihitung ulang tiap centang Running berubah.
+                        </span>
+                        <span th:unless="${g.adaRunning}">
+                            Belum ada berkas GC. Ketik langsung, atau baca berkas alat di Langkah&nbsp;1.
+                        </span>
+                        <span th:if="${#lists.isEmpty(g.kolom)}">
+                            Grup ini belum punya sub-parameter.
+                        </span>
+                    </div>
+                </div>
+
+                <!-- SATU formulir untuk seluruh tabel (dan untuk tabel komposisi di
+                     atas). Sebelum ini tiap parameter punya tombol Save sendiri, dan
+                     kotak centang "Lanjut" hanya muncul untuk parameter yang statusnya
+                     sudah "Entered" -- yaitu hanya SESUDAH di-Save dan halaman dimuat
+                     ulang. Jadi urutannya wajib: ketik, Save, tunggu muat ulang,
+                     centang, Lanjutkan. Untuk sepuluh parameter itu sepuluh kali muat
+                     ulang sebelum boleh mencentang apa pun. -->
+                <!-- Disimpan DI TEMPAT. Yang diganti seluruh kotak .re-hasil, karena
+                     menyimpan memang mengubah lebih dari formulirnya sendiri: rata-rata
+                     komposisi, status tiap parameter, dan jejaknya ikut berubah. HTML
+                     penggantinya datang dari render server yang sama dengan muat ulang
+                     biasa -- yang hilang cuma kedipannya.
+
+                     "Save & Send to Validation" tidak ikut ditahan di sini: server
+                     mengalihkannya ke layar Validation, dan penyimpannya mengenali
+                     tujuan yang berbeda halaman lalu benar-benar pindah ke sana. -->
+                <form id="reForm" method="post" data-simpan-ditempat=".re-hasil"
+                      th:action="@{'/laboratory/result-entry/simpan-semua/' + ${selectedId}}"
+                      th:if="${selectedId != null}">
+                <!-- Tabel parameter tegak hanya digambar kalau ADA isinya. Untuk
+                     sample gas seluruh senyawanya ada di tabel komposisi, jadi yang
+                     tersisa cuma kepala kolom di atas satu kalimat "semua parameter
+                     ada di tabel komposisi" -- tabel kosong yang tidak menambah apa
+                     pun selain ruang. Formulirnya sendiri TETAP digambar: kotak nilai
+                     baris rata-rata menyambung ke sini lewat atribut form=. -->
+                <div class="xl-tablewrap"
+                     th:if="${!#lists.isEmpty(testTunggal)}">
+                    <table class="xl-table xl-re">
+                        <thead><tr>
+                            <th style="width:58px" title="Centang parameter yang dilanjutkan ke Validation">
+                                <input type="checkbox" id="rePickAll" onclick="rePilihSemua(this)"
+                                       title="Centang semua"></th>
+                            <th style="width:52px">Number</th><th>Parameter</th><th>Test Method</th>
+                            <th>Instrument</th>
+                            <!-- Kolom Unit tersendiri (R-15). Satuannya memang sudah tertulis
+                                 kecil di samping kotak nilai, tapi di situ ia tidak bisa
+                                 dipindai sekilas ke bawah waktu memeriksa selembar hasil. -->
+                            <th style="width:70px">Unit</th>
+                            <th style="width:300px">Nilai</th>
+                            <!-- Dulu berjudul "Raw Data (audit)" dan selebar kolom biasa,
+                                 sehingga terbaca seperti sesuatu yang harus diisi setiap
+                                 kali padahal ia cuma tempat melampirkan bukti mentah dan
+                                 melihat riwayat nilai yang pernah ditimpa. Dipersempit
+                                 jadi kolom ikon. -->
+                            <th class="re-bukti" title="Lampiran bukti mentah dari alat, dan riwayat nilai yang pernah ditimpa">Evidence</th>
+                        </tr></thead>
+                        <tbody>
+                        <!-- testTunggal, BUKAN associatedTests: parameter yang punya
+                             induk sudah tampil di tabel komposisi melintang di atas, dan
+                             menampilkannya dua kali berarti dua kotak nilai untuk angka
+                             yang sama. -->
+                        <tr th:each="t : ${testTunggal}">
+                            <!-- Sengaja DI LUAR form penyimpan nilai di kolom sebelah:
+                                 form bersarang tidak sah di HTML. Dikumpulkan lewat JS. -->
+                            <td style="text-align:center">
+                                <!-- name="pilih", ikut terkirim bersama formulirnya.
+                                     Muncul untuk parameter yang BELUM pernah dilanjutkan,
+                                     bukan hanya yang statusnya sudah "Entered": nilai yang
+                                     baru diketik detik ini belum punya status apa pun, dan
+                                     itulah yang membuat orang harus menyimpan dulu. -->
+                                <!-- Kotak centang untuk SETIAP parameter, bukan hanya yang
+                                     statusnya "Entered" (permintaan client). Yang sudah
+                                     terlanjur dilanjutkan tampil tercentang TAPI MATI:
+                                     itu keadaan yang sudah terjadi, bukan pilihan bawaan,
+                                     dan menyembunyikan kotaknya membuat barisnya terlihat
+                                     seolah belum pernah dikerjakan.
+
+                                     Yang belum dilanjutkan TIDAK PERNAH tercentang sendiri. -->
+                                <input type="checkbox" class="re-pick" name="pilih" th:value="${t.id}"
+                                       th:if="${t.status == 'Entered' or t.status == 'Not Started'}"
+                                       title="Lanjutkan parameter ini ke Validation setelah disimpan">
+                                <input type="checkbox" checked disabled
+                                       th:unless="${t.status == 'Entered' or t.status == 'Not Started'}"
+                                       th:title="'Sudah dilanjutkan (' + ${t.status} + ')'">
+                            </td>
+                            <td th:text="${t.orderNo}"></td>
+                            <td>
+                                <b th:text="${#strings.isEmpty(t.description) ? t.testCode : t.description}"></b>
+                                <div class="re-kode" th:text="${t.testCode}"></div>
+                            </td>
+                            <!-- Metode & alat bisa DIPERBAIKI di sini, tidak lagi
+                                 hanya-baca. Keduanya memang ditetapkan di Preparation,
+                                 tapi salah alat baru ketahuan waktu hasilnya diisi, dan
+                                 memaksa analis kembali ke layar sebelumnya hanya untuk
+                                 mengganti satu dropdown membuat orang membiarkannya
+                                 salah. Untuk mengulang seluruh tahapnya tetap ada
+                                 tombol "Kembalikan ke Preparation" di bawah. -->
+                            <td>
+                                <select th:name="${'metode_' + t.id}" class="re-sel">
+                                    <option value=""></option>
+                                    <option th:each="m : ${metodePerTest.get(#strings.toString(t.id))}"
+                                            th:value="${m.kode}" th:text="${m.kode}"
+                                            th:selected="${m.kode == t.metodeUji}"></option>
+                                </select>
+                            </td>
+                            <td>
+                                <select th:name="${'alat_' + t.id}" class="re-sel">
+                                    <option value=""></option>
+                                    <option th:each="i : ${alatPerTest.get(#strings.toString(t.id))}"
+                                            th:value="${i.kode}" th:text="${i.kode}"
+                                            th:selected="${i.kode == t.instrument}"></option>
+                                </select>
+                            </td>
+                            <!-- Satuan sekarang bisa diisi, bukan cuma dibaca. Master
+                                 parameter memang menyimpan satuan bakunya, tapi sebagian
+                                 parameter gas satuannya memang belum diisi Lab, dan
+                                 sebelum ini tidak ada satu pun layar yang bisa
+                                 mengisinya untuk satu hasil uji. -->
+                            <td class="re-satuan">
+                                <!-- Kotaknya DIBIARKAN KOSONG kalau hasil uji ini belum punya
+                                     satuan sendiri; satuan dari master parameter cuma jadi
+                                     placeholder. Kalau ia diisi otomatis, menekan Simpan
+                                     tanpa mengubah apa pun akan menulis belasan "perubahan
+                                     satuan" yang tidak pernah diminta siapa pun -- dan
+                                     pesan hasilnya berbohong soal apa yang barusan terjadi. -->
+                                <input th:name="${'st_' + t.id}" class="re-in re-in-st"
+                                       th:value="${t.resultUnits}"
+                                       th:placeholder="${(unitByTest != null and unitByTest.containsKey(t.testCode)) ? unitByTest.get(t.testCode) : 'satuan'}"
+                                       title="Satuan khusus untuk hasil uji ini. Kosongkan untuk memakai satuan dari master parameter.">
+                            </td>
+                            <!-- TIDAK lagi form tersendiri per baris: seluruh tabel
+                                 ini satu form, disimpan sekali di bawah. -->
+                            <td>
+                                <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+                                    <!-- Dulu kotak ketik ber-placeholder "&lt; &gt;", dan client
+                                         bertanya "saya bingung < > itu apa?" -- pertanyaan yang
+                                         wajar: dua tanda kurung tanpa keterangan tidak memberi
+                                         tahu apa pun. Isinya OPERATOR PEMBANDING, dipakai
+                                         menandai hasil di bawah batas deteksi ("IRON < 0.07").
+                                         Jadi sekarang daftar pilihan yang bisa dibaca, dengan
+                                         bawaan "=" yang artinya nilainya pasti. -->
+                                    <select th:name="${'rm_' + t.id}" class="re-in re-in-rm"
+                                            title="Tanda di depan nilai. Pakai < atau > kalau hasilnya di luar batas deteksi alat.">
+                                        <option value="" th:selected="${#strings.isEmpty(t.remark)}">=</option>
+                                        <option value="&lt;" th:selected="${t.remark == '<'}">&lt;</option>
+                                        <option value="&gt;" th:selected="${t.remark == '>'}">&gt;</option>
+                                    </select>
+                                    <input th:name="${'v_' + t.id}" th:value="${t.result}" class="re-in"
+                                           placeholder="ketik nilai" title="Nilai hasil">
+                                </div>
+                            </td>
+                            <td class="re-bukti"
+                                th:with="nv=${versiBukti != null and versiBukti.containsKey(t.id) ? versiBukti.get(t.id) : 0}">
+                                <a th:if="${!#strings.isEmpty(t.attachmentName)}" class="re-ico"
+                                   th:href="@{'/laboratory/test-attachment/' + ${t.id}}"
+                                   th:title="${'Unduh bukti: ' + t.attachmentName}">
+                                    <span class="material-icons">attach_file</span></a>
+                                <!-- Satu-satunya jalan menuju bukti yang PERNAH ditimpa (R-27):
+                                     kolom attachmentPath hanya menyimpan yang terakhir. -->
+                                <a th:if="${!#strings.isEmpty(t.attachmentName)}" class="re-ico re-ico-ver"
+                                   th:href="@{'/laboratory/result-entry/bukti/' + ${t.id}}"
+                                   th:title="${nv &gt; 1} ? ${nv + ' versi bukti tercatat - versi lama tetap bisa diunduh'} : 'Riwayat bukti parameter ini'">
+                                    <span class="material-icons">layers</span>
+                                    <span class="re-vbadge" th:if="${nv &gt; 1}" th:text="${nv}">2</span></a>
+                                <span th:if="${!#strings.isEmpty(t.rawDataHistory)}" class="re-ico re-ico-hist"
+                                      th:title="${t.rawDataHistory}">
+                                    <span class="material-icons">history</span></span>
+                                <!-- Memilih berkas langsung mengunggah: tombol kedua sesudah
+                                     memilih berkas cuma menambah satu langkah yang gampang
+                                     terlupa, dan hasilnya "sudah saya pilih kok tidak masuk".
+
+                                     form="unggah_<id>" menunjuk form yang digambar SESUDAH
+                                     formulir penyimpan ditutup. Sebelumnya form unggahnya
+                                     ada di sini, dan begitu seluruh tabel dibungkus satu
+                                     form ia jadi form BERSARANG -- peramban membuang tag
+                                     dalamnya, kotak berkas required-nya jadi milik form
+                                     penyimpan, dan tombol Simpan berhenti bekerja tanpa
+                                     pesan apa pun. -->
+                                <label class="re-ico re-ico-add" title="Lampirkan berkas bukti dari alat">
+                                    <span class="material-icons">upload_file</span>
+                                    <input type="file" name="file" required
+                                           th:attr="form='unggah_' + ${t.id}"
+                                           onchange="this.form.submit()">
+                                </label>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(testTunggal)}">
+                            <td colspan="8" style="text-align:center;color:#999;padding:20px;white-space:normal">
+                                <span th:if="${#lists.isEmpty(associatedTests)}">
+                                    Pilih satu sample di atas.</span>
+                                <span th:unless="${#lists.isEmpty(associatedTests)}">
+                                    Semua parameter ada di tabel komposisi.</span>
+                            </td>
                         </tr>
                         </tbody>
                     </table>
                 </div>
 
-                <div class="xl-panel-title">Associated Tests</div>
-                <div class="xl-tablewrap" style="max-height:260px">
-                    <table class="xl-table xl-re">
-                        <thead><tr>
-                            <th>Order</th><th>Test code</th><th>Test Description</th><th>Test Status</th>
-                            <th>Instrument</th><th>In Service</th><th>Validation Required</th>
-                            <th>Result</th><th>Value (Initial / Resampling) &amp; Remark</th>
-                            <th>Raw Data (audit)</th>
-                        </tr></thead>
-                        <tbody>
-                        <tr th:each="t : ${associatedTests}">
-                            <td th:text="${t.orderNo}"></td><td th:text="${t.testCode}"></td>
-                            <td th:text="${t.description}"></td><td th:text="${t.status}"></td>
-                            <td th:text="${t.instrument}"></td>
-                            <td th:text="${t.inService ? 'Yes' : 'No'}"></td>
-                            <td th:text="${t.validationRequired ? 'Required' : 'Not Required'}"></td>
-                            <td style="font-weight:600"
-                                th:with="u=${(unitByTest != null and unitByTest.containsKey(t.testCode)) ? unitByTest.get(t.testCode) : t.resultUnits}"
-                                th:text="${#strings.isEmpty(t.result) ? '—' : ((#strings.contains(t.result,' ') or #strings.isEmpty(u)) ? t.result : (t.result + ' ' + u))}"></td>
-                            <td>
-                                <form th:action="@{'/laboratory/result-entry/save/' + ${t.id}}" method="post"
-                                      style="display:flex;gap:5px;margin:0;align-items:center;flex-wrap:wrap">
-                                    <input type="hidden" name="selected" th:value="${selectedId}">
-                                    <input name="initialValue" th:value="${t.resultInitial}" title="Initial value" placeholder="initial value" class="re-in"
-                                           th:readonly="${!#strings.isEmpty(t.resultInitial)}"
-                                           th:classappend="${!#strings.isEmpty(t.resultInitial)} ? 'locked'">
-                                    <span style="color:#999">/</span>
-                                    <input name="resamplingValue" th:value="${t.resultResampling}" title="Resampling value" placeholder="resampling value" class="re-in"
-                                           th:readonly="${!#strings.isEmpty(t.resultResampling)}"
-                                           th:classappend="${!#strings.isEmpty(t.resultResampling)} ? 'locked'">
-                                    <input name="remark" th:value="${t.remark}" placeholder="remark" class="re-in" style="width:160px" title="Remark">
-                                    <button class="xl-apply" style="width:auto;padding:3px 9px;font-size:12px">Save</button>
-                                </form>
-                            </td>
-                            <td>
-                                <a th:if="${!#strings.isEmpty(t.attachmentName)}" th:href="@{'/laboratory/test-attachment/' + ${t.id}}"
-                                   th:text="${t.attachmentName}" title="Download raw data (internal only)"
-                                   style="font-size:11px;display:block;margin-bottom:2px;color:var(--xl-blue)"></a>
-                                <form th:action="@{'/laboratory/result-entry/test-attachment/' + ${t.id}}" method="post" enctype="multipart/form-data"
-                                      style="display:flex;gap:3px;margin:0;align-items:center">
-                                    <input type="hidden" name="selected" th:value="${selectedId}">
-                                    <input type="file" name="file" required style="font-size:10px;width:120px">
-                                    <button class="xl-apply" style="width:auto;padding:2px 7px;font-size:11px" title="Upload raw data (audit only)">Up</button>
-                                </form>
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
+                    <!-- Jalan ke Validation ditaruh DI SINI, tepat di bawah kotak
+                         centangnya. Sebelumnya tombolnya hanya ada di baris aksi paling
+                         bawah halaman, jauh dari tabel dan berbaur dengan tombol
+                         pindah-halaman, sehingga tidak terbaca sebagai kelanjutan dari
+                         mencentang. Pertanyaan "ke Validation lewat mana" datang dari
+                         situ. -->
+                    <div class="re-step re-step-akhir" style="margin-top:14px">
+                        <span class="re-step-no">3</span>
+                        <div>
+                            <b>Simpan.</b> Tombol kanan sekaligus melanjutkan yang tercentang
+                            ke Validation.
+                            <!-- Apa yang menahan sample berpindah, DI LAYAR, sebelum
+                                 tombolnya ditekan. Sebelum ini keterangannya cuma lewat
+                                 sebagai toast SESUDAH menekan: analis membaca "11
+                                 parameter dilanjutkan", mencari sample-nya di Validation,
+                                 dan tidak menemukannya. Di tabel komposisi selebar empat
+                                 belas kolom, tiga sel kosong tidak kelihatan. -->
+                            <div class="re-tahan" th:if="${!#lists.isEmpty(belumTerisi)}">
+                                <span class="material-icons">error_outline</span>
+                                <div>
+                                    <b th:text="${#lists.size(belumTerisi)} + ' parameter belum ada nilainya.'">-</b>
+                                    Sample baru pindah ke <b>Validation</b> kalau
+                                    <b>seluruh</b> parameternya sudah terisi.
+                                    <div class="re-tahan-daftar"
+                                         th:text="${#strings.listJoin(belumTerisi, ', ')}"></div>
+                                </div>
+                            </div>
+                            <div class="re-aksi">
+                                <button type="submit" class="xl-act"
+                                        title="Simpan semua isian tanpa melanjutkan ke Validation">
+                                    <span class="material-icons">save</span> Save</button>
+                                <button type="submit" name="lanjutkan" value="1" class="xl-act primary"
+                                        title="Simpan semua isian, lalu kirim yang dicentang ke Validation">
+                                    <span class="material-icons">fact_check</span> Save &amp; Send to Validation</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Form unggah bukti, satu per parameter. Digambar DI SINI, sesudah
+                     formulir penyimpan ditutup, dan disambungkan ke kotak berkasnya di
+                     dalam tabel lewat atribut form= HTML5. -->
+                <div style="display:none">
+                    <form th:each="t : ${testTunggal}" th:id="'unggah_' + ${t.id}" method="post"
+                          enctype="multipart/form-data"
+                          th:action="@{'/laboratory/result-entry/test-attachment/' + ${t.id}}">
+                        <input type="hidden" name="selected" th:value="${selectedId}">
+                    </form>
                 </div>
+
+                <!-- Mundur satu tahap. DI LUAR formulir di atas: form bersarang tidak
+                     sah di HTML, dan tombol mundur di dalam form penyimpan akan ikut
+                     mengirim seluruh isian ke alamat yang salah. -->
+                <div class="re-step re-step-akhir" style="margin-top:12px" th:if="${selectedId != null}">
+                    <!-- BUKAN .re-step-no: ini penanda arah, bukan langkah bernomor.
+                         Memakai kelas yang sama membuatnya terhitung sebagai
+                         "langkah 4" oleh apa pun yang membaca urutan langkahnya. -->
+                    <span class="re-mundur-ikon">&#8592;</span>
+                    <div>
+                        <b>Salah alat atau metode?</b> Kembalikan ke Preparation -
+                        nilai yang sudah diisi tidak dihapus.
+                        <div class="re-aksi">
+                            <button type="button" class="xl-act danger"
+                                    onclick="reBuka('reMundurModal')">
+                                <span class="material-icons">undo</span> Return to Preparation</button>
+                        </div>
+                    </div>
+                </div>
+                </div>
+
+                <!-- ============ Jejak sample ============
+                     Sebelum ini catatan sample (notes) TERSIMPAN tapi tidak pernah
+                     digambar di halaman mana pun: jejak "IMPOR GC: rata-rata dari
+                     injeksi ..." dan catatan persetujuan atasan hanya ada di basis
+                     data. Jejak audit yang tidak bisa dibaca siapa pun bukan jejak
+                     audit, jadi ditampilkan di sini apa adanya, hanya-baca. -->
+                <div th:if="${selectedSample != null and !#strings.isEmpty(selectedSample.notes)}"
+                     style="margin-top:14px">
+                    <!-- Di balik TOMBOL, tidak lagi menempel di bawah layar kerja.
+                         Isinya berguna waktu ada yang dipertanyakan, dan mengganggu
+                         di semua waktu lainnya. -->
+                    <button type="button" class="xl-act jk-buka" onclick="jkBuka()">
+                        <span class="material-icons">history</span>
+                        Sample Trail<span class="jk-n" id="jkN"></span>
+                    </button>
+                    <!-- Teks mentahnya disimpan di sini, bukan digambar: yang
+                         digambar daftar berwaktu hasil pecahnya. -->
+                    <script type="text/plain" id="jkData" th:text="${selectedSample.notes}"></script>
+                </div>
+
+                <div class="jk-bg" id="jkModal" onclick="if(event.target===this)jkTutup()">
+                    <div class="jk-kotak">
+                        <div class="jk-kepala">
+                            <span class="material-icons">history</span>
+                            <b>Sample Trail</b>
+                            <span class="jk-sub" th:text="${selectedSample != null ? selectedSample.sampleCode : ''}"></span>
+                            <div style="flex:1"></div>
+                            <button type="button" class="jk-x" onclick="jkTutup()" title="Tutup">
+                                <span class="material-icons">close</span></button>
+                        </div>
+                        <div class="jk-cari-baris">
+                            <span class="material-icons">search</span>
+                            <input id="jkCari" class="jk-cari" placeholder="Cari di dalam jejak&hellip;"
+                                   oninput="jkSaring()">
+                            <span class="jk-hitung" id="jkHitung"></span>
+                        </div>
+                        <div class="jk-isi" id="jkIsi"></div>
+                    </div>
+                </div>
+
                 <style>
-                    .re-in{width:110px;padding:3px 6px;border:1px solid #b9b9b9;font-size:12.5px}
-                    .re-in.locked{background:#ececec;color:#555;border-style:dashed;cursor:not-allowed}
+                    .jk-buka{width:auto;padding:7px 14px}
+                    .jk-n{margin-left:7px;background:#eef3f1;color:var(--lc-ink-soft);
+                        border-radius:999px;padding:1px 8px;font-size:10.6px;font-weight:700}
+                    .jk-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:320;
+                        display:none;align-items:center;justify-content:center;padding:24px}
+                    .jk-bg.on{display:flex}
+                    .jk-kotak{background:var(--lc-card);border-radius:12px;width:820px;max-width:96vw;
+                        max-height:82vh;display:flex;flex-direction:column;overflow:hidden;
+                        box-shadow:0 18px 54px rgba(0,0,0,.35)}
+                    .jk-kepala{display:flex;align-items:center;gap:9px;padding:13px 18px;
+                        background:linear-gradient(180deg,#1e5047 0%,#1a463d 100%);color:#fff;
+                        font-family:Ubuntu;font-size:15px}
+                    .jk-kepala .jk-sub{font-size:12px;color:#bcd6f2;font-weight:400}
+                    .jk-x{background:none;border:none;color:#cfe3de;cursor:pointer;padding:2px;
+                        display:flex;align-items:center}
+                    .jk-x:hover{color:#fff}
+                    .jk-cari-baris{display:flex;align-items:center;gap:8px;padding:10px 18px;
+                        border-bottom:1px solid var(--lc-line)}
+                    .jk-cari-baris .material-icons{font-size:18px;color:#9aa6b0}
+                    .jk-cari{flex:1;border:1px solid var(--lc-line);border-radius:8px;padding:7px 11px;
+                        font-family:inherit;font-size:12.8px;background:var(--lc-card);
+                        color:var(--lc-ink);outline:none}
+                    .jk-cari:focus{border-color:var(--xl-blue);box-shadow:0 0 0 3px rgba(14,147,132,.13)}
+                    .jk-hitung{font-size:11.4px;color:#9aa6b0;white-space:nowrap}
+                    .jk-isi{overflow:auto;padding:6px 0 10px}
+                    .jk-baris{display:grid;grid-template-columns:150px 1fr;gap:14px;
+                        padding:9px 18px;border-bottom:1px solid #f1f4f6;font-size:12.4px}
+                    .jk-baris:last-child{border-bottom:none}
+                    .jk-baris:hover{background:#f7fafb}
+                    .jk-waktu{color:#8fa0ab;font-size:11.4px;line-height:1.5;white-space:nowrap}
+                    .jk-waktu b{display:block;color:var(--lc-ink);font-size:12px;font-weight:600}
+                    .jk-teks{color:#40525c;line-height:1.6;word-break:break-word}
+                    .jk-oleh{color:#9aa6b0;font-size:11.2px}
+                    .jk-kosong{padding:24px;text-align:center;color:#9aa6b0;font-size:12.5px}
+                    @media (max-width:620px){ .jk-baris{grid-template-columns:1fr;gap:2px} }
+                    .re-in{width:110px;padding:4px 7px;border:1px solid #cfd8d6;border-radius:6px;
+                        font-size:12.5px;font-family:inherit;background:#fff;color:var(--lc-ink);outline:none}
+                    .re-in:focus{border-color:var(--xl-blue);box-shadow:0 0 0 3px rgba(14,147,132,.13)}
+                    /* Tanda pembanding sengaja SEBELUM kotak nilai dan sempit: ia
+                       memang dibaca di depan angkanya ("< 0.07"), dan menaruhnya di
+                       belakang membuat orang mengira itu catatan. */
+                    .re-in-rm{width:42px;text-align:center}
+                    .re-in-st{width:62px}
+                    .re-sel{width:100%;min-width:0;max-width:180px;box-sizing:border-box;
+                        padding:4px 6px;font-size:12px;border:1px solid #cfd8d6;border-radius:6px;
+                        font-family:inherit;background:#fff;color:var(--lc-ink);outline:none}
+                    .re-sel:focus{border-color:var(--xl-blue);box-shadow:0 0 0 3px rgba(14,147,132,.13)}
+                    .re-ket{margin-top:7px;padding:8px 11px;background:#f7f9fb;border:1px solid #e2e8ee;
+                        border-radius:7px;font-size:11.8px;color:#5e6c76;line-height:1.6}
+                    .re-aksi{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+                    .re-aksi .xl-act{width:auto;padding:6px 14px}
+                    .re-mundur-ikon{flex:0 0 auto;width:20px;height:20px;border-radius:50%;
+                        background:#8a6100;color:#fff;font-size:13px;font-weight:700;
+                        display:flex;align-items:center;justify-content:center;margin-top:1px}
+                    .re-judul{display:flex;align-items:center;justify-content:space-between;gap:12px;
+                        flex-wrap:wrap}
+                    .re-edit{display:inline-flex;align-items:center;gap:4px;font-size:11.8px;
+                        font-weight:600;color:var(--xl-blue);text-decoration:none;text-transform:none;
+                        letter-spacing:0}
+                    .re-edit:hover{text-decoration:underline}
+                    .re-edit .material-icons{font-size:15px}
+                    .re-unit{font-size:11.5px;color:#777;min-width:34px}
+                    .re-kode{font-size:10.3px;color:#8b98a1;letter-spacing:.2px;margin-top:1px}
+                    .re-satuan{font-size:11.8px;color:#4a5a64;white-space:nowrap}
+                    .re-belum{font-size:11px;color:#a4712a}
+                    .re-st{font-size:12px;font-weight:700}
+                    .re-st.re-wait{color:#1e6fd0}
+                    .re-st.re-ok{color:#128a12}
+                    .re-st.re-non{color:#c4c4c4}
+                    .re-imp{border:1px solid var(--lc-line);border-radius:var(--lc-radius);
+                        background:var(--lc-card);padding:12px 14px;box-shadow:var(--lc-shadow)}
+                    /* Satu kotak untuk seluruh tahap pengisian hasil, supaya Langkah
+                       1-2-3 terbaca sebagai satu pekerjaan, bukan tiga panel lepas. */
+                    .re-hasil{border:1px solid var(--lc-line);border-radius:var(--lc-radius);
+                        background:#fbfcfd;padding:13px 14px 15px;box-shadow:var(--lc-shadow)}
+                    .re-step{display:flex;gap:10px;align-items:flex-start;
+                        font-size:12.4px;color:#40525c;line-height:1.55;margin-bottom:10px}
+                    .re-tahan{display:flex;gap:9px;align-items:flex-start;margin:0 0 10px;
+                        padding:9px 12px;border:1px solid #f0d9a8;background:#fff8e8;
+                        border-radius:var(--lc-radius);font-size:12.4px;line-height:1.55;color:#6b5320}
+                    .re-tahan .material-icons{font-size:19px;color:#b8860b;flex:0 0 auto;margin-top:1px}
+                    .re-tahan b{color:#5a4413}
+                    .re-tahan-daftar{margin-top:3px;font-size:11.8px;color:#8a6f36;word-break:break-word}
+                    .re-step-no{flex:0 0 auto;width:20px;height:20px;border-radius:50%;
+                        background:var(--xl-blue);color:#fff;font-size:11.5px;font-weight:700;
+                        display:flex;align-items:center;justify-content:center;margin-top:1px}
+                    .re-step-akhir{border-top:1px dashed var(--lc-line);padding-top:12px;
+                        margin-bottom:0}
+                    .re-file{font-size:12px;max-width:340px}
+                    /* Kolom Bukti: ikon, bukan kontrol penuh. Isian file bawaan browser
+           selebar 110px plus tombol tidak akan pernah muat di kolom 86px, dan
+           yang terlihat analis adalah kolom yang isinya terpotong. */
+        /* 98px, bukan 74px lagi: kolom ini sekarang bisa memuat empat ikon
+           (unduh, riwayat versi, riwayat nilai, unggah). Dengan 74px ikon
+           keempat membungkus ke baris berikutnya dan tingginya baris ikut
+           melar di SELURUH tabel. */
+        .xl-table th.re-bukti, .xl-table td.re-bukti{width:98px;text-align:center;white-space:nowrap}
+        .re-ico{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;
+            border-radius:6px;border:1px solid transparent;color:#6b7a86;cursor:pointer;vertical-align:middle;
+            position:relative;text-decoration:none}
+        .re-ico:hover{background:#eef4f3;border-color:#cfdcd9;color:var(--xl-blue)}
+        .re-ico .material-icons{font-size:17px}
+        .re-ico-ver{color:#5a6c9a}
+        /* Lencana angka hanya muncul kalau versinya lebih dari satu -- angka "1"
+           di sebelah ikon tidak memberi tahu apa pun. */
+        .re-vbadge{position:absolute;top:-3px;right:-3px;min-width:13px;height:13px;padding:0 2px;
+            border-radius:7px;background:#5a6c9a;color:#fff;font-size:9px;line-height:13px;
+            font-weight:700;text-align:center}
+        .re-ico-hist{cursor:help;color:#a4712a}
+        .re-ico-add{color:var(--xl-blue)}
+        .re-ico-add input[type=file]{display:none}
+        /* ===== tabel komposisi melintang ===== */
+        .kp{margin:0 0 16px}
+        .kp-judul{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 7px}
+        .kp-judul .material-icons{font-size:17px;color:var(--xl-blue)}
+        .kp-judul b{font-size:13.2px;color:var(--xl-navy);font-family:Ubuntu,sans-serif}
+        .kp-sub{font-size:11px;color:#6b7a86;background:#eef2f4;border-radius:20px;padding:2px 9px;
+            white-space:nowrap}
+        .kp-wrap{overflow:visible;width:100%;max-width:100%}
+        .kp-tabel{font-size:12px;width:100%;table-layout:fixed;border-collapse:collapse}
+        .kp-tabel th, .kp-tabel td{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .kp-tabel th{text-align:center;vertical-align:bottom;padding:6px 7px}
+        .kp-tabel th small{display:block;font-size:9.6px;color:#8b98a1;font-weight:400;
+            text-transform:none;letter-spacing:0}
+        .kp-tabel td{text-align:center;padding:4px 7px}
+        .kp-tabel th.kp-pakai,.kp-tabel td.kp-pakai{width:44px;text-align:center;padding-left:9px}
+        .kp-cb,.gc-cb{width:16px;height:16px;cursor:pointer;accent-color:var(--xl-blue)}
+        /* Kotak nilai Running dibedakan tipis dari baris rata-rata: yang di atas
+           angka per injeksi, yang di bawah angka yang benar-benar tersimpan
+           sebagai hasil uji. */
+        .kp-in-run{background:#fcfdfd;border-color:#e6ecea;color:#4a5966}
+        .kp-in-run:focus{background:#fff}
+        .kp-tabel th.kp-baris,.kp-tabel td.kp-baris{text-align:left;width:132px;
+            position:sticky;left:0;background:#fff;z-index:1;border-right:1px solid #eef2f4}
+        .kp-tabel tr.kp-off td.kp-baris{background:#f7f8f9}
+        .kp-tabel tr.kp-rata td.kp-baris{background:#f4faf8}
+        .kp-tabel th.kp-pakai,.kp-tabel td.kp-pakai{width:58px}
+        .kp-tabel th.kp-total,.kp-tabel td.kp-total{width:66px;background:#f7f9fb;font-weight:600;
+            color:#42525e;border-left:1px solid #eef2f4}
+        .kp-baris b{font-size:12px;color:#2f3e46}
+        .kp-kecil{font-size:10px;color:#8b98a1;white-space:normal;line-height:1.35}
+        .kp-run{color:var(--xl-blue);text-decoration:none}
+        .kp-run:hover{text-decoration:underline}
+        .kp-manual{display:inline-block;margin-top:2px;font-size:9.4px;font-weight:700;
+            background:#fff3cd;color:#8a6100;border-radius:9px;padding:1px 6px}
+        .kp-off td{opacity:.5}
+        .kp-kosong{color:#c4ccd1}
+        .kp-rata td{background:#f4faf8;border-top:2px solid #d6e8e3}
+        .kp-form{display:block}
+        .kp-in{width:100%;min-width:52px;box-sizing:border-box;padding:4px 5px;font-size:12px;
+            text-align:center;border:1px solid #cfd8d6;border-radius:6px;font-family:inherit;
+            background:#fff;color:var(--lc-ink);outline:none}
+        .kp-in:focus{border-color:var(--xl-blue);box-shadow:0 0 0 3px rgba(14,147,132,.13)}
+        /* Di luar spesifikasi: merah, sama seperti di Approval dan Report supaya
+           tidak ada dua bahasa warna untuk hal yang sama. */
+        .kp-in-luar{border-color:#e6a6a6;background:#fdecea;color:#b3261e;font-weight:700}
+        .kp-lanjut{display:inline-flex;align-items:center;gap:5px;font-size:11.6px;
+            color:var(--xl-blue);font-weight:600;cursor:pointer;background:#e9f5f3;
+            border-radius:20px;padding:2px 11px 2px 8px;white-space:nowrap}
+        .kp-lanjut input{accent-color:var(--xl-blue);margin:0}
+        .kp-sudah{background:#e4f4ef;color:#0d7a63;font-weight:700}
+        .kp-nota{font-size:11.6px;color:#6b7a86;line-height:1.5;margin:7px 2px 0}
+        .re-hint{font-size:11.8px;color:#6b7a86;line-height:1.5;margin-top:8px}
+                    .re-note{margin:8px 0 0;padding-left:18px;font-size:11.8px;color:#a4712a}
+                    .re-dup td{background:#fdf6ee}
+                    .re-dup-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;
+                        background:#f6e3c9;color:#7a4e12;font-size:10px;font-weight:700;letter-spacing:.5px}
+
+                    /* ---- strip injeksi GC ----
+                       Menggantikan seluruh gaya tabel pratinjau yang dulu di sini.
+                       Bentuknya sengaja KECIL: injeksi bukan pekerjaan utama layar
+                       ini, ia cuma sumber angka yang sudah mendarat di tabel hasil. */
+                    .gc-strip{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;
+                        margin:12px 0 4px;padding:10px 11px;border:1px solid var(--lc-line);
+                        border-radius:var(--lc-radius);background:var(--lc-card)}
+                    .gc-strip-judul{flex:1 1 100%;display:flex;align-items:center;gap:7px;
+                        font-size:12.6px;color:#40525c;margin-bottom:2px}
+                    .gc-strip-judul .material-icons{font-size:17px;color:var(--xl-blue)}
+                    .gc-strip-ket{color:#6b7a86;font-size:11.6px}
+                    /* min-width:0 pada chip-nya sendiri. Batas bawah baku sebuah flex
+                       item adalah min-content, jadi "flex:0 1 300px" saja tidak cukup:
+                       ia boleh menyusut, tapi tidak lebih kecil daripada isinya. Di
+                       ponsel strip-nya cuma 270px sementara isi terkecil chip 308px,
+                       dan selisihnya menggeser seluruh halaman. */
+                    .gc-chip{display:flex;align-items:flex-start;gap:4px;flex:0 1 300px;min-width:0;
+                        border:1px solid var(--lc-line);border-radius:8px;padding:6px 4px 6px 6px;
+                        background:#fbfcfd}
+                    .gc-chip.gc-off{opacity:.5;background:#f4f5f6}
+                    .gc-chip-isi{flex:1 1 auto;min-width:0}
+                    .gc-chip-nama{font-size:12.2px;color:#2f3e46}
+                    .gc-chip-sub{font-size:11px;color:#6b7a86;margin-top:1px}
+                    .gc-chip-berkas{font-size:10.3px;color:#8b98a1;margin-top:2px;
+                        white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+                    /* Berkas yang bisa dibuka: warna tautan dan ikon tabel, supaya
+                       terlihat bedanya dari nama berkas yang cuma teks. */
+                    /* min-width:0 wajib: sebuah flex item tidak boleh menyusut di
+                       bawah lebar isinya kecuali diberi tahu boleh. Nama berkas GC
+                       panjang ("1150 LCS 20260820 071912_2_3 Decimal.csv"), jadi
+                       tanpa ini chip-nya melebar melewati tepi layar di ponsel. */
+                    a.gc-chip-lihat{display:flex;align-items:center;gap:3px;color:var(--xl-blue);
+                        text-decoration:none;max-width:100%;min-width:0}
+                    a.gc-chip-lihat:hover{text-decoration:underline}
+                    a.gc-chip-lihat .material-icons{font-size:13px;flex:none}
+                    a.gc-chip-lihat span:last-child{overflow:hidden;text-overflow:ellipsis;min-width:0;white-space:nowrap}
+                    .gc-chip-tog,.gc-chip-hapus{border:none;background:none;cursor:pointer;
+                        padding:0 2px;color:#6b7a86;line-height:1}
+                    .gc-chip-tog .material-icons{font-size:18px;color:var(--xl-blue)}
+                    .gc-chip.gc-off .gc-chip-tog .material-icons{color:#9aa6ad}
+                    .gc-chip-hapus .material-icons{font-size:15px}
+                    .gc-chip-hapus:hover{color:#7a1f1a}
+                    .gc-manual{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;
+                        background:#fdf1f0;color:#7a1f1a;border:1px solid #f0cfcc;
+                        font-size:10px;font-weight:700;letter-spacing:.6px}
                 </style>
                 <div th:replace="~{blims/layout :: substanceCard}"></div>
             </div>
 
-            <div class="xl-actions">
-                <a class="xl-act primary" th:href="@{/laboratory/result-entry}"><span class="material-icons">edit_square</span> Results Entry</a>
-                <a class="xl-act primary2" th:href="@{/laboratory/result-entry(tab='multi')}"><span class="material-icons">table_view</span> Multi Sample Results Entry</a>
-                <a class="xl-act" th:classappend="${selectedSample == null} ? 'disabled'" href="#" onclick="xlEditParams();return false;"><span class="material-icons">edit_note</span> Edit Sample</a>
-            </div>
+            <!-- Panel aksi kanan DIBUANG (permintaan client 26 Agu: "tombol result
+                 entry di kanan itu dihapus aja, ga guna").
+
+                 Dua dari tiga tombolnya memang tidak melakukan apa pun yang baru:
+                 "Results Entry" menautkan ke halaman yang sedang dibuka, dan "Multi
+                 Sample Results Entry" menautkan ke tab yang sudah ada di atas. Yang
+                 ketiga, Edit Sample, memang bekerja -- dipindah ke sebelah judul
+                 panel hasil, tempat ia benar-benar berhubungan dengan sample yang
+                 sedang dibuka.
+
+                 Efek sampingnya bagus: tabel komposisi yang lebar dapat 184px lebih
+                 lega. -->
+        </div>
+
+        <!-- Alasan mundur WAJIB. Sample yang tiba-tiba kembali ke antrean
+             sebelumnya tanpa keterangan membuat orang di tahap itu menebak apa
+             yang salah, dan alasannya ikut tercatat di jejak sample. -->
+        <div id="reMundurModal" class="xl-modal-bg" th:if="${tab=='by-sample'}">
+            <form method="post" class="xl-modal"
+                  th:action="@{'/laboratory/result-entry/kembali-preparation/' + ${selectedId}}">
+                <h3 style="margin:0 0 4px;font-family:Ubuntu">Kembalikan ke Preparation</h3>
+                <p style="margin:0 0 12px;font-size:12.5px;color:#6b7a86;line-height:1.55">
+                    Sample kembali ke Preparation supaya metode dan alatnya bisa
+                    ditetapkan ulang. <b>Nilai yang sudah diisi tidak dihapus.</b>
+                    Parameter yang sudah dilanjutkan ke Validation tidak bisa mundur dari sini.
+                </p>
+                <label style="display:block;font-size:13px;margin-bottom:4px;font-family:Ubuntu">
+                    Alasan <span style="color:#b3261e">*</span></label>
+                <textarea name="reason" required rows="3" maxlength="480"
+                          placeholder="mis. alat yang tercatat bukan yang dipakai, atau metode ujinya keliru"
+                          style="width:100%;padding:8px;border:1px solid #b9b9b9;border-radius:4px;
+                                 font-family:inherit;font-size:13px;resize:vertical"></textarea>
+                <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+                    <button type="button" class="xl-act"
+                            onclick="document.getElementById('reMundurModal').style.display='none'">Cancel</button>
+                    <button type="submit" class="xl-act danger">
+                        <span class="material-icons">undo</span> Return</button>
+                </div>
+            </form>
         </div>
 
         <div id="xlEditModal" class="xl-modal-bg" th:if="${tab=='by-sample'}">
@@ -150,115 +1034,240 @@
         </style>
         <script>
             function xlEditSample(){ var m=document.getElementById('xlEditModal'); if(m) m.style.display='flex'; }
+
         </script>
 
-        <div class="xl-body" th:if="${tab=='by-test'}">
-            <div class="xl-grid">
-                <div class="xl-panel-title" style="margin-top:0">Pending Tests (all samples)</div>
-                <div class="xl-tablewrap" style="max-height:480px">
-                    <table class="xl-table">
-                        <thead><tr><th>Sample</th><th>Test code</th><th>Description</th><th>Status</th>
-                            <th>Result</th><th>Value (Initial / Resampling) &amp; Remark</th></tr></thead>
-                        <tbody>
-                        <tr th:each="t : ${pendingTests}">
-                            <td th:text="${t.sample.sampleCode}"></td><td th:text="${t.testCode}"></td>
-                            <td th:text="${t.description}"></td><td th:text="${t.status}"></td>
-                            <td style="font-weight:600"
-                                th:with="u=${(unitByTest != null and unitByTest.containsKey(t.testCode)) ? unitByTest.get(t.testCode) : t.resultUnits}"
-                                th:text="${#strings.isEmpty(t.result) ? '—' : ((#strings.contains(t.result,' ') or #strings.isEmpty(u)) ? t.result : (t.result + ' ' + u))}"></td>
-                            <td>
-                                <form th:action="@{'/laboratory/result-entry/save/' + ${t.id}}" method="post"
-                                      style="display:flex;gap:5px;margin:0;align-items:center;flex-wrap:wrap">
-                                    <input type="hidden" name="tab" value="by-test">
-                                    <input name="initialValue" th:value="${t.resultInitial}" title="Initial value" placeholder="initial value" class="re-in"
-                                           th:readonly="${!#strings.isEmpty(t.resultInitial)}" th:classappend="${!#strings.isEmpty(t.resultInitial)} ? 'locked'">
-                                    <span style="color:#999">/</span>
-                                    <input name="resamplingValue" th:value="${t.resultResampling}" title="Resampling value" placeholder="resampling value" class="re-in"
-                                           th:readonly="${!#strings.isEmpty(t.resultResampling)}" th:classappend="${!#strings.isEmpty(t.resultResampling)} ? 'locked'">
-                                    <input name="remark" th:value="${t.remark}" placeholder="remark" class="re-in" style="width:160px">
-                                    <button class="xl-apply" style="width:auto;padding:3px 9px;font-size:12px">Save</button>
-                                </form>
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            <style>
-                .re-in{width:110px;padding:3px 6px;border:1px solid #b9b9b9;font-size:12.5px}
-                .re-in.locked{background:#ececec;color:#555;border-style:dashed;cursor:not-allowed}
-            </style>
-        </div>
 
-        <div class="xl-body" th:if="${tab=='multi'}">
-            <form class="xl-filter" method="get" th:action="@{/laboratory/result-entry}">
-                <input type="hidden" name="tab" value="multi">
-                <h3>Filter Results</h3>
-                <label>Sample Code</label><input name="sampleCode" th:value="${fSampleCode}">
-                <label>From</label><input type="date" name="from" th:value="${fFrom}">
-                <label>To</label><input type="date" name="to" th:value="${fTo}">
-                <label>Substance</label>
-                <select name="substance"><option value="*">*</option>
-                    <option th:each="s : ${substances}" th:value="${s.code}" th:text="${s.code}" th:selected="${s.code==fSubstance}"></option>
-                </select>
-                <label>Lot Number</label><input name="lotNumber" th:value="${fLotNumber}" placeholder="*">
-                <div class="spacer"></div>
-                <button type="button" class="xl-reset" onclick="location.href='?tab=multi'"><span class="material-icons" style="font-size:16px">replay</span> Reset Filters</button>
-                <button class="xl-apply"><span class="material-icons" style="font-size:16px">filter_alt</span> Apply Filters</button>
-            </form>
-            <div class="xl-grid">
-                <div class="xl-panel-title" style="margin-top:0">Multi Sample Result Entry — isi nilai semua sample &amp; parameter, lalu Save All</div>
-                <form th:action="@{/laboratory/result-entry/save-multi}" method="post">
-                    <div class="xl-tablewrap" style="max-height:520px">
-                        <table class="xl-table">
-                            <thead><tr><th>Sample</th><th>Batch</th><th>Parameter</th><th>Result</th>
-                                <th>Initial Value</th><th>Resampling Value</th><th>Remark</th></tr></thead>
-                            <tbody>
-                            <tr th:each="t : ${multiTests}">
-                                <td th:text="${t.sample.sampleCode}"></td>
-                                <td th:text="${t.sample.batchCode}"></td>
-                                <td th:text="${t.testCode}"></td>
-                                <td style="font-weight:600"
-                                    th:with="u=${(unitByTest != null and unitByTest.containsKey(t.testCode)) ? unitByTest.get(t.testCode) : t.resultUnits}"
-                                    th:text="${#strings.isEmpty(u) ? '—' : u}"></td>
-                                <td><input th:name="'iv_'+${t.id}" th:value="${t.resultInitial}" placeholder="initial" class="re-in"
-                                           th:readonly="${!#strings.isEmpty(t.resultInitial)}" th:classappend="${!#strings.isEmpty(t.resultInitial)} ? 'locked'"></td>
-                                <td><input th:name="'rv_'+${t.id}" th:value="${t.resultResampling}" placeholder="resampling" class="re-in"
-                                           th:readonly="${!#strings.isEmpty(t.resultResampling)}" th:classappend="${!#strings.isEmpty(t.resultResampling)} ? 'locked'"></td>
-                                <td><input th:name="'rm_'+${t.id}" th:value="${t.remark}" placeholder="remark" class="re-in" style="width:150px"></td>
-                            </tr>
-                            <tr th:if="${#lists.isEmpty(multiTests)}"><td colspan="7" style="text-align:center;color:#888;padding:14px">No samples ready for result entry.</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    <div style="margin-top:10px;text-align:right">
-                        <button class="xl-apply" style="width:auto;padding:7px 16px"><span class="material-icons" style="font-size:15px">save</span> Save All</button>
-                    </div>
-                </form>
-            </div>
-            <style>
-                .re-in{width:110px;padding:3px 6px;border:1px solid #b9b9b9;font-size:12.5px}
-                .re-in.locked{background:#ececec;color:#555;border-style:dashed;cursor:not-allowed}
-            </style>
-        </div>
 
+        <!-- Tab "Result Import" yang lama adalah PERAGAAN KOSONG: tombolnya cuma
+             memunculkan tulisan "0 rows imported (demo)" dan tidak ada kode apa pun
+             di belakangnya. Impor yang sungguhan sekarang ada di tab By Sample,
+             menempel pada sample yang dipilih -- memang harus begitu, karena hasil
+             hanya bisa dicocokkan ke parameter milik satu sample tertentu. -->
+        <!-- Tab "By Parameter" dan "Batch Entry" DIBUANG 26 Agu 2026 atas
+             permintaan client, beserta seluruh isinya. Rute controller-nya ikut
+             disederhanakan; kalau suatu saat dibutuhkan lagi, riwayat git punya
+             bentuk lengkapnya. -->
         <div class="xl-body" th:if="${tab=='import'}">
             <div class="xl-grid">
                 <div class="xl-box">
-                    <h4>Result Import</h4>
-                    <p style="font-family:Arial;font-size:13px;color:#555">Import instrument result files (CSV).
-                        Column format: SampleCode, TestCode, Result, Units.</p>
-                    <input type="file" accept=".csv">
-                    <button class="xl-apply" style="width:auto;margin-top:10px"
-                            onclick="xlDialog('Result Import','File parsing executed — 0 rows imported (demo).')">
-                        <span class="material-icons" style="font-size:15px">upload</span> Import</button>
+                    <h4>Import Results from Instrument File</h4>
+                    <p style="font-size:13px;color:#555;line-height:1.6">
+                        Impor sekarang ada di tab <b>By Sample</b>: pilih dulu sample-nya,
+                        lalu unggah berkas pada panel <b>Import Results from Instrument File</b>.
+                        Sample harus dipilih lebih dulu karena nilai yang terbaca dicocokkan
+                        ke parameter milik sample itu.
+                    </p>
+                    <a class="xl-apply" style="width:auto;display:inline-block;padding:6px 16px;text-decoration:none"
+                       th:href="@{/laboratory/result-entry}">
+                        <span class="material-icons" style="font-size:15px;vertical-align:-3px">arrow_forward</span>
+                        Open the By Sample tab</a>
                 </div>
             </div>
         </div>
     </main>
+<style>
+    /* Tema B-LIMS itu teal (--xl-blue: #0e9384), bukan biru. Kotak ini sempat
+       memakai biru sendiri dan terlihat seperti tempelan dari aplikasi lain. */
+    .xl-milikku{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 12px;
+        background:#eef7f5;border:1px solid #cfe6e1;border-radius:8px;font-size:12.2px;
+        color:var(--lc-ink-soft)}
+    .xl-milikku .material-icons{font-size:17px;color:var(--xl-blue)}
+    .xl-milikku a{color:var(--xl-blue);font-weight:600}
+</style>
+
 <div th:replace="~{blims/layout :: paramEditor}"></div>
 <script th:inline="javascript">xlSelectedId = /*[[${selectedId}]]*/ null;</script>
+<script th:inline="javascript">
+    /* Centang "Lanjut" berada DI LUAR form penyimpan nilai (form bersarang tidak
+       sah di HTML), jadi pengirimannya dirakit sendiri di sini. */
+    var RE_BASE = /*[[@{/}]]*/ '/';
+    var RE_SEL  = /*[[${selectedId}]]*/ null;
+    var RE_TAB  = /*[[${tab}]]*/ 'by-sample';
+
+    /* Mencentang seluruh senyawa satu grup sekaligus. Kotak per senyawanya
+       sengaja tersembunyi -- yang dilihat analis cuma satu kotak per komposisi. */
+    function kpPilihGrup(kotak) {
+        var grup = kotak.getAttribute('data-grup');
+        var anak = document.querySelectorAll('.re-pick[data-grup="' + grup + '"]');
+        for (var i = 0; i < anak.length; i++) anak[i].checked = kotak.checked;
+    }
+
+    function rePilihSemua(kepala) {
+        var kotak = document.querySelectorAll('.re-pick');
+        for (var i = 0; i < kotak.length; i++) kotak[i].checked = kepala.checked;
+    }
+
+    /* reLanjutkan() DIBUANG seluruhnya. Tombolnya sekarang tombol submit di dalam
+       formulir Langkah 2, jadi menyimpan dan melanjutkan terjadi dalam SATU
+       permintaan -- itulah inti perubahan yang diminta client ("kok saya harus
+       save dulu"). Yang lama menyusun form sendiri lewat JS dan cuma mengirim
+       testIds, jadi nilai yang belum tersimpan hilang tanpa tanda. */
+
+    function reBuka(id) { document.getElementById(id).style.display = 'flex'; }
+</script>
+<style th:replace="~{blims/layout :: stageBadgeStyle}"></style>
+<div th:replace="~{blims/layout :: statusTimeline}"></div>
 <div th:replace="~{blims/layout :: flash}"></div>
 <script th:replace="~{blims/layout :: scripts}"></script>
+<script>
+    /* Rata-rata dihitung ULANG DI PERAMBAN begitu centang Running diubah.
+       Sebelumnya tiap klik mengirim form tersendiri ke server dan seluruh
+       halaman digambar ulang -- "kayak ke refresh", kata client, dan posisi
+       gulirnya hilang tiap kali.
+
+       Yang dihitung PERSIS seperti di server: rata-rata aritmetik dari sel
+       Running yang tercentang, sel kosong DILEWATI (bukan dianggap nol -- nol
+       itu hasil pengukuran, kosong berarti tidak terukur). Kalau tidak ada satu
+       pun angka, kotaknya dikosongkan, bukan diisi 0.
+
+       Keadaan centangnya sendiri ikut terkirim bersama tombol Simpan di Langkah
+       3 sebagai gcpakai=<id>, jadi tetap satu kiriman untuk seluruh layar. */
+    /* Chip di atas dan centang di tabel mengatur hal yang SAMA. Keduanya
+       diseragamkan tanpa satu pun kiriman ke server; yang tersimpan menyusul
+       waktu tombol Simpan ditekan. */
+    function gcSinkron(el) {
+        var id = el.getAttribute('data-run');
+        var pasangan = document.querySelector('.kp-cb[data-run="' + id + '"]');
+        var chip = el.closest('.gc-chip');
+        if (chip) { chip.classList.toggle('gc-off', !el.checked); }
+        if (pasangan) {
+            pasangan.checked = el.checked;
+            kpHitung(pasangan);
+        }
+    }
+
+    function kpSinkron(el) {
+        var id = el.getAttribute('data-run');
+        var pasangan = document.querySelector('.gc-cb[data-run="' + id + '"]');
+        if (pasangan) {
+            pasangan.checked = el.checked;
+            var chip = pasangan.closest('.gc-chip');
+            if (chip) { chip.classList.toggle('gc-off', !el.checked); }
+        }
+        kpHitung(el);
+    }
+
+    /* ================= Jejak sample =================
+       Catatannya satu kolom teks berisi banyak baris. Dipecah DI SINI, bukan di
+       server: memecahnya di server berarti menambah bentuk data baru untuk
+       sesuatu yang cuma dibaca mata.
+
+       Baris yang TIDAK berawalan waktu tetap ditampilkan apa adanya, bukan
+       dibuang -- catatan lama tidak semuanya berformat sama, dan membuang yang
+       tidak cocok pola berarti menyembunyikan justru bagian yang paling perlu
+       dibaca kalau ada yang dipertanyakan. */
+    var jkBaris = [];
+    function jkPecah() {
+        var el = document.getElementById('jkData');
+        if (!el) { return []; }
+        return (el.textContent || '').split('\n')
+            .map(function (b) { return b.trim(); })
+            .filter(function (b) { return b.length > 0; })
+            .map(function (b) {
+                var m = b.match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})(?::\d{2}(?:\.\d+)?)?\s*[--]\s*(.*)$/);
+                if (!m) { return { tgl: '', jam: '', teks: b, cari: b.toLowerCase() }; }
+                return { tgl: m[1], jam: m[2], teks: m[3], cari: b.toLowerCase() };
+            })
+            .reverse();   /* terbaru di atas: itu yang dicari orang lebih dulu */
+    }
+    function jkEsc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function jkGambar(daftar) {
+        var isi = document.getElementById('jkIsi');
+        if (!daftar.length) {
+            isi.innerHTML = '<div class="jk-kosong">Tidak ada baris yang cocok.</div>';
+            return;
+        }
+        isi.innerHTML = daftar.map(function (b) {
+            /* "| oleh admin" dipisah jadi baris kecil sendiri: ia menempel di
+               setiap catatan dan menenggelamkan kejadiannya kalau dibiarkan
+               segaris. */
+            var teks = b.teks, oleh = '';
+            var p = teks.lastIndexOf('| oleh ');
+            if (p > 0) { oleh = teks.slice(p + 2); teks = teks.slice(0, p).trim(); }
+            return '<div class="jk-baris">'
+                 + '<div class="jk-waktu">' + (b.tgl ? '<b>' + jkEsc(b.tgl) + '</b>' + jkEsc(b.jam) : '-') + '</div>'
+                 + '<div class="jk-teks">' + jkEsc(teks)
+                 + (oleh ? '<div class="jk-oleh">' + jkEsc(oleh) + '</div>' : '')
+                 + '</div></div>';
+        }).join('');
+    }
+    function jkSaring() {
+        var q = (document.getElementById('jkCari').value || '').trim().toLowerCase();
+        var hasil = q ? jkBaris.filter(function (b) { return b.cari.indexOf(q) >= 0; }) : jkBaris;
+        jkGambar(hasil);
+        document.getElementById('jkHitung').textContent =
+            hasil.length + ' dari ' + jkBaris.length + ' baris';
+    }
+    function jkBuka() {
+        jkBaris = jkPecah();
+        document.getElementById('jkCari').value = '';
+        jkSaring();
+        document.getElementById('jkModal').classList.add('on');
+    }
+    function jkTutup() { document.getElementById('jkModal').classList.remove('on'); }
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { jkTutup(); }
+    });
+    /* Jumlah barisnya ditulis di tombolnya, supaya orang tahu ada berapa
+       sebelum membukanya. */
+    (function () {
+        var n = jkPecah().length;
+        var lbl = document.getElementById('jkN');
+        if (lbl && n) { lbl.textContent = n; }
+    })();
+
+    function kpHitung(el) {
+        var tabel = el.closest('table');
+        if (!tabel) { return; }
+        var baris = [].slice.call(tabel.querySelectorAll('tbody tr[data-run]'));
+        var rata = tabel.querySelector('tbody tr.kp-rata');
+        if (!rata) { return; }
+
+        baris.forEach(function (tr) {
+            var cb = tr.querySelector('.kp-cb');
+            tr.classList.toggle('kp-off', !(cb && cb.checked));
+        });
+
+        var kotak = [].slice.call(rata.querySelectorAll('input.kp-in'));
+        kotak.forEach(function (inp, i) {
+            var jml = 0, n = 0;
+            baris.forEach(function (tr) {
+                var cb = tr.querySelector('.kp-cb');
+                if (!cb || !cb.checked) { return; }
+                /* +2: kolom pertama kotak centang, kolom kedua nama Running. */
+                var sel = tr.children[i + 2];
+                if (!sel) { return; }
+                /* Sejak nilai Running bisa disunting, angkanya ada di kotak
+                   isian -- bukan lagi di teks selnya. Membaca textContent akan
+                   selalu menghasilkan kosong dan rata-ratanya jadi hampa. */
+                var kotak = sel.querySelector('input');
+                var teks = kotak ? kotak.value : (sel.textContent || '');
+                var v = parseFloat(String(teks).trim().replace(',', '.'));
+                if (!isNaN(v)) { jml += v; n++; }
+            });
+            inp.value = n === 0 ? '' : String(Math.round((jml / n) * 1e6) / 1e6);
+        });
+
+        /* Total baris rata-rata ikut dihitung ulang. HHV tidak ikut dijumlah:
+           ia bukan persentase komposisi, dan menjumlahkannya membuat Total
+           melompat ke ribuan. */
+        var totalSel = rata.querySelector('.kp-total-rata');
+        if (totalSel) {
+            var kepala = [].slice.call(tabel.querySelectorAll('thead th'));
+            var total = 0, ada = false;
+            kotak.forEach(function (inp, i) {
+                var th = kepala[i + 2];
+                var nama = th ? (th.textContent || '').trim().toUpperCase() : '';
+                if (nama.indexOf('HHV') === 0) { return; }
+                var v = parseFloat(inp.value);
+                if (!isNaN(v)) { total += v; ada = true; }
+            });
+            totalSel.textContent = ada ? String(Math.round(total * 1000) / 1000) : '-';
+        }
+    }
+</script>
 </body>
 </html>

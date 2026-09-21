@@ -9,6 +9,7 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Lob;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import java.time.LocalDateTime;
 
@@ -16,7 +17,8 @@ import java.time.LocalDateTime;
 @Table(name="lab_feedback")
 public class Feedback {
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="lab_feedback_seq")
+    @SequenceGenerator(name="lab_feedback_seq", sequenceName="SEQ_LAB_FEEDBACK", allocationSize=1)
     private Long id;
     @Column(length=120)
     private String name;

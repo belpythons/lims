@@ -1,4 +1,4 @@
-/* LabCore icon set — replaces legacy icon-font ligature spans with inline stroke SVGs. */
+/* LabCore icon set - replaces legacy icon-font ligature spans with inline stroke SVGs. */
 (function () {
     'use strict';
 
@@ -55,6 +55,13 @@
         search_off: '<path d="M18 11a7 7 0 0 0-9.8-6.4"/><path d="M4.6 8.2A7 7 0 0 0 14.5 17.7"/><path d="m21 21-4.3-4.3"/><path d="m3 3 18 18"/>',
         travel_explore: '<circle cx="11" cy="11" r="8"/><path d="M3 11h16M11 3c2.2 2.4 3.3 5.1 3.3 8s-1.1 5.6-3.3 8c-2.2-2.4-3.3-5.1-3.3-8S8.8 5.4 11 3"/><path d="m21 21-3.5-3.5"/>',
         timeline: '<path d="m3 16 5-5 4 4 5-6 4 4"/><circle cx="8" cy="11" r="1.6"/><circle cx="12" cy="15" r="1.6"/><circle cx="17" cy="9" r="1.6"/>',
+        /* Ikon "progres sample" (client 26 Agu: yang lama "jelek sekali").
+           Yang lama memakai `timeline` -- garis zig-zag naik-turun dengan tiga
+           titik, yaitu gambar GRAFIK TREN. Sample tidak naik-turun; ia berjalan
+           lurus melewati tahap-tahap yang berurutan. Jadi digambar sebagai rel
+           mendatar dengan tiga perhentian: dua yang sudah dilewati terisi
+           penuh, satu yang sedang berjalan masih lingkaran kosong. */
+        progres_sample: '<path d="M4 12h16"/><circle cx="5" cy="12" r="2.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="2.4"/>',
         insights: '<path d="M3 20h18"/><path d="m5 15 4-5 4 3 5-7"/><circle cx="18" cy="6" r="1.8"/>',
         analytics: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 17v-4M12 17V8M16 17v-6"/>',
         add_chart: '<path d="M3 21V5"/><path d="M3 21h16"/><path d="M8 17v-6M13 17v-9"/><path d="M18 4v7M14.5 7.5h7"/>',
@@ -141,7 +148,7 @@
         /* 2026-07-29: nama ikon yang dipakai halaman Metode Uji, Standar Acuan,
            Validasi & Verifikasi, Standar Eksternal, dan module Maintenance &
            Calibration. Tanpa entri di sini, ikonnya jatuh ke FALLBACK (bulatan
-           bergaris) — itu yang bikin ikon tampak "rusak". */
+           bergaris) - itu yang bikin ikon tampak "rusak". */
         arrow_back: '<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
         assignment: '<path d="M9 4H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M8.5 12h7M8.5 16h4.5"/>',
         assignment_late: '<path d="M9 4H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M12 10v4"/><path d="M12 17.5h.01"/>',
@@ -170,7 +177,35 @@
         campaign: '<path d="M3 10.2v3.6a1 1 0 0 0 1 1h3l6 3.7V5.5L7 9.2H4a1 1 0 0 0-1 1Z"/><path d="M16.8 9.6a3.6 3.6 0 0 1 0 4.8"/><path d="M19.4 7a7.2 7.2 0 0 1 0 10"/>',
         support_agent: '<path d="M4.2 13v-1a7.8 7.8 0 0 1 15.6 0v1"/><rect x="2.2" y="12.6" width="4" height="6" rx="1.6"/><rect x="17.8" y="12.6" width="4" height="6" rx="1.6"/><path d="M19.8 18.6v.6a2.8 2.8 0 0 1-2.8 2.8h-2.6"/>',
         event_repeat: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="M14.6 15.6a2.8 2.8 0 1 1-.9-2.3"/><path d="M15 12.4v2.6h-2.6"/>',
-        quiz: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9.6 9.2a2.4 2.4 0 0 1 4.8.4c0 1.6-2.4 1.9-2.4 3.4"/><path d="M12 16.6h.01"/>'
+        quiz: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9.6 9.2a2.4 2.4 0 0 1 4.8.4c0 1.6-2.4 1.9-2.4 3.4"/><path d="M12 16.6h.01"/>',
+
+        /* 2026-08-21: delapan nama ini DIPAKAI template tetapi tidak ada di peta,
+           jadi selama ini semuanya tergambar sebagai FALLBACK (lingkaran bergaris)
+           dan terlihat seperti ikon rusak. Yang paling kentara arrow_forward --
+           dipakai tombol "Lanjut ke ..." di workflowNav, jadi muncul di SETIAP
+           halaman alur sample. Ketahuan dari audit nama ikon template lawan peta,
+           bukan dari melihat halaman satu per satu. */
+        arrow_forward: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+        done_all: '<path d="m2 12.5 4 4 8-8"/><path d="m10.5 15.5 1.5 1.5 9.5-9.5"/>',
+        playlist_add_check: '<path d="M3 6h11"/><path d="M3 11h11"/><path d="M3 16h6"/><path d="m13.5 17.5 2.5 2.5 5-5"/>',
+        gpp_maybe: '<path d="M12 3 4.5 5.8v5.6c0 4.3 3.1 8 7.5 9.6 4.4-1.6 7.5-5.3 7.5-9.6V5.8z"/><path d="M10.4 9.6a1.7 1.7 0 0 1 3.3.5c0 1.2-1.7 1.5-1.7 2.6"/><path d="M12 15.6h.01"/>',
+        cloud_download: '<path d="M7.2 17.5a4.4 4.4 0 0 1-.4-8.8 5.9 5.9 0 0 1 11.3 1.6 3.8 3.8 0 0 1-.6 7.2"/><path d="M12 11v8"/><path d="m9 16 3 3 3-3"/>',
+        pending_actions: '<path d="M9.5 4H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h4.5"/><rect x="8" y="2" width="8" height="4" rx="1"/><circle cx="17.5" cy="16.5" r="4.5"/><path d="M17.5 14.4v2.3l1.6.9"/>',
+        production_quantity_limits: '<circle cx="9" cy="20" r="1.4"/><circle cx="16.5" cy="20" r="1.4"/><path d="M2 3h2.3l2.2 12.2a1.6 1.6 0 0 0 1.6 1.3h8.6"/><path d="M6 6.5h8"/><path d="M19.5 3v5.5M19.5 11.4h.01"/>',
+        swap_vert: '<path d="M7.5 20V4"/><path d="m4 7.5 3.5-3.5L11 7.5"/><path d="M16.5 4v16"/><path d="m13 16.5 3.5 3.5 3.5-3.5"/>',
+        trending_down: '<path d="m3 7 6 6 4-4 8 8"/><path d="M21 12v5h-5"/>',
+        /* 2026-08-26: tujuh nama yang dipakai template tetapi belum punya
+           gambar, ketahuan waktu client bertanya kenapa kolom "Dipakai" di tabel
+           komposisi gas tidak ada centangnya. Tombolnya ada dan bisa diklik;
+           yang tidak ada gambarnya, jadi TERCENTANG dan TIDAK TERCENTANG
+           tergambar sama persis sebagai FALLBACK (lingkaran bergaris). */
+        check_box: '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="m8 12.3 2.6 2.6L16.5 9"/>',
+        check_box_outline_blank: '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/>',
+        radio_button_unchecked: '<circle cx="12" cy="12" r="8.5"/>',
+        play_arrow: '<path d="M8 5.5v13l10-6.5z"/>',
+        attach_file: '<path d="M20 11.5 12.4 19a4.6 4.6 0 0 1-6.5-6.5l7.8-7.8a3 3 0 0 1 4.3 4.3l-7.7 7.7a1.5 1.5 0 0 1-2.1-2.1l7-7"/>',
+        layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3.5 12.5 8.5 4.7 8.5-4.7"/><path d="m3.5 16.5 8.5 4.7 8.5-4.7"/>',
+        touch_app: '<path d="M10 10V6a2 2 0 1 1 4 0v7"/><path d="M14 11.5a2 2 0 0 1 4 0V16a5 5 0 0 1-5 5h-1.2a4 4 0 0 1-3-1.4l-3.2-3.8a1.8 1.8 0 0 1 2.6-2.4L10 15"/>'
     };
 
     var FALLBACK = '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>';

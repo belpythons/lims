@@ -46,9 +46,9 @@
                   th:if="${!#lists.isEmpty(items)}">
                 <label class="wide">Bahan *
                     <select name="itemId" required>
-                        <option value="">— pilih bahan —</option>
+                        <option value="">- pilih bahan -</option>
                         <option th:each="x : ${items}" th:value="${x.id}"
-                                th:text="${x.code} + ' — ' + ${x.name}
+                                th:text="${x.code} + ' - ' + ${x.name}
                                     + (${#strings.isEmpty(x.c2)} ? '' : ' (' + ${x.c2} + ')')"></option>
                     </select></label>
                 <label>No. Lot / Batch<input type="text" name="lot"></label>
@@ -90,9 +90,9 @@
                 <table>
                     <thead><tr>
                         <th>Bahan</th><th>No. Lot</th><th>Lokasi</th><th>Terima</th>
-                        <th>Diterima</th><th>Sisa</th><th>Kedaluwarsa</th><th>Status</th><th>No. CoA</th>
+                        <th>Diterima</th><th>Sisa</th><th>Kedaluwarsa</th><th>Status</th><th>No. CoA</th><th style="width:120px">Aksi</th>
                     </tr></thead>
-                    <tbody>
+<tbody>
                     <tr th:each="r : ${rows}">
                         <td><b><a th:href="@{'/inv/item/' + ${r.itemId}}" style="text-decoration:none"
                                   th:text="${r.kode}">-</a></b>
@@ -107,8 +107,13 @@
                         <td><span class="mnt-badge" th:classappend="'mnt-b-' + ${r.tempo.kelas}"
                                   th:text="${r.tempo.label}">-</span></td>
                         <td th:text="${#strings.isEmpty(r.coa)} ? '-' : ${r.coa}">-</td>
+                        <td style="width: 120px;">
+                            <a th:href="@{'/inv/batch/' + ${r.batchId} + '/label'}" class="mnt-btn tiny" style="font-size: 11px;">
+                                <span class="material-icons">picture_as_pdf</span> Label
+                            </a>
+                        </td>
                     </tr>
-                    </tbody>
+</tbody>
                 </table>
             </div>
         </div>
@@ -116,7 +121,7 @@
             <div class="mnt-empty">
                 <span class="material-icons">inventory_2</span>
                 <b>Belum ada batch</b>
-                <p th:if="${!#strings.isEmpty(kelas)}">Tidak ada batch yang cocok dengan filter —
+                <p th:if="${!#strings.isEmpty(kelas)}">Tidak ada batch yang cocok dengan filter -
                     coba reset filternya.</p>
                 <p th:if="${#strings.isEmpty(kelas)}">Catat penerimaan batch lewat formulir di atas,
                     atau dari halaman detail bahannya.</p>

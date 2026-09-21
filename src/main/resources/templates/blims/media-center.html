@@ -1,198 +1,372 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{blims/layout :: head('Media Center')}"></head>
+<head th:replace="~{blims/layout :: head('Control Media Center (CMS)')}"></head>
 <body class="blims">
-<th:block th:replace="~{blims/mc-layout :: styles}"></th:block>
 
+<!-- Header Shell modular Control Media Center -->
+<th:block th:replace="~{blims/mc-layout :: styles}"></th:block>
 <div th:replace="~{blims/mc-layout :: shell('media')}"></div>
 
-<main class="mc-main">
-    <h1 class="mc-title">Media Center</h1>
-    <p class="mc-sub">Kelola News, Annual Report, dan foto/media yang tampil di halaman login &amp; kartu module — khusus admin.</p>
+<main class="mnt-page">
 
-    <div class="mc-flash ok" th:if="${msg}" role="status">
-        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
-    <div class="mc-flash err" th:if="${err}" role="alert">
-        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
-
-    <!-- ================= DATA KARYAWAN (HR) =================
-         Dipindah ke sini 3 Agu 2026 dari nav Laboratory Data: data kepegawaian
-         bukan data laboratorium, dan halamannya memang ROLE_ADMIN sejak awal. -->
-    <div class="mc-card">
-        <div class="mc-cardhead">
-            <div class="txt">
-                <h2><span class="material-icons">badge</span>Data Karyawan (HR)</h2>
-                <p class="sub">Data kepegawaian dari Oracle HR &mdash; NIK, jabatan, departemen/section,
-                    dan atasan langsung hasil resolusi <code>POS_REPORT_TO</code>. Halaman ini
-                    <b>murni baca</b>: tidak ada satu pun operasi tulis ke Oracle.</p>
-            </div>
-            <a class="mc-btn primary" th:href="@{/media/hr}">
-                <span class="material-icons">open_in_new</span> Buka Data Karyawan</a>
+    <!-- ================= HERO BANNER ================= -->
+    <div class="mnt-hero">
+        <div class="ic">
+            <span class="material-icons">collections_bookmark</span>
+        </div>
+        <div>
+            <b>Control Media Center (CMS)</b>
+            <span>Kelola berita, pengumuman, dokumen annual report, dan foto aset media yang tampil pada portal B-LIMS.</span>
+        </div>
+        <div class="mnt-heroright">
+            <span class="mnt-badge ok" style="background:rgba(255,255,255,.2);color:#fff;border-color:rgba(255,255,255,.35);">
+                <span class="material-icons" style="font-size:14px;vertical-align:middle;">shield</span> Akses Administrator
+            </span>
         </div>
     </div>
 
-    <!-- ================= NEWS ================= -->
-    <div class="mc-card">
-        <div class="mc-cardhead">
-            <div class="txt">
-                <h2><span class="material-icons">forum</span>News &amp; Pengumuman</h2>
-                <p class="sub">Tampil di section "News &amp; Pengumuman" halaman login. Maksimal 4 yang terbaru (aktif) yang ditampilkan di sana.</p>
-            </div>
-            <button type="button" class="mc-btn primary" onclick="mcNewNews()">
-                <span class="material-icons">add</span> Tambah News</button>
-        </div>
-
-        <div id="mcNewsForm" class="mc-card" style="background:#f7f9fb;margin:0 0 16px" hidden>
-            <h2 id="mcNewsFormTitle" style="font-size:13px">News Baru</h2>
-            <form th:action="@{/media/news}" method="post" enctype="multipart/form-data">
-                <input type="hidden" name="id" id="mcNewsId">
-                <div class="mc-form">
-                    <label class="full">Judul *
-                        <input type="text" name="title" id="mcNewsTitle" required maxlength="200"></label>
-                    <label>Kategori (opsional)
-                        <input type="text" name="category" id="mcNewsCategory" placeholder="mis. Pengumuman, Kegiatan"></label>
-                    <label>Urutan Tampil (opsional, kecil = lebih dulu)
-                        <input type="number" name="sortOrder" id="mcNewsSort" value="0"></label>
-                    <label class="full">Ringkasan (opsional, tampil di kartu)
-                        <textarea name="summary" id="mcNewsSummary" maxlength="400"></textarea></label>
-                    <label class="full">Isi Lengkap (opsional)
-                        <textarea name="body" id="mcNewsBody"></textarea></label>
-                    <label class="full">Gambar (opsional, JPG/PNG/WEBP)
-                        <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp"></label>
-                </div>
-                <div style="display:flex;gap:8px;margin-top:10px">
-                    <button class="mc-btn primary" type="submit">
-                        <span class="material-icons">save</span> Simpan</button>
-                    <button class="mc-btn" type="button" onclick="mcToggle('mcNewsForm')">Batal</button>
-                </div>
-            </form>
-        </div>
-
-        <div class="mc-list" th:unless="${#lists.isEmpty(news)}">
-            <div class="mc-row" th:each="n : ${news}"
-                 th:attr="data-title=${n.title},data-summary=${n.summary},data-body=${n.body},data-category=${n.category},data-sort=${n.sortOrder}">
-                <img class="mc-thumb" th:if="${n.imageUrl}" th:src="${n.imageUrl}" alt="">
-                <span class="mc-thumb ph" th:unless="${n.imageUrl}"><span class="material-icons">grid_view</span></span>
-                <div class="mc-rowtxt">
-                    <b th:text="${n.title}">Judul</b>
-                    <small>
-                        <span th:text="${n.category != null} ? ${n.category} : 'Tanpa kategori'">-</span>
-                        &middot;
-                        <span th:text="${n.publishedAt != null} ? ${#temporals.format(n.publishedAt,'dd MMM yyyy')} : '-'">-</span>
-                    </small>
-                </div>
-                <span class="mc-badge" th:classappend="${n.active} ? 'ok' : 'mute'"
-                      th:text="${n.active} ? 'Tampil' : 'Disembunyikan'">Tampil</span>
-                <div class="mc-rowact">
-                    <button type="button" class="mc-mini" th:onclick="'mcEditNews(' + ${n.id} + ')'">Edit</button>
-                    <form th:action="@{'/media/news/' + ${n.id} + '/toggle'}" method="post" style="display:inline">
-                        <button class="mc-mini" type="submit" th:text="${n.active} ? 'Sembunyikan' : 'Tampilkan'">Sembunyikan</button>
-                    </form>
-                    <form th:action="@{'/media/news/' + ${n.id} + '/delete'}" method="post" style="display:inline"
-                          onsubmit="return confirm('Hapus news ini?')">
-                        <button class="mc-mini danger" type="submit">Hapus</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-        <div class="mc-empty" th:if="${#lists.isEmpty(news)}">Belum ada news.</div>
+    <!-- ================= FLASH MESSAGES ================= -->
+    <div class="mnt-card" th:if="${msg}" style="background:#eaf7ec;border-color:#b9e4da;padding:12px 18px;display:flex;align-items:center;gap:10px;">
+        <span class="material-icons" style="color:#0b7a6d;font-size:22px;">check_circle</span>
+        <span style="color:#0b7a6d;font-weight:700;font-size:13.5px;" th:text="${msg}">Pesan berhasil</span>
+    </div>
+    <div class="mnt-card" th:if="${err}" style="background:#fdeaea;border-color:#f5c4c4;padding:12px 18px;display:flex;align-items:center;gap:10px;">
+        <span class="material-icons" style="color:#c02626;font-size:22px;">error</span>
+        <span style="color:#c02626;font-weight:700;font-size:13.5px;" th:text="${err}">Terjadi kesalahan</span>
     </div>
 
-    <!-- ================= ANNUAL REPORT ================= -->
-    <div class="mc-card">
-        <div class="mc-cardhead">
-            <div class="txt">
-                <h2><span class="material-icons">description</span>Annual Report</h2>
-                <p class="sub">Tampil di section "Annual Report" halaman login. Unggah PDF membuat laporan otomatis tampil (Published).</p>
+    <!-- ================= STATISTIK SINGKAT ================= -->
+    <div class="mnt-stats">
+        <div class="mnt-stat">
+            <div class="ic" style="--c:#0e9384;--c-bg:#eef6f5;">
+                <span class="material-icons">campaign</span>
             </div>
-            <button type="button" class="mc-btn primary" onclick="mcToggle('mcReportForm')">
-                <span class="material-icons">add</span> Tambah Tahun</button>
-        </div>
-
-        <div id="mcReportForm" class="mc-card" style="background:#f7f9fb;margin:0 0 16px" hidden>
-            <h2 style="font-size:13px">Tahun Annual Report</h2>
-            <form th:action="@{/media/report}" method="post">
-                <div class="mc-form">
-                    <label>Tahun * <input type="text" name="year" placeholder="mis. 2027" maxlength="4" required></label>
-                    <label class="full">Deskripsi <textarea name="description" placeholder="Deskripsi singkat laporan tahun ini"></textarea></label>
-                </div>
-                <div style="display:flex;gap:8px;margin-top:10px">
-                    <button class="mc-btn primary" type="submit"><span class="material-icons">save</span> Simpan</button>
-                    <button class="mc-btn" type="button" onclick="mcToggle('mcReportForm')">Batal</button>
-                </div>
-            </form>
-        </div>
-
-        <div class="mc-list" th:unless="${#lists.isEmpty(reports)}">
-            <div class="mc-row" th:each="r : ${reports}">
-                <span class="mc-thumb ph"><span class="material-icons">description</span></span>
-                <div class="mc-rowtxt">
-                    <b th:text="${r.name}">Annual Report</b>
-                    <small th:text="${#strings.isEmpty(r.description)} ? 'Tanpa deskripsi' : ${r.description}">-</small>
-                </div>
-                <span class="mc-badge" th:classappend="${r.status == 'Published'} ? 'ok' : 'warn'"
-                      th:text="${r.status == 'Published'} ? 'Tampil' : 'Draft'">Draft</span>
-                <div class="mc-rowact">
-                    <form class="mc-uploadmini" th:action="@{'/media/report/' + ${r.id} + '/file'}"
-                          method="post" enctype="multipart/form-data">
-                        <input type="file" name="file" accept=".pdf" required>
-                        <button class="mc-mini" type="submit" th:text="${#strings.isEmpty(r.c1)} ? 'Unggah PDF' : 'Ganti PDF'">Unggah PDF</button>
-                    </form>
-                    <a class="mc-mini" th:if="${!#strings.isEmpty(r.c1)}" th:href="@{'/media-file/reports/' + ${r.c1}}" target="_blank">Lihat</a>
-                    <form th:action="@{'/media/report/' + ${r.id} + '/hide'}" method="post" style="display:inline">
-                        <button class="mc-mini" type="submit" th:text="${r.status == 'Published'} ? 'Sembunyikan' : 'Tampilkan'">Sembunyikan</button>
-                    </form>
-                    <form th:action="@{'/media/report/' + ${r.id} + '/delete'}" method="post" style="display:inline"
-                          onsubmit="return confirm('Hapus Annual Report ini beserta berkasnya?')">
-                        <button class="mc-mini danger" type="submit">Hapus</button>
-                    </form>
-                </div>
+            <div>
+                <b th:text="${#lists.size(news)}">0</b>
+                <span>News &amp; Pengumuman</span>
             </div>
         </div>
-        <div class="mc-empty" th:if="${#lists.isEmpty(reports)}">Belum ada Annual Report.</div>
-    </div>
-
-    <!-- ================= FOTO & MEDIA SITUS ================= -->
-    <div class="mc-card" th:each="grp : ${slotGroups}">
-        <div class="mc-cardhead">
-            <div class="txt">
-                <h2><span class="material-icons">grid_view</span><span th:text="${grp.key}">Grup</span></h2>
-                <p class="sub" th:if="${grp.key == 'Card Module Selection'}">Foto pada kartu module di halaman Pilih Module (setelah login).</p>
-                <p class="sub" th:if="${grp.key == 'Halaman Login'}">Foto/latar pada halaman login publik (sebelum masuk).</p>
-                <p class="sub" th:if="${grp.key == 'Fasilitas Laboratorium'}">Foto section "Fasilitas Laboratorium" di halaman login.</p>
+        <div class="mnt-stat">
+            <div class="ic" style="--c:#0a3d62;--c-bg:#eaf1f8;">
+                <span class="material-icons">description</span>
+            </div>
+            <div>
+                <b th:text="${#lists.size(reports)}">0</b>
+                <span>Annual Reports</span>
             </div>
         </div>
-        <div class="mc-list">
-            <div class="mc-row" th:each="s : ${grp.value}">
-                <img class="mc-thumb" th:src="${s.url}" alt="">
-                <div class="mc-rowtxt">
-                    <b th:text="${s.label}">Label</b>
-                </div>
-                <span class="mc-badge" th:classappend="${s.custom} ? 'ok' : 'mute'"
-                      th:text="${s.custom} ? 'Kustom' : 'Default'">Default</span>
-                <div class="mc-rowact">
-                    <form class="mc-uploadmini" th:action="@{'/media/slot/' + ${s.key}}"
-                          method="post" enctype="multipart/form-data">
-                        <input type="file" name="file" accept=".jpg,.jpeg,.png,.webp" required>
-                        <button class="mc-mini" type="submit">Ganti Foto</button>
-                    </form>
-                    <form th:if="${s.custom}" th:action="@{'/media/slot/' + ${s.key} + '/reset'}" method="post"
-                          onsubmit="return confirm('Kembalikan foto ini ke default bawaan aplikasi?')">
-                        <button class="mc-mini danger" type="submit">Kembalikan Default</button>
-                    </form>
-                </div>
+        <div class="mnt-stat">
+            <div class="ic" style="--c:#9a6207;--c-bg:#fef7ea;">
+                <span class="material-icons">image</span>
+            </div>
+            <div>
+                <b th:text="${#maps.size(slotGroups)}">3</b>
+                <span>Kategori Media Slot</span>
             </div>
         </div>
     </div>
+
+    <!-- ================= TAB FILTER KATEGORI ================= -->
+    <div class="mc-tab-filter">
+        <button type="button" class="mc-tab-btn active" onclick="mcFilterSection('all')">
+            <span class="material-icons" style="font-size:16px;">grid_view</span> Semua Konten
+        </button>
+        <button type="button" class="mc-tab-btn" onclick="mcFilterSection('news')">
+            <span class="material-icons" style="font-size:16px;">campaign</span> News &amp; Pengumuman (<span th:text="${#lists.size(news)}">0</span>)
+        </button>
+        <button type="button" class="mc-tab-btn" onclick="mcFilterSection('reports')">
+            <span class="material-icons" style="font-size:16px;">description</span> Annual Report (<span th:text="${#lists.size(reports)}">0</span>)
+        </button>
+        <button type="button" class="mc-tab-btn" onclick="mcFilterSection('slots')">
+            <span class="material-icons" style="font-size:16px;">collections</span> Foto &amp; Media Situs
+        </button>
+    </div>
+
+    <!-- ================= SECTION 1: NEWS & PENGUMUMAN ================= -->
+    <section id="sec-news" class="mnt-card">
+        <div class="mnt-cardhead">
+            <div>
+                <h3><span class="material-icons" style="vertical-align:middle;color:#0e9384;margin-right:6px;">campaign</span>News &amp; Pengumuman</h3>
+                <p>Publikasi informasi yang tampil di section "News &amp; Pengumuman" halaman login publik (maksimal 4 berita aktif terbaru).</p>
+            </div>
+            <div class="mnt-cardact">
+                <button type="button" class="mnt-btn primary" onclick="mcNewNews()">
+                    <span class="material-icons">add</span> Tambah News
+                </button>
+            </div>
+        </div>
+
+        <div class="mnt-cardbody">
+            <!-- Form Tambah/Ubah News (tersembunyi secara default) -->
+            <div id="mcNewsForm" class="mnt-card" style="background:#f8faf9;border:1px solid #dbe6e3;margin-bottom:18px;padding:18px;" hidden>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+                    <b id="mcNewsFormTitle" style="font-size:15px;color:var(--xl-navy,#0a3d62);">Tambah News Baru</b>
+                    <button type="button" class="mnt-btn tiny" onclick="mcToggle('mcNewsForm')">
+                        <span class="material-icons">close</span>
+                    </button>
+                </div>
+                <form th:action="@{/media/news}" method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="id" id="mcNewsId">
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:14px;margin-bottom:12px;">
+                        <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:#52605d;">
+                            Judul Berita *
+                            <input type="text" name="title" id="mcNewsTitle" required maxlength="200"
+                                   placeholder="Contoh: Pembaruan Prosedur Uji Mutu LNG"
+                                   style="padding:9px 12px;border:1px solid #d4dedc;border-radius:8px;font-size:13px;">
+                        </label>
+                        <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:#52605d;">
+                            Kategori (opsional)
+                            <input type="text" name="category" id="mcNewsCategory" placeholder="mis. Pengumuman, Akreditasi, Kegiatan"
+                                   style="padding:9px 12px;border:1px solid #d4dedc;border-radius:8px;font-size:13px;">
+                        </label>
+                        <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:#52605d;">
+                            Urutan Tampil (angka kecil = prioritas lebih awal)
+                            <input type="number" name="sortOrder" id="mcNewsSort" value="0"
+                                   style="padding:9px 12px;border:1px solid #d4dedc;border-radius:8px;font-size:13px;">
+                        </label>
+                        <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:#52605d;">
+                            Gambar Sampul (JPG, PNG, atau WEBP - Maks 25 MB)
+                            <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp"
+                                   style="padding:6px;border:1px dashed #b8c8c5;border-radius:8px;background:#fff;font-size:12px;">
+                        </label>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:14px;">
+                        <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:#52605d;">
+                            Ringkasan Singkat (tampil pada cuplikan kartu berita)
+                            <textarea name="summary" id="mcNewsSummary" rows="2" maxlength="400"
+                                      placeholder="Ringkasan isi berita dalam 1-2 kalimat..."
+                                      style="padding:9px 12px;border:1px solid #d4dedc;border-radius:8px;font-size:13px;resize:vertical;"></textarea>
+                        </label>
+                        <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:#52605d;">
+                            Isi Lengkap Berita (opsional)
+                            <textarea name="body" id="mcNewsBody" rows="4"
+                                      placeholder="Tuliskan isi berita atau pengumuman lengkap di sini..."
+                                      style="padding:9px 12px;border:1px solid #d4dedc;border-radius:8px;font-size:13px;resize:vertical;"></textarea>
+                        </label>
+                    </div>
+                    <div style="display:flex;gap:10px;justify-content:flex-end;">
+                        <button type="button" class="mnt-btn" onclick="mcToggle('mcNewsForm')">Batal</button>
+                        <button type="submit" class="mnt-btn primary">
+                            <span class="material-icons">save</span> Simpan Berita
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Daftar News Item -->
+            <div style="display:flex;flex-direction:column;gap:10px;" th:unless="${#lists.isEmpty(news)}">
+                <div class="mc-news-item" th:each="n : ${news}"
+                     th:attr="data-title=${n.title},data-summary=${n.summary},data-body=${n.body},data-category=${n.category},data-sort=${n.sortOrder}">
+                    <img class="mc-news-thumb" th:if="${n.imageUrl}" th:src="${n.imageUrl}" alt="Sampul Berita">
+                    <div class="mc-news-thumb ph" th:unless="${n.imageUrl}">
+                        <span class="material-icons">newspaper</span>
+                    </div>
+                    <div style="flex:1;min-width:200px;">
+                        <b style="font-size:14px;color:var(--xl-navy,#0a3d62);" th:text="${n.title}">Judul Berita</b>
+                        <div style="display:flex;gap:8px;align-items:center;font-size:12px;color:#7c8c88;margin-top:3px;flex-wrap:wrap;">
+                            <span class="mnt-badge" style="background:#eef2f1;color:#56635f;font-weight:600;"
+                                  th:text="${n.category != null ? n.category : 'Tanpa Kategori'}">Kategori</span>
+                            <span>&bull;</span>
+                            <span th:text="${n.publishedAt != null ? #temporals.format(n.publishedAt,'dd MMMM yyyy') : '-'}">Tanggal</span>
+                            <span th:if="${n.sortOrder != 0}">&bull; Urutan: <span th:text="${n.sortOrder}">0</span></span>
+                        </div>
+                        <p style="margin:4px 0 0;font-size:12.5px;color:#52605d;line-height:1.4;"
+                           th:if="${n.summary != null and !n.summary.isEmpty()}" th:text="${n.summary}">Ringkasan berita...</p>
+                    </div>
+                    <div>
+                        <span class="mnt-badge ok" th:if="${n.active}">Tampil</span>
+                        <span class="mnt-badge mute" th:unless="${n.active}">Disembunyikan</span>
+                    </div>
+                    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                        <button type="button" class="mnt-btn tiny" th:onclick="'mcEditNews(' + ${n.id} + ')'" title="Edit Berita">
+                            <span class="material-icons">edit</span> Edit
+                        </button>
+                        <form th:action="@{'/media/news/' + ${n.id} + '/toggle'}" method="post" style="display:inline;">
+                            <button type="submit" class="mnt-btn tiny"
+                                    th:title="${n.active} ? 'Sembunyikan dari halaman login' : 'Tampilkan di halaman login'">
+                                <span class="material-icons" th:text="${n.active} ? 'visibility_off' : 'visibility'">visibility</span>
+                                <span th:text="${n.active} ? 'Sembunyikan' : 'Tampilkan'">Status</span>
+                            </button>
+                        </form>
+                        <form th:action="@{'/media/news/' + ${n.id} + '/delete'}" method="post" style="display:inline;"
+                              onsubmit="return confirm('Apakah Anda yakin ingin menghapus berita ini?')">
+                            <button type="submit" class="mnt-btn tiny danger" title="Hapus Berita">
+                                <span class="material-icons">delete</span> Hapus
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="mnt-empty" th:if="${#lists.isEmpty(news)}">
+                <span class="material-icons" style="font-size:36px;color:#b8c8c5;margin-bottom:6px;">campaign</span>
+                <p>Belum ada berita atau pengumuman yang ditambahkan.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= SECTION 2: ANNUAL REPORT ================= -->
+    <section id="sec-reports" class="mnt-card">
+        <div class="mnt-cardhead">
+            <div>
+                <h3><span class="material-icons" style="vertical-align:middle;color:#0a3d62;margin-right:6px;">description</span>Annual Report</h3>
+                <p>Kelola berkas dokumen Laporan Tahunan (Annual Report) PDF yang dapat diunduh oleh pengunjung pada halaman login.</p>
+            </div>
+            <div class="mnt-cardact">
+                <button type="button" class="mnt-btn primary" onclick="mcToggle('mcReportForm')">
+                    <span class="material-icons">add</span> Tambah Tahun
+                </button>
+            </div>
+        </div>
+
+        <div class="mnt-cardbody">
+            <!-- Form Tambah Annual Report -->
+            <div id="mcReportForm" class="mnt-card" style="background:#f8faf9;border:1px solid #dbe6e3;margin-bottom:18px;padding:18px;" hidden>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+                    <b style="font-size:15px;color:var(--xl-navy,#0a3d62);">Tambah Slot Annual Report Baru</b>
+                    <button type="button" class="mnt-btn tiny" onclick="mcToggle('mcReportForm')">
+                        <span class="material-icons">close</span>
+                    </button>
+                </div>
+                <form th:action="@{/media/report}" method="post">
+                    <div style="display:grid;grid-template-columns:180px 1fr;gap:14px;margin-bottom:14px;">
+                        <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:#52605d;">
+                            Tahun (4 Digit) *
+                            <input type="text" name="year" placeholder="mis. 2027" maxlength="4" pattern="\d{4}" required
+                                   style="padding:9px 12px;border:1px solid #d4dedc;border-radius:8px;font-size:13px;">
+                        </label>
+                        <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:#52605d;">
+                            Deskripsi Laporan
+                            <input type="text" name="description" placeholder="Ringkasan singkat laporan tahun ini..."
+                                   style="padding:9px 12px;border:1px solid #d4dedc;border-radius:8px;font-size:13px;">
+                        </label>
+                    </div>
+                    <div style="display:flex;gap:10px;justify-content:flex-end;">
+                        <button type="button" class="mnt-btn" onclick="mcToggle('mcReportForm')">Batal</button>
+                        <button type="submit" class="mnt-btn primary">
+                            <span class="material-icons">save</span> Simpan Tahun
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Daftar Annual Report -->
+            <div style="display:flex;flex-direction:column;gap:10px;" th:unless="${#lists.isEmpty(reports)}">
+                <div class="mc-report-row" th:each="r : ${reports}">
+                    <div class="mc-icon-pill">
+                        <span class="material-icons">picture_as_pdf</span>
+                    </div>
+                    <div style="flex:1;min-width:200px;">
+                        <b style="font-size:14px;color:var(--xl-navy,#0a3d62);" th:text="${r.name}">Annual Report 2026</b>
+                        <p style="margin:3px 0 0;font-size:12px;color:#7c8c88;"
+                           th:text="${#strings.isEmpty(r.description) ? 'Dokumen laporan resmi' : r.description}">Deskripsi</p>
+                    </div>
+                    <div>
+                        <span class="mnt-badge ok" th:if="${r.status == 'Published'}">Published</span>
+                        <span class="mnt-badge warn" th:unless="${r.status == 'Published'}">Draft</span>
+                    </div>
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                        <!-- Upload PDF form -->
+                        <form th:action="@{'/media/report/' + ${r.id} + '/file'}" method="post" enctype="multipart/form-data"
+                              style="display:inline-flex;align-items:center;gap:6px;">
+                            <input type="file" name="file" accept=".pdf" required
+                                   style="font-size:11px;max-width:160px;padding:4px;border:1px dashed #b8c8c5;border-radius:6px;background:#fafcfb;">
+                            <button type="submit" class="mnt-btn tiny" th:title="${#strings.isEmpty(r.c1)} ? 'Unggah Berkas PDF' : 'Ganti Berkas PDF'">
+                                <span class="material-icons">upload</span>
+                                <span th:text="${#strings.isEmpty(r.c1)} ? 'Unggah' : 'Ganti'">Unggah</span>
+                            </button>
+                        </form>
+                        <!-- Lihat PDF -->
+                        <a th:if="${!#strings.isEmpty(r.c1)}" th:href="@{'/media-file/reports/' + ${r.c1}}" target="_blank"
+                           class="mnt-btn tiny" title="Lihat Berkas PDF">
+                            <span class="material-icons">open_in_new</span> Lihat
+                        </a>
+                        <!-- Toggle Status -->
+                        <form th:action="@{'/media/report/' + ${r.id} + '/hide'}" method="post" style="display:inline;">
+                            <button type="submit" class="mnt-btn tiny"
+                                    th:title="${r.status == 'Published'} ? 'Sembunyikan dari login' : 'Tampilkan di login'">
+                                <span class="material-icons" th:text="${r.status == 'Published'} ? 'visibility_off' : 'visibility'">visibility</span>
+                                <span th:text="${r.status == 'Published'} ? 'Sembunyikan' : 'Publikasikan'">Aksi</span>
+                            </button>
+                        </form>
+                        <!-- Hapus -->
+                        <form th:action="@{'/media/report/' + ${r.id} + '/delete'}" method="post" style="display:inline;"
+                              onsubmit="return confirm('Hapus slot Annual Report ini beserta berkas PDF-nya?')">
+                            <button type="submit" class="mnt-btn tiny danger" title="Hapus Annual Report">
+                                <span class="material-icons">delete</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="mnt-empty" th:if="${#lists.isEmpty(reports)}">
+                <span class="material-icons" style="font-size:36px;color:#b8c8c5;margin-bottom:6px;">description</span>
+                <p>Belum ada daftar Annual Report.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= SECTION 3: FOTO & MEDIA SITUS ================= -->
+    <section id="sec-slots" class="mnt-card">
+        <div class="mnt-cardhead">
+            <div>
+                <h3><span class="material-icons" style="vertical-align:middle;color:#0e9384;margin-right:6px;">collections</span>Foto &amp; Media Situs (Slot Media)</h3>
+                <p>Kelola seluruh gambar latar, foto fasilitas lab, dan foto kartu modul. Setiap slot dapat diganti dengan berkas kustom atau dikembalikan ke foto bawaan sistem.</p>
+            </div>
+        </div>
+
+        <div class="mnt-cardbody">
+            <div th:each="grp : ${slotGroups}" style="margin-bottom:24px;">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:6px;border-bottom:1px solid #eef2f1;">
+                    <span class="material-icons" style="color:#0e9384;font-size:19px;">photo_library</span>
+                    <b style="font-size:14.5px;color:var(--xl-navy,#0a3d62);" th:text="${grp.key}">Kategori Slot</b>
+                    <small style="color:#9aa8a4;font-size:12px;" th:if="${grp.key == 'Card Module Selection'}">- Foto kartu pada halaman Pilih Modul</small>
+                    <small style="color:#9aa8a4;font-size:12px;" th:if="${grp.key == 'Halaman Login'}">- Hero carousel, visi-misi, dan latar login publik</small>
+                    <small style="color:#9aa8a4;font-size:12px;" th:if="${grp.key == 'Fasilitas Laboratorium'}">- Cuplikan 4 fasilitas lab utama</small>
+                </div>
+
+                <div class="mc-media-grid">
+                    <div class="mc-slot-card" th:each="s : ${grp.value}">
+                        <img class="mc-slot-preview" th:src="@{${s.url}}" th:alt="${s.label}" loading="lazy">
+                        <div class="mc-slot-info">
+                            <b th:text="${s.label}">Nama Slot</b>
+                            <small th:text="'ID Slot: ' + ${s.key}">key</small>
+                        </div>
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;">
+                            <span class="mnt-badge ok" th:if="${s.custom}">Kustom</span>
+                            <span class="mnt-badge mute" th:unless="${s.custom}">Default</span>
+
+                            <form th:if="${s.custom}" th:action="@{'/media/slot/' + ${s.key} + '/reset'}" method="post" style="display:inline;"
+                                  onsubmit="return confirm('Kembalikan foto ini ke default bawaan sistem?')">
+                                <button type="submit" class="mnt-btn tiny danger" title="Reset ke Default">
+                                    <span class="material-icons">history</span> Reset
+                                </button>
+                            </form>
+                        </div>
+                        <!-- Upload form ganti foto -->
+                        <form th:action="@{'/media/slot/' + ${s.key}}" method="post" enctype="multipart/form-data"
+                              style="display:flex;gap:6px;align-items:center;margin-top:4px;">
+                            <input type="file" name="file" accept=".jpg,.jpeg,.png,.webp" required
+                                   style="font-size:11px;padding:4px;border:1px dashed #b8c8c5;border-radius:6px;background:#fff;flex:1;min-width:0;">
+                            <button type="submit" class="mnt-btn tiny" title="Unggah Foto Baru">
+                                <span class="material-icons">upload</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
 </main>
 
-<script th:inline="none">
+<!-- Script interaktif helper -->
+<script>
     function mcToggle(id) {
         var el = document.getElementById(id);
         if (el) el.hidden = !el.hidden;
     }
     function mcNewNews() {
-        document.getElementById('mcNewsFormTitle').textContent = 'News Baru';
+        document.getElementById('mcNewsFormTitle').textContent = 'Tambah News Baru';
         document.getElementById('mcNewsId').value = '';
         document.getElementById('mcNewsTitle').value = '';
         document.getElementById('mcNewsCategory').value = '';
@@ -204,13 +378,13 @@
         f.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
     function mcEditNews(id) {
-        var row = document.querySelector('.mc-row[data-title]:nth-of-type(1)');
-        /* cari row berdasarkan tombol yang diklik, bukan asumsi urutan */
-        var rows = document.querySelectorAll('.mc-row');
+        var rows = document.querySelectorAll('.mc-news-item');
         var target = null;
         rows.forEach(function (r) {
-            var btn = r.querySelector('button.mc-mini');
-            if (btn && btn.getAttribute('onclick') === 'mcEditNews(' + id + ')') target = r;
+            var btn = r.querySelector('button.mnt-btn');
+            if (btn && btn.getAttribute('onclick') && btn.getAttribute('onclick').indexOf('mcEditNews(' + id + ')') >= 0) {
+                target = r;
+            }
         });
         if (!target) return;
         document.getElementById('mcNewsFormTitle').textContent = 'Edit News';
@@ -225,5 +399,6 @@
         f.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 </script>
+
 </body>
 </html>

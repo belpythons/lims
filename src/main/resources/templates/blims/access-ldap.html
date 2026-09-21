@@ -39,7 +39,7 @@
 <div th:replace="~{blims/layout :: shell(${active})}"></div>
 
 <main class="ld-main">
-    <div class="xl-title">LDAP Directory — Diagnosa</div>
+    <div class="xl-title">LDAP Directory - Diagnosa</div>
 
     <div class="xl-body" style="flex-direction:column;gap:14px">
 
@@ -54,7 +54,7 @@
                 <b>Catatan penting yang jangan dilupakan:</b> pada eDirectory ini, filter yang
                 memuat <code>cn</code>, <code>displayName</code>, <code>title</code>,
                 <code>ou</code>, <code>employeeNumber</code>, <code>workforceID</code>, atau
-                <code>departmentNumber</code> membuat <b>seluruh</b> pencarian mengembalikan nol —
+                <code>departmentNumber</code> membuat <b>seluruh</b> pencarian mengembalikan nol -
                 bukan hanya cabang itu yang diabaikan. Yang aman: <code>sn</code>,
                 <code>givenName</code>, <code>mail</code>, <code>uid</code>,
                 <code>badgeUser</code>. Nama lengkap karyawan ada di <code>sn</code>.
@@ -89,7 +89,7 @@
                     </tr>
                 </table>
                 <p class="xl-hint" style="margin-top:9px">
-                    Password tidak pernah ditampilkan di halaman ini — hanya panjangnya, untuk
+                    Password tidak pernah ditampilkan di halaman ini - hanya panjangnya, untuk
                     memastikan nilainya benar-benar terisi.
                 </p>
             </div>
@@ -146,14 +146,14 @@
             <p class="xl-hint" th:if="${#lists.isEmpty(contoh) and !#strings.isEmpty(q)}"
                style="margin-top:10px;color:#c02626;font-weight:600">
                 Tidak ada hasil. Selama pemeriksaan akun service belum hijau, pencarian ini akan
-                selalu kosong — bukan karena kata kuncinya salah.
+                selalu kosong - bukan karena kata kuncinya salah.
             </p>
         </div>
 
         <div class="xl-box">
             <div class="xl-panel-title" style="margin-top:0">Catatan</div>
             <p class="xl-hint" style="margin:0">
-                Halaman ini <b>hanya membaca</b> — tidak menulis apa pun ke LDAP maupun ke database,
+                Halaman ini <b>hanya membaca</b> - tidak menulis apa pun ke LDAP maupun ke database,
                 dan hanya bisa dibuka oleh ROLE_ADMIN. Data pegawai juga sudah masuk lewat jalur
                 lain: saat seorang karyawan login pertama kali, atribut LDAP-nya (nama, NIK, bagian,
                 jabatan) tersimpan ke tabel <code>User</code> dan <code>Worker</code>. Jadi meski

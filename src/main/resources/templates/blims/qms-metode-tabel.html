@@ -12,7 +12,7 @@
     .mu-fileform { display:flex; gap:5px; align-items:center; }
     .mu-fileform input[type=file] { flex:1; min-width:0; font-size:11px; }
     /* full-view-3aug: tabel register (Daftar TKI/TKPA/TRA per lab) dulu memakai
-       .jdl{max-width:420px} di atas white-space:nowrap warisan .xl-table td —
+       .jdl{max-width:420px} di atas white-space:nowrap warisan .xl-table td -
        judul dokumen yang panjang jadi TIDAK terpotong dan malah tercat menimpa
        kolom Revisi/Tgl Terbit di sebelahnya (bukan cuma perlu di-scroll).
        table-layout:fixed + lebar kolom persen (lihat colgroup) + white-space:normal
@@ -42,7 +42,7 @@
         <span class="material-icons">error</span><span th:text="${err}">err</span></div>
 
     <div class="qms-card">
-        <h3 th:text="'Daftar ' + ${jenis} + ' — ' + ${labNama}">Daftar TKI</h3>
+        <h3 th:text="'Daftar ' + ${jenis} + ' - ' + ${labNama}">Daftar TKI</h3>
         <p class="sub" th:text="${jenisNama} + ' · ' + ${#lists.size(rows)} + ' dokumen terdaftar'">-</p>
 
         <!-- tambah entri (opsional; register utama berasal dari PDF resmi client) -->

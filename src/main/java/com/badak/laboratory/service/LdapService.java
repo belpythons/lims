@@ -30,7 +30,7 @@ import org.springframework.stereotype.Service;
  * spring.ldap.* (lihat application.properties, nilainya dicerminkan dari
  * ldap.host/ldap.port/dst yang sama seperti sebelumnya) dan disediakan oleh
  * ContextSource bawaan spring-boot-starter-data-ldap. Kelas ini hanya
- * menjalankan pencarian & percobaan bind lewat ContextSource itu — filter,
+ * menjalankan pencarian & percobaan bind lewat ContextSource itu - filter,
  * atribut yang diminta, dan urutan fallback semuanya PERSIS seperti versi
  * javax.naming sebelumnya, tidak ditulis ulang dari nol.
  *
@@ -38,13 +38,13 @@ import org.springframework.stereotype.Service;
  * read-only=true), terlepas dari ldap.service-dn/ldap.service-password terisi
  * atau tidak. Ini SENGAJA, bukan bawaan default: pelajaran 30 Juli 2026
  * (lihat BlimsLdapStatusController) membuktikan eDirectory ini mengizinkan
- * anonim membaca 977 entri orang asal filternya bersih dari atribut peracun —
+ * anonim membaca 977 entri orang asal filternya bersih dari atribut peracun -
  * akun service tidak pernah benar-benar dibutuhkan untuk baca. Memakainya
  * secara kondisional (seperti versi javax.naming sebelumnya: dobel-isi baru
  * dianggap "ada akun service") berisiko mengirim DN admip dengan password
  * kosong ke server (unauthenticated bind, bukan anonymous bind menurut
- * RFC 4513 — banyak server LDAP MENOLAK ini secara default) begitu salah satu
- * dari dua properti itu terisi lebih dulu daripada yang lain — anonim penuh
+ * RFC 4513 - banyak server LDAP MENOLAK ini secara default) begitu salah satu
+ * dari dua properti itu terisi lebih dulu daripada yang lain - anonim penuh
  * lebih aman dan hasilnya identik. authenticate() TIDAK terpengaruh: itu bind
  * langsung sebagai DN pengguna yang login, lewat ContextSource.getContext(...)
  * eksplisit, bukan lewat getReadOnlyContext(). Diagnosa lengkap ada di halaman
@@ -56,7 +56,7 @@ public class LdapService {
     private static final Logger log = LoggerFactory.getLogger(LdapService.class);
 
     /* Dicatat SEKALI saja, murni informasional: akun service (ldap.service-dn/
-       ldap.service-password) tidak dipakai untuk baca (lihat Javadoc kelas) —
+       ldap.service-password) tidak dipakai untuk baca (lihat Javadoc kelas) -
        kalau kosong, itu BUKAN penyebab pencarian gagal/kosong. */
     private static boolean anonimSudahDicatat = false;
 
@@ -66,7 +66,7 @@ public class LdapService {
         }
         anonimSudahDicatat = true;
         log.info("LDAP {}: ldap.service-dn/ldap.service-password belum diisi. Pencarian tetap "
-                + "berjalan bind anonim (sengaja, lihat Javadoc LdapService) — bukan indikasi "
+                + "berjalan bind anonim (sengaja, lihat Javadoc LdapService) - bukan indikasi "
                 + "kegagalan. Diagnosa: /blims/laboratory/access/ldap", operasi);
     }
 
@@ -103,7 +103,7 @@ public class LdapService {
             ctx = contextSource.getReadOnlyContext();
             String kw = keyword.trim().replace("*", "\\2a").replace("(", "\\28").replace(")", "\\29");
             // Cari lintas atribut termasuk Employee Number (employeeNumber/workforceID),
-            // bukan hanya badgeUser — memperbaiki cari-by-Employee-Number yang dulu tidak ketemu.
+            // bukan hanya badgeUser - memperbaiki cari-by-Employee-Number yang dulu tidak ketemu.
             /* ATRIBUT YANG MERACUNI FILTER (jangan dimasukkan ke OR ini):
                  cn, displayName, title, ou, employeeNumber, workforceID,
                  departmentNumber.

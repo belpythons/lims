@@ -58,7 +58,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  * <h3>Aturan isi: tidak ada satu angka pun yang dikarang</h3>
  * Seluruh angka di halaman Statistik dihitung saat itu juga dari
  * {@code blims_master_item} / tabel sample lewat {@link BlimsService}, dan jumlah
- * karyawan dari Oracle HR lewat {@link BlimsHrService}. Kalau Oracle HR tidak
+ * karyawan dari Oracle HR. Sumber itu dicabut 26 Agu 2026. Kalau HR tidak
  * tersambung, angkanya ditampilkan sebagai "—", BUKAN diganti angka tebakan.
  * Isi FAQ &amp; Tentang hanya menjelaskan hal yang benar-benar ada di aplikasi
  * (alur, module, sumber data, peran) — tidak ada nomor telepon, email, target
@@ -77,11 +77,9 @@ public class BlimsLibraryController {
     static final String M_FILE = "LIB_FILE";
 
     private final BlimsService svc;
-    private final BlimsHrService hr;
 
-    public BlimsLibraryController(BlimsService svc, BlimsHrService hr) {
+    public BlimsLibraryController(BlimsService svc) {
         this.svc = svc;
-        this.hr = hr;
     }
 
     private boolean isAdmin(Authentication auth) {
@@ -137,17 +135,6 @@ public class BlimsLibraryController {
         }
     }
 
-    /** jumlah karyawan aktif di Oracle HR; null kalau HR tidak tersambung */
-    private Integer hrCount() {
-        try {
-            Map<String, Object> d = this.hr.diagnosa();
-            if (!Boolean.TRUE.equals(d.get("tersambung"))) return null;
-            Object n = d.get("jumlah");
-            return n instanceof Number ? ((Number) n).intValue() : null;
-        } catch (Exception e) {
-            return null;
-        }
-    }
 
     private List<BlimsSample> allSamples() {
         try {
@@ -199,7 +186,7 @@ public class BlimsLibraryController {
                 "/inv", "inventory_2", "#0891b2"));
         l.add(mod("Environment Control", "Folder dan dokumen pengendalian lingkungan.",
                 "/env", "eco", "#16a34a"));
-        l.add(mod("Media Center", "Berita, pengumuman, laporan tahunan, dan galeri foto laboratorium.",
+        l.add(mod("Control Media Center", "Berita, pengumuman, laporan tahunan, dan galeri foto laboratorium.",
                 "/media", "campaign", "#db2777"));
         l.add(mod("Library", "Halaman yang sedang Anda buka: penjelasan B-LIMS, FAQ, data sistem, "
                 + "dan panduan yang bisa diunduh.",
@@ -264,10 +251,8 @@ public class BlimsLibraryController {
                 "Jenis pengujian yang bisa diminta", "#2563eb"));
         kpis.add(stat("category", "Jenis bahan (substance)", count("SUBSTANCE"),
                 "Bahan yang biasa diuji", "#7c3aed"));
-        Integer hrN = hrCount();
         kpis.add(stat("groups", "Personel laboratorium", count("MPS_PERSON"),
-                hrN == null ? "Section LAB & ENVIRONMENT CONTROL"
-                            : "Dari " + hrN + " karyawan aktif di Oracle HR", "#d97706"));
+                "Didaftarkan di MPS > Manpower", "#d97706"));
         model.addAttribute("kpis", kpis);
 
         model.addAttribute("modules", modules());
@@ -321,9 +306,13 @@ public class BlimsLibraryController {
         shell(model, auth, p, "about");
         model.addAttribute("modules", modules());
         model.addAttribute("workflow", workflow());
-        model.addAttribute("hrCount", hrCount());
+        /* hrCount & sectionName DIBUANG 26 Agu 2026 bersama seluruh data Oracle
+           HR. Atributnya tetap dikirim sebagai null supaya template lama yang
+           masih menyebutnya tidak melempar EL1008E -- MapAccessor Spring cuma
+           menangani key yang benar-benar ada. */
+        model.addAttribute("hrCount", null);
         model.addAttribute("labPeople", count("MPS_PERSON"));
-        model.addAttribute("sectionName", BlimsHrService.SECTION_LAB_NAMA);
+        model.addAttribute("sectionName", null);
         return "blims/library-about";
     }
 
@@ -333,9 +322,6 @@ public class BlimsLibraryController {
     @GetMapping({"/library/faq"})
     public String faq(Model model, Authentication auth, Principal p) {
         shell(model, auth, p, "faq");
-
-        Integer hrN = hrCount();
-        String hrTxt = hrN == null ? "seluruh karyawan aktif" : hrN + " karyawan aktif";
 
         List<Map<String, Object>> groups = new ArrayList<>();
 
@@ -352,7 +338,7 @@ public class BlimsLibraryController {
              + "berisi penjelasan, FAQ, data sistem, dan panduan yang bisa diunduh."},
             {"Module apa saja yang ada di B-LIMS?",
              "Ada delapan: Laboratory Data, Quality Management System (QMS), Manpower & Schedule, "
-             + "Maintenance & Calibration, Inventory, Environment Control, Media Center, dan Library. "
+             + "Maintenance & Calibration, Inventory, Environment Control, Control Media Center, dan Library. "
              + "Rincian tiap module ada di halaman Tentang B-LIMS."},
             {"Bagaimana cara berpindah antar module?",
              "Lewat tombol \"Pilih Module\" di kanan atas setiap halaman. Halaman itu menampilkan "
@@ -385,15 +371,14 @@ public class BlimsLibraryController {
              "Login memakai akun jaringan perusahaan melalui LDAP. B-LIMS tidak membuat kata sandi "
              + "sendiri untuk akun LDAP — yang dipakai adalah kredensial yang sama dengan sistem "
              + "perusahaan lainnya."},
-            {"Dari mana B-LIMS mengambil data karyawan?",
-             "Dari Oracle HR (PeopleSoft) dan sifatnya HANYA BACA — B-LIMS tidak pernah menulis "
-             + "apa pun ke Oracle HR. Saat ini terbaca " + hrTxt + ". Data itu dipakai untuk "
-             + "menentukan hak akses, rantai approval, dan siapa yang bisa menggantikan siapa "
-             + "(dari kolom atasan/POS_REPORT_TO)."},
-            {"Kenapa jumlah personel di Manpower jauh lebih sedikit daripada jumlah karyawan?",
-             "Karena Manpower hanya menampilkan personel section LAB & ENVIRONMENT CONTROL "
-             + "(department TECHNICAL), bukan seluruh perusahaan. Jadi keduanya bersumber dari "
-             + "Oracle HR yang sama — yang satu adalah bagian dari yang lain."},
+            {"Dari mana B-LIMS mengambil data orang?",
+             "Dari akun B-LIMS sendiri, yang dibuat di Administration > Users, ditambah akun "
+             + "LDAP untuk login. Pengambilan data kepegawaian dari sistem lain dicabut pada "
+             + "26 Agustus 2026 — tidak ada nama yang muncul di B-LIMS tanpa seseorang di lab "
+             + "memasukkannya."},
+            {"Dari mana daftar personel di Manpower berasal?",
+             "Diketik langsung di module Manpower & Schedule lewat tombol Tambah Personel. "
+             + "Isinya personel laboratorium, bukan seluruh perusahaan."},
             {"Apakah semua orang bisa melihat semua module?",
              "Tidak. Ada pembedaan peran: administrator, manajer, dan reviewer punya kewenangan "
              + "berbeda, dan sebagian menu hanya muncul untuk administrator. Menu yang Anda lihat "
@@ -505,18 +490,16 @@ public class BlimsLibraryController {
         g3.add(stat("inventory_2", "Master bahan", count("INV_ITEM"), "Bahan & reagen di Inventory", "#2563eb"));
         groups.add(group("Alat & Bahan", "build", g3));
 
-        Integer hrN = hrCount();
         List<Map<String, Object>> g4 = new ArrayList<>();
         g4.add(stat("groups", "Personel laboratorium", count("MPS_PERSON"),
-                "Section " + BlimsHrService.SECTION_LAB_NAMA, "#7c3aed"));
-        g4.add(stat("badge", "Karyawan aktif di Oracle HR", hrN,
-                hrN == null ? "Oracle HR sedang tidak tersambung" : "Sumber data identitas & approval", "#0a3d62"));
+                "Didaftarkan di MPS > Manpower", "#7c3aed"));
+        /* Kotak "Karyawan aktif di Oracle HR" DIBUANG bersama sumbernya. */
         g4.add(stat("calendar_month", "Jadwal kegiatan", count("MPS_SCHED"), "Entri jadwal di Manpower & Schedule", "#0e9384"));
         g4.add(stat("folder_open", "Dokumen lingkungan", count("ENV_DOC"), "Environment Control", "#16a34a"));
         groups.add(group("Personel & Lainnya", "groups", g4));
 
         model.addAttribute("statGroups", groups);
-        model.addAttribute("hrConnected", hrN != null);
+        model.addAttribute("hrConnected", Boolean.FALSE);
         return "blims/library-stats";
     }
 

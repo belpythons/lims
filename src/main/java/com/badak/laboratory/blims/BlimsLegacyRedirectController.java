@@ -1,6 +1,7 @@
 package com.badak.laboratory.blims;
 
 import javax.servlet.http.HttpServletRequest;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
@@ -10,13 +11,13 @@ import org.springframework.web.bind.annotation.GetMapping;
  * <p>Sampai 3 Agustus 2026 Laboratory Data menempati akar {@code /blims/...}
  * (mis. {@code /blims/register}); sekarang ada di {@code /blims/laboratory/...}.
  * Tanpa kelas ini, setiap bookmark, tautan yang sudah tersebar, atau tab yang
- * masih terbuka milik staf lab akan langsung mati dengan 404 — di aplikasi yang
+ * masih terbuka milik staf lab akan langsung mati dengan 404 - di aplikasi yang
  * dipakai bergilir tiap shift, itu mengganggu pekerjaan yang sedang berjalan.
  *
  * <p>Hanya GET yang dialihkan (yang dipakai bookmark/tautan). POST dari halaman
  * lama yang masih terbuka sengaja TIDAK dialihkan: mengalihkan POST akan
  * kehilangan body-nya dan berpotensi menyimpan data setengah jadi tanpa disadari
- * — lebih baik gagal terang-terangan lalu pengguna memuat ulang halamannya.
+ * - lebih baik gagal terang-terangan lalu pengguna memuat ulang halamannya.
  *
  * <p><b>Ini kelas sementara.</b> Kalau suatu saat dipastikan tidak ada lagi
  * tautan lama yang beredar, seluruh berkas ini boleh dihapus tanpa menyentuh
@@ -29,7 +30,7 @@ public class BlimsLegacyRedirectController {
      * Semua segmen tingkat-1 yang DULU milik Laboratory Data. Sengaja didaftar
      * satu per satu, bukan pola sapu-jagat {@code /**}: pola itu akan ikut
      * menangkap module lain ({@code /qms}, {@code /mps}, …) dan halaman akar
-     * bersama ({@code /account}, {@code /modules-select}) — pola di sini
+     * bersama ({@code /account}, {@code /modules-select}) - pola di sini
      * context-path-relatif (context-path {@code /blims} menyediakan awalannya).
      *
      * <p>Perhatikan {@code "/modules"} TIDAK menangkap {@code "/modules-select"}
@@ -75,14 +76,35 @@ public class BlimsLegacyRedirectController {
         // masih bagian dari pola @GetMapping itu sendiri, bukan dari context-path).
         String sisa = path;
 
-        // Data Karyawan (HR) tidak ikut ke Laboratory Data — pindahnya ke Media Center.
+        // Data Karyawan (HR) DICABUT 26 Agu 2026. Tautan lamanya diantar ke Media
+        // Center, bukan dibiarkan jadi 404 putih yang tidak menjelaskan apa pun.
         // "redirect:" Spring MVC otomatis menambahkan context-path (/blims), jadi
-        // tujuan di sini TIDAK diawali /blims lagi.
-        String tujuan = sisa.equals("/access/hr") || sisa.startsWith("/access/hr/")
-                ? "/media/hr"
-                : "/laboratory" + sisa;
+        String tujuan;
+        if (sisa.equals("/access/hr") || sisa.startsWith("/access/hr/")) {
+            tujuan = "/media";
+        } else if (sisa.equals("/access") || sisa.equals("/access/")) {
+            tujuan = "/laboratory/access/change-system";
+        } else {
+            tujuan = "/laboratory" + sisa;
+        }
 
         String q = req.getQueryString();
         return "redirect:" + tujuan + (q != null && !q.isEmpty() ? "?" + q : "");
+    }
+
+    /**
+     * {@code /media/hr} - halaman Data Karyawan (HR) yang DICABUT 26 Agu
+     * 2026 bersama seluruh data Oracle HR.
+     *
+     * <p>Diantar ke Media Center, bukan dibiarkan jadi 404 putih: alamatnya
+     * pernah ada di menu dan mungkin masih tersimpan di bookmark orang, dan
+     * 404 tidak memberi tahu apa pun tentang apa yang terjadi.
+     */
+    @GetMapping(value = {"/media/hr", "/media/hr/**"})
+    public String dataKaryawanDicabut(RedirectAttributes ra) {
+        ra.addFlashAttribute("flashError",
+                "Halaman Data Karyawan (HR) sudah dicabut dari B-LIMS beserta seluruh"
+                + " data Oracle HR-nya.");
+        return "redirect:/media";
     }
 }

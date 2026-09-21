@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Halaman 404 milik B-LIMS sendiri, menimpa milik platform.
+
+  Alasannya sama dengan error/500.html di folder ini: yang di jar platform
+  memakai `layout:decorate` ke `layout/base`, dan layout itu membaca
+  `${_csrf.token}` tanpa penjaga null. B-LIMS mematikan CSRF, jadi halaman
+  404-nya sendiri melempar EL1007E dan yang sampai ke pengguna adalah 500 -
+  alamat yang salah ketik terlihat seperti aplikasi yang rusak.
+-->
+<head th:replace="~{blims/layout :: head('Halaman tidak ditemukan')}"></head>
+<body class="blims" style="background:#f4f6f8">
+
+<main style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px">
+    <section style="max-width:520px;width:100%;background:#fff;border:1px solid #e3e8ee;
+                    border-radius:14px;padding:32px;text-align:center;
+                    box-shadow:0 6px 24px rgba(16,32,58,.06)">
+
+        <span class="material-icons" style="font-size:48px;color:#8794a3">travel_explore</span>
+
+        <h1 style="margin:12px 0 6px;font-size:22px;color:#16324f">Halaman tidak ditemukan</h1>
+
+        <p style="margin:0 0 18px;color:#5b6b7c;line-height:1.6">
+            Alamat yang Anda buka tidak ada. Kemungkinan salah ketik, atau tautannya
+            menunjuk ke halaman yang sudah dipindah.
+        </p>
+
+        <p style="margin:0 0 22px;color:#8794a3;font-size:13px" th:if="${path != null}">
+            Halaman:
+            <code th:text="${path}" style="background:#f4f6f8;padding:2px 6px;border-radius:6px">-</code>
+        </p>
+
+        <a th:href="@{/modules-select}"
+           style="display:inline-block;background:#0b6b53;color:#fff;text-decoration:none;
+                  padding:10px 20px;border-radius:8px;font-weight:600">
+            Kembali ke pilihan module
+        </a>
+    </section>
+</main>
+
+</body>
+</html>

@@ -38,6 +38,7 @@ final class BlimsSiteIndex {
         ENTRIES.add(new Entry(LD, "Trending Data", "/laboratory/trending", "insights"));
         ENTRIES.add(new Entry(LD, "Your Own Dashboard", "/laboratory/my-dashboard", "dashboard_customize"));
         ENTRIES.add(new Entry(LD, "Register Sample", "/laboratory/register", "add_circle"));
+        ENTRIES.add(new Entry(LD, "Register Routine", "/laboratory/register-routine", "playlist_add_check"));
         ENTRIES.add(new Entry(LD, "Reception and Allocation", "/laboratory/reception", "apps"));
         ENTRIES.add(new Entry(LD, "Preparation", "/laboratory/preparation", "cleaning_services"));
         ENTRIES.add(new Entry(LD, "Result Entry", "/laboratory/result-entry", "table_chart"));
@@ -52,8 +53,7 @@ final class BlimsSiteIndex {
 
         String MPS = "Manpower & Schedule";
         ENTRIES.add(new Entry(MPS, "Dashboard", "/mps", "home"));
-        ENTRIES.add(new Entry(MPS, "Manpower", "/mps/manpower", "groups"));
-        ENTRIES.add(new Entry(MPS, "Schedule", "/mps/schedule", "calendar_month"));
+        ENTRIES.add(new Entry(MPS, "Manpower & Schedule", "/mps/manpower", "groups"));
 
         String ENV = "Environment Control";
         ENTRIES.add(new Entry(ENV, "Folder Dokumen", "/env", "folder_open"));
@@ -82,20 +82,21 @@ final class BlimsSiteIndex {
         ENTRIES.add(new Entry(QMS, "Dashboard", "/qms", "home"));
         for (BlimsQmsController.Cat cat : BlimsQmsController.menu()) {
             for (String[] it : cat.items) {
-                ENTRIES.add(new Entry(QMS, it[1], "/qms/p/" + it[0], "topic"));
+                String targetUrl = it[0].startsWith("/") ? it[0] : "/qms/p/" + it[0];
+                ENTRIES.add(new Entry(QMS, it[1], targetUrl, "topic"));
             }
         }
 
         /* admin-only: dikelola lewat Media Center (/blims/media), tidak ada halaman
            terpisah untuk non-admin melihatnya selagi login -- disembunyikan dari
            pencarian untuk pengguna biasa supaya tidak jadi jalan buntu. */
-        String MC = "Media Center";
+        String MC = "Control Media Center";
         ENTRIES.add(new Entry(MC, "News & Pengumuman", "/media", "notes", true));
         ENTRIES.add(new Entry(MC, "Annual Report", "/media", "picture_as_pdf", true));
         ENTRIES.add(new Entry(MC, "Foto & Media Situs", "/media", "grid_view", true));
-        // Dipindah dari Laboratory Data ke sini 3 Agu 2026 -- data kepegawaian bukan
-        // data laboratorium, dan halamannya memang sudah ROLE_ADMIN sejak awal.
-        ENTRIES.add(new Entry(MC, "Data Karyawan (HR)", "/media/hr", "badge", true));
+        // "Data Karyawan (HR)" DICABUT 26 Agu 2026 bersama seluruh data Oracle HR.
+        // Dibuang juga dari indeks pencarian: hasil cari yang mengantar ke halaman
+        // yang tidak ada lebih buruk daripada tidak ada hasil sama sekali.
     }
 
     /** cari lintas module berdasar kata kunci pada judul halaman (dan nama module).

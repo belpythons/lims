@@ -58,6 +58,12 @@
                 <span class="material-icons">download</span> Download</a>
             <button type="button" class="qms-btn" th:if="${canWrite}" onclick="show('flBg')">
                 <span class="material-icons">upload_file</span> Unggah Formulir</button>
+            <form th:if="${canWrite}" th:action="@{'/qms/form/' + ${d.id} + '/delete'}" method="post" style="display:inline"
+                  onsubmit="return confirm('Yakin ingin menghapus formulir ini?');">
+                <button type="submit" class="qms-btn" style="color:#d32f2f;border-color:#eab8b4">
+                    <span class="material-icons">delete</span> Hapus Formulir
+                </button>
+            </form>
         </div>
     </div>
 
@@ -123,7 +129,13 @@
                     </select>
                 </label>
                 <label>Prosedur / Dokumen Terkait <input name="proc" class="xl-field" th:value="${d.c2}"></label>
-                <label>Revisi <input name="rev" class="xl-field" th:value="${d.c3}"></label>
+                <label>Revisi
+                    <div class="qms-counter">
+                        <button type="button" class="qms-counter-btn" onclick="qmsStep('fmRevEd', -1)">−</button>
+                        <input name="rev" id="fmRevEd" class="xl-field qms-counter-input" th:value="${#strings.isEmpty(d.c3)} ? '00' : ${d.c3}" readonly>
+                        <button type="button" class="qms-counter-btn" onclick="qmsStep('fmRevEd', 1)">+</button>
+                    </div>
+                </label>
                 <label>Departemen / Seksi <input name="dept" class="xl-field" th:value="${d.c4}"></label>
                 <label>Status
                     <select name="status" class="xl-field">
@@ -153,7 +165,7 @@
             <div class="qms-note"><span class="material-icons">info</span>
                 <span>Formulir kosong terkendali. Versi sebelumnya tetap tersimpan.</span></div>
             <label>Tanggal Berlaku <input type="date" name="fileDate" class="xl-field"></label>
-            <label>Berkas * <small>(PDF, DOCX, XLSX — maks 25 MB)</small>
+            <label>Berkas * <small>(PDF, DOCX, XLSX - maks 25 MB)</small>
                 <input type="file" name="file" accept=".pdf,.docx,.xlsx" required class="xl-field"></label>
             <div class="qms-actions">
                 <button type="submit" class="qms-btn primary"><span class="material-icons">upload_file</span> Unggah</button>

@@ -113,6 +113,8 @@ public class BlimsMntController {
     }
 
     private void shell(Model model, Authentication auth, String active) {
+        model.addAttribute("menu", BlimsQmsController.menu());
+        model.addAttribute("activeCat", "maintenance-manpower");
         model.addAttribute("active", active);
         model.addAttribute("canWrite", canWrite(auth));
         model.addAttribute("statusAset", STATUS_ASET);

@@ -27,7 +27,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.Arrays;
 
 /**
- * Jadwal Kegiatan Mutu — Tahap 1.
+ * Jadwal Kegiatan Mutu - Tahap 1.
  *
  * Record per TAHUN, dinamis: tahun baru cukup dibuat lewat UI, tanpa ubah kode.
  * Urutan selalu tahun terbaru di atas.
@@ -173,7 +173,7 @@ public class BlimsQmsJadwalController {
         return l;
     }
 
-    /** Lifecycle dihitung dari periode tahun — bukan dari tanggal unggah. */
+    /** Lifecycle dihitung dari periode tahun - bukan dari tanggal unggah. */
     static String lifecycle(String year) {
         try {
             int y = Integer.parseInt(nz(year));
@@ -262,7 +262,7 @@ public class BlimsQmsJadwalController {
             rows.add(m);
         }
 
-        /* riwayat workflow — terbaru di atas */
+        /* riwayat workflow - terbaru di atas */
         List<BlimsMasterItem> logs = new ArrayList<>(this.svc.children("QMS_JADWALLOG", id));
         logs.sort(Comparator.comparing((BlimsMasterItem x) -> nz(x.getC2())).reversed());
         List<Map<String, Object>> logRows = new ArrayList<>();
@@ -332,7 +332,7 @@ public class BlimsQmsJadwalController {
                 .build());
 
         String extra = "Approved".equals(to)
-                ? " Dokumen dikunci — kegiatan & berkas tidak dapat diubah."
+                ? " Dokumen dikunci - kegiatan & berkas tidak dapat diubah."
                 : ("Draft".equals(to) && "Approved".equals(from))
                 ? " Dokumen dibuka kembali untuk revisi."
                 : "";
@@ -476,7 +476,7 @@ public class BlimsQmsJadwalController {
             ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage());
             return "redirect:/qms/jadwal/" + id;
         }
-        /* versi lama tidak dihapus — hanya ditandai bukan versi aktif */
+        /* versi lama tidak dihapus - hanya ditandai bukan versi aktif */
         for (BlimsMasterItem v : this.svc.children("QMS_JADWALVER", id)) {
             if ("Y".equalsIgnoreCase(nz(v.getC6()))) { v.setC6("N"); v.setStatus("Superseded"); this.svc.save(v); }
         }
@@ -490,6 +490,32 @@ public class BlimsQmsJadwalController {
                 .build());
         ra.addFlashAttribute("msg", "Berkas jadwal diunggah. Versi sebelumnya tetap tersimpan.");
         return "redirect:/qms/jadwal/" + id;
+    }
+
+    /* ---------------- hapus jadwal ---------------- */
+    @PostMapping({"/qms/jadwal/{id}/delete"})
+    public String deleteJadwal(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
+        if (!canWrite(auth)) {
+            ra.addFlashAttribute("err", "Anda tidak memiliki izin menghapus jadwal.");
+            return "redirect:/qms/p/jadwal-kegiatan";
+        }
+        BlimsMasterItem d = this.svc.master(id);
+        if (d == null) {
+            ra.addFlashAttribute("err", "Jadwal tidak ditemukan.");
+            return "redirect:/qms/p/jadwal-kegiatan";
+        }
+        for (BlimsMasterItem it : this.svc.children("QMS_JADWALITEM", id)) {
+            this.svc.deleteMaster(it.getId());
+        }
+        for (BlimsMasterItem ver : this.svc.children("QMS_JADWALVER", id)) {
+            this.svc.deleteMaster(ver.getId());
+        }
+        for (BlimsMasterItem log : this.svc.children("QMS_JADWALLOG", id)) {
+            this.svc.deleteMaster(log.getId());
+        }
+        this.svc.deleteMaster(id);
+        ra.addFlashAttribute("msg", "Jadwal kegiatan berhasil dihapus.");
+        return "redirect:/qms/p/jadwal-kegiatan";
     }
 
     private static String nz(String s) { return s == null ? "" : s.trim(); }

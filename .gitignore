@@ -2,15 +2,20 @@
 # JANGAN PERNAH di-commit
 # ============================================================
 
-# --- DATA CLIENT ASLI (H2). Ini data produksi, bukan kode. ---
+# --- DATA CLIENT ASLI & LOKAL (H2). Ini data, bukan kode. ---
 data/
 data-dev/
+data-lokal/
 *.mv.db
 *.trace.db
 *.lock.db
 
-# --- Kredensial ---
-config/secrets.properties
+# --- Konfigurasi instance + kredensial: SELURUH folder config/ ---
+# Dikunci per-folder, bukan per-berkas. application.properties pindah ke sini
+# 27 Agu 2026 (lokasi bawaan Spring Boot `optional:file:./config/`), dan begitu
+# ada berkas tak-terdaftar di dalamnya, `config/` langsung muncul sebagai
+# untracked dan gampang ikut ter-commit. Jangan diganti jadi daftar per-berkas.
+/config/
 application-local.properties
 *.env
 
@@ -18,7 +23,7 @@ application-local.properties
 uploads/
 
 # ============================================================
-# Hasil build — bisa dibuat ulang, tidak perlu disimpan
+# Hasil build - bisa dibuat ulang, tidak perlu disimpan
 # ============================================================
 target/
 out/
@@ -31,7 +36,7 @@ build/
 
 # ============================================================
 # Sisa cara kerja lama (file backup manual).
-# Sekarang digantikan riwayat git — lihat README.md
+# Sekarang digantikan riwayat git - lihat README.md
 # ============================================================
 *.bak
 *.bak-*
@@ -42,12 +47,54 @@ build/
 tpl-backups/
 
 # ============================================================
+# Dependensi & keluaran skrip Node, di mana pun letaknya
+# ============================================================
+node_modules/
+package-lock.json
+/*.png
+
+# ============================================================
 # Editor / OS
 # ============================================================
 .idea/
 .vscode/
+.claude/
 *.iml
 .DS_Store
 Thumbs.db
 nohup.out
 *.log
+
+# Sub-repositori / template eksternal
+platform-app-starter/
+
+# Dokumen binary & media mentah di root
+/*.xlsx
+/*.xls
+/*.pdf
+WhatsApp Image*
+
+# Catatan perencanaan & analisis internal (fokus repo pada kode project)
+docs/PLANNING-*.md
+docs/RENCANA-*.md
+docs/ANALISIS-*.md
+docs/PERBAIKAN-*.md
+docs/BUILD-OFFLINE.md
+
+# ============================================================
+# Berkas runtime instance 8103. Folder ini sekaligus WorkingDirectory
+# service (symlink labcore menunjuk ke sini), jadi state produksi
+# berdampingan dengan source. Tak satu pun boleh masuk git --
+# data/ dan uploads/ sudah dicegah di atas, ini sisanya.
+#
+# /app.pid dan /start.sh sudah dipindah ke backup/ (relik cara start manual
+# sebelum systemd). Polanya sengaja dipertahankan: kalau start.sh dijalankan
+# lagi, keduanya muncul kembali di akar dan tetap tidak boleh masuk git.
+# ============================================================
+/application.properties
+/application.properties.*
+/app.pid
+/start.sh
+/backup/
+/*.log
+

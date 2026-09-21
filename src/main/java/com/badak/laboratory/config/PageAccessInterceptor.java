@@ -18,7 +18,7 @@ import org.springframework.web.servlet.HandlerInterceptor;
 import com.badaklng.platform.security.PageAccessGuard;
 
 /**
- * Tahap 2c — penegakan hak akses halaman module dari database (app_role_page).
+ * Tahap 2c - penegakan hak akses halaman module dari database (app_role_page).
  *
  * KENAPA SATU INTERCEPTOR, BUKAN pageAccessGuard.require() DI TIAP CONTROLLER
  *
@@ -55,7 +55,7 @@ import com.badaklng.platform.security.PageAccessGuard;
  * per aksi (CREATE / UPDATE / DELETE / SUBMIT lewat requireAction) menunggu
  * keputusan client soal siapa boleh melakukan apa di dalam satu halaman.
  *
- * ATURAN LAIN — supaya tidak mungkin mengunci orang tanpa sengaja:
+ * ATURAN LAIN - supaya tidak mungkin mengunci orang tanpa sengaja:
  *
  * 1. URL yang tidak berada di bawah halaman terdaftar mana pun dilewatkan.
  * 2. Pengguna anonim dilewatkan; yang mengurus login tetap Spring Security.
@@ -125,7 +125,7 @@ public class PageAccessInterceptor implements HandlerInterceptor {
             return true;
         }
         if (!bridge.ensureUser(username)) {
-            log.warn("[PageAccessInterceptor] {} tidak punya baris app_user — {} dilewatkan",
+            log.warn("[PageAccessInterceptor] {} tidak punya baris app_user - {} dilewatkan",
                     username, uri);
             return true;
         }

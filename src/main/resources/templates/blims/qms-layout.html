@@ -61,11 +61,12 @@
                     <span class="material-icons caret">expand_more</span>
                 </button>
                 <div class="qms-drop">
-                    <a class="qms-dropall" th:href="@{'/qms/c/' + ${c.slug}}">
+                    <a class="qms-dropall" th:if="${c.slug != 'maintenance-manpower'}" th:href="@{'/qms/c/' + ${c.slug}}">
                         <span class="material-icons">grid_view</span>
                         <span th:text="'Semua ' + ${c.name}">Semua</span>
                     </a>
-                    <a th:each="it : ${c.items}" th:href="@{'/qms/p/' + ${it[0]}}">
+                    <a th:each="it : ${c.items}"
+                       th:href="${#strings.startsWith(it[0], '/')} ? @{${it[0]}} : @{'/qms/p/' + ${it[0]}}">
                         <span class="material-icons">chevron_right</span>
                         <span th:text="${it[1]}">Submenu</span>
                     </a>

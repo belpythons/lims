@@ -12,13 +12,15 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
 @Entity
 @Table(name="lab_parameter")
 public class Parameter {
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="lab_parameter_seq")
+    @SequenceGenerator(name="lab_parameter_seq", sequenceName="SEQ_LAB_PARAMETER", allocationSize=1)
     private Long id;
     @Column(nullable=false, length=150)
     private String name;

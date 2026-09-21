@@ -8,6 +8,7 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import java.time.LocalDate;
 
@@ -15,7 +16,8 @@ import java.time.LocalDate;
 @Table(name="blims_runsheet")
 public class BlimsRunsheet {
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="blims_runsheet_seq")
+    @SequenceGenerator(name="blims_runsheet_seq", sequenceName="SEQ_BLIMS_RUNSHEET", allocationSize=1)
     private Long id;
     @Column(nullable=false, unique=true, length=40)
     private String runCode;

@@ -36,22 +36,22 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.Arrays;
 
 /**
- * Survey Kepuasan Pelanggan — Quality Assurance / Customer Related.
+ * Survey Kepuasan Pelanggan - Quality Assurance / Customer Related.
  *
- * TANPA tabel baru — memakai blims_master_item:
+ * TANPA tabel baru - memakai blims_master_item:
  *   QMS_SURVEY       : code=No., name=Judul survei, c1=tahun, c2=periode,
  *                       c3=link Google Form, description=catatan,
  *                       status (Draft/Berjalan/Selesai), orderNo=tahun*100+urut
- *   QMS_SURVEYSHEET  : parentId=survey, spreadsheet respons (versi) — name=nama
+ *   QMS_SURVEYSHEET  : parentId=survey, spreadsheet respons (versi) - name=nama
  *                       file asli, c1=file tersimpan, c3=diunggah oleh, c4=waktu,
  *                       c5=jumlah baris data, c6=Y/N versi aktif, status
- *   QMS_SURVEYREPORT : parentId=survey, laporan hasil survei (versi) — name=nama
+ *   QMS_SURVEYREPORT : parentId=survey, laporan hasil survei (versi) - name=nama
  *                       file asli, c1=file tersimpan, c3=diunggah oleh, c4=waktu,
  *                       c6=Y/N versi aktif, status
  *   QMS_SURVEYLOG    : parentId, name=aksi, c1=oleh, c2=waktu, description
  *
  * Data mulai KOSONG. Visualisasi dihitung ulang dari berkas spreadsheet yang
- * tersimpan setiap kali halaman detail dibuka — respons pelanggan TIDAK
+ * tersimpan setiap kali halaman detail dibuka - respons pelanggan TIDAK
  * diduplikasi baris-per-baris ke blims_master_item, hanya berkas asli yang
  * disimpan (dan dibaca ulang saat perlu).
  */
@@ -61,7 +61,7 @@ public class BlimsQmsSurveyController {
     private static final String DIR = System.getProperty("user.home") + "/labcore/uploads/blims/qms/";
     private static final long MAX_BYTES = 25L * 1024 * 1024;
     private static final List<String> STATUS = Arrays.asList("Draft", "Berjalan", "Selesai");
-    /** kolom dengan lebih dari ini jumlah nilai berbeda dianggap teks bebas — tidak divisualisasikan */
+    /** kolom dengan lebih dari ini jumlah nilai berbeda dianggap teks bebas - tidak divisualisasikan */
     private static final int MAX_DISTINCT = 20;
     /** baris mentah maksimum yang ditampilkan sebagai tabel di halaman detail */
     private static final int MAX_PREVIEW_ROWS = 300;

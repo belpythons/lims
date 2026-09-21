@@ -8,12 +8,23 @@
         <div class="xl-title">Validation</div>
         <div th:replace="~{blims/layout :: workflowNav(${active})}"></div>
 
-        <div class="xl-tabs">
-            <a class="xl-tab" th:classappend="${tab=='by-sample'}?'active'" th:href="@{/laboratory/validation}">By Sample</a>
-            <a class="xl-tab" th:classappend="${tab=='by-test'}?'active'" th:href="@{/laboratory/validation(tab='by-test')}">By Test</a>
-        </div>
+        <!-- ============================================================
+             SATU layar, dua daftar.
 
-        <div class="xl-body" th:if="${tab=='by-sample'}">
+             Yang lama: tab "By Sample" dan tab "By Test", plus varian
+             by-runsheet yang tidak punya tab tetapi tetap bisa dicapai lewat
+             URL. Ketiganya menampilkan isi yang sama dengan pengelompokan
+             berbeda, dan tidak satu pun menjawab pertanyaan yang sebenarnya
+             dibawa supervisor ke layar ini: mana yang masih menunggu saya, dan
+             mana yang sudah selesai saya periksa. Malah sebaliknya - daftarnya
+             hanya memuat sample berstatus Tested, jadi begitu sebuah sample
+             divalidasi ia LENYAP dari layar tanpa jejak.
+
+             Kemampuan "By Test" tidak dibuang, hanya dipindah ke tempat yang
+             wajar: tombol kecil di baris parameter yang memang sedang dibaca.
+             ============================================================ -->
+        <div class="xl-body">
+
             <form class="xl-filter" method="get" th:action="@{/laboratory/validation}">
                 <h3>Filter Results</h3>
                 <label>Sample Code</label><input name="sampleCode" th:value="${fSampleCode}">
@@ -24,10 +35,8 @@
                     <option th:each="s : ${substances}" th:value="${s.code}" th:text="${s.code}"
                             th:selected="${s.code==fSubstance}"></option>
                 </select>
-                <label>Source</label><select><option>*</option></select>
+                <th:block th:replace="~{blims/layout :: saringJenis}"></th:block>
                 <label>Lot Number</label><input name="lotNumber" th:value="${fLotNumber}" placeholder="*">
-                <label>Site</label>
-                <select><option th:each="s : ${sites}" th:text="${s.name}" th:selected="${s.name=='Lakeville'}"></option></select>
                 <div class="spacer"></div>
                 <button type="button" class="xl-reset" onclick="location.href=this.form.action">
                     <span class="material-icons" style="font-size:16px">replay</span> Reset Filters</button>
@@ -35,125 +44,468 @@
             </form>
 
             <div class="xl-grid">
-                <div class="xl-tablewrap" style="max-height:300px">
+
+                <!-- ---------------------------------------- BELUM divalidasi -->
+                <div class="xl-panel-title va-judul" style="margin-top:0">
+                    <span class="material-icons va-ico-belum">pending_actions</span>
+                    Belum divalidasi
+                    <span class="va-count" th:text="${#lists.size(belum)}">0</span>
+                    <span class="va-ket">hasil sudah lengkap, menunggu diperiksa supervisor</span>
+                </div>
+                <div class="xl-tablewrap">
                     <table class="xl-table">
                         <thead><tr>
-                            <th>Sample <span class="sort">⇅</span></th><th>RLS Code</th><th>Substance</th>
-                            <th>Submitter</th><th>Lot Number</th><th>Description</th>
-                            <th>Prepared <span class="sort">⇅</span></th><th>Sample Size</th>
-                            <th>Container</th><th>Location <span class="sort">⇅</span></th><th>Analyst</th>
-                        </tr></thead>
+                            <th>Sample <span class="sort">&#8645;</span></th><th>Status</th><th>Substance</th>
+                            <th>Lot Number</th><th>Description</th><th>Analyst</th>
+                            <th title="Parameter yang sudah lolos, dibanding seluruh parameter sample">Lolos</th>
+                            <th class="re-progres" title="Riwayat perpindahan tahap"></th></tr></thead>
                         <tbody>
-                        <tr th:each="s : ${samples}" th:classappend="${s.id==selectedId}?'sel'" style="cursor:pointer"
-                            th:attr="data-id=${s.id},data-sub=${s.substanceCode},data-code=${s.sampleCode}"
-                            th:onclick="'location.href=\'/blims/laboratory/validation?selected=' + ${s.id} + '\''">
-                            <td th:text="${s.sampleCode}"></td><td th:text="${s.batchCode}"></td>
-                            <td th:text="${s.substanceCode}"></td><td th:text="${s.submitterCode}"></td>
+                        <tr th:each="s : ${belum}" th:classappend="${s.id==selectedId}?'sel'" style="cursor:pointer"
+                            th:attr="data-id=${s.id},data-code=${s.sampleCode},data-url=@{/laboratory/validation(selected=${s.id},sampleCode=${fSampleCode},substance=${fSubstance},lotNumber=${fLotNumber},from=${fFromParam},to=${fToParam})}"
+                            onclick="location.href=this.getAttribute('data-url')">
+                            <td><span th:text="${s.sampleCode}"></span>
+                                <span th:replace="~{blims/layout :: tandaRutin(${s})}"></span></td>
+                            <td style="white-space:nowrap">
+                                <th:block th:replace="~{blims/layout :: stageBadge(${s.status})}"></th:block></td>
+                            <td th:text="${s.substanceCode}"></td>
                             <td th:text="${s.lotNumber}"></td><td th:text="${s.description}"></td>
-                            <td th:text="${s.preparedAt != null ? #temporals.format(s.preparedAt,'MM/dd/yyyy') : ''}"></td>
-                            <td th:text="${s.sampleSize + ' ' + s.sizeUnit}"></td>
-                            <td th:text="${s.containerType}"></td><td th:text="${s.location}"></td>
-                            <td><span th:if="${!#strings.isEmpty(s.analyst)}" style="background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11.5px;white-space:nowrap" th:text="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">—</span></td>
-                        </tr>
+                            <td><span th:if="${!#strings.isEmpty(s.analyst)}" class="va-orang" th:text="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">-</span></td>
+                            <td><span class="va-lolos" th:text="${lolosDari.containsKey(s.id) ? lolosDari.get(s.id) : '-'}">0/0</span></td>
+                            <td class="re-progres"><button type="button" class="xl-see xl-icobtn" title="Lihat progres sample" th:attr="data-st=${s.status},data-code=${s.sampleCode}" onclick="event.stopPropagation();xlSeeStatus(this)"><span class="material-icons">progres_sample</span></button></td></tr>
+                        <tr th:if="${#lists.isEmpty(belum)}">
+                            <td colspan="8" style="text-align:center;color:#8fa0ab;padding:14px">
+                                Tidak ada sample yang menunggu validasi.</td></tr>
                         </tbody>
                     </table>
                 </div>
 
-                <div class="xl-panel-title">Associated Tests — hasil (read-only, tidak bisa diubah)</div>
-                <div class="xl-tablewrap" style="max-height:220px">
+                <!-- ---------------------------------------- SUDAH divalidasi -->
+                <div class="xl-panel-title va-judul">
+                    <span class="material-icons va-ico-sudah">task_alt</span>
+                    Sudah divalidasi
+                    <span class="va-count va-count-ok" th:text="${#lists.size(sudah)}">0</span>
+                    <span class="va-ket">termasuk yang sudah disetujui manajer dan sudah dilaporkan</span>
+                </div>
+                <div class="xl-tablewrap">
                     <table class="xl-table">
-                        <thead><tr><th>Order</th><th>Test code</th><th>Test Description</th>
-                            <th>Test Status</th><th>Result</th><th>Entered By</th><th>Remark</th></tr></thead>
+                        <thead><tr>
+                            <th>Sample <span class="sort">&#8645;</span></th><th>Status</th><th>Substance</th>
+                            <th>Lot Number</th><th>Description</th>
+                            <th>Divalidasi oleh</th><th>Lolos</th>
+                            <th class="re-progres" title="Riwayat perpindahan tahap"></th></tr></thead>
+                        <tbody>
+                        <tr th:each="s : ${sudah}" th:classappend="${s.id==selectedId}?'sel'" style="cursor:pointer"
+                            th:attr="data-id=${s.id},data-code=${s.sampleCode},data-url=@{/laboratory/validation(selected=${s.id},sampleCode=${fSampleCode},substance=${fSubstance},lotNumber=${fLotNumber},from=${fFromParam},to=${fToParam})}"
+                            onclick="location.href=this.getAttribute('data-url')">
+                            <td><span th:text="${s.sampleCode}"></span>
+                                <span th:replace="~{blims/layout :: tandaRutin(${s})}"></span></td>
+                            <td style="white-space:nowrap">
+                                <th:block th:replace="~{blims/layout :: stageBadge(${s.status})}"></th:block></td>
+                            <td th:text="${s.substanceCode}"></td>
+                            <td th:text="${s.lotNumber}"></td><td th:text="${s.description}"></td>
+                            <!-- Siapa & kapan diambil dari parameternya sendiri (validatedBy /
+                                 validatedAt), bukan dari kolom di sample: kolom itu tidak ada,
+                                 dan jejaknya memang tersimpan di tingkat parameter. -->
+                            <td th:text="${(validatorInfo.containsKey(s.id) and !#strings.isEmpty(validatorInfo.get(s.id))) ? validatorInfo.get(s.id) : '-'}"></td>
+                            <td><span class="va-lolos va-lolos-ok" th:text="${lolosDari.containsKey(s.id) ? lolosDari.get(s.id) : '-'}">0/0</span></td>
+                            <td class="re-progres"><button type="button" class="xl-see xl-icobtn" title="Lihat progres sample" th:attr="data-st=${s.status},data-code=${s.sampleCode}" onclick="event.stopPropagation();xlSeeStatus(this)"><span class="material-icons">progres_sample</span></button></td></tr>
+                        <tr th:if="${#lists.isEmpty(sudah)}">
+                            <td colspan="8" style="text-align:center;color:#8fa0ab;padding:14px">
+                                Belum ada hasil yang divalidasi pada rentang filter ini.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- ------------------------------------- parameter sample terpilih -->
+                <div class="xl-panel-title va-judul">
+                    <span class="material-icons">science</span>
+                    <span th:text="${selectedSample != null ? 'Parameter - ' + selectedSample.sampleCode : 'Parameter'}">Parameter</span>
+                    <span class="va-ket" th:if="${selectedSudah}">sudah divalidasi - ditampilkan untuk dibaca saja</span>
+                </div>
+
+                <!-- Dulu lima kolom (Substance, Plant/Unit, Analyst, Tanggal, Lot)
+                     yang SEMUANYA sudah ada di tabel daftar di atas -- mengulang
+                     tanpa menambah apa pun. Yang dibutuhkan supervisor waktu
+                     memutuskan lolos atau tidak justru yang tidak ada di situ.
+                     Seluruh isinya dari data yang memang sudah dimuat; tidak ada
+                     permintaan tambahan ke server. -->
+                <div class="va-detail" th:if="${selectedSample != null}">
+                    <div class="vd-blok">
+                        <div class="vd-judul">Sample</div>
+                        <div><span class="k">Kode</span><span class="v" th:text="${selectedSample.sampleCode}"></span></div>
+                        <div><span class="k">No. RLS</span><span class="v" th:text="${#strings.isEmpty(selectedSample.batchCode) ? '-' : selectedSample.batchCode}"></span></div>
+                        <div><span class="k">Jenis</span>
+                            <span class="v"><span class="xl-rut"
+                                  th:classappend="${selectedSample.rutin} ? 'r-ya' : 'r-no'"
+                                  th:text="${selectedSample.rutin} ? 'ROUTINE' : 'NON-ROUTINE'"></span></span></div>
+                        <div><span class="k">Substance</span><span class="v" th:text="${#strings.isEmpty(selectedSample.substanceCode) ? '-' : selectedSample.substanceCode}"></span></div>
+                        <div><span class="k">Wujud</span><span class="v" th:text="${#strings.isEmpty(selectedSample.sampleType) ? '-' : selectedSample.sampleType}"></span></div>
+                    </div>
+
+                    <div class="vd-blok">
+                        <div class="vd-judul">Asal</div>
+                        <div><span class="k">Plant</span><span class="v" th:text="${#strings.isEmpty(selectedSample.plant) ? '-' : selectedSample.plant}"></span></div>
+                        <div><span class="k">Unit</span><span class="v" th:text="${#strings.isEmpty(selectedSample.unitName) ? '-' : selectedSample.unitName}"></span></div>
+                        <div><span class="k">Sub Unit</span><span class="v" th:text="${#strings.isEmpty(selectedSample.subUnit) ? '-' : selectedSample.subUnit}"></span></div>
+                        <div><span class="k">Lot</span><span class="v" th:text="${#strings.isEmpty(selectedSample.lotNumber) ? '-' : selectedSample.lotNumber}"></span></div>
+                        <div><span class="k">Ukuran</span><span class="v"
+                             th:text="${selectedSample.sampleSize != null ? (selectedSample.sampleSize + ' ' + (selectedSample.sizeUnit ?: '')) : '-'}"></span></div>
+                    </div>
+
+                    <div class="vd-blok">
+                        <div class="vd-judul">Orang</div>
+                        <div><span class="k">Pemohon</span><span class="v" th:text="${#strings.isEmpty(selectedSample.submitterCode) ? '-' : selectedSample.submitterCode}"></span></div>
+                        <div><span class="k">Analis</span><span class="v" th:text="${#strings.isEmpty(selectedSample.analyst) ? '-' : selectedSample.analyst}"></span></div>
+                        <div><span class="k">Didaftarkan</span><span class="v" th:text="${#strings.isEmpty(selectedSample.registeredBy) ? '-' : selectedSample.registeredBy}"></span></div>
+                    </div>
+
+                    <div class="vd-blok">
+                        <div class="vd-judul">Waktu</div>
+                        <div><span class="k">Sampling</span><span class="v" th:text="${selectedSample.dateOfSampling != null ? #temporals.format(selectedSample.dateOfSampling,'dd/MM/yyyy') : '-'}"></span></div>
+                        <div><span class="k">Diterima lab</span><span class="v" th:text="${selectedSample.receivedAt != null ? #temporals.format(selectedSample.receivedAt,'dd/MM/yyyy HH:mm') : '-'}"></span></div>
+                        <div><span class="k">Siap diuji</span><span class="v" th:text="${selectedSample.preparedAt != null ? #temporals.format(selectedSample.preparedAt,'dd/MM/yyyy HH:mm') : '-'}"></span></div>
+                        <!-- Batas waktu ditandai merah kalau sudah lewat: itu yang
+                             membuat supervisor tahu mana yang perlu didahulukan. -->
+                        <div><span class="k">Target selesai</span>
+                            <span class="v" th:classappend="${selectedSample.targetCompletionDate != null
+                                     and selectedSample.targetCompletionDate.isBefore(T(java.time.LocalDate).now())} ? 'vd-lewat' : ''"
+                                  th:text="${selectedSample.targetCompletionDate != null ? #temporals.format(selectedSample.targetCompletionDate,'dd/MM/yyyy') : '-'}"></span></div>
+                    </div>
+
+                    <div class="vd-blok vd-lebar">
+                        <div class="vd-judul">Hasil analisa</div>
+                        <div><span class="k">Parameter</span><span class="v"
+                             th:text="${#lists.size(associatedTests)} + ' parameter'"></span></div>
+                        <div><span class="k">Sudah lolos</span><span class="v"
+                             th:with="lolos=${#lists.size(associatedTests)}"
+                             th:text="${lolosValidasi} + ' dari ' + ${#lists.size(associatedTests)}"></span></div>
+                        <div th:if="${!#strings.isEmpty(selectedSample.description)}" class="vd-ket">
+                            <span class="k">Keterangan</span>
+                            <span class="v" th:text="${selectedSample.description}"></span></div>
+                    </div>
+                </div>
+
+                <div class="xl-tablewrap">
+                    <table class="xl-table">
+                        <thead><tr><th>No</th><th>Parameter</th><th>Test Method</th>
+                            <th>Status</th><th>Nilai</th><th>Diisi oleh</th><th>Remark</th>
+                            <th class="va-aksi">Aksi</th></tr></thead>
                         <tbody>
                         <tr th:each="t : ${associatedTests}">
-                            <td th:text="${t.orderNo}"></td><td th:text="${t.testCode}"></td>
-                            <td th:text="${t.description}"></td><td th:text="${t.status}"></td>
+                            <td th:text="${t.orderNo}"></td>
+                            <td>
+                                <b th:text="${#strings.isEmpty(t.description) ? t.testCode : t.description}"></b>
+                                <div style="font-size:10.3px;color:#8b98a1" th:text="${t.testCode}"></div>
+                            </td>
+                            <td th:text="${#strings.isEmpty(t.metodeUji) ? '-' : t.metodeUji}"
+                                th:title="${t.metodeUji}"></td>
+                            <!-- Badge sendiri, BUKAN stageBadge: fragment itu menerjemahkan status
+                                 SAMPLE, dan status parameter yang tidak dikenalinya ("Not Started")
+                                 jatuh ke cabang terakhir sehingga tampil hijau tua seolah selesai. -->
+                            <td style="white-space:nowrap">
+                                <span class="va-st"
+                                      th:classappend="${t.status == 'Validated' ? 'va-st-ok' : (t.status == 'Approved' or t.status == 'Published' ? 'va-st-done' : (t.status == 'Tested' ? 'va-st-wait' : 'va-st-off'))}"
+                                      th:text="${t.status == 'Not Started' ? 'Belum diisi' : (t.status == 'Entered' ? 'Terisi' : (t.status == 'Tested' ? 'Menunggu validasi' : (t.status == 'Validated' ? 'Lolos validasi' : (t.status == 'Approved' ? 'Disetujui manajer' : (t.status == 'Published' ? 'Sudah dilaporkan' : t.status)))))}"></span></td>
                             <td style="font-weight:600"
                                 th:with="u=${(unitByTest != null and unitByTest.containsKey(t.testCode)) ? unitByTest.get(t.testCode) : t.resultUnits}"
-                                th:text="${#strings.isEmpty(t.result) ? '—' : ((#strings.contains(t.result,' ') or #strings.isEmpty(u)) ? t.result : (t.result + ' ' + u))}"></td>
+                                th:text="${#strings.isEmpty(t.result) ? '-' : ((#strings.contains(t.result,' ') or #strings.isEmpty(u)) ? t.result : (t.result + ' ' + u))}"></td>
                             <td th:text="${t.enteredBy}"></td><td th:text="${t.remark}"></td>
+                            <!-- Pengganti tab "By Test". Hanya untuk parameter berstatus Tested:
+                                 yang sudah lolos tidak bisa diloloskan dua kali, dan yang belum
+                                 diisi tidak ada yang bisa diperiksa. -->
+                            <td class="va-aksi">
+                                <!-- Tombol ✗ (uji ulang per parameter) DIBUANG: ia
+                                     mengerjakan hal yang sama dengan "Uji ulang" di panel
+                                     kanan tapi tanpa alasan wajib dan tanpa keterangan
+                                     akibatnya, padahal akibatnya mengosongkan nilai.
+
+                                     ✓ hanya muncul kalau parameternya LEBIH DARI SATU.
+                                     Untuk sample berparameter satu ia cuma menduplikasi
+                                     "Validasi seluruh parameter" di kanan; untuk sample gas
+                                     berisi 14 senyawa, meloloskan 13 dan menahan 1 tidak
+                                     bisa dilakukan dari panel kanan sama sekali. -->
+                                <div class="va-aksi-baris"
+                                     th:if="${canValidate and t.status == 'Tested'
+                                             and #lists.size(associatedTests) > 1}">
+                                    <form th:action="@{'/laboratory/validation/validate-test/' + ${t.id}}" method="post" style="margin:0">
+                                        <button class="va-mini va-ok" title="Loloskan parameter ini saja">
+                                            <span class="material-icons">check</span></button>
+                                    </form>
+                                </div>
+                                <span th:unless="${canValidate and t.status == 'Tested'
+                                                   and #lists.size(associatedTests) > 1}"
+                                      style="color:#c9d2d8">-</span>
+                            </td>
                         </tr>
                         <tr th:if="${associatedTests == null or #lists.isEmpty(associatedTests)}">
-                            <td colspan="7" style="text-align:center;color:#999;padding:10px">Pilih sample untuk melihat hasil.</td></tr>
+                            <td colspan="8" style="text-align:center;color:#8fa0ab;padding:12px">
+                                Pilih satu sample di salah satu daftar di atas.</td></tr>
                         </tbody>
                     </table>
                 </div>
-                <div th:replace="~{blims/layout :: substanceCard}"></div>
+            <!-- ===== Komposisi (GC) untuk supervisor - HANYA BACA =====
+                 Daftar tegak empat belas baris O2/N2/CO2 tidak memperlihatkan
+                 hal yang justru diperiksa waktu menyetujui komposisi. Susunannya
+                 memakai grupKomposisi yang SAMA dengan Result Entry, jadi yang
+                 dilihat supervisor persis yang dilihat analis. -->
+            <div class="vk" th:each="g : ${grupKomposisi}">
+                <div class="vk-judul">
+                    <span class="material-icons">science</span>
+                    <b th:text="${g.nama}">Komposisi</b>
+                    <span class="vk-sub" th:if="${!#strings.isEmpty(g.metode)}"
+                          th:text="'metode ' + ${g.metode}"></span>
+                    <span class="vk-sub" th:if="${!#strings.isEmpty(g.alat)}"
+                          th:text="'alat ' + ${g.alat}"></span>
+                    <span class="vk-sub" th:text="${#lists.size(g.kolom)} + ' sub-parameter'"></span>
+                    <span class="vk-sub" th:if="${g.adaRunning}"
+                          th:text="${#lists.size(g.running)} + ' injeksi'"></span>
+                </div>
+
+                <div class="xl-tablewrap vk-wrap">
+                    <table class="xl-table vk-tabel">
+                        <thead><tr>
+                            <th class="vk-pakai" title="Injeksi yang ikut dirata-ratakan">Pakai</th>
+                            <th class="vk-baris">Baris</th>
+                            <th th:each="k : ${g.kolom}"
+                                th:title="${k.nama + (#strings.isEmpty(k.spec) ? '' : ' - spesifikasi ' + k.spec)}">
+                                <span th:text="${k.judul}">C1</span>
+                                <small th:if="${!#strings.isEmpty(k.satuan)}" th:text="${k.satuan}">%</small>
+                            </th>
+                            <th class="vk-total">Total</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr th:each="r : ${g.running}" th:classappend="${r.dipakai} ? '' : 'vk-off'">
+                            <td class="vk-pakai">
+                                <span class="material-icons vk-ik"
+                                      th:text="${r.dipakai} ? 'check_box' : 'check_box_outline_blank'"
+                                      th:title="${r.dipakai} ? 'Ikut dirata-ratakan' : 'Dikeluarkan dari rata-rata'">check_box</span>
+                            </td>
+                            <td class="vk-baris">
+                                <!-- Tautan ke berkas alat dipertahankan: waktu ada angka
+                                     yang dipertanyakan, yang menjawab berkasnya. -->
+                                <a th:if="${r.adaBerkas}" class="vk-run"
+                                   th:href="@{'/laboratory/result-entry/gc-run/' + ${r.id} + '/berkas'}"
+                                   th:title="${'Lihat isi berkas: ' + r.berkas}">
+                                    <b th:text="'Running ' + ${r.urutan}">Running 1</b></a>
+                                <b th:unless="${r.adaBerkas}" th:text="'Running ' + ${r.urutan}">Running 1</b>
+                                <div class="vk-kecil" th:text="${r.tanggal}"></div>
+                                <span class="vk-manual" th:if="${r.manual}"
+                                      title="Datanya sempat diubah tangan di software alat">Manual Mod.</span>
+                            </td>
+                            <td th:each="v : ${r.sel}"
+                                th:text="${#strings.isEmpty(v) ? '-' : v}"
+                                th:classappend="${#strings.isEmpty(v)} ? 'vk-kosong' : ''">-</td>
+                            <td class="vk-total" th:text="${#strings.isEmpty(r.total) ? '-' : r.total}">-</td>
+                        </tr>
+
+                        <tr class="vk-rata">
+                            <td class="vk-pakai"></td>
+                            <td class="vk-baris">
+                                <b th:text="${g.adaRunning} ? 'Rata-rata' : 'Hasil'">Rata-rata</b>
+                                <div class="vk-kecil">inilah hasil yang tersimpan</div>
+                            </td>
+                            <td th:each="k : ${g.kolom}" th:classappend="${k.off} ? 'vk-luar' : ''"
+                                th:title="${k.nama + (#strings.isEmpty(k.spec) ? '' : ' - spesifikasi ' + k.spec)}">
+                                <span th:text="${#strings.isEmpty(k.nilai) ? '-' : k.nilai}">-</span>
+                            </td>
+                            <td class="vk-total vk-total-rata"
+                                th:text="${#strings.isEmpty(g.totalRata) ? '-' : g.totalRata}"
+                                title="Jumlah seluruh senyawa di baris ini (HHV tidak ikut). Komposisi yang utuh berjumlah 100.">-</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="vk-nota">
+                    <span th:if="${g.adaRunning}">Baris <b>Rata-rata</b> dihitung dari injeksi yang bertanda
+                        <span class="material-icons vk-ik-kecil">check_box</span>.</span>
+                    <span th:unless="${g.adaRunning}">Tidak ada berkas GC; nilainya diketik analis.</span>
+                    <span class="vk-luar-ket">Sel bertanda merah berada di luar spesifikasi.</span>
+                </div>
             </div>
 
+            </div>
+
+            <!-- Kolom aksi. Tombol seluruh-sample sengaja TIDAK muncul untuk sample
+                 yang sudah divalidasi maupun untuk akun yang tidak berhak: tombol
+                 yang ada tapi tidak melakukan apa-apa lebih membingungkan daripada
+                 tombol yang tidak ada. -->
             <div class="xl-actions">
-                <button class="xl-act primary" onclick="xlValidateSel()">
-                    <span class="material-icons">check</span> Validate</button>
-                <button class="xl-act" onclick="xlOpenModal('xlRejectModal')">
-                    <span class="material-icons">replay</span> Reject (Retest)</button>
-                <button class="xl-act" onclick="xlOpenModal('xlRevModal')">
-                    <span class="material-icons">undo</span> Back to Analyst for Revision</button>
-                <form id="xlValForm" method="post" th:action="@{'/laboratory/validation/validate/' + ${selectedId}}"></form>
+                <th:block th:if="${canValidate and selectedId != null and !selectedSudah}">
+                    <form method="post" th:action="@{'/laboratory/validation/validate/' + ${selectedId}}">
+                        <button class="xl-act primary" type="submit">
+                            <span class="material-icons">check</span> Validasi seluruh parameter</button>
+                    </form>
+                    <!-- Bedanya ditulis DI TOMBOLNYA, bukan cuma di dalam modal yang
+                         baru terbaca sesudah diklik. Client: "apa bedanya? tolong
+                         perbaiki karena kurang jelas". -->
+                    <button type="button" class="xl-act va-aksi-panjang" onclick="xlOpenModal('xlRejectModal')">
+                        <span class="material-icons">replay</span>
+                        <span>Uji ulang
+                            <small>kembali ke Result Entry &middot; nilai DIKOSONGKAN,
+                                analis mengukur ulang</small></span></button>
+                    <button type="button" class="xl-act va-aksi-panjang" onclick="xlOpenModal('xlRevModal')">
+                        <span class="material-icons">undo</span>
+                        <span>Revisi angka
+                            <small>kembali ke Result Entry &middot; nilai TETAP ADA,
+                                tinggal dibetulkan</small></span></button>
+                </th:block>
+
+                <div class="va-blok" th:unless="${canValidate}">
+                    <span class="material-icons">lock</span>
+                    <div>
+                        <b th:text="${tolakValidasi}">Hanya supervisor ke atas yang boleh memvalidasi hasil uji.</b>
+                        <div style="margin-top:4px">Seluruh hasil di layar ini tetap bisa Anda baca; yang tidak
+                            tersedia hanya tombol aksinya.</div>
+                    </div>
+                </div>
+                <div class="va-blok" th:if="${canValidate and selectedId == null}">
+                    <span class="material-icons">touch_app</span>
+                    <div>Pilih satu sample di daftar <b>Belum divalidasi</b> untuk mulai memeriksa hasilnya.</div>
+                </div>
+                <div class="va-blok" th:if="${canValidate and selectedId != null and selectedSudah}">
+                    <span class="material-icons">verified</span>
+                    <div>Sample ini <b>sudah divalidasi</b>. Kalau hasilnya ternyata masih perlu diperbaiki,
+                        pengembaliannya dilakukan dari tahap <b>Approval</b> oleh manajer.</div>
+                </div>
             </div>
         </div>
 
         <div id="xlRejectModal" class="xl-modal-bg">
             <form method="post" class="xl-modal" th:action="@{'/laboratory/validation/validate/' + ${selectedId}}">
                 <input type="hidden" name="reject" value="1">
-                <h3 style="margin:0 0 8px;font-family:Ubuntu">Reject (Retest) — alasan</h3>
-                <p style="font-size:12px;color:#888;margin:0 0 8px">Kenapa perlu re-test? Data pertama akan <b>terkunci</b>, analyst melakukan resampling.</p>
-                <textarea name="reason" required rows="3" style="width:100%;padding:8px;border:1px solid #b9b9b9" placeholder="Alasan re-test..."></textarea>
+                <h3 style="margin:0 0 8px;font-family:Ubuntu">Uji ulang - alasan</h3>
+                <p style="font-size:12.5px;color:#5e6c76;margin:0 0 10px;line-height:1.6">
+                    Untuk hasil yang <b>pengukurannya harus diulang</b> - bukan sekadar salah
+                    ketik. Nilai sekarang <b>dikosongkan</b>, tapi dicatat lebih dulu ke riwayat
+                    parameter berikut angkanya, dan sample kembali ke <b>Preparation</b>.
+                    Kalau yang salah cuma angkanya, pakai <b>Revisi angka</b> supaya analis tidak
+                    perlu mengukur ulang.</p>
+                <textarea name="reason" required rows="3" style="width:100%;padding:8px;border:1px solid #b9b9b9" placeholder="Alasan uji ulang..."></textarea>
                 <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
                     <button type="button" class="xl-act" onclick="document.getElementById('xlRejectModal').style.display='none'">Cancel</button>
-                    <button type="submit" class="xl-act primary">OK, Reject</button>
+                    <button type="submit" class="xl-act primary">Minta uji ulang</button>
                 </div>
             </form>
         </div>
         <div id="xlRevModal" class="xl-modal-bg">
             <form method="post" class="xl-modal" th:action="@{'/laboratory/validation/back-to-analyst/' + ${selectedId}}">
-                <h3 style="margin:0 0 8px;font-family:Ubuntu">Back to Analyst for Revision</h3>
-                <p style="font-size:12px;color:#888;margin:0 0 8px">Untuk <b>revisi data</b> (mis. salah ketik), <b>bukan</b> re-test. Notifikasi dikirim ke chemist/manager.</p>
-                <textarea name="reason" required rows="3" style="width:100%;padding:8px;border:1px solid #b9b9b9" placeholder="Alasan revisi (typo, dll)..."></textarea>
+                <h3 style="margin:0 0 8px;font-family:Ubuntu">Revisi angka</h3>
+                <p style="font-size:12.5px;color:#5e6c76;margin:0 0 10px;line-height:1.6">
+                    Untuk <b>salah ketik</b> - bukan uji ulang. Nilainya <b>tetap ada</b> supaya
+                    analis tinggal membetulkannya di Result Entry; nilai saat ini ikut dicatat ke
+                    riwayat parameter lebih dulu. Sample kembali ke <b>Preparation</b>.</p>
+                <textarea name="reason" required rows="3" style="width:100%;padding:8px;border:1px solid #b9b9b9" placeholder="Alasan revisi (salah ketik, dll)..."></textarea>
                 <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
                     <button type="button" class="xl-act" onclick="document.getElementById('xlRevModal').style.display='none'">Cancel</button>
-                    <button type="submit" class="xl-act primary">OK, Kirim ke Analyst</button>
+                    <button type="submit" class="xl-act primary">Kirim untuk dibetulkan</button>
                 </div>
             </form>
         </div>
-        <style>
-            .xl-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:center;justify-content:center}
-            .xl-modal{background:#fff;border-radius:8px;padding:20px 22px;min-width:400px;box-shadow:0 12px 44px rgba(0,0,0,.35)}
-        </style>
-        <script th:inline="javascript">
-            var xlSel = /*[[${selectedId}]]*/ null;
-            function xlValidateSel(){ if(!xlSel){ xlDialog('Validation','Pilih sample dulu.'); return; } var url=document.getElementById('xlValForm').action; var id=url.split('/').pop(); xlStatusAction(url,'x=1','Sample divalidasi → Validated', document.querySelector('tr[data-id="'+id+'"]')); }
-            function xlOpenModal(id){ if(!xlSel){ xlDialog('Validation','Pilih sample dulu.'); return; } document.getElementById(id).style.display='flex'; }
-        </script>
-
-        <div class="xl-body" th:if="${tab=='by-test' || tab=='by-runsheet'}">
-            <div class="xl-grid">
-                <div class="xl-panel-title" style="margin-top:0">Tests awaiting validation</div>
-                <div class="xl-tablewrap" style="max-height:480px">
-                    <table class="xl-table">
-                        <thead><tr><th>Sample</th><th>Test code</th><th>Description</th><th>Result</th>
-                            <th>Entered By</th><th>Status</th><th></th></tr></thead>
-                        <tbody>
-                        <tr th:each="t : ${pendingTests}">
-                            <td th:text="${t.sample.sampleCode}"></td><td th:text="${t.testCode}"></td>
-                            <td th:text="${t.description}"></td>
-                            <td th:text="${t.result != null ? t.result + ' ' + (t.resultUnits ?: '') : ''}"></td>
-                            <td th:text="${t.enteredBy}"></td><td th:text="${t.status}"></td>
-                            <td style="display:flex;gap:6px">
-                                <form th:action="@{'/laboratory/validation/validate-test/' + ${t.id}}" method="post" style="margin:0">
-                                    <button class="xl-apply" style="width:auto;padding:3px 9px;font-size:12px">Validate</button>
-                                </form>
-                                <form th:action="@{'/laboratory/validation/validate-test/' + ${t.id}}" method="post" style="margin:0">
-                                    <input type="hidden" name="reject" value="1">
-                                    <button class="xl-apply" style="width:auto;padding:3px 9px;font-size:12px;background:#f44336">Reject</button>
-                                </form>
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
     </main>
+<style>
+    .xl-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:center;justify-content:center}
+    .xl-modal{background:#fff;border-radius:8px;padding:20px 22px;min-width:400px;box-shadow:0 12px 44px rgba(0,0,0,.35)}
+    .va-judul{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .va-judul .material-icons{font-size:18px}
+    .va-ico-belum{color:#c98a13}
+    .va-ico-sudah{color:#1aa251}
+    /* Tombol beralasan dua baris: nama aksinya di atas, akibatnya di bawah.
+       Panel aksi memang sempit, jadi ikonnya disejajarkan ke atas supaya
+       barisan teksnya tidak tergeser. */
+    .va-aksi-panjang{align-items:flex-start;text-align:left;line-height:1.35;height:auto;padding:8px 12px}
+    .va-aksi-panjang .material-icons{margin-top:1px}
+    .va-aksi-panjang small{display:block;font-size:10.4px;font-weight:500;color:#7d8a94;
+        margin-top:2px;white-space:normal}
+    .va-count{background:#0a3d62;color:#fff;font-size:11px;font-weight:700;border-radius:100px;padding:1px 9px;min-width:20px;text-align:center}
+    .va-count-ok{background:#1aa251}
+    .va-ket{font-weight:400;font-size:11.5px;color:#8b98a1;font-family:Arial,Helvetica,sans-serif}
+    .va-lolos{font-weight:700;font-size:11.5px;color:#8a6100;background:#fdf5e6;border:1px solid #f0dfbc;border-radius:100px;padding:1px 8px;white-space:nowrap}
+    .va-lolos-ok{color:#0f6b36;background:#eaf7ef;border-color:#c5e6d2}
+    .va-orang{background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11.5px;white-space:nowrap}
+    .va-st{display:inline-block;padding:2px 9px;border-radius:11px;font-size:10.8px;font-weight:700;white-space:nowrap}
+    .va-st-off{background:#eceff1;color:#5b6770}
+    .va-st-wait{background:#f0e9fb;color:#5b34a8}
+    .va-st-ok{background:#e4f4e4;color:#128a12}
+    .va-st-done{background:#128a12;color:#fff}
+    .va-blok{display:flex;gap:9px;align-items:flex-start;font-size:11.8px;color:#5e6c76;background:#f6f9f8;
+        border:1px dashed #d7e0dd;border-radius:7px;padding:10px 11px;line-height:1.5}
+    .va-blok .material-icons{font-size:19px;color:#8b98a1;flex:0 0 auto}
+    .va-detail{display:grid;gap:10px;margin:0 0 12px;
+            grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+            background:var(--lc-card);border:1px solid var(--lc-line);
+            border-radius:var(--lc-radius);padding:13px 15px}
+        .vd-blok{min-width:0}
+        .vd-blok.vd-lebar{grid-column:span 2}
+        .vd-judul{font-size:10.2px;font-weight:800;letter-spacing:1px;text-transform:uppercase;
+            color:var(--xl-blue);margin:0 0 6px}
+        .va-detail .k{display:block;font-size:10.2px;color:#9aa6b0;letter-spacing:.3px;
+            text-transform:uppercase}
+        .va-detail .v{display:block;font-size:12.6px;color:var(--lc-ink);font-weight:600;
+            margin:0 0 6px;word-break:break-word}
+        .va-detail .vd-lewat{color:#b3261e}
+        .vd-ket .v{font-weight:400;line-height:1.5}
+        @media (max-width:760px){ .vd-blok.vd-lebar{grid-column:span 1} }
+    /* ===== Panel komposisi hanya-baca (Validation) ===== */
+    /* min-width:0 WAJIB: tanpa itu anak flex/grid memakai min-width:auto --
+       yaitu selebar isinya -- dan tabel 17 kolom ini akan mendorong kolom
+       tetangganya alih-alih menggulir di dalam kotaknya sendiri. */
+    .vk{border:1px solid var(--lc-line);border-radius:var(--lc-radius);background:var(--lc-card);
+        box-shadow:var(--lc-shadow);padding:12px 13px;margin-top:12px;min-width:0;max-width:100%}
+    .vk-wrap{overflow:visible;width:100%;max-width:100%}
+    .vk-judul{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:9px}
+    .vk-judul .material-icons{font-size:19px;color:var(--xl-blue)}
+    .vk-judul b{font-family:Ubuntu;font-size:14.5px;color:var(--lc-ink)}
+    .vk-sub{font-size:11.4px;color:#8a97a3;background:#f2f6f7;border-radius:999px;padding:2px 9px}
+    .vk-tabel{width:100%;table-layout:fixed;border-collapse:collapse}
+    .vk-tabel td,.vk-tabel th{text-align:right;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .vk-tabel th{font-size:11.2px}
+    .vk-tabel th small{display:block;font-weight:400;color:#9aa6b0;font-size:10px}
+    .vk-tabel th.vk-pakai,.vk-tabel td.vk-pakai{text-align:center;width:48px}
+    .vk-tabel th.vk-baris,.vk-tabel td.vk-baris{text-align:left;min-width:132px}
+    .vk-ik{font-size:17px;color:var(--xl-blue);vertical-align:middle}
+    .vk-off .vk-ik{color:#c3ccd2}
+    .vk-off td{opacity:.55}
+    .vk-kecil{font-size:10.6px;color:#9aa6b0;font-weight:400}
+    .vk-run{color:var(--xl-blue);text-decoration:none}
+    .vk-run:hover{text-decoration:underline}
+    .vk-manual{display:inline-block;margin-top:2px;font-size:10px;color:#8a5a00;
+        background:#fff5e0;border:1px solid #f0d9a8;border-radius:999px;padding:0 6px}
+    .vk-kosong{color:#c3ccd2}
+    .vk-total{background:#f7fafb;font-weight:600}
+    .vk-rata td{background:#eef5f3;border-top:2px solid #cfe0dc;font-weight:700}
+    .vk-rata .vk-total-rata{background:#e2eeea}
+    .vk-luar span{color:#b3261e;font-weight:800}
+    .vk-nota{display:flex;flex-wrap:wrap;gap:5px 16px;margin-top:7px;font-size:11.4px;color:#8a97a3}
+    .vk-ik-kecil{font-size:13px;vertical-align:-2px;color:var(--xl-blue)}
+    .vk-luar-ket::before{content:'';display:inline-block;width:8px;height:8px;border-radius:2px;
+        background:#b3261e;margin-right:5px;vertical-align:1px}
+    .va-info{display:flex;flex-wrap:wrap;gap:6px 22px;padding:9px 12px;margin:0 0 8px;background:#f7fafb;
+        border:1px solid #e4ebef;border-radius:7px}
+    .va-info>div{display:flex;flex-direction:column;gap:1px;min-width:0}
+    .va-info .k{font-size:10px;color:#8a97a3;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+    .va-info .v{font-size:12.5px;color:#17252f}
+    .xl-table th.va-aksi, .xl-table td.va-aksi{width:78px;text-align:center;white-space:nowrap}
+    .va-aksi-baris{display:flex;gap:5px;justify-content:center}
+    .va-mini{border:1px solid #b9c4cc;background:#fff;border-radius:5px;padding:2px 5px;cursor:pointer;line-height:0}
+    .va-mini .material-icons{font-size:16px;display:block}
+    .va-mini.va-ok{border-color:#1aa251;color:#0f6b36}
+    .va-mini.va-ok:hover{background:#1aa251;color:#fff}
+    .va-mini.va-no{border-color:#d24a3f;color:#a4342b}
+    .va-mini.va-no:hover{background:#d24a3f;color:#fff}
+</style>
+<script th:inline="javascript">
+    /* Aksi seluruh sample sekarang FORM biasa, bukan xlStatusAction().
+       xlStatusAction mengumumkan berhasil pada respons APA PUN lalu menghapus
+       barisnya - termasuk ketika server menolak karena perannya tidak cukup.
+       Untuk aksi yang dijaga peran itu justru kebalikan dari yang dibutuhkan:
+       akun yang tidak berhak akan melihat "Sample divalidasi", barisnya hilang
+       dari layar, dan tidak ada apa pun yang benar-benar terjadi. */
+    var xlSel = /*[[${selectedId}]]*/ null;
+    function xlOpenModal(id){ if(!xlSel){ xlDialog('Validation','Pilih sample dulu.'); return; } document.getElementById(id).style.display='flex'; }
+</script>
+<div th:replace="~{blims/layout :: statusTimeline}"></div>
+<style th:replace="~{blims/layout :: stageBadgeStyle}"></style>
 <div th:replace="~{blims/layout :: flash}"></div>
 <script th:replace="~{blims/layout :: scripts}"></script>
 </body>

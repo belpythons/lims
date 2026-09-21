@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
- * Shift Report — Laboratory &rarr; Shift Report.
+ * Shift Report - Laboratory &rarr; Shift Report.
  *
  * <p>Ringkasan operasional lab per shift (Morning / Evening / Night) untuk satu
  * tanggal: sample yang diambil, yang masih pending, yang sudah dianalisa,
@@ -34,22 +34,22 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  * menampilkan seluruh hasil analisa pada rentang jam shift tersebut plus catatan
  * serah-terima (handover) ke shift berikutnya.
  *
- * <p><b>SEMUA ANGKA DIHITUNG DARI DATA YANG SUDAH ADA</b> — tidak ada satu pun
+ * <p><b>SEMUA ANGKA DIHITUNG DARI DATA YANG SUDAH ADA</b> - tidak ada satu pun
  * nilai contoh/dummy:
  * <ul>
  *   <li>Sample &amp; jam sampling: {@link BlimsSample#getDateOfSampling()} +
  *       {@code timeSampled} (fallback {@code registeredAt} kalau jam tidak diisi).</li>
- *   <li>Hasil analisa: {@link BlimsSampleTest#getEnteredAt()} — inilah penentu
+ *   <li>Hasil analisa: {@link BlimsSampleTest#getEnteredAt()} - inilah penentu
  *       sebuah hasil masuk shift yang mana.</li>
  *   <li>Batas spec on/off: master {@code TEST} kolom {@code num1} (min) /
- *       {@code num2} (max) / {@code c4} (satuan) — sumber yang sama persis dengan
+ *       {@code num2} (max) / {@code c4} (satuan) - sumber yang sama persis dengan
  *       yang dipakai halaman Approval &amp; Report, supaya tidak ada dua versi
  *       kebenaran.</li>
  *   <li>Supervisor &amp; personel shift: roster MPS ({@code MPS_SCHED} kode P/S/M per
  *       tanggal) + {@code MPS_PERSON} (c1 jabatan, c3 crew, c5 unit, c6 atasan).</li>
  * </ul>
  *
- * <p><b>Downtime dan instrument health SENGAJA TIDAK ditampilkan</b> — client
+ * <p><b>Downtime dan instrument health SENGAJA TIDAK ditampilkan</b> - client
  * eksplisit menyatakan keduanya tidak diperlukan di sini.
  *
  * <p>Catatan handover disimpan di tabel generik {@code blims_master_item} modul
@@ -111,7 +111,7 @@ public class BlimsShiftReportController {
         }
         model.addAttribute("shifts", shifts);
 
-        // Rekap spec untuk SELURUH HARI KERJA — permintaan client: "offspec sample
+        // Rekap spec untuk SELURUH HARI KERJA - permintaan client: "offspec sample
         // hari itu apa aja dan on spec nya apa aja".
         //
         // "Sehari" di sini = GABUNGAN KETIGA SHIFT (mulai Morning 07:00 sampai Night
@@ -189,7 +189,7 @@ public class BlimsShiftReportController {
 
         // Mengosongkan catatan = MENGHAPUS barisnya, bukan menyimpan baris kosong.
         // Kalau tidak, baris sisa itu tetap memunculkan jejak "Terakhir disimpan
-        // <waktu> oleh <orang>" padahal isinya sudah tidak ada — terbaca seolah
+        // <waktu> oleh <orang>" padahal isinya sudah tidak ada - terbaca seolah
         // shift itu menyerahkan catatan kosong, bukan tidak punya catatan.
         if (isi.isEmpty()) {
             if (h != null) this.svc.deleteMaster(h.getId());
@@ -257,7 +257,7 @@ public class BlimsShiftReportController {
             r.put("analyst", nz(s.getAnalyst()));
             r.put("prioritas", Boolean.valueOf(s.isHighPriority()));
             LocalDateTime tgt = targetTs(s);
-            r.put("target", tgt == null ? "—"
+            r.put("target", tgt == null ? "-"
                     : tgt.format(DateTimeFormatter.ofPattern("dd MMM HH:mm", new Locale("id", "ID"))));
             r.put("telat", Boolean.valueOf(tgt != null && LocalDateTime.now().isAfter(tgt)));
             pendingRows.add(r);
@@ -284,8 +284,8 @@ public class BlimsShiftReportController {
             if (rinci) {
                 Map<String, Object> r = new LinkedHashMap<String, Object>();
                 r.put("sampleId", s != null ? s.getId() : null);
-                r.put("sample", s != null ? nz(s.getSampleCode()) : "—");
-                r.put("substance", s != null ? nz(s.getSubstanceCode()) : "—");
+                r.put("sample", s != null ? nz(s.getSampleCode()) : "-");
+                r.put("substance", s != null ? nz(s.getSubstanceCode()) : "-");
                 r.put("param", nz(t.getTestCode()));
                 r.put("hasil", nz(t.getResult()));
                 r.put("satuan", satuan(tm, t));
@@ -293,7 +293,7 @@ public class BlimsShiftReportController {
                 r.put("kelas", kelas);
                 r.put("status", nz(t.getStatus()));
                 r.put("oleh", nz(t.getEnteredBy()));
-                r.put("jam", t.getEnteredAt() != null ? t.getEnteredAt().format(JAM) : "—");
+                r.put("jam", t.getEnteredAt() != null ? t.getEnteredAt().format(JAM) : "-");
                 hasilRows.add(r);
             }
         }
@@ -307,7 +307,7 @@ public class BlimsShiftReportController {
 
         // --- On Time Completion ---
         // Hanya sample yang PUNYA target DAN sudah selesai dianalisa yang dinilai.
-        // Kalau tidak ada yang bisa dinilai, tampilkan "—", BUKAN 0% (0% berarti
+        // Kalau tidak ada yang bisa dinilai, tampilkan "-", BUKAN 0% (0% berarti
         // "semua telat", itu klaim yang berbeda dan menyesatkan).
         int otcOn = 0, otcEval = 0;
         for (BlimsSample s : milik) {
@@ -320,7 +320,7 @@ public class BlimsShiftReportController {
         }
         o.put("otcOn", Integer.valueOf(otcOn));
         o.put("otcEval", Integer.valueOf(otcEval));
-        o.put("otcPersen", otcEval == 0 ? "—" : String.valueOf(Math.round(otcOn * 100.0 / otcEval)) + "%");
+        o.put("otcPersen", otcEval == 0 ? "-" : String.valueOf(Math.round(otcOn * 100.0 / otcEval)) + "%");
         o.put("otcAngka", Integer.valueOf(otcEval == 0 ? -1 : (int) Math.round(otcOn * 100.0 / otcEval)));
 
         // --- personel & supervisor dari roster MPS ---
@@ -349,8 +349,8 @@ public class BlimsShiftReportController {
             BlimsSample s = t.getSample();
             Map<String, Object> r = new LinkedHashMap<String, Object>();
             r.put("sampleId", s != null ? s.getId() : null);
-            r.put("sample", s != null ? nz(s.getSampleCode()) : "—");
-            r.put("substance", s != null ? nz(s.getSubstanceCode()) : "—");
+            r.put("sample", s != null ? nz(s.getSampleCode()) : "-");
+            r.put("substance", s != null ? nz(s.getSubstanceCode()) : "-");
             r.put("plant", s != null ? nz(s.getPlant()) : "");
             r.put("param", nz(t.getTestCode()));
             r.put("hasil", nz(t.getResult()));
@@ -372,7 +372,7 @@ public class BlimsShiftReportController {
     /**
      * Personel yang di-roster pada shift ini menurut MPS, dan siapa supervisornya.
      * Kalau tidak ada satu pun yang jabatannya supervisor di roster hari itu,
-     * dipakai kolom "atasan" (hasil sinkronisasi POS_REPORT_TO dari Oracle HR) —
+     * dipakai kolom "atasan" (hasil sinkronisasi POS_REPORT_TO dari Oracle HR) -
      * dan halaman menandai bahwa itu berasal dari atasan, bukan dari roster,
      * supaya tidak terbaca seolah orangnya memang bertugas di shift itu.
      */
@@ -411,11 +411,11 @@ public class BlimsShiftReportController {
         o.put("anggota", anggota);
         o.put("jumlah", Integer.valueOf(anggota.size()));
         o.put("dariAtasan", Boolean.valueOf(dariAtasan));
-        // Flag boolean terpisah supaya template tidak perlu membandingkan teks "—"
+        // Flag boolean terpisah supaya template tidak perlu membandingkan teks "-"
         // (perbandingan string non-ASCII lintas encoding sumber Java <-> template
         // gampang gagal diam-diam).
         o.put("ada", Boolean.valueOf(!spv.isEmpty()));
-        o.put("spvText", spv.isEmpty() ? "—" : String.join(", ", spv));
+        o.put("spvText", spv.isEmpty() ? "-" : String.join(", ", spv));
         return o;
     }
 
@@ -434,7 +434,7 @@ public class BlimsShiftReportController {
 
     /**
      * Sample kandidat untuk satu hari laporan. Diambil H-1..H+1 karena shift Night
-     * melewati tengah malam — sample jam 02:00 tanggal berikutnya masih milik shift
+     * melewati tengah malam - sample jam 02:00 tanggal berikutnya masih milik shift
      * Night tanggal ini. Penyaringan tepatnya dilakukan per shift lewat {@link #within}.
      */
     private List<BlimsSample> samplePool(LocalDate day) {
@@ -461,7 +461,7 @@ public class BlimsShiftReportController {
      * Waktu selesai analisa = saat hasil TERAKHIR dimasukkan; null kalau masih ada
      * parameter yang belum diisi (berarti belum bisa dinilai tepat waktu/tidak).
      * Sengaja memakai daftar test yang SUDAH dimuat sekali di awal request, bukan
-     * memanggil {@code testsOf()} per sample — kalau tidak, satu halaman bisa
+     * memanggil {@code testsOf()} per sample - kalau tidak, satu halaman bisa
      * menembak puluhan query terpisah (N+1).
      */
     private static LocalDateTime completionTs(List<BlimsSampleTest> ts) {

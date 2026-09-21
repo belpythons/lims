@@ -24,21 +24,21 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
- * Metode Uji (Test Method) — kategori Method &amp; Standard.
+ * Metode Uji (Test Method) - kategori Method &amp; Standard.
  *
  * Struktur (permintaan client, 29 Jul 2026; folder Oil/LNG Laboratory dihapus
  * 3 Agustus 2026 -- tidak pernah punya dokumen terisi di TKI/TKPA/TRA manapun,
  * lihat catatan pada LABS di bawah):
- *   - 4 kartu jenis dokumen: TKI, TKPA, TKO, TRA — sejajar dengan tab Register.
+ *   - 4 kartu jenis dokumen: TKI, TKPA, TKO, TRA - sejajar dengan tab Register.
  *   - TKI / TKPA / TRA: folder per laboratorium (Gas, Wet, Environment Control)
  *     berisi TABEL register dokumen (No. Dokumen, Judul, Revisi, Tanggal
- *     Terbit, Keterangan) — isinya di-seed dari PDF register resmi client
+ *     Terbit, Keterangan) - isinya di-seed dari PDF register resmi client
  *     (REG/BP32/..., diparse apa adanya, bukan dikarang).
  *   - TKO: langsung unggah/unduh berkas, tanpa folder lab.
  *   - Register: PDF register per (jenis, lab) dapat diunduh, lalu versi yang sudah
  *     ditandatangani diunggah kembali ke sini (versi lama tersimpan).
  *
- * TANPA tabel baru — memakai blims_master_item:
+ * TANPA tabel baru - memakai blims_master_item:
  *   QMS_METODE     : entri register. c1=jenis (TKI/TKPA/TKO/TRA), c2=lab,
  *                    code=No. Dokumen, name=Judul, c3=Revisi, c4=Tanggal Terbit,
  *                    description=Keterangan, orderNo=no urut register

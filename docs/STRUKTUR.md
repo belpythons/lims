@@ -2,15 +2,22 @@
 
 ## 1. Folder mana yang mana? (bacaan wajib)
 
-Dulu ada 3 folder di server tanpa penjelasan, dan gampang tertukar. Ini peta jelasnya:
+Dulu ada beberapa folder terpisah di server dan gampang tertukar. **Sejak 27 Agustus 2026
+semuanya disatukan ke satu folder saja**, mengikuti pola aplikasi lain di server ini
+(B-iFAMS, mansuite): repo git dan berkas runtime tinggal berdampingan di folder yang sama.
 
-| Folder di server | Perannya | Boleh diedit? |
-|---|---|---|
-| `/home/alfian/labcore/` | **Tempat aplikasi BERJALAN.** Isinya jar yang sudah jadi + folder `data/` berisi database client asli. Ibarat "ruang server". | **JANGAN.** Hanya diisi hasil deploy. |
-| `/home/alfian/blims-live/` | **Tempat KERJA — repo git ini.** Semua source code ada di sini. Ibarat "meja kerja". | **YA.** Semua perubahan dimulai di sini. |
-| `/home/alfian/blims-work-lama/` | **Cara kerja LAMA** (decompile + edit jar + backup manual). Dipertahankan sementara sebagai jaring pengaman, akan dipensiunkan. | Tidak perlu lagi. |
+| Folder di server | Perannya |
+|---|---|
+| `/home/alfian/B-LIMS/` | **Satu-satunya folder yang dipakai.** Repo git ini sekaligus `WorkingDirectory` service 8103. Source code, hasil build, konfigurasi, dan data unggahan semuanya di sini. |
+| `/home/alfian/labcore` | **Symlink** ke `B-LIMS/`. Bukan folder tersendiri. Dipertahankan karena `xlims-8103.service` dan sebagian skrip lama masih menyebut path ini. |
 
-**Aturan sederhana: edit di `blims-live`, hasilnya masuk ke `labcore`. Titik.**
+Yang **masuk git** hanya source: `src/ scripts/ sql/ docs/ legacy-archive/ pom.xml README.md`.
+Yang **tidak** masuk git (dijaga `.gitignore`) adalah state produksi yang tinggal di folder
+yang sama: `config/` (berisi `application.properties` instance + `secrets.properties`),
+`uploads/`, `target/`, `laboratory-inventory-1.0.0.jar`, `backup/`, dan `*.log`.
+
+**Aturan sederhana: edit di `B-LIMS/src`, build ke `B-LIMS/target`, deploy jadi
+`B-LIMS/laboratory-inventory-1.0.0.jar`. Semua di satu tempat.**
 
 ## 2. Kenapa dulu ada "decompile"? Apakah itu normal?
 
@@ -108,7 +115,7 @@ yang salah selama berminggu-minggu.
 | `BlimsQms*Controller` (±25 berkas) | Quality Management System: dokumen, audit, CAPA, training, kompetensi, dsb |
 | `BlimsMpsController` | Manpower & Schedule — jadwal kerja / roster |
 | `BlimsMntController` | Maintenance & Calibration — register alat, kalibrasi, PM, kerusakan alat |
-| `BlimsMasterItem` | Satu tabel generik (`blims_master_item`) dipakai bersama banyak modul lewat kolom `module` + `c1`–`c6`. Sengaja begitu sejak awal, supaya tidak perlu bikin tabel baru tiap fitur. |
+| `BlimsMasterItem` | Satu tabel generik (`blims_master_item`) dipakai bersama banyak modul lewat kolom `module` + `c1`–`c9` (`c7`/`c8`/`c9` = Rak/Shelf/Posisi, ditambah 19 Sep 2026). Sengaja begitu sejak awal, supaya tidak perlu bikin tabel baru tiap fitur. |
 | `BlimsLandingController` | Halaman depan sebelum login. `BlimsLandingData.modules()` juga yang menentukan kartu mana yang aktif di halaman Module Selection |
 
 ### Empat module yang bisa dibuka pengguna
@@ -152,12 +159,19 @@ berkasnya selalu 404. Module Maintenance sengaja memakai endpoint sendiri
 
 | Datasource | Isi |
 |---|---|
-| H2 file `data/laboratory_db` | **Data client asli** — seluruh data aplikasi |
+| Oracle XE schema `blims` (di 10.10.1.187:1521/XE) | **Data client asli** — seluruh data aplikasi. Menggantikan H2 sejak cutover 26 Agu 2026; snapshot H2 terakhir ada di `backup/data-h2-lama/` |
 | Oracle `hr-datasource` | Data kepegawaian (baca-saja, sistem HR perusahaan) |
 | LDAP | Autentikasi login karyawan |
+| H2 file `data-lokal/blims_lokal` | **Hanya laptop**, dan hanya kalau profil `h2` diminta secara sengaja. Tidak pernah aktif di 8103 |
 
-`ddl-auto=update` → Hibernate menyesuaikan struktur tabel otomatis saat aplikasi start.
-Artinya **mengubah kelas entity akan mengubah tabel di database produksi.** Hati-hati.
+`ddl-auto=validate` → Hibernate **tidak** mengubah tabel; ia hanya memeriksa bahwa skema
+Oracle cocok dengan entity, lalu menolak boot kalau tidak. Artinya **menambah kolom di kelas
+entity tidak cukup** — DDL-nya harus dijalankan lebih dulu ke schema Oracle, kalau tidak
+aplikasi gagal start setelah deploy.
+
+Alurnya: regenerasi `sql/03_blims_oracle.sql` dari entity, tulis satu skrip migrasi idempoten
+di `sql/` (contoh: `sql/migration_20260919_inventory_location.sql`), jalankan dengan
+`bash scripts/sqlblims.sh @sql/<berkas>.sql`, **baru** `scripts/build.sh` + `scripts/deploy.sh`.
 
 ## 5. Sisa nama "xlims" — yang mana boleh diganti, yang mana JANGAN
 
@@ -189,8 +203,8 @@ jadi biarkan saja di kode — dia yang menjamin database lama mana pun ikut ter-
 
 | Sekarang | Dulu |
 |---|---|
-| `blims-live/` | *(baru)* |
-| `blims-work-lama/` | `xlims-work/` |
+| `B-LIMS/` | `labcore/` (runtime) + `blims-live/` (repo) — digabung 27 Agu 2026 |
+| `xlims-work/` | **masih ada** — sisa cara kerja lama; `tpl-backups/` di dalamnya menyimpan snapshot H2 pra-cutover 24 Agu. Belum dipensiunkan |
 | `blims-my-changes-lama/` | `xlims-my-changes/` |
 | `blims-pub-lama/` | `xlims-pub/` |
 | `xlims-test/` | **tidak diubah** — dipakai service 8104 yang berjalan |

@@ -17,7 +17,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 @SpringBootApplication
 // Tahap 2b: entity + repository platform ikut di-scan. Component scan platform
 // diatur terpisah di config/PlatformIntegrationConfig (dengan pengecualian kelas
-// yang bentrok) — jangan digabung ke sini.
+// yang bentrok) - jangan digabung ke sini.
 @EntityScan(basePackages = {"com.badak.laboratory", "com.badaklng.platform"})
 @EnableJpaRepositories(basePackages = {"com.badak.laboratory", "com.badaklng.platform"})
 public class LaboratoryInventoryApplication {
@@ -53,6 +53,21 @@ public class LaboratoryInventoryApplication {
         String pass = resolvePlaceholders(props.getProperty("spring.datasource.password", ""));
         if (url == null) {
             System.out.println("[BlimsMigration] no spring.datasource.url configured, skipping");
+            return;
+        }
+        /* Migrasi ini peninggalan MASA H2: ia mengganti nama tabel xlims_* jadi
+           blims_* lewat JDBC polos, sebelum Spring hidup. Sejak 26 Agu 2026
+           basis data B-LIMS adalah Oracle XE dan driver H2 tidak lagi ikut di
+           war, jadi untuk URL selain H2 ia berhenti di sini -- dengan kalimat,
+           bukan lewat ClassNotFoundException yang terbaca seperti kerusakan.
+
+           Tidak dihapus: kalau suatu saat ada berkas H2 lama yang perlu dibuka
+           lagi untuk membaca sesuatu, penggantian nama tabelnya masih dibutuhkan
+           dan sudah teruji. */
+        if (!url.startsWith("jdbc:h2:")) {
+            System.out.println("[BlimsMigration] basis data bukan H2 (" 
+                    + url.replaceAll("(?i)password=[^;&]*", "password=***")
+                    + "), migrasi nama tabel xlims_* dilewati -- memang hanya untuk H2.");
             return;
         }
         // IFEXISTS=TRUE: rename tabel lama hanya masuk akal pada database yang SUDAH ada.

@@ -46,7 +46,7 @@ public class BlimsLandingController {
      * <p>Sengaja mengarah ke Module Selection, BUKAN langsung ke {@code /login}:
      * {@code /login} tidak diizinkan bagi pengguna yang SUDAH login
      * ({@code BlimsOnlyFilter.ANONYMOUS_ALLOWED}), dan filter itu melempar semua
-     * request tak diizinkan kembali ke {@code /blims} — mengarahkan langsung ke
+     * request tak diizinkan kembali ke {@code /blims} - mengarahkan langsung ke
      * {@code /login} akan membuat pengguna yang sudah login terjebak putaran
      * tanpa henti. Lewat Module Selection, Spring Security sendiri yang melempar
      * pengguna yang BELUM login ke halaman login, jadi hasilnya tetap sama:
@@ -57,7 +57,7 @@ public class BlimsLandingController {
         return "redirect:/modules-select";
     }
 
-    /** Module selection — di bawah /blims sehingga tetap wajib login (aturan security existing). */
+    /** Module selection - di bawah /blims sehingga tetap wajib login (aturan security existing). */
     @GetMapping(value={"/modules-select"})
     public String modulesSelect(Model model, Authentication auth, java.security.Principal principal) {
         model.addAttribute("modules", this.data.modules());

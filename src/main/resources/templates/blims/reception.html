@@ -8,10 +8,18 @@
         <div class="xl-title">Sample Receipt</div>
         <div th:replace="~{blims/layout :: workflowNav(${active})}"></div>
 
+        <!-- Tab "Receive" DIHAPUS 21 Agu 2026 atas permintaan client: isinya
+             praktis sama dengan Allocation (bedanya hanya daftar status dan satu
+             tombol), sehingga terlihat seperti langkah ganda. Allocation kini
+             jadi tab bawaan. Rute POST /laboratory/reception/receive/{id} TETAP
+             hidup -- masih dipakai xlReceive() dan Assign Analyst untuk menandai
+             sample Received; yang hilang hanya tab-nya. -->
         <div class="xl-tabs">
-            <a class="xl-tab" th:classappend="${tab=='receive'}?'active'" th:href="@{/laboratory/reception}">Receive</a>
+            <a class="xl-tab" th:classappend="${tab=='allocation'}?'active'" th:href="@{/laboratory/reception}">Allocation</a>
             <a class="xl-tab" th:classappend="${tab=='scan'}?'active'" th:href="@{/laboratory/reception(tab='scan')}">Scan Samples</a>
-            <a class="xl-tab" th:classappend="${tab=='allocation'}?'active'" th:href="@{/laboratory/reception(tab='allocation')}">Allocation</a>
+            <!-- Layar kerja memuat pekerjaan SENDIRI; gambaran lab seluruhnya
+                 ada di sini. Satu halaman bersama, bukan salinan per tahap. -->
+            <a class="xl-tab" th:href="@{/laboratory/samples(tahap='Reception & Allocation',dari='Reception & Allocation')}">List Sample</a>
         </div>
 
         <div class="xl-body">
@@ -26,11 +34,16 @@
                     <option th:each="s : ${substances}" th:value="${s.code}" th:text="${s.code}"
                             th:selected="${s.code==fSubstance}"></option>
                 </select>
-                <label>Sample Source</label>
-                <select><option>*</option><option>Manual</option><option>Web Portal</option></select>
+                <th:block th:replace="~{blims/layout :: saringJenis}"></th:block>
                 <label>Lot Number</label><input name="lotNumber" th:value="${fLotNumber}" placeholder="*">
-                <label>Site</label>
-                <select><option th:each="s : ${sites}" th:text="${s.name}" th:selected="${s.name=='Lakeville'}"></option></select>
+                <!-- Panel ini pernah memuat kontrol filter yang tidak pernah
+                     menyaring apa pun: <select> tanpa atribut name sama sekali,
+                     jadi ia tidak ikut terkirim waktu Apply Filters ditekan.
+                     "Site" bahkan terpilih bawaan "Lakeville" -- nama dari data
+                     demo produk aslinya, bukan lokasi PT Badak mana pun.
+                     Dibuang; kalau salah satunya memang mau dipakai menyaring,
+                     kolomnya sudah ada di BlimsSample dan yang perlu ditambah
+                     hanya parameter di findSamples. -->
                 <div class="spacer"></div>
                 <button type="button" class="xl-reset" onclick="location.href=this.form.action">
                     <span class="material-icons" style="font-size:16px">replay</span> Reset Filters</button>
@@ -44,23 +57,36 @@
                                onkeydown="if(event.key==='Enter'){event.preventDefault();location.href='?sampleCode='+this.value;}">
                     </div>
                 </div>
-                <div class="xl-tablewrap" style="max-height:520px">
+                <div class="xl-tablewrap">
                     <table class="xl-table">
                         <thead><tr>
-                            <th>Sample <span class="sort">⇅</span></th><th>RLS Code</th><th>Substance</th>
+                            <th class="rc-cbcol" th:if="${tab=='allocation'}">
+                                <input type="checkbox" id="rcAll" onclick="rcSemua(this)"
+                                       title="Select all"></th>
+                            <th>Sample <span class="sort">⇅</span></th><th>Status</th><th>RLS Code</th><th>Substance</th>
                             <th>Date <span class="sort">⇅</span></th><th>Submitter</th><th>Description</th>
                             <th>Sample Size</th><th>Container Type <span class="sort">⇅</span></th><th>Analyst</th>
-                        </tr></thead>
+                        <th class="re-progres" title="Sample progress"></th></tr></thead>
                         <tbody>
-                        <tr th:each="s : ${samples}" onclick="xlSelectRow(this)"
+                        <th:block th:each="s,st : ${samples}">
+                            <th:block th:replace="~{blims/layout :: grupRutin(${samples}, ${s}, ${st.index}, 12)}"></th:block>
+                        <tr onclick="xlSelectRow(this)"
                             th:attr="data-id=${s.id},data-sub=${s.substanceCode},data-code=${s.sampleCode},data-analyst=${s.analyst}">
-                            <td th:text="${s.sampleCode}"></td><td th:text="${s.batchCode}"></td>
+                            <td class="rc-cbcol" th:if="${tab=='allocation'}"
+                                onclick="event.stopPropagation()">
+                                <input type="checkbox" class="rc-cb" name="ids"
+                                       th:value="${s.id}" onclick="rcHitung()"></td>
+                            <td><span th:text="${s.sampleCode}"></span>
+                                <span th:replace="~{blims/layout :: tandaRutin(${s})}"></span></td>
+                            <td style="white-space:nowrap">
+                                <th:block th:replace="~{blims/layout :: stageBadge(${s.status})}"></th:block></td><td th:text="${s.batchCode}"></td>
                             <td th:text="${s.substanceCode}"></td><td th:text="${s.dateOfSampling}"></td>
                             <td th:text="${s.submitterCode}"></td><td th:text="${s.description}"></td>
                             <td th:text="${s.sampleSize + ' ' + s.sizeUnit}"></td>
                             <td th:text="${s.containerType}"></td>
-                            <td><span th:if="${!#strings.isEmpty(s.analyst)}" style="background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11.5px;white-space:nowrap" th:text="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">—</span></td>
-                        </tr>
+                            <td><span th:if="${!#strings.isEmpty(s.analyst)}" style="background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11.5px;white-space:nowrap" th:text="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">-</span></td>
+                        <td class="re-progres"><button type="button" class="xl-see xl-icobtn" title="Sample progress" th:attr="data-st=${s.status},data-code=${s.sampleCode}" onclick="event.stopPropagation();xlSeeStatus(this)"><span class="material-icons">progres_sample</span></button></td></tr>
+                        </th:block>
                         </tbody>
                     </table>
                 </div>
@@ -68,26 +94,29 @@
             </div>
 
             <div class="xl-actions">
-                <a class="xl-act primary" th:if="${tab=='receive'}" th:href="@{/laboratory/reception(tab='allocation')}">
-                    <span class="material-icons">assignment_turned_in</span> Allocate &amp; Receive</a>
+                <!-- Tombol "Allocate & Receive" ikut hilang bersama tab Receive:
+                     tujuannya cuma memindahkan ke tab Allocation, yang sekarang
+                     jadi tab bawaan. -->
                 <a class="xl-act primary" th:if="${tab=='allocation'}" href="#" onclick="xlOpenAnalyst();return false;">
-                    <span class="material-icons">person_add</span> Assign Analyst &amp; Receive</a>
+                    <span class="material-icons">person_add</span>
+                    Assign Analyst &amp; Receive<span id="rcJml"></span></a>
                 <a class="xl-act" href="#" onclick="xlEditParams();return false;"><span class="material-icons">edit_note</span> Edit Sample</a>
                 <a class="xl-act" href="#" onclick="xlChangeSubstance();return false;"><span class="material-icons">edit</span> Change Substance</a>
-                <a class="xl-act plain" th:if="${tab!='receive'}" href="#" onclick="window.print();return false;">
+                <a class="xl-act plain" href="#" onclick="window.print();return false;">
                     <span class="material-icons">print</span> Print Labels</a>
-                <form id="xlReceiveForm" method="post"></form>
-                <script>
-                    function xlReceive() {
-                        const sel = document.querySelector('.xl-table tbody tr.sel');
-                        if (!sel) { xlDialog('Receive', 'Select a sample row first.'); return; }
-                        var code = sel.children[0] ? sel.children[0].textContent.trim() : '';
-                        if (!confirm('Ubah status sample ' + code + ' menjadi Received?')) return;
-                        const f = document.getElementById('xlReceiveForm');
-                        f.action = /*[[@{/laboratory/reception/receive/}]]*/ '/blims/laboratory/reception/receive/' + sel.dataset.id;
-                        f.submit();
-                    }
-                </script>
+
+                <!-- R-25 (transkrip [81]): "lab itu boleh menolak sampel ... kita
+                     evaluate kita receive kemudian mengevaluasi ini sanggup atau
+                     tidak, ini cukup atau tidak". Berlaku untuk sample yang belum
+                     maupun yang sudah diterima -- keduanya ada di daftar ini. -->
+                <a class="xl-act danger" href="#" onclick="xlTolakSample();return false;">
+                    <span class="material-icons">block</span> Reject Sample</a>
+
+                <!-- xlReceive() DIBUANG: sudah tidak punya pemanggil sejak tombol
+                     "Allocate &amp; Receive" dihapus 21 Agu, sementara komentarnya
+                     masih mengaku dipakai. Penerimaan sample sekarang selalu lewat
+                     "Assign Analyst &amp; Receive", yang memang sekaligus menetapkan
+                     analisnya. -->
             </div>
         </div>
     </main>
@@ -95,12 +124,41 @@
 <template id="xlSubstanceOptions">
     <label style="display:block;font-size:13px;margin-bottom:4px;font-family:Ubuntu">Substance</label>
     <select name="substanceCode" style="width:100%;padding:7px;border:1px solid #b9b9b9">
-        <option th:each="s : ${substances}" th:value="${s.code}" th:text="${s.code + ' — ' + s.name}"></option>
+        <option th:each="s : ${substances}" th:value="${s.code}" th:text="${s.code + ' - ' + s.name}"></option>
     </select>
 </template>
+<!-- ===== Modal penolakan oleh Lab (R-25 + R-26) =====
+     Alasannya WAJIB. Kotaknya required supaya tidak terkirim kosong, dan
+     BlimsService.tolakOlehLab menolaknya sekali lagi di sisi server -- required
+     hanya menjaga orang yang memakai formulir ini. -->
+<div id="xlTolakModal" class="xl-modal-bg">
+    <form id="xlTolakForm" method="post" class="xl-modal" style="min-width:430px">
+        <h3 style="margin:0 0 4px;font-family:Ubuntu">Reject Sample</h3>
+        <div style="font-size:12.5px;color:#6b7a86;margin-bottom:13px">
+            Sample <b id="xlTolakKode">-</b> tidak akan dikerjakan laboratorium.
+            Pemohon diberi tahu lewat surel beserta alasannya.
+        </div>
+        <label style="display:block;font-size:13px;margin-bottom:4px;font-family:Ubuntu">
+            Alasan penolakan <span style="color:#b3261e">*</span></label>
+        <textarea name="reason" required rows="3" maxlength="480"
+                  placeholder="mis. volume sample tidak cukup untuk 4 parameter, atau lab tidak punya metode untuk parameter ini"
+                  style="width:100%;padding:8px;border:1px solid #b9b9b9;border-radius:4px;
+                         font-family:inherit;font-size:13px;resize:vertical"></textarea>
+        <div style="font-size:11.8px;color:#8a6100;margin-top:7px;line-height:1.5">
+            Sample yang parameternya sudah punya hasil tidak bisa ditolak dari sini.
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+            <button type="button" class="xl-act"
+                    onclick="document.getElementById('xlTolakModal').style.display='none'">Cancel</button>
+            <button type="submit" class="xl-act danger">
+                <span class="material-icons">block</span> Reject Sample</button>
+        </div>
+    </form>
+</div>
+
 <div id="xlEditModal" class="xl-modal-bg">
     <form id="xlEditForm" method="post" class="xl-modal">
-        <input type="hidden" name="back" value="/blims/laboratory/reception">
+        <input type="hidden" name="back" value="/laboratory/reception">
         <h3 id="xlEditTitle" style="margin:0 0 12px;font-family:Ubuntu">Edit Sample</h3>
         <div id="xlEditFields"></div>
         <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
@@ -115,129 +173,198 @@
 </style>
 <script>
     function xlSelRow(){ return document.querySelector('.xl-table tbody tr.sel'); }
-    function xlEditSample(){
-        var sel=xlSelRow(); if(!sel){xlDialog('Edit Sample','Select a sample row first.');return;}
-        document.getElementById('xlEditForm').action='/blims/laboratory/sample/edit/'+sel.dataset.id;
-        document.getElementById('xlEditTitle').textContent='Edit Sample';
-        var code=sel.children[0].textContent.trim().replace(/"/g,'&quot;');
-        document.getElementById('xlEditFields').innerHTML='<label style="display:block;font-size:13px;margin-bottom:4px;font-family:Ubuntu">Sample Code</label><input name="sampleCode" value="'+code+'" style="width:100%;padding:7px;border:1px solid #b9b9b9">';
-        document.getElementById('xlEditModal').style.display='flex';
+    function xlTolakSample(){
+        const sel = xlSelRow();
+        if (!sel) { xlDialog('Reject Sample', 'Pilih baris sample dulu.'); return; }
+        document.getElementById('xlTolakKode').textContent =
+            sel.children[0] ? sel.children[0].textContent.trim() : '';
+        const f = document.getElementById('xlTolakForm');
+        /* setAttribute, BUKAN f.action = ... : sebuah kontrol bernama "action" di
+           dalam form akan menutupi properti bawaannya, dan penugasan lewat properti
+           jadi memodifikasi elemen input alih-alih alamat kirimnya. Form ini
+           kebetulan belum punya kontrol seperti itu; setAttribute menutup pintunya. */
+        f.setAttribute('action', '/blims/laboratory/reception/reject/' + sel.dataset.id);
+        f.reset();
+        document.getElementById('xlTolakModal').style.display = 'flex';
+        setTimeout(function(){ const a = f.querySelector('textarea'); if (a) a.focus(); }, 30);
     }
     function xlChangeSubstance(){
         var sel=xlSelRow(); if(!sel){xlDialog('Change Substance','Select a sample row first.');return;}
         document.getElementById('xlEditForm').action='/blims/laboratory/sample/change-substance/'+sel.dataset.id;
         document.getElementById('xlEditTitle').textContent='Change Substance';
         document.getElementById('xlEditFields').innerHTML=document.getElementById('xlSubstanceOptions').innerHTML;
-        var cur=sel.children[2].textContent.trim();
+        var cur=(sel.dataset.sub||'').trim();
         var selEl=document.querySelector('#xlEditFields select');
         if(selEl){ for(var i=0;i<selEl.options.length;i++){ if(selEl.options[i].value===cur){selEl.selectedIndex=i;break;} } }
         document.getElementById('xlEditModal').style.display='flex';
     }
 </script>
+<!-- Bentuknya mengikuti pemilih submitter di Register Sample: satu kotak cari,
+     hasilnya daftar nama dengan baris kecil berisi nomor pekerja dan
+     surel. Yang lama berupa tabel tiga kolom dengan dua kotak cari terpisah dan
+     tombol Search sendiri -- dua pemilih orang di aplikasi yang sama dengan cara
+     pakai yang berbeda.
+
+     Penanda HR / LDAP ikut, sama seperti di Register: entri LDAP tidak punya
+     catatan HR, dan itu penting diketahui SEBELUM memilih. -->
 <div id="xlAnalystPicker" class="xl-apick-bg">
-    <form id="xlAnalystForm" method="post" class="xl-apick" onsubmit="return xlAnSubmit()">
-        <div class="xl-apick-title">Select Analyst — <span id="anSample" style="color:#bcd6f2"></span></div>
+    <form id="xlAnalystForm" method="post" class="xl-apick">
+        <div class="xl-apick-title">
+            <span class="material-icons" style="font-size:19px;vertical-align:-4px">person_add</span>
+            Select Analyst - <span id="anSample" style="color:#bcd6f2"></span>
+        </div>
         <input type="hidden" name="analyst" id="anChosen">
-        <div class="xl-apick-main">
-            <div class="xl-apick-filter">
-                <h4>Filter Results</h4>
-                <label>Name</label><input id="anName" oninput="xlAnDeb()" onkeydown="if(event.key==='Enter'){event.preventDefault();xlAnSearch();}" placeholder="Nama analis" autocomplete="off">
-                <label>Employee Number</label><input id="anNik" oninput="xlAnDeb()" onkeydown="if(event.key==='Enter'){event.preventDefault();xlAnSearch();}" placeholder="No. pekerja" autocomplete="off">
-                <button type="button" class="xl-apick-btn primary" style="margin-top:12px;width:100%" onclick="xlAnSearch()"><span class="material-icons">search</span> Search</button>
-                <div id="anPicked" style="font-size:11.5px;color:#128a12;margin-top:12px"></div>
+        <!-- Daftar id yang dicentang disalin ke sini waktu pemilih dibuka.
+             Kotak centang di tabel tidak berada di dalam form mana pun (form
+             filter sudah ditutup di atas tabel), jadi tanpa penyalinan ini
+             tidak ada satu id pun yang ikut terkirim. -->
+        <div id="anIds" hidden></div>
+        <div class="xl-apick-body">
+            <label class="xl-apick-lbl">Search by name or employee number</label>
+            <input id="anName" class="xl-apick-cari" autocomplete="off"
+                   placeholder="Ketik minimal 2 huruf&hellip;"
+                   oninput="xlAnDeb()"
+                   onkeydown="if(event.key==='Enter'){event.preventDefault();xlAnSearch();}">
+            <div id="anRows" class="xl-apick-list">
+                <div class="xl-apick-kosong">Ketik nama atau nomor pekerjanya.</div>
             </div>
-            <div class="xl-apick-grid">
-                <table class="xl-table"><thead><tr><th>Name</th><th>Employee No</th><th>Email</th></tr></thead>
-                    <tbody id="anRows"><tr><td colspan="3" style="color:#999;padding:12px">Ketik nama atau no. pekerja lalu Search…</td></tr></tbody></table>
-            </div>
-            <div class="xl-apick-side">
-                <button type="submit" class="xl-apick-btn primary" id="anAssignBtn" disabled><span class="material-icons">check</span> Assign</button>
-                <button type="button" class="xl-apick-btn" onclick="document.getElementById('xlAnalystPicker').style.display='none'"><span class="material-icons">close</span> Exit</button>
-            </div>
+            <div id="anPicked" class="xl-apick-terpilih"></div>
+        </div>
+        <div class="xl-apick-kaki">
+            <button type="button" class="xl-apick-btn"
+                    onclick="document.getElementById('xlAnalystPicker').style.display='none'">Cancel</button>
+            <!-- Tombol SUBMIT sungguhan, bukan fetch. Yang lama mengumumkan
+                 berhasil untuk respons apa pun lalu menulis namanya sendiri ke
+                 baris tabel; kalau server menolak, yang terlihat tetap "berhasil". -->
+            <button type="submit" class="xl-apick-btn primary" id="anAssignBtn" disabled>
+                <span class="material-icons">check</span> Assign &amp; Receive</button>
         </div>
     </form>
 </div>
 <style>
+    .rc-cbcol{width:30px;text-align:center;padding-left:8px;padding-right:0}
+    .rc-cbcol input{cursor:pointer;width:15px;height:15px}
     .xl-apick-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:300;display:none;align-items:center;justify-content:center}
     .xl-apick{background:#f4f6f8;border-radius:8px;width:790px;max-width:94vw;box-shadow:0 16px 50px rgba(0,0,0,.4);overflow:hidden}
-    .xl-apick-title{background:#0a3d62;color:#fff;padding:13px 20px;font-size:18px;font-weight:700;font-family:Ubuntu}
-    .xl-apick-main{display:grid;grid-template-columns:215px 1fr 140px;gap:12px;padding:16px}
-    .xl-apick-filter{font-size:12px}
-    .xl-apick-filter h4{color:#153f6b;text-align:center;margin:0 0 10px}
-    .xl-apick-filter label{display:block;color:#555;margin:8px 0 2px}
-    .xl-apick-filter input{width:100%;padding:6px 8px;border:1px solid #bbb;border-radius:4px;box-sizing:border-box}
-    .xl-apick-grid{max-height:340px;overflow:auto;background:#fff;border:1px solid #dfe3e7}
-    .xl-apick-grid table{width:100%}
-    .xl-apick-grid tbody tr{cursor:pointer}
-    .xl-apick-grid tbody tr:hover{background:#eef5ff}
-    .xl-apick-grid tbody tr.apsel{background:#cfe0f2}
-    .xl-apick-side{display:flex;flex-direction:column;gap:8px}
+    .xl-apick-title{background:linear-gradient(180deg,#1e5047 0%,#1a463d 100%);color:#fff;
+        padding:13px 20px;font-size:16px;font-weight:600;font-family:Ubuntu}
+    .xl-apick-body{padding:16px 18px 4px}
+    .xl-apick-lbl{display:block;font-size:12px;color:#5b6770;margin-bottom:5px;font-family:Ubuntu}
+    .xl-apick-cari{width:100%;box-sizing:border-box;padding:9px 11px;font-size:13.5px;
+        border:1px solid #cfd8d6;border-radius:8px;font-family:inherit;background:#fff;
+        color:var(--lc-ink);outline:none}
+    .xl-apick-cari:focus{border-color:var(--xl-blue);box-shadow:0 0 0 3px rgba(14,147,132,.13)}
+    .xl-apick-list{margin-top:10px;max-height:320px;overflow:auto;background:#fff;
+        border:1px solid #e2e8ee;border-radius:8px}
+    .xl-apick-item{padding:9px 12px;cursor:pointer;font-size:13.5px;border-bottom:1px solid #f1f4f6;
+        line-height:1.3}
+    .xl-apick-item:last-child{border-bottom:none}
+    .xl-apick-item small{display:block;font-size:11px;color:#7d8a94;margin-top:2px}
+    .xl-apick-item:hover{background:#f2f9f8}
+    .xl-apick-item.apsel{background:#e4f4ef}
+    .xl-apick-kosong{padding:16px 12px;color:#9aa6b0;font-size:12.5px;text-align:center}
+    .xl-apick-terpilih{font-size:12px;color:#0d7a63;margin:10px 2px 0;min-height:17px}
+    .xl-apick-kaki{display:flex;gap:8px;justify-content:flex-end;padding:14px 18px 16px}
     .xl-apick-btn{display:flex;align-items:center;gap:6px;justify-content:center;padding:9px;border:1px solid #b9b9b9;background:#fff;border-radius:4px;cursor:pointer;font-size:13px;font-family:Ubuntu}
-    .xl-apick-btn.primary{background:#1f6fb2;color:#fff;border-color:#1f6fb2}
+    /* Teal, sama dengan tombol utama di seluruh B-LIMS (--xl-blue). Biru
+       #1f6fb2 di sini terbawa dari pemilih submitter waktu pemilih analis
+       dibuat menirunya. */
+    .xl-apick-btn.primary{background:var(--xl-blue);color:#fff;border-color:var(--xl-blue)}
+    .xl-apick-btn.primary:hover{background:#0b7a6d;border-color:#0b7a6d}
     .xl-apick-btn:disabled{opacity:.5;cursor:not-allowed}
 </style>
 <script>
-    var anTimer, xlAnRow=null;
+    /* xlAnRow DIBUANG bersama xlAnSubmit(): ia dipakai menulis nama analis ke
+       baris tabel dari sisi browser tanpa menunggu jawaban server. Sekarang
+       halamannya benar-benar dimuat ulang, jadi barisnya datang dari server. */
+    var anTimer;
+    /* Kotak centang: daftar sample yang akan ditetapkan. Kalau tidak ada yang
+       dicentang, yang dipakai baris yang sedang tersorot -- supaya cara lama
+       (klik baris lalu tetapkan) tetap bekerja persis seperti sebelumnya. */
+    function rcCentang(){
+        return Array.prototype.slice.call(document.querySelectorAll('.rc-cb:checked'));
+    }
+    function rcSemua(el){
+        Array.prototype.forEach.call(document.querySelectorAll('.rc-cb'), function(cb){
+            cb.checked = el.checked;
+        });
+        rcHitung();
+    }
+    function rcHitung(){
+        var n=rcCentang().length;
+        var lbl=document.getElementById('rcJml');
+        if(lbl) lbl.textContent = n>1 ? ' ('+n+')' : '';
+        var all=document.getElementById('rcAll');
+        if(all){
+            var total=document.querySelectorAll('.rc-cb').length;
+            all.checked = total>0 && n===total;
+            all.indeterminate = n>0 && n<total;
+        }
+    }
     function xlOpenAnalyst(){
-        var sel=document.querySelector('.xl-table tbody tr.sel');
-        if(!sel){ xlDialog('Assign Analyst','Pilih sample dulu.'); return; }
-        xlAnRow=sel;
-        var id=sel.dataset.id, code=sel.children[0].textContent.trim();
-        document.getElementById('xlAnalystForm').action='/blims/laboratory/allocation/assign-analyst/'+id;
+        var centang=rcCentang();
+        var baris=centang.map(function(cb){ return cb.closest('tr'); });
+        if(!baris.length){
+            var sel=document.querySelector('.xl-table tbody tr.sel');
+            if(!sel){ xlDialog('Pilih Analis','Centang sample dulu, atau klik satu barisnya.'); return; }
+            baris=[sel];
+        }
+        var kotak=document.getElementById('anIds');
+        kotak.innerHTML=baris.map(function(tr){
+            return '<input type="hidden" name="ids" value="'+tr.dataset.id+'">';
+        }).join('');
+        var code = baris.length===1
+            ? (baris[0].dataset.code||'')
+            : baris.length+' sample';
+        /* setAttribute, BUKAN f.action = ... : kontrol bernama "action" di dalam
+           form menutupi properti bawaannya. */
+        document.getElementById('xlAnalystForm').setAttribute('action',
+            '/blims/laboratory/allocation/assign-analyst-multi');
         document.getElementById('anSample').textContent=code;
         document.getElementById('anChosen').value='';
         document.getElementById('anPicked').textContent='';
         document.getElementById('anAssignBtn').disabled=true;
-        document.getElementById('anRows').innerHTML='<tr><td colspan="3" style="color:#999;padding:12px">Ketik nama atau no. pekerja lalu Search…</td></tr>';
-        document.getElementById('anName').value=''; document.getElementById('anNik').value='';
+        document.getElementById('anRows').innerHTML='<div class="xl-apick-kosong">Ketik nama atau nomor pekerjanya.</div>';
+        document.getElementById('anName').value='';
         document.getElementById('xlAnalystPicker').style.display='flex';
         setTimeout(function(){document.getElementById('anName').focus();},60);
     }
+    if (document.querySelector('.rc-cb')) { rcHitung(); }
     function xlAnDeb(){ clearTimeout(anTimer); anTimer=setTimeout(xlAnSearch,350); }
     function xlAnSearch(){
-        var nm=(document.getElementById('anName').value||'').trim();
-        var nik=(document.getElementById('anNik').value||'').trim();
-        var q=nm||nik, box=document.getElementById('anRows');
-        if(q.length<2){ box.innerHTML='<tr><td colspan="3" style="color:#999;padding:12px">Ketik minimal 2 karakter…</td></tr>'; return; }
-        box.innerHTML='<tr><td colspan="3" style="padding:12px;color:#888">Mencari…</td></tr>';
+        var q=(document.getElementById('anName').value||'').trim();
+        var box=document.getElementById('anRows');
+        if(q.length<2){ box.innerHTML='<div class="xl-apick-kosong">Ketik minimal 2 huruf.</div>'; return; }
+        box.innerHTML='<div class="xl-apick-kosong">Mencari&hellip;</div>';
         fetch('/blims/laboratory/api/employees?q='+encodeURIComponent(q),{headers:{'Accept':'application/json'}})
             .then(function(r){return r.json();}).then(function(list){
-                var f=(list||[]).filter(function(e){
-                    var okN=!nm||((e.name||'').toLowerCase().indexOf(nm.toLowerCase())>=0);
-                    var okK=!nik||((e.nik||'').toLowerCase().indexOf(nik.toLowerCase())>=0);
-                    return okN&&okK;
-                });
-                if(!f.length){ box.innerHTML='<tr><td colspan="3" style="color:#999;padding:12px">Tidak ada hasil</td></tr>'; return; }
-                box.innerHTML=f.map(function(e){
-                    var nm2=(e.name||'').replace(/"/g,'&quot;');
-                    return '<tr data-name="'+nm2+'" onclick="xlAnPick(this)" ondblclick="xlAnPick(this);document.getElementById(\'anAssignBtn\').click();"><td>'+(e.name||'')+'</td><td>'+(e.nik||'')+'</td><td style="color:#555">'+(e.email||'')+'</td></tr>';
+                if(!list||!list.length){ box.innerHTML='<div class="xl-apick-kosong">Tidak ada hasil.</div>'; return; }
+                box.innerHTML=list.map(function(e){
+                    var nm=(e.name||'').replace(/"/g,'&quot;');
+                    return '<div class="xl-apick-item" data-name="'+nm+'" onclick="xlAnPick(this)">'+
+                           (e.name||'')+'<small>'+xlAnSumber(e)+(e.nik||'')+
+                           (e.email?' &middot; '+e.email:'')+'</small></div>';
                 }).join('');
-            }).catch(function(){ box.innerHTML='<tr><td colspan="3" style="color:#c0392b;padding:12px">Gagal memuat</td></tr>'; });
+            }).catch(function(){ box.innerHTML='<div class="xl-apick-kosong" style="color:#c0392b">Gagal memuat daftar.</div>'; });
     }
-    function xlAnPick(tr){
-        var rows=tr.parentNode.querySelectorAll('tr');
-        for(var i=0;i<rows.length;i++){ rows[i].classList.remove('apsel'); }
-        tr.classList.add('apsel');
-        var nm=tr.getAttribute('data-name');
+    /* Penanda sumber dibuang bersama data Oracle HR (26 Agu 2026). */
+    function xlAnSumber(e){ return ''; }
+    function xlAnPick(el){
+        var semua=el.parentNode.querySelectorAll('.xl-apick-item');
+        for(var i=0;i<semua.length;i++){ semua[i].classList.remove('apsel'); }
+        el.classList.add('apsel');
+        var nm=el.getAttribute('data-name');
         document.getElementById('anChosen').value=nm;
-        document.getElementById('anPicked').textContent='Terpilih: '+nm;
+        document.getElementById('anPicked').innerHTML='Terpilih: <b>'+nm.replace(/</g,'&lt;')+'</b>';
         document.getElementById('anAssignBtn').disabled=false;
     }
-    function xlAnSubmit(){
-        var v=document.getElementById('anChosen').value;
-        if(!v) return false;
-        var action=document.getElementById('xlAnalystForm').action;
-        var code=document.getElementById('anSample').textContent;
-        fetch(action,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'analyst='+encodeURIComponent(v),redirect:'manual'})
-            .then(function(){
-                xlToast('Analyst "'+v+'" di-assign · '+code+' → Received by Lab','success');
-                if(xlAnRow){ var c=xlAnRow.lastElementChild; if(c){ c.innerHTML='<span style="background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11.5px">'+v.replace(/</g,'&lt;')+'</span>'; } }
-            }).catch(function(){ xlToast('Gagal assign analyst','error'); });
-        document.getElementById('xlAnalystPicker').style.display='none';
-        return false;
-    }
+    /* xlAnSubmit() DIBUANG. Formulirnya sekarang submit biasa, jadi hasil
+       sungguhan dari server yang tampil dan lompatan ke Preparation ikut
+       terjadi -- yang lama tidak pernah berpindah halaman sama sekali. */
 </script>
 <div th:replace="~{blims/layout :: paramEditor}"></div>
+<style th:replace="~{blims/layout :: stageBadgeStyle}"></style>
+<div th:replace="~{blims/layout :: statusTimeline}"></div>
 <div th:replace="~{blims/layout :: flash}"></div>
 <script th:replace="~{blims/layout :: scripts}"></script>
 </body>

@@ -19,9 +19,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.Arrays;
 
 /**
- * Vendor Evaluation — evaluasi pemasok/penyedia (reagen, alat, kalibrasi, jasa, subkontrak).
+ * Vendor Evaluation - evaluasi pemasok/penyedia (reagen, alat, kalibrasi, jasa, subkontrak).
  *
- * TANPA tabel baru — memakai blims_master_item:
+ * TANPA tabel baru - memakai blims_master_item:
  *   QMS_VENDOR     : code=Kode Vendor, name=Nama Vendor, c1=Kategori, c2=Produk/Jasa,
  *                    c3=Kontak, c4=Hasil Kualifikasi terakhir, c5=Periode evaluasi terakhir,
  *                    c6=Skor terakhir, description=catatan, status (Aktif/Nonaktif), orderNo

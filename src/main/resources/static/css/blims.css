@@ -1,4 +1,4 @@
-/* LabCore — laboratory workflow module theme */
+/* LabCore - laboratory workflow module theme */
 :root {
     --xl-blue: #0e9384;        /* primary accent (teal) */
     --xl-blue-light: #2dd4bf;  /* accent light */
@@ -130,6 +130,40 @@ body.blims {
     width: 186px; min-width: 186px; display: flex; flex-direction: column;
     background: var(--lc-card); border: 1px solid var(--lc-line); border-radius: var(--lc-radius);
     padding: 14px 12px; box-shadow: var(--lc-shadow);
+    position: relative;
+}
+
+/* ---- filter-lipat-21agu: panel filter bisa ditutup supaya area kerja lebih lebar.
+   Tombol dan label vertikalnya disuntik JavaScript dari layout.html :: shell,
+   jadi 17 template yang memakai .xl-filter tidak perlu diubah satu per satu. ---- */
+.xl-filter-toggle {
+    position: absolute; top: 8px; right: 8px; z-index: 2;
+    display: flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; padding: 0;
+    border: 1px solid var(--lc-line); border-radius: 6px;
+    background: var(--lc-card); color: var(--lc-ink-soft); cursor: pointer;
+}
+.xl-filter-toggle:hover { color: var(--xl-blue); border-color: var(--xl-blue); background: rgba(14,147,132,.07); }
+.xl-filter-toggle .material-icons { font-size: 16px; }
+
+/* Label vertikal hanya terlihat saat terlipat -- supaya panel setipis ini masih
+   memberi tahu apa yang disembunyikan, bukan sekadar batang kosong. */
+.xl-filter-vlabel { display: none; }
+
+.xl-filter.collapsed {
+    width: 34px; min-width: 34px; padding: 34px 4px 10px; overflow: hidden;
+}
+/* Sembunyikan SELURUH isi panel kecuali tombol dan label vertikalnya. Memakai
+   :not() pada anak langsung, bukan mendaftar tiap jenis elemen: form filter di
+   tiap halaman isinya tidak sama, dan daftar manual pasti ada yang terlewat. */
+.xl-filter.collapsed > *:not(.xl-filter-toggle):not(.xl-filter-vlabel) { display: none; }
+.xl-filter.collapsed .xl-filter-toggle { right: 5px; }
+.xl-filter.collapsed .xl-filter-vlabel {
+    display: block; white-space: nowrap;
+    writing-mode: vertical-rl; transform: rotate(180deg);
+    margin: 4px auto 0;
+    font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase;
+    color: var(--lc-ink-soft);
 }
 .xl-filter h3 {
     color: var(--xl-navy); font-size: 12px; font-weight: 700; letter-spacing: 1.6px;
@@ -158,17 +192,24 @@ body.blims {
 /* ---------- tables ---------- */
 .xl-grid { flex: 1; min-width: 0; }
 .xl-tablewrap {
-    border: 1px solid var(--lc-line); border-radius: var(--lc-radius); overflow: auto;
-    max-height: 440px; background: var(--lc-card); box-shadow: var(--lc-shadow);
+    border: 1px solid var(--lc-line); border-radius: var(--lc-radius);
+    overflow: visible; width: 100%; max-width: 100%;
+    background: var(--lc-card); box-shadow: var(--lc-shadow);
 }
-.xl-table { width: 100%; border-collapse: collapse; font-size: 13.4px; }
+.xl-table {
+    width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 13.4px;
+}
 .xl-table th {
-    position: sticky; top: 0; z-index: 1; background: #f6f9f8; color: var(--lc-ink-soft); text-align: left;
+    background: #f6f9f8; color: var(--lc-ink-soft); text-align: left;
     padding: 9px 9px; border-bottom: 1px solid var(--lc-line); font-weight: 700; white-space: nowrap;
-    font-size: 10.8px; text-transform: uppercase; letter-spacing: .9px;
+    font-size: 10.8px; text-transform: uppercase; letter-spacing: .9px; overflow: hidden; text-overflow: ellipsis;
 }
 .xl-table th .sort { color: #b0c2bd; font-size: 10px; }
-.xl-table td { padding: 7px 9px; white-space: nowrap; border-bottom: 1px solid #eef3f1; color: var(--lc-ink); }
+.xl-table td {
+    padding: 7px 9px; white-space: nowrap; border-bottom: 1px solid #eef3f1; color: var(--lc-ink);
+    overflow: hidden; text-overflow: ellipsis;
+}
+.xl-table td.wrap, .xl-table th.wrap { white-space: normal; word-break: break-word; overflow-wrap: break-word; }
 .xl-table tbody tr:nth-child(even) { background: #fbfdfc; }
 .xl-table tbody tr:hover { background: rgba(14,147,132,.07); }
 .xl-table tbody tr.sel { background: var(--xl-row-sel); box-shadow: inset 3px 0 0 var(--xl-blue); }
@@ -206,7 +247,63 @@ body.blims {
 .xl-check input { accent-color: var(--xl-blue); }
 
 /* ---------- forms ---------- */
-.xl-formgrid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; min-width: 0; }
+/* Formulir Register: DUA kolom, dan hanya dua.
+
+   Riwayatnya perlu ditulis supaya tidak diputar balik lagi:
+
+   1. Semula "1fr 1fr" tetap di semua lebar. Pada jendela 1024px satu kolom cuma
+      menyisakan sekitar 170px untuk kotak input sesudah label 150px, dan kotak
+      "Amount of Sample" maupun textarea Description menyusut sampai 23px. Itu di
+      ATAS kedua breakpoint responsif yang ada (900px dan 820px), jadi tidak ada
+      aturan yang menolongnya.
+
+   2. Diganti "repeat(auto-fit, minmax(360px, 1fr))" supaya menyusun sendiri.
+      Itu KELIRU untuk halaman ini. auto-fit memang mengempiskan jalur kosong --
+      tapi hanya jalur yang benar-benar kosong, dan .xl-box.full memakai
+      grid-column: 1 / -1 sehingga menempati SELURUH jalur termasuk yang ketiga.
+      Tidak ada jalur yang kosong, tidak ada yang dikempiskan. Di layar 1920px
+      hasilnya tiga jalur 380px: formulirnya berdesakan di dua jalur dan jalur
+      ketiga menganga sebagai ruang kosong selebar sepertiga halaman. Di 1600px
+      belum kelihatan (masih dua jalur), jadi cacat ini lolos dari pemeriksaan
+      tata letak yang cuma memakai satu lebar.
+
+   3. Mematoknya jadi "repeat(2, ...)" juga keliru, ke arah sebaliknya: di
+      jendela 1024px badan grid tinggal 598px, dan dua jalur di situ berarti
+      292px per kolom -- persis keluhan nomor 1 yang mau diperbaiki.
+
+   Yang dipakai sekarang membaca begini: "sebanyak yang muat, tapi tiap jalur
+   minimal SETENGAH badan grid, jadi tidak pernah lebih dari dua."
+
+       max(360px, (100% - 14px) / 2)   batas bawah jalur. Begitu badannya lega,
+                                       batas bawahnya ikut jadi setengah badan,
+                                       sehingga jalur ketiga tidak pernah muat.
+       min(..., 100%)                  di badan yang lebih sempit dari 360px,
+                                       jalurnya menyerah pada lebar yang ada --
+                                       tanpa ini halaman meluber di layar 390px.
+
+   Hasilnya: 1920px -> 2 x 578, 1366px -> 2 x 437, 1024px -> 1 x 598,
+   390px -> 1 x 259. Tidak ada angka breakpoint yang harus dijaga selaras dengan
+   lebar panel filter maupun panel aksi -- kalau salah satunya berubah, rumus ini
+   ikut menyesuaikan sendiri. Itu sebabnya rumus dipilih daripada media query:
+   seluruh kekacauan di atas berasal dari aturan yang benar di satu lebar dan
+   salah di lebar lain. */
+.xl-formgrid {
+    flex: 1; display: grid; gap: 14px; min-width: 0;
+    grid-template-columns: repeat(auto-fit, minmax(min(max(360px, (100% - 14px) / 2), 100%), 1fr));
+}
+/* Satu sel grid yang isinya beberapa kotak bertumpuk. Kotak TERAKHIR memanjang
+   mengisi sisa tinggi: grid meregangkan sel-selnya sama tinggi, jadi kalau kolom
+   sebelah lebih panjang, kotak-kotak di sini berhenti di tengah dan menyisakan
+   ruang kosong di pojok bawahnya -- terbaca seperti ada isi yang belum termuat,
+   bukan seperti tata letak yang disengaja.
+
+   Namanya .xl-formcol, BUKAN .xl-col: kelas .xl-col sudah dipakai
+   contact-person, lab-layout, dan trending sebagai .xl-body.xl-col dengan arti
+   yang lain, dan aturan turunan di sini akan ikut mengenai kotak di halaman
+   itu. */
+.xl-formcol { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.xl-formcol > .xl-box:last-child { flex: 1 1 auto; }
+
 .xl-box {
     border: 1px solid var(--lc-line); border-radius: var(--lc-radius); padding: 16px 18px;
     background: var(--lc-card); box-shadow: var(--lc-shadow);
@@ -231,18 +328,18 @@ body.blims {
 .xl-checks input { accent-color: var(--xl-blue); }
 
 /* ============================================================================
-   KONTROL FORM DASAR — berlaku di SELURUH BLIMS
+   KONTROL FORM DASAR - berlaku di SELURUH BLIMS
    ----------------------------------------------------------------------------
    Sebelum ini tidak ada satu pun aturan untuk elemen <select>/<button> polos.
    Akibatnya 253 dropdown di aplikasi ini mayoritas tampil sebagai kotak bawaan
    sistem operasi: 115 di antaranya memang tanpa kelas sama sekali, dan 129 lagi
-   memakai class="xl-field" LANGSUNG pada <select> — padahal .xl-field adalah
+   memakai class="xl-field" LANGSUNG pada <select> - padahal .xl-field adalah
    kelas PEMBUNGKUS (display:flex) dan yang menata kontrolnya adalah selector
    turunan ".xl-field select". Dipasang di elemennya sendiri, tidak ada border,
    radius, padding, maupun font yang kena.
 
    Specificity SENGAJA dijaga rendah (0,1,1) supaya aturan modul yang sudah ada
-   tetap menang — khususnya kotak pencarian yang memang DISENGAJA tanpa border
+   tetap menang - khususnya kotak pencarian yang memang DISENGAJA tanpa border
    (.mps-search input, .qms-search input, .env-search input, .lib-search input).
    Karena itu <input> teks umum TIDAK disapu di sini; yang disapu hanya jenis
    kontrol yang tidak pernah sengaja dibuat polos.
@@ -266,7 +363,7 @@ body.blims {
     background-color: #f1f3f2; color: #96a19d; cursor: not-allowed;
 }
 
-/* Panah dropdown digambar sendiri supaya seragam lintas OS/browser — panah
+/* Panah dropdown digambar sendiri supaya seragam lintas OS/browser - panah
    bawaan Windows/Chrome itu justru yang membuat kotaknya terlihat "mentah". */
 .blims select:not([multiple]):not([size]) {
     -webkit-appearance: none; -moz-appearance: none; appearance: none;
@@ -277,7 +374,7 @@ body.blims {
 }
 .blims select:not([multiple]):not([size]):disabled { background-image: none; }
 
-/* .xl-field / .ei dipakai LANGSUNG pada kontrol (bukan sebagai pembungkus) —
+/* .xl-field / .ei dipakai LANGSUNG pada kontrol (bukan sebagai pembungkus) -
    pola yang sudah terlanjur tersebar di ~30 template QMS. Ditata di sini supaya
    tidak perlu menyunting ratusan berkas satu per satu. */
 select.xl-field, input.xl-field, textarea.xl-field,
@@ -455,6 +552,16 @@ img, svg, canvas, video { max-width: 100%; }
     .xl-filter, .xl-actions, .xl-quick { width: 100%; min-width: 0; }
     .xl-filter, .xl-actions, .xl-quick { position: static; }
     .xl-grid { grid-template-columns: 1fr; }
+
+    /* filter-lipat-21agu: di layar kecil panel bertumpuk, jadi melipatnya tidak
+       menyempitkan lebar melainkan memendekkan tinggi -- lebarnya tetap penuh
+       supaya tombolnya tetap gampang dijangkau jempol. .xl-filter di sini
+       position:static, jadi tombol yang absolute perlu jangkar sendiri. */
+    .xl-filter { position: relative; }
+    .xl-filter.collapsed { width: 100%; min-width: 0; padding: 10px 12px; }
+    .xl-filter.collapsed .xl-filter-vlabel {
+        writing-mode: horizontal-tb; transform: none; margin: 0;
+    }
 }
 
 @media (max-width: 820px) {
@@ -503,12 +610,12 @@ img, svg, canvas, video { max-width: 100%; }
     .xl-wfstep { order: -1; }
 }
 
-/* ===== ANIMASI SCROLL ISI MODULE — DICABUT TOTAL (4 Agu 2026) =====
+/* ===== ANIMASI SCROLL ISI MODULE - DICABUT TOTAL (4 Agu 2026) =====
    Dulu di sini ada sistem "BLIMS REVEAL" (.blv/.blv-fx + static/js/blims-reveal.js):
    isi module fade in saat masuk viewport dan fade out saat keluar.
 
    Client menilai efek itu mengganggu untuk halaman kerja (dicontohkan di module
-   Maintenance & Calibration) dan minta DIHAPUS TOTAL dari semua module —
+   Maintenance & Calibration) dan minta DIHAPUS TOTAL dari semua module -
    Laboratory Data, QMS, MPS, Environment, Maintenance, Inventory, Library,
    Media Center. Isi halaman sekarang langsung tampil apa adanya, tidak ada yang
    muncul/menghilang saat di-scroll.
@@ -521,7 +628,7 @@ img, svg, canvas, video { max-width: 100%; }
    JANGAN dihidupkan lagi tanpa permintaan client.
 
    Ini TIDAK menyentuh:
-   - landing/login page — punya sistem sendiri (.rv di landing.js + landing.css),
+   - landing/login page - punya sistem sendiri (.rv di landing.js + landing.css),
      dan landing.html memang tidak memuat blims.css;
    - carousel + efek hover di halaman Module Selection (modules-select.js), yang
      juga tidak memuat berkas ini. */

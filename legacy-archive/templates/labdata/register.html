@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<div class="app-container">
+    <nav th:replace="~{labdata/layout :: sidebar}"></nav>
+    <main class="main-content">
+        <header th:replace="~{layout :: topbar}"></header>
+        <div class="page-content p-3 p-lg-4">
+            <div th:replace="~{layout :: flash-messages}"></div>
+
+            <h4 class="mb-2"><i class="bi bi-clipboard-plus text-primary"></i> Sample Registration</h4>
+
+            <ul class="nav nav-tabs mb-3" role="tablist">
+                <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#regTab" type="button">Register Samples</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#bulkTab" type="button">Bulk Sample Registration</button></li>
+            </ul>
+
+            <div class="tab-content">
+                <!-- ===================== REGISTER SAMPLES ===================== -->
+                <div class="tab-pane fade show active" id="regTab">
+                    <form th:action="@{/lab-data/register/extra}" method="post" id="regForm">
+                        <input type="hidden" name="batchId" th:if="${currentBatch != null}" th:value="${currentBatch.id}">
+
+                        <div class="card mb-3"><div class="card-body">
+                            <div class="row g-3">
+                                <!-- LEFT COLUMN -->
+                                <div class="col-lg-6">
+                                    <div class="row g-2 align-items-center mb-2">
+                                        <label class="col-4 col-form-label">Batch</label>
+                                        <div class="col-8">
+                                            <input class="form-control" readonly
+                                                   th:value="${currentBatch != null ? currentBatch.batchCode : '(otomatis saat register)'}">
+                                        </div>
+                                    </div>
+                                    <div class="row g-2 align-items-center mb-2">
+                                        <label class="col-4 col-form-label">Area <span class="text-danger">*</span></label>
+                                        <div class="col-8">
+                                            <select id="areaSel" class="form-select" onchange="loadDetailAreas()">
+                                                <option value="">-- pilih area --</option>
+                                                <option th:each="a : ${areas}" th:value="${a.id}" th:text="${a.name}"></option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="row g-2 align-items-center mb-2">
+                                        <label class="col-4 col-form-label">Detail Area <span class="text-danger">*</span></label>
+                                        <div class="col-8">
+                                            <select id="detailAreaSel" class="form-select" onchange="loadSubstances()">
+                                                <option value="">-- pilih detail area --</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="row g-2 align-items-center mb-2">
+                                        <label class="col-4 col-form-label">Substance <span class="text-danger">*</span></label>
+                                        <div class="col-8">
+                                            <select name="substanceId" id="substanceSel" class="form-select" onchange="loadParams()" required>
+                                                <option value="">-- pilih substance --</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="row g-2 align-items-center mb-2">
+                                        <label class="col-4 col-form-label">Sample Type</label>
+                                        <div class="col-8">
+                                            <select name="sampleTypeId" class="form-select">
+                                                <option value="">-- pilih --</option>
+                                                <option th:each="t : ${sampleTypes}" th:value="${t.id}" th:text="${t.name}"></option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="row g-2 align-items-center mb-2">
+                                        <label class="col-4 col-form-label">Submitter <span class="text-danger">*</span></label>
+                                        <div class="col-8 position-relative">
+                                            <input type="text" id="regBox" class="form-control" autocomplete="off" required
+                                                   placeholder="Ketik nama pegawai (LDAP)…"
+                                                   oninput="ldapSearch('reg', this.value)" onfocus="ldapSearch('reg', this.value)">
+                                            <input type="hidden" name="submitterNik" id="regNik">
+                                            <input type="hidden" name="submitterName" id="regName">
+                                            <input type="hidden" name="submitterDept" id="regDept">
+                                            <input type="hidden" name="submitterSection" id="regSection">
+                                            <input type="hidden" name="submitterJabatan" id="regJabatan">
+                                            <div id="regResults" class="list-group position-absolute w-100 shadow-sm"
+                                                 style="z-index:1050;display:none;max-height:240px;overflow:auto"></div>
+                                            <small id="regChosen" class="text-success"></small>
+                                        </div>
+                                    </div>
+                                    <div class="row g-2 mb-1">
+                                        <div class="col-4"></div>
+                                        <div class="col-8">
+                                            <div class="form-check"><input class="form-check-input" type="checkbox" name="highPriority" value="true" id="hp"><label class="form-check-label" for="hp">High Priority Sample</label></div>
+                                            <div class="d-flex gap-4">
+                                                <div class="form-check"><input class="form-check-input" type="checkbox" name="autoReceive" value="true" id="ar"><label class="form-check-label" for="ar">Auto Receive</label></div>
+                                                <div class="form-check"><input class="form-check-input" type="checkbox" name="autoPrepare" value="true" id="ap"><label class="form-check-label" for="ap">Auto Prepare</label></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- RIGHT COLUMN -->
+                                <div class="col-lg-6">
+                                    <div class="row g-2 align-items-center mb-2">
+                                        <label class="col-4 col-form-label">Sample Size <span class="text-danger">*</span></label>
+                                        <div class="col-5"><input name="sampleSize" type="number" step="any" class="form-control" value="100"></div>
+                                        <div class="col-3"><input name="sampleUnit" class="form-control" value="ml"></div>
+                                    </div>
+                                    <div class="row g-2 align-items-center mb-2">
+                                        <label class="col-4 col-form-label">Container Type</label>
+                                        <div class="col-8">
+                                            <select name="containerType" class="form-select">
+                                                <option value="">Select item</option>
+                                                <option>Plastic Bottle</option><option>Glass Bottle</option>
+                                                <option>Sample Cylinder</option><option>Vial</option><option>Jerry Can</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="row g-2 align-items-center mb-2">
+                                        <label class="col-4 col-form-label">Storage Location</label>
+                                        <div class="col-8"><input name="storageLocation" class="form-control" placeholder="Storage Location"></div>
+                                    </div>
+                                    <div class="row g-2 align-items-center mb-2">
+                                        <label class="col-4 col-form-label">Site</label>
+                                        <div class="col-8">
+                                            <select name="site" class="form-select">
+                                                <option selected>Bontang Plant</option><option>Process Train</option>
+                                                <option>Utilities</option><option>Storage &amp; Marine</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="row g-2 align-items-center mb-2">
+                                        <label class="col-4 col-form-label">Shift</label>
+                                        <div class="col-8">
+                                            <select name="shift" id="shiftSel" class="form-select" onchange="onShiftChange()">
+                                                <option value="">-- pilih --</option>
+                                                <option th:each="s : ${shifts}" th:value="${s}" th:text="${s.label}"></option>
+                                            </select>
+                                            <small id="shiftHint" class="text-info"></small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div></div>
+
+                        <!-- SCHEDULING / DETAILS / LABELS -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-lg-4">
+                                <div class="card h-100"><div class="card-header fw-bold py-2">Scheduling</div><div class="card-body">
+                                    <label class="form-label mb-1">Date of Sampling <span class="text-danger">*</span></label>
+                                    <input name="dateOfSampling" type="date" class="form-control mb-2" th:value="${today}">
+                                    <label class="form-label mb-1">Time Sampled</label>
+                                    <input name="timeSampled" type="time" class="form-control mb-2">
+                                    <label class="form-label mb-1">Due Date</label>
+                                    <input name="dueDate" type="date" class="form-control mb-2">
+                                    <label class="form-label mb-1">Available for testing on</label>
+                                    <input name="availableDate" type="date" class="form-control mb-2">
+                                    <label class="form-label mb-1">Target Completion Date</label>
+                                    <input name="targetCompletionDate" type="date" class="form-control">
+                                </div></div>
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="card h-100"><div class="card-header fw-bold py-2">Details</div><div class="card-body">
+                                    <label class="form-label mb-1">Courier</label>
+                                    <select name="courier" class="form-select mb-2"><option value="">-- pilih --</option><option>Internal</option><option>Pos</option><option>JNE</option><option>Lainnya</option></select>
+                                    <label class="form-label mb-1">Lot Number</label>
+                                    <input name="lotNumber" class="form-control mb-2">
+                                    <label class="form-label mb-1">Description</label>
+                                    <textarea name="description" id="descBox" class="form-control" rows="4" maxlength="80" placeholder="Maximum of 80 characters"></textarea>
+                                </div></div>
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="card h-100"><div class="card-header fw-bold py-2">Labels and Reports</div><div class="card-body">
+                                    <label class="form-label mb-1">Last Registered Sample</label>
+                                    <input class="form-control mb-2" readonly th:value="${lastSample != null ? lastSample.sampleCode : '-'}">
+                                    <label class="form-label mb-1">Label</label>
+                                    <div class="input-group mb-2">
+                                        <select class="form-select"><option>Default Label</option><option>Barcode</option></select>
+                                        <input type="number" class="form-control" value="0" style="max-width:70px">
+                                        <button type="button" class="btn btn-outline-secondary" title="Print"><i class="bi bi-printer"></i></button>
+                                    </div>
+                                    <label class="form-label mb-1">Report</label>
+                                    <div class="input-group">
+                                        <select class="form-select"><option>CoA</option><option>Summary</option></select>
+                                        <input type="number" class="form-control" value="0" style="max-width:70px">
+                                        <button type="button" class="btn btn-outline-secondary">Reports</button>
+                                    </div>
+                                </div></div>
+                            </div>
+                        </div>
+
+                        <!-- PARAMETER (thick / checkbox box) - parameters of selected substance -->
+                        <div class="card mb-3" id="testsPanel">
+                            <div class="card-header fw-bold py-2"><i class="bi bi-list-check"></i> Parameter <small class="text-muted fw-normal">(centang yang akan diuji)</small></div>
+                            <div class="card-body" id="paramBox" style="min-height:54px">
+                                <span class="text-muted small">Pilih Area → Detail Area → Substance dulu…</span>
+                            </div>
+                        </div>
+
+                        <!-- SAMPLES ON THIS BATCH -->
+                        <div class="card mb-3">
+                            <div class="card-header fw-bold py-2 d-flex justify-content-between">
+                                <span>Samples on this batch</span>
+                                <span class="text-muted small" th:if="${currentBatch != null}" th:text="${currentBatch.batchCode}"></span>
+                            </div>
+                            <div class="table-responsive"><table class="table table-sm table-hover mb-0 align-middle">
+                                <thead class="table-light"><tr><th>Sample</th><th>Submitter</th><th>Substance</th><th>Date of Sampling</th><th class="text-end">Edit Sample</th></tr></thead>
+                                <tbody>
+                                <th:block th:if="${currentBatch != null}">
+                                    <tr th:each="s : ${currentBatch.samples}">
+                                        <td th:text="${s.sampleCode}"></td>
+                                        <td th:text="${currentBatch.submitter != null ? currentBatch.submitter.name : '-'}"></td>
+                                        <td th:text="${s.substanceName}"></td>
+                                        <td class="small" th:text="${s.dateOfSampling}"></td>
+                                        <td class="text-end"><a th:href="@{/lab-data/data-entry/{id}(id=${s.id})}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil-square"></i> Edit Sample</a></td>
+                                    </tr>
+                                </th:block>
+                                <tr th:if="${currentBatch == null or #lists.isEmpty(currentBatch.samples)}"><td colspan="5" class="text-center text-muted py-4">Belum ada sample pada batch ini.</td></tr>
+                                </tbody>
+                            </table></div>
+                        </div>
+
+                        <!-- ACTION BUTTONS -->
+                        <div class="d-flex gap-2">
+                            <button type="submit" name="multiple" value="false" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Register</button>
+                            <button type="submit" name="multiple" value="true" class="btn btn-info text-white"><i class="bi bi-plus-square"></i> Register Multiple Samples</button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="toggleTests()"><i class="bi bi-list-check"></i> Tests</button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="document.getElementById('descBox').focus()"><i class="bi bi-journal-text"></i> Notes</button>
+                            <a th:if="${currentBatch != null}" th:href="@{/lab-data/batch/{id}(id=${currentBatch.id})}" class="btn btn-outline-success ms-auto"><i class="bi bi-check2-all"></i> Selesai / Lihat Batch</a>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- ===================== BULK (ROUTINE) ===================== -->
+                <div class="tab-pane fade" id="bulkTab">
+                    <div class="card"><div class="card-body">
+                        <div class="alert alert-info py-2 small"><i class="bi bi-magic"></i>
+                            Bulk = Routine Sample. Pilih <strong>Submitter + Shift + Tanggal</strong>; sistem otomatis membuat
+                            seluruh sampel &amp; parameter dari <a th:href="@{/admin/cms/schedules}">Jadwal Routine</a> hari tersebut.</div>
+                        <form th:action="@{/lab-data/register/routine}" method="post" class="row g-3">
+                            <div class="col-md-4 position-relative">
+                                <label class="form-label">Submitter</label>
+                                <input type="text" id="bulkBox" class="form-control" autocomplete="off" required
+                                       placeholder="Ketik nama pegawai (LDAP)…"
+                                       oninput="ldapSearch('bulk', this.value)" onfocus="ldapSearch('bulk', this.value)">
+                                <input type="hidden" name="submitterNik" id="bulkNik">
+                                <input type="hidden" name="submitterName" id="bulkName">
+                                <input type="hidden" name="submitterDept" id="bulkDept">
+                                <input type="hidden" name="submitterSection" id="bulkSection">
+                                <input type="hidden" name="submitterJabatan" id="bulkJabatan">
+                                <div id="bulkResults" class="list-group position-absolute shadow-sm"
+                                     style="z-index:1050;display:none;max-height:240px;overflow:auto;width:calc(100% - 1.5rem)"></div>
+                                <small id="bulkChosen" class="text-success"></small>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Shift</label>
+                                <select name="shift" class="form-select" required>
+                                    <option th:each="s : ${shifts}" th:value="${s}" th:text="${s.label} + ' (sampling ' + ${s.samplingTime} + ')'"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Tanggal Submit</label>
+                                <input type="date" name="sampleDate" class="form-control" th:value="${today}">
+                            </div>
+                            <div class="col-12"><button class="btn btn-primary"><i class="bi bi-lightning-charge"></i> Generate Routine Batch</button></div>
+                        </form>
+                    </div></div>
+                </div>
+            </div>
+
+            <!-- recent batches -->
+            <div class="card mt-4">
+                <div class="card-header fw-bold"><i class="bi bi-collection"></i> Batch Terakhir</div>
+                <div class="table-responsive"><table class="table table-sm table-hover mb-0">
+                    <thead class="table-light"><tr><th>Batch</th><th>Kategori</th><th>Tanggal</th><th>Submitter</th><th>Jml</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="b : ${recentBatches}">
+                        <td th:text="${b.batchCode}"></td>
+                        <td><span class="badge" th:classappend="${b.category=='ROUTINE'?'bg-primary':'bg-success'}" th:text="${b.category}"></span></td>
+                        <td th:text="${b.sampleDate}"></td>
+                        <td th:text="${b.submitter != null ? b.submitter.name : '-'}"></td>
+                        <td th:text="${b.samples.size()}"></td>
+                        <td class="d-flex gap-1">
+                            <a th:href="@{/lab-data/batch/{id}(id=${b.id})}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
+                            <a th:href="@{/lab-data/register(batchId=${b.id})}" class="btn btn-sm btn-outline-info" title="Tambah sample ke batch ini"><i class="bi bi-plus-lg"></i></a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(recentBatches)}"><td colspan="6" class="text-center text-muted">Belum ada batch.</td></tr>
+                    </tbody>
+                </table></div>
+            </div>
+        </div>
+    </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:inline="none">
+// ---- LDAP submitter autocomplete (employee directory, like SES) ----
+var ldapTimer;
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function ldapSearch(prefix, q){
+    var nameEl=document.getElementById(prefix+'Name'); if(nameEl) nameEl.value=q;       // manual fallback
+    var chosen=document.getElementById(prefix+'Chosen'); if(chosen) chosen.textContent='';
+    var box=document.getElementById(prefix+'Results');
+    if(!q || q.trim().length<2){ box.style.display='none'; box.innerHTML=''; return; }
+    clearTimeout(ldapTimer);
+    ldapTimer=setTimeout(function(){
+        fetch('/api/lab/ldap-search?q='+encodeURIComponent(q.trim()))
+            .then(function(r){return r.json();})
+            .then(function(list){
+                if(!list.length){ box.innerHTML='<div class="list-group-item small text-muted">Tidak ada hasil LDAP - nama yang diketik akan dipakai.</div>'; box.style.display='block'; return; }
+                box.innerHTML=list.map(function(p){
+                    var sub=[p.nik,p.dept,p.jabatan].filter(Boolean).join(' · ');
+                    return '<button type="button" class="list-group-item list-group-item-action py-1" '
+                        +'data-nik="'+esc(p.nik)+'" data-name="'+esc(p.name)+'" data-dept="'+esc(p.dept)+'" data-section="'+esc(p.section)+'" data-jab="'+esc(p.jabatan)+'" '
+                        +'onclick="ldapPick(\''+prefix+'\',this)"><div class="fw-bold small">'+esc(p.name)+'</div><small class="text-muted">'+esc(sub)+'</small></button>';
+                }).join('');
+                box.style.display='block';
+            }).catch(function(){ box.style.display='none'; });
+    },250);
+}
+function ldapPick(prefix, btn){
+    document.getElementById(prefix+'Box').value=btn.dataset.name;
+    document.getElementById(prefix+'Nik').value=btn.dataset.nik||'';
+    document.getElementById(prefix+'Name').value=btn.dataset.name||'';
+    document.getElementById(prefix+'Dept').value=btn.dataset.dept||'';
+    document.getElementById(prefix+'Section').value=btn.dataset.section||'';
+    document.getElementById(prefix+'Jabatan').value=btn.dataset.jab||'';
+    document.getElementById(prefix+'Results').style.display='none';
+    var chosen=document.getElementById(prefix+'Chosen');
+    if(chosen) chosen.textContent='✓ '+btn.dataset.name+(btn.dataset.nik?(' ('+btn.dataset.nik+')'):'');
+}
+document.addEventListener('click', function(e){
+    ['reg','bulk'].forEach(function(p){
+        var box=document.getElementById(p+'Results'), inp=document.getElementById(p+'Box');
+        if(box && inp && e.target!==inp && !box.contains(e.target)) box.style.display='none';
+    });
+});
+function toggleTests(){ var p=document.getElementById('testsPanel'); p.style.display = p.style.display==='none'?'block':'none'; }
+function fillSel(sel, list, ph){
+    sel.innerHTML = '<option value="">'+ph+'</option>' + list.map(function(o){return '<option value="'+o.id+'">'+o.name+'</option>';}).join('');
+}
+function clearParamBox(msg){ document.getElementById('paramBox').innerHTML = '<span class="text-muted small">'+msg+'</span>'; }
+// shift routine: substanceId -> [parameter ids to auto-tick]
+var shiftRoutineMap = {};
+function onShiftChange(){
+    var sh = document.getElementById('shiftSel').value;
+    var area=document.getElementById('areaSel'), da=document.getElementById('detailAreaSel'), sub=document.getElementById('substanceSel');
+    var hint=document.getElementById('shiftHint');
+    shiftRoutineMap = {};
+    if(!sh){
+        area.disabled=false; da.disabled=false;
+        fillSel(da,[], '-- pilih detail area --'); fillSel(sub,[], '-- pilih substance --');
+        clearParamBox('Pilih Area → Detail Area → Substance dulu…'); hint.textContent='';
+        return;
+    }
+    fetch('/api/lab/shift-routine?shift='+sh).then(function(r){return r.json();}).then(function(list){
+        if(!list.length){
+            area.disabled=false; da.disabled=false;
+            hint.textContent='Shift ini belum ada routine - pilih Area/Substance manual.';
+            return;
+        }
+        list.forEach(function(o){ shiftRoutineMap[o.id]=o.paramIds||[]; });
+        area.disabled=true; da.disabled=true;
+        fillSel(sub, list, '-- pilih substance routine --');
+        clearParamBox('Pilih Substance dulu…');
+        hint.textContent='Substance difilter ke routine shift ini; parameter otomatis tercentang.';
+    }).catch(function(){ hint.textContent=''; });
+}
+function loadDetailAreas(){
+    var a=document.getElementById('areaSel').value;
+    var d=document.getElementById('detailAreaSel'), s=document.getElementById('substanceSel');
+    fillSel(d,[], '-- pilih detail area --'); fillSel(s,[], '-- pilih substance --'); clearParamBox('Pilih Area → Detail Area → Substance dulu…');
+    if(!a) return;
+    fetch('/api/lab/detail-areas?areaId='+a).then(function(r){return r.json();}).then(function(l){ fillSel(d,l,'-- pilih detail area --'); });
+}
+function loadSubstances(){
+    var d=document.getElementById('detailAreaSel').value;
+    var s=document.getElementById('substanceSel');
+    fillSel(s,[], '-- pilih substance --'); clearParamBox('Pilih Substance dulu…');
+    if(!d) return;
+    fetch('/api/lab/substances?detailAreaId='+d).then(function(r){return r.json();}).then(function(l){ fillSel(s,l,'-- pilih substance --'); });
+}
+function loadParams(){
+    var s=document.getElementById('substanceSel').value;
+    var box=document.getElementById('paramBox');
+    document.getElementById('testsPanel').style.display='block';
+    if(!s){box.innerHTML='<span class="text-muted small">Pilih Substance dulu…</span>';return;}
+    fetch('/api/lab/parameters?substanceId='+s).then(function(r){return r.json();}).then(function(list){
+        if(!list.length){box.innerHTML='<span class="text-muted small">Substance ini belum punya parameter (tambahkan di CMS).</span>';return;}
+        var routineParams = shiftRoutineMap[s];   // defined when a shift filter is active
+        box.innerHTML = list.map(function(p){
+            var lim=(p.lower!=null||p.upper!=null)?' <small class="text-muted">['+(p.lower!=null?p.lower:'–')+'~'+(p.upper!=null?p.upper:'–')+']</small>':'';
+            var checked = routineParams ? (routineParams.indexOf(p.id)>-1) : true;
+            return '<div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="parameterIds" value="'+p.id+'" id="xp'+p.id+'"'+(checked?' checked':'')+'>'
+                 + '<label class="form-check-label" for="xp'+p.id+'">'+p.name+(p.unit?' ('+p.unit+')':'')+lim+'</label></div>';
+        }).join('');
+    });
+}
+</script>
+</body>
+</html>

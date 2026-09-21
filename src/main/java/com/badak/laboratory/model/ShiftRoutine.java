@@ -18,6 +18,7 @@ import javax.persistence.JoinColumn;
 import javax.persistence.JoinTable;
 import javax.persistence.ManyToMany;
 import javax.persistence.ManyToOne;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import java.util.HashSet;
 import java.util.Set;
@@ -26,7 +27,8 @@ import java.util.Set;
 @Table(name="lab_shift_routine")
 public class ShiftRoutine {
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="lab_shift_routine_seq")
+    @SequenceGenerator(name="lab_shift_routine_seq", sequenceName="SEQ_LAB_SHIFT_ROUTINE", allocationSize=1)
     private Long id;
     @Enumerated(value=EnumType.STRING)
     @Column(nullable=false, length=12)

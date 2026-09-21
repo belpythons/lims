@@ -98,6 +98,14 @@
         <div class="qms-note" th:if="${!#strings.isEmpty(d.description)}">
             <span class="material-icons">info</span><span th:text="${d.description}">-</span>
         </div>
+        <div class="qms-actions" style="margin-top:12px">
+            <form th:if="${canWrite}" th:action="@{'/qms/kum/' + ${d.id} + '/delete'}" method="post" style="display:inline"
+                  onsubmit="return confirm('Yakin ingin menghapus dokumen Kaji Ulang Manajemen ini beserta seluruh datanya?');">
+                <button type="submit" class="qms-btn" style="color:#d32f2f;border-color:#eab8b4">
+                    <span class="material-icons">delete</span> Hapus Kaji Ulang
+                </button>
+            </form>
+        </div>
     </div>
 
     <!-- ====== KELENGKAPAN 5 DOKUMEN ====== -->
@@ -133,69 +141,6 @@
                     </span>
                 </li>
             </ul>
-        </div>
-    </div>
-
-    <!-- ====== PANEL WORKFLOW ====== -->
-    <div class="qms-card" style="margin-top:12px">
-        <div class="qms-listhead">
-            <div>
-                <h3>Alur Persetujuan (Workflow)</h3>
-                <p class="sub">Pengajuan hanya diperbolehkan bila 5 dokumen wajib telah lengkap. Riwayat tidak dihapus.</p>
-            </div>
-            <div class="qms-listact">
-                <span class="qms-badge"
-                      th:classappend="${status == 'Approved'} ? 'ok' : (${status == 'Rejected'} ? 'bad' : 'plan')"
-                      th:text="'Status: ' + ${status}">-</span>
-            </div>
-        </div>
-        <div class="jk-steps" th:with="s=${status}">
-            <span class="jk-step" th:classappend="${s == 'Draft' or s == 'Revision Required'} ? 'now' : 'done'">
-                <span class="material-icons">edit_note</span>Draft</span>
-            <span class="material-icons jk-arrow">chevron_right</span>
-            <span class="jk-step" th:classappend="${s == 'Submitted'} ? 'now' : (${s == 'Under Review' or s == 'Approved'} ? 'done' : '')">
-                <span class="material-icons">send</span>Submitted</span>
-            <span class="material-icons jk-arrow">chevron_right</span>
-            <span class="jk-step" th:classappend="${s == 'Under Review'} ? 'now' : (${s == 'Approved'} ? 'done' : '')">
-                <span class="material-icons">fact_check</span>Under Review</span>
-            <span class="material-icons jk-arrow">chevron_right</span>
-            <span class="jk-step" th:classappend="${s == 'Approved'} ? 'now' : ''">
-                <span class="material-icons">verified</span>Approved</span>
-            <span th:if="${s == 'Revision Required'}" class="jk-step now" style="margin-left:8px">
-                <span class="material-icons">rule</span>Revision Required</span>
-            <span th:if="${s == 'Rejected'}" class="jk-step bad" style="margin-left:8px">
-                <span class="material-icons">cancel</span>Rejected</span>
-        </div>
-
-        <div class="jk-lock" th:if="${locked}">
-            <span class="material-icons">lock</span>
-            <span>Paket terkunci pada status <b th:text="${status}">-</b> — dokumen, agenda, dan tindak lanjut
-                tidak dapat diubah. Gunakan aksi workflow di bawah untuk mengubah status.</span>
-        </div>
-        <div class="jk-lock" th:if="${!locked and complete < 100}" style="background:#eef4fb;border-color:#c7dcf3;color:#255a8a">
-            <span class="material-icons">checklist</span>
-            <span>Kelengkapan dokumen <b th:text="${complete} + '%'">-</b>. Lengkapi 5 dokumen wajib sebelum mengajukan untuk review.</span>
-        </div>
-
-        <form th:if="${canWrite and !#lists.isEmpty(wfActions)}" class="jk-wf" method="post"
-              th:action="@{'/qms/kum/' + ${d.id} + '/workflow'}">
-            <label>Catatan / Alasan <small>(wajib untuk "Minta Revisi" &amp; "Tolak")</small>
-                <textarea name="note" rows="2" class="xl-field" id="wfNote"
-                          placeholder="Catatan reviewer / alasan penolakan bila diperlukan"></textarea>
-            </label>
-            <div class="qms-actions">
-                <button th:each="a : ${wfActions}" type="submit" name="action" th:value="${a.key}"
-                        class="qms-btn" th:classappend="${a.style}"
-                        th:attr="data-confirm=${a.confirm},data-note=${a.needNote},data-label=${a.label},data-to=${a.to}"
-                        onclick="return kmWf(this)" th:text="${a.label}">Aksi</button>
-            </div>
-        </form>
-        <div class="qms-note" th:if="${canWrite and #lists.isEmpty(wfActions)}">
-            <span class="material-icons">info</span><span>Tidak ada transisi lanjutan dari status saat ini.</span>
-        </div>
-        <div class="qms-note" th:unless="${canWrite}">
-            <span class="material-icons">lock</span>
-            <span>Perubahan status hanya dapat dilakukan oleh Reviewer / Manager / Administrator.</span>
         </div>
     </div>
 
@@ -329,7 +274,7 @@
     <!-- ====== RIWAYAT WORKFLOW ====== -->
     <div class="qms-card" style="margin-top:12px" th:if="${!#lists.isEmpty(wfLogs)}">
         <h3>Riwayat Persetujuan</h3>
-        <p class="sub">Jejak audit setiap perubahan status — tidak dapat dihapus.</p>
+        <p class="sub">Jejak audit setiap perubahan status - tidak dapat dihapus.</p>
         <div class="xl-tablewrap" style="max-height:none">
             <table class="xl-table">
                 <thead><tr><th>Aksi</th><th>Dari</th><th>Menjadi</th><th>Oleh</th><th>Waktu</th><th>Catatan</th></tr></thead>
@@ -363,7 +308,7 @@
                 <span class="material-icons">info</span>
                 <span>Versi sebelumnya untuk dokumen ini tetap tersimpan dan dapat dibuka.</span>
             </div>
-            <label>Berkas * <small>(PDF, DOCX, XLSX, PPTX, atau gambar — maks 25 MB)</small>
+            <label>Berkas * <small>(PDF, DOCX, XLSX, PPTX, atau gambar - maks 25 MB)</small>
                 <input type="file" name="file" accept=".pdf,.docx,.xlsx,.pptx,.jpg,.jpeg,.png" required class="xl-field">
             </label>
             <div class="qms-actions">

@@ -26,15 +26,15 @@ import org.springframework.web.bind.annotation.RequestParam;
  * ---------------------
  * Pencarian pegawai (<code>/blims/laboratory/api/employees</code>, dipakai kotak cari
  * personel) memanggil {@link LdapService#searchUsers}. Kalau kredensial akun
- * service LDAP tidak diset, JNDI melakukan bind ANONIM — bind-nya BERHASIL,
+ * service LDAP tidak diset, JNDI melakukan bind ANONIM - bind-nya BERHASIL,
  * tetapi eDirectory tidak mengizinkan [Public] membaca entri orang, jadi
  * hasilnya daftar KOSONG **tanpa exception dan tanpa satu baris log pun.**
  * Gejalanya jadi tidak bisa dibedakan dari "memang tidak ada pegawai yang cocok".
  *
  * Halaman ini membuat kegagalan itu kelihatan: menampilkan konfigurasi yang
  * sedang dipakai (tanpa pernah menampilkan password), lalu menjalankan
- * pemeriksaan berlapis — sambung TCP, baca entri basis, bind akun service, dan
- * pencarian contoh — beserta apa yang harus dilakukan bila gagal.
+ * pemeriksaan berlapis - sambung TCP, baca entri basis, bind akun service, dan
+ * pencarian contoh - beserta apa yang harus dilakukan bila gagal.
  *
  * Hanya untuk ROLE_ADMIN, dan MURNI BACA: tidak ada yang ditulis ke LDAP
  * maupun ke database.
@@ -73,7 +73,7 @@ public class BlimsLdapStatusController {
         /* Kesimpulan diambil dari PERCOBAAN NYATA, bukan dari ada/tidaknya
            kredensial akun service.
            Pelajaran 30 Juli 2026: sempat disimpulkan direktori tidak bisa dibaca
-           hanya karena service-dn/password kosong. Itu KELIRU — bind anonim bisa
+           hanya karena service-dn/password kosong. Itu KELIRU - bind anonim bisa
            membaca 977 entri; yang membuat hasil nol adalah filter yang memuat
            atribut peracun (cn, displayName, title, ou, employeeNumber,
            workforceID, departmentNumber). Akun service TIDAK dibutuhkan untuk
@@ -94,10 +94,10 @@ public class BlimsLdapStatusController {
         cfg.put("Base DN", tampil(baseDn));
         cfg.put("Pola bind login", tampil(bindPattern));
         cfg.put("Filter pencarian", tampil(searchFilter));
-        cfg.put("DN akun service", adaDn ? serviceDn : "(KOSONG — perlu diisi)");
+        cfg.put("DN akun service", adaDn ? serviceDn : "(KOSONG - perlu diisi)");
         cfg.put("Password akun service", adaPw
-                ? "(terisi, " + servicePassword.length() + " karakter — tidak ditampilkan)"
-                : "(KOSONG — perlu diisi)");
+                ? "(terisi, " + servicePassword.length() + " karakter - tidak ditampilkan)"
+                : "(KOSONG - perlu diisi)");
         model.addAttribute("cfg", cfg);
         model.addAttribute("bisaBaca", bisaBaca);
 
@@ -113,7 +113,7 @@ public class BlimsLdapStatusController {
             detil = "Tersambung dalam " + (System.currentTimeMillis() - t0) + " ms.";
         } catch (Exception e) {
             ok = false;
-            detil = "Tidak bisa menyambung: " + e.getClass().getSimpleName() + " — " + e.getMessage();
+            detil = "Tidak bisa menyambung: " + e.getClass().getSimpleName() + " - " + e.getMessage();
         }
         uji.add(hasil("1. Sambungan ke server LDAP", ok, detil,
                 ok ? "" : "Periksa jaringan/firewall ke " + host + ":" + port + "."));
@@ -131,7 +131,7 @@ public class BlimsLdapStatusController {
                 anonBaca = r.hasMore();
                 ctx.close();
                 detil = anonBaca
-                        ? "Entri basis " + baseDn + " terbaca — jadi Base DN-nya benar."
+                        ? "Entri basis " + baseDn + " terbaca - jadi Base DN-nya benar."
                         : "Entri basis tidak terbaca.";
             } catch (Exception e) {
                 detil = "Gagal: " + e.getMessage();
@@ -140,7 +140,7 @@ public class BlimsLdapStatusController {
                     anonBaca ? "" : "Base DN mungkin salah, atau anonim tidak boleh membacanya."));
         }
 
-        /* 3. berapa entri orang yang terbaca ANONIM — biasanya 0 di eDirectory */
+        /* 3. berapa entri orang yang terbaca ANONIM - biasanya 0 di eDirectory */
         int anonEntri = -1;
         if (tersambung) {
             try {
@@ -191,7 +191,7 @@ public class BlimsLdapStatusController {
                 model.addAttribute("err", "Pencarian gagal: " + e.getMessage());
             }
             uji.add(hasil("5. LdapService.searchUsers(\"" + kw + "\")", !contoh.isEmpty(),
-                    contoh.size() + " hasil — inilah yang dipakai kotak cari personel.",
+                    contoh.size() + " hasil - inilah yang dipakai kotak cari personel.",
                     contoh.isEmpty() ? "Kosong selama pemeriksaan nomor 4 belum hijau." : ""));
         }
         model.addAttribute("uji", uji);

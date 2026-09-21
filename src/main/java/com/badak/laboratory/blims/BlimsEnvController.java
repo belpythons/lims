@@ -30,7 +30,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.Arrays;
 
 /**
- * Module Environment Control — penyimpanan dokumen &amp; data laboratory per
+ * Module Environment Control - penyimpanan dokumen &amp; data laboratory per
  * folder (permintaan client, 30 Jul 2026): kartu-kartu folder, di dalamnya bisa
  * unggah berkas yang bisa direvisi bersama (riwayat versi, versi lama tidak
  * pernah hilang), dan bisa diunggah versi bertanda tangan lewat alur B-Sign
@@ -44,7 +44,7 @@ import java.util.Arrays;
  * dimaksudkan sebagai tempat penyimpanan umum data laboratory, bukan daftar
  * kategori yang sudah ditentukan dari awal.
  *
- * TANPA tabel baru — memakai blims_master_item:
+ * TANPA tabel baru - memakai blims_master_item:
  *   ENV_FOLDER : code=slug, name=nama folder, description=keterangan,
  *                c1=dibuat oleh, c2=dibuat pada, status=Active|Archived
  *   ENV_DOC    : parentId=folder. code=nomor dokumen (opsional), name=judul,
@@ -266,7 +266,7 @@ public class BlimsEnvController {
             m.put("type", blank(d.getC1()));
             m.put("status", blank(d.getStatus()));
             m.put("rev", v == null || nz(v.getCode()).isEmpty() ? "-" : v.getCode());
-            m.put("file", v == null ? "—" : blank(v.getName()));
+            m.put("file", v == null ? "-" : blank(v.getName()));
             m.put("verId", v == null ? null : v.getId());
             m.put("at", v == null ? "-" : blank(v.getC5()));
             rows.add(m);

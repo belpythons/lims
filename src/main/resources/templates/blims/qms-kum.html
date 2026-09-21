@@ -47,7 +47,7 @@
         <div class="qms-listhead">
             <div>
                 <h3>Kaji Ulang Manajemen (Management Review)</h3>
-                <p class="sub" th:text="${pkgCount} + ' paket tahunan — ' + ${doneCount} + ' lengkap (5/5 dokumen)'">-</p>
+                <p class="sub" th:text="${pkgCount} + ' paket tahunan - ' + ${doneCount} + ' lengkap (5/5 dokumen)'">-</p>
             </div>
             <div class="qms-listact" th:if="${canWrite}">
                 <button type="button" class="qms-btn" onclick="kyAddOpen()">
@@ -130,7 +130,7 @@
         <form th:action="@{/qms/kum/create}" method="post" class="qms-form">
             <div class="qms-note">
                 <span class="material-icons">info</span>
-                <span>Tahun bersifat dinamis — tahun berapa pun dapat dibuat tanpa mengubah kode.</span>
+                <span>Tahun bersifat dinamis - tahun berapa pun dapat dibuat tanpa mengubah kode.</span>
             </div>
             <div class="g2">
                 <label>Tahun / Periode *

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<div class="app-container">
+    <nav th:replace="~{labdata/layout :: sidebar}"></nav>
+    <main class="main-content">
+        <header th:replace="~{layout :: topbar}"></header>
+        <div class="page-content p-3 p-lg-4">
+            <div th:replace="~{layout :: flash-messages}"></div>
+            <h4 class="mb-1"><i class="bi bi-search text-primary"></i> Sample Management</h4>
+            <p class="text-muted">Fast tracking - lacak progres setiap sampel dari registrasi hingga report.</p>
+
+            <input id="q" class="form-control mb-3" placeholder="🔍 Cari kode / substance / status..." onkeyup="filterRows()">
+
+            <div class="card"><div class="table-responsive"><table class="table table-hover mb-0 align-middle" id="tbl">
+                <thead class="table-light"><tr>
+                    <th>Kode</th><th>Substance</th><th>Sampling</th><th>Analyst</th><th>Progress Tahapan</th><th>Status</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="s : ${samples}">
+                    <td th:text="${s.sampleCode}"></td>
+                    <td th:text="${s.substanceName}"></td>
+                    <td class="small" th:text="${s.dateOfSampling}"></td>
+                    <td class="small" th:text="${s.analyst != null ? s.analyst.fullName : '-'}"></td>
+                    <td style="min-width:280px">
+                        <div class="d-flex gap-1" th:with="steps=${ {'REGISTERED','RECEIVED','ALLOCATED','PREPARED','DATA_ENTRY','VALIDATED','APPROVED','REPORTED'} }">
+                            <span th:each="st,iter : ${steps}" class="badge"
+                                  th:classappend="${s.stepIndex >= iter.index} ? 'bg-success' : 'bg-light text-muted'"
+                                  th:title="${st}" th:text="${#strings.substring(st,0,3)}"></span>
+                        </div>
+                    </td>
+                    <td><span class="badge bg-info" th:text="${s.status}"></span></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(samples)}"><td colspan="6" class="text-center text-muted">Belum ada sampel.</td></tr>
+                </tbody>
+            </table></div></div>
+        </div>
+    </main>
+</div>
+<script th:inline="none">
+function filterRows(){
+    var q=document.getElementById('q').value.toLowerCase();
+    document.querySelectorAll('#tbl tbody tr').forEach(function(tr){
+        tr.style.display = tr.innerText.toLowerCase().indexOf(q)>-1 ? '' : 'none';
+    });
+}
+</script>
+</body>
+</html>

@@ -84,7 +84,15 @@
                     <td><span class="st-badge"
                               th:classappend="${r.status == 'Berlaku'} ? 'st-berlaku' : (${r.status == 'Ditarik'} ? 'st-ditarik' : 'st-draft')"
                               th:text="${r.status}">-</span></td>
-                    <td><a class="qms-act" th:href="@{'/qms/template/' + ${r.id}}">Detail</a></td>
+                    <td>
+                        <span class="qms-acts">
+                            <a class="qms-act" th:href="@{'/qms/template/' + ${r.id}}">Detail</a>
+                            <form th:if="${canWrite}" th:action="@{'/qms/template/' + ${r.id} + '/delete'}" method="post" style="display:inline"
+                                  onsubmit="return confirm('Hapus template ini?');">
+                                <button type="submit" class="qms-act" style="color:#d32f2f;background:none;border:none;cursor:pointer;padding:0;font:inherit">Hapus</button>
+                            </form>
+                        </span>
+                    </td>
                 </tr>
                 </tbody>
             </table>
@@ -119,7 +127,13 @@
                     </select>
                 </label>
                 <label>Format <input name="format" class="xl-field" placeholder="mis. DOCX / XLSX"></label>
-                <label>Revisi <input name="rev" class="xl-field" placeholder="mis. 00"></label>
+                <label>Revisi
+                    <div class="qms-counter">
+                        <button type="button" class="qms-counter-btn" onclick="qmsStep('tpRev', -1)">−</button>
+                        <input name="rev" id="tpRev" class="xl-field qms-counter-input" value="00" readonly>
+                        <button type="button" class="qms-counter-btn" onclick="qmsStep('tpRev', 1)">+</button>
+                    </div>
+                </label>
                 <label>Pemilik <input name="owner" class="xl-field"></label>
                 <label>Status
                     <select name="status" class="xl-field">

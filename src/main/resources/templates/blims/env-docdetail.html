@@ -67,7 +67,7 @@
 
     <div class="env-card" th:if="${canWrite}">
         <h3 style="font-size:13.5px">Unggah Revisi Baru</h3>
-        <p class="sub">Versi sebelumnya tidak akan dihapus — otomatis ditandai Superseded dan tetap bisa dibuka.</p>
+        <p class="sub">Versi sebelumnya tidak akan dihapus - otomatis ditandai Superseded dan tetap bisa dibuka.</p>
         <form th:action="@{'/env/doc/' + ${d.id} + '/revision'}" method="post" enctype="multipart/form-data">
             <div class="env-form">
                 <label>No. Revisi (opsional)

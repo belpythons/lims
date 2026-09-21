@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Custom Status Maintenance')}"></head>
+<body class="blims">
+<style th:replace="~{blims/layout :: styles}"></style>
+<div th:replace="~{blims/layout :: shell(${active})}"></div>
+<main class="ld-main">
+        <div class="xl-title">Custom Status Maintenance</div>
+
+        <div class="xl-tabs" style="flex-wrap:wrap">
+            <a class="xl-tab" th:classappend="${tab=='statuses'}?'active'" th:href="@{/laboratory/maintenance/technical}">Statuses</a>
+            <a class="xl-tab" th:classappend="${tab=='inventory-transactions'}?'active'" th:href="@{/laboratory/maintenance/technical(tab='inventory-transactions')}">Inventory Transactions</a>
+            <a class="xl-tab" th:classappend="${tab=='unit-conversion'}?'active'" th:href="@{/laboratory/maintenance/technical(tab='unit-conversion')}">Unit Conversion</a>
+            <a class="xl-tab" th:classappend="${tab=='scheduled-tasks'}?'active'" th:href="@{/laboratory/maintenance/technical(tab='scheduled-tasks')}">Scheduled Tasks</a>
+            <a class="xl-tab" th:classappend="${tab=='short-codes'}?'active'" th:href="@{/laboratory/maintenance/technical(tab='short-codes')}">Short Codes</a>
+            <a class="xl-tab" th:classappend="${tab=='forms-builder'}?'active'" th:href="@{/laboratory/maintenance/technical(tab='forms-builder')}">Forms Builder</a>
+            <a class="xl-tab" th:classappend="${tab=='adhoc-sources'}?'active'" th:href="@{/laboratory/maintenance/technical(tab='adhoc-sources')}">Ad Hoc Query Data Sources</a>
+            <a class="xl-tab" th:classappend="${tab=='screen-content'}?'active'" th:href="@{/laboratory/maintenance/technical(tab='screen-content')}">Screen Content</a>
+            <a class="xl-tab" th:classappend="${tab=='data-dictionary'}?'active'" th:href="@{/laboratory/maintenance/technical(tab='data-dictionary')}">Data Dictionary</a>
+        </div>
+
+        <div class="xl-body" th:if="${tab=='statuses'}">
+            <form class="xl-filter">
+                <h3>Filter Results</h3>
+                <label>Group</label><select><option>*</option><option>Limit</option><option>WorkflowPlate</option>
+                    <option>Quote</option><option>Invoice</option><option>Doc</option></select>
+                <div class="spacer"></div>
+                <button type="button" class="xl-reset" onclick="location.reload()">
+                    <span class="material-icons" style="font-size:16px">replay</span> Reset Filters</button>
+                <button type="button" class="xl-apply" onclick="location.reload()">
+                    <span class="material-icons" style="font-size:16px">search</span> Apply Filters</button>
+            </form>
+            <div class="xl-grid">
+                <div class="xl-tablewrap" style="max-height:460px">
+                    <table class="xl-table">
+                        <thead><tr><th>Status Code <span class="sort">⇅</span></th><th>Name <span class="sort">⇅</span></th>
+                            <th>Description <span class="sort">⇅</span></th><th>Group <span class="sort">⇅</span></th></tr></thead>
+                        <tbody>
+                        <tr th:each="s : ${statuses}" onclick="xlSelectRow(this)"
+                            th:attr="data-id=${s.id},data-code=${s.code},data-name=${s.name},data-c1=${s.c1}">
+                            <td th:text="${s.code}"></td><td th:text="${s.name}"></td>
+                            <td th:text="${s.description}"></td><td th:text="${s.c1}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="xl-legend"><i style="background:#9e9e9e"></i> Inactive</div>
+            </div>
+            <div class="xl-actions">
+                <button class="xl-act primary" onclick="xlOpenAdd('STATUSDEF','/laboratory/maintenance/technical')">
+                    <span class="material-icons">add</span> Add</button>
+                <button class="xl-act" onclick="xlOpenEdit('STATUSDEF','/laboratory/maintenance/technical')">
+                    <span class="material-icons">edit</span> Edit</button>
+                <button class="xl-act danger" onclick="xlDeleteSel('/laboratory/maintenance/technical')">
+                    <span class="material-icons">delete</span> Delete</button>
+                <button class="xl-act" onclick="xlViewSel()"><span class="material-icons">visibility</span> View</button>
+                <a class="xl-act plain" href="#" onclick="xlDialog('Restore','Restore a deleted status.');return false;">
+                    <span class="material-icons">restore_from_trash</span> Restore</a>
+                <a class="xl-act plain" href="#" onclick="xlDialog('History','Change history.');return false;">
+                    <span class="material-icons">manage_accounts</span> History</a>
+            </div>
+        </div>
+
+        <div class="xl-body" th:if="${tab!='statuses'}">
+            <div class="xl-grid">
+                <p style="font-family:Arial;font-size:13px;color:#555">
+                    <b th:text="${tab}"></b> - technical configuration area (transaction types, unit conversion factors,
+                    scheduled background tasks, short codes, screen forms, ad-hoc query sources and the data dictionary).
+                    Managed by system administrators.</p>
+            </div>
+        </div>
+
+        <div th:replace="~{blims/crud :: modal}"></div>
+    </main>
+<div th:replace="~{blims/layout :: flash}"></div>
+<script th:replace="~{blims/layout :: scripts}"></script>
+</body>
+</html>

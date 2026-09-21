@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/inv-layout :: head('Stock Out - Laboratory Inventory')}"></head>
+<body class="blims">
+<style th:replace="~{blims/mnt-layout :: styles}"></style>
+<style th:replace="~{blims/inv-layout :: styles}"></style>
+<div th:replace="~{blims/inv-layout :: shell('stockout')}"></div>
+
+<div class="mnt-page">
+    <div class="mnt-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="mnt-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <div class="mnt-card" th:if="${canWrite}">
+        <div class="mnt-cardhead">
+            <div>
+                <h3>Stock Out (Barcode)</h3>
+                <p>Pindai atau ketik kode bahan, isi jumlah yang diambil. Lot diambil otomatis
+                    mengikuti urutan FEFO (kedaluwarsa terdekat lebih dulu). Kalau stok tidak
+                    mencukupi, transaksi ditolak.</p>
+            </div>
+        </div>
+        <div class="mnt-cardbody">
+            <form class="mnt-form" method="post" th:action="@{/inv/stock-out/save}">
+                <label>Kode / Barcode Barang *
+                    <input type="text" name="kode" required autofocus placeholder="mis. UJI-INV-001"></label>
+                <label>Qty *
+                    <input type="text" name="jumlah" inputmode="decimal" required></label>
+                <label>No Referensi / LHU
+                    <input type="text" name="noRef" placeholder="mis. RLS-2607-0001"></label>
+                <label>ID Form LHU
+                    <input type="text" name="idLhu"></label>
+                <label class="wide">Catatan / Tujuan Penggunaan
+                    <input type="text" name="ket"></label>
+                <div>
+                    <button class="mnt-btn primary" type="submit">
+                        <span class="material-icons">save</span> Proses Stock OUT</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="mnt-card">
+        <div class="mnt-cardhead">
+            <div><h3>Stock Out Hari Ini</h3>
+                <p>Pengeluaran yang tercatat hari ini.</p></div>
+            <div class="mnt-cardact">
+                <a class="mnt-btn" th:href="@{/inv/trx}">
+                    <span class="material-icons">swap_vert</span> Riwayat Transaksi</a>
+            </div>
+        </div>
+        <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(hariIniRows)}">
+            <div class="mnt-tablewrap">
+                <table>
+                    <thead><tr><th>Kode</th><th>Barang</th><th>Qty</th><th>Oleh</th><th>Ref</th><th>Jam / Tanggal</th></tr></thead>
+                    <tbody>
+                    <tr th:each="t : ${hariIniRows}">
+                        <td><b th:text="${t.kode}">-</b></td>
+                        <td th:text="${t.nama}">-</td>
+                        <td><b th:text="'-' + ${t.jumlah}">-</b> <small th:text="${t.satuan}">-</small></td>
+                        <td th:text="${#strings.isEmpty(t.oleh)} ? '-' : ${t.oleh}">-</td>
+                        <td th:text="${#strings.isEmpty(t.keperluan)} ? '-' : ${t.keperluan}">-</td>
+                        <td th:text="${t.tanggal}">-</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="mnt-cardbody" th:if="${#lists.isEmpty(hariIniRows)}">
+            <div class="mnt-empty">
+                <span class="material-icons">outbox</span>
+                <b>Belum ada Stock OUT hari ini</b>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:replace="~{blims/inv-layout :: scripts}"></script>
+</body>
+</html>

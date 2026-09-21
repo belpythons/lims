@@ -63,7 +63,7 @@
                 <label th:each="k : ${kolom}">
                     <span th:text="${k.label}">-</span>
                     <select class="xl-field" th:if="${!#lists.isEmpty(k.opsiList)}" th:name="${k.field}">
-                        <option value="">— pilih —</option>
+                        <option value="">- pilih -</option>
                         <option th:each="o : ${k.opsiList}" th:value="${o}" th:text="${o}"
                                 th:selected="${edit != null and editNilai.get(k.field) == o}"></option>
                     </select>

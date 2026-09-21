@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/inv-layout :: head('Stok Minimum - Laboratory Inventory')}"></head>
+<body class="blims">
+<style th:replace="~{blims/mnt-layout :: styles}"></style>
+<style th:replace="~{blims/inv-layout :: styles}"></style>
+<div th:replace="~{blims/inv-layout :: shell('lowstock')}"></div>
+
+<div class="mnt-page">
+    <div class="mnt-card">
+        <div class="mnt-cardhead">
+            <div>
+                <h3>Stok Minimum</h3>
+                <p>Menampilkan barang dengan stok di bawah atau sama dengan batas minimum.
+                    Total: <b th:text="${#lists.size(rows)}">0</b> barang.</p>
+            </div>
+        </div>
+        <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(rows)}">
+            <div class="mnt-tablewrap">
+                <table>
+                    <thead><tr>
+                        <th>Bahan</th><th>Stok</th><th>Min</th><th>Max</th><th>Lokasi</th><th>Aksi</th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="r : ${rows}">
+                        <td><b><a th:href="@{'/inv/item/' + ${r.id}}" style="text-decoration:none"
+                                  th:text="${r.kode}">-</a></b>
+                            <small th:text="${r.nama}">-</small></td>
+                        <td><span class="mnt-badge" th:classappend="${r.habis} ? 'mnt-b-habis' : 'mnt-b-dibawahminimum'"
+                                  th:text="${r.stok} + ' ' + ${r.satuan}">-</span></td>
+                        <td th:text="${r.adaMin} ? (${r.min} + ' ' + ${r.satuan}) : '-'">-</td>
+                        <td th:text="${r.adaMax} ? (${r.max} + ' ' + ${r.satuan}) : '-'">-</td>
+                        <td th:text="${#strings.isEmpty(r.lokasi)} ? '-' : ${r.lokasi}">-</td>
+                        <td>
+                            <a class="mnt-btn tiny primary" th:href="@{/inv/stock-in(kode=${r.kode})}">
+                                <span class="material-icons">add</span> Stock In</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="mnt-cardbody" th:if="${#lists.isEmpty(rows)}">
+            <div class="mnt-empty">
+                <span class="material-icons">check_circle</span>
+                <b>Tidak ada barang di bawah stok minimum</b>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:replace="~{blims/inv-layout :: scripts}"></script>
+</body>
+</html>

@@ -26,9 +26,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.Arrays;
 
 /**
- * Laboratorium Subkontrak — daftar laboratorium eksternal untuk subkontrak pengujian.
+ * Laboratorium Subkontrak - daftar laboratorium eksternal untuk subkontrak pengujian.
  *
- * TANPA tabel baru — memakai blims_master_item:
+ * TANPA tabel baru - memakai blims_master_item:
  *   QMS_SUBLAB     : code=Kode Lab, name=Nama Lab, c1=No. Akreditasi, c2=Ruang Lingkup,
  *                    c3=Status Akreditasi, c4=Masa Berlaku Akreditasi, c5=Kontak,
  *                    c6=(cadangan), description=catatan, status (Aktif/Nonaktif/Suspended), orderNo

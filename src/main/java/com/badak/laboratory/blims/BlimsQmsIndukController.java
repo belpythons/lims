@@ -26,13 +26,13 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.Arrays;
 
 /**
- * Induk Dokumen — daftar induk dokumen terkendali (Master List of Controlled Documents).
+ * Induk Dokumen - daftar induk dokumen terkendali (Master List of Controlled Documents).
  *
  * Register semua dokumen mutu berdasarkan hierarki ISO/IEC 17025:
  *   Manual Mutu (Level 1) - Prosedur (Level 2) - Instruksi Kerja (Level 3) -
  *   Formulir (Level 4) - Standar/Acuan - Dokumen Eksternal.
  *
- * TANPA tabel baru — memakai blims_master_item:
+ * TANPA tabel baru - memakai blims_master_item:
  *   QMS_INDUK    : code=No. Dokumen, name=Judul, c1=Jenis, c2=Bagian/Divisi,
  *                  c3=Distribusi, c4=Masa Simpan, c5=Source URL, c6=(cadangan),
  *                  description=keterangan, status
@@ -42,7 +42,7 @@ import java.util.Arrays;
  *   QMS_INDUKLOG : parentId, name=aksi, c1=oleh, c2=waktu, description
  *
  * Versi lama TIDAK PERNAH dihapus saat revisi baru diunggah.
- * Daftar mulai KOSONG — diisi lewat unggah manual (tidak ada data dibuat-buat).
+ * Daftar mulai KOSONG - diisi lewat unggah manual (tidak ada data dibuat-buat).
  */
 @Controller
 public class BlimsQmsIndukController {
@@ -137,7 +137,7 @@ public class BlimsQmsIndukController {
             m.put("effective", v == null ? "-" : blank(v.getC3()));
             m.put("status", blank(d.getStatus()));
             m.put("verId", v == null ? null : v.getId());
-            m.put("file", v == null ? "—" : blank(v.getName()));
+            m.put("file", v == null ? "-" : blank(v.getName()));
             rows.add(m);
         }
 
@@ -199,9 +199,21 @@ public class BlimsQmsIndukController {
             hist.add(m);
         }
 
+        String nextRev = "01";
+        if (cur != null && !nz(cur.getCode()).isEmpty()) {
+            try {
+                int curNum = Integer.parseInt(nz(cur.getCode()).replaceAll("[^0-9]", ""));
+                int nxt = curNum + 1;
+                nextRev = (nxt < 10 ? "0" : "") + nxt;
+            } catch (Exception ignored) {
+                nextRev = "01";
+            }
+        }
+
         model.addAttribute("d", d);
         model.addAttribute("cur", cur);
         model.addAttribute("curId", cur == null ? null : cur.getId());
+        model.addAttribute("nextRev", nextRev);
         model.addAttribute("hist", hist);
         model.addAttribute("logs", this.svc.children("QMS_INDUKLOG", id));
         model.addAttribute("statuses", STATUSES);
@@ -295,6 +307,27 @@ public class BlimsQmsIndukController {
         log(id, "Status", p, "Status: " + old + " -> " + status);
         ra.addFlashAttribute("msg", "Status dokumen diubah menjadi " + status + ".");
         return "redirect:/qms/induk/" + id;
+    }
+
+    /* ---------------- hapus dokumen ---------------- */
+    @PostMapping({"/qms/induk/{id}/delete"})
+    public String deleteDoc(@PathVariable Long id, Principal p, Authentication auth, RedirectAttributes ra) {
+        if (!canWrite(auth)) {
+            ra.addFlashAttribute("err", "Anda tidak memiliki izin menghapus dokumen.");
+            return "redirect:/qms/p/induk-dokumen";
+        }
+        BlimsMasterItem d = this.svc.master(id);
+        if (d == null || !"QMS_INDUK".equals(d.getModule())) return "redirect:/qms/p/induk-dokumen";
+        String code = nz(d.getCode());
+        for (BlimsMasterItem v : this.svc.children("QMS_INDUKVER", id)) {
+            this.svc.deleteMaster(v.getId());
+        }
+        for (BlimsMasterItem l : this.svc.children("QMS_INDUKLOG", id)) {
+            this.svc.deleteMaster(l.getId());
+        }
+        this.svc.deleteMaster(id);
+        ra.addFlashAttribute("msg", "Dokumen " + code + " berhasil dihapus.");
+        return "redirect:/qms/p/induk-dokumen";
     }
 
     /* ---------------- util ---------------- */

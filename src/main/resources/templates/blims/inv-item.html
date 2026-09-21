@@ -37,7 +37,7 @@
                     <input type="text" name="nama" th:value="${edit != null} ? ${edit.name} : ''"></label>
                 <label>Kategori
                     <select name="kat">
-                        <option value="">— pilih —</option>
+                        <option value="">- pilih -</option>
                         <option th:each="c : ${kategori}" th:value="${c}" th:text="${c}"
                                 th:selected="${edit != null and edit.c1 == c}"></option>
                     </select></label>
@@ -48,10 +48,33 @@
                     <input type="text" name="stokMin" inputmode="decimal"
                            th:value="${edit != null and edit.num1 != null} ? ${edit.num1} : ''"
                            placeholder="0 = tidak dipantau"></label>
+                <label>Stok Maksimum
+                    <input type="text" name="stokMax" inputmode="decimal"
+                           th:value="${edit != null and edit.num2 != null} ? ${edit.num2} : ''"
+                           placeholder="0 = tidak dipantau"></label>
                 <label>Lokasi Simpan
                     <input type="text" name="lokasi" th:value="${edit != null} ? ${edit.c3} : ''"></label>
+                <label>Rak
+                    <select name="rak">
+                        <option value="">- pilih rak -</option>
+                        <option th:each="rak : ${rakList}" th:value="${rak.id}"
+                                th:selected="${edit != null and (edit.c7 == #strings.toString(rak.id) or edit.c7 == rak.code)}"
+                                th:text="${rak.code} + ' - ' + ${rak.name}"></option>
+                    </select></label>
+                <label>Nomor Shelf
+                    <input type="text" name="shelf"
+                           th:value="${edit != null} ? ${edit.c8} : ''"
+                           placeholder="1"></label>
+                <label>Nomor Posisi
+                    <input type="text" name="posisi"
+                           th:value="${edit != null} ? ${edit.c9} : ''"
+                           placeholder="A"></label>
                 <label>Pemasok
-                    <input type="text" name="pemasok" th:value="${edit != null} ? ${edit.c4} : ''"></label>
+                    <input type="text" name="pemasok" list="dlSupplierItem"
+                           th:value="${edit != null} ? ${edit.c4} : ''">
+                    <datalist id="dlSupplierItem">
+                        <option th:each="s : ${supplierList}" th:value="${s.name}"></option>
+                    </datalist></label>
                 <label>CAS / Spesifikasi
                     <input type="text" name="spesifikasi" th:value="${edit != null} ? ${edit.c5} : ''"></label>
                 <label>Penanggung Jawab

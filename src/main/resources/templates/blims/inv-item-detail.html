@@ -69,7 +69,7 @@
                 <div class="mnt-files" th:if="${!#lists.isEmpty(berkasItem)}">
                     <span th:each="f : ${berkasItem}">
                         <a th:href="@{'/inv/file/' + ${f.id}}" target="_blank" th:text="${f.name}">berkas</a>
-                        <span class="mnt-sub" th:text="' — ' + ${f.c4} + ' oleh ' + ${f.c3}"></span>
+                        <span class="mnt-sub" th:text="' - ' + ${f.c4} + ' oleh ' + ${f.c3}"></span>
                         <a class="mnt-act" th:href="@{'/inv/file/' + ${f.id}(download=true)}">Download</a>
                         <form style="display:inline" th:if="${canWrite}"
                               th:action="@{'/inv/file/' + ${f.id} + '/delete'}" method="post"
@@ -125,7 +125,8 @@
                         <th>Diterima</th><th>Sisa</th><th>No. CoA</th><th>Berkas</th><th>Aksi</th>
                     </tr></thead>
                     <tbody>
-                    <tr th:each="b : ${batches}">
+                    <tr th:each="b : ${batches}" th:id="'batch-' + ${b.id}"
+                        th:classappend="${param.highlight != null and #strings.toString(b.id) == #strings.toString(param.highlight)} ? 'mnt-row-highlight' : ''">
                         <td><b th:text="${#strings.isEmpty(b.lot)} ? '(tanpa no lot)' : ${b.lot}">-</b>
                             <small th:if="${!#strings.isEmpty(b.ket)}" th:text="${b.ket}">-</small></td>
                         <td th:text="${#strings.isEmpty(b.terima)} ? '-' : ${b.terima}">-</td>
@@ -200,10 +201,13 @@
                 <label>Tanggal<input type="date" name="tanggal"></label>
                 <label>Dari Lot
                     <select name="batchId">
-                        <option value="">— tidak spesifik —</option>
+                        <option value="">- tidak spesifik -</option>
                         <option th:each="b : ${batches}" th:value="${b.id}"
-                                th:text="(${#strings.isEmpty(b.lot)} ? '(tanpa no lot)' : ${b.lot})
-                                    + ' — sisa ' + ${b.sisa}"></option>
+                                th:selected="${fefoId != null and fefoId == b.id}"
+                                th:text="(${fefoId != null and fefoId == b.id ? '★ FEFO: ' : ''})
+                                    + (${#strings.isEmpty(b.lot)} ? '(tanpa no lot)' : ${b.lot})
+                                    + (${!#strings.isEmpty(b.kedaluwarsa)} ? ' (exp: ' + ${b.kedaluwarsa} + ')' : '')
+                                    + ' - sisa ' + ${b.sisa}"></option>
                     </select></label>
                 <label class="wide">Keperluan / Sampel Terkait
                     <input type="text" name="keperluan" placeholder="mis. analisa RLS-2607-0001"></label>
@@ -253,5 +257,19 @@
     </div>
 </div>
 <script th:replace="~{blims/inv-layout :: scripts}"></script>
+
+<style>
+    .mnt-row-highlight { background-color: #fff9db !important; box-shadow: inset 4px 0 0 #f59f00; }
+</style>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var params = new URLSearchParams(window.location.search);
+        var hl = params.get('highlight');
+        if (hl) {
+            var el = document.getElementById('batch-' + hl);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    });
+</script>
 </body>
 </html>
