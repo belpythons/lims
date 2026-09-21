@@ -30,9 +30,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.Arrays;
+import com.badak.laboratory.service.BarcodeService;
 
 /**
- * Module Laboratory Inventory — stok bahan, reagen, dan consumable.
+ * Module Laboratory Inventory - stok bahan, reagen, dan consumable.
  *
  * Module berdiri sendiri di /blims/inv, seperti QMS, MPS, dan Maintenance.
  * Kartunya di halaman Module Selection diaktifkan (sebelumnya "In Development").
@@ -40,11 +41,11 @@ import java.util.Arrays;
  * KEPUTUSAN RANCANGAN YANG PALING PENTING: <b>stok tidak pernah disimpan sebagai
  * angka yang bisa diedit bebas.</b> Stok selalu DIHITUNG dari transaksi
  * (masuk/keluar/penyesuaian/pembuangan). Kalau stok bisa diedit langsung, angka
- * di layar dan riwayatnya bisa berbeda tanpa ada jejak siapa mengubah apa — di
+ * di layar dan riwayatnya bisa berbeda tanpa ada jejak siapa mengubah apa - di
  * laboratorium itu tidak bisa dipertanggungjawabkan. Penyesuaian stok pun harus
  * lewat transaksi berjenis "Penyesuaian" sehingga tetap tercatat.
  *
- * TANPA tabel baru — memakai blims_master_item:
+ * TANPA tabel baru - memakai blims_master_item:
  *   INV_ITEM  : master bahan. code=kode, name=nama, c1=kategori, c2=satuan,
  *               c3=lokasi simpan, c4=pemasok, c5=CAS/spesifikasi,
  *               c6=penanggung jawab, num1=stok minimum, description=keterangan
@@ -58,7 +59,7 @@ import java.util.Arrays;
  *               (ITEM/BATCH), c1=berkas tersimpan, name=berkas asli, c3=oleh,
  *               c4=waktu
  *
- * Semua daftar mulai KOSONG — data bahan milik laboratorium, tidak ada contoh
+ * Semua daftar mulai KOSONG - data bahan milik laboratorium, tidak ada contoh
  * yang dibuat sendiri.
  */
 @Controller
@@ -71,6 +72,8 @@ public class BlimsInvController {
     static final String M_BATCH = "INV_BATCH";
     static final String M_TRX = "INV_TRX";
     static final String M_FILE = "INV_FILE";
+    static final String M_RAK = "INV_RAK";
+    static final String M_SUPPLIER = "INV_SUPPLIER";
 
     static final List<String> KATEGORI = Arrays.asList(
             "Reagen", "Bahan Kimia", "Gas", "Consumable", "Glassware", "Standar/CRM", "Lainnya");
@@ -81,9 +84,13 @@ public class BlimsInvController {
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     private final BlimsService svc;
+    private final BarcodeService barcodeSvc;
+    private final BlimsChatBotService chatBotSvc;
 
-    public BlimsInvController(BlimsService svc) {
+    public BlimsInvController(BlimsService svc, BarcodeService barcodeSvc, BlimsChatBotService chatBotSvc) {
         this.svc = svc;
+        this.barcodeSvc = barcodeSvc;
+        this.chatBotSvc = chatBotSvc;
     }
 
     private boolean canWrite(Authentication auth) {
@@ -113,25 +120,30 @@ public class BlimsInvController {
         return out;
     }
 
-    private List<BlimsMasterItem> anak(String module, Long itemId) {
-        List<BlimsMasterItem> out = new ArrayList<>();
-        for (BlimsMasterItem r : this.svc.masters(module)) {
-            if (itemId != null && !itemId.equals(r.getParentId())) continue;
-            out.add(r);
+    /** cari bahan lewat kode/barcode yang dipindai; kode bahan DIPAKAI LANGSUNG sebagai barcode */
+    private BlimsMasterItem cariByKode(String kode) {
+        String k = nz(kode);
+        for (BlimsMasterItem it : items()) {
+            if (k.equalsIgnoreCase(nz(it.getCode()))) return it;
         }
+        return null;
+    }
+
+    private List<BlimsMasterItem> suppliers() {
+        List<BlimsMasterItem> out = new ArrayList<>(this.svc.masters(M_SUPPLIER));
+        out.sort(Comparator.comparing(x -> nz(x.getName()).toUpperCase(Locale.ROOT)));
         return out;
     }
 
-    /** transaksi satu bahan, terbaru di atas */
     private List<BlimsMasterItem> trx(Long itemId) {
-        List<BlimsMasterItem> out = anak(M_TRX, itemId);
+        List<BlimsMasterItem> out = new ArrayList<>(this.svc.children(M_TRX, itemId));
         out.sort(Comparator.comparing((BlimsMasterItem x) -> nz(x.getC2())).reversed());
         return out;
     }
 
     /** batch satu bahan, yang kedaluwarsa paling dekat di atas (FEFO) */
     private List<BlimsMasterItem> batches(Long itemId) {
-        List<BlimsMasterItem> out = anak(M_BATCH, itemId);
+        List<BlimsMasterItem> out = new ArrayList<>(this.svc.children(M_BATCH, itemId));
         out.sort(Comparator.comparing(x -> {
             String d = nz(x.getC2());
             return d.isEmpty() ? "9999-99-99" : d;
@@ -150,9 +162,9 @@ public class BlimsInvController {
         return out;
     }
 
-    /* ==================================================================
-       perhitungan stok — SELALU dari transaksi, bukan angka tersimpan
-       ================================================================== */
+/* ==================================================================
+   perhitungan stok - SELALU dari transaksi, bukan angka tersimpan
+   ================================================================== */
 
     /** arah perubahan stok untuk satu jenis transaksi */
     private static double arah(String jenis, Double jumlah) {
@@ -165,7 +177,7 @@ public class BlimsInvController {
 
     private double stok(Long itemId) {
         double s = 0d;
-        for (BlimsMasterItem t : anak(M_TRX, itemId)) s += arah(t.getC1(), t.getNum1());
+        for (BlimsMasterItem t : this.svc.children(M_TRX, itemId)) s += arah(t.getC1(), t.getNum1());
         return s;
     }
 
@@ -173,7 +185,7 @@ public class BlimsInvController {
     private double sisaBatch(BlimsMasterItem b) {
         double s = b.getNum1() == null ? 0d : b.getNum1();
         String bid = String.valueOf(b.getId());
-        for (BlimsMasterItem t : anak(M_TRX, b.getParentId())) {
+        for (BlimsMasterItem t : this.svc.children(M_TRX, b.getParentId())) {
             if (!bid.equals(nz(t.getC3()))) continue;
             String j = nz(t.getC1());
             if ("Keluar".equalsIgnoreCase(j) || "Pembuangan".equalsIgnoreCase(j)) {
@@ -215,7 +227,7 @@ public class BlimsInvController {
         m.put("nama", nz(it.getName()));
         m.put("kategori", nz(it.getC1()));
         m.put("satuan", nz(it.getC2()));
-        m.put("lokasi", nz(it.getC3()));
+        m.put("lokasi", rakLocation(it));
         m.put("pemasok", nz(it.getC4()));
         m.put("spesifikasi", nz(it.getC5()));
         m.put("pic", nz(it.getC6()));
@@ -225,6 +237,9 @@ public class BlimsInvController {
         m.put("min", fmt(min));
         m.put("minNum", min);
         m.put("adaMin", min > 0d);
+        double max = it.getNum2() == null ? 0d : it.getNum2();
+        m.put("max", fmt(max));
+        m.put("adaMax", max > 0d);
         m.put("habis", s <= 0d);
         m.put("dibawahMin", min > 0d && s < min);
         m.put("statusStok", s <= 0d ? "Habis" : (min > 0d && s < min ? "Di bawah minimum" : "Cukup"));
@@ -240,7 +255,7 @@ public class BlimsInvController {
         }
         m.put("tempo", tempo(terdekat == null ? "" : nz(terdekat.getC2())));
         m.put("lotTerdekat", terdekat == null ? "" : nz(terdekat.getCode()));
-        m.put("trxJumlah", anak(M_TRX, it.getId()).size());
+        m.put("trxJumlah", new ArrayList<>(this.svc.children(M_TRX, it.getId())).size());
         return m;
     }
 
@@ -301,6 +316,27 @@ public class BlimsInvController {
             trxBaru.add(barisTrx(t));
         }
         model.addAttribute("trxBaru", trxBaru);
+
+        /* stock in/out hari ini - meniru dashboard referensi */
+        String hariIni = LocalDate.now().format(ISO);
+        List<Map<String, Object>> masukHariIni = new ArrayList<>();
+        List<Map<String, Object>> keluarHariIni = new ArrayList<>();
+        double qtyMasukHariIni = 0d, qtyKeluarHariIni = 0d;
+        for (BlimsMasterItem t : semuaTrx) {
+            if (!hariIni.equals(nz(t.getC2()))) continue;
+            double j = t.getNum1() == null ? 0d : Math.abs(t.getNum1());
+            if ("Masuk".equalsIgnoreCase(nz(t.getC1()))) {
+                masukHariIni.add(barisTrx(t));
+                qtyMasukHariIni += j;
+            } else if ("Keluar".equalsIgnoreCase(nz(t.getC1()))) {
+                keluarHariIni.add(barisTrx(t));
+                qtyKeluarHariIni += j;
+            }
+        }
+        model.addAttribute("masukHariIni", masukHariIni);
+        model.addAttribute("keluarHariIni", keluarHariIni);
+        model.addAttribute("qtyMasukHariIni", fmt(qtyMasukHariIni));
+        model.addAttribute("qtyKeluarHariIni", fmt(qtyKeluarHariIni));
         return "blims/inv-dashboard";
     }
 
@@ -334,6 +370,145 @@ public class BlimsInvController {
     }
 
     /* ==================================================================
+       master rak (Gelombang 3)
+       ================================================================== */
+    @GetMapping({"/inv/rak"})
+    public String rakList(@RequestParam(required = false) Long edit,
+                          Model model, Authentication auth) {
+        shell(model, auth, "rak");
+        List<BlimsMasterItem> allRaks = new ArrayList<>(this.svc.masters(M_RAK));
+        allRaks.sort(Comparator.comparing((BlimsMasterItem r) -> nz(r.getCode())));
+        List<BlimsMasterItem> allItems = items();
+
+        List<Map<String, Object>> rows = new ArrayList<>();
+        BlimsMasterItem sedangEdit = null;
+        for (BlimsMasterItem r : allRaks) {
+            if (edit != null && edit.equals(r.getId())) sedangEdit = r;
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("id", r.getId());
+            m.put("code", nz(r.getCode()));
+            m.put("name", nz(r.getName()));
+            m.put("ruangan", nz(r.getC1()));
+            m.put("ket", nz(r.getDescription()));
+            long count = allItems.stream().filter(it ->
+                    String.valueOf(r.getId()).equals(nz(it.getC7())) || nz(r.getCode()).equalsIgnoreCase(nz(it.getC7()))
+            ).count();
+            m.put("itemCount", count);
+            rows.add(m);
+        }
+        model.addAttribute("rows", rows);
+        model.addAttribute("edit", sedangEdit);
+        return "blims/inv-rak";
+    }
+
+    @PostMapping({"/inv/rak/save"})
+    public String rakSave(@RequestParam(required = false) Long id,
+                          @RequestParam String kode,
+                          @RequestParam String nama,
+                          @RequestParam(required = false) String ruangan,
+                          @RequestParam(required = false) String ket,
+                          Authentication auth, RedirectAttributes ra) {
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/inv/rak"; }
+        if (nz(kode).isEmpty()) { ra.addFlashAttribute("err", "Kode rak wajib diisi."); return "redirect:/inv/rak"; }
+        if (nz(nama).isEmpty()) { ra.addFlashAttribute("err", "Nama rak wajib diisi."); return "redirect:/inv/rak"; }
+
+        BlimsMasterItem r;
+        if (id != null) {
+            r = this.svc.master(id);
+            if (r == null || !M_RAK.equals(r.getModule())) {
+                ra.addFlashAttribute("err", "Rak tidak ditemukan.");
+                return "redirect:/inv/rak";
+            }
+        } else {
+            for (BlimsMasterItem existing : this.svc.masters(M_RAK)) {
+                if (nz(kode).equalsIgnoreCase(nz(existing.getCode()))) {
+                    ra.addFlashAttribute("err", "Kode rak " + nz(kode) + " sudah terdaftar.");
+                    return "redirect:/inv/rak";
+                }
+            }
+            r = BlimsMasterItem.builder().module(M_RAK).status("Active").build();
+        }
+        r.setCode(nz(kode).toUpperCase(Locale.ROOT));
+        r.setName(nz(nama));
+        r.setC1(nz(ruangan));
+        r.setDescription(nz(ket));
+        this.svc.save(r);
+        ra.addFlashAttribute("msg", "Rak " + r.getCode() + " - " + r.getName() + " berhasil disimpan.");
+        return "redirect:/inv/rak";
+    }
+
+    @PostMapping({"/inv/rak/{id}/delete"})
+    public String rakDelete(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/inv/rak"; }
+        BlimsMasterItem r = this.svc.master(id);
+        if (r == null || !M_RAK.equals(r.getModule())) {
+            ra.addFlashAttribute("err", "Rak tidak ditemukan.");
+            return "redirect:/inv/rak";
+        }
+        for (BlimsMasterItem it : items()) {
+            if (String.valueOf(r.getId()).equals(nz(it.getC7())) || nz(r.getCode()).equalsIgnoreCase(nz(it.getC7()))) {
+                ra.addFlashAttribute("err", "Rak tidak dapat dihapus karena masih digunakan oleh bahan " + nz(it.getCode()) + ".");
+                return "redirect:/inv/rak";
+            }
+        }
+        this.svc.deleteMaster(id);
+        ra.addFlashAttribute("msg", "Rak " + nz(r.getCode()) + " berhasil dihapus.");
+        return "redirect:/inv/rak";
+    }
+
+    /* ==================================================================
+       master partners (supplier) - selaras dengan halaman Partners referensi
+       ================================================================== */
+    @GetMapping({"/inv/partner"})
+    public String partnerList(Model model, Authentication auth) {
+        shell(model, auth, "partner");
+        model.addAttribute("rows", suppliers());
+        return "blims/inv-partner";
+    }
+
+    @PostMapping({"/inv/partner/save"})
+    public String partnerSave(@RequestParam String kode,
+                              @RequestParam String nama,
+                              @RequestParam(required = false) String kontak,
+                              @RequestParam(required = false) String telepon,
+                              @RequestParam(required = false) String email,
+                              @RequestParam(required = false) String alamat,
+                              Authentication auth, RedirectAttributes ra) {
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/inv/partner"; }
+        if (nz(kode).isEmpty()) { ra.addFlashAttribute("err", "Kode supplier wajib diisi."); return "redirect:/inv/partner"; }
+        if (nz(nama).isEmpty()) { ra.addFlashAttribute("err", "Nama supplier wajib diisi."); return "redirect:/inv/partner"; }
+        for (BlimsMasterItem existing : this.svc.masters(M_SUPPLIER)) {
+            if (nz(kode).equalsIgnoreCase(nz(existing.getCode()))) {
+                ra.addFlashAttribute("err", "Kode supplier " + nz(kode) + " sudah terdaftar.");
+                return "redirect:/inv/partner";
+            }
+        }
+        BlimsMasterItem s = BlimsMasterItem.builder().module(M_SUPPLIER).status("Active").build();
+        s.setCode(nz(kode).toUpperCase(Locale.ROOT));
+        s.setName(nz(nama));
+        s.setC1(nz(kontak));
+        s.setC2(nz(telepon));
+        s.setC3(nz(email));
+        s.setC4(nz(alamat));
+        this.svc.save(s);
+        ra.addFlashAttribute("msg", "Supplier " + s.getCode() + " - " + s.getName() + " berhasil disimpan.");
+        return "redirect:/inv/partner";
+    }
+
+    @PostMapping({"/inv/partner/{id}/delete"})
+    public String partnerDelete(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/inv/partner"; }
+        BlimsMasterItem s = this.svc.master(id);
+        if (s == null || !M_SUPPLIER.equals(s.getModule())) {
+            ra.addFlashAttribute("err", "Supplier tidak ditemukan.");
+            return "redirect:/inv/partner";
+        }
+        this.svc.deleteMaster(id);
+        ra.addFlashAttribute("msg", "Supplier " + nz(s.getCode()) + " berhasil dihapus.");
+        return "redirect:/inv/partner";
+    }
+
+    /* ==================================================================
        master bahan
        ================================================================== */
     @GetMapping({"/inv/item"})
@@ -347,6 +522,15 @@ public class BlimsInvController {
         List<Map<String, Object>> rows = new ArrayList<>();
         BlimsMasterItem sedangEdit = null;
         int total = 0;
+        // Load daftar rak untuk formulir simpan bahan
+        List<Map<String, Object>> rakList = new ArrayList<>();
+        for (BlimsMasterItem r : this.svc.masters("INV_RAK")) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("id", r.getId());
+            m.put("code", nz(r.getCode()));
+            m.put("name", nz(r.getName()));
+            rakList.add(m);
+        }
         for (BlimsMasterItem it : items()) {
             total++;
             if (edit != null && edit.equals(it.getId())) sedangEdit = it;
@@ -366,6 +550,8 @@ public class BlimsInvController {
         model.addAttribute("saring", nz(saring));
         model.addAttribute("total", total);
         model.addAttribute("edit", sedangEdit);
+        model.addAttribute("rakList", rakList);
+        model.addAttribute("supplierList", suppliers());
         return "blims/inv-item";
     }
 
@@ -396,6 +582,8 @@ public class BlimsInvController {
             bs.add(m);
         }
         model.addAttribute("batches", bs);
+        BlimsMasterItem fefoLot = lotFefo(id);
+        model.addAttribute("fefoId", fefoLot != null ? fefoLot.getId() : null);
 
         List<Map<String, Object>> ts = new ArrayList<>();
         for (BlimsMasterItem t : trx(id)) ts.add(barisTrx(t));
@@ -410,10 +598,14 @@ public class BlimsInvController {
                            @RequestParam(required = false) String kat,
                            @RequestParam(required = false) String satuan,
                            @RequestParam(required = false) String lokasi,
+                           @RequestParam(required = false) String rak,
+                           @RequestParam(required = false) String shelf,
+                           @RequestParam(required = false) String posisi,
                            @RequestParam(required = false) String pemasok,
                            @RequestParam(required = false) String spesifikasi,
                            @RequestParam(required = false) String pic,
                            @RequestParam(required = false) String stokMin,
+                           @RequestParam(required = false) String stokMax,
                            @RequestParam(required = false) String ket,
                            Authentication auth, RedirectAttributes ra) {
         String back = "redirect:/inv/item";
@@ -438,15 +630,19 @@ public class BlimsInvController {
         it.setC1(nz(kat));
         it.setC2(nz(satuan));
         it.setC3(nz(lokasi));
+        it.setC7(nz(rak));
+        it.setC8(nz(shelf));
+        it.setC9(nz(posisi));
         it.setC4(nz(pemasok));
         it.setC5(nz(spesifikasi));
         it.setC6(nz(pic));
         it.setNum1(angka(stokMin));
+        it.setNum2(angka(stokMax));
         it.setDescription(nz(ket));
         BlimsMasterItem simpan = this.svc.save(it);
         ra.addFlashAttribute("msg", id != null
                 ? "Bahan " + nz(kode) + " diperbarui."
-                : "Bahan " + nz(kode) + " ditambahkan. Stoknya masih 0 — catat transaksi Masuk.");
+                : "Bahan " + nz(kode) + " ditambahkan. Stoknya masih 0 - catat transaksi Masuk.");
         return id == null && simpan != null ? "redirect:/inv/item/" + simpan.getId() : back;
     }
 
@@ -457,7 +653,7 @@ public class BlimsInvController {
         if (it == null || !M_ITEM.equals(it.getModule())) return back;
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return back; }
         for (BlimsMasterItem b : batches(id)) { hapusBerkas("BATCH", b.getId()); this.svc.deleteMaster(b.getId()); }
-        for (BlimsMasterItem t : anak(M_TRX, id)) this.svc.deleteMaster(t.getId());
+        for (BlimsMasterItem t : this.svc.children(M_TRX, id)) this.svc.deleteMaster(t.getId());
         hapusBerkas("ITEM", id);
         this.svc.deleteMaster(id);
         ra.addFlashAttribute("msg", "Bahan " + nz(it.getCode()) + " beserta batch dan transaksinya dihapus.");
@@ -492,10 +688,11 @@ public class BlimsInvController {
                 }
                 Map<String, Object> m = new LinkedHashMap<>();
                 m.put("itemId", it.getId());
+                m.put("batchId", b.getId());
                 m.put("kode", nz(it.getCode()));
                 m.put("nama", nz(it.getName()));
                 m.put("satuan", nz(it.getC2()));
-                m.put("lokasi", nz(it.getC3()));
+m.put("lokasi", rakLocation(it));
                 m.put("lot", nz(b.getCode()));
                 m.put("terima", nz(b.getC1()));
                 m.put("masuk", fmt(b.getNum1() == null ? 0d : b.getNum1()));
@@ -526,6 +723,8 @@ public class BlimsInvController {
                             @RequestParam(required = false) String coa,
                             @RequestParam(required = false) String jumlah,
                             @RequestParam(required = false) String ket,
+                            @RequestParam(required = false) String pemasok,
+                            @RequestParam(required = false) String noRef,
                             @RequestParam(required = false) String back,
                             Principal p, Authentication auth, RedirectAttributes ra) {
         String backUrl = kembali(back, itemId, "/inv/stock");
@@ -556,6 +755,8 @@ public class BlimsInvController {
         b.setC3(nz(coa));
         b.setC4(p != null ? p.getName() : "");
         if (jml != null) b.setNum1(jml);
+        if (pemasok != null) b.setC5(nz(pemasok));
+        if (noRef != null) b.setC6(nz(noRef));
         b.setDescription(nz(ket));
         BlimsMasterItem simpan = this.svc.save(b);
 
@@ -590,7 +791,7 @@ public class BlimsInvController {
         /* transaksi yang menunjuk batch ini ikut dihapus supaya stok tetap konsisten */
         int ikut = 0;
         String bid = String.valueOf(id);
-        for (BlimsMasterItem t : anak(M_TRX, b.getParentId())) {
+        for (BlimsMasterItem t : this.svc.children(M_TRX, b.getParentId())) {
             if (bid.equals(nz(t.getC3()))) { this.svc.deleteMaster(t.getId()); ikut++; }
         }
         hapusBerkas("BATCH", id);
@@ -601,11 +802,158 @@ public class BlimsInvController {
     }
 
     /* ==================================================================
+       barcode lot & label
+       ================================================================== */
+    @GetMapping({"/inv/batch/{id}/label"})
+    public String batchLabel(@PathVariable Long id, Model model, Authentication auth) {
+        BlimsMasterItem b = this.svc.master(id);
+        if (b == null || !M_BATCH.equals(b.getModule())) return "redirect:/inv/stock";
+        BlimsMasterItem item = this.svc.master(b.getParentId());
+        double sisa = sisaBatch(b);
+        Map<String, Object> tp = tempo(nz(b.getC2()));
+        model.addAttribute("b", b);
+        model.addAttribute("item", item);
+        model.addAttribute("sisa", fmt(sisa));
+        model.addAttribute("tempo", tp);
+        model.addAttribute("barcode", barcodeSvc.generateBarcodeBase64("INVB-" + b.getId()));
+        return "blims/inv-label";
+    }
+
+    @GetMapping({"/inv/scan"})
+    public String scan(@RequestParam String kode, Model model, Authentication auth, Principal p) {
+        if (kode.startsWith("INVB-")) {
+            Long batchId = Long.valueOf(kode.substring(5));
+            BlimsMasterItem b = this.svc.master(batchId);
+            if (b != null && M_BATCH.equals(b.getModule())) {
+                Long itemId = b.getParentId();
+                return "redirect:/inv/item/" + itemId + "?highlight=" + batchId;
+            }
+        } else if (kode.startsWith("INVI-")) {
+            Long itemId = Long.valueOf(kode.substring(5));
+            BlimsMasterItem it = this.svc.master(itemId);
+            if (it != null && M_ITEM.equals(it.getModule())) {
+                return "redirect:/inv/item/" + itemId;
+            }
+        }
+        model.addAttribute("active", "stock");
+        model.addAttribute("err", "Barcode tidak dikenali. Pastikan barcode dimulai dengan INVB- (lot) atau INVI- (bahan).");
+        shell(model, auth, "stock");
+        return "blims/inv-stock";
+    }
+
+    /* ==================================================================
+       Stock In / Stock Out barcode-first (selaras dengan referensi)
+       Keduanya HANYA memanggil ulang batchSave()/trxSave() yang sudah ada -
+       tidak menduplikasi logika FEFO / pembentukan transaksi.
+       ================================================================== */
+    @GetMapping({"/inv/stock-in"})
+    public String stockInView(@RequestParam(required = false) String kode, Model model, Authentication auth) {
+        shell(model, auth, "stockin");
+        model.addAttribute("kodePrefill", nz(kode));
+        model.addAttribute("supplierList", suppliers());
+        List<Map<String, Object>> hariIniRows = new ArrayList<>();
+        String hariIni = LocalDate.now().format(ISO);
+        List<BlimsMasterItem> semua = new ArrayList<>(this.svc.masters(M_TRX));
+        semua.sort(Comparator.comparing((BlimsMasterItem x) -> nz(x.getC2())).reversed());
+        for (BlimsMasterItem t : semua) {
+            if (!"Masuk".equalsIgnoreCase(nz(t.getC1())) || !hariIni.equals(nz(t.getC2()))) continue;
+            hariIniRows.add(barisTrx(t));
+        }
+        model.addAttribute("hariIniRows", hariIniRows);
+        return "blims/inv-stock-in";
+    }
+
+    @PostMapping({"/inv/stock-in/save"})
+    public String stockInSave(@RequestParam String kode,
+                              @RequestParam String jumlah,
+                              @RequestParam(required = false) String lot,
+                              @RequestParam(required = false) String kedaluwarsa,
+                              @RequestParam(required = false) String pemasok,
+                              @RequestParam(required = false) String noRef,
+                              @RequestParam(required = false) String ket,
+                              Principal p, Authentication auth, RedirectAttributes ra) {
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/inv/stock-in"; }
+        BlimsMasterItem it = cariByKode(kode);
+        if (it == null) {
+            ra.addFlashAttribute("err", "Barang dengan kode/barcode \"" + nz(kode)
+                    + "\" tidak ditemukan. Daftarkan dulu di menu Items.");
+            return "redirect:/inv/stock-in";
+        }
+        String lotFinal = nz(lot).isEmpty()
+                ? "LOT-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"))
+                : nz(lot);
+        return batchSave(null, it.getId(), lotFinal, null, kedaluwarsa, null, jumlah, ket,
+                pemasok, noRef, "stockin", p, auth, ra);
+    }
+
+    @GetMapping({"/inv/stock-out"})
+    public String stockOutView(Model model, Authentication auth) {
+        shell(model, auth, "stockout");
+        List<Map<String, Object>> hariIniRows = new ArrayList<>();
+        String hariIni = LocalDate.now().format(ISO);
+        List<BlimsMasterItem> semua = new ArrayList<>(this.svc.masters(M_TRX));
+        semua.sort(Comparator.comparing((BlimsMasterItem x) -> nz(x.getC2())).reversed());
+        for (BlimsMasterItem t : semua) {
+            if (!"Keluar".equalsIgnoreCase(nz(t.getC1())) || !hariIni.equals(nz(t.getC2()))) continue;
+            hariIniRows.add(barisTrx(t));
+        }
+        model.addAttribute("hariIniRows", hariIniRows);
+        return "blims/inv-stock-out";
+    }
+
+    @PostMapping({"/inv/stock-out/save"})
+    public String stockOutSave(@RequestParam String kode,
+                               @RequestParam String jumlah,
+                               @RequestParam(required = false) String noRef,
+                               @RequestParam(required = false) String idLhu,
+                               @RequestParam(required = false) String ket,
+                               Principal p, Authentication auth, RedirectAttributes ra) {
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/inv/stock-out"; }
+        BlimsMasterItem it = cariByKode(kode);
+        if (it == null) {
+            ra.addFlashAttribute("err", "Barang dengan kode/barcode \"" + nz(kode)
+                    + "\" tidak ditemukan.");
+            return "redirect:/inv/stock-out";
+        }
+        String keperluan = nz(noRef) + (nz(idLhu).isEmpty() ? "" : " / LHU " + nz(idLhu));
+        return trxSave(it.getId(), "Keluar", jumlah, null, null, keperluan, ket, "stockout", p, auth, ra);
+    }
+
+    /* ==================================================================
+       Stok Minimum - halaman tersendiri (selaras dengan referensi)
+       ================================================================== */
+    @GetMapping({"/inv/low-stock"})
+    public String lowStock(Model model, Authentication auth) {
+        shell(model, auth, "lowstock");
+        List<Map<String, Object>> rows = new ArrayList<>();
+        for (BlimsMasterItem it : items()) {
+            Map<String, Object> r = ringkas(it);
+            if (Boolean.TRUE.equals(r.get("habis")) || Boolean.TRUE.equals(r.get("dibawahMin"))) rows.add(r);
+        }
+        rows.sort(Comparator.comparingDouble(r -> (Double) r.get("stokNum")));
+        model.addAttribute("rows", rows);
+        return "blims/inv-low-stock";
+    }
+
+    /* ==================================================================
+       ambil lot FEFO terdekat untuk satu bahan
+       ================================================================== */
+    private BlimsMasterItem lotFefo(Long itemId) {
+        List<BlimsMasterItem> bs = batches(itemId);
+        for (BlimsMasterItem b : bs) {
+            if (sisaBatch(b) > 0d) return b;
+        }
+        return null;
+    }
+
+    /* ==================================================================
        transaksi
        ================================================================== */
     @GetMapping({"/inv/trx"})
     public String trxList(@RequestParam(required = false) String q,
                           @RequestParam(required = false) String jenis,
+                          @RequestParam(required = false) String dari,
+                          @RequestParam(required = false) String sampai,
                           Model model, Authentication auth) {
         shell(model, auth, "trx");
         String cari = nz(q).toLowerCase(Locale.ROOT);
@@ -618,6 +966,9 @@ public class BlimsInvController {
             Map<String, Object> m = barisTrx(t);
             perJenis.merge(String.valueOf(m.get("jenis")), 1, Integer::sum);
             if (!nz(jenis).isEmpty() && !nz(jenis).equalsIgnoreCase(String.valueOf(m.get("jenis")))) continue;
+            String tgl = String.valueOf(m.get("tanggal"));
+            if (!nz(dari).isEmpty() && tgl.compareTo(nz(dari)) < 0) continue;
+            if (!nz(sampai).isEmpty() && tgl.compareTo(nz(sampai)) > 0) continue;
             if (!cari.isEmpty()
                     && !String.valueOf(m.get("kode")).toLowerCase(Locale.ROOT).contains(cari)
                     && !String.valueOf(m.get("nama")).toLowerCase(Locale.ROOT).contains(cari)
@@ -628,6 +979,8 @@ public class BlimsInvController {
         model.addAttribute("rows", rows);
         model.addAttribute("q", nz(q));
         model.addAttribute("jenis", nz(jenis));
+        model.addAttribute("dari", nz(dari));
+        model.addAttribute("sampai", nz(sampai));
         model.addAttribute("perJenis", perJenis);
         model.addAttribute("items", items());
         return "blims/inv-trx";
@@ -661,14 +1014,76 @@ public class BlimsInvController {
             ra.addFlashAttribute("err", "Jumlah negatif hanya boleh untuk jenis Penyesuaian.");
             return backUrl;
         }
-        /* pengeluaran tidak boleh melebihi stok yang ada — supaya stok tidak minus */
-        double sekarang = stok(itemId);
-        double efek = arah(jenis, jml);
-        if (efek < 0d && Math.abs(efek) > sekarang) {
-            ra.addFlashAttribute("err", "Stok " + nz(it.getCode()) + " hanya " + fmt(sekarang) + " "
-                    + nz(it.getC2()) + ", tidak bisa mengeluarkan " + fmt(Math.abs(efek))
-                    + ". Kalau memang selisih fisik, pakai jenis Penyesuaian dengan catatan.");
-            return backUrl;
+        /* --- FEFO enforcement (Gelombang 2) --- */
+        if ("Keluar".equalsIgnoreCase(nz(jenis)) || "Pembuangan".equalsIgnoreCase(nz(jenis))) {
+            double totalStokTersedia = stok(itemId);
+            if (jml > totalStokTersedia) {
+                ra.addFlashAttribute("err", "Jumlah " + nz(jenis).toLowerCase(Locale.ROOT) + " (" + fmt(jml) + " " + nz(it.getC2())
+                        + ") melebihi total stok yang tersedia (" + fmt(totalStokTersedia) + " " + nz(it.getC2()) + ").");
+                return backUrl;
+            }
+            if (batchId == null) {
+                BlimsMasterItem lot = lotFefo(itemId);
+                if (lot == null) {
+                    ra.addFlashAttribute("err", "Bahan " + nz(it.getCode()) + " tidak memiliki batch dengan sisa > 0.");
+                    return backUrl;
+                }
+                batchId = lot.getId();
+            } else {
+                BlimsMasterItem requestedBatch = this.svc.master(batchId);
+                BlimsMasterItem fefoBatch = lotFefo(itemId);
+                if (fefoBatch != null && !batchId.equals(fefoBatch.getId())) {
+                    String fefoInfo = nz(fefoBatch.getCode()) + " (expired " + nz(fefoBatch.getC2()) + ", remaining " + fmt(sisaBatch(fefoBatch)) + ")";
+                    ra.addFlashAttribute("err", "Batch " + nz(requestedBatch.getCode()) + " is not the FEFO lot. Required lot: " + fefoInfo + ".");
+                    return backUrl;
+                }
+            }
+        }
+        BlimsMasterItem batchCek = null;
+        if (batchId != null && batchId > 0) {
+            batchCek = this.svc.master(batchId);
+            if (batchCek == null || !M_BATCH.equals(batchCek.getModule())) {
+                ra.addFlashAttribute("err", "Batch tidak ditemukan."); return backUrl;
+            }
+            double sisa = sisaBatch(batchCek);
+            if (jml > sisa) {
+                /*pecah otomatis: ambil sisa batch terdekat, lalu sisanya ke batch berikutnya*/
+                double sisaSisa = jml - sisa;
+                this.svc.save(BlimsMasterItem.builder()
+                        .module(M_TRX).parentId(itemId)
+                        .c1(nz(jenis))
+                        .c2(nz(tanggal).isEmpty() ? LocalDate.now().format(ISO) : nz(tanggal))
+                        .c3(String.valueOf(batchCek.getId()))
+                        .c4(p != null ? p.getName() : "")
+                        .c5(nz(keperluan))
+                        .num1(sisa)
+                        .description(nz(ket) + " [FEFO: habiskan batch " + nz(batchCek.getCode()) + " se " + fmt(sisa) + "]")
+                        .status("Active").build());
+                double sisaSisaSisa = sisaSisa;
+while (sisaSisaSisa > 0d) {
+                    BlimsMasterItem lotSelanjutnya = lotFefo(itemId);
+                    if (lotSelanjutnya != null && !lotSelanjutnya.getId().equals(batchCek.getId())) {
+                        double ambil = Math.min(sisaSisaSisa, sisaBatch(lotSelanjutnya));
+                        this.svc.save(BlimsMasterItem.builder()
+                                .module(M_TRX).parentId(itemId)
+                                .c1(nz(jenis))
+                                .c2(nz(tanggal).isEmpty() ? LocalDate.now().format(ISO) : nz(tanggal))
+                                .c3(String.valueOf(lotSelanjutnya.getId()))
+                                .c4(p != null ? p.getName() : "")
+                                .c5(nz(keperluan))
+                                .num1(ambil)
+                                .description(nz(ket) + " [FEFO: sisa " + fmt(ambil) + " dari lot " + nz(lotSelanjutnya.getCode()) + "]")
+                                .status("Active").build());
+                        sisaSisaSisa -= ambil;
+                    } else {
+                        break;
+                    }
+                }
+                ra.addFlashAttribute("msg", nz(jenis) + " " + fmt(Math.abs(jml)) + " " + nz(it.getC2())
+                        + " untuk " + nz(it.getCode()) + " dicatat (pecah FEFO). Stok sekarang "
+                        + fmt(stok(itemId)) + " " + nz(it.getC2()) + ".");
+                return backUrl;
+            }
         }
         this.svc.save(BlimsMasterItem.builder()
                 .module(M_TRX).parentId(itemId)
@@ -741,7 +1156,7 @@ public class BlimsInvController {
         return backUrl;
     }
 
-    /** penyajian berkas module ini — foldernya terpisah dari QMS dan Maintenance */
+    /** penyajian berkas module ini - foldernya terpisah dari QMS dan Maintenance */
     @GetMapping({"/inv/file/{id}"})
     public ResponseEntity<?> fileServe(@PathVariable Long id,
                                        @RequestParam(required = false, defaultValue = "false") boolean download,
@@ -768,7 +1183,19 @@ public class BlimsInvController {
     private static String kembali(String back, Long itemId, String daftar) {
         if ("item".equalsIgnoreCase(nz(back)) && itemId != null)
             return "redirect:/inv/item/" + itemId;
+        if ("stockin".equalsIgnoreCase(nz(back))) return "redirect:/inv/stock-in";
+        if ("stockout".equalsIgnoreCase(nz(back))) return "redirect:/inv/stock-out";
         return "redirect:" + daftar;
+    }
+
+    private static String rakLocation(BlimsMasterItem it) {
+        String rakId = nz(it.getC7());
+        String shelf = nz(it.getC8());
+        String posisi = nz(it.getC9());
+        if (!rakId.isEmpty()) {
+            return rakId + (shelf.isEmpty() ? "" : " - Rak " + shelf) + (posisi.isEmpty() ? "" : " / Posisi " + posisi);
+        }
+        return nz(it.getC3());
     }
 
     /** terima koma maupun titik sebagai pemisah desimal; null kalau tidak terbaca */
@@ -820,6 +1247,25 @@ public class BlimsInvController {
             ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage());
             return null;
         }
+    }
+
+    /* ==================================================================
+       Lab Assistant / Chatbot AI
+       ================================================================== */
+
+    @GetMapping({"/inv/chat"})
+    public String chatView(Model model, Authentication auth) {
+        shell(model, auth, "chat");
+        return "blims/inv-chat";
+    }
+
+    @PostMapping({"/inv/chat/send"})
+    @org.springframework.web.bind.annotation.ResponseBody
+    public ResponseEntity<Map<String, Object>> chatSend(@RequestParam("message") String message,
+                                                        Authentication auth) {
+        String username = auth != null ? auth.getName() : "Petugas Lab";
+        Map<String, Object> resp = this.chatBotSvc.processMessage(message, username);
+        return ResponseEntity.ok(resp);
     }
 
     private static String nz(String s) { return s == null ? "" : s.trim(); }

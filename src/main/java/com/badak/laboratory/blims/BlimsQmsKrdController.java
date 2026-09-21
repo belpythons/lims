@@ -27,19 +27,19 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.Arrays;
 
 /**
- * Kaji Ulang Dokumen (Document Review) — paket per TAHUN, tampilan kartu.
+ * Kaji Ulang Dokumen (Document Review) - paket per TAHUN, tampilan kartu.
  *
  * Sederhana: checklist 5 dokumen wajib + upload per slot + persentase kelengkapan.
  * Tanpa agenda/action/workflow (berbeda dari Kaji Ulang Manajemen yang lebih lengkap).
  *
- * TANPA tabel baru — memakai blims_master_item:
+ * TANPA tabel baru - memakai blims_master_item:
  *   QMS_KRD     : code=No. Rekaman, name=judul, c1=tahun, c2=tgl pelaksanaan,
  *                 c3=No. Formulir, c4=tempat, c5=penanggung jawab,
  *                 description=catatan, status(Draft/Final/Approved), orderNo=tahun
  *   QMS_KRDFILE : parentId=krd, code=slot, name=nama file asli, c1=file tersimpan,
  *                 c2=referensi FL, c3=diunggah oleh, c4=waktu, c6=Y/N aktif, status
  *
- * TIDAK ADA DATA CONTOH — halaman mulai kosong, diisi lewat UI.
+ * TIDAK ADA DATA CONTOH - halaman mulai kosong, diisi lewat UI.
  */
 @Controller
 public class BlimsQmsKrdController {

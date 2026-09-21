@@ -56,7 +56,7 @@
     .shd-hobody textarea:focus{outline:none;border-color:var(--xl-blue);box-shadow:0 0 0 3px rgba(14,147,132,.13)}
     .shd-hohint{font-size:11.5px;color:#9aa8a4;margin:7px 0 0;line-height:1.5}
     @media print{
-        /* Catatan penjelas SENGAJA ikut tercetak — lembar handover yang dibawa ke
+        /* Catatan penjelas SENGAJA ikut tercetak - lembar handover yang dibawa ke
            shift berikutnya harus menjelaskan sendiri dari mana angkanya. */
         .ld-head,.shd-act,.shd-btn{display:none !important}
         .shd-ho,.xl-widget,.shd-st,.shd-top,.shr-legend{break-inside:avoid}
@@ -106,7 +106,7 @@
             <span>Masih Pending</span></div>
         <div class="shd-st" style="--sc:#0b7f72">
             <b th:classappend="${s.otcAngka} lt 0 ? 'na' : (${s.otcAngka} ge 90 ? 'good' : (${s.otcAngka} ge 70 ? 'warn' : 'bad'))"
-               th:text="${s.otcPersen}">—</b>
+               th:text="${s.otcPersen}">-</b>
             <span th:text="'On Time Completion (' + ${s.otcOn} + '/' + ${s.otcEval} + ')'">On Time Completion</span></div>
     </div>
 
@@ -116,7 +116,7 @@
             <span class="wsub" th:text="'Supervisor: ' + ${s.spvText}">Supervisor</span></div>
         <div class="shr-legend inline" th:if="${s.spvDariAtasan}">
             Tidak ada personel berjabatan Supervisor pada roster shift ini, jadi yang ditampilkan adalah
-            <b>atasan</b> dari personel yang bertugas (kolom atasan di Manpower) — bukan orang yang
+            <b>atasan</b> dari personel yang bertugas (kolom atasan di Manpower) - bukan orang yang
             benar-benar terjadwal di shift ini.
         </div>
         <div class="xl-tablewrap">
@@ -124,12 +124,12 @@
                 <thead><tr><th>Nama</th><th>NIK</th><th>Jabatan</th><th>Crew</th><th>Unit / Area</th><th>Atasan</th></tr></thead>
                 <tbody>
                 <tr th:each="a : ${s.anggota}" onclick="xlSelectRow(this)">
-                    <td><b th:text="${a.nama}">—</b></td>
-                    <td th:text="${a.nik}">—</td>
-                    <td th:text="${a.jabatan}">—</td>
-                    <td th:text="${a.crew}">—</td>
-                    <td th:text="${a.unit}">—</td>
-                    <td th:text="${a.atasan}">—</td>
+                    <td><b th:text="${a.nama}">-</b></td>
+                    <td th:text="${a.nik}">-</td>
+                    <td th:text="${a.jabatan}">-</td>
+                    <td th:text="${a.crew}">-</td>
+                    <td th:text="${a.unit}">-</td>
+                    <td th:text="${a.atasan}">-</td>
                 </tr>
                 <tr th:if="${s.anggotaCount} == 0">
                     <td colspan="6" class="xl-empty-note">
@@ -150,21 +150,21 @@
                     <th>Batas Spec</th><th>Status</th><th>Dimasukkan Oleh</th></tr></thead>
                 <tbody>
                 <tr th:each="r : ${s.hasilRows}" onclick="xlSelectRow(this)">
-                    <td th:text="${r.jam}">—</td>
-                    <td><b th:text="${r.sample}">—</b>
+                    <td th:text="${r.jam}">-</td>
+                    <td><b th:text="${r.sample}">-</b>
                         <div style="font-size:11px;color:#8a978f" th:text="${r.substance}"></div></td>
-                    <td th:text="${r.param}">—</td>
+                    <td th:text="${r.param}">-</td>
                     <td>
-                        <span class="shd-res" th:classappend="${r.kelas}" th:text="${r.hasil}">—</span>
+                        <span class="shd-res" th:classappend="${r.kelas}" th:text="${r.hasil}">-</span>
                         <span style="color:#8a978f;font-size:11px" th:text="${r.satuan}"></span>
                     </td>
-                    <td th:text="${r.spec}">—</td>
+                    <td th:text="${r.spec}">-</td>
                     <td>
                         <span class="shd-tag off" th:if="${r.kelas} == 'off'">Off-Spec</span>
                         <span class="shd-tag on" th:if="${r.kelas} == 'on'">On-Spec</span>
                         <span class="shd-tag none" th:if="${r.kelas} == 'none'">Tanpa Spec</span>
                     </td>
-                    <td th:text="${r.oleh}">—</td>
+                    <td th:text="${r.oleh}">-</td>
                 </tr>
                 <tr th:if="${s.hasilCount} == 0">
                     <td colspan="7" class="xl-empty-note">
@@ -184,13 +184,13 @@
                     <thead><tr><th>Sample</th><th>Substance</th><th>Status</th><th>Analis</th><th>Target</th></tr></thead>
                     <tbody>
                     <tr th:each="p : ${s.pendingRows}" onclick="xlSelectRow(this)">
-                        <td><b th:text="${p.kode}">—</b>
+                        <td><b th:text="${p.kode}">-</b>
                             <span th:if="${p.prioritas}" class="shd-tag off" style="margin-left:5px">Prioritas</span></td>
-                        <td th:text="${p.substance}">—</td>
-                        <td th:text="${p.status}">—</td>
-                        <td th:text="${p.analyst}">—</td>
+                        <td th:text="${p.substance}">-</td>
+                        <td th:text="${p.status}">-</td>
+                        <td th:text="${p.analyst}">-</td>
                         <td>
-                            <span th:text="${p.target}">—</span>
+                            <span th:text="${p.target}">-</span>
                             <span th:if="${p.telat}" class="shd-tag late" style="margin-left:5px">Lewat</span>
                         </td>
                     </tr>
@@ -210,13 +210,13 @@
                     <thead><tr><th>Sample</th><th>Parameter</th><th>Hasil</th><th>Batas Spec</th><th>Jam</th></tr></thead>
                     <tbody>
                     <tr th:each="r : ${offSpecRows}" onclick="xlSelectRow(this)">
-                        <td><b th:text="${r.sample}">—</b>
+                        <td><b th:text="${r.sample}">-</b>
                             <div style="font-size:11px;color:#8a978f" th:text="${r.substance}"></div></td>
-                        <td th:text="${r.param}">—</td>
-                        <td><span class="shd-res off" th:text="${r.hasil}">—</span>
+                        <td th:text="${r.param}">-</td>
+                        <td><span class="shd-res off" th:text="${r.hasil}">-</span>
                             <span style="color:#8a978f;font-size:11px" th:text="${r.satuan}"></span></td>
-                        <td th:text="${r.spec}">—</td>
-                        <td th:text="${r.jam}">—</td>
+                        <td th:text="${r.spec}">-</td>
+                        <td th:text="${r.jam}">-</td>
                     </tr>
                     <tr th:if="${s.offSpec} == 0">
                         <td colspan="5" class="xl-empty-note">Tidak ada hasil off-spec pada shift ini.</td></tr>
@@ -232,16 +232,16 @@
             <span class="material-icons">sync_alt</span>
             <h3>Catatan Serah-Terima (Handover) ke Shift Berikutnya</h3>
             <span class="meta" th:if="${handoverAt} != ''"
-                  th:text="'Terakhir disimpan ' + ${handoverAt} + ' oleh ' + ${handoverBy}">—</span>
+                  th:text="'Terakhir disimpan ' + ${handoverAt} + ' oleh ' + ${handoverBy}">-</span>
         </div>
         <div class="shd-hobody">
             <form method="post" th:action="@{/laboratory/shift-report/handover}">
                 <input type="hidden" name="kode" th:value="${kode}">
                 <input type="hidden" name="date" th:value="${tanggalIso}">
                 <textarea name="catatan" th:text="${handoverText}"
-                          placeholder="Hal yang perlu diteruskan ke shift berikutnya — sample yang belum tuntas, hasil off-spec yang perlu ditindaklanjuti, kendala alat/metode, instruksi khusus…"></textarea>
+                          placeholder="Hal yang perlu diteruskan ke shift berikutnya - sample yang belum tuntas, hasil off-spec yang perlu ditindaklanjuti, kendala alat/metode, instruksi khusus…"></textarea>
                 <p class="shd-hohint">
-                    Ringkasan angka di atas terisi otomatis dari data sample &amp; hasil analisa —
+                    Ringkasan angka di atas terisi otomatis dari data sample &amp; hasil analisa -
                     kolom ini khusus untuk catatan yang tidak bisa disimpulkan sendiri oleh sistem.
                 </p>
                 <div style="display:flex;justify-content:flex-end;margin-top:10px">

@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
  * per satu lewat properti, di luar jar, sehingga selalu bisa ditinjau sebelum
  * dijalankan dan tercatat apa saja yang terhapus.
  *
- * <p>Cara pakai — tambahkan di {@code B-LIMS/application.properties}:
+ * <p>Cara pakai - tambahkan di {@code B-LIMS/application.properties}:
  * <pre>
  * blims.hapus-sample=2107-0003,2107-0004,2108-0033
  * </pre>
@@ -65,7 +65,7 @@ public class BlimsSampleCleanup implements CommandLineRunner {
             this.svc.deleteSample(s.getId());
             hapus++;
         }
-        System.out.println("[blims.hapus-sample] selesai — " + hapus + " sample dihapus, "
+        System.out.println("[blims.hapus-sample] selesai - " + hapus + " sample dihapus, "
                 + lewat + " dilewati. Hapus baris blims.hapus-sample dari "
                 + "application.properties supaya tidak jalan lagi.");
     }

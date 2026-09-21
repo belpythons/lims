@@ -57,7 +57,7 @@
                                onkeydown="if(event.key==='Enter'){event.preventDefault();location.href='?sampleCode='+this.value;}">
                     </div>
                 </div>
-                <div class="xl-tablewrap" style="max-height:520px">
+                <div class="xl-tablewrap">
                     <table class="xl-table">
                         <thead><tr>
                             <th class="rc-cbcol" th:if="${tab=='allocation'}">
@@ -84,7 +84,7 @@
                             <td th:text="${s.submitterCode}"></td><td th:text="${s.description}"></td>
                             <td th:text="${s.sampleSize + ' ' + s.sizeUnit}"></td>
                             <td th:text="${s.containerType}"></td>
-                            <td><span th:if="${!#strings.isEmpty(s.analyst)}" style="background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11.5px;white-space:nowrap" th:text="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">—</span></td>
+                            <td><span th:if="${!#strings.isEmpty(s.analyst)}" style="background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11.5px;white-space:nowrap" th:text="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">-</span></td>
                         <td class="re-progres"><button type="button" class="xl-see xl-icobtn" title="Sample progress" th:attr="data-st=${s.status},data-code=${s.sampleCode}" onclick="event.stopPropagation();xlSeeStatus(this)"><span class="material-icons">progres_sample</span></button></td></tr>
                         </th:block>
                         </tbody>
@@ -124,7 +124,7 @@
 <template id="xlSubstanceOptions">
     <label style="display:block;font-size:13px;margin-bottom:4px;font-family:Ubuntu">Substance</label>
     <select name="substanceCode" style="width:100%;padding:7px;border:1px solid #b9b9b9">
-        <option th:each="s : ${substances}" th:value="${s.code}" th:text="${s.code + ' — ' + s.name}"></option>
+        <option th:each="s : ${substances}" th:value="${s.code}" th:text="${s.code + ' - ' + s.name}"></option>
     </select>
 </template>
 <!-- ===== Modal penolakan oleh Lab (R-25 + R-26) =====
@@ -211,7 +211,7 @@
     <form id="xlAnalystForm" method="post" class="xl-apick">
         <div class="xl-apick-title">
             <span class="material-icons" style="font-size:19px;vertical-align:-4px">person_add</span>
-            Select Analyst &mdash; <span id="anSample" style="color:#bcd6f2"></span>
+            Select Analyst - <span id="anSample" style="color:#bcd6f2"></span>
         </div>
         <input type="hidden" name="analyst" id="anChosen">
         <!-- Daftar id yang dicentang disalin ke sini waktu pemilih dibuka.

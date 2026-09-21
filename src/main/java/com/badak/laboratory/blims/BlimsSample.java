@@ -64,13 +64,13 @@ public class BlimsSample {
      * <p>Dilebarkan dari 2000 (21 Agu 2026). Satu baris jejak impor GC memuat
      * nama berkas keluaran alat yang panjang, jadi 2000 karakter cuma cukup
      * untuk sekitar sepuluh impor. Sesudah itu penyimpanan GAGAL dengan
-     * "Value too long for column NOTES" dan tombol Terapkan balas 500 — bukan
+     * "Value too long for column NOTES" dan tombol Terapkan balas 500 - bukan
      * pesan yang bisa dimengerti analis, dan hasil ujinya tidak jadi tersimpan.
      *
      * <p><b>Kenapa 4000 dan bukan lebih.</b> Sempat 8000, lalu diturunkan waktu
      * DDL Oracle-nya dibuat: {@code VARCHAR2} di Oracle 11g dibatasi <b>4000
      * bita</b>, dan Hibernate memetakan apa pun di atas itu ke tipe
-     * {@code LONG} — tipe usang yang cuma boleh satu per tabel dan tidak bisa
+     * {@code LONG} - tipe usang yang cuma boleh satu per tabel dan tidak bisa
      * dipakai di kebanyakan ekspresi SQL. 4000 membuat kolomnya tetap
      * {@code VARCHAR2} biasa di Oracle sekaligus {@code VARCHAR} di H2.
      *
@@ -122,7 +122,7 @@ public class BlimsSample {
     private String superiorNikList;
     /* Hasil pengiriman surel pemberitahuan ke atasan: TERKIRIM / GAGAL: <sebab> /
        MATI (fitur dimatikan) / TANPA ALAMAT. Kegagalan surel TIDAK boleh
-       menggagalkan submit — statusnya cuma dicatat di sini dan ditampilkan. */
+       menggagalkan submit - statusnya cuma dicatat di sini dan ditampilkan. */
     @Column(length=300)
     private String approvalMailStatus;
 
@@ -238,13 +238,13 @@ public class BlimsSample {
 
     /**
      * Sample rutin atau bukan. Bukan kolom baru: dibaca dari nomor RLS-nya,
-     * karena jatah nomornya memang sudah dipisah sejak awal &mdash; 1..5000
+     * karena jatah nomornya memang sudah dipisah sejak awal - 1..5000
      * non-rutin, 5001 ke atas rutin (lihat {@code BlimsService.nextRlsNumber}).
      * Menambah kolom untuk sesuatu yang sudah tersimpan berarti dua sumber
      * kebenaran yang bisa berselisih.
      *
      * <p>Hibernate memakai akses FIELD di kelas ini (@Id ada di field), jadi
-     * getter turunan seperti ini tidak ikut dipetakan &mdash; penting, karena
+     * getter turunan seperti ini tidak ikut dipetakan - penting, karena
      * {@code ddl-auto=validate} akan menolak kolom yang tidak ada di Oracle.
      */
     public boolean isRutin() {

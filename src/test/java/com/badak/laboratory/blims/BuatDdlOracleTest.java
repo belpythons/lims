@@ -22,7 +22,7 @@ import org.springframework.core.type.filter.AnnotationTypeFilter;
 /**
  * Menghasilkan DDL Oracle dari kelas {@code @Entity} yang SEKARANG.
  *
- * <p>Bukan uji, melainkan alat — karena itu dimatikan secara bawaan dan hanya
+ * <p>Bukan uji, melainkan alat - karena itu dimatikan secara bawaan dan hanya
  * jalan kalau diminta:
  * <pre>
  * mvn -o test -Dtest=BuatDdlOracleTest -Dblims.buat-ddl=/tmp/blims_oracle_ddl.sql
@@ -34,7 +34,7 @@ import org.springframework.core.type.filter.AnnotationTypeFilter;
  * pasti masih banyak lagi. Skema yang tidak sepadan dengan kelas entity
  * membuat aplikasi berhenti waktu boot karena profil Oracle memakai
  * {@code ddl-auto=validate}. Selama DDL-nya dihasilkan dari kelas entity, ia
- * tidak bisa tertinggal diam-diam — cukup dijalankan ulang.
+ * tidak bisa tertinggal diam-diam - cukup dijalankan ulang.
  *
  * <p><b>Dua penyetelan yang wajib ikut, dan gampang terlupa.</b> Spring Boot
  * memasang strategi penamaan sendiri; tanpa keduanya Hibernate memakai nama
@@ -44,7 +44,7 @@ import org.springframework.core.type.filter.AnnotationTypeFilter;
  * tabel. Karena itu keduanya di-set eksplisit di bawah.
  *
  * <p>Kelas entity dipindai dari dua paket yang sama persis dengan
- * {@code @EntityScan} di {@code LaboratoryInventoryApplication} — kalau salah
+ * {@code @EntityScan} di {@code LaboratoryInventoryApplication} - kalau salah
  * satunya terlewat, tabel platform {@code app_*} tidak ikut terbentuk.
  */
 class BuatDdlOracleTest {
@@ -86,7 +86,7 @@ class BuatDdlOracleTest {
         ekspor.setDelimiter(";");
         ekspor.setFormat(true);
         ekspor.setOutputFile(tujuan);
-        /* SCRIPT saja — TIDAK ada TargetType.DATABASE di sini. Alat ini tidak
+        /* SCRIPT saja - TIDAK ada TargetType.DATABASE di sini. Alat ini tidak
            boleh bisa menyentuh basis data mana pun, bahkan kalau salah
            dijalankan di mesin yang datasource-nya menunjuk produksi. */
         ekspor.execute(EnumSet.of(TargetType.SCRIPT), SchemaExport.Action.CREATE, metadata);

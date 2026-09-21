@@ -1,4 +1,4 @@
-/* LabCore icon set — replaces legacy icon-font ligature spans with inline stroke SVGs. */
+/* LabCore icon set - replaces legacy icon-font ligature spans with inline stroke SVGs. */
 (function () {
     'use strict';
 
@@ -148,7 +148,7 @@
         /* 2026-07-29: nama ikon yang dipakai halaman Metode Uji, Standar Acuan,
            Validasi & Verifikasi, Standar Eksternal, dan module Maintenance &
            Calibration. Tanpa entri di sini, ikonnya jatuh ke FALLBACK (bulatan
-           bergaris) — itu yang bikin ikon tampak "rusak". */
+           bergaris) - itu yang bikin ikon tampak "rusak". */
         arrow_back: '<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
         assignment: '<path d="M9 4H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M8.5 12h7M8.5 16h4.5"/>',
         assignment_late: '<path d="M9 4H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M12 10v4"/><path d="M12 17.5h.01"/>',

@@ -20,7 +20,7 @@
                 <div class="xl-milikku" th:if="${disembunyikan != null and disembunyikan > 0}">
                     <span class="material-icons">filter_alt</span>
                     <span>Menampilkan pekerjaan Anda saja.
-                        <b th:text="${disembunyikan}">0</b> sample lain ditugaskan ke analis lain &mdash;
+                        <b th:text="${disembunyikan}">0</b> sample lain ditugaskan ke analis lain -
                         <a th:href="@{/laboratory/samples(tahap='Preparation',dari='Preparation')}">lihat semuanya di List Sample</a>.</span>
                 </div>
             <form class="xl-filter" method="get" th:action="@{/laboratory/preparation}">
@@ -77,7 +77,7 @@
                             <td th:text="${s.sampleType}"></td><td th:text="${s.substanceCode}"></td>
                             <td th:text="${s.sampleSize + ' ' + s.sizeUnit}"></td>
                             <td th:text="${s.containerType}"></td><td th:text="${s.location}"></td>
-                            <td><span th:if="${!#strings.isEmpty(s.analyst)}" style="background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11.5px;white-space:nowrap" th:text="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">—</span></td>
+                            <td><span th:if="${!#strings.isEmpty(s.analyst)}" style="background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11.5px;white-space:nowrap" th:text="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">-</span></td>
                         <td class="re-progres"><button type="button" class="xl-see xl-icobtn" title="Sample progress" th:attr="data-st=${s.status},data-code=${s.sampleCode}" onclick="event.stopPropagation();xlSeeStatus(this)"><span class="material-icons">progres_sample</span></button></td></tr>
                         </th:block>
                         </tbody>
@@ -92,7 +92,7 @@
                 <div class="xl-panel-title" id="panel-alat" style="margin-top:14px;scroll-margin-top:16px">
                     Parameter &amp; Alat
                     <span th:if="${selectedSample != null}" style="font-weight:400;color:#666">
-                        &mdash; sample <b th:text="${selectedSample.sampleCode}"></b>
+                        - sample <b th:text="${selectedSample.sampleCode}"></b>
                         (<span th:text="${selectedSample.substanceCode}"></span>)</span>
                 </div>
                 <!-- Disimpan DI TEMPAT: yang diganti sesudahnya adalah formulir ini
@@ -105,7 +105,7 @@
                     <div class="xl-tablewrap" style="max-height:280px">
                         <table class="xl-table xl-re">
                             <!-- Kolom "Parameter" menampilkan NAMA parameternya (pH), bukan
-                                 kodenya — sesuai rapat [90] "parameter itu langsung pH".
+                                 kodenya - sesuai rapat [90] "parameter itu langsung pH".
                                  Kodenya tetap ditulis kecil di bawahnya supaya masih bisa
                                  ditelusuri. Kolom "Metode Uji" sekarang benar-benar metode
                                  (dropdown dari master QMS_METODE), bukan deskripsi parameter
@@ -129,7 +129,7 @@
                                         <option value=""></option>
                                         <option th:each="m : ${metodePerTest.get(#strings.toString(t.id))}"
                                                 th:value="${m.kode}"
-                                                th:text="${m.kode} + ' — ' + ${m.nama}"
+                                                th:text="${m.kode} + ' - ' + ${m.nama}"
                                                 th:selected="${m.kode == t.metodeUji}"></option>
                                     </select>
                                     <button type="button" class="pr-samakan" onclick="prSamakan(this)"
@@ -139,7 +139,7 @@
                                     <!-- Kelas pembeda: sejak kolom Alat punya catatannya
                                          sendiri, ".pr-catat" saja tidak lagi cukup untuk
                                          menunjuk catatan yang mana. -->
-                                    <!-- Catatan "belum dipetakan — semua metode aktif
+                                    <!-- Catatan "belum dipetakan - semua metode aktif
                                          ditampilkan" dibuang atas permintaan client:
                                          daftar yang panjang sudah cukup memberi tahu
                                          bahwa belum ada penyempitan. -->
@@ -188,7 +188,7 @@
                         Save Instruments</button>
                     <span th:unless="${#lists.isEmpty(associatedTests)}"
                           style="font-size:11.5px;color:#6b7a86;margin-left:10px">
-                        Semua baris tersimpan sekaligus &mdash; tidak perlu menyimpan satu per satu.</span>
+                        Semua baris tersimpan sekaligus - tidak perlu menyimpan satu per satu.</span>
                 </form>
                 <div th:if="${selectedSample == null}" class="xl-tablewrap" style="max-height:120px">
                     <table class="xl-table">
@@ -298,7 +298,7 @@
 <template id="xlSubstanceOptions">
     <label style="display:block;font-size:13px;margin-bottom:4px;font-family:Ubuntu">Substance</label>
     <select name="substanceCode" style="width:100%;padding:7px;border:1px solid #b9b9b9">
-        <option th:each="s : ${substances}" th:value="${s.code}" th:text="${s.code + ' — ' + s.name}"></option>
+        <option th:each="s : ${substances}" th:value="${s.code}" th:text="${s.code + ' - ' + s.name}"></option>
     </select>
 </template>
 <div id="xlEditModal" class="xl-modal-bg">

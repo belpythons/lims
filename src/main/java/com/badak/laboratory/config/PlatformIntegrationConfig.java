@@ -15,7 +15,7 @@ import com.badaklng.platform.controller.GlobalExceptionHandler;
 import com.badaklng.platform.controller.HomeController;
 
 /**
- * Tahap 2b — mengaktifkan pustaka com.badaklng:platform di dalam aplikasi ini.
+ * Tahap 2b - mengaktifkan pustaka com.badaklng:platform di dalam aplikasi ini.
  *
  * Yang diambil dari platform: layar admin (/admin/user, /admin/role, /admin/page,
  * /admin/menu, /admin/parameter, /admin/cat, /admin/log, /admin/error, /admin/job,
@@ -23,7 +23,7 @@ import com.badaklng.platform.controller.HomeController;
  * PageAccessGuard untuk hak akses berbasis database.
  *
  * Tiga kelas platform SENGAJA tidak di-scan karena bentrok dengan perilaku
- * aplikasi yang sudah berjalan — dan perilaku/desain tidak boleh berubah:
+ * aplikasi yang sudah berjalan - dan perilaku/desain tidak boleh berubah:
  *
  * - {@link HomeController}: memetakan "/" dan "/login", keduanya sudah dimiliki
  *   AuthController aplikasi ini. Dua pemetaan URL yang sama = gagal boot.
@@ -31,7 +31,7 @@ import com.badaklng.platform.controller.HomeController;
  *   nama yang sama dengan bean di SecurityConfig aplikasi. Boot 2.7 menolak
  *   penimpaan definisi bean secara default.
  * - {@link GlobalExceptionHandler}: menangkap semua Exception dan merender halaman
- *   error milik platform — mengubah perilaku error aplikasi yang sudah ada.
+ *   error milik platform - mengubah perilaku error aplikasi yang sudah ada.
  *
  * Autentikasi TIDAK berubah: login tetap lewat DaoAuthenticationProvider +
  * LdapAuthenticationProvider milik aplikasi (didaftarkan eksplisit di
@@ -55,12 +55,12 @@ public class PlatformIntegrationConfig {
      * "hrJdbcTemplate", auto-configuration Spring Boot
      * (@ConditionalOnMissingBean(JdbcOperations)) mundur dan TIDAK membuat
      * JdbcTemplate untuk database aplikasi. Akibatnya, siapa pun yang meminta
-     * JdbcTemplate menurut tipe akan menerima koneksi ke Oracle HR — bukan ke
+     * JdbcTemplate menurut tipe akan menerima koneksi ke Oracle HR - bukan ke
      * database aplikasi.
      *
      * Itu bukan bahaya teoretis: {@code com.badaklng.platform.scheduler.AppJobRunner}
      * menyuntik JdbcTemplate menurut tipe lalu menjalankan
-     * {@code jdbcTemplate.execute(job.getJobSyntax())} — SQL bebas dari tabel
+     * {@code jdbcTemplate.execute(job.getJobSyntax())} - SQL bebas dari tabel
      * app_job. Tanpa bean ini, SQL tersebut akan dijalankan pada database HR.
      *
      * Konsumen HR di aplikasi (BlimsHrService, HrEmployeeService) memakai

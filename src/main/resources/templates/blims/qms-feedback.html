@@ -58,7 +58,7 @@
         <div class="fb-card ok"><b th:text="${kAvg == null} ? '-' : ${kAvg} + ' / 5'">-</b><span>Rata-rata Kepuasan</span></div>
     </div>
 
-    <!-- ===== Survey Kepuasan Pelanggan — dua isi: Form & Laporan ===== -->
+    <!-- ===== Survey Kepuasan Pelanggan - dua isi: Form & Laporan ===== -->
     <div class="qms-card" style="margin-bottom:14px">
         <div class="qms-listhead">
             <div>
@@ -68,7 +68,7 @@
                     <span th:text="'(' + ${sv.c1} + ')'">-</span> &middot;
                     <span th:text="${sv.status}">-</span>
                 </p>
-                <p class="sub" th:if="${sv == null}">Belum ada survei — buat dulu di bawah ini.</p>
+                <p class="sub" th:if="${sv == null}">Belum ada survei - buat dulu di bawah ini.</p>
             </div>
             <div class="qms-listact">
                 <form th:if="${svList != null and #lists.size(svList) > 1}" method="get"
@@ -76,7 +76,7 @@
                     <select name="survey" class="xl-field" onchange="this.form.submit()"
                             aria-label="Pilih survei">
                         <option th:each="s : ${svList}" th:value="${s.id}"
-                                th:text="${s.code} + ' — ' + ${s.name}"
+                                th:text="${s.code} + ' - ' + ${s.name}"
                                 th:selected="${sv != null and s.id == sv.id}"></option>
                     </select>
                 </form>
@@ -89,7 +89,7 @@
               class="cr-create">
             <input type="hidden" name="back" value="cr">
             <input class="xl-field" type="text" name="title" required
-                   placeholder="Judul survei — mis. Survei Kepuasan Pelanggan 2026">
+                   placeholder="Judul survei - mis. Survei Kepuasan Pelanggan 2026">
             <input class="xl-field cr-year" type="number" name="year" th:value="${svNextYear}">
             <button class="qms-btn primary" type="submit">
                 <span class="material-icons">add</span> Buat Survei</button>
@@ -116,7 +116,7 @@
                     <span class="material-icons">table_chart</span>
                     <span><b th:text="${svSheet.name}">-</b> &middot;
                         <span th:text="${svSheet.c5}">0</span> baris respons
-                        <small th:text="'— ' + ${svSheet.c4} + ' oleh ' + ${svSheet.c3}"></small></span>
+                        <small th:text="'- ' + ${svSheet.c4} + ' oleh ' + ${svSheet.c3}"></small></span>
                     <a class="qms-act" th:href="@{'/qms/docs/file/' + ${svSheet.id}(download=true)}">Download</a>
                 </div>
                 <div class="cr-row" th:if="${svSheet == null}">
@@ -138,7 +138,7 @@
                 <div class="cr-row" th:if="${svReport != null}">
                     <span class="material-icons">picture_as_pdf</span>
                     <span><b th:text="${svReport.name}">-</b>
-                        <small th:text="'— ' + ${svReport.c4} + ' oleh ' + ${svReport.c3}"></small></span>
+                        <small th:text="'- ' + ${svReport.c4} + ' oleh ' + ${svReport.c3}"></small></span>
                     <a class="qms-act" th:href="@{'/qms/docs/file/' + ${svReport.id}}"
                        target="_blank">Preview</a>
                     <a class="qms-act" th:href="@{'/qms/docs/file/' + ${svReport.id}(download=true)}">Download</a>

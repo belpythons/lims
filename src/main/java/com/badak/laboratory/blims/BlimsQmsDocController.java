@@ -32,7 +32,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.Arrays;
 
 /**
- * Akta & SK — pengelolaan dokumen legal pada Quality Management System.
+ * Akta & SK - pengelolaan dokumen legal pada Quality Management System.
  *
  * Memakai tabel generik blims_master_item yang SUDAH ada (tanpa tabel baru):
  *   QMS_DOC    : code=nomor dokumen, name=judul, c1=jenis dokumen, c2=tahun,
@@ -106,13 +106,13 @@ public class BlimsQmsDocController {
         List<BlimsMasterItem> all = docs();
         List<Map<String, Object>> cards = new ArrayList<>();
         for (String[] c : CATS) {
-            int n = 0; String maxYear = "—";
+            int n = 0; String maxYear = "-";
             for (BlimsMasterItem d : all) {
                 if (isArchived(d)) continue;
                 if ("all".equals(c[0]) || c[0].equalsIgnoreCase(nz(d.getC3()))) {
                     n++;
                     String y = nz(d.getC2());
-                    if (!y.isEmpty() && ("—".equals(maxYear) || y.compareTo(maxYear) > 0)) maxYear = y;
+                    if (!y.isEmpty() && ("-".equals(maxYear) || y.compareTo(maxYear) > 0)) maxYear = y;
                 }
             }
             Map<String, Object> m = new LinkedHashMap<>();
@@ -175,7 +175,7 @@ public class BlimsQmsDocController {
             m.put("effective", v == null ? "-" : blank(v.getC3()));
             m.put("status", blank(d.getStatus()));
             m.put("verId", v == null ? null : v.getId());
-            m.put("file", v == null ? "—" : blank(v.getName()));
+            m.put("file", v == null ? "-" : blank(v.getName()));
             rows.add(m);
         }
 
@@ -366,7 +366,7 @@ public class BlimsQmsDocController {
         try { stored = store(file); }
         catch (IOException e) { ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage()); return "redirect:/qms/docs/detail/" + id; }
 
-        /* versi lama ditandai Superseded — file lama tetap ada dan tetap bisa dibuka */
+        /* versi lama ditandai Superseded - file lama tetap ada dan tetap bisa dibuka */
         for (BlimsMasterItem v : versions(id)) {
             if ("Y".equalsIgnoreCase(nz(v.getC6()))) {
                 v.setC6("N");

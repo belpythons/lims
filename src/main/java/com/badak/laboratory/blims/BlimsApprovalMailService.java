@@ -16,7 +16,7 @@ import org.springframework.stereotype.Service;
  * <p><b>Kegagalan surel tidak pernah menggagalkan submit.</b> Setiap kesalahan
  * ditangkap dan diubah jadi teks status yang disimpan di
  * {@code BlimsSample.approvalMailStatus} lalu ditampilkan di halaman Superior
- * Approval, sehingga jelas mana yang benar-benar terkirim dan mana yang tidak —
+ * Approval, sehingga jelas mana yang benar-benar terkirim dan mana yang tidak -
  * bukan gagal diam-diam.
  *
  * <p>Relay surel: {@code mail.badaklng.com:25}, diperiksa 2026-08-19 menjawab
@@ -25,7 +25,7 @@ import org.springframework.stereotype.Service;
  * engineering TIDAK terjangkau dari 10.10.1.187 (connection refused).
  *
  * <p>Kalau {@code spring.mail.host} tidak diisi, Spring tidak membuat bean
- * JavaMailSender sama sekali — karena itu bean-nya diambil lewat ObjectProvider
+ * JavaMailSender sama sekali - karena itu bean-nya diambil lewat ObjectProvider
  * dan ketiadaannya dianggap "fitur dimatikan", bukan error saat boot.
  */
 @Service
@@ -126,7 +126,7 @@ public class BlimsApprovalMailService {
 
     /**
      * Mengirim permintaan persetujuan. Mengembalikan teks status yang layak
-     * ditampilkan ke pengguna — tidak pernah melempar exception.
+     * ditampilkan ke pengguna - tidak pernah melempar exception.
      */
     public String kirimPermintaanPersetujuan(BlimsSample s, List<Map<String, String>> atasan) {
         if (!this.aktif) {
@@ -506,7 +506,7 @@ public class BlimsApprovalMailService {
 
         if (seharusnya != null) {
             b.append("<tr><td style=\"background:#8a6100;color:#fff;padding:9px 22px;font-size:12.5px\">")
-             .append("<b>SUREL UJI COBA</b> &mdash; aslinya akan dikirim ke ").append(html(seharusnya))
+             .append("<b>SUREL UJI COBA</b> - aslinya akan dikirim ke ").append(html(seharusnya))
              .append(". Tidak perlu ditindaklanjuti.</td></tr>");
         }
 
@@ -515,7 +515,7 @@ public class BlimsApprovalMailService {
            dilepas, jadi tidak boleh terlihat sebagai surel rutin yang sama. */
         b.append("<tr><td style=\"background:#7a1f1a;color:#ffffff;padding:18px 22px\">")
          .append("<div style=\"font-size:12px;letter-spacing:1.4px;opacity:.85\">PT BADAK NGL &middot; B-LIMS</div>")
-         .append("<div style=\"font-size:19px;font-weight:700;margin-top:3px\">Approval Akhir &mdash; Pelepasan Hasil Uji</div>")
+         .append("<div style=\"font-size:19px;font-weight:700;margin-top:3px\">Approval Akhir - Pelepasan Hasil Uji</div>")
          .append("</td></tr>");
 
         b.append("<tr><td style=\"padding:18px 22px 4px;font-size:13.5px;color:#33424d;line-height:1.6\">")
@@ -694,7 +694,7 @@ public class BlimsApprovalMailService {
 
         if (seharusnya != null) {
             b.append("<tr><td style=\"background:#8a6100;color:#fff;padding:9px 22px;")
-             .append("font-size:12.5px;line-height:1.5\"><b>SUREL UJI COBA</b> &mdash; aslinya akan ")
+             .append("font-size:12.5px;line-height:1.5\"><b>SUREL UJI COBA</b> - aslinya akan ")
              .append("dikirim ke ").append(html(seharusnya)).append(". Tidak perlu ditindaklanjuti.</td></tr>");
         }
 

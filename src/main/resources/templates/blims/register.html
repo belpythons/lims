@@ -12,7 +12,7 @@
             <a class="xl-tab" th:classappend="${tab=='single'}?'active'" th:href="@{/laboratory/register}">Register Non-Routine Sample</a>
             <!-- Register Routine duduk PERSIS di sebelah kanan Non-Routine: keduanya
                  pintu masuk yang saling menggantikan untuk tahap alur yang sama, dan
-                 alur lanjutannya berbeda — non-rutin ke Submit & Approval, rutin
+                 alur lanjutannya berbeda - non-rutin ke Submit & Approval, rutin
                  langsung ke Reception & Allocation. -->
             <a class="xl-tab" th:classappend="${aktifRutin}?'active'" th:href="@{/laboratory/register-routine}">Register Routine</a>
             <!-- Dulu tertulis "Bulk Sample Registration". Diganti (R-14) karena di
@@ -70,7 +70,7 @@
                             </div>
                             <div id="paramList" class="xlp-list msg">Pilih Substance dulu untuk melihat parameter.</div>
                             <details class="xlp-more">
-                                <summary><span class="material-icons">add</span> Others parameter — tambah di luar default substance</summary>
+                                <summary><span class="material-icons">add</span> Others parameter - tambah di luar default substance</summary>
                                 <div class="xlp-morehead">Centang parameter lain yang perlu dianalisa untuk sample ini:</div>
                                 <div class="xlp-morebody">
                                     <label class="xlp-item" th:each="t : ${tests}">
@@ -175,7 +175,7 @@
                             <option>Registered</option><option>Received</option><option>Prepared</option><option>Tested</option><option>Validated</option><option>Approved</option><option>Reported</option></select>
                         <input id="flQ" class="xl-flt" placeholder="Cari RLS / Code / Substance / Submitter…" oninput="xlSlApply()">
                     </div>
-                    <div class="xl-tablewrap" style="max-height:320px">
+                    <div class="xl-tablewrap">
                         <table class="xl-table" id="slTable">
                             <thead><tr>
                                 <th>RLS Number</th><th>Sample Code</th><th>Sample Type</th><th>Plant</th><th>Unit</th><th>Sub Unit</th>
@@ -217,7 +217,7 @@
                                         <a class="xl-see xl-icobtn" title="Print report" th:href="@{'/laboratory/report/'+${s.id}(print='1')}" target="_blank"><span class="material-icons">print</span></a>
                                     </th:block>
                                     <span th:if="${s.status!='Registered' and s.status!='Submitted' and s.status!='Approved' and s.status!='Reported'}"
-                                          style="color:#bbb">—</span>
+                                          style="color:#bbb">-</span>
                                 </td>
                             </tr>
                             </tbody>
@@ -276,7 +276,7 @@
                         </div>
                         <div class="wf-st">
                             <span class="wf-pil wf-lompat">Approved by Superior</span>
-                            <span class="wf-cat">rutin &mdash; langsung masuk antrean lab, tanpa persetujuan atasan:
+                            <span class="wf-cat">rutin - langsung masuk antrean lab, tanpa persetujuan atasan:
                                 pengambilannya memang sudah dijadwalkan lab sendiri</span>
                         </div>
                     </div>
@@ -295,7 +295,7 @@
                         <div class="wf-st"><span class="wf-pil">Approved by Superior</span>
                             <span class="wf-cat">disetujui</span></div>
                         <div class="wf-st"><span class="wf-pil wf-balik">Registered</span>
-                            <span class="wf-cat">ditolak atasan &mdash; kembali ke pemohon beserta catatannya</span></div>
+                            <span class="wf-cat">ditolak atasan - kembali ke pemohon beserta catatannya</span></div>
                     </div>
                 </li>
 
@@ -311,7 +311,7 @@
                         <div class="wf-st"><span class="wf-pil">Received</span>
                             <span class="wf-cat">diterima, analis sudah ditunjuk</span></div>
                         <div class="wf-st"><span class="wf-pil wf-tolak">Rejected by Lab</span>
-                            <span class="wf-cat">ditolak &mdash; pemohon diberi tahu lewat surel beserta alasannya</span></div>
+                            <span class="wf-cat">ditolak - pemohon diberi tahu lewat surel beserta alasannya</span></div>
                     </div>
                 </li>
 
@@ -343,7 +343,7 @@
                              Dibedakan supaya pembaca (dan uji cek-alur-kerja) tidak
                              mencarinya di daftar status sample dan tidak menemukannya. -->
                         <div class="wf-st"><span class="wf-pil wf-param">Entered</span>
-                            <span class="wf-cat">status per parameter &mdash; ada nilainya, belum dilanjutkan</span></div>
+                            <span class="wf-cat">status per parameter - ada nilainya, belum dilanjutkan</span></div>
                         <div class="wf-st"><span class="wf-pil">Tested</span>
                             <span class="wf-cat">sample naik ke sini kalau <b>semua</b> parameternya sudah dilanjutkan</span></div>
                     </div>
@@ -355,7 +355,7 @@
                         <div class="wf-judul">Validation</div>
                         <div class="wf-siapa">Supervisor</div>
                         <p>Supervisor memeriksa nilainya di
-                            <a th:href="@{/laboratory/validation}">Validation</a> &mdash; satu layar berisi
+                            <a th:href="@{/laboratory/validation}">Validation</a> - satu layar berisi
                             daftar yang <b>belum</b> dan yang <b>sudah</b> divalidasi. Boleh divalidasi
                             per parameter maupun sekaligus satu sample.</p>
                         <div class="wf-st"><span class="wf-pil">Validated</span>
@@ -376,7 +376,7 @@
                         <div class="wf-st"><span class="wf-pil">Approved</span>
                             <span class="wf-cat">hasil resmi, report boleh diterbitkan</span></div>
                         <div class="wf-st"><span class="wf-pil wf-balik">Tested</span>
-                            <span class="wf-cat">dikembalikan untuk ditinjau ulang &mdash; turun satu tahap ke Validation,
+                            <span class="wf-cat">dikembalikan untuk ditinjau ulang - turun satu tahap ke Validation,
                                 bukan diulang dari awal</span></div>
                     </div>
                 </li>
@@ -397,7 +397,7 @@
 
             <div class="wf-nota">
                 <b>Belum ada di alur ini:</b> nomor LHU / B-SIGN dan pendelegasian saat
-                atasan cuti (DOA) &mdash; keduanya menunggu keterangan dari Lab.
+                atasan cuti (DOA) - keduanya menunggu keterangan dari Lab.
             </div>
         </div>
     </main>
@@ -440,7 +440,7 @@
     .xl-emp-item:hover{background:#eef5ff}
     .xl-emp-item small{color:#777;display:block;font-size:11px}
 
-    /* ===== Parameter picker — selaras tema BLIMS (teal), status pilih terlihat jelas ===== */
+    /* ===== Parameter picker - selaras tema BLIMS (teal), status pilih terlihat jelas ===== */
     .xlp-wrap{flex:1;min-width:0}
     .xlp-bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:8px}
     .xlp-search{flex:1 1 100%;min-width:120px;padding:7px 10px;border:1px solid #cfd8d6;border-radius:7px;
@@ -538,7 +538,7 @@
         var srch=document.getElementById('paramSearch');
         if(!list||!list.length){
             box.className='xlp-list msg warn';
-            box.textContent='Substance ini belum punya parameter — pakai "Others parameter" di bawah.';
+            box.textContent='Substance ini belum punya parameter - pakai "Others parameter" di bawah.';
             if(srch){ srch.disabled=true; srch.value=''; }
             xlParamSummary(); return;
         }
@@ -566,7 +566,7 @@
         if(srch){ srch.disabled=true; srch.value=''; }
         xlParamSummary();
     }
-    // Menyelaraskan kelas .on dengan state checkbox — kelas inilah yang membuat baris
+    // Menyelaraskan kelas .on dengan state checkbox - kelas inilah yang membuat baris
     // terpilih kelihatan (border + latar teal + tanda centang). CSS :has() dipasang
     // sebagai pelengkap saja, bukan andalan: belum ada satu pun :has() lain di codebase ini.
     function xlpSync(cb){
@@ -668,7 +668,7 @@
         if(d.unit) parts.push('Unit: '+d.unit);
         if(d.subUnit) parts.push('Sub Unit: '+d.subUnit);
         if(d.sampleType) parts.push('Wujud Sample: '+d.sampleType);
-        var msg='Substance '+(d.code||'')+' dipilih. '+(parts.length?parts.join(' · ')+'. ':'')+n+' parameter analisa dimuat & tercentang otomatis — masih bisa Anda sesuaikan di bawah.';
+        var msg='Substance '+(d.code||'')+' dipilih. '+(parts.length?parts.join(' · ')+'. ':'')+n+' parameter analisa dimuat & tercentang otomatis - masih bisa Anda sesuaikan di bawah.';
         if(typeof xlDialog==='function') xlDialog('Analisa disesuaikan dengan Substance', msg); else alert(msg);
     }
     function xlCheckTarget(){
@@ -680,7 +680,7 @@
         var s=new Date(d.value+'T'+t.value), g=new Date(td.value+'T'+tt.value);
         var min=new Date(s.getTime()+5*3600*1000);
         if(g<min){ setH('#c0392b','Minimal 5 jam setelah Sampling (paling cepat '+min.toLocaleString()+').'); return false; }
-        setH('#128a12','OK — memenuhi minimal 5 jam.'); return true;
+        setH('#128a12','OK - memenuhi minimal 5 jam.'); return true;
     }
 </script>
 <!-- ===== Xybion-style Select Submitter ===== -->
@@ -884,7 +884,7 @@
     .xl-pick-btn .material-icons{font-size:16px}
     .xl-pick-btn.primary{background:var(--xl-blue);color:#fff;border-color:var(--xl-blue)}
     .xl-pick-btn.primary:hover{background:#0b7f72;border-color:#0b7f72;color:#fff}
-    /* Pratinjau baris yang sedang terpilih — sebelumnya tidak ada sama sekali,
+    /* Pratinjau baris yang sedang terpilih - sebelumnya tidak ada sama sekali,
        user harus menebak apakah kliknya sudah kena sebelum menekan Select. */
     .xl-pick-now{background:#fff;border:1px solid var(--lc-line);border-radius:9px;padding:9px 10px;
         font-size:11.5px;line-height:1.4;color:var(--lc-ink-soft)}
@@ -967,7 +967,7 @@
         tr.classList.add('psel'); xlPickSel[k]=tr;
         var nm=tr.getAttribute('data-name')||'';
         var cd=tr.getAttribute('data-code')||tr.getAttribute('data-nik')||'';
-        xlPickShowNow(k, (cd&&nm)?(cd+' — '+nm):(cd||nm));
+        xlPickShowNow(k, (cd&&nm)?(cd+' - '+nm):(cd||nm));
     }
     function xlFilter(k){
         var codeF=(document.getElementById(k=='sub'?'fSubCode':'fBatCode').value||'').toLowerCase();
@@ -988,7 +988,7 @@
         if(k=='sub'){
             var code=tr.getAttribute('data-code'), name=tr.getAttribute('data-name');
             document.getElementById('substanceCode').value=code;
-            document.getElementById('substanceDisplay').value=code+' — '+name;
+            document.getElementById('substanceDisplay').value=code+' - '+name;
             xlClosePicker('substance');
             xlLoadSubstance(code);
         } else {

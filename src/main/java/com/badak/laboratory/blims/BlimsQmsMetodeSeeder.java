@@ -16,7 +16,7 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
 /**
- * Seed register Metode Uji — IDEMPOTENT, data asli client (bukan dikarang).
+ * Seed register Metode Uji - IDEMPOTENT, data asli client (bukan dikarang).
  *
  * Sumber: 6 PDF register resmi (REG/BP32/...) yang diserahkan client 29 Jul 2026:
  * daftar TKI &amp; TKPA untuk Gas Laboratory, Wet Laboratory, dan Environment

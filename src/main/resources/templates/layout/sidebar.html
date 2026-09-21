@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body>
+    <nav th:fragment="sidebar" id="sidebar-wrapper" class="bg-dark text-white">
+
+        <!-- Logo area -->
+        <div class="sidebar-heading text-center py-3 border-bottom border-secondary">
+            <img th:src="@{/image/ptb_logo_reverse_ori.png}" alt="PTB" style="max-width: 7rem;" />
+        </div>
+
+        <!-- Menu tree -->
+        <ul class="list-unstyled ps-0 mt-2" id="sidebar-nav">
+            <th:block th:each="menu : ${sidebarMenus}">
+
+                <!-- Top-level with children (collapsible) -->
+                <li th:if="${!menu.children.isEmpty()}" class="mb-1">
+                    <a class="d-flex align-items-center px-3 py-2 text-white text-decoration-none
+                           sidebar-item collapsed" data-bs-toggle="collapse" th:href="@{'#menu-' + ${menu.menuId}}"
+                        role="button" aria-expanded="false">
+                        <i th:class="${@iconUtils.normalize(menu.menuIcon, 'bi bi-folder')} + ' me-2'"></i>
+                        <span th:text="${menu.menuName}">Group</span>
+                        <i class="bi bi-chevron-down ms-auto small sidebar-chevron"></i>
+                    </a>
+                    <div class="collapse" th:id="'menu-' + ${menu.menuId}" data-bs-parent="#sidebar-nav">
+                        <ul class="list-unstyled ps-3" th:id="'sidebar-nav-' + ${menu.menuId}">
+                            <th:block th:each="child : ${menu.children}">
+
+                                <!-- Second-level with children -->
+                                <li th:if="${!child.children.isEmpty()}" class="mb-1">
+                                    <a class="d-flex align-items-center px-3 py-2 text-white-50 text-decoration-none
+                                           sidebar-item-sub collapsed" data-bs-toggle="collapse"
+                                        th:href="@{'#menu-' + ${child.menuId}}" role="button">
+                                        <i
+                                            th:class="${@iconUtils.normalize(child.menuIcon, 'bi bi-folder2')} + ' me-2 small'"></i>
+                                        <span th:text="${child.menuName}">Sub Group</span>
+                                        <i class="bi bi-chevron-down ms-auto small sidebar-chevron"></i>
+                                    </a>
+                                    <div class="collapse" th:id="'menu-' + ${child.menuId}"
+                                        th:attr="data-bs-parent='#sidebar-nav-' + ${menu.menuId}">
+                                        <ul class="list-unstyled ps-3">
+                                            <li th:each="leaf : ${child.children}" class="mb-1">
+                                                <a class="d-flex align-items-center px-3 py-2 text-white-50 text-decoration-none sidebar-leaf"
+                                                    th:href="@{${leaf.menuName == 'Media Center' or leaf.menuName == 'Media Center (CMS)' ? '/media' : leaf.menuUrl}}">
+                                                    <i
+                                                        th:class="${@iconUtils.normalize(leaf.menuIcon, 'bi bi-chevron-right')} + ' me-2 small'"></i>
+                                                    <span th:text="${leaf.menuName}">Leaf</span>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </li>
+
+                                <!-- Second-level leaf -->
+                                <li th:if="${child.children.isEmpty()}" class="mb-1">
+                                    <a class="d-flex align-items-center px-3 py-2 text-white-50 text-decoration-none sidebar-leaf"
+                                        th:href="@{${child.menuName == 'Media Center' or child.menuName == 'Media Center (CMS)' ? '/media' : child.menuUrl}}">
+                                        <i
+                                            th:class="${@iconUtils.normalize(child.menuIcon, 'bi bi-chevron-right')} + ' me-2 small'"></i>
+                                        <span th:text="${child.menuName}">Item</span>
+                                    </a>
+                                </li>
+
+                            </th:block>
+                        </ul>
+                    </div>
+                </li>
+
+                <!-- Top-level leaf (no children) -->
+                <li th:if="${menu.children.isEmpty()}" class="mb-1">
+                    <a class="d-flex align-items-center px-3 py-2 text-white text-decoration-none sidebar-item"
+                        th:href="@{${menu.menuName == 'Media Center' or menu.menuName == 'Media Center (CMS)' ? '/media' : menu.menuUrl}}">
+                        <i th:class="${@iconUtils.normalize(menu.menuIcon, 'bi bi-circle')} + ' me-2'"></i>
+                        <span th:text="${menu.menuName}">Item</span>
+                    </a>
+                </li>
+
+            </th:block>
+        </ul>
+    </nav>
+</body>
+
+</html>

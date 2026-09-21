@@ -105,7 +105,7 @@
                               class="cm-cell"
                               th:attr="data-emp=${cell.emp},data-empname=${cell.empName},data-comp=${cell.compId},data-compname=${cell.compName},data-assessid=${cell.assessId},data-level=${cell.level},data-date=${cell.date},data-review=${cell.review},data-assessor=${cell.assessor},data-notes=${cell.notes}"
                               th:onclick="${canWrite} ? 'cellClick(this)' : null"
-                              th:title="${cell.empName} + ' — ' + ${cell.compName} + (${#strings.isEmpty(cell.level)} ? ' (belum dinilai)' : ': ' + ${cell.level})"
+                              th:title="${cell.empName} + ' - ' + ${cell.compName} + (${#strings.isEmpty(cell.level)} ? ' (belum dinilai)' : ': ' + ${cell.level})"
                               th:text="${#strings.isEmpty(cell.short)} ? '·' : ${cell.short}">·</span>
                     </td>
                 </tr>

@@ -52,7 +52,7 @@
 
     <div class="qms-card">
         <h3>Daftar Standar Eksternal</h3>
-        <p class="sub">Kendali dokumen yang berasal dari luar laboratorium — standar dan metode
+        <p class="sub">Kendali dokumen yang berasal dari luar laboratorium - standar dan metode
             terbitan badan lain, beserta edisi dan status keberlakuannya.</p>
 
         <form class="es-bar" method="get" th:action="@{/qms/p/standar-eksternal}">
@@ -178,7 +178,7 @@
         <div class="qms-empty" th:if="${#lists.isEmpty(rows)}">
             <span class="material-icons">rule_folder</span>
             <b>Daftar masih kosong</b>
-            <p th:if="${total > 0}">Tidak ada standar yang cocok dengan filter — coba reset filternya.</p>
+            <p th:if="${total > 0}">Tidak ada standar yang cocok dengan filter - coba reset filternya.</p>
             <p th:if="${total == 0}">Belum ada standar eksternal yang didaftarkan. Daftar ini sengaja
                 dibiarkan kosong sampai diisi laboratorium.</p>
         </div>

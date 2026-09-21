@@ -12,7 +12,7 @@
     var dotsWrap = document.getElementById('msDots');
     var cur = 0, baseX = 0;
 
-    /* lebar satu kartu termasuk margin — dibaca dari layout aktual */
+    /* lebar satu kartu termasuk margin - dibaca dari layout aktual */
     function step(i) {
         var c = cards[i] || cards[0];
         var cs = getComputedStyle(c);
@@ -145,13 +145,41 @@
         setTimeout(function () { wlock = false; }, 420);
     }, { passive: false });
 
-    /* keyboard */
+    /* keyboard navigasi panah kiri & kanan serta Enter untuk membuka modul */
     stage.setAttribute('tabindex', '0');
-    stage.addEventListener('keydown', function (e) {
-        if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
-        else if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
-        else if (e.key === 'Home') { e.preventDefault(); go(0); }
-        else if (e.key === 'End') { e.preventDefault(); go(cards.length - 1); }
+    window.addEventListener('keydown', function (e) {
+        var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable)) return;
+
+        if (e.key === 'ArrowRight' || e.key === 'Right') {
+            e.preventDefault();
+            go(cur + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'Left') {
+            e.preventDefault();
+            go(cur - 1);
+        } else if (e.key === 'Home') {
+            e.preventDefault();
+            go(0);
+        } else if (e.key === 'End') {
+            e.preventDefault();
+            go(cards.length - 1);
+        } else if (e.key === 'Enter' || e.keyCode === 13) {
+            if (e.target && e.target.tagName && e.target.tagName.toLowerCase() === 'button') return;
+
+            var activeCard = cards[cur];
+            if (!activeCard) return;
+            e.preventDefault();
+            if (activeCard.getAttribute('data-available') === 'true') {
+                var targetHref = activeCard.getAttribute('href');
+                if (targetHref && !targetHref.startsWith('javascript:')) {
+                    window.location.href = activeCard.href;
+                } else {
+                    activeCard.click();
+                }
+            } else {
+                toast(activeCard.getAttribute('data-name'));
+            }
+        }
     });
 
     /* toast modul belum tersedia */

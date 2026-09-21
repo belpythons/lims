@@ -16,7 +16,7 @@
              URL. Ketiganya menampilkan isi yang sama dengan pengelompokan
              berbeda, dan tidak satu pun menjawab pertanyaan yang sebenarnya
              dibawa supervisor ke layar ini: mana yang masih menunggu saya, dan
-             mana yang sudah selesai saya periksa. Malah sebaliknya — daftarnya
+             mana yang sudah selesai saya periksa. Malah sebaliknya - daftarnya
              hanya memuat sample berstatus Tested, jadi begitu sebuah sample
              divalidasi ia LENYAP dari layar tanpa jejak.
 
@@ -52,7 +52,7 @@
                     <span class="va-count" th:text="${#lists.size(belum)}">0</span>
                     <span class="va-ket">hasil sudah lengkap, menunggu diperiksa supervisor</span>
                 </div>
-                <div class="xl-tablewrap" style="max-height:270px">
+                <div class="xl-tablewrap">
                     <table class="xl-table">
                         <thead><tr>
                             <th>Sample <span class="sort">&#8645;</span></th><th>Status</th><th>Substance</th>
@@ -69,7 +69,7 @@
                                 <th:block th:replace="~{blims/layout :: stageBadge(${s.status})}"></th:block></td>
                             <td th:text="${s.substanceCode}"></td>
                             <td th:text="${s.lotNumber}"></td><td th:text="${s.description}"></td>
-                            <td><span th:if="${!#strings.isEmpty(s.analyst)}" class="va-orang" th:text="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">&#8212;</span></td>
+                            <td><span th:if="${!#strings.isEmpty(s.analyst)}" class="va-orang" th:text="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">-</span></td>
                             <td><span class="va-lolos" th:text="${lolosDari.containsKey(s.id) ? lolosDari.get(s.id) : '-'}">0/0</span></td>
                             <td class="re-progres"><button type="button" class="xl-see xl-icobtn" title="Lihat progres sample" th:attr="data-st=${s.status},data-code=${s.sampleCode}" onclick="event.stopPropagation();xlSeeStatus(this)"><span class="material-icons">progres_sample</span></button></td></tr>
                         <tr th:if="${#lists.isEmpty(belum)}">
@@ -86,7 +86,7 @@
                     <span class="va-count va-count-ok" th:text="${#lists.size(sudah)}">0</span>
                     <span class="va-ket">termasuk yang sudah disetujui manajer dan sudah dilaporkan</span>
                 </div>
-                <div class="xl-tablewrap" style="max-height:230px">
+                <div class="xl-tablewrap">
                     <table class="xl-table">
                         <thead><tr>
                             <th>Sample <span class="sort">&#8645;</span></th><th>Status</th><th>Substance</th>
@@ -106,7 +106,7 @@
                             <!-- Siapa & kapan diambil dari parameternya sendiri (validatedBy /
                                  validatedAt), bukan dari kolom di sample: kolom itu tidak ada,
                                  dan jejaknya memang tersimpan di tingkat parameter. -->
-                            <td th:text="${(validatorInfo.containsKey(s.id) and !#strings.isEmpty(validatorInfo.get(s.id))) ? validatorInfo.get(s.id) : '—'}"></td>
+                            <td th:text="${(validatorInfo.containsKey(s.id) and !#strings.isEmpty(validatorInfo.get(s.id))) ? validatorInfo.get(s.id) : '-'}"></td>
                             <td><span class="va-lolos va-lolos-ok" th:text="${lolosDari.containsKey(s.id) ? lolosDari.get(s.id) : '-'}">0/0</span></td>
                             <td class="re-progres"><button type="button" class="xl-see xl-icobtn" title="Lihat progres sample" th:attr="data-st=${s.status},data-code=${s.sampleCode}" onclick="event.stopPropagation();xlSeeStatus(this)"><span class="material-icons">progres_sample</span></button></td></tr>
                         <tr th:if="${#lists.isEmpty(sudah)}">
@@ -119,8 +119,8 @@
                 <!-- ------------------------------------- parameter sample terpilih -->
                 <div class="xl-panel-title va-judul">
                     <span class="material-icons">science</span>
-                    <span th:text="${selectedSample != null ? 'Parameter — ' + selectedSample.sampleCode : 'Parameter'}">Parameter</span>
-                    <span class="va-ket" th:if="${selectedSudah}">sudah divalidasi &#8212; ditampilkan untuk dibaca saja</span>
+                    <span th:text="${selectedSample != null ? 'Parameter - ' + selectedSample.sampleCode : 'Parameter'}">Parameter</span>
+                    <span class="va-ket" th:if="${selectedSudah}">sudah divalidasi - ditampilkan untuk dibaca saja</span>
                 </div>
 
                 <!-- Dulu lima kolom (Substance, Plant/Unit, Analyst, Tanggal, Lot)
@@ -133,43 +133,43 @@
                     <div class="vd-blok">
                         <div class="vd-judul">Sample</div>
                         <div><span class="k">Kode</span><span class="v" th:text="${selectedSample.sampleCode}"></span></div>
-                        <div><span class="k">No. RLS</span><span class="v" th:text="${#strings.isEmpty(selectedSample.batchCode) ? '—' : selectedSample.batchCode}"></span></div>
+                        <div><span class="k">No. RLS</span><span class="v" th:text="${#strings.isEmpty(selectedSample.batchCode) ? '-' : selectedSample.batchCode}"></span></div>
                         <div><span class="k">Jenis</span>
                             <span class="v"><span class="xl-rut"
                                   th:classappend="${selectedSample.rutin} ? 'r-ya' : 'r-no'"
                                   th:text="${selectedSample.rutin} ? 'ROUTINE' : 'NON-ROUTINE'"></span></span></div>
-                        <div><span class="k">Substance</span><span class="v" th:text="${#strings.isEmpty(selectedSample.substanceCode) ? '—' : selectedSample.substanceCode}"></span></div>
-                        <div><span class="k">Wujud</span><span class="v" th:text="${#strings.isEmpty(selectedSample.sampleType) ? '—' : selectedSample.sampleType}"></span></div>
+                        <div><span class="k">Substance</span><span class="v" th:text="${#strings.isEmpty(selectedSample.substanceCode) ? '-' : selectedSample.substanceCode}"></span></div>
+                        <div><span class="k">Wujud</span><span class="v" th:text="${#strings.isEmpty(selectedSample.sampleType) ? '-' : selectedSample.sampleType}"></span></div>
                     </div>
 
                     <div class="vd-blok">
                         <div class="vd-judul">Asal</div>
-                        <div><span class="k">Plant</span><span class="v" th:text="${#strings.isEmpty(selectedSample.plant) ? '—' : selectedSample.plant}"></span></div>
-                        <div><span class="k">Unit</span><span class="v" th:text="${#strings.isEmpty(selectedSample.unitName) ? '—' : selectedSample.unitName}"></span></div>
-                        <div><span class="k">Sub Unit</span><span class="v" th:text="${#strings.isEmpty(selectedSample.subUnit) ? '—' : selectedSample.subUnit}"></span></div>
-                        <div><span class="k">Lot</span><span class="v" th:text="${#strings.isEmpty(selectedSample.lotNumber) ? '—' : selectedSample.lotNumber}"></span></div>
+                        <div><span class="k">Plant</span><span class="v" th:text="${#strings.isEmpty(selectedSample.plant) ? '-' : selectedSample.plant}"></span></div>
+                        <div><span class="k">Unit</span><span class="v" th:text="${#strings.isEmpty(selectedSample.unitName) ? '-' : selectedSample.unitName}"></span></div>
+                        <div><span class="k">Sub Unit</span><span class="v" th:text="${#strings.isEmpty(selectedSample.subUnit) ? '-' : selectedSample.subUnit}"></span></div>
+                        <div><span class="k">Lot</span><span class="v" th:text="${#strings.isEmpty(selectedSample.lotNumber) ? '-' : selectedSample.lotNumber}"></span></div>
                         <div><span class="k">Ukuran</span><span class="v"
-                             th:text="${selectedSample.sampleSize != null ? (selectedSample.sampleSize + ' ' + (selectedSample.sizeUnit ?: '')) : '—'}"></span></div>
+                             th:text="${selectedSample.sampleSize != null ? (selectedSample.sampleSize + ' ' + (selectedSample.sizeUnit ?: '')) : '-'}"></span></div>
                     </div>
 
                     <div class="vd-blok">
                         <div class="vd-judul">Orang</div>
-                        <div><span class="k">Pemohon</span><span class="v" th:text="${#strings.isEmpty(selectedSample.submitterCode) ? '—' : selectedSample.submitterCode}"></span></div>
-                        <div><span class="k">Analis</span><span class="v" th:text="${#strings.isEmpty(selectedSample.analyst) ? '—' : selectedSample.analyst}"></span></div>
-                        <div><span class="k">Didaftarkan</span><span class="v" th:text="${#strings.isEmpty(selectedSample.registeredBy) ? '—' : selectedSample.registeredBy}"></span></div>
+                        <div><span class="k">Pemohon</span><span class="v" th:text="${#strings.isEmpty(selectedSample.submitterCode) ? '-' : selectedSample.submitterCode}"></span></div>
+                        <div><span class="k">Analis</span><span class="v" th:text="${#strings.isEmpty(selectedSample.analyst) ? '-' : selectedSample.analyst}"></span></div>
+                        <div><span class="k">Didaftarkan</span><span class="v" th:text="${#strings.isEmpty(selectedSample.registeredBy) ? '-' : selectedSample.registeredBy}"></span></div>
                     </div>
 
                     <div class="vd-blok">
                         <div class="vd-judul">Waktu</div>
-                        <div><span class="k">Sampling</span><span class="v" th:text="${selectedSample.dateOfSampling != null ? #temporals.format(selectedSample.dateOfSampling,'dd/MM/yyyy') : '—'}"></span></div>
-                        <div><span class="k">Diterima lab</span><span class="v" th:text="${selectedSample.receivedAt != null ? #temporals.format(selectedSample.receivedAt,'dd/MM/yyyy HH:mm') : '—'}"></span></div>
-                        <div><span class="k">Siap diuji</span><span class="v" th:text="${selectedSample.preparedAt != null ? #temporals.format(selectedSample.preparedAt,'dd/MM/yyyy HH:mm') : '—'}"></span></div>
+                        <div><span class="k">Sampling</span><span class="v" th:text="${selectedSample.dateOfSampling != null ? #temporals.format(selectedSample.dateOfSampling,'dd/MM/yyyy') : '-'}"></span></div>
+                        <div><span class="k">Diterima lab</span><span class="v" th:text="${selectedSample.receivedAt != null ? #temporals.format(selectedSample.receivedAt,'dd/MM/yyyy HH:mm') : '-'}"></span></div>
+                        <div><span class="k">Siap diuji</span><span class="v" th:text="${selectedSample.preparedAt != null ? #temporals.format(selectedSample.preparedAt,'dd/MM/yyyy HH:mm') : '-'}"></span></div>
                         <!-- Batas waktu ditandai merah kalau sudah lewat: itu yang
                              membuat supervisor tahu mana yang perlu didahulukan. -->
                         <div><span class="k">Target selesai</span>
                             <span class="v" th:classappend="${selectedSample.targetCompletionDate != null
                                      and selectedSample.targetCompletionDate.isBefore(T(java.time.LocalDate).now())} ? 'vd-lewat' : ''"
-                                  th:text="${selectedSample.targetCompletionDate != null ? #temporals.format(selectedSample.targetCompletionDate,'dd/MM/yyyy') : '—'}"></span></div>
+                                  th:text="${selectedSample.targetCompletionDate != null ? #temporals.format(selectedSample.targetCompletionDate,'dd/MM/yyyy') : '-'}"></span></div>
                     </div>
 
                     <div class="vd-blok vd-lebar">
@@ -185,7 +185,7 @@
                     </div>
                 </div>
 
-                <div class="xl-tablewrap" style="max-height:320px">
+                <div class="xl-tablewrap">
                     <table class="xl-table">
                         <thead><tr><th>No</th><th>Parameter</th><th>Test Method</th>
                             <th>Status</th><th>Nilai</th><th>Diisi oleh</th><th>Remark</th>
@@ -197,7 +197,7 @@
                                 <b th:text="${#strings.isEmpty(t.description) ? t.testCode : t.description}"></b>
                                 <div style="font-size:10.3px;color:#8b98a1" th:text="${t.testCode}"></div>
                             </td>
-                            <td th:text="${#strings.isEmpty(t.metodeUji) ? '—' : t.metodeUji}"
+                            <td th:text="${#strings.isEmpty(t.metodeUji) ? '-' : t.metodeUji}"
                                 th:title="${t.metodeUji}"></td>
                             <!-- Badge sendiri, BUKAN stageBadge: fragment itu menerjemahkan status
                                  SAMPLE, dan status parameter yang tidak dikenalinya ("Not Started")
@@ -208,7 +208,7 @@
                                       th:text="${t.status == 'Not Started' ? 'Belum diisi' : (t.status == 'Entered' ? 'Terisi' : (t.status == 'Tested' ? 'Menunggu validasi' : (t.status == 'Validated' ? 'Lolos validasi' : (t.status == 'Approved' ? 'Disetujui manajer' : (t.status == 'Published' ? 'Sudah dilaporkan' : t.status)))))}"></span></td>
                             <td style="font-weight:600"
                                 th:with="u=${(unitByTest != null and unitByTest.containsKey(t.testCode)) ? unitByTest.get(t.testCode) : t.resultUnits}"
-                                th:text="${#strings.isEmpty(t.result) ? '—' : ((#strings.contains(t.result,' ') or #strings.isEmpty(u)) ? t.result : (t.result + ' ' + u))}"></td>
+                                th:text="${#strings.isEmpty(t.result) ? '-' : ((#strings.contains(t.result,' ') or #strings.isEmpty(u)) ? t.result : (t.result + ' ' + u))}"></td>
                             <td th:text="${t.enteredBy}"></td><td th:text="${t.remark}"></td>
                             <!-- Pengganti tab "By Test". Hanya untuk parameter berstatus Tested:
                                  yang sudah lolos tidak bisa diloloskan dua kali, dan yang belum
@@ -234,7 +234,7 @@
                                 </div>
                                 <span th:unless="${canValidate and t.status == 'Tested'
                                                    and #lists.size(associatedTests) > 1}"
-                                      style="color:#c9d2d8">&#8212;</span>
+                                      style="color:#c9d2d8">-</span>
                             </td>
                         </tr>
                         <tr th:if="${associatedTests == null or #lists.isEmpty(associatedTests)}">
@@ -267,7 +267,7 @@
                             <th class="vk-pakai" title="Injeksi yang ikut dirata-ratakan">Pakai</th>
                             <th class="vk-baris">Baris</th>
                             <th th:each="k : ${g.kolom}"
-                                th:title="${k.nama + (#strings.isEmpty(k.spec) ? '' : ' — spesifikasi ' + k.spec)}">
+                                th:title="${k.nama + (#strings.isEmpty(k.spec) ? '' : ' - spesifikasi ' + k.spec)}">
                                 <span th:text="${k.judul}">C1</span>
                                 <small th:if="${!#strings.isEmpty(k.satuan)}" th:text="${k.satuan}">%</small>
                             </th>
@@ -293,9 +293,9 @@
                                       title="Datanya sempat diubah tangan di software alat">Manual Mod.</span>
                             </td>
                             <td th:each="v : ${r.sel}"
-                                th:text="${#strings.isEmpty(v) ? '—' : v}"
+                                th:text="${#strings.isEmpty(v) ? '-' : v}"
                                 th:classappend="${#strings.isEmpty(v)} ? 'vk-kosong' : ''">-</td>
-                            <td class="vk-total" th:text="${#strings.isEmpty(r.total) ? '—' : r.total}">-</td>
+                            <td class="vk-total" th:text="${#strings.isEmpty(r.total) ? '-' : r.total}">-</td>
                         </tr>
 
                         <tr class="vk-rata">
@@ -305,11 +305,11 @@
                                 <div class="vk-kecil">inilah hasil yang tersimpan</div>
                             </td>
                             <td th:each="k : ${g.kolom}" th:classappend="${k.off} ? 'vk-luar' : ''"
-                                th:title="${k.nama + (#strings.isEmpty(k.spec) ? '' : ' — spesifikasi ' + k.spec)}">
-                                <span th:text="${#strings.isEmpty(k.nilai) ? '—' : k.nilai}">-</span>
+                                th:title="${k.nama + (#strings.isEmpty(k.spec) ? '' : ' - spesifikasi ' + k.spec)}">
+                                <span th:text="${#strings.isEmpty(k.nilai) ? '-' : k.nilai}">-</span>
                             </td>
                             <td class="vk-total vk-total-rata"
-                                th:text="${#strings.isEmpty(g.totalRata) ? '—' : g.totalRata}"
+                                th:text="${#strings.isEmpty(g.totalRata) ? '-' : g.totalRata}"
                                 title="Jumlah seluruh senyawa di baris ini (HHV tidak ikut). Komposisi yang utuh berjumlah 100.">-</td>
                         </tr>
                         </tbody>
@@ -374,9 +374,9 @@
         <div id="xlRejectModal" class="xl-modal-bg">
             <form method="post" class="xl-modal" th:action="@{'/laboratory/validation/validate/' + ${selectedId}}">
                 <input type="hidden" name="reject" value="1">
-                <h3 style="margin:0 0 8px;font-family:Ubuntu">Uji ulang &#8212; alasan</h3>
+                <h3 style="margin:0 0 8px;font-family:Ubuntu">Uji ulang - alasan</h3>
                 <p style="font-size:12.5px;color:#5e6c76;margin:0 0 10px;line-height:1.6">
-                    Untuk hasil yang <b>pengukurannya harus diulang</b> &mdash; bukan sekadar salah
+                    Untuk hasil yang <b>pengukurannya harus diulang</b> - bukan sekadar salah
                     ketik. Nilai sekarang <b>dikosongkan</b>, tapi dicatat lebih dulu ke riwayat
                     parameter berikut angkanya, dan sample kembali ke <b>Preparation</b>.
                     Kalau yang salah cuma angkanya, pakai <b>Revisi angka</b> supaya analis tidak
@@ -392,7 +392,7 @@
             <form method="post" class="xl-modal" th:action="@{'/laboratory/validation/back-to-analyst/' + ${selectedId}}">
                 <h3 style="margin:0 0 8px;font-family:Ubuntu">Revisi angka</h3>
                 <p style="font-size:12.5px;color:#5e6c76;margin:0 0 10px;line-height:1.6">
-                    Untuk <b>salah ketik</b> &mdash; bukan uji ulang. Nilainya <b>tetap ada</b> supaya
+                    Untuk <b>salah ketik</b> - bukan uji ulang. Nilainya <b>tetap ada</b> supaya
                     analis tinggal membetulkannya di Result Entry; nilai saat ini ikut dicatat ke
                     riwayat parameter lebih dulu. Sample kembali ke <b>Preparation</b>.</p>
                 <textarea name="reason" required rows="3" style="width:100%;padding:8px;border:1px solid #b9b9b9" placeholder="Alasan revisi (salah ketik, dll)..."></textarea>
@@ -452,13 +452,13 @@
        tetangganya alih-alih menggulir di dalam kotaknya sendiri. */
     .vk{border:1px solid var(--lc-line);border-radius:var(--lc-radius);background:var(--lc-card);
         box-shadow:var(--lc-shadow);padding:12px 13px;margin-top:12px;min-width:0;max-width:100%}
-    .vk-wrap{overflow-x:auto}
+    .vk-wrap{overflow:visible;width:100%;max-width:100%}
     .vk-judul{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:9px}
     .vk-judul .material-icons{font-size:19px;color:var(--xl-blue)}
     .vk-judul b{font-family:Ubuntu;font-size:14.5px;color:var(--lc-ink)}
     .vk-sub{font-size:11.4px;color:#8a97a3;background:#f2f6f7;border-radius:999px;padding:2px 9px}
-    .vk-wrap{max-height:330px}
-    .vk-tabel td,.vk-tabel th{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+    .vk-tabel{width:100%;table-layout:fixed;border-collapse:collapse}
+    .vk-tabel td,.vk-tabel th{text-align:right;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .vk-tabel th{font-size:11.2px}
     .vk-tabel th small{display:block;font-weight:400;color:#9aa6b0;font-size:10px}
     .vk-tabel th.vk-pakai,.vk-tabel td.vk-pakai{text-align:center;width:48px}
@@ -497,7 +497,7 @@
 <script th:inline="javascript">
     /* Aksi seluruh sample sekarang FORM biasa, bukan xlStatusAction().
        xlStatusAction mengumumkan berhasil pada respons APA PUN lalu menghapus
-       barisnya — termasuk ketika server menolak karena perannya tidak cukup.
+       barisnya - termasuk ketika server menolak karena perannya tidak cukup.
        Untuk aksi yang dijaga peran itu justru kebalikan dari yang dibutuhkan:
        akun yang tidak berhak akan melihat "Sample divalidasi", barisnya hilang
        dari layar, dan tidak ada apa pun yang benar-benar terjadi. */

@@ -78,6 +78,12 @@
                 <span class="material-icons">download</span> Download</a>
             <button type="button" class="qms-btn" th:if="${canWrite and !locked}" onclick="jkFile()">
                 <span class="material-icons">upload_file</span> Unggah Berkas</button>
+            <form th:if="${canWrite}" th:action="@{'/qms/jadwal/' + ${d.id} + '/delete'}" method="post" style="display:inline"
+                  onsubmit="return confirm('Yakin ingin menghapus jadwal ini beserta seluruh kegiatannya?');">
+                <button type="submit" class="qms-btn" style="color:#d32f2f;border-color:#eab8b4">
+                    <span class="material-icons">delete</span> Hapus Jadwal
+                </button>
+            </form>
         </div>
     </div>
 
@@ -119,7 +125,7 @@
 
         <div class="jk-lock" th:if="${locked}">
             <span class="material-icons">lock</span>
-            <span>Dokumen terkunci pada status <b th:text="${d.status}">-</b> — kegiatan dan berkas
+            <span>Dokumen terkunci pada status <b th:text="${d.status}">-</b> - kegiatan dan berkas
                 tidak dapat diubah. Gunakan aksi workflow di bawah untuk mengubah status.</span>
         </div>
 
@@ -253,7 +259,7 @@
     <!-- ====== RIWAYAT WORKFLOW ====== -->
     <div class="qms-card" style="margin-top:12px" th:if="${!#lists.isEmpty(wfLogs)}">
         <h3>Riwayat Persetujuan</h3>
-        <p class="sub">Jejak audit setiap perubahan status — tidak dapat dihapus.</p>
+        <p class="sub">Jejak audit setiap perubahan status - tidak dapat dihapus.</p>
         <div class="xl-tablewrap" style="max-height:none">
             <table class="xl-table">
                 <thead><tr><th>Aksi</th><th>Dari</th><th>Menjadi</th>
@@ -348,7 +354,7 @@
                 <label>No. Revisi <input name="revisi" class="xl-field"></label>
             </div>
             <label>Catatan Perubahan <textarea name="notes" rows="2" class="xl-field"></textarea></label>
-            <label>Berkas * <small>(PDF, DOCX, XLSX — maks 25 MB)</small>
+            <label>Berkas * <small>(PDF, DOCX, XLSX - maks 25 MB)</small>
                 <input type="file" name="file" accept=".pdf,.docx,.xlsx" required class="xl-field">
             </label>
             <div class="qms-actions">

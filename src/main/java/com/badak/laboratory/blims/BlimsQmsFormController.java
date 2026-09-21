@@ -26,9 +26,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.Arrays;
 
 /**
- * Forms — register formulir terkendali laboratorium (Form & Record).
+ * Forms - register formulir terkendali laboratorium (Form & Record).
  *
- * TANPA tabel baru — memakai blims_master_item:
+ * TANPA tabel baru - memakai blims_master_item:
  *   QMS_FORM    : code=No. Formulir, name=Judul Formulir, c1=Kategori,
  *                 c2=Prosedur/Dokumen Terkait, c3=Revisi, c4=Departemen/Seksi,
  *                 c5=Masa Retensi, c6=Distribusi, description=keterangan,
@@ -221,6 +221,25 @@ public class BlimsQmsFormController {
         log(id, "Document", p, "Formulir kosong diunggah (rev " + rev + ")");
         ra.addFlashAttribute("msg", "Formulir diunggah. Versi sebelumnya tetap tersimpan.");
         return "redirect:/qms/form/" + id;
+    }
+
+    /* ---------------- hapus formulir ---------------- */
+    @PostMapping({"/qms/form/{id}/delete"})
+    public String deleteForm(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
+        if (!canWrite(auth)) {
+            ra.addFlashAttribute("err", "Anda tidak memiliki izin menghapus formulir.");
+            return "redirect:/qms/p/forms";
+        }
+        BlimsMasterItem d = this.svc.master(id);
+        if (d == null) {
+            ra.addFlashAttribute("err", "Formulir tidak ditemukan.");
+            return "redirect:/qms/p/forms";
+        }
+        for (BlimsMasterItem v : this.svc.children("QMS_FORMVER", id)) this.svc.deleteMaster(v.getId());
+        for (BlimsMasterItem l : this.svc.children("QMS_FORMLOG", id)) this.svc.deleteMaster(l.getId());
+        this.svc.deleteMaster(id);
+        ra.addFlashAttribute("msg", "Formulir berhasil dihapus.");
+        return "redirect:/qms/p/forms";
     }
 
     private void log(Long id, String action, Principal p, String desc) {

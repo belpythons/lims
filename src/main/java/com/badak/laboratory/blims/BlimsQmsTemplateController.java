@@ -26,9 +26,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.Arrays;
 
 /**
- * Templates — register template dokumen terkendali (Form & Record).
+ * Templates - register template dokumen terkendali (Form & Record).
  *
- * TANPA tabel baru — memakai blims_master_item:
+ * TANPA tabel baru - memakai blims_master_item:
  *   QMS_TEMPLATE    : code=Kode Template, name=Nama Template, c1=Jenis,
  *                     c2=Format, c3=Revisi, c4=Pemilik, c5=Keterangan Penggunaan,
  *                     description=deskripsi, status (Draft/Berlaku/Ditarik), orderNo
@@ -218,6 +218,25 @@ public class BlimsQmsTemplateController {
         log(id, "Document", p, "Berkas template diunggah (rev " + rev + ")");
         ra.addFlashAttribute("msg", "Template diunggah. Versi sebelumnya tetap tersimpan.");
         return "redirect:/qms/template/" + id;
+    }
+
+    /* ---------------- hapus template ---------------- */
+    @PostMapping({"/qms/template/{id}/delete"})
+    public String deleteTemplate(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
+        if (!canWrite(auth)) {
+            ra.addFlashAttribute("err", "Anda tidak memiliki izin menghapus template.");
+            return "redirect:/qms/p/templates";
+        }
+        BlimsMasterItem d = this.svc.master(id);
+        if (d == null) {
+            ra.addFlashAttribute("err", "Template tidak ditemukan.");
+            return "redirect:/qms/p/templates";
+        }
+        for (BlimsMasterItem v : this.svc.children("QMS_TEMPLATEVER", id)) this.svc.deleteMaster(v.getId());
+        for (BlimsMasterItem l : this.svc.children("QMS_TEMPLATELOG", id)) this.svc.deleteMaster(l.getId());
+        this.svc.deleteMaster(id);
+        ra.addFlashAttribute("msg", "Template berhasil dihapus.");
+        return "redirect:/qms/p/templates";
     }
 
     private void log(Long id, String action, Principal p, String desc) {

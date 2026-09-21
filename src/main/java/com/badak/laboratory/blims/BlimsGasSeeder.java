@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
  * Master data Gas Routine, DITRANSKRIP dari lembar milik client.
  *
  * <p>Client 26 Agu 2026: <i>"di register routine itu yang gas saya gabisa isi apa
- * apa, padahalkan file csv nya ada tuh, jadi gimana?"</i> &mdash; dan ia benar.
+ * apa, padahalkan file csv nya ada tuh, jadi gimana?"</i> - dan ia benar.
  * Layarnya baik-baik saja; yang tidak ada adalah <b>titik sample gasnya</b>.
  * Master SUBSTANCE di 8103 memuat 22 baris dan semuanya {@code WL-*}, yaitu titik
  * Wet Lab. Tanpa satu pun titik gas, tab Gas di Register Routine memang tidak
@@ -28,7 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p><b>Yang lembarnya TIDAK sebutkan dibiarkan KOSONG</b>, bukan ditebak:
  * <ul>
- *   <li>Plant / Unit / Sub Unit tiap titik &mdash; lembar itu cuma menyebut kode
+ *   <li>Plant / Unit / Sub Unit tiap titik - lembar itu cuma menyebut kode
  *       titik dan nama stream.</li>
  *   <li>Batas spesifikasi tiap senyawa, dan satuan HHV.</li>
  * </ul>
@@ -37,7 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
  * penanda "di luar spesifikasi" yang tidak pernah dihitung siapa pun.
  *
  * <p><b>TIDAK berjalan sendiri.</b> Ia hanya bekerja kalau properti di bawah
- * disetel, sekali, di luar jar &mdash; pola yang sama dengan
+ * disetel, sekali, di luar jar - pola yang sama dengan
  * {@link BlimsMasterCleanup}, supaya penambahan master data client selalu jadi
  * tindakan yang disengaja dan bisa ditinjau, bukan efek samping sebuah restart:
  *
@@ -45,7 +45,7 @@ import org.springframework.transaction.annotation.Transactional;
  * blims.seed-gas=true
  * </pre>
  *
- * <p>Baris yang kodenya sudah ada TIDAK ditimpa &mdash; yang sudah diperbaiki Lab
+ * <p>Baris yang kodenya sudah ada TIDAK ditimpa - yang sudah diperbaiki Lab
  * tetap seperti apa adanya. Jadi menjalankannya dua kali aman, dan sesudah log
  * menunjukkan selesai, properti itu dihapus lagi.
  */

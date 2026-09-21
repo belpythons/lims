@@ -9,7 +9,7 @@
   ~250 baris CSS yang identik. Yang didefinisikan di sini hanya bar atas + nav
   milik module ini sendiri.
 
-  Konsekuensinya: setiap halaman inv-*.html WAJIB menyertakan DUA fragment gaya —
+  Konsekuensinya: setiap halaman inv-*.html WAJIB menyertakan DUA fragment gaya -
     <style th:replace="~{blims/mnt-layout :: styles}"></style>
     <style th:replace="~{blims/inv-layout :: styles}"></style>
   dan jangan menghapus mnt-layout.html tanpa memindahkan gayanya lebih dulu.
@@ -24,16 +24,39 @@
             <span><b>LIMS</b><small>Laboratory Inventory</small></span>
         </a>
         <!-- satu-bar-31jul: nav dipindah ke dalam header -> satu baris tunggal -->
-        <nav class="inv-nav" id="invNav" aria-label="Menu Laboratory Inventory">
+<nav class="inv-nav" id="invNav" aria-label="Menu Laboratory Inventory">
             <a th:href="@{/inv}" th:classappend="${active=='dashboard'}?'active'">
                 <span class="material-icons">home</span>Dashboard</a>
             <a th:href="@{/inv/item}" th:classappend="${active=='item'}?'active'">
                 <span class="material-icons">science</span>Master Bahan</a>
+            <a th:href="@{/inv/rak}" th:classappend="${active=='rak'}?'active'">
+                <span class="material-icons">shelves</span>Master Rak</a>
             <a th:href="@{/inv/stock}" th:classappend="${active=='stock'}?'active'">
-                <span class="material-icons">inventory_2</span>Stok &amp; Batch</a>
+                <span class="material-icons">inventory_2</span>Stok & Batch</a>
+            <a th:href="@{/inv/stock-in}" th:classappend="${active=='stockin'}?'active'">
+                <span class="material-icons">move_to_inbox</span>Stock In</a>
+            <a th:href="@{/inv/stock-out}" th:classappend="${active=='stockout'}?'active'">
+                <span class="material-icons">outbox</span>Stock Out</a>
             <a th:href="@{/inv/trx}" th:classappend="${active=='trx'}?'active'">
                 <span class="material-icons">swap_vert</span>Transaksi</a>
+            <a th:href="@{/inv/low-stock}" th:classappend="${active=='lowstock'}?'active'">
+                <span class="material-icons">warning</span>Stok Minimum</a>
+            <a th:href="@{/inv/partner}" th:classappend="${active=='partner'}?'active'">
+                <span class="material-icons">local_shipping</span>Partners</a>
+            <a th:href="@{/inv/chat}" th:classappend="${active=='chat'}?'active'">
+                <span class="material-icons">forum</span>Lab Assistant</a>
         </nav>
+        <div class="inv-quick-scan" style="margin-left: auto; flex-shrink: 0; display: flex; align-items: center; gap: 10px;">
+            <form th:action="@{/inv/scan}" method="get" style="display: flex; align-items: center; gap: 10px;">
+                <input type="text" name="kode" placeholder="Pindai / Masukkan Barcode..."
+                       style="padding: 6px 10px; font-size: 13px; border: 1px solid rgba(255,255,255,.32);
+                       background: rgba(255,255,255,.1); border-radius: 8px; color: #fff; min-width: 180px;"
+                       autofocus />
+                <button type="submit" class="mnt-btn tiny" style="padding: 4px 8px; font-size: 11px;">
+                    <span class="material-icons">send</span>Enter
+                </button>
+            </form>
+        </div>
         <div class="inv-headact">
             <a class="xl-modbtn" th:href="@{/modules-select}" title="Kembali ke pemilihan module">
                 <span class="material-icons">apps</span>Pilih Module</a>

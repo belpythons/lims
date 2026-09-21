@@ -53,8 +53,7 @@ final class BlimsSiteIndex {
 
         String MPS = "Manpower & Schedule";
         ENTRIES.add(new Entry(MPS, "Dashboard", "/mps", "home"));
-        ENTRIES.add(new Entry(MPS, "Manpower", "/mps/manpower", "groups"));
-        ENTRIES.add(new Entry(MPS, "Schedule", "/mps/schedule", "calendar_month"));
+        ENTRIES.add(new Entry(MPS, "Manpower & Schedule", "/mps/manpower", "groups"));
 
         String ENV = "Environment Control";
         ENTRIES.add(new Entry(ENV, "Folder Dokumen", "/env", "folder_open"));
@@ -83,7 +82,8 @@ final class BlimsSiteIndex {
         ENTRIES.add(new Entry(QMS, "Dashboard", "/qms", "home"));
         for (BlimsQmsController.Cat cat : BlimsQmsController.menu()) {
             for (String[] it : cat.items) {
-                ENTRIES.add(new Entry(QMS, it[1], "/qms/p/" + it[0], "topic"));
+                String targetUrl = it[0].startsWith("/") ? it[0] : "/qms/p/" + it[0];
+                ENTRIES.add(new Entry(QMS, it[1], targetUrl, "topic"));
             }
         }
 

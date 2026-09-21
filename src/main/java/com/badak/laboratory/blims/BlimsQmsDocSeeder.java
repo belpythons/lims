@@ -9,7 +9,7 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.stereotype.Component;
 
 /**
- * Seed data awal Akta & SK — IDEMPOTENT.
+ * Seed data awal Akta & SK - IDEMPOTENT.
  *
  * Mendaftarkan 4 dokumen legal asli milik client yang berkasnya sudah ada di
  * folder dokumen QMS. Dijalankan setiap aplikasi start, tetapi:

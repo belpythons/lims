@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Laboratory PT Badak NGL — Laboratory Information Management System</title>
-    <meta name="description" content="Laboratorium PT Badak NGL — laboratorium pengujian terakreditasi ISO/IEC 17025 yang mendukung operasional industri energi.">
+    <title>Laboratory PT Badak NGL - Laboratory Information Management System</title>
+    <meta name="description" content="Laboratorium PT Badak NGL - laboratorium pengujian terakreditasi ISO/IEC 17025 yang mendukung operasional industri energi.">
     <link rel="icon" th:href="@{/img/logo-badak-lng.png}">
     <link rel="preload" as="image" th:href="@{/media-slot/hero-1}">
     <link rel="stylesheet" th:href="@{/css/landing.css}">
@@ -85,7 +85,7 @@
                 <span class="lp-eyebrow">Proses Pengujian</span>
                 <h1>Ditangani <em>Analis Kompeten</em> di Setiap Tahap</h1>
                 <p>Mulai dari pengambilan contoh uji, preparasi, analisis, validasi, hingga
-                    pelaporan — seluruh tahapan mengikuti prosedur baku yang terdokumentasi
+                    pelaporan - seluruh tahapan mengikuti prosedur baku yang terdokumentasi
                     dan tertelusur.</p>
                 <div class="lp-hero-cta">
                     <a class="lp-btn lp-btn-primary" href="#lpLoginCard">
@@ -106,7 +106,7 @@
                 <span class="lp-eyebrow">Quality Commitment</span>
                 <h1>Lima <em>Kebijakan Mutu</em> yang Kami Pegang</h1>
                 <p>Komitmen kami terhadap standar ISO/IEC 17025:2017 dan PERMEN LHK
-                    No. P23 tahun 2020 — menjamin data yang handal, ketidakberpihakan,
+                    No. P23 tahun 2020 - menjamin data yang handal, ketidakberpihakan,
                     serta praktik laboratorium yang ramah lingkungan.</p>
                 <div class="lp-hero-cta">
                     <a class="lp-btn lp-btn-primary" href="#mutu">
@@ -288,7 +288,7 @@
                 <div class="lp-rule" style="margin-left:0"></div>
                 <h2>Laboratory &amp; Environment Control Annual Report</h2>
                 <p>Laporan tahunan kinerja dan kegiatan Laboratory &amp; Environment Control
-                    PT Badak NGL — mencakup capaian layanan pengujian, penerapan sistem mutu,
+                    PT Badak NGL - mencakup capaian layanan pengujian, penerapan sistem mutu,
                     serta pemantauan lingkungan sepanjang periode berjalan.</p>
                 <div class="lp-repstats">
                     <div><b>ISO/IEC 17025</b><span>Sistem Manajemen</span></div>
@@ -370,7 +370,7 @@
     </div>
 </section>
 
-<!-- ============ NEWS (fitur existing — dipertahankan) ============ -->
+<!-- ============ NEWS (fitur existing - dipertahankan) ============ -->
 <section class="lp-sec alt" id="news" th:if="${news != null and !news.isEmpty()}">
     <div class="lp-wrap">
         <div class="lp-head rv">
@@ -394,7 +394,7 @@
                     <div class="lp-nfoot">
                         <span class="lp-ndate">
                             <svg viewBox="0 0 24 24"><path d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7zm12 8v10H5V10h14z"/></svg>
-                            <span th:text="${n.publishedAt != null ? #temporals.format(n.publishedAt,'dd MMM yyyy') : '—'}">tgl</span>
+                            <span th:text="${n.publishedAt != null ? #temporals.format(n.publishedAt,'dd MMM yyyy') : '-'}">tgl</span>
                         </span>
                         <span class="lp-nmore">Selengkapnya
                             <svg viewBox="0 0 24 24"><path d="M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z"/></svg>
@@ -406,7 +406,7 @@
     </div>
 </section>
 
-<!-- ============ CONTACT / FEEDBACK (fitur existing — dipertahankan) ============ -->
+<!-- ============ CONTACT / FEEDBACK (fitur existing - dipertahankan) ============ -->
 <section class="lp-sec" id="contact">
     <div class="lp-wrap">
         <div class="lp-head rv">
@@ -502,7 +502,7 @@
                     <img th:src="@{/img/logo-badak-lng.png}" alt="Logo PT Badak NGL">
                     <b>Laboratory &amp; Environment Control</b>
                 </div>
-                <p style="margin:0;max-width:380px">Laboratorium pengujian PT Badak NGL — layanan analisis
+                <p style="margin:0;max-width:380px">Laboratorium pengujian PT Badak NGL - layanan analisis
                     terakreditasi ISO/IEC 17025:2017 untuk mendukung operasional industri energi
                     dan kebutuhan pengujian internal.</p>
             </div>
@@ -519,7 +519,7 @@
             </div>
         </div>
         <div class="lp-foot-btm">
-            <span>&copy; <span th:text="${#dates.year(#dates.createNow())}">2026</span> PT Badak NGL — Laboratory &amp; Environment Control.</span>
+            <span>&copy; <span th:text="${#dates.year(#dates.createNow())}">2026</span> PT Badak NGL - Laboratory &amp; Environment Control.</span>
             <span>Laboratory Information Management System</span>
         </div>
     </div>

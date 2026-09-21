@@ -19,9 +19,9 @@ import java.util.Arrays;
 import java.util.Collections;
 
 /**
- * Customer Related / Feedback — keluhan, saran, pujian, dan survei kepuasan pelanggan.
+ * Customer Related / Feedback - keluhan, saran, pujian, dan survei kepuasan pelanggan.
  *
- * TANPA tabel baru — memakai blims_master_item:
+ * TANPA tabel baru - memakai blims_master_item:
  *   QMS_FEEDBACK  : code=No., name=Subjek/Ringkasan, c1=Tgl diterima, c2=Jenis,
  *                   c3=Customer, c4=Kanal, c5=PIC, c6=Skor Kepuasan (1-5),
  *                   description=Uraian, status (Baru/Diproses/Selesai), orderNo

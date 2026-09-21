@@ -22,7 +22,7 @@ import javax.persistence.Table;
  * dikeluhkan analis:
  * <ul>
  *   <li>mengunggah berkas kedua MENIMPA hasil yang pertama, bukan menambah
- *       "Running 2" — padahal itulah yang diharapkan; dan</li>
+ *       "Running 2" - padahal itulah yang diharapkan; dan</li>
  *   <li>tidak ada cara melihat lagi injeksi mana saja yang membentuk sebuah
  *       angka, atau mengeluarkan satu injeksi yang ternyata meleset.</li>
  * </ul>
@@ -35,8 +35,8 @@ import javax.persistence.Table;
  * {@code "Methane=93.205;Ethane=3.455;..."}, bukan tabel anak tersendiri.
  * Susunan senyawa keluaran GC ditentukan metodenya dan berubah-ubah antar
  * metode; membuat kolom per senyawa berarti mengubah skema setiap kali lab
- * memakai metode baru. Isinya tidak pernah dicari lewat SQL — selalu dibaca
- * utuh untuk satu sample — jadi bentuk teks tidak menghilangkan apa pun.
+ * memakai metode baru. Isinya tidak pernah dicari lewat SQL - selalu dibaca
+ * utuh untuk satu sample - jadi bentuk teks tidak menghilangkan apa pun.
  */
 @Entity
 @Table(name="blims_gc_run")
@@ -62,7 +62,7 @@ public class BlimsGcRun {
     @Column(nullable=false)
     private Integer urutan;
 
-    /** Ikut dirata-ratakan atau tidak. Injeksi yang dikeluarkan TIDAK dihapus —
+    /** Ikut dirata-ratakan atau tidak. Injeksi yang dikeluarkan TIDAK dihapus -
      *  ia tetap terlihat beserta alasannya bisa dikembalikan kapan saja. */
     @Column(nullable=false)
     private boolean dipakai = true;
@@ -95,7 +95,7 @@ public class BlimsGcRun {
     @Column(length=40)
     private String hhvHitungUlang;
 
-    /** {@code "Methane=93.205;Ethane=3.455;..."} — lihat javadoc kelas. */
+    /** {@code "Methane=93.205;Ethane=3.455;..."} - lihat javadoc kelas. */
     @Column(length=2000)
     private String nilai;
 

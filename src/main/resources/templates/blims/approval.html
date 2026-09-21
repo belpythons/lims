@@ -100,7 +100,7 @@
                             <td th:text="${s.registeredAt != null ? #temporals.format(s.registeredAt,'MM/dd/yyyy') : ''}"></td>
                             <td th:text="${s.sampleSize + ' ' + s.sizeUnit}"></td>
                             <td th:text="${s.containerType}"></td><td th:text="${s.location}"></td>
-                            <td><span th:if="${!#strings.isEmpty(s.analyst)}" style="background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11.5px;white-space:nowrap" th:text="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">—</span></td>
+                            <td><span th:if="${!#strings.isEmpty(s.analyst)}" style="background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11.5px;white-space:nowrap" th:text="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">-</span></td>
                         <td class="re-progres"><button type="button" class="xl-see xl-icobtn" title="Lihat progres sample" th:attr="data-st=${s.status},data-code=${s.sampleCode}" onclick="event.stopPropagation();xlSeeStatus(this)"><span class="material-icons">progres_sample</span></button></td></tr>
                         </th:block>
                         </tbody>
@@ -116,8 +116,8 @@
                             <td th:text="${t.testCode}"></td><td th:text="${t.status}"></td>
                             <td th:with="u=${(unitByTest != null and unitByTest.containsKey(t.testCode)) ? unitByTest.get(t.testCode) : t.resultUnits},off=${offSpecByTest != null and offSpecByTest.containsKey(t.id) ? offSpecByTest.get(t.id) : false}"
                                 th:style="${off} ? 'color:#e00000;font-weight:700' : 'font-weight:600'"
-                                th:text="${#strings.isEmpty(t.result) ? '—' : ((#strings.contains(t.result,' ') or #strings.isEmpty(u)) ? t.result : (t.result + ' ' + u))}"></td>
-                            <td style="color:#666" th:text="${specByTest != null and specByTest.containsKey(t.id) ? specByTest.get(t.id) : '—'}"></td>
+                                th:text="${#strings.isEmpty(t.result) ? '-' : ((#strings.contains(t.result,' ') or #strings.isEmpty(u)) ? t.result : (t.result + ' ' + u))}"></td>
+                            <td style="color:#666" th:text="${specByTest != null and specByTest.containsKey(t.id) ? specByTest.get(t.id) : '-'}"></td>
                         </tr>
                         </tbody>
                     </table>
@@ -211,7 +211,7 @@
         <div id="xlApprRejectModal" class="xl-modal-bg">
             <form method="post" class="xl-modal" th:action="@{'/laboratory/approval/approve/' + ${selectedId}}">
                 <input type="hidden" name="action" value="Reject">
-                <h3 style="margin:0 0 8px;font-family:Ubuntu">Reject Approval — alasan</h3>
+                <h3 style="margin:0 0 8px;font-family:Ubuntu">Reject Approval - alasan</h3>
                 <p style="font-size:12px;color:#888;margin:0 0 8px">Kenapa sample ini di-reject?</p>
                 <textarea name="reason" required rows="3" style="width:100%;padding:8px;border:1px solid #b9b9b9" placeholder="Alasan reject..."></textarea>
                 <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
@@ -269,16 +269,16 @@
         <div class="xl-modal-bg" id="xlResModal">
             <div class="xl-modal xlm-wide">
                 <div class="mhead">
-                    <span>Sample Results<th:block th:each="s : ${samples}" th:if="${s.id==selectedId}"> &mdash; <span th:text="${s.sampleCode}"></span></th:block></span>
+                    <span>Sample Results<th:block th:each="s : ${samples}" th:if="${s.id==selectedId}"> - <span th:text="${s.sampleCode}"></span></th:block></span>
                     <span class="material-icons" onclick="xlCloseX('xlResModal')">close</span>
                 </div>
                 <div class="mbody">
                     <th:block th:each="s : ${samples}" th:if="${s.id==selectedId}">
                         <div class="xlm-meta">
-                            <div><label>Substance</label><b th:text="${s.substanceCode}">&mdash;</b></div>
-                            <div><label>Submitter</label><b th:text="${s.submitterCode}">&mdash;</b></div>
-                            <div><label>Lot Number</label><b th:text="${s.lotNumber != null ? s.lotNumber : '—'}">&mdash;</b></div>
-                            <div><label>Description</label><b th:text="${s.description != null ? s.description : '—'}">&mdash;</b></div>
+                            <div><label>Substance</label><b th:text="${s.substanceCode}">-</b></div>
+                            <div><label>Submitter</label><b th:text="${s.submitterCode}">-</b></div>
+                            <div><label>Lot Number</label><b th:text="${s.lotNumber != null ? s.lotNumber : '-'}">-</b></div>
+                            <div><label>Description</label><b th:text="${s.description != null ? s.description : '-'}">-</b></div>
                         </div>
                     </th:block>
                     <div class="xlm-cards">
@@ -288,7 +288,7 @@
                             <div class="xlm-val" th:if="${t.result != null and t.result != ''}">
                                 <span class="num" th:text="${t.result}"></span><span class="unit" th:text="${t.resultUnits}"></span>
                             </div>
-                            <div class="xlm-val pending" th:unless="${t.result != null and t.result != ''}">&mdash;</div>
+                            <div class="xlm-val pending" th:unless="${t.result != null and t.result != ''}">-</div>
                             <div class="xlm-status" th:classappend="${t.status}" th:text="${t.status}"></div>
                         </div>
                     </div>
@@ -299,14 +299,14 @@
 
         <div class="xl-modal-bg" id="xlRepModal">
             <div class="xl-modal xlm-wide">
-                <div class="mhead"><span>Report &mdash; Certificate of Analysis</span>
+                <div class="mhead"><span>Report - Certificate of Analysis</span>
                     <span class="material-icons" onclick="xlCloseX('xlRepModal')">close</span></div>
                 <div class="mbody">
                     <div id="xlReportDoc" class="xlm-coa">
                         <th:block th:each="s : ${samples}" th:if="${s.id==selectedId}">
                             <div class="coa-head">
                                 <div><div class="coa-title">Certificate of Analysis</div>
-                                    <div class="coa-sub">LIMS &mdash; PT Badak NGL Laboratory</div></div>
+                                    <div class="coa-sub">LIMS - PT Badak NGL Laboratory</div></div>
                                 <div class="coa-code"><b th:text="${s.sampleCode}"></b></div>
                             </div>
                             <table class="coa-info">
@@ -341,10 +341,10 @@
      kedua fragment, dan penutup `</body></html>');` ikut terbaca sebagai isi
      string. Petik tunggal tidak boleh melintasi baris, jadi hasilnya
      "SyntaxError: Invalid or unexpected token" dan SELURUH blok <script> itu
-     mati — xlPrintReport, xlViewResults, xlReport, xlCloseX semuanya undefined.
+     mati - xlPrintReport, xlViewResults, xlReport, xlCloseX semuanya undefined.
      Sekaligus: .ap-note, .ap-mail, .ap-pos, .ap-blok, dan .xl-act.ap-lepas
      tidak pernah bergaya, dan timeline "See Status" tidak pernah ada.
-     Tidak terlihat dari membaca template — hanya muncul di console browser. -->
+     Tidak terlihat dari membaca template - hanya muncul di console browser. -->
 <style>
     .ap-note{display:flex;gap:10px;align-items:flex-start;background:#fdf1f0;border:1px solid #f0cfcc;
         border-left:4px solid #7a1f1a;border-radius:8px;padding:11px 13px;margin:0 18px;

@@ -14,6 +14,6 @@ extends JpaRepository<Substance, Long> {
     public List<Substance> findByDetailAreaIdOrderBySortOrderAscNameAsc(Long var1);
 
     // Register Non-Routine: substance difilter berdasarkan Source Location (Area),
-    // bukan Plant — sesuai alur baru (pilih Source Location -> Substance terfilter).
+    // bukan Plant - sesuai alur baru (pilih Source Location -> Substance terfilter).
     public List<Substance> findByDetailAreaAreaIdAndActiveTrueOrderBySortOrderAscNameAsc(Long areaId);
 }

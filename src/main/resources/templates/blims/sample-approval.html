@@ -56,7 +56,7 @@
             </form>
 
             <div class="xl-grid">
-                <div class="xl-tablewrap" style="max-height:560px">
+                <div class="xl-tablewrap">
                     <table class="xl-table sa-table">
                         <thead><tr>
                             <th>RLS Number</th><th>Sample Code</th><th>Substance</th><th>Description</th>
@@ -105,7 +105,7 @@
                                     tidak ketemu di HR<br>
                                     <span style="color:#a4712a">disetujui lewat peran</span></span>
                                 <span th:if="${s.superiorName == null and s.status == 'Registered'}"
-                                      style="color:#bbb">— belum di-submit</span>
+                                      style="color:#bbb">- belum di-submit</span>
                             </td>
                             <td style="white-space:nowrap">
                                 <span class="sa-st"
@@ -124,7 +124,7 @@
                                  SELURUH baris terlihat merah seolah surelnya gagal. -->
                             <td class="sa-mail" th:title="${s.approvalMailStatus}"
                                 th:classappend="${s.approvalMailStatus != null and (#strings.startsWith(s.approvalMailStatus,'TERKIRIM') or #strings.startsWith(s.approvalMailStatus,'UJI')) ? 'sa-mailok' : 'sa-mailbad'}"
-                                th:text="${s.approvalMailStatus ?: '—'}"></td>
+                                th:text="${s.approvalMailStatus ?: '-'}"></td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(samples)}">
                             <td colspan="12" style="text-align:center;color:#8fa0ab;padding:26px">
@@ -221,19 +221,9 @@
     .sa-st.sa-done{background:#e4f4e4;color:#128a12}
     .sa-mailok{color:#128a12}
     .sa-mailbad{color:#a4712a}
-    /* Tabel ini 13 kolom dan .xl-table td memakai white-space:nowrap, jadi lebarnya
-       melebihi layar dan harus di-scroll mendatar. Kolom Action (Approve/Reject)
-       kebetulan yang paling kanan -- kalau dibiarkan ikut hanyut, tombolnya tidak
-       pernah terlihat dan halaman ini tampak seperti cuma berisi keterangan.
-       Ditempel ke tepi kanan supaya selalu terjangkau tanpa scroll. */
-    .sa-table td:last-child, .sa-table th:last-child{
-        position:sticky; right:0; z-index:2; background:#fff;
-        box-shadow:-7px 0 9px -7px rgba(0,0,0,.22)}
-    .sa-table th:last-child{z-index:3; background:#f6f9f8}
-    .sa-table tbody tr:nth-child(even) td:last-child{background:#fbfdfc}
-    .sa-table tbody tr:hover td:last-child{background:#eef7f5}
-    /* max-width saja tidak cukup melawan nowrap -- perlu overflow + ellipsis. */
-    .sa-mail,.sa-pos{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+    .sa-table { table-layout: fixed; width: 100%; border-collapse: collapse; }
+    .sa-table th, .sa-table td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sa-mail,.sa-pos{overflow:hidden;text-overflow:ellipsis}
     .sa-mail{font-size:11px}
     .xl-see.sa-sub{background:#1e6fd0;color:#fff;border-color:#1e6fd0}
     .xl-see.sa-appr{background:#128a12;color:#fff;border-color:#128a12}

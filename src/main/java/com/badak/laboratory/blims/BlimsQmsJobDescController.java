@@ -27,9 +27,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.Arrays;
 
 /**
- * Job Description — uraian jabatan personil laboratorium (Personnel & Competency).
+ * Job Description - uraian jabatan personil laboratorium (Personnel & Competency).
  *
- * TANPA tabel baru — memakai blims_master_item:
+ * TANPA tabel baru - memakai blims_master_item:
  *   QMS_JOBDESC : code=No. Dokumen, name=Posisi/Jabatan, c1=Departemen/Seksi,
  *                 c2=Melapor Kepada, c3=Pendidikan Minimal, c4=Pengalaman Minimal,
  *                 c5=Kompetensi Kunci, c6=Tgl Berlaku, description=Tujuan Jabatan,

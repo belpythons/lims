@@ -8,7 +8,7 @@
     .mu-regform input[type=file] { flex:1; min-width:0; font-size:11px; }
     .mu-signed { display:flex; align-items:center; gap:5px; color:#0b7a6d; font-weight:600; flex-wrap:wrap; }
     .mu-signed .material-icons { font-size:16px; }
-    /* full-view-3aug: sama seperti Daftar TKI/TKPA/TRA — table-layout:fixed +
+    /* full-view-3aug: sama seperti Daftar TKI/TKPA/TRA - table-layout:fixed +
        lebar kolom persen supaya tabel Register selalu pas tanpa scroll horizontal. */
     .mu-table { table-layout: fixed; width: 100%; }
     .mu-table th, .mu-table td { white-space: normal; overflow-wrap: break-word; word-break: break-word; vertical-align: top; }
@@ -31,7 +31,7 @@
         <span class="material-icons">error</span><span th:text="${err}">err</span></div>
 
     <div class="qms-card">
-        <h3>Register — Versi Bertanda Tangan</h3>
+        <h3>Register - Versi Bertanda Tangan</h3>
         <p class="sub">Unduh PDF register dari tiap jenis dokumen, tanda tangani, lalu unggah
             versi signed-nya di sini. Versi lama tetap tersimpan sebagai riwayat.</p>
 
@@ -41,7 +41,7 @@
               style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
             <select class="xl-field" name="jenis" aria-label="Jenis dokumen">
                 <option th:each="j : ${jenisMap}" th:value="${j.key}"
-                        th:text="${j.key} + ' — ' + ${j.value}"></option>
+                        th:text="${j.key} + ' - ' + ${j.value}"></option>
             </select>
             <select class="xl-field" name="lab" aria-label="Laboratorium">
                 <option th:each="l : ${labsMap}" th:value="${l.key}" th:text="${l.value}"></option>
@@ -75,7 +75,7 @@
                         <span class="mu-signed" th:if="${r.aktif != null}">
                             <span class="material-icons">verified</span>
                             <span th:text="${r.aktif.name}">-</span>
-                            <small th:text="'— ' + ${r.aktif.c4} + ' oleh ' + ${r.aktif.c3}"
+                            <small th:text="'- ' + ${r.aktif.c4} + ' oleh ' + ${r.aktif.c3}"
                                    style="color:#9aa8a4;font-weight:400"></small>
                         </span>
                         <span th:if="${r.aktif == null}" style="color:#9aa8a4">Belum ada berkas signed.</span>

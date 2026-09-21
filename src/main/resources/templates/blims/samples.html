@@ -64,7 +64,7 @@
                 <span th:text="${tahap}">Tahap</span>
                 <span class="ls-jml-panel" th:text="${#lists.size(samples)} + ' sample'">0</span>
             </div>
-            <div class="xl-tablewrap" style="max-height:560px">
+            <div class="xl-tablewrap">
                 <table class="xl-table">
                     <thead><tr>
                         <th>Sample</th><th>Status</th><th>RLS Code</th><th>Substance</th>
@@ -84,7 +84,7 @@
                         <td th:text="${s.dateOfSampling}"></td>
                         <td><span th:if="${!#strings.isEmpty(s.analyst)}" class="ls-an"
                                   th:text="${s.analyst}"></span>
-                            <span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">—</span></td>
+                            <span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">-</span></td>
                         <!-- Tombolnya mengikuti jawaban penjaga yang SAMA yang akan
                              menolak nanti, jadi tidak ada tombol yang tampil lalu
                              berujung pesan "bukan sample Anda". -->

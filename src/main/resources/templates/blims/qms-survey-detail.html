@@ -18,7 +18,9 @@
     .sv-linkrow input { flex:1 1 auto; }
     .sv-chartwrap { margin-top:10px; }
     .sv-chartwrap select { margin-bottom:8px; }
-    .sv-tablewrap { max-height:320px; overflow:auto; border:1px solid #e2e9e7; border-radius:10px; margin-top:10px; }
+    .sv-tablewrap { overflow:visible; width:100%; border:1px solid #e2e9e7; border-radius:10px; margin-top:10px; }
+    .sv-tablewrap table { width:100%; table-layout:fixed; border-collapse:collapse; }
+    .sv-tablewrap th, .sv-tablewrap td { overflow:hidden; text-overflow:ellipsis; }
     .sv-mini { font-size:.74rem; color:#7c8a86; margin-top:6px; }
 </style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
@@ -155,7 +157,7 @@
 
             <div th:if="${!#lists.isEmpty(reports)}">
                 <div class="sv-sub">Riwayat Laporan</div>
-                <div class="xl-tablewrap" style="max-height:220px">
+                <div class="xl-tablewrap">
                     <table class="xl-table">
                         <thead><tr><th>Nama Berkas</th><th>Oleh</th><th>Waktu</th><th>Status</th><th>Action</th></tr></thead>
                         <tbody>
@@ -179,7 +181,7 @@
     <!-- ====== LOG ====== -->
     <div class="qms-card" style="margin-top:12px">
         <h3>Log Aktivitas</h3>
-        <div class="xl-tablewrap" style="max-height:240px" th:if="${!#lists.isEmpty(logs)}">
+        <div class="xl-tablewrap" th:if="${!#lists.isEmpty(logs)}">
             <table class="xl-table">
                 <thead><tr><th>Aksi</th><th>Oleh</th><th>Waktu</th><th>Keterangan</th></tr></thead>
                 <tbody>
@@ -209,7 +211,7 @@
         <form th:action="@{'/qms/survey/' + ${d.id} + '/sheet'}" method="post" enctype="multipart/form-data" class="qms-form">
             <div class="qms-note"><span class="material-icons">info</span>
                 <span>Ekspor dari Google Sheets sebagai .xlsx atau .csv. Versi sebelumnya tetap tersimpan.</span></div>
-            <label>Berkas * <small>(.xlsx, .xls, .csv — maks 25 MB)</small>
+            <label>Berkas * <small>(.xlsx, .xls, .csv - maks 25 MB)</small>
                 <input type="file" name="file" accept=".xlsx,.xls,.csv" required class="xl-field"></label>
             <div class="qms-actions">
                 <button type="submit" class="qms-btn primary"><span class="material-icons">upload_file</span> Unggah</button>
@@ -230,7 +232,7 @@
             <div class="qms-note"><span class="material-icons">info</span>
                 <span>Versi sebelumnya tetap tersimpan dan dapat dibuka.</span></div>
             <label>Catatan <textarea name="notes" rows="2" class="xl-field"></textarea></label>
-            <label>Berkas * <small>(PDF, DOCX, XLSX — maks 25 MB)</small>
+            <label>Berkas * <small>(PDF, DOCX, XLSX - maks 25 MB)</small>
                 <input type="file" name="file" accept=".pdf,.docx,.xlsx" required class="xl-field"></label>
             <div class="qms-actions">
                 <button type="submit" class="qms-btn primary"><span class="material-icons">upload_file</span> Unggah</button>
@@ -241,7 +243,7 @@
 </div>
 
 <script th:replace="~{blims/qms-layout :: scripts}"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script th:src="@{/js/chart.umd.js}"></script>
 <script th:inline="none">
     function show(id){ var b=document.getElementById(id); if(b) b.classList.add('on'); }
     function hide(id,e){ var b=document.getElementById(id); if(!b) return; if(e && e.target!==b) return; b.classList.remove('on'); }
@@ -269,7 +271,7 @@
         });
     }
     /* pilih kolom default yang masuk akal untuk grafik: utamakan kolom yang semua
-       nilainya angka (kemungkinan besar skor/rating) — hindari default ke kolom
+       nilainya angka (kemungkinan besar skor/rating) - hindari default ke kolom
        seperti Timestamp/Nama yang nilainya hampir semua unik dan tidak informatif */
     function svPickDefaultCol(data) {
         var cols = Object.keys(data);
@@ -301,7 +303,7 @@
                 svRenderChart(defaultCol);
                 sel.addEventListener('change', function () { svRenderChart(this.value); });
             })
-            .catch(function () { /* diamkan — tabel data mentah tetap tampil */ });
+            .catch(function () { /* diamkan - tabel data mentah tetap tampil */ });
     });
 </script>
 </body>

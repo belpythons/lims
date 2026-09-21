@@ -173,7 +173,7 @@
 
                 <!-- Pasangan yang belum punya jadwal ditampilkan DULUAN dan sengaja
                      mencolok: kalau tidak, "belum diisi" tidak bisa dibedakan dari
-                     "memang tidak ada jadwalnya" — selamanya. -->
+                     "memang tidak ada jadwalnya" - selamanya. -->
                 <div class="jr-belum" th:if="${jadwalBelum != null and !#lists.isEmpty(jadwalBelum)}">
                     <div class="jr-belum-judul">
                         <span class="material-icons">gpp_maybe</span>
@@ -181,7 +181,7 @@
                     </div>
                     <div class="jr-belum-isi">
                         <span class="jr-chip" th:each="b : ${jadwalBelum}"
-                              th:text="${b.substanceNama} + ' — ' + ${b.parameterNama} + ' (' + ${b.parameter} + ')'"></span>
+                              th:text="${b.substanceNama} + ' - ' + ${b.parameterNama} + ' (' + ${b.parameter} + ')'"></span>
                     </div>
                     <div class="jr-belum-kaki">
                         Jadwalnya tidak terbaca di foto formulir, jadi sengaja dikosongkan daripada dikarang.
@@ -223,21 +223,21 @@
                                 <span th:text="${j.polaBaca}"></span>
                                 <div class="jr-kode" th:text="${j.pola}"></div>
                                 <span class="jr-tag" th:if="${j.perluKonfirmasi == 'ya'}"
-                                      title="Terbaca di bagian foto yang paling melengkung — minta Lab memastikan">perlu konfirmasi</span>
+                                      title="Terbaca di bagian foto yang paling melengkung - minta Lab memastikan">perlu konfirmasi</span>
                             </td>
                             <th:block th:each="h : ${jadwalHari}">
                                 <td th:each="s : ${jadwalShift}" class="jr-sel"
                                     th:classappend="${j.kisi.get(h + ':' + s) == 'ya'} ? 'jr-on' : ''"
-                                    th:title="${j.substanceNama} + ' — ' + ${j.parameterNama} + ' — ' + ${h} + ' ' + ${s}"
+                                    th:title="${j.substanceNama} + ' - ' + ${j.parameterNama} + ' - ' + ${h} + ' ' + ${s}"
                                     th:text="${j.kisi.get(h + ':' + s) == 'ya'} ? '●' : ''"></td>
                             </th:block>
                             <td style="white-space:nowrap">
                                 <button type="button" class="jr-btn"
-                                        th:attr="data-sub=${j.substance},data-par=${j.parameter},data-pola=${j.pola},data-status=${j.status},data-nama=${j.substanceNama} + ' — ' + ${j.parameterNama}"
+                                        th:attr="data-sub=${j.substance},data-par=${j.parameter},data-pola=${j.pola},data-status=${j.status},data-nama=${j.substanceNama} + ' - ' + ${j.parameterNama}"
                                         onclick="jrUbah(this)">Ubah</button>
                                 <form method="post" th:action="@{/laboratory/routine-schedule/delete}"
                                       style="display:inline;margin:0"
-                                      th:attr="data-nama=${j.substanceNama} + ' — ' + ${j.parameterNama}"
+                                      th:attr="data-nama=${j.substanceNama} + ' - ' + ${j.parameterNama}"
                                       onsubmit="return confirm('Hapus jadwal ' + this.dataset.nama + '?')">
                                     <input type="hidden" name="id" th:value="${j.id}">
                                     <button class="jr-btn jr-btn-hapus">Hapus</button>
@@ -272,16 +272,16 @@
                         <form method="post" th:action="@{/laboratory/routine-schedule/save}" id="jrForm">
                             <div class="xl-field"><label>Sample Point</label>
                                 <select name="substance" id="jrSub" required>
-                                    <option value="">— pilih —</option>
+                                    <option value="">- pilih -</option>
                                     <option th:each="s : ${substances}" th:value="${s.code}"
-                                            th:text="${s.code} + ' — ' + ${s.name}"></option>
+                                            th:text="${s.code} + ' - ' + ${s.name}"></option>
                                 </select>
                             </div>
                             <div class="xl-field"><label>Parameter</label>
                                 <select name="parameter" id="jrPar" required>
-                                    <option value="">— pilih —</option>
+                                    <option value="">- pilih -</option>
                                     <option th:each="t : ${tests}" th:value="${t.code}"
-                                            th:text="${t.code} + ' — ' + ${t.name}"></option>
+                                            th:text="${t.code} + ' - ' + ${t.name}"></option>
                                 </select>
                             </div>
                             <div class="xl-field"><label>Status</label>
@@ -434,7 +434,7 @@
                         });
                     });
                     Array.prototype.forEach.call(jrKotak(), function (c) { c.checked = !!aktif[c.value]; });
-                    jrBuka('Ubah Jadwal — ' + d.nama);
+                    jrBuka('Ubah Jadwal - ' + d.nama);
                 }
 
                 document.addEventListener('DOMContentLoaded', function () {
@@ -448,14 +448,14 @@
         <!-- ============ METODE & ALAT PER PARAMETER (R-17, R-18) ============
              Satu parameter boleh punya banyak metode uji dan banyak alat, dan
              metode untuk pH tidak boleh muncul sebagai pilihan untuk e.coli.
-             Daftar metodenya diambil dari master QMS (QMS_METODE) — dokumen mutu
-             milik client — bukan daftar baru yang dibuat di sini. -->
+             Daftar metodenya diambil dari master QMS (QMS_METODE) - dokumen mutu
+             milik client - bukan daftar baru yang dibuat di sini. -->
         <div class="xl-body" th:if="${tab=='param-mapping'}">
             <div class="xl-grid">
                 <p class="pm-intro">
                     Metode uji dan alat mana yang boleh dipakai untuk tiap parameter.
                     Dipakai layar <b>Preparation</b> untuk mengisi dropdown-nya.
-                    Parameter yang <b>belum dipetakan</b> menampilkan <b>seluruh</b> metode aktif —
+                    Parameter yang <b>belum dipetakan</b> menampilkan <b>seluruh</b> metode aktif -
                     pekerjaan lab tidak berhenti hanya karena pemetaannya belum selesai.
                 </p>
                 <div class="pm-belum">
@@ -485,15 +485,15 @@
                                 <b th:text="${p.nama}"></b>
                                 <div class="pm-kode" th:text="${p.kode}"></div>
                             </td>
-                            <td th:text="${#strings.isEmpty(p.satuan) ? '—' : p.satuan}"></td>
+                            <td th:text="${#strings.isEmpty(p.satuan) ? '-' : p.satuan}"></td>
                             <td>
                                 <span th:if="${p.metodeDipetakan == 'tidak'}" class="pm-semua">
-                                    belum dipetakan — semua metode aktif boleh dipakai</span>
+                                    belum dipetakan - semua metode aktif boleh dipakai</span>
                                 <span th:each="m : ${p.metode}" class="pm-chip" th:text="${m}"></span>
                             </td>
                             <td>
                                 <span th:if="${p.alatDipetakan == 'tidak'}" class="pm-semua">
-                                    belum dipetakan — semua alat</span>
+                                    belum dipetakan - semua alat</span>
                                 <span th:each="a : ${p.alat}" class="pm-chip" th:text="${a}"></span>
                             </td>
                             <td>
@@ -587,7 +587,7 @@
                 function pmUbah(tombol) {
                     var d = tombol.dataset;
                     document.getElementById('pmParam').value = d.kode;
-                    document.getElementById('pmJudul').textContent = 'Petakan — ' + d.nama + ' (' + d.kode + ')';
+                    document.getElementById('pmJudul').textContent = 'Petakan - ' + d.nama + ' (' + d.kode + ')';
                     var metode = (d.metode || '').split(',').filter(Boolean);
                     var alat = (d.alat || '').split(',').filter(Boolean);
                     Array.prototype.forEach.call(document.querySelectorAll('.pm-cb-metode'), function (c) {
@@ -607,7 +607,7 @@
         <div class="xl-body" th:if="${tab=='reports' || tab=='bsr' || tab=='runsheet-templates' || tab=='aliquot-templates'}">
             <div class="xl-grid">
                 <p style="font-family:Arial;font-size:13px;color:#555">
-                    Template designer for <b th:text="${tab}"></b> — configure report layouts and templates used by
+                    Template designer for <b th:text="${tab}"></b> - configure report layouts and templates used by
                     registration and runsheet building. (Designer UI not included in this clone; templates are applied
                     automatically by the workflow.)</p>
             </div>

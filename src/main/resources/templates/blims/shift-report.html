@@ -147,7 +147,7 @@
                 <span class="material-icons">person</span>
                 <div style="min-width:0">
                     <span class="k">Supervisor</span>
-                    <span class="v" th:classappend="${s.adaSpv} ? '' : 'none'" th:text="${s.spvText}">—</span>
+                    <span class="v" th:classappend="${s.adaSpv} ? '' : 'none'" th:text="${s.spvText}">-</span>
                     <span class="shr-note" th:if="${s.spvDariAtasan}">diambil dari kolom atasan, bukan dari roster shift</span>
                     <span class="shr-note" th:if="${s.anggotaCount} == 0" style="color:#a8b3b0">
                         Belum ada roster MPS untuk tanggal ini</span>
@@ -164,7 +164,7 @@
                     <span>Pending</span></div>
                 <div class="shr-st">
                     <b th:classappend="${s.otcAngka} lt 0 ? 'na' : (${s.otcAngka} ge 90 ? 'good' : (${s.otcAngka} ge 70 ? 'warn' : 'bad'))"
-                       th:text="${s.otcPersen}">—</b>
+                       th:text="${s.otcPersen}">-</b>
                     <span>On Time Completion</span></div>
             </div>
 
@@ -179,9 +179,9 @@
                 <div class="shr-empty" th:if="${s.pendingCount} == 0">Tidak ada sample pending pada shift ini.</div>
                 <div class="shr-prow" th:each="p : ${s.pendingRows}">
                     <span class="hp" th:if="${p.prioritas}" title="High Priority">&#9679;</span>
-                    <span class="c" th:text="${p.kode}">—</span>
+                    <span class="c" th:text="${p.kode}">-</span>
                     <span style="color:#8a978f" th:text="${p.substance}"></span>
-                    <span class="s" th:classappend="${p.telat}?'late'" th:text="${p.status}">—</span>
+                    <span class="s" th:classappend="${p.telat}?'late'" th:text="${p.status}">-</span>
                 </div>
                 <a class="shr-more" th:if="${s.pendingLebih} gt 0"
                    th:href="@{'/laboratory/shift-report/' + ${s.kode}(date=${tanggalIso})}"
@@ -205,13 +205,13 @@
                     <thead><tr><th>Sample</th><th>Parameter</th><th>Hasil</th><th>Batas Spec</th><th>Jam</th></tr></thead>
                     <tbody>
                     <tr th:each="r : ${offSpecRows}" onclick="xlSelectRow(this)">
-                        <td><b th:text="${r.sample}">—</b>
+                        <td><b th:text="${r.sample}">-</b>
                             <div style="font-size:11px;color:#8a978f" th:text="${r.substance}"></div></td>
-                        <td th:text="${r.param}">—</td>
-                        <td><span class="shr-res off" th:text="${r.hasil}">—</span>
+                        <td th:text="${r.param}">-</td>
+                        <td><span class="shr-res off" th:text="${r.hasil}">-</span>
                             <span style="color:#8a978f;font-size:11px" th:text="${r.satuan}"></span></td>
-                        <td th:text="${r.spec}">—</td>
-                        <td th:text="${r.jam}">—</td>
+                        <td th:text="${r.spec}">-</td>
+                        <td th:text="${r.jam}">-</td>
                     </tr>
                     <tr th:if="${offSpecCount} == 0">
                         <td colspan="5" class="xl-empty-note">Tidak ada hasil off-spec pada tanggal ini.</td></tr>
@@ -228,13 +228,13 @@
                     <thead><tr><th>Sample</th><th>Parameter</th><th>Hasil</th><th>Batas Spec</th><th>Jam</th></tr></thead>
                     <tbody>
                     <tr th:each="r : ${onSpecRows}" onclick="xlSelectRow(this)">
-                        <td><b th:text="${r.sample}">—</b>
+                        <td><b th:text="${r.sample}">-</b>
                             <div style="font-size:11px;color:#8a978f" th:text="${r.substance}"></div></td>
-                        <td th:text="${r.param}">—</td>
-                        <td><span class="shr-res on" th:text="${r.hasil}">—</span>
+                        <td th:text="${r.param}">-</td>
+                        <td><span class="shr-res on" th:text="${r.hasil}">-</span>
                             <span style="color:#8a978f;font-size:11px" th:text="${r.satuan}"></span></td>
-                        <td th:text="${r.spec}">—</td>
-                        <td th:text="${r.jam}">—</td>
+                        <td th:text="${r.spec}">-</td>
+                        <td th:text="${r.jam}">-</td>
                     </tr>
                     <tr th:if="${onSpecCount} == 0">
                         <td colspan="5" class="xl-empty-note">Tidak ada hasil on-spec pada tanggal ini.</td></tr>
@@ -245,10 +245,10 @@
     </div>
 
     <div class="shr-legend">
-        Satu &ldquo;hari&rdquo; di halaman ini = gabungan ketiga shift (<span th:text="${periodeLabel}">—</span>), bukan kalender 00:00&ndash;24:00 &mdash; supaya angka KPI selalu cocok dengan penjumlahan per shift. Batas jam shift mengikuti roster MPS (P = Morning, S = Evening, M = Night). On Time Completion dihitung
-        hanya dari sample yang punya Target Completion <b>dan</b> seluruh parameternya sudah diisi — bila belum ada
-        yang bisa dinilai, ditampilkan &ldquo;—&rdquo;, bukan 0%. Batas on/off-spec berasal dari Master Parameter
-        (nilai minimum &amp; maksimum) — parameter yang belum punya batas dihitung sebagai &ldquo;Tanpa Batas Spec&rdquo;.
+        Satu &ldquo;hari&rdquo; di halaman ini = gabungan ketiga shift (<span th:text="${periodeLabel}">-</span>), bukan kalender 00:00&ndash;24:00 - supaya angka KPI selalu cocok dengan penjumlahan per shift. Batas jam shift mengikuti roster MPS (P = Morning, S = Evening, M = Night). On Time Completion dihitung
+        hanya dari sample yang punya Target Completion <b>dan</b> seluruh parameternya sudah diisi - bila belum ada
+        yang bisa dinilai, ditampilkan &ldquo;-&rdquo;, bukan 0%. Batas on/off-spec berasal dari Master Parameter
+        (nilai minimum &amp; maksimum) - parameter yang belum punya batas dihitung sebagai &ldquo;Tanpa Batas Spec&rdquo;.
     </div>
 </main>
 <div th:replace="~{blims/layout :: flash}"></div>

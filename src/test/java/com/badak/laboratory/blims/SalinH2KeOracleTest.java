@@ -21,7 +21,7 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 /**
  * Menyalin seluruh isi basis data H2 ke schema Oracle. Alat sekali-pakai,
- * bukan uji — karena itu dimatikan secara bawaan.
+ * bukan uji - karena itu dimatikan secara bawaan.
  *
  * <pre>
  * mvn -o test -Dtest=SalinH2KeOracleTest -DfailIfNoSpecifiedTests=false \
@@ -34,7 +34,7 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
  *
  * <p><b>H2-nya harus SALINAN, bukan berkas hidup.</b> H2 embedded mengunci
  * berkasnya, dan menyalin berkas yang sedang dipakai memberi potret setengah
- * jadi — sudah terbukti: salinan panas berisi 8 baris sample padahal aslinya
+ * jadi - sudah terbukti: salinan panas berisi 8 baris sample padahal aslinya
  * ratusan. Ambil salinannya waktu aplikasi berhenti.
  *
  * <p><b>Cara kerjanya, dan kenapa begitu.</b>
@@ -48,7 +48,7 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
  *   <li>Seluruh foreign key DIMATIKAN dulu lalu dinyalakan kembali dengan
  *       {@code ENABLE VALIDATE}. Jauh lebih sederhana daripada mengurutkan 56
  *       tabel secara topologis, dan penyalaan kembali itu sekaligus MEMBUKTIKAN
- *       keterkaitan antar barisnya utuh — kalau ada yang yatim, ia gagal di
+ *       keterkaitan antar barisnya utuh - kalau ada yang yatim, ia gagal di
  *       situ dan ketahuan, bukan tersimpan diam-diam.</li>
  *   <li>Sequence disetel ulang di akhir ke {@code MAX(kunci) + 1}. Oracle 11g
  *       tidak punya {@code ALTER SEQUENCE ... RESTART WITH}, jadi caranya
@@ -225,7 +225,7 @@ class SalinH2KeOracleTest {
     /**
      * Menaruh satu nilai, dengan tiga penyesuaian yang tidak bisa dihindari:
      * boolean H2 tidak dikenal Oracle, tipe waktu java.time perlu diubah, dan
-     * teks yang melewati daya tampung kolom dipangkas — bukan dibiarkan
+     * teks yang melewati daya tampung kolom dipangkas - bukan dibiarkan
      * menggagalkan seluruh migrasi di baris ke-sekian ribu.
      */
     private void pasang(PreparedStatement ps, int pos, Object nilai, String tabel, String kolom)
@@ -342,7 +342,7 @@ class SalinH2KeOracleTest {
             }
         }
         System.out.println();
-        System.out.println("[salin] SELESAI — " + total + " baris ke " + hitung.size()
+        System.out.println("[salin] SELESAI - " + total + " baris ke " + hitung.size()
                 + " tabel (" + kosong + " tabel memang kosong)");
         if (this.peringatan.isEmpty()) {
             System.out.println("[salin] tanpa peringatan");

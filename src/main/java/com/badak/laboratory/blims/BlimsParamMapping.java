@@ -18,7 +18,7 @@ import org.springframework.stereotype.Service;
  * global, melainkan daftar per parameter.
  *
  * <p><b>Daftar metodenya diambil dari master QMS yang sudah ada</b>
- * ({@code QMS_METODE} — 177 dokumen TKI/TKPA milik client, lengkap dengan nomor
+ * ({@code QMS_METODE} - 177 dokumen TKI/TKPA milik client, lengkap dengan nomor
  * dan tanggal terbitnya), bukan daftar baru. Metode uji laboratorium adalah
  * dokumen mutu yang terkendali; membuat daftar kedua di modul lain berarti dua
  * daftar yang pasti berbeda isinya suatu saat nanti.
@@ -27,7 +27,7 @@ import org.springframework.stereotype.Service;
  * Metode mana yang sah untuk parameter mana adalah keputusan mutu laboratorium,
  * bukan sesuatu yang bisa disimpulkan dari judul dokumen. Selama sebuah
  * parameter belum dipetakan, dropdown-nya menampilkan SELURUH metode aktif dan
- * layarnya mengatakan apa adanya bahwa parameter itu belum dipetakan — lebih
+ * layarnya mengatakan apa adanya bahwa parameter itu belum dipetakan - lebih
  * baik daripada daftar pendek hasil tebakan yang terlihat seperti sudah benar.
  */
 @Service
@@ -83,7 +83,7 @@ public class BlimsParamMapping {
      *
      * <p>Kalau belum dipetakan, yang dikembalikan adalah SELURUH metode aktif.
      * Mengembalikan daftar kosong akan membuat analis tidak bisa memilih metode
-     * apa pun sampai admin selesai memetakan seluruh 69 parameter — pekerjaan
+     * apa pun sampai admin selesai memetakan seluruh 69 parameter - pekerjaan
      * lab berhenti karena data master belum lengkap, dan itu tidak sepadan.
      */
     /** Register alat Maintenance -- sumber sah daftar alat (R-19/R-21). */

@@ -1,9 +1,10 @@
-/* BLIMS Landing — hero carousel, roda Kebijakan Mutu, reveal, nav.
+/* BLIMS Landing - hero carousel, roda Kebijakan Mutu, reveal, nav.
    Tanpa library eksternal. Menghormati prefers-reduced-motion. */
 (function () {
     'use strict';
 
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    var reduce = motionQuery ? motionQuery.matches : false;
 
     /* ================= NAVBAR ================= */
     var nav = document.getElementById('lpNav');
@@ -73,7 +74,11 @@
             act.classList.add('on');
         }
 
+        var lastSlideTime = Date.now();
         function go(n, user) {
+            var now = Date.now();
+            if (!user && (now - lastSlideTime < 1500)) return; /* cegah looping cepat / flickering */
+            lastSlideTime = now;
             i = (n + slides.length) % slides.length;
             paint();
             if (user) restart();
@@ -81,17 +86,24 @@
         function next(user) { go(i + 1, user); }
         function prev(user) { go(i - 1, user); }
 
-        /* bar penuh -> otomatis ganti gambar (fallback timer bila animasi tak didukung) */
+        /* bar penuh -> otomatis ganti gambar (abaikan jika prefers-reduced-motion aktif) */
         dots.forEach(function (d) {
             d.querySelector('i').addEventListener('animationend', function () {
-                if (!paused) next(false);
+                if (!paused && !reduce) next(false);
             });
         });
 
         function restart() {
             clearInterval(timer);
             if (reduce) return;
-            timer = setInterval(function () { if (!paused) next(false); }, DELAY + 400);
+            timer = setInterval(function () { if (!paused && !reduce) next(false); }, DELAY + 400);
+        }
+
+        if (motionQuery && motionQuery.addEventListener) {
+            motionQuery.addEventListener('change', function (e) {
+                reduce = e.matches;
+                restart();
+            });
         }
 
         function setPaused(v) {
@@ -152,7 +164,7 @@
         });
     })();
 
-    /* ================= KEBIJAKAN MUTU — roda 5 segmen ================= */
+    /* ================= KEBIJAKAN MUTU - roda 5 segmen ================= */
     (function quality() {
         var wheel = document.getElementById('lpWheel');
         var panel = document.getElementById('lpQcBody');
@@ -291,7 +303,7 @@
                     : 'translate(0px, 0px) scale(1)';
             });
             dots.forEach(function (d, k) { d.classList.toggle('on', k === cur); });
-            /* angka di hub sengaja TETAP 5 — hanya warna aksen yang mengikuti */
+            /* angka di hub sengaja TETAP 5 - hanya warna aksen yang mengikuti */
             var qc = colOf(cur);
             wheel.style.setProperty('--qc', qc);
             var panelWrap = document.querySelector('.lp-qcpanel');
@@ -318,7 +330,7 @@
        Elemen beranimasi masuk saat memasuki layar DAN beranimasi keluar saat
        meninggalkan layar, mengikuti arah scroll (atas/bawah). */
     (function reveal() {
-        /* Selector yang otomatis ikut animasi — tidak perlu menandai satu-satu di HTML.
+        /* Selector yang otomatis ikut animasi - tidak perlu menandai satu-satu di HTML.
            Hero (#lpHero) sengaja dikecualikan: punya animasi carousel sendiri
            dan kartu login harus selalu terlihat. */
         var AUTO = [
@@ -359,8 +371,8 @@
             el.classList.toggle('above', above);
         }
 
-        /* threshold 0 (bukan sekian persen) supaya elemen tinggi — misalnya kartu
-           Fasilitas Lab — tidak pernah tersangkut tak terlihat saat hanya sebagian
+        /* threshold 0 (bukan sekian persen) supaya elemen tinggi - misalnya kartu
+           Fasilitas Lab - tidak pernah tersangkut tak terlihat saat hanya sebagian
            masuk layar. rootMargin bawah menunda sedikit agar animasi tetap terasa. */
         var io = new IntersectionObserver(function (entries) {
             entries.forEach(function (en) {

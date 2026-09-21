@@ -17,7 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>Client 26 Agu 2026: <i>"untuk databasenya pakaikan aja H2 agar bisa saya
  * coba dirumah"</i>. Basis data H2 yang baru dibuat memang kosong: master-nya
  * terisi {@link BlimsDataInitializer}, tapi <b>sample-nya tidak ada satu pun</b>
- * &mdash; helper {@code sample(...)} di kelas itu ternyata tidak pernah
+ * - helper {@code sample(...)} di kelas itu ternyata tidak pernah
  * dipanggil dari mana pun. Akibatnya seluruh layar alur kerja terbuka dalam
  * keadaan kosong, dan tidak ada yang bisa dicoba.
  *
@@ -30,7 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
  *   <li><b>Dua kunci, bukan satu.</b> Ia hanya berjalan kalau properti
  *       {@code blims.seed-contoh=true} DAN basis datanya benar-benar H2. Kalau
  *       propertinya menyala di tempat yang basis datanya bukan H2, ia menolak
- *       dengan kalimat dan tidak menulis apa pun &mdash; produksi tidak bisa
+ *       dengan kalimat dan tidak menulis apa pun - produksi tidak bisa
  *       kemasukan sample karangan walau propertinya tidak sengaja terbawa.</li>
  *   <li><b>Berawalan {@code UJI-}</b>, sesuai aturan proyek ini, jadi barisnya
  *       selalu bisa dikenali dan dihapus satu per satu.</li>
@@ -149,7 +149,7 @@ public class BlimsContohSeeder implements CommandLineRunner {
                     .dateOfSampling(LocalDate.now().minusDays(3L))
                     .dueDate(LocalDate.now().plusDays(7L))
                     .targetCompletionDate(LocalDate.now().plusDays(5L))
-                    .description("Sample contoh untuk mencoba di laptop — boleh dihapus.")
+                    .description("Sample contoh untuk mencoba di laptop - boleh dihapus.")
                     .status(statusSample)
                     .registeredAt(LocalDateTime.now().minusDays(3L))
                     .registeredBy("admin")
@@ -208,7 +208,7 @@ public class BlimsContohSeeder implements CommandLineRunner {
      *
      * <p>Benar: pemilih analis mencari ke akun B-LIMS dan LDAP, dan di laptop
      * LDAP tidak tersambung. Tanpa analis, sample tidak pernah lewat Allocation
-     * &mdash; jadi alur gas berhenti sebelum bagian yang justru ingin dilihat.
+     * - jadi alur gas berhenti sebelum bagian yang justru ingin dilihat.
      * Sample ini melompati langkah itu dengan analis yang sudah terisi.
      *
      * <p>Parameternya SELURUH senyawa titik gas itu, bukan satu, karena yang mau
@@ -245,7 +245,7 @@ public class BlimsContohSeeder implements CommandLineRunner {
                 .dateOfSampling(LocalDate.now().minusDays(1L))
                 .dueDate(LocalDate.now().plusDays(3L))
                 .targetCompletionDate(LocalDate.now().plusDays(2L))
-                .description("Contoh gas routine — sudah sampai Preparation, analis sudah ditetapkan.")
+                .description("Contoh gas routine - sudah sampai Preparation, analis sudah ditetapkan.")
                 .status("Received")
                 .registeredAt(LocalDateTime.now().minusDays(1L))
                 .registeredBy("admin")
@@ -270,7 +270,7 @@ public class BlimsContohSeeder implements CommandLineRunner {
                     .orderNo(Integer.valueOf(urut++)).status("Not Started")
                     .build());
         }
-        dibuat.add(kode + " " + s.getBatchCode() + " (GAS rutin, Received — siap di Preparation, "
+        dibuat.add(kode + " " + s.getBatchCode() + " (GAS rutin, Received - siap di Preparation, "
                 + (urut - 1) + " parameter)");
     }
 

@@ -29,13 +29,13 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.Arrays;
 
 /**
- * Monthly Report — laporan bulanan laboratorium, per (tahun, bulan).
+ * Monthly Report - laporan bulanan laboratorium, per (tahun, bulan).
  *
  * Tampilan utama: grid 12 bulan per tahun + persentase kelengkapan pelaporan.
  * Satu laporan resmi per bulan; pembaruan dilakukan lewat Upload Revisi
  * (versi lama tidak dihapus).
  *
- * TANPA tabel baru — memakai blims_master_item:
+ * TANPA tabel baru - memakai blims_master_item:
  *   QMS_MREPORT    : code=No. Laporan, name=Judul, c1=tahun, c2=bulan(1-12),
  *                    c3=Jenis Laporan, c4=Penyusun/Bagian, c5=Source URL,
  *                    description=ringkasan, status, orderNo=tahun*100+bulan
@@ -44,7 +44,7 @@ import java.util.Arrays;
  *                    c6=Y/N versi aktif, description=catatan, status
  *   QMS_MREPORTLOG : parentId, name=aksi, c1=oleh, c2=waktu, description
  *
- * Data mulai KOSONG — diisi lewat unggah manual (tidak ada laporan dibuat-buat).
+ * Data mulai KOSONG - diisi lewat unggah manual (tidak ada laporan dibuat-buat).
  */
 @Controller
 public class BlimsQmsMreportController {
@@ -177,6 +177,12 @@ public class BlimsQmsMreportController {
                 row.put("title", blank(d.getName()));
                 row.put("code", blank(d.getCode()));
                 row.put("status", blank(d.getStatus()));
+                /* nilai mentah (bukan blank()) untuk mengisi form "Salin Laporan" -
+                   "-" placeholder tidak boleh ikut tersalin sebagai judul/kode sungguhan */
+                row.put("rTitle", nz(d.getName()));
+                row.put("rCode", nz(d.getCode()));
+                row.put("rJenis", nz(d.getC3()));
+                row.put("rPenyusun", nz(d.getC4()));
                 row.put("verId", v == null ? null : v.getId());
                 row.put("hasBody", bodyItem(d.getId()) != null);
             }
@@ -407,7 +413,7 @@ public class BlimsQmsMreportController {
         return "redirect:/qms/mreport/" + id + "/editor";
     }
 
-    /* autosave (fetch) — mengembalikan teks polos, bukan halaman */
+    /* autosave (fetch) - mengembalikan teks polos, bukan halaman */
     @PostMapping({"/qms/mreport/{id}/autosave"})
     @ResponseBody
     public String autosave(@PathVariable Long id,
@@ -418,6 +424,53 @@ public class BlimsQmsMreportController {
         if (d == null || !"QMS_MREPORT".equals(d.getModule())) return "NOTFOUND";
         try { return "OK " + persistBody(id, content, p); }
         catch (IOException e) { return "ERR"; }
+    }
+
+    /**
+     * Salin laporan ke bulan/tahun baru. Hanya menyalin METADATA (judul, no.
+     * laporan, jenis, penyusun) dari laporan SUMBER ({@code src}, module
+     * QMS_MREPORT) - bukan dari versinya - dan boleh ditimpa lewat parameter
+     * title/code/jenis/penyusun (dari form "Salin Laporan" di frontend, yang
+     * sudah pre-filled dari data sumber). Tidak membuat versi/berkas sama
+     * sekali: sesuai keputusan "Option A - fresh upload" di dokumen planning,
+     * berkas yang sebenarnya diunggah belakangan lewat "Upload Revisi" pada
+     * halaman detail laporan baru (endpoint yang sudah ada, tidak diubah).
+     */
+    @PostMapping({"/qms/mreport/{id}/copy"})
+    public String copy(@PathVariable Long id,
+                       @RequestParam String year, @RequestParam String month,
+                       @RequestParam(required = false) String title,
+                       @RequestParam(required = false) String code,
+                       @RequestParam(required = false) String jenis,
+                       @RequestParam(required = false) String penyusun,
+                       Principal p, Authentication auth, RedirectAttributes ra) {
+        int back = safeYear(year);
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin menyalin laporan."); return "redirect:/qms/p/monthly-report?year=" + back; }
+        BlimsMasterItem src = this.svc.master(id);
+        if (src == null || !"QMS_MREPORT".equals(src.getModule())) { ra.addFlashAttribute("err", "Laporan sumber tidak ditemukan."); return "redirect:/qms/p/monthly-report"; }
+        try { int m = Integer.parseInt(nz(month)); if (m < 1 || m > 12) throw new NumberFormatException(); }
+        catch (Exception e) { ra.addFlashAttribute("err", "Bulan tidak valid."); return "redirect:/qms/mreport/" + id; }
+        /* validasi: target bulan/tahun sudah ada? */
+        for (BlimsMasterItem d : reports()) {
+            if (nz(year).equals(nz(d.getC1())) && nz(month).equals(nz(d.getC2()))) {
+                ra.addFlashAttribute("err", "Laporan " + monthName(month) + " " + year + " sudah ada. Gunakan revisi pada laporan tersebut.");
+                return "redirect:/qms/mreport/" + id;
+            }
+        }
+        /* isian form menang; kosong -> jatuh ke nilai laporan sumber */
+        String fTitle = nz(title).isEmpty() ? nz(src.getName()) : nz(title);
+        String fCode = nz(code).isEmpty() ? nz(src.getCode()) : nz(code);
+        String fJenis = nz(jenis).isEmpty() ? nz(src.getC3()) : nz(jenis);
+        String fPenyusun = nz(penyusun).isEmpty() ? nz(src.getC4()) : nz(penyusun);
+
+        int ord; try { ord = Integer.parseInt(nz(year)) * 100 + Integer.parseInt(nz(month)); } catch (Exception e) { ord = 0; }
+        BlimsMasterItem dst = this.svc.save(BlimsMasterItem.builder()
+                .module("QMS_MREPORT").code(fCode).name(fTitle)
+                .c1(nz(year)).c2(nz(month)).c3(fJenis).c4(fPenyusun).c5("")
+                .description("").status("Draft").orderNo(ord).build());
+        log(dst.getId(), "Copy", p, "Laporan disalin dari " + monthName(src.getC2()) + " " + nz(src.getC1()) + " ke " + monthName(month) + " " + year);
+        ra.addFlashAttribute("msg", "Laporan " + monthName(month) + " " + year + " dibuat (disalin dari " + monthName(src.getC2()) + " " + nz(src.getC1()) + "). Unggah berkasnya lewat \"Upload Revisi\".");
+        return "redirect:/qms/mreport/" + dst.getId();
     }
 
     /* buat laporan kosong lalu langsung ke editor (tanpa upload berkas) */

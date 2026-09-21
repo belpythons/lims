@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/inv-layout :: head('Lab Assistant AI - Laboratory Inventory')}"></head>
+<body class="blims">
+<style th:replace="~{blims/mnt-layout :: styles}"></style>
+<style th:replace="~{blims/inv-layout :: styles}"></style>
+<div th:replace="~{blims/inv-layout :: shell('chat')}"></div>
+
+<style>
+.chat-container {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 120px);
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+}
+
+.chat-header {
+    padding: 16px 20px;
+    background: linear-gradient(135deg, #0f4c81 0%, #1e3a8a 100%);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.chat-header-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.chat-bot-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid rgba(255,255,255,0.4);
+}
+
+.chat-header-text h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.chat-header-text p {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: rgba(255,255,255,0.8);
+}
+
+.chat-online-badge {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: #10b981;
+    border-radius: 50%;
+    box-shadow: 0 0 6px #10b981;
+}
+
+.chat-messages {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background: #f8fafc;
+}
+
+.chat-row {
+    display: flex;
+    gap: 12px;
+    max-width: 85%;
+}
+
+.chat-row.user {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+}
+
+.chat-row.assistant {
+    align-self: flex-start;
+}
+
+.chat-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.chat-row.user .chat-avatar {
+    background: #3b82f6;
+    color: #fff;
+}
+
+.chat-row.assistant .chat-avatar {
+    background: #0f4c81;
+    color: #fff;
+}
+
+.chat-bubble {
+    padding: 12px 16px;
+    border-radius: 14px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    position: relative;
+    word-break: break-word;
+}
+
+.chat-row.user .chat-bubble {
+    background: #2563eb;
+    color: #ffffff;
+    border-bottom-right-radius: 2px;
+}
+
+.chat-row.assistant .chat-bubble {
+    background: #ffffff;
+    color: #1e293b;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+    border-bottom-left-radius: 2px;
+}
+
+.chat-bubble p {
+    margin: 0 0 8px;
+}
+
+.chat-bubble p:last-child {
+    margin-bottom: 0;
+}
+
+.chat-bubble ul, .chat-bubble ol {
+    margin: 6px 0 6px 18px;
+    padding: 0;
+}
+
+.chat-bubble li {
+    margin-bottom: 4px;
+}
+
+.chat-bubble a {
+    color: #0284c7;
+    font-weight: 500;
+    text-decoration: underline;
+}
+
+.chat-bubble code {
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+.chat-time {
+    font-size: 10.5px;
+    color: #94a3b8;
+    margin-top: 4px;
+    display: block;
+}
+
+.chat-row.user .chat-time {
+    text-align: right;
+    color: rgba(255,255,255,0.7);
+}
+
+.chat-suggestions {
+    padding: 10px 16px;
+    background: #f1f5f9;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.chat-chip-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #64748b;
+    margin-right: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.chat-chip {
+    font-size: 12px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #1e293b;
+    padding: 4px 10px;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+}
+
+.chat-chip:hover {
+    background: #e0f2fe;
+    border-color: #7dd3fc;
+    color: #0369a1;
+}
+
+.chat-input-bar {
+    padding: 14px 18px;
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.chat-input-bar input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.chat-input-bar input:focus {
+    border-color: #0284c7;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+}
+
+.chat-send-btn {
+    background: #0f4c81;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.2s;
+}
+
+.chat-send-btn:hover {
+    background: #0a365c;
+}
+
+.chat-typing {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    padding: 4px 6px;
+}
+
+.chat-typing span {
+    width: 6px;
+    height: 6px;
+    background: #94a3b8;
+    border-radius: 50%;
+    animation: typing 1.2s infinite ease-in-out;
+}
+
+.chat-typing span:nth-child(2) { animation-delay: 0.2s; }
+.chat-typing span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes typing {
+    0%, 80%, 100% { transform: scale(0); opacity: 0.3; }
+    40% { transform: scale(1); opacity: 1; }
+}
+</style>
+
+<div class="mnt-page" style="padding-top: 14px; padding-bottom: 20px;">
+    <div class="chat-container">
+        <!-- Chat Header -->
+        <div class="chat-header">
+            <div class="chat-header-info">
+                <div class="chat-bot-avatar">
+                    <span class="material-icons" style="font-size: 24px;">smart_toy</span>
+                </div>
+                <div class="chat-header-text">
+                    <h3>Lab Assistant AI <span class="chat-online-badge" title="Online"></span></h3>
+                    <p>Pencarian Lokasi Rak, Informasi Stok & Rekomendasi Batch FEFO</p>
+                </div>
+            </div>
+            <div>
+                <button type="button" class="mnt-btn tiny" onclick="clearChatHistory()" style="background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.3);">
+                    <span class="material-icons" style="font-size: 14px;">delete_sweep</span> Bersihkan
+                </button>
+            </div>
+        </div>
+
+        <!-- Chat Messages -->
+        <div class="chat-messages" id="chatMessages">
+            <div class="chat-row assistant">
+                <div class="chat-avatar">
+                    <span class="material-icons" style="font-size: 18px;">smart_toy</span>
+                </div>
+                <div>
+                    <div class="chat-bubble">
+                        Halo! Saya <strong>Lab Assistant AI</strong> untuk modul Laboratory Inventory B-LIMS.<br><br>
+                        Saya dapat membantu Anda mencari lokasi rak/penyimpanan, mengecek sisa stok bahan kimia/reagen, serta merekomendasikan batch terbaik berdasarkan aturan <strong>FEFO (First Expired, First Out)</strong>.<br><br>
+                        Silakan tanyakan sesuatu atau klik salah satu saran cepat di bawah ini.
+                    </div>
+                    <span class="chat-time" id="welcomeTime"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Suggestion Chips -->
+        <div class="chat-suggestions">
+            <span class="chat-chip-label"><span class="material-icons" style="font-size: 14px;">tips_and_updates</span> Contoh Pertanyaan:</span>
+            <button type="button" class="chat-chip" onclick="askChip('dimana lokasi aseton?')">Dimana lokasi Aseton?</button>
+            <button type="button" class="chat-chip" onclick="askChip('cek stok etanol')">Cek stok Etanol</button>
+            <button type="button" class="chat-chip" onclick="askChip('ambil asam nitrat')">Ambil Asam Nitrat (FEFO)</button>
+            <button type="button" class="chat-chip" onclick="askChip('daftar semua rak')">Daftar semua rak</button>
+            <button type="button" class="chat-chip" onclick="askChip('bantuan')">Bantuan</button>
+        </div>
+
+        <!-- Input Form -->
+        <form class="chat-input-bar" id="chatForm" onsubmit="handleChatSubmit(event)">
+            <input type="text" id="chatInput" placeholder="Ketik pertanyaan (mis. 'dimana asam sulfat?', 'cek stok heksana')..." autocomplete="off" autofocus required />
+            <button type="submit" class="chat-send-btn" id="chatSendBtn">
+                <span>Kirim</span>
+                <span class="material-icons" style="font-size: 16px;">send</span>
+            </button>
+        </form>
+    </div>
+</div>
+
+<script th:inline="javascript">
+/*<![CDATA[*/
+var sendUrl = /*[[@{/inv/chat/send}]]*/ '/blims/inv/chat/send';
+
+function initWelcomeTime() {
+    var d = new Date();
+    var el = document.getElementById('welcomeTime');
+    if (el) {
+        el.innerText = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+}
+initWelcomeTime();
+
+function scrollToBottom() {
+    var container = document.getElementById('chatMessages');
+    if (container) {
+        container.scrollTop = container.scrollHeight;
+    }
+}
+
+function parseMarkdown(text) {
+    if (!text) return '';
+    var escaped = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+    // Parse bold **text**
+    escaped = escaped.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+    // Parse links [title](url)
+    escaped = escaped.replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2">$1</a>');
+
+    // Parse line breaks and bullet lists
+    var lines = escaped.split('\n');
+    var inList = false;
+    var out = [];
+
+    for (var i = 0; i < lines.length; i++) {
+        var line = lines[i].trim();
+        if (line.startsWith('* ') || line.startsWith('- ')) {
+            if (!inList) {
+                out.push('<ul>');
+                inList = true;
+            }
+            out.push('<li>' + line.substring(2) + '</li>');
+        } else {
+            if (inList) {
+                out.push('</ul>');
+                inList = false;
+            }
+            if (line.length > 0) {
+                out.push('<p>' + line + '</p>');
+            }
+        }
+    }
+    if (inList) {
+        out.push('</ul>');
+    }
+
+    return out.join('');
+}
+
+function appendUserMessage(msg) {
+    var container = document.getElementById('chatMessages');
+    var timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    var row = document.createElement('div');
+    row.className = 'chat-row user';
+    row.innerHTML = `
+        <div class="chat-avatar">
+            <span class="material-icons" style="font-size: 18px;">person</span>
+        </div>
+        <div>
+            <div class="chat-bubble">
+                ${msg.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}
+            </div>
+            <span class="chat-time">${timeStr}</span>
+        </div>
+    `;
+    container.appendChild(row);
+    scrollToBottom();
+}
+
+function appendAssistantMessage(htmlContent) {
+    var container = document.getElementById('chatMessages');
+    var timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    var row = document.createElement('div');
+    row.className = 'chat-row assistant';
+    row.innerHTML = `
+        <div class="chat-avatar">
+            <span class="material-icons" style="font-size: 18px;">smart_toy</span>
+        </div>
+        <div>
+            <div class="chat-bubble">
+                ${htmlContent}
+            </div>
+            <span class="chat-time">${timeStr}</span>
+        </div>
+    `;
+    container.appendChild(row);
+    scrollToBottom();
+}
+
+function showTypingIndicator() {
+    var container = document.getElementById('chatMessages');
+    var row = document.createElement('div');
+    row.className = 'chat-row assistant typing-row';
+    row.id = 'typingIndicator';
+    row.innerHTML = `
+        <div class="chat-avatar">
+            <span class="material-icons" style="font-size: 18px;">smart_toy</span>
+        </div>
+        <div>
+            <div class="chat-bubble" style="padding: 8px 12px;">
+                <div class="chat-typing">
+                    <span></span><span></span><span></span>
+                </div>
+            </div>
+        </div>
+    `;
+    container.appendChild(row);
+    scrollToBottom();
+}
+
+function removeTypingIndicator() {
+    var indicator = document.getElementById('typingIndicator');
+    if (indicator) {
+        indicator.parentNode.removeChild(indicator);
+    }
+}
+
+function askChip(query) {
+    var input = document.getElementById('chatInput');
+    if (input) {
+        input.value = query;
+        document.getElementById('chatForm').dispatchEvent(new Event('submit'));
+    }
+}
+
+function clearChatHistory() {
+    var container = document.getElementById('chatMessages');
+    if (container) {
+        container.innerHTML = `
+            <div class="chat-row assistant">
+                <div class="chat-avatar">
+                    <span class="material-icons" style="font-size: 18px;">smart_toy</span>
+                </div>
+                <div>
+                    <div class="chat-bubble">
+                        Riwayat percakapan telah dibersihkan. Silakan tanyakan hal lain terkait inventaris laboratorium.
+                    </div>
+                    <span class="chat-time">${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                </div>
+            </div>
+        `;
+    }
+}
+
+function handleChatSubmit(e) {
+    e.preventDefault();
+    var input = document.getElementById('chatInput');
+    var query = input.value.trim();
+    if (!query) return;
+
+    appendUserMessage(query);
+    input.value = '';
+    showTypingIndicator();
+
+    var formData = new URLSearchParams();
+    formData.append('message', query);
+
+    fetch(sendUrl, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: formData
+    })
+    .then(function(res) {
+        if (!res.ok) {
+            throw new Error('Server error ' + res.status);
+        }
+        return res.json();
+    })
+    .then(function(data) {
+        removeTypingIndicator();
+        var reply = data.reply || 'Maaf, tidak ada respons yang diterima.';
+        appendAssistantMessage(parseMarkdown(reply));
+    })
+    .catch(function(err) {
+        removeTypingIndicator();
+        appendAssistantMessage('<p style="color: #dc2626;"><span class="material-icons" style="vertical-align: middle; font-size: 16px;">error</span> Maaf, terjadi gangguan saat menghubungi asisten AI: ' + err.message + '</p>');
+    });
+}
+/*]]>*/
+</script>
+
+<div th:replace="~{blims/mnt-layout :: footer}"></div>
+</body>
+</html>

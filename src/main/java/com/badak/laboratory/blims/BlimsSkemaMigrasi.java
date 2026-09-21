@@ -21,7 +21,7 @@ import org.springframework.stereotype.Component;
  * hanya MENAMBAH tabel dan kolom yang belum ada; ia tidak pernah mengubah tipe
  * atau panjang kolom yang sudah ada. Jadi mengganti {@code @Column(length=...)}
  * di kelas entity saja TIDAK berpengaruh apa-apa pada basis data yang sudah
- * jalan — kolomnya tetap selebar waktu pertama kali dibuat, dan penyimpanan
+ * jalan - kolomnya tetap selebar waktu pertama kali dibuat, dan penyimpanan
  * tetap gagal dengan "Value too long for column".
  *
  * <p>Persoalan yang memunculkannya: {@code blims_sample.notes} dibuat selebar
@@ -35,12 +35,12 @@ import org.springframework.stereotype.Component;
  * <p><b>Sifatnya aman diulang.</b> Lebarnya diperiksa dulu lewat metadata JDBC;
  * kalau sudah cukup lebar tidak ada perintah yang dijalankan. Melebarkan kolom
  * tidak pernah memotong isi yang sudah ada. Kalau perintahnya gagal, kegagalan
- * itu DICATAT dan boot diteruskan — supaya satu kolom yang tidak jadi lebar
+ * itu DICATAT dan boot diteruskan - supaya satu kolom yang tidak jadi lebar
  * tidak membuat seluruh aplikasi tidak bisa hidup.
  *
  * <p><b>Tugas kedua: menyelaraskan sequence.</b> Sejak persiapan pindah ke
  * Oracle, seluruh 39 entity memakai {@code GenerationType.SEQUENCE}, bukan lagi
- * {@code IDENTITY} — Oracle 11g XE tidak punya identity column sama sekali.
+ * {@code IDENTITY} - Oracle 11g XE tidak punya identity column sama sekali.
  * Pada basis data H2 yang SUDAH BERISI DATA, {@code ddl-auto=update} akan
  * membuat sequence yang belum ada, tapi membuatnya mulai dari 1. Baris pertama
  * yang disimpan sesudah itu langsung bentrok dengan id yang sudah terpakai:
@@ -193,7 +193,7 @@ public class BlimsSkemaMigrasi implements CommandLineRunner {
         try (Connection c = this.ds.getConnection()) {
             int sekarang = this.lebarSekarang(c, tabel, kolom);
             if (sekarang < 0) {
-                LOG.warn("[skema] kolom {}.{} tidak ditemukan — dilewati", tabel, kolom);
+                LOG.warn("[skema] kolom {}.{} tidak ditemukan - dilewati", tabel, kolom);
                 return;
             }
             if (sekarang >= minimum) {

@@ -19,14 +19,14 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
- * Biodata Personil Laboratorium — pusat data personil (Personnel & Competency).
+ * Biodata Personil Laboratorium - pusat data personil (Personnel & Competency).
  *
  * Identitas personil TIDAK diduplikasi: dibaca dari MPS_PERSON milik
  * Manpower & Schedule. Halaman detail merangkum training, kompetensi, dan
  * otorisasi personil dari modul QMS terkait, ditambah profil pelengkap QMS
  * (pendidikan, sertifikat kompetensi personel) yang dimiliki QMS.
  *
- * TANPA tabel baru — memakai blims_master_item:
+ * TANPA tabel baru - memakai blims_master_item:
  *   MPS_PERSON  : (dibaca) name=nama, code=employeeNo, c1=posisi, c2=perusahaan,
  *                 c5=unit/area, c6=supervisor, status
  *   QMS_BIOEXT  : parentId=id personel, c1=Pendidikan, c2=Jurusan,

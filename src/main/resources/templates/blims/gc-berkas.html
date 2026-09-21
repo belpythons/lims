@@ -44,14 +44,14 @@
                  Ditaruh di atas supaya perbandingan "apa kata berkas" vs "apa
                  yang dipakai sistem" bisa dilakukan tanpa berpindah halaman. -->
             <div class="gcb-meta" th:if="${run != null}">
-                <div><span>Nama sample di berkas</span><b th:text="${#strings.isEmpty(run.namaSample) ? '—' : run.namaSample}">-</b></div>
-                <div><span>Instrumen</span><b th:text="${#strings.isEmpty(run.instrumen) ? '—' : run.instrumen}">-</b></div>
-                <div><span>Metode</span><b th:text="${#strings.isEmpty(run.metode) ? '—' : run.metode}">-</b></div>
-                <div><span>Tanggal injeksi</span><b th:text="${#strings.isEmpty(run.tanggalInjeksi) ? '—' : run.tanggalInjeksi}">-</b></div>
-                <div><span>Kalibrasi terakhir</span><b th:text="${#strings.isEmpty(run.kalibrasiTerakhir) ? '—' : run.kalibrasiTerakhir}">-</b></div>
-                <div><span>Total Norm.</span><b th:text="${#strings.isEmpty(run.totalNorm) ? '—' : run.totalNorm}">-</b></div>
-                <div><span>Total HHV</span><b th:text="${#strings.isEmpty(run.totalHhv) ? '—' : run.totalHhv}">-</b></div>
-                <div th:if="${run.manualMod}"><span>Penanda</span><b class="gcb-manual">Manual Mod. — datanya sempat diubah tangan di software alat</b></div>
+                <div><span>Nama sample di berkas</span><b th:text="${#strings.isEmpty(run.namaSample) ? '-' : run.namaSample}">-</b></div>
+                <div><span>Instrumen</span><b th:text="${#strings.isEmpty(run.instrumen) ? '-' : run.instrumen}">-</b></div>
+                <div><span>Metode</span><b th:text="${#strings.isEmpty(run.metode) ? '-' : run.metode}">-</b></div>
+                <div><span>Tanggal injeksi</span><b th:text="${#strings.isEmpty(run.tanggalInjeksi) ? '-' : run.tanggalInjeksi}">-</b></div>
+                <div><span>Kalibrasi terakhir</span><b th:text="${#strings.isEmpty(run.kalibrasiTerakhir) ? '-' : run.kalibrasiTerakhir}">-</b></div>
+                <div><span>Total Norm.</span><b th:text="${#strings.isEmpty(run.totalNorm) ? '-' : run.totalNorm}">-</b></div>
+                <div><span>Total HHV</span><b th:text="${#strings.isEmpty(run.totalHhv) ? '-' : run.totalHhv}">-</b></div>
+                <div th:if="${run.manualMod}"><span>Penanda</span><b class="gcb-manual">Manual Mod. - datanya sempat diubah tangan di software alat</b></div>
             </div>
 
             <div class="gcb-kosong" th:if="${!adaBerkas}">
@@ -64,7 +64,7 @@
 
             <div th:if="${adaBerkas}">
                 <div class="gcb-ket">
-                    Ditampilkan <b>apa adanya</b> seperti di berkasnya &mdash; setiap baris dan
+                    Ditampilkan <b>apa adanya</b> seperti di berkasnya - setiap baris dan
                     setiap kolom, termasuk baris yang tidak dipakai sistem. Baris kepala tabel
                     senyawa ditandai, dan tabel ini bisa digeser ke samping.
                 </div>

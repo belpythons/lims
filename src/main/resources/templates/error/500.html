@@ -39,7 +39,7 @@
         <p style="margin:0 0 18px;color:#5b6b7c;line-height:1.6">
             Permintaan Anda gagal diproses. Kesalahannya sudah tercatat di log aplikasi.
             Kalau berulang, sampaikan <b>waktu</b> dan <b>alamat halaman</b> di bawah ini
-            ke administrator B-LIMS &mdash; dua hal itu yang dipakai menemukan barisnya
+            ke administrator B-LIMS - dua hal itu yang dipakai menemukan barisnya
             di log.
         </p>
 
@@ -60,7 +60,7 @@
             <span th:if="${status != null}">Status <b th:text="${status}">500</b></span>
             <span th:if="${path != null}">
                 &middot; Halaman
-                <code th:text="${path}" style="background:#f4f6f8;padding:2px 6px;border-radius:6px">—</code>
+                <code th:text="${path}" style="background:#f4f6f8;padding:2px 6px;border-radius:6px">-</code>
             </span>
             <span th:if="${timestamp != null}" th:text="' · ' + ${timestamp}"></span>
         </p>

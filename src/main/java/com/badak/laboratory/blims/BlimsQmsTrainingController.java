@@ -155,7 +155,7 @@ public class BlimsQmsTrainingController {
             String actual = resolve(headers, mp[0]);
             if (actual != null) col.put(mp[0], actual);
             mapRows.add(new String[]{mp[0], mp[1], mp[2],
-                    actual == null ? "Tidak ada" : "Ada", actual == null ? "—" : actual});
+                    actual == null ? "Tidak ada" : "Ada", actual == null ? "-" : actual});
         }
 
         int ok = 0, bad = 0, dup = 0;

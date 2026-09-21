@@ -111,10 +111,10 @@
                     <td>
                         <span th:if="${stat.index + 1 &lt; hist.size()}" th:with="pr=${hist[stat.index + 1].rev}"
                               th:text="${#strings.isEmpty(pr) or pr == '-' ? 'versi sebelumnya' : 'Rev ' + pr}">Rev 00</span>
-                        <span th:unless="${stat.index + 1 &lt; hist.size()}" style="color:#9aa">— (terbitan awal)</span>
+                        <span th:unless="${stat.index + 1 &lt; hist.size()}" style="color:#9aa">- (terbitan awal)</span>
                     </td>
-                    <td><b th:text="${#strings.isEmpty(h.rev) or h.rev == '-' ? '—' : 'Rev ' + h.rev}">Rev 01</b></td>
-                    <td th:text="${#strings.isEmpty(h.notes) ? '—' : h.notes}">-</td>
+                    <td><b th:text="${#strings.isEmpty(h.rev) or h.rev == '-' ? '-' : 'Rev ' + h.rev}">Rev 01</b></td>
+                    <td th:text="${#strings.isEmpty(h.notes) ? '-' : h.notes}">-</td>
                     <td th:text="${h.by}">-</td>
                     <td>
                         <span class="qms-badge ok" th:if="${h.current}">Current</span>
@@ -173,11 +173,11 @@
                     <input type="date" name="effectiveDate" class="xl-field">
                 </label>
             </div>
-            <label>Uraian Perubahan <small>(Bagian, Halaman &amp; alasan — sesuai format riwayat revisi PM/008)</small>
+            <label>Uraian Perubahan <small>(Bagian, Halaman &amp; alasan - sesuai format riwayat revisi PM/008)</small>
                 <textarea name="notes" rows="3" class="xl-field"
-                          placeholder="mis. Bagian 5.2 hal. 7 — memperjelas langkah verifikasi koreksi"></textarea>
+                          placeholder="mis. Bagian 5.2 hal. 7 - memperjelas langkah verifikasi koreksi"></textarea>
             </label>
-            <label>Berkas * <small>(PDF, DOCX, XLSX — maks 25 MB)</small>
+            <label>Berkas * <small>(PDF, DOCX, XLSX - maks 25 MB)</small>
                 <input type="file" name="file" accept=".pdf,.docx,.xlsx" required class="xl-field">
             </label>
             <div class="qms-actions">

@@ -21,14 +21,14 @@ import org.springframework.web.multipart.MultipartFile;
  *
  * <p>Berbeda dari {@link BlimsResultImporter} yang sengaja tidak memaksakan
  * format apa pun: berkas GC susunannya TETAP dan memuat hal-hal yang tidak bisa
- * diwakili pasangan parameter/nilai biasa —
+ * diwakili pasangan parameter/nilai biasa -
  *
  * <ul>
  *   <li>satu berkas = satu <b>injeksi</b>, dan satu hasil uji butuh beberapa
  *       injeksi yang dirata-ratakan (permintaan rapat 20 Agu 2026);</li>
  *   <li>yang dipakai hanya kolom <b>Norm. Amount (%)</b> dan <b>HHV</b>,
  *       bukan kolom Amount / Peak Area / RF;</li>
- *   <li>baris <b>TOTAL</b> kolom Compound-nya KOSONG — parser umum melewatinya,
+ *   <li>baris <b>TOTAL</b> kolom Compound-nya KOSONG - parser umum melewatinya,
  *       padahal HHV total justru ada di baris itu;</li>
  *   <li>penanda <b>Manual Mod.</b> menyatakan datanya sempat diubah tangan di
  *       software alat, dan supervisor perlu tahu itu;</li>
@@ -36,7 +36,7 @@ import org.springframework.web.multipart.MultipartFile;
  * </ul>
  *
  * <p>Kelas ini HANYA MEMBACA. Tidak ada satu nilai pun yang masuk basis data
- * dari sini — hasil bacanya ditampilkan dulu sebagai pratinjau bercentang, dan
+ * dari sini - hasil bacanya ditampilkan dulu sebagai pratinjau bercentang, dan
  * analis yang memutuskan injeksi mana yang dipakai.
  */
 @Service
@@ -95,7 +95,7 @@ public class BlimsGcReader {
     /**
      * Membaca beberapa berkas sekaligus. Berkas yang bukan laporan GC
      * dikembalikan lewat {@code bukanGc} supaya pemanggil bisa melemparnya ke
-     * parser umum — jadi satu unggahan campuran tidak perlu ditolak.
+     * parser umum - jadi satu unggahan campuran tidak perlu ditolak.
      */
     public List<Run> baca(MultipartFile[] berkas, List<String> catatan, List<MultipartFile> bukanGc) {
         List<Run> hasil = new ArrayList<Run>();
@@ -286,7 +286,7 @@ public class BlimsGcReader {
      * <p>Rapat 20 Agu 2026 menyebutnya {@code =RIGHT(sel evaluation, 6)}. Yang
      * dipakai di sini bentuk tahan-bantingnya: ambil deretan angka di UJUNG
      * teks. Hasilnya sama untuk berkas contoh ("1090.6", "1090.7"), tapi tetap
-     * benar kalau angkanya nanti bukan 6 karakter — mis. "990.5" akan terpotong
+     * benar kalau angkanya nanti bukan 6 karakter - mis. "990.5" akan terpotong
      * jadi " 990.5" oleh RIGHT(6), dan "10905.5" akan terpotong jadi "0905.5".
      * Pak Paul sendiri sudah mewanti-wanti hal sejenis waktu melarang memakai
      * sel tetap B22 karena posisinya bergeser mengikuti jumlah senyawa.
@@ -309,7 +309,7 @@ public class BlimsGcReader {
      * Menormalkan label metadata jadi kunci pembanding.
      *
      * <p>Titik di ujung IKUT dibuang, bukan hanya titik dua. Berkas GC menulis
-     * {@code "Manual Mod.:"} — kalau hanya ":" yang dibuang, kuncinya jadi
+     * {@code "Manual Mod.:"} - kalau hanya ":" yang dibuang, kuncinya jadi
      * "manual mod." dan tidak pernah cocok dengan "manual mod", sehingga penanda
      * intervensi manual selalu terbaca false. Persis itu yang terjadi pada
      * berkas contoh 1150 yang sebenarnya bertanda Yes.

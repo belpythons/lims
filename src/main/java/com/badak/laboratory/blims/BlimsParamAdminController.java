@@ -23,8 +23,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  * KENAPA HALAMAN INI ADA
  * ---------------------
  * Master parameter uji (blims_master_item module "TEST") masih memuat sisa data
- * contoh dari vendor aplikasi asli — CANNABINOIDS, BLOOD-CBC, MASTITIS, dan
- * sederet nama pestisida — yang jelas bukan parameter Laboratorium Badak LNG.
+ * contoh dari vendor aplikasi asli - CANNABINOIDS, BLOOD-CBC, MASTITIS, dan
+ * sederet nama pestisida - yang jelas bukan parameter Laboratorium Badak LNG.
  * Baris-baris itu ikut tampil di daftar Validasi &amp; Verifikasi, Estimasi
  * Ketidakpastian, dan dropdown Runsheet.
  *
@@ -38,8 +38,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  *     menampilkan nama, satuan, dan batas spesifikasinya seperti semula.
  *   - Kalau dihapus, informasi itu hilang permanen dan tidak bisa dikembalikan.
  *
- * Halaman ini juga memperlihatkan PEMAKAIAN tiap parameter — berapa hasil uji
- * sampel yang memakainya dan substance mana yang mendaftarkannya — supaya
+ * Halaman ini juga memperlihatkan PEMAKAIAN tiap parameter - berapa hasil uji
+ * sampel yang memakainya dan substance mana yang mendaftarkannya - supaya
  * terlihat jelas mana yang aman dinonaktifkan dan mana yang tidak boleh
  * disentuh. Hanya untuk ROLE_ADMIN.
  */
@@ -61,7 +61,7 @@ public class BlimsParamAdminController {
 
     /**
      * Parameter dianggap aktif kecuali statusnya memang "Inactive".
-     * Baris lama yang statusnya kosong/null tetap dihitung aktif — jadi
+     * Baris lama yang statusnya kosong/null tetap dihitung aktif - jadi
      * menambahkan penyaringan ini tidak mengubah apa pun sampai ada yang
      * benar-benar dinonaktifkan dari halaman ini.
      */
@@ -179,7 +179,7 @@ public class BlimsParamAdminController {
 
     /**
      * Nonaktifkan / aktifkan satu parameter. TIDAK ADA aksi hapus di controller
-     * ini — itu memang disengaja, supaya tidak ada jalan untuk menghilangkan
+     * ini - itu memang disengaja, supaya tidak ada jalan untuk menghilangkan
      * data master milik client dari halaman ini.
      */
     @PostMapping({"/laboratory/access/parameter/{id}/toggle"})
@@ -197,7 +197,7 @@ public class BlimsParamAdminController {
         this.svc.save(t);
         ra.addFlashAttribute("flash", "Parameter " + nz(t.getCode()) + " sekarang "
                 + (jadiAktif ? "AKTIF dan kembali muncul di daftar pilihan."
-                             : "NONAKTIF — disembunyikan dari daftar pilihan, datanya tetap tersimpan."));
+                             : "NONAKTIF - disembunyikan dari daftar pilihan, datanya tetap tersimpan."));
         return back;
     }
 

@@ -75,7 +75,7 @@ public class BlimsQmsPtController {
 
     private void shell(Model model, Authentication auth) {
         model.addAttribute("menu", BlimsQmsController.menu());
-        model.addAttribute("activeCat", "uji");
+        model.addAttribute("activeCat", "governance");
         model.addAttribute("canWrite", canWrite(auth));
     }
 

@@ -1,13 +1,17 @@
 package com.badak.laboratory.blims;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -21,81 +25,69 @@ import java.util.Arrays;
 /**
  * Module "Manpower & Schedule" — TERPISAH dari Laboratory Data.
  *
- * Tahap 1: route + layout + sidebar + kerangka 4 halaman.
- * Data personel sengaja BELUM diisi (keputusan client: struktur dulu,
- * data dimasukkan lewat UI/import yang aman). Semua halaman menampilkan
- * empty state selama data kosong.
+ * Rombak jadi 3 dashboard (planning: docs/PLANNING-ROMBAK-MPS-3-DASHBOARD.md):
+ *   1. /mps            — tren kategori, shift hari ini/besok, kandidat prioritas agenda
+ *   2. /mps/manpower   — grid personel x tanggal (drag-select untuk isi roster) + counter tahunan
+ *   3. /mps/agenda     — daftar & registrasi agenda, status sudah/belum diregistrasi personel
  *
- * Penyimpanan memakai tabel generik blims_master_item yang SUDAH ada
- * (tanpa perubahan skema database):
+ * Fitur "Cuti & Pengganti" (MPS_GANTI) dan "Informasi Umum" (MPS_INFO) dari
+ * versi sebelumnya DIHAPUS dari UI (tidak ada di spek 3 dashboard). Baris data
+ * lamanya TIDAK dihapus dari basis data -- hanya tidak ada lagi halaman yang
+ * membacanya, sama seperti keputusan client untuk section Training sebelumnya.
+ *
+ * Penyimpanan tetap memakai tabel generik blims_master_item (tanpa perubahan skema):
  *   MPS_PERSON : name=nama, code=employeeNo, c1=posisi, c2=perusahaan,
  *                c3=crew, c4=workTime, c5=unit/area, c6=supervisor, status=Active/Inactive
  *   MPS_SCHED  : parentId=id personel, code=tanggal ISO, c1=kode roster (P/S/M/O/L/B/C/T/A/V/E/SJ)
  *   MPS_EVENT  : name=judul, c1=kategori, c2=tanggal ISO, c3=jam mulai, c4=jam selesai,
- *                c5=lokasi, c6=personel, description=catatan, status
+ *                c5=lokasi, c6=personel, description=catatan, status, num1=durasi (hari)
  *   MPS_REF    : daftar nilai (crew, work time, dst) -> c1=grup, name=nilai
  */
 @Controller
 public class BlimsMpsController {
 
     private final BlimsService svc;
-    /** data karyawan Oracle HR — sumber identitas personel (bukan LDAP) */
 
     public BlimsMpsController(BlimsService svc) {
         this.svc = svc;
     }
 
     /* ---------- pemetaan kode roster -> label yang dipahami user ----------
-       Legend B/C/L/T/A/V/E/SJ diambil dari spreadsheet manning.
-       P/S/M/O dikonfirmasi client: Pagi/Siang/Malam/Off.
+       Legend B/C/L/T/A/V/E/SJ diambil dari spreadsheet manning, warnanya
+       PERSIS warna conditional-formatting spreadsheet sumber (permintaan
+       client): setiap indikator kode kini punya kelas & warna sendiri,
+       tidak lagi berbagi kelas dengan kode lain (P/S/M/O tetap warna lama,
+       dan P/S/M sengaja TANPA warna atas permintaan client).
        Kode mentah TIDAK pernah ditampilkan langsung ke user. */
     private static final Map<String, String[]> CODE = new LinkedHashMap<>();
     static {
-        CODE.put("P",  new String[]{"Morning",       "mps-b-morning", "duty"});
-        CODE.put("S",  new String[]{"Evening",       "mps-b-evening", "duty"});
-        CODE.put("M",  new String[]{"Night",         "mps-b-night",   "duty"});
-        CODE.put("O",  new String[]{"Off",           "mps-b-off",     "off"});
-        CODE.put("L",  new String[]{"Leave",         "mps-b-leave",   "leave"});
-        CODE.put("B",  new String[]{"Business Trip", "mps-b-trip",    "trip"});
-        CODE.put("C",  new String[]{"Medical",       "mps-b-med",     "medical"});
-        CODE.put("T",  new String[]{"Training",      "mps-b-train",   "training"});
-        CODE.put("A",  new String[]{"Dispen",        "mps-b-off",     "other"});
-        CODE.put("V",  new String[]{"Overtime",      "mps-b-morning", "duty"});
-        CODE.put("E",  new String[]{"Emergency",     "mps-b-med",     "other"});
-        CODE.put("SJ", new String[]{"SJ Hari Libur", "mps-b-off",     "other"});
+        CODE.put("P",  new String[]{"Morning",       "mps-b-morning"});
+        CODE.put("S",  new String[]{"Evening",       "mps-b-evening"});
+        CODE.put("M",  new String[]{"Night",         "mps-b-night"});
+        CODE.put("O",  new String[]{"Off",           "mps-b-off"});
+        CODE.put("L",  new String[]{"Leave",         "mps-i-l"});
+        CODE.put("B",  new String[]{"Business Trip", "mps-i-b"});
+        CODE.put("C",  new String[]{"Medical",       "mps-i-c"});
+        CODE.put("T",  new String[]{"Training",      "mps-i-t"});
+        CODE.put("A",  new String[]{"Dispen",        "mps-i-a"});
+        CODE.put("V",  new String[]{"Overtime",      "mps-i-v"});
+        CODE.put("E",  new String[]{"Emergency",     "mps-i-e"});
+        CODE.put("SJ", new String[]{"SJ Hari Libur",  "mps-i-sj"});
     }
+
+    /** 9 kode indikator kehadiran (bukan kode shift P/S/M/O) — urutan sesuai spreadsheet manning.
+        "" (kosong) mewakili kategori "blank"/PERSONAL-DISP: hari yang sudah lewat tanpa kode roster sama sekali. */
+    private static final List<String> INDICATOR_CODES =
+            Arrays.asList("B", "C", "L", "T", "A", "", "V", "E", "SJ");
+
+    /** Urutan section (Work Time) pada grid Manpower — sesuai tata letak roster manning client. */
+    private static final List<String> SECTION_ORDER =
+            Arrays.asList("Daily", "Shift A", "Shift B", "Shift C", "Shift D");
 
     private static final Locale ID = new Locale("id", "ID");
 
     /* ---------- pilihan yang dipakai form input ---------- */
-    static final List<String> EVENT_CAT = Arrays.asList(
-            "Meeting", "Training", "Audit", "Sampling", "Maintenance",
-            "Kalibrasi", "Kunjungan", "Lainnya");
-    static final List<String> EVENT_STATUS = Arrays.asList("Planned", "Ongoing", "Completed", "Cancelled");
     static final List<String> PERSON_STATUS = Arrays.asList("Active", "Inactive");
-    /** jenis ketidakhadiran yang bisa dicatat beserta penggantinya */
-    static final List<String> ABSEN_JENIS = Arrays.asList("Cuti", "Dinas", "Medical", "Training", "Lainnya");
-
-    /** kategori informasi umum di kalender */
-    static final List<String> INFO_KATEGORI = Arrays.asList(
-            "Pengumuman", "Hari Libur", "Audit", "Kalibrasi", "Rapat", "Kunjungan", "Lainnya");
-
-    /**
-     * Informasi umum boleh DIISI siapa saja yang login (itu yang diminta client),
-     * tetapi hanya PEMBUATNYA atau ADMIN/MANAGER yang boleh mengubah/menghapus,
-     * supaya tulisan orang lain tidak bisa dihapus sembarangan.
-     */
-    private boolean bolehUbahInfo(BlimsMasterItem info, java.security.Principal p, Authentication auth) {
-        if (info == null) return false;
-        String pemilik = nz(info.getC4()).trim();
-        String saya = p == null ? "" : nz(p.getName()).trim();
-        if (!saya.isEmpty() && saya.equalsIgnoreCase(pemilik)) return true;
-        return auth != null && auth.getAuthorities().stream().anyMatch(a ->
-                a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_MANAGER"));
-    }
-    static final List<String> TRAIN_STATUS = Arrays.asList("Planned", "Completed", "Cancelled");
-    /** grup nilai referensi yang boleh dikelola dari halaman Manpower */
-    static final List<String> REF_GROUP = Arrays.asList("COMPANY", "POSITION", "UNIT", "CREW", "WORKTIME", "STATUS");
 
     /** Hak tulis mengikuti pola module lain; peran laboratorium ikut disertakan. */
     private boolean canWrite(Authentication auth) {
@@ -107,24 +99,43 @@ public class BlimsMpsController {
                         || a.getAuthority().equals("ROLE_REVIEWER"));
     }
 
-    /** daftar kode roster untuk dropdown: {kode, label} */
+    /** daftar kode roster untuk dropdown & legenda: {kode, label, kelas warna} — 12 kode (P/S/M/O + 9 indikator) */
     static List<String[]> rosterOptions() {
         List<String[]> out = new ArrayList<>();
         for (Map.Entry<String, String[]> e : CODE.entrySet()) {
-            out.add(new String[]{e.getKey(), e.getValue()[0]});
+            out.add(new String[]{e.getKey(), e.getValue()[0], e.getValue()[1]});
+        }
+        return out;
+    }
+
+    /** legenda 9 kode indikator untuk chip/legend & header counter: {kode tampil, label, kelas warna} */
+    static List<String[]> indicatorLegend() {
+        List<String[]> out = new ArrayList<>();
+        for (String c : INDICATOR_CODES) {
+            out.add(c.isEmpty()
+                    ? new String[]{"blank", "Personal / Disp", "mps-i-blank"}
+                    : new String[]{c, CODE.get(c)[0], CODE.get(c)[1]});
         }
         return out;
     }
 
     private static String[] decode(String code) {
-        if (code == null) return new String[]{"—", "mps-b-off", "unknown"};
+        if (code == null) return new String[]{"—", "mps-b-off"};
         String[] v = CODE.get(code.trim().toUpperCase(Locale.ROOT));
         // kode yang tidak dikenal tidak ditebak — ditampilkan apa adanya sebagai "tidak dikenal"
-        return v != null ? v : new String[]{"Kode: " + code.trim(), "mps-b-off", "unknown"};
+        return v != null ? v : new String[]{"Kode: " + code.trim(), "mps-b-off"};
     }
 
     private List<BlimsMasterItem> people() {
         return this.svc.masters("MPS_PERSON");
+    }
+
+    private List<BlimsMasterItem> activePeople() {
+        List<BlimsMasterItem> out = new ArrayList<>();
+        for (BlimsMasterItem p : people()) {
+            if (!"Inactive".equalsIgnoreCase(p.getStatus())) out.add(p);
+        }
+        return out;
     }
 
     /** nilai filter diambil dari data/konfigurasi, bukan hardcode di frontend */
@@ -143,259 +154,150 @@ public class BlimsMpsController {
     }
 
     private void common(Model model, String active) {
+        model.addAttribute("menu", BlimsQmsController.menu());
+        model.addAttribute("activeCat", "maintenance-manpower");
         model.addAttribute("active", active);
     }
 
-    @GetMapping({"/mps"})
-    public String dashboard(Model model, Authentication auth) {
-        common(model, "mps-dashboard");
-        model.addAttribute("canWrite", canWrite(auth));
-        model.addAttribute("eventCat", EVENT_CAT);
-        model.addAttribute("eventStatus", EVENT_STATUS);
-        model.addAttribute("todayIso", LocalDate.now().toString());
+    /**
+     * Rekap kode indikator (B/C/L/T/A/blank/V/E/SJ) satu personel untuk satu tahun.
+     * "blank" dihitung dari hari yang SUDAH LEWAT tanpa baris MPS_SCHED sama sekali
+     * (tahun depan tidak dihitung sama sekali karena belum ada satu hari pun yang lewat).
+     */
+    private Map<String, Integer> annualIndicatorCounts(Long personId, int year, LocalDate today) {
+        Map<String, Integer> out = new LinkedHashMap<>();
+        for (String c : INDICATOR_CODES) out.put(c, 0);
+        Set<String> withRow = new HashSet<>();
+        for (BlimsMasterItem s : this.svc.children("MPS_SCHED", personId)) {
+            LocalDate d = parse(s.getCode());
+            if (d == null || d.getYear() != year) continue;
+            withRow.add(s.getCode());
+            String c = nz(s.getC1()).trim().toUpperCase(Locale.ROOT);
+            if (out.containsKey(c)) out.merge(c, 1, Integer::sum);
+        }
+        LocalDate start = LocalDate.of(year, 1, 1);
+        LocalDate end = year < today.getYear() ? LocalDate.of(year, 12, 31)
+                : (year > today.getYear() ? start.minusDays(1) : today);
+        for (LocalDate d = start; !d.isAfter(end); d = d.plusDays(1)) {
+            if (!withRow.contains(d.toString())) out.merge("", 1, Integer::sum);
+        }
+        return out;
+    }
 
-        LocalDate today = LocalDate.now();
-        model.addAttribute("todayLabel",
-                today.format(DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy", new Locale("id", "ID"))));
-
-        List<BlimsMasterItem> ppl = people();
-        String iso = today.toString();
-
-        List<Map<String, Object>> onDuty = new ArrayList<>();
-        List<Map<String, Object>> unavailable = new ArrayList<>();
-        int off = 0, leave = 0, trip = 0, medical = 0, training = 0;
-
+    /** Personel dikelompokkan menurut kode roster (P/S/M/O) pada satu tanggal;
+        yang kodenya salah satu indikator (tidak bertugas) masuk "notOnDuty" tersendiri. */
+    private Map<String, Object> shiftBuckets(List<BlimsMasterItem> ppl, LocalDate date) {
+        String iso = date.toString();
+        Map<String, List<Map<String, Object>>> buckets = new LinkedHashMap<>();
+        for (String k : Arrays.asList("P", "S", "M", "O")) buckets.put(k, new ArrayList<>());
+        List<Map<String, Object>> notOnDuty = new ArrayList<>();
         for (BlimsMasterItem p : ppl) {
-            if ("Inactive".equalsIgnoreCase(p.getStatus())) continue;
             String code = null;
             for (BlimsMasterItem s : this.svc.children("MPS_SCHED", p.getId())) {
                 if (iso.equals(s.getCode())) { code = s.getC1(); break; }
             }
-            String[] d = decode(code);
+            String c = nz(code).trim().toUpperCase(Locale.ROOT);
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("name", p.getName());
+            row.put("initials", initials(p.getName()));
+            row.put("position", nz(p.getC1()));
+            if (buckets.containsKey(c)) {
+                buckets.get(c).add(row);
+            } else if (!c.isEmpty()) {
+                row.put("label", decode(c)[0]);
+                notOnDuty.add(row);
+            }
+            /* kode kosong (belum ada roster sama sekali) tidak dihitung di mana pun */
+        }
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("pagi", buckets.get("P"));
+        out.put("siang", buckets.get("S"));
+        out.put("malam", buckets.get("M"));
+        out.put("off", buckets.get("O"));
+        out.put("notOnDuty", notOnDuty);
+        return out;
+    }
+
+    /* ================================================================
+       DASHBOARD 1 — /mps
+       Tren kategori, shift hari ini & besok, kandidat prioritas agenda.
+       ================================================================ */
+    @GetMapping({"/mps"})
+    public String dashboard(Model model, Authentication auth) {
+        common(model, "mps-dashboard");
+        model.addAttribute("canWrite", canWrite(auth));
+
+        LocalDate today = LocalDate.now();
+        LocalDate tomorrow = today.plusDays(1);
+        model.addAttribute("todayLabel",
+                today.format(DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy", ID)));
+        model.addAttribute("tomorrowLabel",
+                tomorrow.format(DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy", ID)));
+
+        List<BlimsMasterItem> ppl = activePeople();
+        model.addAttribute("totalPersonel", ppl.size());
+
+        model.addAttribute("shiftToday", shiftBuckets(ppl, today));
+        model.addAttribute("shiftTomorrow", shiftBuckets(ppl, tomorrow));
+
+        /* ---------- tren kategori indikator, tahun berjalan ---------- */
+        int year = today.getYear();
+        Map<String, Integer> trend = new LinkedHashMap<>();
+        for (String c : INDICATOR_CODES) trend.put(c, 0);
+        for (BlimsMasterItem p : ppl) {
+            Map<String, Integer> pc = annualIndicatorCounts(p.getId(), year, today);
+            for (String c : INDICATOR_CODES) trend.merge(c, pc.get(c), Integer::sum);
+        }
+        List<Map<String, Object>> trendRows = new ArrayList<>();
+        for (String c : INDICATOR_CODES) {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("code", c.isEmpty() ? "blank" : c);
+            row.put("label", c.isEmpty() ? "Personal / Disp" : CODE.get(c)[0]);
+            row.put("count", trend.get(c));
+            trendRows.add(row);
+        }
+        trendRows.sort((a, b) -> Integer.compare((Integer) b.get("count"), (Integer) a.get("count")));
+        model.addAttribute("trendYear", year);
+        model.addAttribute("trendRows", trendRows);
+        int trendMax = 1;
+        for (Map<String, Object> r : trendRows) trendMax = Math.max(trendMax, (Integer) r.get("count"));
+        model.addAttribute("trendMax", trendMax);
+
+        /* ---------- kandidat prioritas agenda berikutnya ----------
+           Personel yang paling jarang muncul di field Personnel agenda tahun ini
+           (termasuk 0x) diutamakan -- supaya beban keikutsertaan tidak menumpuk
+           di orang yang sama terus-menerus. */
+        Map<Long, Integer> muncul = new LinkedHashMap<>();
+        for (BlimsMasterItem p : ppl) muncul.put(p.getId(), 0);
+        for (BlimsMasterItem ev : this.svc.masters("MPS_EVENT")) {
+            LocalDate d = parse(ev.getC2());
+            if (d == null || d.getYear() != year) continue;
+            String peopleRaw = nz(ev.getC6()).trim();
+            if (peopleRaw.isEmpty()) continue;
+            for (String bagian : peopleRaw.split("[,;/]")) {
+                String nama = bagian.trim();
+                if (nama.isEmpty()) continue;
+                for (BlimsMasterItem p : ppl) {
+                    if (nama.equalsIgnoreCase(nz(p.getName()).trim())) {
+                        muncul.merge(p.getId(), 1, Integer::sum);
+                    }
+                }
+            }
+        }
+        List<Map<String, Object>> kandidat = new ArrayList<>();
+        for (BlimsMasterItem p : ppl) {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("id", p.getId());
             row.put("name", p.getName());
             row.put("initials", initials(p.getName()));
             row.put("position", nz(p.getC1()));
-            row.put("crew", nz(p.getC3()));
-            row.put("unit", nz(p.getC5()));
-            row.put("supervisor", nz(p.getC6()));
-            row.put("shiftLabel", d[0]);
-            row.put("shiftClass", d[1]);
-            row.put("status", nz(p.getStatus()));
-            row.put("note", "");
-
-            switch (d[2]) {
-                case "duty":     onDuty.add(row); break;
-                case "off":      off++; unavailable.add(row); break;
-                case "leave":    leave++; unavailable.add(row); break;
-                case "trip":     trip++; unavailable.add(row); break;
-                case "medical":  medical++; unavailable.add(row); break;
-                case "training": training++; unavailable.add(row); break;
-                default: /* tanpa roster hari ini: tidak dihitung sebagai tersedia */ break;
-            }
+            row.put("count", muncul.getOrDefault(p.getId(), 0));
+            kandidat.add(row);
         }
+        kandidat.sort((a, b) -> Integer.compare((Integer) a.get("count"), (Integer) b.get("count")));
+        model.addAttribute("kandidatPrioritas", kandidat.size() > 5 ? kandidat.subList(0, 5) : kandidat);
 
-        int total = ppl.size();
-        int noRoster = Math.max(0, total - onDuty.size() - unavailable.size());
-
-        Map<String, Object> kpi = new LinkedHashMap<>();
-        kpi.put("total", total);
-        kpi.put("available", onDuty.size());
-        kpi.put("unavailable", unavailable.size());
-        kpi.put("onDuty", onDuty.size());
-        kpi.put("off", off);
-        kpi.put("leave", leave);
-        kpi.put("trip", trip);
-        kpi.put("medical", medical);
-        kpi.put("training", training);
-        kpi.put("noRoster", noRoster);
-
-        /* proporsi untuk bar ketersediaan — 0 bila belum ada personel,
-           sehingga bar tampil sebagai rel kosong, bukan angka mengambang. */
-        Map<String, Object> pct = new LinkedHashMap<>();
-        pct.put("onDuty",   percent(onDuty.size(), total));
-        pct.put("off",      percent(off, total));
-        pct.put("leave",    percent(leave, total));
-        pct.put("trip",     percent(trip, total));
-        pct.put("medical",  percent(medical, total));
-        pct.put("training", percent(training, total));
-        pct.put("noRoster", percent(noRoster, total));
-        model.addAttribute("pct", pct);
-
-        List<Map<String, Object>> events = upcomingEvents(today);
-        kpi.put("nextEvent", events.isEmpty() ? "Belum ada agenda" : events.get(0).get("title"));
-        kpi.put("nextEventWhen", events.isEmpty()
-                ? "Tambahkan lewat menu Schedule" : events.get(0).get("dateLabel"));
-
-        /* ================= ketidakhadiran & pengganti =================
-           Dua sumber digabung supaya tidak ada yang terlewat:
-             1. catatan MPS_GANTI yang rentang tanggalnya mencakup hari ini,
-             2. kode roster hari ini yang berarti tidak hadir (cuti/dinas/
-                medical/training/lainnya) tetapi BELUM punya catatan pengganti.
-           Yang kedua inilah yang biasanya jadi masalah di lapangan: orangnya
-           tidak ada, dan tidak ada yang tahu siapa yang menggantikan. */
-        Map<Long, BlimsMasterItem> perId = new LinkedHashMap<>();
-        for (BlimsMasterItem p : ppl) perId.put(p.getId(), p);
-
-        List<Map<String, Object>> absenHariIni = new ArrayList<>();
-        List<Map<String, Object>> absenMendatang = new ArrayList<>();
-        java.util.Set<Long> sudahDicatat = new LinkedHashSet<>();
-        int adaPengganti = 0, tanpaPengganti = 0;
-
-        for (BlimsMasterItem g : this.svc.masters("MPS_GANTI")) {
-            LocalDate m = parse(nz(g.getC3()));
-            LocalDate sd = parse(nz(g.getC4()));
-            if (m == null) continue;
-            if (sd == null) sd = m;
-            boolean berlangsung = !today.isBefore(m) && !today.isAfter(sd);
-            boolean nanti = m.isAfter(today) && !m.isAfter(today.plusDays(30L));
-            if (!berlangsung && !nanti) continue;
-
-            BlimsMasterItem orang = g.getParentId() == null ? null : perId.get(g.getParentId());
-            Map<String, Object> row = new LinkedHashMap<>();
-            row.put("id", g.getId());
-            row.put("personId", g.getParentId());
-            row.put("nama", orang != null ? nz(orang.getName()) : "(personel terhapus)");
-            row.put("initials", initials(orang != null ? orang.getName() : "?"));
-            row.put("jabatan", orang != null ? blank(orang.getC1()) : "\u2014");
-            row.put("crew", orang != null ? nz(orang.getC3()) : "");
-            row.put("jenis", blank(g.getC2()));
-            row.put("mulai", nz(g.getC3()));
-            row.put("selesai", nz(g.getC4()));
-            row.put("catatan", nz(g.getDescription()));
-            row.put("dicatatOleh", nz(g.getC6()));
-
-            /* pengganti: yang tercatat, atau usulan dari atasan (POS_REPORT_TO) */
-            BlimsMasterItem peng = null;
-            try {
-                if (!nz(g.getC1()).isEmpty()) peng = perId.get(Long.valueOf(nz(g.getC1())));
-            } catch (NumberFormatException ignored) { }
-            String namaPeng = peng != null ? nz(peng.getName()) : nz(g.getC5());
-            row.put("pengganti", namaPeng);
-            row.put("penggantiJabatan", peng != null ? blank(peng.getC1()) : "\u2014");
-            boolean punya = !namaPeng.isEmpty();
-            row.put("adaPengganti", punya);
-            row.put("usulan", punya ? "" : (orang != null ? nz(orang.getC6()) : ""));
-            row.put("lama", java.time.temporal.ChronoUnit.DAYS.between(m, sd) + 1);
-
-            if (berlangsung) {
-                if (g.getParentId() != null) sudahDicatat.add(g.getParentId());
-                if (punya) adaPengganti++; else tanpaPengganti++;
-                absenHariIni.add(row);
-            } else {
-                row.put("mulaiDalam", java.time.temporal.ChronoUnit.DAYS.between(today, m));
-                absenMendatang.add(row);
-            }
-        }
-
-        /* roster hari ini menandai tidak hadir, tapi belum ada catatan penggantinya */
-        for (Map<String, Object> u : unavailable) {
-            Long pid = (Long) u.get("id");
-            if (pid == null || sudahDicatat.contains(pid)) continue;
-            BlimsMasterItem p = perId.get(pid);
-            String label = String.valueOf(u.get("shiftLabel"));
-            if ("Off".equalsIgnoreCase(label)) continue;   /* Off bukan ketidakhadiran yang perlu pengganti */
-            Map<String, Object> row = new LinkedHashMap<>();
-            row.put("id", null);
-            row.put("personId", pid);
-            row.put("nama", u.get("name"));
-            row.put("initials", u.get("initials"));
-            row.put("jabatan", p != null ? blank(p.getC1()) : "\u2014");
-            row.put("crew", p != null ? nz(p.getC3()) : "");
-            row.put("jenis", label);
-            row.put("mulai", iso);
-            row.put("selesai", iso);
-            row.put("catatan", "Dari kode roster hari ini, belum ada catatan pengganti.");
-            row.put("dicatatOleh", "");
-            row.put("pengganti", "");
-            row.put("penggantiJabatan", "\u2014");
-            row.put("adaPengganti", false);
-            row.put("usulan", p != null ? nz(p.getC6()) : "");
-            row.put("lama", 1L);
-            tanpaPengganti++;
-            absenHariIni.add(row);
-        }
-
-        absenHariIni.sort((a, b) -> Boolean.compare(
-                Boolean.TRUE.equals(a.get("adaPengganti")), Boolean.TRUE.equals(b.get("adaPengganti"))));
-        absenMendatang.sort((a, b) -> String.valueOf(a.get("mulai")).compareTo(String.valueOf(b.get("mulai"))));
-
-        kpi.put("absenHariIni", absenHariIni.size());
-        kpi.put("adaPengganti", adaPengganti);
-        kpi.put("tanpaPengganti", tanpaPengganti);
-        kpi.put("absenMendatang", absenMendatang.size());
-
-        model.addAttribute("absenHariIni", absenHariIni);
-        model.addAttribute("absenMendatang", absenMendatang);
-        model.addAttribute("absenJenis", ABSEN_JENIS);
-        model.addAttribute("semuaPersonel", ppl);
-
-        /* ---------- ketersediaan per crew/shift ---------- */
-        Map<String, int[]> perCrew = new java.util.TreeMap<>();
-        for (BlimsMasterItem p : ppl) {
-            if ("Inactive".equalsIgnoreCase(p.getStatus())) continue;
-            String crew = nz(p.getC3()).isEmpty() ? "(belum diatur)" : nz(p.getC3());
-            String kode = null;
-            for (BlimsMasterItem sc : this.svc.children("MPS_SCHED", p.getId())) {
-                if (iso.equals(sc.getCode())) { kode = sc.getC1(); break; }
-            }
-            String kel = decode(kode)[2];
-            int[] c = perCrew.computeIfAbsent(crew, k -> new int[3]);
-            c[0]++;                                    /* total */
-            if ("duty".equals(kel)) c[1]++;            /* bertugas */
-            else if (!"unknown".equals(kel)) c[2]++;   /* tidak tersedia */
-        }
-        List<Map<String, Object>> crewRows = new ArrayList<>();
-        for (Map.Entry<String, int[]> e : perCrew.entrySet()) {
-            Map<String, Object> m = new LinkedHashMap<>();
-            m.put("crew", e.getKey());
-            m.put("total", e.getValue()[0]);
-            m.put("bertugas", e.getValue()[1]);
-            m.put("tidakTersedia", e.getValue()[2]);
-            m.put("tanpaRoster", e.getValue()[0] - e.getValue()[1] - e.getValue()[2]);
-            crewRows.add(m);
-        }
-        model.addAttribute("crewRows", crewRows);
-
-        model.addAttribute("kpi", kpi);
-        model.addAttribute("onDuty", onDuty);
-        model.addAttribute("unavailable", unavailable);
-        model.addAttribute("events", events);
         return "blims/mps-dashboard";
-    }
-
-    private List<Map<String, Object>> upcomingEvents(LocalDate from) {
-        List<Map<String, Object>> out = new ArrayList<>();
-        for (BlimsMasterItem e : this.svc.masters("MPS_EVENT")) {
-            LocalDate d = parse(e.getC2());
-            if (d == null || d.isBefore(from)) continue;
-            Map<String, Object> m = new LinkedHashMap<>();
-            m.put("id", e.getId());
-            m.put("title", nz(e.getName()));
-            m.put("category", nz(e.getC1()));
-            m.put("dateIso", nz(e.getC2()));
-            m.put("start", nz(e.getC3()));
-            m.put("end", nz(e.getC4()));
-            m.put("locationRaw", nz(e.getC5()));
-            m.put("peopleRaw", nz(e.getC6()));
-            m.put("noteRaw", nz(e.getDescription()));
-            m.put("dateLabel", d.format(DateTimeFormatter.ofPattern("dd MMM yyyy")));
-            String t1 = nz(e.getC3()), t2 = nz(e.getC4());
-            m.put("timeLabel", t1.isEmpty() && t2.isEmpty() ? "—" : (t1 + (t2.isEmpty() ? "" : " - " + t2)));
-            m.put("location", blank(e.getC5()));
-            m.put("people", blank(e.getC6()));
-            m.put("status", nz(e.getStatus()));
-            m.put("note", blank(e.getDescription()));
-            m.put("sort", d);
-            out.add(m);
-        }
-        out.sort((a, b) -> ((LocalDate) a.get("sort")).compareTo((LocalDate) b.get("sort")));
-        return out.size() > 8 ? new ArrayList<>(out.subList(0, 8)) : out;
-    }
-
-    private static int percent(int part, int whole) {
-        return whole <= 0 ? 0 : (int) Math.round(part * 100.0 / whole);
     }
 
     /** inisial untuk avatar; maksimal 2 huruf, tanpa menebak apa pun dari nama. */
@@ -415,245 +317,212 @@ public class BlimsMpsController {
     private static String nz(String s) { return s == null ? "" : s; }
     private static String blank(String s) { return (s == null || s.trim().isEmpty()) ? "—" : s; }
 
+    private static YearMonth parseYearMonth(String s, YearMonth def) {
+        try { return (s == null || s.trim().isEmpty()) ? def : YearMonth.parse(s.trim()); }
+        catch (Exception e) { return def; }
+    }
+
+    /** Satu baris personel pada grid Manpower: identitas, sel per tanggal, dan counter tahunan. */
+    private Map<String, Object> personRow(BlimsMasterItem p, List<Map<String, Object>> days, int tahun, LocalDate today) {
+        Map<String, String> byDate = new LinkedHashMap<>();
+        for (BlimsMasterItem s : this.svc.children("MPS_SCHED", p.getId())) {
+            byDate.put(nz(s.getCode()), nz(s.getC1()));
+        }
+        Map<String, Object> row = new LinkedHashMap<>();
+        row.put("isGroup", false);
+        row.put("id", p.getId());
+        row.put("name", nz(p.getName()));
+        row.put("initials", initials(p.getName()));
+        row.put("position", nz(p.getC1()));
+        row.put("employeeNo", blank(p.getCode()));
+        /* nilai mentah untuk form ubah — blank() mengganti kosong dengan "—",
+           yang tidak boleh ikut tersimpan kembali ke database. */
+        row.put("rEmployeeNo", nz(p.getCode()));
+        row.put("rPosition", nz(p.getC1()));
+        row.put("rCompany", nz(p.getC2()));
+        row.put("rCrew", nz(p.getC3()));
+        row.put("rWorkTime", nz(p.getC4()));
+        row.put("rUnit", nz(p.getC5()));
+        row.put("rSupervisor", nz(p.getC6()));
+        row.put("rStatus", nz(p.getStatus()));
+
+        List<Map<String, Object>> cells = new ArrayList<>();
+        for (Map<String, Object> d : days) {
+            String iso = (String) d.get("iso");
+            String code = byDate.get(iso);
+            String[] dd = decode(code);
+            Map<String, Object> cell = new LinkedHashMap<>();
+            cell.put("iso", iso);
+            cell.put("code", nz(code));
+            cell.put("label", code == null ? "" : dd[0]);
+            cell.put("cls", code == null ? "" : dd[1]);
+            cells.add(cell);
+        }
+        row.put("cells", cells);
+
+        Map<String, Integer> counts = annualIndicatorCounts(p.getId(), tahun, today);
+        List<Map<String, Object>> counters = new ArrayList<>();
+        for (String c : INDICATOR_CODES) {
+            Map<String, Object> cc = new LinkedHashMap<>();
+            cc.put("count", counts.get(c));
+            counters.add(cc);
+        }
+        row.put("counters", counters);
+        return row;
+    }
+
+    /* ================================================================
+       DASHBOARD 2 — /mps/manpower
+       Grid personel (baris) x tanggal sebulan (kolom), drag-select untuk isi
+       roster, plus counter tahunan 9 kode indikator di ujung kanan tabel.
+       ================================================================ */
     @GetMapping({"/mps/manpower"})
-    public String manpower(Model model, Authentication auth) {
+    public String manpower(Model model, Authentication auth,
+                           @RequestParam(required = false) String month,
+                           @RequestParam(required = false) Integer year,
+                           @RequestParam(required = false) String filter) {
         common(model, "mps-manpower");
         model.addAttribute("canWrite", canWrite(auth));
         model.addAttribute("personStatus", PERSON_STATUS);
-        model.addAttribute("refGroups", REF_GROUP);
-        model.addAttribute("refs", this.svc.masters("MPS_REF"));
-        LocalDate today = LocalDate.now();
-        String iso = today.toString();
-
-        List<Map<String, Object>> rows = new ArrayList<>();
-        for (BlimsMasterItem p : people()) {
-            String code = null;
-            for (BlimsMasterItem s : this.svc.children("MPS_SCHED", p.getId())) {
-                if (iso.equals(s.getCode())) { code = s.getC1(); break; }
-            }
-            String[] d = decode(code);
-            Map<String, Object> m = new LinkedHashMap<>();
-            m.put("id", p.getId());
-            m.put("name", nz(p.getName()));
-            m.put("initials", initials(p.getName()));
-            m.put("employeeNo", blank(p.getCode()));
-            m.put("position", blank(p.getC1()));
-            m.put("company", blank(p.getC2()));
-            m.put("unit", blank(p.getC5()));
-            m.put("crew", blank(p.getC3()));
-            m.put("workTime", blank(p.getC4()));
-            m.put("status", blank(p.getStatus()));
-            m.put("supervisor", blank(p.getC6()));
-            m.put("shiftLabel", d[0]);
-            m.put("shiftClass", d[1]);
-            /* nilai mentah untuk form ubah — blank() mengganti kosong dengan "—",
-               yang tidak boleh ikut tersimpan kembali ke database. */
-            m.put("rEmployeeNo", nz(p.getCode()));
-            m.put("rPosition", nz(p.getC1()));
-            m.put("rCompany", nz(p.getC2()));
-            m.put("rCrew", nz(p.getC3()));
-            m.put("rWorkTime", nz(p.getC4()));
-            m.put("rUnit", nz(p.getC5()));
-            m.put("rSupervisor", nz(p.getC6()));
-            m.put("rStatus", nz(p.getStatus()));
-            rows.add(m);
-        }
-        model.addAttribute("people", rows);
+        model.addAttribute("rosterOptions", rosterOptions());
+        model.addAttribute("indicatorLegend", indicatorLegend());
         model.addAttribute("refCompany",  refOf("COMPANY",  BlimsMasterItem::getC2));
         model.addAttribute("refPosition", refOf("POSITION", BlimsMasterItem::getC1));
         model.addAttribute("refUnit",     refOf("UNIT",     BlimsMasterItem::getC5));
         model.addAttribute("refCrew",     refOf("CREW",     BlimsMasterItem::getC3));
         model.addAttribute("refWorkTime", refOf("WORKTIME", BlimsMasterItem::getC4));
         model.addAttribute("refStatus",   refOf("STATUS",   BlimsMasterItem::getStatus));
+
+        LocalDate today = LocalDate.now();
+        YearMonth ym = parseYearMonth(month, YearMonth.from(today));
+        int tahun = year != null ? year : ym.getYear();
+
+        List<Map<String, Object>> days = new ArrayList<>();
+        for (int d = 1; d <= ym.lengthOfMonth(); d++) {
+            LocalDate ld = ym.atDay(d);
+            Map<String, Object> c = new LinkedHashMap<>();
+            c.put("day", d);
+            c.put("iso", ld.toString());
+            c.put("dow", ld.format(DateTimeFormatter.ofPattern("EEE", ID)));
+            c.put("weekend", ld.getDayOfWeek() == DayOfWeek.SATURDAY || ld.getDayOfWeek() == DayOfWeek.SUNDAY);
+            c.put("today", ld.equals(today));
+            days.add(c);
+        }
+        model.addAttribute("days", days);
+        model.addAttribute("monthTitle", ym.format(DateTimeFormatter.ofPattern("MMMM yyyy", ID)));
+        model.addAttribute("monthIso", ym.toString());
+        model.addAttribute("prevMonth", ym.minusMonths(1).toString());
+        model.addAttribute("nextMonth", ym.plusMonths(1).toString());
+        model.addAttribute("tahun", tahun);
+        model.addAttribute("prevTahun", tahun - 1);
+        model.addAttribute("nextTahun", tahun + 1);
+
+        /* Personel dikelompokkan per section (Work Time) dan diberi baris judul
+           section (DAILY/SHIFT A/B/C/D) di depan anggotanya, sesuai tata letak
+           roster manning yang diminta client. Urutan ANGGOTA dalam satu section
+           mengikuti orderNo (urutan dibuat), bukan diurutkan ulang di sini. */
+        List<Map<String, Object>> rows = new ArrayList<>();
+        Map<String, List<BlimsMasterItem>> bySection = new LinkedHashMap<>();
+        for (String g : SECTION_ORDER) bySection.put(g, new ArrayList<>());
+        List<BlimsMasterItem> lainnya = new ArrayList<>();
+        for (BlimsMasterItem p : activePeople()) {
+            String wt = nz(p.getC4()).trim();
+            List<BlimsMasterItem> bucket = bySection.get(wt);
+            (bucket != null ? bucket : lainnya).add(p);
+        }
+        for (String g : SECTION_ORDER) {
+            List<BlimsMasterItem> members = bySection.get(g);
+            if (members.isEmpty()) continue;
+            Map<String, Object> header = new LinkedHashMap<>();
+            header.put("isGroup", true);
+            header.put("label", g.toUpperCase(Locale.ROOT));
+            rows.add(header);
+            for (BlimsMasterItem p : members) rows.add(personRow(p, days, tahun, today));
+        }
+        if (!lainnya.isEmpty()) {
+            Map<String, Object> header = new LinkedHashMap<>();
+            header.put("isGroup", true);
+            header.put("label", "LAINNYA");
+            rows.add(header);
+            for (BlimsMasterItem p : lainnya) rows.add(personRow(p, days, tahun, today));
+        }
+        model.addAttribute("rows", rows);
+
+        populateAgendaData(model, filter);
+
         return "blims/mps-manpower";
     }
 
-    /**
-     * Kalender jadwal. Tiga tampilan (monthly/weekly/daily) memakai satu route
-     * dengan parameter, sehingga tab benar-benar berpindah — bukan tautan mati.
-     * Isi tiap tanggal dibaca dari roster MPS_SCHED; selama roster kosong,
-     * kerangka kalendernya tetap tampil supaya bentuknya jelas.
-     */
-    @GetMapping({"/mps/schedule"})
-    public String schedule(Model model, Authentication auth, java.security.Principal principal,
-                           @RequestParam(required = false) String view,
-                           @RequestParam(required = false) String date) {
-        common(model, "mps-schedule");
-        model.addAttribute("canWrite", canWrite(auth));
-        model.addAttribute("rosterOptions", rosterOptions());
-        model.addAttribute("eventCat", EVENT_CAT);
-        model.addAttribute("eventStatus", EVENT_STATUS);
-        List<Map<String, Object>> pick = new ArrayList<>();
-        for (BlimsMasterItem p : people()) {
+    /* ================================================================
+       DASHBOARD 3 — /mps/agenda
+       Tabel agenda ditempatkan menjadi satu di /blims/mps/manpower tepat di
+       bawah tabel manpower. Endpoint ini dialihkan ke /mps/manpower#agenda
+       supaya bookmark & tautan lama tetap bekerja tanpa 404.
+       ================================================================ */
+    @GetMapping({"/mps/agenda"})
+    public String agenda(@RequestParam(required = false) String filter) {
+        String f = nz(filter).trim().toLowerCase(Locale.ROOT);
+        if (f.equals("sudah") || f.equals("belum")) {
+            return "redirect:/mps/manpower?filter=" + f + "#agenda";
+        }
+        return "redirect:/mps/manpower#agenda";
+    }
+
+    private void populateAgendaData(Model model, String filter) {
+        model.addAttribute("todayIso", LocalDate.now().toString());
+
+        String f = nz(filter).trim().toLowerCase(Locale.ROOT);
+        if (!f.equals("sudah") && !f.equals("belum")) f = "semua";
+        model.addAttribute("filter", f);
+
+        List<Map<String, Object>> list = new ArrayList<>();
+        int sudah = 0, belum = 0;
+        for (BlimsMasterItem e : this.svc.masters("MPS_EVENT")) {
+            LocalDate d = parse(e.getC2());
+            if (d == null) continue;
+            int durasi = e.getNum1() == null ? 1 : Math.max(1, e.getNum1().intValue());
+            LocalDate akhir = d.plusDays(durasi - 1L);
+            boolean assigned = !nz(e.getC6()).trim().isEmpty();
+            if (assigned) sudah++; else belum++;
+
             Map<String, Object> m = new LinkedHashMap<>();
-            m.put("id", p.getId());
-            m.put("name", nz(p.getName()));
-            pick.add(m);
-        }
-        model.addAttribute("pickPeople", pick);
-
-        String v = (view == null || view.isEmpty()) ? "month" : view.toLowerCase(Locale.ROOT);
-        if (!v.equals("month") && !v.equals("week") && !v.equals("day")) v = "month";
-        LocalDate today = LocalDate.now();
-        LocalDate anchor = parse(date);
-        if (anchor == null) anchor = today;
-
-        /* roster per tanggal: tanggal ISO -> daftar {nama, label, kelas} */
-        Map<String, List<Map<String, Object>>> byDate = new LinkedHashMap<>();
-        for (BlimsMasterItem p : people()) {
-            if ("Inactive".equalsIgnoreCase(p.getStatus())) continue;
-            for (BlimsMasterItem s : this.svc.children("MPS_SCHED", p.getId())) {
-                String iso = nz(s.getCode()).trim();
-                if (iso.isEmpty()) continue;
-                String[] d = decode(s.getC1());
-                Map<String, Object> e = new LinkedHashMap<>();
-                e.put("kind", "roster");
-                e.put("name", nz(p.getName()));
-                e.put("label", d[0]);
-                e.put("cls", d[1]);
-                byDate.computeIfAbsent(iso, k -> new ArrayList<>()).add(e);
-            }
-        }
-        /* agenda (MPS_EVENT) ikut tampil di tanggalnya, dan dapat diubah dari kalender */
-        List<Map<String, Object>> agenda = new ArrayList<>();
-        for (BlimsMasterItem ev : this.svc.masters("MPS_EVENT")) {
-            String iso = nz(ev.getC2()).trim();
-            if (iso.isEmpty()) continue;
-            Map<String, Object> e = new LinkedHashMap<>();
-            e.put("kind", "event");
-            e.put("id", ev.getId());
-            e.put("name", nz(ev.getName()));
-            e.put("label", nz(ev.getC1()).isEmpty() ? "Agenda" : ev.getC1());
-            e.put("cls", "mps-b-leave");
-            e.put("category", nz(ev.getC1()));
-            e.put("dateIso", iso);
-            e.put("start", nz(ev.getC3()));
-            e.put("end", nz(ev.getC4()));
-            e.put("location", nz(ev.getC5()));
-            e.put("people", nz(ev.getC6()));
-            e.put("note", nz(ev.getDescription()));
-            e.put("status", nz(ev.getStatus()));
-            byDate.computeIfAbsent(iso, k -> new ArrayList<>()).add(e);
-            agenda.add(e);
-        }
-
-        /* ---------- informasi umum (MPS_INFO) ----------
-           Berbeda dari agenda: tidak melekat ke personel, dan boleh diisi siapa
-           saja yang login. Info berdurasi lebih dari sehari ditempelkan ke SETIAP
-           tanggal dalam rentangnya supaya terlihat di kalender, dengan batas 120
-           hari sebagai pengaman kalau ada rentang yang salah isi. */
-        List<Map<String, Object>> infoList = new ArrayList<>();
-        for (BlimsMasterItem in : this.svc.masters("MPS_INFO")) {
-            LocalDate m = parse(nz(in.getC1()));
-            if (m == null) continue;
-            LocalDate sd = parse(nz(in.getC2()));
-            if (sd == null || sd.isBefore(m)) sd = m;
-
-            Map<String, Object> row = new LinkedHashMap<>();
-            row.put("id", in.getId());
-            row.put("judul", nz(in.getName()));
-            row.put("kategori", nz(in.getC3()).isEmpty() ? "Pengumuman" : nz(in.getC3()));
-            row.put("mulai", nz(in.getC1()));
-            row.put("selesai", sd.toString());
-            row.put("isi", nz(in.getDescription()));
-            row.put("oleh", nz(in.getC4()));
-            row.put("waktu", nz(in.getC5()));
-            row.put("bolehUbah", bolehUbahInfo(in, principal, auth));
-            long lama = java.time.temporal.ChronoUnit.DAYS.between(m, sd) + 1;
-            row.put("lama", lama);
-            row.put("berlangsung", !today.isBefore(m) && !today.isAfter(sd));
-            row.put("lewat", sd.isBefore(today));
-            infoList.add(row);
-
-            LocalDate d = m;
-            int pengaman = 0;
-            while (!d.isAfter(sd) && pengaman++ < 120) {
-                Map<String, Object> e = new LinkedHashMap<>();
-                e.put("kind", "info");
-                e.put("id", in.getId());
-                e.put("name", nz(in.getName()));
-                e.put("label", String.valueOf(row.get("kategori")));
-                /* kelas sendiri supaya tidak tertukar dengan Business Trip di legenda */
-                e.put("cls", "mps-b-info");
-                e.put("note", nz(in.getDescription()));
-                e.put("oleh", nz(in.getC4()));
-                byDate.computeIfAbsent(d.toString(), k -> new ArrayList<>()).add(e);
-                d = d.plusDays(1L);
-            }
-        }
-        /* yang sedang berlangsung dulu, lalu yang paling dekat */
-        infoList.sort((a, b) -> {
-            int ba = Boolean.TRUE.equals(a.get("berlangsung")) ? 0 : (Boolean.TRUE.equals(a.get("lewat")) ? 2 : 1);
-            int bb = Boolean.TRUE.equals(b.get("berlangsung")) ? 0 : (Boolean.TRUE.equals(b.get("lewat")) ? 2 : 1);
-            if (ba != bb) return Integer.compare(ba, bb);
-            return String.valueOf(a.get("mulai")).compareTo(String.valueOf(b.get("mulai")));
-        });
-        model.addAttribute("infoList", infoList);
-        model.addAttribute("infoKategori", INFO_KATEGORI);
-
-        LocalDate from, to;
-        String title;
-        LocalDate prev, next;
-        if (v.equals("day")) {
-            from = anchor; to = anchor;
-            title = anchor.format(DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy", ID));
-            prev = anchor.minusDays(1); next = anchor.plusDays(1);
-        } else if (v.equals("week")) {
-            from = anchor.minusDays((anchor.getDayOfWeek().getValue() + 6) % 7);   /* Senin */
-            to = from.plusDays(6);
-            title = from.format(DateTimeFormatter.ofPattern("dd MMM", ID)) + " – "
-                  + to.format(DateTimeFormatter.ofPattern("dd MMM yyyy", ID));
-            prev = from.minusWeeks(1); next = from.plusWeeks(1);
-        } else {
-            LocalDate first = anchor.withDayOfMonth(1);
-            from = first.minusDays((first.getDayOfWeek().getValue() + 6) % 7);     /* mulai Senin */
-            LocalDate last = anchor.withDayOfMonth(anchor.lengthOfMonth());
-            to = last.plusDays((7 - last.getDayOfWeek().getValue()) % 7);
-            title = anchor.format(DateTimeFormatter.ofPattern("MMMM yyyy", ID));
-            prev = first.minusMonths(1); next = first.plusMonths(1);
-        }
-
-        List<Map<String, Object>> cells = new ArrayList<>();
-        int month = anchor.getMonthValue();
-        for (LocalDate d = from; !d.isAfter(to); d = d.plusDays(1)) {
-            Map<String, Object> c = new LinkedHashMap<>();
-            c.put("iso", d.toString());
-            c.put("day", d.getDayOfMonth());
-            c.put("dowLabel", d.format(DateTimeFormatter.ofPattern("EEE", ID)));
-            c.put("inMonth", v.equals("month") ? d.getMonthValue() == month : true);
-            c.put("today", d.equals(today));
-            c.put("items", byDate.getOrDefault(d.toString(), new ArrayList<>()));
-            cells.add(c);
-        }
-
-        /* agenda yang jatuh pada periode yang sedang ditampilkan — supaya bisa
-           diubah/dihapus lewat daftar, tidak hanya lewat badge kecil di kalender */
-        List<Map<String, Object>> agendaRange = new ArrayList<>();
-        for (Map<String, Object> e : agenda) {
-            LocalDate d = parse(String.valueOf(e.get("dateIso")));
-            if (d == null || d.isBefore(from) || d.isAfter(to)) continue;
-            Map<String, Object> m = new LinkedHashMap<>(e);
-            m.put("dateLabel", d.format(DateTimeFormatter.ofPattern("EEE, dd MMM yyyy", ID)));
-            String t1 = String.valueOf(e.get("start")), t2 = String.valueOf(e.get("end"));
+            m.put("id", e.getId());
+            m.put("title", nz(e.getName()));
+            m.put("category", nz(e.getC1()));
+            m.put("dateIso", nz(e.getC2()));
+            m.put("durasi", durasi);
+            m.put("start", nz(e.getC3()));
+            m.put("end", nz(e.getC4()));
+            m.put("locationRaw", nz(e.getC5()));
+            m.put("peopleRaw", nz(e.getC6()));
+            m.put("noteRaw", nz(e.getDescription()));
+            m.put("dateLabel", d.format(DateTimeFormatter.ofPattern("dd MMM yyyy", ID)));
+            m.put("rangeLabel", durasi <= 1 ? d.format(DateTimeFormatter.ofPattern("dd MMM yyyy", ID))
+                    : d.format(DateTimeFormatter.ofPattern("dd MMM", ID)) + " – "
+                            + akhir.format(DateTimeFormatter.ofPattern("dd MMM yyyy", ID)));
+            String t1 = nz(e.getC3()), t2 = nz(e.getC4());
             m.put("timeLabel", t1.isEmpty() && t2.isEmpty() ? "—" : (t1 + (t2.isEmpty() ? "" : " - " + t2)));
-            agendaRange.add(m);
+            m.put("location", blank(e.getC5()));
+            m.put("people", blank(e.getC6()));
+            m.put("status", nz(e.getStatus()));
+            m.put("assigned", assigned);
+            m.put("note", blank(e.getDescription()));
+            m.put("sort", d);
+            list.add(m);
         }
-        agendaRange.sort((a, c) -> String.valueOf(a.get("dateIso")).compareTo(String.valueOf(c.get("dateIso"))));
-        model.addAttribute("agendaRange", agendaRange);
+        list.sort((a, b) -> ((LocalDate) a.get("sort")).compareTo((LocalDate) b.get("sort")));
 
-        model.addAttribute("view", v);
-        /* tanggal acuan tampilan — dipakai form hapus/simpan agar setelah aksi
-           pengguna kembali ke periode yang sedang dilihat, bukan lompat ke
-           tanggal pertama grid (yang bisa jatuh di bulan sebelumnya). */
-        model.addAttribute("anchorIso", anchor.toString());
-        model.addAttribute("calTitle", title);
-        model.addAttribute("cells", cells);
-        model.addAttribute("prevDate", prev.toString());
-        model.addAttribute("nextDate", next.toString());
-        model.addAttribute("todayIso", today.toString());
-        model.addAttribute("hasRoster", !byDate.isEmpty());
-        model.addAttribute("dow", Arrays.asList("Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"));
-        return "blims/mps-schedule";
+        List<Map<String, Object>> shown = new ArrayList<>();
+        for (Map<String, Object> m : list) {
+            if (f.equals("sudah") && !Boolean.TRUE.equals(m.get("assigned"))) continue;
+            if (f.equals("belum") && Boolean.TRUE.equals(m.get("assigned"))) continue;
+            shown.add(m);
+        }
+        model.addAttribute("agenda", shown);
+        model.addAttribute("allAgenda", list);
+        model.addAttribute("totalAgenda", list.size());
+        model.addAttribute("sudahCount", sudah);
+        model.addAttribute("belumCount", belum);
     }
 
     /**
@@ -662,16 +531,21 @@ public class BlimsMpsController {
      * tautan atau bookmark lama tidak berujung 404.
      *
      * Data lamanya (blims_master_item module "MPS_TRAINING") TIDAK dihapus --
-     * hanya tidak ada lagi halaman yang menampilkannya. Kalau ternyata masih
-     * dibutuhkan, halaman + template-nya bisa dipulihkan dari riwayat git.
-     *
-     * Catatan: kode roster "T" (Training) pada Schedule beserta hitungannya di
-     * dashboard TETAP ADA -- itu status ketersediaan orang pada hari tertentu,
-     * bukan bagian dari section ini.
+     * hanya tidak ada lagi halaman yang menampilkannya.
      */
     @GetMapping({"/mps/training"})
     public String training() {
         return "redirect:/mps";
+    }
+
+    /**
+     * Route lama /mps/schedule (kalender bulan/minggu/hari, roster, informasi
+     * umum) DIGANTI Dashboard 2 (grid) + Dashboard 3 (agenda) per rombak 3
+     * dashboard. Dibiarkan sebagai pengalihan supaya tautan lama tidak 404.
+     */
+    @GetMapping({"/mps/schedule"})
+    public String scheduleRedirect() {
+        return "redirect:/mps/manpower";
     }
 
     /* ================================================================
@@ -685,45 +559,6 @@ public class BlimsMpsController {
     }
 
     /* ---------------- personel ---------------- */
-
-    /**
-     * Tarik personel laboratorium dari Oracle HR ke MPS_PERSON.
-     *
-     * Pembagian kepemilikan kolom — ini yang menjaga supaya penyetelan manual
-     * tidak hilang setiap kali sinkron:
-     *
-     *   dari HR (selalu disegarkan) : name, code/NIK, c1 posisi, c5 section,
-     *                                 c6 atasan (hasil POS_REPORT_TO)
-     *   dikelola lokal (JANGAN diubah): c2 company, c3 crew/shift,
-     *                                 c4 work time, status
-     *
-     * Pencocokan memakai NIK. Orang yang ada di MPS tetapi tidak ada di HR
-     * TIDAK dihapus — hanya dihitung dan dilaporkan, karena bisa jadi personel
-     * kontrak/pihak ketiga yang memang tidak ada di HR.
-     */
-    /**
-     * Sinkron personel dari Oracle HR &mdash; <b>DICABUT 26 Agu 2026</b>.
-     *
-     * <p>Client: <i>"saya ingin anda menghapus yang data HR, itu ga resmi,
-     * jangan sampai muncul di BLIMS."</i>
-     *
-     * <p>Rutenya dibiarkan hidup dan menolak dengan kalimat, bukan dihapus:
-     * tombolnya sudah dibuang dari layar, tapi alamat yang hilang menjawab 404
-     * putih kepada siapa pun yang masih menyimpan tautannya, dan 404 tidak
-     * memberi tahu apa pun tentang APA yang terjadi.
-     *
-     * <p>Baris MPS_PERSON hasil sinkron sebelumnya TIDAK dihapus dari sini.
-     * Sebagiannya mungkin sudah disunting lab (shift/crew, work time, company),
-     * dan penghapusan borongan data personel bukan keputusan yang boleh diambil
-     * aplikasi. Kalau memang harus bersih, hapus barisnya satu per satu di layar
-     * Manpower.
-     */
-    @PostMapping({"/mps/person/sync-hr"})
-    public String syncHr(Authentication auth, RedirectAttributes ra) {
-        ra.addFlashAttribute("err", "Pengambilan data dari Oracle HR sudah dicabut dari B-LIMS."
-                + " Personel didaftarkan langsung lewat tombol \"Tambah Personel\".");
-        return "redirect:/mps/manpower";
-    }
 
     @PostMapping({"/mps/person/save"})
     public String savePerson(@RequestParam(required = false) Long id,
@@ -800,6 +635,7 @@ public class BlimsMpsController {
                             @RequestParam String title,
                             @RequestParam(required = false) String category,
                             @RequestParam(required = false) String date,
+                            @RequestParam(required = false) Integer durasi,
                             @RequestParam(required = false) String start,
                             @RequestParam(required = false) String end,
                             @RequestParam(required = false) String location,
@@ -808,7 +644,7 @@ public class BlimsMpsController {
                             @RequestParam(required = false) String status,
                             @RequestParam(required = false) String back,
                             Authentication auth, RedirectAttributes ra) {
-        String to = nz(back).isEmpty() ? "/mps" : back;
+        String to = nz(back).isEmpty() ? "/mps/manpower#agenda" : back;
         if (!canWrite(auth)) return deny(ra, to);
         if (nz(title).trim().isEmpty()) {
             ra.addFlashAttribute("err", "Judul agenda wajib diisi.");
@@ -823,6 +659,7 @@ public class BlimsMpsController {
             ra.addFlashAttribute("err", "Jam selesai tidak boleh lebih awal dari jam mulai.");
             return "redirect:" + to;
         }
+        int dur = durasi == null ? 1 : Math.max(1, durasi);
         BlimsMasterItem e;
         boolean isNew = id == null;
         if (isNew) {
@@ -834,6 +671,7 @@ public class BlimsMpsController {
         e.setName(nz(title).trim());
         e.setC1(nz(category).trim());
         e.setC2(nz(date).trim());
+        e.setNum1((double) dur);
         e.setC3(t1);
         e.setC4(t2);
         e.setC5(nz(location).trim());
@@ -850,7 +688,7 @@ public class BlimsMpsController {
     public String deleteEvent(@PathVariable Long id,
                               @RequestParam(required = false) String back,
                               Authentication auth, RedirectAttributes ra) {
-        String to = nz(back).isEmpty() ? "/mps" : back;
+        String to = nz(back).isEmpty() ? "/mps/manpower#agenda" : back;
         if (!canWrite(auth)) return deny(ra, to);
         BlimsMasterItem e = this.svc.master(id);
         if (e == null || !"MPS_EVENT".equals(e.getModule())) return "redirect:" + to;
@@ -865,16 +703,18 @@ public class BlimsMpsController {
     /**
      * Mengisi roster satu personel untuk satu tanggal atau satu rentang tanggal.
      * Kode kosong berarti menghapus roster pada tanggal tersebut, sehingga
-     * pengguna bisa membatalkan tanpa perlu menu terpisah.
+     * pengguna bisa membatalkan tanpa perlu menu terpisah. Dipakai oleh
+     * drag-select pada grid Dashboard 2 (Manpower).
      */
     @PostMapping({"/mps/roster/save"})
     public String saveRoster(@RequestParam Long personId,
                              @RequestParam String date,
                              @RequestParam(required = false) String dateTo,
                              @RequestParam(required = false) String code,
-                             @RequestParam(required = false) String view,
+                             @RequestParam(required = false) String month,
+                             @RequestParam(required = false) Integer year,
                              Authentication auth, RedirectAttributes ra) {
-        String to = "/mps/schedule?view=" + (nz(view).isEmpty() ? "month" : view) + "&date=" + nz(date);
+        String to = "/mps/manpower?month=" + nz(month) + "&year=" + (year == null ? "" : year);
         if (!canWrite(auth)) return deny(ra, to);
 
         BlimsMasterItem person = this.svc.master(personId);
@@ -925,212 +765,5 @@ public class BlimsMpsController {
                 ? cleared + " hari roster " + person.getName() + " dikosongkan."
                 : set + " hari roster " + person.getName() + " diisi " + CODE.get(c)[0] + ".");
         return "redirect:" + to;
-    }
-
-    /* Endpoint tulis untuk Training sudah dihapus bersama section-nya. */
-
-    /* ---------------- nilai referensi (isi dropdown) ---------------- */
-
-    /* ---------------- informasi umum di kalender ---------------- */
-
-    /**
-     * Tambah/ubah informasi umum. SENGAJA hanya butuh login, bukan canWrite:
-     * client meminta "bebas siapa aja bisa isi". Pengubahan dibatasi ke pembuatnya
-     * atau ADMIN/MANAGER lewat {@link #bolehUbahInfo}.
-     */
-    @PostMapping({"/mps/info/save"})
-    public String saveInfo(@RequestParam(required = false) Long id,
-                           @RequestParam String judul,
-                           @RequestParam(required = false) String kategori,
-                           @RequestParam String mulai,
-                           @RequestParam(required = false) String selesai,
-                           @RequestParam(required = false) String isi,
-                           Authentication auth, java.security.Principal principal,
-                           RedirectAttributes ra) {
-        String back = "/mps/schedule";
-        if (auth == null) return deny(ra, back);
-        if (nz(judul).trim().isEmpty()) {
-            ra.addFlashAttribute("err", "Judul informasi wajib diisi.");
-            return "redirect:" + back;
-        }
-        LocalDate m = parse(nz(mulai));
-        if (m == null) {
-            ra.addFlashAttribute("err", "Tanggal mulai wajib diisi dan harus berupa tanggal yang benar.");
-            return "redirect:" + back;
-        }
-        LocalDate sd = parse(nz(selesai));
-        if (sd != null && sd.isBefore(m)) {
-            ra.addFlashAttribute("err", "Tanggal selesai tidak boleh sebelum tanggal mulai.");
-            return "redirect:" + back;
-        }
-        BlimsMasterItem in;
-        boolean isNew = id == null;
-        if (isNew) {
-            in = BlimsMasterItem.builder().module("MPS_INFO").build();
-            in.setC4(principal != null ? principal.getName() : "");
-            in.setC5(java.time.LocalDateTime.now()
-                    .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")));
-        } else {
-            in = this.svc.master(id);
-            if (in == null || !"MPS_INFO".equals(in.getModule())) return "redirect:" + back;
-            if (!bolehUbahInfo(in, principal, auth)) {
-                ra.addFlashAttribute("err", "Informasi ini dibuat " + blank(in.getC4())
-                        + ", jadi hanya dia atau Manager/Admin yang boleh mengubahnya.");
-                return "redirect:" + back;
-            }
-        }
-        in.setName(nz(judul).trim());
-        in.setC1(nz(mulai).trim());
-        in.setC2(sd == null ? nz(mulai).trim() : nz(selesai).trim());
-        in.setC3(nz(kategori).trim().isEmpty() ? "Pengumuman" : nz(kategori).trim());
-        in.setDescription(nz(isi).trim());
-        in.setStatus("Active");
-        this.svc.save(in);
-        ra.addFlashAttribute("msg", "Informasi \"" + in.getName() + "\" "
-                + (isNew ? "ditambahkan ke kalender." : "diperbarui."));
-        return "redirect:" + back;
-    }
-
-    @PostMapping({"/mps/info/{id}/delete"})
-    public String deleteInfo(@PathVariable Long id, Authentication auth,
-                             java.security.Principal principal, RedirectAttributes ra) {
-        String back = "/mps/schedule";
-        if (auth == null) return deny(ra, back);
-        BlimsMasterItem in = this.svc.master(id);
-        if (in == null || !"MPS_INFO".equals(in.getModule())) return "redirect:" + back;
-        if (!bolehUbahInfo(in, principal, auth)) {
-            ra.addFlashAttribute("err", "Informasi ini dibuat " + blank(in.getC4())
-                    + ", jadi hanya dia atau Manager/Admin yang boleh menghapusnya.");
-            return "redirect:" + back;
-        }
-        String nm = nz(in.getName());
-        this.svc.deleteMaster(id);
-        ra.addFlashAttribute("msg", "Informasi \"" + nm + "\" dihapus.");
-        return "redirect:" + back;
-    }
-
-    /* ---------------- ketidakhadiran & pengganti ---------------- */
-
-    /**
-     * Catat ketidakhadiran seseorang beserta penggantinya.
-     *
-     * Penggantinya boleh dibiarkan kosong — dashboard akan menampilkannya sebagai
-     * "belum ada pengganti" beserta USULAN atasannya (dari POS_REPORT_TO di Oracle
-     * HR). Usulan itu tidak pernah disimpan otomatis: menentukan pengganti adalah
-     * keputusan orang, bukan sistem.
-     */
-    @PostMapping({"/mps/ganti/save"})
-    public String saveGanti(@RequestParam(required = false) Long id,
-                            @RequestParam Long personId,
-                            @RequestParam(required = false) Long penggantiId,
-                            @RequestParam(required = false) String jenis,
-                            @RequestParam String mulai,
-                            @RequestParam(required = false) String selesai,
-                            @RequestParam(required = false) String catatan,
-                            Authentication auth, java.security.Principal principal,
-                            RedirectAttributes ra) {
-        String back = "/mps";
-        if (!canWrite(auth)) return deny(ra, back);
-
-        BlimsMasterItem orang = this.svc.master(personId);
-        if (orang == null || !"MPS_PERSON".equals(orang.getModule())) {
-            ra.addFlashAttribute("err", "Personel tidak ditemukan.");
-            return "redirect:" + back;
-        }
-        LocalDate m = parse(nz(mulai));
-        if (m == null) {
-            ra.addFlashAttribute("err", "Tanggal mulai wajib diisi dan harus berupa tanggal yang benar.");
-            return "redirect:" + back;
-        }
-        LocalDate sd = parse(nz(selesai));
-        if (sd != null && sd.isBefore(m)) {
-            ra.addFlashAttribute("err", "Tanggal selesai tidak boleh sebelum tanggal mulai.");
-            return "redirect:" + back;
-        }
-        BlimsMasterItem peng = null;
-        if (penggantiId != null) {
-            peng = this.svc.master(penggantiId);
-            if (peng == null || !"MPS_PERSON".equals(peng.getModule())) {
-                ra.addFlashAttribute("err", "Personel pengganti tidak ditemukan.");
-                return "redirect:" + back;
-            }
-            if (peng.getId().equals(orang.getId())) {
-                ra.addFlashAttribute("err", "Pengganti tidak boleh orang yang sama.");
-                return "redirect:" + back;
-            }
-        }
-
-        BlimsMasterItem g;
-        boolean isNew = id == null;
-        if (isNew) {
-            g = BlimsMasterItem.builder().module("MPS_GANTI").build();
-        } else {
-            g = this.svc.master(id);
-            if (g == null || !"MPS_GANTI".equals(g.getModule())) return "redirect:" + back;
-        }
-        String jn = nz(jenis).trim().isEmpty() ? "Cuti" : nz(jenis).trim();
-        g.setParentId(orang.getId());
-        g.setName(jn + " \u2014 " + nz(orang.getName()));
-        g.setC1(peng == null ? "" : String.valueOf(peng.getId()));
-        g.setC2(jn);
-        g.setC3(nz(mulai).trim());
-        g.setC4(sd == null ? nz(mulai).trim() : nz(selesai).trim());
-        g.setC5(peng == null ? "" : nz(peng.getName()));
-        g.setC6(principal != null ? principal.getName() : "");
-        g.setDescription(nz(catatan).trim());
-        g.setStatus("Active");
-        this.svc.save(g);
-
-        ra.addFlashAttribute("msg", (isNew ? "Ketidakhadiran " : "Catatan ")
-                + nz(orang.getName()) + " (" + jn + ") "
-                + (isNew ? "dicatat" : "diperbarui") + "."
-                + (peng == null ? " Pengganti belum ditentukan." : " Pengganti: " + nz(peng.getName()) + "."));
-        return "redirect:" + back;
-    }
-
-    @PostMapping({"/mps/ganti/{id}/delete"})
-    public String deleteGanti(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        String back = "/mps";
-        if (!canWrite(auth)) return deny(ra, back);
-        BlimsMasterItem g = this.svc.master(id);
-        if (g == null || !"MPS_GANTI".equals(g.getModule())) return "redirect:" + back;
-        String nm = nz(g.getName());
-        this.svc.deleteMaster(id);
-        ra.addFlashAttribute("msg", "Catatan \"" + nm + "\" dihapus.");
-        return "redirect:" + back;
-    }
-
-    @PostMapping({"/mps/ref/save"})
-    public String saveRef(@RequestParam String group,
-                          @RequestParam String value,
-                          Authentication auth, RedirectAttributes ra) {
-        String back = "/mps/manpower";
-        if (!canWrite(auth)) return deny(ra, back);
-        String g = nz(group).trim().toUpperCase(Locale.ROOT);
-        String v = nz(value).trim();
-        if (!REF_GROUP.contains(g) || v.isEmpty()) {
-            ra.addFlashAttribute("err", "Grup dan nilai referensi wajib diisi dengan benar.");
-            return "redirect:" + back;
-        }
-        for (BlimsMasterItem r : this.svc.masters("MPS_REF")) {
-            if (g.equalsIgnoreCase(nz(r.getC1())) && v.equalsIgnoreCase(nz(r.getName()))) {
-                ra.addFlashAttribute("err", "Nilai \"" + v + "\" sudah ada pada grup " + g + ".");
-                return "redirect:" + back;
-            }
-        }
-        this.svc.save(BlimsMasterItem.builder().module("MPS_REF").c1(g).name(v).status("Active").build());
-        ra.addFlashAttribute("msg", "Nilai \"" + v + "\" ditambahkan ke grup " + g + ".");
-        return "redirect:" + back;
-    }
-
-    @PostMapping({"/mps/ref/{id}/delete"})
-    public String deleteRef(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        String back = "/mps/manpower";
-        if (!canWrite(auth)) return deny(ra, back);
-        BlimsMasterItem r = this.svc.master(id);
-        if (r == null || !"MPS_REF".equals(r.getModule())) return "redirect:" + back;
-        this.svc.deleteMaster(id);
-        ra.addFlashAttribute("msg", "Nilai referensi dihapus.");
-        return "redirect:" + back;
     }
 }

@@ -55,7 +55,7 @@ public class BlimsController {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final LdapService ldapService;
-    /** Data karyawan Oracle HR — SUMBER UTAMA pencarian karyawan.
+    /** Data karyawan Oracle HR - SUMBER UTAMA pencarian karyawan.
      *  LDAP hanya untuk login, dan pembacaan direktorinya belum aktif. */
     /** Pencarian atasan (POS_REPORT_TO) + surel permintaan persetujuan. */
     private final BlimsApprovalMailService approvalMail;
@@ -83,12 +83,12 @@ public class BlimsController {
     /**
      * Sesudah Register, sample langsung di-submit ke atasan (permintaan client
      * 21 Agu 2026). Sebelumnya pendaftar harus turun ke tabel Sample List dan
-     * menekan tombol Submit per baris — dua langkah untuk satu maksud.
+     * menekan tombol Submit per baris - dua langkah untuk satu maksud.
      *
      * <p>Sengaja dibuat sebagai sakelar, bukan perilaku mati: kalau lab ternyata
      * ingin memeriksa dulu sebelum surel terkirim ke atasan, cukup set
      * {@code blims.register.auto-submit=false} di properties luar jar dan tombol
-     * Submit manual berfungsi lagi seperti semula — tanpa build ulang.
+     * Submit manual berfungsi lagi seperti semula - tanpa build ulang.
      */
     @Value("${blims.register.auto-submit:true}")
     private boolean autoSubmitSesudahRegister;
@@ -97,10 +97,10 @@ public class BlimsController {
 
     /*
      * Struktur navigasi topbar horizontal (mirror pola BlimsQmsController.MENU),
-     * dipakai oleh layout.html :: shell(active). String[] tiap item = {slug, nama, url} —
+     * dipakai oleh layout.html :: shell(active). String[] tiap item = {slug, nama, url} -
      * url eksplisit (bukan diturunkan dari slug) karena beberapa rute Laboratory Data
      * tidak mengikuti pola "/{slug}" (mis. access-system/access-password).
-     * Reuse BlimsQmsController.Cat murni untuk bentuk data — tidak ada ketergantungan
+     * Reuse BlimsQmsController.Cat murni untuk bentuk data - tidak ada ketergantungan
      * ke data/isi QMS.
      */
     private static final List<BlimsQmsController.Cat> NAV_MENU = new ArrayList<BlimsQmsController.Cat>();
@@ -112,7 +112,7 @@ public class BlimsController {
 
         BlimsQmsController.Cat workflow = new BlimsQmsController.Cat("workflow", "Sample Workflow");
         /* Pendaftaran rutin BUKAN entri menu sendiri. Ia satu tahap alur dengan
-           Register Sample — menaruhnya sebagai baris terpisah di bawah "Register
+           Register Sample - menaruhnya sebagai baris terpisah di bawah "Register
            Sample" membuat Sample Workflow terbaca seolah ada dua tahap pendaftaran
            berurutan, padahal keduanya pintu masuk yang saling menggantikan.
            Halamannya tetap ada di /laboratory/register-routine dan dicapai lewat
@@ -120,7 +120,7 @@ public class BlimsController {
         workflow.items.add(new String[]{"register", "Register Sample", "/laboratory/register"});
         /* Tahap persetujuan atasan submitter, DI ANTARA Register dan Reception:
            sample hanya boleh diterima Lab & EC setelah atasan menyetujui.
-           Slug-nya "sample-approval" — jangan tertukar dengan "approval" di bawah,
+           Slug-nya "sample-approval" - jangan tertukar dengan "approval" di bawah,
            yang adalah persetujuan HASIL oleh Manager Lab & EC di ujung alur. */
         workflow.items.add(new String[]{"sample-approval", "Submit & Approval", "/laboratory/sample-approval"});
         workflow.items.add(new String[]{"reception", "Reception and Allocation", "/laboratory/reception"});
@@ -165,7 +165,7 @@ public class BlimsController {
      *
      * <p>Halaman-halamannya sendiri sudah menolak non-admin sejak awal
      * ({@code BlimsLdapStatusController} dan {@code BlimsParamAdminController}
-     * mengembalikan {@code redirect:/blims}) — jadi ini bukan kontrol keamanan
+     * mengembalikan {@code redirect:/blims}) - jadi ini bukan kontrol keamanan
      * baru, melainkan supaya menunya tidak lagi memancing klik yang pasti ditolak.
      * Keamanan tetap ditegakkan di controller, bukan di menu.
      */
@@ -334,7 +334,7 @@ public class BlimsController {
      * yang mengerjakannya sendiri. Untuk laboratorium yang hasilnya dipakai
      * mengambil keputusan operasi, itu bukan kelalaian kecil.
      *
-     * <p>Aturannya: <b>semua supervisor</b> boleh memvalidasi — tidak harus
+     * <p>Aturannya: <b>semua supervisor</b> boleh memvalidasi - tidak harus
      * supervisor tertentu, tidak harus atasan si analis. Manajer dan admin ikut
      * boleh karena menutup pintu untuk peran yang lebih tinggi tidak masuk akal.
      * Pelepasan hasil di ujung alur ({@link #bolehLepasHasil}) tetap lebih ketat:
@@ -506,11 +506,11 @@ public class BlimsController {
      *
      * <p>Sumbernya sekarang dua, keduanya milik aplikasi ini sendiri:
      * <ul>
-     *   <li><b>Akun BLIMS</b> ({@code app_user}) &mdash; dibuat dan dinonaktifkan
+     *   <li><b>Akun BLIMS</b> ({@code app_user}) - dibuat dan dinonaktifkan
      *       lewat Administration &gt; Users. Akun yang dinonaktifkan tidak ikut:
      *       menugaskan sample ke orang yang sudah tidak boleh masuk sama saja
      *       dengan menggantungkannya.</li>
-     *   <li><b>LDAP</b> &mdash; sumber login resmi. Tidak menghasilkan apa-apa
+     *   <li><b>LDAP</b> - sumber login resmi. Tidak menghasilkan apa-apa
      *       selama akun service-nya belum diisi, dan itu bukan kegagalan
      *       melainkan keadaan yang memang belum disiapkan.</li>
      * </ul>
@@ -736,7 +736,7 @@ public class BlimsController {
         res.put("code", code);
         res.put("name", sub != null && sub.getName() != null ? sub.getName() : "");
         res.put("sampleType", sub != null && sub.getC1() != null ? sub.getC1() : "");
-        // Plant/Unit/Sub Unit melekat di master Substance (c3/c4/c5) — auto-isi ke form.
+        // Plant/Unit/Sub Unit melekat di master Substance (c3/c4/c5) - auto-isi ke form.
         res.put("plant", sub != null && sub.getC3() != null ? sub.getC3() : "");
         res.put("unit", sub != null && sub.getC4() != null ? sub.getC4() : "");
         res.put("subUnit", sub != null && sub.getC5() != null ? sub.getC5() : "");
@@ -1491,7 +1491,7 @@ public class BlimsController {
                     .sizeUnit("ml")
                     .site(BlimsController.emptyToNull(master.getC6()))
                     .dateOfSampling(hariIni)
-                    .description("Rutin " + hari + " " + namaShift + " — " + master.getName())
+                    .description("Rutin " + hari + " " + namaShift + " - " + master.getName())
                     .highPriority(false)
                     .selectiveTesting(false)
                     .status("Registered")
@@ -1520,7 +1520,7 @@ public class BlimsController {
                 kodePertama = s.getSampleCode();
             }
             dibuat++;
-            /* Rutin TIDAK lewat Submit & persetujuan atasan — alurnya memang beda
+            /* Rutin TIDAK lewat Submit & persetujuan atasan - alurnya memang beda
                dari non-rutin. Non-rutin adalah permintaan unit lain, jadi atasan
                pemohon harus setuju dulu. Rutin sudah dijadwalkan lab sendiri, jadi
                sample langsung masuk antrean Reception & Allocation: Lab menerima
@@ -1535,7 +1535,7 @@ public class BlimsController {
             return balik;
         }
 
-        StringBuilder pesan = new StringBuilder("Register Routine berhasil — RLS ").append(rls)
+        StringBuilder pesan = new StringBuilder("Register Routine berhasil - RLS ").append(rls)
                 .append(" · ").append(dibuat).append(" sample (")
                 .append(hari).append(" shift ").append(namaShift).append(")");
         if (!dilewati.isEmpty()) {
@@ -1566,7 +1566,7 @@ public class BlimsController {
                 }
             }
             catch (Exception ignore) {
-                // format waktu tidak valid — lewati validasi ini
+                // format waktu tidak valid - lewati validasi ini
             }
         }
         // RLS Number otomatis (Non-Routine). Bila Register Multiple, semua sample berbagi 1 RLS.
@@ -1575,7 +1575,7 @@ public class BlimsController {
         String attName = null;
         String attPath = null;
         /* Ringkasan auto-submit untuk pesan flash. Seluruh copy dalam satu Register
-           berbagi submitter yang sama, jadi atasan tujuannya juga sama — cukup
+           berbagi submitter yang sama, jadi atasan tujuannya juga sama - cukup
            simpan yang terakhir, ditambah jumlahnya. */
         String statusSurel = null;
         String kepadaAtasan = null;
@@ -1612,7 +1612,7 @@ public class BlimsController {
             BlimsSample s = BlimsSample.builder().sampleCode(this.svc.nextSampleCode(substanceCode)).batchCode(rls).substanceCode(substanceCode).sampleType(sampleType).submitterCode(submitterCode).sampleSize(sampleSize).sizeUnit(sizeUnit).containerType(BlimsController.emptyToNull(containerType)).storageLocation(BlimsController.emptyToNull(storageLocation)).site(site).dateOfSampling(dateOfSampling).timeSampled(BlimsController.emptyToNull(timeSampled)).dueDate(dueDate).availableDate(availableDate).targetCompletionDate(targetCompletionDate).courier(BlimsController.emptyToNull(courier)).lotNumber(BlimsController.emptyToNull(lotNumber)).description(BlimsController.emptyToNull(description)).quoteReference(BlimsController.emptyToNull(quoteReference)).highPriority(prioritasTinggi(priority)).selectiveTesting(false).status("Registered").registeredAt(LocalDateTime.now()).registeredBy(user).source("Manual").build();
             s.setSubmitterPhone(BlimsController.emptyToNull(submitterPhone));
             s.setSubmitterEmail(BlimsController.emptyToNull(submitterEmail));
-            /* Employee Number submitter — disimpan apa adanya
+            /* Employee Number submitter - disimpan apa adanya
                (POS_REPORT_TO). Diisi otomatis oleh pemilih karyawan di form. */
             s.setSubmitterNik(BlimsController.emptyToNull(submitterNik));
             s.setAttachmentName(attName);
@@ -1626,7 +1626,7 @@ public class BlimsController {
             s.setIssueDate(LocalDate.now());
             s.setTargetCompletionTime(BlimsController.emptyToNull(targetCompletionTime));
             /* Kotak centang Auto Receive & Auto Prepare DIHAPUS. Dulu keduanya
-               melompati Submit, persetujuan atasan, dan penerimaan Lab & EC —
+               melompati Submit, persetujuan atasan, dan penerimaan Lab & EC -
                sample langsung berstatus Received/Prepared begitu didaftarkan.
                Sekarang setiap sample selalu mulai dari "Registered". */
             s.setPriority(priority == null || priority.trim().isEmpty() ? "Normal" : priority.trim());
@@ -1636,7 +1636,7 @@ public class BlimsController {
             }
             /* Parameter dipasang SEBELUM submit: begitu statusnya "Submitted",
                sample sudah masuk antrean persetujuan dan atasannya bisa membukanya
-               kapan saja — jangan sampai yang dibuka masih tanpa parameter. */
+               kapan saja - jangan sampai yang dibuka masih tanpa parameter. */
             if (parameters != null && !parameters.isEmpty()) {
                 this.attachSelectedTests(s, parameters);
             } else {
@@ -1649,7 +1649,7 @@ public class BlimsController {
             }
         }
 
-        StringBuilder pesan = new StringBuilder("Register Non-Routine berhasil — RLS ")
+        StringBuilder pesan = new StringBuilder("Register Non-Routine berhasil - RLS ")
                 .append(rls).append(" · Sample ").append(firstCode);
         if (copies != null && copies > 1) {
             pesan.append(" (").append(copies).append(" samples)");
@@ -1698,7 +1698,7 @@ public class BlimsController {
     /** Nama atasan tujuan persetujuan, untuk ditulis di pesan ke pengguna. */
     private static String tujuanPersetujuan(BlimsSample s) {
         if (s.getSuperiorName() == null) {
-            return "atasan belum dikenali dari data HR — bisa disetujui manual oleh Supervisor/Manager";
+            return "atasan belum dikenali dari data HR - bisa disetujui manual oleh Supervisor/Manager";
         }
         return s.getSuperiorName()
                 + (s.getSuperiorPosition() == null ? "" : " (" + s.getSuperiorPosition() + ")");
@@ -1737,7 +1737,7 @@ public class BlimsController {
         model.addAttribute("samples", BlimsController.saringJenis(
                 this.svc.findSamples(sampleCode, substance, null, status, null, from, to, null), jenis));
 
-        /* Angka di tab — dihitung dari data nyata, bukan ditulis tangan. */
+        /* Angka di tab - dihitung dari data nyata, bukan ditulis tangan. */
         model.addAttribute("nWaiting",  this.svc.findSamples(null, null, "Submitted", null, null, null, null, null).size());
         model.addAttribute("nApproved", this.svc.findSamples(null, null, null, STATUS_SUDAH_DISETUJUI, null, null, null, null).size());
         model.addAttribute("nDraft",    this.svc.findSamples(null, null, "Registered", null, null, null, null, null).size());
@@ -1828,7 +1828,7 @@ public class BlimsController {
         }
 
         String statusSurel = this.submitDanKirimSurel(s, principal != null ? principal.getName() : "admin");
-        ra.addFlashAttribute("flash", "Sample " + s.getSampleCode() + " di-submit — menunggu persetujuan "
+        ra.addFlashAttribute("flash", "Sample " + s.getSampleCode() + " di-submit - menunggu persetujuan "
                 + BlimsController.tujuanPersetujuan(s) + ". Surel: " + statusSurel);
         return "redirect:" + kembali;
     }
@@ -1851,7 +1851,7 @@ public class BlimsController {
         }
         this.svc.superiorApprove(id, principal != null ? principal.getName() : "admin");
         ra.addFlashAttribute("flash", "Sample " + s.getSampleCode()
-                + " disetujui — sekarang bisa diterima di Reception and Allocation.");
+                + " disetujui - sekarang bisa diterima di Reception and Allocation.");
         return "redirect:" + kembali;
     }
 
@@ -1874,7 +1874,7 @@ public class BlimsController {
         }
         this.svc.superiorReject(id, principal != null ? principal.getName() : "admin", note);
         ra.addFlashAttribute("flash", "Sample " + s.getSampleCode()
-                + " dikembalikan ke status Registered — pendaftar bisa memperbaiki lalu submit ulang.");
+                + " dikembalikan ke status Registered - pendaftar bisa memperbaiki lalu submit ulang.");
         return "redirect:" + kembali;
     }
 
@@ -2081,7 +2081,7 @@ public class BlimsController {
     /**
      * Menetapkan alat untuk satu parameter. Kolom {@code instrument} sudah lama
      * ada di BlimsSampleTest dan ditampilkan di Result Entry, tapi sebelum ini
-     * tidak ada satu pun layar yang bisa mengisinya — jadi selalu kosong.
+     * tidak ada satu pun layar yang bisa mengisinya - jadi selalu kosong.
      */
     /**
      * Menyimpan alat untuk SEMUA parameter sebuah sample sekaligus.
@@ -2471,7 +2471,7 @@ public class BlimsController {
      * dan kapan, dan semuanya tetap bisa diunduh.
      */
     /**
-     * Menyimpan SELURUH isian satu sample sekaligus, dan &mdash; kalau diminta &mdash;
+     * Menyimpan SELURUH isian satu sample sekaligus, dan - kalau diminta -
      * langsung melanjutkan yang tercentang ke Validation.
      *
      * <p>Sebelum ini tiap parameter punya tombol Save-nya sendiri, dan mengisi
@@ -2740,7 +2740,7 @@ public class BlimsController {
      * <p>Client: <i>"misal di result entry saya mau kembaliin samplenya ke
      * preparation karena salah instrument"</i>. Metode uji dan alat memang
      * ditetapkan di Preparation, dan sebelum ini satu-satunya jalan memperbaikinya
-     * adalah lewat Validation &mdash; yaitu sesudah hasilnya terlanjur diisi dan
+     * adalah lewat Validation - yaitu sesudah hasilnya terlanjur diisi dan
      * dikirim ke supervisor.
      *
      * <p>Nilai yang sudah diisi TIDAK dihapus. Yang salah alatnya, bukan angkanya;
@@ -2790,7 +2790,7 @@ public class BlimsController {
                 file.transferTo(dest);
                 /* Lampiran yang sudah ada SEBELUM fitur versi ini dipasang
                    dinaikkan dulu jadi v1. Tanpa langkah ini ia jadi satu-satunya
-                   berkas yang tetap hilang jejaknya — persis cacat yang sedang
+                   berkas yang tetap hilang jejaknya - persis cacat yang sedang
                    diperbaiki, cuma sekali saja. */
                 this.svc.pastikanVersiAwal(BlimsService.ATT_TEST, testId,
                         t.getAttachmentName(), t.getAttachmentPath());
@@ -3033,7 +3033,7 @@ public class BlimsController {
         }
         if (rangkap > 0) {
             catatan.add(rangkap + " baris memakai nama parameter yang sama dengan baris lain. "
-                    + "Centangnya sengaja dikosongkan — pilih sendiri baris mana yang dipakai "
+                    + "Centangnya sengaja dikosongkan - pilih sendiri baris mana yang dipakai "
                     + "(lihat kolom Baris untuk membedakannya).");
         }
         if (!pratinjau.isEmpty()) {
@@ -3123,7 +3123,7 @@ public class BlimsController {
      * Menyimpan injeksi GC yang baru diunggah, lalu menghitung ulang hasilnya.
      *
      * <p>Tiap berkas jadi satu Running. Mengunggah lagi MENAMBAH Running
-     * berikutnya, tidak menimpa — itu yang diharapkan analis, karena satu hasil
+     * berikutnya, tidak menimpa - itu yang diharapkan analis, karena satu hasil
      * gas memang lahir dari beberapa injeksi.
      */
     private String simpanInjeksiGc(Long sampleId, List<BlimsGcReader.Run> runs, Principal principal,
@@ -3179,7 +3179,7 @@ public class BlimsController {
      *
      * <p>Dipanggil setiap kali daftar injeksi berubah: sesudah unggahan baru,
      * sesudah satu injeksi dikeluarkan, dan sesudah satu injeksi dihapus.
-     * Nilainya selalu turunan dari injeksi yang ada — tidak pernah ada angka
+     * Nilainya selalu turunan dari injeksi yang ada - tidak pernah ada angka
      * yang "sudah terlanjur diterapkan" lalu tidak cocok lagi dengan sumbernya.
      *
      * <p>Kalau tidak ada satu pun injeksi yang dipakai, hasilnya TIDAK dikosongkan.
@@ -3399,7 +3399,7 @@ public class BlimsController {
      * Grid satu putaran: sample jadi BARIS, parameter jadi KOLOM.
      *
      * <p>Bentuk yang dipakai orang lab untuk mengisi hasil satu putaran rutin
-     * sekaligus &mdash; lembar yang dikirim client persis begini: titik sample
+     * sekaligus - lembar yang dikirim client persis begini: titik sample
      * menurun di kiri, parameter menyamping di atas, satu kotak nilai di tiap
      * persilangan.
      *
@@ -3409,7 +3409,7 @@ public class BlimsController {
      *
      * <p>Kolomnya adalah GABUNGAN parameter dari seluruh sample di daftar, urut
      * kemunculan. Sample yang tidak punya parameter tertentu mendapat sel kosong
-     * yang tidak bisa diisi &mdash; bukan kotak kosong yang bisa diketik lalu
+     * yang tidak bisa diisi - bukan kotak kosong yang bisa diketik lalu
      * hilang tanpa pemberitahuan waktu disimpan.
      */
     private void tambahGridPutaran(Model model, List<BlimsSample> samples) {
@@ -3492,8 +3492,8 @@ public class BlimsController {
     /**
      * Menyusun parameter sebuah sample jadi GRUP komposisi + sisanya.
      *
-     * <p>Pengujian yang menghasilkan banyak angka sekaligus &mdash; komposisi gas
-     * dari satu injeksi GC &mdash; ditampilkan sebagai satu tabel melintang:
+     * <p>Pengujian yang menghasilkan banyak angka sekaligus - komposisi gas
+     * dari satu injeksi GC - ditampilkan sebagai satu tabel melintang:
      * senyawanya jadi KOLOM, tiap Running jadi BARIS, dan baris terakhir adalah
      * rata-rata yang benar-benar tersimpan sebagai hasil uji. Sebelas baris
      * tegak yang masing-masing bernama satu senyawa tidak terbaca sebagai satu
@@ -3831,7 +3831,7 @@ public class BlimsController {
     /**
      * Layar Validation: satu layar, dua daftar.
      *
-     * <p>Sebelum ini ada TIGA bentuk untuk pekerjaan yang sama — tab "By Sample",
+     * <p>Sebelum ini ada TIGA bentuk untuk pekerjaan yang sama - tab "By Sample",
      * tab "By Test", dan varian {@code by-runsheet} yang tidak punya tab tapi
      * tetap bisa dicapai lewat URL. Ketiganya menampilkan isi yang sama dengan
      * pengelompokan berbeda, dan tidak satu pun menjawab pertanyaan yang
@@ -3839,19 +3839,19 @@ public class BlimsController {
      * saya, dan mana yang sudah selesai saya periksa</b>. Yang lama malah
      * menyembunyikan jawabannya: tab By Sample hanya memuat sample berstatus
      * {@code Tested}, jadi begitu sebuah sample divalidasi ia lenyap dari layar
-     * tanpa jejak — tidak ada cara memastikan pekerjaan tadi tercatat selain
+     * tanpa jejak - tidak ada cara memastikan pekerjaan tadi tercatat selain
      * pindah menu ke Approval.
      *
      * <p>Sekarang: daftar <b>belum divalidasi</b> ({@code Tested}) dan daftar
      * <b>sudah divalidasi</b> ({@code Validated} ke atas, termasuk yang sudah
-     * disetujui dan dilaporkan — sekali lolos ia tidak pernah kembali jadi
+     * disetujui dan dilaporkan - sekali lolos ia tidak pernah kembali jadi
      * "belum"). Pemeriksaan per parameter tidak hilang, hanya pindah ke tempat
      * yang wajar: tombol kecil di setiap baris tabel parameter, bukan tab
      * tersendiri.
      *
      * <p>Sample yang parameternya baru lolos sebagian tetap berada di daftar
-     * "belum" — statusnya masih {@code Tested} sampai parameter terakhir lolos
-     * ({@code refreshSampleStatus}) — dan kolom "Lolos" menunjukkan sudah berapa
+     * "belum" - statusnya masih {@code Tested} sampai parameter terakhir lolos
+     * ({@code refreshSampleStatus}) - dan kolom "Lolos" menunjukkan sudah berapa
      * dari berapa.
      */
     @GetMapping(value={"/laboratory/validation"})
@@ -3878,7 +3878,7 @@ public class BlimsController {
         model.addAttribute("sudah", sudah);
 
         /* "x/y parameter lolos" dan "divalidasi oleh siapa, kapan" untuk KEDUA
-           daftar, dengan satu query saja — bukan satu query per baris.
+           daftar, dengan satu query saja - bukan satu query per baris.
 
            Keterangan siapa/kapan diturunkan dari parameternya, bukan dari kolom
            di sample: BlimsSample tidak punya validatedBy/validatedAt, dan
@@ -5235,7 +5235,7 @@ public class BlimsController {
     }
 
     /* ==================================================================
-       METODE UJI & ALAT PER PARAMETER  (R-17, R-18 — Gelombang F)
+       METODE UJI & ALAT PER PARAMETER  (R-17, R-18 - Gelombang F)
 
        Daftar metodenya diambil dari QMS_METODE (177 dokumen TKI/TKPA milik
        client), bukan daftar baru: metode uji adalah dokumen mutu terkendali,
@@ -5368,7 +5368,7 @@ public class BlimsController {
         this.svc.save(m);
 
         ra.addFlashAttribute("flash", (baru ? "Jadwal ditambahkan: " : "Jadwal diperbarui: ")
-                + sub + " / " + par + " — " + BlimsRoutineSchedule.bacaPola(polaBaku));
+                + sub + " / " + par + " - " + BlimsRoutineSchedule.bacaPola(polaBaku));
         return balik;
     }
 
@@ -5383,7 +5383,7 @@ public class BlimsController {
             ra.addFlashAttribute("flashError", "Baris jadwal itu tidak ada (atau bukan baris jadwal).");
             return "redirect:/laboratory/maintenance/general?tab=routine-schedule";
         }
-        String keterangan = m.getC1() + " / " + m.getC2() + " — " + BlimsRoutineSchedule.bacaPola(m.getC3());
+        String keterangan = m.getC1() + " / " + m.getC2() + " - " + BlimsRoutineSchedule.bacaPola(m.getC3());
         this.svc.deleteMaster(id);
         ra.addFlashAttribute("flash", "Jadwal dihapus: " + keterangan);
         return "redirect:/laboratory/maintenance/general?tab=routine-schedule";
@@ -5458,6 +5458,15 @@ public class BlimsController {
         model.addAttribute("counters", this.svc.masters("COUNTER"));
         model.addAttribute("lists", this.svc.masters("LISTDEF"));
         return "blims/configuration";
+    }
+
+    /**
+     * Landing rute induk /laboratory/access.
+     * Mengarahkan ke menu akses pertama (Change System) agar tidak 404.
+     */
+    @GetMapping(value = {"/laboratory/access", "/laboratory/access/"})
+    public String accessIndex() {
+        return "redirect:/laboratory/access/change-system";
     }
 
     @GetMapping(value={"/laboratory/access/password"})
@@ -5700,7 +5709,7 @@ public class BlimsController {
      * orang memilih dulu, sedangkan yang diminta adalah melihat keduanya
      * SEKALIGUS tapi tidak tercampur.
      *
-     * <p>Urutannya STABIL &mdash; urutan asli di dalam tiap kelompok tidak
+     * <p>Urutannya STABIL - urutan asli di dalam tiap kelompok tidak
      * berubah, jadi pengurutan yang sudah dilakukan query (mis. terbaru dulu)
      * tetap berlaku di dalam kelompoknya.
      */

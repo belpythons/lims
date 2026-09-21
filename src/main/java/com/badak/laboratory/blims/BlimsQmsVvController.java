@@ -29,16 +29,16 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  *   - Validasi &amp; Verifikasi Metode  (/blims/qms/p/validasi-metode, jenis "vv")
  *   - Estimasi Ketidakpastian        (/blims/qms/p/ketidakpastian,    jenis "kp")
  *
- * Keduanya berbagi bentuk yang sama — daftar parameter uji, lalu rekaman per
- * parameter — hanya kolomnya yang berbeda, jadi satu controller + satu pasang
+ * Keduanya berbagi bentuk yang sama - daftar parameter uji, lalu rekaman per
+ * parameter - hanya kolomnya yang berbeda, jadi satu controller + satu pasang
  * template dipakai bersama dengan definisi kolom per jenis.
  *
  * Daftar parameternya BUKAN data karangan: diambil dari master parameter uji
- * yang sudah dipakai module Laboratory Data (blims_master_item, module "TEST" —
+ * yang sudah dipakai module Laboratory Data (blims_master_item, module "TEST" -
  * code, name, c4=satuan, num1/num2=batas spesifikasi). Rekamannya sendiri mulai
  * KOSONG; angka validasi/ketidakpastian hanya boleh diisi oleh laboratorium.
  *
- * TANPA tabel baru — memakai blims_master_item:
+ * TANPA tabel baru - memakai blims_master_item:
  *   QMS_VV / QMS_KP      : satu baris = satu rekaman. code=kode parameter,
  *                          name=judul/uraian, c1..c6=kolom sesuai jenis (lihat
  *                          KOLOM di bawah), description=keterangan.

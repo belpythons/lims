@@ -1,121 +1,180 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <!--
-  Layout module Media Center (admin-only).
-
-  Dibuat 3 Agu 2026 saat "Data Karyawan (HR)" dipindah keluar dari Laboratory Data.
-  Sebelumnya CSS + header Media Center ditulis inline di media-center.html, sehingga
-  halaman HR tidak punya cara memakai tampilan yang sama tanpa menyalinnya. Sekarang
-  keduanya memakai layout ini — pola yang sama dengan lib-layout / mnt-layout / dst.
-
-  Halaman HR TIDAK BOLEH lagi memakai ~{blims/layout :: shell}: itu shell module
-  Laboratory Data, dan memakainya membuat data kepegawaian terlihat seolah bagian
-  dari module laboratorium.
+  Layout module Control Media Center (CMS - admin-only).
+  Mengikuti pola modular B-LIMS (seperti mnt-layout / inv-layout / env-layout)
+  dengan design system terpadu, gradasi Badak teal, brand logo 46px, dan
+  navigasi konsisten (Pilih Module, Admin Platform, Akun, Logout).
 -->
 <head th:fragment="head(title)" th:replace="~{blims/layout :: head(${title})}"></head>
 <body>
 
+<!-- ================= HEADER + NAV HORIZONTAL ================= -->
+<div th:fragment="shell(active)">
+    <header class="mc-head">
+        <a class="mc-brand" th:href="@{/media}">
+            <img th:src="@{/img/logo-badak-lng-white.png}" alt="Badak LNG">
+            <span><b>LIMS</b><small>Control Media Center (CMS)</small></span>
+        </a>
+        <nav class="mc-nav" id="mcNav" aria-label="Menu Control Media Center">
+            <a th:href="@{/media}" th:classappend="${active=='media' or active=='all'}?'active'" onclick="mcFilterSection('all'); return false;">
+                <span class="material-icons">grid_view</span>Semua Konten</a>
+            <a href="#sec-news" th:classappend="${active=='news'}?'active'" onclick="mcFilterSection('news'); return false;">
+                <span class="material-icons">campaign</span>News &amp; Pengumuman</a>
+            <a href="#sec-reports" th:classappend="${active=='reports'}?'active'" onclick="mcFilterSection('reports'); return false;">
+                <span class="material-icons">description</span>Annual Report</a>
+            <a href="#sec-slots" th:classappend="${active=='slots'}?'active'" onclick="mcFilterSection('slots'); return false;">
+                <span class="material-icons">collections</span>Foto &amp; Media Situs</a>
+        </nav>
+        <div class="mc-headact">
+            <a class="xl-modbtn" th:href="@{/modules-select}" title="Kembali ke pemilihan module">
+                <span class="material-icons">apps</span>Pilih Module</a>
+            <a class="mc-adminbtn" th:href="@{/admin}" title="Platform Administration">
+                <span class="material-icons">admin_panel_settings</span>Admin</a>
+            <a th:href="@{/account}" title="My Account">
+                <span class="material-icons">account_circle</span></a>
+            <a th:href="@{/logout}" title="Sign out">
+                <span class="material-icons">logout</span></a>
+        </div>
+        <button class="mc-burger" type="button" id="mcBurger"
+                aria-label="Buka menu" aria-expanded="false" aria-controls="mcNav" onclick="mcToggleNav()">
+            <span class="material-icons">menu</span>
+        </button>
+    </header>
+</div>
+
+<!-- ================= GAYA MODUL ================= -->
 <th:block th:fragment="styles">
+<style th:replace="~{blims/mnt-layout :: styles}"></style>
 <style>
-    .mc-head { display: flex; align-items: center; gap: 12px; padding: 12px 26px; flex-wrap: wrap;
-        background: linear-gradient(180deg, #1c483f 0%, #14312c 100%); }
-    .mc-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-    .mc-brand img { width: 36px; height: 36px; object-fit: contain; }
-    .mc-brand span { display: flex; flex-direction: column; line-height: 1.15; }
-    .mc-brand b { font-size: 14.5px; color: #fff; font-weight: 800; }
-    .mc-brand small { font-size: 10.5px; color: rgba(255,255,255,.72); }
+    /* ---------- header + nav Control Media Center ---------- */
+    .mc-head { display: flex; align-items: center; gap: 22px; padding: 10px 26px;
+        background: linear-gradient(180deg, #1e5047 0%, #1a463d 100%);
+        border-bottom: none; position: sticky; top: 0; z-index: 60; }
+    .mc-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; flex-shrink: 0; }
+    .mc-brand img { width: 46px; height: 46px; object-fit: contain; }
+    .mc-brand span { display: flex; flex-direction: column; line-height: 1.2; }
+    .mc-brand b { font-size: 17px; color: #fff; font-weight: 800; }
+    .mc-brand small { font-size: 12.5px; color: rgba(255,255,255,.72); }
 
-    .mc-nav { display: flex; gap: 4px; margin-left: 18px; flex-wrap: wrap; }
-    .mc-nav a { display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
-        color: rgba(255,255,255,.78); font-size: 12.6px; font-weight: 600;
-        padding: 7px 13px; border-radius: 8px; }
-    .mc-nav a:hover { background: rgba(255,255,255,.10); color: #fff; }
-    .mc-nav a.cur { background: rgba(255,255,255,.16); color: #fff; }
-    .mc-nav a .material-icons { font-size: 16px; }
+    .mc-headact { margin-left: auto; flex-shrink: 0; display: flex; align-items: center; gap: 10px; }
+    .mc-headact a { display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.85);
+        text-decoration: none; padding: 8px; border-radius: 9px; transition: background .15s, color .15s; }
+    .mc-headact a:hover { color: #fff; background: rgba(255,255,255,.15); }
+    .mc-headact .xl-modbtn { color: #fff; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.28);
+        padding: 7px 14px; border-radius: 8px; gap: 6px; font-weight: 700; font-size: 13px; }
+    .mc-headact .xl-modbtn:hover { background: #0e9384; border-color: #0e9384; color: #fff; }
+    .mc-headact .xl-modbtn .material-icons { font-size: 16px; }
+    .mc-headact .mc-adminbtn { color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.24);
+        padding: 7px 13px; border-radius: 8px; gap: 6px; font-weight: 700; font-size: 13px; }
+    .mc-headact .mc-adminbtn:hover { background: rgba(255,255,255,.24); border-color: rgba(255,255,255,.4); color: #fff; }
+    .mc-headact .mc-adminbtn .material-icons { font-size: 16px; }
+    .mc-headact .material-icons { font-size: 22px; }
 
-    .mc-back { margin-left: auto; display: inline-flex; align-items: center; gap: 6px;
-        color: rgba(255,255,255,.85); text-decoration: none; font-size: 12.6px; font-weight: 700;
-        border: 1px solid rgba(255,255,255,.3); border-radius: 8px; padding: 7px 13px; }
-    .mc-back:hover { background: rgba(255,255,255,.12); color: #fff; }
-    .mc-back .material-icons { font-size: 16px; }
+    .mc-burger { display: none; border: 1px solid rgba(255,255,255,.32); background: rgba(255,255,255,.1); border-radius: 8px;
+        padding: 5px 8px; cursor: pointer; color: #fff; flex-shrink: 0; }
+    .mc-nav { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; justify-content: center; }
+    .mc-nav a { display: flex; align-items: center; gap: 6px; color: rgba(255,255,255,.85);
+        font-size: 14.5px; font-weight: 600; text-decoration: none; padding: 11px 18px;
+        border-bottom: 3px solid transparent; transition: color .2s, background .2s; }
+    .mc-nav a .material-icons { font-size: 19px; }
+    .mc-nav a:hover { color: #fff; background: rgba(255,255,255,.07); }
+    .mc-nav a.active { color: #fff; border-bottom-color: #2dd4bf; background: rgba(255,255,255,.07); }
 
-    .mc-main { padding: 22px; max-width: 1200px; margin: 0 auto 40px; zoom: 1.18; }
-    .mc-main.wide { max-width: 1400px; }
-    .mc-title { font-size: 20px; font-weight: 700; color: var(--xl-navy); margin: 0 0 4px; }
-    .mc-sub { font-size: 12.6px; color: #6b7a76; margin: 0 0 18px; }
+    @media (max-width: 990px) {
+        .mc-head { position: relative; }
+        .mc-burger { display: inline-flex; }
+        .mc-head .xl-modbtn { display: none; }
+        .mc-head .mc-adminbtn { display: none; }
+        .mc-nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; padding: 6px;
+            background: linear-gradient(180deg,#1a463d 0%,#14312c 100%); box-shadow: 0 10px 24px rgba(9,32,28,.28); z-index: 65; }
+        .mc-nav.open { display: flex; }
+        .mc-nav a { border-bottom: none; border-left: 3px solid transparent; border-radius: 6px; }
+        .mc-nav a.active { border-left-color: #2dd4bf; }
+    }
+    @media (max-width: 480px) {
+        .mc-head { padding: 6px 14px; gap: 8px; }
+        .mc-brand { gap: 8px; }
+        .mc-brand img { width: 36px; height: 36px; }
+        .mc-brand b { font-size: 14.5px; }
+        .mc-brand small { font-size: 11px; }
+        .mc-headact { gap: 3px; }
+        .mc-headact a { padding: 6px; }
+        .mc-headact .material-icons { font-size: 19px; }
+    }
 
-    .mc-flash { display: flex; align-items: center; gap: 8px; border-radius: 9px;
-        padding: 10px 13px; font-size: 12.6px; font-weight: 600; margin-bottom: 14px; }
-    .mc-flash .material-icons { font-size: 18px; }
-    .mc-flash.ok  { background: #eaf7ec; color: #1f7a34; border: 1px solid #c7e9ce; }
-    .mc-flash.err { background: #fdeaea; color: #c02626; border: 1px solid #f8c9c9; }
+    /* ---------- elemen penyesuaian khusus CMS ---------- */
+    .mc-media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+    .mc-slot-card { border: 1px solid #eef2f1; border-radius: 12px; padding: 14px; background: #fafcfb;
+        display: flex; flex-direction: column; gap: 10px; transition: border-color .15s, box-shadow .15s; }
+    .mc-slot-card:hover { border-color: #cfdbd8; box-shadow: 0 4px 14px rgba(9,32,28,.05); }
+    .mc-slot-preview { width: 100%; height: 140px; border-radius: 8px; object-fit: cover; background: #eef2f1;
+        border: 1px solid #e4e9e8; }
+    .mc-slot-info b { display: block; font-size: 13.5px; color: var(--xl-navy, #0a3d62); line-height: 1.3; }
+    .mc-slot-info small { display: block; font-size: 11.2px; color: #9aa8a4; font-family: monospace; margin-top: 2px; }
 
-    .mc-card { background: #fff; border: 1px solid #e4e9e8; border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; }
-    .mc-card h2 { margin: 0 0 3px; font-size: 15.5px; color: var(--xl-navy); font-weight: 700;
-        display: flex; align-items: center; gap: 8px; }
-    .mc-card h2 .material-icons { font-size: 20px; color: #0e9384; }
-    .mc-card .sub { margin: 0 0 14px; font-size: 12.4px; color: #9aa8a4; }
-    .mc-cardhead { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
-    .mc-cardhead .txt { flex: 1; min-width: 0; }
+    .mc-news-item { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid #eef2f1;
+        border-radius: 10px; background: #fff; transition: background .15s; }
+    .mc-news-item:hover { background: #fafcfb; }
+    .mc-news-thumb { width: 68px; height: 68px; border-radius: 8px; object-fit: cover; flex-shrink: 0;
+        background: #eef2f1; border: 1px solid #e4e9e8; }
+    .mc-news-thumb.ph { display: grid; place-items: center; color: #9aa8a4; }
 
-    .mc-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin: 0 0 4px; }
-    .mc-form.wide { grid-template-columns: 1fr; }
-    .mc-form label { display: flex; flex-direction: column; gap: 4px; font-size: 10.6px; font-weight: 800;
-        color: #9aa8a4; text-transform: uppercase; letter-spacing: .6px; }
-    .mc-form input, .mc-form select, .mc-form textarea { font-size: 12.8px; padding: 8px 10px;
-        border: 1px solid #dfe4e3; border-radius: 8px; font-family: inherit; color: #33403d; background: #fff; }
-    .mc-form input:focus, .mc-form select:focus, .mc-form textarea:focus {
-        outline: none; border-color: #0e9384; box-shadow: 0 0 0 3px rgba(14,147,132,.12); }
-    .mc-form textarea { resize: vertical; min-height: 70px; }
-    .mc-form .full { grid-column: 1 / -1; }
-    @media (max-width: 720px) { .mc-form { grid-template-columns: 1fr; } }
+    .mc-report-row { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid #eef2f1;
+        border-radius: 10px; background: #fff; }
+    .mc-icon-pill { width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center;
+        background: #eef6f5; color: #0e9384; flex-shrink: 0; }
+    .mc-icon-pill .material-icons { font-size: 22px; }
 
-    .mc-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #dfe4e3;
-        border-radius: 8px; padding: 8px 14px; font-size: 12.6px; font-weight: 700; color: #33403d;
-        background: #fff; cursor: pointer; text-decoration: none; font-family: inherit; }
-    .mc-btn:hover { border-color: #c3cbc9; background: #f7f9fb; }
-    .mc-btn.primary { background: #0e9384; border-color: #0e9384; color: #fff; }
-    .mc-btn.primary:hover { background: #0b7a6d; border-color: #0b7a6d; }
-    .mc-btn .material-icons { font-size: 16px; }
-
-    .mc-mini { font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 7px;
-        border: 1px solid #dfe4e3; background: #fff; color: #56635f; cursor: pointer; font-family: inherit; }
-    .mc-mini:hover { background: #f1f6f5; border-color: #0e9384; color: #0b7a6d; }
-    .mc-mini.danger:hover { background: #fdeaea; border-color: #f5c4c4; color: #c02626; }
-
-    .mc-list { display: flex; flex-direction: column; gap: 10px; }
-    .mc-row { display: flex; align-items: center; gap: 12px; border: 1px solid #eef2f1; border-radius: 10px;
-        padding: 10px 12px; flex-wrap: wrap; }
-    .mc-thumb { width: 54px; height: 54px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: #eef2f1; }
-    .mc-thumb.ph { display: grid; place-items: center; color: #cfd8d6; }
-    .mc-rowtxt { flex: 1; min-width: 180px; }
-    .mc-rowtxt b { display: block; font-size: 13.2px; color: var(--xl-navy, #0a3d62); }
-    .mc-rowtxt small { display: block; font-size: 11.4px; color: #9aa8a4; margin-top: 2px; }
-    .mc-rowact { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    .mc-badge { display: inline-block; font-size: 10.6px; font-weight: 700; padding: 3px 8px;
-        border-radius: 20px; border: 1px solid transparent; white-space: nowrap; }
-    .mc-badge.ok   { background: #e8f6f1; color: #0b7a6d; border-color: #b9e4da; }
-    .mc-badge.mute { background: #f2f5f4; color: #6b7a76; border-color: #e0e7e5; }
-    .mc-badge.warn { background: #fef4e6; color: #9a6207; border-color: #f6dcae; }
-
-    .mc-empty { padding: 20px; text-align: center; color: #9aa8a4; font-size: 12.4px; }
-    .mc-uploadmini { display: flex; align-items: center; gap: 6px; }
-    .mc-uploadmini input[type=file] { font-size: 11px; max-width: 150px; }
+    .mc-tab-filter { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .mc-tab-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 8px;
+        border: 1px solid #dfe4e3; background: #fff; font-size: 12.8px; font-weight: 700; color: #475552;
+        cursor: pointer; transition: all .15s; }
+    .mc-tab-btn:hover { background: #f0f5f4; border-color: #0e9384; color: #0b7a6d; }
+    .mc-tab-btn.active { background: #0e9384; border-color: #0e9384; color: #fff; }
 </style>
 </th:block>
 
-<header th:fragment="shell(active)" class="mc-head">
-    <a class="mc-brand" th:href="@{/modules-select}">
-        <img th:src="@{/img/logo-badak-lng-white.png}" alt="Badak LNG">
-        <span><b>LIMS</b><small>Control Media Center</small></span>
-    </a>
-    <nav class="mc-nav" aria-label="Control Media Center">
-        <a th:href="@{/media}" th:classappend="${active == 'media'} ? 'cur' : ''">
-            <span class="material-icons">grid_view</span> Foto, News &amp; Report</a>
-    </nav>
-    <a class="mc-back" th:href="@{/modules-select}">
-        <span class="material-icons">arrow_back</span>Kembali ke Pilih Module</a>
-</header>
+<script>
+    function mcToggleNav() {
+        var n = document.getElementById('mcNav');
+        var b = document.getElementById('mcBurger');
+        if (n) {
+            n.classList.toggle('open');
+            if (b) b.setAttribute('aria-expanded', n.classList.contains('open'));
+        }
+    }
+    function mcFilterSection(sec) {
+        var navLinks = document.querySelectorAll('#mcNav a');
+        navLinks.forEach(function(a) { a.classList.remove('active'); });
+
+        var sNews = document.getElementById('sec-news');
+        var sReports = document.getElementById('sec-reports');
+        var sSlots = document.getElementById('sec-slots');
+
+        if (sec === 'all') {
+            if (navLinks[0]) navLinks[0].classList.add('active');
+            if (sNews) sNews.style.display = '';
+            if (sReports) sReports.style.display = '';
+            if (sSlots) sSlots.style.display = '';
+        } else if (sec === 'news') {
+            if (navLinks[1]) navLinks[1].classList.add('active');
+            if (sNews) { sNews.style.display = ''; sNews.scrollIntoView({ behavior: 'smooth' }); }
+            if (sReports) sReports.style.display = 'none';
+            if (sSlots) sSlots.style.display = 'none';
+        } else if (sec === 'reports') {
+            if (navLinks[2]) navLinks[2].classList.add('active');
+            if (sNews) sNews.style.display = 'none';
+            if (sReports) { sReports.style.display = ''; sReports.scrollIntoView({ behavior: 'smooth' }); }
+            if (sSlots) sSlots.style.display = 'none';
+        } else if (sec === 'slots') {
+            if (navLinks[3]) navLinks[3].classList.add('active');
+            if (sNews) sNews.style.display = 'none';
+            if (sReports) sReports.style.display = 'none';
+            if (sSlots) { sSlots.style.display = ''; sSlots.scrollIntoView({ behavior: 'smooth' }); }
+        }
+    }
+</script>
 
 </body>
 </html>

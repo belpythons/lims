@@ -12,7 +12,7 @@
         <a class="xl-tab" th:classappend="${tab=='single'}?'active'" th:href="@{/laboratory/register}">Register Non-Routine Sample</a>
         <!-- Register Routine duduk PERSIS di sebelah kanan Non-Routine: keduanya
          pintu masuk yang saling menggantikan untuk tahap alur yang sama, dan
-         alur lanjutannya berbeda — non-rutin ke Submit & Approval, rutin
+         alur lanjutannya berbeda - non-rutin ke Submit & Approval, rutin
          langsung ke Reception & Allocation. -->
         <a class="xl-tab" th:classappend="${aktifRutin}?'active'" th:href="@{/laboratory/register-routine}">Register Routine</a>
         <!-- Dulu tertulis "Bulk Sample Registration". Diganti (R-14) karena di
@@ -26,7 +26,7 @@
          Shift adalah PILIHAN, bukan jam sistem (R-38). Analis shift malam boleh
          mendaftarkan pekerjaan shift sore yang tertinggal, dan pergantian shift
          tidak pernah tepat di jam bulat. Sebelum shift dipilih, tidak ada satu
-         pun parameter yang tercentang — layar tidak menebak. -->
+         pun parameter yang tercentang - layar tidak menebak. -->
     <form method="get" th:action="@{/laboratory/register-routine}" class="rr-bar" id="rrBar">
         <!-- Shift dan jenis disimpan di input TERSEMBUNYI, tombolnya cuma
              mengubah isinya lalu submit. Dulu tombol shift adalah submit button
@@ -41,7 +41,7 @@
             <!-- Cacat yang sama dengan tombol jenis/shift: submit = muat ulang =
                  Submitter yang sudah diisi hilang. Lewat jalur yang sama. -->
             <input type="date" name="tanggal" th:value="${tanggal}" onchange="rrMuatBagian()">
-            <div class="rr-hari" th:text="${hari}">—</div>
+            <div class="rr-hari" th:text="${hari}">-</div>
         </div>
 
         <!-- ============ Jenis rutin ============
@@ -78,7 +78,7 @@
         <div class="rr-fld rr-ring" th:if="${shift != null}">
             <label>Terjadwal hari ini</label>
             <div class="rr-hari"
-                 th:text="${totalTerjadwal} + ' parameter di ' + ${totalTitik} + ' sample point'">—</div>
+                 th:text="${totalTerjadwal} + ' parameter di ' + ${totalTitik} + ' sample point'">-</div>
         </div>
     </form>
 
@@ -96,7 +96,7 @@
         <div>
             <b th:text="'Jadwal rutin ' + ${jenis} + ' belum dibuat.'">Jadwal belum dibuat.</b>
             Seluruh titik sample <span th:text="${jenis}">jenis</span> ditampilkan di bawah,
-            tapi <b>tidak ada yang tercentang otomatis</b> &mdash; centang sendiri titik yang
+            tapi <b>tidak ada yang tercentang otomatis</b> - centang sendiri titik yang
             memang diambil shift ini. Begitu jadwalnya dibuat di
             <a th:href="@{/laboratory/maintenance/general(tab='routine-sched')}">Jadwal Rutin</a>,
             parameternya akan tercentang sendiri menurut hari dan shift seperti Wet Lab.
@@ -153,7 +153,7 @@
         <div class="rr-alat">
             <button type="button" class="rr-btn" onclick="rrSemua(true)">Centang semua yang terjadwal</button>
             <button type="button" class="rr-btn" onclick="rrSemua(false)">Kosongkan semua</button>
-            <span class="rr-ringkas" id="rrRingkas">—</span>
+            <span class="rr-ringkas" id="rrRingkas">-</span>
         </div>
 
         <!-- Yang TERJADWAL shift ini dan yang TIDAK dipisah. Sebelumnya keduanya
@@ -211,7 +211,7 @@
             <details class="rr-lipat" th:if="${!#lists.isEmpty(plant.value.tidak)}">
                 <summary>
                     <span th:text="${#lists.size(plant.value.tidak)
-                        + ' sample point tidak dijadwalkan pada shift ini'}">—</span>
+                        + ' sample point tidak dijadwalkan pada shift ini'}">-</span>
                     <span class="rr-lipat-ket">buka kalau unitnya ternyata beroperasi</span>
                 </summary>
                 <div class="rr-titik-grid rr-titik-grid-ringkas">
@@ -271,7 +271,7 @@
          digulir sampai habis untuk menemukan satu-satunya tombol kirim. -->
     <div id="rrKirimArea">
     <div class="rr-kirim" th:if="${!#maps.isEmpty(perPlant)}">
-        <span class="rr-ringkas" id="rrRingkas2">—</span>
+        <span class="rr-ringkas" id="rrRingkas2">-</span>
         <!-- Peringatan shift ditulis di bilahnya sendiri, bukan sebagai blok
              petunjuk terpisah di atas layar: di sinilah orang berada waktu
              hendak mengirim, dan di sini pula ia tertahan. -->
@@ -288,7 +288,7 @@
     <div th:if="${batchSamples != null and !#lists.isEmpty(batchSamples)}">
         <div class="xl-panel-title" style="margin-top:16px"
              th:text="'Sample pada RLS ' + ${batch}">Sample</div>
-        <div class="xl-tablewrap" style="max-height:320px">
+        <div class="xl-tablewrap">
             <table class="xl-table">
                 <thead><tr>
                     <th>Sample Code</th><th>Sample Point</th><th>Plant</th><th>Unit</th>

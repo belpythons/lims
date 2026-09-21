@@ -27,7 +27,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.Arrays;
 
 /**
- * Kaji Ulang Manajemen (Management Review) — paket per TAHUN.
+ * Kaji Ulang Manajemen (Management Review) - paket per TAHUN.
  *
  * Fitur:
  *   - Checklist 5 dokumen wajib + persentase kelengkapan (completeness %)
@@ -36,7 +36,7 @@ import java.util.Arrays;
  *   - Alur persetujuan (workflow) memakai mesin yang sama dengan Jadwal Kegiatan
  *   - Versioning berkas: versi lama tidak dihapus
  *
- * TANPA tabel baru — memakai blims_master_item:
+ * TANPA tabel baru - memakai blims_master_item:
  *   QMS_KUM       : code=No. Rekaman, name=judul, c1=tahun, c2=tgl pelaksanaan,
  *                   c3=No. Formulir, c4=tempat, c5=pemimpin rapat, c6=source url,
  *                   description=catatan, status=workflow, orderNo=tahun
@@ -48,7 +48,7 @@ import java.util.Arrays;
  *                   c2=status, c3=tgl selesai, description=catatan, orderNo
  *   QMS_KUMLOG    : parentId=kum, name=aksi, c1=oleh, c2=waktu, c3=dari, c4=menjadi, description=catatan
  *
- * TIDAK ADA DATA CONTOH yang dibuat-buat — halaman mulai kosong, diisi lewat UI.
+ * TIDAK ADA DATA CONTOH yang dibuat-buat - halaman mulai kosong, diisi lewat UI.
  * Workflow & penguncian identik dengan Jadwal Kegiatan (transisi dari
  * BlimsQmsJadwalController dipakai ulang agar konsisten).
  */
@@ -101,7 +101,7 @@ public class BlimsQmsKumController {
         return l;
     }
 
-    /** Lifecycle dari periode tahun — sama seperti Jadwal Kegiatan. */
+    /** Lifecycle dari periode tahun - sama seperti Jadwal Kegiatan. */
     static String lifecycle(String year) { return BlimsQmsJadwalController.lifecycle(year); }
 
     /** berkas aktif per slot (versi terbaru dengan c6=Y). */
@@ -386,7 +386,7 @@ public class BlimsQmsKumController {
             ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage());
             return "redirect:/qms/kum/" + id;
         }
-        /* versi lama di slot yang sama tidak dihapus — hanya ditandai bukan aktif */
+        /* versi lama di slot yang sama tidak dihapus - hanya ditandai bukan aktif */
         for (BlimsMasterItem f : this.svc.children("QMS_KUMFILE", id)) {
             if (slot.equalsIgnoreCase(nz(f.getCode())) && "Y".equalsIgnoreCase(nz(f.getC6()))) {
                 f.setC6("N"); f.setStatus("Superseded"); this.svc.save(f);
@@ -511,7 +511,7 @@ public class BlimsQmsKumController {
         }
         /* penjagaan mutu: tidak boleh diajukan bila 5 dokumen belum lengkap */
         if ("submit".equals(action) && completeness(id) < 100) {
-            ra.addFlashAttribute("err", "Belum dapat diajukan — 5 dokumen wajib belum lengkap ("
+            ra.addFlashAttribute("err", "Belum dapat diajukan - 5 dokumen wajib belum lengkap ("
                     + completeness(id) + "%). Lengkapi checklist terlebih dahulu.");
             return "redirect:/qms/kum/" + id;
         }
@@ -527,10 +527,31 @@ public class BlimsQmsKumController {
                 .build());
 
         String extra = "Approved".equals(to)
-                ? " Paket dikunci — dokumen, agenda, dan tindak lanjut tidak dapat diubah."
+                ? " Paket dikunci - dokumen, agenda, dan tindak lanjut tidak dapat diubah."
                 : ("Draft".equals(to) && "Approved".equals(from)) ? " Paket dibuka kembali untuk revisi." : "";
         ra.addFlashAttribute("msg", "Status diubah: " + from + " → " + to + "." + extra);
         return "redirect:/qms/kum/" + id;
+    }
+
+    /* ---------------- hapus kum ---------------- */
+    @PostMapping({"/qms/kum/{id}/delete"})
+    public String deleteKum(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
+        if (!canWrite(auth)) {
+            ra.addFlashAttribute("err", "Anda tidak memiliki izin menghapus kaji ulang manajemen.");
+            return "redirect:/qms/p/kaji-ulang";
+        }
+        BlimsMasterItem d = this.svc.master(id);
+        if (d == null) {
+            ra.addFlashAttribute("err", "Data tidak ditemukan.");
+            return "redirect:/qms/p/kaji-ulang";
+        }
+        for (BlimsMasterItem f : this.svc.children("QMS_KUMFILE", id)) this.svc.deleteMaster(f.getId());
+        for (BlimsMasterItem a : this.svc.children("QMS_KUMAGENDA", id)) this.svc.deleteMaster(a.getId());
+        for (BlimsMasterItem it : this.svc.children("QMS_KUMITEM", id)) this.svc.deleteMaster(it.getId());
+        for (BlimsMasterItem l : this.svc.children("QMS_KUMLOG", id)) this.svc.deleteMaster(l.getId());
+        this.svc.deleteMaster(id);
+        ra.addFlashAttribute("msg", "Kaji Ulang Manajemen berhasil dihapus.");
+        return "redirect:/qms/p/kaji-ulang";
     }
 
     private static String nz(String s) { return s == null ? "" : s.trim(); }

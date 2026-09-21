@@ -86,7 +86,7 @@
                         <span>parameter terlapor</span>
                     </div>
                 </div>
-                <div class="xl-tablewrap" style="max-height:520px">
+                <div class="xl-tablewrap">
                     <table class="xl-table">
                         <thead><tr>
                             <th>Sample <span class="sort">⇅</span></th><th>Batch Code</th><th>Substance</th>
@@ -136,7 +136,7 @@
                         <span class="rp-dsub" th:text="${#lists.size(hasilLaporan)} + ' parameter'"></span>
                     </div>
 
-                    <div class="xl-tablewrap" style="max-height:360px">
+                    <div class="xl-tablewrap">
                         <table class="xl-table rp-dtabel">
                             <thead><tr>
                                 <th>Parameter</th><th>Test Method</th><th>Instrument</th>
@@ -153,21 +153,21 @@
                                     <div class="rp-dkecil" th:if="${!#strings.isEmpty(h.catatan)}"
                                          th:text="${h.catatan}"></div>
                                 </td>
-                                <td th:text="${#strings.isEmpty(h.metode) ? '—' : h.metode}">-</td>
-                                <td th:text="${#strings.isEmpty(h.alat) ? '—' : h.alat}">-</td>
-                                <td th:text="${#strings.isEmpty(h.satuan) ? '—' : h.satuan}">-</td>
-                                <td th:text="${#strings.isEmpty(h.spec) ? '—' : h.spec}">-</td>
+                                <td th:text="${#strings.isEmpty(h.metode) ? '-' : h.metode}">-</td>
+                                <td th:text="${#strings.isEmpty(h.alat) ? '-' : h.alat}">-</td>
+                                <td th:text="${#strings.isEmpty(h.satuan) ? '-' : h.satuan}">-</td>
+                                <td th:text="${#strings.isEmpty(h.spec) ? '-' : h.spec}">-</td>
                                 <td th:classappend="${h.off} ? 'rp-dluar' : ''">
-                                    <b th:text="${#strings.isEmpty(h.nilai) ? '—' : h.nilai}">-</b>
+                                    <b th:text="${#strings.isEmpty(h.nilai) ? '-' : h.nilai}">-</b>
                                     <span class="rp-dtag" th:if="${h.off}">di luar spec</span>
                                 </td>
-                                <td th:text="${#strings.isEmpty(h.status) ? '—' : h.status}">-</td>
+                                <td th:text="${#strings.isEmpty(h.status) ? '-' : h.status}">-</td>
                                 <td>
-                                    <span th:text="${#strings.isEmpty(h.diisiOleh) ? '—' : h.diisiOleh}">-</span>
+                                    <span th:text="${#strings.isEmpty(h.diisiOleh) ? '-' : h.diisiOleh}">-</span>
                                     <div class="rp-dkecil" th:text="${h.diisiPada}"></div>
                                 </td>
                                 <td>
-                                    <span th:text="${#strings.isEmpty(h.divalidasiOleh) ? '—' : h.divalidasiOleh}">-</span>
+                                    <span th:text="${#strings.isEmpty(h.divalidasiOleh) ? '-' : h.divalidasiOleh}">-</span>
                                     <div class="rp-dkecil" th:text="${h.divalidasiPada}"></div>
                                 </td>
                             </tr>
@@ -192,12 +192,12 @@
                             <span class="rp-dsub" th:if="${g.adaRunning}"
                                   th:text="${#lists.size(g.running)} + ' injeksi'"></span>
                         </div>
-                        <div class="xl-tablewrap" style="max-height:260px">
+                        <div class="xl-tablewrap">
                             <table class="xl-table rp-ktabel">
                                 <thead><tr>
                                     <th class="rp-kbaris">Baris</th>
                                     <th th:each="k : ${g.kolom}"
-                                        th:title="${k.nama + (#strings.isEmpty(k.spec) ? '' : ' — spesifikasi ' + k.spec)}">
+                                        th:title="${k.nama + (#strings.isEmpty(k.spec) ? '' : ' - spesifikasi ' + k.spec)}">
                                         <span th:text="${k.judul}">C1</span>
                                         <small th:if="${!#strings.isEmpty(k.satuan)}" th:text="${k.satuan}">%</small>
                                     </th>
@@ -209,15 +209,15 @@
                                         <b th:text="'Running ' + ${r.urutan}">Running 1</b>
                                         <div class="rp-dkecil" th:text="${r.dipakai} ? r.tanggal : 'tidak dipakai'"></div>
                                     </td>
-                                    <td th:each="v : ${r.sel}" th:text="${#strings.isEmpty(v) ? '—' : v}">-</td>
-                                    <td class="rp-ktotal" th:text="${#strings.isEmpty(r.total) ? '—' : r.total}">-</td>
+                                    <td th:each="v : ${r.sel}" th:text="${#strings.isEmpty(v) ? '-' : v}">-</td>
+                                    <td class="rp-ktotal" th:text="${#strings.isEmpty(r.total) ? '-' : r.total}">-</td>
                                 </tr>
                                 <tr class="rp-krata">
                                     <td class="rp-kbaris"><b th:text="${g.adaRunning} ? 'Rata-rata' : 'Hasil'">Rata-rata</b></td>
                                     <td th:each="k : ${g.kolom}" th:classappend="${k.off} ? 'rp-dluar' : ''"
-                                        th:text="${#strings.isEmpty(k.nilai) ? '—' : k.nilai}">-</td>
+                                        th:text="${#strings.isEmpty(k.nilai) ? '-' : k.nilai}">-</td>
                                     <td class="rp-ktotal"
-                                        th:text="${#strings.isEmpty(g.totalRata) ? '—' : g.totalRata}"
+                                        th:text="${#strings.isEmpty(g.totalRata) ? '-' : g.totalRata}"
                                         title="Komposisi yang utuh berjumlah 100 (HHV tidak ikut).">-</td>
                                 </tr>
                                 </tbody>
@@ -230,7 +230,7 @@
                     Daftar ini berisi sample yang hasilnya <b>sudah disetujui</b>
                     (status Approved atau Reported). Tombol <b>Export Results (CSV)</b>
                     di kanan mengunduh isinya <b>satu baris per parameter</b>, mengikuti
-                    penyaring yang sedang aktif &mdash; termasuk Plant, Unit, dan Sub Unit.
+                    penyaring yang sedang aktif - termasuk Plant, Unit, dan Sub Unit.
                 </div>
             </div>
 

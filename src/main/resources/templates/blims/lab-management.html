@@ -76,7 +76,7 @@
         <!-- ========== Manage RLS (intake: Registered/Received) ========== -->
         <div class="xl-body xl-stage" th:if="${tab=='rls'}">
             <div class="xl-stagehead">
-                <div><h3>Manage RLS</h3><p>Request &amp; sample login stage &mdash; samples registered/received, awaiting preparation.</p></div>
+                <div><h3>Manage RLS</h3><p>Request &amp; sample login stage - samples registered/received, awaiting preparation.</p></div>
                 <a class="xl-act primary" th:href="@{/laboratory/reception}"><span class="material-icons">apps</span> Open Reception</a>
             </div>
             <div class="xl-tablewrap">
@@ -100,7 +100,7 @@
         <!-- ========== Manage Validation (Validated) ========== -->
         <div class="xl-body xl-stage" th:if="${tab=='validation'}">
             <div class="xl-stagehead">
-                <div><h3>Manage Validation</h3><p>Samples validated and moving forward &mdash; awaiting approval.</p></div>
+                <div><h3>Manage Validation</h3><p>Samples validated and moving forward - awaiting approval.</p></div>
                 <a class="xl-act primary" th:href="@{/laboratory/validation}"><span class="material-icons">verified_user</span> Open Validation</a>
             </div>
             <div class="xl-tablewrap">
@@ -124,7 +124,7 @@
         <!-- ========== Manage Approval (Approved) ========== -->
         <div class="xl-body xl-stage" th:if="${tab=='approval'}">
             <div class="xl-stagehead">
-                <div><h3>Manage Approval</h3><p>Samples approved by the manager &mdash; ready for reporting.</p></div>
+                <div><h3>Manage Approval</h3><p>Samples approved by the manager - ready for reporting.</p></div>
                 <a class="xl-act primary" th:href="@{/laboratory/approval}"><span class="material-icons">approval</span> Open Approval</a>
             </div>
             <div class="xl-tablewrap">
@@ -148,7 +148,7 @@
         <!-- ========== Manage Report (Reported) ========== -->
         <div class="xl-body xl-stage" th:if="${tab=='report'}">
             <div class="xl-stagehead">
-                <div><h3>Manage Report</h3><p>Samples reported to the customer &mdash; workflow completed.</p></div>
+                <div><h3>Manage Report</h3><p>Samples reported to the customer - workflow completed.</p></div>
                 <a class="xl-act primary" th:href="@{/laboratory/reporting}"><span class="material-icons">receipt_long</span> Open Reporting</a>
             </div>
             <div class="xl-tablewrap">
@@ -323,7 +323,7 @@
         <!-- ========== MIDAS ========== -->
         <div class="xl-body" th:if="${tab=='midas'}">
             <div class="xl-grid">
-                <div class="xl-legend"><i style="background:#2e7d32"></i> MIDAS import status good — last import completed successfully.</div>
+                <div class="xl-legend"><i style="background:#2e7d32"></i> MIDAS import status good - last import completed successfully.</div>
             </div>
         </div>
     </main>

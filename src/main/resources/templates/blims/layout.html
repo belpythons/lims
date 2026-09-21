@@ -72,9 +72,9 @@
                 <span class="material-icons arr">arrow_drop_down</span>
             </summary>
             <div class="xl-sub">
-                <a href="#" onclick="xlDialog('About','LIMS — Laboratory Information Management System\nPT Badak NGL Laboratory\nVersion 2.0.0');return false;">About</a>
+                <a href="#" onclick="xlDialog('About','LIMS - Laboratory Information Management System\nPT Badak NGL Laboratory\nVersion 2.0.0');return false;">About</a>
                 <a href="#" onclick="xlDialog('About This System','This system is populated with example data for evaluation.\nAll data can be freely modified.');return false;">About This System</a>
-                <a href="#" onclick="xlDialog('Licence Details','Internal instance — PT Badak NGL.\nUnlimited concurrent users.');return false;">Licence Details</a>
+                <a href="#" onclick="xlDialog('Licence Details','Internal instance - PT Badak NGL.\nUnlimited concurrent users.');return false;">Licence Details</a>
             </div>
         </details>
 
@@ -126,11 +126,11 @@
 </div>
 
 <!-- =================================================================
-     TOPBAR HORIZONTAL (mirror struktur QMS) — TAMBAHAN, tidak menggantikan
+     TOPBAR HORIZONTAL (mirror struktur QMS) - TAMBAHAN, tidak menggantikan
      sidebar/topbar di atas. sidebar(active) + topbar TETAP ada apa adanya
      supaya bisa dibandingkan/dikembalikan kapan saja (klien belum memutuskan
      mana yang dipakai). Dipakai lewat layout.html :: shell(active),
-     :: styles, :: scripts — active-nya string yang SAMA yang sudah dikirim
+     :: styles, :: scripts - active-nya string yang SAMA yang sudah dikirim
      tiap handler ke sidebar(active) selama ini, jadi tidak perlu ubah
      controller per-halaman. Kategori & item ada di BlimsController.NAV_MENU.
      ================================================================= -->
@@ -190,7 +190,7 @@
                 <span id="ldNotifBadge" class="ld-notif-badge"></span>
             </a>
             <a href="#" title="Help"
-               onclick="xlDialog('About','LIMS — Laboratory Information Management System\nPT Badak NGL Laboratory\nVersion 2.0.0');return false;">
+               onclick="xlDialog('About','LIMS - Laboratory Information Management System\nPT Badak NGL Laboratory\nVersion 2.0.0');return false;">
                 <span class="material-icons">contact_support</span></a>
             <a class="xl-modbtn" th:href="@{/modules-select}" title="Kembali ke pemilihan module">
                 <span class="material-icons">apps</span>Pilih Module</a>
@@ -288,7 +288,7 @@
 </div>
 
 <style th:fragment="styles">
-    /* Kolom tombol "Lihat progres sample" — paling kanan, selebar tombolnya saja. */
+    /* Kolom tombol "Lihat progres sample" - paling kanan, selebar tombolnya saja. */
     .xl-table th.re-progres, .xl-table td.re-progres{width:40px;text-align:center;padding-left:0;padding-right:6px}
 
     /* onebar-30jul */
@@ -409,7 +409,7 @@
     .ld-dl.soon  { background:#fff8db; color:#8a6d09; border-color:#f2e3a4; }
     .ld-dl.week  { background:#e8f1fd; color:#1d6fd0; border-color:#c5dcf8; }
 
-    /* lonceng notifikasi (badge sederhana — reuse /blims/laboratory/api/notifications yang sudah ada) */
+    /* lonceng notifikasi (badge sederhana - reuse /blims/laboratory/api/notifications yang sudah ada) */
     .ld-notifwrap { position:relative; display:flex; align-items:center; }
     .ld-notif-badge { position:absolute; top:-7px; right:-9px; background:#e02424; color:#fff;
         font-size:10px; min-width:16px; height:16px; border-radius:8px; display:none;
@@ -626,7 +626,7 @@
     <div class="xl-sb">
         <div class="xl-sb-head">
             <div><span class="material-icons" style="font-size:19px;vertical-align:-4px;color:#0a3d62">progres_sample</span>
-                Progress Pengajuan — <b id="xlSbCode"></b></div>
+                Progress Pengajuan - <b id="xlSbCode"></b></div>
             <span class="material-icons" style="cursor:pointer;color:#888" onclick="document.getElementById('xlSbBg').style.display='none'">close</span>
         </div>
         <div id="xlSbBody" class="xl-sb-body"></div>
@@ -688,7 +688,7 @@
         var done=active>=XL_SB_STAGES.length;
         document.getElementById('xlSbFoot').innerHTML=done
             ? '<b style="color:#128a12">Report released.</b> Digital report otomatis ter-generate setelah Approved by Lab & EC Manager.'
-            : 'Tahap sekarang: <b>'+(XL_SB_STAGES[active]||'—')+'</b>';
+            : 'Tahap sekarang: <b>'+(XL_SB_STAGES[active]||'-')+'</b>';
         document.getElementById('xlSbBg').style.display='flex';
     }
 </script>
@@ -969,7 +969,7 @@
     <div id="xlSubCard" class="xl-detailcard">
         <div class="dc-head">
             <div class="dc-title"><span class="material-icons" style="font-size:18px;vertical-align:-4px">description</span>
-                Sample Detail — <b id="dcCode">—</b></div>
+                Sample Detail - <b id="dcCode">-</b></div>
             <span id="dcStatus" class="dc-pill"></span>
             <span class="material-icons dc-close" title="Tutup"
                 onclick="document.getElementById('xlSubCard').style.display='none'">close</span>
@@ -1001,11 +1001,11 @@
         .xl-detailcard .dc-field .v{font-size:14px;color:#17252f;word-break:break-word}
         .xl-detailcard .dc-ptitle{font-size:12.5px;font-weight:700;color:#0a3d62;font-family:Ubuntu;
             margin:4px 0 8px;padding-top:14px;border-top:1px solid #eef2f5}
-        .xl-detailcard .dc-tblwrap{overflow-x:auto}
-        .xl-detailcard .dc-table{width:100%;border-collapse:collapse;font-size:12.5px}
+        .xl-detailcard .dc-tblwrap{overflow:visible;width:100%}
+        .xl-detailcard .dc-table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:12.5px}
         .xl-detailcard .dc-table th{text-align:left;background:#f2f6f9;padding:8px 12px;color:#4a5966;
-            border-bottom:1px solid #dde5eb;white-space:nowrap;font-weight:600}
-        .xl-detailcard .dc-table td{padding:8px 12px;border-bottom:1px solid #f0f3f6;color:#2a3a45}
+            border-bottom:1px solid #dde5eb;white-space:nowrap;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+        .xl-detailcard .dc-table td{padding:8px 12px;border-bottom:1px solid #f0f3f6;color:#2a3a45;overflow:hidden;text-overflow:ellipsis}
         .xl-detailcard .dc-table tr:last-child td{border-bottom:none}
         .xl-detailcard .dc-res{font-weight:700}
         .xl-detailcard .dc-empty{color:#9aa6b0;font-size:13px;padding:6px 0}
@@ -1028,7 +1028,7 @@
     </style>
     <script>
         function xlEsc(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
-        function xlField(k,v){ return '<div class="dc-field"><span class="k">'+k+'</span><span class="v">'+(v?xlEsc(v):'—')+'</span></div>'; }
+        function xlField(k,v){ return '<div class="dc-field"><span class="k">'+k+'</span><span class="v">'+(v?xlEsc(v):'-')+'</span></div>'; }
         /* Prioritas diberi warna: Critical dan High memang harus menonjol dari
            Normal, dan menuliskannya sebagai teks biasa membuat ketiganya sama
            saja waktu dipindai sekilas. */
@@ -1051,7 +1051,7 @@
                 .then(function(r){return r.json();})
                 .then(function(d){
                     if(!d||!d.sampleCode){ body.innerHTML='<div class="dc-empty">Detail tidak ditemukan.</div>'; return; }
-                    document.getElementById('dcCode').textContent=d.sampleCode||'—';
+                    document.getElementById('dcCode').textContent=d.sampleCode||'-';
                     var st=d.status||'';
                     var badge=document.getElementById('dcStatus');
                     badge.textContent=xlLabelTahap(st);
@@ -1066,14 +1066,14 @@
                         var off = String(p.off)==='true';
                         return '<tr'+(off?' class="dc-off"':'')+'>'+
                                '<td><b>'+xlEsc(p.code)+'</b><div class="dc-sub">'+xlEsc(p.name)+'</div></td>'+
-                               '<td>'+(p.metode?xlEsc(p.metode):'—')+'</td>'+
-                               '<td>'+(p.alat?xlEsc(p.alat):'—')+'</td>'+
-                               '<td>'+(p.unit?xlEsc(p.unit):'—')+'</td>'+
-                               '<td>'+(p.spec?xlEsc(p.spec):'—')+'</td>'+
+                               '<td>'+(p.metode?xlEsc(p.metode):'-')+'</td>'+
+                               '<td>'+(p.alat?xlEsc(p.alat):'-')+'</td>'+
+                               '<td>'+(p.unit?xlEsc(p.unit):'-')+'</td>'+
+                               '<td>'+(p.spec?xlEsc(p.spec):'-')+'</td>'+
                                '<td class="dc-res">'+(p.remark?xlEsc(p.remark)+' ':'')+
-                                   (p.result?xlEsc(p.result):'—')+
+                                   (p.result?xlEsc(p.result):'-')+
                                    (off?' <span class="dc-offtag">di luar spec</span>':'')+'</td>'+
-                               '<td>'+(p.tstatus?xlLabelTahap(p.tstatus):'—')+'</td></tr>';
+                               '<td>'+(p.tstatus?xlLabelTahap(p.tstatus):'-')+'</td></tr>';
                     }).join('') || '<tr><td colspan="7" class="dc-empty">Belum ada parameter.</td></tr>';
                     /* Dikelompokkan, bukan satu grid panjang berisi empat belas
                        kotak berurutan. Yang dicari orang di kartu ini biasanya
@@ -1084,7 +1084,7 @@
                         '<div class="dc-sec">Identitas</div>'+
                         '<div class="dc-grid">'+
                             xlField('No. RLS', d.batchCode)+
-                            xlField('Substance', (d.substanceCode||'')+(d.substanceName?' — '+d.substanceName:''))+
+                            xlField('Substance', (d.substanceCode||'')+(d.substanceName?' - '+d.substanceName:''))+
                             xlField('Jenis Analisa', d.analysisType==='ROUTINE'?'Rutin':(d.analysisType?'Non-rutin':''))+
                             xlField('Wujud Sample', d.sampleType)+
                             /* Ini kolom SITE, bukan sample type. Labelnya keliru sejak
@@ -1117,7 +1117,7 @@
                         '</div>'+
                         '<div class="dc-sec">Perjalanan</div>'+
                         '<div class="dc-grid">'+
-                            xlField('Didaftarkan', (d.registeredAt||'')+(d.registeredBy?' — '+d.registeredBy:''))+
+                            xlField('Didaftarkan', (d.registeredAt||'')+(d.registeredBy?' - '+d.registeredBy:''))+
                             xlField('Di-submit', d.submittedAt)+
                             xlField('Disetujui atasan', d.superiorApprovedAt)+
                             xlField('Diterima lab', d.receivedAt)+
@@ -1155,7 +1155,7 @@
 <div th:fragment="paramEditor">
     <div id="xlParamModal" class="xl-pe-bg">
         <form id="xlParamForm" method="post" class="xl-pe">
-            <h3 style="margin:0 0 4px;font-family:Ubuntu">Edit Sample — Parameter</h3>
+            <h3 style="margin:0 0 4px;font-family:Ubuntu">Edit Sample - Parameter</h3>
             <p style="font-size:12px;color:#888;margin:0 0 10px">Centang parameter yang dianalisa untuk sample ini. Parameter yang sudah ada hasilnya terkunci.</p>
             <input type="hidden" name="back" id="xlParamBack">
             <div id="xlParamList" style="max-height:300px;overflow:auto;border:1px solid #eee;border-radius:5px;padding:6px 10px">Memuat…</div>

@@ -26,16 +26,16 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.Arrays;
 
 /**
- * Records — daftar rekaman mutu & pengendalian retensi (Form & Record).
+ * Records - daftar rekaman mutu & pengendalian retensi (Form & Record).
  *
- * TANPA tabel baru — memakai blims_master_item:
+ * TANPA tabel baru - memakai blims_master_item:
  *   QMS_RECORD  : code=Kode Rekaman, name=Nama Rekaman, c1=Jenis,
  *                 c2=Formulir Terkait, c3=Masa Retensi, c4=Lokasi Simpan,
  *                 c5=Penanggung Jawab, c6=Media, description=keterangan,
  *                 status (Aktif/Diarsipkan/Dimusnahkan), orderNo
  *   QMS_RECFILE : parentId, name=file asli, c1=file tersimpan, c2=tgl,
  *                 c3=Periode/keterangan, c4=oleh, c5=waktu, c6=Y, status
- *                 (berkas bukti rekaman — daftar bertambah, tidak menggantikan)
+ *                 (berkas bukti rekaman - daftar bertambah, tidak menggantikan)
  *   QMS_RECLOG  : parentId, name=aksi, c1=oleh, c2=waktu, description
  *
  * Data mulai KOSONG.
@@ -193,7 +193,7 @@ public class BlimsQmsRecordController {
         String old = nz(d.getStatus());
         d.setStatus(status);
         this.svc.save(d);
-        log(id, "Status", p, "Status: " + old + " → " + status + (nz(note).isEmpty() ? "" : " — " + note.trim()));
+        log(id, "Status", p, "Status: " + old + " → " + status + (nz(note).isEmpty() ? "" : " - " + note.trim()));
         ra.addFlashAttribute("msg", "Status rekaman diubah menjadi " + status + ".");
         return "redirect:/qms/record/" + id;
     }
@@ -246,6 +246,25 @@ public class BlimsQmsRecordController {
         log(id, "Document", p, "Berkas bukti dihapus");
         ra.addFlashAttribute("msg", "Berkas dihapus.");
         return "redirect:/qms/record/" + id;
+    }
+
+    /* ---------------- hapus rekaman ---------------- */
+    @PostMapping({"/qms/record/{id}/delete"})
+    public String deleteRecord(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
+        if (!canWrite(auth)) {
+            ra.addFlashAttribute("err", "Anda tidak memiliki izin menghapus rekaman.");
+            return "redirect:/qms/p/records";
+        }
+        BlimsMasterItem d = this.svc.master(id);
+        if (d == null) {
+            ra.addFlashAttribute("err", "Rekaman tidak ditemukan.");
+            return "redirect:/qms/p/records";
+        }
+        for (BlimsMasterItem f : this.svc.children("QMS_RECFILE", id)) this.svc.deleteMaster(f.getId());
+        for (BlimsMasterItem l : this.svc.children("QMS_RECLOG", id)) this.svc.deleteMaster(l.getId());
+        this.svc.deleteMaster(id);
+        ra.addFlashAttribute("msg", "Rekaman berhasil dihapus.");
+        return "redirect:/qms/p/records";
     }
 
     private void log(Long id, String action, Principal p, String desc) {

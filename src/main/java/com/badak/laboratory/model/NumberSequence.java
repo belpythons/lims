@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
  * service penomoran). Format nomor diracik dari prefix + tahun (+bulan) + running.
  *
  * Contoh grup: RLS_NON_ROUTINE (prefix "RLS-NR"). Grup ROUTINE / PREVENTIVE
- * memakai baris terpisah sehingga nomornya dibedakan — sesuai keinginan client
+ * memakai baris terpisah sehingga nomornya dibedakan - sesuai keinginan client
  * ("RLS No. Routine & Preventive dibedakan dari Non-Routine"), tanpa dibangun
  * sekarang.
  *

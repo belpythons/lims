@@ -9,7 +9,7 @@
 
     <!-- ================= SAPAAN + RINGKASAN ANGKA =================
          Semua angka di kartu dihitung dari data nyata (sampel, instrumen,
-         bahan) di BlimsController.dashboard() — tidak ada angka contoh. -->
+         bahan) di BlimsController.dashboard() - tidak ada angka contoh. -->
     <div class="ld-dashtop">
         <div class="ld-hero">
             <div class="ic"><span class="material-icons">science</span></div>
@@ -107,7 +107,7 @@
                                 <div class="pk-bar"><span th:style="'width:' + ${b.persen} + '%'"></span></div>
                                 <div class="pk-angka" th:text="${b.terisi} + ' dari ' + ${b.total} + ' parameter'">-</div>
                             </td>
-                            <td th:text="${#strings.isEmpty(b.target) ? '—' : b.target}">-</td>
+                            <td th:text="${#strings.isEmpty(b.target) ? '-' : b.target}">-</td>
                             <td>
                                 <a class="pk-buka" th:href="@{'/laboratory/' + ${b.tahap == 'Preparation' ? 'preparation' : (b.tahap == 'Result Entry' ? 'result-entry' : (b.tahap == 'Menunggu validasi' ? 'validation' : 'reception'))} + '?selected=' + ${b.id}}"
                                    th:text="${b.tahap == 'Menunggu diterima lab' ? 'Reception' : b.tahap}">buka</a>
@@ -144,7 +144,7 @@
                  Hanya tampil kalau memang ada. Sumbernya sama dengan lonceng
                  notifikasi, jadi angkanya konsisten. -->
             <div class="xl-widget" style="margin-bottom:16px" th:if="${!#lists.isEmpty(deadlineTop)}">
-                <div class="wtitle">Perlu Perhatian &mdash; Batas Waktu Terdekat
+                <div class="wtitle">Perlu Perhatian - Batas Waktu Terdekat
                     <span class="wsub" th:text="${kpiTerlewat} + ' terlewat &middot; ' + ${kpiSegera} + ' segera jatuh tempo'">-</span>
                 </div>
                 <div class="xl-tablewrap">
@@ -262,7 +262,7 @@
             <!-- ====== TREN HASIL ANALISA ====== -->
             <div style="margin-top:16px">
                 <div th:replace="~{blims/trend :: panel('trd', 'Graphic Trend',
-                     'Tren hasil analisa — atur sesuai kebutuhan', ${testCodes}, ${sampleCodes}, 320)}"></div>
+                     'Tren hasil analisa - atur sesuai kebutuhan', ${testCodes}, ${sampleCodes}, 320)}"></div>
             </div>
         </div>
 

@@ -27,7 +27,7 @@
         <div class="mnt-cardhead">
             <div><h3>Catat Transaksi</h3>
                 <p>Pengeluaran tidak boleh melebihi stok yang ada. Kalau memang ada selisih dengan
-                    hitungan fisik, pakai jenis <b>Penyesuaian</b> beserta catatannya — jangan
+                    hitungan fisik, pakai jenis <b>Penyesuaian</b> beserta catatannya - jangan
                     memaksakan pengeluaran, supaya angka stok tetap bisa dipertanggungjawabkan.</p></div>
             <div class="mnt-cardact">
                 <button class="mnt-btn" type="button" onclick="invToggle('formT', this)"
@@ -45,15 +45,18 @@
                   th:if="${!#lists.isEmpty(items)}">
                 <label class="wide">Bahan *
                     <select name="itemId" required>
-                        <option value="">— pilih bahan —</option>
+                        <option value="">- pilih bahan -</option>
                         <option th:each="x : ${items}" th:value="${x.id}"
-                                th:text="${x.code} + ' — ' + ${x.name}
+                                th:text="${x.code} + ' - ' + ${x.name}
                                     + (${#strings.isEmpty(x.c2)} ? '' : ' (' + ${x.c2} + ')')"></option>
                     </select></label>
                 <label>Jenis *
                     <select name="jenis" required>
                         <option th:each="j : ${trxJenis}" th:value="${j}" th:text="${j}"></option>
                     </select></label>
+<label>Batch</label>
+                <span class="mnt-act">Lot FEFO terpilih otomatis saat menyimpan (jenis Keluar/Pembuangan) -
+                    pastikan batch sesuai urutan kedaluwarsa terdekat.</span>
                 <label>Jumlah *
                     <input type="text" name="jumlah" inputmode="decimal" required
                            placeholder="negatif hanya untuk Penyesuaian"></label>
@@ -65,7 +68,7 @@
                     <span class="material-icons">save</span> Simpan Transaksi</button></div>
             </form>
             <p class="mnt-note" style="margin-top:11px"><span class="material-icons">info</span>
-                <span>Untuk mengeluarkan dari <b>lot tertentu</b>, catat dari halaman detail bahannya —
+                <span>Untuk mengeluarkan dari <b>lot tertentu</b>, catat dari halaman detail bahannya -
                 di situ ada pilihan lot beserta sisanya, sehingga sisa per lot ikut terhitung.</span></p>
         </div>
     </div>
@@ -84,9 +87,11 @@
                             <option th:each="j : ${trxJenis}" th:value="${j}" th:text="${j}"
                                     th:selected="${jenis == j}"></option>
                         </select></label>
+                    <label>Dari<input type="date" name="dari" th:value="${dari}"></label>
+                    <label>Sampai<input type="date" name="sampai" th:value="${sampai}"></label>
                     <button class="mnt-btn" type="submit">
                         <span class="material-icons">filter_alt</span> Terapkan</button>
-                    <a class="mnt-act" th:if="${!#strings.isEmpty(q) or !#strings.isEmpty(jenis)}"
+                    <a class="mnt-act" th:if="${!#strings.isEmpty(q) or !#strings.isEmpty(jenis) or !#strings.isEmpty(dari) or !#strings.isEmpty(sampai)}"
                        th:href="@{/inv/trx}">Reset</a>
                 </form>
             </div>
@@ -130,7 +135,7 @@
                 <span class="material-icons">swap_vert</span>
                 <b>Belum ada transaksi</b>
                 <p th:if="${!#strings.isEmpty(q) or !#strings.isEmpty(jenis)}">
-                    Tidak ada yang cocok dengan filter — coba reset filternya.</p>
+                    Tidak ada yang cocok dengan filter - coba reset filternya.</p>
                 <p th:if="${#strings.isEmpty(q) and #strings.isEmpty(jenis)}">
                     Catat pergerakan stok lewat formulir di atas. Penerimaan batch otomatis
                     mencatat transaksi Masuk-nya sendiri.</p>

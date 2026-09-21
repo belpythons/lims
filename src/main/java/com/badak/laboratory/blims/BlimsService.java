@@ -61,7 +61,7 @@ public class BlimsService {
        Sebelum ini BlimsSampleTest hanya punya SATU pasang kolom
        attachmentName/attachmentPath. Mengunggah bukti kedua menimpa penunjuk
        ke bukti pertama. Berkas fisiknya sebenarnya masih ada di disk (nama
-       simpannya diberi cap waktu, jadi tidak pernah saling menimpa) — yang
+       simpannya diberi cap waktu, jadi tidak pernah saling menimpa) - yang
        hilang adalah satu-satunya jalan untuk menemukannya lagi. Untuk berkas
        bukti hasil uji itu sama saja dengan hilang.
 
@@ -253,7 +253,7 @@ public class BlimsService {
                 .getResultList();
     }
 
-    /** Berapa versi yang tercatat — untuk lencana angka di layar. */
+    /** Berapa versi yang tercatat - untuk lencana angka di layar. */
     public int jumlahVersiLampiran(String modul, Long parentId) {
         return this.versiLampiran(modul, parentId).size();
     }
@@ -301,7 +301,7 @@ public class BlimsService {
      *
      * <p>Dipanggil tepat sebelum unggahan baru. Tanpa ini, bukti yang sudah
      * terlampir sebelum fitur ini dipasang akan hilang penunjuknya begitu
-     * seseorang mengunggah bukti kedua — persis cacat yang sedang diperbaiki,
+     * seseorang mengunggah bukti kedua - persis cacat yang sedang diperbaiki,
      * cuma sekali saja.
      */
     public void pastikanVersiAwal(String modul, Long parentId, String namaAsli, String path) {
@@ -500,7 +500,7 @@ public class BlimsService {
                ketahuan dan jatahnya bisa diatur ulang. */
             next = Math.max(tertinggiSeri, batas) + 1;
             LOG_RLS.warn("Jatah nomor RLS {} tahun {} sudah habis di {}. "
-                    + "Nomor diteruskan ke {} supaya tidak bentrok — atur ulang jatahnya.",
+                    + "Nomor diteruskan ke {} supaya tidak bentrok - atur ulang jatahnya.",
                     rutin ? "rutin" : "non-rutin", Integer.valueOf(tahun),
                     Integer.valueOf(batas), Integer.valueOf(next));
         }
@@ -1089,7 +1089,7 @@ public class BlimsService {
     }
 
     /**
-     * Batas isi kolom {@code notes}, dalam <b>BITA UTF-8</b> — bukan karakter.
+     * Batas isi kolom {@code notes}, dalam <b>BITA UTF-8</b> - bukan karakter.
      *
      * <p>Kolomnya {@code VARCHAR2(4000)} di Oracle, dan Oracle 11g menghitung
      * batas itu dalam bita. Basis datanya AL32UTF8, jadi em-dash pada setiap
@@ -1119,7 +1119,7 @@ public class BlimsService {
      *
      * <p>Isinya DIPANGKAS supaya tidak pernah melewati daya tampung kolomnya.
      * Sebelum ini tidak dipangkas, dan sesudah kira-kira sepuluh impor GC pada
-     * satu sample penyimpanan gagal dengan "Value too long for column NOTES" —
+     * satu sample penyimpanan gagal dengan "Value too long for column NOTES" -
      * yang muncul ke analis sebagai halaman 500 waktu menekan Terapkan, dengan
      * hasil ujinya tidak jadi tersimpan.
      *
@@ -1132,7 +1132,7 @@ public class BlimsService {
         if (s == null) {
             return;
         }
-        s.setNotes(rapikanCatatan(s.getNotes(), LocalDateTime.now() + " — " + text));
+        s.setNotes(rapikanCatatan(s.getNotes(), LocalDateTime.now() + " - " + text));
         this.save(s);
     }
 
@@ -1140,12 +1140,12 @@ public class BlimsService {
      * Menggabungkan catatan lama dengan satu baris baru, dipangkas supaya muat.
      *
      * <p>Dipisah dari {@link #appendSampleNote} supaya bisa diuji sendiri tanpa
-     * basis data — lihat {@code BlimsCatatanSampleTest}. Aturannya:
+     * basis data - lihat {@code BlimsCatatanSampleTest}. Aturannya:
      * <ul>
      *   <li>baris TERBARU selalu dipertahankan, walau sendirian: yang paling
      *       dibutuhkan waktu menelusuri masalah adalah yang barusan terjadi;</li>
      *   <li>yang dibuang baris tertua, dan pembuangannya ditulis terang-terangan
-     *       di baris pertama — jejak audit yang diam-diam terpotong lebih buruk
+     *       di baris pertama - jejak audit yang diam-diam terpotong lebih buruk
      *       daripada jejak audit yang mengaku terpotong;</li>
      *   <li>penanda dari pemangkasan sebelumnya dibuang dulu supaya tidak
      *       menumpuk tiap kali dipangkas.</li>
@@ -1185,7 +1185,7 @@ public class BlimsService {
         tersisa.add(0, penanda);
         gabung = String.join("\n", tersisa);
         /* Baris terakhir sendirian pun masih bisa kelewat batas. Dipotong dari
-           EKOR per karakter sampai muat — per karakter, bukan per bita, supaya
+           EKOR per karakter sampai muat - per karakter, bukan per bita, supaya
            tidak pernah memotong di tengah rangkaian UTF-8 dan menghasilkan
            karakter rusak. */
         while (bita(gabung) > maksBita && gabung.length() > 0) {
@@ -1235,7 +1235,7 @@ public class BlimsService {
      *
      * <p>Selama ini alur sample cuma bisa maju. Kalau alat atau analisnya salah
      * ditetapkan, satu-satunya jalan memperbaikinya adalah meneruskan sample
-     * sampai Validation lalu meminta supervisor mengembalikannya &mdash; yaitu
+     * sampai Validation lalu meminta supervisor mengembalikannya - yaitu
      * sesudah hasilnya terlanjur diisi dengan alat yang salah, dan sesudah
      * pekerjaan itu terlanjur masuk antrean orang lain.
      *
@@ -1288,7 +1288,7 @@ public class BlimsService {
                 t.setRawDataHistory(rapikanCatatan(t.getRawDataHistory(),
                         "REVISI diminta (" + user + "): nilai saat itu " + t.getResult() + " "
                                 + (t.getResultUnits() == null ? "" : t.getResultUnits())
-                                + " — " + (reason == null ? "" : reason),
+                                + " - " + (reason == null ? "" : reason),
                         RIWAYAT_MAKS_BITA));
             }
             /* NILAINYA DIPERTAHANKAN. Revisi berarti angkanya salah ketik, dan
@@ -1304,7 +1304,7 @@ public class BlimsService {
             this.save(t);
         }
         String note = s.getNotes() == null ? "" : s.getNotes() + "\n";
-        s.setNotes(note + LocalDateTime.now() + " — DIKEMBALIKAN untuk REVISI oleh " + user
+        s.setNotes(note + LocalDateTime.now() + " - DIKEMBALIKAN untuk REVISI oleh " + user
                 + ": " + (reason == null ? "" : reason) + " (nilai lama tetap ada, tinggal dibetulkan)");
         s.setStatus("Prepared");
         this.save(s);

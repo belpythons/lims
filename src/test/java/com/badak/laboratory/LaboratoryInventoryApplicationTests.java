@@ -47,7 +47,7 @@ class LaboratoryInventoryApplicationTests {
      * sudah ada, auto-configuration Spring Boot tidak membuat JdbcTemplate untuk
      * database aplikasi. Siapa pun yang meminta JdbcTemplate menurut tipe lalu
      * diam-diam menerima koneksi ke database HR. Bean @Primary di
-     * PlatformIntegrationConfig yang menutup lubang itu — kalau bean tersebut
+     * PlatformIntegrationConfig yang menutup lubang itu - kalau bean tersebut
      * dihapus, uji ini yang jatuh lebih dulu, bukan produksi.
      */
     @Test

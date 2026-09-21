@@ -19,7 +19,7 @@
                 <div class="xl-milikku" th:if="${disembunyikan != null and disembunyikan > 0}">
                     <span class="material-icons">filter_alt</span>
                     <span>Menampilkan pekerjaan Anda saja.
-                        <b th:text="${disembunyikan}">0</b> sample lain ditugaskan ke analis lain &mdash;
+                        <b th:text="${disembunyikan}">0</b> sample lain ditugaskan ke analis lain -
                         <a th:href="@{/laboratory/samples(tahap='Result Entry',dari='Result Entry')}">lihat semuanya di List Sample</a>.</span>
                 </div>
             <form class="xl-filter" method="get" th:action="@{/laboratory/result-entry}">
@@ -49,7 +49,7 @@
             </form>
 
             <div class="xl-grid">
-                <div class="xl-tablewrap" style="max-height:300px">
+                <div class="xl-tablewrap">
                     <table class="xl-table">
                         <thead><tr>
                             <th>Sample <span class="sort">⇅</span></th><th>Status</th><th>RLS Code</th><th>Substance</th>
@@ -71,7 +71,7 @@
                             <td th:text="${s.submitterCode}"></td><td th:text="${s.preparedAt != null ? #temporals.format(s.preparedAt,'MM/dd/yyyy') : ''}"></td>
                             <td th:text="${s.source}"></td><td th:text="${s.sampleSize + ' ' + s.sizeUnit}"></td>
                             <td th:text="${s.containerType}"></td><td th:text="${s.location}"></td>
-                            <td><span th:if="${!#strings.isEmpty(s.analyst)}" style="background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11.5px;white-space:nowrap" th:text="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">—</span></td>
+                            <td><span th:if="${!#strings.isEmpty(s.analyst)}" style="background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11.5px;white-space:nowrap" th:text="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">-</span></td>
                         <td class="re-progres"><button type="button" class="xl-see xl-icobtn" title="Lihat progres sample" th:attr="data-st=${s.status},data-code=${s.sampleCode}" onclick="event.stopPropagation();xlSeeStatus(this)"><span class="material-icons">progres_sample</span></button></td></tr>
                         </th:block>
                         </tbody>
@@ -201,12 +201,12 @@
                 <!-- Pratinjau hasil baca. Muncul hanya sesudah berkas dibaca. -->
                 <div th:if="${imporBaris != null}" class="re-prev">
                     <div class="xl-panel-title" style="margin-top:14px">
-                        Pratinjau Hasil Baca &mdash; centang yang mau dipakai</div>
+                        Pratinjau Hasil Baca - centang yang mau dipakai</div>
                     <ul th:if="${imporCatatan != null and !#lists.isEmpty(imporCatatan)}" class="re-note">
                         <li th:each="c : ${imporCatatan}" th:text="${c}"></li>
                     </ul>
                     <form method="post" th:action="@{'/laboratory/result-entry/import-apply/' + ${selectedId}}">
-                        <div class="xl-tablewrap" style="max-height:250px">
+                        <div class="xl-tablewrap">
                             <table class="xl-table">
                                 <thead><tr>
                                     <th style="width:56px">
@@ -215,7 +215,7 @@
                                              berbohong soal keadaan tabel di bawahnya. -->
                                         <input type="checkbox" onclick="rePrevSemua(this)"> Pakai</th>
                                     <th>Berkas</th>
-                                    <th style="width:52px" title="Nomor baris di dalam berkas — dipakai untuk membedakan baris yang nama parameternya sama">Baris</th>
+                                    <th style="width:52px" title="Nomor baris di dalam berkas - dipakai untuk membedakan baris yang nama parameternya sama">Baris</th>
                                     <th>Parameter di berkas</th><th>Nilai</th><th>Satuan</th>
                                     <th>Cocok ke parameter</th><th>Nilai sekarang</th>
                                 </tr></thead>
@@ -237,7 +237,7 @@
                                     </td>
                                     <td style="font-size:11px;color:#777" th:text="${r.berkas}"></td>
                                     <td style="text-align:right;color:#6b7a86;font-variant-numeric:tabular-nums"
-                                        th:text="${#strings.isEmpty(r.baris) ? '—' : r.baris}"></td>
+                                        th:text="${#strings.isEmpty(r.baris) ? '-' : r.baris}"></td>
                                     <td th:text="${r.kode}"></td>
                                     <td style="font-weight:600" th:text="${r.nilai}"></td>
                                     <td th:text="${r.satuan}"></td>
@@ -247,7 +247,7 @@
                                         <span th:unless="${r.cocok == 'ya'}" style="color:#c0392b;font-size:11.5px">
                                             tidak ada parameter berkode ini di sample</span>
                                         <span th:if="${r.duplikat == 'ya'}" class="re-dup-tag"
-                                              title="Nama parameter ini muncul lebih dari sekali di berkas — pilih salah satu">rangkap</span>
+                                              title="Nama parameter ini muncul lebih dari sekali di berkas - pilih salah satu">rangkap</span>
                                     </td>
                                     <td th:text="${#strings.isEmpty(r.nilaiLama) ? '(kosong)' : r.nilaiLama}"
                                         th:styleappend="${#strings.isEmpty(r.nilaiLama) ? 'color:#bbb' : 'color:#8a6100;font-weight:600'}"></td>
@@ -337,7 +337,7 @@
                                      mana yang ikut, orang harus menggulir ke ujung dulu. -->
                                 <th class="kp-pakai" title="Centang Running yang ikut dirata-ratakan">Pakai</th>
                                 <th class="kp-baris">Baris</th>
-                                <th th:each="k : ${g.kolom}" th:title="${k.nama + (#strings.isEmpty(k.spec) ? '' : ' — spesifikasi ' + k.spec)}">
+                                <th th:each="k : ${g.kolom}" th:title="${k.nama + (#strings.isEmpty(k.spec) ? '' : ' - spesifikasi ' + k.spec)}">
                                     <span th:text="${k.judul}">C1</span>
                                     <small th:if="${!#strings.isEmpty(k.satuan)}" th:text="${k.satuan}">%</small>
                                 </th>
@@ -402,7 +402,7 @@
                                      inilah angka yang dipakai alat menyatakan komposisinya
                                      utuh, dan menghitung ulang berarti menyembunyikan
                                      ketidakcocokan kalau ada. -->
-                                <td class="kp-total" th:text="${#strings.isEmpty(r.total) ? '—' : r.total}">-</td>
+                                <td class="kp-total" th:text="${#strings.isEmpty(r.total) ? '-' : r.total}">-</td>
                             </tr>
 
                             <!-- Baris rata-rata: INILAH hasil uji yang tersimpan. Tiap
@@ -425,11 +425,11 @@
                                 <td th:each="k : ${g.kolom}" th:classappend="${k.off} ? 'kp-luar' : ''">
                                     <input th:name="${'v_' + k.testId}" form="reForm"
                                            th:value="${k.nilai}" class="kp-in"
-                                           th:title="${k.nama + (#strings.isEmpty(k.spec) ? '' : ' — spesifikasi ' + k.spec)}"
+                                           th:title="${k.nama + (#strings.isEmpty(k.spec) ? '' : ' - spesifikasi ' + k.spec)}"
                                            th:classappend="${k.off} ? 'kp-in-luar' : ''">
                                 </td>
                                 <td class="kp-total kp-total-rata"
-                                    th:text="${#strings.isEmpty(g.totalRata) ? '—' : g.totalRata}"
+                                    th:text="${#strings.isEmpty(g.totalRata) ? '-' : g.totalRata}"
                                     title="Jumlah seluruh senyawa di baris ini (HHV tidak ikut). Komposisi yang utuh berjumlah 100.">-</td>
                             </tr>
                             </tbody>
@@ -475,7 +475,7 @@
                      ada di tabel komposisi" -- tabel kosong yang tidak menambah apa
                      pun selain ruang. Formulirnya sendiri TETAP digambar: kotak nilai
                      baris rata-rata menyambung ke sini lewat atribut form=. -->
-                <div class="xl-tablewrap" style="max-height:280px"
+                <div class="xl-tablewrap"
                      th:if="${!#lists.isEmpty(testTunggal)}">
                     <table class="xl-table xl-re">
                         <thead><tr>
@@ -601,7 +601,7 @@
                                      kolom attachmentPath hanya menyimpan yang terakhir. -->
                                 <a th:if="${!#strings.isEmpty(t.attachmentName)}" class="re-ico re-ico-ver"
                                    th:href="@{'/laboratory/result-entry/bukti/' + ${t.id}}"
-                                   th:title="${nv &gt; 1} ? ${nv + ' versi bukti tercatat — versi lama tetap bisa diunduh'} : 'Riwayat bukti parameter ini'">
+                                   th:title="${nv &gt; 1} ? ${nv + ' versi bukti tercatat - versi lama tetap bisa diunduh'} : 'Riwayat bukti parameter ini'">
                                     <span class="material-icons">layers</span>
                                     <span class="re-vbadge" th:if="${nv &gt; 1}" th:text="${nv}">2</span></a>
                                 <span th:if="${!#strings.isEmpty(t.rawDataHistory)}" class="re-ico re-ico-hist"
@@ -697,7 +697,7 @@
                          "langkah 4" oleh apa pun yang membaca urutan langkahnya. -->
                     <span class="re-mundur-ikon">&#8592;</span>
                     <div>
-                        <b>Salah alat atau metode?</b> Kembalikan ke Preparation &mdash;
+                        <b>Salah alat atau metode?</b> Kembalikan ke Preparation -
                         nilai yang sudah diisi tidak dihapus.
                         <div class="re-aksi">
                             <button type="button" class="xl-act danger"
@@ -867,10 +867,9 @@
         .kp-judul b{font-size:13.2px;color:var(--xl-navy);font-family:Ubuntu,sans-serif}
         .kp-sub{font-size:11px;color:#6b7a86;background:#eef2f4;border-radius:20px;padding:2px 9px;
             white-space:nowrap}
-        .kp-wrap{max-height:none}
-        /* Senyawa banyak, jadi tabelnya memang lebar dan digeser di dalam
-           kotaknya sendiri -- yang tidak boleh adalah BADAN halaman ikut geser. */
-        .kp-tabel{font-size:12px;white-space:nowrap;min-width:100%}
+        .kp-wrap{overflow:visible;width:100%;max-width:100%}
+        .kp-tabel{font-size:12px;width:100%;table-layout:fixed;border-collapse:collapse}
+        .kp-tabel th, .kp-tabel td{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
         .kp-tabel th{text-align:center;vertical-align:bottom;padding:6px 7px}
         .kp-tabel th small{display:block;font-size:9.6px;color:#8b98a1;font-weight:400;
             text-transform:none;letter-spacing:0}
@@ -1166,7 +1165,7 @@
             .map(function (b) { return b.trim(); })
             .filter(function (b) { return b.length > 0; })
             .map(function (b) {
-                var m = b.match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})(?::\d{2}(?:\.\d+)?)?\s*[—-]\s*(.*)$/);
+                var m = b.match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})(?::\d{2}(?:\.\d+)?)?\s*[--]\s*(.*)$/);
                 if (!m) { return { tgl: '', jam: '', teks: b, cari: b.toLowerCase() }; }
                 return { tgl: m[1], jam: m[2], teks: m[3], cari: b.toLowerCase() };
             })
@@ -1189,7 +1188,7 @@
             var p = teks.lastIndexOf('| oleh ');
             if (p > 0) { oleh = teks.slice(p + 2); teks = teks.slice(0, p).trim(); }
             return '<div class="jk-baris">'
-                 + '<div class="jk-waktu">' + (b.tgl ? '<b>' + jkEsc(b.tgl) + '</b>' + jkEsc(b.jam) : '&mdash;') + '</div>'
+                 + '<div class="jk-waktu">' + (b.tgl ? '<b>' + jkEsc(b.tgl) + '</b>' + jkEsc(b.jam) : '-') + '</div>'
                  + '<div class="jk-teks">' + jkEsc(teks)
                  + (oleh ? '<div class="jk-oleh">' + jkEsc(oleh) + '</div>' : '')
                  + '</div></div>';
@@ -1266,7 +1265,7 @@
                 var v = parseFloat(inp.value);
                 if (!isNaN(v)) { total += v; ada = true; }
             });
-            totalSel.textContent = ada ? String(Math.round(total * 1000) / 1000) : '—';
+            totalSel.textContent = ada ? String(Math.round(total * 1000) / 1000) : '-';
         }
     }
 </script>

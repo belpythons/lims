@@ -15,8 +15,9 @@
         font-size:12.4px; font-family:inherit; }
     .pm-bar input { min-width:220px; }
     .pm-bar .xl-apply { flex:none; }
-    .pm-wrap { background:#fff; border:1px solid #e3e8ec; border-radius:12px; overflow:auto; }
-    .pm-tbl { width:100%; border-collapse:collapse; font-size:12.4px; }
+    .pm-wrap { background:#fff; border:1px solid #e3e8ec; border-radius:12px; overflow:visible; width:100%; }
+    .pm-tbl { width:100%; table-layout:fixed; border-collapse:collapse; font-size:12.4px; }
+    .pm-tbl th, .pm-tbl td { overflow:hidden; text-overflow:ellipsis; }
     .pm-tbl th { background:#f6f9fa; text-align:left; font-size:10.6px; font-weight:800; color:#6b7a86;
         text-transform:uppercase; letter-spacing:.6px; padding:9px 12px; border-bottom:1px solid #e3e8ec;
         white-space:nowrap; }
@@ -67,7 +68,7 @@
                     berdasarkan <b>kode</b>, jadi sampel lama tetap menampilkan keterangannya
                     seperti semula walau parameternya nonaktif.
                     <br>Kolom <b>Pemakaian</b> menunjukkan berapa hasil uji sampel memakai parameter
-                    itu dan substance mana yang mendaftarkannya — parameter yang terpakai
+                    itu dan substance mana yang mendaftarkannya - parameter yang terpakai
                     <b>sebaiknya jangan dinonaktifkan</b>.
                 </span>
             </div>
@@ -125,7 +126,7 @@
                             <form method="post" th:if="${r.jmlAnak == 0}" class="pm-indukform"
                                   th:action="@{'/laboratory/access/parameter/' + ${r.id} + '/induk'}">
                                 <select name="indukId" onchange="this.form.submit()">
-                                    <option value="">&mdash; berdiri sendiri &mdash;</option>
+                                    <option value="">- berdiri sendiri -</option>
                                     <option th:each="c : ${calonInduk}" th:value="${c.id}"
                                             th:text="${c.kode}"
                                             th:selected="${r.indukId != null and r.indukId == c.id}"></option>

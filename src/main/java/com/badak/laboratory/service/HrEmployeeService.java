@@ -42,7 +42,7 @@ public class HrEmployeeService {
         }
         try {
             // Cari lintas kolom: Employee Number (empl_id), Nama, Department,
-            // Section, dan Position — memperbaiki bug pencarian yang dulu hanya
+            // Section, dan Position - memperbaiki bug pencarian yang dulu hanya
             // cocok pada nama sehingga cari-per-Employee-Number tidak menemukan apa pun.
             String like = "%" + keyword.trim() + "%";
             String sql = "SELECT empl_id, empl_name, email, dept_desc, section_desc, pos_desc FROM (  SELECT empl_id, empl_name, email, dept_desc, section_desc, pos_desc FROM HR_USER.PS_EMPL_ACTV_SIMPLE_V  WHERE UPPER(empl_id) LIKE UPPER(?) OR UPPER(empl_name) LIKE UPPER(?) OR UPPER(dept_desc) LIKE UPPER(?) OR UPPER(section_desc) LIKE UPPER(?) OR UPPER(pos_desc) LIKE UPPER(?) ORDER BY empl_name) WHERE ROWNUM <= 20";
@@ -110,7 +110,7 @@ public class HrEmployeeService {
        mau pakai yang pertama atau menawarkan pilihan.
 
        Kolom POS_ID/POS_REPORT_TO sengaja TIDAK ditambahkan ke COLS/map() yang
-       dipakai pencarian karyawan biasa — supaya perilaku pemilih submitter dan
+       dipakai pencarian karyawan biasa - supaya perilaku pemilih submitter dan
        analis tidak ikut berubah.
        ================================================================== */
 

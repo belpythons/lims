@@ -1,4 +1,4 @@
-/* LabCore — laboratory workflow module theme */
+/* LabCore - laboratory workflow module theme */
 :root {
     --xl-blue: #0e9384;        /* primary accent (teal) */
     --xl-blue-light: #2dd4bf;  /* accent light */
@@ -192,17 +192,24 @@ body.blims {
 /* ---------- tables ---------- */
 .xl-grid { flex: 1; min-width: 0; }
 .xl-tablewrap {
-    border: 1px solid var(--lc-line); border-radius: var(--lc-radius); overflow: auto;
-    max-height: 440px; background: var(--lc-card); box-shadow: var(--lc-shadow);
+    border: 1px solid var(--lc-line); border-radius: var(--lc-radius);
+    overflow: visible; width: 100%; max-width: 100%;
+    background: var(--lc-card); box-shadow: var(--lc-shadow);
 }
-.xl-table { width: 100%; border-collapse: collapse; font-size: 13.4px; }
+.xl-table {
+    width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 13.4px;
+}
 .xl-table th {
-    position: sticky; top: 0; z-index: 1; background: #f6f9f8; color: var(--lc-ink-soft); text-align: left;
+    background: #f6f9f8; color: var(--lc-ink-soft); text-align: left;
     padding: 9px 9px; border-bottom: 1px solid var(--lc-line); font-weight: 700; white-space: nowrap;
-    font-size: 10.8px; text-transform: uppercase; letter-spacing: .9px;
+    font-size: 10.8px; text-transform: uppercase; letter-spacing: .9px; overflow: hidden; text-overflow: ellipsis;
 }
 .xl-table th .sort { color: #b0c2bd; font-size: 10px; }
-.xl-table td { padding: 7px 9px; white-space: nowrap; border-bottom: 1px solid #eef3f1; color: var(--lc-ink); }
+.xl-table td {
+    padding: 7px 9px; white-space: nowrap; border-bottom: 1px solid #eef3f1; color: var(--lc-ink);
+    overflow: hidden; text-overflow: ellipsis;
+}
+.xl-table td.wrap, .xl-table th.wrap { white-space: normal; word-break: break-word; overflow-wrap: break-word; }
 .xl-table tbody tr:nth-child(even) { background: #fbfdfc; }
 .xl-table tbody tr:hover { background: rgba(14,147,132,.07); }
 .xl-table tbody tr.sel { background: var(--xl-row-sel); box-shadow: inset 3px 0 0 var(--xl-blue); }
@@ -321,18 +328,18 @@ body.blims {
 .xl-checks input { accent-color: var(--xl-blue); }
 
 /* ============================================================================
-   KONTROL FORM DASAR — berlaku di SELURUH BLIMS
+   KONTROL FORM DASAR - berlaku di SELURUH BLIMS
    ----------------------------------------------------------------------------
    Sebelum ini tidak ada satu pun aturan untuk elemen <select>/<button> polos.
    Akibatnya 253 dropdown di aplikasi ini mayoritas tampil sebagai kotak bawaan
    sistem operasi: 115 di antaranya memang tanpa kelas sama sekali, dan 129 lagi
-   memakai class="xl-field" LANGSUNG pada <select> — padahal .xl-field adalah
+   memakai class="xl-field" LANGSUNG pada <select> - padahal .xl-field adalah
    kelas PEMBUNGKUS (display:flex) dan yang menata kontrolnya adalah selector
    turunan ".xl-field select". Dipasang di elemennya sendiri, tidak ada border,
    radius, padding, maupun font yang kena.
 
    Specificity SENGAJA dijaga rendah (0,1,1) supaya aturan modul yang sudah ada
-   tetap menang — khususnya kotak pencarian yang memang DISENGAJA tanpa border
+   tetap menang - khususnya kotak pencarian yang memang DISENGAJA tanpa border
    (.mps-search input, .qms-search input, .env-search input, .lib-search input).
    Karena itu <input> teks umum TIDAK disapu di sini; yang disapu hanya jenis
    kontrol yang tidak pernah sengaja dibuat polos.
@@ -356,7 +363,7 @@ body.blims {
     background-color: #f1f3f2; color: #96a19d; cursor: not-allowed;
 }
 
-/* Panah dropdown digambar sendiri supaya seragam lintas OS/browser — panah
+/* Panah dropdown digambar sendiri supaya seragam lintas OS/browser - panah
    bawaan Windows/Chrome itu justru yang membuat kotaknya terlihat "mentah". */
 .blims select:not([multiple]):not([size]) {
     -webkit-appearance: none; -moz-appearance: none; appearance: none;
@@ -367,7 +374,7 @@ body.blims {
 }
 .blims select:not([multiple]):not([size]):disabled { background-image: none; }
 
-/* .xl-field / .ei dipakai LANGSUNG pada kontrol (bukan sebagai pembungkus) —
+/* .xl-field / .ei dipakai LANGSUNG pada kontrol (bukan sebagai pembungkus) -
    pola yang sudah terlanjur tersebar di ~30 template QMS. Ditata di sini supaya
    tidak perlu menyunting ratusan berkas satu per satu. */
 select.xl-field, input.xl-field, textarea.xl-field,
@@ -603,12 +610,12 @@ img, svg, canvas, video { max-width: 100%; }
     .xl-wfstep { order: -1; }
 }
 
-/* ===== ANIMASI SCROLL ISI MODULE — DICABUT TOTAL (4 Agu 2026) =====
+/* ===== ANIMASI SCROLL ISI MODULE - DICABUT TOTAL (4 Agu 2026) =====
    Dulu di sini ada sistem "BLIMS REVEAL" (.blv/.blv-fx + static/js/blims-reveal.js):
    isi module fade in saat masuk viewport dan fade out saat keluar.
 
    Client menilai efek itu mengganggu untuk halaman kerja (dicontohkan di module
-   Maintenance & Calibration) dan minta DIHAPUS TOTAL dari semua module —
+   Maintenance & Calibration) dan minta DIHAPUS TOTAL dari semua module -
    Laboratory Data, QMS, MPS, Environment, Maintenance, Inventory, Library,
    Media Center. Isi halaman sekarang langsung tampil apa adanya, tidak ada yang
    muncul/menghilang saat di-scroll.
@@ -621,7 +628,7 @@ img, svg, canvas, video { max-width: 100%; }
    JANGAN dihidupkan lagi tanpa permintaan client.
 
    Ini TIDAK menyentuh:
-   - landing/login page — punya sistem sendiri (.rv di landing.js + landing.css),
+   - landing/login page - punya sistem sendiri (.rv di landing.js + landing.css),
      dan landing.html memang tidak memuat blims.css;
    - carousel + efek hover di halaman Module Selection (modules-select.js), yang
      juga tidak memuat berkas ini. */

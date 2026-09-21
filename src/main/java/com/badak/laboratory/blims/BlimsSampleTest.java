@@ -39,7 +39,7 @@ public class BlimsSampleTest {
     private String attachmentPath;
     private String resultUnits;
     private String instrument;
-    /** Metode uji yang dipakai — kode dokumen di master {@code QMS_METODE}.
+    /** Metode uji yang dipakai - kode dokumen di master {@code QMS_METODE}.
      *  Satu parameter boleh punya banyak metode (R-17), jadi metodenya melekat
      *  pada HASIL UJI, bukan pada definisi parameternya: dua sample dengan
      *  parameter yang sama boleh diukur dengan metode berbeda. */

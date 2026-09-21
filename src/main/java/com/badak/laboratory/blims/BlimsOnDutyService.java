@@ -15,14 +15,14 @@ import org.springframework.stereotype.Service;
  *
  * <p>Sumbernya roster Manpower &amp; Schedule yang sudah ada, bukan daftar baru:
  * <ul>
- *   <li>{@code MPS_PERSON} &mdash; {@code code} = nomor karyawan, {@code c1} = posisi
- *   <li>{@code MPS_SCHED} &mdash; {@code parentId} = id personel, {@code code} = tanggal ISO,
+ *   <li>{@code MPS_PERSON} - {@code code} = nomor karyawan, {@code c1} = posisi
+ *   <li>{@code MPS_SCHED} - {@code parentId} = id personel, {@code code} = tanggal ISO,
  *       {@code c1} = kode roster
  * </ul>
  *
  * <p>Kode roster yang dihitung sebagai bertugas mengikuti pemetaan yang sudah
  * dipakai dashboard MPS: P (Morning), S (Evening), M (Night), V (Overtime).
- * Sisanya (Off, Leave, Medical, Training, dst) tidak dihitung &mdash; orang yang
+ * Sisanya (Off, Leave, Medical, Training, dst) tidak dihitung - orang yang
  * sedang cuti tidak boleh ikut melepas hasil hanya karena dia supervisor.
  *
  * <p>Nomor karyawan dipakai sebagai penghubung ke akun yang sedang login
@@ -48,7 +48,7 @@ public class BlimsOnDutyService {
      * Supervisor yang punya roster bertugas pada tanggal tertentu.
      *
      * <p>Mengembalikan daftar {nik, nama, posisi, shift}. Daftar KOSONG kalau
-     * roster hari itu belum diisi &mdash; dan itu keadaan yang harus terlihat di
+     * roster hari itu belum diisi - dan itu keadaan yang harus terlihat di
      * layar, bukan disamarkan jadi "tidak ada yang berhak".
      */
     public List<Map<String, String>> supervisorBertugas(LocalDate tanggal) {

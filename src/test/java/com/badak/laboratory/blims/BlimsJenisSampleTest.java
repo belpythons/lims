@@ -19,11 +19,11 @@ import org.junit.jupiter.api.Test;
  * <p>Client 26 Agu 2026: <i>"saya ingin itu di bedakan tabel non-routine dan
  * routine, agar saya bisa tau dengan mudah"</i>.
  *
- * <p>"Rutin" BUKAN kolom di basis data: ia dibaca dari jatah nomor RLS-nya —
+ * <p>"Rutin" BUKAN kolom di basis data: ia dibaca dari jatah nomor RLS-nya -
  * 1..5000 non-rutin, 5001 ke atas rutin (lihat {@code BlimsService.nextRlsNumber}).
  * Karena itu aturannya diuji di sini, bukan lewat layar: kalau pembacaan nomor
  * ini meleset, SELURUH lencana dan SELURUH penyaring di delapan layar ikut
- * salah sekaligus, dan salahnya tidak kelihatan — barisnya tetap tampil, cuma
+ * salah sekaligus, dan salahnya tidak kelihatan - barisnya tetap tampil, cuma
  * di kelompok yang keliru.
  *
  * <p>Uji ini murni logika: tidak ada Spring, tidak ada basis data, jadi ia ikut
@@ -39,7 +39,7 @@ class BlimsJenisSampleTest {
     }
 
     /* ============================================================
-       isRutin() — pembacaan nomor RLS
+       isRutin() - pembacaan nomor RLS
        ============================================================ */
 
     @Test
@@ -78,7 +78,7 @@ class BlimsJenisSampleTest {
     }
 
     /* ============================================================
-       jenisDipakai() — nilai penyaring
+       jenisDipakai() - nilai penyaring
        ============================================================ */
 
     @Test
@@ -97,7 +97,7 @@ class BlimsJenisSampleTest {
     }
 
     /* ============================================================
-       saringJenis() — penyaringnya sendiri
+       saringJenis() - penyaringnya sendiri
        ============================================================ */
 
     private static List<BlimsSample> contoh() {

@@ -6,7 +6,7 @@
   Alasannya sama dengan error/500.html di folder ini: yang di jar platform
   memakai `layout:decorate` ke `layout/base`, dan layout itu membaca
   `${_csrf.token}` tanpa penjaga null. B-LIMS mematikan CSRF, jadi halaman
-  404-nya sendiri melempar EL1007E dan yang sampai ke pengguna adalah 500 —
+  404-nya sendiri melempar EL1007E dan yang sampai ke pengguna adalah 500 -
   alamat yang salah ketik terlihat seperti aplikasi yang rusak.
 -->
 <head th:replace="~{blims/layout :: head('Halaman tidak ditemukan')}"></head>
@@ -28,7 +28,7 @@
 
         <p style="margin:0 0 22px;color:#8794a3;font-size:13px" th:if="${path != null}">
             Halaman:
-            <code th:text="${path}" style="background:#f4f6f8;padding:2px 6px;border-radius:6px">—</code>
+            <code th:text="${path}" style="background:#f4f6f8;padding:2px 6px;border-radius:6px">-</code>
         </p>
 
         <a th:href="@{/modules-select}"
