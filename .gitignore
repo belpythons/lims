@@ -2,9 +2,10 @@
 # JANGAN PERNAH di-commit
 # ============================================================
 
-# --- DATA CLIENT ASLI (H2). Ini data produksi, bukan kode. ---
+# --- DATA CLIENT ASLI & LOKAL (H2). Ini data, bukan kode. ---
 data/
 data-dev/
+data-lokal/
 *.mv.db
 *.trace.db
 *.lock.db
@@ -22,7 +23,7 @@ application-local.properties
 uploads/
 
 # ============================================================
-# Hasil build — bisa dibuat ulang, tidak perlu disimpan
+# Hasil build - bisa dibuat ulang, tidak perlu disimpan
 # ============================================================
 target/
 out/
@@ -35,7 +36,7 @@ build/
 
 # ============================================================
 # Sisa cara kerja lama (file backup manual).
-# Sekarang digantikan riwayat git — lihat README.md
+# Sekarang digantikan riwayat git - lihat README.md
 # ============================================================
 *.bak
 *.bak-*
@@ -57,11 +58,28 @@ package-lock.json
 # ============================================================
 .idea/
 .vscode/
+.claude/
 *.iml
 .DS_Store
 Thumbs.db
 nohup.out
 *.log
+
+# Sub-repositori / template eksternal
+platform-app-starter/
+
+# Dokumen binary & media mentah di root
+/*.xlsx
+/*.xls
+/*.pdf
+WhatsApp Image*
+
+# Catatan perencanaan & analisis internal (fokus repo pada kode project)
+docs/PLANNING-*.md
+docs/RENCANA-*.md
+docs/ANALISIS-*.md
+docs/PERBAIKAN-*.md
+docs/BUILD-OFFLINE.md
 
 # ============================================================
 # Berkas runtime instance 8103. Folder ini sekaligus WorkingDirectory
@@ -79,3 +97,4 @@ nohup.out
 /start.sh
 /backup/
 /*.log
+
