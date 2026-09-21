@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<div class="app-container">
+    <nav th:replace="~{layout :: sidebar}"></nav>
+    <main class="main-content">
+        <header th:replace="~{layout :: topbar}"></header>
+        <div class="page-content p-3 p-lg-4">
+            <div th:replace="~{layout :: flash-messages}"></div>
+
+            <div class="text-center mb-4">
+                <h3 class="fw-bold mb-1">Selamat Datang di B-LIMS</h3>
+                <p class="text-muted">Laboratory Information Management System - PT Badak NGL. Pilih modul di bawah.</p>
+            </div>
+
+            <div class="row g-4 justify-content-center">
+                <div class="col-6 col-md-4 col-lg-3">
+                    <a th:href="@{/lab-data}" class="text-decoration-none">
+                        <div class="card h-100 text-center shadow-sm border-0 hub-card">
+                            <div class="card-body py-4">
+                                <i class="bi bi-clipboard2-data display-5 text-primary"></i>
+                                <h6 class="mt-3 mb-0 text-dark">Laboratory Data</h6>
+                                <small class="text-muted">Register → Report</small>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-6 col-md-4 col-lg-3">
+                    <a th:href="@{/equipment}" class="text-decoration-none">
+                        <div class="card h-100 text-center shadow-sm border-0 hub-card">
+                            <div class="card-body py-4">
+                                <i class="bi bi-tools display-5 text-success"></i>
+                                <h6 class="mt-3 mb-0 text-dark">Laboratory Management</h6>
+                                <small class="text-muted">Equipment & Help Desk</small>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-6 col-md-4 col-lg-3">
+                    <a th:href="@{/lab/module/env-routine}" class="text-decoration-none">
+                        <div class="card h-100 text-center shadow-sm border-0 hub-card">
+                            <div class="card-body py-4">
+                                <i class="bi bi-tree display-5 text-success"></i>
+                                <h6 class="mt-3 mb-0 text-dark">Environment Management</h6>
+                                <small class="text-muted">Emisi & lingkungan</small>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-6 col-md-4 col-lg-3">
+                    <a th:href="@{/inventory/dashboard}" class="text-decoration-none">
+                        <div class="card h-100 text-center shadow-sm border-0 hub-card">
+                            <div class="card-body py-4">
+                                <i class="bi bi-box-seam display-5 text-warning"></i>
+                                <h6 class="mt-3 mb-0 text-dark">Laboratory Inventory</h6>
+                                <small class="text-muted">Stok & barcode</small>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-6 col-md-4 col-lg-3">
+                    <a th:href="@{/procedures}" class="text-decoration-none">
+                        <div class="card h-100 text-center shadow-sm border-0 hub-card">
+                            <div class="card-body py-4">
+                                <i class="bi bi-journal-text display-5 text-info"></i>
+                                <h6 class="mt-3 mb-0 text-dark">Procedure</h6>
+                                <small class="text-muted">SOP & instruksi kerja</small>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-6 col-md-4 col-lg-3">
+                    <a th:href="@{/procedures}" class="text-decoration-none">
+                        <div class="card h-100 text-center shadow-sm border-0 hub-card">
+                            <div class="card-body py-4">
+                                <i class="bi bi-patch-check display-5 text-primary"></i>
+                                <h6 class="mt-3 mb-0 text-dark">ISO 17025</h6>
+                                <small class="text-muted">Dokumen mutu</small>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-6 col-md-4 col-lg-3">
+                    <a th:href="@{/equipment/maintenance}" class="text-decoration-none">
+                        <div class="card h-100 text-center shadow-sm border-0 hub-card">
+                            <div class="card-body py-4">
+                                <i class="bi bi-wrench-adjustable display-5 text-danger"></i>
+                                <h6 class="mt-3 mb-0 text-dark">Preventive Maintenance &amp; Calibration</h6>
+                                <small class="text-muted">Jadwal kalibrasi</small>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-6 col-md-4 col-lg-3">
+                    <a th:href="@{/laboratory}" class="text-decoration-none">
+                        <div class="card h-100 text-center shadow-sm border-0 hub-card">
+                            <div class="card-body py-4">
+                                <i class="bi bi-diagram-3-fill display-5" style="color:#0e9384"></i>
+                                <h6 class="mt-3 mb-0 text-dark">LabCore</h6>
+                                <small class="text-muted">Laboratory workflow suite</small>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<style>.hub-card{transition:.2s}.hub-card:hover{transform:translateY(-5px);box-shadow:0 1rem 2rem rgba(0,0,0,.12)!important}</style>
+</body>
+</html>

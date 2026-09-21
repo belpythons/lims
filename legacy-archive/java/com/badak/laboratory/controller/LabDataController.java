@@ -177,7 +177,7 @@ public class LabDataController {
                 ra.addFlashAttribute("success", "Sample " + s.getSampleCode() + " ditambahkan ke RLS " + (rls != null ? rls : "-") + ". Silakan isi sample berikutnya.");
                 return "redirect:/lab-data/register?batchId=" + batchId;
             }
-            ra.addFlashAttribute("success", "Register Non-Routine berhasil — Nomor RLS: " + (rls != null ? rls : "-") + " · Sample " + s.getSampleCode() + ".");
+            ra.addFlashAttribute("success", "Register Non-Routine berhasil - Nomor RLS: " + (rls != null ? rls : "-") + " · Sample " + s.getSampleCode() + ".");
             return "redirect:/lab-data/batch/" + batchId;
         }
         catch (IllegalArgumentException ex) {

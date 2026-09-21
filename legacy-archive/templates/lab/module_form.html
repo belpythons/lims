@@ -13,7 +13,7 @@
                     <div>
                         <h4 class="mb-1">
                             <i class="bi" th:classappend="${module.icon()}"></i>
-                            <span th:text="${rec.id == null ? 'Sample Baru — ' + module.label() : 'Edit Sample — ' + module.label()}">Form</span>
+                            <span th:text="${rec.id == null ? 'Sample Baru - ' + module.label() : 'Edit Sample - ' + module.label()}">Form</span>
                         </h4>
                         <small class="text-muted" th:if="${rec.sampleCode}">
                             Sample Code: <code th:text="${rec.sampleCode}"></code>
@@ -37,7 +37,7 @@
                     <div class="card mb-3">
                         <div class="card-header bg-light py-2">
                             <strong><i class="bi bi-1-circle text-primary"></i> Sample Identification</strong>
-                            <span class="text-muted small ms-2">ISO/IEC 17025 §7.4 — Sample handling</span>
+                            <span class="text-muted small ms-2">ISO/IEC 17025 §7.4 - Sample handling</span>
                         </div>
                         <div class="card-body">
                             <div class="row g-3">
@@ -99,7 +99,7 @@
                     <div class="card mb-3">
                         <div class="card-header bg-light py-2">
                             <strong><i class="bi bi-2-circle text-primary"></i> Test Method</strong>
-                            <span class="text-muted small ms-2">ISO/IEC 17025 §7.2 — Selection &amp; validation of methods</span>
+                            <span class="text-muted small ms-2">ISO/IEC 17025 §7.2 - Selection &amp; validation of methods</span>
                         </div>
                         <div class="card-body">
                             <div class="row g-3">
@@ -108,7 +108,7 @@
                                     <select class="form-select" th:field="*{testMethod}" id="testMethodSelect">
                                         <option value="">-- Pilih metode --</option>
                                         <option th:each="m : ${methods}" th:value="${m.code()}"
-                                                th:text="${m.code() + ' — ' + m.name()}"
+                                                th:text="${m.code() + ' - ' + m.name()}"
                                                 th:attr="data-ref=${m.reference()}, data-unit=${m.defaultUnit()}"></option>
                                     </select>
                                     <div class="form-text">Dari registry standar (ASTM/ISO/SNI/EPA/GIIGNL).</div>
@@ -131,7 +131,7 @@
                     <div class="card mb-3">
                         <div class="card-header bg-light py-2">
                             <strong><i class="bi bi-3-circle text-primary"></i> Result &amp; Spec Compliance</strong>
-                            <span class="text-muted small ms-2">ISO/IEC 17025 §7.8 — Reporting of results</span>
+                            <span class="text-muted small ms-2">ISO/IEC 17025 §7.8 - Reporting of results</span>
                         </div>
                         <div class="card-body">
                             <div class="row g-3">
@@ -171,7 +171,7 @@
                     <div class="card mb-3">
                         <div class="card-header bg-light py-2">
                             <strong><i class="bi bi-4-circle text-primary"></i> Personnel &amp; Workflow</strong>
-                            <span class="text-muted small ms-2">ISO/IEC 17025 §6.2 — Personnel competence &amp; audit trail</span>
+                            <span class="text-muted small ms-2">ISO/IEC 17025 §6.2 - Personnel competence &amp; audit trail</span>
                         </div>
                         <div class="card-body">
                             <div class="row g-3">

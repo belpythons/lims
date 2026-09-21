@@ -185,7 +185,7 @@
                             </div>
                         </div>
 
-                        <!-- PARAMETER (thick / checkbox box) — parameters of selected substance -->
+                        <!-- PARAMETER (thick / checkbox box) - parameters of selected substance -->
                         <div class="card mb-3" id="testsPanel">
                             <div class="card-header fw-bold py-2"><i class="bi bi-list-check"></i> Parameter <small class="text-muted fw-normal">(centang yang akan diuji)</small></div>
                             <div class="card-body" id="paramBox" style="min-height:54px">
@@ -303,7 +303,7 @@ function ldapSearch(prefix, q){
         fetch('/api/lab/ldap-search?q='+encodeURIComponent(q.trim()))
             .then(function(r){return r.json();})
             .then(function(list){
-                if(!list.length){ box.innerHTML='<div class="list-group-item small text-muted">Tidak ada hasil LDAP — nama yang diketik akan dipakai.</div>'; box.style.display='block'; return; }
+                if(!list.length){ box.innerHTML='<div class="list-group-item small text-muted">Tidak ada hasil LDAP - nama yang diketik akan dipakai.</div>'; box.style.display='block'; return; }
                 box.innerHTML=list.map(function(p){
                     var sub=[p.nik,p.dept,p.jabatan].filter(Boolean).join(' · ');
                     return '<button type="button" class="list-group-item list-group-item-action py-1" '
@@ -352,7 +352,7 @@ function onShiftChange(){
     fetch('/api/lab/shift-routine?shift='+sh).then(function(r){return r.json();}).then(function(list){
         if(!list.length){
             area.disabled=false; da.disabled=false;
-            hint.textContent='Shift ini belum ada routine — pilih Area/Substance manual.';
+            hint.textContent='Shift ini belum ada routine - pilih Area/Substance manual.';
             return;
         }
         list.forEach(function(o){ shiftRoutineMap[o.id]=o.paramIds||[]; });

@@ -138,7 +138,7 @@ public class LabDataService {
         LocalDate legacyTarget = this.parseDate(f.getTargetCompletionDate(), null);
         LocalDateTime targetCompletion = targetDT != null ? targetDT : (legacyTarget != null ? legacyTarget.atTime(17, 0) : (shift != null ? LocalDateTime.of(shift.isTargetNextDay() ? date.plusDays(1L) : date, shift.getTargetTime()) : null));
         Sample s = Sample.builder().batch(batch).substance(sub).sampleType(sampleType).urgency(f.isHighPriority() ? "HIGH" : "NORMAL").dateOfSampling(date).timeOfSampling(samplingTime != null ? samplingTime : (shift != null ? shift.getSamplingTime() : null)).targetCompletion(targetCompletion).dueDate(this.parseDate(f.getDueDate(), null)).availableDate(this.parseDate(f.getAvailableDate(), null)).description(f.getDescription()).sampleSize(f.getSampleSize()).sampleUnit(f.getSampleUnit()).containerType(f.getContainerType()).storageLocation(f.getStorageLocation()).site(f.getSite()).courier(f.getCourier()).lotNumber(f.getLotNumber()).autoReceive(f.isAutoReceive()).autoPrepare(f.isAutoPrepare()).status("REGISTERED").build();
-        // --- Field baru (setter — tidak ada di builder Lombok) ---
+        // --- Field baru (setter - tidak ada di builder Lombok) ---
         // Sumber kebenaran hierarki = master Substance; fallback ke id eksplisit dari form.
         if (sub != null && sub.getDetailArea() != null) {
             s.setPlant(sub.getDetailArea());

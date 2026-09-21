@@ -136,7 +136,7 @@
                                         </td>
                                         <td>
                                             <span class="badge" th:classappend="${p.resultStatus!=null and p.resultStatus.name()=='PASS'?'bg-success':(p.resultStatus!=null and p.resultStatus.name()=='FAIL'?'bg-danger':'bg-secondary')}"
-                                                  th:text="${p.resultStatus!=null?p.resultStatus.name():'—'}"></span>
+                                                  th:text="${p.resultStatus!=null?p.resultStatus.name():'-'}"></span>
                                         </td>
                                     </tr>
                                     <tr th:if="${r.parameters==null or r.parameters.isEmpty()}">

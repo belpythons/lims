@@ -74,7 +74,7 @@
                                 <span class="text-muted small">
                                     Hasil: <strong th:text="${results.totalElements}">0</strong> sample
                                     <span th:if="${results.totalPages > 1}">
-                                        — Page <strong th:text="${results.number + 1}"></strong> / <span th:text="${results.totalPages}"></span>
+                                        - Page <strong th:text="${results.number + 1}"></strong> / <span th:text="${results.totalPages}"></span>
                                     </span>
                                 </span>
                             </div>
@@ -129,7 +129,7 @@
                                         <div class="text-muted" style="font-size:0.7rem;" th:text="${r.methodReference}">Ref</div>
                                     </td>
                                     <td th:text="${r.parameterName}"></td>
-                                    <td class="small text-muted" th:text="${r.specText}">—</td>
+                                    <td class="small text-muted" th:text="${r.specText}">-</td>
                                     <td class="text-end fw-semibold" th:text="${r.valueActual != null ? r.valueActual : '-'}"></td>
                                     <td th:text="${r.valueUnit}"></td>
                                     <td>

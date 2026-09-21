@@ -20,7 +20,7 @@
                             <div class="form-check" th:each="p : ${parameters}">
                                 <input class="form-check-input trend-param" type="checkbox" th:value="${p.id}" th:id="'tp'+${p.id}" th:attr="data-name=${p.name}">
                                 <label class="form-check-label small" th:for="'tp'+${p.id}"
-                                       th:text="${p.name} + ' — ' + ${p.substance.name}"></label>
+                                       th:text="${p.name} + ' - ' + ${p.substance.name}"></label>
                             </div>
                             <div th:if="${#lists.isEmpty(parameters)}" class="text-muted small">Belum ada data hasil uji untuk di-tren.</div>
                         </div>
