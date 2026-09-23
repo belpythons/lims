@@ -267,7 +267,14 @@ public class BlimsQmsPtFolderController {
                 c.put("complete", Integer.valueOf(total == 0 ? 0 : terisi * 100 / total));
                 cards.add(c);
             }
+            int lengkapTahun = 0;
+            for (Map<String, Object> c : cards) {
+                if (((Integer) c.get("complete")).intValue() == 100) {
+                    lengkapTahun++;
+                }
+            }
             model.addAttribute("cards", cards);
+            model.addAttribute("doneCount", Integer.valueOf(lengkapTahun));
         }
         model.addAttribute("modeTahun", Boolean.valueOf(modeTahun));
 
