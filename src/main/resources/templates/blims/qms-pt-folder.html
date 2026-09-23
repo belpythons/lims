@@ -30,6 +30,17 @@
     .mu-card span.nm { font-size:12px; color:#6b7a76; line-height:1.5;
         display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
     .mu-card .cnt { margin-top:auto; font-size:11.6px; color:#0b7a6d; font-weight:700; }
+    /* revisi10-24sep: kartu Uji Banding kini hanya berisi ikon dan nama (revisi 8/9),
+       sehingga kotak 220px menyisakan rongga mencolok - diukur di layar, isinya cuma
+       ~85px di dalam kotak 260px. Isi dipusatkan vertikal DAN kotaknya diperkecil ke
+       170px. Bukan 150px: pada lebar itu nama terpanjang "ILM 121 PHKT Lawe-Lawe"
+       persis menyentuh batas kartu (tinggi isi 148 dari 148) tanpa margin aman, dan
+       "ILM 120 PERTAGAS" ikut pecah dua baris. Semua aturan disaring .ub, jadi Uji
+       Profisiensi - yang kartunya masih memuat keterangan dan baris hitungan - tetap
+       memakai kotak 220px persis seperti semula. Bentuk persegi, rata kiri, hover,
+       warna, border, radius, dan bayangan tidak diubah. */
+    .mu-grid.ub { grid-template-columns:repeat(auto-fill,170px); }
+    .mu-grid.ub .mu-card { justify-content:center; padding:14px; }
     .ky-pct { font-weight:700; color:#33413d; font-size:.85rem; }
     .ky-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:13px; }
     .ky-cell { border:1px solid #e2e9e7; border-radius:14px; padding:15px 16px; background:#fbfdfc;
@@ -118,7 +129,7 @@
             </div>
         </div>
 
-        <div class="mu-grid" th:if="${modeKategori}">
+        <div class="mu-grid" th:classappend="${jenis == 'UB'} ? 'ub' : ''" th:if="${modeKategori}">
             <a class="mu-card" th:each="k : ${katCards}"
                th:href="@{'/qms/p/' + ${slug}(kategori=${k.nama})}">
                 <span class="ic"><span class="material-icons" th:text="${k.ikon}">folder_special</span></span>
@@ -136,7 +147,7 @@
                 Belum ada kategori. Buat tahun baru lebih dulu.</div>
         </div>
 
-        <div class="mu-grid" th:if="${modeSub}">
+        <div class="mu-grid" th:classappend="${jenis == 'UB'} ? 'ub' : ''" th:if="${modeSub}">
             <a class="mu-card" th:each="sc : ${subCards}"
                th:href="@{'/qms/p/' + ${slug}(kategori=${fKat}, sub=${sc.nama})}">
                 <span class="ic"><span class="material-icons">folder</span></span>
