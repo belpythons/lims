@@ -375,6 +375,10 @@ function parseMarkdown(text) {
     // Parse bold **text**
     escaped = escaped.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
 
+    // Parse italic *text* setelah bold, supaya **tebal** tidak ikut tertangkap.
+    // Tanpa ini penanda bintang dari jawaban asisten tercetak mentah di layar.
+    escaped = escaped.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+
     // Parse links [title](url)
     escaped = escaped.replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2">$1</a>');
 
@@ -533,7 +537,10 @@ function handleChatSubmit(e) {
     })
     .then(function(data) {
         removeTypingIndicator();
-        var reply = data.reply || 'Maaf, tidak ada respons yang diterima.';
+        // Service mengembalikan field 'response' (lihat BlimsChatBotService dan
+        // LabAssistantService). Berkas ini sebelumnya membaca 'reply' yang tidak
+        // pernah dikirim, sehingga setiap jawaban muncul sebagai "tidak ada respons".
+        var reply = data.response || 'Maaf, tidak ada respons yang diterima.';
         appendAssistantMessage(parseMarkdown(reply));
     })
     .catch(function(err) {
@@ -544,6 +551,9 @@ function handleChatSubmit(e) {
 /*]]>*/
 </script>
 
-<div th:replace="~{blims/mnt-layout :: footer}"></div>
+<!-- Semua layar inv-* menutup dengan fragment scripts milik inv-layout.
+     Berkas ini sebelumnya menunjuk "blims/mnt-layout :: footer" yang tidak
+     pernah ada, sehingga /inv/chat selalu gagal dirender. -->
+<div th:replace="~{blims/inv-layout :: scripts}"></div>
 </body>
 </html>

@@ -51,7 +51,7 @@ public class BlimsChatBotService {
         } else if (containsAny(lower, "stok", "stock", "sisa", "jumlah", "tersedia", "habis", "berapa banyak")) {
             intent = "check_stock";
             response = handleStockQuery(query, lower);
-        } else if (containsAny(lower, "isi rak", "daftar rak", "barang di rak", "bahan di rak", "ada apa di rak", "lemari")) {
+        } else if (menyebutRak(lower) && memintaDaftar(lower)) {
             intent = "list_rack";
             response = handleListRackQuery(query, lower);
         } else {
@@ -174,7 +174,13 @@ public class BlimsChatBotService {
     }
 
     private String handleListRackQuery(String message, String lower) {
-        String keyword = extractKeyword(lower, "isi rak", "daftar rak", "barang di rak", "bahan di rak", "ada apa di rak", "isi lemari", "lemari", "rak", "di", "dalam");
+        String keyword = extractKeyword(lower, "isi rak", "daftar rak", "barang di rak", "bahan di rak",
+                "ada apa di rak", "isi lemari", "lemari", "rak", "di", "dalam",
+                // Tanpa kata pengantar ini ikut dibuang, "daftar semua rak" menyisakan
+                // kata kunci "daftar semua" yang tidak cocok dengan rak mana pun,
+                // sehingga permintaan daftar seluruh rak malah dijawab "tidak ditemukan".
+                "daftar", "list", "semua", "seluruh", "apa", "saja", "ada", "isi",
+                "tolong", "tampilkan", "lihat");
         List<BlimsMasterItem> allRaks = this.svc.masters(BlimsInvController.M_RAK);
         if (allRaks.isEmpty()) {
             return "Belum ada master rak yang terdaftar. Anda dapat mendaftarkan rak di menu [Master Rak](/blims/inv/rak).";
@@ -351,6 +357,24 @@ public class BlimsChatBotService {
         List<String> codes = new ArrayList<>();
         for (BlimsMasterItem r : raks) codes.add("`" + r.getCode() + "`");
         return String.join(", ", codes);
+    }
+
+    /**
+     * Deteksi permintaan daftar isi rak memakai DUA sinyal: kalimatnya menyebut
+     * rak/lemari, dan kalimatnya meminta daftar.
+     *
+     * <p>Sebelumnya cabang ini mencocokkan frasa utuh seperti "daftar rak",
+     * sehingga "daftar semua rak" meleset hanya karena ada kata "semua" di
+     * tengahnya - padahal kalimat itu persis yang dikirim salah satu tombol
+     * saran cepat pada inv-chat.html, sehingga tombolnya selalu dijawab
+     * "tidak ditemukan".
+     */
+    private boolean menyebutRak(String lower) {
+        return containsAny(lower, "rak", "lemari");
+    }
+
+    private boolean memintaDaftar(String lower) {
+        return containsAny(lower, "daftar", "isi", "list", "ada apa", "apa saja", "semua", "seluruh");
     }
 
     private boolean containsAny(String text, String... words) {
