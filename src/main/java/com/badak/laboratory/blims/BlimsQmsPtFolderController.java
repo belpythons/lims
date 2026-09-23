@@ -78,7 +78,21 @@ public class BlimsQmsPtFolderController {
         {"investigasi",  "Investigation Report"},
     };
 
-    /** Checklist kategori ILM. Sama dengan ATCT kecuali judul laporannya. */
+    /**
+     * Checklist kategori ILM - 9 dokumen.
+     *
+     * <p>revisi10-24sep: slot "peserta" (Hasil Peserta) DIHAPUS dari daftar ini.
+     * Hasil peserta ILM datang dari banyak perusahaan sekaligus, jadi satu slot
+     * berkas tunggal tidak memadai; pengunggahannya lewat bagian "Hasil Peserta"
+     * di bawah halaman (modul QMS_PTPESERTA) yang memang menampung banyak entri.
+     *
+     * <p>Berkas QMS_PTDOC lama bercode "peserta" TIDAK dihapus - ia hanya berhenti
+     * dirender karena checklist dibangun dengan menelusuri daftar ini. Recordnya
+     * tetap utuh di basis data dan berkasnya tetap ada di disk.
+     *
+     * <p>ATCT sengaja TIDAK ikut diubah (diminta terpisah), jadi daftarnya kini
+     * benar-benar berbeda - bukan lagi "sama kecuali judul laporan".
+     */
     static final String[][] SLOTS_ILM = {
         {"rundown",      "Rundown"},
         {"mom",          "MoM"},
@@ -86,7 +100,6 @@ public class BlimsQmsPtFolderController {
         {"homogenity",   "Homogenity Test Report"},
         {"stability",    "Stability Test Report"},
         {"materihasil",  "Materi Hasil Uji Banding"},
-        {"peserta",      "Hasil Peserta"},
         {"calculation",  "Calculation"},
         {"report",       "Report ILM"},
         {"dokumentasi",  "Dokumentasi Kegiatan"},
@@ -128,9 +141,14 @@ public class BlimsQmsPtFolderController {
      * PKT") tidak selalu mengisinya, jadi bila kosong nilainya diambil dari
      * induknya.
      */
-    String[][] slotsUntuk(BlimsMasterItem f) {
+    /**
+     * Kategori efektif sebuah folder Uji Banding, huruf besar; "" untuk Uji
+     * Profisiensi atau bila tidak diketahui. Subfolder (mis. "ILM 138 PKT")
+     * tidak selalu mengisi c3, jadi nilainya diambil dari induknya.
+     */
+    String kategoriFolder(BlimsMasterItem f) {
         if (f == null || !UB.equalsIgnoreCase(nz(f.getC1()))) {
-            return SLOTS_UP;
+            return "";
         }
         String kategori = nz(f.getC3()).trim();
         if (kategori.isEmpty() && f.getParentId() != null) {
@@ -139,7 +157,14 @@ public class BlimsQmsPtFolderController {
                 kategori = nz(induk.getC3()).trim();
             }
         }
-        String k = kategori.toUpperCase(Locale.ROOT);
+        return kategori.toUpperCase(Locale.ROOT);
+    }
+
+    String[][] slotsUntuk(BlimsMasterItem f) {
+        String k = kategoriFolder(f);
+        if (k.isEmpty()) {
+            return SLOTS_UP;
+        }
         if (k.startsWith("ILM")) {
             return SLOTS_ILM;
         }
@@ -544,6 +569,9 @@ public class BlimsQmsPtFolderController {
         model.addAttribute("pct", Integer.valueOf(slots.length == 0 ? 0 : have * 100 / slots.length));
         model.addAttribute("peserta", peserta);
         model.addAttribute("jenis", jenis);
+        /* revisi11-24sep: dipakai template untuk memilih teks contoh kolom Nama
+           Dokumen per kategori - hanya ILM yang diubah, kategori lain tetap. */
+        model.addAttribute("kategori", kategoriFolder(f));
         model.addAttribute("backSlug", UB.equalsIgnoreCase(jenis) ? "uji-banding" : "uji-profisiensi");
         return "blims/qms-pt-folderdetail";
     }
@@ -694,6 +722,15 @@ public class BlimsQmsPtFolderController {
         }
         if (nz(nama).isEmpty()) {
             ra.addFlashAttribute("err", "Nama peserta wajib diisi.");
+            return back;
+        }
+        /* revisi11-24sep: nama dokumen kini wajib. Atribut required di layar saja
+           tidak cukup - proteksi itu hilang begitu request dikirim di luar browser,
+           mengikuti pola validasi yang sudah dipakai "Nama peserta" di atas.
+           Entri LAMA yang c2-nya kosong tidak tersentuh: pemeriksaan ini hanya
+           berlaku pada penyimpanan baru. */
+        if (nz(namaDok).isEmpty()) {
+            ra.addFlashAttribute("err", "Nama dokumen wajib diisi.");
             return back;
         }
         String stored = simpan(file, "ptpeserta", ra);

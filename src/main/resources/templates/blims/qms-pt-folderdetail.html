@@ -89,7 +89,14 @@
     <!-- checklist dokumen, jumlahnya menurut kategori folder -->
     <div class="qms-card" style="margin-top:12px" th:if="${#lists.isEmpty(sub)}">
         <h3>Checklist Dokumen</h3>
-        <p class="sub">Delapan dokumen wajib untuk setiap keikutsertaan.</p>
+        <!-- revisi10-24sep: kalimat ini dulu mematok kata "Delapan", padahal hanya
+             benar untuk Uji Profisiensi - kategori Uji Banding punya 9, 10, dan 7
+             dokumen. Untuk Uji Banding jumlahnya kini diambil dari ${slotCount}
+             yang sama dengan sumber checklist, sehingga tidak ada angka lama yang
+             tertinggal. Kalimat Uji Profisiensi sengaja dibiarkan apa adanya. -->
+        <p class="sub" th:if="${jenis == 'UB'}"
+           th:text="${slotCount} + ' dokumen wajib untuk setiap keikutsertaan.'">-</p>
+        <p class="sub" th:unless="${jenis == 'UB'}">Delapan dokumen wajib untuk setiap keikutsertaan.</p>
         <div class="pd-chk">
             <div class="pd-row" th:each="c, it : ${checklist}" th:classappend="${c.present} ? 'on' : ''">
                 <span class="pd-no" th:text="${it.count}">1</span>
@@ -180,9 +187,15 @@
                 <label>Nama Peserta *
                     <input name="nama" required class="xl-field"
                            placeholder="mis. PT Pupuk Kaltim (PKT)"></label>
-                <label>Nama Dokumen
-                    <input name="namaDok" class="xl-field"
-                           placeholder="mis. Hasil Uji Kadar Air - dikosongkan berarti memakai nama berkas"></label>
+                <!-- revisi11-24sep: nama dokumen kini wajib (ditegakkan juga di
+                     server). Teks contohnya mengikuti kategori halaman: hanya ILM
+                     yang diminta diubah, jadi ATCT dan ANTAR ANALIS - yang memakai
+                     modal yang sama - tetap memakai teks lamanya. -->
+                <label>Nama Dokumen *
+                    <input name="namaDok" required class="xl-field"
+                           th:placeholder="${kategori != null and #strings.startsWith(kategori, 'ILM')}
+                                           ? 'cth. Hasil Peserta ILM 128 PT Pupuk Kaltim'
+                                           : 'mis. Hasil Uji Kadar Air - dikosongkan berarti memakai nama berkas'"></label>
                 <label>Berkas Hasil *
                     <input type="file" name="file" required class="xl-field"
                            accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"></label>
