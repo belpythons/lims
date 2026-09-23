@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Fragmen tab Customer Related (23 Sep 2026). Tidak pernah dirender sendiri -
+  disisipkan qms-feedback.html lewat th:replace.
+  Tab 3 (register umpan balik) tetap tinggal di qms-feedback.html karena isinya
+  sudah ada di sana sejak semula.
+-->
+<body>
+
+<!-- ================ TAB 1: KUESIONER & IMPORT ================ -->
+<th:block th:fragment="kuesioner">
+    <div class="qms-card" style="margin-bottom:14px">
+        <h3>Impor Jawaban Kuesioner</h3>
+        <p class="sub">Unggah ekspor Google Form pada kartu Survey di atas, lalu impor di sini.
+            Tujuh parameter dan pertanyaannya dikenali otomatis dari judul kolom.</p>
+
+        <div class="qms-empty" th:if="${sv == null}">
+            <span class="material-icons">poll</span><b>Belum ada survei</b>
+            <p>Buat survei terlebih dahulu pada kartu Survey Kepuasan Pelanggan.</p>
+        </div>
+
+        <th:block th:if="${sv != null}">
+            <form method="post" th:action="@{'/qms/csat/' + ${sv.id} + '/import'}"
+                  th:if="${canWrite}" style="display:flex;gap:9px;align-items:center;flex-wrap:wrap">
+                <span class="sub" th:if="${svSheet != null}"
+                      th:text="'Berkas aktif: ' + ${svSheet.name}">-</span>
+                <span class="sub" th:if="${svSheet == null}">Belum ada berkas jawaban terunggah.</span>
+                <button class="qms-btn primary" type="submit" th:disabled="${svSheet == null}">
+                    <span class="material-icons">cloud_download</span> Impor Jawaban</button>
+            </form>
+
+            <p class="qms-note" th:if="${csHasData}"><span class="material-icons">check_circle</span>
+                <span><b th:text="${csQCount}">0</b> pertanyaan dan
+                    <b th:text="${#lists.size(csParams)}">0</b> parameter terbaca dari
+                    <b th:text="${csScore.n}">0</b> responden.
+                    Impor ulang tidak menghapus penandaan pencilan maupun klasifikasi komentar.</span></p>
+        </th:block>
+    </div>
+
+    <div class="qms-card" style="margin-bottom:14px" th:if="${csHasData}">
+        <div class="qms-listhead">
+            <div><h3>Responden</h3>
+                <p class="sub">Diurutkan dari rata-rata terendah &mdash;
+                    <b th:text="${csScore.nExcluded}">0</b> dikecualikan dari
+                    <b th:text="${csScore.n}">0</b> responden.</p></div>
+        </div>
+
+        <!-- Ambang 2,0 hanya MENANDAI. Pengecualian tetap keputusan manusia
+             dan alasannya wajib diisi. -->
+        <div class="xl-tablewrap" style="max-height:none">
+            <table class="xl-table">
+                <thead><tr>
+                    <th style="width:78px">Kode</th>
+                    <th style="width:150px">Badge</th>
+                    <th>Departemen</th>
+                    <th style="width:100px">Rata-rata</th>
+                    <th style="width:230px">Keterangan</th>
+                    <th style="width:190px" th:if="${canWrite}">Aksi</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="r : ${csResp}"
+                    th:style="${r.excluded} ? 'opacity:.55;text-decoration:line-through' : ''">
+                    <td><b th:text="${r.code}">-</b></td>
+                    <td th:text="${#strings.isEmpty(r.badge)} ? '-' : ${r.badge}">-</td>
+                    <td><span th:text="${r.dept}">-</span>
+                        <small style="display:block;color:#9aa8a4" th:text="${r.deptRaw}">-</small></td>
+                    <td><b th:text="${r.mean}">0</b></td>
+                    <td>
+                        <span class="qms-badge bad" th:if="${r.outlier and !r.excluded}">Kandidat outlier</span>
+                        <span class="qms-badge mute" th:if="${r.excluded}" th:text="${r.reason}">-</span>
+                    </td>
+                    <td th:if="${canWrite}">
+                        <form method="post" th:action="@{'/qms/csat/resp/' + ${r.id} + '/exclude'}"
+                              style="display:flex;gap:5px">
+                            <input th:unless="${r.excluded}" class="xl-field" name="reason" required
+                                   placeholder="Alasan..." style="font-size:11.5px;padding:4px 7px">
+                            <button class="qms-act" type="submit"
+                                    th:text="${r.excluded} ? 'Ikutkan' : 'Kecualikan'">Kecualikan</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="qms-card" th:if="${sv != null}">
+        <h3>Aturan Normalisasi Departemen</h3>
+        <p class="sub">Isian departemen pada Google Form berupa teks bebas dan sangat bervariasi.
+            Aturan di bawah memetakannya ke kelompok resmi; pola dicocokkan berurutan,
+            yang pertama cocok menang.</p>
+        <form method="post" th:action="@{/qms/csat/dept}" th:if="${canWrite}"
+              style="display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-bottom:10px">
+            <input type="hidden" name="surveyId" th:value="${sv.id}">
+            <label>Pola (huruf saja)
+                <input class="xl-field" name="pola" required placeholder="mis. operation"></label>
+            <label>Kelompok
+                <input class="xl-field" name="grup" required placeholder="mis. Operation"></label>
+            <button class="qms-btn" type="submit">
+                <span class="material-icons">add</span> Tambah &amp; Terapkan</button>
+        </form>
+        <div class="xl-tablewrap" style="max-height:260px">
+            <table class="xl-table">
+                <thead><tr><th style="width:90px">Prioritas</th><th>Pola</th><th>Kelompok</th></tr></thead>
+                <tbody>
+                <tr th:each="r : ${csDeptRules}">
+                    <td th:text="${r.orderNo}">0</td>
+                    <td><code th:text="${r.code}">-</code></td>
+                    <td th:text="${r.name}">-</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</th:block>
+
+<!-- ================ TAB 2: DASHBOARD ANALITIK ================ -->
+<th:block th:fragment="analitik">
+    <div class="qms-empty" th:unless="${csHasData}">
+        <span class="material-icons">insights</span><b>Belum ada data jawaban</b>
+        <p>Impor jawaban kuesioner lebih dulu pada tab <b>Kuesioner &amp; Import</b>.</p>
+    </div>
+
+    <th:block th:if="${csHasData}">
+        <!-- Dua angka SELALU berdampingan: yang terhitung dari data dan yang
+             tercetak di laporan bertandatangan. -->
+        <div class="fb-kpi">
+            <div class="fb-card ok"><b th:text="${csScore.computed} + ' / 5'">-</b>
+                <span th:text="'Terhitung (' + ${csScore.nIncluded} + ' responden)'">-</span></div>
+            <div class="fb-card"><b th:text="${csScore.published == null} ? '-' : ${csScore.published} + ' / 5'">-</b>
+                <span th:text="${csScore.publishedN == null} ? 'Laporan resmi' : ('Laporan resmi (' + ${csScore.publishedN} + ' responden)')">-</span></div>
+            <div class="fb-card"><b th:text="${csScore.kategori}">-</b><span>Kategori</span></div>
+            <div class="fb-card warn"><b th:text="${csScore.computedAll} + ' / 5'">-</b>
+                <span th:text="'Tanpa pengecualian (' + ${csScore.n} + ')'">-</span></div>
+        </div>
+
+        <p class="qms-note" th:if="${csScore.published != null and csScore.published != csScore.computed}">
+            <span class="material-icons">info</span>
+            <span>Skor terhitung (<b th:text="${csScore.computed}">-</b>) berbeda tipis dari skor
+                pada laporan bertandatangan (<b th:text="${csScore.published}">-</b>). Keduanya
+                ditampilkan apa adanya &mdash; laporan resmi kemungkinan disusun dari cuplikan data
+                yang sedikit berbeda.</span></p>
+
+        <div class="qms-card" style="margin-bottom:14px">
+            <h3>Skor 7 Parameter</h3>
+            <p class="sub">Batang biru = terhitung, titik = skor laporan resmi.</p>
+            <canvas id="csParamC" height="230"></canvas>
+        </div>
+
+        <div class="fb-two">
+            <div class="qms-card">
+                <h3>Responden per Departemen</h3>
+                <p class="sub">Setelah normalisasi ke kelompok resmi.</p>
+                <canvas id="csDeptC" height="230"></canvas>
+                <div class="xl-tablewrap" style="max-height:200px;margin-top:10px">
+                    <table class="xl-table">
+                        <tbody>
+                        <tr th:each="d : ${csDept}">
+                            <td th:text="${d.label}">-</td>
+                            <td style="width:60px;text-align:right"><b th:text="${d.count}">0</b></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="qms-card">
+                <h3>Tren Antar Tahun</h3>
+                <p class="sub">Garis terputus berarti parameter itu belum dinilai pada tahun tersebut
+                    &mdash; tata nama penilaian berubah pada 2025.</p>
+                <canvas id="csTrendC" height="230"></canvas>
+
+                <form method="post" th:action="@{/qms/csat/trend}" th:if="${canWrite}"
+                      style="display:flex;gap:7px;align-items:end;flex-wrap:wrap;margin-top:12px">
+                    <input type="hidden" name="surveyId" th:value="${sv.id}">
+                    <label>Tahun <input class="xl-field" name="tahun" required style="max-width:85px"
+                                        placeholder="2024"></label>
+                    <label>Item <input class="xl-field" name="item" required
+                                       placeholder="mis. Service Conformity"></label>
+                    <label>Skor <input class="xl-field" name="skor" required style="max-width:85px"
+                                       placeholder="4,35"></label>
+                    <button class="qms-btn" type="submit">
+                        <span class="material-icons">add</span> Tambah Butir Tren</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="qms-card" style="margin-top:14px" th:if="${canWrite}">
+            <h3>Skor Publikasi (Laporan Resmi)</h3>
+            <p class="sub">Diisi dari laporan bertandatangan. Dibiarkan kosong berarti sistem
+                memakai angka terhitung.</p>
+            <form method="post" th:action="@{'/qms/csat/' + ${sv.id} + '/published'}">
+                <div style="display:flex;gap:9px;align-items:end;flex-wrap:wrap;margin-bottom:10px">
+                    <label>Skor Keseluruhan
+                        <input class="xl-field" name="overall" style="max-width:110px"
+                               th:value="${csScore.published}" placeholder="4,51"></label>
+                    <label>Jumlah Responden
+                        <input class="xl-field" name="responden" style="max-width:130px"
+                               th:value="${csScore.publishedN}" placeholder="59"></label>
+                </div>
+                <div class="xl-tablewrap" style="max-height:none">
+                    <table class="xl-table">
+                        <thead><tr><th>Parameter</th><th style="width:120px">Terhitung</th>
+                            <th style="width:150px">Skor Laporan</th></tr></thead>
+                        <tbody>
+                        <tr th:each="p : ${csParams}">
+                            <td th:text="${p.nama}">-</td>
+                            <td th:text="${p.computed}">-</td>
+                            <td><input type="hidden" name="kode" th:value="${p.code}">
+                                <input class="xl-field" name="skor" th:value="${p.published}"
+                                       placeholder="-" style="max-width:110px"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="qms-actions" style="margin-top:10px">
+                    <button class="qms-btn primary" type="submit">
+                        <span class="material-icons">save</span> Simpan Skor Publikasi</button>
+                </div>
+            </form>
+        </div>
+    </th:block>
+</th:block>
+
+<!-- ================ TAB 4: DOKUMEN & MEMORANDUM ================ -->
+<th:block th:fragment="dokumen">
+    <div class="qms-card">
+        <h3>Laporan &amp; Memorandum Survei</h3>
+        <p class="sub">Arsip laporan survei bertandatangan lintas tahun.</p>
+
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(csReports)}">
+            <table class="xl-table">
+                <thead><tr>
+                    <th style="width:70px">Tahun</th><th>Berkas</th>
+                    <th style="width:180px">No. Memo</th><th style="width:110px">Tanggal</th>
+                    <th style="width:150px">Aksi</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="r : ${csReports}">
+                    <td><b th:text="${r.year}">-</b></td>
+                    <td><span th:text="${r.file}">-</span>
+                        <small style="display:block;color:#6b7a76" th:if="${!#strings.isEmpty(r.subject)}"
+                               th:text="${r.subject}">-</small></td>
+                    <td th:text="${#strings.isEmpty(r.memoNo)} ? '-' : ${r.memoNo}">-</td>
+                    <td th:text="${#strings.isEmpty(r.memoDate)} ? '-' : ${r.memoDate}">-</td>
+                    <td>
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.id}}" target="_blank">Preview</a>
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.id}(download=true)}">Download</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="qms-empty" th:if="${#lists.isEmpty(csReports)}">
+            <span class="material-icons">picture_as_pdf</span><b>Belum ada laporan terunggah</b>
+            <p>Unggah laporan survei bertandatangan pada kartu Survey Kepuasan Pelanggan.</p>
+        </div>
+
+        <div th:if="${canWrite and !#lists.isEmpty(csReports)}" style="margin-top:14px">
+            <h3 style="font-size:14px">Metadata Memorandum</h3>
+            <form th:each="r : ${csReports}" method="post"
+                  th:action="@{'/qms/csat/report/' + ${r.id} + '/memo'}"
+                  style="display:flex;gap:7px;align-items:end;flex-wrap:wrap;margin-bottom:9px;
+                         padding:10px;border:1px solid #eef3f2;border-radius:10px">
+                <span class="sub" style="min-width:60px" th:text="${r.year}">-</span>
+                <label>No. Memo <input class="xl-field" name="nomor" th:value="${r.memoNo}"
+                                       placeholder="280/BP32/2025-714.02" style="max-width:190px"></label>
+                <label>Tanggal <input type="date" class="xl-field" name="tanggal"
+                                      th:value="${r.memoDate}" style="max-width:150px"></label>
+                <label>Dari <input class="xl-field" name="dari" th:value="${r.from}"
+                                   placeholder="Laboratory &amp; EC Manager" style="max-width:180px"></label>
+                <label>Kepada <input class="xl-field" name="kepada" th:value="${r.to}"
+                                     placeholder="Technical Senior Manager" style="max-width:180px"></label>
+                <label>Perihal <input class="xl-field" name="perihal" th:value="${r.subject}"
+                                      style="max-width:230px"></label>
+                <button class="qms-btn" type="submit">Simpan</button>
+            </form>
+        </div>
+    </div>
+</th:block>
+
+</body>
+</html>

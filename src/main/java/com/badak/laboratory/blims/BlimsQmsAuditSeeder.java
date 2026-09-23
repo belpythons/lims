@@ -78,8 +78,8 @@ public class BlimsQmsAuditSeeder implements CommandLineRunner {
                 .code("UJI-TEMUAN-02")
                 .name("Prosedur penerimaan sample tidak diikuti konsisten")
                 .c1("Ketidaksesuaian Major").c2("7.4").c3("Reception")
-                .c4("Closed").c5(LocalDate.now().minusDays(5).toString()).c6("UJI-CAPA-01")
-                .description("Ditemukan saat audit, sudah ditindaklanjuti lewat CAPA.")
+                .c4("Closed").c5(LocalDate.now().minusDays(5).toString()).c6("")
+                .description("Ditemukan saat audit, tindakan perbaikannya sudah diverifikasi.")
                 .orderNo(2)
                 .build());
 

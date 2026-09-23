@@ -341,12 +341,14 @@ public class BlimsQmsSurveyController {
 
     /* ---------------- baca spreadsheet (xlsx/xls via POI, csv manual) ---------------- */
 
-    private static final class Sheet2 {
+    /* package-private supaya BlimsQmsCsat memakai ulang pembaca POI/CSV ini,
+       bukan menyalin 60 baris parser yang sama. */
+    static final class Sheet2 {
         List<String> headers = new ArrayList<>();
         List<Map<String, String>> rows = new ArrayList<>();
     }
 
-    private static Sheet2 readSpreadsheet(Path p, String filename) throws Exception {
+    static Sheet2 readSpreadsheet(Path p, String filename) throws Exception {
         Sheet2 s = new Sheet2();
         String fn = (filename == null ? "" : filename).toLowerCase(Locale.ROOT);
         if (fn.endsWith(".csv")) {

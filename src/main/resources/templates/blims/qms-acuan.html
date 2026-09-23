@@ -3,19 +3,23 @@
 <head th:replace="~{blims/layout :: head('Standar Acuan - QMS')}"></head>
 <body class="blims">
 <style th:replace="~{blims/qms-layout :: styles}"></style>
+<!-- Sebelum 23 Sep 2026 halaman ini berupa 5 kartu folder yang harus diklik dulu
+     sebelum daftarnya kelihatan (qms-acuan-folder.html, sudah dihapus). Permintaan
+     client: satu tabel langsung. Penyaring badan penerbit dipertahankan sebagai
+     chip di atas tabel - menyaring tanpa memaksa berpindah halaman. -->
 <style>
-    .ac-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; }
-    .ac-card { display:flex; flex-direction:column; gap:8px; border:1px solid #e2e9e7; border-radius:13px;
-        padding:16px; background:#fff; text-decoration:none;
-        transition:border-color .2s, transform .2s, box-shadow .2s; }
-    .ac-card:hover { border-color:#0e9384; transform:translateY(-3px); box-shadow:0 10px 24px rgba(9,32,28,.09); }
-    .ac-card .ic { width:44px; height:44px; border-radius:12px; display:grid; place-items:center;
-        background:#fdf3e0; color:#b07d11; }
-    .ac-card .ic .material-icons { font-size:22px; }
-    .ac-card b { font-size:15px; color:#0a3d62; }
-    .ac-card .nm { font-size:12px; color:#31514c; font-weight:600; }
-    .ac-card .kt { font-size:11.4px; color:#6b7a76; line-height:1.5; }
-    .ac-card .cnt { margin-top:auto; font-size:11.6px; color:#0b7a6d; font-weight:700; }
+    .ac-chips { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+    .ac-chip { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px;
+        border:1px solid #e2e9e7; background:#fff; color:#31514c; text-decoration:none;
+        font-size:12.4px; font-weight:600; transition:border-color .15s, background .15s; }
+    .ac-chip:hover { border-color:#0e9384; }
+    .ac-chip.on { background:#0e9384; border-color:#0e9384; color:#fff; }
+    .ac-chip i { font-style:normal; font-size:11.4px; opacity:.72; font-weight:700; }
+    .ac-up { display:grid; grid-template-columns:200px 1fr 260px auto; gap:10px; align-items:end;
+        margin-bottom:14px; }
+    @media (max-width:980px) { .ac-up { grid-template-columns:1fr; } }
+    .ac-find { display:flex; gap:8px; align-items:center; margin-bottom:10px; }
+    .ac-find input { max-width:340px; }
 </style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
 
@@ -34,22 +38,96 @@
 
     <div class="qms-card">
         <h3>Standar Acuan (Reference Standard)</h3>
-        <p class="sub" th:text="'Dokumen standar acuan dikelompokkan per badan penerbit - '
-            + ${total} + ' berkas tersimpan.'">-</p>
-        <div class="ac-grid">
-            <a class="ac-card" th:each="f : ${folders}" th:href="@{'/qms/acuan/' + ${f.kode}}">
-                <span class="ic"><span class="material-icons">menu_book</span></span>
-                <b th:text="${f.kode}">SNI</b>
-                <span class="nm" th:text="${f.nama}">Standar Nasional Indonesia</span>
-                <span class="kt" th:text="${f.ket}">-</span>
-                <span class="cnt" th:text="${f.count} + ' berkas'">0 berkas</span>
-            </a>
+        <p class="sub" th:text="${total} + ' berkas standar tersimpan.'">-</p>
+
+        <div class="ac-chips">
+            <a class="ac-chip" th:classappend="${#strings.isEmpty(fBadan)} ? 'on' : ''"
+               th:href="@{/qms/p/standar-acuan}">Semua <i th:text="${total}">0</i></a>
+            <a class="ac-chip" th:each="b : ${badanList}"
+               th:classappend="${b.kode == fBadan} ? 'on' : ''"
+               th:href="@{/qms/p/standar-acuan(badan=${b.kode})}"
+               th:title="${b.nama} + ' - ' + ${b.ket}">
+                <span th:text="${b.kode}">SNI</span><i th:text="${b.count}">0</i></a>
         </div>
-        <p class="qms-note"><span class="material-icons">info</span>
-            <span>Folder ini sengaja dibiarkan kosong sampai dokumen standar milik
-            laboratorium diunggah - tidak ada daftar contoh yang dibuat sendiri.</span></p>
+
+        <form class="ac-up" th:if="${canWrite}"
+              th:action="@{'/qms/acuan/' + ${#strings.isEmpty(fBadan) ? 'SNI' : fBadan} + '/upload'}"
+              method="post" enctype="multipart/form-data">
+            <label>Badan Penerbit
+                <select class="xl-field" name="badanPilih" onchange="acSetBadan(this)">
+                    <option th:each="b : ${badanList}" th:value="${b.kode}" th:text="${b.kode}"
+                            th:selected="${b.kode == fBadan}">SNI</option>
+                </select></label>
+            <label>No. Dokumen External
+                <input class="xl-field" type="text" name="nomor" placeholder="mis. ASTM D1945-14"></label>
+            <label>Nama Dokumen
+                <input class="xl-field" type="text" name="judul" placeholder="Judul standar (opsional)"></label>
+            <label>Berkas
+                <input class="xl-field" type="file" name="file"
+                       accept=".pdf,.doc,.docx,.xls,.xlsx" required></label>
+            <button class="qms-btn primary" type="submit">
+                <span class="material-icons">upload</span> Unggah</button>
+        </form>
+
+        <form class="ac-find" method="get" th:action="@{/qms/p/standar-acuan}">
+            <input type="hidden" name="badan" th:value="${fBadan}">
+            <input class="xl-field" type="search" name="q" th:value="${fQ}"
+                   placeholder="Cari nomor, nama dokumen, atau nama berkas...">
+            <button class="qms-btn" type="submit">
+                <span class="material-icons">search</span> Cari</button>
+            <a class="qms-btn" th:if="${!#strings.isEmpty(fQ)}"
+               th:href="@{/qms/p/standar-acuan(badan=${fBadan})}">Bersihkan</a>
+        </form>
+
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
+            <table class="xl-table">
+                <thead><tr>
+                    <th style="width:78px">Badan</th>
+                    <th style="width:190px">No. Dokumen External</th>
+                    <th>Nama Dokumen</th>
+                    <th style="width:230px">File Berkas</th>
+                    <th style="width:125px">Waktu Unggah</th>
+                    <th style="width:190px">Aksi</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="f : ${rows}">
+                    <td><b th:text="${f.code}">SNI</b></td>
+                    <td th:text="${#strings.isEmpty(f.c2)} ? '-' : ${f.c2}">-</td>
+                    <td th:text="${#strings.isEmpty(f.description)} ? '-' : ${f.description}">-</td>
+                    <td th:text="${f.name}">-</td>
+                    <td th:text="${f.c4}">-</td>
+                    <td>
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${f.id}}" target="_blank">Preview</a>
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${f.id}(download=true)}">Download</a>
+                        <form style="display:inline" th:if="${canWrite}"
+                              th:action="@{'/qms/acuan/file/' + ${f.id} + '/delete'}" method="post"
+                              onsubmit="return confirm('Hapus berkas ini?')">
+                            <button class="qms-act" type="submit" style="color:#c02626">Hapus</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="qms-empty" th:if="${#lists.isEmpty(rows)}">
+            <span class="material-icons">upload_file</span>
+            <b th:text="${#strings.isEmpty(fQ)} ? 'Belum ada berkas standar' : 'Tidak ada yang cocok'">Belum ada berkas</b>
+            <p th:if="${#strings.isEmpty(fQ)}">Unggah dokumen standar lewat formulir di atas.
+                Daftar ini sengaja dibiarkan kosong sampai dokumen milik laboratorium diunggah -
+                tidak ada contoh yang dibuat sendiri.</p>
+            <p th:unless="${#strings.isEmpty(fQ)}">Coba kata kunci lain atau bersihkan pencarian.</p>
+        </div>
     </div>
 </main>
 <script th:replace="~{blims/qms-layout :: scripts}"></script>
+<script>
+    /* Formulir unggah memakai badan penerbit pada URL-nya (/qms/acuan/{kode}/upload),
+       jadi memilih badan lain harus menulis ulang action-nya. */
+    function acSetBadan(sel) {
+        var f = sel.form;
+        f.action = f.action.replace(/\/qms\/acuan\/[^\/]+\/upload/, '/qms/acuan/' + sel.value + '/upload');
+    }
+</script>
 </body>
 </html>

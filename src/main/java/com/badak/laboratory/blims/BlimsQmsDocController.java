@@ -274,6 +274,17 @@ public class BlimsQmsDocController {
                 || "QMS_ACUANFILE".equals(v.getModule())
                 || "QMS_VVFILE".equals(v.getModule())
                 || "QMS_KPFILE".equals(v.getModule())
+                /* QMS_KRDFILE sempat terlewat di sini: qms-krd-detail.html menautkan
+                   berkasnya ke rute ini, jadi seluruh Preview/Download Kaji Ulang
+                   Dokumen membalas 404 walau berkasnya tersimpan dengan benar. */
+                || "QMS_KRDFILE".equals(v.getModule())
+                /* bukti tindakan perbaikan atas temuan audit (alur F, 23 Sep 2026) */
+                || "QMS_FINDFILE".equals(v.getModule())
+                /* sertifikat personel (Tab Kompetensi & Sertifikat, 23 Sep 2026) */
+                || "QMS_PERSONCERTFILE".equals(v.getModule())
+                /* checklist & hasil peserta uji profisiensi/banding (alur D) */
+                || "QMS_PTDOC".equals(v.getModule())
+                || "QMS_PTPESERTA".equals(v.getModule())
                 || "QMS_EXTSTDFILE".equals(v.getModule())))
             return ResponseEntity.notFound().build();
 
@@ -307,6 +318,7 @@ public class BlimsQmsDocController {
                          @RequestParam(required = false) String description,
                          @RequestParam(required = false) String sourceUrl,
                          @RequestParam(required = false) String notes,
+                         @RequestParam(required = false) String reviewDate,
                          @RequestParam("file") MultipartFile file,
                          Principal principal, Authentication auth, RedirectAttributes ra) {
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin menambah dokumen."); return "redirect:/qms/docs/" + category; }
@@ -328,7 +340,10 @@ public class BlimsQmsDocController {
         BlimsMasterItem d = this.svc.save(BlimsMasterItem.builder()
                 .module("QMS_DOC").code(code.trim()).name(title.trim())
                 .c1(nz(type)).c2(nz(year)).c3(nz(category)).c4(nz(owner))
-                .c5(nz(sourceUrl)).c6(nz(edition)).description(nz(description))
+                .c5(nz(sourceUrl)).c6(nz(edition))
+                /* c7 = tgl kaji ulang berikutnya (dashboard Tab Dokumen) */
+                .c7(nz(reviewDate))
+                .description(nz(description))
                 .status(status == null || status.isEmpty() ? "Draft" : status)
                 .build());
 
@@ -381,6 +396,42 @@ public class BlimsQmsDocController {
     }
 
     /* ---------------- ubah status / arsip ---------------- */
+    /**
+     * Menyetel tanggal kaji ulang berikutnya ({@code c7}).
+     *
+     * <p>Kolom baru 23 Sep 2026 untuk tab Document Control pada dashboard QMS:
+     * KPI "Due for Review" dan "Overdue" serta keempat keranjang jatuh tempo
+     * membacanya. {@code c7} dipilih karena bebas di kedua module - {@code c6}
+     * sudah terpakai edisi pada QMS_DOC - sehingga aturannya satu, bukan dua.
+     * ({@code c9} tidak boleh dipakai: itu penanda seeder UJI-MASIF.)
+     *
+     * <p>Dibiarkan kosong berarti "belum ditentukan", BUKAN "tidak perlu
+     * ditinjau" - dashboard menghitungnya terpisah dan menyebutkannya.
+     */
+    @PostMapping({"/qms/docs/{id}/review"})
+    public String review(@PathVariable Long id,
+                         @RequestParam(required = false) String reviewDate,
+                         Principal principal, Authentication auth, RedirectAttributes ra) {
+        if (!canWrite(auth)) {
+            ra.addFlashAttribute("err", "Anda tidak memiliki izin.");
+            return "redirect:/qms/docs/detail/" + id;
+        }
+        BlimsMasterItem d = this.svc.master(id);
+        if (d == null) {
+            return "redirect:/qms/p/akta-sk";
+        }
+        String old = nz(d.getC7());
+        d.setC7(nz(reviewDate));
+        this.svc.save(d);
+        log(id, "Review", principal, "Tgl kaji ulang: "
+                + (old.isEmpty() ? "-" : old) + " -> "
+                + (nz(reviewDate).isEmpty() ? "-" : nz(reviewDate)));
+        ra.addFlashAttribute("msg", nz(reviewDate).isEmpty()
+                ? "Tanggal kaji ulang dikosongkan."
+                : "Tanggal kaji ulang disetel ke " + nz(reviewDate) + ".");
+        return "redirect:/qms/docs/detail/" + id;
+    }
+
     @PostMapping({"/qms/docs/{id}/status"})
     public String status(@PathVariable Long id, @RequestParam String status,
                          Principal principal, Authentication auth, RedirectAttributes ra) {

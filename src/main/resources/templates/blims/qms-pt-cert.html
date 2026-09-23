@@ -1,61 +1,63 @@
-<!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{blims/layout :: head('Sertifikat Uji Profisiensi - QMS')}"></head>
-<body class="blims">
-<style th:replace="~{blims/qms-layout :: styles}"></style>
-<div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
-
-<main class="qms-main">
-    <div class="qms-crumb">
-        <a th:href="@{/qms}">Quality Management System</a>
-        <span class="material-icons">chevron_right</span>
-        <a th:href="@{/qms/c/governance}">Governance &amp; Management System</a>
-        <span class="material-icons">chevron_right</span><span>Sertifikat Uji Profisiensi</span>
-    </div>
-
-    <div class="qms-flash ok" th:if="${msg}" role="status">
-        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span>
-    </div>
-
-    <div class="qms-card">
-        <div class="qms-listhead">
-            <div>
-                <h3>Sertifikat Uji Profisiensi &amp; Uji Banding</h3>
-                <p class="sub" th:text="${#lists.size(rows)} + ' sertifikat terunggah'">-</p>
-            </div>
-        </div>
-
-        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
-            <table class="xl-table">
-                <thead><tr><th>No. Kegiatan</th><th>Judul / Skema</th><th>Jenis</th><th>Tahun</th>
-                    <th>Penyelenggara</th><th>Berkas Sertifikat</th><th>Tgl. Sertifikat</th><th>Action</th></tr></thead>
-                <tbody>
-                <tr th:each="r : ${rows}">
-                    <td><a class="qms-link" th:href="@{'/qms/pt/' + ${r.id}}" th:text="${r.code}">-</a></td>
-                    <td><a class="qms-link" th:href="@{'/qms/pt/' + ${r.id}}" th:text="${r.title}">-</a></td>
-                    <td th:text="${r.jenis}">-</td>
-                    <td th:text="${r.year}">-</td>
-                    <td th:text="${r.provider}">-</td>
-                    <td th:text="${r.certFile}">-</td>
-                    <td th:text="${r.certDate}">-</td>
-                    <td><span class="qms-acts">
-                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.certId}}" target="_blank">Preview</a>
-                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.certId}(download=true)}">Download</a>
-                        <a class="qms-act" th:href="@{'/qms/pt/' + ${r.id}}">Detail</a>
-                    </span></td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="qms-empty" th:if="${#lists.isEmpty(rows)}">
-            <span class="material-icons">workspace_premium</span>
-            <b>Belum ada sertifikat terunggah</b>
-            <p>Sertifikat diunggah dari halaman detail kegiatan Uji Banding / Uji Profisiensi.</p>
-        </div>
-    </div>
-</main>
-
-<script th:replace="~{blims/qms-layout :: scripts}"></script>
-</body>
-</html>
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Sertifikat Uji Profisiensi - QMS')}"></head>
+<body class="blims">
+<style th:replace="~{blims/qms-layout :: styles}"></style>
+<div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/qms/c/governance}">Governance &amp; Management System</a>
+        <span class="material-icons">chevron_right</span><span>Sertifikat Uji Profisiensi</span>
+    </div>
+
+    <div class="qms-card">
+        <h3>Sertifikat Uji Profisiensi</h3>
+        <!-- Sejak 23 Sep 2026 sertifikat bukan module tersendiri: ia salah satu
+             dari 8 slot checklist pada folder Uji Profisiensi / Uji Banding.
+             Halaman ini hanya merangkumnya lintas folder dan lintas tahun. -->
+        <p class="sub">Seluruh berkas pada slot <b>Sertifikat</b> dari folder Uji Profisiensi dan
+            Uji Banding, terbaru di atas. Unggah sertifikat lewat folder masing-masing.</p>
+
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
+            <table class="xl-table">
+                <thead><tr>
+                    <th style="width:80px">Tahun</th>
+                    <th style="width:130px">Jenis</th>
+                    <th style="width:170px">Kategori</th>
+                    <th>Folder</th>
+                    <th style="width:230px">Berkas</th>
+                    <th style="width:125px">Waktu</th>
+                    <th style="width:150px">Aksi</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="r : ${rows}">
+                    <td><b th:text="${r.tahun}">-</b></td>
+                    <td th:text="${r.jenis}">-</td>
+                    <td th:text="${r.kategori}">-</td>
+                    <td><a th:href="@{'/qms/pt/f/' + ${r.folderId}}" th:text="${r.folder}">-</a></td>
+                    <td th:text="${r.fileName}">-</td>
+                    <td th:text="${r.at}">-</td>
+                    <td>
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.id}}" target="_blank">Preview</a>
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.id}(download=true)}">Download</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="qms-empty" th:if="${#lists.isEmpty(rows)}">
+            <span class="material-icons">workspace_premium</span>
+            <b>Belum ada sertifikat terunggah</b>
+            <p>Sertifikat muncul di sini setelah diunggah pada slot <b>Sertifikat</b> di folder
+                <a th:href="@{/qms/p/uji-profisiensi}">Uji Profisiensi</a> atau
+                <a th:href="@{/qms/p/uji-banding}">Uji Banding</a>.</p>
+        </div>
+    </div>
+</main>
+<script th:replace="~{blims/qms-layout :: scripts}"></script>
+</body>
+</html>

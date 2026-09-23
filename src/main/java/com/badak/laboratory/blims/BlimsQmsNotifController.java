@@ -22,8 +22,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
  *
  *   Dokumen            QMS_DOC.status, QMS_INDUK.status
  *   Audit akan datang  QMS_AUDIT.c2 / QMS_EXTAUDIT.c2 (status Planned)
- *   Temuan overdue     QMS_FINDING.c5 / QMS_EXTFINDING.c5 (c4 != Closed)
- *   CAPA overdue       QMS_CAPA.c4 (status != Closed)
+ *   Temuan overdue     QMS_FINDING.c5 / QMS_EXTFINDING.c5 (c4 belum selesai)
  *   Training           QMS_TRAINING.c3 (rencana pelaksanaan)
  *   Otorisasi          QMS_AUTH.c6 (tanggal tinjau, status Aktif)
  *   Kompetensi         QMS_COMPASSESS.c6 (tanggal tinjau)
@@ -132,18 +131,7 @@ public class BlimsQmsNotifController {
         findings(out, today, soon, "QMS_FINDING", "/qms/p/internal-audit");
         findings(out, today, soon, "QMS_EXTFINDING", "/qms/p/external-audit");
 
-        /* 4. CAPA */
-        for (BlimsMasterItem c : all("QMS_CAPA")) {
-            if (isAny(c.getStatus(), "Closed")) continue;
-            LocalDate t = date(c.getC4());
-            if (t == null || t.isAfter(soon)) continue;
-            String pic = nz(c.getC3());
-            out.add(n("CAPA", "build_circle", c.getName(),
-                    nz(c.getCode()) + (pic.isEmpty() ? "" : " · PIC: " + pic), t, today,
-                    "/qms/p/capa"));
-        }
-
-        /* 5. Training yang direncanakan (hanya bila tanggalnya memang tanggal) */
+        /* 4. Training yang direncanakan (hanya bila tanggalnya memang tanggal) */
         for (BlimsMasterItem t : all("QMS_TRAINING")) {
             if (isAny(t.getStatus(), "Completed", "Cancelled")) continue;
             LocalDate d = date(t.getC3());
@@ -153,7 +141,7 @@ public class BlimsQmsNotifController {
                     "/qms/p/training-record"));
         }
 
-        /* 6. Otorisasi personil menjelang tanggal tinjau */
+        /* 5. Otorisasi personil menjelang tanggal tinjau */
         for (BlimsMasterItem a : all("QMS_AUTH")) {
             if (!isAny(a.getStatus(), "Aktif")) continue;
             LocalDate d = date(a.getC6());
@@ -164,7 +152,7 @@ public class BlimsQmsNotifController {
                     "/qms/p/authorization"));
         }
 
-        /* 7. Kompetensi menjelang tanggal tinjau */
+        /* 6. Kompetensi menjelang tanggal tinjau */
         for (BlimsMasterItem a : all("QMS_COMPASSESS")) {
             LocalDate d = date(a.getC6());
             if (d == null || d.isAfter(soonLong)) continue;
@@ -173,7 +161,7 @@ public class BlimsQmsNotifController {
                     "/qms/p/competency-matrix"));
         }
 
-        /* 8. Vendor belum dievaluasi tahun berjalan */
+        /* 7. Vendor belum dievaluasi tahun berjalan */
         String year = String.valueOf(today.getYear());
         for (BlimsMasterItem v : all("QMS_VENDOR")) {
             if (!isAny(v.getStatus(), "Aktif")) continue;
@@ -185,7 +173,7 @@ public class BlimsQmsNotifController {
                     "/qms/p/vendor-evaluation"));
         }
 
-        /* 9. Uji profisiensi akan datang */
+        /* 8. Uji profisiensi akan datang */
         for (BlimsMasterItem p : all("QMS_PT")) {
             if (!isAny(p.getStatus(), "Planned", "Ongoing")) continue;
             LocalDate d = date(p.getC5());
@@ -220,7 +208,8 @@ public class BlimsQmsNotifController {
     private void findings(List<Map<String, Object>> out, LocalDate today, LocalDate soon,
                           String module, String href) {
         for (BlimsMasterItem f : all(module)) {
-            if (isAny(f.getC4(), "Closed")) continue;
+            /* "Memenuhi" juga selesai - lihat BlimsQmsAuditController.temuanSelesai */
+            if (BlimsQmsAuditController.temuanSelesai(f.getC4())) continue;
             LocalDate t = date(f.getC5());
             if (t == null || t.isAfter(soon)) continue;
             out.add(n("Temuan Audit", "report_problem", f.getName(),

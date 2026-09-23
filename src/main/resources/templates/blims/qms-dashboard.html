@@ -35,6 +35,70 @@
     .qms-kpis .qd-kpi .qd-kpi-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
     .qms-grid .qms-card { transition: box-shadow .18s, transform .18s; }
     .qms-grid .qms-card:hover { box-shadow: 0 8px 20px rgba(9,32,28,.08); transform: translateY(-2px); }
+    /* ---- empat tab baru (23 Sep 2026). Diberi awalan .dt-* dan ditaruh di sini,
+       bukan di qms-layout :: styles, mengikuti alasan yang sama dengan .qd-*:
+       supaya tidak menyentuh 40+ halaman QMS lain. ---- */
+    .dt-tabs { display: flex; gap: 4px; flex-wrap: wrap; margin: 0 0 14px; }
+    .dt-tab { padding: 8px 15px; border-radius: 9px 9px 0 0; text-decoration: none;
+        font-size: 13px; font-weight: 600; color: #31514c; background: #eef3f2;
+        border: 1px solid #e2e9e7; border-bottom: none; }
+    .dt-tab:hover { background: #e3edeb; }
+    .dt-tab.on { background: #fff; color: #0a3d62; border-color: #d3dedb; font-weight: 700;
+        box-shadow: 0 -2px 0 #0e9384 inset; }
+    .dt-kpi.on { outline: 2px solid var(--qk); outline-offset: -2px; }
+    .qd-kpi-txt small { display: block; margin-top: 2px; font-size: 11.2px; color: #6b7a76; font-weight: 600; }
+    .dt-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+    .dt-grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
+    @media (max-width: 1100px) { .dt-grid3, .dt-grid2 { grid-template-columns: 1fr; } }
+    .dt-donutwrap { position: relative; }
+    .dt-donutmid { position: absolute; inset: 0; display: grid; place-content: center; text-align: center;
+        pointer-events: none; }
+    .dt-donutmid b { display: block; font-size: 25px; font-weight: 700; color: #0a3d62; line-height: 1.1; }
+    .dt-donutmid span { font-size: 11.4px; color: #6b7a76; font-weight: 600; }
+    .dt-legend { display: grid; gap: 5px; margin-top: 10px; font-size: 12px; }
+    .dt-legend > span { display: flex; align-items: center; gap: 7px; }
+    .dt-legend i { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+    .dt-legend b { margin-left: auto; color: #0a3d62; }
+    .dt-bucket { display: grid; grid-template-columns: 42px 1fr; gap: 3px 10px; align-items: center;
+        margin-bottom: 9px; }
+    .dt-bnum { grid-row: span 2; display: grid; place-items: center; width: 38px; height: 38px;
+        border-radius: 11px; font-weight: 700; font-size: 14.5px; background: #eef3f2; color: #31514c; }
+    .dt-bnum.ok { background: #e7f6f4; color: #0b7a6d; }
+    .dt-bnum.warn { background: #fdf3e3; color: #a1660b; }
+    .dt-bnum.bad { background: #fdeaea; color: #c02626; }
+    .dt-blabel { font-size: 12.4px; color: #31514c; font-weight: 600; }
+    .dt-bbar { height: 7px; border-radius: 99px; background: #eef3f2; overflow: hidden; }
+    .dt-bbar i { display: block; height: 100%; border-radius: 99px; background: #0e9384; }
+    .dt-bbar i.warn { background: #d97706; }
+    .dt-bbar i.bad { background: #c02626; }
+    .dt-bbar i.ok { background: #0e9384; }
+    .dt-sisa { display: block; margin-top: 2px; font-size: 11.2px; font-weight: 700; }
+    .dt-sisa.ok { color: #0b7a6d; } .dt-sisa.warn { color: #a1660b; } .dt-sisa.bad { color: #c02626; }
+    .dt-events { display: grid; gap: 8px; }
+    .dt-event { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 11px;
+        border: 1px solid #e6ecea; text-decoration: none; background: #fbfdfc; }
+    .dt-event:hover { border-color: #0e9384; }
+    .dt-date { display: grid; place-items: center; width: 46px; padding: 5px 0; border-radius: 9px;
+        background: #e7f6f4; flex-shrink: 0; }
+    .dt-date b { font-size: 17px; color: #0a3d62; line-height: 1; }
+    .dt-date span { font-size: 10.4px; color: #0b7a6d; font-weight: 700; text-transform: uppercase; }
+    .dt-etx { flex: 1; min-width: 0; }
+    .dt-etx b { display: block; font-size: 13px; color: #0a3d62; }
+    .dt-etx small { display: block; font-size: 11.3px; color: #6b7a76; }
+    .dt-ring { display: flex; align-items: center; gap: 18px; }
+    .dt-ringtx b { display: block; font-size: 16px; color: #0a3d62; }
+    .dt-ringtx span { display: block; font-size: 12.2px; color: #6b7a76; }
+    .dt-ringtx a { display: inline-block; margin-top: 6px; font-size: 12.2px; }
+    /* .km-ring: donut CSS tanpa JS, disalin dari qms-audit-detail/krd/kum.
+       Dipakai Tab Kepuasan Pelanggan untuk satu angka - Chart.js untuk satu
+       angka jelas mubazir. */
+    .km-ring { --p: 0; width: 104px; height: 104px; border-radius: 50%; flex-shrink: 0;
+        display: grid; place-items: center;
+        background: conic-gradient(#1a7f4b calc(var(--p) * 1%), #e6ecea 0); }
+    .km-ring b { display: grid; place-items: center; width: 78px; height: 78px; border-radius: 50%;
+        background: #fff; font-size: 20px; font-weight: 700; color: #0a3d62; }
+    .km-ring.warn { background: conic-gradient(#c47f17 calc(var(--p) * 1%), #e6ecea 0); }
+    .km-ring.bad { background: conic-gradient(#b3261e calc(var(--p) * 1%), #e6ecea 0); }
     .qms-card h3 .qd-cardic { font-size: 17px; vertical-align: -3px; margin-right: 6px; color: #0e9384; }
 </style>
 
@@ -48,7 +112,7 @@
         <span class="ic"><span class="material-icons">verified</span></span>
         <span class="tx">
             <b>Quality Management System</b>
-            <span>Dokumen, audit internal &amp; eksternal, CAPA, kompetensi personel, hingga kepuasan
+            <span>Dokumen, audit internal &amp; eksternal, temuan, kompetensi personel, hingga kepuasan
                 pelanggan — satu sistem manajemen mutu laboratorium sesuai ISO/IEC 17025 &amp; PM/008.</span>
         </span>
         <span class="qms-heroright">
@@ -56,6 +120,34 @@
             <span th:text="${displayName}">-</span>
         </span>
     </div>
+
+    <div class="dt-tabs">
+        <a class="dt-tab" th:classappend="${tab == 'ringkas'} ? 'on' : ''"
+           th:href="@{/qms}">Ringkasan</a>
+        <a class="dt-tab" th:classappend="${tab == 'dokumen'} ? 'on' : ''"
+           th:href="@{/qms(tab='dokumen')}">Dokumen &amp; Governance</a>
+        <a class="dt-tab" th:classappend="${tab == 'alat'} ? 'on' : ''"
+           th:href="@{/qms(tab='alat')}">Alat &amp; Kalibrasi</a>
+        <a class="dt-tab" th:classappend="${tab == 'personel'} ? 'on' : ''"
+           th:href="@{/qms(tab='personel')}">Kompetensi &amp; Sertifikat</a>
+        <a class="dt-tab" th:classappend="${tab == 'pelanggan'} ? 'on' : ''"
+           th:href="@{/qms(tab='pelanggan')}">Kepuasan Pelanggan</a>
+    </div>
+
+    <th:block th:if="${tab == 'dokumen'}">
+        <div th:replace="~{blims/qms-dash-tabs :: dokumen}"></div>
+    </th:block>
+    <th:block th:if="${tab == 'alat'}">
+        <div th:replace="~{blims/qms-dash-tabs :: alat}"></div>
+    </th:block>
+    <th:block th:if="${tab == 'personel'}">
+        <div th:replace="~{blims/qms-dash-tabs :: personel}"></div>
+    </th:block>
+    <th:block th:if="${tab == 'pelanggan'}">
+        <div th:replace="~{blims/qms-dash-tabs :: pelanggan}"></div>
+    </th:block>
+
+    <th:block th:if="${tab == 'ringkas'}">
 
     <div class="qms-kpis">
         <a class="qms-kpi qd-kpi" th:href="@{/qms/p/induk-dokumen}" style="--qk:#0a3d62;--qk-bg:#e7edf3">
@@ -73,10 +165,6 @@
         <a class="qms-kpi qd-kpi" th:href="@{/qms/p/internal-audit}" style="--qk:#c02626;--qk-bg:#fdeaea">
             <span class="qd-kpi-ic"><span class="material-icons">report_problem</span></span>
             <span class="qd-kpi-txt"><b th:text="${kpi.findingOpen}">0</b><span>Temuan Audit Terbuka</span></span>
-        </a>
-        <a class="qms-kpi qd-kpi" th:href="@{/qms/p/capa}" style="--qk:#7c3aed;--qk-bg:#f1ebfc">
-            <span class="qd-kpi-ic"><span class="material-icons">build_circle</span></span>
-            <span class="qd-kpi-txt"><b th:text="${kpi.capaOpen}">0</b><span>CAPA Belum Selesai</span></span>
         </a>
         <a class="qms-kpi qd-kpi" th:href="@{/qms/p/customer-feedback}" style="--qk:#0e9384;--qk-bg:#e7f6f4">
             <span class="qd-kpi-ic"><span class="material-icons">forum</span></span>
@@ -152,24 +240,6 @@
         </div>
 
         <div class="qms-card">
-            <h3><span class="material-icons qd-cardic">build_circle</span>Open CAPA</h3><p class="sub">Corrective &amp; Preventive Action berjalan.</p>
-            <div class="qms-empty" th:if="${#lists.isEmpty(capas)}">
-                <span class="material-icons">build_circle</span><b>Belum ada CAPA</b>
-                <p>CAPA dapat terhubung ke audit, komplain pelanggan, dan uji profisiensi.</p>
-            </div>
-            <div class="qms-list" th:unless="${#lists.isEmpty(capas)}">
-                <a class="qms-li" th:each="r : ${capas}" th:href="@{${r.href}}">
-                    <span class="qms-litxt"><b th:text="${r.title}">-</b><small th:text="${r.meta}"></small></span>
-                    <span class="qms-liright">
-                        <span class="qms-badge" th:classappend="${r.tone}" th:text="${r.badge}" th:if="${!#strings.isEmpty(r.badge)}"></span>
-                        <span class="qms-lidate" th:text="${r.date}"></span>
-                    </span>
-                </a>
-                <a class="qms-more" th:href="@{/qms/p/capa}">Lihat CAPA &rarr;</a>
-            </div>
-        </div>
-
-        <div class="qms-card">
             <h3><span class="material-icons qd-cardic">forum</span>Latest Customer Feedback</h3><p class="sub">Masukan pelanggan terbaru.</p>
             <div class="qms-empty" th:if="${#lists.isEmpty(feedbacks)}">
                 <span class="material-icons">forum</span><b>Belum ada feedback</b>
@@ -228,7 +298,6 @@
             <h3><span class="material-icons qd-cardic">widgets</span>Quick Access</h3><p class="sub">Pintasan yang sering dipakai.</p>
             <div class="qms-quick">
                 <a th:href="@{/qms/p/internal-audit}">Upcoming Audit</a>
-                <a th:href="@{/qms/p/capa}">Open CAPA</a>
                 <a th:href="@{/qms/p/induk-dokumen}">Latest Document</a>
                 <a th:href="@{/qms/p/customer-feedback}">Customer Feedback</a>
                 <a th:href="@{/qms/p/monthly-report}">Monthly Report</a>
@@ -243,7 +312,59 @@
             masing-masing halaman QMS — tidak ada data contoh. Bagian yang masih kosong berarti
             modulnya memang belum diisi.</span>
     </div>
+    </th:block>
 </main>
 <script th:replace="~{blims/qms-layout :: scripts}"></script>
+<th:block th:if="${tab == 'dokumen'}">
+<script th:src="@{/js/chart.umd.js}"></script>
+<script th:inline="javascript">
+(function () {
+    /* Pola sama dengan mps-dashboard.html: data di-inline Thymeleaf, tanpa fetch,
+       jadi tidak ada prefiks /blims yang perlu ditanam. */
+    if (typeof Chart === 'undefined') { return; }
+    var donut = /*[[${docDonut}]]*/ [];
+    var types = /*[[${docTypes}]]*/ [];
+
+    var dc = document.getElementById('docDonutC');
+    if (dc) {
+        new Chart(dc.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: donut.map(function (x) { return x.label; }),
+                datasets: [{
+                    data: donut.map(function (x) { return x.count; }),
+                    backgroundColor: donut.map(function (x) { return x.color; }),
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false, cutout: '68%',
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+
+    var tc = document.getElementById('docTypesC');
+    if (tc) {
+        new Chart(tc.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: types.map(function (x) { return x.label; }),
+                datasets: [{
+                    data: types.map(function (x) { return x.count; }),
+                    backgroundColor: '#0e9384', borderRadius: 4, barThickness: 16
+                }]
+            },
+            options: {
+                indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+    }
+})();
+</script>
+</th:block>
+
 </body>
 </html>

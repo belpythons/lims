@@ -87,35 +87,71 @@ public class BlimsQmsAcuanController {
         return out;
     }
 
-    /* ================= halaman utama: 5 folder ================= */
+    /* ================= satu tabel datar ================= */
+
+    /**
+     * Seluruh berkas standar acuan dalam SATU tabel, dengan penyaring badan
+     * penerbit opsional.
+     *
+     * <p>Sebelum 23 Sep 2026 halaman ini berupa 5 kartu folder yang harus diklik
+     * dulu sebelum daftarnya kelihatan. Permintaan client: cukup satu tabel
+     * berisi nomor dokumen eksternal, nama dokumen, berkas, dan aksinya - dua
+     * tingkat navigasi untuk rata-rata belasan baris per folder lebih banyak
+     * menghalangi daripada menolong.
+     *
+     * <p>{@code kode} pada barisnya TIDAK berubah artinya (tetap badan penerbit),
+     * jadi data lama langsung tampil tanpa migrasi apa pun - yang berubah hanya
+     * penyajiannya.
+     */
     @GetMapping({"/qms/p/standar-acuan"})
-    public String index(Model model, Authentication auth) {
+    public String index(@RequestParam(required = false) String badan,
+                        @RequestParam(required = false) String q,
+                        Model model, Authentication auth) {
         shell(model, auth);
-        List<Map<String, Object>> folders = new ArrayList<>();
+        String f = nz(badan).toUpperCase(Locale.ROOT);
+        if (!BADAN.containsKey(f)) {
+            f = "";
+        }
+        String cari = nz(q).toLowerCase(Locale.ROOT);
+
+        List<BlimsMasterItem> rows = new ArrayList<>();
+        for (BlimsMasterItem x : files(f.isEmpty() ? null : f)) {
+            if (!cari.isEmpty()
+                    && !nz(x.getC2()).toLowerCase(Locale.ROOT).contains(cari)
+                    && !nz(x.getDescription()).toLowerCase(Locale.ROOT).contains(cari)
+                    && !nz(x.getName()).toLowerCase(Locale.ROOT).contains(cari)) {
+                continue;
+            }
+            rows.add(x);
+        }
+
+        /* jumlah per badan dihitung TANPA penyaring supaya angkanya stabil
+           waktu pengguna berpindah-pindah tab penyaring. */
+        List<Map<String, Object>> badanList = new ArrayList<>();
         for (Map.Entry<String, String[]> b : BADAN.entrySet()) {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("kode", b.getKey());
             m.put("nama", b.getValue()[0]);
             m.put("ket", b.getValue()[1]);
             m.put("count", files(b.getKey()).size());
-            folders.add(m);
+            badanList.add(m);
         }
-        model.addAttribute("folders", folders);
+        model.addAttribute("badanList", badanList);
+        model.addAttribute("fBadan", f);
+        model.addAttribute("fQ", nz(q));
+        model.addAttribute("rows", rows);
         model.addAttribute("total", files(null).size());
         return "blims/qms-acuan";
     }
 
-    /* ================= isi satu folder ================= */
+    /** Rute folder lama -> tabel dengan penyaring aktif, supaya bookmark tidak mati. */
     @GetMapping({"/qms/acuan/{kode}"})
-    public String folder(@PathVariable String kode, Model model, Authentication auth) {
+    public String folder(@PathVariable String kode) {
         String k = nz(kode).toUpperCase(Locale.ROOT);
-        if (!BADAN.containsKey(k)) return "redirect:/qms/p/standar-acuan";
-        shell(model, auth);
-        model.addAttribute("kode", k);
-        model.addAttribute("nama", BADAN.get(k)[0]);
-        model.addAttribute("ket", BADAN.get(k)[1]);
-        model.addAttribute("files", files(k));
-        return "blims/qms-acuan-folder";
+        if (!BADAN.containsKey(k)) {
+            return "redirect:/qms/p/standar-acuan";
+        }
+        return "redirect:/qms/p/standar-acuan?badan=" + k;
     }
 
     /* ================= unggah / hapus berkas ================= */
@@ -126,7 +162,7 @@ public class BlimsQmsAcuanController {
                         Principal p, Authentication auth, RedirectAttributes ra) {
         String k = nz(kode).toUpperCase(Locale.ROOT);
         if (!BADAN.containsKey(k)) return "redirect:/qms/p/standar-acuan";
-        String backUrl = "redirect:/qms/acuan/" + k;
+        String backUrl = "redirect:/qms/p/standar-acuan?badan=" + k;
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
         String stored = simpan(file, "acuan", ra);
         if (stored == null) return backUrl;
@@ -146,7 +182,7 @@ public class BlimsQmsAcuanController {
     public String delete(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
         BlimsMasterItem f = this.svc.master(id);
         if (f == null || !"QMS_ACUANFILE".equals(f.getModule())) return "redirect:/qms/p/standar-acuan";
-        String backUrl = "redirect:/qms/acuan/" + nz(f.getCode());
+        String backUrl = "redirect:/qms/p/standar-acuan?badan=" + nz(f.getCode());
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
         this.svc.deleteMaster(id);
         ra.addFlashAttribute("msg", "Berkas dihapus.");

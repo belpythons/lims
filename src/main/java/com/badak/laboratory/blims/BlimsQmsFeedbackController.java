@@ -38,8 +38,11 @@ public class BlimsQmsFeedbackController {
 
     private final BlimsService svc;
 
-    public BlimsQmsFeedbackController(BlimsService svc) {
+    private final BlimsQmsCsat csat;
+
+    public BlimsQmsFeedbackController(BlimsService svc, BlimsQmsCsat csat) {
         this.svc = svc;
+        this.csat = csat;
     }
 
     private boolean canWrite(Authentication auth) {
@@ -89,6 +92,7 @@ public class BlimsQmsFeedbackController {
     public String list(@RequestParam(required = false) String jenis,
                        @RequestParam(required = false) String status,
                        @RequestParam(required = false) Long survey,
+                       @RequestParam(required = false, defaultValue = "1") int tab,
                        Model model, Authentication auth) {
         shell(model, auth);
         List<Map<String, Object>> rows = new ArrayList<>();
@@ -147,7 +151,11 @@ public class BlimsQmsFeedbackController {
             model.addAttribute("svReport", firstActive("QMS_SURVEYREPORT", sv.getId()));
             model.addAttribute("svSheetCount", this.svc.children("QMS_SURVEYSHEET", sv.getId()).size());
             model.addAttribute("svReportCount", this.svc.children("QMS_SURVEYREPORT", sv.getId()).size());
+            /* Seluruh angka survei 7 parameter dihitung BlimsQmsCsat - halaman ini
+               hanya menampilkannya, sama seperti perlakuan terhadap QMS_SURVEY. */
+            this.csat.model(model, sv);
         }
+        model.addAttribute("tab", Integer.valueOf(tab < 1 || tab > 4 ? 1 : tab));
         return "blims/qms-feedback";
     }
 

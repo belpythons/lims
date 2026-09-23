@@ -1,0 +1,544 @@
+package com.badak.laboratory.blims;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.security.Principal;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+/**
+ * Uji Profisiensi &amp; Uji Banding dalam bentuk <b>folder</b> (23 Sep 2026).
+ *
+ * <p>Menggantikan tabel datar {@code QMS_PT} yang lama. Permintaan client:
+ * folder per tahun di atas, isinya langsung di bawah, dengan checklist dokumen
+ * yang baku - bukan satu baris tabel per keikutsertaan.
+ *
+ * <p><b>Tanpa tabel baru</b> - tetap {@code blims_master_item}:
+ * <pre>
+ *   QMS_PTFOLDER  c1=jenis (UP|UB), c2=tahun, c3=kategori,
+ *                 name=nama folder (DAPAT DIGANTI), parentId=folder induk
+ *                 (null untuk folder kategori), orderNo=urutan
+ *   QMS_PTDOC     parentId=folder, code=slot, name=nama berkas asli,
+ *                 c1=nama tersimpan, c2=label slot, c3=oleh, c4=waktu, c6=Y aktif
+ *   QMS_PTPESERTA parentId=folder, name=nama berkas ASLI, c1=nama tersimpan,
+ *                 c5=nama peserta, c3=oleh, c4=waktu
+ *                 (name memuat nama berkas, bukan nama peserta: rute unduhan
+ *                  bersama menentukan content-type dan nama simpanan dari kolom
+ *                  itu - kalau diisi nama orang, PDF-nya terunduh tanpa ekstensi)
+ * </pre>
+ * {@code c9} sengaja tidak dipakai: kolom itu penanda seeder UJI-MASIF.
+ *
+ * <p>{@code QMS_PTDOC} dan {@code QMS_PTPESERTA} WAJIB ada di daftar putih
+ * {@code BlimsQmsDocController.file()} - kalau terlewat, seluruh Preview dan
+ * Download membalas 404 tanpa pesan apa pun (persis bug QMS_KRDFILE yang
+ * ditemukan 22 Sep 2026).
+ */
+@Controller
+public class BlimsQmsPtFolderController {
+
+    private static final String DIR = System.getProperty("user.home") + "/labcore/uploads/blims/qms/";
+    private static final long MAX_BYTES = 25L * 1024 * 1024;
+
+    static final String UP = "UP";
+    static final String UB = "UB";
+
+    /** 8 dokumen checklist wajib. {slot, label} */
+    static final String[][] SLOTS = {
+        {"kickoff",      "Kick Off Meeting"},
+        {"prosedur",     "Prosedur"},
+        {"sds",          "SDS (Safety Data Sheet)"},
+        {"calculation",  "Calculation"},
+        {"report",       "Report Uji Profisiensi"},
+        {"sertifikat",   "Sertifikat"},
+        {"dokumentasi",  "Dokumentasi Kegiatan"},
+        {"investigasi",  "Investigation Report"},
+    };
+
+    /**
+     * Susunan folder bawaan saat sebuah tahun dibuat.
+     * {jenis, kategori, subfolder dipisah "|" - kosong berarti tanpa subfolder}
+     */
+    private static final String[][] STRUKTUR = {
+        {UP, "WET LAB",            "Water Pollutant|Water Supply|Air Emission"},
+        {UP, "GAS LAB",            "Natural Gas|LPG|Oil"},
+        {UP, "ENVIRONMENT CONTROL", ""},
+        {UB, "ILM",                "ILM 138 PKT|ILM 119 PHSS|ILM 120 PERTAGAS|ILM 121 PHKT Lawe-Lawe"},
+        {UB, "ATCT",               ""},
+        {UB, "ANTAR ANALIS",       ""},
+    };
+
+    private final BlimsService svc;
+
+    public BlimsQmsPtFolderController(BlimsService svc) {
+        this.svc = svc;
+    }
+
+    private boolean canWrite(Authentication auth) {
+        if (auth == null) {
+            return false;
+        }
+        return auth.getAuthorities().stream().anyMatch(a ->
+                a.getAuthority().equals("ROLE_ADMIN")
+                        || a.getAuthority().equals("ROLE_MANAGER")
+                        || a.getAuthority().equals("ROLE_REVIEWER"));
+    }
+
+    private void shell(Model model, Authentication auth) {
+        model.addAttribute("menu", BlimsQmsController.menu());
+        model.addAttribute("activeCat", "governance");
+        model.addAttribute("canWrite", canWrite(auth));
+    }
+
+    private List<BlimsMasterItem> folders() {
+        return new ArrayList<BlimsMasterItem>(this.svc.masters("QMS_PTFOLDER"));
+    }
+
+    /* ==================================================== daftar per jenis */
+
+    @GetMapping({"/qms/p/uji-profisiensi"})
+    public String uji(@RequestParam(required = false) String year,
+                      @RequestParam(required = false) String q,
+                      Model model, Authentication auth) {
+        return daftar(UP, "Uji Profisiensi (Proficiency Testing)", "uji-profisiensi",
+                year, q, model, auth);
+    }
+
+    @GetMapping({"/qms/p/uji-banding"})
+    public String banding(@RequestParam(required = false) String year,
+                          @RequestParam(required = false) String q,
+                          Model model, Authentication auth) {
+        return daftar(UB, "Uji Banding (Interlaboratory Comparison)", "uji-banding",
+                year, q, model, auth);
+    }
+
+    private String daftar(String jenis, String judul, String slug, String year, String q,
+                          Model model, Authentication auth) {
+        shell(model, auth);
+        String cari = nz(q).toLowerCase(Locale.ROOT);
+
+        LinkedHashSet<String> tahunSet = new LinkedHashSet<String>();
+        for (BlimsMasterItem f : folders()) {
+            if (jenis.equalsIgnoreCase(nz(f.getC1())) && f.getParentId() == null) {
+                tahunSet.add(nz(f.getC2()));
+            }
+        }
+        List<String> tahunList = new ArrayList<String>(tahunSet);
+        tahunList.sort(Comparator.reverseOrder());
+        String pilih = nz(year);
+        if (pilih.isEmpty() && !tahunList.isEmpty()) {
+            pilih = tahunList.get(0);
+        }
+
+        /* kartu kategori pada tahun terpilih, beserta kelengkapan checklist-nya */
+        List<Map<String, Object>> kategori = new ArrayList<Map<String, Object>>();
+        for (BlimsMasterItem f : folders()) {
+            if (!jenis.equalsIgnoreCase(nz(f.getC1())) || f.getParentId() != null) {
+                continue;
+            }
+            if (!pilih.isEmpty() && !pilih.equals(nz(f.getC2()))) {
+                continue;
+            }
+            List<BlimsMasterItem> sub = anak(f.getId());
+            if (!cari.isEmpty()) {
+                boolean cocok = nz(f.getName()).toLowerCase(Locale.ROOT).contains(cari)
+                        || nz(f.getC3()).toLowerCase(Locale.ROOT).contains(cari);
+                for (BlimsMasterItem sf : sub) {
+                    cocok = cocok || nz(sf.getName()).toLowerCase(Locale.ROOT).contains(cari);
+                }
+                if (!cocok) {
+                    continue;
+                }
+            }
+            Map<String, Object> m = new LinkedHashMap<String, Object>();
+            m.put("id", f.getId());
+            m.put("nama", nz(f.getName()));
+            m.put("kategori", nz(f.getC3()));
+            m.put("tahun", nz(f.getC2()));
+            m.put("subCount", Integer.valueOf(sub.size()));
+            List<Map<String, Object>> subRows = new ArrayList<Map<String, Object>>();
+            for (BlimsMasterItem sf : sub) {
+                Map<String, Object> sm = new LinkedHashMap<String, Object>();
+                sm.put("id", sf.getId());
+                sm.put("nama", nz(sf.getName()));
+                sm.put("lengkap", Integer.valueOf(lengkap(sf.getId())));
+                sm.put("peserta", Integer.valueOf(this.svc.children("QMS_PTPESERTA", sf.getId()).size()));
+                subRows.add(sm);
+            }
+            m.put("sub", subRows);
+            /* folder tanpa subfolder menyimpan dokumennya sendiri */
+            m.put("lengkap", Integer.valueOf(sub.isEmpty() ? lengkap(f.getId()) : -1));
+            m.put("peserta", Integer.valueOf(sub.isEmpty()
+                    ? this.svc.children("QMS_PTPESERTA", f.getId()).size() : 0));
+            kategori.add(m);
+        }
+
+        model.addAttribute("jenis", jenis);
+        model.addAttribute("judul", judul);
+        model.addAttribute("slug", slug);
+        model.addAttribute("years", tahunList);
+        model.addAttribute("fYear", pilih);
+        model.addAttribute("fQ", nz(q));
+        model.addAttribute("kategori", kategori);
+        model.addAttribute("slots", SLOTS);
+        return "blims/qms-pt-folder";
+    }
+
+    /** Berapa dari 8 slot checklist yang sudah terisi. */
+    private int lengkap(Long folderId) {
+        LinkedHashSet<String> ada = new LinkedHashSet<String>();
+        for (BlimsMasterItem d : this.svc.children("QMS_PTDOC", folderId)) {
+            if ("Y".equalsIgnoreCase(nz(d.getC6()))) {
+                ada.add(nz(d.getCode()));
+            }
+        }
+        return ada.size();
+    }
+
+    private List<BlimsMasterItem> anak(Long parentId) {
+        return new ArrayList<BlimsMasterItem>(this.svc.children("QMS_PTFOLDER", parentId));
+    }
+
+    /* ======================================================== isi satu folder */
+
+    @GetMapping({"/qms/pt/f/{id}"})
+    public String folder(@PathVariable Long id, Model model, Authentication auth) {
+        BlimsMasterItem f = this.svc.master(id);
+        if (f == null || !"QMS_PTFOLDER".equals(f.getModule())) {
+            return "redirect:/qms/p/uji-profisiensi";
+        }
+        shell(model, auth);
+
+        BlimsMasterItem induk = f.getParentId() == null ? null : this.svc.master(f.getParentId());
+        String jenis = nz(f.getC1());
+
+        List<Map<String, Object>> checklist = new ArrayList<Map<String, Object>>();
+        int have = 0;
+        for (String[] s : SLOTS) {
+            BlimsMasterItem cur = berkasAktif(id, s[0]);
+            if (cur != null) {
+                have++;
+            }
+            Map<String, Object> m = new LinkedHashMap<String, Object>();
+            m.put("slot", s[0]);
+            m.put("label", s[1]);
+            m.put("present", Boolean.valueOf(cur != null));
+            m.put("fileId", cur == null ? null : cur.getId());
+            m.put("fileName", cur == null ? "" : nz(cur.getName()));
+            m.put("by", cur == null ? "" : nz(cur.getC3()));
+            m.put("at", cur == null ? "" : nz(cur.getC4()));
+            checklist.add(m);
+        }
+
+        List<Map<String, Object>> peserta = new ArrayList<Map<String, Object>>();
+        for (BlimsMasterItem p : this.svc.children("QMS_PTPESERTA", id)) {
+            Map<String, Object> m = new LinkedHashMap<String, Object>();
+            m.put("id", p.getId());
+            m.put("nama", nz(p.getC5()));
+            m.put("fileName", nz(p.getName()));
+            m.put("by", nz(p.getC3()));
+            m.put("at", nz(p.getC4()));
+            peserta.add(m);
+        }
+
+        model.addAttribute("d", f);
+        model.addAttribute("induk", induk);
+        model.addAttribute("sub", anak(id));
+        model.addAttribute("checklist", checklist);
+        model.addAttribute("have", Integer.valueOf(have));
+        model.addAttribute("pct", Integer.valueOf(have * 100 / SLOTS.length));
+        model.addAttribute("peserta", peserta);
+        model.addAttribute("jenis", jenis);
+        model.addAttribute("backSlug", UB.equalsIgnoreCase(jenis) ? "uji-banding" : "uji-profisiensi");
+        return "blims/qms-pt-folderdetail";
+    }
+
+    private BlimsMasterItem berkasAktif(Long folderId, String slot) {
+        for (BlimsMasterItem d : this.svc.children("QMS_PTDOC", folderId)) {
+            if (slot.equalsIgnoreCase(nz(d.getCode())) && "Y".equalsIgnoreCase(nz(d.getC6()))) {
+                return d;
+            }
+        }
+        return null;
+    }
+
+    /* ============================================================ aksi tulis */
+
+    /** Membuat seluruh struktur folder sebuah tahun sekaligus. */
+    @PostMapping({"/qms/pt/year"})
+    public String tambahTahun(@RequestParam String jenis, @RequestParam String year,
+                              Authentication auth, RedirectAttributes ra) {
+        String slug = UB.equalsIgnoreCase(nz(jenis)) ? "uji-banding" : "uji-profisiensi";
+        String back = "redirect:/qms/p/" + slug;
+        if (!canWrite(auth)) {
+            ra.addFlashAttribute("err", "Anda tidak memiliki izin.");
+            return back;
+        }
+        int th;
+        try {
+            th = Integer.parseInt(nz(year));
+        } catch (Exception e) {
+            ra.addFlashAttribute("err", "Tahun tidak valid.");
+            return back;
+        }
+        if (th < 2000 || th > 2100) {
+            ra.addFlashAttribute("err", "Tahun di luar rentang yang wajar.");
+            return back;
+        }
+        String j = UB.equalsIgnoreCase(nz(jenis)) ? UB : UP;
+        for (BlimsMasterItem f : folders()) {
+            if (j.equalsIgnoreCase(nz(f.getC1())) && String.valueOf(th).equals(nz(f.getC2()))
+                    && f.getParentId() == null) {
+                ra.addFlashAttribute("err", "Tahun " + th + " sudah ada.");
+                return back + "?year=" + th;
+            }
+        }
+        buatTahun(j, th);
+        ra.addFlashAttribute("msg", "Struktur folder tahun " + th + " dibuat.");
+        return back + "?year=" + th;
+    }
+
+    /** Dipakai juga seeder demo - karena itu package-private, bukan private. */
+    void buatTahun(String jenis, int tahun) {
+        int urut = 1;
+        for (String[] st : STRUKTUR) {
+            if (!st[0].equals(jenis)) {
+                continue;
+            }
+            BlimsMasterItem root = this.svc.save(BlimsMasterItem.builder()
+                    .module("QMS_PTFOLDER")
+                    .c1(jenis).c2(String.valueOf(tahun)).c3(st[1])
+                    .name(st[1])
+                    .orderNo(Integer.valueOf(urut++))
+                    .status("Active").build());
+            if (st[2].isEmpty()) {
+                continue;
+            }
+            int su = 1;
+            for (String sub : st[2].split("\\|")) {
+                this.svc.save(BlimsMasterItem.builder()
+                        .module("QMS_PTFOLDER").parentId(root.getId())
+                        .c1(jenis).c2(String.valueOf(tahun)).c3(st[1])
+                        .name(sub)
+                        .orderNo(Integer.valueOf(su++))
+                        .status("Active").build());
+            }
+        }
+    }
+
+    /** Mengganti nama folder - subfolder ILM memang dirancang dapat diganti nama. */
+    @PostMapping({"/qms/pt/f/{id}/rename"})
+    public String rename(@PathVariable Long id, @RequestParam String nama,
+                         Authentication auth, RedirectAttributes ra) {
+        String back = "redirect:/qms/pt/f/" + id;
+        if (!canWrite(auth)) {
+            ra.addFlashAttribute("err", "Anda tidak memiliki izin.");
+            return back;
+        }
+        BlimsMasterItem f = this.svc.master(id);
+        if (f == null || !"QMS_PTFOLDER".equals(f.getModule())) {
+            return "redirect:/qms/p/uji-profisiensi";
+        }
+        if (nz(nama).isEmpty()) {
+            ra.addFlashAttribute("err", "Nama folder wajib diisi.");
+            return back;
+        }
+        f.setName(nz(nama));
+        this.svc.save(f);
+        ra.addFlashAttribute("msg", "Nama folder diubah menjadi " + nz(nama) + ".");
+        return back;
+    }
+
+    @PostMapping({"/qms/pt/f/{id}/doc"})
+    public String unggahDoc(@PathVariable Long id, @RequestParam String slot,
+                            @RequestParam("file") MultipartFile file,
+                            Principal p, Authentication auth, RedirectAttributes ra) {
+        String back = "redirect:/qms/pt/f/" + id;
+        if (!canWrite(auth)) {
+            ra.addFlashAttribute("err", "Anda tidak memiliki izin.");
+            return back;
+        }
+        String label = labelSlot(nz(slot));
+        if (label == null) {
+            ra.addFlashAttribute("err", "Slot dokumen tidak dikenal.");
+            return back;
+        }
+        String stored = simpan(file, "ptdoc", ra);
+        if (stored == null) {
+            return back;
+        }
+        /* versi lama pada slot yang sama disisihkan, bukan dihapus - riwayatnya
+           tetap ada persis seperti pola KUM/KRD/Audit. */
+        for (BlimsMasterItem d : this.svc.children("QMS_PTDOC", id)) {
+            if (nz(slot).equalsIgnoreCase(nz(d.getCode())) && "Y".equalsIgnoreCase(nz(d.getC6()))) {
+                d.setC6("N");
+                d.setStatus("Superseded");
+                this.svc.save(d);
+            }
+        }
+        this.svc.save(BlimsMasterItem.builder()
+                .module("QMS_PTDOC").parentId(id)
+                .code(nz(slot)).c2(label)
+                .name(file.getOriginalFilename()).c1(stored)
+                .c3(p != null ? p.getName() : "system")
+                .c4(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")))
+                .c6("Y").status("Active").build());
+        ra.addFlashAttribute("msg", label + " diunggah.");
+        return back;
+    }
+
+    @PostMapping({"/qms/pt/f/{id}/peserta"})
+    public String tambahPeserta(@PathVariable Long id, @RequestParam String nama,
+                                @RequestParam("file") MultipartFile file,
+                                Principal p, Authentication auth, RedirectAttributes ra) {
+        String back = "redirect:/qms/pt/f/" + id;
+        if (!canWrite(auth)) {
+            ra.addFlashAttribute("err", "Anda tidak memiliki izin.");
+            return back;
+        }
+        if (nz(nama).isEmpty()) {
+            ra.addFlashAttribute("err", "Nama peserta wajib diisi.");
+            return back;
+        }
+        String stored = simpan(file, "ptpeserta", ra);
+        if (stored == null) {
+            return back;
+        }
+        int n = this.svc.children("QMS_PTPESERTA", id).size();
+        this.svc.save(BlimsMasterItem.builder()
+                .module("QMS_PTPESERTA").parentId(id)
+                .name(file.getOriginalFilename())
+                .c1(stored).c5(nz(nama))
+                .c3(p != null ? p.getName() : "system")
+                .c4(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")))
+                .orderNo(Integer.valueOf(n + 1)).status("Active").build());
+        ra.addFlashAttribute("msg", "Hasil peserta " + nz(nama) + " ditambahkan.");
+        return back;
+    }
+
+    @PostMapping({"/qms/pt/f/{id}/peserta/{pid}/delete"})
+    public String hapusPeserta(@PathVariable Long id, @PathVariable Long pid,
+                               Authentication auth, RedirectAttributes ra) {
+        String back = "redirect:/qms/pt/f/" + id;
+        if (!canWrite(auth)) {
+            ra.addFlashAttribute("err", "Anda tidak memiliki izin.");
+            return back;
+        }
+        BlimsMasterItem x = this.svc.master(pid);
+        if (x != null && "QMS_PTPESERTA".equals(x.getModule())) {
+            this.svc.deleteMaster(pid);
+            ra.addFlashAttribute("msg", "Hasil peserta dihapus.");
+        }
+        return back;
+    }
+
+    /* =========================================== sertifikat lintas folder */
+
+    /**
+     * Sertifikat Uji Profisiensi - satu daftar seluruh berkas pada slot
+     * {@code sertifikat} dari semua folder, kedua jenis.
+     */
+    @GetMapping({"/qms/p/sertifikat-pt"})
+    public String sertifikat(Model model, Authentication auth) {
+        shell(model, auth);
+        Map<Long, BlimsMasterItem> byId = new LinkedHashMap<Long, BlimsMasterItem>();
+        for (BlimsMasterItem f : folders()) {
+            byId.put(f.getId(), f);
+        }
+        List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
+        for (BlimsMasterItem d : this.svc.masters("QMS_PTDOC")) {
+            if (!"sertifikat".equalsIgnoreCase(nz(d.getCode()))
+                    || !"Y".equalsIgnoreCase(nz(d.getC6()))) {
+                continue;
+            }
+            BlimsMasterItem f = byId.get(d.getParentId());
+            if (f == null) {
+                continue;
+            }
+            BlimsMasterItem induk = f.getParentId() == null ? null : byId.get(f.getParentId());
+            Map<String, Object> m = new LinkedHashMap<String, Object>();
+            m.put("id", d.getId());
+            m.put("folderId", f.getId());
+            m.put("jenis", UB.equalsIgnoreCase(nz(f.getC1())) ? "Uji Banding" : "Uji Profisiensi");
+            m.put("tahun", nz(f.getC2()));
+            m.put("kategori", nz(f.getC3()));
+            m.put("folder", induk == null ? nz(f.getName())
+                    : nz(induk.getName()) + " / " + nz(f.getName()));
+            m.put("fileName", nz(d.getName()));
+            m.put("by", nz(d.getC3()));
+            m.put("at", nz(d.getC4()));
+            rows.add(m);
+        }
+        rows.sort(new Comparator<Map<String, Object>>() {
+            @Override
+            public int compare(Map<String, Object> a, Map<String, Object> b) {
+                return String.valueOf(b.get("tahun")).compareTo(String.valueOf(a.get("tahun")));
+            }
+        });
+        model.addAttribute("rows", rows);
+        return "blims/qms-pt-cert";
+    }
+
+    /* ==================================================================== util */
+
+    private static String labelSlot(String slot) {
+        for (String[] s : SLOTS) {
+            if (s[0].equalsIgnoreCase(slot)) {
+                return s[1];
+            }
+        }
+        return null;
+    }
+
+    private static String simpan(MultipartFile file, String prefix, RedirectAttributes ra) {
+        if (file == null || file.isEmpty()) {
+            ra.addFlashAttribute("err", "Berkas wajib dipilih.");
+            return null;
+        }
+        if (file.getSize() > MAX_BYTES) {
+            ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB.");
+            return null;
+        }
+        String orig = file.getOriginalFilename();
+        String fn = orig == null ? "" : orig.toLowerCase(Locale.ROOT);
+        if (!(fn.endsWith(".pdf") || fn.endsWith(".doc") || fn.endsWith(".docx")
+                || fn.endsWith(".xls") || fn.endsWith(".xlsx")
+                || fn.endsWith(".jpg") || fn.endsWith(".jpeg") || fn.endsWith(".png"))) {
+            ra.addFlashAttribute("err", "Tipe berkas tidak didukung. Gunakan PDF, DOC(X), XLS(X), atau gambar.");
+            return null;
+        }
+        try {
+            Files.createDirectories(Paths.get(DIR));
+            String ext = orig != null && orig.contains(".") ? orig.substring(orig.lastIndexOf('.')) : "";
+            ext = ext.replaceAll("[^A-Za-z0-9.]", "");
+            String stored = prefix + "-" + System.currentTimeMillis() + ext;
+            file.transferTo(new File(DIR + stored));
+            return stored;
+        } catch (IOException e) {
+            ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage());
+            return null;
+        }
+    }
+
+    private static String nz(String s) {
+        return s == null ? "" : s.trim();
+    }
+}

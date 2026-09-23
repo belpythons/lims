@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Folder Uji Profisiensi - QMS')}"></head>
+<body class="blims">
+<style th:replace="~{blims/qms-layout :: styles}"></style>
+<style>
+    .pd-chk { display:grid; gap:8px; }
+    .pd-row { display:flex; align-items:center; gap:11px; padding:11px 13px; border-radius:11px;
+        border:1px solid #e6ecea; background:#fbfdfc; }
+    .pd-row.on { border-color:#bfe3d0; background:#f4fbf7; }
+    .pd-no { width:26px; height:26px; border-radius:8px; display:grid; place-items:center;
+        font-size:11.6px; font-weight:700; background:#eef3f2; color:#31514c; flex-shrink:0; }
+    .pd-row.on .pd-no { background:#e7f6f4; color:#0b7a6d; }
+    .pd-tx { flex:1; min-width:0; }
+    .pd-tx b { display:block; font-size:13px; color:#0a3d62; }
+    .pd-tx small { font-size:11.3px; color:#6b7a76; }
+    .pd-act { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+    .pd-up { display:flex; gap:6px; align-items:center; }
+    .pd-up input[type=file] { max-width:190px; font-size:11.4px; }
+    .km-ring { --p:0; width:92px; height:92px; border-radius:50%; flex-shrink:0;
+        display:grid; place-items:center;
+        background:conic-gradient(#1a7f4b calc(var(--p) * 1%), #e6ecea 0); }
+    .km-ring b { display:grid; place-items:center; width:70px; height:70px; border-radius:50%;
+        background:#fff; font-size:17px; font-weight:700; color:#0a3d62; }
+    .km-ring.warn { background:conic-gradient(#c47f17 calc(var(--p) * 1%), #e6ecea 0); }
+    .km-ring.bad { background:conic-gradient(#b3261e calc(var(--p) * 1%), #e6ecea 0); }
+    .pd-head { display:flex; align-items:center; gap:18px; }
+</style>
+<div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{'/qms/p/' + ${backSlug}}"
+           th:text="${jenis == 'UB'} ? 'Uji Banding' : 'Uji Profisiensi'">-</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:if="${induk != null}" th:href="@{'/qms/pt/f/' + ${induk.id}}" th:text="${induk.name}">-</a>
+        <span class="material-icons" th:if="${induk != null}">chevron_right</span>
+        <span th:text="${d.name}">-</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <div class="qms-card">
+        <div class="pd-head">
+            <div class="km-ring" th:classappend="${pct < 40} ? 'bad' : (${pct < 100} ? 'warn' : '')"
+                 th:style="'--p:' + ${pct}">
+                <b th:text="${have} + '/8'">0/8</b>
+            </div>
+            <div style="flex:1">
+                <h3 th:text="${d.name}">-</h3>
+                <p class="sub">
+                    <span th:text="${d.c3}">-</span> &middot; Tahun <span th:text="${d.c2}">-</span>
+                    &middot; <span th:text="${have}">0</span> dari 8 dokumen checklist terisi.</p>
+                <form th:if="${canWrite}" method="post" th:action="@{'/qms/pt/f/' + ${d.id} + '/rename'}"
+                      style="display:flex;gap:7px;align-items:center;margin-top:6px">
+                    <input class="xl-field" name="nama" th:value="${d.name}" style="max-width:280px"
+                           placeholder="Nama folder">
+                    <button class="qms-btn" type="submit">
+                        <span class="material-icons">drive_file_rename_outline</span> Ganti Nama</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- subfolder, bila folder ini folder kategori -->
+    <div class="qms-card" style="margin-top:12px" th:if="${!#lists.isEmpty(sub)}">
+        <h3>Subfolder</h3>
+        <p class="sub">Dokumen checklist disimpan pada masing-masing subfolder.</p>
+        <div class="qms-list">
+            <a class="qms-li" th:each="s : ${sub}" th:href="@{'/qms/pt/f/' + ${s.id}}">
+                <span class="qms-litxt"><b th:text="${s.name}">-</b></span>
+                <span class="qms-liright"><span class="material-icons">chevron_right</span></span>
+            </a>
+        </div>
+    </div>
+
+    <!-- checklist 8 dokumen -->
+    <div class="qms-card" style="margin-top:12px" th:if="${#lists.isEmpty(sub)}">
+        <h3>Checklist Dokumen</h3>
+        <p class="sub">Delapan dokumen wajib untuk setiap keikutsertaan.</p>
+        <div class="pd-chk">
+            <div class="pd-row" th:each="c, it : ${checklist}" th:classappend="${c.present} ? 'on' : ''">
+                <span class="pd-no" th:text="${it.count}">1</span>
+                <span class="pd-tx">
+                    <b th:text="${c.label}">-</b>
+                    <small th:if="${c.present}" th:text="${c.fileName} + ' - ' + ${c.by} + ' - ' + ${c.at}">-</small>
+                    <small th:unless="${c.present}">Belum diunggah</small>
+                </span>
+                <span class="pd-act">
+                    <a class="qms-act" th:if="${c.present}"
+                       th:href="@{'/qms/docs/file/' + ${c.fileId}}" target="_blank">Preview</a>
+                    <a class="qms-act" th:if="${c.present}"
+                       th:href="@{'/qms/docs/file/' + ${c.fileId}(download=true)}">Download</a>
+                    <form class="pd-up" th:if="${canWrite}" method="post" enctype="multipart/form-data"
+                          th:action="@{'/qms/pt/f/' + ${d.id} + '/doc'}">
+                        <input type="hidden" name="slot" th:value="${c.slot}">
+                        <input type="file" name="file" required
+                               accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png">
+                        <button class="qms-act" type="submit"
+                                th:text="${c.present} ? 'Ganti' : 'Unggah'">Unggah</button>
+                    </form>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- hasil peserta: khusus Uji Banding -->
+    <div class="qms-card" style="margin-top:12px" th:if="${#lists.isEmpty(sub) and jenis == 'UB'}">
+        <div class="qms-listhead">
+            <div><h3>Hasil Peserta</h3>
+                <p class="sub" th:text="${#lists.size(peserta)} + ' peserta tercatat'">-</p></div>
+            <div class="qms-listact" th:if="${canWrite}">
+                <button type="button" class="qms-btn primary" onclick="psOpen()">
+                    <span class="material-icons">group_add</span> Tambah Peserta</button></div>
+        </div>
+
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(peserta)}">
+            <table class="xl-table">
+                <thead><tr><th>Nama Peserta</th><th>Berkas</th><th style="width:130px">Diunggah</th>
+                    <th style="width:125px">Waktu</th><th style="width:190px" th:if="${canWrite}">Aksi</th></tr></thead>
+                <tbody>
+                <tr th:each="p : ${peserta}">
+                    <td><b th:text="${p.nama}">-</b></td>
+                    <td th:text="${p.fileName}">-</td>
+                    <td th:text="${p.by}">-</td>
+                    <td th:text="${p.at}">-</td>
+                    <td th:if="${canWrite}">
+                        <span class="qms-acts">
+                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${p.id}}" target="_blank">Preview</a>
+                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${p.id}(download=true)}">Download</a>
+                            <form style="display:inline" method="post"
+                                  th:action="@{'/qms/pt/f/' + ${d.id} + '/peserta/' + ${p.id} + '/delete'}"
+                                  onsubmit="return confirm('Hapus hasil peserta ini?');">
+                                <button class="qms-act" type="submit" style="color:#c02626">Hapus</button>
+                            </form>
+                        </span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="qms-empty" th:if="${#lists.isEmpty(peserta)}">
+            <span class="material-icons">groups</span><b>Belum ada hasil peserta</b>
+            <p>Tambahkan nama peserta beserta berkas hasilnya masing-masing.</p>
+        </div>
+    </div>
+
+    <!-- modal tambah peserta -->
+    <div class="qms-modalbg" id="psBg" th:if="${canWrite}" onclick="psClose(event)">
+        <div class="qms-modal" role="dialog" aria-modal="true">
+            <div class="qms-modalhead">
+                <b>Tambah Hasil Peserta</b>
+                <button type="button" class="qms-x" onclick="psClose()" aria-label="Tutup">
+                    <span class="material-icons">close</span></button>
+            </div>
+            <form class="qms-form" method="post" enctype="multipart/form-data"
+                  th:action="@{'/qms/pt/f/' + ${d.id} + '/peserta'}">
+                <label>Nama Peserta *
+                    <input name="nama" required class="xl-field"
+                           placeholder="mis. PT Pupuk Kaltim (PKT)"></label>
+                <label>Berkas Hasil *
+                    <input type="file" name="file" required class="xl-field"
+                           accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"></label>
+                <div class="qms-actions">
+                    <button type="submit" class="qms-btn primary">
+                        <span class="material-icons">save</span> Simpan</button>
+                    <button type="button" class="qms-btn" onclick="psClose()">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+<script th:replace="~{blims/qms-layout :: scripts}"></script>
+<script>
+    function psOpen() { document.getElementById('psBg').classList.add('on'); }
+    function psClose(e) {
+        if (e && e.target !== e.currentTarget) { return; }
+        document.getElementById('psBg').classList.remove('on');
+    }
+</script>
+</body>
+</html>
