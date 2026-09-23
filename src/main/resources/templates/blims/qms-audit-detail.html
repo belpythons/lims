@@ -4,6 +4,10 @@
 <body class="blims">
 <style th:replace="~{blims/qms-layout :: styles}"></style>
 <style>
+    /* revisi21-24sep: nama asesor bisa lebih dari satu dan diketik per baris.
+       pre-line mempertahankan baris barunya; tanpa itu HTML meruntuhkan semuanya
+       jadi satu baris. break-word menjaga nama panjang tetap di dalam kotaknya. */
+    .au-auditor b { white-space: pre-line; overflow-wrap: break-word; word-break: break-word; }
     .fd-sum { display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; }
     .fd-chip { display:inline-flex; align-items:center; gap:5px; padding:4px 11px; border-radius:999px;
         font-size:.78rem; font-weight:600; border:1px solid #dde5e3; background:#eef2f1; color:#4a5a55; }
@@ -85,7 +89,12 @@
             <div><span>Tahun</span><b th:text="${#strings.isEmpty(d.c1)} ? '-' : ${d.c1}">-</b></div>
             <div><span>Tgl. Pelaksanaan</span><b th:text="${#strings.isEmpty(d.c2)} ? '-' : ${d.c2}">-</b></div>
             <div><span>Area / Bagian</span><b th:text="${#strings.isEmpty(d.c3)} ? '-' : ${d.c3}">-</b></div>
-            <div><span>Auditor</span><b th:text="${#strings.isEmpty(d.c4)} ? '-' : ${d.c4}">-</b></div>
+            <!-- revisi21-24sep: Auditor kini bisa memuat beberapa nama dalam beberapa
+                 baris. white-space:pre-line mempertahankan baris baru yang diketik
+                 pengguna - tanpa itu HTML meruntuhkannya jadi satu baris. Sel grid
+                 saling terpisah, jadi nama yang panjang membungkus di dalam kotaknya
+                 sendiri dan tidak pernah berdesakan dengan Standar Acuan. -->
+            <div class="au-auditor"><span>Auditor</span><b th:text="${#strings.isEmpty(d.c4)} ? '-' : ${d.c4}">-</b></div>
             <div><span>Standar Acuan</span><b th:text="${#strings.isEmpty(d.c5)} ? '-' : ${d.c5}">-</b></div>
         </div>
         <div class="qms-note" th:if="${!#strings.isEmpty(d.description)}">

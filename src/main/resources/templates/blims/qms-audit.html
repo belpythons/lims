@@ -155,7 +155,14 @@
                 <label>Tahun <input name="year" type="number" min="2000" max="2100" class="xl-field" th:value="${nextYear}"></label>
                 <label>Tgl. Pelaksanaan <input type="date" name="date" class="xl-field"></label>
                 <label>Area / Bagian (Auditee) <input name="area" class="xl-field" placeholder="mis. Wet Lab"></label>
-                <label>Auditor <input name="auditor" class="xl-field"></label>
+                <!-- revisi21-24sep: asesor biasanya 4 orang, jadi isian satu baris
+                     tidak memadai. Dijadikan textarea 3 baris (dapat digulir sendiri
+                     bila lebih). Nama field, endpoint, dan kolom simpannya tidak
+                     berubah - tetap "auditor" -> c4, yang di Oracle berukuran 1020
+                     karakter sehingga muat jauh lebih dari empat nama. -->
+                <label>Auditor
+                    <textarea name="auditor" rows="3" class="xl-field"
+                              placeholder="mis. Ratu Ulfiati, Aulia, Ferry, dst."></textarea></label>
                 <label>Standar Acuan <input name="standard" class="xl-field" placeholder="mis. ISO/IEC 17025:2017"></label>
                 <label>Status
                     <select name="status" class="xl-field">
