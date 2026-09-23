@@ -928,16 +928,19 @@ public class BlimsQmsMasifGovSeeder implements CommandLineRunner {
                 continue;
             }
             /* tahun lampau cenderung lengkap, tahun berjalan baru sebagian */
+            /* Checklist berbeda menurut kategori folder, jadi jumlah slotnya
+               tidak lagi tetap 8. */
+            String[][] daftarSlot = this.ptFolder.slotsUntuk(f);
             int jml = tahun < kini.getYear()
-                    ? this.kit.antara(5, BlimsQmsPtFolderController.SLOTS.length)
-                    : this.kit.antara(0, 4);
+                    ? this.kit.antara(5, daftarSlot.length)
+                    : this.kit.antara(0, Math.min(4, daftarSlot.length));
             LocalDate dasar = LocalDate.of(tahun, this.kit.antara(2, 11), this.kit.antara(1, 28));
             for (int s2 = 0; s2 < jml; s2++) {
                 String berkas = this.kit.berkasBerikut();
                 if (berkas == null) {
                     break;
                 }
-                String[] slot = BlimsQmsPtFolderController.SLOTS[s2];
+                String[] slot = daftarSlot[s2];
                 this.kit.simpan(this.kit.b("QMS_PTDOC").parentId(f.getId())
                         .code(slot[0]).c2(slot[1])
                         .name(slot[1] + " " + nz(f.getName()) + " " + tahun + ".pdf")

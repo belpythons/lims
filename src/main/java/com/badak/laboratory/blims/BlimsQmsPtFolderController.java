@@ -61,8 +61,13 @@ public class BlimsQmsPtFolderController {
     static final String UP = "UP";
     static final String UB = "UB";
 
-    /** 8 dokumen checklist wajib. {slot, label} */
-    static final String[][] SLOTS = {
+    /**
+     * Checklist dokumen Uji Profisiensi. {slot, label}
+     *
+     * <p>Dipakai seluruh kategori Uji Profisiensi (WET LAB, GAS LAB,
+     * ENVIRONMENT CONTROL).
+     */
+    static final String[][] SLOTS_UP = {
         {"kickoff",      "Kick Off Meeting"},
         {"prosedur",     "Prosedur"},
         {"sds",          "SDS (Safety Data Sheet)"},
@@ -72,6 +77,80 @@ public class BlimsQmsPtFolderController {
         {"dokumentasi",  "Dokumentasi Kegiatan"},
         {"investigasi",  "Investigation Report"},
     };
+
+    /** Checklist kategori ILM. Sama dengan ATCT kecuali judul laporannya. */
+    static final String[][] SLOTS_ILM = {
+        {"rundown",      "Rundown"},
+        {"mom",          "MoM"},
+        {"sampling",     "Materi Sampling"},
+        {"homogenity",   "Homogenity Test Report"},
+        {"stability",    "Stability Test Report"},
+        {"materihasil",  "Materi Hasil Uji Banding"},
+        {"peserta",      "Hasil Peserta"},
+        {"calculation",  "Calculation"},
+        {"report",       "Report ILM"},
+        {"dokumentasi",  "Dokumentasi Kegiatan"},
+    };
+
+    /** Checklist kategori ATCT. */
+    static final String[][] SLOTS_ATCT = {
+        {"rundown",      "Rundown"},
+        {"mom",          "MoM"},
+        {"sampling",     "Materi Sampling"},
+        {"homogenity",   "Homogenity Test Report"},
+        {"stability",    "Stability Test Report"},
+        {"materihasil",  "Materi Hasil Uji Banding"},
+        {"peserta",      "Hasil Peserta"},
+        {"calculation",  "Calculation"},
+        {"report",       "Report ATCT"},
+        {"dokumentasi",  "Dokumentasi Kegiatan"},
+    };
+
+    /** Checklist kategori ANTAR ANALIS - daftarnya berbeda dan lebih pendek. */
+    static final String[][] SLOTS_ANTAR = {
+        {"memo",         "Memo Uji Banding Antar Analis"},
+        {"prosedur",     "Prosedur Analisa"},
+        {"peserta",      "Hasil Peserta"},
+        {"calculation",  "Calculation"},
+        {"report",       "Report UB Antar Analis"},
+        {"dokumentasi",  "Dokumentasi Kegiatan"},
+        {"investigasi",  "Investigation Report"},
+    };
+
+    /**
+     * Checklist yang berlaku untuk sebuah folder.
+     *
+     * <p>Uji Profisiensi memakai satu daftar untuk semua kategorinya, sedangkan
+     * Uji Banding berbeda per kategori: ILM dan ATCT sama-sama 10 dokumen namun
+     * judul laporannya berlainan, dan ANTAR ANALIS memakai 7 dokumen tersendiri.
+     *
+     * <p>Kategori disimpan di kolom c3 folder induk. Subfolder (mis. "ILM 138
+     * PKT") tidak selalu mengisinya, jadi bila kosong nilainya diambil dari
+     * induknya.
+     */
+    String[][] slotsUntuk(BlimsMasterItem f) {
+        if (f == null || !UB.equalsIgnoreCase(nz(f.getC1()))) {
+            return SLOTS_UP;
+        }
+        String kategori = nz(f.getC3()).trim();
+        if (kategori.isEmpty() && f.getParentId() != null) {
+            BlimsMasterItem induk = this.svc.master(f.getParentId());
+            if (induk != null) {
+                kategori = nz(induk.getC3()).trim();
+            }
+        }
+        String k = kategori.toUpperCase(Locale.ROOT);
+        if (k.startsWith("ILM")) {
+            return SLOTS_ILM;
+        }
+        if (k.startsWith("ATCT")) {
+            return SLOTS_ATCT;
+        }
+        if (k.startsWith("ANTAR")) {
+            return SLOTS_ANTAR;
+        }
+        return SLOTS_UP;
+    }
 
     /**
      * Susunan folder bawaan saat sebuah tahun dibuat.
@@ -179,13 +258,15 @@ public class BlimsQmsPtFolderController {
                 Map<String, Object> sm = new LinkedHashMap<String, Object>();
                 sm.put("id", sf.getId());
                 sm.put("nama", nz(sf.getName()));
-                sm.put("lengkap", Integer.valueOf(lengkap(sf.getId())));
+                sm.put("lengkap", Integer.valueOf(lengkap(sf)));
+                sm.put("slotCount", Integer.valueOf(slotsUntuk(sf).length));
                 sm.put("peserta", Integer.valueOf(this.svc.children("QMS_PTPESERTA", sf.getId()).size()));
                 subRows.add(sm);
             }
             m.put("sub", subRows);
             /* folder tanpa subfolder menyimpan dokumennya sendiri */
-            m.put("lengkap", Integer.valueOf(sub.isEmpty() ? lengkap(f.getId()) : -1));
+            m.put("lengkap", Integer.valueOf(sub.isEmpty() ? lengkap(f) : -1));
+            m.put("slotCount", Integer.valueOf(slotsUntuk(f).length));
             m.put("peserta", Integer.valueOf(sub.isEmpty()
                     ? this.svc.children("QMS_PTPESERTA", f.getId()).size() : 0));
             kategori.add(m);
@@ -198,16 +279,26 @@ public class BlimsQmsPtFolderController {
         model.addAttribute("fYear", pilih);
         model.addAttribute("fQ", nz(q));
         model.addAttribute("kategori", kategori);
-        model.addAttribute("slots", SLOTS);
         return "blims/qms-pt-folder";
     }
 
-    /** Berapa dari 8 slot checklist yang sudah terisi. */
-    private int lengkap(Long folderId) {
+    /**
+     * Berapa slot checklist folder ini yang sudah terisi.
+     *
+     * <p>Hanya slot yang memang tercantum pada checklist folder tersebut yang
+     * dihitung. Tanpa penyaringan ini, berkas peninggalan checklist lama bisa
+     * membuat angka kelengkapan melebihi jumlah slot yang ditampilkan.
+     */
+    private int lengkap(BlimsMasterItem f) {
+        LinkedHashSet<String> dikenal = new LinkedHashSet<String>();
+        for (String[] s : slotsUntuk(f)) {
+            dikenal.add(s[0].toLowerCase(Locale.ROOT));
+        }
         LinkedHashSet<String> ada = new LinkedHashSet<String>();
-        for (BlimsMasterItem d : this.svc.children("QMS_PTDOC", folderId)) {
-            if ("Y".equalsIgnoreCase(nz(d.getC6()))) {
-                ada.add(nz(d.getCode()));
+        for (BlimsMasterItem d : this.svc.children("QMS_PTDOC", f.getId())) {
+            if ("Y".equalsIgnoreCase(nz(d.getC6()))
+                    && dikenal.contains(nz(d.getCode()).toLowerCase(Locale.ROOT))) {
+                ada.add(nz(d.getCode()).toLowerCase(Locale.ROOT));
             }
         }
         return ada.size();
@@ -232,7 +323,8 @@ public class BlimsQmsPtFolderController {
 
         List<Map<String, Object>> checklist = new ArrayList<Map<String, Object>>();
         int have = 0;
-        for (String[] s : SLOTS) {
+        String[][] slots = slotsUntuk(f);
+        for (String[] s : slots) {
             BlimsMasterItem cur = berkasAktif(id, s[0]);
             if (cur != null) {
                 have++;
@@ -264,7 +356,8 @@ public class BlimsQmsPtFolderController {
         model.addAttribute("sub", anak(id));
         model.addAttribute("checklist", checklist);
         model.addAttribute("have", Integer.valueOf(have));
-        model.addAttribute("pct", Integer.valueOf(have * 100 / SLOTS.length));
+        model.addAttribute("slotCount", Integer.valueOf(slots.length));
+        model.addAttribute("pct", Integer.valueOf(slots.length == 0 ? 0 : have * 100 / slots.length));
         model.addAttribute("peserta", peserta);
         model.addAttribute("jenis", jenis);
         model.addAttribute("backSlug", UB.equalsIgnoreCase(jenis) ? "uji-banding" : "uji-profisiensi");
@@ -499,10 +592,20 @@ public class BlimsQmsPtFolderController {
 
     /* ==================================================================== util */
 
+    /**
+     * Label sebuah slot, dicari pada SELURUH daftar checklist.
+     *
+     * <p>Kode slot bisa dipakai bersama beberapa kategori (mis. "calculation"),
+     * dan label yang dikembalikan hanya dipakai untuk penamaan berkas, jadi
+     * pencocokan pertama sudah memadai.
+     */
     private static String labelSlot(String slot) {
-        for (String[] s : SLOTS) {
-            if (s[0].equalsIgnoreCase(slot)) {
-                return s[1];
+        String[][][] semua = { SLOTS_UP, SLOTS_ILM, SLOTS_ATCT, SLOTS_ANTAR };
+        for (String[][] daftar : semua) {
+            for (String[] s : daftar) {
+                if (s[0].equalsIgnoreCase(slot)) {
+                    return s[1];
+                }
             }
         }
         return null;

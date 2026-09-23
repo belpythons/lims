@@ -49,13 +49,13 @@
         <div class="pd-head">
             <div class="km-ring" th:classappend="${pct < 40} ? 'bad' : (${pct < 100} ? 'warn' : '')"
                  th:style="'--p:' + ${pct}">
-                <b th:text="${have} + '/8'">0/8</b>
+                <b th:text="${have} + '/' + ${slotCount}">0/0</b>
             </div>
             <div style="flex:1">
                 <h3 th:text="${d.name}">-</h3>
                 <p class="sub">
                     <span th:text="${d.c3}">-</span> &middot; Tahun <span th:text="${d.c2}">-</span>
-                    &middot; <span th:text="${have}">0</span> dari 8 dokumen checklist terisi.</p>
+                    &middot; <span th:text="${have}">0</span> dari <span th:text="${slotCount}">0</span> dokumen checklist terisi.</p>
                 <form th:if="${canWrite}" method="post" th:action="@{'/qms/pt/f/' + ${d.id} + '/rename'}"
                       style="display:flex;gap:7px;align-items:center;margin-top:6px">
                     <input class="xl-field" name="nama" th:value="${d.name}" style="max-width:280px"
@@ -79,7 +79,7 @@
         </div>
     </div>
 
-    <!-- checklist 8 dokumen -->
+    <!-- checklist dokumen, jumlahnya menurut kategori folder -->
     <div class="qms-card" style="margin-top:12px" th:if="${#lists.isEmpty(sub)}">
         <h3>Checklist Dokumen</h3>
         <p class="sub">Delapan dokumen wajib untuk setiap keikutsertaan.</p>

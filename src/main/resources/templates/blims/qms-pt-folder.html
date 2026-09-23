@@ -55,7 +55,7 @@
     <div class="qms-card">
         <div class="qms-listhead">
             <div><h3 th:text="${judul}">-</h3>
-                <p class="sub">Folder per tahun. Tiap folder memuat 8 dokumen checklist wajib.</p></div>
+                <p class="sub">Folder per tahun. Daftar dokumen checklist berbeda menurut kategorinya.</p></div>
             <div class="qms-listact" th:if="${canWrite}">
                 <form class="pf-addyear" method="post" th:action="@{/qms/pt/year}">
                     <input type="hidden" name="jenis" th:value="${jenis}">
@@ -99,8 +99,8 @@
                         <small th:if="${s.peserta > 0}" th:text="${s.peserta} + ' hasil peserta'">-</small>
                         <small th:unless="${s.peserta > 0}">Checklist dokumen</small></span>
                     <span class="pf-chk"
-                          th:classappend="${s.lengkap == 8} ? 'full' : (${s.lengkap == 0} ? 'none' : '')"
-                          th:text="${s.lengkap} + '/8'">0/8</span>
+                          th:classappend="${s.lengkap == s.slotCount} ? 'full' : (${s.lengkap == 0} ? 'none' : '')"
+                          th:text="${s.lengkap} + '/' + ${s.slotCount}">0/0</span>
                 </a>
             </div>
 
@@ -111,8 +111,8 @@
                         <small th:if="${c.peserta > 0}" th:text="${c.peserta} + ' hasil peserta'">-</small>
                         <small th:unless="${c.peserta > 0}">Checklist dokumen</small></span>
                     <span class="pf-chk"
-                          th:classappend="${c.lengkap == 8} ? 'full' : (${c.lengkap == 0} ? 'none' : '')"
-                          th:text="${c.lengkap} + '/8'">0/8</span>
+                          th:classappend="${c.lengkap == c.slotCount} ? 'full' : (${c.lengkap == 0} ? 'none' : '')"
+                          th:text="${c.lengkap} + '/' + ${c.slotCount}">0/0</span>
                 </a>
             </div>
         </div>
