@@ -1,6 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- */
 package com.badak.laboratory.service;
 
 import com.badak.laboratory.model.Role;

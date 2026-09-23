@@ -1,6 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- */
 package com.badak.laboratory;
 
 import java.io.InputStream;
