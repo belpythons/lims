@@ -105,7 +105,16 @@ public class BlimsQmsPtFolderController {
         {"dokumentasi",  "Dokumentasi Kegiatan"},
     };
 
-    /** Checklist kategori ATCT. */
+    /**
+     * Checklist kategori ATCT - 9 dokumen.
+     *
+     * <p>Slot "peserta" dihapus dengan alasan dan perlakuan yang sama dengan
+     * {@link #SLOTS_ILM}: hasil peserta diunggah lewat bagian "Hasil Peserta"
+     * di bawah halaman, dan berkas QMS_PTDOC lama bercode "peserta" tidak
+     * dihapus - hanya berhenti dirender.
+     *
+     * <p>ANTAR ANALIS sengaja TIDAK ikut diubah, tetap 7 dokumen.
+     */
     static final String[][] SLOTS_ATCT = {
         {"rundown",      "Rundown"},
         {"mom",          "MoM"},
@@ -113,7 +122,6 @@ public class BlimsQmsPtFolderController {
         {"homogenity",   "Homogenity Test Report"},
         {"stability",    "Stability Test Report"},
         {"materihasil",  "Materi Hasil Uji Banding"},
-        {"peserta",      "Hasil Peserta"},
         {"calculation",  "Calculation"},
         {"report",       "Report ATCT"},
         {"dokumentasi",  "Dokumentasi Kegiatan"},
