@@ -140,12 +140,12 @@ public class ItemService {
         this.itemRepository.save(item);
     }
 
-    @Transactional
-    public void updateStock(Long itemId, int newStock) {
-        Item item = (Item)this.itemRepository.findById(itemId).orElseThrow(() -> new RuntimeException("Item tidak ditemukan"));
-        item.setCurrentStock(newStock);
-        this.itemRepository.save(item);
-    }
+    // updateStock(Long, int) DIHAPUS 23 Sep 2026. Metode itu menulis
+    // items.current_stock langsung tanpa membuat StockTransaction, sehingga
+    // stok pada master barang bisa menyimpang dari jumlah mutasinya. Tidak ada
+    // satu pun pemanggilnya, dan seluruh perubahan stok harus lewat
+    // StockService.stockIn/stockOut yang menulis keduanya dalam satu transaksi
+    // sekaligus mengisi stock_before dan stock_after.
 
     public List<Category> findAllCategories() {
         return this.categoryRepository.findAllByOrderByNameAsc();

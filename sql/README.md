@@ -66,9 +66,17 @@ gagal start sesudah jar barunya terpasang.
 Tabel-tabel relasional peninggalan aplikasi purwarupa lama:
 - `items`, `racks`, `suppliers`, `categories`, `stock_transactions`, `chat_messages`
 
-adalah **peninggalan aplikasi purwarupa lama dan sengaja dibiarkan kosong**.
-Seluruh modul **Laboratory Inventory (`/blims/inv/*`)** dibangun di atas entitas terpadu `blims_master_item` (dengan modul `INV_ITEM`, `INV_BATCH`, `INV_TRX`, `INV_RAK`, dan `INV_FILE`) untuk menjaga integritas data, audit trail transaksi, serta fleksibilitas tanpa perlu membuat tabel baru.
+**SUDAH TIDAK BERLAKU sejak 23 September 2026.** Tabel-tabel itu kini dipakai:
+modul **Laboratory Inventory** dipindahkan dari `blims_master_item` ke tabel
+relasional `items`, `racks`, `suppliers`, `categories`, `stock_transactions`,
+dan `chat_messages`, mengikuti aplikasi referensi 10.10.1.190:8094.
 
-Untuk lingkungan Oracle produksi, skrip migrasi penambahan kolom fleksibel lokasi `c7, c8, c9` pada `blims_master_item` tersedia di:
-- `sql/migration_20260919_inventory_location.sql`
+Risiko dua sumber kebenaran stok ditutup dengan aturan berikut: `stock_transactions`
+adalah satu-satunya sumber pergerakan stok, dan `items.current_stock` hanya nilai
+turunan yang ditulis `StockService` dalam transaksi yang sama. Tidak ada jalur lain
+yang boleh menulisnya, dan `InventoryStockConsistencyTest` menjaga kesamaan keduanya.
+
+Skrip migrasi Oracle:
+- `sql/migration_20260919_inventory_location.sql` - kolom lokasi `c7, c8, c9` pada `blims_master_item` (modul `/inv` lama, kini diarsipkan)
+- `sql/migration_20260923_inventory_relasional.sql` - **wajib** sebelum memasang versi baru: membuat `SEQ_ITEMS`, `SEQ_RACKS`, `SEQ_SUPPLIERS`, `SEQ_CATEGORIES`, `SEQ_STOCK_TRANSACTIONS`, dan `SEQ_CHAT_MESSAGES` yang tidak pernah ikut tergenerasi ke DDL Oracle. Tanpa sequence itu setiap penyimpanan barang gagal dengan ORA-02289.
 

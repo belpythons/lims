@@ -27,15 +27,20 @@ public class ChatBotService {
         String lowerMsg = message.toLowerCase().trim();
         String intent = "general";
         String entityCode = null;
-        if (this.containsAny(lowerMsg, "dimana", "lokasi", "letak", "rack", "rak", "berada di", "posisi", "nomor")) {
+        // Urutan pemeriksaan SENGAJA berbeda dari aplikasi referensi. Di sana
+        // find_location diperiksa lebih dulu, padahal kata kuncinya memuat "rak",
+        // sehingga pertanyaan seperti "Daftar isi Rak A1" selalu tertangkap
+        // sebagai pencarian lokasi dan cabang list_rack tidak pernah tercapai.
+        if (this.containsAny(lowerMsg, "isi rak", "daftar rak", "barang di rak", "item di rak",
+                "bahan di rak", "ada apa di rak", "daftar isi")) {
+            intent = "list_rack";
+            response = this.handleListRackQuery(lowerMsg);
+        } else if (this.containsAny(lowerMsg, "dimana", "lokasi", "letak", "rack", "rak", "berada di", "posisi", "nomor")) {
             intent = "find_location";
             response = this.handleLocationQuery(message, lowerMsg);
         } else if (this.containsAny(lowerMsg, "stok", "stock", "tersedia", "jumlah", "berapa banyak", "sisa")) {
             intent = "check_stock";
             response = this.handleStockQuery(message, lowerMsg);
-        } else if (this.containsAny(lowerMsg, "daftar", "list", "isi", "barang di rak", "item di rak")) {
-            intent = "list_rack";
-            response = this.handleListRackQuery(lowerMsg);
         } else if (this.containsAny(lowerMsg, "help", "bantuan", "cara", "bagaimana", "apa yang bisa")) {
             intent = "help";
             response = this.getHelpMessage();
