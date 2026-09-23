@@ -13,6 +13,7 @@ import java.util.Iterator;
 import java.util.Map;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 /**
@@ -29,6 +30,15 @@ import org.springframework.stereotype.Component;
  *   - berkas register hanya di-seed bila QMS_METODEREG utk (jenis,lab) masih kosong
  */
 @Component
+/* Urutan dipasang eksplisit 23 Sep 2026. Sebelumnya kelas ini tanpa @Order,
+   sehingga Spring menjalankannya pada LOWEST_PRECEDENCE - yakni SESUDAH
+   BlimsQmsMasifMethodSeeder (@Order 82) yang justru membutuhkan 178 entri
+   QMS_METODE di sini untuk dilampiri berkas. Akibatnya lampiran metode
+   dilewati diam-diam dengan pesan "QMS_METODE kosong".
+   66 dipilih karena slot itu kosong (65 = BlimsContohSeeder, 70 = BlimsMpsSeeder)
+   dan kelas ini tidak bergantung pada seeder mana pun: sumbernya berkas JSON
+   di classpath, dan tulisannya hanya ke QMS_METODE/QMS_METODEREG. */
+@Order(value = 66)
 public class BlimsQmsMetodeSeeder implements ApplicationRunner {
 
     private static final String DIR = System.getProperty("user.home") + "/labcore/uploads/blims/qms/";
