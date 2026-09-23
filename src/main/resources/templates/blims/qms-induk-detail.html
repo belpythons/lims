@@ -71,6 +71,14 @@
                 </label>
                 <button type="submit" class="qms-btn">Simpan Status</button>
             </form>
+
+            <form th:if="${canWrite}" th:action="@{'/qms/induk/' + ${d.id} + '/review'}" method="post"
+                  class="qms-statusform">
+                <label>Tgl Kaji Ulang Berikutnya
+                    <input type="date" name="reviewDate" class="xl-field" th:value="${d.c7}">
+                </label>
+                <button type="submit" class="qms-btn">Simpan Tgl Kaji Ulang</button>
+            </form>
         </div>
 
         <!-- ====== PREVIEW ====== -->

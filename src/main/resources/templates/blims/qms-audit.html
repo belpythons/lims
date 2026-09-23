@@ -155,7 +155,9 @@
                 <label>Tahun <input name="year" type="number" min="2000" max="2100" class="xl-field" th:value="${nextYear}"></label>
                 <label>Tgl. Pelaksanaan <input type="date" name="date" class="xl-field"></label>
                 <label>Area / Bagian (Auditee) <input name="area" class="xl-field" placeholder="mis. Wet Lab"></label>
-                <label>Auditor <input name="auditor" class="xl-field"></label>
+                <label style="grid-column:1 / -1">Auditor
+                    <textarea name="auditor" rows="3" class="xl-field" placeholder="Satu nama per baris, mis. 4 asesor"></textarea>
+                </label>
                 <label>Standar Acuan <input name="standard" class="xl-field" placeholder="mis. ISO/IEC 17025:2017"></label>
                 <label>Status
                     <select name="status" class="xl-field">
