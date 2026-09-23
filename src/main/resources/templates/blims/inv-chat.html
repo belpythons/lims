@@ -379,8 +379,19 @@ function parseMarkdown(text) {
     // Tanpa ini penanda bintang dari jawaban asisten tercetak mentah di layar.
     escaped = escaped.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
 
-    // Parse links [title](url)
-    escaped = escaped.replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2">$1</a>');
+    // Parse links [title](url).
+    //
+    // Skema URL WAJIB diperiksa. Jawaban asisten memantulkan kata kunci yang
+    // diketik pengguna DAN nama bahan dari basis data, jadi nama bahan yang
+    // disisipi markdown bisa memicu XSS bagi pengguna lain - bukan sekadar
+    // self-XSS. Hanya http, https, dan path relatif yang diizinkan; sisanya
+    // dimatikan jadi '#'. Tanda kutip ikut di-escape supaya tidak bisa
+    // menembus keluar dari atribut href.
+    escaped = escaped.replace(/\[([^\]]*?)\]\(([^)]*?)\)/g, function (cocok, teks, url) {
+        var aman = /^(https?:\/\/|\/)/i.test(url) ? url : '#';
+        var atribut = aman.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+        return '<a href="' + atribut + '" rel="noopener noreferrer">' + teks + '</a>';
+    });
 
     // Parse line breaks and bullet lists
     var lines = escaped.split('\n');
