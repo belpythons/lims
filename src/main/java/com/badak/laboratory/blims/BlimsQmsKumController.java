@@ -115,6 +115,28 @@ public class BlimsQmsKumController {
         return best;
     }
 
+    /* ---- penjaga kepemilikan objek ----
+       blims_master_item dipakai bersama 16+ modul, jadi id saja tidak cukup:
+       endpoint wajib memastikan record yang disentuh memang milik konteksnya.
+       Pola ini sudah dipakai detail() dan workflow(); dua helper di bawah
+       membuatnya bisa dipakai seragam oleh endpoint lain. */
+
+    /** Paket KUM bila id-nya memang record QMS_KUM, selain itu null. */
+    private BlimsMasterItem kum(Long id) {
+        if (id == null) return null;
+        BlimsMasterItem d = this.svc.master(id);
+        return (d != null && "QMS_KUM".equals(d.getModule())) ? d : null;
+    }
+
+    /** Anak bila itemId benar-benar milik paket kumId pada modul yang diminta. */
+    private BlimsMasterItem ownedChild(String module, Long kumId, Long itemId) {
+        if (itemId == null || kumId == null) return null;
+        BlimsMasterItem it = this.svc.master(itemId);
+        if (it == null || !module.equals(it.getModule())) return null;
+        if (it.getParentId() == null || !it.getParentId().equals(kumId)) return null;
+        return it;
+    }
+
     private int completeness(Long kumId) {
         int have = 0;
         for (String[] s : SLOTS) if (currentFile(kumId, s[0]) != null) have++;
@@ -333,19 +355,25 @@ public class BlimsQmsKumController {
         if (nz(year).isEmpty() || nz(title).isEmpty()) {
             ra.addFlashAttribute("err", "Tahun dan judul wajib diisi."); return "redirect:/qms/p/kaji-ulang";
         }
+        /* Validasi setara addYear(). Sebelumnya hanya atribut HTML5 type=number
+           min/max yang menjaga - proteksi itu hilang begitu request dikirim di
+           luar browser, dan tahun non-angka lolos tersimpan dengan orderNo 0
+           sehingga kartunya tidak pernah muncul di daftar. */
+        int yv;
+        try { yv = Integer.parseInt(nz(year)); if (yv < 2000 || yv > 2100) throw new NumberFormatException(); }
+        catch (Exception e) {
+            ra.addFlashAttribute("err", "Tahun tidak valid."); return "redirect:/qms/p/kaji-ulang";
+        }
         for (BlimsMasterItem d : all()) {
             if (nz(year).equals(nz(d.getC1()))) {
                 ra.addFlashAttribute("err", "Kaji Ulang Manajemen tahun " + year + " sudah ada.");
                 return "redirect:/qms/p/kaji-ulang";
             }
         }
-        Integer ord;
-        try { ord = Integer.parseInt(nz(year)); } catch (Exception e) { ord = 0; }
-
         BlimsMasterItem d = this.svc.save(BlimsMasterItem.builder()
                 .module("QMS_KUM").code(nz(code)).name(nz(title))
                 .c1(nz(year)).c2(nz(meetDate)).c3(nz(form)).c4(nz(place)).c5(nz(chair))
-                .description(nz(notes)).status("Draft").orderNo(ord)
+                .description(nz(notes)).status("Draft").orderNo(yv)
                 .build());
         ra.addFlashAttribute("msg", "Paket Kaji Ulang Manajemen " + year + " dibuat. Lengkapi 5 dokumen wajib.");
         return "redirect:/qms/kum/" + d.getId();
@@ -357,7 +385,7 @@ public class BlimsQmsKumController {
                              @RequestParam("file") MultipartFile file,
                              Principal p, Authentication auth, RedirectAttributes ra) {
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengunggah berkas."); return "redirect:/qms/kum/" + id; }
-        BlimsMasterItem d = this.svc.master(id);
+        BlimsMasterItem d = kum(id);
         if (d == null) return "redirect:/qms/p/kaji-ulang";
         if (BlimsQmsJadwalController.isLocked(d.getStatus())) {
             ra.addFlashAttribute("err", "Dokumen terkunci (status " + d.getStatus() + "). Berkas tidak dapat diubah.");
@@ -412,13 +440,18 @@ public class BlimsQmsKumController {
                              @RequestParam(required = false) String notes,
                              Authentication auth, RedirectAttributes ra) {
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/kum/" + id; }
-        BlimsMasterItem d = this.svc.master(id);
-        if (d != null && BlimsQmsJadwalController.isLocked(d.getStatus())) {
+        BlimsMasterItem d = kum(id);
+        if (d == null) return "redirect:/qms/p/kaji-ulang";
+        if (BlimsQmsJadwalController.isLocked(d.getStatus())) {
             ra.addFlashAttribute("err", "Dokumen terkunci (status " + d.getStatus() + ")."); return "redirect:/qms/kum/" + id;
         }
         if (nz(topic).isEmpty()) { ra.addFlashAttribute("err", "Topik agenda wajib diisi."); return "redirect:/qms/kum/" + id; }
         BlimsMasterItem it;
-        if (itemId != null) { it = this.svc.master(itemId); if (it == null) return "redirect:/qms/kum/" + id; }
+        if (itemId != null) {
+            /* itemId berasal dari request - wajib dipastikan milik paket ini */
+            it = ownedChild("QMS_KUMAGENDA", id, itemId);
+            if (it == null) { ra.addFlashAttribute("err", "Agenda tidak ditemukan pada paket ini."); return "redirect:/qms/kum/" + id; }
+        }
         else {
             int n = this.svc.children("QMS_KUMAGENDA", id).size();
             it = BlimsMasterItem.builder().module("QMS_KUMAGENDA").parentId(id).orderNo(n + 1).build();
@@ -433,11 +466,14 @@ public class BlimsQmsKumController {
     public String deleteAgenda(@PathVariable Long id, @PathVariable Long itemId,
                                Authentication auth, RedirectAttributes ra) {
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/kum/" + id; }
-        BlimsMasterItem d = this.svc.master(id);
-        if (d != null && BlimsQmsJadwalController.isLocked(d.getStatus())) {
+        BlimsMasterItem d = kum(id);
+        if (d == null) return "redirect:/qms/p/kaji-ulang";
+        if (BlimsQmsJadwalController.isLocked(d.getStatus())) {
             ra.addFlashAttribute("err", "Dokumen terkunci."); return "redirect:/qms/kum/" + id;
         }
-        this.svc.deleteMaster(itemId);
+        BlimsMasterItem it = ownedChild("QMS_KUMAGENDA", id, itemId);
+        if (it == null) { ra.addFlashAttribute("err", "Agenda tidak ditemukan pada paket ini."); return "redirect:/qms/kum/" + id; }
+        this.svc.deleteMaster(it.getId());
         ra.addFlashAttribute("msg", "Agenda dihapus.");
         return "redirect:/qms/kum/" + id;
     }
@@ -454,13 +490,18 @@ public class BlimsQmsKumController {
                              @RequestParam(required = false) String notes,
                              Authentication auth, RedirectAttributes ra) {
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/kum/" + id; }
-        BlimsMasterItem d = this.svc.master(id);
-        if (d != null && BlimsQmsJadwalController.isLocked(d.getStatus())) {
+        BlimsMasterItem d = kum(id);
+        if (d == null) return "redirect:/qms/p/kaji-ulang";
+        if (BlimsQmsJadwalController.isLocked(d.getStatus())) {
             ra.addFlashAttribute("err", "Dokumen terkunci (status " + d.getStatus() + ")."); return "redirect:/qms/kum/" + id;
         }
         if (nz(desc).isEmpty()) { ra.addFlashAttribute("err", "Uraian tindakan wajib diisi."); return "redirect:/qms/kum/" + id; }
         BlimsMasterItem it;
-        if (itemId != null) { it = this.svc.master(itemId); if (it == null) return "redirect:/qms/kum/" + id; }
+        if (itemId != null) {
+            /* itemId berasal dari request - wajib dipastikan milik paket ini */
+            it = ownedChild("QMS_KUMACTION", id, itemId);
+            if (it == null) { ra.addFlashAttribute("err", "Tindak lanjut tidak ditemukan pada paket ini."); return "redirect:/qms/kum/" + id; }
+        }
         else {
             int n = this.svc.children("QMS_KUMACTION", id).size();
             it = BlimsMasterItem.builder().module("QMS_KUMACTION").parentId(id).orderNo(n + 1).build();
@@ -477,11 +518,14 @@ public class BlimsQmsKumController {
     public String deleteAction(@PathVariable Long id, @PathVariable Long itemId,
                                Authentication auth, RedirectAttributes ra) {
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/kum/" + id; }
-        BlimsMasterItem d = this.svc.master(id);
-        if (d != null && BlimsQmsJadwalController.isLocked(d.getStatus())) {
+        BlimsMasterItem d = kum(id);
+        if (d == null) return "redirect:/qms/p/kaji-ulang";
+        if (BlimsQmsJadwalController.isLocked(d.getStatus())) {
             ra.addFlashAttribute("err", "Dokumen terkunci."); return "redirect:/qms/kum/" + id;
         }
-        this.svc.deleteMaster(itemId);
+        BlimsMasterItem it = ownedChild("QMS_KUMACTION", id, itemId);
+        if (it == null) { ra.addFlashAttribute("err", "Tindak lanjut tidak ditemukan pada paket ini."); return "redirect:/qms/kum/" + id; }
+        this.svc.deleteMaster(it.getId());
         ra.addFlashAttribute("msg", "Tindak lanjut dihapus.");
         return "redirect:/qms/kum/" + id;
     }
@@ -540,14 +584,19 @@ public class BlimsQmsKumController {
             ra.addFlashAttribute("err", "Anda tidak memiliki izin menghapus kaji ulang manajemen.");
             return "redirect:/qms/p/kaji-ulang";
         }
-        BlimsMasterItem d = this.svc.master(id);
+        /* WAJIB memeriksa modul: blims_master_item dipakai bersama 16+ modul, jadi
+           tanpa penjagaan ini alamat /qms/kum/<id>/delete menghapus record modul
+           MANA PUN yang kebetulan ber-id sama. */
+        BlimsMasterItem d = kum(id);
         if (d == null) {
             ra.addFlashAttribute("err", "Data tidak ditemukan.");
             return "redirect:/qms/p/kaji-ulang";
         }
+        /* QMS_KUMACTION, bukan QMS_KUMITEM: modul terakhir itu tidak pernah ditulis
+           di mana pun, sehingga tindak lanjut dulu tertinggal sebagai yatim. */
         for (BlimsMasterItem f : this.svc.children("QMS_KUMFILE", id)) this.svc.deleteMaster(f.getId());
         for (BlimsMasterItem a : this.svc.children("QMS_KUMAGENDA", id)) this.svc.deleteMaster(a.getId());
-        for (BlimsMasterItem it : this.svc.children("QMS_KUMITEM", id)) this.svc.deleteMaster(it.getId());
+        for (BlimsMasterItem it : this.svc.children("QMS_KUMACTION", id)) this.svc.deleteMaster(it.getId());
         for (BlimsMasterItem l : this.svc.children("QMS_KUMLOG", id)) this.svc.deleteMaster(l.getId());
         this.svc.deleteMaster(id);
         ra.addFlashAttribute("msg", "Kaji Ulang Manajemen berhasil dihapus.");
