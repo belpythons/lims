@@ -226,7 +226,9 @@
                     <col style="width:88px">
                     <col style="width:88px">
                     <col style="width:96px">
-                    <col th:if="${canWrite and !locked}" style="width:100px">
+                    <!-- 132px: di bawah 126px tombol Edit dan Hapus menumpuk ke bawah
+                         dan tinggi baris naik dari 53px ke 91px (diukur di halaman). -->
+                    <col th:if="${canWrite and !locked}" style="width:132px">
                 </colgroup>
                 <thead>
                 <tr>
