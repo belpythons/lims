@@ -149,17 +149,6 @@ public class BlimsQmsPtFolderController {
     };
 
     /**
-     * Checklist yang berlaku untuk sebuah folder.
-     *
-     * <p>Uji Profisiensi memakai satu daftar untuk semua kategorinya, sedangkan
-     * Uji Banding berbeda per kategori: ILM dan ATCT sama-sama 10 dokumen namun
-     * judul laporannya berlainan, dan ANTAR ANALIS memakai 7 dokumen tersendiri.
-     *
-     * <p>Kategori disimpan di kolom c3 folder induk. Subfolder (mis. "ILM 138
-     * PKT") tidak selalu mengisinya, jadi bila kosong nilainya diambil dari
-     * induknya.
-     */
-    /**
      * Kategori efektif sebuah folder Uji Banding, huruf besar; "" untuk Uji
      * Profisiensi atau bila tidak diketahui. Subfolder (mis. "ILM 138 PKT")
      * tidak selalu mengisi c3, jadi nilainya diambil dari induknya.
@@ -178,6 +167,12 @@ public class BlimsQmsPtFolderController {
         return kategori.toUpperCase(Locale.ROOT);
     }
 
+    /**
+     * Checklist yang berlaku untuk sebuah folder.
+     *
+     * <p>Uji Profisiensi memakai satu daftar untuk semua kategorinya, sedangkan
+     * Uji Banding berbeda per kategori - lihat masing-masing SLOTS_*.
+     */
     String[][] slotsUntuk(BlimsMasterItem f) {
         String k = kategoriFolder(f);
         if (k.isEmpty()) {
@@ -301,7 +296,7 @@ public class BlimsQmsPtFolderController {
                     continue;
                 }
                 for (BlimsMasterItem sf : anak(f.getId())) {
-                    subNama.add(nz(sf.getName()).trim());
+                    subNama.add(namaPaket(sf));
                 }
             }
         }
@@ -371,7 +366,7 @@ public class BlimsQmsPtFolderController {
                         continue;
                     }
                     for (BlimsMasterItem sf : anak(f.getId())) {
-                        if (!nm.equalsIgnoreCase(nz(sf.getName()).trim())) {
+                        if (!nm.equalsIgnoreCase(namaPaket(sf))) {
                             continue;
                         }
                         terisi += lengkap(sf);
@@ -414,7 +409,7 @@ public class BlimsQmsPtFolderController {
                     } else {
                         for (BlimsMasterItem sf : sub) {
                             if (!pilihSub.isEmpty()
-                                    && !pilihSub.equalsIgnoreCase(nz(sf.getName()).trim())) {
+                                    && !pilihSub.equalsIgnoreCase(namaPaket(sf))) {
                                 continue;
                             }
                             terisi += lengkap(sf);
@@ -597,6 +592,45 @@ public class BlimsQmsPtFolderController {
         return "blims/qms-pt-folderdetail";
     }
 
+    /** Daftar subfolder baku sebuah kategori menurut {@link #STRUKTUR}. */
+    private static String[] strukturSub(String jenis, String kategori) {
+        for (String[] st : STRUKTUR) {
+            if (st[0].equals(jenis) && st[1].equalsIgnoreCase(nz(kategori).trim())) {
+                return st[2].isEmpty() ? new String[0] : st[2].split("\\|");
+            }
+        }
+        return new String[0];
+    }
+
+    /**
+     * Nama paket yang dipakai HALAMAN DAFTAR untuk sebuah subfolder tahun.
+     *
+     * <p>revisi19-24sep: dulu halaman daftar paket memakai nama folder apa adanya,
+     * sehingga mengganti nama satu folder tahun langsung memunculkan kartu paket
+     * baru di halaman depan - efeknya bocor ke halaman lain. Untuk Uji Profisiensi
+     * nama paket kini diambil dari STRUKTUR menurut NOMOR URUT folder, yang tidak
+     * ikut berubah saat folder diganti nama. Nomor urut terbukti konsisten untuk
+     * seluruh kategori dan tahun.
+     *
+     * <p>Uji Banding tetap memakai nama folder apa adanya: subfolder ILM memang
+     * dirancang boleh diganti nama dan ditambah sendiri oleh pengguna.
+     *
+     * <p>Kategori yang tidak punya subfolder baku (mis. ENVIRONMENT CONTROL pada
+     * data saat ini) jatuh ke nama folder, jadi perilakunya tidak berubah.
+     */
+    private static String namaPaket(BlimsMasterItem sf) {
+        String raw = nz(sf.getName()).trim();
+        if (UB.equalsIgnoreCase(nz(sf.getC1()))) {
+            return raw;
+        }
+        String[] def = strukturSub(nz(sf.getC1()), nz(sf.getC3()));
+        Integer urut = sf.getOrderNo();
+        if (def.length > 0 && urut != null && urut.intValue() >= 1 && urut.intValue() <= def.length) {
+            return def[urut.intValue() - 1];
+        }
+        return raw;
+    }
+
     private BlimsMasterItem berkasAktif(Long folderId, String slot) {
         for (BlimsMasterItem d : this.svc.children("QMS_PTDOC", folderId)) {
             if (slot.equalsIgnoreCase(nz(d.getCode())) && "Y".equalsIgnoreCase(nz(d.getC6()))) {
@@ -683,7 +717,10 @@ public class BlimsQmsPtFolderController {
             return "redirect:/qms/pt/f/" + root.getId();
         }
         for (BlimsMasterItem sf : anak(root.getId())) {
-            if (sb.equalsIgnoreCase(nz(sf.getName()).trim())) {
+            /* dicocokkan dengan namaPaket, bukan nama mentah - kalau tidak,
+               folder yang sudah diganti nama akan dianggap belum ada dan
+               tercipta ganda. */
+            if (sb.equalsIgnoreCase(namaPaket(sf))) {
                 return "redirect:/qms/pt/f/" + sf.getId();
             }
         }
