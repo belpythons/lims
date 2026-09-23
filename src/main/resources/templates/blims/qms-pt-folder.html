@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Uji Profisiensi - QMS')}"></head>
+<body class="blims">
+<style th:replace="~{blims/qms-layout :: styles}"></style>
+<!-- Tampilan folder (23 Sep 2026) menggantikan tabel datar QMS_PT.
+     Folder tahun di atas, isinya langsung di bawah, plus pencarian cepat. -->
+<style>
+    .pf-years { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+    .pf-year { padding:7px 15px; border-radius:999px; border:1px solid #e2e9e7; background:#fff;
+        color:#31514c; text-decoration:none; font-size:12.8px; font-weight:700; }
+    .pf-year:hover { border-color:#0e9384; }
+    .pf-year.on { background:#0a3d62; border-color:#0a3d62; color:#fff; }
+    .pf-find { display:flex; gap:8px; align-items:center; margin-bottom:12px; }
+    .pf-find input { max-width:320px; }
+    .pf-cat { border:1px solid #e2e9e7; border-radius:13px; background:#fff; margin-bottom:12px;
+        overflow:hidden; }
+    .pf-cathead { display:flex; align-items:center; gap:11px; padding:13px 16px; background:#f7faf9;
+        border-bottom:1px solid #eef3f2; }
+    .pf-cathead .ic { width:38px; height:38px; border-radius:11px; display:grid; place-items:center;
+        background:#e7edf3; color:#0a3d62; flex-shrink:0; }
+    .pf-cathead b { font-size:14.5px; color:#0a3d62; }
+    .pf-cathead small { display:block; font-size:11.6px; color:#6b7a76; }
+    .pf-subs { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:10px;
+        padding:14px 16px; }
+    .pf-sub { display:flex; align-items:center; gap:10px; padding:11px 13px; border-radius:11px;
+        border:1px solid #e6ecea; text-decoration:none; background:#fbfdfc; }
+    .pf-sub:hover { border-color:#0e9384; }
+    .pf-sub .fi { color:#c9a227; font-size:22px; flex-shrink:0; }
+    .pf-sub .tx { flex:1; min-width:0; }
+    .pf-sub .tx b { display:block; font-size:13px; color:#0a3d62; }
+    .pf-sub .tx small { font-size:11.3px; color:#6b7a76; }
+    .pf-chk { font-size:11.4px; font-weight:700; padding:2px 8px; border-radius:999px;
+        background:#eef3f2; color:#31514c; white-space:nowrap; }
+    .pf-chk.full { background:#e7f6f4; color:#0b7a6d; }
+    .pf-chk.none { background:#fdeaea; color:#c02626; }
+    .pf-addyear { display:flex; gap:8px; align-items:end; flex-wrap:wrap; }
+    .pf-addyear input { max-width:130px; }
+</style>
+<div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/qms/c/governance}">Governance &amp; Management System</a>
+        <span class="material-icons">chevron_right</span><span th:text="${judul}">-</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <div class="qms-card">
+        <div class="qms-listhead">
+            <div><h3 th:text="${judul}">-</h3>
+                <p class="sub">Folder per tahun. Tiap folder memuat 8 dokumen checklist wajib.</p></div>
+            <div class="qms-listact" th:if="${canWrite}">
+                <form class="pf-addyear" method="post" th:action="@{/qms/pt/year}">
+                    <input type="hidden" name="jenis" th:value="${jenis}">
+                    <label>Tahun baru
+                        <input class="xl-field" type="number" name="year" min="2000" max="2100"
+                               th:placeholder="${#dates.year(#dates.createNow())}"></label>
+                    <button class="qms-btn primary" type="submit">
+                        <span class="material-icons">create_new_folder</span> Buat</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="pf-years" th:if="${!#lists.isEmpty(years)}">
+            <a class="pf-year" th:each="y : ${years}" th:classappend="${y == fYear} ? 'on' : ''"
+               th:href="@{'/qms/p/' + ${slug}(year=${y})}" th:text="${y}">2026</a>
+        </div>
+
+        <form class="pf-find" method="get" th:action="@{'/qms/p/' + ${slug}}">
+            <input type="hidden" name="year" th:value="${fYear}">
+            <input class="xl-field" type="search" name="q" th:value="${fQ}"
+                   placeholder="Cari kategori atau subfolder...">
+            <button class="qms-btn" type="submit"><span class="material-icons">search</span> Cari</button>
+            <a class="qms-btn" th:if="${!#strings.isEmpty(fQ)}"
+               th:href="@{'/qms/p/' + ${slug}(year=${fYear})}">Bersihkan</a>
+        </form>
+
+        <div th:each="c : ${kategori}" class="pf-cat">
+            <div class="pf-cathead">
+                <span class="ic"><span class="material-icons">folder_special</span></span>
+                <span><b th:text="${c.kategori}">-</b>
+                    <small th:text="'Tahun ' + ${c.tahun}">-</small></span>
+                <span style="margin-left:auto" th:if="${c.lengkap >= 0}">
+                    <a class="qms-btn" th:href="@{'/qms/pt/f/' + ${c.id}}">
+                        <span class="material-icons">folder_open</span> Buka</a></span>
+            </div>
+
+            <div class="pf-subs" th:if="${c.subCount > 0}">
+                <a class="pf-sub" th:each="s : ${c.sub}" th:href="@{'/qms/pt/f/' + ${s.id}}">
+                    <span class="material-icons fi">folder</span>
+                    <span class="tx"><b th:text="${s.nama}">-</b>
+                        <small th:if="${s.peserta > 0}" th:text="${s.peserta} + ' hasil peserta'">-</small>
+                        <small th:unless="${s.peserta > 0}">Checklist dokumen</small></span>
+                    <span class="pf-chk"
+                          th:classappend="${s.lengkap == 8} ? 'full' : (${s.lengkap == 0} ? 'none' : '')"
+                          th:text="${s.lengkap} + '/8'">0/8</span>
+                </a>
+            </div>
+
+            <div class="pf-subs" th:if="${c.subCount == 0}">
+                <a class="pf-sub" th:href="@{'/qms/pt/f/' + ${c.id}}">
+                    <span class="material-icons fi">folder_open</span>
+                    <span class="tx"><b>Dokumen kategori</b>
+                        <small th:if="${c.peserta > 0}" th:text="${c.peserta} + ' hasil peserta'">-</small>
+                        <small th:unless="${c.peserta > 0}">Checklist dokumen</small></span>
+                    <span class="pf-chk"
+                          th:classappend="${c.lengkap == 8} ? 'full' : (${c.lengkap == 0} ? 'none' : '')"
+                          th:text="${c.lengkap} + '/8'">0/8</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="qms-empty" th:if="${#lists.isEmpty(kategori)}">
+            <span class="material-icons">folder_off</span>
+            <b th:if="${#lists.isEmpty(years)}">Belum ada tahun yang dibuat</b>
+            <b th:unless="${#lists.isEmpty(years)}">Tidak ada folder yang cocok</b>
+            <p th:if="${#lists.isEmpty(years)}">Buat tahun lewat formulir di atas &mdash; seluruh
+                kategori dan subfolder bakunya ikut terbentuk sekaligus.</p>
+            <p th:unless="${#lists.isEmpty(years)}">Coba kata kunci lain atau pilih tahun lain.</p>
+        </div>
+    </div>
+</main>
+<script th:replace="~{blims/qms-layout :: scripts}"></script>
+</body>
+</html>
