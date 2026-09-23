@@ -4,6 +4,13 @@
 <body class="blims">
 <style th:replace="~{blims/qms-layout :: styles}"></style>
 <style>
+    .ps-det { border:1px solid #e2e9e7; border-radius:11px; background:#fff; overflow:hidden; }
+    .ps-det > summary { display:flex; align-items:center; gap:8px; padding:11px 14px; cursor:pointer;
+        font-size:13px; font-weight:700; color:#0a3d62; background:#f7faf9; list-style:none; }
+    .ps-det > summary::-webkit-details-marker { display:none; }
+    .ps-det[open] > summary { border-bottom:1px solid #eef3f2; }
+    .ps-det > summary .material-icons { font-size:18px; color:#0b7a6d; }
+    .ps-berkas { font-size:12px; color:#6b7a76; word-break:break-all; }
     .pd-chk { display:grid; gap:8px; }
     .pd-row { display:flex; align-items:center; gap:11px; padding:11px 13px; border-radius:11px;
         border:1px solid #e6ecea; background:#fbfdfc; }
@@ -119,14 +126,23 @@
                     <span class="material-icons">group_add</span> Tambah Peserta</button></div>
         </div>
 
-        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(peserta)}">
+        <!-- Dilipat memakai <details> bawaan peramban: satu slot Hasil Peserta bisa
+             memuat belasan berkas, dan menampilkannya sekaligus membuat halaman
+             penuh. Tidak perlu pustaka tambahan. -->
+        <details class="ps-det" th:if="${!#lists.isEmpty(peserta)}">
+            <summary>
+                <span class="material-icons">unfold_more</span>
+                <span th:text="'Lihat ' + ${#lists.size(peserta)} + ' berkas hasil peserta'">Lihat berkas</span>
+            </summary>
+        <div class="xl-tablewrap" style="max-height:none">
             <table class="xl-table">
-                <thead><tr><th>Nama Peserta</th><th>Berkas</th><th style="width:130px">Diunggah</th>
+                <thead><tr><th>Nama Peserta</th><th>Nama Dokumen</th><th>Berkas</th><th style="width:130px">Diunggah</th>
                     <th style="width:125px">Waktu</th><th style="width:190px" th:if="${canWrite}">Aksi</th></tr></thead>
                 <tbody>
                 <tr th:each="p : ${peserta}">
                     <td><b th:text="${p.nama}">-</b></td>
-                    <td th:text="${p.fileName}">-</td>
+                    <td th:text="${p.namaDok}">-</td>
+                    <td class="ps-berkas" th:text="${p.fileName}">-</td>
                     <td th:text="${p.by}">-</td>
                     <td th:text="${p.at}">-</td>
                     <td th:if="${canWrite}">
@@ -144,6 +160,7 @@
                 </tbody>
             </table>
         </div>
+        </details>
         <div class="qms-empty" th:if="${#lists.isEmpty(peserta)}">
             <span class="material-icons">groups</span><b>Belum ada hasil peserta</b>
             <p>Tambahkan nama peserta beserta berkas hasilnya masing-masing.</p>
@@ -163,6 +180,9 @@
                 <label>Nama Peserta *
                     <input name="nama" required class="xl-field"
                            placeholder="mis. PT Pupuk Kaltim (PKT)"></label>
+                <label>Nama Dokumen
+                    <input name="namaDok" class="xl-field"
+                           placeholder="mis. Hasil Uji Kadar Air - dikosongkan berarti memakai nama berkas"></label>
                 <label>Berkas Hasil *
                     <input type="file" name="file" required class="xl-field"
                            accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"></label>

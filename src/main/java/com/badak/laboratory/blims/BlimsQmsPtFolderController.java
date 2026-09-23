@@ -458,6 +458,7 @@ public class BlimsQmsPtFolderController {
             Map<String, Object> m = new LinkedHashMap<String, Object>();
             m.put("id", p.getId());
             m.put("nama", nz(p.getC5()));
+            m.put("namaDok", nz(p.getC2()).isEmpty() ? nz(p.getName()) : nz(p.getC2()));
             m.put("fileName", nz(p.getName()));
             m.put("by", nz(p.getC3()));
             m.put("at", nz(p.getC4()));
@@ -613,6 +614,7 @@ public class BlimsQmsPtFolderController {
 
     @PostMapping({"/qms/pt/f/{id}/peserta"})
     public String tambahPeserta(@PathVariable Long id, @RequestParam String nama,
+                                @RequestParam(required = false) String namaDok,
                                 @RequestParam("file") MultipartFile file,
                                 Principal p, Authentication auth, RedirectAttributes ra) {
         String back = "redirect:/qms/pt/f/" + id;
@@ -632,7 +634,11 @@ public class BlimsQmsPtFolderController {
         this.svc.save(BlimsMasterItem.builder()
                 .module("QMS_PTPESERTA").parentId(id)
                 .name(file.getOriginalFilename())
+                /* c2 = nama dokumen yang diisi pengguna; kalau dikosongkan,
+                   nama berkas aslinya yang dipakai supaya baris tabelnya tidak
+                   pernah kosong. */
                 .c1(stored).c5(nz(nama))
+                .c2(nz(namaDok).trim().isEmpty() ? file.getOriginalFilename() : nz(namaDok).trim())
                 .c3(p != null ? p.getName() : "system")
                 .c4(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")))
                 .orderNo(Integer.valueOf(n + 1)).status("Active").build());
