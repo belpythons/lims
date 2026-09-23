@@ -32,6 +32,19 @@
     /* form hapus ikut jadi anak flex - margin bawaan <form> dinolkan supaya
        tombolnya sebaris rapi dengan Detail/Tulis/Preview */
     .mr-cellact form, .qms-acts form { margin: 0; }
+
+    /* judul-utuh-23sep: perbaikan yang sama dengan tabel Jadwal Kegiatan. .xl-table
+       memakai table-layout:fixed TANPA colgroup, jadi 9 kolom dibagi rata 152px -
+       diukur di layar, judul laporan butuh 236px dan dipotong elipsis warisan
+       .xl-table td {white-space:nowrap; text-overflow:ellipsis}. colgroup di bawah
+       memberi kolom sempit lebar secukupnya dan menyisakan seluruh ruang sisa untuk
+       Judul; judul yang masih lebih panjang membungkus, bukan dipotong. */
+    .mr-table { table-layout: fixed; width: 100%; min-width: 1100px; }
+    .mr-table th, .mr-table td { white-space: normal; overflow: visible;
+        overflow-wrap: break-word; word-break: break-word; }
+    /* badge status dan tombol aksi tetap utuh, tidak dipecah per huruf */
+    .mr-table .qms-badge, .mr-table .qms-act { white-space: nowrap; word-break: normal; }
+    .mr-tablewrap { overflow-x: auto; }
 </style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
 
@@ -131,8 +144,22 @@
     <div class="qms-card" style="margin-top:12px" th:if="${!#lists.isEmpty(rows)}">
         <h3 th:text="${allYears} ? 'Daftar Laporan - Semua Tahun' : ('Daftar Laporan ' + ${selYear})">Daftar Laporan</h3>
         <p class="sub" th:text="${#lists.size(rows)} + ' laporan'">-</p>
-        <div class="xl-tablewrap" style="max-height:none">
-            <table class="xl-table">
+        <div class="xl-tablewrap mr-tablewrap" style="max-height:none">
+            <table class="xl-table mr-table">
+                <!-- Urutan kolom: (Tahun), Bulan, No. Laporan, Judul, Jenis, Penyusun,
+                     No. Revisi, Status, Action. Judul sengaja TANPA lebar supaya
+                     mendapat seluruh ruang sisa. -->
+                <colgroup>
+                    <col th:if="${allYears}" style="width:62px">
+                    <col style="width:96px">
+                    <col style="width:130px">
+                    <col>
+                    <col style="width:104px">
+                    <col style="width:130px">
+                    <col style="width:92px">
+                    <col style="width:104px">
+                    <col style="width:150px">
+                </colgroup>
                 <thead><tr><th th:if="${allYears}">Tahun</th><th>Bulan</th><th>No. Laporan</th><th>Judul</th><th>Jenis</th>
                     <th>Penyusun</th><th>No. Revisi</th><th>Status</th><th>Action</th></tr></thead>
                 <tbody>
