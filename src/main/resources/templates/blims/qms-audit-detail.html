@@ -102,6 +102,11 @@
         </div>
 
         <div class="qms-actions">
+            <!-- revisi22-24sep: identitas audit kini dapat disunting. Status sengaja
+                 TIDAK ada di form ini - form ubah status di bawah tetap satu-satunya
+                 jalur untuk itu. -->
+            <button type="button" class="qms-btn" th:if="${canWrite}" onclick="auEdit()">
+                <span class="material-icons">edit</span> Edit</button>
             <a class="qms-btn primary" th:if="${ver != null}" th:href="@{'/qms/docs/file/' + ${ver.id}}" target="_blank">
                 <span class="material-icons">visibility</span> Laporan Audit</a>
             <a class="qms-btn" th:if="${ver != null}" th:href="@{'/qms/docs/file/' + ${ver.id}(download=true)}">
@@ -472,6 +477,46 @@
 </div>
 
 <!-- ====== MODAL: agenda ====== -->
+<!-- ====== MODAL EDIT IDENTITAS AUDIT (revisi22-24sep) ======
+     Isian disiapkan terisi nilai yang berlaku sekarang, jadi menekan Simpan tanpa
+     mengubah apa pun tidak mengosongkan kolom mana pun. Susunan isiannya sengaja
+     sama persis dengan modal "Buat Audit" agar tidak ada kejutan. -->
+<div class="qms-modalbg" id="aeBg" th:if="${canWrite}" onclick="aeClose(event)">
+    <div class="qms-modal" role="dialog" aria-modal="true" aria-labelledby="aeTitle">
+        <div class="qms-modalhead">
+            <b id="aeTitle">Edit Identitas Audit</b>
+            <button type="button" class="qms-x" onclick="aeClose()" aria-label="Tutup"><span class="material-icons">close</span></button>
+        </div>
+        <form th:action="@{'/qms/audit/' + ${d.id} + '/edit'}" method="post" class="qms-form">
+            <label>Lingkup / Judul Audit *
+                <input name="title" required class="xl-field" th:value="${d.name}"></label>
+            <div class="g2">
+                <label>No. Audit
+                    <input name="code" class="xl-field" th:value="${d.code}"
+                           placeholder="dikosongkan berarti tetap"></label>
+                <label>Tahun
+                    <input name="year" type="number" min="2000" max="2100" class="xl-field" th:value="${d.c1}"></label>
+                <label>Tgl. Pelaksanaan
+                    <input type="date" name="date" class="xl-field" th:value="${d.c2}"></label>
+                <label>Area / Bagian (Auditee)
+                    <input name="area" class="xl-field" th:value="${d.c3}"></label>
+                <label>Auditor
+                    <textarea name="auditor" rows="3" class="xl-field"
+                              placeholder="mis. Ratu Ulfiati, Aulia, Ferry, dst."
+                              th:text="${d.c4}"></textarea></label>
+                <label>Standar Acuan
+                    <input name="standard" class="xl-field" th:value="${d.c5}"></label>
+            </div>
+            <label>Catatan
+                <textarea name="notes" rows="2" class="xl-field" th:text="${d.description}"></textarea></label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary"><span class="material-icons">save</span> Simpan</button>
+                <button type="button" class="qms-btn" onclick="aeClose()">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <div class="qms-modalbg" id="agBg" th:if="${canWrite}" onclick="agClose(event)">
     <div class="qms-modal" role="dialog" aria-modal="true">
         <div class="qms-modalhead">
@@ -553,6 +598,7 @@
     function show(id){ var b=document.getElementById(id); if(b) b.classList.add('on'); }
     function hide(id,e){ var b=document.getElementById(id); if(!b) return; if(e && e.target!==b) return; b.classList.remove('on'); }
     function flClose(e){ hide('flBg',e); } function auFile(){ show('flBg'); }
+    function auEdit(){ show('aeBg'); } function aeClose(e){ hide('aeBg',e); }
     function fdClose(e){ hide('fdBg',e); }
     function ckClose(e){ hide('ckBg',e); }
     function ckUpload(btn){

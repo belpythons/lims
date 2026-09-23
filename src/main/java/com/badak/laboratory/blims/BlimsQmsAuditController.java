@@ -370,6 +370,69 @@ public class BlimsQmsAuditController {
         return "redirect:/qms/audit/" + d.getId();
     }
 
+    /* ---------------- ubah identitas audit ----------------
+       revisi22-24sep: sebelumnya hanya status yang dapat diubah, sehingga salah
+       ketik pada judul atau No. Audit bersifat permanen. Endpoint ini HANYA
+       menyentuh record audit yang sedang dibuka - temuan, agenda, berkas, dan
+       riwayat tidak ikut tersentuh, dan status sengaja TIDAK termasuk supaya
+       form ubah status yang sudah ada tetap satu-satunya jalur untuk itu. */
+    @PostMapping({"/qms/audit/{id}/edit"})
+    public String edit(@PathVariable Long id, @RequestParam String title,
+                       @RequestParam(required = false) String code,
+                       @RequestParam(required = false) String year,
+                       @RequestParam(required = false) String date,
+                       @RequestParam(required = false) String area,
+                       @RequestParam(required = false) String auditor,
+                       @RequestParam(required = false) String standard,
+                       @RequestParam(required = false) String notes,
+                       Principal p, Authentication auth, RedirectAttributes ra) {
+        String back = "redirect:/qms/audit/" + id;
+        if (!canWrite(auth)) {
+            ra.addFlashAttribute("err", "Anda tidak memiliki izin mengubah audit.");
+            return back;
+        }
+        BlimsMasterItem d = this.svc.master(id);
+        if (d == null || !"QMS_AUDIT".equals(d.getModule())) {
+            return "redirect:/qms/p/internal-audit";
+        }
+        if (nz(title).isEmpty()) {
+            ra.addFlashAttribute("err", "Judul/lingkup audit wajib diisi.");
+            return back;
+        }
+        int y;
+        try {
+            y = Integer.parseInt(nz(year));
+            if (y < 2000 || y > 2100) { throw new NumberFormatException(); }
+        } catch (Exception e) {
+            ra.addFlashAttribute("err", "Tahun tidak valid - isi angka antara 2000 dan 2100.");
+            return back;
+        }
+        /* No. Audit dikosongkan berarti dipertahankan, bukan dihapus */
+        String kode = nz(code).isEmpty() ? nz(d.getCode()) : nz(code);
+        for (BlimsMasterItem a : this.svc.masters("QMS_AUDIT")) {
+            if (!id.equals(a.getId()) && kode.equalsIgnoreCase(nz(a.getCode()))) {
+                ra.addFlashAttribute("err", "No. Audit \"" + kode + "\" sudah dipakai audit lain.");
+                return back;
+            }
+        }
+        d.setName(nz(title));
+        d.setCode(kode);
+        d.setC1(String.valueOf(y));
+        d.setC2(nz(date));
+        d.setC3(nz(area));
+        d.setC4(nz(auditor));
+        d.setC5(nz(standard));
+        d.setDescription(nz(notes));
+        /* orderNo = tahun*100 + urut. Bila tahunnya diubah, bagian tahunnya ikut
+           diperbarui supaya urutan daftar tetap benar; nomor urutnya dipertahankan. */
+        int urut = d.getOrderNo() == null ? 1 : Math.max(1, d.getOrderNo().intValue() % 100);
+        d.setOrderNo(Integer.valueOf(y * 100 + urut));
+        this.svc.save(d);
+        log(id, "Edit", p, "Identitas audit diubah.");
+        ra.addFlashAttribute("msg", "Identitas audit diperbarui.");
+        return back;
+    }
+
     /* ---------------- ubah status audit ---------------- */
     @PostMapping({"/qms/audit/{id}/status"})
     public String status(@PathVariable Long id, @RequestParam String status,
