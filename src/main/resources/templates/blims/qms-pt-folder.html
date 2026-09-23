@@ -94,7 +94,7 @@
                     dan daftar dokumen checklist berbeda menurut kategorinya.</p>
                 <p class="sub" th:if="${modeTahun}"
                    th:text="${fKat} + ' - ' + ${#lists.size(cards)} + ' paket tahunan, ' + ${doneCount} + ' lengkap'">-</p>
-                <p class="sub" th:unless="${modeTahun}"
+                <p class="sub" th:unless="${modeTahun or modeKategori}"
                    th:text="${#strings.isEmpty(fKat)} ? ('Tahun ' + ${fYear}) : (${fKat} + ' - Tahun ' + ${fYear})">-</p></div>
             <div class="qms-listact" th:if="${canWrite and !modeKategori}">
                 <form class="pf-addyear" method="post" th:action="@{/qms/pt/year}">
