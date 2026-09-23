@@ -29,6 +29,9 @@
         display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; min-height:2.1em; }
     .mr-empty-t { font-size:.78rem; color:#9aa8a4; font-style:italic; }
     .mr-cellact { display:flex; gap:6px; margin-top:auto; flex-wrap:wrap; }
+    /* form hapus ikut jadi anak flex - margin bawaan <form> dinolkan supaya
+       tombolnya sebaris rapi dengan Detail/Tulis/Preview */
+    .mr-cellact form, .qms-acts form { margin: 0; }
 </style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
 
@@ -65,7 +68,11 @@
 
         <div class="mr-head">
             <div class="mr-years">
-                <a th:each="y : ${years}" class="mr-year" th:classappend="${y == selYear} ? 'on' : ''"
+                <!-- default halaman: tanpa parameter year, daftar menampilkan seluruh tahun.
+                     Pil ini sekaligus berfungsi sebagai Reset filter. -->
+                <a class="mr-year" th:classappend="${allYears} ? 'on' : ''"
+                   th:href="@{/qms/p/monthly-report}">Semua Tahun</a>
+                <a th:each="y : ${years}" class="mr-year" th:classappend="${!allYears and y == selYear} ? 'on' : ''"
                    th:href="@{/qms/p/monthly-report(year=${y})}" th:text="${y}">2026</a>
                 <button th:if="${canWrite}" type="button" class="mr-year" style="cursor:pointer;display:inline-flex;align-items:center;gap:4px"
                         onclick="mrYearOpen()"><span class="material-icons" style="font-size:15px">add</span> Tahun</button>
@@ -104,6 +111,13 @@
                             th:attr="data-month=${m.month},data-id=${m.id},data-year=${selYear},data-name=${m.name},
                                       data-title=${m.rTitle},data-code=${m.rCode},data-jenis=${m.rJenis},data-penyusun=${m.rPenyusun}"
                             onclick="mrCopy(this)">Salin ke Bulan Ini</button>
+                    <form th:if="${m.has and canWrite}" method="post"
+                          th:action="@{'/qms/mreport/' + ${m.id} + '/delete'}"
+                          th:attr="data-label=${m.name} + ' ' + ${selYear}"
+                          onsubmit="return mrDel(this)">
+                        <input type="hidden" name="back" th:value="${selYear}">
+                        <button type="submit" class="qms-act" style="color:#c02626">Hapus</button>
+                    </form>
                     <button th:if="${!m.has and canWrite}" type="button" class="qms-act"
                             th:attr="data-month=${m.month},data-name=${m.name}" onclick="mrWritePrefill(this)">Tulis</button>
                     <button th:if="${!m.has and canWrite}" type="button" class="qms-act"
@@ -115,13 +129,15 @@
 
     <!-- tabel ringkas laporan tahun terpilih -->
     <div class="qms-card" style="margin-top:12px" th:if="${!#lists.isEmpty(rows)}">
-        <h3 th:text="'Daftar Laporan ' + ${selYear}">Daftar Laporan</h3>
+        <h3 th:text="${allYears} ? 'Daftar Laporan - Semua Tahun' : ('Daftar Laporan ' + ${selYear})">Daftar Laporan</h3>
+        <p class="sub" th:text="${#lists.size(rows)} + ' laporan'">-</p>
         <div class="xl-tablewrap" style="max-height:none">
             <table class="xl-table">
-                <thead><tr><th>Bulan</th><th>No. Laporan</th><th>Judul</th><th>Jenis</th>
+                <thead><tr><th th:if="${allYears}">Tahun</th><th>Bulan</th><th>No. Laporan</th><th>Judul</th><th>Jenis</th>
                     <th>Penyusun</th><th>No. Revisi</th><th>Status</th><th>Action</th></tr></thead>
                 <tbody>
                 <tr th:each="r : ${rows}">
+                    <td th:if="${allYears}"><b th:text="${r.year}">-</b></td>
                     <td><b th:text="${r.month}">-</b></td>
                     <td th:text="${r.code}">-</td>
                     <td><a class="qms-link" th:href="@{'/qms/mreport/' + ${r.id}}" th:text="${r.title}">-</a></td>
@@ -135,6 +151,13 @@
                         <a class="qms-act" th:if="${r.verId != null}" th:href="@{'/qms/docs/file/' + ${r.verId}}" target="_blank">Preview</a>
                         <a class="qms-act" th:if="${r.verId != null}" th:href="@{'/qms/docs/file/' + ${r.verId}(download=true)}">Download</a>
                         <a class="qms-act" th:href="@{'/qms/mreport/' + ${r.id}}">Detail</a>
+                        <form th:if="${canWrite}" method="post"
+                              th:action="@{'/qms/mreport/' + ${r.id} + '/delete'}"
+                              th:attr="data-label=${r.month} + ' ' + ${r.year}"
+                              onsubmit="return mrDel(this)">
+                            <input type="hidden" name="back" th:if="${!allYears}" th:value="${selYear}">
+                            <button type="submit" class="qms-act" style="color:#c02626">Hapus</button>
+                        </form>
                     </span></td>
                 </tr>
                 </tbody>
@@ -313,6 +336,14 @@
 
 <script th:replace="~{blims/qms-layout :: scripts}"></script>
 <script>
+    /* Konfirmasi hapus. Pesannya dirangkai di JS (bukan di dalam onsubmit pada
+       template) supaya judul/bulan yang mengandung tanda kutip tidak merusak atribut. */
+    function mrDel(f) {
+        var label = f.getAttribute('data-label') || 'ini';
+        return confirm('Hapus laporan ' + label + '?\n\n'
+            + 'Seluruh revisi dan isi laporan bulan tersebut ikut terhapus '
+            + 'dan tidak dapat dikembalikan.');
+    }
     function mrOpen() { document.getElementById('mrBg').classList.add('on'); }
     function mrYearOpen() { document.getElementById('mrYearBg').classList.add('on'); }
     function mrYearClose(e) {

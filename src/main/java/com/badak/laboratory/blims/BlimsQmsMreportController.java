@@ -189,17 +189,27 @@ public class BlimsQmsMreportController {
             months.add(row);
         }
 
-        /* tabel ringkas laporan tahun terpilih */
+        /* Daftar Laporan - TANPA parameter year tampilkan SELURUH tahun.
+           Grid 12 bulan di atas tetap per-tahun (memang bentuknya begitu, lengkap
+           dengan persentase kelengkapan); pil tahun yang sama dipakai untuk
+           mempersempit daftar, dan pil "Semua Tahun" mengembalikannya. */
+        boolean allYears = (year == null);
         List<Map<String, Object>> rows = new ArrayList<>();
         List<BlimsMasterItem> yr = new ArrayList<>();
-        for (BlimsMasterItem d : reports()) if (String.valueOf(selYear).equals(nz(d.getC1()))) yr.add(d);
-        yr.sort(Comparator.comparing((BlimsMasterItem x) -> {
-            try { return Integer.parseInt(nz(x.getC2())); } catch (Exception e) { return 0; }
-        }));
+        for (BlimsMasterItem d : reports()) {
+            if (allYears || String.valueOf(selYear).equals(nz(d.getC1()))) yr.add(d);
+        }
+        /* tahun terbaru di atas, bulan menaik di dalam tahunnya */
+        yr.sort((a, b) -> {
+            int ya = intOr(a.getC1(), 0), yb = intOr(b.getC1(), 0);
+            if (ya != yb) return Integer.compare(yb, ya);
+            return Integer.compare(intOr(a.getC2(), 0), intOr(b.getC2(), 0));
+        });
         for (BlimsMasterItem d : yr) {
             BlimsMasterItem v = currentVersion(d.getId());
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("id", d.getId());
+            m.put("year", blank(d.getC1()));
             m.put("month", monthName(d.getC2()));
             m.put("code", blank(d.getCode()));
             m.put("title", blank(d.getName()));
@@ -216,6 +226,7 @@ public class BlimsQmsMreportController {
         model.addAttribute("rows", rows);
         model.addAttribute("years", yearList);
         model.addAttribute("selYear", selYear);
+        model.addAttribute("allYears", allYears);
         model.addAttribute("reported", reported);
         model.addAttribute("complete", (int) Math.round(reported * 100.0 / 12));
         model.addAttribute("statuses", STATUSES);
@@ -556,7 +567,46 @@ public class BlimsQmsMreportController {
         return "blims/qms-mreport-print";
     }
 
+    /* ---------------- hapus laporan ----------------
+       Pola sama dengan hapus entri register Metode Uji (/qms/metode/entry/{id}/delete):
+       satu form POST + confirm() di layar, record anak dibereskan lebih dulu supaya
+       tidak ada yatim, dan BERKAS DI DISK tidak ikut dihapus - perlakuan yang sama
+       dengan /qms/metode/file/{id}/delete. Tanpa tabel maupun kolom baru. */
+    @PostMapping({"/qms/mreport/{id}/delete"})
+    public String deleteReport(@PathVariable Long id,
+                               @RequestParam(required = false) Integer back,
+                               Authentication auth, RedirectAttributes ra) {
+        String to = back == null ? "redirect:/qms/p/monthly-report"
+                : "redirect:/qms/p/monthly-report?year=" + back;
+        if (!canWrite(auth)) {
+            ra.addFlashAttribute("err", "Anda tidak memiliki izin menghapus laporan.");
+            return to;
+        }
+        BlimsMasterItem d = this.svc.master(id);
+        /* dijaga ketat: hanya record Monthly Report yang boleh lewat endpoint ini,
+           sehingga id modul lain tidak bisa ikut terhapus lewat alamat ini */
+        if (d == null || !"QMS_MREPORT".equals(d.getModule())) {
+            ra.addFlashAttribute("err", "Laporan tidak ditemukan atau sudah dihapus.");
+            return to;
+        }
+        String label = monthName(d.getC2()) + " " + blank(d.getC1());
+        try {
+            for (BlimsMasterItem v : this.svc.children("QMS_MREPORTVER", id)) this.svc.deleteMaster(v.getId());
+            for (BlimsMasterItem b : this.svc.children("QMS_MREPORTBODY", id)) this.svc.deleteMaster(b.getId());
+            for (BlimsMasterItem l : this.svc.children("QMS_MREPORTLOG", id)) this.svc.deleteMaster(l.getId());
+            this.svc.deleteMaster(id);
+            ra.addFlashAttribute("msg", "Laporan " + label + " dihapus.");
+        } catch (Exception e) {
+            ra.addFlashAttribute("err", "Gagal menghapus laporan " + label + ": " + e.getMessage());
+        }
+        return to;
+    }
+
     /* ---------------- util ---------------- */
+    private static int intOr(String s, int fallback) {
+        try { return Integer.parseInt(nz(s)); } catch (Exception e) { return fallback; }
+    }
+
     private static int safeYear(String year) {
         try { return Integer.parseInt(nz(year)); } catch (Exception e) { return LocalDate.now().getYear(); }
     }
