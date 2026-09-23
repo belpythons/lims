@@ -66,7 +66,7 @@ public class BlimsQmsController {
         a.items.add(new String[]{"monthly-report", "Monthly Report", "2"});
         a.items.add(new String[]{"kaji-ulang", "Kaji Ulang Manajemen", "2"});
         a.items.add(new String[]{"kaji-ulang-dokumen", "Kaji Ulang Dokumen", "2"});
-        a.items.add(new String[]{"uji-banding", "Uji Banding (Interlaboratory Comparison)", "7"});
+        a.items.add(new String[]{"uji-banding", "Uji Banding", "7"});
         a.items.add(new String[]{"uji-profisiensi", "Uji Profisiensi (Proficiency Testing)", "7"});
         a.items.add(new String[]{"sertifikat-pt", "Sertifikat Uji Profisiensi", "7"});
 

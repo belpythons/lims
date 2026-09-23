@@ -209,7 +209,9 @@ public class BlimsQmsPtFolderController {
                           @RequestParam(required = false) String kategori,
                           @RequestParam(required = false) String sub,
                           Model model, Authentication auth) {
-        return daftar(UB, "Uji Banding (Interlaboratory Comparison)", "uji-banding",
+        /* revisi8-23sep: judul dipakai bersama oleh <title>, breadcrumb, dan <h3>,
+           dan diteruskan HANYA dari sini - jadi Uji Profisiensi di atas tidak ikut. */
+        return daftar(UB, "Uji Banding", "uji-banding",
                 year, q, kategori, sub, model, auth);
     }
 

@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{blims/layout :: head('Uji Profisiensi - QMS')}"></head>
+<!-- Template ini dipakai BERSAMA oleh Uji Profisiensi dan Uji Banding, dibedakan
+     ${jenis} (UP|UB). Judul tab dulu selalu "Uji Profisiensi - QMS" sehingga tab
+     Uji Banding pun tertulis begitu. Dipilih eksplisit per jenis, bukan diturunkan
+     dari ${judul}, supaya judul tab Uji Profisiensi tetap persis seperti semula. -->
+<head th:replace="~{blims/layout :: head(${jenis == 'UB'} ? 'Uji Banding - QMS' : 'Uji Profisiensi - QMS')}"></head>
 <body class="blims">
 <style th:replace="~{blims/qms-layout :: styles}"></style>
 <!-- Tampilan folder (23 Sep 2026) menggantikan tabel datar QMS_PT.
@@ -90,9 +94,12 @@
     <div class="qms-card">
         <div class="qms-listhead">
             <div><h3 th:text="${judul}">-</h3>
-                <p class="sub" th:if="${modeKategori}">Pilih salah satu kartu. Tiap kategori berisi folder per tahun,
+                <!-- revisi8/9-23sep: dua subjudul ini dihilangkan HANYA untuk Uji Banding.
+                     Template dipakai bersama, jadi syaratnya disaring lewat ${jenis}
+                     agar Uji Profisiensi tetap menampilkannya seperti semula. -->
+                <p class="sub" th:if="${modeKategori and jenis != 'UB'}">Pilih salah satu kartu. Tiap kategori berisi folder per tahun,
                     dan daftar dokumen checklist berbeda menurut kategorinya.</p>
-                <p class="sub" th:if="${modeSub}"
+                <p class="sub" th:if="${modeSub and jenis != 'UB'}"
                    th:text="${fKat} + ' - pilih folder, tiap folder berisi paket per tahun'">-</p>
                 <p class="sub" th:if="${modeTahun}"
                    th:text="(${#strings.isEmpty(fSub)} ? ${fKat} : (${fKat} + ' / ' + ${fSub}))
@@ -116,8 +123,13 @@
                th:href="@{'/qms/p/' + ${slug}(kategori=${k.nama})}">
                 <span class="ic"><span class="material-icons" th:text="${k.ikon}">folder_special</span></span>
                 <b th:text="${k.nama}">ILM</b>
-                <span class="nm" th:text="${k.ket}">-</span>
-                <span class="cnt"
+                <!-- revisi8-23sep: keterangan kategori dan baris hitungan disembunyikan
+                     HANYA untuk Uji Banding. Datanya (k.ket, k.have, k.total, k.tahun)
+                     tetap dihitung controller dan tidak diubah - hanya tidak dirender.
+                     Ukuran kartu tidak bergeser: .mu-card memakai aspect-ratio 1/1
+                     dengan lebar tetap 220px, jadi tetap persegi apa pun isinya. -->
+                <span class="nm" th:unless="${jenis == 'UB'}" th:text="${k.ket}">-</span>
+                <span class="cnt" th:unless="${jenis == 'UB'}"
                       th:text="${k.have} + ' / ' + ${k.total} + ' dokumen &middot; ' + ${k.tahun} + ' tahun'">0 dokumen</span>
             </a>
             <div class="ky-empty-t" th:if="${#lists.isEmpty(katCards)}">
@@ -129,8 +141,10 @@
                th:href="@{'/qms/p/' + ${slug}(kategori=${fKat}, sub=${sc.nama})}">
                 <span class="ic"><span class="material-icons">folder</span></span>
                 <b th:text="${sc.nama}">-</b>
-                <span class="nm" th:text="'Paket per tahun beserta checklist dokumennya'">-</span>
-                <span class="cnt"
+                <!-- revisi9-23sep: sama seperti kartu kategori - keterangan dan baris
+                     hitungan disembunyikan HANYA untuk Uji Banding. -->
+                <span class="nm" th:unless="${jenis == 'UB'}" th:text="'Paket per tahun beserta checklist dokumennya'">-</span>
+                <span class="cnt" th:unless="${jenis == 'UB'}"
                       th:text="${sc.have} + ' / ' + ${sc.total} + ' dokumen &middot; ' + ${sc.tahun} + ' tahun'">0 dokumen</span>
             </a>
         </div>
