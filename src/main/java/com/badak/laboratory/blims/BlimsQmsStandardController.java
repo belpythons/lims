@@ -87,16 +87,6 @@ public class BlimsQmsStandardController {
             "Faktor-faktor relevan lainnya",
     };
 
-    /** Sumber: PM/008 §4.2.1.3 - Penyusunan rencana dan persiapan Internal Audit (FL/ADK.04). */
-    static final String[] AUDIT_AGENDA = {
-            "Tujuan dan ruang lingkup audit",
-            "Identifikasi orang-orang yang bertanggung jawab langsung atas implementasi sistem manajemen laboratorium",
-            "Identifikasi dokumen acuan",
-            "Identifikasi area assesmen",
-            "Tanggal pelaksanaan audit dan lama waktu pelaksanaan audit",
-            "Menyiapkan kebutuhan pelaksanaan audit seperti check list, form report, summary internal audit",
-    };
-
     private final BlimsService svc;
 
     public BlimsQmsStandardController(BlimsService svc) {
@@ -210,33 +200,6 @@ public class BlimsQmsStandardController {
             BlimsMasterItem it = BlimsMasterItem.builder()
                     .module("QMS_KUMAGENDA").parentId(id)
                     .name(topik).c1("Agenda Baku PM/008")
-                    .orderNo(++urut).build();
-            this.svc.save(it);
-            tambah++;
-        }
-        ra.addFlashAttribute("msg", hasil(tambah, lewat, "agenda"));
-        return back;
-    }
-
-    /* ================= 4. Agenda internal audit (PM/008 §4.2.1.3) ================= */
-
-    @PostMapping({"/qms/audit/{id}/seed-standard"})
-    public String seedAuditAgenda(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        String back = "redirect:/qms/audit/" + id;
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return back; }
-        BlimsMasterItem parent = this.svc.master(id);
-        if (parent == null || !"QMS_AUDIT".equals(parent.getModule())) return "redirect:/qms/p/internal-audit";
-
-        List<BlimsMasterItem> anak = new ArrayList<>(this.svc.children("QMS_AUDITAGENDA", id));
-        Set<String> ada = new HashSet<>();
-        for (BlimsMasterItem a : anak) ada.add(key(a.getName()));
-
-        int tambah = 0, lewat = 0, urut = anak.size();
-        for (String topik : AUDIT_AGENDA) {
-            if (ada.contains(key(topik))) { lewat++; continue; }
-            BlimsMasterItem it = BlimsMasterItem.builder()
-                    .module("QMS_AUDITAGENDA").parentId(id)
-                    .name(topik).c1("Perencanaan & Persiapan (PM/008 §4.2.1.3)")
                     .orderNo(++urut).build();
             this.svc.save(it);
             tambah++;

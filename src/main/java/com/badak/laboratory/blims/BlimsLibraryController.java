@@ -173,7 +173,7 @@ public class BlimsLibraryController {
                 + "lengkap dengan tahapan validasi dan approval.",
                 "/laboratory", "science", "#0e9384"));
         l.add(mod("Quality Management System", "Dokumen mutu, audit internal & eksternal, temuan dan "
-                + "tindakan perbaikan (CAPA), kompetensi serta pelatihan personel.",
+                + "tindak lanjutnya, kompetensi serta pelatihan personel.",
                 "/qms", "verified", "#2563eb"));
         l.add(mod("Manpower & Schedule", "Data personel laboratorium, pembagian crew/shift, "
                 + "dan jadwal kegiatan.",
@@ -387,8 +387,8 @@ public class BlimsLibraryController {
 
         groups.add(faqGroup("Mutu, alat & bahan", "verified", new String[][]{
             {"Apa yang dikelola di module QMS?",
-             "Dokumen mutu beserta riwayat revisinya, audit internal dan eksternal, temuan audit, "
-             + "tindakan perbaikan dan pencegahan (CAPA), kaji ulang, uji profisiensi dan uji banding, "
+             "Dokumen mutu beserta riwayat revisinya, audit internal dan eksternal, temuan audit "
+             + "beserta tindakan perbaikannya, kaji ulang, uji profisiensi dan uji banding, "
              + "kompetensi serta pelatihan personel, umpan balik pelanggan, dan evaluasi pemasok."},
             {"Di mana data alat laboratorium dan kalibrasinya?",
              "Di module Maintenance & Calibration: register alat, jadwal kalibrasi, preventive "
@@ -479,7 +479,7 @@ public class BlimsLibraryController {
         List<Map<String, Object>> g2 = new ArrayList<>();
         g2.add(stat("description", "Dokumen mutu", count("QMS_DOC"), "Dokumen terkendali di QMS", "#2563eb"));
         g2.add(stat("fact_check", "Audit tercatat", count("QMS_AUDIT") + count("QMS_EXTAUDIT"), "Audit internal + eksternal", "#0e9384"));
-        g2.add(stat("build_circle", "Tindakan perbaikan (CAPA)", count("QMS_CAPA"), "Temuan yang ditindaklanjuti", "#d97706"));
+        g2.add(stat("report_problem", "Temuan audit", count("QMS_FINDING") + count("QMS_EXTFINDING"), "Temuan internal + eksternal", "#d97706"));
         g2.add(stat("school", "Catatan pelatihan", count("QMS_TRAINING"), "Riwayat pelatihan personel", "#7c3aed"));
         groups.add(group("Sistem Mutu", "verified", g2));
 

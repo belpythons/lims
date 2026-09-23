@@ -1,275 +1,31 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{blims/inv-layout :: head('Detail Bahan - Laboratory Inventory')}"></head>
+<head th:replace="~{blims/inv-layout :: head('Laboratory Inventory')}"></head>
 <body class="blims">
-<style th:replace="~{blims/mnt-layout :: styles}"></style>
 <style th:replace="~{blims/inv-layout :: styles}"></style>
-<style>
-    .inv-crumb { display:flex; align-items:center; gap:6px; font-size:12px; color:#9aa8a4; }
-    .inv-crumb a { color:#0b7a6d; text-decoration:none; }
-    .inv-crumb .material-icons { font-size:15px; }
-</style>
 <div th:replace="~{blims/inv-layout :: shell(${active})}"></div>
 
-<div class="mnt-page">
-    <div class="inv-crumb">
-        <a th:href="@{/inv}">Laboratory Inventory</a>
-        <span class="material-icons">chevron_right</span>
-        <a th:href="@{/inv/item}">Master Bahan</a>
-        <span class="material-icons">chevron_right</span>
-        <span th:text="${it.kode}">-</span>
-    </div>
-
-    <div class="mnt-flash ok" th:if="${msg}" role="status">
-        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
-    <div class="mnt-flash err" th:if="${err}" role="alert">
-        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
-
-    <!-- identitas + stok -->
-    <div class="mnt-card">
-        <div class="mnt-cardhead">
-            <div>
-                <h3 th:text="${it.kode} + ' · ' + (${#strings.isEmpty(it.nama)} ? '(nama belum diisi)' : ${it.nama})">-</h3>
-                <p>
-                    <span class="mnt-badge"
-                          th:classappend="'mnt-b-' + ${#strings.replace(#strings.toLowerCase(it.statusStok),' ','')}"
-                          th:text="${it.statusStok}">-</span>
-                    <span class="mnt-badge" th:classappend="'mnt-b-' + ${it.tempo.kelas}"
-                          th:text="'Kedaluwarsa terdekat: ' + ${it.tempo.label}">-</span>
-                </p>
-            </div>
-            <div class="mnt-cardact">
-                <a class="mnt-btn" th:if="${canWrite}" th:href="@{/inv/item(edit=${it.id})}">
-                    <span class="material-icons">edit</span> Ubah Data Bahan</a>
-                <a class="mnt-btn" th:href="@{/inv/item}">
-                    <span class="material-icons">arrow_back</span> Master Bahan</a>
-            </div>
+<div class="inv-empty-wrapper">
+    <div class="inv-empty-card">
+        <div class="inv-empty-icon">
+            <span class="material-icons">inventory_2</span>
         </div>
-        <div class="mnt-cardbody">
-            <div class="mnt-info">
-                <div><span>Stok Saat Ini</span>
-                    <b th:text="${it.stok} + ' ' + ${it.satuan}">-</b></div>
-                <div><span>Stok Minimum</span>
-                    <b th:text="${it.adaMin} ? (${it.min} + ' ' + ${it.satuan}) : 'belum diatur'">-</b></div>
-                <div><span>Kategori</span><b th:text="${#strings.isEmpty(it.kategori)} ? '-' : ${it.kategori}">-</b></div>
-                <div><span>Satuan</span><b th:text="${#strings.isEmpty(it.satuan)} ? '-' : ${it.satuan}">-</b></div>
-                <div><span>Lokasi Simpan</span><b th:text="${#strings.isEmpty(it.lokasi)} ? '-' : ${it.lokasi}">-</b></div>
-                <div><span>Pemasok</span><b th:text="${#strings.isEmpty(it.pemasok)} ? '-' : ${it.pemasok}">-</b></div>
-                <div><span>CAS / Spesifikasi</span><b th:text="${#strings.isEmpty(it.spesifikasi)} ? '-' : ${it.spesifikasi}">-</b></div>
-                <div><span>Penanggung Jawab</span><b th:text="${#strings.isEmpty(it.pic)} ? '-' : ${it.pic}">-</b></div>
-                <div><span>Jumlah Batch / Transaksi</span>
-                    <b th:text="${it.jumlahBatch} + ' batch · ' + ${it.trxJumlah} + ' transaksi'">-</b></div>
-            </div>
-            <p class="mnt-note" style="margin-top:12px" th:if="${!#strings.isEmpty(it.ket)}">
-                <span class="material-icons">sticky_note_2</span><span th:text="${it.ket}">-</span></p>
-
-            <div style="margin-top:13px">
-                <p class="mnt-sub" style="margin:0 0 6px;font-weight:800;letter-spacing:.6px;text-transform:uppercase">
-                    Berkas Bahan (MSDS, spesifikasi)</p>
-                <div class="mnt-files" th:if="${!#lists.isEmpty(berkasItem)}">
-                    <span th:each="f : ${berkasItem}">
-                        <a th:href="@{'/inv/file/' + ${f.id}}" target="_blank" th:text="${f.name}">berkas</a>
-                        <span class="mnt-sub" th:text="' - ' + ${f.c4} + ' oleh ' + ${f.c3}"></span>
-                        <a class="mnt-act" th:href="@{'/inv/file/' + ${f.id}(download=true)}">Download</a>
-                        <form style="display:inline" th:if="${canWrite}"
-                              th:action="@{'/inv/file/' + ${f.id} + '/delete'}" method="post"
-                              onsubmit="return confirm('Hapus berkas ini?')">
-                            <input type="hidden" name="back" value="item">
-                            <button class="mnt-act danger" type="submit">Hapus</button>
-                        </form>
-                    </span>
-                </div>
-                <p class="mnt-sub" th:if="${#lists.isEmpty(berkasItem)}" style="margin:0 0 7px">
-                    Belum ada berkas (MSDS, sertifikat, spesifikasi).</p>
-                <form class="mnt-fileform" th:if="${canWrite}" method="post" enctype="multipart/form-data"
-                      th:action="@{'/inv/ITEM/' + ${it.id} + '/file'}">
-                    <input type="hidden" name="back" value="item">
-                    <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" required>
-                    <button class="mnt-act" type="submit">Unggah Berkas</button>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <!-- batch -->
-    <div class="mnt-card">
-        <div class="mnt-cardhead">
-            <div><h3>Batch / Lot</h3>
-                <p>Urut dari yang kedaluwarsa paling dekat (FEFO). Penerimaan batch baru otomatis
-                    mencatat transaksi Masuk, supaya stok dan riwayatnya selalu sinkron.</p></div>
-            <div class="mnt-cardact">
-                <button class="mnt-btn primary" type="button" th:if="${canWrite}"
-                        onclick="invToggle('formBatch', this)" aria-expanded="false" aria-controls="formBatch">
-                    <span class="material-icons">add</span> Catat Penerimaan</button>
-            </div>
-        </div>
-        <div class="mnt-cardbody" id="formBatch" hidden th:if="${canWrite}">
-            <form class="mnt-form" method="post" th:action="@{/inv/batch/save}">
-                <input type="hidden" name="itemId" th:value="${it.id}">
-                <input type="hidden" name="back" value="item">
-                <label>No. Lot / Batch<input type="text" name="lot"></label>
-                <label>Jumlah Diterima *<input type="text" name="jumlah" inputmode="decimal" required></label>
-                <label>Tanggal Terima<input type="date" name="terima"></label>
-                <label>Tanggal Kedaluwarsa<input type="date" name="kedaluwarsa"></label>
-                <label>No. CoA<input type="text" name="coa"></label>
-                <label class="wide">Catatan<input type="text" name="ket"></label>
-                <div><button class="mnt-btn primary" type="submit">
-                    <span class="material-icons">save</span> Simpan Penerimaan</button></div>
-            </form>
-        </div>
-        <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(batches)}">
-            <div class="mnt-tablewrap">
-                <table>
-                    <thead><tr>
-                        <th>No. Lot</th><th>Terima</th><th>Kedaluwarsa</th><th>Status</th>
-                        <th>Diterima</th><th>Sisa</th><th>No. CoA</th><th>Berkas</th><th>Aksi</th>
-                    </tr></thead>
-                    <tbody>
-                    <tr th:each="b : ${batches}" th:id="'batch-' + ${b.id}"
-                        th:classappend="${param.highlight != null and #strings.toString(b.id) == #strings.toString(param.highlight)} ? 'mnt-row-highlight' : ''">
-                        <td><b th:text="${#strings.isEmpty(b.lot)} ? '(tanpa no lot)' : ${b.lot}">-</b>
-                            <small th:if="${!#strings.isEmpty(b.ket)}" th:text="${b.ket}">-</small></td>
-                        <td th:text="${#strings.isEmpty(b.terima)} ? '-' : ${b.terima}">-</td>
-                        <td th:text="${#strings.isEmpty(b.kedaluwarsa)} ? '-' : ${b.kedaluwarsa}">-</td>
-                        <td><span class="mnt-badge" th:classappend="'mnt-b-' + ${b.tempo.kelas}"
-                                  th:text="${b.tempo.label}">-</span></td>
-                        <td th:text="${b.masuk} + ' ' + ${it.satuan}">-</td>
-                        <td><b th:text="${b.sisa} + ' ' + ${it.satuan}">-</b>
-                            <small th:if="${b.kosong}" style="color:#c02626">habis</small></td>
-                        <td th:text="${#strings.isEmpty(b.coa)} ? '-' : ${b.coa}">-</td>
-                        <td>
-                            <div class="mnt-files">
-                                <span th:each="f : ${b.berkas}">
-                                    <a th:href="@{'/inv/file/' + ${f.id}}" target="_blank"
-                                       th:text="${f.name}">berkas</a>
-                                </span>
-                                <form class="mnt-fileform" th:if="${canWrite}" method="post"
-                                      enctype="multipart/form-data"
-                                      th:action="@{'/inv/BATCH/' + ${b.id} + '/file'}">
-                                    <input type="hidden" name="back" value="item">
-                                    <input type="file" name="file"
-                                           accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" required>
-                                    <button class="mnt-act" type="submit">Unggah</button>
-                                </form>
-                            </div>
-                        </td>
-                        <td>
-                            <form style="display:inline" th:if="${canWrite}"
-                                  th:action="@{'/inv/batch/' + ${b.id} + '/delete'}" method="post"
-                                  onsubmit="return confirm('Hapus batch ini? Transaksi yang terkait batch ini ikut dihapus supaya stok tetap konsisten.')">
-                                <input type="hidden" name="back" value="item">
-                                <button class="mnt-act danger" type="submit">Hapus</button>
-                            </form>
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-        <div class="mnt-cardbody" th:if="${#lists.isEmpty(batches)}">
-            <div class="mnt-empty">
-                <span class="material-icons">inventory_2</span>
-                <b>Belum ada batch</b>
-                <p>Catat penerimaan pertama lewat tombol di atas. Stok akan terisi otomatis dari
-                    transaksi Masuk yang dibuat bersamaan.</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- transaksi -->
-    <div class="mnt-card">
-        <div class="mnt-cardhead">
-            <div><h3>Riwayat Transaksi</h3>
-                <p>Seluruh pergerakan stok bahan ini. Inilah sumber angka stoknya.</p></div>
-            <div class="mnt-cardact">
-                <button class="mnt-btn primary" type="button" th:if="${canWrite}"
-                        onclick="invToggle('formTrx', this)" aria-expanded="false" aria-controls="formTrx">
-                    <span class="material-icons">add</span> Catat Transaksi</button>
-            </div>
-        </div>
-        <div class="mnt-cardbody" id="formTrx" hidden th:if="${canWrite}">
-            <form class="mnt-form" method="post" th:action="@{/inv/trx/save}">
-                <input type="hidden" name="itemId" th:value="${it.id}">
-                <input type="hidden" name="back" value="item">
-                <label>Jenis *
-                    <select name="jenis" required>
-                        <option th:each="j : ${trxJenis}" th:value="${j}" th:text="${j}"></option>
-                    </select></label>
-                <label>Jumlah *
-                    <input type="text" name="jumlah" inputmode="decimal" required
-                           placeholder="negatif hanya untuk Penyesuaian"></label>
-                <label>Tanggal<input type="date" name="tanggal"></label>
-                <label>Dari Lot
-                    <select name="batchId">
-                        <option value="">- tidak spesifik -</option>
-                        <option th:each="b : ${batches}" th:value="${b.id}"
-                                th:selected="${fefoId != null and fefoId == b.id}"
-                                th:text="(${fefoId != null and fefoId == b.id ? '★ FEFO: ' : ''})
-                                    + (${#strings.isEmpty(b.lot)} ? '(tanpa no lot)' : ${b.lot})
-                                    + (${!#strings.isEmpty(b.kedaluwarsa)} ? ' (exp: ' + ${b.kedaluwarsa} + ')' : '')
-                                    + ' - sisa ' + ${b.sisa}"></option>
-                    </select></label>
-                <label class="wide">Keperluan / Sampel Terkait
-                    <input type="text" name="keperluan" placeholder="mis. analisa RLS-2607-0001"></label>
-                <label class="wide">Catatan<input type="text" name="ket"></label>
-                <div><button class="mnt-btn primary" type="submit">
-                    <span class="material-icons">save</span> Simpan Transaksi</button></div>
-            </form>
-        </div>
-        <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(trxs)}">
-            <div class="mnt-tablewrap">
-                <table>
-                    <thead><tr>
-                        <th>Tanggal</th><th>Jenis</th><th>Jumlah</th><th>Lot</th>
-                        <th>Keperluan</th><th>Oleh</th><th>Catatan</th><th>Aksi</th>
-                    </tr></thead>
-                    <tbody>
-                    <tr th:each="t : ${trxs}">
-                        <td th:text="${t.tanggal}">-</td>
-                        <td><span class="mnt-badge"
-                                  th:classappend="'mnt-b-' + ${#strings.toLowerCase(t.jenis)}"
-                                  th:text="${t.jenis}">-</span></td>
-                        <td><b th:text="${t.naik} ? ('+' + ${t.efek}) : ${t.efek}">-</b></td>
-                        <td th:text="${#strings.isEmpty(t.lot)} ? '-' : ${t.lot}">-</td>
-                        <td th:text="${#strings.isEmpty(t.keperluan)} ? '-' : ${t.keperluan}">-</td>
-                        <td th:text="${#strings.isEmpty(t.oleh)} ? '-' : ${t.oleh}">-</td>
-                        <td th:text="${#strings.isEmpty(t.ket)} ? '-' : ${t.ket}">-</td>
-                        <td>
-                            <form style="display:inline" th:if="${canWrite}"
-                                  th:action="@{'/inv/trx/' + ${t.id} + '/delete'}" method="post"
-                                  onsubmit="return confirm('Hapus transaksi ini? Stok akan dihitung ulang.')">
-                                <input type="hidden" name="back" value="item">
-                                <button class="mnt-act danger" type="submit">Hapus</button>
-                            </form>
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-        <div class="mnt-cardbody" th:if="${#lists.isEmpty(trxs)}">
-            <div class="mnt-empty">
-                <span class="material-icons">swap_vert</span>
-                <b>Belum ada transaksi</b>
-                <p>Stok bahan ini masih 0 karena belum ada pergerakan yang dicatat.</p>
-            </div>
+        <h2>Modul Laboratory Inventory</h2>
+        <p>
+            Modul ini saat ini dalam keadaan bersih/kosong (<em>Empty Shell</em>).<br>
+            Seluruh data dan berkas tampilan lama telah dicadangkan dan dapat dipulihkan kapan saja.
+        </p>
+        <div class="inv-empty-actions">
+            <a th:href="@{/modules-select}" class="inv-btn-primary">
+                <span class="material-icons">apps</span> Pilih Modul Lain
+            </a>
+            <a th:href="@{/dashboard}" class="inv-btn-secondary">
+                <span class="material-icons">dashboard</span> Dashboard Utama
+            </a>
         </div>
     </div>
 </div>
-<script th:replace="~{blims/inv-layout :: scripts}"></script>
 
-<style>
-    .mnt-row-highlight { background-color: #fff9db !important; box-shadow: inset 4px 0 0 #f59f00; }
-</style>
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        var params = new URLSearchParams(window.location.search);
-        var hl = params.get('highlight');
-        if (hl) {
-            var el = document.getElementById('batch-' + hl);
-            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-    });
-</script>
+<div th:replace="~{blims/inv-layout :: scripts}"></div>
 </body>
 </html>

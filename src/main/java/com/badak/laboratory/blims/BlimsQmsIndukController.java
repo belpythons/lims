@@ -234,6 +234,7 @@ public class BlimsQmsIndukController {
                          @RequestParam(required = false) String description,
                          @RequestParam(required = false) String sourceUrl,
                          @RequestParam(required = false) String notes,
+                         @RequestParam(required = false) String reviewDate,
                          @RequestParam("file") MultipartFile file,
                          Principal p, Authentication auth, RedirectAttributes ra) {
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin menambah dokumen."); return "redirect:/qms/p/induk-dokumen"; }
@@ -252,7 +253,10 @@ public class BlimsQmsIndukController {
         BlimsMasterItem d = this.svc.save(BlimsMasterItem.builder()
                 .module("QMS_INDUK").code(code.trim()).name(title.trim())
                 .c1(nz(jenis)).c2(nz(bagian)).c3(nz(distribusi)).c4(nz(retensi))
-                .c5(nz(sourceUrl)).description(nz(description))
+                .c5(nz(sourceUrl))
+                /* c7 = tgl kaji ulang berikutnya (dashboard Tab Dokumen) */
+                .c7(nz(reviewDate))
+                .description(nz(description))
                 .status(status == null || status.isEmpty() ? "Draft" : status)
                 .build());
         saveVersion(d.getId(), rev, file.getOriginalFilename(), stored, issueDate, effectiveDate, p, notes, true);
@@ -295,6 +299,42 @@ public class BlimsQmsIndukController {
     }
 
     /* ---------------- ubah status ---------------- */
+    /**
+     * Menyetel tanggal kaji ulang berikutnya ({@code c7}).
+     *
+     * <p>Kolom baru 23 Sep 2026 untuk tab Document Control pada dashboard QMS:
+     * KPI "Due for Review" dan "Overdue" serta keempat keranjang jatuh tempo
+     * membacanya. {@code c7} dipilih karena bebas di kedua module - {@code c6}
+     * sudah terpakai edisi pada QMS_DOC - sehingga aturannya satu, bukan dua.
+     * ({@code c9} tidak boleh dipakai: itu penanda seeder UJI-MASIF.)
+     *
+     * <p>Dibiarkan kosong berarti "belum ditentukan", BUKAN "tidak perlu
+     * ditinjau" - dashboard menghitungnya terpisah dan menyebutkannya.
+     */
+    @PostMapping({"/qms/induk/{id}/review"})
+    public String review(@PathVariable Long id,
+                         @RequestParam(required = false) String reviewDate,
+                         Principal principal, Authentication auth, RedirectAttributes ra) {
+        if (!canWrite(auth)) {
+            ra.addFlashAttribute("err", "Anda tidak memiliki izin.");
+            return "redirect:/qms/induk/" + id;
+        }
+        BlimsMasterItem d = this.svc.master(id);
+        if (d == null) {
+            return "redirect:/qms/p/induk-dokumen";
+        }
+        String old = nz(d.getC7());
+        d.setC7(nz(reviewDate));
+        this.svc.save(d);
+        log(id, "Review", principal, "Tgl kaji ulang: "
+                + (old.isEmpty() ? "-" : old) + " -> "
+                + (nz(reviewDate).isEmpty() ? "-" : nz(reviewDate)));
+        ra.addFlashAttribute("msg", nz(reviewDate).isEmpty()
+                ? "Tanggal kaji ulang dikosongkan."
+                : "Tanggal kaji ulang disetel ke " + nz(reviewDate) + ".");
+        return "redirect:/qms/induk/" + id;
+    }
+
     @PostMapping({"/qms/induk/{id}/status"})
     public String status(@PathVariable Long id, @RequestParam String status,
                          Principal p, Authentication auth, RedirectAttributes ra) {
