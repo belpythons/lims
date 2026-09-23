@@ -65,6 +65,16 @@ public class BlimsSkemaMigrasi implements CommandLineRunner {
     /** {tabel, kolom, lebar minimum}. Tambahkan baris baru kalau ada kolom lain yang perlu dilebarkan. */
     private static final String[][] PELEBARAN = {
         { "blims_sample", "notes", "4000" },
+        /* QMS_FINDACTION menyimpan tiga uraian tindakan perbaikan audit:
+           c3=Analisis Penyebab, c4=Koreksi, c5=Tindakan Korektif. Pada formulir
+           client yang sungguhan kolom Koreksi saja sudah ~185 karakter (memuat
+           nomor memo lengkap), jadi 255 terlalu sempit dan isinya akan gagal
+           tersimpan dengan "Value too long for column". Dilebarkan untuk SELURUH
+           tabel karena c3/c4/c5 dipakai bersama semua module -- melebarkan kolom
+           tidak pernah memotong isi yang sudah ada. */
+        { "blims_master_item", "c3", "1000" },
+        { "blims_master_item", "c4", "1000" },
+        { "blims_master_item", "c5", "1000" },
     };
 
     private final DataSource ds;

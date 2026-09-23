@@ -1,6 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- */
 package com.badak.laboratory.blims;
 
 import javax.persistence.Column;
@@ -29,8 +26,16 @@ public class BlimsMasterItem {
     private String description;
     private String c1;
     private String c2;
+    /* c3/c4/c5 dilebarkan ke 1000 karakter untuk QMS_FINDACTION (Analisis
+       Penyebab, Koreksi, Tindakan Korektif) -- lihat BlimsSkemaMigrasi.PELEBARAN
+       dan sql/migration_20260923_qms_findaction.sql. Anotasi ini SAJA tidak
+       melebarkan basis data yang sudah jalan: ddl-auto=update tidak pernah
+       mengubah kolom yang sudah ada, dan produksi memakai validate. */
+    @Column(length=1000)
     private String c3;
+    @Column(length=1000)
     private String c4;
+    @Column(length=1000)
     private String c5;
     private String c6;
     private String c7; /* id baris INV_RAK (master rak) */
