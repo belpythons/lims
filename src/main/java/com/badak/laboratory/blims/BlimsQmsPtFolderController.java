@@ -642,6 +642,66 @@ public class BlimsQmsPtFolderController {
         return back + "?year=" + th;
     }
 
+    /**
+     * Membuka kartu tahun yang folder paketnya belum ada, lalu melengkapinya.
+     *
+     * <p>revisi18-24sep: kartu tahun dulu memakai tautan cadangan ke halaman
+     * daftar ketika folder tujuannya tidak ketemu, sehingga terlihat seolah
+     * "kembali ke halaman sebelumnya". Kini kartu selalu menuju folder tahunnya
+     * sendiri; bila subfoldernya memang belum ada, ia dibuat lebih dulu di sini.
+     *
+     * <p>Hanya MELENGKAPI: folder yang sudah ada tidak pernah ditimpa maupun
+     * dihapus, dan pembuatan memakai bentuk yang sama persis dengan
+     * {@link #buatTahun}. Memakai POST karena menulis data.
+     */
+    @PostMapping({"/qms/pt/buka"})
+    public String bukaTahun(@RequestParam String jenis, @RequestParam String kategori,
+                            @RequestParam(required = false) String sub,
+                            @RequestParam String year,
+                            Authentication auth, RedirectAttributes ra) {
+        String j = UB.equalsIgnoreCase(nz(jenis)) ? UB : UP;
+        String slug = UB.equals(j) ? "uji-banding" : "uji-profisiensi";
+        String kat = nz(kategori).trim();
+        String sb = nz(sub).trim();
+        String back = "redirect:/qms/p/" + slug;
+
+        BlimsMasterItem root = null;
+        for (BlimsMasterItem f : folders()) {
+            if (j.equalsIgnoreCase(nz(f.getC1())) && f.getParentId() == null
+                    && nz(year).equals(nz(f.getC2()))
+                    && kat.equalsIgnoreCase(nz(f.getC3()).trim())) {
+                root = f;
+                break;
+            }
+        }
+        if (root == null) {
+            ra.addFlashAttribute("err", "Folder tahun " + nz(year) + " untuk " + kat + " tidak ditemukan.");
+            return back;
+        }
+        /* tanpa subfolder: folder tahun itu sendiri yang menyimpan checklistnya */
+        if (sb.isEmpty()) {
+            return "redirect:/qms/pt/f/" + root.getId();
+        }
+        for (BlimsMasterItem sf : anak(root.getId())) {
+            if (sb.equalsIgnoreCase(nz(sf.getName()).trim())) {
+                return "redirect:/qms/pt/f/" + sf.getId();
+            }
+        }
+        if (!canWrite(auth)) {
+            ra.addFlashAttribute("err", "Folder \"" + sb + "\" tahun " + nz(year)
+                    + " belum ada dan Anda tidak memiliki izin membuatnya. Hubungi QMS Administrator.");
+            return back + "?kategori=" + kat + "&sub=" + sb;
+        }
+        BlimsMasterItem baru = this.svc.save(BlimsMasterItem.builder()
+                .module("QMS_PTFOLDER").parentId(root.getId())
+                .c1(j).c2(nz(year)).c3(kat)
+                .name(sb)
+                .orderNo(Integer.valueOf(anak(root.getId()).size() + 1))
+                .status("Active").build());
+        ra.addFlashAttribute("msg", "Folder \"" + sb + "\" tahun " + nz(year) + " dilengkapi.");
+        return "redirect:/qms/pt/f/" + baru.getId();
+    }
+
     /** Dipakai juga seeder demo - karena itu package-private, bukan private. */
     void buatTahun(String jenis, int tahun) {
         int urut = 1;

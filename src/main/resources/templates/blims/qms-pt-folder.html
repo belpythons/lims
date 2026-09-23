@@ -178,9 +178,21 @@
                     <a class="qms-btn primary" th:if="${c.folderId != null}"
                        th:href="@{'/qms/pt/f/' + ${c.folderId}}">
                         <span class="material-icons">folder_open</span> Buka</a>
-                    <a class="qms-btn primary" th:if="${c.folderId == null}"
-                       th:href="@{'/qms/p/' + ${slug}(kategori=${fKat}, year=${c.year})}">
-                        <span class="material-icons">folder_open</span> Buka</a>
+                    <!-- revisi18-24sep: dulu tautan cadangan ini mengarah balik ke
+                         halaman DAFTAR, sehingga kartu tahun yang folder paketnya
+                         belum ada terlihat seperti "kembali ke halaman sebelumnya".
+                         Kini menuju /qms/pt/buka yang melengkapi folder yang kurang
+                         lalu masuk ke halaman folder tahun itu - tidak pernah lagi
+                         jatuh ke daftar. POST karena menulis data. -->
+                    <form th:if="${c.folderId == null}" method="post"
+                          th:action="@{/qms/pt/buka}" style="margin:0">
+                        <input type="hidden" name="jenis" th:value="${jenis}">
+                        <input type="hidden" name="kategori" th:value="${fKat}">
+                        <input type="hidden" name="sub" th:value="${fSub}">
+                        <input type="hidden" name="year" th:value="${c.year}">
+                        <button class="qms-btn primary" type="submit">
+                            <span class="material-icons">folder_open</span> Buka</button>
+                    </form>
                 </div>
             </div>
             <div class="ky-empty-t" th:if="${#lists.isEmpty(cards)}">
