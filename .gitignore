@@ -98,3 +98,7 @@ docs/BUILD-OFFLINE.md
 /backup/
 /*.log
 
+
+# Kolam PDF untuk seeder data dummy QMS (blims.seed-qms-masif).
+# Ratusan MB berkas contoh - bukan kode, tidak boleh masuk git.
+/dummy file/
