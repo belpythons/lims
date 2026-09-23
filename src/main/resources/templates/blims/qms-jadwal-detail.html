@@ -22,6 +22,11 @@
     .jk-lock { display:flex; align-items:center; gap:8px; padding:9px 12px; border-radius:9px;
                background:#fff6e6; border:1px solid #f0d9a8; color:#8a6414; font-size:.86rem; margin-top:8px; }
     .jk-lock .material-icons { font-size:19px; }
+    /* judul-utuh-23sep: blok judul dokumen diberi min-width:0 supaya boleh menyusut
+       di dalam .qms-listhead (flex), lalu membungkus ke baris berikutnya alih-alih
+       meluber/terpotong ketika judulnya panjang. Badge di sebelah kanan tetap utuh. */
+    .jk-head { flex: 1 1 320px; min-width: 0; }
+    .jk-head h3 { overflow-wrap: break-word; word-break: break-word; }
 </style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
 
@@ -43,16 +48,13 @@
     <!-- ====== METADATA ====== -->
     <div class="qms-card">
         <div class="qms-listhead">
-            <div>
+            <div class="jk-head">
                 <h3 th:text="${d.name}">Judul</h3>
                 <p class="sub" th:text="${d.c5} + ' · No. Rekaman ' + ${d.code}">-</p>
             </div>
             <div class="qms-listact">
                 <span class="qms-badge" th:classappend="${d.status == 'Approved'} ? 'ok' : 'plan'"
                       th:text="'Workflow: ' + ${d.status}">-</span>
-                <span class="qms-badge" style="margin-left:5px"
-                      th:classappend="${life == 'Active'} ? 'ok' : (${life == 'Expired'} ? 'bad' : 'plan')"
-                      th:text="'Lifecycle: ' + ${life}">-</span>
             </div>
         </div>
 
@@ -92,7 +94,7 @@
         <div class="qms-listhead">
             <div>
                 <h3>Alur Persetujuan (Workflow)</h3>
-                <p class="sub">Status disimpan terpisah dari Lifecycle. Riwayat persetujuan tidak pernah dihapus.</p>
+                <p class="sub">Riwayat persetujuan tidak pernah dihapus.</p>
             </div>
             <div class="qms-listact">
                 <span class="qms-badge"
