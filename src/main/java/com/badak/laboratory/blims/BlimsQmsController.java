@@ -68,7 +68,7 @@ public class BlimsQmsController {
         a.items.add(new String[]{"kaji-ulang-dokumen", "Kaji Ulang Dokumen", "2"});
         a.items.add(new String[]{"uji-banding", "Uji Banding", "7"});
         a.items.add(new String[]{"uji-profisiensi", "Uji Profisiensi (Proficiency Testing)", "7"});
-        a.items.add(new String[]{"sertifikat-pt", "Sertifikat Uji Profisiensi", "7"});
+        a.items.add(new String[]{"sertifikat-pt", "Sertifikat Uji Banding dan Uji Profisiensi", "7"});
 
         Cat b = new Cat("qa", "Quality Assurance");
         b.items.add(new String[]{"internal-audit", "Internal Audit", "3"});
