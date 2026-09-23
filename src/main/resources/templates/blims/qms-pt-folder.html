@@ -6,7 +6,6 @@
 <!-- Tampilan folder (23 Sep 2026) menggantikan tabel datar QMS_PT.
      Folder tahun di atas, isinya langsung di bawah, plus pencarian cepat. -->
 <style>
-       Manajemen benar-benar seragam, bukan sekadar mirip. */
     /* Kartu kategori - disalin dari qms-metode.html supaya seragam. */
     /* Lebar kolom TETAP 220px, bukan 1fr. Dengan 1fr sisa ruang dibagi rata ke
        tiap kolom sehingga kartu ikut memanjang saat kategorinya cuma sedikit.
@@ -151,7 +150,7 @@
                 Belum ada tahun. Buat tahun baru lewat tombol di atas.</div>
         </div>
 
-        <div class="pf-years" th:unless="${modeTahun}" style="align-items:center">
+        <div class="pf-years" th:unless="${modeTahun or modeKategori}" style="align-items:center">
             <a class="qms-btn" th:href="@{'/qms/p/' + ${slug}}">
                 <span class="material-icons">arrow_back</span> Semua kategori</a>
             <a class="qms-btn" th:if="${!#strings.isEmpty(fKat)}"
