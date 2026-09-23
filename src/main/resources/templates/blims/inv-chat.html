@@ -348,6 +348,24 @@
 <script th:inline="javascript">
 /*<![CDATA[*/
 var sendUrl = /*[[@{/inv/chat/send}]]*/ '/blims/inv/chat/send';
+/*]]>*/
+</script>
+
+<!--
+  Blok ini SENGAJA th:inline="none".
+
+  Di dalam blok ber-inline, Thymeleaf memperlakukan kurung siku yang diikuti
+  kurung biasa sebagai awal ekspresi, dan pasangan penutupnya sebagai akhir
+  ekspresi. Urutan itu kebetulan muncul di dalam regex JavaScript pada
+  parseMarkdown, sehingga seluruh halaman gagal di-parse dan pengguna hanya
+  melihat halaman kosong. Penanda tersebut sengaja TIDAK dituliskan di sini,
+  karena komentar pun ikut diproses dan akan memicu galat yang sama.
+
+  Hanya deklarasi sendUrl di atas yang benar-benar butuh inlining, karena
+  memerlukan context-path lewat @{...}. Sisanya JavaScript biasa.
+-->
+<script th:inline="none">
+/*<![CDATA[*/
 
 function initWelcomeTime() {
     var d = new Date();
