@@ -30,18 +30,19 @@
     .mu-card span.nm { font-size:12px; color:#6b7a76; line-height:1.5;
         display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
     .mu-card .cnt { margin-top:auto; font-size:11.6px; color:#0b7a6d; font-weight:700; }
-    /* revisi10-24sep: kartu Uji Banding kini hanya berisi ikon dan nama (revisi 8/9),
-       sehingga kotak 220px menyisakan rongga mencolok - diukur di layar, isinya cuma
-       ~85px di dalam kotak 260px. Isi dipusatkan vertikal DAN kotaknya diperkecil ke
-       170px. Bukan 150px: pada lebar itu nama terpanjang "ILM 121 PHKT Lawe-Lawe"
-       persis menyentuh batas kartu (tinggi isi 148 dari 148) tanpa margin aman, dan
-       "ILM 120 PERTAGAS" ikut pecah dua baris. align-items SENGAJA tidak disentuh,
-       jadi ikon dan nama tetap rata kiri. Semua aturan disaring .ub, jadi Uji
-       Profisiensi - yang kartunya masih memuat keterangan dan baris hitungan - tetap
-       memakai kotak 220px persis seperti semula. Bentuk persegi, hover, warna,
-       border, radius, dan bayangan tidak diubah. */
-    .mu-grid.ub { grid-template-columns:repeat(auto-fill,170px); }
-    .mu-grid.ub .mu-card { justify-content:center; padding:14px; }
+    /* revisi10/16/17-24sep: kartu kedua jenis kini hanya berisi ikon dan nama,
+       sehingga kotak 220px menyisakan rongga mencolok - diukur di layar, isinya
+       cuma ~85px di dalam kotak 260px. Isi dipusatkan vertikal DAN kotaknya
+       diperkecil ke 170px. Bukan 150px: pada lebar itu nama terpanjang
+       "ILM 121 PHKT Lawe-Lawe" persis menyentuh batas kartu (tinggi isi 148 dari
+       148) tanpa margin aman, dan "ILM 120 PERTAGAS" ikut pecah dua baris.
+       align-items SENGAJA tidak disentuh, jadi ikon dan nama tetap rata kiri.
+       Aturan ini mula-mula disaring kelas .ub untuk Uji Banding saja; sejak
+       revisi 16/17 Uji Profisiensi diminta sama, jadi selektornya dilebarkan dan
+       kelas itu tidak dipakai lagi. Hasil render Uji Banding tidak berubah.
+       Bentuk persegi, hover, warna, border, radius, dan bayangan tidak diubah. */
+    .mu-grid { grid-template-columns:repeat(auto-fill,170px); }
+    .mu-grid .mu-card { justify-content:center; padding:14px; }
     .ky-pct { font-weight:700; color:#33413d; font-size:.85rem; }
     .ky-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:13px; }
     .ky-cell { border:1px solid #e2e9e7; border-radius:14px; padding:15px 16px; background:#fbfdfc;
@@ -106,13 +107,12 @@
     <div class="qms-card">
         <div class="qms-listhead">
             <div><h3 th:text="${judul}">-</h3>
-                <!-- revisi8/9-23sep: dua subjudul ini dihilangkan HANYA untuk Uji Banding.
-                     Template dipakai bersama, jadi syaratnya disaring lewat ${jenis}
-                     agar Uji Profisiensi tetap menampilkannya seperti semula. -->
-                <p class="sub" th:if="${modeKategori and jenis != 'UB'}">Pilih salah satu kartu. Tiap kategori berisi folder per tahun,
-                    dan daftar dokumen checklist berbeda menurut kategorinya.</p>
-                <p class="sub" th:if="${modeSub and jenis != 'UB'}"
-                   th:text="${fKat} + ' - pilih folder, tiap folder berisi paket per tahun'">-</p>
+                <!-- revisi16/17-24sep: subjudul tingkat kategori dan tingkat folder
+                     dihapus seluruhnya. Dulu hanya disembunyikan untuk Uji Banding
+                     (revisi 8/9); kini Uji Profisiensi diminta sama, jadi penjagaan
+                     ${jenis} tidak diperlukan lagi dan elemennya dibuang.
+                     Subjudul tingkat TAHUN di bawah ini sengaja dipertahankan -
+                     halaman daftar tahun tidak termasuk permintaan. -->
                 <p class="sub" th:if="${modeTahun}"
                    th:text="(${#strings.isEmpty(fSub)} ? ${fKat} : (${fKat} + ' / ' + ${fSub}))
                             + ' - ' + ${#lists.size(cards)} + ' paket tahunan, ' + ${doneCount} + ' lengkap'">-</p>
@@ -130,34 +130,27 @@
             </div>
         </div>
 
-        <div class="mu-grid" th:classappend="${jenis == 'UB'} ? 'ub' : ''" th:if="${modeKategori}">
+        <div class="mu-grid" th:if="${modeKategori}">
             <a class="mu-card" th:each="k : ${katCards}"
                th:href="@{'/qms/p/' + ${slug}(kategori=${k.nama})}">
                 <span class="ic"><span class="material-icons" th:text="${k.ikon}">folder_special</span></span>
                 <b th:text="${k.nama}">ILM</b>
-                <!-- revisi8-23sep: keterangan kategori dan baris hitungan disembunyikan
-                     HANYA untuk Uji Banding. Datanya (k.ket, k.have, k.total, k.tahun)
-                     tetap dihitung controller dan tidak diubah - hanya tidak dirender.
-                     Ukuran kartu tidak bergeser: .mu-card memakai aspect-ratio 1/1
-                     dengan lebar tetap 220px, jadi tetap persegi apa pun isinya. -->
-                <span class="nm" th:unless="${jenis == 'UB'}" th:text="${k.ket}">-</span>
-                <span class="cnt" th:unless="${jenis == 'UB'}"
-                      th:text="${k.have} + ' / ' + ${k.total} + ' dokumen &middot; ' + ${k.tahun} + ' tahun'">0 dokumen</span>
+                <!-- revisi16-24sep: keterangan kategori dan baris hitungan dihapus
+                     untuk KEDUA jenis. Datanya (k.ket, k.have, k.total, k.tahun)
+                     tetap dihitung controller dan tidak diubah - hanya tidak lagi
+                     dirender, jadi tidak ada data yang hilang. -->
             </a>
             <div class="ky-empty-t" th:if="${#lists.isEmpty(katCards)}">
                 Belum ada kategori. Buat tahun baru lebih dulu.</div>
         </div>
 
-        <div class="mu-grid" th:classappend="${jenis == 'UB'} ? 'ub' : ''" th:if="${modeSub}">
+        <div class="mu-grid" th:if="${modeSub}">
             <a class="mu-card" th:each="sc : ${subCards}"
                th:href="@{'/qms/p/' + ${slug}(kategori=${fKat}, sub=${sc.nama})}">
                 <span class="ic"><span class="material-icons">folder</span></span>
                 <b th:text="${sc.nama}">-</b>
-                <!-- revisi9-23sep: sama seperti kartu kategori - keterangan dan baris
-                     hitungan disembunyikan HANYA untuk Uji Banding. -->
-                <span class="nm" th:unless="${jenis == 'UB'}" th:text="'Paket per tahun beserta checklist dokumennya'">-</span>
-                <span class="cnt" th:unless="${jenis == 'UB'}"
-                      th:text="${sc.have} + ' / ' + ${sc.total} + ' dokumen &middot; ' + ${sc.tahun} + ' tahun'">0 dokumen</span>
+                <!-- revisi17-24sep: sama seperti kartu kategori - keterangan dan
+                     baris hitungan dihapus untuk kedua jenis. -->
             </a>
         </div>
 
