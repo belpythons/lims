@@ -1,6 +1,8 @@
 package com.badak.laboratory.blims;
 
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.time.format.DateTimeFormatter;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -52,6 +54,15 @@ public class BlimsInvSeeder implements CommandLineRunner {
         }
 
         if (!this.svc.masters(BlimsInvController.M_ITEM).isEmpty()) {
+            // Bahan contoh sudah ada, jadi tidak dibuat ulang. Penautan ke rak
+            // tetap dijalankan supaya basis data pengembangan yang terlanjur
+            // dibuat sebelum penautan ini ada ikut diperbaiki, tanpa perlu
+            // dihapus lebih dulu. Operasinya idempoten.
+            int diperbaiki = tautkanBahanKeRak();
+            if (diperbaiki > 0) {
+                System.out.println("[blims.seed-inv] " + diperbaiki
+                        + " bahan contoh ditautkan ulang ke rak (c7/c8/c9).");
+            }
             return;
         }
 
@@ -121,7 +132,54 @@ public class BlimsInvSeeder implements CommandLineRunner {
                 "LOT-SF-2026G", now.minusMonths(3), now.plusMonths(36), "COA-MRK-5520", "Ahmad Fauzi",
                 12.0, 2.0, "Filtrasi sampel minyak pelumas");
 
-        System.out.println("[blims.seed-inv] Berhasil membuat 8 master bahan inventory beserta lot batch dan transaksi mutasi.");
+        int tertaut = tautkanBahanKeRak();
+        System.out.println("[blims.seed-inv] Berhasil membuat 8 master bahan inventory beserta lot batch dan transaksi mutasi ("
+                + tertaut + " bahan ditautkan ke rak).");
+    }
+
+    /**
+     * Menautkan bahan contoh ke baris INV_RAK lewat kolom c7 (id rak), c8
+     * (shelf), dan c9 (posisi).
+     *
+     * <p>Sebelumnya seeder hanya mengisi c3, yaitu lokasi berupa teks bebas.
+     * Akibatnya rak yang dibuatnya sendiri selalu tampak kosong: layar Master
+     * Rak dan jawaban Lab Assistant untuk "isi rak" mencari bahan lewat c7,
+     * bukan lewat teks bebas. c3 tetap diisi sebagai keterangan yang terbaca
+     * manusia, dan dipakai sebagai cadangan bila bahan belum punya rak.
+     */
+    private int tautkanBahanKeRak() {
+        Map<String, String[]> penempatan = new LinkedHashMap<>();
+        penempatan.put("UJI-INV-001", new String[]{"RAK-C1", "1", "A"});
+        penempatan.put("UJI-INV-002", new String[]{"RAK-A1", "1", "A"});
+        penempatan.put("UJI-INV-003", new String[]{"RAK-D1", "1", "A"});
+        penempatan.put("UJI-INV-004", new String[]{"RAK-D1", "1", "B"});
+        penempatan.put("UJI-INV-005", new String[]{"RAK-B1", "2", "A"});
+        penempatan.put("UJI-INV-006", new String[]{"RAK-D1", "2", "C"});
+        penempatan.put("UJI-INV-007", new String[]{"RAK-D1", "2", "D"});
+        penempatan.put("UJI-INV-008", new String[]{"RAK-E1", "3", "A"});
+
+        Map<String, Long> idRak = new LinkedHashMap<>();
+        for (BlimsMasterItem r : this.svc.masters(BlimsInvController.M_RAK)) {
+            idRak.put(r.getCode(), r.getId());
+        }
+
+        int jumlah = 0;
+        for (BlimsMasterItem it : this.svc.masters(BlimsInvController.M_ITEM)) {
+            String[] tempat = penempatan.get(it.getCode());
+            if (tempat == null) {
+                continue;
+            }
+            Long rakId = idRak.get(tempat[0]);
+            if (rakId == null) {
+                continue;
+            }
+            it.setC7(String.valueOf(rakId));
+            it.setC8(tempat[1]);
+            it.setC9(tempat[2]);
+            this.svc.save(it);
+            jumlah++;
+        }
+        return jumlah;
     }
 
     private void tambahItemLengkap(
