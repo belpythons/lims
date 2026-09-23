@@ -8,7 +8,14 @@
 <style>
        Manajemen benar-benar seragam, bukan sekadar mirip. */
     /* Kartu kategori - disalin dari qms-metode.html supaya seragam. */
-    .mu-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+    /* Enam kolom mendatar. minmax(0,1fr) dipakai, bukan 1fr saja, supaya kartu
+       tetap boleh menyusut - dengan 1fr isi terpanjang menetapkan lebar minimum
+       dan kolomnya meluber keluar wadah. Di layar sempit jumlah kolomnya
+       diturunkan supaya kartunya tidak menjadi terlalu kecil untuk dibaca. */
+    .mu-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px; }
+    @media (max-width:1400px) { .mu-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+    @media (max-width:1000px) { .mu-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+    @media (max-width:700px)  { .mu-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     .mu-card { display:flex; flex-direction:column; gap:8px; border:1px solid #e2e9e7; border-radius:13px;
         padding:16px; background:#fff; text-decoration:none; transition:border-color .2s, transform .2s, box-shadow .2s; }
     .mu-card:hover { border-color:#0e9384; transform:translateY(-3px); box-shadow:0 10px 24px rgba(9,32,28,.09); }
