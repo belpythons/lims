@@ -121,11 +121,10 @@
             <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
 
-        <!-- AOP (aspectjweaver in the current lib folder) -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-aop</artifactId>
-        </dependency>
+        <!-- spring-boot-starter-aop DIHAPUS 23 Sep 2026: tidak ada satu pun
+             @Aspect, @Around, @Before, atau rujukan aspectj di seluruh src/.
+             Kalau suatu saat butuh AOP, tambahkan lagi bersama kelas aspect-nya
+             dalam commit yang sama supaya ketergantungannya terlihat. -->
 
         <!-- WebSocket - used by config/WebSocketConfig -->
         <dependency>
