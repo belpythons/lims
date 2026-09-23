@@ -222,10 +222,54 @@ public class BlimsQmsPtFolderController {
         }
         List<String> tahunList = new ArrayList<String>(tahunSet);
         tahunList.sort(Comparator.reverseOrder());
+        /*
+         * Dua tampilan pada satu alamat, mengikuti Kaji Ulang Manajemen:
+         * tanpa parameter tahun ditampilkan kartu per tahun, dan begitu sebuah
+         * tahun dibuka barulah kategori beserta subfoldernya muncul. Pencarian
+         * ikut membuka tampilan kategori supaya hasilnya lintas tahun terlihat.
+         */
+        boolean modeTahun = nz(year).isEmpty() && cari.isEmpty();
         String pilih = nz(year);
-        if (pilih.isEmpty() && !tahunList.isEmpty()) {
+        if (pilih.isEmpty() && !modeTahun && !tahunList.isEmpty()) {
             pilih = tahunList.get(0);
         }
+
+        if (modeTahun) {
+            List<Map<String, Object>> cards = new ArrayList<Map<String, Object>>();
+            for (String th : tahunList) {
+                int terisi = 0;
+                int total = 0;
+                int jmlFolder = 0;
+                for (BlimsMasterItem f : folders()) {
+                    if (!jenis.equalsIgnoreCase(nz(f.getC1())) || f.getParentId() != null
+                            || !th.equals(nz(f.getC2()))) {
+                        continue;
+                    }
+                    List<BlimsMasterItem> sub = anak(f.getId());
+                    /* folder tanpa subfolder menyimpan checklistnya sendiri */
+                    if (sub.isEmpty()) {
+                        terisi += lengkap(f);
+                        total += slotsUntuk(f).length;
+                        jmlFolder++;
+                    } else {
+                        for (BlimsMasterItem sf : sub) {
+                            terisi += lengkap(sf);
+                            total += slotsUntuk(sf).length;
+                            jmlFolder++;
+                        }
+                    }
+                }
+                Map<String, Object> c = new LinkedHashMap<String, Object>();
+                c.put("year", th);
+                c.put("have", Integer.valueOf(terisi));
+                c.put("total", Integer.valueOf(total));
+                c.put("folders", Integer.valueOf(jmlFolder));
+                c.put("complete", Integer.valueOf(total == 0 ? 0 : terisi * 100 / total));
+                cards.add(c);
+            }
+            model.addAttribute("cards", cards);
+        }
+        model.addAttribute("modeTahun", Boolean.valueOf(modeTahun));
 
         /* kartu kategori pada tahun terpilih, beserta kelengkapan checklist-nya */
         List<Map<String, Object>> kategori = new ArrayList<Map<String, Object>>();

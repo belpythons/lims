@@ -62,9 +62,13 @@ class InventoryTemplateParseTest {
     @Test
     void seluruhTemplateInventoryBisaDiParse() {
         File dir = new File("src/main/resources/templates/blims");
-        String[] berkas = dir.list((d, n) -> n.startsWith("inv-") && n.endsWith(".html"));
+        // Selain modul inventory, layar folder Uji Profisiensi/Uji Banding ikut
+        // diperiksa: keduanya memakai pola blok skrip dan fragment yang sama,
+        // jadi rawan cacat sejenis.
+        String[] berkas = dir.list((d, n) -> n.endsWith(".html")
+                && (n.startsWith("inv-") || n.startsWith("qms-pt-")));
         if (berkas == null || berkas.length == 0) {
-            fail("Template inv-*.html tidak ditemukan di " + dir.getAbsolutePath());
+            fail("Template yang diperiksa tidak ditemukan di " + dir.getAbsolutePath());
         }
         Arrays.sort(berkas);
 
