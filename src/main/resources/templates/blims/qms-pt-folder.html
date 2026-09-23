@@ -31,16 +31,15 @@
         display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
     .mu-card .cnt { margin-top:auto; font-size:11.6px; color:#0b7a6d; font-weight:700; }
     /* revisi10-24sep: kartu Uji Banding kini hanya berisi ikon dan nama (revisi 8/9),
-       sehingga kotak 220px menyisakan rongga mencolok - diukur di layar, isinya cuma
-       ~85px di dalam kotak 260px. Isi dipusatkan vertikal DAN kotaknya diperkecil ke
-       170px. Bukan 150px: pada lebar itu nama terpanjang "ILM 121 PHKT Lawe-Lawe"
-       persis menyentuh batas kartu (tinggi isi 148 dari 148) tanpa margin aman, dan
-       "ILM 120 PERTAGAS" ikut pecah dua baris. Semua aturan disaring .ub, jadi Uji
-       Profisiensi - yang kartunya masih memuat keterangan dan baris hitungan - tetap
-       memakai kotak 220px persis seperti semula. Bentuk persegi, rata kiri, hover,
-       warna, border, radius, dan bayangan tidak diubah. */
-    .mu-grid.ub { grid-template-columns:repeat(auto-fill,170px); }
-    .mu-grid.ub .mu-card { justify-content:center; padding:14px; }
+       sehingga isinya menempel ke atas dan menyisakan rongga di bawah. Isinya
+       dipusatkan pada sumbu vertikal supaya seimbang. align-items SENGAJA tidak
+       disentuh, jadi ikon dan nama tetap rata kiri sesuai gaya B-LIMS.
+       Lebar kartu tetap 220px atas permintaan, supaya seragam dengan halaman QMS
+       lain - sempat dicoba 170px dan memang lebih padat, tetapi keseragaman ukuran
+       yang dipilih. Aturan disaring .ub, jadi Uji Profisiensi - yang kartunya masih
+       memuat keterangan dan baris hitungan - tidak tersentuh sama sekali.
+       Bentuk persegi, hover, warna, border, radius, dan bayangan tidak diubah. */
+    .mu-grid.ub .mu-card { justify-content:center; }
     .ky-pct { font-weight:700; color:#33413d; font-size:.85rem; }
     .ky-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:13px; }
     .ky-cell { border:1px solid #e2e9e7; border-radius:14px; padding:15px 16px; background:#fbfdfc;
