@@ -577,9 +577,10 @@ public class BlimsQmsPtFolderController {
         model.addAttribute("pct", Integer.valueOf(slots.length == 0 ? 0 : have * 100 / slots.length));
         model.addAttribute("peserta", peserta);
         model.addAttribute("jenis", jenis);
-        /* revisi11-24sep: dipakai template untuk memilih teks contoh kolom Nama
-           Dokumen per kategori - hanya ILM yang diubah, kategori lain tetap. */
-        model.addAttribute("kategori", kategoriFolder(f));
+        /* revisi11/13-24sep: teks contoh kolom Nama Dokumen dipilih di sini, bukan
+           lewat ternary bertingkat di template, supaya menambah kategori berikutnya
+           cukup satu baris di hintNamaDokumen(). */
+        model.addAttribute("hintNamaDok", hintNamaDokumen(kategoriFolder(f)));
         model.addAttribute("backSlug", UB.equalsIgnoreCase(jenis) ? "uji-banding" : "uji-profisiensi");
         return "blims/qms-pt-folderdetail";
     }
@@ -836,6 +837,25 @@ public class BlimsQmsPtFolderController {
         if (k.startsWith("GAS")) return "propane_tank";
         if (k.startsWith("ENVIRON")) return "eco";
         return "folder_special";
+    }
+
+    /**
+     * Teks contoh kolom "Nama Dokumen" pada modal Tambah Hasil Peserta.
+     *
+     * <p>Modal itu dipakai bersama seluruh kategori Uji Banding, jadi teksnya
+     * dipilih menurut kategori folder. Menambah kategori berikutnya cukup satu
+     * baris di sini - ANTAR ANALIS sengaja belum ditambahkan (diminta terpisah)
+     * sehingga masih memakai teks bawaan.
+     */
+    private static String hintNamaDokumen(String kategori) {
+        String k = nz(kategori).toUpperCase(Locale.ROOT);
+        if (k.startsWith("ILM")) {
+            return "cth. Hasil Peserta ILM 128 PT Pupuk Kaltim";
+        }
+        if (k.startsWith("ATCT")) {
+            return "cth. Hasil Peserta ATCT 2026 PT Badak NGL";
+        }
+        return "mis. Hasil Uji Kadar Air - dikosongkan berarti memakai nama berkas";
     }
 
     /** Keterangan singkat pada kartu kategori. */

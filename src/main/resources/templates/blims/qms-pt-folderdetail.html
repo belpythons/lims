@@ -187,15 +187,14 @@
                 <label>Nama Peserta *
                     <input name="nama" required class="xl-field"
                            placeholder="mis. PT Pupuk Kaltim (PKT)"></label>
-                <!-- revisi11-24sep: nama dokumen kini wajib (ditegakkan juga di
-                     server). Teks contohnya mengikuti kategori halaman: hanya ILM
-                     yang diminta diubah, jadi ATCT dan ANTAR ANALIS - yang memakai
-                     modal yang sama - tetap memakai teks lamanya. -->
+                <!-- revisi11/13-24sep: nama dokumen wajib (ditegakkan juga di server).
+                     Teks contohnya mengikuti kategori halaman dan dipilih di
+                     controller lewat hintNamaDokumen(), bukan ternary bertingkat di
+                     sini - ILM dan ATCT punya teks sendiri, ANTAR ANALIS masih
+                     memakai teks bawaan karena belum diminta. -->
                 <label>Nama Dokumen *
                     <input name="namaDok" required class="xl-field"
-                           th:placeholder="${kategori != null and #strings.startsWith(kategori, 'ILM')}
-                                           ? 'cth. Hasil Peserta ILM 128 PT Pupuk Kaltim'
-                                           : 'mis. Hasil Uji Kadar Air - dikosongkan berarti memakai nama berkas'"></label>
+                           th:placeholder="${hintNamaDok}"></label>
                 <label>Berkas Hasil *
                     <input type="file" name="file" required class="xl-field"
                            accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"></label>
