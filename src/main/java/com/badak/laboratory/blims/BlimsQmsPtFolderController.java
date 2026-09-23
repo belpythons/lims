@@ -127,11 +127,21 @@ public class BlimsQmsPtFolderController {
         {"dokumentasi",  "Dokumentasi Kegiatan"},
     };
 
-    /** Checklist kategori ANTAR ANALIS - daftarnya berbeda dan lebih pendek. */
+    /**
+     * Checklist kategori ANTAR ANALIS - 6 dokumen, daftarnya memang berbeda dan
+     * lebih pendek dari ILM maupun ATCT.
+     *
+     * <p>Slot "peserta" dihapus dengan alasan dan perlakuan yang sama dengan
+     * {@link #SLOTS_ILM} dan {@link #SLOTS_ATCT}: hasil peserta diunggah lewat
+     * bagian "Hasil Peserta" di bawah halaman, dan berkas QMS_PTDOC lama bercode
+     * "peserta" tidak dihapus - hanya berhenti dirender.
+     *
+     * <p>Dengan ini seluruh kategori Uji Banding sudah seragam: tidak ada lagi
+     * slot berkas tunggal untuk hasil peserta.
+     */
     static final String[][] SLOTS_ANTAR = {
         {"memo",         "Memo Uji Banding Antar Analis"},
         {"prosedur",     "Prosedur Analisa"},
-        {"peserta",      "Hasil Peserta"},
         {"calculation",  "Calculation"},
         {"report",       "Report UB Antar Analis"},
         {"dokumentasi",  "Dokumentasi Kegiatan"},
@@ -577,10 +587,12 @@ public class BlimsQmsPtFolderController {
         model.addAttribute("pct", Integer.valueOf(slots.length == 0 ? 0 : have * 100 / slots.length));
         model.addAttribute("peserta", peserta);
         model.addAttribute("jenis", jenis);
-        /* revisi11/13-24sep: teks contoh kolom Nama Dokumen dipilih di sini, bukan
-           lewat ternary bertingkat di template, supaya menambah kategori berikutnya
-           cukup satu baris di hintNamaDokumen(). */
-        model.addAttribute("hintNamaDok", hintNamaDokumen(kategoriFolder(f)));
+        /* revisi11/13/15-24sep: teks contoh modal Tambah Hasil Peserta dipilih di
+           sini, bukan lewat ternary bertingkat di template, supaya menambah
+           kategori berikutnya cukup satu baris di helper masing-masing. */
+        String katFolder = kategoriFolder(f);
+        model.addAttribute("hintNamaDok", hintNamaDokumen(katFolder));
+        model.addAttribute("hintNamaPeserta", hintNamaPeserta(katFolder));
         model.addAttribute("backSlug", UB.equalsIgnoreCase(jenis) ? "uji-banding" : "uji-profisiensi");
         return "blims/qms-pt-folderdetail";
     }
@@ -844,8 +856,7 @@ public class BlimsQmsPtFolderController {
      *
      * <p>Modal itu dipakai bersama seluruh kategori Uji Banding, jadi teksnya
      * dipilih menurut kategori folder. Menambah kategori berikutnya cukup satu
-     * baris di sini - ANTAR ANALIS sengaja belum ditambahkan (diminta terpisah)
-     * sehingga masih memakai teks bawaan.
+     * baris di sini.
      */
     private static String hintNamaDokumen(String kategori) {
         String k = nz(kategori).toUpperCase(Locale.ROOT);
@@ -855,7 +866,24 @@ public class BlimsQmsPtFolderController {
         if (k.startsWith("ATCT")) {
             return "cth. Hasil Peserta ATCT 2026 PT Badak NGL";
         }
-        return "mis. Hasil Uji Kadar Air - dikosongkan berarti memakai nama berkas";
+        if (k.startsWith("ANTAR")) {
+            return "cth. Hasil Peserta Cheryn Ayudya";
+        }
+        return "mis. Hasil Uji Kadar Air";
+    }
+
+    /**
+     * Teks contoh kolom "Nama Peserta" pada modal yang sama.
+     *
+     * <p>ILM dan ATCT pesertanya perusahaan, sedangkan ANTAR ANALIS pesertanya
+     * orang - jadi contohnya perlu berbeda. Kategori selain ANTAR ANALIS
+     * sengaja memakai teks lama tanpa perubahan.
+     */
+    private static String hintNamaPeserta(String kategori) {
+        if (nz(kategori).toUpperCase(Locale.ROOT).startsWith("ANTAR")) {
+            return "cth. Cheryn Ayudya";
+        }
+        return "mis. PT Pupuk Kaltim (PKT)";
     }
 
     /** Keterangan singkat pada kartu kategori. */

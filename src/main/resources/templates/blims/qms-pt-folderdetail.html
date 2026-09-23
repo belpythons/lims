@@ -184,9 +184,12 @@
             </div>
             <form class="qms-form" method="post" enctype="multipart/form-data"
                   th:action="@{'/qms/pt/f/' + ${d.id} + '/peserta'}">
+                <!-- revisi15-24sep: teks contoh mengikuti kategori - ILM dan ATCT
+                     pesertanya perusahaan, ANTAR ANALIS pesertanya orang. Dipilih
+                     di controller lewat hintNamaPeserta(). -->
                 <label>Nama Peserta *
                     <input name="nama" required class="xl-field"
-                           placeholder="mis. PT Pupuk Kaltim (PKT)"></label>
+                           th:placeholder="${hintNamaPeserta}"></label>
                 <!-- revisi11/13-24sep: nama dokumen wajib (ditegakkan juga di server).
                      Teks contohnya mengikuti kategori halaman dan dipilih di
                      controller lewat hintNamaDokumen(), bukan ternary bertingkat di
