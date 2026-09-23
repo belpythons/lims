@@ -2,7 +2,6 @@ package com.badak.laboratory.inventory;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -10,12 +9,11 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.badak.laboratory.model.ChatMessage;
-import com.badak.laboratory.model.User;
-import com.badak.laboratory.repository.ChatMessageRepository;
-import com.badak.laboratory.service.ChatBotService;
+import com.badak.laboratory.blims.BlimsChatBotService;
 import com.badak.laboratory.service.ai.LabAssistantService;
 import com.badak.laboratory.service.ai.LlmClient;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -28,41 +26,43 @@ import org.junit.jupiter.api.Test;
  */
 class LabAssistantFallbackTest {
 
-    private final ChatBotService aturan = mock(ChatBotService.class);
-    private final ChatMessageRepository repo = mock(ChatMessageRepository.class);
-    private final User pengguna = User.builder().username("analis").fullName("Analis").build();
+    private final BlimsChatBotService aturan = mock(BlimsChatBotService.class);
 
-    private LabAssistantService layanan(LlmClient llm) {
-        return new LabAssistantService(llm, this.aturan, this.repo);
+    private Map<String, Object> siapkanJawabanAturan() {
+        Map<String, Object> m = new LinkedHashMap<String, Object>();
+        m.put("message", "Dimana HCl?");
+        m.put("response", "Rak Bahan Kimia Asam, Shelf 1");
+        m.put("intent", "find_location");
+        m.put("sender", "analis");
+        m.put("timestamp", "09:00:00");
+        when(this.aturan.processMessage(anyString(), anyString())).thenReturn(m);
+        return m;
     }
 
-    private ChatMessage jawabanAturan() {
-        ChatMessage m = ChatMessage.builder().user(this.pengguna).senderType("USER")
-                .message("Dimana HCl?").response("Rak Bahan Kimia Asam").intent("find_location").build();
-        when(this.aturan.processMessage(anyString(), any(User.class))).thenReturn(m);
-        return m;
+    private LabAssistantService layanan(LlmClient llm) {
+        return new LabAssistantService(llm, this.aturan);
     }
 
     @Test
     void saatFiturAiDimatikanJawabanDatangDariMesinAturan() {
-        ChatMessage diharapkan = jawabanAturan();
+        Map<String, Object> diharapkan = siapkanJawabanAturan();
         LlmClient llm = mock(LlmClient.class);
         when(llm.aktif()).thenReturn(false);
 
-        ChatMessage hasil = layanan(llm).processMessage("Dimana HCl?", this.pengguna);
+        Map<String, Object> hasil = layanan(llm).processMessage("Dimana HCl?", "analis");
 
         assertEquals(diharapkan, hasil);
-        verify(this.aturan, times(1)).processMessage(anyString(), any(User.class));
+        verify(this.aturan, times(1)).processMessage(anyString(), anyString());
     }
 
     @Test
     void saatModelGagalDihubungiJawabanTetapDiberikan() throws Exception {
-        ChatMessage diharapkan = jawabanAturan();
+        Map<String, Object> diharapkan = siapkanJawabanAturan();
         LlmClient llm = mock(LlmClient.class);
         when(llm.aktif()).thenReturn(true);
         when(llm.jawab(anyString())).thenThrow(new RuntimeException("connect timed out"));
 
-        ChatMessage hasil = layanan(llm).processMessage("Dimana HCl?", this.pengguna);
+        Map<String, Object> hasil = layanan(llm).processMessage("Dimana HCl?", "analis");
 
         assertNotNull(hasil, "Kegagalan jaringan tidak boleh sampai ke pengguna sebagai galat");
         assertEquals(diharapkan, hasil);
@@ -70,38 +70,42 @@ class LabAssistantFallbackTest {
 
     @Test
     void saatModelTidakMenghasilkanJawabanTetapJatuhKeMesinAturan() throws Exception {
-        jawabanAturan();
+        siapkanJawabanAturan();
         LlmClient llm = mock(LlmClient.class);
         when(llm.aktif()).thenReturn(true);
         when(llm.jawab(anyString())).thenReturn("   ");
 
-        ChatMessage hasil = layanan(llm).processMessage("Dimana HCl?", this.pengguna);
+        Map<String, Object> hasil = layanan(llm).processMessage("Dimana HCl?", "analis");
 
-        assertEquals("find_location", hasil.getIntent(),
+        assertEquals("find_location", hasil.get("intent"),
                 "Jawaban kosong dari model harus diperlakukan sama dengan kegagalan");
     }
 
     @Test
-    void saatModelMenjawabHasilnyaDisimpanDenganIntentAi() throws Exception {
+    void saatModelMenjawabBentuknyaSamaDenganMesinAturan() throws Exception {
         LlmClient llm = mock(LlmClient.class);
         when(llm.aktif()).thenReturn(true);
-        when(llm.jawab(anyString())).thenReturn("Asam Klorida (HCl) 37% ada di Rak Bahan Kimia Asam, shelf 1, posisi B.");
-        when(this.repo.save(any(ChatMessage.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(llm.jawab(anyString())).thenReturn("Ambil lot L-2026-03 lebih dulu (kedaluwarsa 2026-10-08).");
 
-        ChatMessage hasil = layanan(llm).processMessage("Dimana HCl?", this.pengguna);
+        Map<String, Object> hasil = layanan(llm).processMessage("Lot mana yang diambil?", "analis");
 
-        assertEquals("ai_gemini", hasil.getIntent());
-        assertEquals("Asam Klorida (HCl) 37% ada di Rak Bahan Kimia Asam, shelf 1, posisi B.", hasil.getResponse());
-        verify(this.aturan, never()).processMessage(anyString(), any(User.class));
+        assertEquals("ai_gemini", hasil.get("intent"));
+        assertEquals("Ambil lot L-2026-03 lebih dulu (kedaluwarsa 2026-10-08).", hasil.get("response"));
+        // Bentuk balasan harus sama persis dengan mesin aturan supaya inv-chat.html
+        // tidak perlu membedakan asal jawabannya.
+        assertNotNull(hasil.get("sender"));
+        assertNotNull(hasil.get("timestamp"));
+        assertNotNull(hasil.get("message"));
+        verify(this.aturan, never()).processMessage(anyString(), anyString());
     }
 
     @Test
     void pesanKosongTidakPernahDikirimKeModel() throws Exception {
-        jawabanAturan();
+        siapkanJawabanAturan();
         LlmClient llm = mock(LlmClient.class);
         when(llm.aktif()).thenReturn(true);
 
-        layanan(llm).processMessage("   ", this.pengguna);
+        layanan(llm).processMessage("   ", "analis");
 
         verify(llm, never()).jawab(anyString());
     }

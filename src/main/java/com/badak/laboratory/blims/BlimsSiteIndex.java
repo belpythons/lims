@@ -65,18 +65,19 @@ final class BlimsSiteIndex {
         ENTRIES.add(new Entry(MNT, "Preventive Maintenance", "/mnt/pm", "build"));
         ENTRIES.add(new Entry(MNT, "Kerusakan Alat", "/mnt/damage", "report_problem"));
 
+        // Sebelumnya hanya 4 entri dan sudah basi. Seluruh 10 layar modul
+        // didaftarkan supaya pencarian global benar-benar menemukan semuanya.
         String INV = "Laboratory Inventory";
-        ENTRIES.add(new Entry(INV, "Inventory Dashboard", "/inventory/dashboard", "home"));
-        ENTRIES.add(new Entry(INV, "Items", "/items", "science"));
-        ENTRIES.add(new Entry(INV, "Stock In", "/stock/in", "move_to_inbox"));
-        ENTRIES.add(new Entry(INV, "Stock Out", "/stock/out", "outbox"));
-        ENTRIES.add(new Entry(INV, "Riwayat Transaksi", "/stock/history", "sync_alt"));
-        ENTRIES.add(new Entry(INV, "Stok Minimum", "/items/low-stock", "warning"));
-        ENTRIES.add(new Entry(INV, "Partners", "/items/suppliers", "local_shipping"));
-        ENTRIES.add(new Entry(INV, "Kategori", "/items/categories", "sell"));
-        ENTRIES.add(new Entry(INV, "Rak & Lokasi", "/items/racks", "inventory_2"));
-        ENTRIES.add(new Entry(INV, "Laporan", "/reports", "assessment"));
-        ENTRIES.add(new Entry(INV, "Lab Assistant Chat", "/chat", "forum"));
+        ENTRIES.add(new Entry(INV, "Dashboard", "/inv", "home"));
+        ENTRIES.add(new Entry(INV, "Master Bahan", "/inv/item", "science"));
+        ENTRIES.add(new Entry(INV, "Master Rak", "/inv/rak", "shelves"));
+        ENTRIES.add(new Entry(INV, "Pemasok", "/inv/partner", "local_shipping"));
+        ENTRIES.add(new Entry(INV, "Stok & Batch", "/inv/stock", "inventory_2"));
+        ENTRIES.add(new Entry(INV, "Stock In", "/inv/stock-in", "move_to_inbox"));
+        ENTRIES.add(new Entry(INV, "Stock Out", "/inv/stock-out", "outbox"));
+        ENTRIES.add(new Entry(INV, "Transaksi", "/inv/trx", "sync_alt"));
+        ENTRIES.add(new Entry(INV, "Stok Minimum", "/inv/low-stock", "warning"));
+        ENTRIES.add(new Entry(INV, "Lab Assistant", "/inv/chat", "forum"));
 
         String LIB = "Library";
         ENTRIES.add(new Entry(LIB, "Beranda", "/library", "auto_stories"));

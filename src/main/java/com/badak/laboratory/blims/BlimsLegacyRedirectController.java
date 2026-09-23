@@ -93,22 +93,31 @@ public class BlimsLegacyRedirectController {
     }
 
     /**
-     * Alamat LAMA modul Laboratory Inventory ({@code /inv/...}).
+     * Alias bergaya aplikasi referensi {@code 10.10.1.190:8094} untuk modul
+     * Laboratory Inventory.
      *
-     * <p>Sampai 23 September 2026 modul ini memakai akar {@code /inv} dengan
-     * model data generik {@code blims_master_item}. Modul itu digantikan
-     * salinan dari aplikasi referensi {@code 10.10.1.190:8094}, yang memakai
-     * tabel relasional dan alamat {@code /inventory}, {@code /items},
-     * {@code /stock}, dan {@code /chat}. Sumber lamanya diarsipkan ke
-     * {@code legacy-archive/}.
+     * <p>Modul ini memakai rancangan data B-LIMS dengan alamat {@code /inv/...}.
+     * Aplikasi referensi memakai {@code /inventory}, {@code /items},
+     * {@code /stock}, dan {@code /chat}. Alias di bawah ini membuat alamat
+     * bergaya referensi tetap mendarat di layar yang benar, sehingga tautan
+     * dan bookmark yang terlanjur memakai pola itu tidak mati.
      *
-     * <p>Alamat detail bahan lama ({@code /inv/item/{id}}) diantar ke daftar
-     * barang, BUKAN ke {@code /items/view/{id}}: id pada skema lama berasal
-     * dari tabel generik dan tidak menunjuk barang yang sama di skema baru,
-     * sehingga meneruskan id-nya justru akan membuka barang yang keliru.
+     * <p>Hanya GET yang dialihkan, mengikuti kebijakan kelas ini: mengalihkan
+     * POST akan kehilangan body-nya dan berpotensi menyimpan data setengah jadi.
+     *
+     * <p>{@code /items/categories} diantar ke Master Bahan: kategori pada
+     * rancangan B-LIMS bukan tabel tersendiri melainkan daftar tetap di
+     * {@code BlimsInvController.KATEGORI}, jadi tidak ada layar khusus untuknya.
+     * {@code /reports} diantar ke Transaksi, layar terdekat yang tersedia.
      */
-    @GetMapping(value = {"/inv", "/inv/", "/inv/**"})
-    public String alamatInventoryLama(HttpServletRequest req) {
+    @GetMapping(value = {
+        "/inventory", "/inventory/**",
+        "/items", "/items/**",
+        "/stock", "/stock/**",
+        "/reports", "/reports/**",
+        "/chat", "/chat/**"
+    })
+    public String aliasGayaReferensi(HttpServletRequest req) {
         String path = req.getRequestURI();
         String ctx = req.getContextPath();
         if (ctx != null && !ctx.isEmpty() && path.startsWith(ctx)) {
@@ -116,29 +125,32 @@ public class BlimsLegacyRedirectController {
         }
 
         String tujuan;
-        if (path.startsWith("/inv/stock-in")) {
-            tujuan = "/stock/in";
-        } else if (path.startsWith("/inv/stock-out")) {
-            tujuan = "/stock/out";
-        } else if (path.startsWith("/inv/trx")) {
-            tujuan = "/stock/history";
-        } else if (path.startsWith("/inv/low-stock")) {
-            tujuan = "/items/low-stock";
-        } else if (path.startsWith("/inv/partner")) {
-            tujuan = "/items/suppliers";
-        } else if (path.startsWith("/inv/rak")) {
-            tujuan = "/items/racks";
-        } else if (path.startsWith("/inv/chat")) {
-            tujuan = "/chat";
-        } else if (path.startsWith("/inv/item") || path.startsWith("/inv/stock")
-                || path.startsWith("/inv/scan") || path.startsWith("/inv/batch")) {
-            tujuan = "/items";
+        if (path.startsWith("/stock/in")) {
+            tujuan = "/inv/stock-in";
+        } else if (path.startsWith("/stock/out")) {
+            tujuan = "/inv/stock-out";
+        } else if (path.startsWith("/stock/history")) {
+            tujuan = "/inv/trx";
+        } else if (path.startsWith("/stock")) {
+            tujuan = "/inv/stock";
+        } else if (path.startsWith("/items/low-stock")) {
+            tujuan = "/inv/low-stock";
+        } else if (path.startsWith("/items/suppliers")) {
+            tujuan = "/inv/partner";
+        } else if (path.startsWith("/items/racks")) {
+            tujuan = "/inv/rak";
+        } else if (path.startsWith("/items")) {
+            tujuan = "/inv/item";
+        } else if (path.startsWith("/reports")) {
+            tujuan = "/inv/trx";
+        } else if (path.startsWith("/chat")) {
+            tujuan = "/inv/chat";
         } else {
-            tujuan = "/inventory/dashboard";
+            tujuan = "/inv";
         }
 
-        // Kueri lama (mis. ?q=, ?kelas=) sengaja TIDAK diteruskan: parameternya
-        // milik controller lama dan tidak dikenali layar baru.
+        // Kueri tidak diteruskan: nama parameter pada aplikasi referensi berbeda
+        // dengan yang dikenali layar modul ini.
         return "redirect:" + tujuan;
     }
 

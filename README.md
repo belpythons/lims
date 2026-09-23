@@ -22,11 +22,12 @@
    - Penjadwalan giliran kerja (shift), agenda kegiatan, dan monitoring utilisasi tenaga analis lab.
 4. **Maintenance & Calibration (`/blims/maintenance/*`)**
    - Pemeliharaan instrumen laboratorium, kalibrasi rutin, dan tracking status perbaikan alat.
-5. **Laboratory Inventory (`/blims/inventory`, `/blims/items`, `/blims/stock`, `/blims/reports`, `/blims/chat`)**
-   - Manajemen stok reagen, standar, dan bahan habis pakai: master barang, kategori, rak, dan pemasok.
-   - Stock In/Out dengan barcode, riwayat transaksi, peringatan batas minimum stok, dan laporan pergerakan stok.
-   - Lab Assistant: menjawab pertanyaan lokasi dan stok, memakai model bahasa bila dinyalakan dan jatuh ke mesin berbasis aturan saat tidak tersedia.
-   - Alamat lama `/blims/inv/*` tetap dialihkan ke alamat baru.
+5. **Laboratory Inventory (`/blims/inv/*`)**
+   - Manajemen stok reagen, standar, dan bahan habis pakai: master bahan, rak, dan pemasok.
+   - Batch/lot dengan tanggal kedaluwarsa, pengambilan berkaidah FEFO, label barcode per-lot, Stock In/Out, riwayat transaksi, dan peringatan batas minimum stok.
+   - Stok tidak pernah disimpan sebagai angka; selalu dihitung dari mutasi, sehingga penyesuaian pun tetap tercatat.
+   - Lab Assistant: menjawab pertanyaan lokasi, stok, isi rak, dan rekomendasi FEFO. Memakai model bahasa bila dinyalakan, dan jatuh ke mesin berbasis aturan saat tidak tersedia.
+   - Alamat bergaya aplikasi referensi (`/blims/items`, `/blims/stock/in`, ...) tetap dialihkan ke layar yang benar.
 
 ---
 

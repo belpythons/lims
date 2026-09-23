@@ -31,6 +31,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.Arrays;
 import com.badak.laboratory.service.BarcodeService;
+import com.badak.laboratory.service.ai.LabAssistantService;
 
 /**
  * Module Laboratory Inventory - stok bahan, reagen, dan consumable.
@@ -68,12 +69,12 @@ public class BlimsInvController {
     private static final String DIR = System.getProperty("user.home") + "/labcore/uploads/blims/inv/";
     private static final long MAX_BYTES = 25L * 1024 * 1024;
 
-    static final String M_ITEM = "INV_ITEM";
-    static final String M_BATCH = "INV_BATCH";
-    static final String M_TRX = "INV_TRX";
-    static final String M_FILE = "INV_FILE";
-    static final String M_RAK = "INV_RAK";
-    static final String M_SUPPLIER = "INV_SUPPLIER";
+    public static final String M_ITEM = "INV_ITEM";
+    public static final String M_BATCH = "INV_BATCH";
+    public static final String M_TRX = "INV_TRX";
+    public static final String M_FILE = "INV_FILE";
+    public static final String M_RAK = "INV_RAK";
+    public static final String M_SUPPLIER = "INV_SUPPLIER";
 
     static final List<String> KATEGORI = Arrays.asList(
             "Reagen", "Bahan Kimia", "Gas", "Consumable", "Glassware", "Standar/CRM", "Lainnya");
@@ -85,9 +86,9 @@ public class BlimsInvController {
 
     private final BlimsService svc;
     private final BarcodeService barcodeSvc;
-    private final BlimsChatBotService chatBotSvc;
+    private final LabAssistantService chatBotSvc;
 
-    public BlimsInvController(BlimsService svc, BarcodeService barcodeSvc, BlimsChatBotService chatBotSvc) {
+    public BlimsInvController(BlimsService svc, BarcodeService barcodeSvc, LabAssistantService chatBotSvc) {
         this.svc = svc;
         this.barcodeSvc = barcodeSvc;
         this.chatBotSvc = chatBotSvc;

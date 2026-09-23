@@ -3,11 +3,9 @@ package com.badak.laboratory.inventory;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.badak.laboratory.blims.BlimsLegacyRedirectController;
 import com.badak.laboratory.blims.BlimsOnlyFilter;
-import javax.servlet.FilterChain;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -17,80 +15,86 @@ import org.springframework.mock.web.MockHttpServletResponse;
  * Menjaga agar modul Laboratory Inventory tetap bisa dibuka.
  *
  * <p>B-LIMS berjalan dengan app.blims-only, sehingga seluruh alamat disaring
- * BlimsOnlyFilter berdasarkan daftar awalan. Saat modul ini dipindahkan dari
- * /inv ke alamat aplikasi referensi (/inventory, /items, /stock, /chat),
- * awalan-awalan itu harus ikut didaftarkan - kalau terlewat, seluruh layar
- * modul memantul ke halaman depan tanpa pesan galat apa pun, dan penyebabnya
- * tidak kelihatan dari log.
+ * BlimsOnlyFilter berdasarkan daftar awalan. Kalau sebuah awalan terlewat,
+ * layarnya memantul ke halaman depan tanpa pesan galat apa pun, dan
+ * penyebabnya tidak kelihatan dari log.
  */
 class InventoryRouteFilterTest {
 
     private final BlimsOnlyFilter filter = new BlimsOnlyFilter();
 
+    /** Sepuluh layar modul, memakai rancangan alamat B-LIMS. */
     private static final String[] ALAMAT_MODUL = {
-        "/inventory/dashboard",
-        "/items", "/items/add", "/items/edit/1", "/items/view/1",
-        "/items/low-stock", "/items/categories", "/items/racks", "/items/suppliers",
-        "/stock/in", "/stock/out", "/stock/history", "/stock/api/item-by-barcode",
-        "/reports", "/reports/low-stock", "/reports/stock-movement",
-        "/chat", "/chat/send"
+        "/inv", "/inv/item", "/inv/item/1", "/inv/rak", "/inv/partner",
+        "/inv/stock", "/inv/stock-in", "/inv/stock-out", "/inv/trx",
+        "/inv/low-stock", "/inv/chat", "/inv/chat/send", "/inv/scan"
+    };
+
+    /** Alias bergaya aplikasi referensi; harus lolos filter agar bisa dialihkan. */
+    private static final String[] ALAMAT_ALIAS = {
+        "/inventory/dashboard", "/items", "/items/low-stock", "/items/suppliers",
+        "/items/racks", "/stock/in", "/stock/out", "/stock/history", "/chat"
     };
 
     @Test
-    void seluruhAlamatModulInventoryDiloloskanFilter() throws Exception {
+    void seluruhAlamatModulDiloloskanFilter() throws Exception {
         for (String path : ALAMAT_MODUL) {
-            MockHttpServletRequest req = new MockHttpServletRequest("GET", "/blims" + path);
-            req.setServletPath(path);
-            MockHttpServletResponse res = new MockHttpServletResponse();
-            FilterChain chain = new MockFilterChain();
-
-            this.filter.doFilter(req, res, chain);
-
-            assertNull(res.getRedirectedUrl(),
+            assertNull(pantulan(path),
                     "Alamat " + path + " seharusnya lolos filter, bukan dipantulkan ke halaman depan");
-            assertEquals(200, res.getStatus(), "Alamat " + path + " tidak boleh dipantulkan");
+        }
+    }
+
+    @Test
+    void aliasGayaReferensiJugaDiloloskanFilter() throws Exception {
+        for (String path : ALAMAT_ALIAS) {
+            assertNull(pantulan(path),
+                    "Alias " + path + " harus lolos filter supaya pengalihannya sempat berjalan");
         }
     }
 
     @Test
     void alamatDiLuarModulTetapDipantulkan() throws Exception {
-        MockHttpServletRequest req = new MockHttpServletRequest("GET", "/blims/bukan-modul-mana-pun");
-        req.setServletPath("/bukan-modul-mana-pun");
-        MockHttpServletResponse res = new MockHttpServletResponse();
-
-        this.filter.doFilter(req, res, new MockFilterChain());
-
-        assertNotNull(res.getRedirectedUrl(),
+        assertNotNull(pantulan("/bukan-modul-mana-pun"),
                 "Alamat di luar daftar harus tetap dipantulkan; kalau tidak, filter kehilangan gunanya");
     }
 
     @Test
-    void alamatLamaInvDiantarKeAlamatBaru() {
-        BlimsLegacyRedirectController redirect = new BlimsLegacyRedirectController();
+    void aliasGayaReferensiMendaratDiLayarYangBenar() {
+        BlimsLegacyRedirectController alias = new BlimsLegacyRedirectController();
 
-        assertEquals("redirect:/inventory/dashboard", tujuan(redirect, "/inv"));
-        assertEquals("redirect:/stock/in", tujuan(redirect, "/inv/stock-in"));
-        assertEquals("redirect:/stock/out", tujuan(redirect, "/inv/stock-out"));
-        assertEquals("redirect:/stock/history", tujuan(redirect, "/inv/trx"));
-        assertEquals("redirect:/items/low-stock", tujuan(redirect, "/inv/low-stock"));
-        assertEquals("redirect:/items/suppliers", tujuan(redirect, "/inv/partner"));
-        assertEquals("redirect:/items/racks", tujuan(redirect, "/inv/rak"));
-        assertEquals("redirect:/chat", tujuan(redirect, "/inv/chat"));
-        // Id pada skema lama tidak menunjuk barang yang sama di skema baru,
-        // jadi detail bahan lama sengaja diantar ke daftar barang.
-        assertEquals("redirect:/items", tujuan(redirect, "/inv/item/42"));
+        assertEquals("redirect:/inv", tujuan(alias, "/inventory/dashboard"));
+        assertEquals("redirect:/inv/item", tujuan(alias, "/items"));
+        assertEquals("redirect:/inv/low-stock", tujuan(alias, "/items/low-stock"));
+        assertEquals("redirect:/inv/partner", tujuan(alias, "/items/suppliers"));
+        assertEquals("redirect:/inv/rak", tujuan(alias, "/items/racks"));
+        assertEquals("redirect:/inv/stock-in", tujuan(alias, "/stock/in"));
+        assertEquals("redirect:/inv/stock-out", tujuan(alias, "/stock/out"));
+        assertEquals("redirect:/inv/trx", tujuan(alias, "/stock/history"));
+        assertEquals("redirect:/inv/chat", tujuan(alias, "/chat"));
+        // Kategori bukan tabel tersendiri pada rancangan B-LIMS, jadi diantar
+        // ke Master Bahan, bukan dibiarkan jadi 404.
+        assertEquals("redirect:/inv/item", tujuan(alias, "/items/categories"));
     }
 
     @Test
-    void alamatStockInTidakTertangkapSebagaiStockOut() {
-        BlimsLegacyRedirectController redirect = new BlimsLegacyRedirectController();
-        assertTrue(tujuan(redirect, "/inv/stock-in").endsWith("/stock/in"));
-        assertTrue(tujuan(redirect, "/inv/stock").endsWith("/items"));
+    void aliasStockInTidakTertukarDenganStockOut() {
+        BlimsLegacyRedirectController alias = new BlimsLegacyRedirectController();
+        assertEquals("redirect:/inv/stock-in", tujuan(alias, "/stock/in"));
+        assertEquals("redirect:/inv/stock-out", tujuan(alias, "/stock/out"));
+        assertEquals("redirect:/inv/stock", tujuan(alias, "/stock"));
     }
 
-    private static String tujuan(BlimsLegacyRedirectController redirect, String path) {
+    private String pantulan(String path) throws Exception {
+        MockHttpServletRequest req = new MockHttpServletRequest("GET", "/blims" + path);
+        req.setServletPath(path);
+        MockHttpServletResponse res = new MockHttpServletResponse();
+        this.filter.doFilter(req, res, new MockFilterChain());
+        return res.getRedirectedUrl();
+    }
+
+    private static String tujuan(BlimsLegacyRedirectController alias, String path) {
         MockHttpServletRequest req = new MockHttpServletRequest("GET", "/blims" + path);
         req.setContextPath("/blims");
-        return redirect.alamatInventoryLama(req);
+        return alias.aliasGayaReferensi(req);
     }
 }

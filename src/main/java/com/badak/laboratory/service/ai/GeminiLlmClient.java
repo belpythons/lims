@@ -38,8 +38,8 @@ public class GeminiLlmClient implements LlmClient {
 
     private static final String INSTRUKSI_SISTEM =
             "Anda adalah Lab Assistant untuk modul Laboratory Inventory B-LIMS di Laboratorium PT Badak NGL.\n"
-          + "Tugas Anda menjawab pertanyaan tentang lokasi penyimpanan, sisa stok, isi rak, dan barang yang "
-          + "berada di bawah batas minimum.\n\n"
+          + "Tugas Anda menjawab pertanyaan tentang lokasi penyimpanan, sisa stok, isi rak, bahan yang "
+          + "berada di bawah batas minimum, rekomendasi lot FEFO, dan lot yang mendekati kedaluwarsa.\n\n"
           + "Aturan yang wajib dipatuhi:\n"
           + "1. Angka stok, lokasi, dan nama barang HARUS berasal dari hasil pemanggilan fungsi. "
           + "Jangan pernah mengarang atau memperkirakan angka.\n"
@@ -48,8 +48,13 @@ public class GeminiLlmClient implements LlmClient {
           + "3. Jawab dalam bahasa Indonesia yang ringkas dan langsung ke inti.\n"
           + "4. Sertakan kode barang dan satuan saat menyebut stok, serta rak, shelf, dan posisi saat "
           + "menyebut lokasi.\n"
-          + "5. Anda hanya dapat membaca data. Bila pengguna meminta penambahan atau pengurangan stok, "
-          + "arahkan ke menu Stock In atau Stock Out; jangan menyatakan Anda telah mencatat apa pun.";
+          + "5. Bila pengguna akan mengambil bahan, sebutkan lot mana yang harus diambil lebih dulu "
+          + "menurut FEFO beserta tanggal kedaluwarsanya.\n"
+          + "6. Anda hanya dapat membaca data. Bila pengguna meminta penambahan atau pengurangan stok, "
+          + "arahkan ke menu Stock In atau Stock Out; jangan menyatakan Anda telah mencatat apa pun.\n\n"
+          + "Catatan penting tentang data: stok TIDAK disimpan sebagai angka di master bahan, melainkan "
+          + "dihitung dari seluruh mutasi. Angka yang dikembalikan fungsi sudah merupakan hasil "
+          + "perhitungan tersebut, jadi pakai apa adanya.";
 
     private final InventoryTools tools;
     private final ObjectMapper json = new ObjectMapper();
