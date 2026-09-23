@@ -92,9 +92,12 @@
             <div><h3 th:text="${judul}">-</h3>
                 <p class="sub" th:if="${modeKategori}">Pilih salah satu kartu. Tiap kategori berisi folder per tahun,
                     dan daftar dokumen checklist berbeda menurut kategorinya.</p>
+                <p class="sub" th:if="${modeSub}"
+                   th:text="${fKat} + ' - pilih folder, tiap folder berisi paket per tahun'">-</p>
                 <p class="sub" th:if="${modeTahun}"
-                   th:text="${fKat} + ' - ' + ${#lists.size(cards)} + ' paket tahunan, ' + ${doneCount} + ' lengkap'">-</p>
-                <p class="sub" th:unless="${modeTahun or modeKategori}"
+                   th:text="(${#strings.isEmpty(fSub)} ? ${fKat} : (${fKat} + ' / ' + ${fSub}))
+                            + ' - ' + ${#lists.size(cards)} + ' paket tahunan, ' + ${doneCount} + ' lengkap'">-</p>
+                <p class="sub" th:unless="${modeTahun or modeKategori or modeSub}"
                    th:text="${#strings.isEmpty(fKat)} ? ('Tahun ' + ${fYear}) : (${fKat} + ' - Tahun ' + ${fYear})">-</p></div>
             <div class="qms-listact" th:if="${canWrite and modeTahun}">
                 <form class="pf-addyear" method="post" th:action="@{/qms/pt/year}">
@@ -121,6 +124,17 @@
                 Belum ada kategori. Buat tahun baru lebih dulu.</div>
         </div>
 
+        <div class="mu-grid" th:if="${modeSub}">
+            <a class="mu-card" th:each="sc : ${subCards}"
+               th:href="@{'/qms/p/' + ${slug}(kategori=${fKat}, sub=${sc.nama})}">
+                <span class="ic"><span class="material-icons">folder</span></span>
+                <b th:text="${sc.nama}">-</b>
+                <span class="nm" th:text="'Paket per tahun beserta checklist dokumennya'">-</span>
+                <span class="cnt"
+                      th:text="${sc.have} + ' / ' + ${sc.total} + ' dokumen &middot; ' + ${sc.tahun} + ' tahun'">0 dokumen</span>
+            </a>
+        </div>
+
         <div class="ky-grid" th:if="${modeTahun}">
             <div class="ky-cell has" th:each="c : ${cards}">
                 <div class="ky-top">
@@ -142,7 +156,11 @@
                 </div>
 
                 <div class="ky-act">
-                    <a class="qms-btn primary" th:href="@{'/qms/p/' + ${slug}(kategori=${fKat}, year=${c.year})}">
+                    <a class="qms-btn primary" th:if="${c.folderId != null}"
+                       th:href="@{'/qms/pt/f/' + ${c.folderId}}">
+                        <span class="material-icons">folder_open</span> Buka</a>
+                    <a class="qms-btn primary" th:if="${c.folderId == null}"
+                       th:href="@{'/qms/p/' + ${slug}(kategori=${fKat}, year=${c.year})}">
                         <span class="material-icons">folder_open</span> Buka</a>
                 </div>
             </div>
@@ -150,17 +168,20 @@
                 Belum ada tahun. Buat tahun baru lewat tombol di atas.</div>
         </div>
 
-        <div class="pf-years" th:unless="${modeTahun or modeKategori}" style="align-items:center">
+        <div class="pf-years" th:unless="${modeTahun or modeKategori or modeSub}" style="align-items:center">
             <a class="qms-btn" th:href="@{'/qms/p/' + ${slug}}">
                 <span class="material-icons">arrow_back</span> Semua kategori</a>
             <a class="qms-btn" th:if="${!#strings.isEmpty(fKat)}"
                th:href="@{'/qms/p/' + ${slug}(kategori=${fKat})}">
+                <span class="material-icons">folder</span> Semua folder</a>
+            <a class="qms-btn" th:if="${!#strings.isEmpty(fSub)}"
+               th:href="@{'/qms/p/' + ${slug}(kategori=${fKat}, sub=${fSub})}">
                 <span class="material-icons">calendar_month</span> Semua tahun</a>
             <a class="pf-year" th:each="y : ${years}" th:classappend="${y == fYear} ? 'on' : ''"
-               th:href="@{'/qms/p/' + ${slug}(kategori=${fKat}, year=${y})}" th:text="${y}">2026</a>
+               th:href="@{'/qms/p/' + ${slug}(kategori=${fKat}, sub=${fSub}, year=${y})}" th:text="${y}">2026</a>
         </div>
 
-        <form class="pf-find" th:unless="${modeTahun or modeKategori}" method="get" th:action="@{'/qms/p/' + ${slug}}">
+        <form class="pf-find" th:unless="${modeTahun or modeKategori or modeSub}" method="get" th:action="@{'/qms/p/' + ${slug}}">
             <input type="hidden" name="year" th:value="${fYear}">
             <input class="xl-field" type="search" name="q" th:value="${fQ}"
                    placeholder="Cari kategori atau subfolder...">
@@ -169,7 +190,7 @@
                th:href="@{'/qms/p/' + ${slug}(year=${fYear})}">Bersihkan</a>
         </form>
 
-        <div th:unless="${modeTahun or modeKategori}" th:each="c : ${kategori}" class="pf-cat">
+        <div th:unless="${modeTahun or modeKategori or modeSub}" th:each="c : ${kategori}" class="pf-cat">
             <div class="pf-cathead">
                 <span class="ic"><span class="material-icons">folder_special</span></span>
                 <span><b th:text="${c.kategori}">-</b>

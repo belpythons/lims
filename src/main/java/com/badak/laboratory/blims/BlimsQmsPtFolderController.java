@@ -68,7 +68,7 @@ public class BlimsQmsPtFolderController {
      * ENVIRONMENT CONTROL).
      */
     static final String[][] SLOTS_UP = {
-        {"kickoff",      "Kick Off Meeting"},
+        {"kickoff",      "Materi Kick Off Meeting"},
         {"prosedur",     "Prosedur"},
         {"sds",          "SDS (Safety Data Sheet)"},
         {"calculation",  "Calculation"},
@@ -159,7 +159,7 @@ public class BlimsQmsPtFolderController {
     private static final String[][] STRUKTUR = {
         {UP, "WET LAB",            "Water Pollutant|Water Supply|Air Emission"},
         {UP, "GAS LAB",            "Natural Gas|LPG|Oil"},
-        {UP, "ENVIRONMENT CONTROL", ""},
+        {UP, "ENVIRONMENT CONTROL", "Flue Gas"},
         {UB, "ILM",                "ILM 138 PKT|ILM 119 PHSS|ILM 120 PERTAGAS|ILM 121 PHKT Lawe-Lawe"},
         {UB, "ATCT",               ""},
         {UB, "ANTAR ANALIS",       ""},
@@ -197,22 +197,24 @@ public class BlimsQmsPtFolderController {
     public String uji(@RequestParam(required = false) String year,
                       @RequestParam(required = false) String q,
                       @RequestParam(required = false) String kategori,
+                      @RequestParam(required = false) String sub,
                       Model model, Authentication auth) {
         return daftar(UP, "Uji Profisiensi (Proficiency Testing)", "uji-profisiensi",
-                year, q, kategori, model, auth);
+                year, q, kategori, sub, model, auth);
     }
 
     @GetMapping({"/qms/p/uji-banding"})
     public String banding(@RequestParam(required = false) String year,
                           @RequestParam(required = false) String q,
                           @RequestParam(required = false) String kategori,
+                          @RequestParam(required = false) String sub,
                           Model model, Authentication auth) {
         return daftar(UB, "Uji Banding (Interlaboratory Comparison)", "uji-banding",
-                year, q, kategori, model, auth);
+                year, q, kategori, sub, model, auth);
     }
 
     private String daftar(String jenis, String judul, String slug, String year, String q,
-                          String kat, Model model, Authentication auth) {
+                          String kat, String subPilih, Model model, Authentication auth) {
         shell(model, auth);
         String cari = nz(q).toLowerCase(Locale.ROOT);
 
@@ -239,8 +241,30 @@ public class BlimsQmsPtFolderController {
          * baru isi foldernya. Pencarian melompat langsung ke daftar folder
          * supaya hasilnya lintas kategori dan lintas tahun tetap terlihat.
          */
+        String pilihSub = nz(subPilih).trim();
+
+        /*
+         * Nama subfolder yang pernah dipakai kategori ini, lintas tahun. Dipakai
+         * untuk memutuskan apakah tingkat subfolder perlu ditampilkan: kategori
+         * seperti ATCT yang tidak punya subfolder langsung meloncat ke tahun.
+         */
+        LinkedHashSet<String> subNama = new LinkedHashSet<String>();
+        if (!pilihKat.isEmpty()) {
+            for (BlimsMasterItem f : folders()) {
+                if (!jenis.equalsIgnoreCase(nz(f.getC1())) || f.getParentId() != null
+                        || !pilihKat.equalsIgnoreCase(nz(f.getC3()).trim())) {
+                    continue;
+                }
+                for (BlimsMasterItem sf : anak(f.getId())) {
+                    subNama.add(nz(sf.getName()).trim());
+                }
+            }
+        }
+        boolean adaSub = !subNama.isEmpty();
+
         boolean modeKategori = pilihKat.isEmpty() && cari.isEmpty();
-        boolean modeTahun = !modeKategori && nz(year).isEmpty() && cari.isEmpty();
+        boolean modeSub = !modeKategori && adaSub && pilihSub.isEmpty() && cari.isEmpty();
+        boolean modeTahun = !modeKategori && !modeSub && nz(year).isEmpty() && cari.isEmpty();
         String pilih = nz(year);
         if (pilih.isEmpty() && !modeTahun && !tahunList.isEmpty()) {
             pilih = tahunList.get(0);
@@ -290,12 +314,45 @@ public class BlimsQmsPtFolderController {
             model.addAttribute("katCards", katCards);
         }
 
+        if (modeSub) {
+            List<Map<String, Object>> subCards = new ArrayList<Map<String, Object>>();
+            for (String nm : subNama) {
+                int terisi = 0;
+                int total = 0;
+                int jmlTahun = 0;
+                for (BlimsMasterItem f : folders()) {
+                    if (!jenis.equalsIgnoreCase(nz(f.getC1())) || f.getParentId() != null
+                            || !pilihKat.equalsIgnoreCase(nz(f.getC3()).trim())) {
+                        continue;
+                    }
+                    for (BlimsMasterItem sf : anak(f.getId())) {
+                        if (!nm.equalsIgnoreCase(nz(sf.getName()).trim())) {
+                            continue;
+                        }
+                        terisi += lengkap(sf);
+                        total += slotsUntuk(sf).length;
+                        jmlTahun++;
+                    }
+                }
+                Map<String, Object> c = new LinkedHashMap<String, Object>();
+                c.put("nama", nm);
+                c.put("have", Integer.valueOf(terisi));
+                c.put("total", Integer.valueOf(total));
+                c.put("tahun", Integer.valueOf(jmlTahun));
+                subCards.add(c);
+            }
+            model.addAttribute("subCards", subCards);
+        }
+
         if (modeTahun) {
             List<Map<String, Object>> cards = new ArrayList<Map<String, Object>>();
             for (String th : tahunList) {
                 int terisi = 0;
                 int total = 0;
                 int jmlFolder = 0;
+                /* Bila subfolder sudah dipilih, kartu tahun langsung membuka
+                   checklist subfolder itu, bukan daftar folder lagi. */
+                Long tujuan = null;
                 for (BlimsMasterItem f : folders()) {
                     if (!jenis.equalsIgnoreCase(nz(f.getC1())) || f.getParentId() != null
                             || !th.equals(nz(f.getC2()))
@@ -308,11 +365,19 @@ public class BlimsQmsPtFolderController {
                         terisi += lengkap(f);
                         total += slotsUntuk(f).length;
                         jmlFolder++;
+                        tujuan = f.getId();
                     } else {
                         for (BlimsMasterItem sf : sub) {
+                            if (!pilihSub.isEmpty()
+                                    && !pilihSub.equalsIgnoreCase(nz(sf.getName()).trim())) {
+                                continue;
+                            }
                             terisi += lengkap(sf);
                             total += slotsUntuk(sf).length;
                             jmlFolder++;
+                            if (!pilihSub.isEmpty()) {
+                                tujuan = sf.getId();
+                            }
                         }
                     }
                 }
@@ -322,6 +387,7 @@ public class BlimsQmsPtFolderController {
                 c.put("total", Integer.valueOf(total));
                 c.put("folders", Integer.valueOf(jmlFolder));
                 c.put("complete", Integer.valueOf(total == 0 ? 0 : terisi * 100 / total));
+                c.put("folderId", tujuan);
                 cards.add(c);
             }
             int lengkapTahun = 0;
@@ -334,6 +400,8 @@ public class BlimsQmsPtFolderController {
             model.addAttribute("doneCount", Integer.valueOf(lengkapTahun));
         }
         model.addAttribute("modeKategori", Boolean.valueOf(modeKategori));
+        model.addAttribute("modeSub", Boolean.valueOf(modeSub));
+        model.addAttribute("fSub", pilihSub);
         model.addAttribute("modeTahun", Boolean.valueOf(modeTahun));
         model.addAttribute("fKat", pilihKat);
 
