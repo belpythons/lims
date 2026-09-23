@@ -23,10 +23,10 @@ import org.springframework.web.bind.annotation.RequestParam;
  * navigasi, halaman stub, dan global search — supaya tidak ada duplikasi.
  *
  * Data QMS belum ada di sistem, jadi dashboard menampilkan empty state.
- * Tidak ada data dokumen/audit/CAPA/training yang dibuat-buat.
+ * Tidak ada data dokumen/audit/training yang dibuat-buat.
  *
  * Penyimpanan memakai tabel generik blims_master_item yang SUDAH ada
- * (tanpa perubahan skema): QMS_DOC, QMS_AUDIT, QMS_FINDING, QMS_CAPA,
+ * (tanpa perubahan skema): QMS_DOC, QMS_AUDIT, QMS_FINDING,
  * QMS_FEEDBACK, QMS_ACTIVITY, QMS_VENDOR, QMS_PT, dst.
  * Personel TIDAK diduplikasi — Biodata membaca MPS_PERSON milik Manpower & Schedule.
  */
@@ -34,9 +34,16 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class BlimsQmsController {
 
     private final BlimsService svc;
+    private final org.springframework.beans.factory.ObjectProvider<BlimsQmsDashboardTabs> tabs;
 
-    public BlimsQmsController(BlimsService svc) {
+    /* BlimsQmsDashboardTabs disuntik lewat ObjectProvider, bukan langsung:
+       kelas itu menyuntik BlimsMntController yang (lewat rantai bean lain)
+       bisa kembali ke controller ini, dan ObjectProvider memutus lingkaran
+       ketergantungan pada saat pembuatan bean. */
+    public BlimsQmsController(BlimsService svc,
+                              org.springframework.beans.factory.ObjectProvider<BlimsQmsDashboardTabs> tabs) {
         this.svc = svc;
+        this.tabs = tabs;
     }
 
     /* ---------- struktur navigasi: satu sumber untuk nav + stub + search ---------- */
@@ -75,7 +82,6 @@ public class BlimsQmsController {
         g.items.add(new String[]{"standar-acuan", "Standar Acuan (Reference Standard)", "8"});
         g.items.add(new String[]{"validasi-metode", "Validasi & Verifikasi Metode", "8"});
         g.items.add(new String[]{"ketidakpastian", "Estimasi Ketidakpastian", "8"});
-        g.items.add(new String[]{"standar-eksternal", "Daftar Standar Eksternal", "8"});
 
         Cat c = new Cat("personnel", "Personnel & Competency");
         c.items.add(new String[]{"biodata", "Biodata Personil Laboratorium", "4"});
@@ -83,22 +89,29 @@ public class BlimsQmsController {
         c.items.add(new String[]{"training-record", "Training Record", "4"});
         c.items.add(new String[]{"competency-matrix", "Competency Matrix", "4"});
         c.items.add(new String[]{"authorization", "Authorization Record", "4"});
+        /* Dipindah dari kategori Maintenance 23 Sep 2026: penjadwalan orang adalah
+           urusan personel, bukan urusan alat. Slug-nya tetap /mps/manpower supaya
+           tautan lama dan bookmark tidak mati. */
+        c.items.add(new String[]{"/mps/manpower", "Manpower & Schedule", "4"});
 
         Cat d = new Cat("form-record", "Form & Record");
         d.items.add(new String[]{"forms", "Forms", "5"});
         d.items.add(new String[]{"records", "Records", "5"});
-        d.items.add(new String[]{"templates", "Templates", "5"});
+        d.items.add(new String[]{"templates", "TEMPLATE", "5"});
 
         Cat e = new Cat("external-lab", "External Laboratory & Vendor");
         e.items.add(new String[]{"subkontrak", "Laboratorium Subkontrak", "6"});
-        e.items.add(new String[]{"vendor-evaluation", "Vendor Evaluation", "6"});
+        e.items.add(new String[]{"vendor-document-tracking", "Vendor Document Tracking", "6"});
 
-        Cat h = new Cat("maintenance-manpower", "Maintenance, Calibration & Manpower");
+        /* Nama kategori berubah 23 Sep 2026 setelah Manpower pindah ke Personnel.
+           Slug "maintenance-manpower" SENGAJA dipertahankan: ia dipakai /qms/c/{cat}
+           dan tersimpan di bookmark; mengganti slug hanya untuk kerapian berarti
+           mematikan tautan yang sudah beredar. */
+        Cat h = new Cat("maintenance-manpower", "Maintenance & Calibration");
         h.items.add(new String[]{"/mnt/asset", "Register Alat (Equipment)", "7"});
         h.items.add(new String[]{"/mnt/calibration", "Kalibrasi (Calibration)", "7"});
         h.items.add(new String[]{"/mnt/pm", "Preventive Maintenance", "7"});
         h.items.add(new String[]{"/mnt/damage", "Kerusakan Alat", "7"});
-        h.items.add(new String[]{"/mps/manpower", "Manpower & Schedule", "7"});
 
         MENU.add(a); MENU.add(b); MENU.add(g); MENU.add(c); MENU.add(d); MENU.add(e); MENU.add(h);
         for (Cat cat : MENU) {
@@ -109,6 +122,7 @@ public class BlimsQmsController {
                 }
             }
         }
+        INDEX.put("vendor-evaluation", new String[]{"Vendor Document Tracking", "External Laboratory & Vendor", "6", "external-lab"});
     }
 
     /** dipakai controller lain dalam module ini (mis. Training Record). */
@@ -119,13 +133,41 @@ public class BlimsQmsController {
         model.addAttribute("activeCat", activeCat == null ? "" : activeCat);
     }
 
+    /**
+     * Dashboard QMS. Lima tab dipilih di SERVER lewat {@code ?tab=} sehingga
+     * hanya tab aktif yang dihitung - membuka tab Alat tidak ikut membaca
+     * belasan module dokumen yang tidak ditampilkan. Tab bawaan
+     * ({@code ringkas}) adalah dashboard lama yang tetap dipertahankan:
+     * isinya audit, temuan, feedback, PT, dan vendor yang tidak tercakup
+     * keempat tab baru.
+     */
     @GetMapping({"/qms"})
-    public String dashboard(Model model, Principal p) {
+    public String dashboard(@RequestParam(required = false) String tab,
+                            @RequestParam(required = false) String f,
+                            Model model, Principal p) {
         shell(model, "");
         model.addAttribute("displayName", p != null ? p.getName() : "Pengguna");
         LocalDate today = LocalDate.now();
         model.addAttribute("todayLabel",
                 today.format(DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy", new Locale("id", "ID"))));
+
+        String t = nz(tab).isEmpty() ? "ringkas" : nz(tab);
+        model.addAttribute("tab", t);
+        model.addAttribute("today", today);
+
+        if (!"ringkas".equals(t)) {
+            BlimsQmsDashboardTabs dt = this.tabs.getObject();
+            if ("dokumen".equals(t)) {
+                dt.dokumen(model, today, nz(f));
+            } else if ("alat".equals(t)) {
+                dt.alat(model);
+            } else if ("personel".equals(t)) {
+                dt.personel(model, today);
+            } else if ("pelanggan".equals(t)) {
+                dt.pelanggan(model);
+            }
+            return "blims/qms-dashboard";
+        }
 
         /* Semua angka DAN semua daftar di bawah dihitung dari data nyata yang
            tersimpan di blims_master_item. Tidak ada data yang dibuat-buat:
@@ -137,7 +179,6 @@ public class BlimsQmsController {
         kpi.put("auditUpcoming", countStatus("QMS_AUDIT", "Planned", "In Progress")
                                + countStatus("QMS_EXTAUDIT", "Planned", "In Progress"));
         kpi.put("findingOpen",   openFindings("QMS_FINDING").size() + openFindings("QMS_EXTFINDING").size());
-        kpi.put("capaOpen",      countStatus("QMS_CAPA", "Open", "In Progress", "Verifikasi"));
         kpi.put("feedback",      all("QMS_FEEDBACK").size());
         kpi.put("vendorDue",     vendorDue(today).size());
         kpi.put("ptUpcoming",    countStatus("QMS_PT", "Planned", "Ongoing"));
@@ -146,13 +187,17 @@ public class BlimsQmsController {
         model.addAttribute("activities", upcomingActivities(today));
         model.addAttribute("documents",  recentDocuments());
         model.addAttribute("findings",   openFindingRows());
-        model.addAttribute("capas",      openCapas(today));
         model.addAttribute("feedbacks",  latestFeedback());
         model.addAttribute("alerts",     competencyAlerts(today));
         model.addAttribute("pts",        ptStatus());
         return "blims/qms-dashboard";
     }
 
+    /* Beberapa pembantu di bawah sengaja package-private, bukan private:
+       BlimsQmsDashboardTabs memakainya ulang (date() sudah menangani keempat
+       format tanggal tersimpan, row() sudah menghasilkan bentuk yang dirender
+       .qms-li). Menyalinnya ke kelas lain berarti dua salinan yang bisa
+       berbeda diam-diam. */
     /* =====================================================================
        Bagian dashboard — semuanya membaca modul yang sama dengan halaman
        aslinya, sehingga angka pada kartu selalu sama dengan isi halaman.
@@ -164,22 +209,22 @@ public class BlimsQmsController {
     /** format tanggal yang mungkin tersimpan (input HTML date = ISO, entri manual = lokal). */
     private static final String[] D_IN = {"yyyy-MM-dd", "dd/MM/yyyy", "dd-MM-yyyy", "yyyy/MM/dd"};
 
-    private List<BlimsMasterItem> all(String module) {
+    List<BlimsMasterItem> all(String module) {
         try {
             List<BlimsMasterItem> l = this.svc.masters(module);
             return l == null ? new ArrayList<>() : new ArrayList<>(l);
         } catch (Exception e) { return new ArrayList<>(); }
     }
 
-    private static String nz(String s) { return s == null ? "" : s.trim(); }
+    static String nz(String s) { return s == null ? "" : s.trim(); }
 
-    private static boolean isAny(String v, String... opts) {
+    static boolean isAny(String v, String... opts) {
         String x = nz(v);
         for (String o : opts) if (o.equalsIgnoreCase(x)) return true;
         return false;
     }
 
-    private static LocalDate date(String s) {
+    static LocalDate date(String s) {
         String v = nz(s);
         if (v.isEmpty()) return null;
         if (v.length() > 10) v = v.substring(0, 10);
@@ -196,7 +241,7 @@ public class BlimsQmsController {
     }
 
     /** baris kartu dashboard: judul, keterangan, badge, warna badge, tanggal, tautan. */
-    private static Map<String, Object> row(String title, String meta, String badge,
+    static Map<String, Object> row(String title, String meta, String badge,
                                            String tone, LocalDate when, String href) {
         Map<String, Object> r = new LinkedHashMap<>();
         r.put("title", nz(title).isEmpty() ? "(tanpa judul)" : title.trim());
@@ -274,10 +319,16 @@ public class BlimsQmsController {
         }
     }
 
-    /* --- Open Audit Findings: temuan internal + eksternal yang belum ditutup --- */
+    /* --- Open Audit Findings: temuan internal + eksternal yang belum ditutup ---
+       "Memenuhi" ikut dianggap selesai sejak alur F menambah kosakata itu; lihat
+       BlimsQmsAuditController.temuanSelesai untuk alasannya. */
     private List<BlimsMasterItem> openFindings(String module) {
         List<BlimsMasterItem> out = new ArrayList<>();
-        for (BlimsMasterItem f : all(module)) if (!isAny(f.getC4(), "Closed")) out.add(f);
+        for (BlimsMasterItem f : all(module)) {
+            if (!BlimsQmsAuditController.temuanSelesai(f.getC4())) {
+                out.add(f);
+            }
+        }
         return out;
     }
 
@@ -302,23 +353,6 @@ public class BlimsQmsController {
         }
     }
 
-    /* --- Open CAPA --- */
-    private List<Map<String, Object>> openCapas(LocalDate today) {
-        List<Object[]> buf = new ArrayList<>();
-        for (BlimsMasterItem c : all("QMS_CAPA")) {
-            if (isAny(c.getStatus(), "Closed")) continue;
-            LocalDate target = date(c.getC4());
-            String meta = nz(c.getCode());
-            String pic = nz(c.getC3());
-            if (!pic.isEmpty()) meta = meta.isEmpty() ? "PIC: " + pic : meta + " · PIC: " + pic;
-            boolean overdue = target != null && target.isBefore(today);
-            buf.add(new Object[]{target, row(c.getName(), meta,
-                    overdue ? "Overdue" : nz(c.getStatus()),
-                    overdue ? "bad" : "warn", target, "/qms/p/capa")});
-        }
-        return take(buf, true);
-    }
-
     /* --- Latest Customer Feedback --- */
     private List<Map<String, Object>> latestFeedback() {
         List<Object[]> buf = new ArrayList<>();
@@ -339,7 +373,7 @@ public class BlimsQmsController {
        Peringatan diambil dari tanggal tinjau yang benar-benar tersimpan:
        penilaian kompetensi (QMS_COMPASSESS.c6) dan otorisasi (QMS_AUTH.c6).
        Ditampilkan bila sudah lewat atau jatuh tempo dalam 90 hari. */
-    private List<Map<String, Object>> competencyAlerts(LocalDate today) {
+    List<Map<String, Object>> competencyAlerts(LocalDate today) {
         LocalDate horizon = today.plusDays(90);
         List<Object[]> buf = new ArrayList<>();
         for (BlimsMasterItem a : all("QMS_COMPASSESS")) {

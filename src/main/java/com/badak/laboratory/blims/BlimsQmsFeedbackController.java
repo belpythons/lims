@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.Locale;
 
 /**
  * Customer Related / Feedback - keluhan, saran, pujian, dan survei kepuasan pelanggan.
@@ -38,8 +40,11 @@ public class BlimsQmsFeedbackController {
 
     private final BlimsService svc;
 
-    public BlimsQmsFeedbackController(BlimsService svc) {
+    private final BlimsQmsCsat csat;
+
+    public BlimsQmsFeedbackController(BlimsService svc, BlimsQmsCsat csat) {
         this.svc = svc;
+        this.csat = csat;
     }
 
     private boolean canWrite(Authentication auth) {
@@ -84,27 +89,126 @@ public class BlimsQmsFeedbackController {
         return String.join("", Collections.nCopies(n, "★")) + String.join("", Collections.nCopies(5 - n, "☆"));
     }
 
-    /* ---------------- daftar ---------------- */
+    /* ---------------- daftar: kartu per TAHUN ---------------- */
     @GetMapping({"/qms/p/customer-feedback"})
-    public String list(@RequestParam(required = false) String jenis,
-                       @RequestParam(required = false) String status,
-                       @RequestParam(required = false) Long survey,
-                       Model model, Authentication auth) {
+    public String list(Model model, Authentication auth) {
         shell(model, auth);
+
+        Map<String, BlimsMasterItem> byYear = new LinkedHashMap<>();
+        for (BlimsMasterItem s : this.svc.masters("QMS_SURVEY")) {
+            String y = nz(s.getC1());
+            if (!y.isEmpty() && !byYear.containsKey(y)) byYear.put(y, s);
+        }
+
+        LinkedHashSet<Integer> yset = new LinkedHashSet<>();
+        for (String y : byYear.keySet()) {
+            try { yset.add(Integer.parseInt(y)); } catch (Exception ignore) {}
+        }
+        int curYear = LocalDate.now().getYear();
+        yset.add(curYear);
+        List<Integer> yl = new ArrayList<>(yset);
+        yl.sort(Comparator.reverseOrder());
+
+        List<Map<String, Object>> cards = new ArrayList<>();
+        int totSurvey = 0;
+        for (Integer y : yl) {
+            BlimsMasterItem sv = byYear.get(String.valueOf(y));
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("year", y);
+            m.put("has", sv != null);
+            if (sv != null) {
+                totSurvey++;
+                List<BlimsMasterItem> respList = this.svc.children("QMS_CSRESP", sv.getId());
+                int nResp = respList.isEmpty() ? (sv.getNum2() != null ? sv.getNum2().intValue() : 0) : respList.size();
+                Double avg = sv.getNum1();
+                String kat = (avg != null && avg > 0) ? BlimsQmsCsat.kategori(avg) : "-";
+                m.put("id", sv.getId());
+                m.put("code", blank(sv.getCode()));
+                m.put("title", blank(sv.getName()));
+                m.put("status", blank(sv.getStatus()));
+                m.put("respCount", nResp);
+                m.put("avgScore", avg != null ? String.format(Locale.US, "%.2f", avg) : "-");
+                m.put("kategori", kat);
+                m.put("hasSheet", firstActive("QMS_SURVEYSHEET", sv.getId()) != null);
+                m.put("hasReport", firstActive("QMS_SURVEYREPORT", sv.getId()) != null);
+            }
+            int nComplaints = 0;
+            for (BlimsMasterItem fb : all()) {
+                if (nz(fb.getC1()).startsWith(String.valueOf(y))) nComplaints++;
+            }
+            m.put("complaints", nComplaints);
+            cards.add(m);
+        }
+
+        model.addAttribute("cards", cards);
+        model.addAttribute("nextYear", curYear);
+        model.addAttribute("totSurvey", totSurvey);
+        return "blims/qms-cr-years";
+    }
+
+    /* ---------------- tambah tahun survei ---------------- */
+    @PostMapping({"/qms/p/customer-feedback/add-year"})
+    public String addYear(@RequestParam int year, Authentication auth, RedirectAttributes ra) {
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/p/customer-feedback"; }
+        BlimsMasterItem exist = null;
+        for (BlimsMasterItem s : this.svc.masters("QMS_SURVEY")) {
+            if (String.valueOf(year).equals(nz(s.getC1()))) { exist = s; break; }
+        }
+        if (exist == null) {
+            exist = this.svc.save(BlimsMasterItem.builder()
+                    .module("QMS_SURVEY")
+                    .code("CS-" + year)
+                    .name("Customer Satisfaction Survey " + year)
+                    .c1(String.valueOf(year))
+                    .status("Draft")
+                    .orderNo(year * 100 + 1)
+                    .build());
+            ra.addFlashAttribute("msg", "Tahun survei " + year + " ditambahkan.");
+        }
+        return "redirect:/qms/p/customer-feedback/year/" + year;
+    }
+
+    /* ---------------- detail per tahun (halaman analisa 1 page) ---------------- */
+    @GetMapping({"/qms/p/customer-feedback/year/{year}"})
+    public String yearDetail(@PathVariable int year,
+                             @RequestParam(required = false, defaultValue = "1") int tab,
+                             Model model, Authentication auth, RedirectAttributes ra) {
+        shell(model, auth);
+        BlimsMasterItem sv = null;
+        for (BlimsMasterItem s : this.svc.masters("QMS_SURVEY")) {
+            if (String.valueOf(year).equals(nz(s.getC1()))) { sv = s; break; }
+        }
+        if (sv == null) {
+            if (!canWrite(auth)) {
+                ra.addFlashAttribute("err", "Data survei tahun " + year + " belum tersedia.");
+                return "redirect:/qms/p/customer-feedback";
+            }
+            sv = this.svc.save(BlimsMasterItem.builder()
+                    .module("QMS_SURVEY")
+                    .code("CS-" + year)
+                    .name("Customer Satisfaction Survey " + year)
+                    .c1(String.valueOf(year))
+                    .status("Draft")
+                    .orderNo(year * 100 + 1)
+                    .build());
+        }
+
+        model.addAttribute("sv", sv);
+        model.addAttribute("svSheet", firstActive("QMS_SURVEYSHEET", sv.getId()));
+        model.addAttribute("svReport", firstActive("QMS_SURVEYREPORT", sv.getId()));
+        model.addAttribute("svSheetCount", this.svc.children("QMS_SURVEYSHEET", sv.getId()).size());
+        model.addAttribute("svReportCount", this.svc.children("QMS_SURVEYREPORT", sv.getId()).size());
+        this.csat.model(model, sv);
+
+        // Feedback & keluhan tahun tsb
         List<Map<String, Object>> rows = new ArrayList<>();
         int total = 0, complaints = 0, open = 0;
-        double sumScore = 0; int nScore = 0;
-
         for (BlimsMasterItem d : all()) {
+            if (!nz(d.getC1()).startsWith(String.valueOf(year))) continue;
             total++;
             if ("Keluhan".equalsIgnoreCase(nz(d.getC2()))) complaints++;
             if (!"Selesai".equalsIgnoreCase(nz(d.getStatus()))) open++;
             Double sc = score(d.getC6());
-            if (sc != null) { sumScore += sc; nScore++; }
-
-            if (jenis != null && !jenis.isEmpty() && !jenis.equals(nz(d.getC2()))) continue;
-            if (status != null && !status.isEmpty() && !status.equalsIgnoreCase(nz(d.getStatus()))) continue;
-
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("id", d.getId());
             m.put("code", blank(d.getCode()));
@@ -120,34 +224,13 @@ public class BlimsQmsFeedbackController {
             m.put("responses", this.svc.children("QMS_FBACTION", d.getId()).size());
             rows.add(m);
         }
-
         model.addAttribute("rows", rows);
-        model.addAttribute("jenisList", JENIS);
-        model.addAttribute("statuses", STATUS);
-        model.addAttribute("fJenis", jenis == null ? "" : jenis);
-        model.addAttribute("fStatus", status == null ? "" : status);
         model.addAttribute("kTotal", total);
         model.addAttribute("kComplaints", complaints);
         model.addAttribute("kOpen", open);
-        model.addAttribute("kAvg", nScore == 0 ? null : Math.round(sumScore / nScore * 10.0) / 10.0);
-
-        /* ---- Survey Kepuasan Pelanggan: kartu Form & Laporan (Customer Related) ----
-           Data survei dimiliki BlimsQmsSurveyController (QMS_SURVEY dkk); halaman ini
-           hanya menampilkannya supaya semua urusan pelanggan berkumpul di satu tempat. */
-        List<BlimsMasterItem> svList = new ArrayList<>(this.svc.masters("QMS_SURVEY"));
-        svList.sort(Comparator.comparing((BlimsMasterItem x) -> x.getOrderNo() == null ? 0 : x.getOrderNo()).reversed());
-        BlimsMasterItem sv = null;
-        if (survey != null) for (BlimsMasterItem s : svList) if (s.getId().equals(survey)) { sv = s; break; }
-        if (sv == null && !svList.isEmpty()) sv = svList.get(0);
-        model.addAttribute("svList", svList);
-        model.addAttribute("sv", sv);
-        model.addAttribute("svNextYear", LocalDate.now().getYear());
-        if (sv != null) {
-            model.addAttribute("svSheet", firstActive("QMS_SURVEYSHEET", sv.getId()));
-            model.addAttribute("svReport", firstActive("QMS_SURVEYREPORT", sv.getId()));
-            model.addAttribute("svSheetCount", this.svc.children("QMS_SURVEYSHEET", sv.getId()).size());
-            model.addAttribute("svReportCount", this.svc.children("QMS_SURVEYREPORT", sv.getId()).size());
-        }
+        model.addAttribute("jenisList", JENIS);
+        model.addAttribute("statuses", STATUS);
+        model.addAttribute("tab", tab);
         return "blims/qms-feedback";
     }
 
@@ -194,6 +277,7 @@ public class BlimsQmsFeedbackController {
                        @RequestParam(required = false) String scoreVal,
                        @RequestParam(required = false) String detail,
                        @RequestParam(required = false) String status,
+                       @RequestParam(required = false) String backYear,
                        Authentication auth, RedirectAttributes ra) {
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/p/customer-feedback"; }
         if (nz(subject).isEmpty()) { ra.addFlashAttribute("err", "Subjek/ringkasan wajib diisi."); return "redirect:/qms/p/customer-feedback"; }
@@ -222,6 +306,9 @@ public class BlimsQmsFeedbackController {
         else if (!nz(status).isEmpty()) d.setStatus(status);
         d = this.svc.save(d);
         ra.addFlashAttribute("msg", isNew ? "Feedback " + d.getCode() + " dicatat." : "Feedback diperbarui.");
+        if (!nz(backYear).isEmpty()) {
+            return "redirect:/qms/p/customer-feedback/year/" + backYear.trim();
+        }
         return "redirect:/qms/feedback/" + d.getId();
     }
 

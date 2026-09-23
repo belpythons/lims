@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="'Evaluasi Pemasok - ' + ${r.c1}">Evaluasi Pemasok</title>
+    <style>
+        * { box-sizing:border-box; }
+        html, body { margin:0; padding:0; background:#e9eeec; color:#000; font-family:Arial, sans-serif; font-size:12px; }
+        .pg { background:#fff; width:210mm; min-height:297mm; margin:14px auto; padding:18mm 18mm;
+            box-shadow:0 6px 24px rgba(0,0,0,.15); }
+        table { border-collapse:collapse; width:100%; }
+        .hd td { border:1px solid #000; }
+        .hd .logo { width:26%; text-align:center; padding:8px; }
+        .hd .logo img { height:70px; }
+        .hd .org { text-align:center; font-weight:700; font-size:12px; }
+        .hd .box { width:30%; padding:0; }
+        .hd .box table td { border:0; border-bottom:1px solid #000; padding:2px 5px; font-size:9px; font-weight:700; }
+        .hd .box table tr:last-child td { border-bottom:0; }
+        .hd .box .t { text-align:center; font-size:10px; padding:5px; }
+        .hd .ttl { text-align:center; font-weight:700; padding:4px; }
+        .meta { margin-top:14px; }
+        .meta td { padding:3px 0; vertical-align:top; }
+        .meta td:first-child { width:150px; }
+        .opt td { padding:3px 0; }
+        .grid { margin-top:14px; }
+        .grid th, .grid td { border:1px solid #000; padding:3px 6px; }
+        .grid th { font-weight:700; }
+        .grid .c { text-align:center; width:40px; }
+        .grid .n { text-align:center; width:32px; }
+        .ket td { vertical-align:top; }
+        .sig { margin-top:30px; }
+        .sig td { width:50%; vertical-align:top; padding:0 20px; }
+        .sig .sp { height:60px; }
+        .foot { margin-top:30px; border-top:3px solid #000; padding-top:3px; font-size:9px; font-weight:700; }
+        .bar { position:fixed; top:0; left:0; right:0; background:#123; color:#fff; padding:10px 16px;
+            display:flex; gap:10px; align-items:center; font-size:.85rem; z-index:9; }
+        .bar button { background:#2dd4bf; color:#08221d; border:0; border-radius:8px; padding:7px 14px; font-weight:700; cursor:pointer; }
+        @media print {
+            html, body { background:#fff; }
+            .bar { display:none; }
+            .pg { width:auto; min-height:auto; margin:0; padding:0; box-shadow:none; }
+            @page { size:A4; margin:15mm; }
+        }
+    </style>
+</head>
+<body>
+<div class="bar">
+    <button type="button" onclick="window.print()">Cetak / Simpan PDF</button>
+    <span>Gunakan tujuan &laquo;Save as PDF&raquo; pada dialog cetak.</span>
+</div>
+
+<div class="pg">
+    <table class="hd">
+        <tr>
+            <td class="logo"><img th:src="@{/img/logo-badak-lng.png}" alt="Badak LNG"></td>
+            <td class="org">BADAK LNG<br>LABORATORY &amp; ENVIRONMENT CONTROL</td>
+            <td class="box">
+                <table>
+                    <tr><td class="t" colspan="2">EVALUASI PEMASOK BARANG</td></tr>
+                    <tr><td>NO. FORMULIR</td><td>: FL/CTR 3</td></tr>
+                    <tr><td>NO. TERBIT</td><td>: 3</td></tr>
+                    <tr><td>TGL. TERBIT</td><td>: 14 April 2026</td></tr>
+                    <tr><td>NO. REVISI</td><td>: 0</td></tr>
+                    <tr><td>HALAMAN</td><td>: 1 dari 1</td></tr>
+                </table>
+            </td>
+        </tr>
+        <tr><td class="ttl" colspan="3">EVALUASI PEMASOK BARANG</td></tr>
+    </table>
+
+    <table class="meta">
+        <tr><td>No. Rekaman</td><td th:text="': ' + ${ev.code}">-</td></tr>
+        <tr><td>Tanggal</td><td th:text="': ' + ${tgl}">-</td></tr>
+    </table>
+    <p>Berilah tanda centang (&radic;) pada kolom yang disediakan sesuai tentang kinerja dari:</p>
+    <table class="meta">
+        <tr><td>Nama Instansi</td><td>: <b th:text="${r.c1}">-</b></td></tr>
+        <tr><td>Alamat dan Nomor Telp.</td><td th:text="': ' + ${ev.c3}">-</td></tr>
+        <tr><td>Ruang Lingkup Pekerjaan</td><td th:text="': ' + ${ev.c4}">-</td></tr>
+        <tr><td>Dengan memilih</td><td>
+            <table class="opt">
+                <tr><td>: A. Sangat Memuaskan (5)</td><td>C. Cukup Memuaskan (3)</td></tr>
+                <tr><td>&nbsp; B. Memuaskan (4)</td><td>D. Kurang Memuaskan (2)</td></tr>
+                <tr><td>&nbsp; E. Tidak Memuaskan (1)</td><td></td></tr>
+            </table>
+        </td></tr>
+    </table>
+
+    <table class="grid">
+        <tr><th class="n">No.</th><th>URAIAN PENILAIAN</th>
+            <th class="c">A (5)</th><th class="c">B (4)</th><th class="c">C (3)</th><th class="c">D (2)</th><th class="c">E (1)</th></tr>
+        <tr th:each="k, s : ${criteria}">
+            <td class="n" th:text="${s.count}">1</td>
+            <td th:text="${k}">-</td>
+            <td class="c" th:each="v : ${ {5,4,3,2,1} }" th:text="${scores[s.index] == v} ? 'X' : ''"></td>
+        </tr>
+        <tr><th colspan="2">Rata-rata</th><th colspan="5" th:text="${avg}">-</th></tr>
+        <tr class="ket">
+            <td colspan="2">
+                <b><u>Keterangan</u></b><br>
+                Rata &ndash; rata &ge; 4,5 : Sangat Baik &amp; Mampu<br>
+                Rata &ndash; rata 3,0 &ndash; &lt; 4,5 : Baik &amp; Mampu<br>
+                Rata &ndash; rata 2,0 &ndash; &lt; 3,0 : Cukup &amp; Mampu<br>
+                Rata &ndash; rata &lt;2,0 : Kurang &amp; Tidak Mampu dan akan dipertimbangkan untuk Tidak Diundang kembali
+            </td>
+            <td colspan="5" style="text-align:center;vertical-align:middle;font-weight:700" th:text="${kategori}">-</td>
+        </tr>
+    </table>
+
+    <p style="margin-top:12px">Catatan: <span th:text="${ev.description}"></span></p>
+    <div style="border-bottom:1px solid #000;margin-top:10px"></div>
+
+    <table class="sig">
+        <tr><td></td><td th:text="'Bontang, ' + ${tgl}">Bontang</td></tr>
+        <tr>
+            <td>Dibuat oleh,<br><span th:text="${made[1]}">-</span><div class="sp"></div><span th:text="${made[0]}">-</span></td>
+            <td>Disetujui oleh,<br><span th:text="${approved[1]}">-</span><div class="sp"></div><span th:text="${approved[0]}">-</span></td>
+        </tr>
+    </table>
+
+    <div class="foot">FL/CTR.03</div>
+</div>
+</body>
+</html>

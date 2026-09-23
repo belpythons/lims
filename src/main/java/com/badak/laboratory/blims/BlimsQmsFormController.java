@@ -108,13 +108,18 @@ public class BlimsQmsFormController {
             BlimsMasterItem f = currentFile(d.getId());
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("id", d.getId());
+            m.put("no", d.getOrderNo() == null ? (rows.size() + 1) : d.getOrderNo());
             m.put("code", blank(d.getCode()));
             m.put("name", blank(d.getName()));
             m.put("kategori", blank(d.getC1()));
             m.put("proc", blank(d.getC2()));
-            m.put("rev", blank(d.getC3()));
+            m.put("rev", nz(d.getC3()).isEmpty() ? "00" : d.getC3());
+            m.put("noTerbit", blank(d.getC6()));
+            m.put("tglTerbit", blank(d.getC7()));
             m.put("dept", blank(d.getC4()));
-            m.put("status", blank(d.getStatus()));
+            m.put("ket", nz(d.getDescription()).isEmpty() ? (nz(d.getC1()).isEmpty() ? "-" : d.getC1()) : d.getDescription());
+            m.put("status", nz(d.getStatus()).isEmpty() ? "Berlaku" : d.getStatus());
+            m.put("file", f);
             m.put("fileId", f == null ? null : f.getId());
             rows.add(m);
         }
@@ -142,21 +147,33 @@ public class BlimsQmsFormController {
     }
 
     /* ---------------- buat / ubah ---------------- */
-    @PostMapping({"/qms/form/save"})
+    @PostMapping({"/qms/form/save", "/qms/form/add"})
     public String save(@RequestParam(required = false) Long id,
-                       @RequestParam String name,
-                       @RequestParam(required = false) String code,
+                       @RequestParam(value = "name", required = false) String name,
+                       @RequestParam(value = "judul", required = false) String judul,
+                       @RequestParam(value = "code", required = false) String code,
+                       @RequestParam(value = "docno", required = false) String docno,
                        @RequestParam(required = false) String kategori,
                        @RequestParam(required = false) String proc,
                        @RequestParam(required = false) String rev,
+                       @RequestParam(value = "noTerbit", required = false) String noTerbit,
+                       @RequestParam(value = "terbit", required = false) String terbit,
+                       @RequestParam(value = "tglTerbit", required = false) String tglTerbit,
                        @RequestParam(required = false) String dept,
                        @RequestParam(required = false) String retensi,
                        @RequestParam(required = false) String distribusi,
-                       @RequestParam(required = false) String notes,
+                       @RequestParam(value = "notes", required = false) String notes,
+                       @RequestParam(value = "ket", required = false) String ket,
                        @RequestParam(required = false) String status,
+                       @RequestParam(value = "file", required = false) MultipartFile file,
                        Principal p, Authentication auth, RedirectAttributes ra) {
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/p/forms"; }
-        if (nz(name).isEmpty()) { ra.addFlashAttribute("err", "Judul formulir wajib diisi."); return "redirect:/qms/p/forms"; }
+        String formTitle = !nz(judul).isEmpty() ? judul : name;
+        String formCode = !nz(docno).isEmpty() ? docno : code;
+        String formTerbit = !nz(terbit).isEmpty() ? terbit : tglTerbit;
+        String formKet = !nz(ket).isEmpty() ? ket : notes;
+
+        if (nz(formTitle).isEmpty()) { ra.addFlashAttribute("err", "Judul formulir wajib diisi."); return "redirect:/qms/p/forms"; }
         BlimsMasterItem d;
         boolean isNew = id == null;
         if (!isNew) {
@@ -164,35 +181,52 @@ public class BlimsQmsFormController {
             if (d == null || !"QMS_FORM".equals(d.getModule())) return "redirect:/qms/p/forms";
         } else {
             int seq = this.svc.masters("QMS_FORM").size() + 1;
-            String autoCode = nz(code).isEmpty() ? ("FRM-" + String.format("%03d", seq)) : code.trim();
-            d = BlimsMasterItem.builder().module("QMS_FORM").code(autoCode).orderNo(seq).status("Draft").build();
+            String autoCode = nz(formCode).isEmpty() ? ("FRM-" + String.format("%03d", seq)) : formCode.trim();
+            d = BlimsMasterItem.builder().module("QMS_FORM").code(autoCode).orderNo(seq).status("Berlaku").build();
         }
-        if (!isNew && !nz(code).isEmpty()) d.setCode(code.trim());
-        d.setName(nz(name));
-        d.setC1(nz(kategori)); d.setC2(nz(proc)); d.setC3(nz(rev));
-        d.setC4(nz(dept)); d.setC5(nz(retensi)); d.setC6(nz(distribusi));
-        d.setDescription(nz(notes));
-        if (isNew) d.setStatus(nz(status).isEmpty() ? "Draft" : status);
+        if (!isNew && !nz(formCode).isEmpty()) d.setCode(formCode.trim());
+        d.setName(nz(formTitle));
+        d.setC1(nz(kategori)); d.setC2(nz(proc)); d.setC3(nz(rev).isEmpty() ? "00" : rev.trim());
+        d.setC4(nz(dept)); d.setC5(nz(retensi));
+        d.setC6(nz(noTerbit).isEmpty() ? (!nz(distribusi).isEmpty() ? distribusi : "01") : noTerbit.trim());
+        d.setC7(nz(formTerbit));
+        d.setDescription(nz(formKet));
+        if (isNew) d.setStatus(nz(status).isEmpty() ? "Berlaku" : status);
         else if (!nz(status).isEmpty()) d.setStatus(status);
         d = this.svc.save(d);
+
+        // Upload berkas jika ada
+        if (file != null && !file.isEmpty()) {
+            simpanBerkasForm(d.getId(), file, p);
+        }
+
         log(d.getId(), isNew ? "Create" : "Update", p, isNew ? "Formulir dibuat: " + d.getName() : "Data formulir diperbarui");
-        ra.addFlashAttribute("msg", isNew ? "Formulir " + d.getCode() + " dibuat." : "Data diperbarui.");
-        return "redirect:/qms/form/" + d.getId();
+        ra.addFlashAttribute("msg", isNew ? "Formulir " + d.getCode() + " berhasil ditambahkan." : "Data formulir diperbarui.");
+        return "redirect:/qms/p/forms";
     }
 
-    /* ---------------- unggah formulir kosong ---------------- */
-    @PostMapping({"/qms/form/{id}/file"})
+    /* ---------------- unggah formulir kosong per baris / detail ---------------- */
+    @PostMapping({"/qms/form/{id}/file", "/qms/form/entry/{id}/file"})
     public String uploadFile(@PathVariable Long id,
                              @RequestParam(required = false) String fileDate,
                              @RequestParam("file") MultipartFile file,
                              Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/form/" + id; }
-        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return "redirect:/qms/form/" + id; }
-        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return "redirect:/qms/form/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/p/forms"; }
+        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return "redirect:/qms/p/forms"; }
+        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return "redirect:/qms/p/forms"; }
+        String err = simpanBerkasForm(id, file, p);
+        if (err != null) {
+            ra.addFlashAttribute("err", err);
+        } else {
+            ra.addFlashAttribute("msg", "Berkas formulir berhasil diunggah.");
+        }
+        return "redirect:/qms/p/forms";
+    }
+
+    private String simpanBerkasForm(Long id, MultipartFile file, Principal p) {
         String fn = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase(Locale.ROOT);
-        if (!(fn.endsWith(".pdf") || fn.endsWith(".docx") || fn.endsWith(".xlsx"))) {
-            ra.addFlashAttribute("err", "Tipe berkas tidak didukung. Gunakan PDF, DOCX, atau XLSX.");
-            return "redirect:/qms/form/" + id;
+        if (!(fn.endsWith(".pdf") || fn.endsWith(".docx") || fn.endsWith(".xlsx") || fn.endsWith(".doc") || fn.endsWith(".xls"))) {
+            return "Tipe berkas tidak didukung. Gunakan PDF, DOCX, atau XLSX.";
         }
         String stored;
         try {
@@ -203,8 +237,7 @@ public class BlimsQmsFormController {
             stored = "form-" + System.currentTimeMillis() + ext;
             file.transferTo(new File(DIR + stored));
         } catch (IOException e) {
-            ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage());
-            return "redirect:/qms/form/" + id;
+            return "Gagal menyimpan berkas: " + e.getMessage();
         }
         int rev = this.svc.children("QMS_FORMVER", id).size() + 1;
         for (BlimsMasterItem v : this.svc.children("QMS_FORMVER", id)) {
@@ -214,17 +247,16 @@ public class BlimsQmsFormController {
                 .module("QMS_FORMVER").parentId(id)
                 .code(String.valueOf(rev))
                 .name(file.getOriginalFilename()).c1(stored)
-                .c2(nz(fileDate).isEmpty() ? LocalDate.now().toString() : fileDate)
+                .c2(LocalDate.now().toString())
                 .c4(p != null ? p.getName() : "system")
                 .c5(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")))
                 .c6("Y").status("Active").build());
         log(id, "Document", p, "Formulir kosong diunggah (rev " + rev + ")");
-        ra.addFlashAttribute("msg", "Formulir diunggah. Versi sebelumnya tetap tersimpan.");
-        return "redirect:/qms/form/" + id;
+        return null;
     }
 
     /* ---------------- hapus formulir ---------------- */
-    @PostMapping({"/qms/form/{id}/delete"})
+    @PostMapping({"/qms/form/{id}/delete", "/qms/form/entry/{id}/delete"})
     public String deleteForm(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
         if (!canWrite(auth)) {
             ra.addFlashAttribute("err", "Anda tidak memiliki izin menghapus formulir.");

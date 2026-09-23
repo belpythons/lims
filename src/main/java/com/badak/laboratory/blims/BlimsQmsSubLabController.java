@@ -89,7 +89,7 @@ public class BlimsQmsSubLabController {
     }
 
     /* ---------------- daftar ---------------- */
-    @GetMapping({"/qms/p/subkontrak"})
+    @GetMapping({"/qms/p/subkontrak/lab"})
     public String list(@RequestParam(required = false) String akreditasi,
                        @RequestParam(required = false) String status,
                        Model model, Authentication auth) {
@@ -136,7 +136,7 @@ public class BlimsQmsSubLabController {
     public String detail(@PathVariable Long id, Model model, Authentication auth) {
         shell(model, auth);
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_SUBLAB".equals(d.getModule())) return "redirect:/qms/p/subkontrak";
+        if (d == null || !"QMS_SUBLAB".equals(d.getModule())) return "redirect:/qms/p/subkontrak/lab";
 
         List<Map<String, Object>> er = new ArrayList<>();
         for (BlimsMasterItem e : evals(id)) {
@@ -175,13 +175,13 @@ public class BlimsQmsSubLabController {
                        @RequestParam(required = false) String status,
                        @RequestParam(required = false) String notes,
                        Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/p/subkontrak"; }
-        if (nz(name).isEmpty()) { ra.addFlashAttribute("err", "Nama laboratorium wajib diisi."); return "redirect:/qms/p/subkontrak"; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/p/subkontrak/lab"; }
+        if (nz(name).isEmpty()) { ra.addFlashAttribute("err", "Nama laboratorium wajib diisi."); return "redirect:/qms/p/subkontrak/lab"; }
         BlimsMasterItem d;
         boolean isNew = id == null;
         if (!isNew) {
             d = this.svc.master(id);
-            if (d == null || !"QMS_SUBLAB".equals(d.getModule())) return "redirect:/qms/p/subkontrak";
+            if (d == null || !"QMS_SUBLAB".equals(d.getModule())) return "redirect:/qms/p/subkontrak/lab";
         } else {
             int seq = this.svc.masters("QMS_SUBLAB").size() + 1;
             String autoCode = nz(code).isEmpty() ? ("SL-" + String.format("%02d", seq)) : code.trim();

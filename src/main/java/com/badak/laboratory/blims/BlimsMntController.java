@@ -218,6 +218,23 @@ public class BlimsMntController {
     }
 
     /** rangkuman satu aset: kalibrasi terakhir, PM terdekat, kerusakan terbuka */
+    /**
+     * Ringkasan SELURUH aset (aset + kalibrasi + PM + kerusakan terakhirnya).
+     *
+     * <p>Dibuka ke level paket supaya tab "Alat &amp; Kalibrasi" pada dashboard QMS
+     * ({@code BlimsQmsDashboardTabs}) memakai perhitungan yang sama persis dengan
+     * dashboard Maintenance - termasuk {@link #tempo} yang sudah memformat sisa
+     * harinya dalam bahasa Indonesia. Menyalin logikanya ke QMS berarti dua
+     * salinan yang bisa berbeda diam-diam.
+     */
+    List<Map<String, Object>> ringkasSemua() {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (BlimsMasterItem a : assets()) {
+            out.add(ringkas(a));
+        }
+        return out;
+    }
+
     private Map<String, Object> ringkas(BlimsMasterItem a) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", a.getId());
@@ -276,8 +293,7 @@ public class BlimsMntController {
         model.addAttribute("displayName", p != null ? p.getName() : "Pengguna");
         model.addAttribute("hariIni", LocalDate.now().format(ISO));
 
-        List<Map<String, Object>> rk = new ArrayList<>();
-        for (BlimsMasterItem a : assets()) rk.add(ringkas(a));
+        List<Map<String, Object>> rk = ringkasSemua();
 
         int aktif = 0, perbaikan = 0, rusak = 0, nonAktif = 0;
         int calBerlaku = 0, calSegera = 0, calKedaluwarsa = 0, calBelum = 0;

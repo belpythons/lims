@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Fragmen empat tab baru dashboard QMS. Berkas ini TIDAK pernah dirender
+  sendiri - hanya disisipkan qms-dashboard.html lewat th:replace.
+
+  Gayanya memakai kelas yang sudah ada (.qms-card, .qms-kpi, .qms-list,
+  .qms-badge, .xl-table, .km-ring) supaya tidak menambah beban CSS baru.
+  Yang khas tab ini diberi awalan .dt-* dan didefinisikan di qms-dashboard.html,
+  sama seperti .qd-* yang sudah ada di sana.
+-->
+<body>
+
+<!-- ============================ TAB 1: DOKUMEN ============================ -->
+<th:block th:fragment="dokumen">
+
+    <div class="qms-kpis">
+        <a class="qms-kpi qd-kpi dt-kpi" th:classappend="${docFilter == 'total'} ? 'on' : ''"
+           th:href="@{/qms(tab='dokumen', f=${docFilter == 'total'} ? null : 'total')}"
+           style="--qk:#2563eb;--qk-bg:#e8effc">
+            <span class="qd-kpi-ic"><span class="material-icons">description</span></span>
+            <span class="qd-kpi-txt"><b th:text="${docKpi.total}">0</b>
+                <span>Total Dokumen</span>
+                <small th:text="'+' + ${docKpi.baru} + ' ditambahkan bulan ini'">-</small></span>
+        </a>
+        <a class="qms-kpi qd-kpi dt-kpi" th:classappend="${docFilter == 'aktif'} ? 'on' : ''"
+           th:href="@{/qms(tab='dokumen', f=${docFilter == 'aktif'} ? null : 'aktif')}"
+           style="--qk:#0e9384;--qk-bg:#e7f6f4">
+            <span class="qd-kpi-ic"><span class="material-icons">check_circle</span></span>
+            <span class="qd-kpi-txt"><b th:text="${docKpi.aktif}">0</b>
+                <span>Terkendali / Aktif</span>
+                <small th:text="${docKpi.aktifPct} + '% dari total'">-</small></span>
+        </a>
+        <a class="qms-kpi qd-kpi dt-kpi" th:classappend="${docFilter == 'due'} ? 'on' : ''"
+           th:href="@{/qms(tab='dokumen', f=${docFilter == 'due'} ? null : 'due')}"
+           style="--qk:#d97706;--qk-bg:#fdf3e3">
+            <span class="qd-kpi-ic"><span class="material-icons">schedule</span></span>
+            <span class="qd-kpi-txt"><b th:text="${docKpi.due30}">0</b>
+                <span>Perlu Kaji Ulang</span>
+                <small>jatuh tempo &le; 30 hari</small></span>
+        </a>
+        <a class="qms-kpi qd-kpi dt-kpi" th:classappend="${docFilter == 'overdue'} ? 'on' : ''"
+           th:href="@{/qms(tab='dokumen', f=${docFilter == 'overdue'} ? null : 'overdue')}"
+           style="--qk:#c02626;--qk-bg:#fdeaea">
+            <span class="qd-kpi-ic"><span class="material-icons">warning</span></span>
+            <span class="qd-kpi-txt"><b th:text="${docKpi.overdue}">0</b>
+                <span>Terlewat</span>
+                <small>perlu tindakan</small></span>
+        </a>
+    </div>
+
+    <!-- Kalimat ini WAJIB ada: tanpanya angka 0 pada dua kartu di atas terbaca
+         "tidak ada yang terlambat", padahal artinya "belum diisi". -->
+    <p class="qms-note" th:if="${docKpi.tanpaTgl > 0}">
+        <span class="material-icons">info</span>
+        <span><b th:text="${docKpi.tanpaTgl}">0</b> dokumen belum punya tanggal kaji ulang, jadi
+            belum terhitung pada kartu <b>Perlu Kaji Ulang</b> dan <b>Terlewat</b>.
+            Isi lewat halaman detail dokumen.</span></p>
+
+    <div class="dt-grid3">
+        <div class="qms-card">
+            <h3><span class="material-icons qd-cardic">donut_large</span>Distribusi Status Dokumen</h3>
+            <p class="sub">Selalu seluruh dokumen &mdash; tidak ikut tersaring kartu KPI.</p>
+            <div class="dt-donutwrap">
+                <canvas id="docDonutC" height="210"></canvas>
+                <div class="dt-donutmid"><b th:text="${docKpi.total}">0</b><span>Dokumen</span></div>
+            </div>
+            <div class="dt-legend">
+                <span th:each="s : ${docDonut}">
+                    <i th:style="'background:' + ${s.color}"></i>
+                    <span th:text="${s.label}">-</span>
+                    <b th:text="${s.count}">0</b>
+                </span>
+            </div>
+        </div>
+
+        <div class="qms-card">
+            <h3><span class="material-icons qd-cardic">bar_chart</span>Dokumen per Jenis</h3>
+            <p class="sub">Hierarki dokumen mutu. Akta, SK, dan izin masuk <i>Other</i>.</p>
+            <canvas id="docTypesC" height="230"></canvas>
+        </div>
+
+        <div class="qms-card">
+            <h3><span class="material-icons qd-cardic">event_available</span>Jatuh Tempo Kaji Ulang</h3>
+            <p class="sub">Berdasarkan tanggal kaji ulang berikutnya.</p>
+            <div class="dt-bucket" th:each="b : ${docBuckets}">
+                <span class="dt-bnum" th:classappend="${b.tone}" th:text="${b.count}">0</span>
+                <span class="dt-blabel" th:text="${b.label}">-</span>
+                <span class="dt-bbar"><i th:classappend="${b.tone}"
+                                         th:style="'width:' + ${b.pct} + '%'"></i></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="qms-card">
+        <h3><span class="material-icons qd-cardic">fact_check</span>Daftar Dokumen</h3>
+        <p class="sub" th:if="${docFilter == ''}"
+           th:text="${docTotalRows} + ' dokumen, diurutkan dari yang paling dekat jatuh tempo.'">-</p>
+        <p class="sub" th:unless="${docFilter == ''}">
+            <span th:text="${docTotalRows} + ' dokumen cocok dengan saringan.'">-</span>
+            <a th:href="@{/qms(tab='dokumen')}">Bersihkan saringan</a></p>
+
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(docRows)}">
+            <table class="xl-table">
+                <thead><tr>
+                    <th style="width:150px">Nomor</th>
+                    <th>Judul</th>
+                    <th style="width:150px">Jenis</th>
+                    <th style="width:120px">Status</th>
+                    <th style="width:150px">Kaji Ulang</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="r : ${docRows}">
+                    <td><a th:href="@{${r.href}}" th:text="${#strings.isEmpty(r.code)} ? '-' : ${r.code}">-</a></td>
+                    <td th:text="${r.title}">-</td>
+                    <td th:text="${r.jenis}">-</td>
+                    <td><span class="qms-badge" th:classappend="${r.tone}" th:text="${r.status}">-</span></td>
+                    <td>
+                        <span th:text="${#strings.isEmpty(r.review)} ? 'belum ditentukan' : ${r.review}">-</span>
+                        <small class="dt-sisa" th:if="${r.sisa != null}"
+                               th:classappend="${r.sisa < 0} ? 'bad' : (${r.sisa <= 30} ? 'warn' : 'ok')"
+                               th:text="${r.sisa < 0 ? 'terlewat ' + (-r.sisa) + ' hari' : r.sisa + ' hari lagi'}">-</small>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="qms-empty" th:if="${#lists.isEmpty(docRows)}">
+            <span class="material-icons">description</span><b>Tidak ada dokumen</b>
+            <p>Coba bersihkan saringan, atau tambahkan dokumen lewat Akta &amp; SK / Induk Dokumen.</p>
+        </div>
+    </div>
+
+    <div class="dt-grid2">
+        <div class="qms-card">
+            <h3><span class="material-icons qd-cardic">calendar_month</span>Kegiatan Mutu Terdekat</h3>
+            <p class="sub">Dari Jadwal Kegiatan. Jam dan lokasi belum dicatat di modul itu.</p>
+            <div class="qms-empty" th:if="${#lists.isEmpty(docUpcoming)}">
+                <span class="material-icons">event_busy</span><b>Belum ada kegiatan terjadwal</b></div>
+            <div class="dt-events" th:unless="${#lists.isEmpty(docUpcoming)}">
+                <a class="dt-event" th:each="e : ${docUpcoming}" th:href="@{/qms/p/jadwal-kegiatan}">
+                    <span class="dt-date"><b th:text="${e.d}">01</b><span th:text="${e.mon}">Jan</span></span>
+                    <span class="dt-etx">
+                        <b th:text="${e.title}">-</b>
+                        <small th:if="${!#strings.isEmpty(e.pic)}" th:text="'PIC: ' + ${e.pic}">-</small>
+                        <small th:if="${!#strings.isEmpty(e.ref)}" th:text="'Acuan: ' + ${e.ref}">-</small>
+                    </span>
+                    <span class="qms-badge" th:classappend="${e.tone}" th:text="${e.status}">-</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="qms-card">
+            <h3><span class="material-icons qd-cardic">history</span>Aktivitas Dokumen Terbaru</h3>
+            <p class="sub">Dari jejak perubahan dokumen.</p>
+            <div class="qms-empty" th:if="${#lists.isEmpty(docActivity)}">
+                <span class="material-icons">history_toggle_off</span><b>Belum ada aktivitas</b></div>
+            <div class="qms-list" th:unless="${#lists.isEmpty(docActivity)}">
+                <a class="qms-li" th:each="a : ${docActivity}" th:href="@{${a.href}}">
+                    <span class="qms-litxt"><b th:text="${a.code} + ' - ' + ${a.title}">-</b>
+                        <small th:text="${a.at}">-</small></span>
+                    <span class="qms-liright">
+                        <span class="qms-badge" th:classappend="${a.tone}" th:text="${a.action}">-</span>
+                    </span>
+                </a>
+            </div>
+        </div>
+    </div>
+</th:block>
+
+<!-- ============================ TAB 2: ALAT ============================ -->
+<th:block th:fragment="alat">
+    <div class="qms-kpis">
+        <div class="qms-kpi qd-kpi" style="--qk:#2563eb;--qk-bg:#e8effc">
+            <span class="qd-kpi-ic"><span class="material-icons">precision_manufacturing</span></span>
+            <span class="qd-kpi-txt"><b th:text="${eqKpi.total}">0</b><span>Total Alat</span></span></div>
+        <div class="qms-kpi qd-kpi" style="--qk:#0e9384;--qk-bg:#e7f6f4">
+            <span class="qd-kpi-ic"><span class="material-icons">verified</span></span>
+            <span class="qd-kpi-txt"><b th:text="${eqKpi.aktif}">0</b><span>Kalibrasi Berlaku</span></span></div>
+        <div class="qms-kpi qd-kpi" style="--qk:#d97706;--qk-bg:#fdf3e3">
+            <span class="qd-kpi-ic"><span class="material-icons">schedule</span></span>
+            <span class="qd-kpi-txt"><b th:text="${eqKpi.due30}">0</b>
+                <span>Segera Jatuh Tempo</span><small>&le; 30 hari</small></span></div>
+        <div class="qms-kpi qd-kpi" style="--qk:#c02626;--qk-bg:#fdeaea">
+            <span class="qd-kpi-ic"><span class="material-icons">error</span></span>
+            <span class="qd-kpi-txt"><b th:text="${eqKpi.overdue}">0</b><span>Kalibrasi Kedaluwarsa</span></span></div>
+    </div>
+
+    <p class="qms-note" th:if="${eqKpi.belum > 0}"><span class="material-icons">info</span>
+        <span><b th:text="${eqKpi.belum}">0</b> alat belum pernah punya rekaman kalibrasi.</span></p>
+
+    <div class="qms-card">
+        <h3><span class="material-icons qd-cardic">straighten</span>Hitung Mundur Kalibrasi</h3>
+        <p class="sub" th:text="${eqTotalRows} + ' alat, yang paling mendesak di atas.'">-</p>
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(eqRows)}">
+            <table class="xl-table">
+                <thead><tr>
+                    <th style="width:120px">Kode</th><th>Nama Alat</th>
+                    <th style="width:170px">Merk / Tipe</th><th style="width:150px">Lokasi</th>
+                    <th style="width:120px">Berlaku s.d.</th><th style="width:170px">Sisa</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="r : ${eqRows}">
+                    <td><a th:href="@{'/mnt/asset/' + ${r.id}}" th:text="${r.kode}">-</a></td>
+                    <td th:text="${r.nama}">-</td>
+                    <td th:text="${#strings.isEmpty(r.merk)} ? '-' : ${r.merk}">-</td>
+                    <td th:text="${#strings.isEmpty(r.lokasi)} ? '-' : ${r.lokasi}">-</td>
+                    <td th:text="${#strings.isEmpty(r.calTempo.tanggal)} ? '-' : ${r.calTempo.tanggal}">-</td>
+                    <td><span class="qms-badge"
+                              th:classappend="${r.calTempo.kelas == 'over'} ? 'bad' : (${r.calTempo.kelas == 'aman'} ? 'ok' : (${r.calTempo.kelas == 'belum'} ? 'mute' : 'warn'))"
+                              th:text="${r.calTempo.label}">-</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="qms-empty" th:if="${#lists.isEmpty(eqRows)}">
+            <span class="material-icons">precision_manufacturing</span><b>Belum ada alat terdaftar</b>
+            <p>Daftarkan alat lewat Maintenance &amp; Calibration &rsaquo; Register Alat.</p>
+        </div>
+    </div>
+</th:block>
+
+<!-- ========================== TAB 3: PERSONEL ========================== -->
+<th:block th:fragment="personel">
+    <div class="qms-kpis">
+        <div class="qms-kpi qd-kpi" style="--qk:#2563eb;--qk-bg:#e8effc">
+            <span class="qd-kpi-ic"><span class="material-icons">groups</span></span>
+            <span class="qd-kpi-txt"><b th:text="${hrKpi.analis}">0</b><span>Personel Aktif</span></span></div>
+        <div class="qms-kpi qd-kpi" style="--qk:#0e9384;--qk-bg:#e7f6f4">
+            <span class="qd-kpi-ic"><span class="material-icons">workspace_premium</span></span>
+            <span class="qd-kpi-txt"><b th:text="${hrKpi.valid}">0</b><span>Sertifikat Valid</span></span></div>
+        <div class="qms-kpi qd-kpi" style="--qk:#d97706;--qk-bg:#fdf3e3">
+            <span class="qd-kpi-ic"><span class="material-icons">hourglass_bottom</span></span>
+            <span class="qd-kpi-txt"><b th:text="${hrKpi.due60}">0</b>
+                <span>Mendekati Kedaluwarsa</span>
+                <small th:text="'&le; ' + ${hrKpi.horizon} + ' hari'">-</small></span></div>
+        <div class="qms-kpi qd-kpi" style="--qk:#c02626;--qk-bg:#fdeaea">
+            <span class="qd-kpi-ic"><span class="material-icons">event_busy</span></span>
+            <span class="qd-kpi-txt"><b th:text="${hrKpi.expired}">0</b><span>Sertifikat Kedaluwarsa</span></span></div>
+    </div>
+
+    <div class="qms-card">
+        <h3><span class="material-icons qd-cardic">workspace_premium</span>Masa Berlaku Sertifikat Personel</h3>
+        <p class="sub" th:text="${hrTotalCerts} + ' sertifikat, yang paling dekat kedaluwarsa di atas.'">-</p>
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(hrCerts)}">
+            <table class="xl-table">
+                <thead><tr>
+                    <th style="width:170px">Personel</th><th style="width:130px">Jenis</th>
+                    <th>Nomor / Judul</th><th style="width:150px">Penerbit</th>
+                    <th style="width:120px">Kedaluwarsa</th><th style="width:160px">Sisa</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="c : ${hrCerts}">
+                    <td><a th:if="${c.personId != null}" th:href="@{'/qms/biodata/' + ${c.personId}}"
+                           th:text="${c.person}">-</a>
+                        <span th:if="${c.personId == null}" th:text="${c.person}">-</span></td>
+                    <td th:text="${#strings.isEmpty(c.jenis)} ? '-' : ${c.jenis}">-</td>
+                    <td><b th:text="${#strings.isEmpty(c.nomor)} ? '-' : ${c.nomor}">-</b>
+                        <small style="display:block;color:#6b7a76" th:text="${c.judul}">-</small></td>
+                    <td th:text="${#strings.isEmpty(c.penerbit)} ? '-' : ${c.penerbit}">-</td>
+                    <td th:text="${#strings.isEmpty(c.expiry)} ? '-' : ${c.expiry}">-</td>
+                    <td><span class="qms-badge" th:classappend="${c.tone}" th:text="${c.badge}">-</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="qms-empty" th:if="${#lists.isEmpty(hrCerts)}">
+            <span class="material-icons">workspace_premium</span><b>Belum ada sertifikat personel</b>
+            <p>Tambahkan lewat Personnel &amp; Competency &rsaquo; Biodata &rsaquo; detail personel.</p>
+        </div>
+    </div>
+
+    <div class="qms-card">
+        <h3><span class="material-icons qd-cardic">notifications_active</span>Otorisasi &amp; Kompetensi Perlu Ditinjau</h3>
+        <p class="sub">Horizon 90 hari &mdash; standar QMS, sengaja berbeda dari 60 hari sertifikat di atas.</p>
+        <div class="qms-empty" th:if="${#lists.isEmpty(hrAlerts)}">
+            <span class="material-icons">check_circle</span><b>Tidak ada yang perlu ditinjau</b></div>
+        <div class="qms-list" th:unless="${#lists.isEmpty(hrAlerts)}">
+            <a class="qms-li" th:each="r : ${hrAlerts}" th:href="@{${r.href}}">
+                <span class="qms-litxt"><b th:text="${r.title}">-</b><small th:text="${r.meta}">-</small></span>
+                <span class="qms-liright">
+                    <span class="qms-badge" th:classappend="${r.tone}" th:text="${r.badge}">-</span>
+                    <span class="qms-lidate" th:text="${r.date}">-</span>
+                </span>
+            </a>
+        </div>
+    </div>
+</th:block>
+
+<!-- ========================= TAB 4: PELANGGAN ========================= -->
+<th:block th:fragment="pelanggan">
+    <div class="qms-card" th:if="${csat == null}">
+        <h3><span class="material-icons qd-cardic">sentiment_satisfied</span>Indeks Kepuasan Pelanggan</h3>
+        <div class="qms-empty">
+            <span class="material-icons">insights</span>
+            <b>Belum ada survei yang diterbitkan</b>
+            <p>Unggah hasil kuesioner dan tandai surveinya selesai di
+                <a th:href="@{/qms/p/customer-feedback}">Customer Related</a>,
+                lalu indeksnya muncul di sini.</p>
+        </div>
+    </div>
+
+    <th:block th:if="${csat != null}">
+        <div class="dt-grid2">
+            <div class="qms-card">
+                <h3><span class="material-icons qd-cardic">sentiment_very_satisfied</span>Indeks Kepuasan</h3>
+                <p class="sub" th:text="${csat.judul}">-</p>
+                <div class="dt-ring">
+                    <div class="km-ring" th:classappend="${csat.pct < 68} ? 'bad' : (${csat.pct < 84} ? 'warn' : '')"
+                         th:style="'--p:' + ${csat.pct}">
+                        <b th:text="${csat.indeks}">0</b>
+                    </div>
+                    <div class="dt-ringtx">
+                        <b th:text="${csat.kategori}">-</b>
+                        <span th:text="'dari skala ' + ${csat.skala}">-</span>
+                        <span th:text="${csat.terhitung}
+                              ? 'terhitung dari ' + ${csat.responden} + ' responden'
+                              : ${csat.responden} + ' responden'">-</span>
+                        <!-- Skor laporan bertandatangan ditampilkan BERDAMPINGAN,
+                             tidak menggantikan: keduanya memang berbeda
+                             seperseratusan dan selisih itu harus terlihat. -->
+                        <span th:if="${csat.publikasi != null}"
+                              th:text="'laporan resmi ' + ${csat.publikasi} + ' / ' + ${csat.skala}
+                                       + (${csat.respondenPublikasi != null}
+                                          ? ' (' + ${csat.respondenPublikasi} + ' responden)' : '')">-</span>
+                        <a th:href="@{${csat.href}}">Lihat rincian &rarr;</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="qms-card">
+                <h3><span class="material-icons qd-cardic">leaderboard</span>Skor per Parameter</h3>
+                <p class="sub">Tujuh parameter mutu layanan laboratorium (ISO/IEC 17025).</p>
+                <div class="dt-bucket" th:each="p : ${csat.params}">
+                    <span class="dt-bnum" th:classappend="${p.tone}" th:text="${p.skor}">0</span>
+                    <span class="dt-blabel" th:text="${p.nama}">-</span>
+                    <span class="dt-bbar"><i th:classappend="${p.tone}"
+                                             th:style="'width:' + ${p.pct} + '%'"></i></span>
+                </div>
+            </div>
+        </div>
+    </th:block>
+</th:block>
+
+</body>
+</html>

@@ -80,18 +80,16 @@ public class BlimsQmsMetodeController {
         this.svc = svc;
     }
 
-    private boolean canWrite(Authentication auth) {
+    private boolean isAdmin(Authentication auth) {
         if (auth == null) return false;
-        return auth.getAuthorities().stream().anyMatch(a ->
-                a.getAuthority().equals("ROLE_ADMIN")
-                        || a.getAuthority().equals("ROLE_MANAGER")
-                        || a.getAuthority().equals("ROLE_REVIEWER"));
+        return auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
     }
 
     private void shell(Model model, Authentication auth) {
         model.addAttribute("menu", BlimsQmsController.menu());
         model.addAttribute("activeCat", "method");
-        model.addAttribute("canWrite", canWrite(auth));
+        model.addAttribute("canWrite", isAdmin(auth));
+        model.addAttribute("isAdmin", isAdmin(auth));
     }
 
     private static String labName(String slug) { return LABS.get(nz(slug).toLowerCase(Locale.ROOT)); }
@@ -195,7 +193,10 @@ public class BlimsQmsMetodeController {
             m.put("judul", blank(d.getName()));
             m.put("rev", blank(d.getC3()));
             m.put("terbit", blank(d.getC4()));
+            m.put("noTerbit", blank(d.getC5()));
             m.put("ket", nz(d.getDescription()));
+            String st = nz(d.getStatus());
+            m.put("status", st.isEmpty() ? "Active" : st);
             List<BlimsMasterItem> fs = files(j, d.getId());
             m.put("file", fs.isEmpty() ? null : fs.get(0));
             rows.add(m);
@@ -204,19 +205,21 @@ public class BlimsQmsMetodeController {
         return "blims/qms-metode-tabel";
     }
 
-    /* ================= tambah / hapus entri register ================= */
+    /* ================= tambah / ubah / hapus entri register ================= */
     @PostMapping({"/qms/metode/{jenis}/{lab}/add"})
     public String add(@PathVariable String jenis, @PathVariable String lab,
                       @RequestParam String docno, @RequestParam String judul,
                       @RequestParam(required = false) String rev,
+                      @RequestParam(required = false) String noTerbit,
                       @RequestParam(required = false) String terbit,
                       @RequestParam(required = false) String ket,
+                      @RequestParam(required = false, defaultValue = "Active") String status,
                       Authentication auth, RedirectAttributes ra) {
         String j = nz(jenis).toUpperCase(Locale.ROOT);
         String labNama = labName(lab);
         String backUrl = "redirect:/qms/metode/" + j + "/" + nz(lab).toLowerCase(Locale.ROOT);
         if (!JENIS.containsKey(j) || labNama == null) return "redirect:/qms/p/metode-uji";
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
+        if (!isAdmin(auth)) { ra.addFlashAttribute("err", "Hanya Administrator yang memiliki izin menambahkan metode uji."); return backUrl; }
         if (nz(docno).isEmpty() || nz(judul).isEmpty()) {
             ra.addFlashAttribute("err", "No. Dokumen dan Judul wajib diisi.");
             return backUrl;
@@ -227,10 +230,39 @@ public class BlimsQmsMetodeController {
         this.svc.save(BlimsMasterItem.builder()
                 .module("QMS_METODE").c1(j).c2(labNama)
                 .code(nz(docno)).name(nz(judul))
-                .c3(nz(rev)).c4(nz(terbit)).description(nz(ket))
-                .orderNo(next + 1).status("Active")
+                .c3(nz(rev)).c4(nz(terbit)).c5(nz(noTerbit)).description(nz(ket))
+                .orderNo(next + 1).status(nz(status).isEmpty() ? "Active" : status)
                 .build());
         ra.addFlashAttribute("msg", "Dokumen " + nz(docno) + " ditambahkan.");
+        return backUrl;
+    }
+
+    @PostMapping({"/qms/metode/entry/{id}/update"})
+    public String updateEntry(@PathVariable Long id,
+                              @RequestParam String docno, @RequestParam String judul,
+                              @RequestParam(required = false) String rev,
+                              @RequestParam(required = false) String noTerbit,
+                              @RequestParam(required = false) String terbit,
+                              @RequestParam(required = false) String ket,
+                              @RequestParam(required = false, defaultValue = "Active") String status,
+                              Authentication auth, RedirectAttributes ra) {
+        BlimsMasterItem d = this.svc.master(id);
+        if (d == null || !"QMS_METODE".equals(d.getModule())) return "redirect:/qms/p/metode-uji";
+        String backUrl = "redirect:/qms/metode/" + nz(d.getC1()) + "/" + labSlug(d.getC2());
+        if (!isAdmin(auth)) { ra.addFlashAttribute("err", "Hanya Administrator yang memiliki izin mengubah metode uji."); return backUrl; }
+        if (nz(docno).isEmpty() || nz(judul).isEmpty()) {
+            ra.addFlashAttribute("err", "No. Dokumen dan Judul wajib diisi.");
+            return backUrl;
+        }
+        d.setCode(nz(docno));
+        d.setName(nz(judul));
+        d.setC3(nz(rev));
+        d.setC4(nz(terbit));
+        d.setC5(nz(noTerbit));
+        d.setDescription(nz(ket));
+        d.setStatus(nz(status).isEmpty() ? "Active" : status);
+        this.svc.save(d);
+        ra.addFlashAttribute("msg", "Dokumen " + nz(docno) + " diperbarui.");
         return backUrl;
     }
 
@@ -239,7 +271,7 @@ public class BlimsQmsMetodeController {
         BlimsMasterItem d = this.svc.master(id);
         if (d == null || !"QMS_METODE".equals(d.getModule())) return "redirect:/qms/p/metode-uji";
         String backUrl = "redirect:/qms/metode/" + nz(d.getC1()) + "/" + labSlug(d.getC2());
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
+        if (!isAdmin(auth)) { ra.addFlashAttribute("err", "Hanya Administrator yang memiliki izin menghapus metode uji."); return backUrl; }
         for (BlimsMasterItem f : files(nz(d.getC1()), id)) this.svc.deleteMaster(f.getId());
         this.svc.deleteMaster(id);
         ra.addFlashAttribute("msg", "Entri dihapus.");
@@ -253,7 +285,7 @@ public class BlimsQmsMetodeController {
         BlimsMasterItem d = this.svc.master(id);
         if (d == null || !"QMS_METODE".equals(d.getModule())) return "redirect:/qms/p/metode-uji";
         String backUrl = "redirect:/qms/metode/" + nz(d.getC1()) + "/" + labSlug(d.getC2());
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
+        if (!isAdmin(auth)) { ra.addFlashAttribute("err", "Hanya Administrator yang memiliki izin mengunggah berkas."); return backUrl; }
         String stored = simpan(file, "metode", ra);
         if (stored == null) return backUrl;
         /* satu berkas aktif per entri: yang lama dihapus recordnya (berkas tetap di disk) */
@@ -275,7 +307,7 @@ public class BlimsQmsMetodeController {
                             @RequestParam(required = false) String ket,
                             Principal p, Authentication auth, RedirectAttributes ra) {
         String backUrl = "redirect:/qms/metode/TKO";
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
+        if (!isAdmin(auth)) { ra.addFlashAttribute("err", "Hanya Administrator yang memiliki izin mengunggah berkas."); return backUrl; }
         String stored = simpan(file, "metode-tko", ra);
         if (stored == null) return backUrl;
         this.svc.save(BlimsMasterItem.builder()
@@ -297,7 +329,7 @@ public class BlimsQmsMetodeController {
         String backUrl = f.getParentId() == null
                 ? "redirect:/qms/metode/TKO"
                 : "redirect:/qms/metode/" + nz(f.getCode()) + "/" + labSlug(f.getC2());
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
+        if (!isAdmin(auth)) { ra.addFlashAttribute("err", "Hanya Administrator yang memiliki izin menghapus berkas."); return backUrl; }
         this.svc.deleteMaster(id);
         ra.addFlashAttribute("msg", "Berkas dihapus.");
         return backUrl;
@@ -342,7 +374,7 @@ public class BlimsQmsMetodeController {
                                  @RequestParam("file") MultipartFile file,
                                  Principal p, Authentication auth, RedirectAttributes ra) {
         String backUrl = "redirect:/qms/metode/register";
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
+        if (!isAdmin(auth)) { ra.addFlashAttribute("err", "Hanya Administrator yang memiliki izin mengunggah register."); return backUrl; }
         String j = nz(jenis).toUpperCase(Locale.ROOT);
         String labNama = labName(lab);
         if (!JENIS.containsKey(j) || labNama == null) {

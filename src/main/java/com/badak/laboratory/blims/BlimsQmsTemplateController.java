@@ -72,7 +72,7 @@ public class BlimsQmsTemplateController {
 
     private List<BlimsMasterItem> templates() {
         List<BlimsMasterItem> l = new ArrayList<>(this.svc.masters("QMS_TEMPLATE"));
-        l.sort(Comparator.comparing((BlimsMasterItem x) -> nz(x.getName()).toLowerCase()));
+        l.sort(Comparator.comparing((BlimsMasterItem x) -> nz(x.getCode()).toLowerCase()));
         return l;
     }
 
@@ -106,13 +106,17 @@ public class BlimsQmsTemplateController {
             BlimsMasterItem f = currentFile(d.getId());
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("id", d.getId());
+            m.put("no", d.getOrderNo() == null ? (rows.size() + 1) : d.getOrderNo());
             m.put("code", blank(d.getCode()));
             m.put("name", blank(d.getName()));
             m.put("jenis", blank(d.getC1()));
             m.put("format", blank(d.getC2()));
-            m.put("rev", blank(d.getC3()));
-            m.put("owner", blank(d.getC4()));
-            m.put("status", blank(d.getStatus()));
+            m.put("rev", nz(d.getC3()).isEmpty() ? "00" : d.getC3());
+            m.put("noTerbit", nz(d.getC4()).isEmpty() ? "01" : d.getC4());
+            m.put("tglTerbit", blank(d.getC5()));
+            m.put("ket", nz(d.getDescription()).isEmpty() ? "-" : d.getDescription());
+            m.put("status", nz(d.getStatus()).isEmpty() ? "Berlaku" : d.getStatus());
+            m.put("file", f);
             m.put("fileId", f == null ? null : f.getId());
             rows.add(m);
         }
@@ -140,20 +144,32 @@ public class BlimsQmsTemplateController {
     }
 
     /* ---------------- buat / ubah ---------------- */
-    @PostMapping({"/qms/template/save"})
+    @PostMapping({"/qms/template/save", "/qms/template/add"})
     public String save(@RequestParam(required = false) Long id,
-                       @RequestParam String name,
-                       @RequestParam(required = false) String code,
+                       @RequestParam(value = "name", required = false) String name,
+                       @RequestParam(value = "judul", required = false) String judul,
+                       @RequestParam(value = "code", required = false) String code,
+                       @RequestParam(value = "docno", required = false) String docno,
                        @RequestParam(required = false) String jenis,
                        @RequestParam(required = false) String format,
                        @RequestParam(required = false) String rev,
-                       @RequestParam(required = false) String owner,
-                       @RequestParam(required = false) String usage,
-                       @RequestParam(required = false) String notes,
+                       @RequestParam(value = "noTerbit", required = false) String noTerbit,
+                       @RequestParam(value = "owner", required = false) String owner,
+                       @RequestParam(value = "tglTerbit", required = false) String tglTerbit,
+                       @RequestParam(value = "terbit", required = false) String terbit,
+                       @RequestParam(value = "usage", required = false) String usage,
+                       @RequestParam(value = "notes", required = false) String notes,
+                       @RequestParam(value = "ket", required = false) String ket,
                        @RequestParam(required = false) String status,
+                       @RequestParam(value = "file", required = false) MultipartFile file,
                        Principal p, Authentication auth, RedirectAttributes ra) {
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/p/templates"; }
-        if (nz(name).isEmpty()) { ra.addFlashAttribute("err", "Nama template wajib diisi."); return "redirect:/qms/p/templates"; }
+        String tplTitle = !nz(judul).isEmpty() ? judul : name;
+        String tplCode = !nz(docno).isEmpty() ? docno : code;
+        String tplTerbit = !nz(terbit).isEmpty() ? terbit : tglTerbit;
+        String tplKet = !nz(ket).isEmpty() ? ket : (!nz(usage).isEmpty() ? usage : notes);
+
+        if (nz(tplTitle).isEmpty()) { ra.addFlashAttribute("err", "Nama template wajib diisi."); return "redirect:/qms/p/templates"; }
         BlimsMasterItem d;
         boolean isNew = id == null;
         if (!isNew) {
@@ -161,35 +177,50 @@ public class BlimsQmsTemplateController {
             if (d == null || !"QMS_TEMPLATE".equals(d.getModule())) return "redirect:/qms/p/templates";
         } else {
             int seq = this.svc.masters("QMS_TEMPLATE").size() + 1;
-            String autoCode = nz(code).isEmpty() ? ("TPL-" + String.format("%03d", seq)) : code.trim();
-            d = BlimsMasterItem.builder().module("QMS_TEMPLATE").code(autoCode).orderNo(seq).status("Draft").build();
+            String autoCode = nz(tplCode).isEmpty() ? ("TPL-" + String.format("%03d", seq)) : tplCode.trim();
+            d = BlimsMasterItem.builder().module("QMS_TEMPLATE").code(autoCode).orderNo(seq).status("Berlaku").build();
         }
-        if (!isNew && !nz(code).isEmpty()) d.setCode(code.trim());
-        d.setName(nz(name));
-        d.setC1(nz(jenis)); d.setC2(nz(format)); d.setC3(nz(rev));
-        d.setC4(nz(owner)); d.setC5(nz(usage));
-        d.setDescription(nz(notes));
-        if (isNew) d.setStatus(nz(status).isEmpty() ? "Draft" : status);
+        if (!isNew && !nz(tplCode).isEmpty()) d.setCode(tplCode.trim());
+        d.setName(nz(tplTitle));
+        d.setC1(nz(jenis)); d.setC2(nz(format)); d.setC3(nz(rev).isEmpty() ? "00" : rev.trim());
+        d.setC4(nz(noTerbit).isEmpty() ? (!nz(owner).isEmpty() ? owner : "01") : noTerbit.trim());
+        d.setC5(nz(tplTerbit));
+        d.setDescription(nz(tplKet));
+        if (isNew) d.setStatus(nz(status).isEmpty() ? "Berlaku" : status);
         else if (!nz(status).isEmpty()) d.setStatus(status);
         d = this.svc.save(d);
+
+        if (file != null && !file.isEmpty()) {
+            simpanBerkasTemplate(d.getId(), file, p);
+        }
+
         log(d.getId(), isNew ? "Create" : "Update", p, isNew ? "Template dibuat: " + d.getName() : "Data template diperbarui");
-        ra.addFlashAttribute("msg", isNew ? "Template " + d.getCode() + " dibuat." : "Data diperbarui.");
-        return "redirect:/qms/template/" + d.getId();
+        ra.addFlashAttribute("msg", isNew ? "Template " + d.getCode() + " berhasil ditambahkan." : "Data diperbarui.");
+        return "redirect:/qms/p/templates";
     }
 
-    /* ---------------- unggah berkas template ---------------- */
-    @PostMapping({"/qms/template/{id}/file"})
+    /* ---------------- unggah berkas template per baris / detail ---------------- */
+    @PostMapping({"/qms/template/{id}/file", "/qms/template/entry/{id}/file"})
     public String uploadFile(@PathVariable Long id,
                              @RequestParam(required = false) String fileDate,
                              @RequestParam("file") MultipartFile file,
                              Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/template/" + id; }
-        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return "redirect:/qms/template/" + id; }
-        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return "redirect:/qms/template/" + id; }
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/p/templates"; }
+        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return "redirect:/qms/p/templates"; }
+        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return "redirect:/qms/p/templates"; }
+        String err = simpanBerkasTemplate(id, file, p);
+        if (err != null) {
+            ra.addFlashAttribute("err", err);
+        } else {
+            ra.addFlashAttribute("msg", "Berkas template berhasil diunggah.");
+        }
+        return "redirect:/qms/p/templates";
+    }
+
+    private String simpanBerkasTemplate(Long id, MultipartFile file, Principal p) {
         String fn = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase(Locale.ROOT);
-        if (!(fn.endsWith(".pdf") || fn.endsWith(".docx") || fn.endsWith(".xlsx"))) {
-            ra.addFlashAttribute("err", "Tipe berkas tidak didukung. Gunakan PDF, DOCX, atau XLSX.");
-            return "redirect:/qms/template/" + id;
+        if (!(fn.endsWith(".pdf") || fn.endsWith(".docx") || fn.endsWith(".xlsx") || fn.endsWith(".doc") || fn.endsWith(".xls"))) {
+            return "Tipe berkas tidak didukung. Gunakan PDF, DOCX, atau XLSX.";
         }
         String stored;
         try {
@@ -200,8 +231,7 @@ public class BlimsQmsTemplateController {
             stored = "template-" + System.currentTimeMillis() + ext;
             file.transferTo(new File(DIR + stored));
         } catch (IOException e) {
-            ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage());
-            return "redirect:/qms/template/" + id;
+            return "Gagal menyimpan berkas: " + e.getMessage();
         }
         int rev = this.svc.children("QMS_TEMPLATEVER", id).size() + 1;
         for (BlimsMasterItem v : this.svc.children("QMS_TEMPLATEVER", id)) {
@@ -211,17 +241,16 @@ public class BlimsQmsTemplateController {
                 .module("QMS_TEMPLATEVER").parentId(id)
                 .code(String.valueOf(rev))
                 .name(file.getOriginalFilename()).c1(stored)
-                .c2(nz(fileDate).isEmpty() ? LocalDate.now().toString() : fileDate)
+                .c2(LocalDate.now().toString())
                 .c4(p != null ? p.getName() : "system")
                 .c5(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")))
                 .c6("Y").status("Active").build());
         log(id, "Document", p, "Berkas template diunggah (rev " + rev + ")");
-        ra.addFlashAttribute("msg", "Template diunggah. Versi sebelumnya tetap tersimpan.");
-        return "redirect:/qms/template/" + id;
+        return null;
     }
 
     /* ---------------- hapus template ---------------- */
-    @PostMapping({"/qms/template/{id}/delete"})
+    @PostMapping({"/qms/template/{id}/delete", "/qms/template/entry/{id}/delete"})
     public String deleteTemplate(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
         if (!canWrite(auth)) {
             ra.addFlashAttribute("err", "Anda tidak memiliki izin menghapus template.");
