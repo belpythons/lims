@@ -5,13 +5,13 @@
 <style th:replace="~{blims/qms-layout :: styles}"></style>
 <style>
     /* ---- workflow (Tahap 2) ---- */
-    .jk-wf { margin-top: 6px; }
+    .jk-wf { margin-top: 10px; }
     .jk-wf .qms-actions { flex-wrap: wrap; }
     .jk-wf .qms-btn.ok { background:#1a7f4b; border-color:#1a7f4b; color:#fff; }
     .jk-wf .qms-btn.warn { background:#c47f17; border-color:#c47f17; color:#fff; }
     .jk-wf .qms-btn.danger { background:#b3261e; border-color:#b3261e; color:#fff; }
     .jk-wf .qms-btn.ghost { background:transparent; }
-    .jk-steps { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:4px 0 10px; }
+    .jk-steps { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:10px 0 14px; }
     .jk-step { display:flex; align-items:center; gap:6px; padding:5px 11px; border-radius:999px;
                font-size:.8rem; font-weight:600; background:#eef2f1; color:#5f6d69; border:1px solid #dde5e3; }
     .jk-step.done { background:#e4f1ea; color:#1a7f4b; border-color:#bfe3d0; }
@@ -27,6 +27,43 @@
        meluber/terpotong ketika judulnya panjang. Badge di sebelah kanan tetap utuh. */
     .jk-head { flex: 1 1 320px; min-width: 0; }
     .jk-head h3 { overflow-wrap: break-word; word-break: break-word; }
+
+    /* ====== REVISI #4 ====== */
+
+    /* nama-bulan-utuh-23sep: tabel kegiatan punya 20 kolom. .xl-table memakai
+       table-layout:fixed, dan 12 kolom bulan sudah dipatok 30px di qms-layout,
+       jadi 8 kolom sisanya dibagi RATA 149px - diukur di layar: isi kolom Nama
+       Kegiatan cuma 126px sedangkan nama terpanjang butuh 400px, dan 19 dari 20
+       baris terpotong oleh warisan .xl-table td {white-space:nowrap;
+       text-overflow:ellipsis}. colgroup di bawah memberi kolom sempit lebar
+       secukupnya dan menyisakan SEMUA ruang sisa untuk Nama Kegiatan; nama yang
+       masih lebih panjang membungkus ke baris berikutnya, tidak lagi dipotong. */
+    .jk-table th, .jk-table td { white-space: normal; overflow: visible;
+        overflow-wrap: break-word; word-break: break-word; }
+    /* badge status dan tombol aksi tetap utuh, tidak dipecah per huruf */
+    .jk-table .qms-badge, .jk-table .qms-act { white-space: nowrap; word-break: normal; }
+
+    /* header bulan: ruang isinya dulu 26px (30px - padding 2px x2) sedangkan "MAR"
+       butuh 32,1px pada 10.5px + letter-spacing .9px + uppercase - karena itu MAR,
+       NOV, OKT dan 6 lainnya tampil sebagai "M...". Dilebarkan jadi 38px (isi 34px)
+       supaya muat TANPA mengubah font, tebal, maupun letter-spacing yang sudah ada. */
+    .jk-table th.jk-mo, .jk-table td.jk-mo { width: 38px; min-width: 38px; }
+    .jk-table th.jk-mo { white-space: nowrap; }
+
+    /* 12 kolom bulan tidak bisa menyusut, jadi di bawah 1280px tabel digeser
+       mendatar - pola yang sama dipakai tabel lebar lain (lihat blims.css). */
+    .jk-tablewrap { overflow-x: auto; }
+    .jk-table { min-width: 1280px; }
+
+    /* box Alur Persetujuan: kartunya sebenarnya sudah selebar kartu lain, yang
+       kecil adalah isian di dalamnya - <label> masih display:inline sehingga
+       textarea jatuh ke lebar bawaan cols (terukur 202px di dalam kartu 1370px)
+       dan placeholder-nya terpotong. Disamakan perlakuannya dengan .qms-form yang
+       sudah ada, tanpa mengubah ukuran/warna teks labelnya. */
+    .jk-card-wf { padding: 18px 20px; }
+    .jk-wf label { display: block; }
+    .jk-wf textarea.xl-field { width: 100%; max-width: 760px; min-height: 64px; margin-top: 5px; }
+    .jk-wf .qms-actions { margin-top: 12px; }
 </style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
 
@@ -90,7 +127,7 @@
     </div>
 
     <!-- ====== PANEL WORKFLOW APPROVAL ====== -->
-    <div class="qms-card" style="margin-top:12px">
+    <div class="qms-card jk-card-wf" style="margin-top:12px">
         <div class="qms-listhead">
             <div>
                 <h3>Alur Persetujuan (Workflow)</h3>
@@ -175,8 +212,22 @@
             </div>
         </div>
 
-        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(items)}">
+        <div class="xl-tablewrap jk-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(items)}">
             <table class="xl-table jk-table">
+                <!-- Urutan kolom: No, Nama Kegiatan, Ref. Prosedur, PIC, 12 bulan,
+                     Mulai, Selesai, Status, Action. Nama Kegiatan sengaja TANPA lebar
+                     supaya mendapat seluruh ruang sisa. -->
+                <colgroup>
+                    <col style="width:42px">
+                    <col>
+                    <col style="width:92px">
+                    <col style="width:72px">
+                    <col th:each="m : ${monthNames}" style="width:38px">
+                    <col style="width:88px">
+                    <col style="width:88px">
+                    <col style="width:96px">
+                    <col th:if="${canWrite and !locked}" style="width:100px">
+                </colgroup>
                 <thead>
                 <tr>
                     <th>No</th><th>Nama Kegiatan</th><th>Ref. Prosedur</th><th>PIC</th>
