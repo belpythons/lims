@@ -43,12 +43,14 @@ extends OncePerRequestFilter {
     // di paket blims, tambahkan juga segmennya di sini.
     private static final String[] ALLOWED_PREFIXES = new String[]{
             "/account", "/allocation", "/api", "/approval", "/attachment",
-            "/configuration", "/contact-person", "/env", "/inv", "/lab-layout",
+            "/chat", "/configuration", "/contact-person", "/env", "/inv",
+            "/inventory", "/items", "/lab-layout",
             "/lab-management", "/laboratory", "/library", "/maintenance", "/master",
             "/media", "/media-file", "/media-slot", "/mnt", "/modules",
             "/modules-select", "/mps", "/my-dashboard", "/notifications",
             "/preparation", "/qms", "/reception", "/register", "/report",
             "/reporting", "/result-entry", "/runsheets", "/sample", "/shift-report",
+            "/stock",
             "/test-attachment", "/trending", "/validation", "/access",
             "/admin", "/vendor/", "/image/", "/css/", "/js/", "/img/", "/webjars/",
             "/error", "/favicon", "/logout", "/h2-console",

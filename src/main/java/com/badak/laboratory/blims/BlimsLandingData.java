@@ -116,8 +116,8 @@ public class BlimsLandingData {
                 "Registrasi contoh uji, hasil analisa, validasi, approval, dan pelaporan (LIMS).",
                 true, "/laboratory", "Available"));
         l.add(mod("Laboratory Inventory", "mod-inventory",
-                "Stok bahan, reagen, dan consumable: master bahan, batch & kedaluwarsa, transaksi.",
-                true, "/inv", "Available"));
+                "Stok bahan, reagen, dan consumable: master barang, stock in/out, barcode, dan Lab Assistant.",
+                true, "/inventory/dashboard", "Available"));
         l.add(mod("Quality Management System", "mod-qms",
                 "Dokumen mutu, prosedur, dan pengendalian kualitas.",
                 true, "/qms", "Available"));

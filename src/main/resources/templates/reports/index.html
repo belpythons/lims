@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{inventory/_layout :: head}"></head>
+<body>
+    <div class="app-container">
+        <nav th:replace="~{inventory/_layout :: sidebar}"></nav>
+        <main class="main-content">
+            <header th:replace="~{inventory/_layout :: topbar}"></header>
+            <div class="page-content p-3 p-lg-4">
+                <h4 class="mb-4"><i class="bi bi-graph-up"></i> Laporan</h4>
+                <div class="row g-4">
+                    <div class="col-md-6 col-lg-4">
+                        <a th:href="@{/reports/stock-movement}" class="text-decoration-none">
+                            <div class="card h-100 hover-shadow">
+                                <div class="card-body text-center p-4">
+                                    <i class="bi bi-arrow-left-right text-primary" style="font-size:3rem;"></i>
+                                    <h5 class="mt-3">Pergerakan Stok</h5>
+                                    <p class="text-muted small">Laporan stock in/out per periode dengan filter tanggal dan tipe transaksi.</p>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <a th:href="@{/reports/low-stock}" class="text-decoration-none">
+                            <div class="card h-100 hover-shadow">
+                                <div class="card-body text-center p-4">
+                                    <i class="bi bi-exclamation-triangle text-danger" style="font-size:3rem;"></i>
+                                    <h5 class="mt-3">Stok Minimum</h5>
+                                    <p class="text-muted small">Daftar barang dengan stok di bawah batas minimum untuk kebutuhan pengadaan.</p>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <a th:href="@{/reports/lhu-summary}" class="text-decoration-none">
+                            <div class="card h-100 hover-shadow">
+                                <div class="card-body text-center p-4">
+                                    <i class="bi bi-file-earmark-check text-success" style="font-size:3rem;"></i>
+                                    <h5 class="mt-3">Rekap LHU</h5>
+                                    <p class="text-muted small">Ringkasan Laporan Hasil Uji (ISO 17025) dengan status dan periode.</p>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-6 col-lg-4">
+                        <a th:href="@{/dashboard}" class="text-decoration-none">
+                            <div class="card h-100 hover-shadow">
+                                <div class="card-body text-center p-4">
+                                    <i class="bi bi-speedometer2 text-info" style="font-size:3rem;"></i>
+                                    <h5 class="mt-3">Dashboard</h5>
+                                    <p class="text-muted small">Dashboard interaktif dengan grafik dan statistik real-time.</p>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <style>.hover-shadow:hover { box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15); transform: translateY(-2px); transition: all 0.2s; }</style>
+<div th:replace="~{inventory/_layout :: scripts}"></div>
+</body>
+</html>

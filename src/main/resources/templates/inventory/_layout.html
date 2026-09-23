@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<!--
+  Layout modul Laboratory Inventory.
+
+  Dibuat terpisah dari templates/layout.html (yang sengaja dipangkas menjadi
+  layar admin saja) supaya sidebar modul ini bisa mereplikasi aplikasi
+  referensi 10.10.1.190:8094 tanpa mengubah tampilan layar admin.
+
+  Menu aktif ditentukan dari requestUri milik GlobalModelAdvice. Nilainya
+  memuat context-path, jadi pencocokan memakai #strings.contains atas potongan
+  path, bukan perbandingan penuh.
+-->
+<head th:fragment="head">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' | LIMS - Badak LNG'">LIMS - Badak LNG</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/bootstrap-icons.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/png" th:href="@{/img/logo-badak-lng.png}">
+</head>
+<body>
+<div class="app-container">
+
+    <nav class="sidebar" id="sidebar" th:fragment="sidebar">
+        <div class="sidebar-header">
+            <div class="d-flex align-items-center">
+                <img th:src="@{/img/badak-logo.png}" alt="Badak NGL" style="height: 50px; margin-right: 10px;">
+                <div>
+                    <h5 class="text-white mb-0">LIMS</h5>
+                    <small class="text-white-50">Badak LNG</small>
+                </div>
+            </div>
+            <button class="btn btn-link text-white d-lg-none" onclick="toggleSidebar()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <div class="sidebar-menu">
+            <a th:href="@{/modules-select}" class="sidebar-item">
+                <i class="bi bi-grid-3x3-gap"></i> Pilih Modul
+            </a>
+            <a th:href="@{/chat}" class="sidebar-item"
+               th:classappend="${#strings.contains(requestUri, '/chat') ? 'active' : ''}">
+                <i class="bi bi-robot"></i> Lab Assistant Chat
+            </a>
+
+            <div class="sidebar-label px-3 pt-3 pb-1">
+                <small class="text-white-50 text-uppercase">Lab Inventory</small>
+            </div>
+
+            <a th:href="@{/inventory/dashboard}" class="sidebar-item"
+               th:classappend="${#strings.contains(requestUri, '/inventory/dashboard') ? 'active' : ''}">
+                <i class="bi bi-speedometer2"></i> Inventory Dashboard
+            </a>
+            <a th:href="@{/stock/in}" class="sidebar-item"
+               th:classappend="${#strings.contains(requestUri, '/stock/in') ? 'active' : ''}">
+                <i class="bi bi-box-arrow-in-down"></i> Stock In
+            </a>
+            <a th:href="@{/stock/out}" class="sidebar-item"
+               th:classappend="${#strings.contains(requestUri, '/stock/out') ? 'active' : ''}">
+                <i class="bi bi-box-arrow-up"></i> Stock Out
+            </a>
+            <a th:href="@{/stock/history}" class="sidebar-item"
+               th:classappend="${#strings.contains(requestUri, '/stock/history') ? 'active' : ''}">
+                <i class="bi bi-clock-history"></i> Riwayat Transaksi
+            </a>
+            <a th:href="@{/items}" class="sidebar-item"
+               th:classappend="${#strings.contains(requestUri, '/items')
+                                 and not #strings.contains(requestUri, '/items/low-stock')
+                                 and not #strings.contains(requestUri, '/items/suppliers')
+                                 and not #strings.contains(requestUri, '/items/categories')
+                                 and not #strings.contains(requestUri, '/items/racks') ? 'active' : ''}">
+                <i class="bi bi-box-seam"></i> Items
+            </a>
+            <a th:href="@{/items/low-stock}" class="sidebar-item"
+               th:classappend="${#strings.contains(requestUri, '/items/low-stock') ? 'active' : ''}">
+                <i class="bi bi-exclamation-triangle"></i> Stok Minimum
+            </a>
+            <a th:href="@{/items/suppliers}" class="sidebar-item"
+               th:classappend="${#strings.contains(requestUri, '/items/suppliers') ? 'active' : ''}">
+                <i class="bi bi-truck"></i> Partners
+            </a>
+            <a th:href="@{/items/categories}" class="sidebar-item"
+               th:classappend="${#strings.contains(requestUri, '/items/categories') ? 'active' : ''}">
+                <i class="bi bi-tags"></i> Kategori
+            </a>
+            <a th:href="@{/items/racks}" class="sidebar-item"
+               th:classappend="${#strings.contains(requestUri, '/items/racks') ? 'active' : ''}">
+                <i class="bi bi-shelves"></i> Rak &amp; Lokasi
+            </a>
+            <a th:href="@{/reports}" class="sidebar-item"
+               th:classappend="${#strings.contains(requestUri, '/reports') ? 'active' : ''}">
+                <i class="bi bi-file-earmark-bar-graph"></i> Laporan
+            </a>
+        </div>
+
+        <div class="sidebar-footer">
+            <span class="badge bg-success me-1">ISO 17025:2017</span>
+            <span class="text-white-50"><small>v1.0.0</small></span>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header class="topbar" th:fragment="topbar">
+            <button class="btn btn-link text-dark d-lg-none me-2" onclick="toggleSidebar()">
+                <i class="bi bi-list fs-4"></i>
+            </button>
+            <div class="ms-auto d-flex align-items-center gap-3">
+                <span class="text-muted" sec:authentication="name"></span>
+                <div style="position:relative;">
+                    <button type="button" class="btn btn-outline-secondary btn-sm"
+                            onclick="var d=document.getElementById('userDropdown');d.style.display=d.style.display==='block'?'none':'block';">
+                        <i class="bi bi-person-circle"></i> <span sec:authentication="principal.username"></span> &#9662;
+                    </button>
+                    <ul id="userDropdown" class="dropdown-menu dropdown-menu-end" style="display:none; position:absolute; right:0; top:100%;">
+                        <li><span class="dropdown-item-text" sec:authentication="principal.authorities"></span></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a th:href="@{/logout}" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <div class="page-content p-3 p-lg-4">
+            <th:block th:fragment="flash-messages">
+                <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle"></i> <span th:text="${success}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-circle"></i> <span th:text="${error}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                <div th:if="${warning}" class="alert alert-warning alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle"></i> <span th:text="${warning}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                <div th:if="${message}" class="alert alert-info alert-dismissible fade show" role="alert">
+                    <i class="bi bi-info-circle"></i> <span th:text="${message}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            </th:block>
+        </div>
+    </main>
+</div>
+
+<!--
+  Aplikasi referensi tidak pernah memuat Bootstrap JS pada layar inventory
+  (skripnya berada di luar keempat fragment yang disertakan template), sehingga
+  tombol tutup alert dan toggle sidebar di sana tidak berfungsi. Fragment ini
+  memperbaikinya dan dipanggil di akhir body tiap template inventory.
+-->
+<th:block th:fragment="scripts">
+    <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('show');
+        }
+        document.addEventListener('click', function (e) {
+            var dd = document.getElementById('userDropdown');
+            if (dd && dd.style.display === 'block'
+                && !e.target.closest('#userDropdown')
+                && !e.target.closest('.btn-outline-secondary')) {
+                dd.style.display = 'none';
+            }
+        });
+    </script>
+</th:block>
+</body>
+</html>

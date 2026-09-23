@@ -8,6 +8,19 @@ function startScanner() {
     container.style.display = 'block';
     document.getElementById('scanner').innerHTML = '';
 
+    // Pustaka QuaggaJS tidak dibundel dalam aplikasi ini (B-LIMS dijalankan
+    // tanpa akses CDN). Tanpa penjagaan ini tombol scan hanya melempar
+    // "Quagga is not defined" di console tanpa umpan balik ke pengguna.
+    if (typeof Quagga === 'undefined') {
+        document.getElementById('scanner').innerHTML =
+            '<div class="alert alert-warning mb-0">' +
+            '<i class="bi bi-camera-video-off"></i> ' +
+            'Pemindaian kamera belum tersedia: pustaka QuaggaJS belum dipasang. ' +
+            'Silakan ketik barcode secara manual pada kolom di atas.' +
+            '</div>';
+        return;
+    }
+
     Quagga.init({
         inputStream: {
             name: "Live",

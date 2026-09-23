@@ -93,6 +93,56 @@ public class BlimsLegacyRedirectController {
     }
 
     /**
+     * Alamat LAMA modul Laboratory Inventory ({@code /inv/...}).
+     *
+     * <p>Sampai 23 September 2026 modul ini memakai akar {@code /inv} dengan
+     * model data generik {@code blims_master_item}. Modul itu digantikan
+     * salinan dari aplikasi referensi {@code 10.10.1.190:8094}, yang memakai
+     * tabel relasional dan alamat {@code /inventory}, {@code /items},
+     * {@code /stock}, dan {@code /chat}. Sumber lamanya diarsipkan ke
+     * {@code legacy-archive/}.
+     *
+     * <p>Alamat detail bahan lama ({@code /inv/item/{id}}) diantar ke daftar
+     * barang, BUKAN ke {@code /items/view/{id}}: id pada skema lama berasal
+     * dari tabel generik dan tidak menunjuk barang yang sama di skema baru,
+     * sehingga meneruskan id-nya justru akan membuka barang yang keliru.
+     */
+    @GetMapping(value = {"/inv", "/inv/", "/inv/**"})
+    public String alamatInventoryLama(HttpServletRequest req) {
+        String path = req.getRequestURI();
+        String ctx = req.getContextPath();
+        if (ctx != null && !ctx.isEmpty() && path.startsWith(ctx)) {
+            path = path.substring(ctx.length());
+        }
+
+        String tujuan;
+        if (path.startsWith("/inv/stock-in")) {
+            tujuan = "/stock/in";
+        } else if (path.startsWith("/inv/stock-out")) {
+            tujuan = "/stock/out";
+        } else if (path.startsWith("/inv/trx")) {
+            tujuan = "/stock/history";
+        } else if (path.startsWith("/inv/low-stock")) {
+            tujuan = "/items/low-stock";
+        } else if (path.startsWith("/inv/partner")) {
+            tujuan = "/items/suppliers";
+        } else if (path.startsWith("/inv/rak")) {
+            tujuan = "/items/racks";
+        } else if (path.startsWith("/inv/chat")) {
+            tujuan = "/chat";
+        } else if (path.startsWith("/inv/item") || path.startsWith("/inv/stock")
+                || path.startsWith("/inv/scan") || path.startsWith("/inv/batch")) {
+            tujuan = "/items";
+        } else {
+            tujuan = "/inventory/dashboard";
+        }
+
+        // Kueri lama (mis. ?q=, ?kelas=) sengaja TIDAK diteruskan: parameternya
+        // milik controller lama dan tidak dikenali layar baru.
+        return "redirect:" + tujuan;
+    }
+
+    /**
      * {@code /media/hr} - halaman Data Karyawan (HR) yang DICABUT 26 Agu
      * 2026 bersama seluruh data Oracle HR.
      *
