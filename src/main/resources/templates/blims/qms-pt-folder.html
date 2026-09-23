@@ -2,13 +2,20 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{blims/layout :: head('Uji Profisiensi - QMS')}"></head>
 <body class="blims">
-<style th:replace="~{blims/qms-layout :: styles}">    /* Kartu tahun - disalin dari qms-kum.html supaya Uji Banding dan Kaji Ulang
+<style th:replace="~{blims/qms-layout :: styles}"></style>
+<!-- Tampilan folder (23 Sep 2026) menggantikan tabel datar QMS_PT.
+     Folder tahun di atas, isinya langsung di bawah, plus pencarian cepat. -->
+<style>
        Manajemen benar-benar seragam, bukan sekadar mirip. */
     .ky-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:13px; }
     .ky-cell { border:1px solid #e2e9e7; border-radius:14px; padding:15px 16px; background:#fbfdfc;
         display:flex; flex-direction:column; gap:9px; min-height:150px; }
     .ky-cell.has { border-color:#c6e6d4; background:#f4fbf7; }
-    .ky-top { display:flex; align-items:center; justify-content:space-between; }
+    .ky-top { display:flex; align-items:center; gap:9px; }
+    .ky-top .ky-badge { margin-left:auto; }
+    .ky-ic { display:inline-flex; align-items:center; justify-content:center;
+        width:34px; height:34px; border-radius:10px; background:#e8f4ee; color:#1a7f4b; flex:none; }
+    .ky-ic .material-icons { font-size:20px; }
     .ky-year { font-size:1.5rem; font-weight:800; color:#1c2e28; letter-spacing:.5px; }
     .ky-badge { font-size:.72rem; }
     .ky-mini { display:flex; align-items:center; gap:8px; }
@@ -18,10 +25,6 @@
     .ky-docs { font-size:.8rem; color:#42544e; font-weight:600; }
     .ky-empty-t { font-size:.82rem; color:#9aa8a4; font-style:italic; }
     .ky-act { margin-top:auto; display:flex; gap:7px; flex-wrap:wrap; }
-</style>
-<!-- Tampilan folder (23 Sep 2026) menggantikan tabel datar QMS_PT.
-     Folder tahun di atas, isinya langsung di bawah, plus pencarian cepat. -->
-<style>
     .pf-years { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
     .pf-year { padding:7px 15px; border-radius:999px; border:1px solid #e2e9e7; background:#fff;
         color:#31514c; text-decoration:none; font-size:12.8px; font-weight:700; }
@@ -90,6 +93,7 @@
         <div class="ky-grid" th:if="${modeTahun}">
             <div class="ky-cell has" th:each="c : ${cards}">
                 <div class="ky-top">
+                    <span class="ky-ic"><span class="material-icons">folder_special</span></span>
                     <span class="ky-year" th:text="${c.year}">2026</span>
                     <span class="qms-badge ky-badge"
                           th:classappend="${c.complete == 100} ? 'ok' : 'plan'"
