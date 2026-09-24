@@ -123,7 +123,9 @@ class BlimsQmsMetodeFolderTest {
     @Test
     void seluruhAksiBerupaIkon() {
         String html = render(true);
-        for (String ikon : new String[]{"visibility", "download", "edit", "delete"}) {
+        /* unggah ikut diperiksa: ia satu-satunya aksi yang tombolnya berada di
+           dalam form tersendiri, jadi paling mudah tertinggal saat teks diganti ikon */
+        for (String ikon : new String[]{"visibility", "download", "edit", "delete", "upload_file"}) {
             assertTrue(html.contains(">" + ikon + "</span>"),
                     "ikon " + ikon + " harus ada di kolom Aksi");
         }
@@ -134,6 +136,17 @@ class BlimsQmsMetodeFolderTest {
         }
         assertTrue(html.contains("confirm('Hapus entri ini dari register?')"),
                 "hapus wajib tetap memakai dialog konfirmasi");
+    }
+
+    @Test
+    void tiapIkonAksiPunyaTooltip() {
+        /* Ikon tanpa teks hanya bisa dipahami lewat tooltipnya. Tanpa uji ini,
+           sebuah ikon bisa kehilangan title= tanpa ada yang menyadarinya. */
+        String html = render(true);
+        for (String judul : new String[]{"Preview berkas", "Unduh berkas",
+                "Ubah entri ini", "Hapus entri ini", "Unggah berkas dokumen ini"}) {
+            assertTrue(html.contains("title=\"" + judul + "\""), "tooltip \"" + judul + "\"");
+        }
     }
 
     /** Teks tiap sel per baris tbody, meniru textContent.trim() di peramban. */
@@ -210,6 +223,7 @@ class BlimsQmsMetodeFolderTest {
         assertFalse(html.contains("/delete"), "tombol hapus tidak boleh muncul");
         assertFalse(html.contains("openEditModal(this)"), "tombol edit tidak boleh muncul");
         assertFalse(html.contains("class=\"mu-add\""), "form tambah tidak boleh muncul");
+        assertFalse(html.contains("type=\"file\""), "pembaca tidak boleh mengunggah berkas");
         /* tetap bisa MELIHAT: tabel dan filternya harus tetap ada */
         assertTrue(html.contains("class=\"mu-dd\""), "filter tetap tersedia untuk pembaca");
         assertTrue(html.contains("No. Terbit"), "tabel tetap tampil untuk pembaca");

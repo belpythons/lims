@@ -105,6 +105,26 @@ class BlimsQmsVvHalamanTest {
     }
 
     @Test
+    void tiapIkonAksiPunyaTooltip() {
+        /* Ikon tanpa teks hanya bisa dipahami lewat tooltipnya. */
+        String html = renderVv(QmsRenderUji.admin());
+        for (String judul : new String[]{"Preview laporan", "Unduh laporan",
+                "Ubah parameter ini", "Hapus parameter ini", "Unggah berkas laporan ini"}) {
+            assertTrue(html.contains("title=\"" + judul + "\""), "tooltip \"" + judul + "\"");
+        }
+    }
+
+    @Test
+    void barisFilterBeradaDiBawahHeaderKolom() {
+        /* Konvensi B: filternya di BAWAH baris judul kolom, bukan panel terpisah. */
+        String html = renderVv(QmsRenderUji.admin());
+        int header = html.indexOf("<th>Bidang Pengujian</th>");
+        int filter = html.indexOf("<tr class=\"flt\">");
+        assertTrue(header > 0 && filter > header,
+                "baris filter harus berada sesudah baris judul kolom");
+    }
+
+    @Test
     void aksiDanUnggahBeradaSatuBaris() {
         /* Revisi #33 butir 3: formulir isian dan tombol unggahnya satu baris
            ringkas, tidak terpisah-pisah bertumpuk seperti sebelumnya. */
