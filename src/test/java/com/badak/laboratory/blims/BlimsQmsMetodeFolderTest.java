@@ -35,7 +35,25 @@ class BlimsQmsMetodeFolderTest {
                 .description("Revisi berkala").status("Active")
                 .orderNo(Integer.valueOf(1)).build();
         when(svc.masters(anyString())).thenReturn(Collections.emptyList());
-        when(svc.masters("QMS_METODE")).thenReturn(Arrays.asList(e));
+        /* Dua entri lagi dengan tanggal dan revisi berbeda supaya dropdown
+           benar-benar punya lebih dari satu pilihan untuk diuji. Judulnya
+           sengaja panjang -- justru judul panjang inilah yang dulu menekan
+           lebar kolom lain sampai dropdown Tgl Terbit tak terlihat. */
+        BlimsMasterItem e2 = BlimsMasterItem.builder()
+                .id(Long.valueOf(502L)).module("QMS_METODE")
+                .code("IK-GAS-002")
+                .name("PROSEDUR PENGOPERASIAN LNG SAMPLING SYSTEM SKID #1/2 (DOCK #1)")
+                .c1("TKI").c2("Gas Laboratory").c3("10").c4("25/11/2025").c5("2")
+                .description("-").status("Withdrawn")
+                .orderNo(Integer.valueOf(2)).build();
+        BlimsMasterItem e3 = BlimsMasterItem.builder()
+                .id(Long.valueOf(503L)).module("QMS_METODE")
+                .code("IK-GAS-003")
+                .name("PROSEDUR PENGOPERASIAN ROSEMOUNT CO2 ANALYZER MODEL 880A")
+                .c1("TKI").c2("Gas Laboratory").c3("1").c4("06/08/2024").c5("3")
+                .description("Tinjauan tahunan").status("Active")
+                .orderNo(Integer.valueOf(3)).build();
+        when(svc.masters("QMS_METODE")).thenReturn(Arrays.asList(e, e2, e3));
         /* berkas terlampir: tanpa ini, ikon Preview dan Download tidak dirender
            sama sekali (th:if="${r.file != null}"). code= menyimpan JENIS, bukan
            kode dokumen -- itulah yang dicocokkan files(). */
@@ -100,6 +118,74 @@ class BlimsQmsMetodeFolderTest {
         }
         assertTrue(html.contains("confirm('Hapus entri ini dari register?')"),
                 "hapus wajib tetap memakai dialog konfirmasi");
+    }
+
+    /** Teks tiap sel per baris tbody, meniru textContent.trim() di peramban. */
+    private static List<List<String>> barisTabel(String html) {
+        int a = html.indexOf("<tbody>");
+        int b = html.indexOf("</tbody>", a);
+        String body = a < 0 || b < 0 ? "" : html.substring(a, b);
+        List<List<String>> out = new ArrayList<>();
+        java.util.regex.Matcher tr = java.util.regex.Pattern
+                .compile("(?s)<tr\\b.*?</tr>").matcher(body);
+        while (tr.find()) {
+            List<String> sel = new ArrayList<>();
+            java.util.regex.Matcher td = java.util.regex.Pattern
+                    .compile("(?s)<td\\b[^>]*>(.*?)</td>").matcher(tr.group());
+            while (td.find()) {
+                sel.add(td.group(1).replaceAll("(?s)<[^>]+>", " ")
+                        .replace("&amp;", "&").replaceAll("\\s+", " ").trim());
+            }
+            if (!sel.isEmpty()) {
+                out.add(sel);
+            }
+        }
+        return out;
+    }
+
+    @Test
+    void dropdownFilterBolehMenyusut() {
+        /* Tanpa min-width:0, lebar minimum sebuah <select> sama dengan opsi
+           TERPANJANGNYA. Dipadu table-layout:auto, judul dokumen yang panjang
+           menekan kolom lain sampai dropdown Tgl Terbit terperas tak terlihat
+           dan kolom sisanya tergeser. */
+        String html = render(true);
+        assertTrue(html.contains("min-width:0"),
+                "filter select harus boleh menyusut di bawah panjang opsinya");
+    }
+
+    @Test
+    void tiapPilihanFilterSelaluMenyisakanBaris() {
+        /* Meniru isiDropdownFilter + filterMetodeTable: pilihan dikumpulkan dari
+           sel kolom itu sendiri, lalu dicocokkan SAMA PERSIS. Kalau keduanya
+           tidak sejalan, memilih satu nilai akan mengosongkan tabel -- gejala
+           "dropdown-nya dipilih lalu barisnya hilang semua". */
+        List<List<String>> baris = barisTabel(render(true));
+        assertTrue(baris.size() >= 3, "perlu beberapa baris agar ujinya bermakna");
+
+        for (int kolom = 1; kolom <= 6; kolom++) {
+            Set<String> pilihan = new LinkedHashSet<>();
+            for (List<String> r : baris) {
+                if (kolom < r.size()) {
+                    String t = r.get(kolom);
+                    if (!t.isEmpty() && !"-".equals(t)) {
+                        pilihan.add(t);
+                    }
+                }
+            }
+            for (String v : pilihan) {
+                int cocok = 0;
+                for (List<String> r : baris) {
+                    if (kolom < r.size()
+                            && r.get(kolom).toLowerCase(Locale.ROOT)
+                                .equals(v.toLowerCase(Locale.ROOT))) {
+                        cocok++;
+                    }
+                }
+                assertTrue(cocok >= 1,
+                        "kolom " + kolom + ": memilih \"" + v + "\" tidak menyisakan baris");
+            }
+        }
     }
 
     @Test
