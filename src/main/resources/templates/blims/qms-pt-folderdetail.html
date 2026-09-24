@@ -32,6 +32,9 @@
     .km-ring.warn { background:conic-gradient(#c47f17 calc(var(--p) * 1%), #e6ecea 0); }
     .km-ring.bad { background:conic-gradient(#b3261e calc(var(--p) * 1%), #e6ecea 0); }
     .pd-head { display:flex; align-items:center; gap:18px; }
+    /* revisi19-tambahan-24sep: warna sama persis dengan tombol "Hapus Kaji Ulang"
+       di qms-kum-detail supaya tindakan merusak terlihat seragam di seluruh QMS. */
+    .pd-hapus { color:#d32f2f; border-color:#eab8b4; }
 </style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
 
@@ -63,13 +66,37 @@
                 <p class="sub">
                     <span th:text="${d.c3}">-</span> &middot; Tahun <span th:text="${d.c2}">-</span>
                     &middot; <span th:text="${have}">0</span> dari <span th:text="${slotCount}">0</span> dokumen checklist terisi.</p>
-                <form th:if="${canWrite}" method="post" th:action="@{'/qms/pt/f/' + ${d.id} + '/rename'}"
-                      style="display:flex;gap:7px;align-items:center;margin-top:6px">
-                    <input class="xl-field" name="nama" th:value="${d.name}" style="max-width:280px"
-                           placeholder="Nama folder">
-                    <button class="qms-btn" type="submit">
-                        <span class="material-icons">drive_file_rename_outline</span> Ganti Nama</button>
-                </form>
+                <div th:if="${canWrite}"
+                     style="display:flex;gap:7px;align-items:center;margin-top:6px;flex-wrap:wrap">
+                    <form method="post" th:action="@{'/qms/pt/f/' + ${d.id} + '/rename'}"
+                          style="display:flex;gap:7px;align-items:center;margin:0">
+                        <input class="xl-field" name="nama" th:value="${d.name}" style="max-width:280px"
+                               placeholder="Nama folder">
+                        <button class="qms-btn" type="submit">
+                            <span class="material-icons">drive_file_rename_outline</span> Ganti Nama</button>
+                    </form>
+
+                    <!-- revisi19-tambahan-24sep: hapus folder dari halamannya sendiri,
+                         mengikuti tombol "Hapus Kaji Ulang" di qms-kum-detail.
+
+                         Hanya Uji Profisiensi (jenis UP): tampilan Uji Banding tidak
+                         boleh berubah. Hanya folder DAUN (#lists.isEmpty(sub)): folder
+                         tahun seperti "WET LAB 2026" memayungi beberapa folder, dan
+                         menghapusnya berarti membuang isi yang bukan miliknya sendiri.
+
+                         Jumlahnya dikirim lewat data-* lalu dirangkai di pdHapus(),
+                         BUKAN lewat th:onsubmit: Thymeleaf menolak ekspresi bertipe
+                         String di atribut penangan event ("Only variable expressions
+                         returning numbers or booleans are allowed in this context")
+                         dan penolakannya menggagalkan render SELURUH halaman. -->
+                    <form th:if="${jenis == 'UP' and #lists.isEmpty(sub)}" method="post"
+                          th:action="@{'/qms/pt/f/' + ${d.id} + '/delete'}" style="margin:0"
+                          th:data-dok="${have}" th:data-peserta="${#lists.size(peserta)}"
+                          onsubmit="return pdHapus(this)">
+                        <button class="qms-btn pd-hapus" type="submit">
+                            <span class="material-icons">delete</span> Hapus</button>
+                    </form>
+                </div>
             </div>
         </div>
     </div>
@@ -212,6 +239,18 @@
 </main>
 <script th:replace="~{blims/qms-layout :: scripts}"></script>
 <script>
+    /* revisi19-tambahan-24sep: konfirmasi hapus folder. Menyebutkan jumlah isi
+       yang ikut hilang supaya yang menekan tahu persis apa yang dibuang.
+       Mengembalikan false saat "Batal" ditekan, jadi form tidak pernah terkirim
+       dan tidak ada apa pun yang berubah. */
+    function pdHapus(f) {
+        var dok = f.dataset.dok || '0';
+        var peserta = f.dataset.peserta || '0';
+        return confirm('Yakin ingin menghapus folder ini?\n\n'
+            + dok + ' dokumen checklist dan ' + peserta + ' data peserta di dalamnya '
+            + 'juga akan terhapus.\n\nTindakan ini tidak dapat dibatalkan.');
+    }
+
     function psOpen() { document.getElementById('psBg').classList.add('on'); }
     function psClose(e) {
         if (e && e.target !== e.currentTarget) { return; }

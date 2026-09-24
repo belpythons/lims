@@ -827,6 +827,78 @@ public class BlimsQmsPtFolderController {
         return back;
     }
 
+    /**
+     * Menghapus satu folder Uji Profisiensi beserta isinya SENDIRI.
+     *
+     * <p>Cakupannya sempit dengan sengaja: hanya dokumen checklist
+     * ({@code QMS_PTDOC}) dan data peserta ({@code QMS_PTPESERTA}) yang induknya
+     * folder ini. Folder lain, kategori lain, dan modul lain tidak tersentuh.
+     *
+     * <p>Tiga penjagaan, masing-masing menutup satu cara merusak data:
+     *
+     * <ol>
+     *   <li>Modul diperiksa. {@code blims_master_item} dipakai bersama 16+ modul,
+     *       jadi tanpa ini alamat /qms/pt/f/&lt;id&gt;/delete akan menghapus record
+     *       modul MANA PUN yang kebetulan ber-id sama.
+     *   <li>Jenis diperiksa. Permintaannya khusus Uji Profisiensi; tampilan dan
+     *       alur Uji Banding tidak boleh ikut berubah.
+     *   <li>Folder yang masih memuat folder lain ditolak. Folder tahun seperti
+     *       "WET LAB 2026" memayungi beberapa folder sekaligus, dan menghapusnya
+     *       berarti membuang isi yang bukan miliknya sendiri -- di luar cakupan
+     *       yang diminta. Karena itu tombolnya pun hanya muncul di folder daun.
+     * </ol>
+     *
+     * <p>Berkas fisik di disk sengaja dibiarkan, sama seperti
+     * {@code BlimsQmsKumController.deleteKum}: yang dihapus catatannya, sehingga
+     * penghapusan tidak pernah bisa menghilangkan berkas milik folder lain yang
+     * kebetulan bernama sama.
+     */
+    @PostMapping({"/qms/pt/f/{id}/delete"})
+    public String hapusFolder(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
+        BlimsMasterItem f = this.svc.master(id);
+        if (f == null || !"QMS_PTFOLDER".equals(f.getModule())) {
+            return "redirect:/qms/p/uji-profisiensi";
+        }
+        String back = "redirect:/qms/pt/f/" + id;
+        if (!canWrite(auth)) {
+            ra.addFlashAttribute("err", "Anda tidak memiliki izin menghapus folder.");
+            return back;
+        }
+        if (!UP.equalsIgnoreCase(nz(f.getC1()))) {
+            ra.addFlashAttribute("err", "Penghapusan folder hanya tersedia untuk Uji Profisiensi.");
+            return back;
+        }
+        if (!anak(id).isEmpty()) {
+            ra.addFlashAttribute("err",
+                    "Folder ini masih memuat folder lain. Hapus folder di dalamnya lebih dulu.");
+            return back;
+        }
+
+        Long indukId = f.getParentId();
+        String nama = nz(f.getName());
+        List<BlimsMasterItem> dokumen = new ArrayList<BlimsMasterItem>(
+                this.svc.children("QMS_PTDOC", id));
+        List<BlimsMasterItem> peserta = new ArrayList<BlimsMasterItem>(
+                this.svc.children("QMS_PTPESERTA", id));
+        for (BlimsMasterItem d : dokumen) {
+            this.svc.deleteMaster(d.getId());
+        }
+        for (BlimsMasterItem p : peserta) {
+            this.svc.deleteMaster(p.getId());
+        }
+        this.svc.deleteMaster(id);
+
+        ra.addFlashAttribute("msg", "Folder " + nama + " dihapus beserta " + dokumen.size()
+                + " dokumen checklist dan " + peserta.size() + " data peserta.");
+        /* Kembali ke folder tahun di atasnya - halaman itu memang sudah memuat
+           daftar folder tahun tersebut, jadi folder yang baru dihapus langsung
+           terlihat hilang tanpa perlu halaman perantara. */
+        return indukId != null
+                ? "redirect:/qms/pt/f/" + indukId
+                : "redirect:/qms/p/uji-profisiensi?kategori="
+                        + nz(f.getC3()).replace(" ", "%20");
+    }
+
     @PostMapping({"/qms/pt/f/{id}/doc"})
     public String unggahDoc(@PathVariable Long id, @RequestParam String slot,
                             @RequestParam("file") MultipartFile file,
