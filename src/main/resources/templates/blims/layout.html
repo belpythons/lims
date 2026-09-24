@@ -1006,8 +1006,11 @@
         /* tabel-utuh-24sep: .dc-table mengkloning pola .xl-table lama. Tabel ini
            digenerate JS dan dipakai lintas halaman (dashboard, samples, register,
            result-entry), jadi pemotongannya muncul di banyak tempat sekaligus. */
+        /* revisi41-24sep: baris pengganti tadinya tercecer DI LUAR kurung penutup,
+           sehingga parser membacanya sebagai awal selektor dan ikut menelan aturan
+           .dc-table td di bawahnya -- sel tabelnya jadi kehilangan aturan anti-potong. */
         .xl-detailcard .dc-table th{text-align:left;background:#f2f6f9;padding:8px 12px;color:#4a5966;
-            border-bottom:1px solid #dde5eb;white-space:nowrap;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+            border-bottom:1px solid #dde5eb;font-weight:600;
             white-space:normal;overflow-wrap:anywhere;vertical-align:bottom}
         .xl-detailcard .dc-table td{padding:8px 12px;border-bottom:1px solid #f0f3f6;color:#2a3a45;
             white-space:normal;overflow-wrap:break-word;word-break:break-word;vertical-align:top}

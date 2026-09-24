@@ -190,8 +190,9 @@
         background: linear-gradient(140deg, #0e9384 0%, #0a3d62 100%); color: #fff;
         box-shadow: 0 4px 10px rgba(14,147,132,.28); }
     .env-fcard .ic .material-icons { font-size: 26px; }
-    .env-fcard b { font-size: 15.5px; color: #0a3d62; overflow: hidden; text-overflow: ellipsis;
-        white-space: nowrap; }
+    /* revisi41-24sep: nama folder panjang turun ke baris berikutnya, tidak dipotong */
+    .env-fcard b { font-size: 15.5px; color: #0a3d62;
+        white-space: normal; overflow-wrap: break-word; word-break: break-word; }
     .env-fcard .kt { font-size: 12.4px; color: #6b7a76; line-height: 1.5; min-height: 17px; }
     .env-fcard .cnt { margin-top: auto; font-size: 11.6px; color: #0b7a6d; font-weight: 700; }
     .env-fcard .by { font-size: 10.5px; color: #9aa8a4; }

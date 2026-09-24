@@ -943,8 +943,9 @@
                     .gc-chip-isi{flex:1 1 auto;min-width:0}
                     .gc-chip-nama{font-size:12.2px;color:#2f3e46}
                     .gc-chip-sub{font-size:11px;color:#6b7a86;margin-top:1px}
+                    /* revisi41-24sep: nama berkas panjang tetap terbaca seluruhnya */
                     .gc-chip-berkas{font-size:10.3px;color:#8b98a1;margin-top:2px;
-                        white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+                        white-space:normal;overflow-wrap:anywhere;word-break:break-word}
                     /* Berkas yang bisa dibuka: warna tautan dan ikon tabel, supaya
                        terlihat bedanya dari nama berkas yang cuma teks. */
                     /* min-width:0 wajib: sebuah flex item tidak boleh menyusut di
