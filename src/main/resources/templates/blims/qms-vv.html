@@ -3,6 +3,7 @@
 <head th:replace="~{blims/layout :: head(${judul} + ' - QMS')}"></head>
 <body class="blims">
 <style th:replace="~{blims/qms-layout :: styles}"></style>
+<style th:replace="~{blims/qms-tablefilter :: styles}"></style>
 <style>
     .vv-kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:16px; }
     .vv-kpi > div { border:1px solid #e2e9e7; border-radius:13px; padding:14px 18px; background:#fff;
@@ -18,23 +19,15 @@
     .vv-add label { display:flex; flex-direction:column; gap:4px; font-size:10.6px; font-weight:800;
         color:#5c6c68; text-transform:uppercase; letter-spacing:.5px; }
 
-    .vv-table { table-layout: auto; width: 100%; font-size: 12.5px; }
-    .vv-table th, .vv-table td { white-space: normal; overflow-wrap: break-word; word-break: break-word; vertical-align: top; }
-    .vv-table td.aksi > * { display: block; margin-bottom: 4px; }
-    .vv-table td.aksi > *:last-child { margin-bottom: 0; }
-
-    /* Baris filter tabel */
-    .vv-table tr.flt th { background:#eef4f3; padding:5px 6px; font-weight:normal; border-top:1px solid #d3dedb; }
-    .vv-table tr.flt input, .vv-table tr.flt select { width:100%; box-sizing:border-box; font-size:11.5px;
-        padding:3px 6px; border:1px solid #c8d5d2; border-radius:4px; background:#fff; outline:none; }
-    .vv-table tr.flt input:focus, .vv-table tr.flt select:focus { border-color:#0e9384; }
-
     .vv-badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; text-align:center; }
     .vv-badge.ada { background:#e4f1ea; color:#1a7f4b; border:1px solid #bce2cf; }
     .vv-badge.belum { background:#f3f4f6; color:#6b7280; border:1px solid #e5e7eb; }
 
-    .vv-fileform { display:flex; gap:5px; align-items:center; margin-top:4px; }
-    .vv-fileform input[type=file] { flex:1; min-width:0; font-size:11px; }
+    /* revisi32/33-24sep: seluruh aksi satu baris ringkas -- ubah, hapus, pilih
+       berkas, dan unggah berada sebaris, tidak lagi terpisah-pisah bertumpuk. */
+    .vv-aksi { display:flex; align-items:center; gap:6px; flex-wrap:nowrap; }
+    .vv-aksi form { display:flex; align-items:center; gap:4px; margin:0; }
+    .vv-aksi input[type=file] { width:112px; min-width:0; font-size:10.5px; }
 </style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
 
@@ -118,7 +111,7 @@
         </form>
 
         <div class="xl-tablewrap" style="max-height:none;overflow-x:hidden" th:if="${!#lists.isEmpty(rows)}">
-            <table class="xl-table vv-table" id="vvTable">
+            <table class="xl-table qd-table" id="vvTable" data-filter>
                 <colgroup>
                     <col style="width:4%">
                     <col style="width:14%">
@@ -143,18 +136,12 @@
                 <!-- BARIS FILTER KOLOM -->
                 <tr class="flt">
                     <th></th>
-                    <th><input type="text" placeholder="Filter bidang..." onkeyup="filterVvTable(1, this.value)"></th>
-                    <th><input type="text" placeholder="Filter bahan..." onkeyup="filterVvTable(2, this.value)"></th>
-                    <th><input type="text" placeholder="Filter parameter..." onkeyup="filterVvTable(3, this.value)"></th>
-                    <th><input type="text" placeholder="Filter satuan..." onkeyup="filterVvTable(4, this.value)"></th>
-                    <th><input type="text" placeholder="Filter metode..." onkeyup="filterVvTable(5, this.value)"></th>
-                    <th>
-                        <select onchange="filterVvTable(6, this.value)">
-                            <option value="">Semua</option>
-                            <option value="ada">Sudah Ada Report</option>
-                            <option value="belum">Belum Ada Report</option>
-                        </select>
-                    </th>
+                    <th><div class="mu-dd" data-col="1"></div></th>
+                    <th><div class="mu-dd" data-col="2"></div></th>
+                    <th><div class="mu-dd" data-col="3"></div></th>
+                    <th><div class="mu-dd" data-col="4"></div></th>
+                    <th><div class="mu-dd" data-col="5"></div></th>
+                    <th><div class="mu-dd" data-col="6" data-fixed="Sudah ada|Belum ada"></div></th>
                     <th></th>
                 </tr>
                 </thead>
@@ -166,38 +153,47 @@
                     <td><b th:text="${r.nama}">-</b></td>
                     <td th:text="${r.satuan}">-</td>
                     <td th:text="${r.metode}">-</td>
-                    <td th:data-report="${r.file != null ? 'ada' : 'belum'}">
+                    <!-- data-val: kolom ini disaring menurut KEADAANnya, bukan menurut
+                         nama berkasnya yang berbeda-beda di tiap baris -->
+                    <td th:data-val="${r.file != null ? 'Sudah ada' : 'Belum ada'}">
                         <div th:if="${r.file != null}">
-                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.file.id}}" target="_blank">Preview</a>
-                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.file.id}(download=true)}">Download</a>
-                            <div style="font-size:11px;color:#6b7a76;margin-top:2px" th:text="${r.file.name}">report.pdf</div>
+                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.file.id}}"
+                               target="_blank" title="Preview laporan">
+                                <span class="material-icons">visibility</span></a>
+                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.file.id}(download=true)}"
+                               title="Unduh laporan">
+                                <span class="material-icons">download</span></a>
+                            <div style="font-size:11px;color:#6b7a76;margin-top:2px"
+                                 th:text="${r.file.name}">report.pdf</div>
                         </div>
                         <span class="vv-badge belum" th:if="${r.file == null}">Belum ada</span>
                     </td>
                     <td class="aksi">
-                        <th:block th:if="${canWrite}">
-                            <div style="display:flex;gap:6px;margin-bottom:4px;flex-wrap:wrap">
-                                <button type="button" class="qms-act"
-                                        th:data-id="${r.id}"
-                                        th:data-bidang="${r.bidang}"
-                                        th:data-bahan="${r.bahan}"
-                                        th:data-nama="${r.nama}"
-                                        th:data-satuan="${r.satuan}"
-                                        th:data-metode="${r.metode}"
-                                        th:data-ket="${r.ket}"
-                                        onclick="openEditModal(this)">Edit</button>
-                                <form th:action="@{'/qms/paramreg/' + ${r.id} + '/delete'}" method="post"
-                                      onsubmit="return confirm('Hapus parameter ini? Parameter ini dan seluruh laporannya (baik Verifikasi/Validasi maupun Ketidakpastian) akan dihapus.')" style="display:inline">
-                                    <input type="hidden" name="kunci" th:value="${kunci}">
-                                    <button class="qms-act" type="submit" style="color:#c02626">Hapus</button>
-                                </form>
-                            </div>
-                            <form class="vv-fileform" th:action="@{'/qms/paramreg/' + ${r.id} + '/file/' + ${kunci}}"
+                        <div class="vv-aksi" th:if="${canWrite}">
+                            <button type="button" class="qms-act"
+                                    th:data-id="${r.id}"
+                                    th:data-bidang="${r.bidang}"
+                                    th:data-bahan="${r.bahan}"
+                                    th:data-nama="${r.nama}"
+                                    th:data-satuan="${r.satuan}"
+                                    th:data-metode="${r.metode}"
+                                    th:data-ket="${r.ket}"
+                                    onclick="openEditModal(this)" title="Ubah parameter ini">
+                                <span class="material-icons">edit</span></button>
+                            <form th:action="@{'/qms/paramreg/' + ${r.id} + '/delete'}" method="post"
+                                  onsubmit="return confirm('Hapus parameter ini? Parameter ini dan seluruh laporannya (baik Verifikasi/Validasi maupun Ketidakpastian) akan dihapus.')">
+                                <input type="hidden" name="kunci" th:value="${kunci}">
+                                <button class="qms-act" type="submit" style="color:#c02626"
+                                        title="Hapus parameter ini">
+                                    <span class="material-icons">delete</span></button>
+                            </form>
+                            <form th:action="@{'/qms/paramreg/' + ${r.id} + '/file/' + ${kunci}}"
                                   method="post" enctype="multipart/form-data">
                                 <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx" required>
-                                <button class="qms-act" type="submit" title="Unggah berkas laporan ini">Unggah</button>
+                                <button class="qms-act" type="submit" title="Unggah berkas laporan ini">
+                                    <span class="material-icons">upload_file</span></button>
                             </form>
-                        </th:block>
+                        </div>
                     </td>
                 </tr>
                 </tbody>
@@ -253,43 +249,8 @@
 </div>
 
 <script th:replace="~{blims/qms-layout :: scripts}"></script>
+<script th:replace="~{blims/qms-tablefilter :: scripts}"></script>
 <script>
-    var activeFilters = {};
-
-    function filterVvTable(colIndex, value) {
-        activeFilters[colIndex] = (value || '').trim().toLowerCase();
-        var table = document.getElementById('vvTable');
-        if (!table) return;
-        var tbody = table.querySelector('tbody');
-        if (!tbody) return;
-        var rows = tbody.querySelectorAll('tr');
-
-        rows.forEach(function(row) {
-            var cells = row.querySelectorAll('td');
-            var show = true;
-            for (var col in activeFilters) {
-                var filterVal = activeFilters[col];
-                if (!filterVal) continue;
-                var cell = cells[col];
-                if (!cell) continue;
-
-                if (col == 6) {
-                    var repStatus = cell.getAttribute('data-report') || '';
-                    if (repStatus !== filterVal) {
-                        show = false;
-                        break;
-                    }
-                } else {
-                    var text = (cell.textContent || cell.innerText || '').trim().toLowerCase();
-                    if (text.indexOf(filterVal) === -1) {
-                        show = false;
-                        break;
-                    }
-                }
-            }
-            row.style.display = show ? '' : 'none';
-        });
-    }
 
     function openEditModal(btn) {
         var id = btn.getAttribute('data-id');
