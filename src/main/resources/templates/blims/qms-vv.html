@@ -23,11 +23,11 @@
     .vv-badge.ada { background:#e4f1ea; color:#1a7f4b; border:1px solid #bce2cf; }
     .vv-badge.belum { background:#f3f4f6; color:#6b7280; border:1px solid #e5e7eb; }
 
-    /* revisi32/33-24sep: seluruh aksi satu baris ringkas -- ubah, hapus, pilih
-       berkas, dan unggah berada sebaris, tidak lagi terpisah-pisah bertumpuk. */
-    .vv-aksi { display:flex; align-items:center; gap:6px; flex-wrap:nowrap; }
-    .vv-aksi form { display:flex; align-items:center; gap:4px; margin:0; }
-    .vv-aksi input[type=file] { width:112px; min-width:0; font-size:10.5px; }
+    /* revisi30-24sep: bentuk kolom Aksi disamakan dengan acuan qms-metode-tabel
+       (TKI/gas). Aturan tata letaknya ada di fragment bersama qms-tablefilter,
+       jadi halaman ini tidak menyimpan salinannya sendiri. Form unggahnya tetap
+       SATU BARIS ringkas seperti yang diminta revisi #33. */
+    .vv-ikonbaris { display:flex; gap:6px; margin-top:4px; flex-wrap:wrap; }
 </style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
 
@@ -156,44 +156,54 @@
                     <!-- data-val: kolom ini disaring menurut KEADAANnya, bukan menurut
                          nama berkasnya yang berbeda-beda di tiap baris -->
                     <td th:data-val="${r.file != null ? 'Sudah ada' : 'Belum ada'}">
-                        <div th:if="${r.file != null}">
-                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.file.id}}"
-                               target="_blank" title="Preview laporan">
-                                <span class="material-icons">visibility</span></a>
-                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.file.id}(download=true)}"
-                               title="Unduh laporan">
-                                <span class="material-icons">download</span></a>
-                            <div style="font-size:11px;color:#6b7a76;margin-top:2px"
-                                 th:text="${r.file.name}">report.pdf</div>
-                        </div>
+                        <span class="vv-badge ada" th:if="${r.file != null}">Sudah ada</span>
+                        <div style="font-size:11px;color:#6b7a76;margin-top:2px"
+                             th:if="${r.file != null}" th:text="${r.file.name}">report.pdf</div>
                         <span class="vv-badge belum" th:if="${r.file == null}">Belum ada</span>
                     </td>
                     <td class="aksi">
-                        <div class="vv-aksi" th:if="${canWrite}">
-                            <button type="button" class="qms-act"
-                                    th:data-id="${r.id}"
-                                    th:data-bidang="${r.bidang}"
-                                    th:data-bahan="${r.bahan}"
-                                    th:data-nama="${r.nama}"
-                                    th:data-satuan="${r.satuan}"
-                                    th:data-metode="${r.metode}"
-                                    th:data-ket="${r.ket}"
-                                    onclick="openEditModal(this)" title="Ubah parameter ini">
-                                <span class="material-icons">edit</span></button>
-                            <form th:action="@{'/qms/paramreg/' + ${r.id} + '/delete'}" method="post"
-                                  onsubmit="return confirm('Hapus parameter ini? Parameter ini dan seluruh laporannya (baik Verifikasi/Validasi maupun Ketidakpastian) akan dihapus.')">
-                                <input type="hidden" name="kunci" th:value="${kunci}">
-                                <button class="qms-act" type="submit" style="color:#c02626"
-                                        title="Hapus parameter ini">
-                                    <span class="material-icons">delete</span></button>
-                            </form>
-                            <form th:action="@{'/qms/paramreg/' + ${r.id} + '/file/' + ${kunci}}"
+                        <!-- revisi30-24sep: susunannya disamakan dengan acuan
+                             qms-metode-tabel (TKI/gas) -- ikon berkas di atas,
+                             ubah & hapus di bawahnya, lalu baris unggah. -->
+                        <span th:if="${r.file != null}">
+                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.file.id}}"
+                               target="_blank" title="Preview berkas">
+                                <span class="material-icons">visibility</span></a>
+                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.file.id}(download=true)}"
+                               title="Unduh berkas">
+                                <span class="material-icons">download</span></a>
+                        </span>
+                        <th:block th:if="${canWrite}">
+                            <div class="vv-ikonbaris">
+                                <button type="button" class="qms-act"
+                                        th:data-id="${r.id}"
+                                        th:data-bidang="${r.bidang}"
+                                        th:data-bahan="${r.bahan}"
+                                        th:data-nama="${r.nama}"
+                                        th:data-satuan="${r.satuan}"
+                                        th:data-metode="${r.metode}"
+                                        th:data-ket="${r.ket}"
+                                        onclick="openEditModal(this)" title="Ubah entri ini">
+                                    <span class="material-icons">edit</span></button>
+                                <!-- dialog konfirmasi dipertahankan apa adanya:
+                                     hapus tidak boleh pernah terjadi tanpa ditanya. -->
+                                <form th:action="@{'/qms/paramreg/' + ${r.id} + '/delete'}" method="post"
+                                      onsubmit="return confirm('Hapus parameter ini? Parameter ini dan seluruh laporannya (baik Verifikasi/Validasi maupun Ketidakpastian) akan dihapus.')"
+                                      style="display:inline">
+                                    <input type="hidden" name="kunci" th:value="${kunci}">
+                                    <button class="qms-act" type="submit" style="color:#c02626"
+                                            title="Hapus entri ini">
+                                        <span class="material-icons">delete</span></button>
+                                </form>
+                            </div>
+                            <form class="qd-fileform"
+                                  th:action="@{'/qms/paramreg/' + ${r.id} + '/file/' + ${kunci}}"
                                   method="post" enctype="multipart/form-data">
                                 <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx" required>
-                                <button class="qms-act" type="submit" title="Unggah berkas laporan ini">
+                                <button class="qms-act" type="submit" title="Unggah berkas dokumen ini">
                                     <span class="material-icons">upload_file</span></button>
                             </form>
-                        </div>
+                        </th:block>
                     </td>
                 </tr>
                 </tbody>

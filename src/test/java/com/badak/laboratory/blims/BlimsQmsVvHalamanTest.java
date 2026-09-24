@@ -108,8 +108,8 @@ class BlimsQmsVvHalamanTest {
     void tiapIkonAksiPunyaTooltip() {
         /* Ikon tanpa teks hanya bisa dipahami lewat tooltipnya. */
         String html = renderVv(QmsRenderUji.admin());
-        for (String judul : new String[]{"Preview laporan", "Unduh laporan",
-                "Ubah parameter ini", "Hapus parameter ini", "Unggah berkas laporan ini"}) {
+        for (String judul : new String[]{"Preview berkas", "Unduh berkas",
+                "Ubah entri ini", "Hapus entri ini", "Unggah berkas dokumen ini"}) {
             assertTrue(html.contains("title=\"" + judul + "\""), "tooltip \"" + judul + "\"");
         }
     }
@@ -125,15 +125,35 @@ class BlimsQmsVvHalamanTest {
     }
 
     @Test
-    void aksiDanUnggahBeradaSatuBaris() {
-        /* Revisi #33 butir 3: formulir isian dan tombol unggahnya satu baris
-           ringkas, tidak terpisah-pisah bertumpuk seperti sebelumnya. */
+    void kolomAksiSamaDenganAcuanMetodeUji() {
+        /* Bentuk kolom Aksi mengikuti qms-metode-tabel (TKI/gas): kelima ikon
+           berkumpul di kolom Aksi dengan urutan dan tooltip yang sama persis. */
+        String html = renderVv(QmsRenderUji.admin());
+        int a = html.indexOf("<td class=\"aksi\">");
+        assertTrue(a > 0, "kolom Aksi harus ada");
+        String sel = html.substring(a, html.indexOf("</td>", a));
+
+        java.util.List<String> ikon = new java.util.ArrayList<>();
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("material-icons\">(\\w+)<").matcher(sel);
+        while (m.find()) {
+            ikon.add(m.group(1));
+        }
+        assertEquals(Arrays.asList("visibility", "download", "edit", "delete", "upload_file"),
+                ikon, "urutan ikon harus sama dengan acuan metode uji");
+        assertTrue(sel.contains("class=\"qd-fileform\""),
+                "baris unggah memakai wadah yang sama dengan acuan");
+    }
+
+    @Test
+    void formUnggahTetapSatuBarisRingkas() {
+        /* Revisi #33 butir 3 tetap terpenuhi: yang satu baris adalah FORM
+           unggahnya -- pemilih berkas dan tombolnya sebaris, tidak bertumpuk. */
         String html = renderKp(QmsRenderUji.admin());
-        assertTrue(html.contains("class=\"vv-aksi\""), "kolom aksi memakai wadah satu baris");
-        assertTrue(html.contains(".vv-aksi { display:flex; align-items:center;"),
-                "wadah aksi menata isinya menyamping");
+        assertTrue(html.contains(".qd-fileform { display: flex;"),
+                "form unggah menata pemilih berkas dan tombolnya menyamping");
         assertFalse(html.contains("class=\"vv-fileform\""),
-                "formulir unggah terpisah yang lama sudah tidak dipakai");
+                "wadah unggah lama sudah tidak dipakai");
     }
 
     @Test

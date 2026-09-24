@@ -43,7 +43,14 @@
     .qd-table { table-layout: auto; width: 100%; font-size: 12.5px; }
     .qd-table th, .qd-table td { white-space: normal; overflow-wrap: break-word;
         word-break: break-word; vertical-align: top; }
-    .qd-table td.aksi > * { vertical-align: middle; }
+    /* ---- kolom Aksi: bentuknya mengikuti acuan qms-metode-tabel (TKI/gas) ----
+       Ikon berkas sebaris di atas, tombol ubah & hapus di bawahnya, lalu baris
+       unggah. Aturannya ditaruh di sini supaya keseragaman antar halaman tidak
+       bisa lepas lagi saat salah satu halaman disunting sendirian. */
+    .qd-table td.aksi > * { display: block; margin-bottom: 4px; }
+    .qd-table td.aksi > *:last-child { margin-bottom: 0; }
+    .qd-fileform { display: flex; gap: 4px; align-items: center; margin-top: 4px; }
+    .qd-fileform input[type=file] { flex: 1; min-width: 0; font-size: 11px; }
 
     /* ---- baris filter ---- */
     .qd-table tr.flt th { background:#eef4f3; padding:5px 6px; font-weight:normal;
