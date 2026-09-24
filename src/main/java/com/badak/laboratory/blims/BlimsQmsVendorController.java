@@ -65,8 +65,29 @@ public class BlimsQmsVendorController {
     private static final String DIR = System.getProperty("user.home") + "/labcore/uploads/blims/qms/";
     private static final long MAX_BYTES = 25L * 1024 * 1024;
 
+    /* revisi40-24sep: daftar jenis mengikuti sepuluh jenis dokumen kelengkapan
+       Sub Kontrak, ditambah Vendor Evaluation dan beberapa jenis unggahan
+       manual. Tanpa ini enam jenis baru dari Sub Kontrak jatuh ke "Lainnya". */
     static final List<String> JENIS_DOKUMEN = Arrays.asList(
-            "SOW", "Invoice", "Berita Acara", "Vendor Evaluation", "Surat Penawaran", "Kontrak / PO", "Sertifikat", "Lainnya");
+            "SOW", "Memo", "Analisis Resiko", "TRA", "Quotation", "Estimasi Biaya",
+            "Garansi", "Service Report", "Invoice", "Berita Acara",
+            "Vendor Evaluation", "Surat Penawaran", "Kontrak / PO", "Sertifikat", "Lainnya");
+
+    /**
+     * Nama jenis dokumen untuk sebuah slot berkas Sub Kontrak.
+     *
+     * <p>Dibaca langsung dari {@link BlimsQmsSubkController#SLOTS} supaya
+     * menambah jenis dokumen di Sub Kontrak otomatis ikut terlacak di sini,
+     * tanpa perlu menyalin daftarnya untuk kedua kalinya.
+     */
+    static String jenisUntukSlot(String slot) {
+        String k = slot == null ? "" : slot.trim();
+        if ("eval".equalsIgnoreCase(k)) return "Vendor Evaluation";
+        for (String[] sl : BlimsQmsSubkController.SLOTS) {
+            if (sl[0].equalsIgnoreCase(k)) return sl[1];
+        }
+        return "Lainnya";
+    }
     static final List<String> STATUS_LIST = Arrays.asList("Submitted", "Verified", "Active", "Archived");
 
     private final BlimsService svc;
@@ -179,19 +200,16 @@ public class BlimsQmsVendorController {
                 List<BlimsMasterItem> subkFiles = this.svc.children("QMS_SUBKFILE", r.getId());
                 boolean hasEvalFile = false;
                 for (BlimsMasterItem f : subkFiles) {
-                    if (!"Y".equalsIgnoreCase(nz(f.getC6()))) continue; // hanya versi aktif
+                    /* revisi40-24sep: satu jenis dokumen kini boleh memuat banyak
+                       berkas, jadi yang disaring hanya berkas yang sudah ditandai
+                       usang -- bukan "hanya yang bertanda Y". */
+                    if ("N".equalsIgnoreCase(nz(f.getC6()))) continue;
                     String slot = nz(f.getCode()).toLowerCase(Locale.ROOT);
                     if ("eval".equals(slot)) hasEvalFile = true;
 
-                    String docType = "SOW".equalsIgnoreCase(slot) ? "SOW"
-                            : "invoice".equalsIgnoreCase(slot) ? "Invoice"
-                            : "ba".equalsIgnoreCase(slot) ? "Berita Acara"
-                            : "eval".equalsIgnoreCase(slot) ? "Vendor Evaluation" : "Lainnya";
-
-                    String docTitle = "SOW".equals(docType) ? "Scope of Work (SOW)"
-                            : "Invoice".equals(docType) ? "Invoice"
-                            : "Berita Acara".equals(docType) ? "Berita Acara"
-                            : "Vendor Evaluation (FL/CTR.03)";
+                    String docType = jenisUntukSlot(slot);
+                    String docTitle = "Vendor Evaluation".equals(docType)
+                            ? "Vendor Evaluation (FL/CTR.03)" : docType;
 
                     String docDate = nz(f.getC4());
                     if (docDate.length() >= 10) docDate = docDate.substring(0, 10);

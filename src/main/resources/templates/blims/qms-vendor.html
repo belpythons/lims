@@ -3,9 +3,14 @@
 <head th:replace="~{blims/layout :: head('Vendor Document Tracking - QMS')}"></head>
 <body class="blims">
 <style th:replace="~{blims/qms-layout :: styles}"></style>
+<style th:replace="~{blims/qms-tablefilter :: styles}"></style>
 <style>
-<style>
-    .vd-kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin-bottom:14px; }
+    /* revisi40-24sep: kartu ringkasan MENYAMPING -- sejajar ke kanan, bukan
+       menurun ke bawah. flex + flex:1 1 0 menahan keempatnya tetap sebaris;
+       baru di layar sempit ia dibiarkan membungkus supaya tidak terperas. */
+    .vd-kpi { display:flex; flex-wrap:nowrap; gap:10px; margin-bottom:14px; }
+    .vd-kpi > div { flex:1 1 0; min-width:0; }
+    @media (max-width:820px) { .vd-kpi { flex-wrap:wrap; } .vd-kpi > div { flex:1 1 150px; } }
     .vd-card { border:1px solid #e2e9e7; border-radius:12px; padding:13px 16px; background:#fbfdfc; }
     .vd-card b { font-size:1.55rem; line-height:1; display:block; color:#1f5f4f; }
     .vd-card span { font-size:.78rem; color:#6c7a76; }
@@ -80,26 +85,8 @@
             </div>
         </div>
 
-        <form class="qms-filter" method="get" th:action="@{/qms/p/vendor-document-tracking}">
-            <select name="tahun" class="xl-field" style="min-width:130px">
-                <option value="">Semua Tahun</option>
-                <option th:each="y : ${tahunList}" th:value="${y}" th:text="${y}" th:selected="${y == fTahun}">-</option>
-            </select>
-            <select name="perusahaan" class="xl-field" style="min-width:180px">
-                <option value="">Semua Perusahaan</option>
-                <option th:each="p : ${perusahaanList}" th:value="${p}" th:text="${p}" th:selected="${p == fPerusahaan}">-</option>
-            </select>
-            <select name="jenis" class="xl-field" style="min-width:160px">
-                <option value="">Semua Jenis Dokumen</option>
-                <option th:each="j : ${jenisList}" th:value="${j}" th:text="${j}" th:selected="${j == fJenis}">-</option>
-            </select>
-            <input type="text" name="q" class="xl-field" placeholder="Cari dokumen / perusahaan..." th:value="${q}">
-            <button type="submit" class="qms-btn">Terapkan</button>
-            <a class="qms-btn" th:href="@{/qms/p/vendor-document-tracking}">Reset</a>
-        </form>
-
         <div class="xl-tablewrap" style="max-height:none;overflow-x:hidden" th:if="${!#lists.isEmpty(rows)}">
-            <table class="xl-table mu-table">
+            <table class="xl-table qd-table" data-filter>
                 <colgroup>
                     <col style="width:7%">
                     <col style="width:22%">
@@ -117,16 +104,27 @@
                     <th>Tanggal</th>
                     <th style="text-align:right">Action</th>
                 </tr>
+                <!-- BARIS FILTER KOLOM (revisi40-24sep) -->
+                <tr class="flt">
+                    <th><div class="mu-dd" data-col="0"></div></th>
+                    <th><div class="mu-dd" data-col="1"></div></th>
+                    <th><div class="mu-dd" data-col="2"></div></th>
+                    <th><div class="mu-dd" data-col="3" data-fixed="Sudah ada|Belum ada"></div></th>
+                    <th><div class="mu-dd" data-col="4"></div></th>
+                    <th></th>
+                </tr>
                 </thead>
                 <tbody>
                 <tr th:each="r : ${rows}">
-                    <td><span class="vdoc-year" th:text="${r.tahun}">2026</span></td>
-                    <td>
+                    <td th:data-val="${r.tahun}"><span class="vdoc-year" th:text="${r.tahun}">2026</span></td>
+                    <!-- data-val: sel ini memuat baris meta tambahan, jadi nilai
+                         filternya dipisah dari tampilannya -->
+                    <td th:data-val="${r.perusahaan}">
                         <strong style="color:#111827;font-size:.88rem" th:text="${r.perusahaan}">-</strong>
                         <div class="vdoc-meta" th:if="${!#strings.isEmpty(r.nomorDokumen)}" th:text="'No: ' + ${r.nomorDokumen}"></div>
                         <div class="vdoc-meta" th:if="${r.source == 'Subkontrak'}" style="color:#0d7a68;font-weight:600">Subkontrak</div>
                     </td>
-                    <td>
+                    <td th:data-val="${r.jenisDokumen}">
                         <div>
                             <span class="vtype-badge"
                                   th:classappend="${r.jenisDokumen == 'SOW'} ? 'vtype-sow' : (${r.jenisDokumen == 'Invoice'} ? 'vtype-invoice' : (${r.jenisDokumen == 'Berita Acara'} ? 'vtype-ba' : (${r.jenisDokumen == 'Vendor Evaluation'} ? 'vtype-eval' : (${r.jenisDokumen == 'Kontrak / PO'} ? 'vtype-po' : (${r.jenisDokumen == 'Surat Penawaran'} ? 'vtype-offer' : 'vtype-other')))))"
@@ -135,7 +133,7 @@
                         <span style="font-weight:600;color:#1f2937" th:text="${r.namaDokumen}">-</span>
                         <div class="vdoc-meta" th:if="${!#strings.isEmpty(r.catatan)}" th:text="${r.catatan}"></div>
                     </td>
-                    <td>
+                    <td th:data-val="${r.hasFile} ? 'Sudah ada' : 'Belum ada'">
                         <div th:if="${r.hasFile}" class="vdoc-filebox">
                             <span class="material-icons">picture_as_pdf</span>
                             <span th:text="${r.fileName}">file.pdf</span>
@@ -144,22 +142,38 @@
                             <span style="color:#b45309;font-size:.8rem;font-style:italic" th:text="${r.status}">Belum diunggah</span>
                         </div>
                     </td>
-                    <td>
+                    <td th:data-val="${r.tanggalDokumen}">
                         <span th:text="${r.tanggalDokumen}">-</span>
                         <div class="vdoc-meta" th:if="${!#strings.isEmpty(r.uploadedBy)}" th:text="'Oleh: ' + ${r.uploadedBy}"></div>
                     </td>
                     <td style="text-align:right">
                         <span class="qms-acts">
-                            <a th:if="${r.hasFile}" class="qms-act" th:href="@{${r.fileUrl}}" target="_blank" title="Preview dokumen">Preview</a>
-                            <a th:if="${r.hasFile}" class="qms-act" th:href="@{${r.fileUrl}(download=true)}" title="Download dokumen">Download</a>
-                            <a th:if="${r.source == 'Subkontrak' && !r.hasFile}" class="qms-act" th:href="@{'/qms/subk/row/' + ${r.subkRowId} + '/print'}" target="_blank" title="Cetak Format Evaluasi">Cetak Evaluasi</a>
-                            <a th:if="${r.source == 'Subkontrak'}" class="qms-act" th:href="@{'/qms/subk/row/' + ${r.subkRowId}}" title="Buka kelengkapan Subkontrak">Subkontrak</a>
+                            <!-- revisi40-24sep: aksi hanya ikon, title= menjaga maksudnya -->
+                            <a th:if="${r.hasFile}" class="qms-act" th:href="@{${r.fileUrl}}"
+                               target="_blank" title="Preview dokumen">
+                                <span class="material-icons">visibility</span></a>
+                            <a th:if="${r.hasFile}" class="qms-act" th:href="@{${r.fileUrl}(download=true)}"
+                               title="Unduh dokumen">
+                                <span class="material-icons">download</span></a>
+                            <a th:if="${r.source == 'Subkontrak' && !r.hasFile}" class="qms-act"
+                               th:href="@{'/qms/subk/row/' + ${r.subkRowId} + '/print'}" target="_blank"
+                               title="Cetak format evaluasi">
+                                <span class="material-icons">print</span></a>
+                            <a th:if="${r.source == 'Subkontrak'}" class="qms-act"
+                               th:href="@{'/qms/subk/row/' + ${r.subkRowId}}"
+                               title="Buka kelengkapan Sub Kontrak">
+                                <span class="material-icons">folder_open</span></a>
                             <button th:if="${canWrite && r.source == 'Manual'}" type="button" class="qms-act"
                                     th:attr="data-id=${r.id},data-tahun=${r.tahun},data-perusahaan=${r.perusahaan},data-nama=${r.namaDokumen},data-jenis=${r.jenisDokumen},data-nomor=${r.nomorDokumen},data-tgl=${r.tanggalDokumen},data-status=${r.status},data-catatan=${r.catatan},data-filename=${r.fileName}"
-                                    onclick="vdocEdit(this)">Edit</button>
-                            <form th:if="${canWrite && r.source == 'Manual'}" th:action="@{'/qms/vendor-document/' + ${r.id} + '/delete'}" method="post" style="display:inline"
+                                    onclick="vdocEdit(this)" title="Ubah dokumen ini">
+                                <span class="material-icons">edit</span></button>
+                            <form th:if="${canWrite && r.source == 'Manual'}"
+                                  th:action="@{'/qms/vendor-document/' + ${r.id} + '/delete'}" method="post"
+                                  style="display:inline"
                                   onsubmit="return confirm('Hapus dokumen vendor ini?');">
-                                <button type="submit" class="qms-act" style="color:#d32f2f">Hapus</button>
+                                <button type="submit" class="qms-act" style="color:#d32f2f"
+                                        title="Hapus dokumen ini">
+                                    <span class="material-icons">delete</span></button>
                             </form>
                         </span>
                     </td>
@@ -274,6 +288,7 @@
 </div>
 
 <script th:replace="~{blims/qms-layout :: scripts}"></script>
+<script th:replace="~{blims/qms-tablefilter :: scripts}"></script>
 <script>
     function vdocAdd() {
         document.getElementById('vdAddBg').classList.add('on');
