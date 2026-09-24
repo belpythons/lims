@@ -1,10 +1,15 @@
 package com.badak.laboratory.blims;
 
+import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.security.Principal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -16,9 +21,11 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
@@ -43,7 +50,15 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  * Penyimpanan memakai tabel generik blims_master_item:
  *   QMS_TRAINING : code=no.pek, name=course title, c1=nama, c2=course topic,
  *                  c3=rencana pelaksanaan, c4=priority, c5=departemen, c6=seksi,
- *                  description=jabatan, status=Planned
+ *                  c7=tanggal pelaksanaan, c8=penyelenggara,
+ *                  c9=jejak tarik HRIS ("HRIS|yyyy-MM-dd HH:mm"),
+ *                  description=jabatan, status=Selesai|Akan Datang
+ *   QMS_TRAINCERT: parentId=id training, name=nama berkas asli, c1=berkas tersimpan,
+ *                  c2=nomor sertifikat, c3=diunggah oleh, c4=waktu unggah, status
+ *
+ * revisi44-24sep: c7/c8 dan QMS_TRAINCERT ditambahkan supaya training yang SUDAH
+ * diikuti bisa dibedakan dari yang AKAN DATANG, dan sertifikatnya bisa dilampirkan
+ * dari LIMS pada baris yang ditarik dari HRIS maupun dari import Excel.
  *   QMS_IMPORTLOG: name=nama berkas, c1=user, c2=waktu, c3=total baris,
  *                  c4=tersimpan, c5=dilewati, description=catatan
  */
@@ -51,11 +66,37 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class BlimsQmsTrainingController {
 
     private static final String SESSION_KEY = "qmsTnaPreview";
+    private static final String DIR = System.getProperty("user.home") + "/labcore/uploads/blims/qms/";
+    private static final long MAX_BYTES = 25L * 1024 * 1024;
 
     private final BlimsService svc;
+    private final HrisPersonelClient hris;
 
-    public BlimsQmsTrainingController(BlimsService svc) {
+    public BlimsQmsTrainingController(BlimsService svc, HrisPersonelClient hris) {
         this.svc = svc;
+        this.hris = hris;
+    }
+
+    /* revisi44-24sep: Konvensi D - pengisian data hanya untuk admin. */
+    static boolean isAdmin(Authentication auth) {
+        if (auth == null) return false;
+        return auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+    }
+
+    /**
+     * Status training: hanya "Selesai" atau "Akan Datang".
+     *
+     * <p>Data lama dari import Excel memakai "Planned"; itu dipetakan saat
+     * dibaca. Baris yang sudah punya tanggal pelaksanaan dianggap selesai walau
+     * statusnya belum diperbarui -- tanggal terisi adalah bukti yang lebih kuat
+     * daripada status yang lupa diubah.
+     */
+    static String statusTampil(String raw, String tglPelaksanaan) {
+        String v = nz(raw);
+        if (v.equalsIgnoreCase("Selesai") || v.equalsIgnoreCase("Completed")
+                || v.equalsIgnoreCase("Done")) return "Selesai";
+        if (!nz(tglPelaksanaan).isEmpty()) return "Selesai";
+        return "Akan Datang";
     }
 
     /* kolom yang diharapkan; dipakai untuk mapping + ditampilkan ke user */
@@ -76,13 +117,36 @@ public class BlimsQmsTrainingController {
         model.addAttribute("activeCat", "personnel");
     }
 
+    private void shell(Model model, Authentication auth) {
+        shell(model);
+        model.addAttribute("canWrite", isAdmin(auth));
+        model.addAttribute("hrisSiap", this.hris.tersedia());
+        model.addAttribute("hrisKeterangan", this.hris.keterangan());
+    }
+
+    /** Sertifikat terlampir pada satu baris training, terbaru di atas. */
+    private List<BlimsMasterItem> sertifikat(Long trainingId) {
+        List<BlimsMasterItem> l = new ArrayList<>(this.svc.children("QMS_TRAINCERT", trainingId));
+        l.sort(Comparator.comparing((BlimsMasterItem x) -> nz(x.getC4())).reversed());
+        return l;
+    }
+
     /* ---------------- Training Record ---------------- */
     @GetMapping({"/qms/p/training-record"})
-    public String list(Model model) {
-        shell(model);
+    public String list(Model model, Authentication auth) {
+        shell(model, auth);
         List<Map<String, Object>> rows = new ArrayList<>();
+        int selesai = 0;
+        java.util.LinkedHashSet<String> pekerja = new java.util.LinkedHashSet<>();
         for (BlimsMasterItem m : this.svc.masters("QMS_TRAINING")) {
+            List<BlimsMasterItem> certs = sertifikat(m.getId());
+            String st = statusTampil(m.getStatus(), m.getC7());
+            if ("Selesai".equals(st)) selesai++;
+            String kunci = nz(m.getCode()).isEmpty() ? nz(m.getC1()) : nz(m.getCode());
+            if (!kunci.isEmpty()) pekerja.add(kunci.toLowerCase(Locale.ROOT));
+
             Map<String, Object> r = new LinkedHashMap<>();
+            r.put("id", m.getId());
             r.put("nopek", nz(m.getCode()));
             r.put("nama", nz(m.getC1()));
             r.put("dep", nz(m.getC5()));
@@ -92,13 +156,209 @@ public class BlimsQmsTrainingController {
             r.put("title", nz(m.getName()));
             r.put("topic", nz(m.getC2()));
             r.put("rencana", nz(m.getC3()));
-            r.put("status", nz(m.getStatus()));
+            r.put("pelaksanaan", nz(m.getC7()));
+            r.put("penyelenggara", nz(m.getC8()));
+            r.put("status", st);
+            r.put("certs", certs);
+            r.put("adaCert", !certs.isEmpty());
             rows.add(r);
         }
         model.addAttribute("rows", rows);
+        model.addAttribute("kTotal", rows.size());
+        model.addAttribute("kSelesai", selesai);
+        model.addAttribute("kAkanDatang", rows.size() - selesai);
+        model.addAttribute("kPekerja", pekerja.size());
         model.addAttribute("logs", this.svc.masters("QMS_IMPORTLOG"));
         model.addAttribute("mapping", MAP);
         return "blims/qms-training-record";
+    }
+
+    /* ---------------- tambah / ubah satu baris training ---------------- */
+    @PostMapping({"/qms/training/save"})
+    public String simpan(@RequestParam(required = false) Long id,
+                         @RequestParam(required = false) String nopek,
+                         @RequestParam(required = false) String nama,
+                         @RequestParam(required = false) String dep,
+                         @RequestParam(required = false) String seksi,
+                         @RequestParam(required = false) String jabatan,
+                         @RequestParam(required = false) String priority,
+                         @RequestParam String title,
+                         @RequestParam(required = false) String topic,
+                         @RequestParam(required = false) String rencana,
+                         @RequestParam(required = false) String pelaksanaan,
+                         @RequestParam(required = false) String penyelenggara,
+                         @RequestParam(required = false) String status,
+                         Authentication auth, RedirectAttributes ra) {
+        String back = "redirect:/qms/p/training-record";
+        if (!isAdmin(auth)) {
+            ra.addFlashAttribute("err", "Hanya Administrator yang memiliki izin mengubah training record.");
+            return back;
+        }
+        if (nz(title).isEmpty()) {
+            ra.addFlashAttribute("err", "Nama training (Course Title) wajib diisi.");
+            return back;
+        }
+        BlimsMasterItem m;
+        if (id != null) {
+            m = this.svc.master(id);
+            /* modul WAJIB diperiksa: blims_master_item dipakai bersama 16+ modul */
+            if (m == null || !"QMS_TRAINING".equals(m.getModule())) {
+                ra.addFlashAttribute("err", "Data training tidak ditemukan.");
+                return back;
+            }
+        } else {
+            m = BlimsMasterItem.builder().module("QMS_TRAINING").build();
+        }
+        m.setCode(nz(nopek)); m.setC1(nz(nama)); m.setC5(nz(dep)); m.setC6(nz(seksi));
+        m.setDescription(nz(jabatan)); m.setC4(nz(priority));
+        m.setName(nz(title)); m.setC2(nz(topic)); m.setC3(nz(rencana));
+        m.setC7(nz(pelaksanaan)); m.setC8(nz(penyelenggara));
+        m.setStatus(statusTampil(status, pelaksanaan));
+        this.svc.save(m);
+        ra.addFlashAttribute("msg", id != null ? "Data training diperbarui."
+                : "Data training ditambahkan.");
+        return back;
+    }
+
+    @PostMapping({"/qms/training/{id}/delete"})
+    public String hapus(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
+        String back = "redirect:/qms/p/training-record";
+        if (!isAdmin(auth)) {
+            ra.addFlashAttribute("err", "Hanya Administrator yang memiliki izin menghapus training record.");
+            return back;
+        }
+        BlimsMasterItem m = this.svc.master(id);
+        if (m == null || !"QMS_TRAINING".equals(m.getModule())) {
+            ra.addFlashAttribute("err", "Data training tidak ditemukan.");
+            return back;
+        }
+        for (BlimsMasterItem c : sertifikat(id)) this.svc.deleteMaster(c.getId());
+        this.svc.deleteMaster(id);
+        ra.addFlashAttribute("msg", "Data training dihapus.");
+        return back;
+    }
+
+    /* ---------------- sertifikat pelatihan ---------------- */
+    @PostMapping({"/qms/training/{id}/cert"})
+    public String unggahSertifikat(@PathVariable Long id,
+                                   @RequestParam(required = false) String certNo,
+                                   @RequestParam("file") MultipartFile file,
+                                   Principal p, Authentication auth, RedirectAttributes ra) {
+        String back = "redirect:/qms/p/training-record";
+        if (!isAdmin(auth)) {
+            ra.addFlashAttribute("err", "Hanya Administrator yang memiliki izin mengunggah sertifikat.");
+            return back;
+        }
+        BlimsMasterItem m = this.svc.master(id);
+        if (m == null || !"QMS_TRAINING".equals(m.getModule())) {
+            ra.addFlashAttribute("err", "Data training tidak ditemukan.");
+            return back;
+        }
+        if (file == null || file.isEmpty()) {
+            ra.addFlashAttribute("err", "Berkas sertifikat wajib dipilih.");
+            return back;
+        }
+        if (file.getSize() > MAX_BYTES) {
+            ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB.");
+            return back;
+        }
+        String fn = file.getOriginalFilename() == null ? ""
+                : file.getOriginalFilename().toLowerCase(Locale.ROOT);
+        if (!(fn.endsWith(".pdf") || fn.endsWith(".jpg") || fn.endsWith(".jpeg")
+                || fn.endsWith(".png") || fn.endsWith(".docx"))) {
+            ra.addFlashAttribute("err", "Tipe berkas tidak didukung. Gunakan PDF, DOCX, atau gambar.");
+            return back;
+        }
+        String stored;
+        try {
+            Files.createDirectories(Paths.get(DIR));
+            String ext = fn.contains(".") ? fn.substring(fn.lastIndexOf('.'))
+                    .replaceAll("[^a-z0-9.]", "") : "";
+            stored = "traincert-" + System.currentTimeMillis() + ext;
+            file.transferTo(new File(DIR + stored));
+        } catch (IOException e) {
+            ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage());
+            return back;
+        }
+        /* sertifikat DITAMBAHKAN, bukan menggantikan: satu training bisa punya
+           sertifikat kehadiran dan sertifikat kompetensi sekaligus */
+        this.svc.save(BlimsMasterItem.builder()
+                .module("QMS_TRAINCERT").parentId(id)
+                .name(file.getOriginalFilename()).c1(stored).c2(nz(certNo))
+                .c3(p != null ? p.getName() : "system")
+                .c4(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")))
+                .status("Active").build());
+        ra.addFlashAttribute("msg", "Sertifikat pelatihan diunggah.");
+        return back;
+    }
+
+    @PostMapping({"/qms/training/{id}/cert/{certId}/delete"})
+    public String hapusSertifikat(@PathVariable Long id, @PathVariable Long certId,
+                                  Authentication auth, RedirectAttributes ra) {
+        String back = "redirect:/qms/p/training-record";
+        if (!isAdmin(auth)) {
+            ra.addFlashAttribute("err", "Hanya Administrator yang memiliki izin menghapus sertifikat.");
+            return back;
+        }
+        BlimsMasterItem c = this.svc.master(certId);
+        /* sertifikat WAJIB milik baris training ini: tanpa pemeriksaan itu sebuah
+           id acak bisa menghapus lampiran baris mana pun */
+        if (c == null || !"QMS_TRAINCERT".equals(c.getModule())
+                || !id.equals(c.getParentId())) {
+            ra.addFlashAttribute("err", "Sertifikat tidak ditemukan pada baris training ini.");
+            return back;
+        }
+        this.svc.deleteMaster(certId);
+        ra.addFlashAttribute("msg", "Sertifikat dihapus.");
+        return back;
+    }
+
+    /* ---------------- Update from HRIS ---------------- */
+    @PostMapping({"/qms/p/training-record/hris"})
+    public String tarikHris(Authentication auth, RedirectAttributes ra) {
+        String back = "redirect:/qms/p/training-record";
+        if (!isAdmin(auth)) {
+            ra.addFlashAttribute("err", "Hanya Administrator yang memiliki izin menarik data HRIS.");
+            return back;
+        }
+        if (!this.hris.tersedia()) {
+            ra.addFlashAttribute("err", this.hris.keterangan());
+            return back;
+        }
+        List<BlimsMasterItem> ada = new ArrayList<>(this.svc.masters("QMS_TRAINING"));
+        int baru = 0;
+        String jejak = "HRIS|" + LocalDateTime.now()
+                .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
+        for (BlimsMasterItem person : this.svc.masters("MPS_PERSON")) {
+            HrisPersonelClient.Personel p = this.hris.ambil(nz(person.getCode()));
+            if (p == null) continue;
+            for (HrisPersonelClient.Riwayat r : p.riwayat) {
+                if (r == null || !"Pelatihan".equalsIgnoreCase(nz(r.bagian))) continue;
+                if (nz(r.uraian).isEmpty()) continue;
+                boolean sudah = false;
+                for (BlimsMasterItem m : ada) {
+                    if (nz(m.getCode()).equalsIgnoreCase(nz(person.getCode()))
+                            && nz(m.getName()).equalsIgnoreCase(nz(r.uraian))) { sudah = true; break; }
+                }
+                if (sudah) continue;   /* idempoten: menarik dua kali tidak menggandakan */
+                BlimsMasterItem m = this.svc.save(BlimsMasterItem.builder()
+                        .module("QMS_TRAINING")
+                        .code(nz(person.getCode())).c1(nz(person.getName()))
+                        .c5(nz(person.getC2())).c6(nz(person.getC5()))
+                        .description(nz(person.getC1()))
+                        .name(nz(r.uraian)).c2(nz(r.keterangan))
+                        .c3(nz(r.mulai)).c7(nz(r.selesai)).c8(nz(r.institusi))
+                        .c9(jejak)
+                        .status(statusTampil(null, r.selesai))
+                        .build());
+                ada.add(m);
+                baru++;
+            }
+        }
+        ra.addFlashAttribute("msg", "Training record diperbarui dari HRIS. " + baru
+                + " baris baru ditambahkan; baris yang sudah ada tidak digandakan "
+                + "dan sertifikat yang sudah dilampirkan di LIMS tetap utuh.");
+        return back;
     }
 
     /* ---------------- 1-5. Upload -> preview + validasi + duplikat ---------------- */

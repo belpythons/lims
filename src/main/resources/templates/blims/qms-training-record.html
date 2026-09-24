@@ -3,6 +3,21 @@
 <head th:replace="~{blims/layout :: head('Training Record - QMS')}"></head>
 <body class="blims">
 <style th:replace="~{blims/qms-layout :: styles}"></style>
+<style th:replace="~{blims/qms-tablefilter :: styles}"></style>
+<style>
+    .qd-add { grid-template-columns:95px 1fr 1.4fr 1fr 80px 100px 100px 1fr 110px auto; }
+    .tr-note { display:flex; gap:10px; align-items:flex-start; background:#fff8e6;
+        border:1px solid #f2e0b0; border-radius:10px; padding:11px 14px; margin-bottom:14px;
+        font-size:12.4px; color:#6b5312; line-height:1.5; }
+    .tr-note .material-icons { font-size:19px; flex:0 0 auto; color:#b07f2a; }
+    .tr-cert { display:flex; flex-direction:column; gap:3px; }
+    .tr-cert .b { display:flex; align-items:center; gap:4px; font-size:11px; }
+    .tr-cert .b .nm { flex:1 1 auto; min-width:0; overflow-wrap:anywhere; word-break:break-word; }
+    .tr-cert form { margin:0; display:flex; align-items:center; gap:4px; }
+    .tr-cert input[type=file] { width:104px; min-width:0; font-size:10.5px; }
+    .st-selesai { background:#e4f1ea; color:#1a7f4b; border:1px solid #bce2cf; }
+    .st-akan { background:#fdeecd; color:#8a6414; border:1px solid #f0dcae; }
+</style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
 
 <main class="qms-main">
@@ -19,8 +34,8 @@
         <span class="material-icons">error</span><span th:text="${err}">error</span>
     </div>
 
-    <!-- ====== IMPORT ====== -->
-    <div class="qms-card">
+    <!-- ====== IMPORT (HANYA ADMIN, Konvensi D) ====== -->
+    <div class="qms-card" th:if="${canWrite}">
         <h3>Import Training Record</h3>
         <p class="sub">Unggah berkas, periksa hasilnya, lalu konfirmasi. Tidak ada data yang tersimpan sebelum Anda menekan tombol konfirmasi.</p>
 
@@ -42,31 +57,174 @@
     </div>
 
     <!-- ====== DAFTAR TRAINING ====== -->
-    <div class="qms-card" style="margin-top:12px">
-        <h3>Training Record</h3>
-        <p class="sub" th:text="${#lists.size(rows)} + ' data training'">0 data</p>
+    <div class="qd-sum" style="margin-top:12px">
+        <div class="qd-sumcard">
+            <span class="material-icons">school</span>
+            <div><div class="n" th:text="${kTotal}">0</div><div class="l">Total Training</div></div>
+        </div>
+        <div class="qd-sumcard ok">
+            <span class="material-icons">check_circle</span>
+            <div><div class="n" th:text="${kSelesai}">0</div><div class="l">Sudah Diikuti</div></div>
+        </div>
+        <div class="qd-sumcard">
+            <span class="material-icons">event_upcoming</span>
+            <div><div class="n" th:text="${kAkanDatang}">0</div><div class="l">Akan Datang</div></div>
+        </div>
+        <div class="qd-sumcard">
+            <span class="material-icons">groups</span>
+            <div><div class="n" th:text="${kPekerja}">0</div><div class="l">Pekerja Terdaftar</div></div>
+        </div>
+    </div>
 
-        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
-            <table class="xl-table">
+    <div class="qms-card" style="margin-top:12px">
+        <div class="qms-listhead">
+            <div>
+                <h3>Training Record</h3>
+                <p class="sub" th:text="${kTotal} + ' data training untuk ' + ${kPekerja}
+                        + ' pekerja Lab &amp; Environment Control'">0 data</p>
+            </div>
+            <div class="qms-listact" th:if="${canWrite}">
+                <form th:action="@{/qms/p/training-record/hris}" method="post" style="display:inline">
+                    <button type="submit" class="qms-btn">
+                        <span class="material-icons">sync</span> Update from HRIS</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Keadaan sambungan HRIS dinyatakan terang-terangan supaya tombol yang
+             belum melakukan apa pun tidak dikira berhasil menarik data -->
+        <div class="tr-note" th:if="${canWrite and !hrisSiap}">
+            <span class="material-icons">info</span>
+            <span th:text="${hrisKeterangan}">Sambungan HRIS belum tersedia.</span>
+        </div>
+
+        <!-- Formulir Tambah Training (HANYA ADMIN) -->
+        <form class="qd-add" th:if="${canWrite}" th:action="@{/qms/training/save}" method="post">
+            <label>No. Pek
+                <input class="xl-field" type="text" name="nopek" placeholder="mis. 22100">
+            </label>
+            <label>Nama
+                <input class="xl-field" type="text" name="nama" placeholder="Nama pekerja">
+            </label>
+            <label>Course Title *
+                <input class="xl-field" type="text" name="title" required placeholder="Nama training">
+            </label>
+            <label>Course Topic
+                <input class="xl-field" type="text" name="topic">
+            </label>
+            <label>Priority
+                <input class="xl-field" type="text" name="priority">
+            </label>
+            <label>Rencana
+                <input class="xl-field" type="text" name="rencana" placeholder="mis. Q2 2026">
+            </label>
+            <label>Tgl Pelaksanaan
+                <input class="xl-field" type="text" name="pelaksanaan" placeholder="dd/mm/yyyy">
+            </label>
+            <label>Penyelenggara
+                <input class="xl-field" type="text" name="penyelenggara">
+            </label>
+            <label>Status
+                <select name="status" class="xl-field">
+                    <option value="Akan Datang">Akan Datang</option>
+                    <option value="Selesai">Selesai</option>
+                </select>
+            </label>
+            <button class="qms-btn primary" type="submit">
+                <span class="material-icons">add</span> Tambah</button>
+        </form>
+
+        <div class="xl-tablewrap" style="max-height:none;overflow-x:hidden"
+             th:if="${!#lists.isEmpty(rows)}">
+            <table class="xl-table qd-table" data-filter>
                 <thead>
                 <tr>
-                    <th>No. Pek</th><th>Nama</th><th>Departemen</th><th>Seksi</th><th>Jabatan</th>
-                    <th>Priority</th><th>Course Title</th><th>Course Topic</th>
-                    <th>Rencana Pelaksanaan</th><th>Status</th>
+                    <th style="width:6%">No. Pek</th>
+                    <th style="width:11%">Nama</th>
+                    <th style="width:9%">Seksi</th>
+                    <th style="width:17%">Course Title</th>
+                    <th style="width:6%">Priority</th>
+                    <th style="width:8%">Rencana</th>
+                    <th style="width:8%">Tgl Pelaksanaan</th>
+                    <th style="width:8%">Status</th>
+                    <th style="width:16%">Sertifikat</th>
+                    <th style="width:7%">Aksi</th>
+                </tr>
+                <!-- BARIS FILTER KOLOM (revisi44-24sep) -->
+                <tr class="flt">
+                    <th><div class="mu-dd" data-col="0"></div></th>
+                    <th><div class="mu-dd" data-col="1"></div></th>
+                    <th><div class="mu-dd" data-col="2"></div></th>
+                    <th><div class="mu-dd" data-col="3"></div></th>
+                    <th><div class="mu-dd" data-col="4"></div></th>
+                    <th><div class="mu-dd" data-col="5"></div></th>
+                    <th><div class="mu-dd" data-col="6"></div></th>
+                    <th><div class="mu-dd" data-col="7" data-fixed="Selesai|Akan Datang"></div></th>
+                    <th><div class="mu-dd" data-col="8" data-fixed="Sudah ada|Belum ada"></div></th>
+                    <th></th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr th:each="r : ${rows}">
-                    <td th:text="${r.nopek}">-</td>
-                    <td th:text="${r.nama}">-</td>
-                    <td th:text="${r.dep}">-</td>
-                    <td th:text="${r.seksi}">-</td>
-                    <td th:text="${r.jabatan}">-</td>
-                    <td th:text="${r.priority}">-</td>
-                    <td th:text="${r.title}">-</td>
-                    <td th:text="${r.topic}">-</td>
-                    <td th:text="${r.rencana}">-</td>
-                    <td><span class="qms-badge plan" th:text="${r.status}">Planned</span></td>
+                    <td th:text="${#strings.isEmpty(r.nopek)} ? '-' : ${r.nopek}">-</td>
+                    <td th:text="${#strings.isEmpty(r.nama)} ? '-' : ${r.nama}">-</td>
+                    <td th:text="${#strings.isEmpty(r.seksi)} ? '-' : ${r.seksi}">-</td>
+                    <td><b th:text="${r.title}">-</b>
+                        <div style="font-size:11px;color:#6b7a76"
+                             th:if="${!#strings.isEmpty(r.penyelenggara)}"
+                             th:text="${r.penyelenggara}">-</div></td>
+                    <td th:text="${#strings.isEmpty(r.priority)} ? '-' : ${r.priority}">-</td>
+                    <td th:text="${#strings.isEmpty(r.rencana)} ? '-' : ${r.rencana}">-</td>
+                    <td th:text="${#strings.isEmpty(r.pelaksanaan)} ? '-' : ${r.pelaksanaan}">-</td>
+                    <td>
+                        <span class="st-badge"
+                              th:classappend="${r.status == 'Selesai'} ? 'st-selesai' : 'st-akan'"
+                              th:text="${r.status}">Akan Datang</span>
+                    </td>
+                    <!-- data-val: kolom ini disaring menurut KEADAANnya, bukan
+                         menurut nama berkas yang berbeda di tiap baris -->
+                    <td th:data-val="${r.adaCert} ? 'Sudah ada' : 'Belum ada'">
+                        <div class="tr-cert">
+                            <div class="b" th:each="c : ${r.certs}">
+                                <span class="nm" th:text="${c.name}">sertifikat.pdf</span>
+                                <a class="qms-act" th:href="@{'/qms/docs/file/' + ${c.id}}"
+                                   target="_blank" title="Preview sertifikat">
+                                    <span class="material-icons">visibility</span></a>
+                                <a class="qms-act" th:href="@{'/qms/docs/file/' + ${c.id}(download=true)}"
+                                   title="Unduh sertifikat">
+                                    <span class="material-icons">download</span></a>
+                                <form th:if="${canWrite}" method="post"
+                                      th:action="@{'/qms/training/' + ${r.id} + '/cert/' + ${c.id} + '/delete'}"
+                                      onsubmit="return confirm('Hapus sertifikat ini?');">
+                                    <button type="submit" class="qms-act" style="color:#c02626"
+                                            title="Hapus sertifikat ini">
+                                        <span class="material-icons">delete</span></button>
+                                </form>
+                            </div>
+                            <span th:if="${!r.adaCert}" style="color:#9aa8a4;font-size:11px">Belum ada</span>
+                            <form th:if="${canWrite}" method="post" enctype="multipart/form-data"
+                                  th:action="@{'/qms/training/' + ${r.id} + '/cert'}">
+                                <input type="file" name="file" accept=".pdf,.docx,.jpg,.jpeg,.png" required>
+                                <button type="submit" class="qms-act" title="Tambah sertifikat dari LIMS">
+                                    <span class="material-icons">upload_file</span></button>
+                            </form>
+                        </div>
+                    </td>
+                    <td class="aksi">
+                        <span th:if="${canWrite}" style="display:flex;gap:6px">
+                            <button type="button" class="qms-act"
+                                    th:attr="data-id=${r.id},data-nopek=${r.nopek},data-nama=${r.nama},data-dep=${r.dep},data-seksi=${r.seksi},data-jabatan=${r.jabatan},data-priority=${r.priority},data-title=${r.title},data-topic=${r.topic},data-rencana=${r.rencana},data-pelaksanaan=${r.pelaksanaan},data-penyelenggara=${r.penyelenggara},data-status=${r.status}"
+                                    onclick="trEdit(this)" title="Ubah data training ini">
+                                <span class="material-icons">edit</span></button>
+                            <form method="post" th:action="@{'/qms/training/' + ${r.id} + '/delete'}"
+                                  onsubmit="return confirm('Hapus data training ini beserta sertifikatnya?');">
+                                <button type="submit" class="qms-act" style="color:#c02626"
+                                        title="Hapus data training ini">
+                                    <span class="material-icons">delete</span></button>
+                            </form>
+                        </span>
+                        <span th:unless="${canWrite}" style="color:#9aa8a4">-</span>
+                    </td>
                 </tr>
                 </tbody>
             </table>
@@ -75,12 +233,12 @@
         <div class="qms-empty" th:if="${#lists.isEmpty(rows)}">
             <span class="material-icons">school</span>
             <b>Belum ada data training</b>
-            <p>Belum ada training yang diimpor. Gunakan kotak Import di atas untuk memasukkan
-                data dari berkas TNA. Tidak ada data contoh yang dibuat-buat.</p>
+            <p th:if="${canWrite}">Tambahkan lewat formulir di atas, impor dari berkas Excel,
+                atau tarik dari HRIS.</p>
+            <p th:unless="${canWrite}">Hubungi QMS Administrator.</p>
         </div>
     </div>
 
-    <!-- ====== AUDIT LOG ====== -->
     <div class="qms-card" style="margin-top:12px">
         <h3>Riwayat Import (Audit Log)</h3>
         <p class="sub">Jejak setiap proses import: siapa, kapan, berkas apa, dan berapa baris.</p>
@@ -112,6 +270,71 @@
         </div>
     </div>
 </main>
+<!-- ====== MODAL UBAH TRAINING (HANYA ADMIN) ====== -->
+<div class="qms-modalbg" id="trBg" th:if="${canWrite}" onclick="trClose(event)">
+    <div class="qms-modal" role="dialog" aria-modal="true" aria-labelledby="trTitle">
+        <div class="qms-modalhead">
+            <b id="trTitle">Ubah Data Training</b>
+            <button type="button" class="qms-x" onclick="trClose()" aria-label="Tutup">
+                <span class="material-icons">close</span></button>
+        </div>
+        <form th:action="@{/qms/training/save}" method="post" class="qms-form">
+            <input type="hidden" name="id" id="trId">
+            <div class="g2">
+                <label>No. Pek <input class="xl-field" name="nopek" id="trNopek"></label>
+                <label>Nama <input class="xl-field" name="nama" id="trNama"></label>
+                <label>Departemen <input class="xl-field" name="dep" id="trDep"></label>
+                <label>Seksi <input class="xl-field" name="seksi" id="trSeksi"></label>
+                <label>Jabatan <input class="xl-field" name="jabatan" id="trJabatan"></label>
+                <label>Priority <input class="xl-field" name="priority" id="trPriority"></label>
+            </div>
+            <label>Course Title * <input class="xl-field" name="title" id="trCourse" required></label>
+            <label>Course Topic <input class="xl-field" name="topic" id="trTopic"></label>
+            <div class="g2">
+                <label>Rencana Pelaksanaan <input class="xl-field" name="rencana" id="trRencana"></label>
+                <label>Tgl Pelaksanaan <input class="xl-field" name="pelaksanaan" id="trPelaksanaan"></label>
+                <label>Penyelenggara <input class="xl-field" name="penyelenggara" id="trPenyelenggara"></label>
+                <label>Status
+                    <select name="status" id="trStatus" class="xl-field">
+                        <option value="Akan Datang">Akan Datang</option>
+                        <option value="Selesai">Selesai</option>
+                    </select>
+                </label>
+            </div>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary">
+                    <span class="material-icons">save</span> Simpan Perubahan</button>
+                <button type="button" class="qms-btn" onclick="trClose()">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script th:replace="~{blims/qms-layout :: scripts}"></script>
+<script th:replace="~{blims/qms-tablefilter :: scripts}"></script>
+<script>
+    function trClose(e) {
+        var b = document.getElementById('trBg');
+        if (e && e.target !== b) return;
+        b.classList.remove('on');
+    }
+    function trEdit(btn) {
+        var peta = { trId:'data-id', trNopek:'data-nopek', trNama:'data-nama', trDep:'data-dep',
+            trSeksi:'data-seksi', trJabatan:'data-jabatan', trPriority:'data-priority',
+            trCourse:'data-title', trTopic:'data-topic', trRencana:'data-rencana',
+            trPelaksanaan:'data-pelaksanaan', trPenyelenggara:'data-penyelenggara' };
+        Object.keys(peta).forEach(function (id) {
+            var el = document.getElementById(id);
+            if (!el) return;
+            var v = btn.getAttribute(peta[id]) || '';
+            el.value = v === '-' ? '' : v;
+        });
+        document.getElementById('trStatus').value = btn.getAttribute('data-status') || 'Akan Datang';
+        document.getElementById('trBg').classList.add('on');
+    }
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { var b = document.getElementById('trBg'); if (b) b.classList.remove('on'); }
+    });
+</script>
 </body>
 </html>
