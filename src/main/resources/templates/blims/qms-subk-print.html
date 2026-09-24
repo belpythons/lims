@@ -31,7 +31,9 @@
         .sig { margin-top:30px; }
         .sig td { width:50%; vertical-align:top; padding:0 20px; }
         .sig .sp { height:60px; }
-        .foot { margin-top:30px; border-top:3px solid #000; padding-top:3px; font-size:9px; font-weight:700; }
+        /* revisi39-24sep butir 6: garis di bagian bawah dokumen dihilangkan
+           supaya hasil cetaknya bersih. Kode formulir FL/CTR.03 tetap tampil. */
+        .foot { margin-top:30px; padding-top:3px; font-size:9px; font-weight:700; }
         .bar { position:fixed; top:0; left:0; right:0; background:#123; color:#fff; padding:10px 16px;
             display:flex; gap:10px; align-items:center; font-size:.85rem; z-index:9; }
         .bar button { background:#2dd4bf; color:#08221d; border:0; border-radius:8px; padding:7px 14px; font-weight:700; cursor:pointer; }
@@ -108,7 +110,6 @@
     </table>
 
     <p style="margin-top:12px">Catatan: <span th:text="${ev.description}"></span></p>
-    <div style="border-bottom:1px solid #000;margin-top:10px"></div>
 
     <table class="sig">
         <tr><td></td><td th:text="'Bontang, ' + ${tgl}">Bontang</td></tr>

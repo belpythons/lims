@@ -26,6 +26,15 @@
     .km-meta b { display:block; font-size:.9rem; color:#25322e; }
     .km-meta .fn { color:#3a4a45; font-size:.76rem; overflow-wrap:anywhere; word-break:break-word; white-space:normal; display:block; }
     .km-actbtns { display:flex; gap:6px; align-items:center; flex:0 0 auto; }
+    /* revisi39-24sep: satu jenis dokumen boleh memuat banyak berkas */
+    .km-item { align-items:flex-start; }
+    .km-files { list-style:none; margin:4px 0 0; padding:0; display:flex; flex-direction:column; gap:3px; }
+    .km-files li { display:flex; align-items:center; gap:6px; font-size:.76rem; color:#3a4a45; }
+    .km-files .nm { flex:1 1 auto; min-width:0; overflow-wrap:anywhere; word-break:break-word; }
+    .km-files .qms-act { flex:0 0 auto; }
+    .km-files form { margin:0; display:inline; }
+    .km-count { display:inline-block; margin-left:6px; padding:0 7px; border-radius:999px;
+        background:#e4f1ea; color:#0b7a6d; font-size:.68rem; font-weight:800; }
     .ve-tbl td.c, .ve-tbl th.c { text-align:center; width:56px; }
     .ve-sum { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:10px 0; }
 </style>
@@ -54,7 +63,10 @@
         <div class="qms-listhead">
             <div>
                 <h3>Submit Dokumen Kelengkapan</h3>
-                <p class="sub" th:text="${haveCount} + ' dari ' + ${slotCount} + ' dokumen terpenuhi'">-</p>
+                <!-- revisi38-24sep butir 4: nomor yang tampil adalah urutan baris di
+                     dalam tahunnya, bukan id basis data yang meloncat jauh -->
+                <p class="sub" th:text="'Baris No. ' + ${no} + ' · tahun ' + ${d.c1} + ' · '
+                        + ${haveCount} + ' dari ' + ${slotCount} + ' jenis dokumen terpenuhi'">-</p>
             </div>
         </div>
         <div class="km-comp">
@@ -68,16 +80,39 @@
                         <span class="material-icons" th:text="${c.present} ? 'check' : 'radio_button_unchecked'">check</span>
                     </span>
                     <span class="km-meta">
-                        <b th:text="${c.label}">Dokumen</b>
-                        <span class="fn" th:if="${c.present}" th:text="${c.file} + ' · ' + ${c.by} + ' · ' + ${c.at}">file</span>
+                        <b>
+                            <span th:text="${c.label}">Dokumen</span>
+                            <span class="km-count" th:if="${c.count > 0}"
+                                  th:text="${c.count} + ' berkas'">1 berkas</span>
+                        </b>
                         <span class="fn" th:unless="${c.present}" style="color:#b07f2a">Belum diunggah</span>
+                        <!-- setiap berkas ditampilkan sendiri-sendiri: satu jenis
+                             dokumen boleh berisi banyak, terutama Invoice dan
+                             Berita Acara -->
+                        <ul class="km-files" th:if="${c.present}">
+                            <li th:each="f : ${c.berkas}">
+                                <span class="nm" th:text="${f.name} + ' · ' + ${f.by} + ' · ' + ${f.at}">file</span>
+                                <a class="qms-act" th:href="@{'/qms/docs/file/' + ${f.id}}"
+                                   target="_blank" title="Preview berkas">
+                                    <span class="material-icons">visibility</span></a>
+                                <a class="qms-act" th:href="@{'/qms/docs/file/' + ${f.id}(download=true)}"
+                                   title="Unduh berkas">
+                                    <span class="material-icons">download</span></a>
+                                <form th:if="${canWrite}" method="post"
+                                      th:action="@{'/qms/subk/row/' + ${r.id} + '/file/' + ${f.id} + '/delete'}"
+                                      onsubmit="return confirm('Hapus berkas ini dari dokumen kelengkapan?');">
+                                    <button type="submit" class="qms-act" style="color:#c02626"
+                                            title="Hapus berkas ini">
+                                        <span class="material-icons">delete</span></button>
+                                </form>
+                            </li>
+                        </ul>
                     </span>
                     <span class="km-actbtns">
-                        <a class="qms-act" th:if="${c.present}" th:href="@{'/qms/docs/file/' + ${c.verId}}" target="_blank">Preview</a>
-                        <a class="qms-act" th:if="${c.present}" th:href="@{'/qms/docs/file/' + ${c.verId}(download=true)}">Download</a>
                         <button type="button" class="qms-act" th:if="${canWrite}"
                                 th:attr="data-slot=${c.slot},data-label=${c.label}"
-                                onclick="upOpen(this)" th:text="${c.present} ? 'Ganti' : 'Unggah'">Unggah</button>
+                                onclick="upOpen(this)" title="Tambah berkas untuk jenis dokumen ini">
+                            <span class="material-icons">upload_file</span></button>
                     </span>
                 </li>
             </ul>
@@ -111,11 +146,16 @@
                     </div>
                 </div>
                 <div style="display:flex;gap:6px;align-items:center">
-                    <a class="qms-act" th:if="${evalFile != null}" th:href="@{'/qms/docs/file/' + ${evalFile.id}}" target="_blank">Preview</a>
-                    <a class="qms-act" th:if="${evalFile != null}" th:href="@{'/qms/docs/file/' + ${evalFile.id}(download=true)}">Download</a>
+                    <a class="qms-act" th:if="${evalFile != null}"
+                       th:href="@{'/qms/docs/file/' + ${evalFile.id}}" target="_blank" title="Preview berkas">
+                        <span class="material-icons">visibility</span></a>
+                    <a class="qms-act" th:if="${evalFile != null}"
+                       th:href="@{'/qms/docs/file/' + ${evalFile.id}(download=true)}" title="Unduh berkas">
+                        <span class="material-icons">download</span></a>
                     <button type="button" class="qms-act" th:if="${canWrite}"
                             th:attr="data-slot='eval',data-label='Vendor Evaluation (bertanda tangan)'"
-                            onclick="upOpen(this)" th:text="${evalFile != null} ? 'Ganti Berkas' : 'Unggah Berkas'">Unggah</button>
+                            onclick="upOpen(this)" title="Unggah berkas vendor evaluation bertanda tangan">
+                        <span class="material-icons">upload_file</span></button>
                 </div>
             </div>
         </div>

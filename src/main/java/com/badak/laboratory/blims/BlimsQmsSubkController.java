@@ -44,16 +44,43 @@ public class BlimsQmsSubkController {
     private static final String DIR = System.getProperty("user.home") + "/labcore/uploads/blims/qms/";
     private static final long MAX_BYTES = 25L * 1024 * 1024;
 
-    /** kolom isian tabel tahunan (c1..c3). Sesuai GAMBAR A. */
+    /**
+     * Tujuh kolom isian tabel tahunan, disimpan di c1..c7.
+     *
+     * <p>revisi38-24sep: GAMBAR A tidak pernah terlampir di permintaan. Tujuh
+     * kolom di bawah adalah ASUMSI yang dipilih dari lazimnya formulir daftar
+     * laboratorium subkontrak. Labelnya cukup diubah di larik ini saja -- tabel,
+     * formulir isian, dan halaman detail semuanya membacanya dari sini, jadi
+     * mengganti nama kolom tidak menyentuh berkas lain.
+     */
     static final String[] COLS = {
-            "Nama Perusahaan / Instansi", "Alamat", "No. Telp/Fax",
+            "Nama Perusahaan / Instansi",
+            "Alamat",
+            "No. Telp/Fax",
+            "Ruang Lingkup Pekerjaan",
+            "No. Kontrak / PO",
+            "Tanggal Kontrak",
+            "Nilai Kontrak",
     };
 
-    /** dokumen kelengkapan: {slot, label} */
+    /**
+     * Sepuluh jenis dokumen kelengkapan: {slot, label}.
+     *
+     * <p>revisi39-24sep: tiap jenis boleh memuat LEBIH DARI SATU berkas --
+     * Invoice dan Berita Acara memang biasanya banyak. Unggahan baru karena itu
+     * tidak lagi menggugurkan yang lama.
+     */
     static final String[][] SLOTS = {
-            {"sow",     "Scope of Work (SOW)"},
-            {"invoice", "Invoice"},
-            {"ba",      "Berita Acara"},
+            {"sow",      "Scope of Work (SOW)"},
+            {"memo",     "Memo"},
+            {"risk",     "Analisis Resiko"},
+            {"tra",      "TRA"},
+            {"quote",    "Quotation"},
+            {"estimasi", "Estimasi Biaya"},
+            {"garansi",  "Garansi"},
+            {"service",  "Service Report"},
+            {"invoice",  "Invoice"},
+            {"ba",       "Berita Acara"},
     };
 
     /** uraian penilaian FL/CTR.03 */
@@ -72,12 +99,10 @@ public class BlimsQmsSubkController {
         this.svc = svc;
     }
 
+    /* revisi38-24sep: Konvensi D - pengisian data hanya untuk admin. */
     private boolean canWrite(Authentication auth) {
         if (auth == null) return false;
-        return auth.getAuthorities().stream().anyMatch(a ->
-                a.getAuthority().equals("ROLE_ADMIN")
-                        || a.getAuthority().equals("ROLE_MANAGER")
-                        || a.getAuthority().equals("ROLE_REVIEWER"));
+        return auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
     }
 
     private void shell(Model model, Authentication auth) {
@@ -97,10 +122,26 @@ public class BlimsQmsSubkController {
         return l;
     }
 
+    /**
+     * Seluruh berkas aktif pada satu slot, terbaru di atas.
+     *
+     * <p>revisi39-24sep: sebuah slot kini boleh memuat banyak berkas sekaligus.
+     */
+    private List<BlimsMasterItem> filesForSlot(Long rowId, String slot) {
+        List<BlimsMasterItem> out = new ArrayList<>();
+        for (BlimsMasterItem f : this.svc.children("QMS_SUBKFILE", rowId)) {
+            if (slot.equalsIgnoreCase(nz(f.getCode())) && !"N".equalsIgnoreCase(nz(f.getC6()))) {
+                out.add(f);
+            }
+        }
+        out.sort(Comparator.comparing((BlimsMasterItem x) -> nz(x.getC4())).reversed());
+        return out;
+    }
+
+    /** Berkas terbaru pada satu slot, atau null kalau slotnya masih kosong. */
     private BlimsMasterItem currentFile(Long rowId, String slot) {
-        for (BlimsMasterItem f : this.svc.children("QMS_SUBKFILE", rowId))
-            if (slot.equalsIgnoreCase(nz(f.getCode())) && "Y".equalsIgnoreCase(nz(f.getC6()))) return f;
-        return null;
+        List<BlimsMasterItem> l = filesForSlot(rowId, slot);
+        return l.isEmpty() ? null : l.get(0);
     }
 
     private BlimsMasterItem eval(Long rowId) {
@@ -180,7 +221,9 @@ public class BlimsQmsSubkController {
             BlimsMasterItem ev = eval(r.getId());
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("id", r.getId());
-            m.put("cols", new String[]{nz(r.getC1()), nz(r.getC2()), nz(r.getC3())});
+            m.put("no", list.size() + 1);
+            m.put("cols", new String[]{nz(r.getC1()), nz(r.getC2()), nz(r.getC3()),
+                    nz(r.getC4()), nz(r.getC5()), nz(r.getC6()), nz(r.getC7())});
             m.put("notes", nz(r.getDescription()));
             m.put("have", have);
             m.put("avg", ev == null || ev.getNum1() == null ? null : String.format(Locale.US, "%.1f", ev.getNum1()));
@@ -196,7 +239,9 @@ public class BlimsQmsSubkController {
     @PostMapping({"/qms/subk/{id}/row"})
     public String saveRow(@PathVariable Long id, @RequestParam(required = false) Long rowId,
                           @RequestParam(required = false) String c1, @RequestParam(required = false) String c2,
-                          @RequestParam(required = false) String c3,
+                          @RequestParam(required = false) String c3, @RequestParam(required = false) String c4,
+                          @RequestParam(required = false) String c5, @RequestParam(required = false) String c6,
+                          @RequestParam(required = false) String c7,
                           @RequestParam(required = false) String notes,
                           Authentication auth, RedirectAttributes ra) {
         String back = "redirect:/qms/subk/" + id;
@@ -211,7 +256,8 @@ public class BlimsQmsSubkController {
                     .orderNo(this.svc.children("QMS_SUBKROW", id).size() + 1).build();
         }
         r.setName(nz(c1)); r.setC1(nz(c1)); r.setC2(nz(c2)); r.setC3(nz(c3));
-        r.setC4(""); r.setC5(""); r.setC6(""); r.setDescription(nz(notes));
+        r.setC4(nz(c4)); r.setC5(nz(c5)); r.setC6(nz(c6)); r.setC7(nz(c7));
+        r.setDescription(nz(notes));
         this.svc.save(r);
         ra.addFlashAttribute("msg", rowId != null ? "Baris diperbarui." : "Baris ditambahkan.");
         return back;
@@ -241,17 +287,34 @@ public class BlimsQmsSubkController {
         List<Map<String, Object>> checklist = new ArrayList<>();
         int have = 0;
         for (String[] s : SLOTS) {
-            BlimsMasterItem cur = currentFile(rowId, s[0]);
-            if (cur != null) have++;
+            /* revisi39-24sep: satu slot boleh berisi banyak berkas. Yang
+               dihitung "terpenuhi" adalah slotnya, bukan jumlah berkasnya. */
+            List<BlimsMasterItem> isi = filesForSlot(rowId, s[0]);
+            if (!isi.isEmpty()) have++;
+            List<Map<String, Object>> berkas = new ArrayList<>();
+            for (BlimsMasterItem f : isi) {
+                Map<String, Object> b = new LinkedHashMap<>();
+                b.put("id", f.getId());
+                b.put("name", nz(f.getName()));
+                b.put("by", nz(f.getC3()));
+                b.put("at", nz(f.getC4()));
+                berkas.add(b);
+            }
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("slot", s[0]);
             m.put("label", s[1]);
-            m.put("present", cur != null);
-            m.put("verId", cur == null ? null : cur.getId());
-            m.put("file", cur == null ? "-" : nz(cur.getName()));
-            m.put("by", cur == null ? "-" : nz(cur.getC3()));
-            m.put("at", cur == null ? "-" : nz(cur.getC4()));
+            m.put("present", !isi.isEmpty());
+            m.put("count", isi.size());
+            m.put("berkas", berkas);
             checklist.add(m);
+        }
+
+        /* revisi38-24sep butir 4: yang ditampilkan adalah nomor urut baris di
+           dalam tahunnya, bukan id basis data yang meloncat jauh (mis. 2393). */
+        int urut = 0;
+        List<BlimsMasterItem> sekandung = rows(r.getParentId());
+        for (int i = 0; i < sekandung.size(); i++) {
+            if (rowId.equals(sekandung.get(i).getId())) { urut = i + 1; break; }
         }
         List<BlimsMasterItem> files = new ArrayList<>(this.svc.children("QMS_SUBKFILE", rowId));
         files.sort(Comparator.comparing((BlimsMasterItem x) -> nz(x.getC4())).reversed());
@@ -265,6 +328,10 @@ public class BlimsQmsSubkController {
 
         model.addAttribute("d", d);
         model.addAttribute("r", r);
+        model.addAttribute("no", urut);
+        model.addAttribute("cols", COLS);
+        model.addAttribute("colVals", new String[]{nz(r.getC1()), nz(r.getC2()), nz(r.getC3()),
+                nz(r.getC4()), nz(r.getC5()), nz(r.getC6()), nz(r.getC7())});
         model.addAttribute("checklist", checklist);
         model.addAttribute("haveCount", have);
         model.addAttribute("slotCount", SLOTS.length);
@@ -324,19 +391,44 @@ public class BlimsQmsSubkController {
             ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage());
             return back;
         }
-        for (BlimsMasterItem f : this.svc.children("QMS_SUBKFILE", rowId)) {
-            if (slot.equalsIgnoreCase(nz(f.getCode())) && "Y".equalsIgnoreCase(nz(f.getC6()))) {
-                f.setC6("N"); f.setStatus("Superseded"); this.svc.save(f);
-            }
-        }
+        /* revisi39-24sep: unggahan baru DITAMBAHKAN, bukan menggantikan. Satu
+           jenis dokumen boleh memuat banyak berkas -- Invoice dan Berita Acara
+           memang biasanya banyak. Kekeliruan unggah dihapus lewat tombol
+           hapusnya sendiri, bukan dengan menimpa diam-diam. */
         this.svc.save(BlimsMasterItem.builder()
                 .module("QMS_SUBKFILE").parentId(rowId).code(slot)
                 .name(file.getOriginalFilename()).c1(stored)
                 .c3(p != null ? p.getName() : "system")
                 .c4(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")))
                 .c6("Y").status("Active").build());
-        ra.addFlashAttribute("msg", "\"" + slotLabels().get(slot) + "\" diunggah. Versi sebelumnya tetap tersimpan.");
+        ra.addFlashAttribute("msg", "\"" + slotLabels().get(slot) + "\" diunggah.");
         return back;
+    }
+
+    /* ---------------- hapus satu berkas kelengkapan (revisi39-24sep) ---------------- */
+    @PostMapping({"/qms/subk/row/{rowId}/file/{fileId}/delete"})
+    public String deleteFile(@PathVariable Long rowId, @PathVariable Long fileId,
+                             Authentication auth, RedirectAttributes ra) {
+        String back = "redirect:/qms/subk/row/" + rowId;
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin menghapus berkas."); return back; }
+        BlimsMasterItem f = get(fileId, "QMS_SUBKFILE");
+        /* berkas WAJIB milik baris ini: tanpa pemeriksaan itu sebuah id acak
+           bisa menghapus lampiran baris mana pun */
+        if (f == null || !rowId.equals(f.getParentId())) {
+            ra.addFlashAttribute("err", "Berkas tidak ditemukan pada baris ini.");
+            return back;
+        }
+        this.svc.deleteMaster(fileId);
+        ra.addFlashAttribute("msg", "Berkas dihapus.");
+        return back;
+    }
+
+    /* ---------------- alamat berurutan per tahun (revisi38-24sep butir 4) ---------------- */
+    @GetMapping({"/qms/subk/{id}/baris/{no}"})
+    public String barisKe(@PathVariable Long id, @PathVariable int no) {
+        List<BlimsMasterItem> l = rows(id);
+        if (no < 1 || no > l.size()) return "redirect:/qms/subk/" + id;
+        return "redirect:/qms/subk/row/" + l.get(no - 1).getId();
     }
 
     @PostMapping({"/qms/subk/row/{rowId}/eval"})
