@@ -113,12 +113,20 @@
                 <!-- BARIS FILTER KOLOM -->
                 <tr class="flt">
                     <th></th>
-                    <th><input type="text" placeholder="Filter..." onkeyup="filterMetodeTable(1, this.value)"></th>
-                    <th><input type="text" placeholder="Filter..." onkeyup="filterMetodeTable(2, this.value)"></th>
-                    <th><input type="text" placeholder="Filter..." onkeyup="filterMetodeTable(3, this.value)"></th>
-                    <th><input type="text" placeholder="Filter..." onkeyup="filterMetodeTable(4, this.value)"></th>
-                    <th><input type="text" placeholder="Filter..." onkeyup="filterMetodeTable(5, this.value)"></th>
-                    <th><input type="text" placeholder="Filter..." onkeyup="filterMetodeTable(6, this.value)"></th>
+                    <!-- revisi30-24sep: isian bebas diganti dropdown. Pilihannya
+                         TIDAK ditulis tangan melainkan dikumpulkan dari isi kolom
+                         masing-masing saat halaman dimuat (lihat isiDropdownFilter
+                         di bawah) - jadi tidak ada daftar yang perlu dirawat dan
+                         tidak akan pernah ada pilihan yang tidak cocok satu baris
+                         pun. Kolom Status tetap dipatok Active/Withdrawn karena
+                         keduanya harus bisa dipilih meski folder itu belum punya
+                         satu pun entri berstatus Withdrawn. -->
+                    <th><select class="mu-flt" data-col="1"></select></th>
+                    <th><select class="mu-flt" data-col="2"></select></th>
+                    <th><select class="mu-flt" data-col="3"></select></th>
+                    <th><select class="mu-flt" data-col="4"></select></th>
+                    <th><select class="mu-flt" data-col="5"></select></th>
+                    <th><select class="mu-flt" data-col="6"></select></th>
                     <th>
                         <select onchange="filterMetodeTable(7, this.value)">
                             <option value="">Semua</option>
@@ -145,8 +153,14 @@
                     </td>
                     <td class="aksi">
                         <span th:if="${r.file != null}">
-                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.file.id}}" target="_blank">Preview</a>
-                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.file.id}(download=true)}">Download</a>
+                            <!-- revisi30-24sep: teks diganti ikon. title= tetap ada
+                                 supaya maksudnya terbaca saat kursor disinggahkan. -->
+                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.file.id}}"
+                               target="_blank" title="Preview berkas">
+                                <span class="material-icons">visibility</span></a>
+                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.file.id}(download=true)}"
+                               title="Unduh berkas">
+                                <span class="material-icons">download</span></a>
                         </span>
                         <th:block th:if="${canWrite}">
                             <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap">
@@ -159,16 +173,22 @@
                                         th:data-terbit="${r.terbit}"
                                         th:data-ket="${r.ket}"
                                         th:data-status="${r.status}"
-                                        onclick="openEditModal(this)">Edit</button>
+                                        onclick="openEditModal(this)" title="Ubah entri ini">
+                                    <span class="material-icons">edit</span></button>
+                                <!-- dialog konfirmasi dipertahankan apa adanya:
+                                     hapus tidak boleh pernah terjadi tanpa ditanya. -->
                                 <form th:action="@{'/qms/metode/entry/' + ${r.id} + '/delete'}" method="post"
                                       onsubmit="return confirm('Hapus entri ini dari register?')" style="display:inline">
-                                    <button class="qms-act" type="submit" style="color:#c02626">Hapus</button>
+                                    <button class="qms-act" type="submit" style="color:#c02626"
+                                            title="Hapus entri ini">
+                                        <span class="material-icons">delete</span></button>
                                 </form>
                             </div>
                             <form class="mu-fileform" th:action="@{'/qms/metode/entry/' + ${r.id} + '/file'}"
                                   method="post" enctype="multipart/form-data">
                                 <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx" required>
-                                <button class="qms-act" type="submit" title="Unggah berkas dokumen ini">Unggah</button>
+                                <button class="qms-act" type="submit" title="Unggah berkas dokumen ini">
+                                    <span class="material-icons">upload_file</span></button>
                             </form>
                         </th:block>
                     </td>
@@ -254,7 +274,11 @@
                 var cell = cells[col];
                 if (!cell) continue;
                 var text = (cell.textContent || cell.innerText || '').trim().toLowerCase();
-                if (text.indexOf(filterVal) === -1) {
+                /* revisi30-24sep: cocok PERSIS, bukan lagi indexOf. Nilainya kini
+                   datang dari dropdown yang isinya diambil dari sel itu sendiri,
+                   jadi pencocokan sebagian justru salah: memilih Revisi "1" akan
+                   ikut memunculkan "10" dan "11". */
+                if (text !== filterVal) {
                     show = false;
                     break;
                 }
@@ -262,6 +286,48 @@
             row.style.display = show ? '' : 'none';
         });
     }
+
+    /* revisi30-24sep: mengisi tiap dropdown filter dengan nilai-nilai yang BENAR
+       ADA di kolomnya, diurutkan, tanpa duplikat. Dikerjakan di sisi halaman,
+       bukan di controller, supaya daftarnya selalu sinkron dengan isi tabel dan
+       tidak ada satu pun pilihan yang menghasilkan nol baris. */
+    function isiDropdownFilter() {
+        var table = document.getElementById('metodeTable');
+        if (!table) { return; }
+        var tbody = table.querySelector('tbody');
+        if (!tbody) { return; }
+        var baris = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+
+        Array.prototype.forEach.call(table.querySelectorAll('select.mu-flt'), function (sel) {
+            var kolom = parseInt(sel.getAttribute('data-col'), 10);
+            var unik = {};
+            baris.forEach(function (tr) {
+                var td = tr.querySelectorAll('td')[kolom];
+                if (!td) { return; }
+                var t = (td.textContent || '').trim();
+                if (t && t !== '-') { unik[t] = true; }
+            });
+            var nilai = Object.keys(unik).sort(function (a, b) {
+                return a.localeCompare(b, 'id', { numeric: true, sensitivity: 'base' });
+            });
+            sel.innerHTML = '';
+            var semua = document.createElement('option');
+            semua.value = '';
+            semua.textContent = 'Semua';
+            sel.appendChild(semua);
+            nilai.forEach(function (v) {
+                var o = document.createElement('option');
+                o.value = v;
+                o.textContent = v;
+                sel.appendChild(o);
+            });
+            sel.addEventListener('change', function () {
+                filterMetodeTable(kolom, this.value);
+            });
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', isiDropdownFilter);
 
     function openEditModal(btn) {
         var id = btn.getAttribute('data-id');
