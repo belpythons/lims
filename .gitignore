@@ -73,6 +73,7 @@ platform-app-starter/
 /*.xls
 /*.pdf
 WhatsApp Image*
+docs/laporan/
 
 # Catatan perencanaan & analisis internal (fokus repo pada kode project)
 docs/PLANNING-*.md
@@ -80,6 +81,10 @@ docs/RENCANA-*.md
 docs/ANALISIS-*.md
 docs/PERBAIKAN-*.md
 docs/BUILD-OFFLINE.md
+
+# Dokumentasi & Rencana Revisi QMS Resmi (wajib di-commit)
+!docs/revisi-qms-2026-09/
+!docs/revisi-qms-2026-09/**
 
 # ============================================================
 # Berkas runtime instance 8103. Folder ini sekaligus WorkingDirectory
@@ -96,6 +101,7 @@ docs/BUILD-OFFLINE.md
 /app.pid
 /start.sh
 /backup/
+/backups/
 /*.log
 
 

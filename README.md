@@ -15,9 +15,12 @@
    - Pelacakan alur hidup sampel (Register → Reception → Preparation → Result Entry → Verification → Approval → Certificate of Analysis).
    - Pengujian Gas Chromatography (GC) dan analisis sampel air/kondensat.
 2. **Quality Management System / QMS (`/blims/qms/*`)**
-   - Manajemen dokumen induk, dokumen acuan, prosedur operasional, dan formulir mutu.
-   - Manajemen audit internal & eksternal, tindakan perbaikan (CAPA), serta survey kepuasan pelanggan.
-   - Pemantauan kompetensi personel dan sertifikasi uji profisiensi (PT).
+   - **Governance & Management System**: Akta & SK, Induk Dokumen, Jadwal Kegiatan, Monthly Report, Kaji Ulang Manajemen (KUM), Kaji Ulang Dokumen (KRD), Uji Banding & Uji Profisiensi (PT).
+   - **Quality Assurance**: Internal Audit & External Audit (metadata editable, tim asesor multi-baris, 6 slot checklist, dan tabel temuan GAMBAR 2 dengan 5 status baku), Customer Related (analisis CSAT 1 halaman, 3 grafik interaktif, dan auto-klasifikasi feedback RTL).
+   - **Method & Standard**: Metode Uji (filter baris kolom, No. Terbit, Status Active/Withdrawn), Standar Acuan (5 folder: SNI, ASTM, GPA, SM, ISO), Validasi & Verifikasi Metode (`QMS_PARAMREG`), dan Estimasi Ketidakpastian Pengukuran.
+   - **Personnel & Competency**: Biodata Personil, Job Description, Training Record, Competency Matrix, Authorization Record, serta Manpower & Schedule.
+   - **Form & Record**: Pengendalian Formulir (Forms), Rekaman Mutu (Records), dan Template Dokumen Mutu (TEMPLATE).
+   - **External Laboratory & Vendor**: Laboratorium Subkontrak (register tahunan, GAMBAR A, form evaluasi FL/CTR.03) dan Vendor Document Tracking (tracking dokumen otomatis dan manual).
 3. **Manpower & Scheduling / MPS (`/blims/mps/*`)**
    - Penjadwalan giliran kerja (shift), agenda kegiatan, dan monitoring utilisasi tenaga analis lab.
 4. **Maintenance & Calibration (`/blims/maintenance/*`)**
@@ -109,7 +112,8 @@ File output akan berada di `target/blims.war`.
 B-LIMS/
 ├── config/                 # Konfigurasi rahasia & runtime lokal (diabaikan oleh git)
 ├── docs/
-│   └── USER_GUIDE.md       # Panduan lengkap pengguna & pengembang
+│   ├── USER_GUIDE.md       # Panduan lengkap pengguna & pengembang
+│   └── revisi-qms-2026-09/ # Dokumentasi, planning, hasil, & uji browser revisi QMS Sep 2026
 ├── legacy-archive/         # Arsip modul pra-blims yang telah dipensiunkan
 ├── scripts/
 │   ├── build.sh            # mvn clean package (JDK 8) -> target/blims.war

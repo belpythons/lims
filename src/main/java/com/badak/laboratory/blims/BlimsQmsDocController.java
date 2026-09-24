@@ -264,6 +264,7 @@ public class BlimsQmsDocController {
                 || "QMS_SURVEYREPORT".equals(v.getModule())
                 || "QMS_PTCERT".equals(v.getModule())
                 || "QMS_SUBLABCERT".equals(v.getModule())
+                || "QMS_SUBKFILE".equals(v.getModule())
                 || "QMS_AUTHVER".equals(v.getModule())
                 || "QMS_JDVER".equals(v.getModule())
                 || "QMS_FORMVER".equals(v.getModule())
@@ -274,6 +275,7 @@ public class BlimsQmsDocController {
                 || "QMS_ACUANFILE".equals(v.getModule())
                 || "QMS_VVFILE".equals(v.getModule())
                 || "QMS_KPFILE".equals(v.getModule())
+                || "QMS_PARAMREGFILE".equals(v.getModule())
                 /* QMS_KRDFILE sempat terlewat di sini: qms-krd-detail.html menautkan
                    berkasnya ke rute ini, jadi seluruh Preview/Download Kaji Ulang
                    Dokumen membalas 404 walau berkasnya tersimpan dengan benar. */
@@ -285,14 +287,18 @@ public class BlimsQmsDocController {
                 /* checklist & hasil peserta uji profisiensi/banding (alur D) */
                 || "QMS_PTDOC".equals(v.getModule())
                 || "QMS_PTPESERTA".equals(v.getModule())
-                || "QMS_EXTSTDFILE".equals(v.getModule())))
+                || "QMS_EXTSTDFILE".equals(v.getModule())
+                /* tracking dokumen vendor */
+                || "QMS_VENDORDOC".equals(v.getModule())))
             return ResponseEntity.notFound().build();
 
-        Path p = Paths.get(DIR).resolve(nz(v.getC1())).normalize();
+        String storedFile = "QMS_VENDORDOC".equals(v.getModule()) ? nz(v.getC5()) : nz(v.getC1());
+        Path p = Paths.get(DIR).resolve(storedFile).normalize();
         /* jangan biarkan nama file keluar dari folder dokumen */
         if (!p.startsWith(Paths.get(DIR).normalize()) || !Files.exists(p)) return ResponseEntity.notFound().build();
 
-        String fn = nz(v.getName()).isEmpty() ? p.getFileName().toString() : v.getName();
+        String fn = "QMS_VENDORDOC".equals(v.getModule()) && !nz(v.getC4()).isEmpty()
+                ? v.getC4() : (nz(v.getName()).isEmpty() ? p.getFileName().toString() : v.getName());
         MediaType mt = fn.toLowerCase(Locale.ROOT).endsWith(".pdf")
                 ? MediaType.APPLICATION_PDF : MediaType.APPLICATION_OCTET_STREAM;
         String disp = (download ? "attachment" : "inline") + "; filename=\"" + fn.replace("\"", "") + "\"";

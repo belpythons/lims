@@ -1,46 +1,59 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{blims/layout :: head('Customer Related - QMS')}"></head>
+<head th:replace="~{blims/layout :: head('Customer Related ' + ${sv != null ? sv.c1 : ''} + ' - QMS')}"></head>
 <body class="blims">
 <style th:replace="~{blims/qms-layout :: styles}"></style>
 <style>
-    .cs-tabs { display:flex; gap:4px; flex-wrap:wrap; margin-bottom:14px; }
-    .cs-tab { padding:8px 15px; border-radius:9px 9px 0 0; text-decoration:none; font-size:13px;
-        font-weight:600; color:#31514c; background:#eef3f2; border:1px solid #e2e9e7; border-bottom:none; }
-    .cs-tab:hover { background:#e3edeb; }
-    .cs-tab.on { background:#fff; color:#0a3d62; border-color:#d3dedb; font-weight:700;
-        box-shadow:0 -2px 0 #0e9384 inset; }
-    .fb-two { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
-    @media (max-width:1100px) { .fb-two { grid-template-columns:1fr; } }
-    .fb-kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:14px; }
-    .fb-card { border:1px solid #e2e9e7; border-radius:12px; padding:13px 15px; background:#fbfdfc; }
-    .fb-card b { font-size:1.5rem; line-height:1; display:block; color:#1f5f4f; }
-    .fb-card span { font-size:.78rem; color:#6c7a76; }
-    .fb-card.warn b { color:#b3261e; } .fb-card.ok b { color:#1a7f4b; }
-    .fb-jenis { display:inline-block; padding:1px 9px; border-radius:999px; font-size:.73rem; font-weight:700; }
+    .cr-two { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+    @media (max-width:900px){ .cr-two { grid-template-columns:1fr; } }
+    .cr-box { border:1px solid #e2e9e7; border-radius:12px; padding:15px; background:#fbfdfc;
+        display:flex; flex-direction:column; gap:10px; }
+    .cr-box h4 { margin:0; display:flex; align-items:center; gap:7px; font-size:.95rem; color:#0a3d62; }
+    .cr-box h4 .material-icons { font-size:20px; color:#0e9384; }
+    .cr-hint { margin:0; font-size:.8rem; color:#6c7a76; line-height:1.5; }
+    .cr-row { display:flex; align-items:center; gap:8px; font-size:.84rem; flex-wrap:wrap;
+        border:1px dashed #dfe4e3; border-radius:9px; padding:8px 12px; background:#fff; }
+    .cr-row .material-icons { font-size:18px; color:#9aa8a4; }
+    .cr-row a { color:#0b7a6d; word-break:break-all; }
+    .cr-inline { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .cr-inline .xl-field { flex:1; min-width:180px; }
+
+    /* Total Nilai (GAMBAR 6) */
+    .cr-kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:16px; }
+    .cr-kpicard { border:1px solid #d3dedb; border-radius:12px; padding:16px 18px; background:#fff;
+        box-shadow:0 1px 3px rgba(0,0,0,0.04); }
+    .cr-kpicard b { font-size:1.85rem; line-height:1.1; display:block; color:#0a3d62; font-weight:800; }
+    .cr-kpicard span { font-size:.82rem; color:#5c6c68; font-weight:500; margin-top:4px; display:block; }
+    .cr-kpicard.kat-excellent b { color:#1a7f4b; }
+    .cr-kpicard.kat-good b { color:#0e9384; }
+    .cr-kpicard.kat-moderate b { color:#c47f17; }
+    .cr-kpicard.kat-poor b { color:#b3261e; }
+
+    /* Chart wrappers */
+    .chart-card { border:1px solid #e2e9e7; border-radius:12px; padding:16px; background:#fff; margin-bottom:16px; }
+    .chart-head { display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
+    .chart-head h3 { margin:0; font-size:1.05rem; color:#0a3d62; }
+    .chart-head p { margin:3px 0 0 0; font-size:.8rem; color:#6c7a76; }
+    .chart-wrap { position:relative; min-height:260px; }
+
+    .fb-two { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px; }
+    @media (max-width:960px) { .fb-two { grid-template-columns:1fr; } }
+
+    /* Catatan keluhan khusus */
+    details.cr-accordion { border:1px solid #e2e9e7; border-radius:12px; background:#fff; margin-top:20px; overflow:hidden; }
+    details.cr-accordion summary { padding:14px 18px; font-weight:700; color:#0a3d62; cursor:pointer; background:#f7faf9;
+        display:flex; align-items:center; justify-content:space-between; list-style:none; font-size:.95rem; user-select:none; }
+    details.cr-accordion summary::-webkit-details-marker { display:none; }
+    details.cr-accordion summary .material-icons { transition:transform .2s; }
+    details.cr-accordion[open] summary .material-icons { transform:rotate(180deg); }
+    .cr-acc-body { padding:16px 18px; border-top:1px solid #e2e9e7; }
+
+    .fb-jenis { display:inline-block; padding:2px 9px; border-radius:999px; font-size:.73rem; font-weight:700; }
     .j-keluhan { background:#f7e0de; color:#b3261e; }
     .j-saran   { background:#e5eefb; color:#255a8a; }
     .j-pujian  { background:#e4f1ea; color:#1a7f4b; }
     .j-survei  { background:#fdeecd; color:#8a6414; }
     .fb-stars { color:#e0a516; letter-spacing:1px; }
-    /* --- bagian Survey Kepuasan Pelanggan (Form & Laporan) --- */
-    .cr-two { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-    @media (max-width:900px){ .cr-two { grid-template-columns:1fr; } }
-    .cr-box { border:1px solid #e2e9e7; border-radius:12px; padding:13px 15px; background:#fbfdfc;
-        display:flex; flex-direction:column; gap:9px; }
-    .cr-box h4 { margin:0; display:flex; align-items:center; gap:7px; font-size:.92rem; color:#0a3d62; }
-    .cr-box h4 .material-icons { font-size:19px; color:#0e9384; }
-    .cr-hint { margin:0; font-size:.78rem; color:#6c7a76; line-height:1.55; }
-    .cr-row { display:flex; align-items:center; gap:8px; font-size:.82rem; flex-wrap:wrap;
-        border:1px dashed #dfe4e3; border-radius:9px; padding:8px 10px; background:#fff; }
-    .cr-row .material-icons { font-size:17px; color:#9aa8a4; }
-    .cr-row a { color:#0b7a6d; word-break:break-all; }
-    .cr-row small { color:#9aa8a4; }
-    .cr-inline { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    .cr-inline .xl-field { flex:1; min-width:180px; }
-    .cr-create { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    .cr-create .xl-field { min-width:280px; }
-    .cr-create .cr-year { min-width:0; width:110px; }
 </style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
 
@@ -49,7 +62,10 @@
         <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
         <a th:href="@{/qms/c/qa}">Quality Assurance</a>
-        <span class="material-icons">chevron_right</span><span>Customer Related</span>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/qms/p/customer-feedback}">Customer Related</a>
+        <span class="material-icons">chevron_right</span>
+        <span th:text="'Tahun ' + (${sv != null} ? ${sv.c1} : '')">Tahun</span>
     </div>
 
     <div class="qms-flash ok" th:if="${msg}" role="status">
@@ -58,68 +74,32 @@
     <div class="qms-flash err" th:if="${err}" role="alert">
         <span class="material-icons">error</span><span th:text="${err}">error</span>
     </div>
-
-
-    <div class="cs-tabs">
-        <a class="cs-tab" th:classappend="${tab == 1} ? 'on' : ''"
-           th:href="@{/qms/p/customer-feedback(survey=${sv != null} ? ${sv.id} : null, tab=1)}">Kuesioner &amp; Import</a>
-        <a class="cs-tab" th:classappend="${tab == 2} ? 'on' : ''"
-           th:href="@{/qms/p/customer-feedback(survey=${sv != null} ? ${sv.id} : null, tab=2)}">Dashboard Analitik</a>
-        <a class="cs-tab" th:classappend="${tab == 3} ? 'on' : ''"
-           th:href="@{/qms/p/customer-feedback(survey=${sv != null} ? ${sv.id} : null, tab=3)}">Umpan Balik &amp; Tindak Lanjut</a>
-        <a class="cs-tab" th:classappend="${tab == 4} ? 'on' : ''"
-           th:href="@{/qms/p/customer-feedback(survey=${sv != null} ? ${sv.id} : null, tab=4)}">Laporan &amp; Memorandum</a>
+    <div class="qms-flash warn" th:if="${warn}" role="status">
+        <span class="material-icons">warning</span><span th:text="${warn}">warn</span>
     </div>
 
-    <!-- ===== Survey Kepuasan Pelanggan - dua isi: Form & Laporan =====
-         SENGAJA di luar blok tab: kartu ini adalah satu-satunya tempat berkas
-         jawaban dan laporan diunggah, dan pemilih survei ada di sini. Tab 1
-         ("Unggah ekspor Google Form pada kartu Survey di atas") dan tab 4
-         ("Unggah laporan survei bertandatangan pada kartu Survey Kepuasan
-         Pelanggan") sama-sama menunjuk ke kartu ini - kalau dikurung
-         th:if="${tab == 3}" kedua petunjuk itu menunjuk kartu yang tidak ada. -->
-    <div class="qms-card" style="margin-bottom:14px">
+    <!-- 1. AREA UNGGAH (Form & Laporan - GAMBAR 1 Hijau) -->
+    <div class="qms-card" style="margin-bottom:16px">
         <div class="qms-listhead">
             <div>
                 <h3>Survey Kepuasan Pelanggan</h3>
                 <p class="sub" th:if="${sv != null}">
                     <span th:text="${sv.code}">-</span> &middot; <span th:text="${sv.name}">-</span>
                     <span th:text="'(' + ${sv.c1} + ')'">-</span> &middot;
-                    <span th:text="${sv.status}">-</span>
+                    <span class="qms-badge" th:classappend="${sv.status == 'Selesai' or sv.status == 'Published'} ? 'ok' : 'plan'" th:text="${sv.status}">-</span>
                 </p>
-                <p class="sub" th:if="${sv == null}">Belum ada survei - buat dulu di bawah ini.</p>
             </div>
             <div class="qms-listact">
-                <form th:if="${svList != null and #lists.size(svList) > 1}" method="get"
-                      th:action="@{/qms/p/customer-feedback}">
-                    <select name="survey" class="xl-field" onchange="this.form.submit()"
-                            aria-label="Pilih survei">
-                        <option th:each="s : ${svList}" th:value="${s.id}"
-                                th:text="${s.code} + ' - ' + ${s.name}"
-                                th:selected="${sv != null and s.id == sv.id}"></option>
-                    </select>
-                </form>
-                <a class="qms-btn" th:if="${sv != null}" th:href="@{'/qms/survey/' + ${sv.id}}">
-                    <span class="material-icons">insights</span> Detail &amp; Visualisasi</a>
+                <a class="qms-btn" th:href="@{/qms/p/customer-feedback}">
+                    <span class="material-icons">arrow_back</span> Daftar Tahun</a>
             </div>
         </div>
 
-        <form th:if="${sv == null and canWrite}" th:action="@{/qms/survey/create}" method="post"
-              class="cr-create">
-            <input type="hidden" name="back" value="cr">
-            <input class="xl-field" type="text" name="title" required
-                   placeholder="Judul survei - mis. Survei Kepuasan Pelanggan 2026">
-            <input class="xl-field cr-year" type="number" name="year" th:value="${svNextYear}">
-            <button class="qms-btn primary" type="submit">
-                <span class="material-icons">add</span> Buat Survei</button>
-        </form>
-
         <div class="cr-two" th:if="${sv != null}">
-            <!-- ---------- FORM ---------- -->
+            <!-- ---------- FORM (Kiri) ---------- -->
             <div class="cr-box">
                 <h4><span class="material-icons">assignment</span> Form</h4>
-                <p class="cr-hint">Link Google Form yang dibagikan ke pelanggan, plus
-                    spreadsheet respons hasil ekspor GForm.</p>
+                <p class="cr-hint">Link Google Form kuesioner yang dibagikan ke pelanggan, serta spreadsheet respons hasil ekspor Google Form.</p>
                 <div class="cr-row" th:if="${!#strings.isEmpty(sv.c3)}">
                     <span class="material-icons">link</span>
                     <a th:href="${sv.c3}" target="_blank" rel="noopener" th:text="${sv.c3}">link</a>
@@ -145,21 +125,20 @@
                       method="post" enctype="multipart/form-data" class="cr-inline">
                     <input type="hidden" name="back" value="cr">
                     <input class="xl-field" type="file" name="file" accept=".xlsx,.xls,.csv" required>
-                    <button class="qms-btn" type="submit">
-                        <span class="material-icons">upload</span> Unggah Spreadsheet</button>
+                    <button class="qms-btn primary" type="submit">
+                        <span class="material-icons">upload</span> Unggah &amp; Analisa</button>
                 </form>
             </div>
-            <!-- ---------- LAPORAN ---------- -->
+
+            <!-- ---------- LAPORAN (Kanan) ---------- -->
             <div class="cr-box">
                 <h4><span class="material-icons">description</span> Laporan</h4>
-                <p class="cr-hint">Laporan hasil survei kepuasan pelanggan (PDF/DOCX/XLSX).
-                    Versi lama tetap tersimpan saat unggah versi baru.</p>
+                <p class="cr-hint">Laporan hasil survei kepuasan pelanggan bertandatangan (PDF/DOCX/XLSX). Versi lama tetap tersimpan saat unggah baru.</p>
                 <div class="cr-row" th:if="${svReport != null}">
                     <span class="material-icons">picture_as_pdf</span>
                     <span><b th:text="${svReport.name}">-</b>
                         <small th:text="'- ' + ${svReport.c4} + ' oleh ' + ${svReport.c3}"></small></span>
-                    <a class="qms-act" th:href="@{'/qms/docs/file/' + ${svReport.id}}"
-                       target="_blank">Preview</a>
+                    <a class="qms-act" th:href="@{'/qms/docs/file/' + ${svReport.id}}" target="_blank">Preview</a>
                     <a class="qms-act" th:href="@{'/qms/docs/file/' + ${svReport.id}(download=true)}">Download</a>
                 </div>
                 <div class="cr-row" th:if="${svReport == null}">
@@ -176,92 +155,252 @@
         </div>
     </div>
 
-    <th:block th:if="${tab == 1}">
-        <div th:replace="~{blims/qms-csat-tabs :: kuesioner}"></div>
-    </th:block>
-    <th:block th:if="${tab == 2}">
-        <div th:replace="~{blims/qms-csat-tabs :: analitik}"></div>
-    </th:block>
-    <th:block th:if="${tab == 4}">
-        <div th:replace="~{blims/qms-csat-tabs :: dokumen}"></div>
-    </th:block>
-
-    <th:block th:if="${tab == 3}">
-    <div class="fb-kpi">
-        <div class="fb-card"><b th:text="${kTotal}">0</b><span>Total Feedback</span></div>
-        <div class="fb-card warn"><b th:text="${kComplaints}">0</b><span>Keluhan</span></div>
-        <div class="fb-card"><b th:text="${kOpen}">0</b><span>Belum Selesai</span></div>
-        <div class="fb-card ok"><b th:text="${kAvg == null} ? '-' : ${kAvg} + ' / 5'">-</b><span>Rata-rata Kepuasan</span></div>
+    <!-- 2. TOTAL NILAI (GAMBAR 6) & RENTANG (GAMBAR 7) -->
+    <div class="cr-kpi" th:if="${csHasData}">
+        <div class="cr-kpicard">
+            <b th:text="${csScore.computed} + ' / 5.00'">-</b>
+            <span th:text="'Rata-rata (' + ${csScore.nIncluded} + ' responden)'">Rata-rata</span>
+        </div>
+        <div class="cr-kpicard"
+             th:classappend="${csScore.kategori == 'Excellent'} ? 'kat-excellent' : (${csScore.kategori == 'Good'} ? 'kat-good' : (${csScore.kategori == 'Moderate'} ? 'kat-moderate' : 'kat-poor'))">
+            <b th:text="${csScore.kategori}">-</b>
+            <span>Kategori Mutu (GAMBAR 7)</span>
+        </div>
+        <div class="cr-kpicard" th:if="${csScore.published != null}">
+            <b th:text="${csScore.published} + ' / 5.00'">-</b>
+            <span th:text="'Laporan Resmi (' + (${csScore.publishedN != null} ? ${csScore.publishedN} : ${csScore.nIncluded}) + ' responden)'">Laporan Resmi</span>
+        </div>
+        <div class="cr-kpicard" th:if="${csScore.nExcluded > 0}">
+            <b th:text="${csScore.computedAll} + ' / 5.00'">-</b>
+            <span th:text="'Termasuk Pencilan (' + ${csScore.n} + ' responden)'">Semua</span>
+        </div>
     </div>
 
-    <div class="qms-card">
-        <div class="qms-listhead">
+    <div class="qms-empty" th:unless="${csHasData}">
+        <span class="material-icons">poll</span>
+        <b>Belum ada data analisa survei</b>
+        <p>Unggah file Excel/CSV respons Google Form pada kartu Form di atas untuk menampilkan seluruh analisa secara otomatis.</p>
+    </div>
+
+    <!-- 3. GRAFIK 1 (GAMBAR 2) — Satisfactory Level from all Parameters -->
+    <div class="chart-card" th:if="${csHasData}">
+        <div class="chart-head">
             <div>
-                <h3>Feedback Pelanggan</h3>
-                <p class="sub" th:text="${kTotal} + ' catatan feedback'">-</p>
+                <h3>Satisfactory Level from all Parameters</h3>
+                <p>Skor rata-rata per parameter (skala 1.00 &ndash; 5.00) dengan rentang Poor, Moderate, Good, Excellent.</p>
             </div>
-            <div class="qms-listact" th:if="${canWrite}">
-                <button type="button" class="qms-btn primary" onclick="fbAdd()">
-                    <span class="material-icons">add</span> Catat Feedback
+            <button type="button" class="qms-btn" onclick="downloadChart('csParamC', 'satisfactory-level.png')">
+                <span class="material-icons">download</span> Unduh PNG
+            </button>
+        </div>
+        <div class="chart-wrap" style="height:280px">
+            <canvas id="csParamC"></canvas>
+        </div>
+    </div>
+
+    <!-- 4. GRAFIK 2 (GAMBAR 3) — Trend of Satisfactory Level -->
+    <div class="chart-card" th:if="${csHasData}">
+        <div class="chart-head">
+            <div>
+                <h3>Trend of Satisfactory Level</h3>
+                <p>Tren tingkat kepuasan pelanggan lintas tahun per parameter penilaian.</p>
+            </div>
+            <button type="button" class="qms-btn" onclick="downloadChart('csTrendC', 'trend-satisfactory-level.png')">
+                <span class="material-icons">download</span> Unduh PNG
+            </button>
+        </div>
+        <div class="chart-wrap" style="height:290px">
+            <canvas id="csTrendC"></canvas>
+        </div>
+    </div>
+
+    <!-- 5. GRAFIK 3 (GAMBAR 4) — Feedback from Customer (Positive vs Corrective + Subkategori) -->
+    <div class="fb-two" th:if="${csHasData}">
+        <div class="chart-card" style="margin-bottom:0">
+            <div class="chart-head">
+                <div>
+                    <h3>Feedback from Customer</h3>
+                    <p>Proporsi Umpan Balik Positif vs Perlu Tindakan Korektif.</p>
+                </div>
+                <button type="button" class="qms-btn" onclick="downloadChart('csPiePosNeg', 'feedback-pos-neg.png')">
+                    <span class="material-icons">download</span> Unduh PNG
                 </button>
+            </div>
+            <div class="chart-wrap" style="height:260px">
+                <canvas id="csPiePosNeg"></canvas>
             </div>
         </div>
 
-        <form class="qms-filter" method="get" th:action="@{/qms/p/customer-feedback}">
-            <select name="jenis" class="xl-field">
-                <option value="">Semua Jenis</option>
-                <option th:each="j : ${jenisList}" th:value="${j}" th:text="${j}" th:selected="${j == fJenis}">-</option>
-            </select>
-            <select name="status" class="xl-field">
-                <option value="">Semua Status</option>
-                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == fStatus}">-</option>
-            </select>
-            <button type="submit" class="qms-btn">Terapkan</button>
-            <a class="qms-btn" th:href="@{/qms/p/customer-feedback}">Reset</a>
-        </form>
+        <div class="chart-card" style="margin-bottom:0">
+            <div class="chart-head">
+                <div>
+                    <h3>Corrective Category Breakdown</h3>
+                    <p>Rincian sub-kategori masukan yang memerlukan tindakan korektif.</p>
+                </div>
+                <button type="button" class="qms-btn" onclick="downloadChart('csPieSub', 'corrective-breakdown.png')">
+                    <span class="material-icons">download</span> Unduh PNG
+                </button>
+            </div>
+            <div class="chart-wrap" style="height:260px">
+                <canvas id="csPieSub"></canvas>
+            </div>
+        </div>
+    </div>
 
-        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
+    <!-- 6. TABEL OVERRIDE KLASIFIKASI & TINDAK LANJUT RTL (Admin / canWrite) -->
+    <div class="qms-card" style="margin-top:16px" th:if="${csHasData}">
+        <div class="qms-listhead">
+            <div>
+                <h3>Klasifikasi Umpan Balik &amp; Tindak Lanjut (RTL)</h3>
+                <p class="sub">Klasifikasi dihitung otomatis dari skor responden (>=3.0 tanpa butir <=2 = Positif). Admin dapat mengubah klasifikasi dan menautkan RTL.</p>
+            </div>
+        </div>
+        <div class="xl-tablewrap" style="max-height:360px">
             <table class="xl-table">
                 <thead>
-                <tr><th>No.</th><th>Tanggal</th><th>Subjek</th><th>Jenis</th><th>Customer</th>
-                    <th>Kanal</th><th>Kepuasan</th><th>PIC</th><th>Status</th><th>Action</th></tr>
+                <tr>
+                    <th style="width:75px">Kode</th>
+                    <th style="width:130px">Departemen</th>
+                    <th>Komentar / Masukan</th>
+                    <th style="width:110px">Klasifikasi</th>
+                    <th style="width:170px">Sub-Kategori</th>
+                    <th style="width:150px">No. Form RTL</th>
+                    <th style="width:80px">Status</th>
+                    <th style="width:90px" th:if="${canWrite}">Aksi</th>
+                </tr>
                 </thead>
                 <tbody>
-                <tr th:each="r : ${rows}">
-                    <td><a class="qms-link" th:href="@{'/qms/feedback/' + ${r.id}}" th:text="${r.code}">-</a></td>
-                    <td th:text="${r.date}">-</td>
-                    <td><a class="qms-link" th:href="@{'/qms/feedback/' + ${r.id}}" th:text="${r.subject}">-</a></td>
-                    <td><span class="fb-jenis"
-                              th:classappend="${r.jenis == 'Keluhan'} ? 'j-keluhan' : (${r.jenis == 'Saran'} ? 'j-saran' : (${r.jenis == 'Pujian'} ? 'j-pujian' : 'j-survei'))"
-                              th:text="${r.jenis}">-</span></td>
-                    <td th:text="${r.customer}">-</td>
-                    <td th:text="${r.channel}">-</td>
+                <tr th:each="v : ${csVoices}">
+                    <td><b th:text="${v.code}">-</b></td>
+                    <td th:text="${v.dept}">-</td>
                     <td>
-                        <span class="fb-stars" th:if="${r.score != null}" th:text="${r.stars}">★</span>
-                        <span th:if="${r.score != null}" style="font-size:.76rem;color:#6c7a76" th:text="' ' + ${r.score}">-</span>
-                        <span th:if="${r.score == null}" style="color:#9aa8a4">-</span>
+                        <span th:text="${v.text}">-</span>
+                        <small style="display:block;color:#8a9995" th:if="${!#strings.isEmpty(v.label)}" th:text="${v.label}">-</small>
                     </td>
-                    <td th:text="${r.pic}">-</td>
-                    <td><span class="qms-badge"
-                              th:classappend="${r.status == 'Selesai'} ? 'ok' : (${r.status == 'Baru'} ? 'bad' : 'plan')"
-                              th:text="${r.status}">-</span></td>
-                    <td><a class="qms-act" th:href="@{'/qms/feedback/' + ${r.id}}">Detail</a></td>
+                    <td>
+                        <span class="qms-badge" th:classappend="${v.klas == 'Positif'} ? 'ok' : 'bad'" th:text="${v.klas}">-</span>
+                    </td>
+                    <td th:text="${#strings.isEmpty(v.sub)} ? '-' : ${v.sub}">-</td>
+                    <td th:text="${#strings.isEmpty(v.rtl)} ? '-' : ${v.rtl}">-</td>
+                    <td>
+                        <span class="qms-badge mute" th:text="${v.status}">-</span>
+                    </td>
+                    <td th:if="${canWrite}">
+                        <button type="button" class="qms-act"
+                                th:data-vid="${v.id}"
+                                th:data-code="${v.code}"
+                                th:data-klas="${v.klas}"
+                                th:data-sub="${v.sub}"
+                                th:data-pic="${v.pic}"
+                                th:data-rtl="${v.rtl}"
+                                onclick="openVoiceModal(this)">Edit</button>
+                    </td>
                 </tr>
                 </tbody>
             </table>
         </div>
-
-        <div class="qms-empty" th:if="${#lists.isEmpty(rows)}">
-            <span class="material-icons">forum</span>
-            <b>Belum ada feedback pelanggan</b>
-            <p th:if="${canWrite}">Catat keluhan, saran, pujian, atau hasil survei kepuasan melalui tombol di atas.</p>
-            <p th:unless="${canWrite}">Hubungi QMS Administrator.</p>
-        </div>
     </div>
-    </th:block>
+
+    <!-- 7. CATATAN KELUHAN KHUSUS (Seksi paling bawah, Collapsible Accordion) -->
+    <details open class="cr-accordion">
+        <summary>
+            <span><span class="material-icons" style="vertical-align:middle;margin-right:6px">feedback</span>
+                Catatan Keluhan &amp; Umpan Balik Khusus (Insidental) &mdash; Tahun <span th:text="${sv != null ? sv.c1 : ''}">-</span>
+            </span>
+            <span class="material-icons">expand_more</span>
+        </summary>
+        <div class="cr-acc-body">
+            <div class="qms-listhead">
+                <div>
+                    <p class="sub" th:text="${kTotal} + ' catatan keluhan/feedback khusus tahun ini'">-</p>
+                </div>
+                <div class="qms-listact" th:if="${canWrite}">
+                    <button type="button" class="qms-btn primary" onclick="fbAdd()">
+                        <span class="material-icons">add</span> Catat Feedback
+                    </button>
+                </div>
+            </div>
+
+            <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
+                <table class="xl-table">
+                    <thead>
+                    <tr><th>No.</th><th>Tanggal</th><th>Subjek</th><th>Jenis</th><th>Customer</th>
+                        <th>Kanal</th><th>Kepuasan</th><th>PIC</th><th>Status</th><th>Action</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${rows}">
+                        <td><a class="qms-link" th:href="@{'/qms/feedback/' + ${r.id}}" th:text="${r.code}">-</a></td>
+                        <td th:text="${r.date}">-</td>
+                        <td><a class="qms-link" th:href="@{'/qms/feedback/' + ${r.id}}" th:text="${r.subject}">-</a></td>
+                        <td><span class="fb-jenis"
+                                  th:classappend="${r.jenis == 'Keluhan'} ? 'j-keluhan' : (${r.jenis == 'Saran'} ? 'j-saran' : (${r.jenis == 'Pujian'} ? 'j-pujian' : 'j-survei'))"
+                                  th:text="${r.jenis}">-</span></td>
+                        <td th:text="${r.customer}">-</td>
+                        <td th:text="${r.channel}">-</td>
+                        <td>
+                            <span class="fb-stars" th:if="${r.score != null}" th:text="${r.stars}">★</span>
+                            <span th:if="${r.score != null}" style="font-size:.76rem;color:#6c7a76" th:text="' ' + ${r.score}">-</span>
+                            <span th:if="${r.score == null}" style="color:#9aa8a4">-</span>
+                        </td>
+                        <td th:text="${r.pic}">-</td>
+                        <td><span class="qms-badge"
+                                  th:classappend="${r.status == 'Selesai'} ? 'ok' : (${r.status == 'Baru'} ? 'bad' : 'plan')"
+                                  th:text="${r.status}">-</span></td>
+                        <td><a class="qms-act" th:href="@{'/qms/feedback/' + ${r.id}}">Detail</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="qms-empty" th:if="${#lists.isEmpty(rows)}">
+                <span class="material-icons">forum</span>
+                <b>Belum ada keluhan khusus pada tahun ini</b>
+                <p th:if="${canWrite}">Gunakan tombol "Catat Feedback" untuk mendokumentasikan keluhan atau saran insidental.</p>
+            </div>
+        </div>
+    </details>
 </main>
 
-<!-- ====== MODAL CATAT FEEDBACK ====== -->
+<!-- ====== MODAL EDIT KLASIFIKASI VOICE / RTL ====== -->
+<div class="qms-modalbg" id="voiceModalBg" th:if="${canWrite}" onclick="closeVoiceModal(event)">
+    <div class="qms-modal" role="dialog" aria-modal="true" aria-labelledby="voiceModalTitle">
+        <div class="qms-modalhead">
+            <b id="voiceModalTitle">Ubah Klasifikasi Umpan Balik</b>
+            <button type="button" class="qms-x" onclick="closeVoiceModal()" aria-label="Tutup">
+                <span class="material-icons">close</span></button>
+        </div>
+        <form id="voiceForm" method="post" action="" class="qms-form">
+            <label>Klasifikasi
+                <select name="klas" id="vmKlas" class="xl-field">
+                    <option value="Positif">Positif</option>
+                    <option value="Korektif">Korektif</option>
+                </select>
+            </label>
+            <label>Sub-Kategori
+                <select name="sub" id="vmSub" class="xl-field">
+                    <option value="">- Tidak ada -</option>
+                    <option th:each="sk : ${csSubKorektif}" th:value="${sk}" th:text="${sk}">-</option>
+                </select>
+            </label>
+            <label>PIC Penanganan
+                <input name="pic" id="vmPic" class="xl-field" placeholder="mis. Bagian Pelaporan / Analis">
+            </label>
+            <label>No. Form Tindak Lanjut (RTL)
+                <input name="rtl" id="vmRtl" class="xl-field" placeholder="mis. RTL-2026-001">
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:4px">
+                <input type="checkbox" name="wajibRtl" value="Y" checked>
+                <span>Wajibkan Tindak Lanjut (Buat entri RTL)</span>
+            </label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary"><span class="material-icons">save</span> Simpan Klasifikasi</button>
+                <button type="button" class="qms-btn" onclick="closeVoiceModal()">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ====== MODAL CATAT FEEDBACK INSIDENTAL ====== -->
 <div class="qms-modalbg" id="fbBg" th:if="${canWrite}" onclick="fbClose(event)">
     <div class="qms-modal" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
         <div class="qms-modalhead">
@@ -270,6 +409,7 @@
                 <span class="material-icons">close</span></button>
         </div>
         <form th:action="@{/qms/feedback/save}" method="post" class="qms-form">
+            <input type="hidden" name="backYear" th:value="${sv != null ? sv.c1 : ''}">
             <div class="qms-note">
                 <span class="material-icons">info</span>
                 <span>No. dibuat otomatis (mis. CF-2026-001) bila dikosongkan.</span>
@@ -288,7 +428,10 @@
                 <label>Kanal
                     <select name="channel" class="xl-field">
                         <option value="">-</option>
-                        <option th:each="k : ${kanalList}" th:value="${k}" th:text="${k}">-</option>
+                        <option value="Email">Email</option>
+                        <option value="Surat">Surat</option>
+                        <option value="Telepon">Telepon</option>
+                        <option value="Langsung">Langsung</option>
                     </select>
                 </label>
                 <label>PIC Penanganan <input name="pic" class="xl-field"></label>
@@ -304,91 +447,173 @@
 </div>
 
 <script th:replace="~{blims/qms-layout :: scripts}"></script>
-<th:block th:if="${tab == 2 and csHasData}">
 <script th:src="@{/js/chart.umd.js}"></script>
-<script th:inline="javascript">
+<script th:inline="javascript" th:if="${csHasData}">
 (function () {
     if (typeof Chart === 'undefined') { return; }
-    var params = /*[[${csParams}]]*/ [];
-    var dept   = /*[[${csDept}]]*/ [];
-    var trend  = /*[[${csTrend}]]*/ {};
-    var axisMin = /*[[${csAxisMin}]]*/ 0;
 
-    /* Sumbu TIDAK dimulai dari 0: tujuh nilai yang semuanya di atas 4 akan
-       tampak rata kalau dipaksa dari 0. */
+    var params   = /*[[${csParams}]]*/ [];
+    var trend    = /*[[${csTrend}]]*/ {};
+    var klasMap  = /*[[${csKlas}]]*/ {};
+    var korektif = /*[[${csKorektif}]]*/ [];
+
+    /* 1. GRAFIK 1: Horizontal Bar 7 Parameter (GAMBAR 2) */
     var pc = document.getElementById('csParamC');
-    if (pc && params.length) {
+    if (pc && params && params.length) {
         new Chart(pc.getContext('2d'), {
             type: 'bar',
             data: {
-                labels: params.map(function (x) { return x.label; }),
+                labels: params.map(function (x) { return x.label || x.nama; }),
                 datasets: [
-                    { label: 'Terhitung', data: params.map(function (x) { return x.computed; }),
-                      backgroundColor: '#0e9384', borderRadius: 4 },
-                    { label: 'Laporan resmi', type: 'line',
-                      data: params.map(function (x) { return x.published; }),
-                      borderColor: '#c47f17', backgroundColor: '#c47f17',
-                      showLine: false, pointRadius: 5, pointStyle: 'rectRot' }
+                    {
+                        label: 'Skor',
+                        data: params.map(function (x) { return x.computed; }),
+                        backgroundColor: '#0e9384',
+                        borderRadius: 4,
+                        barPercentage: 0.65
+                    }
                 ]
             },
             options: {
-                indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-                plugins: { legend: { position: 'bottom' } },
-                scales: { x: { min: axisMin, max: 5, ticks: { stepSize: 0.2 } } }
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(ctx) { return ' Skor: ' + ctx.raw + ' / 5.00'; }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        min: 1.0,
+                        max: 5.0,
+                        ticks: { stepSize: 0.5 }
+                    }
+                }
             }
         });
     }
 
-    var dc = document.getElementById('csDeptC');
-    if (dc && dept.length) {
-        new Chart(dc.getContext('2d'), {
-            type: 'doughnut',
-            data: {
-                labels: dept.map(function (x) { return x.label; }),
-                datasets: [{ data: dept.map(function (x) { return x.count; }),
-                    backgroundColor: ['#0e9384', '#4155b8', '#c47f17', '#b3261e',
-                                      '#7c3aed', '#0891b2', '#65a30d', '#9aa8a4'],
-                    borderWidth: 0 }]
-            },
-            options: { responsive: true, maintainAspectRatio: false, cutout: '58%',
-                plugins: { legend: { position: 'bottom' } } }
-        });
-    }
-
+    /* 2. GRAFIK 2: Trend of Satisfactory Level (GAMBAR 3) */
     var tc = document.getElementById('csTrendC');
     if (tc && trend.years && trend.years.length) {
-        var warna = ['#0e9384', '#4155b8', '#c47f17', '#b3261e', '#7c3aed',
-                     '#0891b2', '#65a30d', '#db2777'];
+        var palette = ['#0e9384', '#4155b8', '#c47f17', '#b3261e', '#7c3aed', '#0891b2', '#65a30d', '#db2777'];
         new Chart(tc.getContext('2d'), {
-            type: 'line',
+            type: 'bar',
             data: {
                 labels: trend.years,
-                datasets: trend.series.map(function (s, i) {
-                    return { label: s.name, data: s.data,
-                             borderColor: warna[i % warna.length],
-                             backgroundColor: warna[i % warna.length],
-                             tension: 0.25, spanGaps: false };
+                datasets: (trend.series || []).map(function (s, i) {
+                    return {
+                        label: s.name,
+                        data: s.data,
+                        backgroundColor: palette[i % palette.length],
+                        borderRadius: 3
+                    };
                 })
             },
             options: {
-                responsive: true, maintainAspectRatio: false,
-                plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } } },
-                scales: { y: { min: axisMin, max: 5 } }
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+                },
+                scales: {
+                    y: { min: 1.0, max: 5.0, ticks: { stepSize: 0.5 } }
+                }
+            }
+        });
+    }
+
+    /* 3. GRAFIK 3 (Kiri): Positive vs Corrective (GAMBAR 4) */
+    var pnc = document.getElementById('csPiePosNeg');
+    if (pnc && klasMap) {
+        new Chart(pnc.getContext('2d'), {
+            type: 'pie',
+            data: {
+                labels: ['Positive Feedback', 'Need Corrective Action'],
+                datasets: [{
+                    data: [klasMap.positif || 0, klasMap.korektif || 0],
+                    backgroundColor: ['#1a7f4b', '#b3261e'],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+    }
+
+    /* 4. GRAFIK 3 (Kanan): Corrective Category Breakdown (GAMBAR 4) */
+    var subc = document.getElementById('csPieSub');
+    if (subc && korektif && korektif.length) {
+        var validSub = korektif.filter(function(x) { return x.count > 0; });
+        if (validSub.length === 0) { validSub = korektif.slice(0, 5); }
+        var subPalette = ['#b3261e', '#c47f17', '#4155b8', '#7c3aed', '#0891b2', '#65a30d', '#6c7a76'];
+        new Chart(subc.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: validSub.map(function(x) { return x.label; }),
+                datasets: [{
+                    data: validSub.map(function(x) { return x.count; }),
+                    backgroundColor: subPalette.slice(0, validSub.length),
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '50%',
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } }
+                }
             }
         });
     }
 })();
+
+function downloadChart(canvasId, filename) {
+    var canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    var link = document.createElement('a');
+    link.download = filename || 'chart.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+}
 </script>
-</th:block>
 
 <script>
+    function openVoiceModal(btn) {
+        var vid = btn.getAttribute('data-vid');
+        var form = document.getElementById('voiceForm');
+        form.action = '/blims/qms/csat/voice/' + vid;
+        document.getElementById('vmKlas').value = btn.getAttribute('data-klas') || 'Positif';
+        document.getElementById('vmSub').value = btn.getAttribute('data-sub') || '';
+        document.getElementById('vmPic').value = btn.getAttribute('data-pic') || '';
+        document.getElementById('vmRtl').value = btn.getAttribute('data-rtl') || '';
+        document.getElementById('voiceModalBg').classList.add('on');
+    }
+    function closeVoiceModal(e) {
+        if (e && e.target !== document.getElementById('voiceModalBg')) return;
+        document.getElementById('voiceModalBg').classList.remove('on');
+    }
+
     function fbAdd() { document.getElementById('fbBg').classList.add('on'); }
     function fbClose(e) {
         if (e && e.target !== document.getElementById('fbBg')) return;
         document.getElementById('fbBg').classList.remove('on');
     }
     document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') { var b = document.getElementById('fbBg'); if (b) b.classList.remove('on'); }
+        if (e.key === 'Escape') {
+            var b = document.getElementById('fbBg'); if (b) b.classList.remove('on');
+            var v = document.getElementById('voiceModalBg'); if (v) v.classList.remove('on');
+        }
     });
 </script>
 </body>

@@ -146,7 +146,7 @@
         filter_alt: '<path d="M3 5h18l-7 8v5.5L10 21v-8Z"/>',
 
         /* 2026-07-29: nama ikon yang dipakai halaman Metode Uji, Standar Acuan,
-           Validasi & Verifikasi, Standar Eksternal, dan module Maintenance &
+           Validasi & Verifikasi, Estimasi Ketidakpastian, dan module Maintenance &
            Calibration. Tanpa entri di sini, ikonnya jatuh ke FALLBACK (bulatan
            bergaris) - itu yang bikin ikon tampak "rusak". */
         arrow_back: '<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',

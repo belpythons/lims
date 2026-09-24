@@ -72,18 +72,88 @@ public class BlimsQmsCsat {
         return v == null ? 0 : v.intValue();
     }
 
-    /** Kategori mutu sesuai laporan resmi. */
+    /** Kategori mutu sesuai GAMBAR 7. */
     static String kategori(double skor) {
-        if (skor >= 4.20d) {
+        if (skor >= 4.00d) {
             return "Excellent";
         }
-        if (skor >= 3.40d) {
+        if (skor >= 3.00d) {
             return "Good";
         }
-        if (skor >= 2.60d) {
-            return "Fair";
+        if (skor >= 2.00d) {
+            return "Moderate";
         }
         return "Poor";
+    }
+
+    /** Helper hasil klasifikasi otomatis per responden. */
+    public static class AutoKlasifikasi {
+        public final String klasifikasi;
+        public final String subKategori;
+
+        public AutoKlasifikasi(String klasifikasi, String subKategori) {
+            this.klasifikasi = klasifikasi;
+            this.subKategori = subKategori;
+        }
+    }
+
+    /**
+     * Keputusan QA-06 (24 Sep 2026):
+     * - rata-rata >= 3.0 dan tidak ada butir <= 2 -> Positif
+     * - rata-rata < 3.0 atau ada butir <= 2 -> Korektif (sub-kategori = parameter terendah)
+     */
+    static AutoKlasifikasi klasifikasiResponden(int[] vek, List<BlimsMasterItem> params, List<BlimsMasterItem> questions) {
+        if (vek == null || vek.length == 0) {
+            return new AutoKlasifikasi("Positif", "");
+        }
+        int jml = 0;
+        int n = 0;
+        boolean hasCritical = false;
+        for (int i = 0; i < vek.length; i++) {
+            if (vek[i] > 0) {
+                jml += vek[i];
+                n++;
+                if (vek[i] <= 2) {
+                    hasCritical = true;
+                }
+            }
+        }
+        double mean = n == 0 ? 0.0d : (double) jml / n;
+        if (mean >= 3.00d && !hasCritical) {
+            return new AutoKlasifikasi("Positif", "");
+        }
+
+        // Cari parameter dengan rata-rata terendah untuk responden ini
+        String lowestParam = "Lainnya";
+        double minParamScore = 6.0d;
+        if (params != null && questions != null) {
+            Map<String, List<Integer>> paramQuestions = new LinkedHashMap<String, List<Integer>>();
+            for (BlimsMasterItem q : questions) {
+                String pCode = q.getC1() == null ? "" : q.getC1().trim();
+                List<Integer> list = paramQuestions.get(pCode);
+                if (list == null) {
+                    list = new ArrayList<Integer>();
+                    paramQuestions.put(pCode, list);
+                }
+                int ord = q.getOrderNo() == null ? 1 : q.getOrderNo().intValue();
+                list.add(Integer.valueOf(ord - 1));
+            }
+
+            for (BlimsMasterItem pr : params) {
+                String pCode = pr.getCode() == null ? "" : pr.getCode().trim();
+                List<Integer> qIdxs = paramQuestions.get(pCode);
+                if (qIdxs != null && !qIdxs.isEmpty()) {
+                    double pScore = rerata(vek, qIdxs);
+                    if (pScore > 0.0d && pScore < minParamScore) {
+                        minParamScore = pScore;
+                        String eng = pr.getC2() != null && !pr.getC2().trim().isEmpty() ? pr.getC2().trim()
+                                : (pr.getC1() != null && !pr.getC1().trim().isEmpty() ? pr.getC1().trim() : pr.getName());
+                        lowestParam = eng;
+                    }
+                }
+            }
+        }
+        return new AutoKlasifikasi("Korektif", lowestParam);
     }
 
     /** Vektor jawaban "5544..." -> angka. Karakter selain 1-5 jadi 0. */
@@ -197,7 +267,7 @@ public class BlimsQmsCsat {
             m.put("nama", label);
             m.put("skor", Double.valueOf(Math.round(skor * 100.0d) / 100.0d));
             m.put("pct", Integer.valueOf((int) Math.round(skor / SKALA * 100.0d)));
-            m.put("tone", skor >= 4.2d ? "ok" : skor >= 3.4d ? "warn" : "bad");
+            m.put("tone", skor >= 4.0d ? "ok" : skor >= 3.0d ? "warn" : "bad");
             params.add(m);
         }
         if (n == 0) {
@@ -308,7 +378,7 @@ public class BlimsQmsCsat {
             m.put("computed", Double.valueOf(Math.round(hitung * 100.0d) / 100.0d));
             m.put("published", pub <= 0.0d ? null : Double.valueOf(Math.round(pub * 100.0d) / 100.0d));
             m.put("pct", Integer.valueOf((int) Math.round(hitung / SKALA * 100.0d)));
-            m.put("tone", hitung >= 4.2d ? "ok" : hitung >= 3.4d ? "warn" : "bad");
+            m.put("tone", hitung >= 4.0d ? "ok" : hitung >= 3.0d ? "warn" : "bad");
             params.add(m);
         }
         model.addAttribute("csParams", params);
@@ -426,6 +496,8 @@ public class BlimsQmsCsat {
                 String sk = nzs(v.getC2());
                 if (sub.containsKey(sk)) {
                     sub.put(sk, Integer.valueOf(sub.get(sk).intValue() + 1));
+                } else if (!sk.isEmpty()) {
+                    sub.put(sk, Integer.valueOf(1));
                 }
             }
             Map<String, Object> m = new LinkedHashMap<String, Object>();
@@ -503,8 +575,9 @@ public class BlimsQmsCsat {
 
     /** Sub-kategori umpan balik korektif, mengikuti Gambar-3 laporan 2025. */
     static final List<String> SUB_KOREKTIF = java.util.Arrays.asList(
-            "Pelaporan", "Komunikasi", "Peralatan & Perkakas", "Manpower",
-            "Sampling", "Layanan Prioritas", "Lainnya");
+            "Reporting", "Communication", "Timely Service", "Sampling",
+            "Equipment & Tool", "Response", "Pelaporan", "Komunikasi",
+            "Peralatan & Perkakas", "Manpower", "Lainnya");
 
     /* ====================================================== normalisasi dept */
 
@@ -648,6 +721,12 @@ public class BlimsQmsCsat {
             potretVoice.put(nzs(v.getCode()) + "|" + nzs(v.getName()),
                     new String[]{nzs(v.getC1()), nzs(v.getC2()), nzs(v.getC3()),
                                  nzs(v.getC5()), nzs(v.getStatus())});
+            // juga simpan dengan kunci kode saja untuk fallback
+            if (!nzs(v.getCode()).isEmpty()) {
+                potretVoice.put(nzs(v.getCode()),
+                        new String[]{nzs(v.getC1()), nzs(v.getC2()), nzs(v.getC3()),
+                                     nzs(v.getC5()), nzs(v.getStatus())});
+            }
         }
         Map<String, Double> potretPub = new LinkedHashMap<String, Double>();
         for (BlimsMasterItem pr : this.svc.children("QMS_CSPARAM", surveyId)) {
@@ -714,6 +793,7 @@ public class BlimsQmsCsat {
         }
 
         Map<String, String> kodeParam = new LinkedHashMap<String, String>();
+        List<BlimsMasterItem> savedParams = new ArrayList<BlimsMasterItem>();
         int pn = 1;
         for (Map.Entry<String, List<Integer>> e : grup.entrySet()) {
             String kode = "P" + pn;
@@ -727,18 +807,20 @@ public class BlimsQmsCsat {
                 inggris = nama.substring(kur + 2, nama.length() - 1).trim();
             }
             Double pub = potretPub.get(nama);
-            this.svc.save(BlimsMasterItem.builder()
+            BlimsMasterItem sp = this.svc.save(BlimsMasterItem.builder()
                     .module("QMS_CSPARAM").parentId(surveyId)
                     .code(kode).name(cut(nama, 250))
                     .c1(cut(pendek, 255)).c2(cut(inggris, 255))
                     .num1(pub)
                     .orderNo(Integer.valueOf(pn))
                     .status("Active").build());
+            savedParams.add(sp);
             pn++;
         }
 
         int vi = 1;
         Map<Integer, Integer> kolomKeVektor = new LinkedHashMap<Integer, Integer>();
+        List<BlimsMasterItem> savedQuestions = new ArrayList<BlimsMasterItem>();
         for (Map.Entry<String, List<Integer>> e : grup.entrySet()) {
             for (Integer i : e.getValue()) {
                 String h = nzs(data.headers.get(i.intValue()));
@@ -752,12 +834,13 @@ public class BlimsQmsCsat {
                         break;
                     }
                 }
-                this.svc.save(BlimsMasterItem.builder()
+                BlimsMasterItem sq = this.svc.save(BlimsMasterItem.builder()
                         .module("QMS_CSQ").parentId(surveyId)
                         .name(cut(teks, 250)).description(cut(h, 1000))
                         .c1(kodeParam.get(e.getKey())).c2(keluarga)
                         .orderNo(Integer.valueOf(vi))
                         .status("Active").build());
+                savedQuestions.add(sq);
                 kolomKeVektor.put(i, Integer.valueOf(vi));
                 vi++;
             }
@@ -833,7 +916,11 @@ public class BlimsQmsCsat {
                     .status(potret == null ? "Included" : potret[0])
                     .build());
 
-            /* setiap kolom non-rating dan non-identitas jadi satu aliran suara */
+            /* Klasifikasi otomatis per responden (Positif vs Korektif) */
+            AutoKlasifikasi autoKlas = klasifikasiResponden(vek, savedParams, savedQuestions);
+
+            /* setiap kolom non-rating dan non-identitas jadi aliran suara / saran */
+            int voiceCount = 0;
             for (int i = 0; i < data.headers.size(); i++) {
                 if (kolomKeVektor.containsKey(Integer.valueOf(i))
                         || i == iTs || i == iPerusahaan || i == iBadge || i == iDept
@@ -847,14 +934,41 @@ public class BlimsQmsCsat {
                 }
                 String kv = nzs(resp.getCode()) + "|" + cut(h, 250);
                 String[] pv = potretVoice.get(kv);
+                if (pv == null) {
+                    pv = potretVoice.get(nzs(resp.getCode()));
+                }
+                boolean isManual = pv != null && "Manual".equalsIgnoreCase(pv[4]);
+
                 this.svc.save(BlimsMasterItem.builder()
                         .module("QMS_CSVOICE").parentId(surveyId)
                         .code(nzs(resp.getCode())).name(cut(h, 250))
                         .description(cut(isi, 1000))
-                        .c1(pv == null ? "" : pv[0]).c2(pv == null ? "" : pv[1])
-                        .c3(pv == null ? "" : pv[2]).c4(cut(dept, 255))
-                        .c5(pv == null ? "" : pv[3])
-                        .status(pv == null || pv[4].isEmpty() ? "Baru" : pv[4])
+                        .c1(isManual ? pv[0] : autoKlas.klasifikasi)
+                        .c2(isManual ? pv[1] : autoKlas.subKategori)
+                        .c3(isManual ? pv[2] : "")
+                        .c4(cut(dept, 255))
+                        .c5(isManual ? pv[3] : "")
+                        .status(isManual ? "Manual" : "Auto")
+                        .build());
+                voiceCount++;
+            }
+
+            /* Jika responden tidak menulis teks di kolom saran, tetap buat satu CSVOICE agar ikut klasifikasi */
+            if (voiceCount == 0) {
+                String kv = nzs(resp.getCode());
+                String[] pv = potretVoice.get(kv);
+                boolean isManual = pv != null && "Manual".equalsIgnoreCase(pv[4]);
+
+                this.svc.save(BlimsMasterItem.builder()
+                        .module("QMS_CSVOICE").parentId(surveyId)
+                        .code(nzs(resp.getCode())).name("Responden " + nzs(resp.getCode()))
+                        .description("(Hasil kuesioner)")
+                        .c1(isManual ? pv[0] : autoKlas.klasifikasi)
+                        .c2(isManual ? pv[1] : autoKlas.subKategori)
+                        .c3(isManual ? pv[2] : "")
+                        .c4(cut(dept, 255))
+                        .c5(isManual ? pv[3] : "")
+                        .status(isManual ? "Manual" : "Auto")
                         .build());
             }
             nomor++;

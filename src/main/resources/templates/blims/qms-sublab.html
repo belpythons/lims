@@ -50,7 +50,7 @@
             </div>
         </div>
 
-        <form class="qms-filter" method="get" th:action="@{/qms/p/subkontrak}">
+        <form class="qms-filter" method="get" th:action="@{/qms/p/subkontrak/lab}">
             <select name="akreditasi" class="xl-field">
                 <option value="">Semua Akreditasi</option>
                 <option th:each="a : ${akreditasiList}" th:value="${a}" th:text="${a}" th:selected="${a == fAkreditasi}">-</option>
@@ -60,7 +60,7 @@
                 <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == fStatus}">-</option>
             </select>
             <button type="submit" class="qms-btn">Terapkan</button>
-            <a class="qms-btn" th:href="@{/qms/p/subkontrak}">Reset</a>
+            <a class="qms-btn" th:href="@{/qms/p/subkontrak/lab}">Reset</a>
         </form>
 
         <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">

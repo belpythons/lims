@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Laboratorium Subkontrak - QMS')}"></head>
+<body class="blims">
+<style th:replace="~{blims/qms-layout :: styles}"></style>
+<style>
+    .mu-table { table-layout: fixed; width: 100%; }
+    .mu-table th, .mu-table td { white-space: normal; overflow-wrap: break-word; word-break: break-word; vertical-align: top; }
+</style>
+<div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/qms/p/subkontrak}">Laboratorium Subkontrak</a>
+        <span class="material-icons">chevron_right</span><span th:text="'Tahun ' + ${d.c1}">Tahun</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span>
+    </div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">error</span>
+    </div>
+
+    <div class="qms-card">
+        <div class="qms-listhead">
+            <div>
+                <h3 th:text="'Laboratorium Subkontrak ' + ${d.c1}">Laboratorium Subkontrak</h3>
+                <p class="sub" th:text="${#lists.size(rows)} + ' baris'">-</p>
+            </div>
+            <div class="qms-listact" th:if="${canWrite}">
+                <button type="button" class="qms-btn primary" onclick="rwAdd()">
+                    <span class="material-icons">add</span> Tambah Baris</button>
+            </div>
+        </div>
+        <div class="xl-tablewrap" style="max-height:none;overflow-x:hidden">
+            <table class="xl-table mu-table">
+                <colgroup>
+                    <col style="width:5%">
+                    <col style="width:25%">
+                    <col style="width:30%">
+                    <col style="width:15%">
+                    <col style="width:15%">
+                    <col style="width:10%">
+                </colgroup>
+                <thead><tr>
+                    <th>No.</th>
+                    <th>Nama Perusahaan / Instansi</th>
+                    <th>Alamat</th>
+                    <th>No. Telp/Fax</th>
+                    <th>Keterangan</th>
+                    <th>Action</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="r, s : ${rows}">
+                    <td th:text="${s.index + 1}">1</td>
+                    <td th:text="${#strings.isEmpty(r.cols[0])} ? '-' : ${r.cols[0]}">-</td>
+                    <td th:text="${#strings.isEmpty(r.cols[1])} ? '-' : ${r.cols[1]}">-</td>
+                    <td th:text="${#strings.isEmpty(r.cols[2])} ? '-' : ${r.cols[2]}">-</td>
+                    <td th:text="${#strings.isEmpty(r.notes)} ? '-' : ${r.notes}">-</td>
+                    <td><span class="qms-acts">
+                        <a class="qms-act" th:href="@{'/qms/subk/row/' + ${r.id}}"
+                           th:text="'Buka (' + ${r.have} + '/' + ${slotCount} + (${r.avg} != null ? ' · ' + ${r.avg} : '') + ')'">Buka</a>
+                        <button type="button" class="qms-act" th:if="${canWrite}"
+                                th:attr="data-id=${r.id},data-c1=${r.cols[0]},data-c2=${r.cols[1]},data-c3=${r.cols[2]},data-notes=${r.notes}"
+                                onclick="rwEdit(this)">Edit</button>
+                        <form th:if="${canWrite}" th:action="@{'/qms/subk/' + ${d.id} + '/row/' + ${r.id} + '/delete'}"
+                              method="post" style="display:inline"
+                              onsubmit="return confirm('Hapus baris ini beserta dokumen & evaluasinya?');">
+                            <button type="submit" class="qms-act">Hapus</button>
+                        </form>
+                    </span></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(rows)}">
+                    <td colspan="6" style="text-align:center;color:#9aa8a4;font-style:italic">
+                        Belum ada data. Tambahkan melalui tombol "Tambah Baris".</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<div class="qms-modalbg" id="rwBg" th:if="${canWrite}" onclick="rwClose(event)">
+    <div class="qms-modal" role="dialog" aria-modal="true" aria-labelledby="rwTitle">
+        <div class="qms-modalhead">
+            <b id="rwTitle">Tambah Baris</b>
+            <button type="button" class="qms-x" onclick="rwClose()" aria-label="Tutup"><span class="material-icons">close</span></button>
+        </div>
+        <form th:action="@{'/qms/subk/' + ${d.id} + '/row'}" method="post" class="qms-form" id="rwForm">
+            <input type="hidden" name="rowId" id="rwId">
+            <label>Nama Perusahaan / Instansi *
+                <input class="xl-field" name="c1" id="rwC1" required placeholder="mis. PT Mutuagung Lestari">
+            </label>
+            <label>Alamat
+                <textarea class="xl-field" name="c2" id="rwC2" rows="2" placeholder="Alamat lengkap instansi/laboratorium"></textarea>
+            </label>
+            <label>No. Telp/Fax
+                <input class="xl-field" name="c3" id="rwC3" placeholder="mis. (021) 8740202">
+            </label>
+            <label>Keterangan
+                <input class="xl-field" name="notes" id="rwNotes" list="ketOptions" placeholder="Pilih atau ketik keterangan">
+                <datalist id="ketOptions">
+                    <option value="Laboratorium Penguji">
+                    <option value="Laboratorium Kalibrasi">
+                    <option value="Laboratorium Penguji dan Kalibrasi">
+                </datalist>
+            </label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary"><span class="material-icons">save</span> Simpan</button>
+                <button type="button" class="qms-btn" onclick="rwClose()">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script th:replace="~{blims/qms-layout :: scripts}"></script>
+<script>
+    function rwClose(e){ var b=document.getElementById('rwBg'); if(e && e.target!==b) return; b.classList.remove('on'); }
+    function rwAdd(){
+        document.getElementById('rwTitle').textContent='Tambah Baris';
+        document.getElementById('rwForm').reset(); document.getElementById('rwId').value='';
+        document.getElementById('rwBg').classList.add('on');
+    }
+    function rwEdit(btn){
+        document.getElementById('rwTitle').textContent='Ubah Baris';
+        document.getElementById('rwId').value=btn.getAttribute('data-id');
+        for (var i=1; i<=3; i++) {
+            var el = document.getElementById('rwC'+i);
+            if (el) el.value = btn.getAttribute('data-c'+i) || '';
+        }
+        document.getElementById('rwNotes').value=btn.getAttribute('data-notes')||'';
+        document.getElementById('rwBg').classList.add('on');
+    }
+    document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ var b=document.getElementById('rwBg'); if(b) b.classList.remove('on'); } });
+</script>
+</body>
+</html>

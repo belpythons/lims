@@ -42,12 +42,12 @@ public class BlimsQmsMasifQaSeeder implements CommandLineRunner {
 
     /** {slot, referensi FL} - Internal Audit, sesuai BlimsQmsAuditController.SLOTS (PM/008) */
     private static final String[][] SLOT_IA = {
-        {"undangan", "FL/ADK.05"}, {"checklist", "FL/ADK.02"}, {"temuan", "FL/ADK.01"},
+        {"undangan", "FL/ADK.05"}, {"agenda", ""}, {"checklist", "FL/ADK.02"}, {"temuan", "FL/ADK.01"},
         {"tindakan", "FL/ADK.03"}, {"notulen", "FL/FIL.01"},
     };
 
     private static final String[] SLOT_IA_LABEL = {
-        "Surat Undangan Audit Internal", "Check List Internal Audit Mutu Laboratorium",
+        "Surat Undangan Audit Internal", "Agenda Internal Audit", "Check List Internal Audit Mutu Laboratorium",
         "Laporan Temuan Ketidaksesuaian", "Daftar Status Tindakan Perbaikan dan Pencegahan",
         "Notulen Rapat dan Daftar Hadir Audit",
     };
@@ -303,7 +303,7 @@ public class BlimsQmsMasifQaSeeder implements CommandLineRunner {
                 this.laporanAudit("QMS_AUDITVER", a.getId(), kode, tanggal);
             }
             this.slotBerkas("QMS_AUDITFILE", a.getId(), SLOT_IA, SLOT_IA_LABEL, kode, tanggal, st);
-            this.agendaAudit("QMS_AUDITAGENDA", a.getId(), area);
+            // QMS_AUDITAGENDA ditiadakan (QA-02); agenda diunggah sebagai berkas checklist slot agenda
             this.jejakAudit("QMS_AUDITLOG", a.getId(), st, tanggal);
         }
     }

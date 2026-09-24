@@ -42,8 +42,14 @@ public class BlimsQmsCsatController {
                         || a.getAuthority().equals("ROLE_REVIEWER"));
     }
 
-    private static String back(Long surveyId, int tab) {
-        return "redirect:/qms/p/customer-feedback?survey=" + surveyId + "&tab=" + tab;
+    private String back(Long surveyId, int tab) {
+        if (surveyId != null) {
+            BlimsMasterItem sv = this.svc.master(surveyId);
+            if (sv != null && !nz(sv.getC1()).isEmpty()) {
+                return "redirect:/qms/p/customer-feedback/year/" + sv.getC1();
+            }
+        }
+        return "redirect:/qms/p/customer-feedback" + (surveyId == null ? "" : "?survey=" + surveyId + "&tab=" + tab);
     }
 
     /* ============================================================== impor */
@@ -123,6 +129,7 @@ public class BlimsQmsCsatController {
                             @RequestParam(required = false) String sub,
                             @RequestParam(required = false) String pic,
                             @RequestParam(required = false) String rtl,
+                            @RequestParam(required = false) String wajibRtl,
                             @RequestParam(required = false) String status,
                             Authentication auth, RedirectAttributes ra) {
         BlimsMasterItem v = this.svc.master(vid);
@@ -138,9 +145,34 @@ public class BlimsQmsCsatController {
         v.setC2("Korektif".equalsIgnoreCase(nz(klas)) ? nz(sub) : "");
         v.setC3(nz(pic));
         v.setC5(nz(rtl));
-        v.setStatus(nz(status).isEmpty() ? "Baru" : nz(status));
+        v.setStatus("Manual");
         this.svc.save(v);
-        ra.addFlashAttribute("msg", "Klasifikasi umpan balik disimpan.");
+
+        // Jika dicentang wajib tindak lanjut dan ada nomor form / deskripsi, pastikan ada item RTL
+        if (("Y".equalsIgnoreCase(wajibRtl) || "true".equalsIgnoreCase(wajibRtl) || "on".equalsIgnoreCase(wajibRtl))
+                && !nz(rtl).isEmpty()) {
+            boolean rtlAda = false;
+            for (BlimsMasterItem rt : this.svc.children("QMS_CSRTL", sid)) {
+                if (nz(rt.getName()).equalsIgnoreCase(nz(rtl)) || nz(rt.getC5()).equalsIgnoreCase(nz(rtl))) {
+                    rtlAda = true;
+                    break;
+                }
+            }
+            if (!rtlAda) {
+                int n = this.svc.children("QMS_CSRTL", sid).size();
+                this.svc.save(BlimsMasterItem.builder()
+                        .module("QMS_CSRTL").parentId(sid)
+                        .code("RTL-" + (n + 1))
+                        .name(BlimsQmsCsat.cut("Tindak Lanjut " + nz(v.getCode()) + ": " + nz(v.getC2()), 250))
+                        .c1(nz(pic))
+                        .c5(BlimsQmsCsat.cut(nz(rtl), 255))
+                        .orderNo(Integer.valueOf(n + 1))
+                        .status("Baru")
+                        .build());
+            }
+        }
+
+        ra.addFlashAttribute("msg", "Klasifikasi umpan balik diperbarui.");
         return back(sid, 3);
     }
 

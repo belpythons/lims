@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Customer Related - QMS')}"></head>
+<body class="blims">
+<style th:replace="~{blims/qms-layout :: styles}"></style>
+<style>
+    .ky-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px; }
+    .ky-cell { border:1px solid #e2e9e7; border-radius:14px; padding:16px 18px; background:#fbfdfc;
+        display:flex; flex-direction:column; gap:10px; min-height:160px; }
+    .ky-cell.has { border-color:#c6e6d4; background:#f4fbf7; }
+    .ky-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .ky-year { font-size:1.6rem; font-weight:800; color:#1c2e28; letter-spacing:.5px; }
+    .ky-title { font-size:.88rem; font-weight:700; color:#1f5f4f; line-height:1.3; }
+    .ky-meta { font-size:.8rem; color:#42544e; display:flex; flex-direction:column; gap:4px; }
+    .ky-score { font-size:.92rem; font-weight:800; color:#0e5a48; }
+    .ky-empty-t { font-size:.82rem; color:#9aa8a4; font-style:italic; }
+    .ky-act { margin-top:auto; padding-top:6px; display:flex; gap:7px; flex-wrap:wrap; }
+</style>
+<div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/qms/c/qa}">Quality Assurance</a>
+        <span class="material-icons">chevron_right</span><span>Customer Related</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span>
+    </div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">error</span>
+    </div>
+
+    <div class="qms-card">
+        <div class="qms-listhead">
+            <div>
+                <h3>Customer Related</h3>
+                <p class="sub">Survei Kepuasan Pelanggan &amp; Analisa per Tahun</p>
+            </div>
+            <div class="qms-listact">
+                <form th:if="${canWrite}" th:action="@{/qms/p/customer-feedback/add-year}" method="post" style="display:flex;gap:6px;margin:0">
+                    <input name="year" required class="xl-field" type="number" min="2000" max="2100"
+                           th:value="${nextYear}" style="width:100px" aria-label="Tahun">
+                    <button type="submit" class="qms-btn primary"><span class="material-icons">add</span> Tambah Tahun</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="ky-grid">
+            <div class="ky-cell" th:each="c : ${cards}" th:classappend="${c.has} ? 'has' : ''">
+                <div class="ky-top">
+                    <span class="ky-year" th:text="${c.year}">2026</span>
+                    <span class="qms-badge" th:if="${c.has}"
+                          th:classappend="${c.status == 'Selesai' or c.status == 'Published'} ? 'ok' : 'plan'"
+                          th:text="${c.status}">Draft</span>
+                </div>
+                <div class="ky-title" th:if="${c.has}" th:text="${c.title}">Customer Satisfaction Survey</div>
+                <div class="ky-meta" th:if="${c.has}">
+                    <div><span class="material-icons" style="font-size:14px;vertical-align:-2px">people</span>
+                        <b th:text="${c.respCount}">0</b> responden
+                    </div>
+                    <div th:if="${c.avgScore != '-'}" class="ky-score">
+                        Skor: <span th:text="${c.avgScore} + ' / 5.00'">0.00 / 5.00</span>
+                        <span class="qms-badge" style="font-size:11px"
+                              th:classappend="${c.kategori == 'Excellent' or c.kategori == 'Good'} ? 'ok' : 'warn'"
+                              th:text="${c.kategori}">-</span>
+                    </div>
+                    <div style="color:#6c7a76;font-size:11px" th:if="${c.complaints > 0}">
+                        <span th:text="${c.complaints} + ' catatan keluhan'">-</span>
+                    </div>
+                </div>
+                <div th:unless="${c.has}" class="ky-empty-t">Belum ada survei/data untuk tahun ini.</div>
+                <div class="ky-act">
+                    <a th:if="${c.has}" class="qms-btn primary" th:href="@{'/qms/p/customer-feedback/year/' + ${c.year}}">
+                        <span class="material-icons">folder_open</span> Buka</a>
+                    <form th:unless="${c.has}" th:if="${canWrite}" th:action="@{/qms/p/customer-feedback/add-year}" method="post" style="margin:0">
+                        <input type="hidden" name="year" th:value="${c.year}">
+                        <button type="submit" class="qms-btn primary"><span class="material-icons">add</span> Buat &amp; Isi</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script th:replace="~{blims/qms-layout :: scripts}"></script>
+</body>
+</html>

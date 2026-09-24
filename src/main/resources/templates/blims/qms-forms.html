@@ -13,6 +13,19 @@
     .st-berlaku { background:#e4f1ea; color:#1a7f4b; }
     .st-ditarik { background:#f7e0de; color:#b3261e; }
     .st-badge { display:inline-block; padding:1px 9px; border-radius:999px; font-size:.72rem; font-weight:700; }
+
+    .mu-add { display:grid; grid-template-columns:140px 1.5fr 70px 80px 110px 1fr 100px auto; gap:8px;
+        align-items:end; margin-bottom:14px; background:#f8faf9; padding:12px; border-radius:10px; border:1px solid #e2e9e7; }
+    @media (max-width:1100px){ .mu-add { grid-template-columns:1fr 1fr; } }
+    .mu-add label { display:flex; flex-direction:column; gap:4px; font-size:10.6px; font-weight:800;
+        color:#7a8a86; text-transform:uppercase; letter-spacing:.5px; }
+    .mu-fileform { display:flex; gap:4px; align-items:center; margin-top:4px; }
+    .mu-fileform input[type=file] { flex:1; min-width:0; font-size:11px; }
+
+    .mu-table { table-layout: fixed; width: 100%; }
+    .mu-table th, .mu-table td { white-space: normal; overflow-wrap: break-word; word-break: break-word; vertical-align: top; }
+    .mu-table td.aksi > * { display: block; margin-bottom: 4px; }
+    .mu-table td.aksi > *:last-child { margin-bottom: 0; }
 </style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
 
@@ -40,23 +53,49 @@
         <div class="qms-listhead">
             <div>
                 <h3>Forms (Formulir Terkendali)</h3>
-                <p class="sub" th:text="${kTotal} + ' formulir terdaftar'">-</p>
+                <p class="sub" th:text="${kTotal} + ' formulir terdaftar dalam register mutu'">-</p>
             </div>
             <div class="qms-listact" th:if="${canWrite}">
-                <!-- 7 formulir resmi yang dirujuk PM/008 §5 Lampiran -->
                 <form th:action="@{/qms/form/seed-standard}" method="post" style="display:inline"
-                      onsubmit="return confirm('Daftarkan 7 formulir resmi yang dirujuk PM/008 (FL/ADK.01–05, FL/ACT.03, FL/FIL.01)? Formulir yang sudah terdaftar tidak akan digandakan. Berkas formulir kosongnya diunggah terpisah.')">
+                      onsubmit="return confirm('Daftarkan 7 formulir resmi yang dirujuk PM/008 (FL/ADK.01–05, FL/ACT.03, FL/FIL.01)? Formulir yang sudah terdaftar tidak akan digandakan.')">
                     <button type="submit" class="qms-btn" title="Daftarkan formulir resmi dari PM/008">
                         <span class="material-icons">playlist_add</span> Daftar Formulir Resmi</button>
                 </form>
-                <button type="button" class="qms-btn primary" onclick="fmAdd()">
-                    <span class="material-icons">add</span> Tambah Formulir
-                </button>
             </div>
         </div>
 
+        <!-- Tambah entri formulir cepat -->
+        <form class="mu-add" th:if="${canWrite}" th:action="@{/qms/form/add}" method="post" enctype="multipart/form-data">
+            <label>No. Formulir
+                <input class="xl-field" type="text" name="docno" placeholder="mis. FRM-001">
+            </label>
+            <label>Judul Formulir *
+                <input class="xl-field" type="text" name="judul" required placeholder="Judul formulir terkendali">
+            </label>
+            <label>Revisi
+                <input class="xl-field" type="text" name="rev" value="00">
+            </label>
+            <label>No. Terbit
+                <input class="xl-field" type="text" name="noTerbit" value="01">
+            </label>
+            <label>Tgl Terbit
+                <input class="xl-field" type="text" name="terbit" placeholder="dd/mm/yyyy">
+            </label>
+            <label>Keterangan / Kategori
+                <input class="xl-field" type="text" name="ket" placeholder="Keterangan / prosedur terkait">
+            </label>
+            <label>Status
+                <select name="status" class="xl-field">
+                    <option value="Berlaku">Berlaku</option>
+                    <option value="Draft">Draft</option>
+                    <option value="Ditarik">Ditarik</option>
+                </select>
+            </label>
+            <button class="qms-btn primary" type="submit"><span class="material-icons">add</span> Tambah</button>
+        </form>
+
         <form class="qms-filter" method="get" th:action="@{/qms/p/forms}">
-            <input name="q" class="xl-field" placeholder="Cari judul / no." th:value="${q}">
+            <input name="q" class="xl-field" placeholder="Cari judul / no. formulir" th:value="${q}">
             <select name="kategori" class="xl-field">
                 <option value="">Semua Kategori</option>
                 <option th:each="k : ${kategoriList}" th:value="${k}" th:text="${k}" th:selected="${k == fKategori}">-</option>
@@ -69,35 +108,62 @@
             <a class="qms-btn" th:href="@{/qms/p/forms}">Reset</a>
         </form>
 
-        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
-            <table class="xl-table">
+        <div class="xl-tablewrap" style="max-height:none;overflow-x:hidden" th:if="${!#lists.isEmpty(rows)}">
+            <table class="xl-table mu-table">
+                <colgroup>
+                    <col style="width:4%">
+                    <col style="width:14%">
+                    <col style="width:25%">
+                    <col style="width:6%">
+                    <col style="width:7%">
+                    <col style="width:9%">
+                    <col style="width:13%">
+                    <col style="width:8%">
+                    <col style="width:14%">
+                </colgroup>
                 <thead>
-                <tr><th>No. Formulir</th><th>Judul</th><th>Kategori</th><th>Prosedur Terkait</th>
-                    <th>Rev</th><th>Departemen</th><th>Berkas</th><th>Status</th><th>Action</th></tr>
+                <tr>
+                    <th>No.</th>
+                    <th>No. Formulir</th>
+                    <th>Judul Formulir</th>
+                    <th>Revisi</th>
+                    <th>No. Terbit</th>
+                    <th>Tgl Terbit</th>
+                    <th>Keterangan</th>
+                    <th>Status</th>
+                    <th>Berkas</th>
+                </tr>
                 </thead>
                 <tbody>
                 <tr th:each="r : ${rows}">
+                    <td th:text="${r.no}">1</td>
                     <td><a class="qms-link" th:href="@{'/qms/form/' + ${r.id}}" th:text="${r.code}">-</a></td>
-                    <td><a class="qms-link" th:href="@{'/qms/form/' + ${r.id}}" th:text="${r.name}">-</a></td>
-                    <td th:text="${r.kategori}">-</td>
-                    <td th:text="${r.proc}">-</td>
-                    <td th:text="${r.rev}">-</td>
-                    <td th:text="${r.dept}">-</td>
+                    <td><a class="qms-link" style="font-weight:600" th:href="@{'/qms/form/' + ${r.id}}" th:text="${r.name}">-</a></td>
+                    <td th:text="${r.rev}">00</td>
+                    <td th:text="${r.noTerbit}">01</td>
+                    <td th:text="${r.tglTerbit}">-</td>
+                    <td th:text="${r.ket}">-</td>
                     <td>
-                        <a class="qms-act" th:if="${r.fileId != null}" th:href="@{'/qms/docs/file/' + ${r.fileId}}" target="_blank">Lihat</a>
-                        <span th:if="${r.fileId == null}" style="color:#9aa8a4">-</span>
-                    </td>
-                    <td><span class="st-badge"
+                        <span class="st-badge"
                               th:classappend="${r.status == 'Berlaku'} ? 'st-berlaku' : (${r.status == 'Ditarik'} ? 'st-ditarik' : 'st-draft')"
-                              th:text="${r.status}">-</span></td>
-                    <td>
-                        <span class="qms-acts">
-                            <a class="qms-act" th:href="@{'/qms/form/' + ${r.id}}">Detail</a>
-                            <form th:if="${canWrite}" th:action="@{'/qms/form/' + ${r.id} + '/delete'}" method="post" style="display:inline"
-                                  onsubmit="return confirm('Hapus formulir ini?');">
-                                <button type="submit" class="qms-act" style="color:#d32f2f;background:none;border:none;cursor:pointer;padding:0;font:inherit">Hapus</button>
-                            </form>
+                              th:text="${r.status}">Berlaku</span>
+                    </td>
+                    <td class="aksi">
+                        <span th:if="${r.file != null}">
+                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.file.id}}" target="_blank">Preview</a>
+                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.file.id}(download=true)}">Download</a>
                         </span>
+                        <form class="mu-fileform" th:if="${canWrite}"
+                              th:action="@{'/qms/form/entry/' + ${r.id} + '/file'}"
+                              method="post" enctype="multipart/form-data">
+                            <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx" required>
+                            <button class="qms-act" type="submit" title="Unggah berkas formulir">Unggah</button>
+                        </form>
+                        <form th:if="${canWrite}"
+                              th:action="@{'/qms/form/entry/' + ${r.id} + '/delete'}" method="post"
+                              onsubmit="return confirm('Hapus formulir ini dari register?')">
+                            <button class="qms-act" type="submit" style="color:#c02626">Hapus</button>
+                        </form>
                     </td>
                 </tr>
                 </tbody>
@@ -106,68 +172,13 @@
 
         <div class="qms-empty" th:if="${#lists.isEmpty(rows)}">
             <span class="material-icons">description</span>
-            <b>Belum ada formulir</b>
-            <p th:if="${canWrite}">Daftarkan formulir kosong terkendali (sampling, worksheet, kalibrasi) beserta revisinya melalui tombol di atas.</p>
+            <b>Belum ada formulir terdaftar</b>
+            <p th:if="${canWrite}">Daftarkan formulir kosong terkendali (sampling, worksheet, kalibrasi) beserta revisinya melalui formulir di atas.</p>
             <p th:unless="${canWrite}">Hubungi QMS Administrator.</p>
         </div>
     </div>
 </main>
 
-<!-- ====== MODAL TAMBAH FORMULIR ====== -->
-<div class="qms-modalbg" id="fmBg" th:if="${canWrite}" onclick="fmClose(event)">
-    <div class="qms-modal" role="dialog" aria-modal="true">
-        <div class="qms-modalhead">
-            <b>Tambah Formulir</b>
-            <button type="button" class="qms-x" onclick="fmClose()" aria-label="Tutup"><span class="material-icons">close</span></button>
-        </div>
-        <form th:action="@{/qms/form/save}" method="post" class="qms-form">
-            <div class="qms-note"><span class="material-icons">info</span>
-                <span>No. formulir dibuat otomatis (mis. FRM-001) bila dikosongkan. Berkas kosong diunggah di halaman detail.</span></div>
-            <label>Judul Formulir * <input name="name" required class="xl-field" placeholder="mis. Form Pengambilan Sampel Air"></label>
-            <div class="g2">
-                <label>No. Formulir <input name="code" class="xl-field" placeholder="otomatis bila kosong"></label>
-                <label>Kategori
-                    <select name="kategori" class="xl-field">
-                        <option value="">-</option>
-                        <option th:each="k : ${kategoriList}" th:value="${k}" th:text="${k}">-</option>
-                    </select>
-                </label>
-                <label>Prosedur / Dokumen Terkait <input name="proc" class="xl-field"></label>
-                <label>Revisi
-                    <div class="qms-counter">
-                        <button type="button" class="qms-counter-btn" onclick="qmsStep('fmRev', -1)">−</button>
-                        <input name="rev" id="fmRev" class="xl-field qms-counter-input" value="00" readonly>
-                        <button type="button" class="qms-counter-btn" onclick="qmsStep('fmRev', 1)">+</button>
-                    </div>
-                </label>
-                <label>Departemen / Seksi <input name="dept" class="xl-field"></label>
-                <label>Status
-                    <select name="status" class="xl-field">
-                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}">-</option>
-                    </select>
-                </label>
-                <label>Masa Retensi <input name="retensi" class="xl-field" placeholder="mis. 5 tahun"></label>
-                <label>Distribusi <input name="distribusi" class="xl-field"></label>
-            </div>
-            <label>Keterangan <textarea name="notes" rows="2" class="xl-field"></textarea></label>
-            <div class="qms-actions">
-                <button type="submit" class="qms-btn primary"><span class="material-icons">save</span> Simpan</button>
-                <button type="button" class="qms-btn" onclick="fmClose()">Batal</button>
-            </div>
-        </form>
-    </div>
-</div>
-
 <script th:replace="~{blims/qms-layout :: scripts}"></script>
-<script>
-    function fmAdd() { document.getElementById('fmBg').classList.add('on'); }
-    function fmClose(e) {
-        if (e && e.target !== document.getElementById('fmBg')) return;
-        document.getElementById('fmBg').classList.remove('on');
-    }
-    document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') { var b = document.getElementById('fmBg'); if (b) b.classList.remove('on'); }
-    });
-</script>
 </body>
 </html>

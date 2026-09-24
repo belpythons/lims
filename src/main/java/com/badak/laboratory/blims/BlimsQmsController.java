@@ -82,7 +82,6 @@ public class BlimsQmsController {
         g.items.add(new String[]{"standar-acuan", "Standar Acuan (Reference Standard)", "8"});
         g.items.add(new String[]{"validasi-metode", "Validasi & Verifikasi Metode", "8"});
         g.items.add(new String[]{"ketidakpastian", "Estimasi Ketidakpastian", "8"});
-        g.items.add(new String[]{"standar-eksternal", "Daftar Standar Eksternal", "8"});
 
         Cat c = new Cat("personnel", "Personnel & Competency");
         c.items.add(new String[]{"biodata", "Biodata Personil Laboratorium", "4"});
@@ -98,11 +97,11 @@ public class BlimsQmsController {
         Cat d = new Cat("form-record", "Form & Record");
         d.items.add(new String[]{"forms", "Forms", "5"});
         d.items.add(new String[]{"records", "Records", "5"});
-        d.items.add(new String[]{"templates", "Templates", "5"});
+        d.items.add(new String[]{"templates", "TEMPLATE", "5"});
 
         Cat e = new Cat("external-lab", "External Laboratory & Vendor");
         e.items.add(new String[]{"subkontrak", "Laboratorium Subkontrak", "6"});
-        e.items.add(new String[]{"vendor-evaluation", "Vendor Evaluation", "6"});
+        e.items.add(new String[]{"vendor-document-tracking", "Vendor Document Tracking", "6"});
 
         /* Nama kategori berubah 23 Sep 2026 setelah Manpower pindah ke Personnel.
            Slug "maintenance-manpower" SENGAJA dipertahankan: ia dipakai /qms/c/{cat}
@@ -123,6 +122,7 @@ public class BlimsQmsController {
                 }
             }
         }
+        INDEX.put("vendor-evaluation", new String[]{"Vendor Document Tracking", "External Laboratory & Vendor", "6", "external-lab"});
     }
 
     /** dipakai controller lain dalam module ini (mis. Training Record). */

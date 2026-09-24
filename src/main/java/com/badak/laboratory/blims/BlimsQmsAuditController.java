@@ -58,14 +58,15 @@ public class BlimsQmsAuditController {
     private static final List<String> AUDIT_STATUS = Arrays.asList("Planned", "In Progress", "Completed", "Closed");
     static final List<String> FINDING_CLASS = Arrays.asList(
             "Ketidaksesuaian Major", "Ketidaksesuaian Minor", "Observasi", "Peluang Perbaikan (OFI)");
-    private static final List<String> FINDING_STATUS =
-            Arrays.asList("Open", "In Progress", "Memenuhi", "Tidak Memenuhi", "Closed");
+    static final List<String> FINDING_STATUS =
+            Arrays.asList("Open", "Dalam Tindakan", "Memenuhi", "Tidak Memenuhi", "Closed");
     /** Kategori temuan pada formulir asesmen client - angka, bukan teks. */
     static final List<String> FINDING_KATEGORI = Arrays.asList("1", "2", "3");
 
-    /** 5 dokumen wajib Internal Audit, sesuai PM/008 §4.2 &amp; §5 Lampiran. {slot, label, referensi FL} */
+    /** 6 dokumen wajib Internal Audit, sesuai PM/008 §4.2 &amp; §5 Lampiran. {slot, label, referensi FL} */
     static final String[][] SLOTS = {
             {"undangan",  "Surat Undangan",                                    "FL/ADK.05"},
+            {"agenda",    "Agenda Internal Audit",                             ""},
             {"checklist", "Check List Internal Audit Mutu Laboratorium",       "FL/ADK.02"},
             {"temuan",    "Laporan Temuan Ketidaksesuaian",                    "FL/ADK.01"},
             {"tindakan",  "Daftar Status Tindakan Perbaikan dan Pencegahan",   "FL/ADK.03"},
@@ -241,6 +242,11 @@ public class BlimsQmsAuditController {
             else if (cls.startsWith("Observasi")) obs++;
             else if (cls.startsWith("Peluang")) ofi++;
             String st = nz(f.getC4()).isEmpty() ? "Open" : f.getC4();
+            if ("In Progress".equalsIgnoreCase(st)) {
+                st = "Dalam Tindakan";
+                f.setC4("Dalam Tindakan");
+                this.svc.save(f);
+            }
             if (temuanSelesai(st)) closed++; else open++;
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("id", f.getId());
@@ -286,35 +292,6 @@ public class BlimsQmsAuditController {
             checklist.add(m);
         }
 
-        /* riwayat semua berkas checklist */
-        List<BlimsMasterItem> cfiles = new ArrayList<>(this.svc.children("QMS_AUDITFILE", id));
-        cfiles.sort(Comparator.comparing((BlimsMasterItem x) -> nz(x.getC4())).reversed());
-        List<Map<String, Object>> cfileRows = new ArrayList<>();
-        for (BlimsMasterItem f : cfiles) {
-            Map<String, Object> m = new LinkedHashMap<>();
-            m.put("id", f.getId());
-            m.put("slot", slotLabel(nz(f.getCode())));
-            m.put("file", blank(f.getName()));
-            m.put("by", blank(f.getC3()));
-            m.put("at", blank(f.getC4()));
-            m.put("current", "Y".equalsIgnoreCase(nz(f.getC6())));
-            m.put("status", blank(f.getStatus()));
-            cfileRows.add(m);
-        }
-
-        /* agenda internal audit (FL/ADK.04) */
-        List<BlimsMasterItem> ag = new ArrayList<>(this.svc.children("QMS_AUDITAGENDA", id));
-        ag.sort(Comparator.comparing(x -> x.getOrderNo() == null ? 0 : x.getOrderNo()));
-        List<Map<String, Object>> agenda = new ArrayList<>();
-        for (BlimsMasterItem a : ag) {
-            Map<String, Object> m = new LinkedHashMap<>();
-            m.put("id", a.getId());
-            m.put("topic", nz(a.getName()));
-            m.put("cat", nz(a.getC1()));
-            m.put("notes", nz(a.getDescription()));
-            agenda.add(m);
-        }
-
         model.addAttribute("d", d);
         model.addAttribute("findings", fr);
         model.addAttribute("kMajor", major);
@@ -334,8 +311,6 @@ public class BlimsQmsAuditController {
         model.addAttribute("complete", (int) Math.round(have * 100.0 / SLOTS.length));
         model.addAttribute("haveCount", have);
         model.addAttribute("slotCount", SLOTS.length);
-        model.addAttribute("cfiles", cfileRows);
-        model.addAttribute("agenda", agenda);
         return "blims/qms-audit-detail";
     }
 
@@ -370,67 +345,53 @@ public class BlimsQmsAuditController {
         return "redirect:/qms/audit/" + d.getId();
     }
 
-    /* ---------------- ubah identitas audit ----------------
-       revisi22-24sep: sebelumnya hanya status yang dapat diubah, sehingga salah
-       ketik pada judul atau No. Audit bersifat permanen. Endpoint ini HANYA
-       menyentuh record audit yang sedang dibuka - temuan, agenda, berkas, dan
-       riwayat tidak ikut tersentuh, dan status sengaja TIDAK termasuk supaya
-       form ubah status yang sudah ada tetap satu-satunya jalur untuk itu. */
-    @PostMapping({"/qms/audit/{id}/edit"})
-    public String edit(@PathVariable Long id, @RequestParam String title,
-                       @RequestParam(required = false) String code,
-                       @RequestParam(required = false) String year,
-                       @RequestParam(required = false) String date,
-                       @RequestParam(required = false) String area,
-                       @RequestParam(required = false) String auditor,
-                       @RequestParam(required = false) String standard,
-                       @RequestParam(required = false) String notes,
-                       Principal p, Authentication auth, RedirectAttributes ra) {
-        String back = "redirect:/qms/audit/" + id;
-        if (!canWrite(auth)) {
-            ra.addFlashAttribute("err", "Anda tidak memiliki izin mengubah audit.");
-            return back;
-        }
+    /* ---------------- update metadata audit ---------------- */
+    @PostMapping({"/qms/audit/{id}/update", "/qms/audit/{id}/edit"})
+    public String update(@PathVariable Long id,
+                         @RequestParam String title,
+                         @RequestParam(required = false) String code,
+                         @RequestParam(required = false) String year,
+                         @RequestParam(required = false) String date,
+                         @RequestParam(required = false) String area,
+                         @RequestParam(required = false) String auditor,
+                         @RequestParam(required = false) String standard,
+                         @RequestParam(required = false) String status,
+                         @RequestParam(required = false) String notes,
+                         Principal p, Authentication auth, RedirectAttributes ra) {
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengedit audit."); return "redirect:/qms/audit/" + id; }
         BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_AUDIT".equals(d.getModule())) {
-            return "redirect:/qms/p/internal-audit";
-        }
-        if (nz(title).isEmpty()) {
-            ra.addFlashAttribute("err", "Judul/lingkup audit wajib diisi.");
-            return back;
-        }
+        if (d == null) return "redirect:/qms/p/internal-audit";
+        if (nz(title).isEmpty()) { ra.addFlashAttribute("err", "Judul/lingkup audit wajib diisi."); return "redirect:/qms/audit/" + id; }
+
         int y;
         try {
             y = Integer.parseInt(nz(year));
-            if (y < 2000 || y > 2100) { throw new NumberFormatException(); }
+            if (y < 2000 || y > 2100) y = LocalDate.now().getYear();
         } catch (Exception e) {
-            ra.addFlashAttribute("err", "Tahun tidak valid - isi angka antara 2000 dan 2100.");
-            return back;
+            try { y = Integer.parseInt(nz(d.getC1())); } catch (Exception ex) { y = LocalDate.now().getYear(); }
         }
-        /* No. Audit dikosongkan berarti dipertahankan, bukan dihapus */
-        String kode = nz(code).isEmpty() ? nz(d.getCode()) : nz(code);
-        for (BlimsMasterItem a : this.svc.masters("QMS_AUDIT")) {
-            if (!id.equals(a.getId()) && kode.equalsIgnoreCase(nz(a.getCode()))) {
-                ra.addFlashAttribute("err", "No. Audit \"" + kode + "\" sudah dipakai audit lain.");
-                return back;
-            }
+
+        if (nz(status).equalsIgnoreCase("Closed") && openFindings(id) > 0) {
+            ra.addFlashAttribute("err", "Audit belum dapat ditutup — masih ada temuan berstatus terbuka.");
+            return "redirect:/qms/audit/" + id;
         }
-        d.setName(nz(title));
-        d.setCode(kode);
+
+        d.setName(title.trim());
+        if (!nz(code).isEmpty()) d.setCode(code.trim());
         d.setC1(String.valueOf(y));
         d.setC2(nz(date));
         d.setC3(nz(area));
         d.setC4(nz(auditor));
         d.setC5(nz(standard));
         d.setDescription(nz(notes));
-        /* orderNo = tahun*100 + urut. Bila tahunnya diubah, bagian tahunnya ikut
-           diperbarui supaya urutan daftar tetap benar; nomor urutnya dipertahankan. */
-        int urut = d.getOrderNo() == null ? 1 : Math.max(1, d.getOrderNo().intValue() % 100);
-        d.setOrderNo(Integer.valueOf(y * 100 + urut));
+        if (!nz(status).isEmpty()) d.setStatus(status.trim());
+        int currentSeq = (d.getOrderNo() != null && d.getOrderNo() > 0) ? (d.getOrderNo() % 100) : 1;
+        d.setOrderNo(y * 100 + currentSeq);
+
         this.svc.save(d);
-        log(id, "Edit", p, "Identitas audit diubah.");
-        ra.addFlashAttribute("msg", "Identitas audit diperbarui.");
-        return back;
+        log(id, "Update", p, "Metadata audit diperbarui: " + d.getCode() + " — " + d.getName());
+        ra.addFlashAttribute("msg", "Metadata audit berhasil diperbarui.");
+        return "redirect:/qms/audit/" + id;
     }
 
     /* ---------------- ubah status audit ---------------- */
@@ -484,14 +445,14 @@ public class BlimsQmsAuditController {
         it.setName(nz(desc));
         it.setC1(nz(cls).isEmpty() ? "Observasi" : cls);
         it.setC2(nz(clause)); it.setC3(nz(area));
-        it.setC4(nz(status).isEmpty() ? "Open" : status);
+        String st = nz(status).isEmpty() ? "Open" : status.trim();
+        if ("In Progress".equalsIgnoreCase(st)) st = "Dalam Tindakan";
+        it.setC4(st);
         it.setC5(nz(target));
-        /* c6 bekas Ref. CAPA (fitur dicabut 23 Sep 2026), kini kategori temuan.
-           c9 TIDAK dipakai: kolom itu penanda seeder UJI-MASIF. */
         it.setC6(nz(kategori));
         it.setC7(nz(asesor));
         it.setC8(nz(jenis));
-        it.setDescription(nz(evidence));
+        if (evidence != null && !evidence.trim().isEmpty()) it.setDescription(evidence.trim());
         this.svc.save(it);
         log(id, isNew ? "Finding+" : "Finding~", p, (isNew ? "Temuan ditambah: " : "Temuan diperbarui: ") + nz(it.getCode()));
         ra.addFlashAttribute("msg", isNew ? "Temuan ditambahkan." : "Temuan diperbarui.");
@@ -716,39 +677,6 @@ public class BlimsQmsAuditController {
                 .build());
         log(id, "Checklist", p, "Dokumen checklist \"" + slotLabel(slot) + "\" diunggah");
         ra.addFlashAttribute("msg", "Dokumen \"" + slotLabel(slot) + "\" diunggah. Versi sebelumnya tetap tersimpan.");
-        return "redirect:/qms/audit/" + id;
-    }
-
-    /* ---------------- agenda internal audit (FL/ADK.04) ---------------- */
-    @PostMapping({"/qms/audit/{id}/agenda"})
-    public String saveAgenda(@PathVariable Long id,
-                             @RequestParam(required = false) Long itemId,
-                             @RequestParam String topic,
-                             @RequestParam(required = false) String cat,
-                             @RequestParam(required = false) String notes,
-                             Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/audit/" + id; }
-        BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_AUDIT".equals(d.getModule())) return "redirect:/qms/p/internal-audit";
-        if (nz(topic).isEmpty()) { ra.addFlashAttribute("err", "Topik agenda wajib diisi."); return "redirect:/qms/audit/" + id; }
-        BlimsMasterItem it;
-        if (itemId != null) { it = this.svc.master(itemId); if (it == null) return "redirect:/qms/audit/" + id; }
-        else {
-            int n = this.svc.children("QMS_AUDITAGENDA", id).size();
-            it = BlimsMasterItem.builder().module("QMS_AUDITAGENDA").parentId(id).orderNo(n + 1).build();
-        }
-        it.setName(nz(topic)); it.setC1(nz(cat)); it.setDescription(nz(notes));
-        this.svc.save(it);
-        ra.addFlashAttribute("msg", itemId != null ? "Agenda diperbarui." : "Agenda ditambahkan.");
-        return "redirect:/qms/audit/" + id;
-    }
-
-    @PostMapping({"/qms/audit/{id}/agenda/{itemId}/delete"})
-    public String deleteAgenda(@PathVariable Long id, @PathVariable Long itemId,
-                               Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/audit/" + id; }
-        this.svc.deleteMaster(itemId);
-        ra.addFlashAttribute("msg", "Agenda dihapus.");
         return "redirect:/qms/audit/" + id;
     }
 

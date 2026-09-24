@@ -90,6 +90,10 @@
                 <option value="">Semua Badan</option>
                 <option th:each="b : ${bodies}" th:value="${b}" th:text="${b}" th:selected="${b == fBody}">-</option>
             </select>
+            <select name="jenis" class="xl-field">
+                <option value="">Semua Jenis Asesmen</option>
+                <option th:each="j : ${jenisAsesmenList}" th:value="${j}" th:text="${j}" th:selected="${j == fJenis}">-</option>
+            </select>
             <button type="submit" class="qms-btn">Terapkan</button>
             <a class="qms-btn" th:href="@{/qms/p/external-audit}">Reset</a>
         </form>
@@ -108,12 +112,15 @@
                                   th:text="${r.status}">Planned</span>
                         </div>
                         <a class="ac-title" th:href="@{'/qms/extaudit/' + ${r.id}}" th:text="${r.title}">Judul audit</a>
+                        <div class="ac-meta" th:if="${r.jenisAsesmen != '-'}">
+                            <span class="qms-badge" style="font-size:11px" th:text="${r.jenisAsesmen}">Surveillance</span>
+                        </div>
                         <div class="ac-mini">
                             <div class="ac-mbar" th:classappend="${r.complete == 100} ? '' : (${r.complete >= 60} ? 'warn' : 'bad')">
                                 <span th:style="'width:' + ${r.complete} + '%'"></span></div>
                             <span class="ac-pct" th:text="${r.complete} + '%'">0%</span>
                         </div>
-                        <div class="ac-docs" th:text="${r.have} + '/' + ${r.slotCount} + ' dokumen checklist'">0/5 dokumen checklist</div>
+                        <div class="ac-docs" th:text="${r.have} + '/' + ${r.slotCount} + ' dokumen checklist'">0/6 dokumen checklist</div>
                         <div class="ac-meta">
                             <span th:if="${r.body != '-'}" th:text="${r.body}">-</span>
                             <span th:if="${r.assessor != '-'}" th:text="' · ' + ${r.assessor}">-</span>
@@ -163,13 +170,21 @@
                 <label>Tahun <input name="year" type="number" min="2000" max="2100" class="xl-field" th:value="${nextYear}"></label>
                 <label>Tgl. Pelaksanaan <input type="date" name="date" class="xl-field"></label>
                 <label>Badan Audit <input name="body" class="xl-field" placeholder="mis. KAN"></label>
-                <label>Lead Assessor <input name="assessor" class="xl-field"></label>
+                <label>Jenis Asesmen
+                    <select name="jenisAsesmen" class="xl-field">
+                        <option value="">- Pilih Jenis Asesmen -</option>
+                        <option th:each="j : ${jenisAsesmenList}" th:value="${j}" th:text="${j}">Asesmen Awal</option>
+                    </select>
+                </label>
                 <label>Skema / Standar <input name="scheme" class="xl-field" placeholder="mis. ISO/IEC 17025:2017"></label>
                 <label>Hasil / Rekomendasi <input name="result" class="xl-field" placeholder="mis. Direkomendasikan"></label>
                 <label>Status
                     <select name="status" class="xl-field">
                         <option th:each="s : ${auditStatus}" th:value="${s}" th:text="${s}">-</option>
                     </select>
+                </label>
+                <label style="grid-column:1 / -1">Lead Assessor / Tim Asesor
+                    <textarea name="assessor" rows="3" class="xl-field" placeholder="Satu nama per baris, mis. Asesor Kepala, Asesor Teknis..."></textarea>
                 </label>
             </div>
             <label>Catatan <textarea name="notes" rows="2" class="xl-field"></textarea></label>

@@ -64,18 +64,21 @@ public class BlimsQmsExtAuditController {
     private static final List<String> AUDIT_STATUS = Arrays.asList("Planned", "In Progress", "Completed", "Closed");
     static final List<String> FINDING_CLASS = Arrays.asList(
             "Ketidaksesuaian Major", "Ketidaksesuaian Minor", "Observasi", "Peluang Perbaikan (OFI)");
-    private static final List<String> FINDING_STATUS =
-            Arrays.asList("Open", "In Progress", "Memenuhi", "Tidak Memenuhi", "Closed");
+    static final List<String> FINDING_STATUS =
+            Arrays.asList("Open", "Dalam Tindakan", "Memenuhi", "Tidak Memenuhi", "Closed");
     /** Kategori temuan pada formulir asesmen client - angka, bukan teks. */
     static final List<String> FINDING_KATEGORI = Arrays.asList("1", "2", "3");
+    /** Jenis asesmen audit eksternal */
+    static final List<String> JENIS_ASESMEN = Arrays.asList(
+            "Asesmen Awal", "Surveillance", "Asesmen Ulang / Reakreditasi");
 
     /** default siklus asesmen ulang (tahun) bila belum diatur — dapat disesuaikan per audit. */
     private static final int DEFAULT_CYCLE_YEARS = 2;
 
-    /** 5 dokumen checklist audit eksternal. Tidak ada nomor formulir resmi client untuk
-     *  audit eksternal (berbeda dari Internal Audit yang diatur PM/008) — referensi dibiarkan kosong. */
+    /** 6 dokumen checklist audit eksternal. */
     static final String[][] SLOTS = {
             {"undangan",  "Surat Pemberitahuan / Undangan Asesmen",              ""},
+            {"agenda",    "Agenda External Audit",                             ""},
             {"checklist", "Checklist / Kriteria Asesmen Eksternal",              ""},
             {"temuan",    "Laporan Temuan Ketidaksesuaian",                      ""},
             {"tindakan",  "Daftar Status Tindakan Perbaikan dan Pencegahan",     ""},
@@ -215,6 +218,7 @@ public class BlimsQmsExtAuditController {
     public String list(@RequestParam(required = false) String year,
                        @RequestParam(required = false) String status,
                        @RequestParam(required = false) String body,
+                       @RequestParam(required = false) String jenis,
                        Model model, Authentication auth) {
         shell(model, auth);
         LinkedHashSet<String> years = new LinkedHashSet<>(), bodies = new LinkedHashSet<>();
@@ -237,6 +241,7 @@ public class BlimsQmsExtAuditController {
             if (year != null && !year.isEmpty() && !year.equals(nz(d.getC1()))) continue;
             if (status != null && !status.isEmpty() && !status.equalsIgnoreCase(nz(d.getStatus()))) continue;
             if (body != null && !body.isEmpty() && !body.equals(nz(d.getC3()))) continue;
+            if (jenis != null && !jenis.isEmpty() && !jenis.equalsIgnoreCase(nz(d.getC7()))) continue;
 
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("id", d.getId());
@@ -246,7 +251,9 @@ public class BlimsQmsExtAuditController {
             m.put("date", blank(d.getC2()));
             m.put("body", blank(d.getC3()));
             m.put("assessor", blank(d.getC4()));
+            m.put("scheme", blank(d.getC5()));
             m.put("result", blank(d.getC6()));
+            m.put("jenisAsesmen", blank(d.getC7()));
             m.put("status", blank(d.getStatus()));
             m.put("findings", fs.size());
             m.put("open", openFindings(d.getId()));
@@ -268,9 +275,11 @@ public class BlimsQmsExtAuditController {
         model.addAttribute("groups", groups);
         model.addAttribute("years", years);
         model.addAttribute("bodies", bodies);
+        model.addAttribute("jenisAsesmenList", JENIS_ASESMEN);
         model.addAttribute("fYear", year == null ? "" : year);
         model.addAttribute("fStatus", status == null ? "" : status);
         model.addAttribute("fBody", body == null ? "" : body);
+        model.addAttribute("fJenis", jenis == null ? "" : jenis);
         model.addAttribute("auditStatus", AUDIT_STATUS);
         model.addAttribute("nextYear", LocalDate.now().getYear());
         model.addAttribute("kTotal", totAudit);
@@ -298,6 +307,11 @@ public class BlimsQmsExtAuditController {
             else if (cls.startsWith("Observasi")) obs++;
             else if (cls.startsWith("Peluang")) ofi++;
             String st = nz(f.getC4()).isEmpty() ? "Open" : f.getC4();
+            if ("In Progress".equalsIgnoreCase(st)) {
+                st = "Dalam Tindakan";
+                f.setC4("Dalam Tindakan");
+                this.svc.save(f);
+            }
             if (temuanSelesai(st)) closed++; else open++;
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("id", f.getId());
@@ -343,52 +357,6 @@ public class BlimsQmsExtAuditController {
             checklist.add(m);
         }
 
-        List<BlimsMasterItem> cfiles = new ArrayList<>(this.svc.children("QMS_EXTAUDITFILE", id));
-        cfiles.sort(Comparator.comparing((BlimsMasterItem x) -> nz(x.getC4())).reversed());
-        List<Map<String, Object>> cfileRows = new ArrayList<>();
-        for (BlimsMasterItem f : cfiles) {
-            Map<String, Object> m = new LinkedHashMap<>();
-            m.put("id", f.getId());
-            m.put("slot", slotLabel(nz(f.getCode())));
-            m.put("file", blank(f.getName()));
-            m.put("by", blank(f.getC3()));
-            m.put("at", blank(f.getC4()));
-            m.put("current", "Y".equalsIgnoreCase(nz(f.getC6())));
-            m.put("status", blank(f.getStatus()));
-            cfileRows.add(m);
-        }
-
-        /* agenda */
-        List<BlimsMasterItem> ag = new ArrayList<>(this.svc.children("QMS_EXTAUDITAGENDA", id));
-        ag.sort(Comparator.comparing(x -> x.getOrderNo() == null ? 0 : x.getOrderNo()));
-        List<Map<String, Object>> agenda = new ArrayList<>();
-        for (BlimsMasterItem a : ag) {
-            Map<String, Object> m = new LinkedHashMap<>();
-            m.put("id", a.getId());
-            m.put("topic", nz(a.getName()));
-            m.put("cat", nz(a.getC1()));
-            m.put("notes", nz(a.getDescription()));
-            agenda.add(m);
-        }
-
-        /* memo */
-        List<BlimsMasterItem> mm = new ArrayList<>(this.svc.children("QMS_EXTAUDITMEMO", id));
-        mm.sort(Comparator.comparing((BlimsMasterItem x) -> nz(x.getC2())).reversed());
-        List<Map<String, Object>> memos = new ArrayList<>();
-        for (BlimsMasterItem m0 : mm) {
-            Map<String, Object> m = new LinkedHashMap<>();
-            m.put("id", m0.getId());
-            m.put("title", nz(m0.getName()));
-            m.put("body", nz(m0.getDescription()));
-            m.put("by", nz(m0.getC1()));
-            m.put("at", nz(m0.getC2()));
-            memos.add(m);
-        }
-
-        /* siklus & jatuh tempo */
-        int cyc = cycleYears(id);
-        LocalDate due = nextDue(d);
-
         model.addAttribute("d", d);
         model.addAttribute("findings", fr);
         model.addAttribute("kMajor", major);
@@ -401,6 +369,7 @@ public class BlimsQmsExtAuditController {
         model.addAttribute("findingStatus", FINDING_STATUS);
         model.addAttribute("findingKategori", FINDING_KATEGORI);
         model.addAttribute("auditStatus", AUDIT_STATUS);
+        model.addAttribute("jenisAsesmenList", JENIS_ASESMEN);
         model.addAttribute("ver", currentVer(id));
         model.addAttribute("vers", this.svc.children("QMS_EXTAUDITVER", id));
         model.addAttribute("logs", this.svc.children("QMS_EXTAUDITLOG", id));
@@ -408,12 +377,6 @@ public class BlimsQmsExtAuditController {
         model.addAttribute("complete", (int) Math.round(have * 100.0 / SLOTS.length));
         model.addAttribute("haveCount", have);
         model.addAttribute("slotCount", SLOTS.length);
-        model.addAttribute("cfiles", cfileRows);
-        model.addAttribute("agenda", agenda);
-        model.addAttribute("memos", memos);
-        model.addAttribute("cycleYears", cyc);
-        model.addAttribute("dueLabel", due == null ? "-" : due.format(D_OUT));
-        model.addAttribute("dueTone", dueTone(due));
         return "blims/qms-extaudit-detail";
     }
 
@@ -427,6 +390,7 @@ public class BlimsQmsExtAuditController {
                          @RequestParam(required = false) String assessor,
                          @RequestParam(required = false) String scheme,
                          @RequestParam(required = false) String result,
+                         @RequestParam(required = false) String jenisAsesmen,
                          @RequestParam(required = false) String status,
                          @RequestParam(required = false) String notes,
                          Principal p, Authentication auth, RedirectAttributes ra) {
@@ -441,12 +405,66 @@ public class BlimsQmsExtAuditController {
         BlimsMasterItem d = this.svc.save(BlimsMasterItem.builder()
                 .module("QMS_EXTAUDIT").code(autoCode).name(title.trim())
                 .c1(String.valueOf(y)).c2(nz(date)).c3(nz(body)).c4(nz(assessor)).c5(nz(scheme)).c6(nz(result))
+                .c7(nz(jenisAsesmen))
                 .description(nz(notes))
                 .status(nz(status).isEmpty() ? "Planned" : status)
                 .orderNo(y * 100 + seq).build());
         log(d.getId(), "Create", p, "Audit eksternal dibuat: " + autoCode);
         ra.addFlashAttribute("msg", "Audit " + autoCode + " dibuat.");
         return "redirect:/qms/extaudit/" + d.getId();
+    }
+
+    /* ---------------- update metadata ---------------- */
+    @PostMapping({"/qms/extaudit/{id}/update"})
+    public String update(@PathVariable Long id,
+                         @RequestParam String title,
+                         @RequestParam(required = false) String code,
+                         @RequestParam(required = false) String year,
+                         @RequestParam(required = false) String date,
+                         @RequestParam(required = false) String body,
+                         @RequestParam(required = false) String assessor,
+                         @RequestParam(required = false) String scheme,
+                         @RequestParam(required = false) String result,
+                         @RequestParam(required = false) String jenisAsesmen,
+                         @RequestParam(required = false) String status,
+                         @RequestParam(required = false) String notes,
+                         Principal p, Authentication auth, RedirectAttributes ra) {
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengedit audit."); return "redirect:/qms/extaudit/" + id; }
+        BlimsMasterItem d = this.svc.master(id);
+        if (d == null) return "redirect:/qms/p/external-audit";
+        if (nz(title).isEmpty()) { ra.addFlashAttribute("err", "Judul/lingkup audit wajib diisi."); return "redirect:/qms/extaudit/" + id; }
+
+        int y;
+        try {
+            y = Integer.parseInt(nz(year));
+            if (y < 2000 || y > 2100) y = LocalDate.now().getYear();
+        } catch (Exception e) {
+            try { y = Integer.parseInt(nz(d.getC1())); } catch (Exception ex) { y = LocalDate.now().getYear(); }
+        }
+
+        if (nz(status).equalsIgnoreCase("Closed") && openFindings(id) > 0) {
+            ra.addFlashAttribute("err", "Audit belum dapat ditutup — masih ada temuan berstatus terbuka.");
+            return "redirect:/qms/extaudit/" + id;
+        }
+
+        d.setName(title.trim());
+        if (!nz(code).isEmpty()) d.setCode(code.trim());
+        d.setC1(String.valueOf(y));
+        d.setC2(nz(date));
+        d.setC3(nz(body));
+        d.setC4(nz(assessor));
+        d.setC5(nz(scheme));
+        d.setC6(nz(result));
+        d.setC7(nz(jenisAsesmen));
+        d.setDescription(nz(notes));
+        if (!nz(status).isEmpty()) d.setStatus(status.trim());
+        int currentSeq = (d.getOrderNo() != null && d.getOrderNo() > 0) ? (d.getOrderNo() % 100) : 1;
+        d.setOrderNo(y * 100 + currentSeq);
+
+        this.svc.save(d);
+        log(id, "Update", p, "Metadata external audit diperbarui: " + d.getCode() + " — " + d.getName());
+        ra.addFlashAttribute("msg", "Metadata audit berhasil diperbarui.");
+        return "redirect:/qms/extaudit/" + id;
     }
 
     /* ---------------- ubah status ---------------- */
@@ -730,90 +748,6 @@ public class BlimsQmsExtAuditController {
                 .build());
         log(id, "Checklist", p, "Dokumen checklist \"" + slotLabel(slot) + "\" diunggah");
         ra.addFlashAttribute("msg", "Dokumen \"" + slotLabel(slot) + "\" diunggah. Versi sebelumnya tetap tersimpan.");
-        return "redirect:/qms/extaudit/" + id;
-    }
-
-    /* ---------------- agenda ---------------- */
-    @PostMapping({"/qms/extaudit/{id}/agenda"})
-    public String saveAgenda(@PathVariable Long id,
-                             @RequestParam(required = false) Long itemId,
-                             @RequestParam String topic,
-                             @RequestParam(required = false) String cat,
-                             @RequestParam(required = false) String notes,
-                             Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/extaudit/" + id; }
-        BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_EXTAUDIT".equals(d.getModule())) return "redirect:/qms/p/external-audit";
-        if (nz(topic).isEmpty()) { ra.addFlashAttribute("err", "Topik agenda wajib diisi."); return "redirect:/qms/extaudit/" + id; }
-        BlimsMasterItem it;
-        if (itemId != null) { it = this.svc.master(itemId); if (it == null) return "redirect:/qms/extaudit/" + id; }
-        else {
-            int n = this.svc.children("QMS_EXTAUDITAGENDA", id).size();
-            it = BlimsMasterItem.builder().module("QMS_EXTAUDITAGENDA").parentId(id).orderNo(n + 1).build();
-        }
-        it.setName(nz(topic)); it.setC1(nz(cat)); it.setDescription(nz(notes));
-        this.svc.save(it);
-        ra.addFlashAttribute("msg", itemId != null ? "Agenda diperbarui." : "Agenda ditambahkan.");
-        return "redirect:/qms/extaudit/" + id;
-    }
-
-    @PostMapping({"/qms/extaudit/{id}/agenda/{itemId}/delete"})
-    public String deleteAgenda(@PathVariable Long id, @PathVariable Long itemId,
-                               Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/extaudit/" + id; }
-        this.svc.deleteMaster(itemId);
-        ra.addFlashAttribute("msg", "Agenda dihapus.");
-        return "redirect:/qms/extaudit/" + id;
-    }
-
-    /* ---------------- siklus asesmen ulang ---------------- */
-    @PostMapping({"/qms/extaudit/{id}/cycle"})
-    public String saveCycle(@PathVariable Long id, @RequestParam String intervalYears,
-                            Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/extaudit/" + id; }
-        BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_EXTAUDIT".equals(d.getModule())) return "redirect:/qms/p/external-audit";
-        int y;
-        try { y = Integer.parseInt(nz(intervalYears)); if (y < 1 || y > 10) throw new NumberFormatException(); }
-        catch (Exception e) { ra.addFlashAttribute("err", "Interval siklus harus angka 1–10 tahun."); return "redirect:/qms/extaudit/" + id; }
-        BlimsMasterItem c = cycleRow(id);
-        if (c == null) c = BlimsMasterItem.builder().module("QMS_EXTAUDITCYCLE").parentId(id).build();
-        c.setC1(String.valueOf(y));
-        this.svc.save(c);
-        ra.addFlashAttribute("msg", "Interval siklus diatur menjadi " + y + " tahun.");
-        return "redirect:/qms/extaudit/" + id;
-    }
-
-    /* ---------------- memo internal ---------------- */
-    @PostMapping({"/qms/extaudit/{id}/memo"})
-    public String saveMemo(@PathVariable Long id,
-                           @RequestParam(required = false) Long memoId,
-                           @RequestParam String title,
-                           @RequestParam(required = false) String body,
-                           Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/extaudit/" + id; }
-        BlimsMasterItem d = this.svc.master(id);
-        if (d == null || !"QMS_EXTAUDIT".equals(d.getModule())) return "redirect:/qms/p/external-audit";
-        if (nz(title).isEmpty()) { ra.addFlashAttribute("err", "Judul memo wajib diisi."); return "redirect:/qms/extaudit/" + id; }
-        BlimsMasterItem it;
-        boolean isNew = memoId == null;
-        if (!isNew) { it = this.svc.master(memoId); if (it == null) return "redirect:/qms/extaudit/" + id; }
-        else { it = BlimsMasterItem.builder().module("QMS_EXTAUDITMEMO").parentId(id).build(); }
-        it.setName(nz(title));
-        it.setDescription(nz(body));
-        it.setC1(p != null ? p.getName() : "system");
-        it.setC2(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")));
-        this.svc.save(it);
-        ra.addFlashAttribute("msg", isNew ? "Memo ditambahkan." : "Memo diperbarui.");
-        return "redirect:/qms/extaudit/" + id;
-    }
-
-    @PostMapping({"/qms/extaudit/{id}/memo/{memoId}/delete"})
-    public String deleteMemo(@PathVariable Long id, @PathVariable Long memoId,
-                             Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/extaudit/" + id; }
-        this.svc.deleteMaster(memoId);
-        ra.addFlashAttribute("msg", "Memo dihapus.");
         return "redirect:/qms/extaudit/" + id;
     }
 

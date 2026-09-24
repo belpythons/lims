@@ -45,6 +45,8 @@ public class BlimsQmsMasifMethodSeeder implements CommandLineRunner {
     /** Badan penerbit standar acuan - kunci folder, sesuai BlimsQmsAcuanController.BADAN. */
     private static final String[] BADAN = {"SNI", "ASTM", "SM", "GPA", "ISO"};
 
+    private static final String[] LOKASI = {"Lemari Arsip QA", "Rak Standar Lab Gas", "Rak Standar Lab Wet", "Server QA / Softcopy"};
+
     /** {badan, nomor standar, judul} */
     private static final String[][] STANDAR = {
         {"SNI", "SNI 6989.72:2009", "Air dan air limbah - Cara uji Kebutuhan Oksigen Biokimia (BOD)"},
@@ -99,12 +101,6 @@ public class BlimsQmsMasifMethodSeeder implements CommandLineRunner {
         {"SNI", "SNI 8990:2021", "Kualitas air - Pengambilan contoh uji untuk keperluan pengujian mikrobiologi"},
     };
 
-    /** Lokasi penyimpanan fisik dokumen standar eksternal terkendali. */
-    private static final String[] LOKASI = {
-        "Rak Arsip Mutu 1", "Rak Arsip Mutu 2", "Lemari Dokumen Manajer Teknis",
-        "Drive QA (terkendali)", "Perpustakaan Laboratorium",
-    };
-
     private final BlimsService svc;
     private final BlimsQmsMasifKit kit;
 
@@ -125,12 +121,12 @@ public class BlimsQmsMasifMethodSeeder implements CommandLineRunner {
         this.lampiranMetode(kini);
         this.registerMetode(kini);
         this.standarAcuan(kini);
+        this.parameterRegister(kini);
         this.validasiVerifikasi(kini);
         this.ketidakpastian(kini);
-        this.standarEksternal(kini);
 
         System.out.println("[" + LABEL + "] " + (this.kit.barisDibuat() - awal)
-                + " baris dibuat (lampiran metode, register metode, standar acuan, VV, ketidakpastian, standar eksternal).");
+                + " baris dibuat (lampiran metode, register metode, standar acuan, parameter register, VV, ketidakpastian).");
     }
 
     /* =========================================================== lampiran metode */
@@ -448,6 +444,77 @@ public class BlimsQmsMasifMethodSeeder implements CommandLineRunner {
                         .c4(this.kit.waktuKerja(this.kit.tglAntara(verifikasi.minusYears(2), verifikasi))
                                 .format(BlimsQmsMasifKit.F_WAKTU))
                         .status("Active"));
+            }
+        }
+    }
+
+    private void parameterRegister(LocalDate kini) {
+        if (!this.svc.masters("QMS_PARAMREG").isEmpty()) {
+            return;
+        }
+        String[][] params = {
+            {"Gas Laboratory", "Natural Gas", "Komposisi Hidrokarbon (C1-C6+)", "% mol", "ASTM D1945-14", "Analisis komposisi gas dengan GC"},
+            {"Gas Laboratory", "Natural Gas", "Nilai Kalor (Heating Value)", "BTU/scf", "ASTM D3588-98", "Perhitungan nilai kalor dari komposisi"},
+            {"Gas Laboratory", "Natural Gas", "Senyawa Sulfur Total", "ppmv", "ASTM D5504-20", "Analisis sulfur dengan GC-SCD"},
+            {"Gas Laboratory", "LPG", "Komposisi Hidrokarbon LPG", "% mol", "ASTM D2163-14", "Pengujian propana & butana"},
+            {"Gas Laboratory", "Natural Gas", "Kadar Air (Moisture Content)", "lb/MMscf", "ASTM D4888-20", "Pengukuran kadar uap air"},
+            {"Gas Laboratory", "LNG", "Komposisi LNG (C1-C5, N2)", "% mol", "GPA 2261-19", "Analisis komposisi LNG"},
+            {"Wet Chemical", "Air Limbah", "Kebutuhan Oksigen Biokimia (BOD)", "mg/L", "SNI 6989.72:2009", "Uji BOD 5 hari"},
+            {"Wet Chemical", "Air Limbah", "Kebutuhan Oksigen Kimiawi (COD)", "mg/L", "SNI 6989.2:2019", "Uji COD refluks tertutup"},
+            {"Wet Chemical", "Air Limbah", "Total Suspended Solids (TSS)", "mg/L", "SNI 6989.3:2019", "Uji TSS gravimetri"},
+            {"Wet Chemical", "Air Bersih", "Derajat Keasaman (pH)", "-", "SNI 6989.11:2019", "Pengukuran pH elektrometri"},
+            {"Wet Chemical", "Air Limbah", "Minyak dan Lemak", "mg/L", "SNI 6989.10:2011", "Uji minyak & lemak gravimetri"},
+            {"Wet Chemical", "Air Limbah", "Amonia Bebas (NH3-N)", "mg/L", "SNI 6989.30:2005", "Spektrofotometri fenat"},
+            {"Environmental Control", "Udara Emisi", "Partikulat Isokinetik", "mg/Nm3", "SNI 7117.12:2009", "Pengambilan contoh partikulat emisi cerobong"},
+            {"Environmental Control", "Udara Ambien", "Nitrogen Dioksida (NO2)", "ug/Nm3", "SNI 19-7119.6-2005", "Uji NO2 metode Griess Saltzman"},
+            {"Environmental Control", "Udara Ambien", "Sulfur Dioksida (SO2)", "ug/Nm3", "SNI 19-7119.7-2005", "Uji SO2 metode Pararosanilin"},
+            {"Environmental Control", "Air Permukaan", "Total Dissolved Solids (TDS)", "mg/L", "SNI 6989.27:2019", "Uji TDS gravimetri 180 C"},
+            {"Wet Chemical", "Air Limbah", "Logam Berat Timbal (Pb)", "mg/L", "SNI 6989.8:2009", "Pengujian Pb dengan SSA nyala"},
+            {"Wet Chemical", "Air Limbah", "Logam Berat Kadmium (Cd)", "mg/L", "SNI 6989.16:2009", "Pengujian Cd dengan SSA nyala"},
+            {"Oil & Fuel Lab", "Minyak Pelumas", "Densitas & Relative Density", "g/cm3", "ASTM D1298-12b", "Metode hydrometer"},
+            {"Water Laboratory", "Air Pendingin (Cooling Water)", "Klorida (Cl-)", "mg/L", "SM 4500-Cl- B", "Metode titrasi argentometri"}
+        };
+
+        for (int i = 0; i < params.length; i++) {
+            String[] p = params[i];
+            BlimsMasterItem item = this.kit.simpan(this.kit.b("QMS_PARAMREG")
+                    .c1(p[0])
+                    .c2(p[1])
+                    .name(p[2])
+                    .c3(p[3])
+                    .c4(p[4])
+                    .description(p[5])
+                    .orderNo(i + 1)
+                    .status("Active"));
+
+            if (i < 14) {
+                String berkas = this.kit.berkasBerikut();
+                if (berkas != null) {
+                    LocalDate tgl = this.kit.tglAntara(kini.minusYears(3), kini.minusDays(10));
+                    this.kit.simpan(this.kit.b("QMS_PARAMREGFILE").parentId(item.getId())
+                            .code("vv")
+                            .name("Laporan Validasi " + p[2].replace('/', '-') + ".pdf")
+                            .c1(berkas)
+                            .c3(this.kit.pilih(BlimsQmsMasifKit.PELAKU))
+                            .c4(this.kit.waktuKerja(tgl).format(BlimsQmsMasifKit.F_WAKTU))
+                            .c6("Y")
+                            .status("Active"));
+                }
+            }
+
+            if (i % 2 == 0 || i < 10) {
+                String berkas = this.kit.berkasBerikut();
+                if (berkas != null) {
+                    LocalDate tgl = this.kit.tglAntara(kini.minusYears(2), kini.minusDays(5));
+                    this.kit.simpan(this.kit.b("QMS_PARAMREGFILE").parentId(item.getId())
+                            .code("kp")
+                            .name("Budget Ketidakpastian " + p[2].replace('/', '-') + ".pdf")
+                            .c1(berkas)
+                            .c3(this.kit.pilih(BlimsQmsMasifKit.PELAKU))
+                            .c4(this.kit.waktuKerja(tgl).format(BlimsQmsMasifKit.F_WAKTU))
+                            .c6("Y")
+                            .status("Active"));
+                }
             }
         }
     }

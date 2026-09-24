@@ -67,9 +67,11 @@ public class BlimsQmsSurveyController {
     private static final int MAX_PREVIEW_ROWS = 300;
 
     private final BlimsService svc;
+    private final BlimsQmsCsat csat;
 
-    public BlimsQmsSurveyController(BlimsService svc) {
+    public BlimsQmsSurveyController(BlimsService svc, BlimsQmsCsat csat) {
         this.svc = svc;
+        this.csat = csat;
     }
 
     private boolean canWrite(Authentication auth) {
@@ -111,10 +113,18 @@ public class BlimsQmsSurveyController {
     }
 
     /* Redirect balik: form di halaman Customer Related mengirim back=cr. */
-    private static String backTo(String back, Long id) {
-        return "cr".equals(nz(back))
-                ? "redirect:/qms/p/customer-feedback?survey=" + id
-                : "redirect:/qms/survey/" + id;
+    private String backTo(String back, Long id) {
+        if ("cr".equals(nz(back))) {
+            BlimsMasterItem sv = this.svc.master(id);
+            if (sv != null && !nz(sv.getC1()).isEmpty()) {
+                return "redirect:/qms/p/customer-feedback/year/" + sv.getC1();
+            }
+            return "redirect:/qms/p/customer-feedback?survey=" + id;
+        }
+        if (back != null && back.startsWith("/")) {
+            return "redirect:" + back;
+        }
+        return "redirect:/qms/survey/" + id;
     }
 
     /* ---------------- buat survei ---------------- */
@@ -276,7 +286,7 @@ public class BlimsQmsSurveyController {
         for (BlimsMasterItem f : this.svc.children("QMS_SURVEYSHEET", id)) {
             if ("Y".equalsIgnoreCase(nz(f.getC6()))) { f.setC6("N"); f.setStatus("Superseded"); this.svc.save(f); }
         }
-        this.svc.save(BlimsMasterItem.builder()
+        BlimsMasterItem sheetItem = this.svc.save(BlimsMasterItem.builder()
                 .module("QMS_SURVEYSHEET").parentId(id)
                 .name(orig).c1(stored)
                 .c3(p != null ? p.getName() : "system")
@@ -284,7 +294,18 @@ public class BlimsQmsSurveyController {
                 .c5(String.valueOf(rowCount))
                 .c6("Y").status("Active").build());
         log(id, "Sheet", p, "Spreadsheet respons diunggah (" + rowCount + " baris)");
-        ra.addFlashAttribute("msg", "Spreadsheet diunggah: " + rowCount + " baris data. Versi sebelumnya tetap tersimpan.");
+
+        // QA-06: langsung jalankan impor jawaban dan analisa
+        try {
+            Map<String, Object> imp = this.csat.importSheet(id, sheetItem.getId(), p);
+            if (Boolean.TRUE.equals(imp.get("ok"))) {
+                ra.addFlashAttribute("msg", "Spreadsheet diunggah dan " + rowCount + " baris respons berhasil dianalisa.");
+            } else {
+                ra.addFlashAttribute("msg", "Spreadsheet diunggah (" + rowCount + " baris). " + imp.get("msg"));
+            }
+        } catch (Exception e) {
+            ra.addFlashAttribute("msg", "Spreadsheet diunggah: " + rowCount + " baris data. Versi sebelumnya tetap tersimpan.");
+        }
         return backTo(back, id);
     }
 

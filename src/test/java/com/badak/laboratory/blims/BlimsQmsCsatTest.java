@@ -169,12 +169,46 @@ class BlimsQmsCsatTest {
     /* ------------------------------------------------------------ kategori */
 
     @Test
-    @DisplayName("ambang kategori mutu")
+    @DisplayName("ambang kategori mutu GAMBAR 7")
     void kategoriMutu() {
         assertEquals("Excellent", BlimsQmsCsat.kategori(4.51d));
-        assertEquals("Excellent", BlimsQmsCsat.kategori(4.20d));
-        assertEquals("Good", BlimsQmsCsat.kategori(4.19d));
-        assertEquals("Fair", BlimsQmsCsat.kategori(3.0d));
-        assertEquals("Poor", BlimsQmsCsat.kategori(2.0d));
+        assertEquals("Excellent", BlimsQmsCsat.kategori(4.00d));
+        assertEquals("Good", BlimsQmsCsat.kategori(3.99d));
+        assertEquals("Good", BlimsQmsCsat.kategori(3.00d));
+        assertEquals("Moderate", BlimsQmsCsat.kategori(2.99d));
+        assertEquals("Moderate", BlimsQmsCsat.kategori(2.00d));
+        assertEquals("Poor", BlimsQmsCsat.kategori(1.99d));
+    }
+
+    @Test
+    @DisplayName("klasifikasi otomatis Positif vs Korektif per responden")
+    void testKlasifikasiResponden() {
+        List<BlimsMasterItem> params = Arrays.asList(
+                BlimsMasterItem.builder().code("P1").c1("Impartiality").c2("Impartiality and Confidentiality").build(),
+                BlimsMasterItem.builder().code("P2").c1("Validity").c2("Validity & Accuracy of Results").build()
+        );
+        List<BlimsMasterItem> questions = Arrays.asList(
+                BlimsMasterItem.builder().c1("P1").orderNo(1).build(),
+                BlimsMasterItem.builder().c1("P1").orderNo(2).build(),
+                BlimsMasterItem.builder().c1("P2").orderNo(3).build(),
+                BlimsMasterItem.builder().c1("P2").orderNo(4).build(),
+                BlimsMasterItem.builder().c1("P2").orderNo(5).build()
+        );
+
+        // 1. Rata-rata 3.2 tanpa butir <= 2 -> Positif (vektor: [4, 3, 3, 3, 3] -> jml 16 / 5 = 3.2)
+        int[] vPos = {4, 3, 3, 3, 3};
+        BlimsQmsCsat.AutoKlasifikasi k1 = BlimsQmsCsat.klasifikasiResponden(vPos, params, questions);
+        assertEquals("Positif", k1.klasifikasi);
+
+        // 2. Rata-rata 3.2 tetapi ada satu butir 2 -> Korektif (vektor: [5, 4, 3, 2, 2] -> jml 16 / 5 = 3.2)
+        int[] vKrit = {5, 4, 3, 2, 2};
+        BlimsQmsCsat.AutoKlasifikasi k2 = BlimsQmsCsat.klasifikasiResponden(vKrit, params, questions);
+        assertEquals("Korektif", k2.klasifikasi);
+        assertEquals("Validity & Accuracy of Results", k2.subKategori);
+
+        // 3. Rata-rata 2.8 (< 3.0) -> Korektif
+        int[] vRendah = {3, 3, 3, 3, 2};
+        BlimsQmsCsat.AutoKlasifikasi k3 = BlimsQmsCsat.klasifikasiResponden(vRendah, params, questions);
+        assertEquals("Korektif", k3.klasifikasi);
     }
 }
