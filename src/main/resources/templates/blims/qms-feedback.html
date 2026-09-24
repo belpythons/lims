@@ -252,7 +252,13 @@
         <div class="qms-listhead">
             <div>
                 <h3>Klasifikasi Umpan Balik &amp; Tindak Lanjut (RTL)</h3>
-                <p class="sub">Klasifikasi dihitung otomatis dari skor responden (>=3.0 tanpa butir <=2 = Positif). Admin dapat mengubah klasifikasi dan menautkan RTL.</p>
+                <!-- revisi29-24sep: INI penyebab halaman Customer Satisfaction
+                     tidak bisa dibuka sama sekali. Karakter "<" pada "<=2"
+                     ditulis mentah, dan parser Thymeleaf membacanya sebagai awal
+                     sebuah tag lalu gagal mengurai SELURUH template
+                     (TemplateInputException di baris ini, kolom 105).
+                     Keduanya kini di-escape: &lt; dan &gt;. -->
+                <p class="sub">Klasifikasi dihitung otomatis dari skor responden (&gt;=3.0 tanpa butir &lt;=2 = Positif). Admin dapat mengubah klasifikasi dan menautkan RTL.</p>
             </div>
         </div>
         <div class="xl-tablewrap" style="max-height:360px">
