@@ -23,6 +23,31 @@
         padding:3px 6px; border:1px solid #c8d5d2; border-radius:4px; background:#fff; outline:none; }
     .ac-table tr.flt input:focus, .ac-table tr.flt select:focus { border-color:#0e9384; }
 
+    /* ---- dropdown filter (revisi31-24sep, sama dengan qms-metode-tabel) ---- */
+    .mu-dd { position:relative; }
+    .mu-ddbtn { display:flex; align-items:center; gap:4px; width:100%; min-width:0;
+        box-sizing:border-box; font-family:inherit; font-size:11.5px; padding:3px 6px;
+        border:1px solid #c8d5d2; border-radius:4px; background:#fff; color:#33403d;
+        cursor:pointer; text-align:left; }
+    .mu-ddbtn:hover, .mu-dd.on .mu-ddbtn { border-color:#0e9384; }
+    /* min-width:0 + pangkas di tombol: tanpa ini lebar minimum tombol sama
+       dengan nilai terpanjangnya dan kolom lain ikut tergeser. Teks utuhnya
+       tetap ada di title= dan tampil penuh di daftar pilihannya. */
+    .mu-ddbtn .v { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .mu-ddbtn .material-icons { font-size:15px; color:#8b9a96; flex:0 0 auto; }
+    .mu-dd.aktif .mu-ddbtn { border-color:#0e9384; background:#f2faf8; color:#0b7a6d; font-weight:600; }
+    .mu-ddmenu { display:none; position:absolute; top:calc(100% + 2px); left:0; z-index:60;
+        min-width:100%; max-width:340px; max-height:240px; overflow-y:auto; overflow-x:hidden;
+        background:#fff; border:1px solid #c8d5d2; border-radius:6px;
+        box-shadow:0 6px 18px rgba(9,32,28,.16); padding:3px; }
+    .mu-dd.on .mu-ddmenu { display:block; }
+    .mu-ddopt { display:block; width:100%; box-sizing:border-box; text-align:left;
+        font-family:inherit; font-size:11.5px; line-height:1.5; padding:5px 8px;
+        border:none; border-radius:4px; background:none; color:#33403d; cursor:pointer;
+        white-space:normal; overflow-wrap:anywhere; }
+    .mu-ddopt:hover { background:#f2faf8; color:#0b7a6d; }
+    .mu-ddopt.pilih { background:#e4f1ea; color:#0b7a6d; font-weight:700; }
+
     .st-badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; text-align:center; }
     .st-active { background:#e4f1ea; color:#1a7f4b; border:1px solid #bce2cf; }
     .st-withdrawn { background:#f7e0de; color:#b3261e; border:1px solid #f2beba; }
@@ -113,18 +138,19 @@
                 <!-- BARIS FILTER KOLOM -->
                 <tr class="flt">
                     <th></th>
-                    <th><input type="text" placeholder="Filter..." onkeyup="filterAcuanTable(1, this.value)"></th>
-                    <th><input type="text" placeholder="Filter..." onkeyup="filterAcuanTable(2, this.value)"></th>
-                    <th><input type="text" placeholder="Filter..." onkeyup="filterAcuanTable(3, this.value)"></th>
-                    <th><input type="text" placeholder="Filter..." onkeyup="filterAcuanTable(4, this.value)"></th>
-                    <th><input type="text" placeholder="Filter..." onkeyup="filterAcuanTable(5, this.value)"></th>
-                    <th><input type="text" placeholder="Filter..." onkeyup="filterAcuanTable(6, this.value)"></th>
+                    <!-- revisi31-24sep: dropdown buatan sendiri, pola yang sama
+                         persis dengan qms-metode-tabel. Bukan <select> bawaan:
+                         posisi daftar pilihannya digambar browser dan kerap
+                         membuka KE ATAS menutupi form tambah di baris atasnya.
+                         Menu di sini dijangkarkan tepat di bawah kotaknya. -->
+                    <th><div class="mu-dd" data-col="1"></div></th>
+                    <th><div class="mu-dd" data-col="2"></div></th>
+                    <th><div class="mu-dd" data-col="3"></div></th>
+                    <th><div class="mu-dd" data-col="4"></div></th>
+                    <th><div class="mu-dd" data-col="5"></div></th>
+                    <th><div class="mu-dd" data-col="6"></div></th>
                     <th>
-                        <select onchange="filterAcuanTable(7, this.value)">
-                            <option value="">Semua</option>
-                            <option value="Active">Active</option>
-                            <option value="Withdrawn">Withdrawn</option>
-                        </select>
+                        <div class="mu-dd" data-col="7" data-fixed="Active|Withdrawn"></div>
                     </th>
                     <th></th>
                 </tr>
@@ -145,8 +171,13 @@
                     </td>
                     <td class="aksi">
                         <span th:if="${r.file != null}">
-                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.file.id}}" target="_blank">Preview</a>
-                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.file.id}(download=true)}">Download</a>
+                            <!-- revisi31-24sep: aksi jadi ikon, title= menjaga maksudnya -->
+                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.file.id}}"
+                               target="_blank" title="Preview berkas">
+                                <span class="material-icons">visibility</span></a>
+                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.file.id}(download=true)}"
+                               title="Unduh berkas">
+                                <span class="material-icons">download</span></a>
                         </span>
                         <th:block th:if="${canWrite}">
                             <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap">
@@ -159,16 +190,21 @@
                                         th:data-terbit="${r.terbit}"
                                         th:data-ket="${r.ket}"
                                         th:data-status="${r.status}"
-                                        onclick="openEditModal(this)">Edit</button>
+                                        onclick="openEditModal(this)" title="Ubah entri ini">
+                                    <span class="material-icons">edit</span></button>
+                                <!-- dialog konfirmasi dipertahankan apa adanya -->
                                 <form th:action="@{'/qms/acuan/entry/' + ${r.id} + '/delete'}" method="post"
                                       onsubmit="return confirm('Hapus entri standar acuan ini?')" style="display:inline">
-                                    <button class="qms-act" type="submit" style="color:#c02626">Hapus</button>
+                                    <button class="qms-act" type="submit" style="color:#c02626"
+                                            title="Hapus entri ini">
+                                        <span class="material-icons">delete</span></button>
                                 </form>
                             </div>
                             <form class="ac-fileform" th:action="@{'/qms/acuan/entry/' + ${r.id} + '/file'}"
                                   method="post" enctype="multipart/form-data">
                                 <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx" required>
-                                <button class="qms-act" type="submit" title="Unggah berkas dokumen ini">Unggah</button>
+                                <button class="qms-act" type="submit" title="Unggah berkas dokumen ini">
+                                    <span class="material-icons">upload_file</span></button>
                             </form>
                         </th:block>
                     </td>
@@ -232,6 +268,93 @@
 <script>
     var activeFilters = {};
 
+    /* revisi31-24sep: dropdown filter, sama persis dengan qms-metode-tabel.
+       Pilihannya dikumpulkan dari sel kolomnya sendiri, jadi tidak akan pernah
+       ada pilihan yang menghasilkan nol baris. Kolom ber-data-fixed (Status)
+       memakai daftar tetap supaya Active dan Withdrawn selalu bisa dipilih. */
+    function tutupSemuaDropdown(kecuali) {
+        Array.prototype.forEach.call(document.querySelectorAll('.mu-dd.on'), function (d) {
+            if (d !== kecuali) { d.classList.remove('on'); }
+        });
+    }
+
+    function isiDropdownFilter() {
+        var table = document.getElementById('acuanTable');
+        if (!table) { return; }
+        var tbody = table.querySelector('tbody');
+        if (!tbody) { return; }
+        var baris = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+
+        Array.prototype.forEach.call(table.querySelectorAll('.mu-dd'), function (dd) {
+            var kolom = parseInt(dd.getAttribute('data-col'), 10);
+            var nilai;
+            var tetap = dd.getAttribute('data-fixed');
+            if (tetap) {
+                nilai = tetap.split('|');
+            } else {
+                var unik = {};
+                baris.forEach(function (tr) {
+                    var td = tr.querySelectorAll('td')[kolom];
+                    if (!td) { return; }
+                    var t = (td.textContent || '').replace(/\s+/g, ' ').trim();
+                    if (t && t !== '-') { unik[t] = true; }
+                });
+                nilai = Object.keys(unik).sort(function (a, b) {
+                    return a.localeCompare(b, 'id', { numeric: true, sensitivity: 'base' });
+                });
+            }
+
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'mu-ddbtn';
+            btn.title = 'Semua';
+            btn.innerHTML = '<span class="v">Semua</span>'
+                + '<span class="material-icons">expand_more</span>';
+
+            var menu = document.createElement('div');
+            menu.className = 'mu-ddmenu';
+
+            function buatOpsi(teks, nilaiOpsi) {
+                var o = document.createElement('button');
+                o.type = 'button';
+                o.className = 'mu-ddopt' + (nilaiOpsi === '' ? ' pilih' : '');
+                o.textContent = teks;
+                o.addEventListener('click', function () {
+                    Array.prototype.forEach.call(menu.querySelectorAll('.mu-ddopt'),
+                        function (x) { x.classList.remove('pilih'); });
+                    o.classList.add('pilih');
+                    btn.querySelector('.v').textContent = teks;
+                    btn.title = teks;
+                    dd.classList.toggle('aktif', nilaiOpsi !== '');
+                    dd.classList.remove('on');
+                    filterAcuanTable(kolom, nilaiOpsi);
+                });
+                return o;
+            }
+
+            menu.appendChild(buatOpsi('Semua', ''));
+            nilai.forEach(function (v) { menu.appendChild(buatOpsi(v, v)); });
+
+            btn.addEventListener('click', function (ev) {
+                ev.stopPropagation();
+                var buka = !dd.classList.contains('on');
+                tutupSemuaDropdown(dd);
+                dd.classList.toggle('on', buka);
+            });
+
+            dd.innerHTML = '';
+            dd.appendChild(btn);
+            dd.appendChild(menu);
+        });
+
+        document.addEventListener('click', function () { tutupSemuaDropdown(null); });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') { tutupSemuaDropdown(null); }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', isiDropdownFilter);
+
     function filterAcuanTable(colIndex, value) {
         activeFilters[colIndex] = (value || '').trim().toLowerCase();
         var table = document.getElementById('acuanTable');
@@ -249,7 +372,11 @@
                 var cell = cells[col];
                 if (!cell) continue;
                 var text = (cell.textContent || cell.innerText || '').trim().toLowerCase();
-                if (text.indexOf(filterVal) === -1) {
+                /* revisi31-24sep: cocok PERSIS, bukan indexOf. Nilainya kini
+                   datang dari dropdown yang isinya diambil dari sel itu sendiri,
+                   jadi pencocokan sebagian justru salah: memilih Revisi "1" akan
+                   ikut memunculkan "10" dan "11". */
+                if (text !== filterVal) {
                     show = false;
                     break;
                 }
