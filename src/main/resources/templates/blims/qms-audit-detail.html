@@ -50,6 +50,23 @@
     .km-meta small { color:#7c8a86; font-size:.74rem; }
     .km-meta .fn { color:#3a4a45; font-size:.76rem; overflow-wrap:anywhere; word-break:break-word; white-space:normal; display:block; }
     .km-actbtns { display:flex; gap:6px; align-items:center; flex:0 0 auto; }
+
+    /* revisi25/27-24sep: SATU bentuk tombol aksi untuk seluruh halaman ini.
+       Acuannya kolom Aksi pada tabel temuan yang sudah disukai reviewer:
+       .qms-act ringkas berikon, dikelompokkan sejajar dalam satu baris.
+
+       .au-acts MEMBUNGKUS, dan itu disengaja: deretan aksi di badan halaman
+       (Laporan Audit / Download / Unggah) boleh turun baris di layar sempit
+       daripada meluber keluar kartu.
+
+       .au-acts.tight menahannya tetap sejajar, dipakai KHUSUS di sel tabel.
+       Ini bukan sekadar rapi-rapi: .qms-acts bawaan memakai flex-wrap:wrap,
+       jadi begitu kolomnya menyempit ketiga tombol menumpuk ke bawah dan tinggi
+       barisnya melonjak. Kolom Aksi 130px sudah cukup untuk 3 x ~29px + 2 sela. */
+    .au-acts { display:inline-flex; gap:6px; align-items:center; flex-wrap:wrap; }
+    .au-acts.tight { flex-wrap:nowrap; }
+    .au-acts .qms-act { flex:0 0 auto; }
+    .au-acts .material-icons { font-size:15px; vertical-align:middle; }
 </style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
 
@@ -79,7 +96,8 @@
                 <span class="qms-badge"
                       th:classappend="${d.status == 'Closed'} ? 'ok' : 'plan'"
                       th:text="'Status: ' + ${d.status}">-</span>
-                <button type="button" class="qms-btn" th:if="${canWrite}" onclick="auEditOpen()" style="margin-left:6px">
+                <button type="button" class="qms-act" th:if="${canWrite}" onclick="auEditOpen()"
+                        style="margin-left:6px" title="Ubah metadata audit">
                     <span class="material-icons">edit</span> Edit Metadata</button>
             </div>
         </div>
@@ -94,12 +112,15 @@
             <span class="material-icons">info</span><span th:text="${d.description}">-</span>
         </div>
 
-        <div class="qms-actions">
-            <a class="qms-btn primary" th:if="${ver != null}" th:href="@{'/qms/docs/file/' + ${ver.id}}" target="_blank">
+        <div class="au-acts" style="margin-top:12px">
+            <a class="qms-act" th:if="${ver != null}" th:href="@{'/qms/docs/file/' + ${ver.id}}"
+               target="_blank" title="Buka laporan audit di tab baru">
                 <span class="material-icons">visibility</span> Laporan Audit</a>
-            <a class="qms-btn" th:if="${ver != null}" th:href="@{'/qms/docs/file/' + ${ver.id}(download=true)}">
+            <a class="qms-act" th:if="${ver != null}" th:href="@{'/qms/docs/file/' + ${ver.id}(download=true)}"
+               title="Unduh laporan audit">
                 <span class="material-icons">download</span> Download</a>
-            <button type="button" class="qms-btn" th:if="${canWrite}" onclick="auFile()">
+            <button type="button" class="qms-act" th:if="${canWrite}" onclick="auFile()"
+                    title="Unggah laporan audit">
                 <span class="material-icons">upload_file</span> Unggah Laporan</button>
         </div>
 
@@ -111,7 +132,8 @@
                             th:selected="${s == d.status}">-</option>
                 </select>
             </label>
-            <button type="submit" class="qms-btn">Simpan Status</button>
+            <button type="submit" class="qms-act" title="Simpan perubahan status audit">
+                <span class="material-icons">save</span> Simpan Status</button>
             <small style="color:#8a6414" th:if="${kOpen > 0}">
                 Catatan: audit tidak dapat berstatus <b>Closed</b> selama masih ada temuan terbuka.</small>
         </form>
@@ -141,12 +163,22 @@
                         <span class="fn" th:if="${c.present}" th:text="${c.file} + ' · ' + ${c.by} + ' · ' + ${c.at}">file</span>
                         <span class="fn" th:unless="${c.present}" style="color:#b07f2a">Belum diunggah</span>
                     </span>
-                    <span class="km-actbtns">
-                        <a class="qms-act" th:if="${c.present}" th:href="@{'/qms/docs/file/' + ${c.verId}}" target="_blank">Preview</a>
-                        <a class="qms-act" th:if="${c.present}" th:href="@{'/qms/docs/file/' + ${c.verId}(download=true)}">Download</a>
+                    <span class="au-acts km-actbtns">
+                        <a class="qms-act" th:if="${c.present}" th:href="@{'/qms/docs/file/' + ${c.verId}}"
+                           target="_blank" title="Buka dokumen di tab baru">
+                            <span class="material-icons">visibility</span> Preview</a>
+                        <a class="qms-act" th:if="${c.present}" th:href="@{'/qms/docs/file/' + ${c.verId}(download=true)}"
+                           title="Unduh dokumen">
+                            <span class="material-icons">download</span> Download</a>
+                        <!-- teks tetap dipakai supaya "Ganti" dan "Unggah" tidak tertukar;
+                             th:text dipindah ke <span> di dalam karena kalau dipasang di
+                             tombolnya, ia MENIMPA seluruh isi termasuk ikonnya. -->
                         <button type="button" class="qms-act" th:if="${canWrite}"
                                 th:attr="data-slot=${c.slot},data-label=${c.label}"
-                                onclick="ckUpload(this)" th:text="${c.present} ? 'Ganti' : 'Unggah'">Unggah</button>
+                                th:title="${c.present} ? 'Ganti dokumen ini' : 'Unggah dokumen ini'"
+                                onclick="ckUpload(this)">
+                            <span class="material-icons">upload_file</span>
+                            <span th:text="${c.present} ? 'Ganti' : 'Unggah'">Unggah</span></button>
                     </span>
                 </li>
             </ul>
@@ -167,7 +199,7 @@
                 </div>
             </div>
             <div class="qms-listact" th:if="${canWrite}">
-                <button type="button" class="qms-btn primary" onclick="fdAdd()">
+                <button type="button" class="qms-act" onclick="fdAdd()" title="Tambah temuan baru">
                     <span class="material-icons">add</span> Tambah Temuan</button>
             </div>
         </div>
@@ -214,10 +246,11 @@
                             <p th:if="${!#strings.isEmpty(f.actKorektif)}">
                                 <b>Tindakan Korektif :</b><br><span th:text="${f.actKorektif}">-</span></p>
                             <p th:if="${!#lists.isEmpty(f.actFiles)}"><b>Bukti :</b>
-                                <span th:each="bk : ${f.actFiles}">
-                                    <a class="qms-act" th:href="@{'/qms/docs/file/' + ${bk.id}(download=true)}"
-                                       th:title="${bk.name}">
-                                        <span class="material-icons" style="font-size:15px;vertical-align:-3px">download</span></a>
+                                <span class="au-acts">
+                                    <a class="qms-act" th:each="bk : ${f.actFiles}"
+                                       th:href="@{'/qms/docs/file/' + ${bk.id}(download=true)}"
+                                       th:title="'Unduh ' + ${bk.name}">
+                                        <span class="material-icons">download</span></a>
                                 </span>
                             </p>
                         </div>
@@ -228,7 +261,7 @@
                               th:classappend="${f.status == 'Closed' or f.status == 'Memenuhi'} ? 'ok' : (${f.status == 'Tidak Memenuhi'} ? 'bad' : 'warn')"
                               th:text="${f.status}">-</span></td>
                     <td th:if="${canWrite}">
-                        <span class="qms-acts" style="display:inline-flex;gap:4px;align-items:center;white-space:nowrap">
+                        <span class="au-acts tight">
                             <button type="button" class="qms-act"
                                     th:attr="data-fid=${f.id},data-code=${f.code},data-tgl=${f.actTgl},data-pic=${f.actPic},data-sebab=${f.actSebab},data-koreksi=${f.actKoreksi},data-korektif=${f.actKorektif}"
                                     onclick="fdActOpen(this)" title="Tindakan Perbaikan">
@@ -269,9 +302,13 @@
                     <td th:text="${v.c5}">-</td>
                     <td><span class="qms-badge" th:classappend="${v.c6 == 'Y'} ? 'ok' : 'bad'"
                               th:text="${v.c6 == 'Y'} ? 'Current' : ${v.status}">-</span></td>
-                    <td><span class="qms-acts">
-                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}}" target="_blank">Preview</a>
-                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}(download=true)}">Download</a>
+                    <td><span class="au-acts">
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}}" target="_blank"
+                           title="Buka versi ini di tab baru">
+                            <span class="material-icons">visibility</span> Preview</a>
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}(download=true)}"
+                           title="Unduh versi ini">
+                            <span class="material-icons">download</span> Download</a>
                     </span></td>
                 </tr>
                 </tbody>
