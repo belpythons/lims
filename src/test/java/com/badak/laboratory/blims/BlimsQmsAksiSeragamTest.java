@@ -37,7 +37,8 @@ class BlimsQmsAksiSeragamTest {
     private static final List<String> HALAMAN = Arrays.asList(
             ACUAN,              /* #30 Metode Uji - acuan */
             "qms-acuan-tabel.html",  /* #31 Standar Acuan */
-            "qms-vv.html");     /* #32 Verifikasi & Validasi + #33 Ketidakpastian */
+            "qms-vv.html",      /* #32 Verifikasi & Validasi + #33 Ketidakpastian */
+            "qms-forms.html");  /* Form & Record > Forms */
 
     /** Isi sel {@code <td class="aksi">} sebuah template. */
     private static String selAksi(String berkas) throws IOException {
@@ -117,6 +118,7 @@ class BlimsQmsAksiSeragamTest {
                 {ACUAN, ".mu-fileform"},
                 {"qms-acuan-tabel.html", ".ac-fileform"},
                 {"qms-vv.html", ".qd-fileform"},
+                {"qms-forms.html", ".mu-fileform"},
         };
         for (String[] c : periksa) {
             String berkas = "qms-vv.html".equals(c[0]) ? "qms-tablefilter.html" : c[0];
