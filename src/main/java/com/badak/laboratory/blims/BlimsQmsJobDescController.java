@@ -30,10 +30,15 @@ import java.util.Arrays;
  * Job Description - uraian jabatan personil laboratorium (Personnel & Competency).
  *
  * TANPA tabel baru - memakai blims_master_item:
- *   QMS_JOBDESC : code=No. Dokumen, name=Posisi/Jabatan, c1=Departemen/Seksi,
+ *   QMS_JOBDESC : code=No. Dokumen, name=Jabatan, c1=Departemen/Seksi,
  *                 c2=Melapor Kepada, c3=Pendidikan Minimal, c4=Pengalaman Minimal,
- *                 c5=Kompetensi Kunci, c6=Tgl Berlaku, description=Tujuan Jabatan,
- *                 status (Draft/Berlaku/Ditarik), orderNo
+ *                 c5=Kompetensi Kunci, c6=Tgl Terbit, c7=Judul Dokumen,
+ *                 c8=Revisi, c9=No. Terbit, description=Keterangan,
+ *                 status Active/Withdrawn, orderNo
+ *
+ * revisi43-24sep: c7/c8/c9 ditambahkan supaya tabelnya bisa mengikuti susunan
+ * versi revisi (Judul Dokumen, Revisi, No. Terbit) TANPA merebut c1-c5 yang
+ * sudah dipakai halaman detail untuk persyaratan jabatan.
  *   QMS_JDITEM  : parentId, c1=Jenis (Tugas/Wewenang/Persyaratan), name=uraian, orderNo
  *   QMS_JDVER   : parentId, code=rev, name=file asli, c1=file tersimpan, c2=tgl,
  *                 c4=oleh, c5=waktu, c6=Y/N aktif, status (dokumen JD disahkan)
@@ -49,7 +54,15 @@ public class BlimsQmsJobDescController {
 
     static final List<String> JENIS = Arrays.asList(
             "Tugas & Tanggung Jawab", "Wewenang", "Persyaratan / Kualifikasi");
-    private static final List<String> STATUS = Arrays.asList("Draft", "Berlaku", "Ditarik");
+    private static final List<String> STATUS = Arrays.asList("Active", "Withdrawn");
+
+    /** Konvensi B: Status hanya Active/Withdrawn; data lama dipetakan saat dibaca. */
+    static String statusTampil(String raw) {
+        String v = nz(raw);
+        if (v.equalsIgnoreCase("Ditarik") || v.equalsIgnoreCase("Withdrawn")
+                || v.equalsIgnoreCase("Obsolete")) return "Withdrawn";
+        return "Active";
+    }
 
     private final BlimsService svc;
 
@@ -57,12 +70,10 @@ public class BlimsQmsJobDescController {
         this.svc = svc;
     }
 
+    /* revisi43-24sep: Konvensi D - pengisian data hanya untuk admin. */
     private boolean canWrite(Authentication auth) {
         if (auth == null) return false;
-        return auth.getAuthorities().stream().anyMatch(a ->
-                a.getAuthority().equals("ROLE_ADMIN")
-                        || a.getAuthority().equals("ROLE_MANAGER")
-                        || a.getAuthority().equals("ROLE_REVIEWER"));
+        return auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
     }
 
     private void shell(Model model, Authentication auth) {
@@ -97,22 +108,31 @@ public class BlimsQmsJobDescController {
 
         for (BlimsMasterItem d : jds()) {
             total++;
-            if ("Berlaku".equalsIgnoreCase(nz(d.getStatus()))) berlaku++;
+            if ("Active".equals(statusTampil(d.getStatus()))) berlaku++;
             if (!nz(d.getC1()).isEmpty()) depts.add(d.getC1().trim());
 
             if (departemen != null && !departemen.isEmpty() && !departemen.equals(nz(d.getC1()))) continue;
-            if (status != null && !status.isEmpty() && !status.equalsIgnoreCase(nz(d.getStatus()))) continue;
+            if (status != null && !status.isEmpty()
+                    && !status.equalsIgnoreCase(statusTampil(d.getStatus()))) continue;
 
             BlimsMasterItem doc = currentDoc(d.getId());
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("id", d.getId());
+            m.put("no", rows.size() + 1);
             m.put("code", blank(d.getCode()));
             m.put("name", blank(d.getName()));
+            /* Judul dokumen jatuh balik ke nama jabatan kalau belum diisi,
+               supaya kolomnya tidak pernah kosong untuk data lama. */
+            m.put("judul", nz(d.getC7()).isEmpty() ? blank(d.getName()) : d.getC7().trim());
+            m.put("rev", nz(d.getC8()).isEmpty() ? "00" : d.getC8().trim());
+            m.put("noTerbit", nz(d.getC9()).isEmpty() ? "01" : d.getC9().trim());
+            m.put("tglTerbit", blank(d.getC6()));
+            m.put("ket", nz(d.getDescription()).isEmpty() ? "-" : d.getDescription().trim());
             m.put("dept", blank(d.getC1()));
             m.put("reportsTo", blank(d.getC2()));
             m.put("edu", blank(d.getC3()));
             m.put("eff", blank(d.getC6()));
-            m.put("status", blank(d.getStatus()));
+            m.put("status", statusTampil(d.getStatus()));
             m.put("docId", doc == null ? null : doc.getId());
             m.put("items", this.svc.children("QMS_JDITEM", d.getId()).size());
             rows.add(m);
@@ -123,7 +143,8 @@ public class BlimsQmsJobDescController {
         model.addAttribute("fDept", departemen == null ? "" : departemen);
         model.addAttribute("fStatus", status == null ? "" : status);
         model.addAttribute("kTotal", total);
-        model.addAttribute("kBerlaku", berlaku);
+        model.addAttribute("kActive", berlaku);
+        model.addAttribute("kWithdrawn", Math.max(0, total - berlaku));
         return "blims/qms-jobdesc";
     }
 
@@ -165,6 +186,11 @@ public class BlimsQmsJobDescController {
                        @RequestParam(required = false) String eff,
                        @RequestParam(required = false) String purpose,
                        @RequestParam(required = false) String status,
+                       @RequestParam(value = "judul", required = false) String judul,
+                       @RequestParam(value = "rev", required = false) String rev,
+                       @RequestParam(value = "noTerbit", required = false) String noTerbit,
+                       @RequestParam(value = "ket", required = false) String ket,
+                       @RequestParam(value = "back", required = false) String back,
                        Principal p, Authentication auth, RedirectAttributes ra) {
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/p/job-description"; }
         if (nz(name).isEmpty()) { ra.addFlashAttribute("err", "Posisi/jabatan wajib diisi."); return "redirect:/qms/p/job-description"; }
@@ -176,19 +202,22 @@ public class BlimsQmsJobDescController {
         } else {
             int seq = this.svc.masters("QMS_JOBDESC").size() + 1;
             String autoCode = nz(code).isEmpty() ? ("JD-" + String.format("%02d", seq)) : code.trim();
-            d = BlimsMasterItem.builder().module("QMS_JOBDESC").code(autoCode).orderNo(seq).status("Draft").build();
+            d = BlimsMasterItem.builder().module("QMS_JOBDESC").code(autoCode).orderNo(seq).status("Active").build();
         }
         if (!isNew && !nz(code).isEmpty()) d.setCode(code.trim());
         d.setName(nz(name));
         d.setC1(nz(dept)); d.setC2(nz(reportsTo)); d.setC3(nz(edu));
         d.setC4(nz(exp)); d.setC5(nz(keyComp)); d.setC6(nz(eff));
-        d.setDescription(nz(purpose));
-        if (isNew) d.setStatus(nz(status).isEmpty() ? "Draft" : status);
-        else if (!nz(status).isEmpty()) d.setStatus(status);
+        d.setC7(nz(judul)); d.setC8(nz(rev)); d.setC9(nz(noTerbit));
+        d.setDescription(!nz(ket).isEmpty() ? nz(ket) : nz(purpose));
+        if (isNew) d.setStatus(statusTampil(status));
+        else if (!nz(status).isEmpty()) d.setStatus(statusTampil(status));
         d = this.svc.save(d);
         log(d.getId(), isNew ? "Create" : "Update", p, isNew ? "Job description dibuat: " + d.getName() : "Data JD diperbarui");
         ra.addFlashAttribute("msg", isNew ? "Job description " + d.getName() + " dibuat." : "Data diperbarui.");
-        return "redirect:/qms/jobdesc/" + d.getId();
+        /* dari halaman daftar, kembali ke daftar; dari detail, tetap ke detail */
+        return "list".equals(nz(back)) ? "redirect:/qms/p/job-description"
+                : "redirect:/qms/jobdesc/" + d.getId();
     }
 
     /* ---------------- tambah/ubah butir ---------------- */
@@ -227,6 +256,7 @@ public class BlimsQmsJobDescController {
     @PostMapping({"/qms/jobdesc/{id}/doc"})
     public String uploadDoc(@PathVariable Long id,
                             @RequestParam(required = false) String docDate,
+                            @RequestParam(value = "back", required = false) String back,
                             @RequestParam("file") MultipartFile file,
                             Principal p, Authentication auth, RedirectAttributes ra) {
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/jobdesc/" + id; }
@@ -263,7 +293,31 @@ public class BlimsQmsJobDescController {
                 .c6("Y").status("Active").build());
         log(id, "Document", p, "Dokumen JD disahkan diunggah (rev " + rev + ")");
         ra.addFlashAttribute("msg", "Dokumen diunggah. Versi sebelumnya tetap tersimpan.");
-        return "redirect:/qms/jobdesc/" + id;
+        return "list".equals(nz(back)) ? "redirect:/qms/p/job-description"
+                : "redirect:/qms/jobdesc/" + id;
+    }
+
+    /* ---------------- hapus job description (revisi43-24sep) ---------------- */
+    @PostMapping({"/qms/jobdesc/{id}/delete"})
+    public String deleteJd(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
+        String backUrl = "redirect:/qms/p/job-description";
+        if (!canWrite(auth)) {
+            ra.addFlashAttribute("err", "Hanya Administrator yang memiliki izin menghapus job description.");
+            return backUrl;
+        }
+        BlimsMasterItem d = this.svc.master(id);
+        /* modul WAJIB diperiksa: blims_master_item dipakai bersama 16+ modul,
+           tanpa ini rute ini bisa menghapus record modul lain yang ber-id sama */
+        if (d == null || !"QMS_JOBDESC".equals(d.getModule())) {
+            ra.addFlashAttribute("err", "Job description tidak ditemukan.");
+            return backUrl;
+        }
+        for (BlimsMasterItem v : this.svc.children("QMS_JDVER", id)) this.svc.deleteMaster(v.getId());
+        for (BlimsMasterItem it : this.svc.children("QMS_JDITEM", id)) this.svc.deleteMaster(it.getId());
+        for (BlimsMasterItem l : this.svc.children("QMS_JDLOG", id)) this.svc.deleteMaster(l.getId());
+        this.svc.deleteMaster(id);
+        ra.addFlashAttribute("msg", "Job description dihapus.");
+        return backUrl;
     }
 
     private void log(Long id, String action, Principal p, String desc) {

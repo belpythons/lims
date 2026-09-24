@@ -1,0 +1,128 @@
+package com.badak.laboratory.blims;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
+import java.util.Arrays;
+import java.util.Collections;
+import org.junit.jupiter.api.Test;
+import org.springframework.security.core.Authentication;
+import org.springframework.ui.ConcurrentModel;
+
+/**
+ * Halaman Job Description - revisi #43.
+ *
+ * <p>Tabel unggah dokumen mengikuti susunan versi revisi, ditambah kolom
+ * Jabatan; dokumen bisa diunggah, dipreview, dan diunduh.
+ */
+class BlimsQmsJobDescHalamanTest {
+
+    private static String render(Authentication auth) {
+        BlimsService svc = mock(BlimsService.class);
+        BlimsMasterItem a = BlimsMasterItem.builder()
+                .id(Long.valueOf(701L)).module("QMS_JOBDESC")
+                .code("JD-01").name("Analis Laboratorium Gas")
+                .c1("Gas Laboratory").c2("Supervisor Lab").c3("D3 Kimia")
+                .c6("14/02/2026").c7("Uraian Jabatan Analis Laboratorium Gas")
+                .c8("02").c9("01").description("Ditinjau tahunan").status("Berlaku")
+                .orderNo(Integer.valueOf(1)).build();
+        /* entri kedua tanpa c7/c8/c9: data lama yang belum punya kolom baru */
+        BlimsMasterItem b = BlimsMasterItem.builder()
+                .id(Long.valueOf(702L)).module("QMS_JOBDESC")
+                .code("JD-02").name("PENYELIA PENGENDALIAN MUTU LABORATORIUM LINGKUNGAN")
+                .c1("Environmental Control").c6("03/03/2025")
+                .description("-").status("Ditarik")
+                .orderNo(Integer.valueOf(2)).build();
+        when(svc.masters(anyString())).thenReturn(Collections.emptyList());
+        when(svc.masters("QMS_JOBDESC")).thenReturn(Arrays.asList(a, b));
+        when(svc.children(anyString(), any())).thenReturn(Collections.emptyList());
+        /* dokumen aktif: tanpa ini ikon preview/unduh tidak dirender sama sekali */
+        when(svc.children("QMS_JDVER", Long.valueOf(701L))).thenReturn(
+                Collections.singletonList(BlimsMasterItem.builder()
+                        .id(Long.valueOf(8101L)).module("QMS_JDVER")
+                        .parentId(Long.valueOf(701L)).code("1")
+                        .name("jd-01.pdf").c1("simpan/jd-01.pdf").c6("Y")
+                        .status("Active").build()));
+
+        ConcurrentModel m = new ConcurrentModel();
+        String view = new BlimsQmsJobDescController(svc).list(null, null, m, auth);
+        assertEquals("blims/qms-jobdesc", view);
+        return QmsRenderUji.render(view, m);
+    }
+
+    @Test
+    void kolomJabatanAdaBersamaSusunanVersiRevisi() {
+        String html = render(QmsRenderUji.admin());
+        for (String kolom : new String[]{"No. Dokumen", "Jabatan", "Judul Dokumen",
+                "Revisi", "No. Terbit", "Tgl Terbit", "Keterangan", "Status"}) {
+            assertTrue(html.contains("<th>" + kolom + "</th>"), "kolom " + kolom);
+        }
+    }
+
+    @Test
+    void judulDokumenTidakPernahKosongUntukDataLama() {
+        /* JD-02 belum punya c7; kolom Judul Dokumen jatuh balik ke nama jabatan
+           supaya barisnya tidak tampil setengah kosong. */
+        String html = render(QmsRenderUji.admin());
+        assertTrue(html.contains("Uraian Jabatan Analis Laboratorium Gas"), "judul terisi");
+        assertTrue(html.contains("PENYELIA PENGENDALIAN MUTU LABORATORIUM LINGKUNGAN"),
+                "data lama tetap tampil");
+    }
+
+    @Test
+    void statusHanyaActiveAtauWithdrawn() {
+        String html = render(QmsRenderUji.admin());
+        assertTrue(html.contains(">Active</span>"), "status lama Berlaku -> Active");
+        assertTrue(html.contains(">Withdrawn</span>"), "status lama Ditarik -> Withdrawn");
+        assertFalse(html.contains(">Berlaku</span>"), "istilah lama tidak boleh tersisa");
+    }
+
+    @Test
+    void delapanKolomMemakaiFilterDropdown() {
+        String html = render(QmsRenderUji.admin());
+        QmsRenderUji.filterSemuanyaDropdown(html, 8);
+        assertTrue(QmsRenderUji.barisFilter(html).contains("data-fixed=\"Active|Withdrawn\""),
+                "kolom Status memakai daftar tetap");
+    }
+
+    @Test
+    void dokumenBisaDiunggahDipreviewDanDiunduh() {
+        String html = render(QmsRenderUji.admin());
+        assertTrue(html.contains("/qms/jobdesc/701/doc"), "rute unggah tersedia di baris");
+        assertTrue(html.contains("type=\"file\""), "pemilih berkas tersedia");
+        assertTrue(html.contains("download=true"), "tautan unduh tersedia");
+    }
+
+    @Test
+    void seluruhAksiBerupaIkon() {
+        QmsRenderUji.aksiBerupaIkon(render(QmsRenderUji.admin()),
+                "visibility", "download", "edit", "delete", "upload_file");
+    }
+
+    @Test
+    void nonAdminTidakBisaInput() {
+        String html = render(QmsRenderUji.pembaca());
+        assertFalse(html.contains("/delete"), "tombol hapus tidak boleh muncul");
+        assertFalse(html.contains("openEditModal(this)"), "tombol edit tidak boleh muncul");
+        assertFalse(html.contains("class=\"qd-add\""), "form tambah tidak boleh muncul");
+        assertFalse(html.contains("type=\"file\""), "pembaca tidak boleh mengunggah");
+        assertTrue(html.contains("class=\"mu-dd\""), "filter tetap tersedia untuk pembaca");
+        assertTrue(html.contains("<th>Jabatan</th>"), "tabel tetap tampil untuk pembaca");
+    }
+
+    @Test
+    void hapusMemeriksaModulnya() {
+        /* blims_master_item dipakai bersama 16+ modul: tanpa pemeriksaan modul,
+           rute ini bisa menghapus record modul lain yang kebetulan ber-id sama. */
+        BlimsService svc = mock(BlimsService.class);
+        when(svc.master(Long.valueOf(999L))).thenReturn(BlimsMasterItem.builder()
+                .id(Long.valueOf(999L)).module("INV_ITEM").name("Bahan kimia").build());
+        org.springframework.web.servlet.mvc.support.RedirectAttributes ra =
+                new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap();
+        String view = new BlimsQmsJobDescController(svc)
+                .deleteJd(Long.valueOf(999L), QmsRenderUji.admin(), ra);
+        assertEquals("redirect:/qms/p/job-description", view);
+        verify(svc, never()).deleteMaster(any());
+    }
+}

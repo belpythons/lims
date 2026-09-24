@@ -4,9 +4,9 @@
 <body class="blims">
 <style th:replace="~{blims/qms-layout :: styles}"></style>
 <style>
-    .st-draft { background:#eef2f1; color:#5f6d69; }
-    .st-berlaku { background:#e4f1ea; color:#1a7f4b; }
-    .st-ditarik { background:#f7e0de; color:#b3261e; }
+    /* revisi43-24sep: Status kini Active/Withdrawn (Konvensi B) */
+    .st-active { background:#e4f1ea; color:#1a7f4b; }
+    .st-withdrawn { background:#f7e0de; color:#b3261e; }
     .st-badge { display:inline-block; padding:1px 9px; border-radius:999px; font-size:.72rem; font-weight:700; }
     .jd-sec { margin-top:14px; }
     .jd-sec h4 { margin:0 0 6px; font-size:.9rem; color:#1f5f4f; display:flex; align-items:center; gap:6px; }
@@ -41,7 +41,7 @@
             </div>
             <div class="qms-listact">
                 <span class="st-badge"
-                      th:classappend="${d.status == 'Berlaku'} ? 'st-berlaku' : (${d.status == 'Ditarik'} ? 'st-ditarik' : 'st-draft')"
+                      th:classappend="${d.status == 'Withdrawn' or d.status == 'Ditarik'} ? 'st-withdrawn' : 'st-active'"
                       th:text="${d.status}">-</span>
                 <button type="button" class="qms-btn" th:if="${canWrite}" onclick="show('edBg')" style="margin-left:6px">
                     <span class="material-icons">edit</span> Ubah</button>
