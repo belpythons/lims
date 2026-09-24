@@ -83,16 +83,34 @@ class BlimsQmsMetodeFolderTest {
         return eng.process(view, ctx).replaceAll("(?s)<!--.*?-->", "");
     }
 
+    /** Isi baris filter saja, bukan seluruh halaman. */
+    private static String barisFilter(String html) {
+        int a = html.indexOf("<tr class=\"flt\">");
+        assertTrue(a > 0, "baris filter harus ada");
+        int b = html.indexOf("</tr>", a);
+        return html.substring(a, b);
+    }
+
     @Test
-    void filterBerupaDropdownBukanIsianBebas() {
+    void ketujuhKolomMemakaiDropdown() {
+        String flt = barisFilter(render(true));
+        assertEquals(7, flt.split("class=\"mu-dd\"", -1).length - 1,
+                "tepat tujuh kolom filter memakai komponen dropdown");
+        assertFalse(flt.contains("<input"), "tidak boleh ada isian bebas di baris filter");
+        assertFalse(flt.contains("<select"),
+                "tidak boleh memakai <select> bawaan: daftarnya digambar browser "
+                        + "dan kerap membuka ke ATAS menutupi form tambah");
+        assertTrue(flt.contains("data-fixed=\"Active|Withdrawn\""),
+                "kolom Status memakai daftar tetap Active/Withdrawn");
+    }
+
+    @Test
+    void menuDropdownDijangkarkanTepatDiBawahKotaknya() {
         String html = render(true);
-        /* enam kolom teks memakai <select class="mu-flt">, Status memakai
-           dropdown Active/Withdrawn yang sudah ada sebelumnya. */
-        int n = html.split("class=\"mu-flt\"", -1).length - 1;
-        assertEquals(6, n, "enam kolom harus memakai dropdown filter");
-        assertFalse(html.contains("placeholder=\"Filter...\""),
-                "isian filter bebas tidak boleh tersisa");
-        assertTrue(html.contains("filterMetodeTable(7"), "filter Status tetap ada");
+        assertTrue(html.contains(".mu-dd { position:relative;"),
+                "kotak filter jadi jangkar posisi menunya");
+        assertTrue(html.contains("top:calc(100% + 2px)"),
+                "menu harus muncul TEPAT di bawah kotak filter, bukan mengambang");
     }
 
     @Test
@@ -100,8 +118,6 @@ class BlimsQmsMetodeFolderTest {
         String html = render(true);
         assertTrue(html.contains("No. Terbit"), "kolom No. Terbit");
         assertTrue(html.contains("<th>Status</th>"), "kolom Status");
-        assertTrue(html.contains(">Active<"), "pilihan Active");
-        assertTrue(html.contains(">Withdrawn<"), "pilihan Withdrawn");
     }
 
     @Test
@@ -151,7 +167,7 @@ class BlimsQmsMetodeFolderTest {
            dan kolom sisanya tergeser. */
         String html = render(true);
         assertTrue(html.contains("min-width:0"),
-                "filter select harus boleh menyusut di bawah panjang opsinya");
+                "tombol filter harus boleh menyusut di bawah panjang nilainya");
     }
 
     @Test
@@ -195,7 +211,7 @@ class BlimsQmsMetodeFolderTest {
         assertFalse(html.contains("openEditModal(this)"), "tombol edit tidak boleh muncul");
         assertFalse(html.contains("class=\"mu-add\""), "form tambah tidak boleh muncul");
         /* tetap bisa MELIHAT: tabel dan filternya harus tetap ada */
-        assertTrue(html.contains("class=\"mu-flt\""), "filter tetap tersedia untuk pembaca");
+        assertTrue(html.contains("class=\"mu-dd\""), "filter tetap tersedia untuk pembaca");
         assertTrue(html.contains("No. Terbit"), "tabel tetap tampil untuk pembaca");
     }
 }

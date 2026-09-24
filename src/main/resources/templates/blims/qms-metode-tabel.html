@@ -38,6 +38,34 @@
         padding:3px 6px; border:1px solid #c8d5d2; border-radius:4px; background:#fff; outline:none; }
     .mu-table tr.flt input:focus, .mu-table tr.flt select:focus { border-color:#0e9384; }
 
+    /* ---- dropdown filter buatan sendiri (revisi30-lanjutan-24sep) ---- */
+    .mu-dd { position:relative; }
+    .mu-ddbtn { display:flex; align-items:center; gap:4px; width:100%; min-width:0;
+        box-sizing:border-box; font-family:inherit; font-size:11.5px; padding:3px 6px;
+        border:1px solid #c8d5d2; border-radius:4px; background:#fff; color:#33403d;
+        cursor:pointer; text-align:left; }
+    .mu-ddbtn:hover, .mu-dd.on .mu-ddbtn { border-color:#0e9384; }
+    /* Nilai terpilih dipangkas DI TOMBOLNYA saja supaya kotak filter tidak
+       melebarkan kolom. Teks utuhnya tetap terbaca: ada di title= tombol dan
+       tampil penuh di daftar pilihannya. */
+    .mu-ddbtn .v { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .mu-ddbtn .material-icons { font-size:15px; color:#8b9a96; flex:0 0 auto; }
+    .mu-dd.aktif .mu-ddbtn { border-color:#0e9384; background:#f2faf8; color:#0b7a6d; font-weight:600; }
+
+    /* top:100% menjangkarkan menu TEPAT di bawah kotaknya - inilah yang tidak
+       bisa dilakukan <select> bawaan. z-index menaruhnya di atas isi tabel. */
+    .mu-ddmenu { display:none; position:absolute; top:calc(100% + 2px); left:0; z-index:60;
+        min-width:100%; max-width:340px; max-height:240px; overflow-y:auto; overflow-x:hidden;
+        background:#fff; border:1px solid #c8d5d2; border-radius:6px;
+        box-shadow:0 6px 18px rgba(9,32,28,.16); padding:3px; }
+    .mu-dd.on .mu-ddmenu { display:block; }
+    .mu-ddopt { display:block; width:100%; box-sizing:border-box; text-align:left;
+        font-family:inherit; font-size:11.5px; line-height:1.5; padding:5px 8px;
+        border:none; border-radius:4px; background:none; color:#33403d; cursor:pointer;
+        white-space:normal; overflow-wrap:anywhere; }
+    .mu-ddopt:hover { background:#f2faf8; color:#0b7a6d; }
+    .mu-ddopt.pilih { background:#e4f1ea; color:#0b7a6d; font-weight:700; }
+
     .st-badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; text-align:center; }
     .st-active { background:#e4f1ea; color:#1a7f4b; border:1px solid #bce2cf; }
     .st-withdrawn { background:#f7e0de; color:#b3261e; border:1px solid #f2beba; }
@@ -136,19 +164,30 @@
                          pun. Kolom Status tetap dipatok Active/Withdrawn karena
                          keduanya harus bisa dipilih meski folder itu belum punya
                          satu pun entri berstatus Withdrawn. -->
-                    <th><select class="mu-flt" data-col="1"></select></th>
-                    <th><select class="mu-flt" data-col="2"></select></th>
-                    <th><select class="mu-flt" data-col="3"></select></th>
-                    <th><select class="mu-flt" data-col="4"></select></th>
-                    <th><select class="mu-flt" data-col="5"></select></th>
-                    <th><select class="mu-flt" data-col="6"></select></th>
-                    <th>
-                        <select onchange="filterMetodeTable(7, this.value)">
-                            <option value="">Semua</option>
-                            <option value="Active">Active</option>
-                            <option value="Withdrawn">Withdrawn</option>
-                        </select>
-                    </th>
+                    <!-- revisi30-lanjutan-24sep: dropdown BUATAN SENDIRI, bukan
+                         <select> bawaan.
+
+                         Alasannya satu dan menentukan: posisi daftar pilihan
+                         sebuah <select> digambar oleh browser/sistem operasi,
+                         BUKAN oleh halaman. Browser menaruhnya supaya opsi yang
+                         sedang terpilih pas menimpa kotaknya - sehingga daftar
+                         itu kerap membuka KE ATAS dan menutupi form tambah di
+                         baris atasnya. Tidak ada CSS yang bisa mencegahnya.
+
+                         Komponen di bawah ini memakai menu ber-position:absolute
+                         yang dijangkarkan tepat di bawah kotak filter, jadi ia
+                         selalu turun dan tidak pernah menutupi apa pun di atas.
+
+                         Kolom Status memakai data-fixed karena Active dan
+                         Withdrawn harus selalu bisa dipilih, meski folder itu
+                         belum punya satu pun entri Withdrawn. -->
+                    <th><div class="mu-dd" data-col="1"></div></th>
+                    <th><div class="mu-dd" data-col="2"></div></th>
+                    <th><div class="mu-dd" data-col="3"></div></th>
+                    <th><div class="mu-dd" data-col="4"></div></th>
+                    <th><div class="mu-dd" data-col="5"></div></th>
+                    <th><div class="mu-dd" data-col="6"></div></th>
+                    <th><div class="mu-dd" data-col="7" data-fixed="Active|Withdrawn"></div></th>
                     <th></th>
                 </tr>
                 </thead>
@@ -306,6 +345,12 @@
        ADA di kolomnya, diurutkan, tanpa duplikat. Dikerjakan di sisi halaman,
        bukan di controller, supaya daftarnya selalu sinkron dengan isi tabel dan
        tidak ada satu pun pilihan yang menghasilkan nol baris. */
+    function tutupSemuaDropdown(kecuali) {
+        Array.prototype.forEach.call(document.querySelectorAll('.mu-dd.on'), function (d) {
+            if (d !== kecuali) { d.classList.remove('on'); }
+        });
+    }
+
     function isiDropdownFilter() {
         var table = document.getElementById('metodeTable');
         if (!table) { return; }
@@ -313,32 +358,76 @@
         if (!tbody) { return; }
         var baris = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
 
-        Array.prototype.forEach.call(table.querySelectorAll('select.mu-flt'), function (sel) {
-            var kolom = parseInt(sel.getAttribute('data-col'), 10);
-            var unik = {};
-            baris.forEach(function (tr) {
-                var td = tr.querySelectorAll('td')[kolom];
-                if (!td) { return; }
-                var t = (td.textContent || '').trim();
-                if (t && t !== '-') { unik[t] = true; }
+        Array.prototype.forEach.call(table.querySelectorAll('.mu-dd'), function (dd) {
+            var kolom = parseInt(dd.getAttribute('data-col'), 10);
+
+            /* Nilai diambil dari sel kolomnya sendiri, jadi tidak akan pernah
+               ada pilihan yang menghasilkan nol baris. Kolom ber-data-fixed
+               memakai daftar tetap (Status). */
+            var nilai;
+            var tetap = dd.getAttribute('data-fixed');
+            if (tetap) {
+                nilai = tetap.split('|');
+            } else {
+                var unik = {};
+                baris.forEach(function (tr) {
+                    var td = tr.querySelectorAll('td')[kolom];
+                    if (!td) { return; }
+                    var t = (td.textContent || '').replace(/\s+/g, ' ').trim();
+                    if (t && t !== '-') { unik[t] = true; }
+                });
+                nilai = Object.keys(unik).sort(function (a, b) {
+                    return a.localeCompare(b, 'id', { numeric: true, sensitivity: 'base' });
+                });
+            }
+
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'mu-ddbtn';
+            btn.title = 'Semua';
+            btn.innerHTML = '<span class="v">Semua</span>'
+                + '<span class="material-icons">expand_more</span>';
+
+            var menu = document.createElement('div');
+            menu.className = 'mu-ddmenu';
+
+            function buatOpsi(teks, nilaiOpsi) {
+                var o = document.createElement('button');
+                o.type = 'button';
+                o.className = 'mu-ddopt' + (nilaiOpsi === '' ? ' pilih' : '');
+                o.textContent = teks;
+                o.addEventListener('click', function () {
+                    Array.prototype.forEach.call(menu.querySelectorAll('.mu-ddopt'),
+                        function (x) { x.classList.remove('pilih'); });
+                    o.classList.add('pilih');
+                    btn.querySelector('.v').textContent = teks;
+                    btn.title = teks;
+                    dd.classList.toggle('aktif', nilaiOpsi !== '');
+                    dd.classList.remove('on');
+                    filterMetodeTable(kolom, nilaiOpsi);
+                });
+                return o;
+            }
+
+            menu.appendChild(buatOpsi('Semua', ''));
+            nilai.forEach(function (v) { menu.appendChild(buatOpsi(v, v)); });
+
+            btn.addEventListener('click', function (ev) {
+                ev.stopPropagation();
+                var buka = !dd.classList.contains('on');
+                tutupSemuaDropdown(dd);
+                dd.classList.toggle('on', buka);
             });
-            var nilai = Object.keys(unik).sort(function (a, b) {
-                return a.localeCompare(b, 'id', { numeric: true, sensitivity: 'base' });
-            });
-            sel.innerHTML = '';
-            var semua = document.createElement('option');
-            semua.value = '';
-            semua.textContent = 'Semua';
-            sel.appendChild(semua);
-            nilai.forEach(function (v) {
-                var o = document.createElement('option');
-                o.value = v;
-                o.textContent = v;
-                sel.appendChild(o);
-            });
-            sel.addEventListener('change', function () {
-                filterMetodeTable(kolom, this.value);
-            });
+
+            dd.innerHTML = '';
+            dd.appendChild(btn);
+            dd.appendChild(menu);
+        });
+
+        /* klik di luar atau Escape menutup menu yang sedang terbuka */
+        document.addEventListener('click', function () { tutupSemuaDropdown(null); });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') { tutupSemuaDropdown(null); }
         });
     }
 
