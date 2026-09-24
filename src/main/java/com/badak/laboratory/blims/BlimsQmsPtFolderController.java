@@ -281,7 +281,16 @@ public class BlimsQmsPtFolderController {
          * baru isi foldernya. Pencarian melompat langsung ke daftar folder
          * supaya hasilnya lintas kategori dan lintas tahun tetap terlihat.
          */
-        String pilihSub = nz(subPilih).trim();
+        /* revisi-ujibanding-24sep: tingkat "daftar item lintas tahun" itu hanya
+           milik Uji Profisiensi. Uji Banding kini kategori -> TAHUN -> daftar
+           item -> checklist, jadi tingkat subfolder dilewati seluruhnya.
+
+           Parameter sub sengaja DIABAIKAN untuk Uji Banding, bukan sekadar
+           tidak ditautkan lagi: tanpa itu, tautan/bookmark lama berbentuk
+           ?kategori=ILM&sub=... akan menghidupkan kembali alur yang baru saja
+           dihapus dan halaman terlihat tidak konsisten. */
+        boolean pakaiSub = !UB.equals(jenis);
+        String pilihSub = pakaiSub ? nz(subPilih).trim() : "";
 
         /*
          * Nama subfolder yang pernah dipakai kategori ini, lintas tahun. Dipakai
@@ -303,7 +312,7 @@ public class BlimsQmsPtFolderController {
         boolean adaSub = !subNama.isEmpty();
 
         boolean modeKategori = pilihKat.isEmpty() && cari.isEmpty();
-        boolean modeSub = !modeKategori && adaSub && pilihSub.isEmpty() && cari.isEmpty();
+        boolean modeSub = !modeKategori && pakaiSub && adaSub && pilihSub.isEmpty() && cari.isEmpty();
         boolean modeTahun = !modeKategori && !modeSub && nz(year).isEmpty() && cari.isEmpty();
         String pilih = nz(year);
         if (pilih.isEmpty() && !modeTahun && !tahunList.isEmpty()) {
@@ -393,6 +402,9 @@ public class BlimsQmsPtFolderController {
                 /* Bila subfolder sudah dipilih, kartu tahun langsung membuka
                    checklist subfolder itu, bukan daftar folder lagi. */
                 Long tujuan = null;
+                /* Apakah tahun ini punya item di dalamnya (mis. ILM 138 PKT dkk).
+                   Menentukan ke mana kartu tahun menuju pada Uji Banding. */
+                boolean adaAnak = false;
                 for (BlimsMasterItem f : folders()) {
                     if (!jenis.equalsIgnoreCase(nz(f.getC1())) || f.getParentId() != null
                             || !th.equals(nz(f.getC2()))
@@ -407,6 +419,7 @@ public class BlimsQmsPtFolderController {
                         jmlFolder++;
                         tujuan = f.getId();
                     } else {
+                        adaAnak = true;
                         for (BlimsMasterItem sf : sub) {
                             if (!pilihSub.isEmpty()
                                     && !pilihSub.equalsIgnoreCase(namaPaket(sf))) {
@@ -428,6 +441,10 @@ public class BlimsQmsPtFolderController {
                 c.put("folders", Integer.valueOf(jmlFolder));
                 c.put("complete", Integer.valueOf(total == 0 ? 0 : terisi * 100 / total));
                 c.put("folderId", tujuan);
+                /* Uji Banding dengan item di dalamnya berhenti di DAFTAR ITEM
+                   tahun ini. Kategori tanpa item (ATCT, ANTAR ANALIS) tetap
+                   langsung ke checklist lewat folderId seperti semula. */
+                c.put("keDaftarItem", Boolean.valueOf(!pakaiSub && adaAnak));
                 cards.add(c);
             }
             int lengkapTahun = 0;
@@ -441,6 +458,9 @@ public class BlimsQmsPtFolderController {
         }
         model.addAttribute("modeKategori", Boolean.valueOf(modeKategori));
         model.addAttribute("modeSub", Boolean.valueOf(modeSub));
+        /* dipakai template untuk memilih label tombol kembali: "Semua folder"
+           (Uji Profisiensi) atau "Semua tahun" (Uji Banding). */
+        model.addAttribute("pakaiSub", Boolean.valueOf(pakaiSub));
         model.addAttribute("fSub", pilihSub);
         model.addAttribute("modeTahun", Boolean.valueOf(modeTahun));
         model.addAttribute("fKat", pilihKat);
@@ -645,9 +665,15 @@ public class BlimsQmsPtFolderController {
     /** Membuat seluruh struktur folder sebuah tahun sekaligus. */
     @PostMapping({"/qms/pt/year"})
     public String tambahTahun(@RequestParam String jenis, @RequestParam String year,
+                              @RequestParam(required = false) String kategori,
                               Authentication auth, RedirectAttributes ra) {
         String slug = UB.equalsIgnoreCase(nz(jenis)) ? "uji-banding" : "uji-profisiensi";
         String back = "redirect:/qms/p/" + slug;
+        /* revisi-ujibanding-24sep: Uji Banding kembali ke DAFTAR ITEM tahun yang
+           baru dibuat, bukan ke daftar kategori. Uji Profisiensi tidak diubah --
+           kategori sengaja tidak ikut dipakai di sana. */
+        String katBaru = nz(kategori).trim();
+        boolean keDaftarUb = UB.equalsIgnoreCase(nz(jenis)) && !katBaru.isEmpty();
         if (!canWrite(auth)) {
             ra.addFlashAttribute("err", "Anda tidak memiliki izin.");
             return back;
@@ -668,12 +694,16 @@ public class BlimsQmsPtFolderController {
             if (j.equalsIgnoreCase(nz(f.getC1())) && String.valueOf(th).equals(nz(f.getC2()))
                     && f.getParentId() == null) {
                 ra.addFlashAttribute("err", "Tahun " + th + " sudah ada.");
-                return back + "?year=" + th;
+                return keDaftarUb
+                        ? back + "?kategori=" + katBaru.replace(" ", "%20") + "&year=" + th
+                        : back + "?year=" + th;
             }
         }
         buatTahun(j, th);
         ra.addFlashAttribute("msg", "Struktur folder tahun " + th + " dibuat.");
-        return back + "?year=" + th;
+        return keDaftarUb
+                ? back + "?kategori=" + katBaru.replace(" ", "%20") + "&year=" + th
+                : back + "?year=" + th;
     }
 
     /**
@@ -712,8 +742,15 @@ public class BlimsQmsPtFolderController {
             ra.addFlashAttribute("err", "Folder tahun " + nz(year) + " untuk " + kat + " tidak ditemukan.");
             return back;
         }
-        /* tanpa subfolder: folder tahun itu sendiri yang menyimpan checklistnya */
         if (sb.isEmpty()) {
+            /* revisi-ujibanding-24sep: pada Uji Banding, kategori yang PUNYA item
+               (mis. ILM) berhenti di daftar item tahun itu. Tanpa penjagaan ini
+               tombol "Buka" melompat ke checklist folder tahunnya sendiri --
+               yaitu satu tingkat yang sudah tidak ada lagi dalam alur baru. */
+            if (UB.equals(j) && !anak(root.getId()).isEmpty()) {
+                return back + "?kategori=" + kat.replace(" ", "%20") + "&year=" + nz(year);
+            }
+            /* tanpa subfolder: folder tahun itu sendiri yang menyimpan checklistnya */
             return "redirect:/qms/pt/f/" + root.getId();
         }
         for (BlimsMasterItem sf : anak(root.getId())) {

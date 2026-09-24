@@ -121,6 +121,10 @@
             <div class="qms-listact" th:if="${canWrite and modeTahun}">
                 <form class="pf-addyear" method="post" th:action="@{/qms/pt/year}">
                     <input type="hidden" name="jenis" th:value="${jenis}">
+                    <!-- revisi-ujibanding-24sep: kategori ikut dikirim supaya
+                         Uji Banding bisa kembali ke daftar item tahun yang baru
+                         dibuat. Uji Profisiensi mengabaikan nilai ini. -->
+                    <input type="hidden" name="kategori" th:value="${fKat}">
                     <label>Tahun baru
                         <input class="xl-field" type="number" name="year" min="2000" max="2100"
                                th:placeholder="${#dates.year(#dates.createNow())}"></label>
@@ -175,7 +179,15 @@
                 </div>
 
                 <div class="ky-act">
-                    <a class="qms-btn primary" th:if="${c.folderId != null}"
+                    <!-- revisi-ujibanding-24sep: pada Uji Banding kartu tahun
+                         membuka DAFTAR ITEM tahun itu (ILM 138 PKT dkk), bukan
+                         melompat ke salah satu itemnya. Kategori tanpa item
+                         (ATCT, ANTAR ANALIS) dan seluruh Uji Profisiensi tetap
+                         memakai tautan folder di bawahnya. -->
+                    <a class="qms-btn primary" th:if="${c.keDaftarItem}"
+                       th:href="@{'/qms/p/' + ${slug}(kategori=${fKat}, year=${c.year})}">
+                        <span class="material-icons">folder_open</span> Buka</a>
+                    <a class="qms-btn primary" th:if="${!c.keDaftarItem and c.folderId != null}"
                        th:href="@{'/qms/pt/f/' + ${c.folderId}}">
                         <span class="material-icons">folder_open</span> Buka</a>
                     <!-- revisi18-24sep: dulu tautan cadangan ini mengarah balik ke
@@ -184,7 +196,7 @@
                          Kini menuju /qms/pt/buka yang melengkapi folder yang kurang
                          lalu masuk ke halaman folder tahun itu - tidak pernah lagi
                          jatuh ke daftar. POST karena menulis data. -->
-                    <form th:if="${c.folderId == null}" method="post"
+                    <form th:if="${!c.keDaftarItem and c.folderId == null}" method="post"
                           th:action="@{/qms/pt/buka}" style="margin:0">
                         <input type="hidden" name="jenis" th:value="${jenis}">
                         <input type="hidden" name="kategori" th:value="${fKat}">
@@ -202,9 +214,16 @@
         <div class="pf-years" th:unless="${modeTahun or modeKategori or modeSub}" style="align-items:center">
             <a class="qms-btn" th:href="@{'/qms/p/' + ${slug}}">
                 <span class="material-icons">arrow_back</span> Semua kategori</a>
+            <!-- revisi-ujibanding-24sep: tautan ini menuju satu tingkat di atas
+                 daftar item. Pada Uji Profisiensi itu daftar folder lintas
+                 tahun; pada Uji Banding tingkat itu sudah tidak ada, jadi ia
+                 menuju daftar TAHUN dan labelnya ikut menyesuaikan supaya tidak
+                 menyesatkan. -->
             <a class="qms-btn" th:if="${!#strings.isEmpty(fKat)}"
                th:href="@{'/qms/p/' + ${slug}(kategori=${fKat})}">
-                <span class="material-icons">folder</span> Semua folder</a>
+                <span class="material-icons"
+                      th:text="${pakaiSub} ? 'folder' : 'calendar_month'">folder</span>
+                <span th:text="${pakaiSub} ? 'Semua folder' : 'Semua tahun'">Semua folder</span></a>
             <a class="qms-btn" th:if="${!#strings.isEmpty(fSub)}"
                th:href="@{'/qms/p/' + ${slug}(kategori=${fKat}, sub=${fSub})}">
                 <span class="material-icons">calendar_month</span> Semua tahun</a>
