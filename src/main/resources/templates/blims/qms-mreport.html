@@ -33,17 +33,19 @@
     .mr-cellact form, .qms-acts form { margin: 0; }
 
     /* judul-utuh-23sep: perbaikan yang sama dengan tabel Jadwal Kegiatan. .xl-table
-       memakai table-layout:fixed TANPA colgroup, jadi 9 kolom dibagi rata 152px -
+       memakai table-layout:auto TANPA colgroup, jadi 9 kolom dibagi rata 152px -
        diukur di layar, judul laporan butuh 236px dan dipotong elipsis warisan
        .xl-table td {white-space:nowrap; text-overflow:ellipsis}. colgroup di bawah
        memberi kolom sempit lebar secukupnya dan menyisakan seluruh ruang sisa untuk
        Judul; judul yang masih lebih panjang membungkus, bukan dipotong. */
-    .mr-table { table-layout: fixed; width: 100%; min-width: 1100px; }
+    /* tabel-utuh-24sep: min-width 1100px dicabut -- ia memaksa scroll mendatar
+       di 1366px (lebar tabel efektif hanya ~906px). */
+    .mr-table { table-layout: auto; width: 100%; }
     .mr-table th, .mr-table td { white-space: normal; overflow: visible;
         overflow-wrap: break-word; word-break: break-word; }
     /* badge status dan tombol aksi tetap utuh, tidak dipecah per huruf */
     .mr-table .qms-badge, .mr-table .qms-act { white-space: nowrap; word-break: normal; }
-    .mr-tablewrap { overflow-x: auto; }
+    .mr-tablewrap { overflow-x: visible; }
 </style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
 

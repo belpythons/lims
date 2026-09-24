@@ -198,10 +198,10 @@
                                 <td th:text="${s.dateOfSampling != null ? s.dateOfSampling + (s.timeSampled != null ? ' ' + s.timeSampled : '') : ''}"></td>
                                 <td th:text="${s.targetCompletionDate != null ? s.targetCompletionDate + (s.targetCompletionTime != null ? ' ' + s.targetCompletionTime : '') : ''}"></td>
                                 <td th:text="${s.submitterCode}"></td>
-                                <td style="white-space:nowrap"><th:block th:replace="~{blims/layout :: stageBadge(${s.status})}"></th:block>
+                                <td><th:block th:replace="~{blims/layout :: stageBadge(${s.status})}"></th:block>
                                     <button type="button" class="xl-see" th:attr="data-st=${s.status},data-code=${s.sampleCode}"
                                         onclick="xlSeeStatus(this)">See Status</button></td>
-                                <td style="white-space:nowrap">
+                                <td>
                                     <!-- Baru didaftarkan: pemilik sample harus SUBMIT dulu. -->
                                     <button type="button" class="xl-see xl-sub" th:if="${s.status=='Registered'}"
                                             th:attr="data-id=${s.id},data-code=${s.sampleCode}"

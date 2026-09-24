@@ -128,7 +128,7 @@
                         <span class="qms-badge ok" th:if="${h.current}">Current</span>
                         <span class="qms-badge bad" th:unless="${h.current}" th:text="${h.status}">Superseded</span>
                     </td>
-                    <td style="white-space:nowrap">
+                    <td>
                         <a class="qms-act" th:href="@{'/qms/docs/file/' + ${h.id}}" target="_blank" th:title="${h.file}">Preview</a>
                         <a class="qms-act" th:href="@{'/qms/docs/file/' + ${h.id}(download=true)}" th:title="${h.file}">Download</a>
                     </td>

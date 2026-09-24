@@ -150,7 +150,7 @@
     .mps-count { font-size: 11.6px; color: #9aa8a4; font-weight: 600; }
 
     /* ---------- tabel di dalam kartu ---------- */
-    .mps-tablewrap { overflow: auto; }
+    .mps-tablewrap { overflow: visible; }
     .mps-tablewrap .xl-table th { background: #f6f9f8; }
 
     /* ---------- kalender ---------- */
@@ -307,8 +307,11 @@
     .mps-gridtable thead th.mps-i-e     { background: #C6E0B4; color: #35502a; }
     .mps-gridtable thead th.mps-i-sj    { background: #00FF00; color: #003d00; }
     .mps-gridtable .mps-gname { width: 110px; background: #fff; text-align: left; overflow: hidden; }
+    /* tabel-utuh-24sep: nama personel dulu dipotong elipsis di kolom 110px.
+       Dibiarkan membungkus -- nama yang terpotong menyulitkan pencarian orang. */
     .mps-gridtable .mps-gname .mps-person span > b,
-    .mps-gridtable .mps-gname .mps-person span > small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mps-gridtable .mps-gname .mps-person span > small { display: block;
+        white-space: normal; overflow-wrap: anywhere; }
     .mps-gridtable .mps-gweekend { background: #fafbfb; }
     .mps-gridcell { cursor: pointer; user-select: none; font-weight: 700; }
     .mps-gridcell:hover { outline: 1px solid #cfe6e2; }

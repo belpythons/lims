@@ -31,7 +31,7 @@
     /* ====== REVISI #4 ====== */
 
     /* nama-bulan-utuh-23sep: tabel kegiatan punya 20 kolom. .xl-table memakai
-       table-layout:fixed, dan 12 kolom bulan sudah dipatok 30px di qms-layout,
+       table-layout:auto, dan 12 kolom bulan sudah dipatok 30px di qms-layout,
        jadi 8 kolom sisanya dibagi RATA 149px - diukur di layar: isi kolom Nama
        Kegiatan cuma 126px sedangkan nama terpanjang butuh 400px, dan 19 dari 20
        baris terpotong oleh warisan .xl-table td {white-space:nowrap;
@@ -50,10 +50,49 @@
     .jk-table th.jk-mo, .jk-table td.jk-mo { width: 38px; min-width: 38px; }
     .jk-table th.jk-mo { white-space: nowrap; }
 
-    /* 12 kolom bulan tidak bisa menyusut, jadi di bawah 1280px tabel digeser
-       mendatar - pola yang sama dipakai tabel lebar lain (lihat blims.css). */
-    .jk-tablewrap { overflow-x: auto; }
-    .jk-table { min-width: 1280px; }
+    /* tabel-utuh-24sep: dulu 12 kolom bulan dianggap "tidak bisa menyusut" dan
+       tabel digeser mendatar di bawah 1280px. Syaratnya sekarang berubah: tabel
+       HARUS muat tanpa scroll di 1366px (lebar efektif ~906px). Jadi yang
+       menyusut kolom bulannya, bukan tabelnya yang digeser -- 12x38px = 456px
+       terlalu mahal untuk lebar segitu. Nama Kegiatan tetap menyerap sisa. */
+    .jk-tablewrap { overflow-x: visible; }
+
+    /* Lebar kolom dipindah dari style="..." inline pada <col> ke kelas di sini.
+       Sebabnya teknis: style inline mengalahkan aturan @media mana pun, jadi
+       selama lebarnya masih inline kolom bulan MUSTAHIL disuruh menyusut. */
+    .jk-table col.jk-cno   { width: 42px; }
+    .jk-table col.jk-cref  { width: 92px; }
+    .jk-table col.jk-cpic  { width: 72px; }
+    .jk-table col.jk-mocol { width: 38px; }
+    .jk-table col.jk-cdate { width: 88px; }
+    .jk-table col.jk-cstat { width: 96px; }
+    .jk-table col.jk-cact  { width: 132px; }
+
+    /* 1920px: 8 kolom tetap = 1066px dari 1460px, Nama Kegiatan dapat ~394px. */
+    @media (max-width: 1600px) {
+        .jk-table col.jk-cno   { width: 34px; }
+        .jk-table col.jk-cref  { width: 76px; }
+        .jk-table col.jk-cpic  { width: 60px; }
+        .jk-table col.jk-mocol { width: 28px; }
+        .jk-table col.jk-cdate { width: 72px; }
+        .jk-table col.jk-cstat { width: 78px; }
+        .jk-table col.jk-cact  { width: 104px; }
+        .jk-table th.jk-mo, .jk-table td.jk-mo { width: 28px; min-width: 28px;
+            padding-left: 2px; padding-right: 2px; }
+        .jk-table th.jk-mo { font-size: 9.2px; letter-spacing: 0; }
+    }
+    /* 1366px: 8 kolom tetap = 706px dari 906px, Nama Kegiatan dapat ~200px. */
+    @media (max-width: 1400px) {
+        .jk-table col.jk-cno   { width: 30px; }
+        .jk-table col.jk-cref  { width: 64px; }
+        .jk-table col.jk-cpic  { width: 52px; }
+        .jk-table col.jk-mocol { width: 23px; }
+        .jk-table col.jk-cdate { width: 64px; }
+        .jk-table col.jk-cstat { width: 68px; }
+        .jk-table col.jk-cact  { width: 88px; }
+        .jk-table th.jk-mo, .jk-table td.jk-mo { width: 23px; min-width: 23px; }
+        .jk-table th.jk-mo { font-size: 8.4px; }
+    }
 
     /* box Alur Persetujuan: kartunya sebenarnya sudah selebar kartu lain, yang
        kecil adalah isian di dalamnya - <label> masih display:inline sehingga
@@ -218,17 +257,19 @@
                      Mulai, Selesai, Status, Action. Nama Kegiatan sengaja TANPA lebar
                      supaya mendapat seluruh ruang sisa. -->
                 <colgroup>
-                    <col style="width:42px">
+                    <col class="jk-cno">
                     <col>
-                    <col style="width:92px">
-                    <col style="width:72px">
-                    <col th:each="m : ${monthNames}" style="width:38px">
-                    <col style="width:88px">
-                    <col style="width:88px">
-                    <col style="width:96px">
+                    <col class="jk-cref">
+                    <col class="jk-cpic">
+                    <col th:each="m : ${monthNames}" class="jk-mocol">
+                    <col class="jk-cdate">
+                    <col class="jk-cdate">
+                    <col class="jk-cstat">
                     <!-- 132px: di bawah 126px tombol Edit dan Hapus menumpuk ke bawah
-                         dan tinggi baris naik dari 53px ke 91px (diukur di halaman). -->
-                    <col th:if="${canWrite and !locked}" style="width:132px">
+                         dan tinggi baris naik dari 53px ke 91px (diukur di halaman).
+                         Lebarnya kini di kelas .jk-cact supaya bisa menyusut di
+                         layar sempit -- lihat @media di blok <style> atas. -->
+                    <col th:if="${canWrite and !locked}" class="jk-cact">
                 </colgroup>
                 <thead>
                 <tr>

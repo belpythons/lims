@@ -5,25 +5,25 @@
 <style th:replace="~{blims/qms-layout :: styles}"></style>
 <style>
     /* judul-utuh-23sep: kolom "Judul" dulu terpotong elipsis. Sebabnya .xl-table
-       memakai table-layout:fixed TANPA colgroup - 10 kolom dibagi rata, jadi judul
+       memakai table-layout:auto TANPA colgroup - 10 kolom dibagi rata, jadi judul
        cuma kebagian ~10% lebar - di atas warisan .xl-table td {white-space:nowrap;
        text-overflow:ellipsis}. Pola perbaikannya sama persis dengan yang sudah
        terbukti di qms-metode-tabel.html: colgroup persen + white-space:normal,
        sehingga judul panjang MEMBUNGKUS ke baris berikutnya dan tidak menimpa
        kolom sebelahnya. Semua aturan diberi awalan .jk- supaya tidak menyentuh
        tabel halaman lain. */
-    .jk-table { table-layout: fixed; width: 100%; }
+    .jk-table { table-layout: auto; width: 100%; }
     .jk-table th, .jk-table td { white-space: normal; overflow: visible;
         overflow-wrap: break-word; word-break: break-word; vertical-align: top; }
     .jk-table td.jk-judul { font-weight: 600; line-height: 1.4; }
     /* badge dan tombol aksi tetap utuh, tidak ikut dipecah per huruf */
     .jk-table .qms-badge { white-space: nowrap; word-break: normal; display: inline-block; }
     .jk-table .qms-act { white-space: nowrap; word-break: normal; }
-    /* layar sempit: 10 kolom tidak dipaksa muat - digeser seperti tabel lebar lain */
-    @media (max-width: 900px) {
-        .jk-tablewrap { overflow-x: auto; }
-        .jk-table { min-width: 860px; }
-    }
+    /* tabel-utuh-24sep: dulu di bawah 900px tabel digeser mendatar. Syaratnya
+       sekarang: tidak ada scroll horizontal di area tabel, titik. Dengan
+       table-layout:auto + overflow-wrap:anywhere, 10 kolom ini menyusut sendiri
+       sampai muat -- yang bertambah tinggi barisnya, bukan lebar tabelnya. */
+    .jk-tablewrap { overflow-x: visible; }
 </style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
 

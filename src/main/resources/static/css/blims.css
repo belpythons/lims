@@ -196,20 +196,84 @@ body.blims {
     overflow: visible; width: 100%; max-width: 100%;
     background: var(--lc-card); box-shadow: var(--lc-shadow);
 }
+/* ================================================================
+   tabel-utuh-24sep: lebar kolom MENGIKUTI ISI, teks tidak pernah dipotong.
+   Satu aturan untuk SELURUH tabel di semua modul -- bukan tambalan per halaman.
+
+   Dua keputusan yang saling bergantung:
+
+   1. table-layout:auto, BUKAN fixed. Dengan fixed, browser membagi lebar RATA:
+      kolom "Uraian" dapat jatah sama dengan kolom "Tahun", jadi yang panjang
+      sesak dan yang pendek kebesaran. Dengan auto, kolom teks panjang otomatis
+      dapat porsi terbesar -- tanpa perlu satu pun colgroup per halaman.
+
+   2. overflow-wrap:anywhere, BUKAN break-word. Bedanya halus tapi menentukan:
+      break-word memecah kata saat MENGGAMBAR, tapi lebar minimum kolom tetap
+      dihitung dari kata terpanjang, sehingga tabel masih bisa meluber dan
+      memunculkan scroll mendatar. anywhere ikut mengecilkan lebar minimum itu,
+      jadi tabel SELALU bisa menyusut sampai muat. Inilah yang menjamin syarat
+      "tidak ada scroll horizontal" di 1366px, tanpa memotong teks.
+
+   Sebelumnya th/td memakai white-space:nowrap + overflow:hidden +
+   text-overflow:ellipsis, yang memotong isi jadi "Instruksi Kerja Pengu...".
+   Semua itu dicabut. Kolom bernilai pendek (tanggal, angka, status, tombol)
+   boleh satu baris lewat .nowrap -- opt-in per kolom, tidak pernah bawaan.
+   ================================================================ */
 .xl-table {
-    width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 13.4px;
+    width: 100%; table-layout: auto; border-collapse: collapse; font-size: 13.4px;
 }
 .xl-table th {
     background: #f6f9f8; color: var(--lc-ink-soft); text-align: left;
-    padding: 9px 9px; border-bottom: 1px solid var(--lc-line); font-weight: 700; white-space: nowrap;
-    font-size: 10.8px; text-transform: uppercase; letter-spacing: .9px; overflow: hidden; text-overflow: ellipsis;
+    padding: 9px 9px; border-bottom: 1px solid var(--lc-line); font-weight: 700;
+    font-size: 10.8px; text-transform: uppercase; letter-spacing: .9px;
+    white-space: normal; overflow-wrap: anywhere;
+    vertical-align: bottom;
 }
 .xl-table th .sort { color: #b0c2bd; font-size: 10px; }
 .xl-table td {
-    padding: 7px 9px; white-space: nowrap; border-bottom: 1px solid #eef3f1; color: var(--lc-ink);
-    overflow: hidden; text-overflow: ellipsis;
+    padding: 7px 9px; border-bottom: 1px solid #eef3f1; color: var(--lc-ink);
+    white-space: normal; overflow-wrap: anywhere;
+    vertical-align: top;
 }
+/* opt-in per kolom: nilai pendek yang tidak boleh dipatahkan sama sekali
+   (tanggal, angka, tahun, kode pendek). Dipasang di th DAN td kolom itu. */
+.xl-table th.nowrap, .xl-table td.nowrap {
+    white-space: nowrap; overflow-wrap: normal; word-break: normal;
+}
+
+/* Lencana status dan tombol kecil di dalam sel boleh membungkus. Sebagian status
+   ditulis sebagai KALIMAT, bukan kata tunggal - terukur di halaman Register:
+   "Menunggu approval manager" (nowrap, 129px) ditambah tombol "See Status"
+   (87px) butuh 197px, sementara selnya 96px, jadi terpotong di 10 baris.
+   word-break/overflow-wrap dikembalikan ke normal supaya pembungkusnya terjadi
+   di SPASI saja - lencana tidak boleh pecah di tengah kata. */
+.xl-table td .xl-stage, .xl-table td .xl-see, .xl-table td .qms-badge,
+.xl-table td .xl-rut {
+    white-space: normal; word-break: normal; overflow-wrap: normal;
+}
+/* .wrap kini redundan (sudah jadi bawaan) tapi dibiarkan sebagai alias supaya
+   template lama yang memakainya tidak patah. */
 .xl-table td.wrap, .xl-table th.wrap { white-space: normal; word-break: break-word; overflow-wrap: break-word; }
+
+/* ---------- tangga penanganan tabel padat, langkah (a) ----------
+   Layar 1366px hanya menyisakan ~906px untuk tabel sesudah sidebar 224px dan
+   panel filter 186px. Untuk tabel 10+ kolom itu sempit, jadi padding dirapatkan
+   dan tipografi diturunkan SEDIKIT -- tidak pernah di bawah 12px, dan tidak
+   pernah dengan memotong teks.
+
+   Lebar kolom tidak diatur di sini sama sekali: table-layout:auto sudah
+   membagi ruang mengikuti isi, dan itu hasilnya lebih baik daripada angka
+   tebakan apa pun yang ditulis tangan per halaman.                        */
+@media (max-width: 1500px) {
+    .xl-table { font-size: 12.4px; }
+    .xl-table th, .xl-table td { padding-left: 6px; padding-right: 6px; }
+    .xl-table th { letter-spacing: .5px; }
+}
+@media (max-width: 1280px) {
+    .xl-table { font-size: 12px; }          /* batas bawah, jangan diturunkan lagi */
+    .xl-table th, .xl-table td { padding-left: 5px; padding-right: 5px; }
+    .xl-table th { letter-spacing: .3px; }
+}
 .xl-table tbody tr:nth-child(even) { background: #fbfdfc; }
 .xl-table tbody tr:hover { background: rgba(14,147,132,.07); }
 .xl-table tbody tr.sel { background: var(--xl-row-sel); box-shadow: inset 3px 0 0 var(--xl-blue); }

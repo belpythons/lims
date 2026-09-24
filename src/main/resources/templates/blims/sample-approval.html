@@ -107,7 +107,7 @@
                                 <span th:if="${s.superiorName == null and s.status == 'Registered'}"
                                       style="color:#bbb">- belum di-submit</span>
                             </td>
-                            <td style="white-space:nowrap">
+                            <td>
                                 <span class="sa-st"
                                       th:classappend="${s.status == 'Submitted' ? 'sa-wait' : (s.status == 'Registered' ? 'sa-drafts' : 'sa-done')}"
                                       th:text="${s.status}"></span>
@@ -221,9 +221,12 @@
     .sa-st.sa-done{background:#e4f4e4;color:#128a12}
     .sa-mailok{color:#128a12}
     .sa-mailbad{color:#a4712a}
-    .sa-table { table-layout: fixed; width: 100%; border-collapse: collapse; }
-    .sa-table th, .sa-table td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .sa-mail,.sa-pos{overflow:hidden;text-overflow:ellipsis}
+    .sa-table { table-layout: auto; width: 100%; border-collapse: collapse; }
+    /* tabel-utuh-24sep: dulu ellipsis + nowrap, jadi Description dan Atasan
+       Penyetuju terpotong. Sekarang membungkus seperti tabel lain. */
+    .sa-table th, .sa-table td { white-space: normal; overflow-wrap: anywhere;
+        vertical-align: top; }
+    .sa-mail,.sa-pos{overflow-wrap:break-word;word-break:break-word}
     .sa-mail{font-size:11px}
     .xl-see.sa-sub{background:#1e6fd0;color:#fff;border-color:#1e6fd0}
     .xl-see.sa-appr{background:#128a12;color:#fff;border-color:#128a12}

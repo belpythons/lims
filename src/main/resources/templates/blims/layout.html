@@ -1002,10 +1002,15 @@
         .xl-detailcard .dc-ptitle{font-size:12.5px;font-weight:700;color:#0a3d62;font-family:Ubuntu;
             margin:4px 0 8px;padding-top:14px;border-top:1px solid #eef2f5}
         .xl-detailcard .dc-tblwrap{overflow:visible;width:100%}
-        .xl-detailcard .dc-table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:12.5px}
+        .xl-detailcard .dc-table{width:100%;table-layout:auto;border-collapse:collapse;font-size:12.5px}
+        /* tabel-utuh-24sep: .dc-table mengkloning pola .xl-table lama. Tabel ini
+           digenerate JS dan dipakai lintas halaman (dashboard, samples, register,
+           result-entry), jadi pemotongannya muncul di banyak tempat sekaligus. */
         .xl-detailcard .dc-table th{text-align:left;background:#f2f6f9;padding:8px 12px;color:#4a5966;
             border-bottom:1px solid #dde5eb;white-space:nowrap;font-weight:600;overflow:hidden;text-overflow:ellipsis}
-        .xl-detailcard .dc-table td{padding:8px 12px;border-bottom:1px solid #f0f3f6;color:#2a3a45;overflow:hidden;text-overflow:ellipsis}
+            white-space:normal;overflow-wrap:anywhere;vertical-align:bottom}
+        .xl-detailcard .dc-table td{padding:8px 12px;border-bottom:1px solid #f0f3f6;color:#2a3a45;
+            white-space:normal;overflow-wrap:break-word;word-break:break-word;vertical-align:top}
         .xl-detailcard .dc-table tr:last-child td{border-bottom:none}
         .xl-detailcard .dc-res{font-weight:700}
         .xl-detailcard .dc-empty{color:#9aa6b0;font-size:13px;padding:6px 0}

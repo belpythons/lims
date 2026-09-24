@@ -16,8 +16,11 @@
     .pm-bar input { min-width:220px; }
     .pm-bar .xl-apply { flex:none; }
     .pm-wrap { background:#fff; border:1px solid #e3e8ec; border-radius:12px; overflow:visible; width:100%; }
-    .pm-tbl { width:100%; table-layout:fixed; border-collapse:collapse; font-size:12.4px; }
-    .pm-tbl th, .pm-tbl td { overflow:hidden; text-overflow:ellipsis; }
+    .pm-tbl { width:100%; table-layout:auto; border-collapse:collapse; font-size:12.4px; }
+    /* tabel-utuh-24sep: .pm-tbl mengkloning pola .xl-table lama
+       (overflow:hidden + text-overflow:ellipsis + th nowrap), jadi ia TIDAK
+       ikut sembuh saat .xl-table diperbaiki di blims.css. Dicabut di sini. */
+    .pm-tbl th, .pm-tbl td { white-space:normal; overflow-wrap:break-word; word-break:break-word; }
     .pm-tbl th { background:#f6f9fa; text-align:left; font-size:10.6px; font-weight:800; color:#6b7a86;
         text-transform:uppercase; letter-spacing:.6px; padding:9px 12px; border-bottom:1px solid #e3e8ec;
         white-space:nowrap; }

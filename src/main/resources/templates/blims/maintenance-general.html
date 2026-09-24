@@ -231,7 +231,7 @@
                                     th:title="${j.substanceNama} + ' - ' + ${j.parameterNama} + ' - ' + ${h} + ' ' + ${s}"
                                     th:text="${j.kisi.get(h + ':' + s) == 'ya'} ? '●' : ''"></td>
                             </th:block>
-                            <td style="white-space:nowrap">
+                            <td>
                                 <button type="button" class="jr-btn"
                                         th:attr="data-sub=${j.substance},data-par=${j.parameter},data-pola=${j.pola},data-status=${j.status},data-nama=${j.substanceNama} + ' - ' + ${j.parameterNama}"
                                         onclick="jrUbah(this)">Ubah</button>
