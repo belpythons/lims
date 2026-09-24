@@ -261,7 +261,19 @@
                 <p class="sub">Klasifikasi dihitung otomatis dari skor responden (&gt;=3.0 tanpa butir &lt;=2 = Positif). Admin dapat mengubah klasifikasi dan menautkan RTL.</p>
             </div>
         </div>
-        <div class="xl-tablewrap" style="max-height:360px">
+        <!-- revisi29-24sep: max-height DICABUT (dulu 360px).
+
+             .xl-tablewrap memakai overflow:visible, jadi max-height hanya
+             memesan 360px ruang TATA LETAK sementara isinya tetap digambar
+             sepenuhnya. Tabel 59 responden meluber jauh melewati kotaknya dan
+             menimpa kartu "Catatan Keluhan & Umpan Balik Khusus" di bawahnya --
+             dua bagian tercetak bertumpuk di layar.
+
+             Dicabut, bukan diberi overflow:auto: menyalakan scroll pada satu
+             sumbu memaksa sumbu lainnya ikut, sehingga scroll mendatar yang
+             sudah dilarang justru kembali muncul. Wadah kedua di halaman ini
+             (baris ~330) memang sudah memakai max-height:none. -->
+        <div class="xl-tablewrap" style="max-height:none">
             <table class="xl-table">
                 <thead>
                 <tr>

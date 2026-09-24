@@ -100,6 +100,22 @@ class BlimsQmsCsatHalamanTahunTest {
     }
 
     @Test
+    void wadahTabelTidakDibatasiTinggiTetap() {
+        /* .xl-tablewrap memakai overflow:visible, jadi max-height hanya memesan
+           ruang TATA LETAK sementara isinya tetap digambar penuh. Tabel yang
+           lebih tinggi dari batas itu meluber dan MENIMPA bagian di bawahnya --
+           persis yang terjadi pada tabel 59 responden di halaman ini.
+
+           Diperiksa lewat regex, bukan pencarian teks biasa, supaya angka
+           berapa pun ketahuan -- bukan cuma 360px yang kebetulan dicabut. */
+        String html = halamanTahun();
+        assertFalse(java.util.regex.Pattern
+                        .compile("xl-tablewrap[^>]*max-height:\\s*\\d")
+                        .matcher(html).find(),
+                "wadah tabel di halaman ini tidak boleh dibatasi tinggi tetap");
+    }
+
+    @Test
     void satuHalamanMemuatSeluruhBagianYangDiminta() {
         String html = halamanTahun();
 
