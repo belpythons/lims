@@ -163,7 +163,14 @@
                 <label>Auditor
                     <textarea name="auditor" rows="3" class="xl-field"
                               placeholder="mis. Ratu Ulfiati, Aulia, Ferry, dst."></textarea></label>
-                <label>Standar Acuan <input name="standard" class="xl-field" placeholder="mis. ISO/IEC 17025:2017"></label>
+                <!-- revisi21-24sep: isian "Standar Acuan" dihapus dari form BUAT
+                     audit saja. Tampilannya di halaman detail (qms-audit-detail)
+                     sengaja dibiarkan - bagian itu sudah disetujui di revisi lain.
+
+                     Controller tidak perlu ikut diubah: parameter standard sudah
+                     required=false dan dilewatkan nz(), jadi audit baru menyimpan
+                     c5 kosong dan halaman detail menampilkannya sebagai "-".
+                     Audit lama tetap membawa nilainya masing-masing. -->
                 <label>Status
                     <select name="status" class="xl-field">
                         <option th:each="s : ${auditStatus}" th:value="${s}" th:text="${s}">-</option>
