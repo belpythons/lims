@@ -4,28 +4,21 @@
 <body class="blims">
 <style th:replace="~{blims/qms-layout :: styles}"></style>
 <style>
-    .rc-kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:14px; }
-    .rc-card { border:1px solid #e2e9e7; border-radius:12px; padding:13px 15px; background:#fbfdfc; }
-    .rc-card b { font-size:1.5rem; line-height:1; display:block; color:#1f5f4f; }
-    .rc-card span { font-size:.78rem; color:#6c7a76; }
-    .rc-card.ok b { color:#1a7f4b; } .rc-card.mid b { color:#8a6414; }
-    .st-aktif { background:#e4f1ea; color:#1a7f4b; }
-    .st-arsip { background:#fdeecd; color:#8a6414; }
-    .st-musnah { background:#f7e0de; color:#b3261e; }
-    .st-badge { display:inline-block; padding:1px 9px; border-radius:999px; font-size:.72rem; font-weight:700; }
-
-    .mu-add { display:grid; grid-template-columns:140px 1.5fr 70px 80px 110px 1fr 100px auto; gap:8px;
-        align-items:end; margin-bottom:14px; background:#f8faf9; padding:12px; border-radius:10px; border:1px solid #e2e9e7; }
-    @media (max-width:1100px){ .mu-add { grid-template-columns:1fr 1fr; } }
-    .mu-add label { display:flex; flex-direction:column; gap:4px; font-size:10.6px; font-weight:800;
-        color:#7a8a86; text-transform:uppercase; letter-spacing:.5px; }
-    .mu-fileform { display:flex; gap:4px; align-items:center; margin-top:4px; }
-    .mu-fileform input[type=file] { flex:1; min-width:0; font-size:11px; }
-
-    .mu-table { table-layout: auto; width: 100%; }
-    .mu-table th, .mu-table td { white-space: normal; overflow-wrap: break-word; word-break: break-word; vertical-align: top; }
-    .mu-table td.aksi > * { display: block; margin-bottom: 4px; }
-    .mu-table td.aksi > *:last-child { margin-bottom: 0; }
+    /* revisi36-24sep: halaman Record dibuka sebagai DAFTAR FOLDER, tabel
+       unggahnya baru muncul setelah salah satu folder dibuka. */
+    .rc-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:14px; }
+    .rc-card { display:flex; flex-direction:column; gap:8px; border:1px solid #e2e9e7; border-radius:13px;
+        padding:18px; background:#fff; text-decoration:none;
+        transition:border-color .2s, transform .2s, box-shadow .2s; }
+    .rc-card:hover { border-color:#0e9384; transform:translateY(-3px); box-shadow:0 10px 24px rgba(9,32,28,.09); }
+    .rc-card .ic { width:46px; height:46px; border-radius:12px; display:grid; place-items:center;
+        background:#e7f5f3; color:#0b7a6d; }
+    .rc-card .ic .material-icons { font-size:24px; }
+    /* nama folder tidak boleh terpotong (revisi #41) */
+    .rc-card b { font-size:16px; color:#0a3d62; white-space:normal; overflow-wrap:break-word; }
+    .rc-card span.desc { font-size:11.8px; color:#6b7a76; line-height:1.45;
+        white-space:normal; overflow-wrap:break-word; }
+    .rc-card .cnt { margin-top:auto; padding-top:6px; font-size:12px; color:#0b7a6d; font-weight:700; }
 </style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
 
@@ -38,141 +31,25 @@
     </div>
 
     <div class="qms-flash ok" th:if="${msg}" role="status">
-        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span>
-    </div>
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
     <div class="qms-flash err" th:if="${err}" role="alert">
-        <span class="material-icons">error</span><span th:text="${err}">error</span>
-    </div>
-
-    <div class="rc-kpi">
-        <div class="rc-card"><b th:text="${kTotal}">0</b><span>Total Rekaman</span></div>
-        <div class="rc-card ok"><b th:text="${kAktif}">0</b><span>Aktif</span></div>
-        <div class="rc-card mid"><b th:text="${kArsip}">0</b><span>Diarsipkan</span></div>
-    </div>
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
 
     <div class="qms-card">
-        <div class="qms-listhead">
-            <div>
-                <h3>Records (Rekaman Mutu)</h3>
-                <p class="sub" th:text="${kTotal} + ' rekaman mutu terkendali terdaftar'">-</p>
-            </div>
-        </div>
+        <h3>Records</h3>
+        <p class="sub" th:text="'Sepuluh folder rekaman mutu laboratorium · ' + ${total}
+                + ' rekaman terdaftar. Pilih salah satu folder untuk membuka daftar dan mengunggah berkasnya.'">-</p>
 
-        <!-- Tambah entri rekaman cepat -->
-        <form class="mu-add" th:if="${canWrite}" th:action="@{/qms/record/add}" method="post" enctype="multipart/form-data">
-            <label>No. Rekaman
-                <input class="xl-field" type="text" name="recno" placeholder="mis. REC-001">
-            </label>
-            <label>Judul Rekaman *
-                <input class="xl-field" type="text" name="judul" required placeholder="Nama / judul rekaman mutu">
-            </label>
-            <label>Revisi
-                <input class="xl-field" type="text" name="rev" value="00">
-            </label>
-            <label>No. Terbit
-                <input class="xl-field" type="text" name="noTerbit" value="01">
-            </label>
-            <label>Tgl Terbit
-                <input class="xl-field" type="text" name="terbit" placeholder="dd/mm/yyyy">
-            </label>
-            <label>Keterangan / Retensi
-                <input class="xl-field" type="text" name="ket" placeholder="Keterangan / lokasi / retensi">
-            </label>
-            <label>Status
-                <select name="status" class="xl-field">
-                    <option value="Aktif">Aktif</option>
-                    <option value="Diarsipkan">Diarsipkan</option>
-                    <option value="Dimusnahkan">Dimusnahkan</option>
-                </select>
-            </label>
-            <button class="qms-btn primary" type="submit"><span class="material-icons">add</span> Tambah</button>
-        </form>
-
-        <form class="qms-filter" method="get" th:action="@{/qms/p/records}">
-            <input name="q" class="xl-field" placeholder="Cari nama / no. rekaman" th:value="${q}">
-            <select name="jenis" class="xl-field">
-                <option value="">Semua Jenis</option>
-                <option th:each="j : ${jenisList}" th:value="${j}" th:text="${j}" th:selected="${j == fJenis}">-</option>
-            </select>
-            <select name="status" class="xl-field">
-                <option value="">Semua Status</option>
-                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == fStatus}">-</option>
-            </select>
-            <button type="submit" class="qms-btn">Terapkan</button>
-            <a class="qms-btn" th:href="@{/qms/p/records}">Reset</a>
-        </form>
-
-        <div class="xl-tablewrap" style="max-height:none;overflow-x:hidden" th:if="${!#lists.isEmpty(rows)}">
-            <table class="xl-table mu-table">
-                <colgroup>
-                    <col style="width:4%">
-                    <col style="width:14%">
-                    <col style="width:25%">
-                    <col style="width:6%">
-                    <col style="width:7%">
-                    <col style="width:9%">
-                    <col style="width:13%">
-                    <col style="width:8%">
-                    <col style="width:14%">
-                </colgroup>
-                <thead>
-                <tr>
-                    <th>No.</th>
-                    <th>No. Rekaman</th>
-                    <th>Judul Rekaman</th>
-                    <th>Revisi</th>
-                    <th>No. Terbit</th>
-                    <th>Tgl Terbit</th>
-                    <th>Keterangan</th>
-                    <th>Status</th>
-                    <th>Berkas</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="r : ${rows}">
-                    <td th:text="${r.no}">1</td>
-                    <td><a class="qms-link" th:href="@{'/qms/record/' + ${r.id}}" th:text="${r.code}">-</a></td>
-                    <td><a class="qms-link" style="font-weight:600" th:href="@{'/qms/record/' + ${r.id}}" th:text="${r.name}">-</a></td>
-                    <td th:text="${r.rev}">00</td>
-                    <td th:text="${r.noTerbit}">01</td>
-                    <td th:text="${r.tglTerbit}">-</td>
-                    <td th:text="${r.ket}">-</td>
-                    <td>
-                        <span class="st-badge"
-                              th:classappend="${r.status == 'Aktif'} ? 'st-aktif' : (${r.status == 'Diarsipkan'} ? 'st-arsip' : 'st-musnah')"
-                              th:text="${r.status}">Aktif</span>
-                    </td>
-                    <td class="aksi">
-                        <span th:if="${r.file != null}">
-                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.file.id}}" target="_blank">Preview</a>
-                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.file.id}(download=true)}">Download</a>
-                        </span>
-                        <form class="mu-fileform" th:if="${canWrite}"
-                              th:action="@{'/qms/record/entry/' + ${r.id} + '/file'}"
-                              method="post" enctype="multipart/form-data">
-                            <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx" required>
-                            <button class="qms-act" type="submit" title="Unggah berkas bukti rekaman">Unggah</button>
-                        </form>
-                        <form th:if="${canWrite}"
-                              th:action="@{'/qms/record/entry/' + ${r.id} + '/delete'}" method="post"
-                              onsubmit="return confirm('Hapus rekaman ini dari register?')">
-                            <button class="qms-act" type="submit" style="color:#c02626">Hapus</button>
-                        </form>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="qms-empty" th:if="${#lists.isEmpty(rows)}">
-            <span class="material-icons">inventory_2</span>
-            <b>Belum ada rekaman terdaftar</b>
-            <p th:if="${canWrite}">Daftarkan jenis rekaman mutu beserta masa retensi dan penanggung jawabnya melalui formulir di atas.</p>
-            <p th:unless="${canWrite}">Hubungi QMS Administrator.</p>
+        <div class="rc-grid">
+            <a class="rc-card" th:each="c : ${cards}" th:href="@{'/qms/records/' + ${c.slug}}">
+                <span class="ic"><span class="material-icons" th:text="${c.ikon}">folder</span></span>
+                <b th:text="${c.label}">FL/MDC</b>
+                <span class="desc" th:text="${c.ket}">Keterangan folder</span>
+                <span class="cnt" th:text="${c.count} + ' rekaman'">0 rekaman</span>
+            </a>
         </div>
     </div>
 </main>
-
 <script th:replace="~{blims/qms-layout :: scripts}"></script>
 </body>
 </html>

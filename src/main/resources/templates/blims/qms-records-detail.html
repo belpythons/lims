@@ -4,9 +4,9 @@
 <body class="blims">
 <style th:replace="~{blims/qms-layout :: styles}"></style>
 <style>
-    .st-aktif { background:#e4f1ea; color:#1a7f4b; }
-    .st-arsip { background:#fdeecd; color:#8a6414; }
-    .st-musnah { background:#f7e0de; color:#b3261e; }
+    /* revisi36-24sep: Status rekaman kini Active/Withdrawn (Konvensi B) */
+    .st-active { background:#e4f1ea; color:#1a7f4b; }
+    .st-withdrawn { background:#f7e0de; color:#b3261e; }
     .st-badge { display:inline-block; padding:1px 9px; border-radius:999px; font-size:.72rem; font-weight:700; }
 </style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
@@ -34,7 +34,7 @@
             </div>
             <div class="qms-listact">
                 <span class="st-badge"
-                      th:classappend="${d.status == 'Aktif'} ? 'st-aktif' : (${d.status == 'Diarsipkan'} ? 'st-arsip' : 'st-musnah')"
+                      th:classappend="${d.status == 'Active' or d.status == 'Aktif'} ? 'st-active' : 'st-withdrawn'"
                       th:text="${d.status}">-</span>
                 <button type="button" class="qms-btn" th:if="${canWrite}" onclick="show('edBg')" style="margin-left:6px">
                     <span class="material-icons">edit</span> Ubah</button>
