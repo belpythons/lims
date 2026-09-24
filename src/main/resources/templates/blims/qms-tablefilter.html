@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Komponen bersama: baris filter dropdown + tabel dokumen QMS.
+
+  Dipakai paket revisi #31-#44 supaya seluruh halaman dokumen QMS memakai satu
+  komponen yang sama, bukan sebelas salinan yang harus diperbaiki serentak.
+
+  Cara pakai di sebuah halaman:
+
+    <style  th:replace="~{blims/qms-tablefilter :: styles}"></style>
+    ...
+    <table class="xl-table qd-table" data-filter>
+      <thead>
+        <tr><th>No.</th><th>No. Dokumen</th>...</tr>
+        <tr class="flt">
+          <th></th>
+          <th><div class="mu-dd" data-col="1"></div></th>
+          <th><div class="mu-dd" data-col="7" data-fixed="Active|Withdrawn"></div></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>...</tbody>
+    </table>
+    ...
+    <script th:replace="~{blims/qms-tablefilter :: scripts}"></script>
+
+  data-col   = indeks kolom td yang disaring (mulai 0)
+  data-fixed = daftar pilihan tetap dipisah "|", untuk kolom yang nilainya
+               terbatas (mis. Status) supaya pilihannya tetap muncul walau
+               kebetulan tidak ada satu pun baris yang memakainya.
+
+  Sebuah td boleh membawa data-val="..."; nilai itulah yang dipakai mengisi dan
+  mencocokkan filter, bukan teks selnya. Dipakai untuk kolom yang isinya
+  bervariasi tetapi disaring menurut keadaan, mis. kolom berkas yang teksnya
+  berupa nama file namun hanya perlu disaring "Sudah ada" / "Belum ada".
+-->
+<body>
+
+<!-- ================= GAYA ================= -->
+<style th:fragment="styles">
+    /* ---- tabel dokumen: teks tidak pernah dipotong (revisi #41) ---- */
+    .qd-table { table-layout: auto; width: 100%; font-size: 12.5px; }
+    .qd-table th, .qd-table td { white-space: normal; overflow-wrap: break-word;
+        word-break: break-word; vertical-align: top; }
+    .qd-table td.aksi > * { vertical-align: middle; }
+
+    /* ---- baris filter ---- */
+    .qd-table tr.flt th { background:#eef4f3; padding:5px 6px; font-weight:normal;
+        border-top:1px solid #d3dedb; }
+
+    /* ---- dropdown filter buatan sendiri ----
+       Bukan select bawaan: posisi daftar pilihan select digambar browser, bukan
+       halaman. Ia menaruh opsi terpilih menimpa kotaknya sehingga sering membuka
+       KE ATAS dan menutupi formulir di baris atasnya. Tidak ada CSS yang bisa
+       mencegahnya. Menu di sini dijangkarkan tepat di bawah kotaknya. */
+    .mu-dd { position:relative; }
+    .mu-ddbtn { display:flex; align-items:center; gap:4px; width:100%; min-width:0;
+        box-sizing:border-box; font-family:inherit; font-size:11.5px; padding:3px 6px;
+        border:1px solid #c8d5d2; border-radius:4px; background:#fff; color:#33403d;
+        cursor:pointer; text-align:left; }
+    .mu-ddbtn:hover, .mu-dd.on .mu-ddbtn { border-color:#0e9384; }
+    /* min-width:0 + pangkas di tombol: tanpa ini lebar minimum tombol sama dengan
+       nilai terpanjangnya dan kolom lain ikut tergeser sampai terperas. Teks
+       utuhnya tetap ada di title= dan tampil penuh di daftar pilihannya. */
+    .mu-ddbtn .v { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis;
+        white-space:nowrap; }
+    .mu-ddbtn .material-icons { font-size:15px; color:#8b9a96; flex:0 0 auto; }
+    .mu-dd.aktif .mu-ddbtn { border-color:#0e9384; background:#f2faf8; color:#0b7a6d;
+        font-weight:600; }
+    .mu-ddmenu { display:none; position:absolute; top:calc(100% + 2px); left:0; z-index:60;
+        min-width:100%; max-width:340px; max-height:240px; overflow-y:auto; overflow-x:hidden;
+        background:#fff; border:1px solid #c8d5d2; border-radius:6px;
+        box-shadow:0 6px 18px rgba(9,32,28,.16); padding:3px; }
+    .mu-dd.on .mu-ddmenu { display:block; }
+    .mu-ddopt { display:block; width:100%; box-sizing:border-box; text-align:left;
+        font-family:inherit; font-size:11.5px; line-height:1.5; padding:5px 8px;
+        border:none; border-radius:4px; background:none; color:#33403d; cursor:pointer;
+        white-space:normal; overflow-wrap:anywhere; }
+    .mu-ddopt:hover { background:#f2faf8; color:#0b7a6d; }
+    .mu-ddopt.pilih { background:#e4f1ea; color:#0b7a6d; font-weight:700; }
+
+    /* ---- lencana status dokumen ---- */
+    .st-badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px;
+        font-weight:700; text-align:center; }
+    .st-active { background:#e4f1ea; color:#1a7f4b; border:1px solid #bce2cf; }
+    .st-withdrawn { background:#f7e0de; color:#b3261e; border:1px solid #f2beba; }
+
+    /* ---- kartu ringkasan menyamping (revisi #32/#33/#40) ---- */
+    .qd-sum { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+        gap:12px; margin-bottom:14px; }
+    .qd-sumcard { background:#fff; border:1px solid #e2e9e7; border-radius:10px;
+        padding:12px 14px; display:flex; align-items:center; gap:12px; }
+    .qd-sumcard .material-icons { font-size:26px; color:#0e9384; flex:0 0 auto; }
+    .qd-sumcard .n { font-size:22px; font-weight:800; color:#12312c; line-height:1.1; }
+    .qd-sumcard .l { font-size:10.6px; font-weight:800; color:#5c6c68;
+        text-transform:uppercase; letter-spacing:.5px; }
+    .qd-sumcard.ok .material-icons { color:#1a7f4b; }
+    .qd-sumcard.no .material-icons { color:#b3261e; }
+
+    /* ---- formulir tambah satu baris (revisi #33 butir 3) ---- */
+    .qd-add { display:grid; gap:8px; align-items:end; margin-bottom:14px;
+        background:#f7faf9; border:1px solid #e2e9e7; padding:12px 14px; border-radius:10px; }
+    .qd-add label { display:flex; flex-direction:column; gap:4px; font-size:10.6px;
+        font-weight:800; color:#5c6c68; text-transform:uppercase; letter-spacing:.5px; }
+    .qd-add input, .qd-add select { min-width:0; }
+    .qd-add input[type=file] { font-size:11px; }
+    @media (max-width:1100px) { .qd-add { grid-template-columns:1fr 1fr !important; } }
+</style>
+
+<!-- ================= SKRIP ================= -->
+<script th:fragment="scripts">
+    (function () {
+        /* Satu inisialisasi untuk SEMUA tabel ber-atribut data-filter di halaman.
+           Keadaan filter disimpan per tabel, jadi dua tabel dalam satu halaman
+           tidak saling mengganggu. */
+        function tutupSemua(kecuali) {
+            Array.prototype.forEach.call(document.querySelectorAll('.mu-dd.on'), function (d) {
+                if (d !== kecuali) { d.classList.remove('on'); }
+            });
+        }
+
+        /* Nilai sebuah sel untuk keperluan filter. */
+        function nilaiSel(td) {
+            var v = td.getAttribute('data-val');
+            if (v !== null) { return v.replace(/\s+/g, ' ').trim(); }
+            return (td.textContent || '').replace(/\s+/g, ' ').trim();
+        }
+
+        function saring(tabel, aktif) {
+            var tbody = tabel.querySelector('tbody');
+            if (!tbody) { return; }
+            Array.prototype.forEach.call(tbody.querySelectorAll('tr'), function (tr) {
+                var sel = tr.querySelectorAll('td');
+                var tampil = true;
+                Object.keys(aktif).forEach(function (kol) {
+                    if (!tampil) { return; }
+                    var nilai = aktif[kol];
+                    if (!nilai) { return; }
+                    var td = sel[kol];
+                    if (!td) { return; }
+                    var teks = nilaiSel(td).toLowerCase();
+                    /* Cocok PERSIS, bukan indexOf. Nilainya datang dari dropdown yang
+                       isinya diambil dari sel itu sendiri, jadi pencocokan sebagian
+                       justru salah: memilih Revisi "1" akan ikut memunculkan "10". */
+                    if (teks !== nilai) { tampil = false; }
+                });
+                tr.style.display = tampil ? '' : 'none';
+            });
+        }
+
+        function pasang(tabel) {
+            var aktif = {};
+            var baris = [];
+            var tbody = tabel.querySelector('tbody');
+            if (tbody) { baris = Array.prototype.slice.call(tbody.querySelectorAll('tr')); }
+
+            Array.prototype.forEach.call(tabel.querySelectorAll('.mu-dd'), function (dd) {
+                var kolom = parseInt(dd.getAttribute('data-col'), 10);
+                if (isNaN(kolom)) { return; }
+                var nilai;
+                var tetap = dd.getAttribute('data-fixed');
+                if (tetap) {
+                    nilai = tetap.split('|');
+                } else {
+                    var unik = {};
+                    baris.forEach(function (tr) {
+                        var td = tr.querySelectorAll('td')[kolom];
+                        if (!td) { return; }
+                        var t = nilaiSel(td);
+                        if (t && t !== '-') { unik[t] = true; }
+                    });
+                    nilai = Object.keys(unik).sort(function (a, b) {
+                        return a.localeCompare(b, 'id', { numeric: true, sensitivity: 'base' });
+                    });
+                }
+
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'mu-ddbtn';
+                btn.title = 'Semua';
+                btn.innerHTML = '<span class="v">Semua</span>'
+                    + '<span class="material-icons">expand_more</span>';
+
+                var menu = document.createElement('div');
+                menu.className = 'mu-ddmenu';
+
+                function buatOpsi(teks, nilaiOpsi) {
+                    var o = document.createElement('button');
+                    o.type = 'button';
+                    o.className = 'mu-ddopt' + (nilaiOpsi === '' ? ' pilih' : '');
+                    o.textContent = teks;
+                    o.addEventListener('click', function () {
+                        Array.prototype.forEach.call(menu.querySelectorAll('.mu-ddopt'),
+                            function (x) { x.classList.remove('pilih'); });
+                        o.classList.add('pilih');
+                        btn.querySelector('.v').textContent = teks;
+                        btn.title = teks;
+                        dd.classList.toggle('aktif', nilaiOpsi !== '');
+                        dd.classList.remove('on');
+                        aktif[kolom] = (nilaiOpsi || '').trim().toLowerCase();
+                        saring(tabel, aktif);
+                    });
+                    return o;
+                }
+
+                menu.appendChild(buatOpsi('Semua', ''));
+                nilai.forEach(function (v) { menu.appendChild(buatOpsi(v, v)); });
+
+                btn.addEventListener('click', function (ev) {
+                    ev.stopPropagation();
+                    var buka = !dd.classList.contains('on');
+                    tutupSemua(dd);
+                    dd.classList.toggle('on', buka);
+                });
+
+                dd.innerHTML = '';
+                dd.appendChild(btn);
+                dd.appendChild(menu);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            Array.prototype.forEach.call(document.querySelectorAll('table[data-filter]'), pasang);
+            document.addEventListener('click', function () { tutupSemua(null); });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') { tutupSemua(null); }
+            });
+        });
+    })();
+</script>
+</body>
+</html>

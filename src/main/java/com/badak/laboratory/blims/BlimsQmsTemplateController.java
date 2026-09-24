@@ -46,7 +46,7 @@ public class BlimsQmsTemplateController {
 
     static final List<String> JENIS = Arrays.asList(
             "Laporan Hasil Uji", "Sertifikat", "Surat", "Worksheet", "Prosedur", "Lainnya");
-    private static final List<String> STATUS = Arrays.asList("Draft", "Berlaku", "Ditarik");
+    private static final List<String> STATUS = Arrays.asList("Active", "Withdrawn");
 
     private final BlimsService svc;
 
@@ -54,12 +54,22 @@ public class BlimsQmsTemplateController {
         this.svc = svc;
     }
 
+    /* revisi37-24sep: Konvensi D paket revisi #31-#44 - pengisian data hanya
+       untuk admin. Sebelumnya MANAGER dan REVIEWER ikut bisa menulis. */
     private boolean canWrite(Authentication auth) {
         if (auth == null) return false;
-        return auth.getAuthorities().stream().anyMatch(a ->
-                a.getAuthority().equals("ROLE_ADMIN")
-                        || a.getAuthority().equals("ROLE_MANAGER")
-                        || a.getAuthority().equals("ROLE_REVIEWER"));
+        return auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+    }
+
+    /* revisi37-24sep: Konvensi B - kolom Status hanya mengenal Active/Withdrawn.
+       Data lama memakai Draft/Berlaku/Ditarik, jadi dipetakan saat dibaca supaya
+       tidak perlu migrasi basis data dan entri lama tetap tampil wajar. */
+    static String statusTampil(String raw) {
+        String v = nz(raw);
+        if (v.isEmpty()) return "Active";
+        if (v.equalsIgnoreCase("Withdrawn") || v.equalsIgnoreCase("Ditarik")
+                || v.equalsIgnoreCase("Obsolete")) return "Withdrawn";
+        return "Active";
     }
 
     private void shell(Model model, Authentication auth) {
@@ -91,14 +101,14 @@ public class BlimsQmsTemplateController {
         shell(model, auth);
         String needle = q == null ? "" : q.trim().toLowerCase();
         List<Map<String, Object>> rows = new ArrayList<>();
-        int total = 0, berlaku = 0;
+        int total = 0, aktif = 0, ditarik = 0;
 
         for (BlimsMasterItem d : templates()) {
             total++;
-            if ("Berlaku".equalsIgnoreCase(nz(d.getStatus()))) berlaku++;
+            if ("Withdrawn".equals(statusTampil(d.getStatus()))) ditarik++; else aktif++;
 
             if (jenis != null && !jenis.isEmpty() && !jenis.equals(nz(d.getC1()))) continue;
-            if (status != null && !status.isEmpty() && !status.equalsIgnoreCase(nz(d.getStatus()))) continue;
+            if (status != null && !status.isEmpty() && !status.equalsIgnoreCase(statusTampil(d.getStatus()))) continue;
             if (!needle.isEmpty()
                     && !nz(d.getName()).toLowerCase().contains(needle)
                     && !nz(d.getCode()).toLowerCase().contains(needle)) continue;
@@ -115,7 +125,7 @@ public class BlimsQmsTemplateController {
             m.put("noTerbit", nz(d.getC4()).isEmpty() ? "01" : d.getC4());
             m.put("tglTerbit", blank(d.getC5()));
             m.put("ket", nz(d.getDescription()).isEmpty() ? "-" : d.getDescription());
-            m.put("status", nz(d.getStatus()).isEmpty() ? "Berlaku" : d.getStatus());
+            m.put("status", statusTampil(d.getStatus()));
             m.put("file", f);
             m.put("fileId", f == null ? null : f.getId());
             rows.add(m);
@@ -126,7 +136,8 @@ public class BlimsQmsTemplateController {
         model.addAttribute("fStatus", status == null ? "" : status);
         model.addAttribute("q", q == null ? "" : q);
         model.addAttribute("kTotal", total);
-        model.addAttribute("kBerlaku", berlaku);
+        model.addAttribute("kActive", aktif);
+        model.addAttribute("kWithdrawn", ditarik);
         return "blims/qms-templates";
     }
 
@@ -178,7 +189,7 @@ public class BlimsQmsTemplateController {
         } else {
             int seq = this.svc.masters("QMS_TEMPLATE").size() + 1;
             String autoCode = nz(tplCode).isEmpty() ? ("TPL-" + String.format("%03d", seq)) : tplCode.trim();
-            d = BlimsMasterItem.builder().module("QMS_TEMPLATE").code(autoCode).orderNo(seq).status("Berlaku").build();
+            d = BlimsMasterItem.builder().module("QMS_TEMPLATE").code(autoCode).orderNo(seq).status("Active").build();
         }
         if (!isNew && !nz(tplCode).isEmpty()) d.setCode(tplCode.trim());
         d.setName(nz(tplTitle));
@@ -186,8 +197,8 @@ public class BlimsQmsTemplateController {
         d.setC4(nz(noTerbit).isEmpty() ? (!nz(owner).isEmpty() ? owner : "01") : noTerbit.trim());
         d.setC5(nz(tplTerbit));
         d.setDescription(nz(tplKet));
-        if (isNew) d.setStatus(nz(status).isEmpty() ? "Berlaku" : status);
-        else if (!nz(status).isEmpty()) d.setStatus(status);
+        if (isNew) d.setStatus(statusTampil(status));
+        else if (!nz(status).isEmpty()) d.setStatus(statusTampil(status));
         d = this.svc.save(d);
 
         if (file != null && !file.isEmpty()) {

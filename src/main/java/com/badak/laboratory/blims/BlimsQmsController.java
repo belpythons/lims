@@ -97,7 +97,7 @@ public class BlimsQmsController {
         Cat d = new Cat("form-record", "Form & Record");
         d.items.add(new String[]{"forms", "Forms", "5"});
         d.items.add(new String[]{"records", "Records", "5"});
-        d.items.add(new String[]{"templates", "TEMPLATE", "5"});
+        d.items.add(new String[]{"templates", "Template", "5"});
 
         Cat e = new Cat("external-lab", "External Laboratory & Vendor");
         e.items.add(new String[]{"subkontrak", "Laboratorium Subkontrak", "6"});
