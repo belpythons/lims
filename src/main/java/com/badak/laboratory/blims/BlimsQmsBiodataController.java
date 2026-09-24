@@ -47,9 +47,14 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class BlimsQmsBiodataController {
 
     private final BlimsService svc;
+    /* revisi42-24sep: dipakai untuk menentukan baris mana yang DRHS-nya boleh
+       dibuka pengguna ini. Tautan DRHS tidak ditampilkan kalau memang akan
+       ditolak -- lebih jujur daripada membiarkannya diklik lalu memantul. */
+    private final BlimsQmsDrhsController drhs;
 
-    public BlimsQmsBiodataController(BlimsService svc) {
+    public BlimsQmsBiodataController(BlimsService svc, BlimsQmsDrhsController drhs) {
         this.svc = svc;
+        this.drhs = drhs;
     }
 
     private boolean canWrite(Authentication auth) {
@@ -122,6 +127,9 @@ public class BlimsQmsBiodataController {
             m.put("hasExt", hasExt);
             m.put("hasComp", compEmp.contains(nz(person.getCode())));
             m.put("hasAuth", authEmp.contains(nz(person.getCode())));
+            BlimsMasterItem dr = this.drhs.drhs(person.getId());
+            m.put("hasDrhs", dr != null);
+            m.put("canDrhs", this.drhs.bolehLihat(person, dr, auth));
             rows.add(m);
         }
 

@@ -1,0 +1,225 @@
+package com.badak.laboratory.blims;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.ui.ConcurrentModel;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
+
+/**
+ * Daftar Riwayat Hidup Singkat (DRHS) - revisi #42.
+ *
+ * <p>DRHS bisa disunting dan diekspor, tombol "Update from HRIS" tersedia, dan
+ * pekerja hanya melihat DRHS-nya sendiri kecuali admin memberinya akses.
+ */
+class BlimsQmsDrhsTest {
+
+    private static final Long ORANG = Long.valueOf(4100L);
+    private static final Long DR = Long.valueOf(4200L);
+
+    private static Authentication user(String nama, String peran) {
+        return new UsernamePasswordAuthenticationToken(nama, "x",
+                Arrays.asList(new SimpleGrantedAuthority(peran)));
+    }
+
+    private static BlimsMasterItem orang() {
+        return BlimsMasterItem.builder()
+                .id(ORANG).module("MPS_PERSON").code("BL-2210")
+                .name("Siti Rahmawati").c1("Analis Laboratorium Gas")
+                .c2("PT Badak NGL").c5("Gas Laboratory").c6("Supervisor Lab")
+                .status("Active").build();
+    }
+
+    private static BlimsMasterItem drhs() {
+        return BlimsMasterItem.builder()
+                .id(DR).module("QMS_DRHS").parentId(ORANG)
+                .code("BL-2210").name("Siti Rahmawati")
+                .c1("Bontang, 14 Februari 1990").c2("Perempuan")
+                .c3("Jl. Cempaka No. 12, Bontang").c4("siti@example.test")
+                .c5("Analis Laboratorium Gas").c6("Gas Laboratory")
+                .c7("01/03/2014").c8("siti.rahmawati")
+                .description("Kromatografi gas, spektrofotometri")
+                .status("Active").build();
+    }
+
+    private static BlimsService svcContoh(List<BlimsMasterItem> akses) {
+        BlimsService svc = mock(BlimsService.class);
+        BlimsMasterItem p = orang();
+        BlimsMasterItem d = drhs();
+        when(svc.master(ORANG)).thenReturn(p);
+        when(svc.master(DR)).thenReturn(d);
+        when(svc.masters(anyString())).thenReturn(Collections.emptyList());
+        when(svc.masters("MPS_PERSON")).thenReturn(Collections.singletonList(p));
+        when(svc.children(anyString(), any())).thenReturn(Collections.emptyList());
+        when(svc.children("QMS_DRHS", ORANG)).thenReturn(Collections.singletonList(d));
+        when(svc.children("QMS_DRHSITEM", DR)).thenReturn(Arrays.asList(
+                butir(5001L, "Pendidikan", "S1 Teknik Kimia", "2008", "2012",
+                        "Institut Teknologi Sepuluh Nopember", "IPK 3,52"),
+                butir(5002L, "Pekerjaan", "Analis Laboratorium Gas", "2014", "sekarang",
+                        "PT Badak NGL", "-"),
+                butir(5003L, "Pelatihan",
+                        "PELATIHAN PEMAHAMAN DAN PENERAPAN ISO/IEC 17025:2017", "2023", "2023",
+                        "Komite Akreditasi Nasional", "Bersertifikat")));
+        when(svc.children("QMS_DRHSAKSES", DR)).thenReturn(akses);
+        when(svc.save(any(BlimsMasterItem.class))).thenAnswer(i -> i.getArgument(0));
+        return svc;
+    }
+
+    private static BlimsMasterItem butir(long id, String bagian, String uraian,
+                                         String mulai, String selesai,
+                                         String institusi, String ket) {
+        return BlimsMasterItem.builder().id(Long.valueOf(id)).module("QMS_DRHSITEM")
+                .parentId(DR).c1(bagian).name(uraian).c2(mulai).c3(selesai)
+                .c4(institusi).c5(ket).status("Active").build();
+    }
+
+    private static BlimsQmsDrhsController ctl(BlimsService svc) {
+        return new BlimsQmsDrhsController(svc, new HrisPersonelClientBuntu(false, ""));
+    }
+
+    private static String render(BlimsService svc, Authentication auth) {
+        ConcurrentModel m = new ConcurrentModel();
+        RedirectAttributes ra = new RedirectAttributesModelMap();
+        String view = ctl(svc).lihat(ORANG, m, auth, ra);
+        assertEquals("blims/qms-drhs", view);
+        return QmsRenderUji.render(view, m);
+    }
+
+    @Test
+    void drhsTampilLengkapDanBisaDisunting() {
+        String html = render(svcContoh(new ArrayList<>()), user("admin", "ROLE_ADMIN"));
+        assertTrue(html.contains("Daftar Riwayat Hidup Singkat"), "judul DRHS");
+        assertTrue(html.contains("Bontang, 14 Februari 1990"), "data pribadi tampil");
+        assertTrue(html.contains("S1 Teknik Kimia"), "riwayat pendidikan tampil");
+        assertTrue(html.contains("PELATIHAN PEMAHAMAN DAN PENERAPAN ISO/IEC 17025:2017"),
+                "judul pelatihan panjang tampil utuh");
+        for (String bagian : new String[]{"Pendidikan", "Pekerjaan", "Pelatihan", "Keahlian"}) {
+            assertTrue(html.contains("Riwayat " + bagian), "bagian " + bagian);
+        }
+        assertTrue(html.contains("name=\"uraian\""), "formulir tambah riwayat tersedia");
+        assertTrue(html.contains("/save\""), "formulir simpan data pribadi tersedia");
+    }
+
+    @Test
+    void tombolUpdateFromHrisDanExportPdfTersedia() {
+        String html = render(svcContoh(new ArrayList<>()), user("admin", "ROLE_ADMIN"));
+        assertTrue(html.contains("Update from HRIS"), "tombol tarik HRIS");
+        assertTrue(html.contains("Export PDF"), "tombol export PDF");
+        assertTrue(html.contains("/qms/drhs/" + ORANG + "/print"), "tautan halaman cetak");
+    }
+
+    @Test
+    void keadaanHrisDijelaskanSaatBelumTersambung() {
+        /* Tanpa keterangan ini, tombol yang tidak melakukan apa-apa mudah dikira
+           berhasil menarik data. */
+        String html = render(svcContoh(new ArrayList<>()), user("admin", "ROLE_ADMIN"));
+        assertTrue(html.contains("Sambungan HRIS belum tersedia"),
+                "keadaan sambungan HRIS dinyatakan terang-terangan");
+    }
+
+    @Test
+    void tarikHrisTidakMenimpaSuntinganManual() {
+        BlimsService svc = svcContoh(new ArrayList<>());
+        RedirectAttributes ra = new RedirectAttributesModelMap();
+        ctl(svc).tarikHris(ORANG, user("admin", "ROLE_ADMIN"), ra);
+        /* HRIS masih buntu: tidak ada yang disimpan, dan pesannya menjelaskan */
+        verify(svc, never()).save(any(BlimsMasterItem.class));
+        assertTrue(String.valueOf(ra.getFlashAttributes().get("err"))
+                .contains("HRIS"), "pesan menjelaskan keadaan HRIS");
+    }
+
+    @Test
+    void pemilikBisaMembukaDanMenyuntingDrhsnyaSendiri() {
+        BlimsService svc = svcContoh(new ArrayList<>());
+        String html = render(svc, user("siti.rahmawati", "ROLE_USER"));
+        assertTrue(html.contains("Siti Rahmawati"), "pemilik bisa membuka DRHS-nya");
+        assertTrue(html.contains("name=\"uraian\""), "pemilik boleh memperbarui datanya");
+        /* tetapi bukan admin: ia tidak boleh mengatur hak akses atau memindahkan
+           kepemilikan DRHS */
+        assertFalse(html.contains("Hak Akses DRHS"), "pengaturan akses hanya untuk admin");
+        assertFalse(html.contains("name=\"username\""), "pemilik tidak boleh memindah kepemilikan");
+    }
+
+    @Test
+    void pekerjaLainDitolakMembukaDrhsOrangLain() {
+        BlimsService svc = svcContoh(new ArrayList<>());
+        ConcurrentModel m = new ConcurrentModel();
+        RedirectAttributes ra = new RedirectAttributesModelMap();
+        String view = ctl(svc).lihat(ORANG, m, user("budi.santoso", "ROLE_USER"), ra);
+        assertEquals("redirect:/qms/p/biodata", view, "ditolak, bukan ditampilkan");
+        assertTrue(String.valueOf(ra.getFlashAttributes().get("err"))
+                .contains("hanya dapat melihat DRHS milik Anda sendiri"),
+                "alasan penolakan dijelaskan");
+    }
+
+    @Test
+    void adminBisaMemberiAksesKePekerjaLain() {
+        BlimsMasterItem izin = BlimsMasterItem.builder()
+                .id(Long.valueOf(5501L)).module("QMS_DRHSAKSES").parentId(DR)
+                .c1("budi.santoso").name("Supervisor unit").status("Active").build();
+        BlimsService svc = svcContoh(new ArrayList<>(Collections.singletonList(izin)));
+        /* setelah diberi akses, pekerja lain boleh membukanya */
+        ConcurrentModel m = new ConcurrentModel();
+        RedirectAttributes ra = new RedirectAttributesModelMap();
+        assertEquals("blims/qms-drhs",
+                ctl(svc).lihat(ORANG, m, user("budi.santoso", "ROLE_USER"), ra));
+    }
+
+    @Test
+    void hanyaAdminYangBolehMengaturAkses() {
+        BlimsService svc = svcContoh(new ArrayList<>());
+        RedirectAttributes ra = new RedirectAttributesModelMap();
+        ctl(svc).beriAkses(ORANG, "budi.santoso", "coba-coba",
+                user("siti.rahmawati", "ROLE_USER"), ra);
+        /* ditolak sebelum menyentuh basis data sama sekali */
+        verify(svc, never()).save(any(BlimsMasterItem.class));
+        assertTrue(String.valueOf(ra.getFlashAttributes().get("err"))
+                .contains("Administrator"), "penolakan dijelaskan");
+    }
+
+    @Test
+    void adminMelihatSeluruhDrhs() {
+        BlimsService svc = svcContoh(new ArrayList<>());
+        String html = render(svc, user("admin", "ROLE_ADMIN"));
+        assertTrue(html.contains("Hak Akses DRHS"), "admin mengatur hak akses");
+        assertTrue(html.contains("name=\"username\""), "admin memasang pemilik DRHS");
+    }
+
+    @Test
+    void halamanCetakBisaDirender() {
+        /* Halaman cetak adalah jalur export PDF-nya; kalau ia gagal dirender,
+           tombolnya hanya menghasilkan halaman kosong. */
+        BlimsService svc = svcContoh(new ArrayList<>());
+        ConcurrentModel m = new ConcurrentModel();
+        RedirectAttributes ra = new RedirectAttributesModelMap();
+        String view = ctl(svc).cetak(ORANG, m, user("admin", "ROLE_ADMIN"), ra);
+        assertEquals("blims/qms-drhs-print", view);
+        String html = QmsRenderUji.render(view, m);
+        assertTrue(html.contains("DAFTAR RIWAYAT HIDUP SINGKAT"), "judul lembar cetak");
+        assertTrue(html.contains("S1 Teknik Kimia"), "riwayat ikut tercetak");
+        assertTrue(html.contains("window.print()"), "tombol cetak/simpan PDF");
+    }
+
+    @Test
+    void butirRiwayatMilikDrhsLainTidakBisaDihapus() {
+        /* blims_master_item dipakai bersama 16+ modul; tanpa pemeriksaan induk,
+           sebuah id acak bisa menghapus baris DRHS orang lain. */
+        BlimsService svc = svcContoh(new ArrayList<>());
+        when(svc.master(Long.valueOf(7777L))).thenReturn(BlimsMasterItem.builder()
+                .id(Long.valueOf(7777L)).module("QMS_DRHSITEM")
+                .parentId(Long.valueOf(8888L)).name("Milik orang lain").build());
+        RedirectAttributes ra = new RedirectAttributesModelMap();
+        ctl(svc).hapusButir(ORANG, Long.valueOf(7777L), user("admin", "ROLE_ADMIN"), ra);
+        verify(svc, never()).deleteMaster(Long.valueOf(7777L));
+    }
+}

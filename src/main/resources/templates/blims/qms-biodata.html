@@ -60,7 +60,7 @@
             <table class="xl-table">
                 <thead>
                 <tr><th>No. Pekerja</th><th>Nama</th><th>Posisi</th><th>Unit/Area</th>
-                    <th>Supervisor</th><th>Rekam QMS</th><th>Status</th><th>Action</th></tr>
+                    <th>Supervisor</th><th>Rekam QMS</th><th>DRHS</th><th>Status</th><th>Action</th></tr>
                 </thead>
                 <tbody>
                 <tr th:each="r : ${rows}">
@@ -73,6 +73,18 @@
                         <span class="bd-chip" th:classappend="${r.hasComp} ? 'on' : 'off'" title="Kompetensi">Komp</span>
                         <span class="bd-chip" th:classappend="${r.hasAuth} ? 'on' : 'off'" title="Otorisasi">Otor</span>
                         <span class="bd-chip" th:classappend="${r.hasExt} ? 'on' : 'off'" title="Profil QMS">Profil</span>
+                    </td>
+                    <!-- revisi42-24sep: tautan DRHS hanya muncul untuk yang berhak
+                         membukanya. Pekerja lain melihat kolomnya terkunci. -->
+                    <td>
+                        <a th:if="${r.canDrhs}" class="qms-act"
+                           th:href="@{'/qms/drhs/' + ${r.id}}"
+                           th:title="${r.hasDrhs} ? 'Buka DRHS' : 'DRHS belum diisi'">
+                            <span class="material-icons"
+                                  th:text="${r.hasDrhs} ? 'badge' : 'person_add'">badge</span></a>
+                        <span th:unless="${r.canDrhs}" class="material-icons"
+                              style="color:#c3ccc9;font-size:18px"
+                              title="Anda tidak memiliki akses ke DRHS personil ini">lock</span>
                     </td>
                     <td><span class="qms-badge"
                               th:classappend="${r.status == 'Active' or r.status == 'Aktif'} ? 'ok' : 'plan'"
