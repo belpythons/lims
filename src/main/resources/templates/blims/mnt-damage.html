@@ -3,6 +3,33 @@
 <head th:replace="~{blims/mnt-layout :: head('Kerusakan Alat - Maintenance & Calibration')}"></head>
 <body class="blims">
 <style th:replace="~{blims/mnt-layout :: styles}"></style>
+<style th:replace="~{blims/qms-tablefilter :: styles}"></style>
+<style>
+    /* revisi54-26sep: uraian kerusakan dan tindakan perbaikan sering panjang.
+       Sel-selnya dibiarkan membungkus supaya tidak pernah ada tulisan terpotong. */
+    #dmgTable td.wrapteks { white-space: normal; min-width: 160px; line-height: 1.45; }
+    #dmgTable td.wrapteks small { display: block; color: #667; margin-top: 3px; }
+    /* Kolom Alat sempat menumpuk jadi menara satu kata per baris. Lebar minimum
+       ini menahannya, dan tanpa itu kolom Aksi terdesak keluar layar -- pembungkus
+       tabelnya sengaja overflow:visible supaya panel filter tidak terpotong,
+       jadi tabel ini memang tidak bisa digeser mendatar. */
+    #dmgTable td.kolAlat { min-width: 132px; }
+    #dmgTable td, #dmgTable th { padding-left: 7px; padding-right: 7px; }
+    /* .mnt-acts bawaan modul memakai flex-wrap:wrap, jadi di kolom sesempit ini
+       ikonnya berjatuhan satu per baris. Kolomnya diberi lebar minimum dan
+       pembungkusnya dimatikan supaya keempat ikon tetap satu deret. */
+    #dmgTable td:last-child, #dmgTable th:last-child { min-width: 126px; }
+    #dmgTable .mnt-acts { flex-wrap: nowrap; }
+    #dmgTable .mnt-acts .mnt-act { padding: 4px 6px; }
+    #dmgTable .mnt-acts .material-icons { font-size: 17px; }
+    .dmg-auto { background: #f4f6f8; color: #444; }
+    /* Unggah berkas cukup satu ikon; kotak "Choose File" bawaan peramban memakan
+       lebih dari seratus piksel dan mendesak kolom lain. */
+    .dmg-unggah input[type=file] { position: absolute; width: 1px; height: 1px;
+        opacity: 0; pointer-events: none; }
+    .dmg-unggah { display: inline-flex; margin: 0; }
+    .dmg-unggah > span { cursor: pointer; }
+</style>
 <div th:replace="~{blims/mnt-layout :: shell(${active})}"></div>
 
 <div class="mnt-page">
@@ -40,13 +67,30 @@
             <form class="mnt-form" method="post" th:action="@{/mnt/damage/save}"
                   th:if="${!#lists.isEmpty(assets)}">
                 <label class="wide">Alat *
-                    <select name="assetId" required>
+                    <select name="assetId" id="dmgAset" required onchange="dmgIsiAlat()">
                         <option value="">— pilih alat —</option>
                         <option th:each="x : ${assets}" th:value="${x.id}"
+                                th:data-merk="${x.c1}" th:data-seri="${x.c2}"
+                                th:data-lokasi="${x.c3}"
                                 th:text="${x.code} + ' — ' + ${x.name}"></option>
                     </select></label>
+                <!-- Merk, Nomor Seri, dan Lokasi HANYA dibaca dari Register Alat.
+                     Sengaja tanpa atribut name: nilainya tidak ikut terkirim dan
+                     tidak tersimpan sebagai salinan yang bisa menyimpang dari aslinya. -->
+                <label>Merk / Tipe
+                    <input type="text" id="dmgMerk" class="dmg-auto" readonly
+                           placeholder="terisi dari Register Alat"></label>
+                <label>Nomor Seri
+                    <input type="text" id="dmgSeri" class="dmg-auto" readonly
+                           placeholder="terisi dari Register Alat"></label>
+                <label>Lokasi
+                    <input type="text" id="dmgLokasi" class="dmg-auto" readonly
+                           placeholder="terisi dari Register Alat"></label>
                 <label>No. Laporan<input type="text" name="laporan"></label>
-                <label>Uraian Kerusakan *<input type="text" name="uraian" required></label>
+                <label class="wide">Uraian Kerusakan *
+                    <textarea name="uraian" rows="3" required maxlength="250"
+                              placeholder="Ringkas dalam satu paragraf; rincian panjangnya tulis di Catatan."></textarea>
+                    <small style="color:#667">Maksimal 250 karakter.</small></label>
                 <label>Tanggal Lapor<input type="date" name="tglLapor"></label>
                 <label>Tanggal Selesai<input type="date" name="tglSelesai"></label>
                 <label>Status
@@ -55,8 +99,12 @@
                     </select></label>
                 <label>Pelapor<input type="text" name="pelapor"></label>
                 <label>Teknisi / Vendor<input type="text" name="teknisi"></label>
-                <label class="wide">Tindakan Perbaikan<input type="text" name="tindakan"></label>
-                <label class="wide">Catatan<input type="text" name="ket"></label>
+                <label class="wide">Tindakan Perbaikan
+                    <textarea name="tindakan" rows="3" maxlength="1000"
+                              placeholder="Langkah perbaikan yang dilakukan atau direncanakan."></textarea></label>
+                <label class="wide">Catatan / Rincian Peristiwa
+                    <textarea name="ket" rows="4" maxlength="1000"
+                              placeholder="Kronologi lengkap, kondisi alat, dan hal lain yang perlu tercatat di berita acara."></textarea></label>
                 <label class="cek wide">
                     <input type="checkbox" name="ubahStatusAset" value="on">
                     Sesuaikan status alat mengikuti status kerusakan ini</label>
@@ -90,20 +138,42 @@
         </div>
         <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(rows)}">
             <div class="mnt-tablewrap">
-                <table>
+                <table class="qd-table" data-filter id="dmgTable">
                     <thead><tr>
                         <th>Alat</th><th>Lokasi</th><th>No. Laporan</th><th>Uraian Kerusakan</th>
                         <th>Tgl Lapor</th><th>Tgl Selesai</th><th>Lama</th><th>Status</th>
-                        <th>Pelapor</th><th>Teknisi / Vendor</th><th>Tindakan</th><th>Aksi</th>
+                        <th>Pelapor</th><th>Teknisi / Vendor</th><th>Tindakan</th>
+                        <th>Berita Acara</th><th>Aksi</th>
+                    </tr>
+                    <!-- BARIS FILTER KOLOM (revisi54-26sep) -->
+                    <tr class="flt">
+                        <th><div class="mu-dd" data-col="0"></div></th>
+                        <th><div class="mu-dd" data-col="1"></div></th>
+                        <th><div class="mu-dd" data-col="2"></div></th>
+                        <th><div class="mu-dd" data-col="3"></div></th>
+                        <th><div class="mu-dd" data-col="4"></div></th>
+                        <th><div class="mu-dd" data-col="5"></div></th>
+                        <th><div class="mu-dd" data-col="6"></div></th>
+                        <th><div class="mu-dd" data-col="7"></div></th>
+                        <th><div class="mu-dd" data-col="8"></div></th>
+                        <th><div class="mu-dd" data-col="9"></div></th>
+                        <th><div class="mu-dd" data-col="10"></div></th>
+                        <th><div class="mu-dd" data-col="11" data-fixed="Sudah ada|Belum ada"></div></th>
+                        <th></th>
                     </tr></thead>
                     <tbody>
                     <tr th:each="d : ${rows}">
-                        <td><b><a th:href="@{'/mnt/asset/' + ${d.assetId}}" style="text-decoration:none"
+                        <td class="kolAlat"><b><a th:href="@{'/mnt/asset/' + ${d.assetId}}" style="text-decoration:none"
                                   th:text="${d.asetKode}">-</a></b>
-                            <small th:text="${d.asetNama}">-</small></td>
+                            <small th:text="${d.asetNama}">-</small>
+                            <!-- dibaca ulang dari Register Alat tiap kali halaman dirender -->
+                            <small th:if="${!#strings.isEmpty(d.merk) or !#strings.isEmpty(d.seri)}"
+                                   th:text="${#strings.isEmpty(d.merk)} ? ('No. Seri ' + ${d.seri})
+                                          : (${#strings.isEmpty(d.seri)} ? ${d.merk}
+                                             : (${d.merk} + ' · No. Seri ' + ${d.seri}))">-</small></td>
                         <td th:text="${#strings.isEmpty(d.lokasi)} ? '-' : ${d.lokasi}">-</td>
                         <td th:text="${#strings.isEmpty(d.laporan)} ? '-' : ${d.laporan}">-</td>
-                        <td><b th:text="${d.uraian}">-</b>
+                        <td class="wrapteks"><b th:text="${d.uraian}">-</b>
                             <small th:if="${!#strings.isEmpty(d.ket)}" th:text="${d.ket}">-</small></td>
                         <td th:text="${#strings.isEmpty(d.tglLapor)} ? '-' : ${d.tglLapor}">-</td>
                         <td th:text="${#strings.isEmpty(d.tglSelesai)} ? '-' : ${d.tglSelesai}">-</td>
@@ -113,14 +183,47 @@
                                   th:text="${d.status}">-</span></td>
                         <td th:text="${#strings.isEmpty(d.pelapor)} ? '-' : ${d.pelapor}">-</td>
                         <td th:text="${#strings.isEmpty(d.teknisi)} ? '-' : ${d.teknisi}">-</td>
-                        <td th:text="${#strings.isEmpty(d.tindakan)} ? '-' : ${d.tindakan}">-</td>
+                        <td class="wrapteks" th:text="${#strings.isEmpty(d.tindakan)} ? '-' : ${d.tindakan}">-</td>
+                        <!-- disaring menurut KEADAANnya, bukan menurut nama berkas
+                             yang berbeda-beda di tiap baris -->
+                        <!-- disaring menurut KEADAANnya, bukan menurut nama berkas
+                             yang berbeda-beda di tiap baris -->
+                        <td th:data-val="${d.ttdId == null} ? 'Belum ada' : 'Sudah ada'">
+                            <span class="mnt-badge" th:if="${d.ttdId != null}"
+                                  th:title="${d.ttdNama}">Sudah ada</span>
+                            <span th:if="${d.ttdId == null}" style="color:#889">Belum ada</span>
+                        </td>
                         <td>
                             <div class="mnt-acts">
-                                <a class="mnt-act" th:href="@{'/mnt/asset/' + ${d.assetId}}">Detail Alat</a>
+                                <a class="mnt-act" th:href="@{'/mnt/damage/' + ${d.id} + '/pdf'}"
+                                   title="Unduh Berita Acara Kerusakan Alat (PDF)">
+                                    <span class="material-icons">picture_as_pdf</span></a>
+                                <a class="mnt-act" th:if="${d.ttdId != null}"
+                                   th:href="@{'/mnt/file/' + ${d.ttdId}}" target="_blank"
+                                   th:title="'Lihat berita acara bertanda tangan: ' + ${d.ttdNama}">
+                                    <span class="material-icons">visibility</span></a>
+                                <!-- unggahan baru TIDAK menimpa yang lama; yang terbaru yang
+                                     ditampilkan, berkas sebelumnya tetap tersimpan -->
+                                <form class="dmg-unggah" th:if="${canWrite}" method="post"
+                                      enctype="multipart/form-data"
+                                      th:action="@{'/mnt/DAMAGE/' + ${d.id} + '/file'}">
+                                    <input type="hidden" name="back" value="damage">
+                                    <input type="hidden" name="subjenis" value="TTD">
+                                    <label class="mnt-act"
+                                           title="Unggah berita acara yang sudah ditandatangani">
+                                        <span class="material-icons">upload_file</span>
+                                        <input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png"
+                                               onchange="this.form.submit()"></label>
+                                </form>
+                                <a class="mnt-act" th:href="@{'/mnt/asset/' + ${d.assetId}}"
+                                   title="Buka alat asal rekaman ini">
+                                    <span class="material-icons">precision_manufacturing</span></a>
                                 <form style="display:inline" th:if="${canWrite}"
                                       th:action="@{'/mnt/damage/' + ${d.id} + '/delete'}" method="post"
-                                      onsubmit="return confirm('Hapus catatan kerusakan ini?')">
-                                    <button class="mnt-act danger" type="submit">Hapus</button>
+                                      onsubmit="return confirm('Hapus catatan kerusakan ini? Berita acara yang sudah diunggah ikut terhapus.')">
+                                    <button class="mnt-act danger" type="submit"
+                                            title="Hapus catatan kerusakan ini">
+                                        <span class="material-icons">delete</span></button>
                                 </form>
                             </div>
                         </td>
@@ -142,5 +245,24 @@
     </div>
 </div>
 <script th:replace="~{blims/mnt-layout :: scripts}"></script>
+<script th:replace="~{blims/qms-tablefilter :: scripts}"></script>
+<script>
+    /* Merk, Nomor Seri, dan Lokasi menyusul pilihan alat. Nilainya menumpang di
+       atribut data-* option, jadi tidak perlu permintaan tambahan ke server dan
+       tidak ada peluang isian ini menyimpang dari Register Alat. */
+    function dmgIsiAlat() {
+        var sel = document.getElementById('dmgAset');
+        if (!sel) return;
+        var o = sel.options[sel.selectedIndex];
+        var pakai = function (id, nilai) {
+            var f = document.getElementById(id);
+            if (f) f.value = nilai || '';
+        };
+        pakai('dmgMerk', o ? o.getAttribute('data-merk') : '');
+        pakai('dmgSeri', o ? o.getAttribute('data-seri') : '');
+        pakai('dmgLokasi', o ? o.getAttribute('data-lokasi') : '');
+    }
+    document.addEventListener('DOMContentLoaded', dmgIsiAlat);
+</script>
 </body>
 </html>

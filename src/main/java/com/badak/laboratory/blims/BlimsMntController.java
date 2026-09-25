@@ -21,6 +21,9 @@ import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -266,6 +269,13 @@ public class BlimsMntController {
             if (hasil == null || nz(f.getC4()).compareTo(nz(hasil.getC4())) > 0) hasil = f;
         }
         return hasil;
+    }
+
+    /** Berita acara yang sudah ditandatangani: berkas DAMAGE bertanda c2="TTD". */
+    private BlimsMasterItem berkasTtd(Long damageId) {
+        for (BlimsMasterItem f : berkas("DAMAGE", damageId))
+            if ("TTD".equalsIgnoreCase(nz(f.getC2()))) return f;   /* sudah urut terbaru dulu */
+        return null;
     }
 
     /** Manual book alat: berkas MNT_FILE milik aset yang ditandai c2="MANUAL". */
@@ -562,7 +572,18 @@ public class BlimsMntController {
         Long hari = null;
         if (mulai != null) hari = ChronoUnit.DAYS.between(mulai, akhir == null ? LocalDate.now() : akhir);
         m.put("lamaHari", hari);
-        m.put("berkas", berkas("DAMAGE", d.getId()));
+        /* revisi54-26sep: Merk dan Nomor Seri TIDAK disalin ke rekaman kerusakan --
+           keduanya dibaca langsung dari register alat setiap kali halaman dirender,
+           supaya tidak pernah ada dua versi yang isinya berbeda. */
+        m.put("merk", a == null ? "" : nz(a.getC1()));
+        m.put("seri", a == null ? "" : nz(a.getC2()));
+        BlimsMasterItem ttd = berkasTtd(d.getId());
+        m.put("ttdId", ttd == null ? null : ttd.getId());
+        m.put("ttdNama", ttd == null ? "" : nz(ttd.getName()));
+        List<BlimsMasterItem> lampiran = new ArrayList<>();
+        for (BlimsMasterItem f : berkas("DAMAGE", d.getId()))
+            if (!"TTD".equalsIgnoreCase(nz(f.getC2()))) lampiran.add(f);
+        m.put("berkas", lampiran);
         return m;
     }
 
@@ -1120,6 +1141,15 @@ public class BlimsMntController {
         return "blims/mnt-damage";
     }
 
+    /** Panjang kolom name pada blims_master_item. */
+    private static final int BATAS_URAIAN = 250;
+    /** Panjang kolom description dan c5. */
+    private static final int BATAS_CATATAN = 1000;
+
+    private static String potong(String s, int batas) {
+        return s != null && s.length() > batas ? s.substring(0, batas) : s;
+    }
+
     @PostMapping({"/mnt/damage/save"})
     public String dmgSave(@RequestParam(required = false) Long id,
                           @RequestParam Long assetId,
@@ -1157,16 +1187,32 @@ public class BlimsMntController {
             d = BlimsMasterItem.builder().module(M_DMG).status("Active").build();
         }
         String st = nz(status).isEmpty() ? "Terbuka" : nz(status);
+        /* revisi54-26sep: kolom name hanya 250 karakter -- dipakai bersama 16+ modul,
+           jadi melebarkannya bukan perkara halaman ini. Uraian yang kepanjangan dulu
+           membuat simpan berakhir di halaman galat 500 tanpa penjelasan apa pun;
+           sekarang dipotong dan pengguna diberi tahu, sisanya ditaruh di Catatan. */
+        String judul = nz(uraian);
+        String sisa = nz(ket);
+        if (judul.length() > BATAS_URAIAN) {
+            /* mundur ke spasi terdekat supaya potongannya tidak mengiris kata */
+            int potong = judul.lastIndexOf(' ', BATAS_URAIAN);
+            if (potong < BATAS_URAIAN / 2) potong = BATAS_URAIAN;
+            sisa = (judul.substring(potong).trim() + " " + sisa).trim();
+            judul = judul.substring(0, potong).trim();
+            ra.addFlashAttribute("err", "Uraian kerusakan melebihi " + BATAS_URAIAN
+                    + " karakter. Kelebihannya dipindahkan ke kolom Catatan.");
+        }
+        if (sisa.length() > BATAS_CATATAN) sisa = sisa.substring(0, BATAS_CATATAN);
         d.setParentId(assetId);
         d.setCode(nz(laporan));
-        d.setName(nz(uraian));
+        d.setName(judul);
         d.setC1(nz(tglLapor).isEmpty() ? LocalDate.now().format(ISO) : nz(tglLapor));
         d.setC2(nz(tglSelesai));
         d.setC3(st);
         d.setC4(nz(pelapor));
-        d.setC5(nz(tindakan));
+        d.setC5(potong(nz(tindakan), BATAS_CATATAN));
         d.setC6(nz(teknisi));
-        d.setDescription(nz(ket));
+        d.setDescription(sisa);
         this.svc.save(d);
 
         String pesan = id != null ? "Catatan kerusakan diperbarui." : "Kerusakan dicatat.";
@@ -1181,6 +1227,37 @@ public class BlimsMntController {
         }
         ra.addFlashAttribute("msg", pesan);
         return backUrl;
+    }
+
+    /**
+     * Berita Acara Kerusakan Alat sebagai PDF (revisi #54).
+     *
+     * <p>Disusun dari rekaman kerusakan yang SUDAH tersimpan -- isi formulir dan
+     * isi PDF karena itu pasti sama, tidak ada jalur kedua yang bisa berbeda.
+     */
+    @GetMapping({"/mnt/damage/{id}/pdf"})
+    public Object dmgPdf(@PathVariable Long id, RedirectAttributes ra) {
+        BlimsMasterItem d = this.svc.master(id);
+        if (d == null || !M_DMG.equals(d.getModule())) {
+            ra.addFlashAttribute("err", "Catatan kerusakan tidak ditemukan.");
+            return "redirect:/mnt/damage";
+        }
+        BlimsMasterItem a = d.getParentId() == null ? null : this.svc.master(d.getParentId());
+        byte[] isi;
+        try {
+            isi = BeritaAcaraPdf.buat(a, d);
+        } catch (Exception e) {
+            ra.addFlashAttribute("err", "Berkas PDF gagal disusun: " + e.getMessage());
+            return "redirect:/mnt/damage";
+        }
+        String nama = "berita-acara-kerusakan-"
+                + (a == null ? "alat" : nz(a.getCode()).replaceAll("[^A-Za-z0-9._-]", "-"))
+                + "-" + id + ".pdf";
+        HttpHeaders h = new HttpHeaders();
+        h.setContentType(MediaType.APPLICATION_PDF);
+        h.setContentLength(isi.length);
+        h.set(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + nama + "\"");
+        return new ResponseEntity<byte[]>(isi, h, org.springframework.http.HttpStatus.OK);
     }
 
     @PostMapping({"/mnt/damage/{id}/delete"})
