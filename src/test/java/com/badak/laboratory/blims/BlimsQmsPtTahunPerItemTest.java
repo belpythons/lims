@@ -266,17 +266,66 @@ class BlimsQmsPtTahunPerItemTest {
                 mItem);
         assertTrue(html.contains("name=\"sub\" value=\"Water Pollutant\""),
                 "item yang sedang dibuka harus ikut terkirim supaya cakupannya sempit");
-        assertTrue(html.contains("Tahun baru untuk Water Pollutant"),
-                "label menyebut cakupannya supaya tidak terkira membuat untuk semua");
         assertFalse(html.contains(">2025<"),
                 "tahun yang tidak dimiliki Water Pollutant tidak boleh dirender");
+    }
 
-        /* di tingkat kategori: sub kosong, label menyebut kategorinya */
+    /**
+     * Teksnya menyebut tingkat DAN cakupan.
+     *
+     * <p>Sejak cakupan pembuatan tahun menyempit menurut tingkat yang dibuka,
+     * pengguna tidak punya cara lain untuk mengetahui apa yang akan terbentuk
+     * sebelum menekan tombol - kalimat inilah satu-satunya petunjuknya.
+     */
+    @Test
+    void teksFormulirMenyebutTingkatDanCakupannya() {
+        BlimsQmsPtFolderController c = controller();
+
+        ConcurrentModel mItem = new ConcurrentModel();
+        String hItem = render(c.uji(null, null, "WET LAB", "Water Pollutant", mItem, admin()),
+                mItem);
+        assertTrue(hItem.contains("Tambah tahun keikutsertaan"), "judul tingkat item");
+        assertTrue(hItem.contains("Water Pollutant · WET LAB"), "konteks item dan kategorinya");
+        assertTrue(hItem.contains("Hanya untuk Water Pollutant. Item lain tidak ikut dibuatkan."),
+                "cakupan disebut apa adanya");
+
         ConcurrentModel mKat = new ConcurrentModel();
         when(this.svc.children("QMS_PTFOLDER", 10L)).thenReturn(Collections.emptyList());
         when(this.svc.children("QMS_PTFOLDER", 11L)).thenReturn(Collections.emptyList());
-        String htmlKat = render(c.uji(null, null, "WET LAB", null, mKat, admin()), mKat);
-        assertTrue(htmlKat.contains("Tahun baru untuk WET LAB"));
+        String hKat = render(c.uji(null, null, "WET LAB", null, mKat, admin()), mKat);
+        assertTrue(hKat.contains("Tambah tahun"), "judul tingkat kategori");
+        assertFalse(hKat.contains("Tambah tahun keikutsertaan"),
+                "kata keikutsertaan hanya untuk tingkat item");
+        assertTrue(hKat.contains("Seluruh item di WET LAB ikut dibuatkan. Kategori lain tidak."));
+
+        /* kalimat lama yang kini tidak lagi benar tidak boleh tersisa di mana pun */
+        for (String usang : new String[]{"Tahun baru untuk", "subfolder bakunya ikut terbentuk"}) {
+            assertFalse(hItem.contains(usang), "kalimat usang tersisa: " + usang);
+            assertFalse(hKat.contains(usang), "kalimat usang tersisa: " + usang);
+        }
+    }
+
+    /**
+     * Tombol Buat terkunci sampai tahunnya diisi.
+     *
+     * <p>Tiga lapis, dan uji ini menjaga dua yang ada di halaman. Lapis ketiga
+     * (penolakan di {@code tambahTahun}) sudah dikunci uji lain, jadi kolom yang
+     * dikosongkan lewat devtools pun tetap tidak menembus.
+     */
+    @Test
+    void tombolBuatTerkunciSampaiTahunDiisi() {
+        BlimsQmsPtFolderController c = controller();
+        ConcurrentModel m = new ConcurrentModel();
+        String html = render(c.uji(null, null, "WET LAB", "Water Pollutant", m, admin()), m);
+
+        assertTrue(html.contains("name=\"year\""), "kolom tahun ada");
+        assertTrue(html.matches("(?s).*name=\"year\"[^>]*\\brequired\\b.*"),
+                "kolom tahun wajib diisi");
+        assertTrue(html.matches("(?s).*<button[^>]*type=\"submit\"[^>]*\\bdisabled\\b.*"),
+                "tombol berangkat dari keadaan terkunci, bukan dibuka lalu dikunci skrip");
+        assertTrue(html.contains("function pfYear"), "pembuka kunci terpasang");
+        assertTrue(html.contains("placeholder=\"mis. "),
+                "placeholder berawalan 'mis.' supaya tidak terbaca sebagai nilai terisi");
     }
 
     /** Seeder memakai buatTahun(jenis, tahun) -- perilakunya tidak boleh berubah. */

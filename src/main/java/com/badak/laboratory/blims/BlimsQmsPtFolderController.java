@@ -490,6 +490,27 @@ public class BlimsQmsPtFolderController {
         model.addAttribute("modeTahun", Boolean.valueOf(modeTahun));
         model.addAttribute("fKat", pilihKat);
 
+        /* revisi-tahunperitem-25sep: teks formulir "Tambah tahun" dipilih DI SINI,
+           bukan lewat ternary bertingkat di template - mengikuti alasan yang sama
+           dengan hintNamaDokumen(): menambah tingkat berikutnya cukup satu baris.
+
+           Keterangannya menyebut CAKUPAN, karena sejak revisi ini cakupan itu
+           berbeda-beda menurut tingkat yang sedang dibuka - dan pengguna tidak
+           punya cara lain untuk mengetahuinya sebelum menekan tombol. */
+        model.addAttribute("tahunJudul",
+                pilihSub.isEmpty() ? "Tambah tahun" : "Tambah tahun keikutsertaan");
+        model.addAttribute("tahunKonteks", pilihSub.isEmpty()
+                ? pilihKat : (pilihSub + " · " + pilihKat));
+        String ket;
+        if (!pilihSub.isEmpty()) {
+            ket = "Hanya untuk " + pilihSub + ". Item lain tidak ikut dibuatkan.";
+        } else if (!pilihKat.isEmpty()) {
+            ket = "Seluruh item di " + pilihKat + " ikut dibuatkan. Kategori lain tidak.";
+        } else {
+            ket = "Seluruh kategori beserta item bakunya ikut dibuatkan.";
+        }
+        model.addAttribute("tahunKet", ket);
+
         /* kartu kategori pada tahun terpilih, beserta kelengkapan checklist-nya */
         List<Map<String, Object>> kategori = new ArrayList<Map<String, Object>>();
         for (BlimsMasterItem f : folders()) {

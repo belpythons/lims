@@ -86,8 +86,17 @@
         background:#eef3f2; color:#31514c; white-space:nowrap; }
     .pf-chk.full { background:#e7f6f4; color:#0b7a6d; }
     .pf-chk.none { background:#fdeaea; color:#c02626; }
-    .pf-addyear { display:flex; gap:8px; align-items:end; flex-wrap:wrap; }
+    .pf-addyear { display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; }
     .pf-addyear input { max-width:130px; }
+    /* revisi-tahunperitem-25sep: judul, konteks, dan keterangan cakupan disusun
+       vertikal supaya tombolnya tetap sebaris dengan kolom isian. */
+    .pf-ay-txt { display:flex; flex-direction:column; line-height:1.4; }
+    .pf-ay-txt b { font-size:13.5px; color:#0a3d62; }
+    .pf-ay-txt small { font-size:11.6px; color:#6b7a76; }
+    .pf-ay-txt small.ket { color:#92a09c; max-width:290px; }
+    /* Tombol mati sampai tahunnya diisi - penandanya harus terlihat, kalau tidak
+       tombolnya tampak rusak, bukan sengaja dikunci. */
+    .pf-addyear button[disabled] { opacity:.42; cursor:not-allowed; box-shadow:none; }
 </style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
 
@@ -133,14 +142,28 @@
                          perilakunya tetap "seluruh kategori" seperti semula. -->
                     <input type="hidden" name="kategori" th:value="${fKat}">
                     <input type="hidden" name="sub" th:value="${fSub}">
-                    <label>
-                        <span th:text="${#strings.isEmpty(fSub)}
-                                       ? (${#strings.isEmpty(fKat)} ? 'Tahun baru'
-                                          : ('Tahun baru untuk ' + ${fKat}))
-                                       : ('Tahun baru untuk ' + ${fSub})">Tahun baru</span>
-                        <input class="xl-field" type="number" name="year" min="2000" max="2100"
-                               th:placeholder="${#dates.year(#dates.createNow())}"></label>
-                    <button class="qms-btn primary" type="submit">
+                    <!-- Judul, konteks, dan keterangan cakupan disiapkan controller
+                         (tahunJudul/tahunKonteks/tahunKet), bukan dirangkai di sini:
+                         ternary bertingkat di template sudah pernah menggagalkan
+                         render seluruh halaman, dan menambah tingkat berikutnya
+                         jadi cukup satu baris di satu tempat. -->
+                    <div class="pf-ay-txt">
+                        <b th:text="${tahunJudul}">Tambah tahun</b>
+                        <small th:unless="${#strings.isEmpty(tahunKonteks)}"
+                               th:text="${tahunKonteks}">-</small>
+                        <small class="ket" th:text="${tahunKet}">-</small>
+                    </div>
+                    <!-- Tahun WAJIB diisi. Placeholder sengaja berawalan "mis."
+                         supaya tidak terbaca sebagai nilai yang sudah terisi -
+                         dulu angkanya polos dan tombolnya bisa ditekan, sehingga
+                         kiriman kosong sempat mungkin terjadi. Penjagaannya tiga
+                         lapis: required, tombol terkunci sampai angkanya sah, dan
+                         validasi di tambahTahun() yang tetap menolak nilai buruk. -->
+                    <input class="xl-field" type="number" name="year" min="2000" max="2100"
+                           required aria-label="Tahun"
+                           th:placeholder="'mis. ' + ${#dates.year(#dates.createNow())}"
+                           oninput="pfYear(this)" onchange="pfYear(this)">
+                    <button class="qms-btn primary" type="submit" disabled>
                         <span class="material-icons">create_new_folder</span> Buat</button>
                 </form>
             </div>
@@ -291,12 +314,45 @@
             <span class="material-icons">folder_off</span>
             <b th:if="${#lists.isEmpty(years)}">Belum ada tahun yang dibuat</b>
             <b th:unless="${#lists.isEmpty(years)}">Tidak ada folder yang cocok</b>
-            <p th:if="${#lists.isEmpty(years)}">Buat tahun lewat formulir di atas &mdash; seluruh
-                kategori dan subfolder bakunya ikut terbentuk sekaligus.</p>
+            <!-- revisi-tahunperitem-25sep: kalimat lama menjanjikan "seluruh kategori
+                 dan subfolder bakunya ikut terbentuk sekaligus" - sejak cakupannya
+                 menyempit menurut tingkat, janji itu tidak lagi benar di dalam
+                 kategori maupun item. Dipakai keterangan yang sama dengan formulir. -->
+            <p th:if="${#lists.isEmpty(years)}">Buat tahun lewat formulir di atas.
+                <span th:text="${tahunKet}">-</span></p>
             <p th:unless="${#lists.isEmpty(years)}">Coba kata kunci lain atau pilih tahun lain.</p>
         </div>
     </div>
 </main>
+<script>
+    /*
+     * Tombol "Buat" terkunci sampai tahunnya benar-benar diisi.
+     *
+     * Atribut required saja tidak cukup untuk yang diminta: tombolnya tetap
+     * dapat diklik, dan penolakannya baru muncul sesudah klik. Di sini tombol
+     * memang dimatikan, jadi tidak ada klik yang sia-sia.
+     *
+     * Dimulai dari keadaan disabled di HTML - bukan dinyalakan lewat skrip saat
+     * muat - supaya kalau skripnya gagal dimuat, yang terjadi adalah tombol
+     * terkunci (aman), bukan tombol terbuka tanpa penjagaan.
+     *
+     * Rentangnya disamakan dengan penjagaan di tambahTahun(): 2000-2100.
+     */
+    function pfYear(el) {
+        var v = String(el.value || '').trim();
+        var n = parseInt(v, 10);
+        var sah = /^\d{4}$/.test(v) && n >= 2000 && n <= 2100;
+        var tombol = el.form.querySelector('button[type="submit"]');
+        if (tombol) { tombol.disabled = !sah; }
+    }
+    /* Peramban memulihkan isi kolom saat tombol Back ditekan, dan pemulihan itu
+       terjadi TANPA memicu input/change - tanpa baris ini tombolnya akan tetap
+       terkunci padahal kolomnya sudah terisi. */
+    document.addEventListener('DOMContentLoaded', function () {
+        var kolom = document.querySelectorAll('.pf-addyear input[name="year"]');
+        for (var i = 0; i < kolom.length; i++) { pfYear(kolom[i]); }
+    });
+</script>
 <script th:replace="~{blims/qms-layout :: scripts}"></script>
 </body>
 </html>
