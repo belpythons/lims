@@ -199,7 +199,7 @@
                         <td th:text="${#strings.isEmpty(it.institusi)} ? '-' : ${it.institusi}">-</td>
                         <td th:text="${#strings.isEmpty(it.ket)} ? '-' : ${it.ket}">-</td>
                         <td class="aksi">
-                            <span th:if="${canWrite}" style="display:flex;gap:6px">
+                            <span th:if="${canWrite}" style="display:inline-flex;gap:6px;flex-wrap:wrap;vertical-align:middle">
                                 <button type="button" class="qms-act"
                                         th:attr="data-id=${it.id},data-bagian=${it.bagian},data-uraian=${it.uraian},data-mulai=${it.mulai},data-selesai=${it.selesai},data-institusi=${it.institusi},data-ket=${it.ket}"
                                         onclick="drEdit(this)" title="Ubah butir ini">

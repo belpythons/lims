@@ -211,7 +211,7 @@
                         </div>
                     </td>
                     <td class="aksi">
-                        <span th:if="${canWrite}" style="display:flex;gap:6px">
+                        <span th:if="${canWrite}" style="display:inline-flex;gap:6px;flex-wrap:wrap;vertical-align:middle">
                             <button type="button" class="qms-act"
                                     th:attr="data-id=${r.id},data-nopek=${r.nopek},data-nama=${r.nama},data-dep=${r.dep},data-seksi=${r.seksi},data-jabatan=${r.jabatan},data-priority=${r.priority},data-title=${r.title},data-topic=${r.topic},data-rencana=${r.rencana},data-pelaksanaan=${r.pelaksanaan},data-penyelenggara=${r.penyelenggara},data-status=${r.status}"
                                     onclick="trEdit(this)" title="Ubah data training ini">

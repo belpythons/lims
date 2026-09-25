@@ -131,4 +131,41 @@ class BlimsQmsAksiSeragamTest {
                     c[1] + ": pemilih berkas dan tombolnya harus sebaris");
         }
     }
+
+    @Test
+    void ikonAksiBerderetSatuBarisDiSemuaHalamanQms() throws IOException {
+        /* Pemicu dua deret: style="display:flex" INLINE pada wadah ikon
+           ubah/hapus. Gaya inline mengalahkan aturan terpusat
+           .qd-table td.aksi > * { display: inline-flex }, sehingga wadahnya
+           tetap block-level dan turun ke barisnya sendiri -- dua deret untuk
+           tiga sampai empat ikon.
+
+           Diperiksa di SELURUH template qms-*, bukan hanya yang terdaftar di
+           HALAMAN: cacat ini muncul kembali tiap kali satu halaman disunting
+           sendirian, dan tidak pernah tampak sebagai galat. */
+        List<String> salah = new ArrayList<>();
+        try (java.util.stream.Stream<Path> berkas = Files.walk(DIR)) {
+            for (Path p : (Iterable<Path>) berkas.filter(
+                    x -> x.getFileName().toString().startsWith("qms-")
+                            && x.toString().endsWith(".html"))::iterator) {
+                String html = new String(Files.readAllBytes(p), StandardCharsets.UTF_8);
+                int a = html.indexOf("<td class=\"aksi\">");
+                if (a < 0) {
+                    continue;
+                }
+                String sel = html.substring(a, html.indexOf("</td>", a));
+                if (!sel.contains("material-icons")) {
+                    continue;
+                }
+                Matcher m = Pattern.compile("style=\"([^\"]*display:\\s*flex[^\"]*)\"")
+                        .matcher(sel);
+                while (m.find()) {
+                    salah.add(DIR.relativize(p) + " -> " + m.group(1));
+                }
+            }
+        }
+        assertTrue(salah.isEmpty(),
+                "wadah ikon aksi memakai display:flex inline sehingga turun ke deret kedua:\n"
+                        + String.join("\n", salah));
+    }
 }

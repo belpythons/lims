@@ -168,7 +168,7 @@
                                 <span class="material-icons">download</span></a>
                         </span>
                         <th:block th:if="${canWrite}">
-                            <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap">
+                            <div style="display:inline-flex;gap:6px;flex-wrap:wrap;vertical-align:middle">
                                 <!-- penyuntingan formulir sudah ada di halaman detail;
                                      ikon ini menuju ke sana, bukan jalur tulis baru -->
                                 <a class="qms-act" th:href="@{'/qms/form/' + ${r.id}}"
