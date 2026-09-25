@@ -452,7 +452,13 @@ public class BlimsQmsCsat {
             }
             Map<String, Double> hitung = skorParameter(sx.getId(), true);
             for (BlimsMasterItem pr : this.svc.children("QMS_CSPARAM", sx.getId())) {
-                String label = nzs(pr.getC1()).isEmpty() ? nzs(pr.getName()) : nzs(pr.getC1());
+                /* revisi-grafikinggris-25sep: legenda tren memakai nama INGGRIS
+                   (c2), mengikuti lembar laporan resmi. Jatuh balik ke label
+                   Indonesia lalu ke nama penuh, supaya parameter tahun lama yang
+                   c2-nya belum terisi tidak hilang dari grafik. */
+                String label = nzs(pr.getC2()).isEmpty()
+                        ? (nzs(pr.getC1()).isEmpty() ? nzs(pr.getName()) : nzs(pr.getC1()))
+                        : nzs(pr.getC2());
                 Double h = hitung.get(nzs(pr.getCode()));
                 double nilai = h != null && h.doubleValue() > 0.0d ? h.doubleValue()
                         : (pr.getNum1() == null ? 0.0d : pr.getNum1().doubleValue());

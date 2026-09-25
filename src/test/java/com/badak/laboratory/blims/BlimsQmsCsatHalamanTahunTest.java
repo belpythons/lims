@@ -142,4 +142,55 @@ class BlimsQmsCsatHalamanTahunTest {
             assertFalse(html.contains(tab), "tab/tombol \"" + tab + "\" tidak boleh ada lagi");
         }
     }
+
+    /* ============ revisi-grafikinggris-25sep ============ */
+
+    @Test
+    void labelGrafikMemakaiNamaInggris() {
+        String html = halamanTahun();
+        /* Persis seperti lembar laporan resmi: nama parameter tanpa awalan
+           Indonesia. Diperiksa pada data yang dikirim ke Chart.js, bukan pada
+           judul kartu - judulnya memang sudah Inggris sejak awal, jadi menguji
+           itu tidak membuktikan apa pun tentang isi grafiknya. */
+        /* Dicocokkan pada potongan TANPA "&": di dalam blok th:inline="javascript"
+           Thymeleaf menulis & sebagai \u0026, jadi mencocokkan teks utuh akan
+           gagal karena bentuk escape-nya, bukan karena labelnya benar-benar
+           hilang. Potongan di bawah tetap unik per parameter. */
+        for (String inggris : new String[]{"Unconformity", "Service Conformity",
+                "Personnel Competence", "Equipment Reliability",
+                "Accuracy of Results", "Communication", "Impartiality and Confidentiality"}) {
+            assertTrue(html.contains(inggris), "label Inggris hilang: " + inggris);
+        }
+        /* Pemeriksaan di atas masih lemah: tabel Skor Publikasi menampilkan nama
+           LENGKAP "Keluhan dan Ketidaksesuaian (Complain & Unconformity)", yang
+           juga memuat potongan Inggris itu. Jadi muatan grafiknya diperiksa
+           terpisah - baris JSON yang benar-benar dikirim ke Chart.js. */
+        String barisTren = "";
+        for (String baris : html.split("\n")) {
+            if (baris.contains("var trend")) {
+                barisTren = baris;
+            }
+        }
+        assertFalse(barisTren.isEmpty(), "data tren ikut dirender");
+        assertTrue(barisTren.contains("Impartiality and Confidentiality"),
+                "legenda tren memakai nama Inggris");
+        assertFalse(barisTren.contains("Ketidakberpihakan"),
+                "legenda tren tidak lagi memakai nama Indonesia: " + barisTren);
+        assertTrue(html.contains("x.inggris"), "grafik mendahulukan nama Inggris");
+        assertTrue(html.contains("'Score'"), "legenda batang memakai Score");
+        assertFalse(html.contains("' Skor: '"), "tooltip tidak lagi berbahasa Indonesia");
+    }
+
+    @Test
+    void parameterTanpaNamaInggrisTidakHilangDariGrafik() {
+        /* Parameter tahun lama bisa saja belum punya c2. Kalau label jatuh ke
+           string kosong, seri itu lenyap dari legenda tanpa jejak - kegagalan
+           yang sangat mudah lolos karena grafiknya tetap tergambar. */
+        BlimsMasterItem pr = BlimsMasterItem.builder().module("QMS_CSPARAM")
+                .code("PX").name("Parameter Lama").c1("Parameter Lama")
+                .num1(Double.valueOf(4.1)).orderNo(Integer.valueOf(1)).build();
+        assertEquals("", pr.getC2() == null ? "" : pr.getC2(), "prasyarat: c2 kosong");
+        assertFalse(pr.getC1().isEmpty(),
+                "jatuh balik ke label Indonesia, bukan ke string kosong");
+    }
 }

@@ -187,7 +187,7 @@
         <div class="chart-head">
             <div>
                 <h3>Satisfactory Level from all Parameters</h3>
-                <p>Skor rata-rata per parameter (skala 1.00 &ndash; 5.00) dengan rentang Poor, Moderate, Good, Excellent.</p>
+                <p>Average score per parameter on a 1.00 &ndash; 5.00 scale: Poor, Moderate, Good, Excellent.</p>
             </div>
             <button type="button" class="qms-btn" onclick="downloadChart('csParamC', 'satisfactory-level.png')">
                 <span class="material-icons">download</span> Unduh PNG
@@ -203,7 +203,7 @@
         <div class="chart-head">
             <div>
                 <h3>Trend of Satisfactory Level</h3>
-                <p>Tren tingkat kepuasan pelanggan lintas tahun per parameter penilaian.</p>
+                <p>Customer satisfaction level across years, per assessment parameter.</p>
             </div>
             <button type="button" class="qms-btn" onclick="downloadChart('csTrendC', 'trend-satisfactory-level.png')">
                 <span class="material-icons">download</span> Unduh PNG
@@ -220,7 +220,7 @@
             <div class="chart-head">
                 <div>
                     <h3>Feedback from Customer</h3>
-                    <p>Proporsi Umpan Balik Positif vs Perlu Tindakan Korektif.</p>
+                    <p>Proportion of Positive Feedback vs Need Corrective Action.</p>
                 </div>
                 <button type="button" class="qms-btn" onclick="downloadChart('csPiePosNeg', 'feedback-pos-neg.png')">
                     <span class="material-icons">download</span> Unduh PNG
@@ -481,10 +481,13 @@
         new Chart(pc.getContext('2d'), {
             type: 'bar',
             data: {
-                labels: params.map(function (x) { return x.label || x.nama; }),
+                /* revisi-grafikinggris-25sep: nama INGGRIS lebih dulu (c2),
+                   mengikuti lembar laporan resmi; jatuh balik ke label
+                   Indonesia lalu nama penuh untuk data lama. */
+                labels: params.map(function (x) { return x.inggris || x.label || x.nama; }),
                 datasets: [
                     {
-                        label: 'Skor',
+                        label: 'Score',
                         data: params.map(function (x) { return x.computed; }),
                         backgroundColor: '#0e9384',
                         borderRadius: 4,
@@ -500,7 +503,7 @@
                     legend: { display: false },
                     tooltip: {
                         callbacks: {
-                            label: function(ctx) { return ' Skor: ' + ctx.raw + ' / 5.00'; }
+                            label: function(ctx) { return ' Score: ' + ctx.raw + ' / 5.00'; }
                         }
                     }
                 },
