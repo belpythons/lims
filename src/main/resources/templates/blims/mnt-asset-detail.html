@@ -50,8 +50,12 @@
         </div>
         <div class="mnt-cardbody">
             <div class="mnt-info">
-                <div><span>Merk / Tipe</span><b th:text="${#strings.isEmpty(a.merk)} ? '-' : ${a.merk}">-</b></div>
-                <div><span>No. Seri</span><b th:text="${#strings.isEmpty(a.seri)} ? '-' : ${a.seri}">-</b></div>
+                <div><span>Manufacturer</span><b th:text="${#strings.isEmpty(a.merk)} ? '-' : ${a.merk}">-</b></div>
+                <!-- revisi51-26sep tahap 2: Model dan Asset Number dipisah dari
+                     kolom "Merk/Tipe" yang dulu menampung keduanya sekaligus -->
+                <div><span>Model</span><b th:text="${#strings.isEmpty(a.model)} ? '-' : ${a.model}">-</b></div>
+                <div><span>Asset Number</span><b th:text="${#strings.isEmpty(a.assetNo)} ? '-' : ${a.assetNo}">-</b></div>
+                <div><span>Serial Number</span><b th:text="${#strings.isEmpty(a.seri)} ? '-' : ${a.seri}">-</b></div>
                 <div><span>Lokasi</span><b th:text="${#strings.isEmpty(a.lokasi)} ? '-' : ${a.lokasi}">-</b></div>
                 <div><span>Penanggung Jawab</span><b th:text="${#strings.isEmpty(a.pic)} ? '-' : ${a.pic}">-</b></div>
                 <div><span>Tanggal Perolehan</span><b th:text="${#strings.isEmpty(a.perolehan)} ? '-' : ${a.perolehan}">-</b></div>
@@ -65,7 +69,43 @@
             <p class="mnt-note" style="margin-top:12px" th:if="${!#strings.isEmpty(a.ket)}">
                 <span class="material-icons">sticky_note_2</span><span th:text="${a.ket}">-</span></p>
 
-            <!-- berkas alat (manual, foto, dokumen serah terima) -->
+            <!-- revisi51-26sep tahap 2: Manual Book punya slot sendiri, terpisah
+                 dari berkas pendukung lain, supaya mudah ditemukan. -->
+            <div style="margin-top:13px">
+                <p class="mnt-sub" style="margin:0 0 6px;font-weight:800;letter-spacing:.6px;text-transform:uppercase">
+                    Manual Book</p>
+                <div class="mnt-files" th:if="${manualAset != null}">
+                    <span>
+                        <a th:href="@{'/mnt/file/' + ${manualAset.id}}" target="_blank"
+                           th:text="${manualAset.name}">manual</a>
+                        <a class="mnt-act" th:href="@{'/mnt/file/' + ${manualAset.id}}" target="_blank"
+                           title="Preview manual book">
+                            <span class="material-icons">visibility</span></a>
+                        <a class="mnt-act" th:href="@{'/mnt/file/' + ${manualAset.id}(download=true)}"
+                           title="Unduh manual book">
+                            <span class="material-icons">download</span></a>
+                        <form style="display:inline" th:if="${canWrite}"
+                              th:action="@{'/mnt/file/' + ${manualAset.id} + '/delete'}" method="post"
+                              onsubmit="return confirm('Hapus manual book alat ini?')">
+                            <input type="hidden" name="back" value="asset">
+                            <button class="mnt-act danger" type="submit" title="Hapus manual book">
+                                <span class="material-icons">delete</span></button>
+                        </form>
+                    </span>
+                </div>
+                <p class="mnt-sub" th:if="${manualAset == null}" style="margin:0 0 7px">
+                    Belum ada manual book untuk alat ini.</p>
+                <form class="mnt-fileform" th:if="${canWrite}" method="post" enctype="multipart/form-data"
+                      th:action="@{'/mnt/ASSET/' + ${a.id} + '/file'}">
+                    <input type="hidden" name="subjenis" value="MANUAL">
+                    <input type="hidden" name="back" value="asset">
+                    <input type="file" name="file" accept=".pdf,.doc,.docx" required>
+                    <button class="mnt-act" type="submit" title="Unggah manual book">
+                        <span class="material-icons">upload</span></button>
+                </form>
+            </div>
+
+            <!-- berkas alat (foto, dokumen serah terima, pendukung lain) -->
             <div style="margin-top:13px">
                 <p class="mnt-sub" style="margin:0 0 6px;font-weight:800;letter-spacing:.6px;text-transform:uppercase">
                     Berkas Alat</p>
@@ -134,7 +174,7 @@
                 <table>
                     <thead><tr>
                         <th>No. Sertifikat</th><th>Pelaksana</th><th>Tgl Kalibrasi</th>
-                        <th>Berlaku Sampai</th><th>Keberlakuan</th><th>Hasil</th>
+                        <th>Berlaku Sampai</th><th>Keberlakuan</th><th>Result</th>
                         <th>Nilai / Ketidakpastian</th><th>Acuan</th><th>Siklus</th>
                         <th>Berkas</th><th>Aksi</th>
                     </tr></thead>
@@ -149,7 +189,7 @@
                                   th:text="${c.tempo.label}">-</span></td>
                         <td><span class="mnt-badge" th:if="${!#strings.isEmpty(c.hasil)}"
                                   th:classappend="'mnt-b-' + ${#strings.replace(#strings.replace(#strings.toLowerCase(c.hasil),' ',''),'-','')}"
-                                  th:text="${c.hasil}">-</span>
+                                  th:title="${c.hasil}" th:text="${c.passFail}">-</span>
                             <span th:if="${#strings.isEmpty(c.hasil)}">-</span></td>
                         <td th:text="${#strings.isEmpty(c.nilai)} ? '-' : ${c.nilai}">-</td>
                         <td th:text="${#strings.isEmpty(c.acuan)} ? '-' : ${c.acuan}">-</td>
@@ -224,8 +264,16 @@
                         <option th:each="f : ${frekuensi}" th:value="${f}" th:text="${f}"></option>
                     </select></label>
                 <label>Jadwal Berikutnya<input type="date" name="jadwal"></label>
-                <label>Tanggal Pelaksanaan<input type="date" name="pelaksanaan"></label>
-                <label>Pelaksana<input type="text" name="pelaksana"></label>
+                <label>Start Date<input type="date" name="pelaksanaan"></label>
+                <label>End Date<input type="date" name="selesai"></label>
+                <label>Type
+                    <select name="tipe">
+                        <option value="">&mdash; pilih &mdash;</option>
+                        <option th:each="t : ${tipePm}" th:value="${t}" th:text="${t}"></option>
+                    </select></label>
+                <label>Company<input type="text" name="perusahaan"></label>
+                <label>Technician<input type="text" name="pelaksana"></label>
+                <label>PIC<input type="text" name="picPm"></label>
                 <label>Status
                     <select name="status">
                         <option th:each="s : ${statusPm}" th:value="${s}" th:text="${s}"></option>
@@ -235,13 +283,24 @@
                 <div><button class="mnt-btn primary" type="submit">
                     <span class="material-icons">save</span> Simpan Jadwal</button></div>
             </form>
+
+            <!-- revisi51-26sep: hanya admin yang boleh menambah pilihan Type baru -->
+            <form class="mnt-fileform" method="post" th:action="@{/mnt/pmtype/save}"
+                  style="margin-top:8px">
+                <input type="hidden" name="back" th:value="'/mnt/asset/' + ${a.id}">
+                <input type="text" name="nama" maxlength="60" required
+                       placeholder="Tambah jenis pekerjaan baru (Type)">
+                <button class="mnt-act" type="submit" title="Tambah pilihan Type">
+                    <span class="material-icons">add</span></button>
+            </form>
         </div>
         <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(pms)}">
             <div class="mnt-tablewrap">
                 <table>
                     <thead><tr>
-                        <th>Uraian Pekerjaan</th><th>Frekuensi</th><th>Jadwal</th><th>Jatuh Tempo</th>
-                        <th>Pelaksanaan</th><th>Pelaksana</th><th>Status</th><th>Hasil</th>
+                        <th>Uraian Pekerjaan</th><th>Start Date</th><th>End Date</th>
+                        <th>Type</th><th>Company</th><th>Technician</th><th>PIC</th>
+                        <th>Jatuh Tempo</th><th>Status</th><th>Result</th>
                         <th>Berkas</th><th>Aksi</th>
                     </tr></thead>
                     <tbody>
@@ -249,12 +308,14 @@
                         <td><b th:text="${p.uraian}">-</b>
                             <small th:if="${!#strings.isEmpty(p.order)}" th:text="'Order ' + ${p.order}">-</small>
                             <small th:if="${!#strings.isEmpty(p.ket)}" th:text="${p.ket}">-</small></td>
-                        <td th:text="${#strings.isEmpty(p.frekuensi)} ? '-' : ${p.frekuensi}">-</td>
-                        <td th:text="${#strings.isEmpty(p.jadwal)} ? '-' : ${p.jadwal}">-</td>
+                        <td th:text="${#strings.isEmpty(p.pelaksanaan)} ? '-' : ${p.pelaksanaan}">-</td>
+                        <td th:text="${#strings.isEmpty(p.endDate)} ? '-' : ${p.endDate}">-</td>
+                        <td th:text="${#strings.isEmpty(p.tipe)} ? '-' : ${p.tipe}">-</td>
+                        <td th:text="${#strings.isEmpty(p.perusahaan)} ? '-' : ${p.perusahaan}">-</td>
+                        <td th:text="${#strings.isEmpty(p.pelaksana)} ? '-' : ${p.pelaksana}">-</td>
+                        <td th:text="${#strings.isEmpty(p.picPm)} ? '-' : ${p.picPm}">-</td>
                         <td><span class="mnt-badge" th:classappend="'mnt-b-' + ${p.tempo.kelas}"
                                   th:text="${p.selesai} ? 'Selesai' : ${p.tempo.label}">-</span></td>
-                        <td th:text="${#strings.isEmpty(p.pelaksanaan)} ? '-' : ${p.pelaksanaan}">-</td>
-                        <td th:text="${#strings.isEmpty(p.pelaksana)} ? '-' : ${p.pelaksana}">-</td>
                         <td><span class="mnt-badge"
                                   th:classappend="'mnt-b-' + ${#strings.replace(#strings.toLowerCase(p.status),' ','')}"
                                   th:text="${p.status}">-</span></td>

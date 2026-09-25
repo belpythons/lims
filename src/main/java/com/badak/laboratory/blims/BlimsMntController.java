@@ -13,6 +13,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -259,12 +260,59 @@ public class BlimsMntController {
      */
     BlimsMasterItem fotoAset(Long assetId) {
         BlimsMasterItem hasil = null;
-        for (BlimsMasterItem f : this.svc.children(M_FILE, assetId)) {
+        for (BlimsMasterItem f : anak(M_FILE, assetId)) {
             if (!"ASSET".equalsIgnoreCase(nz(f.getCode()))) continue;
             if (!"FOTO".equalsIgnoreCase(nz(f.getC2()))) continue;
             if (hasil == null || nz(f.getC4()).compareTo(nz(hasil.getC4())) > 0) hasil = f;
         }
         return hasil;
+    }
+
+    /** Manual book alat: berkas MNT_FILE milik aset yang ditandai c2="MANUAL". */
+    BlimsMasterItem manualAset(Long assetId) {
+        BlimsMasterItem hasil = null;
+        for (BlimsMasterItem f : anak(M_FILE, assetId)) {
+            if (!"ASSET".equalsIgnoreCase(nz(f.getCode()))) continue;
+            if (!"MANUAL".equalsIgnoreCase(nz(f.getC2()))) continue;
+            if (hasil == null || nz(f.getC4()).compareTo(nz(hasil.getC4())) > 0) hasil = f;
+        }
+        return hasil;
+    }
+
+    /* ---------- Tahap 3: penyelarasan kolom PM & Kalibrasi ---------- */
+
+    /** Jenis pekerjaan PM. Admin boleh menambah lewat MNT_REF grup PMTYPE. */
+    static final List<String> TIPE_PM_BAKU =
+            Arrays.asList("Preventive", "Corrective", "Emergency", "Major Maintenance");
+
+    List<String> tipePm() {
+        LinkedHashSet<String> out = new LinkedHashSet<>(TIPE_PM_BAKU);
+        for (BlimsMasterItem r : this.svc.masters("MNT_REF")) {
+            if ("PMTYPE".equalsIgnoreCase(nz(r.getC1())) && !nz(r.getName()).isEmpty()) {
+                out.add(nz(r.getName()));
+            }
+        }
+        return new ArrayList<>(out);
+    }
+
+    /**
+     * Hasil kalibrasi sebagai PASS/FAIL.
+     *
+     * <p>Hanya untuk TAMPILAN di halaman detail alat. Nilai aslinya
+     * (Laik Pakai / Laik dengan Catatan / Tidak Laik Pakai) tetap tersimpan dan
+     * halaman /mnt/calibration tidak disentuh sama sekali.
+     */
+    static String hasilPassFail(String raw) {
+        String v = nz(raw);
+        if (v.isEmpty()) return "";
+        if (v.equalsIgnoreCase("PASS") || v.equalsIgnoreCase("FAIL")) return v.toUpperCase(Locale.ROOT);
+        return v.toLowerCase(Locale.ROOT).startsWith("tidak laik") ? "FAIL" : "PASS";
+    }
+
+    /** "Company|PIC" -> {company, pic} */
+    static String[] pisahPerusahaanPic(String gabung) {
+        String[] bagi = nz(gabung).split("\\|", -1);
+        return new String[]{bagi[0].trim(), bagi.length > 1 ? bagi[1].trim() : ""};
     }
 
     private Map<String, Object> ringkas(BlimsMasterItem a) {
@@ -273,6 +321,11 @@ public class BlimsMntController {
         m.put("kode", nz(a.getCode()));
         m.put("nama", nz(a.getName()));
         m.put("merk", nz(a.getC1()));
+        /* revisi51-26sep tahap 2: Model dan Asset Number dulu tergabung di kolom
+           "Merk/Tipe". Dipisah ke c7/c8 -- kolom yang masih kosong -- sehingga
+           data lama tetap utuh dan tidak ada yang perlu dimigrasi. */
+        m.put("model", nz(a.getC7()));
+        m.put("assetNo", nz(a.getC8()));
         m.put("seri", nz(a.getC2()));
         m.put("lokasi", nz(a.getC3()));
         m.put("pic", nz(a.getC4()));
@@ -438,6 +491,9 @@ public class BlimsMntController {
         m.put("tglKal", nz(c.getC1()));
         m.put("berlaku", nz(c.getC2()));
         m.put("hasil", nz(c.getC3()));
+        /* PASS/FAIL hanya untuk tampilan; nilai aslinya tetap tersimpan dan
+           halaman /mnt/calibration memakainya apa adanya. */
+        m.put("passFail", hasilPassFail(c.getC3()));
         m.put("nilai", nz(c.getC4()));
         m.put("acuan", nz(c.getC5()));
         m.put("siklus", nz(c.getC6()).isEmpty() ? "Selesai" : nz(c.getC6()));
@@ -447,6 +503,7 @@ public class BlimsMntController {
         return m;
     }
 
+    /* penanda: barisPm diperluas revisi51-26sep */
     private Map<String, Object> barisPm(BlimsMasterItem p) {
         BlimsMasterItem a = p.getParentId() == null ? null : this.svc.master(p.getParentId());
         Map<String, Object> m = new LinkedHashMap<>();
@@ -463,6 +520,16 @@ public class BlimsMntController {
         m.put("pelaksana", nz(p.getC4()));
         m.put("status", nz(p.getC5()).isEmpty() ? "Terjadwal" : nz(p.getC5()));
         m.put("hasil", nz(p.getC6()));
+        /* revisi51-26sep tahap 3: kolom yang diminta -- End Date, Type,
+           Company, dan PIC. Company & PIC berbagi c9 dipisah "|". */
+        /* JANGAN pakai kunci "selesai": template dan dasbor PM sudah memakainya
+           sebagai boolean (dan meng-cast-nya ke Boolean), jadi menimpanya di sini
+           akan menghilangkan End Date atau menjatuhkan halaman PM. */
+        m.put("endDate", nz(p.getC7()));
+        m.put("tipe", nz(p.getC8()));
+        String[] cp = pisahPerusahaanPic(p.getC9());
+        m.put("perusahaan", cp[0]);
+        m.put("picPm", cp[1]);
         m.put("ket", nz(p.getDescription()));
         boolean selesai = "Selesai".equalsIgnoreCase(nz(p.getC5()))
                 || "Dibatalkan".equalsIgnoreCase(nz(p.getC5()));
@@ -546,6 +613,9 @@ public class BlimsMntController {
         model.addAttribute("a", ringkas(a));
         model.addAttribute("aset", a);
         model.addAttribute("berkasAset", berkas("ASSET", id));
+        model.addAttribute("manualAset", manualAset(id));
+        model.addAttribute("fotoAset", fotoAset(id));
+        model.addAttribute("tipePm", tipePm());
 
         List<Map<String, Object>> cs = new ArrayList<>();
         for (BlimsMasterItem c : kalibrasi(id)) cs.add(barisCal(c));
@@ -561,6 +631,28 @@ public class BlimsMntController {
         return "blims/mnt-asset-detail";
     }
 
+    /* ---------- jenis pekerjaan PM tambahan (admin) ---------- */
+
+    @PostMapping({"/mnt/pmtype/save"})
+    public String pmTypeSave(@RequestParam String nama,
+                             @RequestParam(required = false) String back,
+                             Authentication auth, RedirectAttributes ra) {
+        String kembali = nz(back).isEmpty() ? "redirect:/mnt/asset" : "redirect:" + back;
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return kembali; }
+        String v = nz(nama);
+        if (v.isEmpty()) { ra.addFlashAttribute("err", "Nama jenis pekerjaan wajib diisi."); return kembali; }
+        for (String ada : tipePm()) {
+            if (ada.equalsIgnoreCase(v)) {
+                ra.addFlashAttribute("err", "Jenis pekerjaan \"" + v + "\" sudah ada.");
+                return kembali;
+            }
+        }
+        this.svc.save(BlimsMasterItem.builder()
+                .module("MNT_REF").c1("PMTYPE").name(v).status("Active").build());
+        ra.addFlashAttribute("msg", "Jenis pekerjaan \"" + v + "\" ditambahkan.");
+        return kembali;
+    }
+
     @PostMapping({"/mnt/asset/save"})
     public String assetSave(@RequestParam(required = false) Long id,
                             @RequestParam String kode,
@@ -571,6 +663,8 @@ public class BlimsMntController {
                             @RequestParam(required = false) String pic,
                             @RequestParam(required = false) String status,
                             @RequestParam(required = false) String perolehan,
+                            @RequestParam(required = false) String model,
+                            @RequestParam(required = false) String assetNo,
                             @RequestParam(required = false) String ket,
                             Authentication auth, RedirectAttributes ra) {
         String backUrl = "redirect:/mnt/asset";
@@ -597,8 +691,10 @@ public class BlimsMntController {
         a.setC2(nz(seri));
         a.setC3(nz(lokasi));
         a.setC4(nz(pic));
-        a.setC5(nz(status).isEmpty() ? "Aktif" : nz(status));
+        a.setC5(nz(status).isEmpty() ? "Active" : nz(status));
         a.setC6(nz(perolehan));
+        a.setC7(nz(model));
+        a.setC8(nz(assetNo));
         a.setDescription(nz(ket));
         BlimsMasterItem tersimpan = this.svc.save(a);
         ra.addFlashAttribute("msg", id != null
@@ -792,6 +888,10 @@ public class BlimsMntController {
                          @RequestParam(required = false) String pelaksana,
                          @RequestParam(required = false) String status,
                          @RequestParam(required = false) String hasil,
+                         @RequestParam(required = false) String selesai,
+                         @RequestParam(required = false) String tipe,
+                         @RequestParam(required = false) String perusahaan,
+                         @RequestParam(required = false) String picPm,
                          @RequestParam(required = false) String ket,
                          @RequestParam(required = false) String back,
                          Authentication auth, RedirectAttributes ra) {
@@ -825,6 +925,14 @@ public class BlimsMntController {
         p.setC4(nz(pelaksana));
         p.setC5(nz(status).isEmpty() ? "Terjadwal" : nz(status));
         p.setC6(nz(hasil));
+        /* revisi51-26sep tahap 3: End Date, Type, Company, dan PIC dititipkan ke
+           kolom yang masih kosong. Company dan PIC berbagi c9 dipisah "|" --
+           pola yang sudah dipakai modul lain (QMS_SUBKEVAL) -- karena hanya
+           tersisa tiga kolom untuk empat isian baru. Kolom c1-c6 TIDAK diusik
+           supaya halaman /mnt/pm tetap berjalan apa adanya. */
+        p.setC7(nz(selesai));
+        p.setC8(nz(tipe));
+        p.setC9(nz(perusahaan) + "|" + nz(picPm));
         p.setDescription(nz(ket));
         this.svc.save(p);
         ra.addFlashAttribute("msg", id != null ? "Jadwal PM diperbarui." : "Jadwal PM ditambahkan.");

@@ -40,7 +40,8 @@ class BlimsMntAssetKatalogTest {
         when(svc.masters(anyString())).thenReturn(Collections.emptyList());
         when(svc.masters("MNT_ASSET")).thenReturn(Arrays.asList(a, b));
         when(svc.children(anyString(), any())).thenReturn(Collections.emptyList());
-        when(svc.children("MNT_FILE", ALAT)).thenReturn(Collections.singletonList(
+        /* modul ini membaca lewat masters() lalu disaring parentId, bukan children() */
+        when(svc.masters("MNT_FILE")).thenReturn(Collections.singletonList(
                 BlimsMasterItem.builder().id(FOTO).module("MNT_FILE").parentId(ALAT)
                         .code("ASSET").c2("FOTO").name("gc-01.jpg")
                         .c1("simpan/gc-01.jpg").c4("2026-09-26 08:00").build()));

@@ -79,9 +79,17 @@
                            placeholder="mis. GC-01"></label>
                 <label>Nama Alat
                     <input type="text" name="nama" th:value="${edit != null} ? ${edit.name} : ''"></label>
-                <label>Merk / Tipe
-                    <input type="text" name="merk" th:value="${edit != null} ? ${edit.c1} : ''"></label>
-                <label>No. Seri
+                <label>Manufacturer
+                    <input type="text" name="merk" th:value="${edit != null} ? ${edit.c1} : ''"
+                           placeholder="mis. Agilent"></label>
+                <!-- revisi51-26sep: Model dan Asset Number dipisah dari kolom
+                     "Merk/Tipe" yang dulu menampung keduanya sekaligus -->
+                <label>Model
+                    <input type="text" name="model" th:value="${edit != null} ? ${edit.c7} : ''"
+                           placeholder="mis. 7890B"></label>
+                <label>Asset Number
+                    <input type="text" name="assetNo" th:value="${edit != null} ? ${edit.c8} : ''"></label>
+                <label>Serial Number
                     <input type="text" name="seri" th:value="${edit != null} ? ${edit.c2} : ''"></label>
                 <label>Lokasi
                     <input type="text" name="lokasi" list="lokasiList"
