@@ -3,6 +3,46 @@
 <head th:replace="~{blims/mnt-layout :: head('Register Alat - Maintenance & Calibration')}"></head>
 <body class="blims">
 <style th:replace="~{blims/mnt-layout :: styles}"></style>
+<style>
+    /* revisi51-26sep: katalog alat bergambar. Pola kartunya mengikuti halaman
+       QMS lain supaya tampilannya konsisten. */
+    .ast-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+        gap:14px; padding:4px 0; }
+    .ast-card { display:flex; flex-direction:column; border:1px solid #e2e9e7;
+        border-radius:13px; background:#fff; overflow:hidden;
+        transition:border-color .2s, transform .2s, box-shadow .2s; }
+    .ast-card:hover { border-color:#0e9384; transform:translateY(-3px);
+        box-shadow:0 10px 24px rgba(9,32,28,.09); }
+    .ast-foto { display:block; height:150px; background:#f2f6f5; overflow:hidden;
+        text-decoration:none; }
+    .ast-foto img { width:100%; height:100%; object-fit:cover; display:block; }
+    .ast-nofoto { height:100%; display:flex; flex-direction:column; align-items:center;
+        justify-content:center; gap:4px; color:#9aa8a4; }
+    .ast-nofoto .material-icons { font-size:38px; }
+    .ast-nofoto small { font-size:10.6px; }
+    .ast-isi { padding:11px 13px 8px; display:flex; flex-direction:column; gap:3px; flex:1 1 auto; }
+    /* nama dan kode TIDAK pernah dipotong (ketentuan revisi #51) */
+    .ast-kode { font-size:14px; font-weight:800; color:#0a3d62; text-decoration:none;
+        white-space:normal; overflow-wrap:break-word; word-break:break-word; }
+    .ast-nama { font-size:12.4px; color:#3a4a45; line-height:1.4;
+        white-space:normal; overflow-wrap:break-word; word-break:break-word; }
+    .ast-meta { display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:3px;
+        font-size:11.3px; color:#7c8a86; }
+    .ast-meta > span { display:inline-flex; align-items:center; gap:3px; min-width:0;
+        overflow-wrap:anywhere; }
+    .ast-meta .material-icons { font-size:13px; }
+    .ast-status { align-self:flex-start; margin-top:6px; }
+    .ast-aksi { display:flex; align-items:center; gap:6px; flex-wrap:wrap;
+        padding:8px 13px 11px; border-top:1px solid #f1f5f4; }
+    .ast-aksi form { margin:0; display:inline-flex; align-items:center; }
+    /* pemilih berkas disembunyikan; ikon panah ke atas yang jadi tombolnya */
+    .ast-unggah input[type=file] { position:absolute; width:1px; height:1px;
+        opacity:0; pointer-events:none; }
+    .ast-unggah label { cursor:pointer; }
+    .ast-pager { display:flex; align-items:center; justify-content:center; gap:12px;
+        padding:12px 0 4px; font-size:12.5px; color:#5c6c68; font-weight:700; }
+    .ast-pager .mnt-btn[disabled] { opacity:.4; cursor:default; }
+</style>
 <div th:replace="~{blims/mnt-layout :: shell(${active})}"></div>
 
 <div class="mnt-page">
@@ -84,7 +124,7 @@
                     <label>Status
                         <select name="status">
                             <option value="">Semua</option>
-                            <option th:each="s : ${statusAset}" th:value="${s}" th:text="${s}"
+                            <option th:each="s : ${statusAda}" th:value="${s}" th:text="${s}"
                                     th:selected="${status == s}"></option>
                         </select></label>
                     <button class="mnt-btn" type="submit">
@@ -92,61 +132,83 @@
                     <a class="mnt-act" th:if="${!#strings.isEmpty(q) or !#strings.isEmpty(lokasi) or !#strings.isEmpty(status)}"
                        th:href="@{/mnt/asset}">Reset</a>
                 </form>
+                <!-- revisi51-26sep: tombol pendaftaran alat berada DI SAMPING filter -->
+                <button type="button" class="mnt-btn primary" th:if="${canWrite}"
+                        onclick="astBukaForm()">
+                    <span class="material-icons">add</span> New Equipment Register</button>
             </div>
         </div>
 
-        <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(rows)}">
-            <div class="mnt-tablewrap">
-                <table>
-                    <thead><tr>
-                        <th>Alat</th>
-                        <th>Merk / Tipe</th>
-                        <th>Lokasi</th>
-                        <th>PIC</th>
-                        <th>Status</th>
-                        <th>Kalibrasi Berikutnya</th>
-                        <th>PM Berikutnya</th>
-                        <th>Kerusakan</th>
-                        <th>Aksi</th>
-                    </tr></thead>
-                    <tbody>
-                    <tr th:each="r : ${rows}">
-                        <td><b><a th:href="@{'/mnt/asset/' + ${r.id}}" style="text-decoration:none"
-                                  th:text="${r.kode}">-</a></b>
-                            <small th:text="${#strings.isEmpty(r.nama)} ? '(nama belum diisi)' : ${r.nama}">-</small></td>
-                        <td th:text="${#strings.isEmpty(r.merk)} ? '-' : ${r.merk}">-</td>
-                        <td th:text="${#strings.isEmpty(r.lokasi)} ? '-' : ${r.lokasi}">-</td>
-                        <td th:text="${#strings.isEmpty(r.pic)} ? '-' : ${r.pic}">-</td>
-                        <td><span class="mnt-badge"
-                                  th:classappend="'mnt-b-' + ${#strings.replace(#strings.replace(#strings.toLowerCase(r.status),' ',''),'-','')}"
-                                  th:text="${r.status}">-</span></td>
-                        <td><span class="mnt-badge" th:classappend="'mnt-b-' + ${r.calTempo.kelas}"
-                                  th:text="${r.calTempo.label}">-</span>
-                            <small th:if="${!#strings.isEmpty(r.calTempo.tanggal)}"
-                                   th:text="${r.calTempo.tanggal}">-</small></td>
-                        <td><span class="mnt-badge" th:classappend="'mnt-b-' + ${r.pmTempo.kelas}"
-                                  th:text="${r.pmTempo.label}">-</span>
-                            <small th:if="${!#strings.isEmpty(r.pmTempo.tanggal)}"
-                                   th:text="${r.pmTempo.tanggal}">-</small></td>
-                        <td><span class="mnt-badge mnt-b-terbuka" th:if="${r.dmgTerbuka > 0}"
-                                  th:text="${r.dmgTerbuka} + ' terbuka'">-</span>
-                            <span th:if="${r.dmgTerbuka == 0}" class="mnt-sub"
-                                  th:text="${r.dmgJumlah == 0} ? 'Tidak ada' : 'Semua selesai'">-</span></td>
-                        <td>
-                            <span class="mnt-acts">
-                                <a class="mnt-act" th:href="@{'/mnt/asset/' + ${r.id}}">Detail</a>
-                                <a class="mnt-act" th:if="${canWrite}"
-                                   th:href="@{/mnt/asset(edit=${r.id})}">Ubah</a>
-                                <form style="display:inline" th:if="${canWrite}"
-                                      th:action="@{'/mnt/asset/' + ${r.id} + '/delete'}" method="post"
-                                      onsubmit="return confirm('Hapus alat ini beserta seluruh rekaman kalibrasi, PM, dan kerusakannya?')">
-                                    <button class="mnt-act danger" type="submit">Hapus</button>
-                                </form>
-                            </span>
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
+        <!-- revisi51-26sep: daftar alat jadi KATALOG BERGAMBAR. Pola kartunya
+             mengikuti halaman QMS lain (Standar Acuan, Record) supaya tampilannya
+             konsisten, bukan bentuk baru. Paginasi dijalankan di sisi klien agar
+             tetap bekerja bersama penyaringan. -->
+        <div class="mnt-cardbody" th:if="${!#lists.isEmpty(rows)}">
+            <div class="ast-grid" id="astGrid">
+                <div class="ast-card" th:each="r : ${rows}">
+                    <a class="ast-foto" th:href="@{'/mnt/asset/' + ${r.id}}"
+                       th:title="'Buka detail ' + ${r.kode}">
+                        <img th:if="${r.fotoId != null}" th:src="@{'/mnt/file/' + ${r.fotoId}}"
+                             th:alt="${r.kode}">
+                        <span th:if="${r.fotoId == null}" class="ast-nofoto">
+                            <span class="material-icons">precision_manufacturing</span>
+                            <small>Belum ada foto</small></span>
+                    </a>
+
+                    <div class="ast-isi">
+                        <a class="ast-kode" th:href="@{'/mnt/asset/' + ${r.id}}" th:text="${r.kode}">-</a>
+                        <div class="ast-nama"
+                             th:text="${#strings.isEmpty(r.nama)} ? '(nama belum diisi)' : ${r.nama}">-</div>
+
+                        <div class="ast-meta">
+                            <span th:if="${!#strings.isEmpty(r.merk)}" th:text="${r.merk}">-</span>
+                            <span th:if="${!#strings.isEmpty(r.lokasi)}">
+                                <span class="material-icons">place</span>
+                                <span th:text="${r.lokasi}">-</span></span>
+                            <span th:if="${!#strings.isEmpty(r.pic)}">
+                                <span class="material-icons">person</span>
+                                <span th:text="${r.pic}">-</span></span>
+                        </div>
+
+                        <span class="mnt-badge ast-status"
+                              th:classappend="'mnt-b-' + ${#strings.replace(#strings.replace(#strings.toLowerCase(r.status),' ',''),'-','')}"
+                              th:text="${r.status}">-</span>
+                    </div>
+
+                    <div class="ast-aksi">
+                        <a class="mnt-act" th:href="@{'/mnt/asset/' + ${r.id}}" title="Lihat detail alat">
+                            <span class="material-icons">visibility</span></a>
+                        <a class="mnt-act" th:if="${canWrite}" th:href="@{/mnt/asset(edit=${r.id})}"
+                           title="Ubah data alat">
+                            <span class="material-icons">edit</span></a>
+                        <form th:if="${canWrite}" method="post" enctype="multipart/form-data"
+                              class="ast-unggah"
+                              th:action="@{'/mnt/asset/' + ${r.id} + '/file'}">
+                            <input type="hidden" name="subjenis" value="FOTO">
+                            <input type="hidden" name="back" th:value="@{/mnt/asset}">
+                            <input type="file" name="file" accept="image/*" required
+                                   th:id="'foto' + ${r.id}" onchange="this.form.submit()">
+                            <label class="mnt-act" th:for="'foto' + ${r.id}"
+                                   th:title="${r.fotoId == null} ? 'Unggah foto alat' : 'Ganti foto alat'">
+                                <span class="material-icons">upload</span></label>
+                        </form>
+                        <form th:if="${canWrite}" style="display:inline"
+                              th:action="@{'/mnt/asset/' + ${r.id} + '/delete'}" method="post"
+                              onsubmit="return confirm('Hapus alat ini beserta seluruh rekaman kalibrasi, PM, dan kerusakannya?')">
+                            <button class="mnt-act danger" type="submit" title="Hapus alat ini">
+                                <span class="material-icons">delete</span></button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- paginasi: supaya satu halaman tidak panjang ke bawah -->
+            <div class="ast-pager" id="astPager" hidden>
+                <button type="button" class="mnt-btn" data-arah="-1" title="Halaman sebelumnya">
+                    <span class="material-icons">chevron_left</span></button>
+                <span id="astHal">1 / 1</span>
+                <button type="button" class="mnt-btn" data-arah="1" title="Halaman berikutnya">
+                    <span class="material-icons">chevron_right</span></button>
             </div>
         </div>
 
@@ -162,5 +224,64 @@
     </div>
 </div>
 <script th:replace="~{blims/mnt-layout :: scripts}"></script>
+<script>
+    /* Membuka formulir pendaftaran alat lalu menggulir ke sana. */
+    function astBukaForm() {
+        var form = document.getElementById('formAset');
+        if (!form) { return; }
+        if (form.hasAttribute('hidden')) {
+            var pemicu = document.querySelector('[onclick^="mntToggle(\'formAset\'"]');
+            if (pemicu) { pemicu.click(); } else { form.removeAttribute('hidden'); }
+        }
+        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        var pertama = form.querySelector('input[name=kode]');
+        if (pertama) { pertama.focus(); }
+    }
+
+    /* Paginasi katalog di sisi klien.
+       Dikerjakan di klien, bukan di server, supaya tetap bekerja bersama
+       penyaringan yang sudah ada -- hasil saringan langsung ikut terbagi
+       halaman tanpa perlu memuat ulang. */
+    (function () {
+        var grid = document.getElementById('astGrid');
+        var pager = document.getElementById('astPager');
+        if (!grid || !pager) { return; }
+
+        var PER_HALAMAN = 12;
+        var kartu = [].slice.call(grid.querySelectorAll('.ast-card'));
+        var label = document.getElementById('astHal');
+        var tombol = [].slice.call(pager.querySelectorAll('[data-arah]'));
+        var halaman = 1;
+
+        function jumlahHalaman() {
+            return Math.max(1, Math.ceil(kartu.length / PER_HALAMAN));
+        }
+
+        function tampilkan() {
+            var total = jumlahHalaman();
+            if (halaman > total) { halaman = total; }
+            var awal = (halaman - 1) * PER_HALAMAN;
+            kartu.forEach(function (k, i) {
+                k.style.display = (i >= awal && i < awal + PER_HALAMAN) ? '' : 'none';
+            });
+            label.textContent = halaman + ' / ' + total;
+            tombol[0].disabled = halaman <= 1;
+            tombol[1].disabled = halaman >= total;
+            /* pager disembunyikan kalau semuanya muat satu halaman -- tidak ada
+               gunanya menampilkan kendali yang tak bisa dipakai */
+            pager.hidden = total <= 1;
+        }
+
+        pager.addEventListener('click', function (e) {
+            var b = e.target.closest ? e.target.closest('[data-arah]') : null;
+            if (!b || b.disabled) { return; }
+            halaman += parseInt(b.dataset.arah, 10);
+            tampilkan();
+            grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        tampilkan();
+    })();
+</script>
 </body>
 </html>

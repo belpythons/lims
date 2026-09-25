@@ -77,7 +77,22 @@ public class BlimsMntController {
     static final String M_DMG = "MNT_DAMAGE";
     static final String M_FILE = "MNT_FILE";
 
-    static final List<String> STATUS_ASET = Arrays.asList("Aktif", "Dalam Perbaikan", "Rusak", "Non-aktif");
+    /* revisi51-26sep: empat pilihan status sesuai permintaan. Nilainya padanan
+       satu-satu dengan daftar lama yang berbahasa Indonesia, jadi data lama
+       dipetakan saat dibaca dan tidak perlu migrasi basis data. */
+    static final List<String> STATUS_ASET =
+            Arrays.asList("Active", "Under Maintenance", "Out of Service", "Retired");
+
+    /** Status alat lama (Indonesia) -> padanan barunya. */
+    static String statusAsetTampil(String raw) {
+        String v = nz(raw);
+        if (v.isEmpty()) return "Active";
+        if (v.equalsIgnoreCase("Aktif")) return "Active";
+        if (v.equalsIgnoreCase("Dalam Perbaikan")) return "Under Maintenance";
+        if (v.equalsIgnoreCase("Rusak")) return "Out of Service";
+        if (v.equalsIgnoreCase("Non-aktif")) return "Retired";
+        return v;
+    }
     static final List<String> HASIL_CAL = Arrays.asList("Laik Pakai", "Laik dengan Catatan", "Tidak Laik Pakai");
     static final List<String> SIKLUS_CAL = Arrays.asList("Selesai", "Dijadwalkan");
     static final List<String> STATUS_PM = Arrays.asList("Terjadwal", "Selesai", "Ditunda", "Dibatalkan");
@@ -235,6 +250,23 @@ public class BlimsMntController {
         return out;
     }
 
+    /**
+     * Foto alat: berkas MNT_FILE milik aset yang ditandai c2="FOTO".
+     *
+     * <p>revisi51-26sep: memakai kembali MNT_FILE yang sudah ada, bukan kolom
+     * baru. Penandanya di c2 -- kolom yang masih kosong -- sehingga berkas lain
+     * milik aset (manual book, dokumen pendukung) tetap terpisah dari fotonya.
+     */
+    BlimsMasterItem fotoAset(Long assetId) {
+        BlimsMasterItem hasil = null;
+        for (BlimsMasterItem f : this.svc.children(M_FILE, assetId)) {
+            if (!"ASSET".equalsIgnoreCase(nz(f.getCode()))) continue;
+            if (!"FOTO".equalsIgnoreCase(nz(f.getC2()))) continue;
+            if (hasil == null || nz(f.getC4()).compareTo(nz(hasil.getC4())) > 0) hasil = f;
+        }
+        return hasil;
+    }
+
     private Map<String, Object> ringkas(BlimsMasterItem a) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", a.getId());
@@ -244,7 +276,11 @@ public class BlimsMntController {
         m.put("seri", nz(a.getC2()));
         m.put("lokasi", nz(a.getC3()));
         m.put("pic", nz(a.getC4()));
-        m.put("status", nz(a.getC5()).isEmpty() ? "Aktif" : nz(a.getC5()));
+        m.put("status", statusAsetTampil(a.getC5()));
+        /* foto alat untuk katalog; null berarti kartunya memakai ikon pengganti */
+        BlimsMasterItem f = fotoAset(a.getId());
+        m.put("fotoId", f == null ? null : f.getId());
+        m.put("fotoNama", f == null ? "" : nz(f.getName()));
         m.put("perolehan", nz(a.getC6()));
         m.put("ket", nz(a.getDescription()));
 
@@ -481,7 +517,8 @@ public class BlimsMntController {
             if (!nz(a.getC3()).isEmpty() && !lokasiAda.contains(nz(a.getC3()))) lokasiAda.add(nz(a.getC3()));
             if (edit != null && edit.equals(a.getId())) sedangEdit = a;
             if (!nz(lokasi).isEmpty() && !nz(lokasi).equalsIgnoreCase(nz(a.getC3()))) continue;
-            if (!nz(status).isEmpty() && !nz(status).equalsIgnoreCase(nz(a.getC5()))) continue;
+            if (!nz(status).isEmpty()
+                    && !nz(status).equalsIgnoreCase(statusAsetTampil(a.getC5()))) continue;
             if (!cari.isEmpty()
                     && !nz(a.getCode()).toLowerCase(Locale.ROOT).contains(cari)
                     && !nz(a.getName()).toLowerCase(Locale.ROOT).contains(cari)
@@ -495,6 +532,7 @@ public class BlimsMntController {
         model.addAttribute("lokasi", nz(lokasi));
         model.addAttribute("status", nz(status));
         model.addAttribute("lokasiAda", lokasiAda);
+        model.addAttribute("statusAda", STATUS_ASET);
         model.addAttribute("totalAset", this.svc.masters(M_ASSET).size());
         model.addAttribute("edit", sedangEdit);
         return "blims/mnt-asset";
@@ -977,6 +1015,7 @@ public class BlimsMntController {
     @PostMapping({"/mnt/{jenis}/{id}/file"})
     public String fileUpload(@PathVariable String jenis, @PathVariable Long id,
                              @RequestParam("file") MultipartFile file,
+                             @RequestParam(required = false) String subjenis,
                              @RequestParam(required = false) String back,
                              Principal p, Authentication auth, RedirectAttributes ra) {
         String j = nz(jenis).toUpperCase(Locale.ROOT);
@@ -991,6 +1030,7 @@ public class BlimsMntController {
         if (stored == null) return backUrl;
         this.svc.save(BlimsMasterItem.builder()
                 .module(M_FILE).parentId(id).code(j)
+                .c2(nz(subjenis).toUpperCase(Locale.ROOT))
                 .name(file.getOriginalFilename()).c1(stored)
                 .c3(p != null ? p.getName() : "system")
                 .c4(LocalDateTime.now().format(STAMP))
