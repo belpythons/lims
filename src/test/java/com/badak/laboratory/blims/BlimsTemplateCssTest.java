@@ -140,4 +140,43 @@ class BlimsTemplateCssTest {
         assertTrue(salah.isEmpty(),
                 "tabel QMS memakai table-layout:fixed: " + String.join(", ", salah));
     }
+
+    /**
+     * Wadah tabel yang memuat dropdown filter tidak boleh jadi konteks gulir.
+     *
+     * <p>Menu dropdown itu {@code position:absolute} dan dijangkarkan ke kotak
+     * filternya. Begitu wadahnya diberi {@code overflow} bukan {@code visible}
+     * pada SATU sumbu saja, CSS memaksa sumbu satunya menjadi {@code auto} -
+     * wadahnya berubah jadi konteks gulir yang MEMOTONG menu itu. {@code z-index}
+     * tidak menolong: pemotongan oleh overflow terjadi lebih dulu.
+     *
+     * <p>Paling parah ketika filternya menyisakan nol baris: tinggi wadah
+     * menyusut setinggi baris filter saja, sehingga menu 240px nyaris habis
+     * terpotong dan filter kolom lain tidak bisa dibuka sama sekali. Persis yang
+     * dilaporkan pada Daftar TKI - Gas Laboratory saat memilih status Withdrawn,
+     * 25 Sep 2026.
+     *
+     * <p>Aturan ini hanya berlaku bagi halaman yang MEMANG punya dropdown filter.
+     * Halaman tanpa dropdown (mis. qms-metode-tko) boleh tetap memakainya untuk
+     * menahan scroll mendatar, karena di sana tidak ada yang bisa terpotong.
+     */
+    @Test
+    void wadahTabelBerfilterTidakBolehJadiKonteksGulir() throws IOException {
+        List<String> salah = new ArrayList<>();
+        Pattern wadah = Pattern.compile(
+                "xl-tablewrap[^>]*overflow(-x|-y)?\\s*:\\s*(hidden|auto|scroll)");
+        for (Path p : templates()) {
+            String html = new String(Files.readAllBytes(p), StandardCharsets.UTF_8);
+            boolean adaFilter = html.contains("mu-dd") || html.contains("data-filter")
+                    || html.contains("qms-tablefilter");
+            if (!adaFilter) {
+                continue;
+            }
+            if (wadah.matcher(html).find()) {
+                salah.add(p.getFileName().toString());
+            }
+        }
+        assertTrue(salah.isEmpty(),
+                "wadah tabel berfilter memotong menu dropdown: " + String.join(", ", salah));
+    }
 }

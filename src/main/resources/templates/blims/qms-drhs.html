@@ -168,7 +168,7 @@
                     <span class="material-icons">add</span> Tambah</button>
             </form>
 
-            <div class="xl-tablewrap" style="max-height:none;overflow-x:hidden"
+            <div class="xl-tablewrap" style="max-height:none"
                  th:if="${!#lists.isEmpty(grup.get(b))}">
                 <table class="xl-table qd-table dr-tbl">
                     <thead>
@@ -238,7 +238,7 @@
                 <span class="material-icons">person_add</span> Beri Akses</button>
         </form>
 
-        <div class="xl-tablewrap" style="max-height:none;overflow-x:hidden"
+        <div class="xl-tablewrap" style="max-height:none"
              th:if="${!#lists.isEmpty(daftarAkses)}">
             <table class="xl-table qd-table dr-tbl">
                 <thead><tr><th style="width:26%">Username</th><th>Catatan</th>
