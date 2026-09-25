@@ -913,6 +913,46 @@ public class BlimsMntController {
         model.addAttribute("pAman", aman);
         model.addAttribute("pSelesai", selesai);
         model.addAttribute("assets", assets());
+        /* revisi53-26sep: Summary Schedule PM.
+           Bentuknya sengaja dibuat sama dengan Summary Schedule Calibration
+           (#52) supaya kedua halaman seragam, dan alasannya pun sama:
+
+           SATU BARIS PER ALAT, bukan per rekaman PM -- permintaannya berbunyi
+           "alat mana yang dijadwalkan, kapan, dan statusnya".
+
+           Alat yang BELUM punya jadwal PM ikut ditampilkan. Kalau daftarnya
+           diturunkan dari rekaman PM saja, alat seperti itu tidak muncul sama
+           sekali, padahal justru itu yang paling perlu ditindak.
+
+           Dibangun dari rekaman YANG SAMA -- tidak ada salinan data baru. */
+        List<Map<String, Object>> jadwalPm = new ArrayList<>();
+        for (BlimsMasterItem a : assets()) {
+            BlimsMasterItem berikut = null;
+            for (BlimsMasterItem x : pm(a.getId())) {
+                if (!nz(x.getC3()).isEmpty()) continue;          /* sudah dilaksanakan */
+                if (nz(x.getC2()).isEmpty()) continue;           /* tanpa tanggal jadwal */
+                if (berikut == null || nz(x.getC2()).compareTo(nz(berikut.getC2())) < 0) {
+                    berikut = x;
+                }
+            }
+            Map<String, Object> j = new LinkedHashMap<>();
+            j.put("assetId", a.getId());
+            j.put("asetKode", nz(a.getCode()));
+            j.put("asetNama", nz(a.getName()));
+            j.put("lokasi", nz(a.getC3()));
+            j.put("adaJadwal", berikut != null);
+            j.put("jadwal", berikut == null ? "" : nz(berikut.getC2()));
+            j.put("frekuensi", berikut == null ? "" : nz(berikut.getC1()));
+            j.put("uraian", berikut == null ? "" : nz(berikut.getName()));
+            j.put("tempo", tempo(berikut == null ? "" : nz(berikut.getC2()), "pm"));
+            jadwalPm.add(j);
+        }
+        /* yang paling mendesak di atas: belum punya jadwal lebih dulu */
+        jadwalPm.sort(Comparator
+                .comparing((Map<String, Object> x) -> Boolean.TRUE.equals(x.get("adaJadwal")))
+                .thenComparing(x -> nz(String.valueOf(x.get("jadwal")))));
+        model.addAttribute("jadwalPm", jadwalPm);
+        model.addAttribute("tipePm", tipePm());
         return "blims/mnt-pm";
     }
 
