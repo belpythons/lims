@@ -105,6 +105,10 @@ public class BlimsQmsJobDescController {
         List<Map<String, Object>> rows = new ArrayList<>();
         LinkedHashSet<String> depts = new LinkedHashSet<>();
         int total = 0, berlaku = 0;
+        /* Satu kueri untuk seluruh pemilik JD, bukan satu per baris: daftar ini
+           sudah memanggil children() dua kali per baris (dokumen aktif dan
+           butir), dan menambah yang ketiga akan melipatgandakan kuerinya. */
+        Map<Long, String> pekerja = pekerjaPerJd();
 
         for (BlimsMasterItem d : jds()) {
             total++;
@@ -121,6 +125,10 @@ public class BlimsQmsJobDescController {
             m.put("no", rows.size() + 1);
             m.put("code", blank(d.getCode()));
             m.put("name", blank(d.getName()));
+            /* revisi43-25sep: kolom Nama Pekerja. blank() dipakai supaya sel
+               yang belum diisi tampil "-" seperti kolom lain, bukan kosong
+               melompong yang membuat barisnya terlihat rusak. */
+            m.put("pekerja", blank(pekerja.get(d.getId())));
             /* Judul dokumen jatuh balik ke nama jabatan kalau belum diisi,
                supaya kolomnya tidak pernah kosong untuk data lama. */
             m.put("judul", nz(d.getC7()).isEmpty() ? blank(d.getName()) : d.getC7().trim());
@@ -140,6 +148,13 @@ public class BlimsQmsJobDescController {
 
         model.addAttribute("rows", rows);
         model.addAttribute("deptList", depts);
+        /* revisi43-25sep: pilihan Nama Pekerja diambil dari roster personil yang
+           sudah ada (MPS_PERSON milik Manpower & Schedule) - dibaca saja, tidak
+           pernah ditulis dari sini. Kalau rosternya kosong, template jatuh ke
+           isian teks biasa sesuai permintaan. */
+        List<BlimsMasterItem> personel = new ArrayList<>(this.svc.masters("MPS_PERSON"));
+        personel.sort(Comparator.comparing((BlimsMasterItem x) -> nz(x.getName()).toLowerCase()));
+        model.addAttribute("personel", personel);
         model.addAttribute("fDept", departemen == null ? "" : departemen);
         model.addAttribute("fStatus", status == null ? "" : status);
         model.addAttribute("kTotal", total);
@@ -174,6 +189,67 @@ public class BlimsQmsJobDescController {
     }
 
     /* ---------------- buat / ubah ---------------- */
+    /* ============ Nama Pekerja - revisi43-25sep ============ */
+
+    /**
+     * Pemilik dokumen Job Description, satu baris {@code QMS_JDPERSON} per JD.
+     *
+     * <p><b>Kenapa baris anak, bukan kolom.</b> Seluruh {@code c1}-{@code c9}
+     * milik {@code QMS_JOBDESC} sudah terpakai, dan menambah kolom pada
+     * {@code blims_master_item} berarti migrasi Oracle untuk 16+ modul lain yang
+     * ikut memakai tabel itu. Baris anak tidak menyentuh satu pun data yang sudah
+     * ada - sesuai ketentuan "jangan mengubah isi dan struktur data yang sudah
+     * ada".
+     *
+     * <p>{@code c1} menyimpan id {@code MPS_PERSON} bila pekerjanya dipilih dari
+     * roster, dan kosong bila namanya diketik bebas. Keduanya diminta: nama
+     * diambil dari data personil <i>bila tersedia</i>, selain itu isian teks.
+     */
+    private static final String MOD_PEKERJA = "QMS_JDPERSON";
+
+    /** Nama pekerja tiap JD, diindeks menurut id JD. Satu kueri untuk semua. */
+    private Map<Long, String> pekerjaPerJd() {
+        Map<Long, String> hasil = new LinkedHashMap<>();
+        for (BlimsMasterItem x : this.svc.masters(MOD_PEKERJA)) {
+            if (x.getParentId() != null) {
+                hasil.put(x.getParentId(), nz(x.getName()));
+            }
+        }
+        return hasil;
+    }
+
+    /**
+     * Menyimpan pemilik JD; mengganti yang lama, bukan menumpuk.
+     *
+     * <p>Bila keduanya kosong, baris pemilik yang sudah ada TIDAK dihapus -
+     * formulir yang kebetulan tidak mengirim kolom ini (mis. simpan dari halaman
+     * detail) tidak boleh diam-diam melepaskan pekerjanya.
+     */
+    private void simpanPekerja(Long jdId, String pekerja, Long personId) {
+        String nama = nz(pekerja);
+        if (personId != null) {
+            BlimsMasterItem orang = this.svc.master(personId);
+            if (orang != null && "MPS_PERSON".equals(orang.getModule())) {
+                nama = nz(orang.getName());
+            }
+        }
+        if (nama.isEmpty() && personId == null) {
+            return;
+        }
+        BlimsMasterItem baris = null;
+        for (BlimsMasterItem x : this.svc.children(MOD_PEKERJA, jdId)) {
+            baris = x;
+            break;
+        }
+        if (baris == null) {
+            baris = BlimsMasterItem.builder().module(MOD_PEKERJA).parentId(jdId)
+                    .status("Active").build();
+        }
+        baris.setName(nama);
+        baris.setC1(personId == null ? "" : String.valueOf(personId));
+        this.svc.save(baris);
+    }
+
     @PostMapping({"/qms/jobdesc/save"})
     public String save(@RequestParam(required = false) Long id,
                        @RequestParam String name,
@@ -190,6 +266,8 @@ public class BlimsQmsJobDescController {
                        @RequestParam(value = "rev", required = false) String rev,
                        @RequestParam(value = "noTerbit", required = false) String noTerbit,
                        @RequestParam(value = "ket", required = false) String ket,
+                       @RequestParam(value = "pekerja", required = false) String pekerja,
+                       @RequestParam(value = "personId", required = false) Long personId,
                        @RequestParam(value = "back", required = false) String back,
                        Principal p, Authentication auth, RedirectAttributes ra) {
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/p/job-description"; }
@@ -213,6 +291,7 @@ public class BlimsQmsJobDescController {
         if (isNew) d.setStatus(statusTampil(status));
         else if (!nz(status).isEmpty()) d.setStatus(statusTampil(status));
         d = this.svc.save(d);
+        simpanPekerja(d.getId(), pekerja, personId);
         log(d.getId(), isNew ? "Create" : "Update", p, isNew ? "Job description dibuat: " + d.getName() : "Data JD diperbarui");
         ra.addFlashAttribute("msg", isNew ? "Job description " + d.getName() + " dibuat." : "Data diperbarui.");
         /* dari halaman daftar, kembali ke daftar; dari detail, tetap ke detail */

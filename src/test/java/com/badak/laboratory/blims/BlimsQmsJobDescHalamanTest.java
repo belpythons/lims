@@ -36,6 +36,17 @@ class BlimsQmsJobDescHalamanTest {
                 .orderNo(Integer.valueOf(2)).build();
         when(svc.masters(anyString())).thenReturn(Collections.emptyList());
         when(svc.masters("QMS_JOBDESC")).thenReturn(Arrays.asList(a, b));
+        /* revisi43-25sep: pemilik dokumen. Nama sengaja dibuat-buat - ketentuan
+           revisi ini melarang memakai data pekerja asli untuk uji coba. */
+        when(svc.masters("QMS_JDPERSON")).thenReturn(Collections.singletonList(
+                BlimsMasterItem.builder().id(Long.valueOf(9101L)).module("QMS_JDPERSON")
+                        .parentId(Long.valueOf(701L)).name("Dummy Analis Satu")
+                        .c1("5501").status("Active").build()));
+        when(svc.masters("MPS_PERSON")).thenReturn(Arrays.asList(
+                BlimsMasterItem.builder().id(Long.valueOf(5501L)).module("MPS_PERSON")
+                        .code("DM-01").name("Dummy Analis Satu").status("Active").build(),
+                BlimsMasterItem.builder().id(Long.valueOf(5502L)).module("MPS_PERSON")
+                        .code("DM-02").name("Dummy Analis Dua").status("Active").build()));
         when(svc.children(anyString(), any())).thenReturn(Collections.emptyList());
         /* dokumen aktif: tanpa ini ikon preview/unduh tidak dirender sama sekali */
         when(svc.children("QMS_JDVER", Long.valueOf(701L))).thenReturn(
@@ -79,9 +90,10 @@ class BlimsQmsJobDescHalamanTest {
     }
 
     @Test
-    void delapanKolomMemakaiFilterDropdown() {
+    void sembilanKolomMemakaiFilterDropdown() {
         String html = render(QmsRenderUji.admin());
-        QmsRenderUji.filterSemuanyaDropdown(html, 8);
+        /* 9, bukan 8: kolom Nama Pekerja ikut berfilter sejak revisi43-25sep. */
+        QmsRenderUji.filterSemuanyaDropdown(html, 9);
         assertTrue(QmsRenderUji.barisFilter(html).contains("data-fixed=\"Active|Withdrawn\""),
                 "kolom Status memakai daftar tetap");
     }
@@ -124,5 +136,48 @@ class BlimsQmsJobDescHalamanTest {
                 .deleteJd(Long.valueOf(999L), QmsRenderUji.admin(), ra);
         assertEquals("redirect:/qms/p/job-description", view);
         verify(svc, never()).deleteMaster(any());
+    }
+
+    /* ============ revisi43-25sep: kolom Nama Pekerja ============ */
+
+    @Test
+    void kolomNamaPekerjaTampilDanTerisiDariDataPersonil() {
+        String html = render(QmsRenderUji.admin());
+        assertTrue(html.contains("Nama Pekerja"), "kepala kolom Nama Pekerja");
+        assertTrue(html.contains("Dummy Analis Satu"), "nama pemilik dokumen terisi");
+        /* JD kedua belum punya pemilik - selnya harus "-" seperti kolom lain,
+           bukan kosong melompong yang membuat barisnya terlihat rusak. */
+        assertTrue(html.contains("JD-02"), "baris tanpa pemilik tetap tampil");
+    }
+
+    @Test
+    void pilihanPekerjaDiambilDariRosterPersonil() {
+        String html = render(QmsRenderUji.admin());
+        assertTrue(html.contains("name=\"personId\""),
+                "pekerja dipilih dari roster, bukan diketik ulang");
+        assertTrue(html.contains("Dummy Analis Dua"),
+                "seluruh personil jadi pilihan, bukan hanya yang sudah punya JD");
+    }
+
+    @Test
+    void tanpaRosterPersonilKolomJadiIsianTeksBiasa() {
+        /* Permintaannya eksplisit: "jika belum tersedia, kolom berupa isian teks
+           biasa" - jadi halaman tetap bisa dipakai di instance yang modul
+           Manpower & Schedule-nya belum terisi. */
+        BlimsService svc = mock(BlimsService.class);
+        when(svc.masters(anyString())).thenReturn(Collections.emptyList());
+        when(svc.masters("QMS_JOBDESC")).thenReturn(Collections.singletonList(
+                BlimsMasterItem.builder().id(Long.valueOf(701L)).module("QMS_JOBDESC")
+                        .code("JD-01").name("Analis").status("Active")
+                        .orderNo(Integer.valueOf(1)).build()));
+        when(svc.children(anyString(), any())).thenReturn(Collections.emptyList());
+
+        ConcurrentModel m = new ConcurrentModel();
+        String view = new BlimsQmsJobDescController(svc).list(null, null, m,
+                QmsRenderUji.admin());
+        String html = QmsRenderUji.render(view, m);
+        assertTrue(html.contains("name=\"pekerja\""), "jatuh ke isian teks biasa");
+        assertFalse(html.contains("name=\"personId\""),
+                "dropdown kosong tidak ditampilkan");
     }
 }
