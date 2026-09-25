@@ -142,6 +142,12 @@ class BlimsQmsPtFolderAlurTest {
         assertFalse(html1.contains("ILM 138 PKT"),
                 "nama item tidak boleh muncul di tingkat daftar tahun; konteks: "
                         + sekitar(html1, "ILM 138 PKT"));
+        /* revisi-tahunperitem-25sep: kata "keikutsertaan" diminta untuk Uji
+           Profisiensi saja. Formulirnya dipakai BERSAMA kedua jenis, jadi tanpa
+           asersi ini perubahan teks di sana akan diam-diam menyeret Uji Banding. */
+        assertFalse(html1.contains("keikutsertaan"),
+                "judul formulir Uji Banding tidak boleh ikut berubah");
+        assertTrue(html1.contains("Tambah tahun"), "Uji Banding tetap punya formulirnya");
 
         /* 3. buka tahun 2026 -> daftar item tahun itu, lengkap dengan progres */
         ConcurrentModel m2 = new ConcurrentModel();

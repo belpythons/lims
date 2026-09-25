@@ -93,7 +93,6 @@
     .pf-ay-txt { display:flex; flex-direction:column; line-height:1.4; }
     .pf-ay-txt b { font-size:13.5px; color:#0a3d62; }
     .pf-ay-txt small { font-size:11.6px; color:#6b7a76; }
-    .pf-ay-txt small.ket { color:#92a09c; max-width:290px; }
     /* Tombol mati sampai tahunnya diisi - penandanya harus terlihat, kalau tidak
        tombolnya tampak rusak, bukan sengaja dikunci. */
     .pf-addyear button[disabled] { opacity:.42; cursor:not-allowed; box-shadow:none; }
@@ -142,16 +141,15 @@
                          perilakunya tetap "seluruh kategori" seperti semula. -->
                     <input type="hidden" name="kategori" th:value="${fKat}">
                     <input type="hidden" name="sub" th:value="${fSub}">
-                    <!-- Judul, konteks, dan keterangan cakupan disiapkan controller
-                         (tahunJudul/tahunKonteks/tahunKet), bukan dirangkai di sini:
-                         ternary bertingkat di template sudah pernah menggagalkan
-                         render seluruh halaman, dan menambah tingkat berikutnya
-                         jadi cukup satu baris di satu tempat. -->
+                    <!-- Judul dan konteks disiapkan controller (tahunJudul,
+                         tahunKonteks), bukan dirangkai di sini: ternary bertingkat
+                         di template sudah pernah menggagalkan render seluruh
+                         halaman, dan menambah tingkat berikutnya jadi cukup satu
+                         baris di satu tempat. -->
                     <div class="pf-ay-txt">
-                        <b th:text="${tahunJudul}">Tambah tahun</b>
+                        <b th:text="${tahunJudul}">Tambah tahun keikutsertaan</b>
                         <small th:unless="${#strings.isEmpty(tahunKonteks)}"
                                th:text="${tahunKonteks}">-</small>
-                        <small class="ket" th:text="${tahunKet}">-</small>
                     </div>
                     <!-- Tahun WAJIB diisi. Placeholder sengaja berawalan "mis."
                          supaya tidak terbaca sebagai nilai yang sudah terisi -
@@ -317,9 +315,8 @@
             <!-- revisi-tahunperitem-25sep: kalimat lama menjanjikan "seluruh kategori
                  dan subfolder bakunya ikut terbentuk sekaligus" - sejak cakupannya
                  menyempit menurut tingkat, janji itu tidak lagi benar di dalam
-                 kategori maupun item. Dipakai keterangan yang sama dengan formulir. -->
-            <p th:if="${#lists.isEmpty(years)}">Buat tahun lewat formulir di atas.
-                <span th:text="${tahunKet}">-</span></p>
+                 kategori maupun item, jadi janjinya dibuang seluruhnya. -->
+            <p th:if="${#lists.isEmpty(years)}">Buat tahun lewat formulir di atas.</p>
             <p th:unless="${#lists.isEmpty(years)}">Coba kata kunci lain atau pilih tahun lain.</p>
         </div>
     </div>

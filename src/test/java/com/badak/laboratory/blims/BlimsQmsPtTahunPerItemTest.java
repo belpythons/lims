@@ -271,14 +271,14 @@ class BlimsQmsPtTahunPerItemTest {
     }
 
     /**
-     * Teksnya menyebut tingkat DAN cakupan.
+     * "Tambah tahun keikutsertaan" dipakai di SELURUH tingkat Uji Profisiensi.
      *
-     * <p>Sejak cakupan pembuatan tahun menyempit menurut tingkat yang dibuka,
-     * pengguna tidak punya cara lain untuk mengetahui apa yang akan terbentuk
-     * sebelum menekan tombol - kalimat inilah satu-satunya petunjuknya.
+     * <p>Istilahnya sudah dipakai modul ini sendiri di halaman checklist, jadi
+     * menyamakannya membuat satu kosakata berlaku dari daftar kategori sampai ke
+     * dalam item - bukan berganti-ganti menurut tingkat.
      */
     @Test
-    void teksFormulirMenyebutTingkatDanCakupannya() {
+    void judulFormulirSamaDiSeluruhTingkatUjiProfisiensi() {
         BlimsQmsPtFolderController c = controller();
 
         ConcurrentModel mItem = new ConcurrentModel();
@@ -286,20 +286,19 @@ class BlimsQmsPtTahunPerItemTest {
                 mItem);
         assertTrue(hItem.contains("Tambah tahun keikutsertaan"), "judul tingkat item");
         assertTrue(hItem.contains("Water Pollutant · WET LAB"), "konteks item dan kategorinya");
-        assertTrue(hItem.contains("Hanya untuk Water Pollutant. Item lain tidak ikut dibuatkan."),
-                "cakupan disebut apa adanya");
 
         ConcurrentModel mKat = new ConcurrentModel();
         when(this.svc.children("QMS_PTFOLDER", 10L)).thenReturn(Collections.emptyList());
         when(this.svc.children("QMS_PTFOLDER", 11L)).thenReturn(Collections.emptyList());
         String hKat = render(c.uji(null, null, "WET LAB", null, mKat, admin()), mKat);
-        assertTrue(hKat.contains("Tambah tahun"), "judul tingkat kategori");
-        assertFalse(hKat.contains("Tambah tahun keikutsertaan"),
-                "kata keikutsertaan hanya untuk tingkat item");
-        assertTrue(hKat.contains("Seluruh item di WET LAB ikut dibuatkan. Kategori lain tidak."));
+        assertTrue(hKat.contains("Tambah tahun keikutsertaan"),
+                "tingkat kategori memakai judul yang sama");
+        assertTrue(hKat.contains("WET LAB"), "konteks kategorinya tetap ditampilkan");
 
-        /* kalimat lama yang kini tidak lagi benar tidak boleh tersisa di mana pun */
-        for (String usang : new String[]{"Tahun baru untuk", "subfolder bakunya ikut terbentuk"}) {
+        /* Kalimat yang sudah dibuang tidak boleh tersisa di mana pun. */
+        for (String usang : new String[]{"Tahun baru untuk", "subfolder bakunya ikut terbentuk",
+                                         "Item lain tidak ikut dibuatkan",
+                                         "ikut dibuatkan. Kategori lain tidak"}) {
             assertFalse(hItem.contains(usang), "kalimat usang tersisa: " + usang);
             assertFalse(hKat.contains(usang), "kalimat usang tersisa: " + usang);
         }

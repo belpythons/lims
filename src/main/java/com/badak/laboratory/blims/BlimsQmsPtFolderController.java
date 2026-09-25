@@ -494,22 +494,18 @@ public class BlimsQmsPtFolderController {
            bukan lewat ternary bertingkat di template - mengikuti alasan yang sama
            dengan hintNamaDokumen(): menambah tingkat berikutnya cukup satu baris.
 
-           Keterangannya menyebut CAKUPAN, karena sejak revisi ini cakupan itu
-           berbeda-beda menurut tingkat yang sedang dibuka - dan pengguna tidak
-           punya cara lain untuk mengetahuinya sebelum menekan tombol. */
-        model.addAttribute("tahunJudul",
-                pilihSub.isEmpty() ? "Tambah tahun" : "Tambah tahun keikutsertaan");
+           "keikutsertaan" dipakai di SELURUH tingkat Uji Profisiensi, bukan hanya
+           di tingkat item: istilah itu sudah dipakai modul ini sendiri di halaman
+           checklist ("Delapan dokumen wajib untuk setiap keikutsertaan"), jadi
+           menyamakannya membuat satu kosakata dipakai konsisten dari daftar
+           kategori sampai ke dalam item.
+
+           Uji Banding sengaja TIDAK ikut - permintaannya khusus Uji Profisiensi,
+           dan tampilan Uji Banding sudah berkali-kali diminta tidak berubah. */
+        model.addAttribute("tahunJudul", UB.equals(jenis)
+                ? "Tambah tahun" : "Tambah tahun keikutsertaan");
         model.addAttribute("tahunKonteks", pilihSub.isEmpty()
                 ? pilihKat : (pilihSub + " · " + pilihKat));
-        String ket;
-        if (!pilihSub.isEmpty()) {
-            ket = "Hanya untuk " + pilihSub + ". Item lain tidak ikut dibuatkan.";
-        } else if (!pilihKat.isEmpty()) {
-            ket = "Seluruh item di " + pilihKat + " ikut dibuatkan. Kategori lain tidak.";
-        } else {
-            ket = "Seluruh kategori beserta item bakunya ikut dibuatkan.";
-        }
-        model.addAttribute("tahunKet", ket);
 
         /* kartu kategori pada tahun terpilih, beserta kelengkapan checklist-nya */
         List<Map<String, Object>> kategori = new ArrayList<Map<String, Object>>();
