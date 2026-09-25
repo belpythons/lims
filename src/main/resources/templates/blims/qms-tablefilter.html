@@ -47,9 +47,21 @@
        Ikon berkas sebaris di atas, tombol ubah & hapus di bawahnya, lalu baris
        unggah. Aturannya ditaruh di sini supaya keseragaman antar halaman tidak
        bisa lepas lagi saat salah satu halaman disunting sendirian. */
-    .qd-table td.aksi > * { display: block; margin-bottom: 4px; }
-    .qd-table td.aksi > *:last-child { margin-bottom: 0; }
+    /* revisi-aksisebaris-25sep: ikon aksi berderet SATU baris, bukan dua.
+       Sebelumnya tiap anak sel dipaksa display:block sehingga kelompok
+       "preview/unduh" turun ke barisnya sendiri, terpisah dari "ubah/hapus" -
+       dua deret untuk tiga sampai empat ikon.
+
+       inline-flex, bukan inline biasa: sebagian anaknya berupa <form> pembungkus
+       tombol hapus, dan sebagai inline-flex ia tetap sebaris sekaligus menjaga
+       ikon di dalamnya tetap terpusat. */
+    .qd-table td.aksi > * { display: inline-flex; align-items: center; gap: 6px;
+        margin: 0 6px 0 0; vertical-align: middle; }
+    .qd-table td.aksi > *:last-child { margin-right: 0; }
+    /* Baris unggah TETAP turun sendiri: isinya input file plus tombol, terlalu
+       lebar untuk ikut sebaris dan akan memeras kolom lain kalau dipaksakan. */
     .qd-fileform { display: flex; gap: 4px; align-items: center; margin-top: 4px; }
+    .qd-table td.aksi > .qd-fileform { display: flex; margin: 4px 0 0; }
     .qd-fileform input[type=file] { flex: 1; min-width: 0; font-size: 11px; }
 
     /* ---- baris filter ---- */

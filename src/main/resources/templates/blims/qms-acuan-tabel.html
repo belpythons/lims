@@ -14,8 +14,13 @@
 
     .ac-table { table-layout: auto; width: 100%; font-size: 12.5px; }
     .ac-table th, .ac-table td { white-space: normal; overflow-wrap: break-word; word-break: break-word; vertical-align: top; }
-    .ac-table td.aksi > * { display: block; margin-bottom: 4px; }
-    .ac-table td.aksi > *:last-child { margin-bottom: 0; }
+    /* revisi-aksisebaris-25sep: ikon aksi berderet SATU baris. Aturan lama
+       memaksa tiap anak sel jadi display:block, sehingga "preview/unduh" turun
+       ke barisnya sendiri terpisah dari "ubah/hapus" - dua deret untuk empat
+       ikon. Disamakan dengan komponen bersama qms-tablefilter. */
+    .ac-table td.aksi > * { display: inline-flex; align-items: center; gap: 6px;
+        margin: 0 6px 0 0; vertical-align: middle; }
+    .ac-table td.aksi > *:last-child { margin-right: 0; }
 
     /* Baris filter tabel */
     .ac-table tr.flt th { background:#eef4f3; padding:5px 6px; font-weight:normal; border-top:1px solid #d3dedb; }
@@ -180,7 +185,7 @@
                                 <span class="material-icons">download</span></a>
                         </span>
                         <th:block th:if="${canWrite}">
-                            <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap">
+                            <div style="display:inline-flex;gap:6px;flex-wrap:wrap;vertical-align:middle">
                                 <button type="button" class="qms-act"
                                         th:data-id="${r.id}"
                                         th:data-docno="${r.docno}"

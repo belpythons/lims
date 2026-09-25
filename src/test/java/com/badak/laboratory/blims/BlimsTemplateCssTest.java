@@ -179,4 +179,37 @@ class BlimsTemplateCssTest {
         assertTrue(salah.isEmpty(),
                 "wadah tabel berfilter memotong menu dropdown: " + String.join(", ", salah));
     }
+
+    /**
+     * Ikon aksi berderet SATU baris, tidak pernah dua.
+     *
+     * <p>Aturan {@code td.aksi > * { display:block }} membuat kelompok ikon
+     * "preview/unduh" turun ke barisnya sendiri, terpisah dari "ubah/hapus" -
+     * dua deret untuk tiga sampai empat ikon. Diminta seragam satu deret
+     * 25 Sep 2026.
+     *
+     * <p>Diperiksa lewat berkas karena inilah satu-satunya cara memergokinya:
+     * aturannya pernah ada di tiga tempat berbeda (komponen bersama, salinan di
+     * qms-acuan-tabel, dan kelas sendiri di qms-vv), jadi memperbaiki satu
+     * tempat saja tidak pernah cukup.
+     */
+    @Test
+    void ikonAksiTidakPernahDipaksaTurunKeBarisSendiri() throws IOException {
+        List<String> salah = new ArrayList<>();
+        for (Path p : templates()) {
+            String nama = p.getFileName().toString();
+            if (!nama.startsWith("qms-")) {
+                continue;
+            }
+            String html = new String(Files.readAllBytes(p), StandardCharsets.UTF_8);
+            for (String css : blokGaya(html)) {
+                String rapat = css.replaceAll("\\s+", "");
+                if (rapat.contains("td.aksi>*{display:block")) {
+                    salah.add(nama);
+                }
+            }
+        }
+        assertTrue(salah.isEmpty(),
+                "sel aksi memaksa ikonnya turun ke baris sendiri: " + String.join(", ", salah));
+    }
 }

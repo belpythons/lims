@@ -12,8 +12,14 @@
        lebar kolom persen supaya tabel Register selalu pas tanpa scroll horizontal. */
     .mu-table { table-layout: auto; width: 100%; }
     .mu-table th, .mu-table td { white-space: normal; overflow-wrap: break-word; word-break: break-word; vertical-align: top; }
-    .mu-table td.aksi > * { display: block; margin-bottom: 5px; }
-    .mu-table td.aksi > *:last-child { margin-bottom: 0; }
+    /* revisi-aksisebaris-25sep: ikon aksi berderet SATU baris, bukan dua.
+       Aturan lama memaksa tiap anak sel jadi display:block sehingga kelompok
+       ikon berkas turun terpisah dari ubah/hapus. Baris unggah (.mu-fileform)
+       tetap turun sendiri: input file plus tombol terlalu lebar untuk sebaris. */
+    .mu-table td.aksi > * { display: inline-flex; align-items: center; gap: 6px;
+        margin: 0 6px 0 0; vertical-align: middle; }
+    .mu-table td.aksi > *:last-child { margin-right: 0; }
+    .mu-table td.aksi > .mu-fileform { display: flex; margin: 4px 0 0; }
 </style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
 

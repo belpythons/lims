@@ -27,7 +27,10 @@
        (TKI/gas). Aturan tata letaknya ada di fragment bersama qms-tablefilter,
        jadi halaman ini tidak menyimpan salinannya sendiri. Form unggahnya tetap
        SATU BARIS ringkas seperti yang diminta revisi #33. */
-    .vv-ikonbaris { display:flex; gap:6px; margin-top:4px; flex-wrap:wrap; }
+    /* revisi-aksisebaris-25sep: ikut sebaris dengan ikon berkas di kirinya -
+       margin-top dicabut dan display jadi inline-flex, kalau tidak kelompok ini
+       tetap turun ke baris sendiri meski aturan sel aksi sudah inline. */
+    .vv-ikonbaris { display:inline-flex; gap:6px; flex-wrap:wrap; vertical-align:middle; }
 </style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
 
