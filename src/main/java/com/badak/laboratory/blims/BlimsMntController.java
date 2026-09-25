@@ -765,19 +765,43 @@ public class BlimsMntController {
         model.addAttribute("cAman", aman);
         model.addAttribute("assets", assets());
 
-        /* revisi52-26sep: Summary Schedule Calibration. Dibangun dari rekaman
-           YANG SAMA -- tidak ada salinan data baru yang bisa berbeda isinya
-           dengan aslinya. Yang ditampilkan hanya yang butuh tindakan (sudah
-           kedaluwarsa atau mendekati jatuh tempo); yang masih aman lebih dari
-           30 hari sengaja dilewati supaya ringkasannya tetap bisa dibaca. */
+        /* revisi52-26sep: Summary Schedule Calibration.
+           Dibangun dari rekaman YANG SAMA -- tidak ada salinan data baru yang
+           bisa berbeda isinya dengan aslinya.
+
+           SATU BARIS PER ALAT, bukan per sertifikat: permintaannya berbunyi
+           "alat mana yang jatuh tempo, kapan, dan statusnya". Mendaftar per
+           sertifikat membuat satu alat muncul berkali-kali dan menyulitkan
+           membacanya sebagai jadwal.
+
+           Alat yang BELUM PERNAH dikalibrasi ikut ditampilkan. Kalau daftarnya
+           diturunkan dari sertifikat saja, alat seperti itu tidak muncul sama
+           sekali -- padahal justru itu yang paling perlu ditindak. */
         List<Map<String, Object>> jadwal = new ArrayList<>();
-        for (BlimsMasterItem c : kalibrasi(null)) {
-            Map<String, Object> m = barisCal(c);
-            String kls = String.valueOf(kelas(m.get("tempo")));
-            if ("aman".equals(kls) || "-".equals(kls)) continue;
-            jadwal.add(m);
+        for (BlimsMasterItem a : assets()) {
+            BlimsMasterItem terbaru = null;
+            for (BlimsMasterItem c : kalibrasi(a.getId())) {
+                if (nz(c.getC2()).isEmpty()) continue;
+                if (terbaru == null || nz(c.getC2()).compareTo(nz(terbaru.getC2())) > 0) {
+                    terbaru = c;
+                }
+            }
+            Map<String, Object> j = new LinkedHashMap<>();
+            j.put("assetId", a.getId());
+            j.put("asetKode", nz(a.getCode()));
+            j.put("asetNama", nz(a.getName()));
+            j.put("lokasi", nz(a.getC3()));
+            j.put("adaKalibrasi", terbaru != null);
+            j.put("berlaku", terbaru == null ? "" : nz(terbaru.getC2()));
+            j.put("sertifikat", terbaru == null ? "" : nz(terbaru.getCode()));
+            j.put("tempo", tempo(terbaru == null ? "" : nz(terbaru.getC2()), "kalibrasi"));
+            jadwal.add(j);
         }
-        jadwal.sort(Comparator.comparing(x -> nz(String.valueOf(x.get("berlaku")))));
+        /* Yang paling mendesak di atas: belum pernah dikalibrasi lebih dulu,
+           lalu menurut tanggal jatuh temponya. */
+        jadwal.sort(Comparator
+                .comparing((Map<String, Object> x) -> Boolean.TRUE.equals(x.get("adaKalibrasi")))
+                .thenComparing(x -> nz(String.valueOf(x.get("berlaku")))));
         model.addAttribute("jadwal", jadwal);
         return "blims/mnt-calibration";
     }

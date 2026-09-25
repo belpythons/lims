@@ -43,7 +43,12 @@ class BlimsMntCalibrationTest {
                 .c6("Selesai").build();
 
         when(svc.masters(anyString())).thenReturn(Collections.emptyList());
-        when(svc.masters("MNT_ASSET")).thenReturn(Arrays.asList(gc, spec));
+        /* alat ketiga sengaja TANPA rekaman kalibrasi sama sekali */
+        BlimsMasterItem oven = BlimsMasterItem.builder()
+                .id(Long.valueOf(1103L)).module("MNT_ASSET").code("OVEN-03")
+                .name("Drying Oven").c3("Wet Laboratory").c5("Aktif").build();
+        when(svc.masters("MNT_ASSET")).thenReturn(Arrays.asList(gc, spec, oven));
+        when(svc.master(Long.valueOf(1103L))).thenReturn(oven);
         when(svc.masters("MNT_CAL")).thenReturn(Arrays.asList(calLewat, calAman));
         when(svc.masters("MNT_FILE")).thenReturn(Collections.singletonList(
                 BlimsMasterItem.builder().id(Long.valueOf(1301L)).module("MNT_FILE")
@@ -99,26 +104,48 @@ class BlimsMntCalibrationTest {
     }
 
     @Test
-    void ringkasanJadwalHanyaYangButuhTindakan() {
+    void ringkasanJadwalSatuBarisPerAlat() {
+        /* Permintaannya "alat mana yang jatuh tempo, kapan, dan statusnya" --
+           per ALAT, bukan per sertifikat. Satu alat dengan beberapa sertifikat
+           tidak boleh muncul berkali-kali. */
         ConcurrentModel m = new ConcurrentModel();
         new BlimsMntController(svcContoh()).calList(null, null, null, m, QmsRenderUji.admin());
         @SuppressWarnings("unchecked")
         List<Map<String, Object>> jadwal = (List<Map<String, Object>>) m.asMap().get("jadwal");
-        assertEquals(1, jadwal.size(),
-                "hanya yang kedaluwarsa/mendekati jatuh tempo yang masuk ringkasan");
-        assertEquals("GC-01", jadwal.get(0).get("asetKode"));
+        assertEquals(3, jadwal.size(), "satu baris untuk tiap alat yang terdaftar");
+        /* yang paling mendesak di atas: belum pernah dikalibrasi lebih dulu */
+        assertEquals("OVEN-03", jadwal.get(0).get("asetKode"));
+        assertEquals(Boolean.FALSE, jadwal.get(0).get("adaKalibrasi"));
 
         String html = QmsRenderUji.render("blims/mnt-calibration", m);
         assertTrue(html.contains("Summary Schedule Calibration"), "bagian ringkasan jadwal");
     }
 
     @Test
+    void alatYangBelumPernahDikalibrasiIkutTampil() {
+        /* Kalau jadwalnya diturunkan dari sertifikat saja, alat seperti ini
+           tidak muncul sama sekali -- padahal justru paling perlu ditindak. */
+        String html = render(QmsRenderUji.admin());
+        assertTrue(html.contains("OVEN-03"), "alat tanpa rekaman kalibrasi tetap tampil");
+        assertTrue(html.contains("Belum pernah dikalibrasi"), "keadaannya dinyatakan terang-terangan");
+        assertTrue(html.contains("Belum dijadwalkan"), "tanggalnya tidak dibiarkan kosong tanpa keterangan");
+    }
+
+    @Test
     void filterDropdownTersediaTermasukResultDanJatuhTempo() {
         String html = render(QmsRenderUji.admin());
-        QmsRenderUji.filterSemuanyaDropdown(html, 12);
-        String flt = QmsRenderUji.barisFilter(html);
-        assertTrue(flt.contains("data-fixed=\"PASS|FAIL\""), "filter Result");
-        assertTrue(flt.contains("data-col=\"7\""), "filter keberlakuan / jatuh tempo");
+        /* Pemeriksaan CSS memakai halaman penuh (aturannya ada di <style> paling
+           atas); penghitungan kolom memakai potongan tabelnya masing-masing,
+           karena halaman ini punya DUA tabel berfilter. */
+        QmsRenderUji.filterSemuanyaDropdown(html, 6);   // tabel jadwal
+
+        String summary = html.substring(html.indexOf("id=\"calTable\""));
+        assertEquals(12, summary.split("class=\"mu-dd\"", -1).length - 1,
+                "dua belas kolom tabel summary punya filter dropdown");
+        assertTrue(summary.contains("data-fixed=\"PASS|FAIL\""), "filter Result");
+        assertTrue(summary.contains("data-col=\"7\""), "filter keberlakuan / jatuh tempo");
+        assertTrue(summary.contains("data-fixed=\"Sudah ada|Belum ada\""),
+                "kolom Dokumen disaring menurut keadaannya, bukan nama berkasnya");
     }
 
     @Test

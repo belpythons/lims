@@ -108,18 +108,28 @@
                 </form>
             </div>
         </div>
-        <!-- revisi52-26sep: Summary Schedule Calibration. Dibangun dari rekaman
-             yang SAMA dengan tabel di bawah -- bukan salinan data baru. Yang
-             ditampilkan hanya yang butuh tindakan; yang masih aman lebih dari 30
-             hari sengaja dilewati supaya ringkasannya tetap bisa dibaca. -->
+        <!-- revisi52-26sep: Summary Schedule Calibration.
+             SATU BARIS PER ALAT, bukan per sertifikat -- permintaannya berbunyi
+             "alat mana yang jatuh tempo, kapan, dan statusnya". Alat yang belum
+             pernah dikalibrasi ikut tampil: kalau daftarnya diturunkan dari
+             sertifikat saja, alat seperti itu tidak muncul sama sekali padahal
+             justru paling perlu ditindak. -->
         <div class="mnt-cardbody" th:if="${!#lists.isEmpty(jadwal)}">
             <p class="mnt-sub" style="margin:0 0 7px;font-weight:800;letter-spacing:.6px;text-transform:uppercase">
                 Summary Schedule Calibration</p>
             <div class="mnt-tablewrap">
-                <table class="cal-jadwal">
+                <table class="cal-jadwal qd-table" data-filter id="jadwalTable">
                     <thead><tr>
                         <th>Equipment ID</th><th>Nama Alat</th><th>Lokasi</th>
                         <th>Jatuh Tempo</th><th>Status</th><th>Certificate No</th>
+                    </tr>
+                    <tr class="flt">
+                        <th><div class="mu-dd" data-col="0"></div></th>
+                        <th><div class="mu-dd" data-col="1"></div></th>
+                        <th><div class="mu-dd" data-col="2"></div></th>
+                        <th><div class="mu-dd" data-col="3"></div></th>
+                        <th><div class="mu-dd" data-col="4"></div></th>
+                        <th><div class="mu-dd" data-col="5"></div></th>
                     </tr></thead>
                     <tbody>
                     <tr th:each="j : ${jadwal}">
@@ -127,9 +137,13 @@
                                   th:text="${j.asetKode}">-</a></b></td>
                         <td th:text="${#strings.isEmpty(j.asetNama)} ? '-' : ${j.asetNama}">-</td>
                         <td th:text="${#strings.isEmpty(j.lokasi)} ? '-' : ${j.lokasi}">-</td>
-                        <td th:text="${#strings.isEmpty(j.berlaku)} ? '-' : ${j.berlaku}">-</td>
-                        <td><span class="mnt-badge" th:classappend="'mnt-b-' + ${j.tempo.kelas}"
-                                  th:text="${j.tempo.label}">-</span></td>
+                        <td th:text="${j.adaKalibrasi} ? ${j.berlaku} : 'Belum dijadwalkan'">-</td>
+                        <td><span class="mnt-badge" th:if="${j.adaKalibrasi}"
+                                  th:classappend="'mnt-b-' + ${j.tempo.kelas}"
+                                  th:text="${j.tempo.label}">-</span>
+                            <span class="mnt-badge mnt-b-over" th:unless="${j.adaKalibrasi}"
+                                  title="Alat ini belum punya rekaman kalibrasi sama sekali">
+                                Belum pernah dikalibrasi</span></td>
                         <td th:text="${#strings.isEmpty(j.sertifikat)} ? '-' : ${j.sertifikat}">-</td>
                     </tr>
                     </tbody>
