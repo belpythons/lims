@@ -3,6 +3,14 @@
 <head th:replace="~{blims/mnt-layout :: head('Kalibrasi - Maintenance & Calibration')}"></head>
 <body class="blims">
 <style th:replace="~{blims/mnt-layout :: styles}"></style>
+<style th:replace="~{blims/qms-tablefilter :: styles}"></style>
+<style>
+    /* revisi52-26sep: paginasi tabel summary */
+    .cal-pager { display:flex; align-items:center; justify-content:center; gap:12px;
+        padding:12px 0 4px; font-size:12.5px; color:#5c6c68; font-weight:700; }
+    .cal-pager .mnt-btn[disabled] { opacity:.4; cursor:default; }
+    .cal-jadwal td, .cal-jadwal th { white-space:normal; overflow-wrap:break-word; }
+</style>
 <div th:replace="~{blims/mnt-layout :: shell(${active})}"></div>
 
 <div class="mnt-page">
@@ -100,19 +108,65 @@
                 </form>
             </div>
         </div>
+        <!-- revisi52-26sep: Summary Schedule Calibration. Dibangun dari rekaman
+             yang SAMA dengan tabel di bawah -- bukan salinan data baru. Yang
+             ditampilkan hanya yang butuh tindakan; yang masih aman lebih dari 30
+             hari sengaja dilewati supaya ringkasannya tetap bisa dibaca. -->
+        <div class="mnt-cardbody" th:if="${!#lists.isEmpty(jadwal)}">
+            <p class="mnt-sub" style="margin:0 0 7px;font-weight:800;letter-spacing:.6px;text-transform:uppercase">
+                Summary Schedule Calibration</p>
+            <div class="mnt-tablewrap">
+                <table class="cal-jadwal">
+                    <thead><tr>
+                        <th>Equipment ID</th><th>Nama Alat</th><th>Lokasi</th>
+                        <th>Jatuh Tempo</th><th>Status</th><th>Certificate No</th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="j : ${jadwal}">
+                        <td><b><a th:href="@{'/mnt/asset/' + ${j.assetId}}" style="text-decoration:none"
+                                  th:text="${j.asetKode}">-</a></b></td>
+                        <td th:text="${#strings.isEmpty(j.asetNama)} ? '-' : ${j.asetNama}">-</td>
+                        <td th:text="${#strings.isEmpty(j.lokasi)} ? '-' : ${j.lokasi}">-</td>
+                        <td th:text="${#strings.isEmpty(j.berlaku)} ? '-' : ${j.berlaku}">-</td>
+                        <td><span class="mnt-badge" th:classappend="'mnt-b-' + ${j.tempo.kelas}"
+                                  th:text="${j.tempo.label}">-</span></td>
+                        <td th:text="${#strings.isEmpty(j.sertifikat)} ? '-' : ${j.sertifikat}">-</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
         <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(rows)}">
             <div class="mnt-tablewrap">
-                <table>
+                <table class="qd-table" data-filter id="calTable">
                     <thead><tr>
-                        <th>Alat</th><th>Lokasi</th><th>No. Sertifikat</th><th>Pelaksana</th>
-                        <th>Tgl Kalibrasi</th><th>Berlaku Sampai</th><th>Keberlakuan</th><th>Hasil</th>
-                        <th>Nilai / Ketidakpastian</th><th>Siklus</th><th>Berkas</th><th>Aksi</th>
+                        <th>Equipment ID</th><th>Nama Alat</th><th>Lokasi</th>
+                        <th>Company</th><th>Certificate No</th>
+                        <th>Start Date</th><th>End Date</th><th>Keberlakuan</th><th>Result</th>
+                        <th>Nilai / Ketidakpastian</th><th>Siklus</th><th>Dokumen</th><th>Aksi</th>
+                    </tr>
+                    <!-- BARIS FILTER KOLOM (revisi52-26sep) -->
+                    <tr class="flt">
+                        <th><div class="mu-dd" data-col="0"></div></th>
+                        <th><div class="mu-dd" data-col="1"></div></th>
+                        <th><div class="mu-dd" data-col="2"></div></th>
+                        <th><div class="mu-dd" data-col="3"></div></th>
+                        <th><div class="mu-dd" data-col="4"></div></th>
+                        <th><div class="mu-dd" data-col="5"></div></th>
+                        <th><div class="mu-dd" data-col="6"></div></th>
+                        <th><div class="mu-dd" data-col="7"></div></th>
+                        <th><div class="mu-dd" data-col="8" data-fixed="PASS|FAIL"></div></th>
+                        <th><div class="mu-dd" data-col="9"></div></th>
+                        <th><div class="mu-dd" data-col="10"></div></th>
+                        <th><div class="mu-dd" data-col="11" data-fixed="Sudah ada|Belum ada"></div></th>
+                        <th></th>
                     </tr></thead>
                     <tbody>
                     <tr th:each="c : ${rows}">
                         <td><b><a th:href="@{'/mnt/asset/' + ${c.assetId}}" style="text-decoration:none"
-                                  th:text="${c.asetKode}">-</a></b>
-                            <small th:text="${c.asetNama}">-</small></td>
+                                  th:text="${c.asetKode}">-</a></b></td>
+                        <td th:text="${#strings.isEmpty(c.asetNama)} ? '-' : ${c.asetNama}">-</td>
                         <td th:text="${#strings.isEmpty(c.lokasi)} ? '-' : ${c.lokasi}">-</td>
                         <td th:text="${#strings.isEmpty(c.sertifikat)} ? '-' : ${c.sertifikat}">-</td>
                         <td th:text="${#strings.isEmpty(c.pelaksana)} ? '-' : ${c.pelaksana}">-</td>
@@ -120,41 +174,63 @@
                         <td th:text="${#strings.isEmpty(c.berlaku)} ? '-' : ${c.berlaku}">-</td>
                         <td><span class="mnt-badge" th:classappend="'mnt-b-' + ${c.tempo.kelas}"
                                   th:text="${c.tempo.label}">-</span></td>
-                        <td><span class="mnt-badge" th:if="${!#strings.isEmpty(c.hasil)}"
+                        <!-- PASS/FAIL diturunkan dari hasil aslinya; nilai asli tetap
+                             terbaca lewat tooltip dan tidak diubah di basis data -->
+                        <td th:data-val="${c.passFail}">
+                            <span class="mnt-badge" th:if="${!#strings.isEmpty(c.hasil)}"
                                   th:classappend="'mnt-b-' + ${#strings.replace(#strings.replace(#strings.toLowerCase(c.hasil),' ',''),'-','')}"
-                                  th:text="${c.hasil}">-</span>
+                                  th:title="${c.hasil}" th:text="${c.passFail}">-</span>
                             <span th:if="${#strings.isEmpty(c.hasil)}">-</span></td>
                         <td th:text="${#strings.isEmpty(c.nilai)} ? '-' : ${c.nilai}">-</td>
                         <td><span class="mnt-badge" th:classappend="'mnt-b-' + ${#strings.toLowerCase(c.siklus)}"
                                   th:text="${c.siklus}">-</span></td>
-                        <td>
+                        <td th:data-val="${#lists.isEmpty(c.berkas)} ? 'Belum ada' : 'Sudah ada'">
                             <div class="mnt-files">
                                 <span th:each="f : ${c.berkas}">
-                                    <a th:href="@{'/mnt/file/' + ${f.id}}" target="_blank"
-                                       th:text="${f.name}">berkas</a>
+                                    <span th:text="${f.name}">berkas</span>
+                                    <a class="mnt-act" th:href="@{'/mnt/file/' + ${f.id}}"
+                                       target="_blank" title="Preview sertifikat">
+                                        <span class="material-icons">visibility</span></a>
+                                    <a class="mnt-act" th:href="@{'/mnt/file/' + ${f.id}(download=true)}"
+                                       title="Unduh sertifikat">
+                                        <span class="material-icons">download</span></a>
                                 </span>
                                 <form class="mnt-fileform" th:if="${canWrite}" method="post"
                                       enctype="multipart/form-data"
                                       th:action="@{'/mnt/CAL/' + ${c.id} + '/file'}">
                                     <input type="file" name="file"
                                            accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" required>
-                                    <button class="mnt-act" type="submit">Unggah</button>
+                                    <button class="mnt-act" type="submit" title="Unggah sertifikat">
+                                        <span class="material-icons">upload</span></button>
                                 </form>
                             </div>
                         </td>
                         <td>
                             <div class="mnt-acts">
-                                <a class="mnt-act" th:href="@{'/mnt/asset/' + ${c.assetId}}">Detail Alat</a>
+                                <a class="mnt-act" th:href="@{'/mnt/asset/' + ${c.assetId}}"
+                                   title="Buka alat asal rekaman ini">
+                                    <span class="material-icons">precision_manufacturing</span></a>
                                 <form style="display:inline" th:if="${canWrite}"
                                       th:action="@{'/mnt/cal/' + ${c.id} + '/delete'}" method="post"
-                                      onsubmit="return confirm('Hapus rekaman kalibrasi ini?')">
-                                    <button class="mnt-act danger" type="submit">Hapus</button>
+                                      onsubmit="return confirm('Hapus rekaman kalibrasi ini? Sertifikat yang sudah diunggah ikut terhapus.')">
+                                    <button class="mnt-act danger" type="submit"
+                                            title="Hapus rekaman kalibrasi ini">
+                                        <span class="material-icons">delete</span></button>
                                 </form>
                             </div>
                         </td>
                     </tr>
                     </tbody>
                 </table>
+            </div>
+
+            <!-- paginasi: supaya halaman tetap ringan walau datanya banyak -->
+            <div class="cal-pager" id="calPager" hidden>
+                <button type="button" class="mnt-btn" data-arah="-1" title="Halaman sebelumnya">
+                    <span class="material-icons">chevron_left</span></button>
+                <span id="calHal">1 / 1</span>
+                <button type="button" class="mnt-btn" data-arah="1" title="Halaman berikutnya">
+                    <span class="material-icons">chevron_right</span></button>
             </div>
         </div>
         <div class="mnt-cardbody" th:if="${#lists.isEmpty(rows)}">
@@ -170,5 +246,72 @@
     </div>
 </div>
 <script th:replace="~{blims/mnt-layout :: scripts}"></script>
+<script th:replace="~{blims/qms-tablefilter :: scripts}"></script>
+<script>
+    /* Paginasi tabel summary.
+
+       Filter bersama dan paginasi sama-sama mengatur style.display pada baris,
+       jadi keduanya akan saling menimpa kalau dibiarkan. Penyelesaiannya:
+       sesudah tiap perubahan filter, keadaan hasil saringan DICATAT dulu di
+       data-tersaring, lalu paginasi hanya membagi halaman di antara baris yang
+       lolos saringan -- baris yang disaring tidak pernah dimunculkan kembali. */
+    (function () {
+        var tabel = document.getElementById('calTable');
+        var pager = document.getElementById('calPager');
+        if (!tabel || !pager) { return; }
+
+        var PER_HALAMAN = 25;
+        var tbody = tabel.querySelector('tbody');
+        var label = document.getElementById('calHal');
+        var tombol = [].slice.call(pager.querySelectorAll('[data-arah]'));
+        var semua = [].slice.call(tbody.querySelectorAll('tr'));
+        var halaman = 1;
+
+        function catatHasilSaringan() {
+            semua.forEach(function (tr) {
+                tr.dataset.tersaring = (tr.style.display === 'none') ? '1' : '0';
+            });
+        }
+
+        function tampilkan() {
+            var lolos = semua.filter(function (tr) { return tr.dataset.tersaring !== '1'; });
+            var total = Math.max(1, Math.ceil(lolos.length / PER_HALAMAN));
+            if (halaman > total) { halaman = total; }
+            var awal = (halaman - 1) * PER_HALAMAN;
+            semua.forEach(function (tr) {
+                if (tr.dataset.tersaring === '1') { tr.style.display = 'none'; }
+            });
+            lolos.forEach(function (tr, i) {
+                tr.style.display = (i >= awal && i < awal + PER_HALAMAN) ? '' : 'none';
+            });
+            label.textContent = halaman + ' / ' + total;
+            tombol[0].disabled = halaman <= 1;
+            tombol[1].disabled = halaman >= total;
+            pager.hidden = total <= 1;
+        }
+
+        /* Dijalankan SESUDAH penangan filter selesai (setTimeout 0), supaya yang
+           terbaca adalah hasil saringannya, bukan keadaan sebelum disaring. */
+        tabel.addEventListener('click', function (e) {
+            if (!e.target.closest || !e.target.closest('.mu-ddopt')) { return; }
+            setTimeout(function () {
+                catatHasilSaringan();
+                halaman = 1;
+                tampilkan();
+            }, 0);
+        });
+
+        pager.addEventListener('click', function (e) {
+            var b = e.target.closest ? e.target.closest('[data-arah]') : null;
+            if (!b || b.disabled) { return; }
+            halaman += parseInt(b.dataset.arah, 10);
+            tampilkan();
+            tabel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        catatHasilSaringan();
+        tampilkan();
+    })();
+</script>
 </body>
 </html>

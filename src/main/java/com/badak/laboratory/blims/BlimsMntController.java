@@ -764,6 +764,21 @@ public class BlimsMntController {
         model.addAttribute("cSegera", segera);
         model.addAttribute("cAman", aman);
         model.addAttribute("assets", assets());
+
+        /* revisi52-26sep: Summary Schedule Calibration. Dibangun dari rekaman
+           YANG SAMA -- tidak ada salinan data baru yang bisa berbeda isinya
+           dengan aslinya. Yang ditampilkan hanya yang butuh tindakan (sudah
+           kedaluwarsa atau mendekati jatuh tempo); yang masih aman lebih dari
+           30 hari sengaja dilewati supaya ringkasannya tetap bisa dibaca. */
+        List<Map<String, Object>> jadwal = new ArrayList<>();
+        for (BlimsMasterItem c : kalibrasi(null)) {
+            Map<String, Object> m = barisCal(c);
+            String kls = String.valueOf(kelas(m.get("tempo")));
+            if ("aman".equals(kls) || "-".equals(kls)) continue;
+            jadwal.add(m);
+        }
+        jadwal.sort(Comparator.comparing(x -> nz(String.valueOf(x.get("berlaku")))));
+        model.addAttribute("jadwal", jadwal);
         return "blims/mnt-calibration";
     }
 
