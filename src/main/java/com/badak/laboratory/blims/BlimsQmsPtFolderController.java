@@ -490,20 +490,13 @@ public class BlimsQmsPtFolderController {
         model.addAttribute("modeTahun", Boolean.valueOf(modeTahun));
         model.addAttribute("fKat", pilihKat);
 
-        /* revisi-tahunperitem-25sep: teks formulir "Tambah tahun" dipilih DI SINI,
-           bukan lewat ternary bertingkat di template - mengikuti alasan yang sama
-           dengan hintNamaDokumen(): menambah tingkat berikutnya cukup satu baris.
+        /* revisi-tahunperitem-25sep: judulnya kini tetap "Tambah tahun" untuk
+           kedua jenis dan seluruh tingkat, jadi ia ditulis langsung di template -
+           tidak ada lagi yang perlu dipilih di sini.
 
-           "keikutsertaan" dipakai di SELURUH tingkat Uji Profisiensi, bukan hanya
-           di tingkat item: istilah itu sudah dipakai modul ini sendiri di halaman
-           checklist ("Delapan dokumen wajib untuk setiap keikutsertaan"), jadi
-           menyamakannya membuat satu kosakata dipakai konsisten dari daftar
-           kategori sampai ke dalam item.
-
-           Uji Banding sengaja TIDAK ikut - permintaannya khusus Uji Profisiensi,
-           dan tampilan Uji Banding sudah berkali-kali diminta tidak berubah. */
-        model.addAttribute("tahunJudul", UB.equals(jenis)
-                ? "Tambah tahun" : "Tambah tahun keikutsertaan");
+           Yang tersisa cuma KONTEKS: tingkat mana yang sedang dibuka. Disiapkan
+           di sini, bukan lewat ternary di template, karena ternary bertingkat di
+           template sudah pernah menggagalkan render seluruh halaman. */
         model.addAttribute("tahunKonteks", pilihSub.isEmpty()
                 ? pilihKat : (pilihSub + " · " + pilihKat));
 

@@ -271,32 +271,33 @@ class BlimsQmsPtTahunPerItemTest {
     }
 
     /**
-     * "Tambah tahun keikutsertaan" dipakai di SELURUH tingkat Uji Profisiensi.
+     * Judulnya "Tambah tahun" saja - sama di seluruh tingkat.
      *
-     * <p>Istilahnya sudah dipakai modul ini sendiri di halaman checklist, jadi
-     * menyamakannya membuat satu kosakata berlaku dari daftar kategori sampai ke
-     * dalam item - bukan berganti-ganti menurut tingkat.
+     * <p>Yang membedakan tingkat cuma baris KONTEKS di bawahnya. Semua kalimat
+     * penjelas yang sempat ada di sini sudah dibuang, dan uji ini menjaganya
+     * tetap begitu: teks formulir ini sudah tiga kali berubah, jadi sisa kalimat
+     * lama gampang tertinggal tanpa ada yang menyadari.
      */
     @Test
-    void judulFormulirSamaDiSeluruhTingkatUjiProfisiensi() {
+    void judulFormulirSamaDiSeluruhTingkat() {
         BlimsQmsPtFolderController c = controller();
 
         ConcurrentModel mItem = new ConcurrentModel();
         String hItem = render(c.uji(null, null, "WET LAB", "Water Pollutant", mItem, admin()),
                 mItem);
-        assertTrue(hItem.contains("Tambah tahun keikutsertaan"), "judul tingkat item");
+        assertTrue(hItem.contains("Tambah tahun"), "judul tingkat item");
         assertTrue(hItem.contains("Water Pollutant · WET LAB"), "konteks item dan kategorinya");
 
         ConcurrentModel mKat = new ConcurrentModel();
         when(this.svc.children("QMS_PTFOLDER", 10L)).thenReturn(Collections.emptyList());
         when(this.svc.children("QMS_PTFOLDER", 11L)).thenReturn(Collections.emptyList());
         String hKat = render(c.uji(null, null, "WET LAB", null, mKat, admin()), mKat);
-        assertTrue(hKat.contains("Tambah tahun keikutsertaan"),
-                "tingkat kategori memakai judul yang sama");
+        assertTrue(hKat.contains("Tambah tahun"), "tingkat kategori memakai judul yang sama");
         assertTrue(hKat.contains("WET LAB"), "konteks kategorinya tetap ditampilkan");
 
         /* Kalimat yang sudah dibuang tidak boleh tersisa di mana pun. */
-        for (String usang : new String[]{"Tahun baru untuk", "subfolder bakunya ikut terbentuk",
+        for (String usang : new String[]{"keikutsertaan", "Tahun baru untuk",
+                                         "subfolder bakunya ikut terbentuk",
                                          "Item lain tidak ikut dibuatkan",
                                          "ikut dibuatkan. Kategori lain tidak"}) {
             assertFalse(hItem.contains(usang), "kalimat usang tersisa: " + usang);

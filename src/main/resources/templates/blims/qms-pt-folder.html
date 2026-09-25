@@ -141,13 +141,13 @@
                          perilakunya tetap "seluruh kategori" seperti semula. -->
                     <input type="hidden" name="kategori" th:value="${fKat}">
                     <input type="hidden" name="sub" th:value="${fSub}">
-                    <!-- Judul dan konteks disiapkan controller (tahunJudul,
-                         tahunKonteks), bukan dirangkai di sini: ternary bertingkat
-                         di template sudah pernah menggagalkan render seluruh
-                         halaman, dan menambah tingkat berikutnya jadi cukup satu
-                         baris di satu tempat. -->
+                    <!-- Judulnya sama untuk kedua jenis dan seluruh tingkat, jadi
+                         ditulis langsung. Yang berbeda cuma KONTEKS di bawahnya -
+                         itu disiapkan controller (tahunKonteks), bukan dirangkai
+                         di sini: ternary bertingkat di template sudah pernah
+                         menggagalkan render seluruh halaman. -->
                     <div class="pf-ay-txt">
-                        <b th:text="${tahunJudul}">Tambah tahun keikutsertaan</b>
+                        <b>Tambah tahun</b>
                         <small th:unless="${#strings.isEmpty(tahunKonteks)}"
                                th:text="${tahunKonteks}">-</small>
                     </div>
