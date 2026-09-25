@@ -19,7 +19,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import com.badak.laboratory.service.LdapService;
+import org.springframework.beans.factory.annotation.Autowired;
 import java.util.Arrays;
 
 /**
@@ -47,9 +50,18 @@ import java.util.Arrays;
 public class BlimsMpsController {
 
     private final BlimsService svc;
+    /** boleh null: halaman ini tetap berfungsi penuh tanpa LDAP. */
+    private final LdapService ldap;
 
-    public BlimsMpsController(BlimsService svc) {
+    @Autowired
+    public BlimsMpsController(BlimsService svc, LdapService ldap) {
         this.svc = svc;
+        this.ldap = ldap;
+    }
+
+    /** dipakai uji: tanpa LDAP, pencarian personel hanya mengembalikan daftar kosong. */
+    public BlimsMpsController(BlimsService svc) {
+        this(svc, null);
     }
 
     /* ---------- pemetaan kode roster -> label yang dipahami user ----------
@@ -134,6 +146,28 @@ public class BlimsMpsController {
         List<BlimsMasterItem> out = new ArrayList<>();
         for (BlimsMasterItem p : people()) {
             if (!"Inactive".equalsIgnoreCase(p.getStatus())) out.add(p);
+        }
+        return out;
+    }
+
+    /**
+     * Hari libur nasional, dipetakan tanggal ISO -> nama liburnya.
+     *
+     * <p>revisi48-25sep: daftarnya SENGAJA tidak dikunci di program. Tanggal
+     * merah berubah tiap tahun dan ditetapkan lewat SKB tiga menteri, jadi
+     * mengunciya di kode berarti halaman ini basi tiap Januari. Disimpan sebagai
+     * MPS_REF grup HOLIDAY -- pola yang sudah dipakai modul ini untuk
+     * CREW/POSITION/UNIT/WORKTIME, jadi tanpa tabel maupun pola baru.
+     * name = tanggal ISO (yyyy-MM-dd), description = nama liburnya.
+     */
+    Map<String, String> holidays() {
+        Map<String, String> out = new LinkedHashMap<>();
+        for (BlimsMasterItem r : this.svc.masters("MPS_REF")) {
+            if (!"HOLIDAY".equalsIgnoreCase(nz(r.getC1()))) continue;
+            String iso = nz(r.getName()).trim();
+            if (iso.isEmpty()) continue;
+            String nama = nz(r.getDescription()).trim();
+            out.put(iso, nama.isEmpty() ? "Hari libur nasional" : nama);
         }
         return out;
     }
@@ -355,7 +389,15 @@ public class BlimsMpsController {
             cell.put("iso", iso);
             cell.put("code", nz(code));
             cell.put("label", code == null ? "" : dd[0]);
-            cell.put("cls", code == null ? "" : dd[1]);
+            /* revisi48-25sep butir 5: akhir pekan dan tanggal merah diberi latar
+               abu-abu sampai ke SELnya, bukan hanya di baris judul tanggal. Kelas
+               kode roster tetap ikut supaya warna kodenya tidak hilang. */
+            String cls = code == null ? "" : dd[1];
+            if (Boolean.TRUE.equals(d.get("weekend")) || Boolean.TRUE.equals(d.get("holiday"))) {
+                cls = (cls + " mps-gweekend").trim();
+            }
+            cell.put("cls", cls);
+            cell.put("holidayName", d.get("holidayName"));
             cells.add(cell);
         }
         row.put("cells", cells);
@@ -392,19 +434,43 @@ public class BlimsMpsController {
         model.addAttribute("refCrew",     refOf("CREW",     BlimsMasterItem::getC3));
         model.addAttribute("refWorkTime", refOf("WORKTIME", BlimsMasterItem::getC4));
         model.addAttribute("refStatus",   refOf("STATUS",   BlimsMasterItem::getStatus));
+        /* revisi48-25sep butir 3: Work Time jadi pilihan lima kelompok, bukan
+           teks bebas -- supaya orang bisa langsung diisikan ke Daily/Shift A-D.
+           Nilai lama di luar daftar tetap ikut agar data lama tidak hilang. */
+        LinkedHashSet<String> pilihanSection = new LinkedHashSet<>(SECTION_ORDER);
+        pilihanSection.addAll(refOf("WORKTIME", BlimsMasterItem::getC4));
+        model.addAttribute("sections", new ArrayList<>(pilihanSection));
+        /* daftar hari libur untuk layar pengelolanya (admin) */
+        List<Map<String, Object>> daftarLibur = new ArrayList<>();
+        for (BlimsMasterItem r : this.svc.masters("MPS_REF")) {
+            if (!"HOLIDAY".equalsIgnoreCase(nz(r.getC1()))) continue;
+            Map<String, Object> h = new LinkedHashMap<>();
+            h.put("id", r.getId());
+            h.put("iso", nz(r.getName()));
+            h.put("nama", nz(r.getDescription()));
+            daftarLibur.add(h);
+        }
+        daftarLibur.sort((x, y) -> String.valueOf(x.get("iso")).compareTo(String.valueOf(y.get("iso"))));
+        model.addAttribute("holidayList", daftarLibur);
 
         LocalDate today = LocalDate.now();
         YearMonth ym = parseYearMonth(month, YearMonth.from(today));
         int tahun = year != null ? year : ym.getYear();
 
+        Map<String, String> libur = holidays();
         List<Map<String, Object>> days = new ArrayList<>();
         for (int d = 1; d <= ym.lengthOfMonth(); d++) {
             LocalDate ld = ym.atDay(d);
+            String iso = ld.toString();
             Map<String, Object> c = new LinkedHashMap<>();
             c.put("day", d);
-            c.put("iso", ld.toString());
+            c.put("iso", iso);
             c.put("dow", ld.format(DateTimeFormatter.ofPattern("EEE", ID)));
             c.put("weekend", ld.getDayOfWeek() == DayOfWeek.SATURDAY || ld.getDayOfWeek() == DayOfWeek.SUNDAY);
+            /* tanggal merah diperlakukan sama dengan akhir pekan di layar:
+               kelas abu-abu yang sama, ditambah nama liburnya di tooltip */
+            c.put("holiday", libur.containsKey(iso));
+            c.put("holidayName", libur.get(iso));
             c.put("today", ld.equals(today));
             days.add(c);
         }
@@ -610,6 +676,80 @@ public class BlimsMpsController {
         ra.addFlashAttribute("msg", isNew ? "Personel " + p.getName() + " ditambahkan."
                                           : "Data " + p.getName() + " diperbarui.");
         return "redirect:" + back;
+    }
+
+    /* ---------- hari libur nasional (revisi #48 butir 5 & 10) ---------- */
+
+    @PostMapping({"/mps/holiday/save"})
+    public String saveHoliday(@RequestParam String tanggal,
+                              @RequestParam(required = false) String nama,
+                              @RequestParam(required = false) String back,
+                              Authentication auth, RedirectAttributes ra) {
+        String kembali = nz(back).isEmpty() ? "/mps/manpower" : back;
+        if (!canWrite(auth)) return deny(ra, kembali);
+        String iso = nz(tanggal).trim();
+        try {
+            LocalDate.parse(iso);
+        } catch (Exception e) {
+            ra.addFlashAttribute("err", "Tanggal tidak valid. Gunakan format yyyy-MM-dd.");
+            return "redirect:" + kembali;
+        }
+        for (BlimsMasterItem r : this.svc.masters("MPS_REF")) {
+            if ("HOLIDAY".equalsIgnoreCase(nz(r.getC1())) && iso.equals(nz(r.getName()))) {
+                ra.addFlashAttribute("err", "Tanggal " + iso + " sudah terdaftar sebagai hari libur.");
+                return "redirect:" + kembali;
+            }
+        }
+        this.svc.save(BlimsMasterItem.builder()
+                .module("MPS_REF").c1("HOLIDAY").name(iso)
+                .description(nz(nama).trim().isEmpty() ? "Hari libur nasional" : nz(nama).trim())
+                .status("Active").build());
+        ra.addFlashAttribute("msg", "Hari libur " + iso + " ditambahkan.");
+        return "redirect:" + kembali;
+    }
+
+    @PostMapping({"/mps/holiday/{id}/delete"})
+    public String deleteHoliday(@PathVariable Long id,
+                                @RequestParam(required = false) String back,
+                                Authentication auth, RedirectAttributes ra) {
+        String kembali = nz(back).isEmpty() ? "/mps/manpower" : back;
+        if (!canWrite(auth)) return deny(ra, kembali);
+        BlimsMasterItem r = this.svc.master(id);
+        /* modul DAN grup wajib diperiksa: MPS_REF menampung CREW, POSITION, UNIT,
+           dan WORKTIME sekaligus -- tanpa ini sebuah id acak bisa menghapus
+           nilai rujukan modul ini yang lain. */
+        if (r == null || !"MPS_REF".equals(r.getModule())
+                || !"HOLIDAY".equalsIgnoreCase(nz(r.getC1()))) {
+            ra.addFlashAttribute("err", "Hari libur tidak ditemukan.");
+            return "redirect:" + kembali;
+        }
+        String iso = nz(r.getName());
+        this.svc.deleteMaster(id);
+        ra.addFlashAttribute("msg", "Hari libur " + iso + " dihapus.");
+        return "redirect:" + kembali;
+    }
+
+    /* ---------- pencarian personel di LDAP (revisi #48 butir 2) ---------- */
+
+    /**
+     * Mencari pekerja di LDAP untuk mengisi Nama, Employee No., dan Posisi.
+     *
+     * <p>HANYA MEMBACA. Mekanisme login dan konfigurasi ldap.* tidak disentuh --
+     * halaman ini memakai layanan yang sudah ada untuk menyalin datanya saja.
+     * Kalau LDAP mati, isian manual di modal tetap bisa dipakai seperti biasa.
+     */
+    @GetMapping({"/mps/ldap/cari"})
+    @ResponseBody
+    public List<Map<String, String>> cariLdap(@RequestParam(required = false) String q,
+                                              Authentication auth) {
+        if (!canWrite(auth) || this.ldap == null) return new ArrayList<>();
+        try {
+            return this.ldap.searchUsers(nz(q));
+        } catch (Exception e) {
+            /* pencarian gagal tidak boleh menjatuhkan halaman -- modal cukup
+               menampilkan "tidak ada hasil" dan isian manual tetap jalan */
+            return new ArrayList<>();
+        }
     }
 
     @PostMapping({"/mps/person/{id}/delete"})
