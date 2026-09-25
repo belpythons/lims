@@ -19,10 +19,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import com.badak.laboratory.service.LdapService;
-import org.springframework.beans.factory.annotation.Autowired;
 import java.util.Arrays;
 
 /**
@@ -50,18 +47,13 @@ import java.util.Arrays;
 public class BlimsMpsController {
 
     private final BlimsService svc;
-    /** boleh null: halaman ini tetap berfungsi penuh tanpa LDAP. */
-    private final LdapService ldap;
 
-    @Autowired
-    public BlimsMpsController(BlimsService svc, LdapService ldap) {
-        this.svc = svc;
-        this.ldap = ldap;
-    }
-
-    /** dipakai uji: tanpa LDAP, pencarian personel hanya mengembalikan daftar kosong. */
+    /* revisi48-25sep: penarikan data personel dari LDAP DICABUT atas permintaan
+       user -- pekerja mitra tidak terdaftar di LDAP, sehingga menariknya dari
+       sana justru mengunci orang yang seharusnya bisa didaftarkan. Nama, jabatan,
+       dan nomor pekerja kembali diisi manual seperti sebelumnya. */
     public BlimsMpsController(BlimsService svc) {
-        this(svc, null);
+        this.svc = svc;
     }
 
     /* ---------- pemetaan kode roster -> label yang dipahami user ----------
@@ -732,29 +724,6 @@ public class BlimsMpsController {
         this.svc.deleteMaster(id);
         ra.addFlashAttribute("msg", "Hari libur " + iso + " dihapus.");
         return "redirect:" + kembali;
-    }
-
-    /* ---------- pencarian personel di LDAP (revisi #48 butir 2) ---------- */
-
-    /**
-     * Mencari pekerja di LDAP untuk mengisi Nama, Employee No., dan Posisi.
-     *
-     * <p>HANYA MEMBACA. Mekanisme login dan konfigurasi ldap.* tidak disentuh --
-     * halaman ini memakai layanan yang sudah ada untuk menyalin datanya saja.
-     * Kalau LDAP mati, isian manual di modal tetap bisa dipakai seperti biasa.
-     */
-    @GetMapping({"/mps/ldap/cari"})
-    @ResponseBody
-    public List<Map<String, String>> cariLdap(@RequestParam(required = false) String q,
-                                              Authentication auth) {
-        if (!canWrite(auth) || this.ldap == null) return new ArrayList<>();
-        try {
-            return this.ldap.searchUsers(nz(q));
-        } catch (Exception e) {
-            /* pencarian gagal tidak boleh menjatuhkan halaman -- modal cukup
-               menampilkan "tidak ada hasil" dan isian manual tetap jalan */
-            return new ArrayList<>();
-        }
     }
 
     @PostMapping({"/mps/person/{id}/delete"})

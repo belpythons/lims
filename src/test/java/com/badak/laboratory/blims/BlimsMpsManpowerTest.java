@@ -125,22 +125,15 @@ class BlimsMpsManpowerTest {
     }
 
     @Test
-    void b4_pencarianLdapTersediaTanpaMenggantiIsianManual() {
+    void b4_isianPersonelTetapManual() {
+        /* Penarikan LDAP dicabut: pekerja mitra tidak terdaftar di sana, jadi
+           nama, jabatan, dan nomor pekerja diisi manual seperti sebelumnya. */
         String html = render(QmsRenderUji.admin());
-        assertTrue(html.contains("id=\"pnLdapQ\""), "kotak cari LDAP");
-        assertTrue(html.contains("/mps/ldap/cari"), "rute pencarian");
-        /* isian manual WAJIB tetap ada: LDAP bisa mati dan halaman ini tidak
-           boleh ikut lumpuh */
+        assertFalse(html.contains("pnLdapQ"), "kotak cari LDAP sudah tidak ada");
+        assertFalse(html.contains("/mps/ldap/cari"), "rute pencarian LDAP sudah tidak ada");
         assertTrue(html.contains("name=\"name\""), "isian nama tetap ada");
         assertTrue(html.contains("name=\"employeeNo\""), "isian nomor pekerja tetap ada");
         assertTrue(html.contains("name=\"position\""), "isian jabatan tetap ada");
-    }
-
-    @Test
-    void b4_pencarianLdapMengembalikanKosongTanpaLayananLdap() {
-        /* Konstruktor tanpa LdapService dipakai uji; halaman tidak boleh galat. */
-        assertTrue(new BlimsMpsController(svcContoh())
-                .cariLdap("agus", QmsRenderUji.admin()).isEmpty());
     }
 
     @Test

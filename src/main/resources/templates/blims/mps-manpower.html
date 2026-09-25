@@ -6,16 +6,6 @@
 <style th:replace="~{blims/qms-tablefilter :: styles}"></style>
 <style>
     /* revisi48-25sep: switch Agenda | Manpower */
-    .mps-ldap { margin-bottom:10px; }
-    .mps-ldaphasil { border:1px solid #e2e9e7; border-radius:8px; max-height:170px;
-        overflow-y:auto; margin-top:5px; }
-    .mps-ldaphasil button { display:block; width:100%; text-align:left; border:0;
-        background:none; font-family:inherit; font-size:12.4px; padding:7px 10px;
-        cursor:pointer; border-bottom:1px solid #f1f5f4; }
-    .mps-ldaphasil button:last-child { border-bottom:0; }
-    .mps-ldaphasil button:hover { background:#f2faf8; color:#0b7a6d; }
-    .mps-ldaphasil .ket { display:block; font-size:11px; color:#8b9a96; }
-    .mps-ldaphasil .kosong { padding:8px 10px; font-size:12px; color:#8b9a96; }
     .mps-holform { display:flex; gap:10px; align-items:end; flex-wrap:wrap; margin-bottom:12px; }
     .mps-switch { display:flex; gap:6px; margin-bottom:14px; }
     .mps-swbtn { display:inline-flex; align-items:center; gap:6px; font-family:inherit;
@@ -379,17 +369,6 @@
         <form class="mps-form" th:action="@{/mps/person/save}" method="post">
             <input type="hidden" name="id">
 
-            <!-- revisi48-25sep butir 2: nama, jabatan, dan nomor pekerja ditarik dari
-                 LDAP yang sudah dipakai sistem untuk login. HANYA MEMBACA -- mekanisme
-                 autentikasinya tidak disentuh. Isian di bawah tetap bisa diketik manual
-                 supaya halaman ini tidak ikut lumpuh saat LDAP mati. -->
-            <div class="mps-ldap">
-                <label>Cari di LDAP
-                    <input type="search" id="pnLdapQ" autocomplete="off"
-                           placeholder="Ketik nama atau nomor pekerja (min. 2 huruf)"></label>
-                <div id="pnLdapHasil" class="mps-ldaphasil" hidden></div>
-            </div>
-
             <div class="g2">
                 <label>Nama Personel *
                     <input name="name" required maxlength="120" placeholder="Nama lengkap"></label>
@@ -704,62 +683,6 @@
         if (del) del.style.display = 'none';
     });
 
-    /* Pencarian personel di LDAP. Hanya mengisi tiga isian; sisanya tetap manual.
-       Kegagalan jaringan TIDAK menjatuhkan modal -- hasilnya cuma jadi kosong. */
-    (function () {
-        var q = document.getElementById('pnLdapQ');
-        var box = document.getElementById('pnLdapHasil');
-        if (!q || !box) return;
-        var form = q.closest('form');
-        var timer = null;
-
-        function isiForm(o) {
-            if (!form) return;
-            if (form.elements['name']) form.elements['name'].value = o.name || '';
-            if (form.elements['employeeNo']) form.elements['employeeNo'].value = o.nik || '';
-            if (form.elements['position']) form.elements['position'].value = o.jabatan || '';
-            box.hidden = true;
-            box.innerHTML = '';
-            q.value = '';
-        }
-
-        function render(list) {
-            box.innerHTML = '';
-            if (!list || !list.length) {
-                box.innerHTML = '<div class="kosong">Tidak ada hasil. Isian di bawah tetap bisa diketik manual.</div>';
-                box.hidden = false;
-                return;
-            }
-            list.slice(0, 25).forEach(function (o) {
-                var b = document.createElement('button');
-                b.type = 'button';
-                var ket = [o.nik, o.jabatan].filter(Boolean).join(' · ');
-                b.innerHTML = '';
-                var nm = document.createElement('span');
-                nm.textContent = o.name || '(tanpa nama)';
-                var sub = document.createElement('span');
-                sub.className = 'ket';
-                sub.textContent = ket;
-                b.appendChild(nm);
-                b.appendChild(sub);
-                b.addEventListener('click', function () { isiForm(o); });
-                box.appendChild(b);
-            });
-            box.hidden = false;
-        }
-
-        q.addEventListener('input', function () {
-            clearTimeout(timer);
-            var k = q.value.trim();
-            if (k.length < 2) { box.hidden = true; box.innerHTML = ''; return; }
-            timer = setTimeout(function () {
-                fetch('/blims/mps/ldap/cari?q=' + encodeURIComponent(k))
-                    .then(function (r) { return r.ok ? r.json() : []; })
-                    .then(render)
-                    .catch(function () { render([]); });
-            }, 300);
-        });
-    })();
 </script>
 </body>
 </html>
