@@ -142,6 +142,10 @@ public class BlimsQmsJobDescController {
             m.put("eff", blank(d.getC6()));
             m.put("status", statusTampil(d.getStatus()));
             m.put("docId", doc == null ? null : doc.getId());
+            /* revisi43-teks-25sep: nama berkas ikut ditampilkan. Sebelumnya
+               baris hanya memuat ikon preview/unduh, jadi tidak ada cara
+               mengetahui dokumen apa yang terpasang tanpa membukanya. */
+            m.put("docName", doc == null ? "" : nz(doc.getName()));
             m.put("items", this.svc.children("QMS_JDITEM", d.getId()).size());
             rows.add(m);
         }

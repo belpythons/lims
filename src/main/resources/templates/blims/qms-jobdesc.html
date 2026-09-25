@@ -8,6 +8,52 @@
     .qd-add { grid-template-columns:125px 1fr 1.3fr 60px 70px 105px 1fr 95px auto; }
     .jd-fileform { display:flex; gap:5px; align-items:center; margin-top:4px; }
     .jd-fileform input[type=file] { flex:1; min-width:0; font-size:11px; }
+
+    /* =======================================================================
+       revisi43-teks-25sep: TIDAK ADA tulisan terpotong di halaman ini.
+
+       Sel tabelnya sendiri sudah membungkus teks sejak tabel-utuh-24sep. Yang
+       masih memotong adalah TOMBOL FILTER: .mu-ddbtn .v pada komponen bersama
+       memakai text-overflow:ellipsis supaya kotak filter tidak ikut melebarkan
+       kolomnya. Itulah asal "General Affa...", "Comm. Comma...", dan
+       "20250801-..." - nilai terpilih pada baris filter, bukan isi barisnya.
+
+       Penimpaan di bawah SENGAJA berlingkup halaman ini saja, bukan di komponen
+       bersama: sepuluh halaman lain memakai komponen yang sama dan permintaan
+       ini khusus Job Description.
+       ======================================================================= */
+    .jd-utuh .mu-ddbtn { align-items:flex-start; }
+    .jd-utuh .mu-ddbtn .v { white-space:normal; overflow:visible; text-overflow:clip;
+        overflow-wrap:break-word; word-break:break-word; line-height:1.35; }
+
+    /* Kolom pendek dipatok agar tidak ikut melebar saat kolom teks membungkus;
+       kolom teks panjang dibiarkan menyerap sisa ruang. Dipakai bersama
+       table-layout:auto, jadi ini batas - bukan lebar mati yang memotong. */
+    .jd-utuh th, .jd-utuh td { vertical-align:top; }
+    .jd-utuh .c-no { width:34px; text-align:center; }
+    .jd-utuh .c-pendek { width:72px; }
+    .jd-utuh .c-status { width:88px; }
+    .jd-utuh .c-aksi { width:132px; }
+
+    /* Nama berkas ditampilkan PENUH: membungkus, tidak dipangkas. */
+    .jd-berkas { display:block; font-size:11px; color:#5c6c68; line-height:1.35;
+        overflow-wrap:break-word; word-break:break-word; margin-bottom:4px; }
+
+    /* Layar kecil: tabel tetap utuh dengan membungkus lebih rapat. Sengaja TIDAK
+       memakai overflow pada pembungkusnya - itu akan memotong menu dropdown
+       filter, persis bug yang diperbaiki 25 Sep pagi. */
+    @media (max-width:1200px) {
+        .jd-utuh { font-size:11.5px; }
+        .jd-utuh .c-aksi { width:112px; }
+    }
+
+    /* Cetak: baris tidak terbelah antar halaman, dan kolom aksi dibuang karena
+       tombolnya tidak berguna di atas kertas. */
+    @media print {
+        .jd-utuh .c-aksi, .jd-utuh td.aksi { display:none; }
+        .jd-utuh tr { break-inside:avoid; page-break-inside:avoid; }
+        .jd-utuh th, .jd-utuh td { font-size:10.5px; }
+    }
 </style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
 
@@ -96,33 +142,25 @@
         </form>
 
         <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
-            <table class="xl-table qd-table" data-filter>
-                <colgroup>
-                    <col style="width:4%">
-                    <col style="width:11%">
-                    <col style="width:13%">
-                    <col style="width:13%">
-                    <col style="width:16%">
-                    <col style="width:5%">
-                    <col style="width:6%">
-                    <col style="width:8%">
-                    <col style="width:9%">
-                    <col style="width:6%">
-                    <col style="width:9%">
-                </colgroup>
+            <table class="xl-table qd-table jd-utuh" data-filter>
+                <!-- revisi43-teks-25sep: colgroup persentase DIBUANG. Dengan
+                     table-layout:auto, persentase memaksa pembagian yang tidak
+                     melihat isi sehingga kolom teks panjang terperas. Lebar kini
+                     hanya dipatok pada kolom PENDEK lewat kelas c-*, dan kolom
+                     teks dibiarkan menyerap sisa ruang. -->
                 <thead>
                 <tr>
-                    <th>No.</th>
+                    <th class="c-no">No.</th>
                     <th>No. Dokumen</th>
                     <th>Jabatan</th>
                     <th>Nama Pekerja</th>
                     <th>Judul Dokumen</th>
-                    <th>Revisi</th>
-                    <th>No. Terbit</th>
+                    <th class="c-pendek">Revisi</th>
+                    <th class="c-pendek">No. Terbit</th>
                     <th>Tgl Terbit</th>
                     <th>Keterangan</th>
-                    <th>Status</th>
-                    <th>Aksi</th>
+                    <th class="c-status">Status</th>
+                    <th class="c-aksi">Aksi</th>
                 </tr>
                 <!-- BARIS FILTER KOLOM (revisi43-24sep) -->
                 <tr class="flt">
@@ -159,6 +197,10 @@
                               th:text="${r.status}">Active</span>
                     </td>
                     <td class="aksi">
+                        <!-- revisi43-teks-25sep: nama berkas ditampilkan PENUH dan
+                             membungkus, bukan dipangkas titik-titik. -->
+                        <span class="jd-berkas" th:if="${r.docId != null}"
+                              th:text="${r.docName}">-</span>
                         <span th:if="${r.docId != null}">
                             <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.docId}}"
                                target="_blank" title="Preview dokumen">

@@ -65,9 +65,14 @@ class BlimsQmsJobDescHalamanTest {
     @Test
     void kolomJabatanAdaBersamaSusunanVersiRevisi() {
         String html = render(QmsRenderUji.admin());
+        /* revisi43-teks-25sep: sebagian <th> kini membawa kelas lebar (c-no,
+           c-pendek, c-status, c-aksi), jadi yang diperiksa keberadaan KOLOMNYA -
+           bukan bentuk markupnya. Mencocokkan "<th>X</th>" persis membuat uji
+           ini gagal oleh penambahan kelas, bukan oleh kolom yang hilang. */
         for (String kolom : new String[]{"No. Dokumen", "Jabatan", "Judul Dokumen",
                 "Revisi", "No. Terbit", "Tgl Terbit", "Keterangan", "Status"}) {
-            assertTrue(html.contains("<th>" + kolom + "</th>"), "kolom " + kolom);
+            assertTrue(html.matches("(?s).*<th[^>]*>" + java.util.regex.Pattern.quote(kolom)
+                    + "</th>.*"), "kolom " + kolom);
         }
     }
 
@@ -179,5 +184,49 @@ class BlimsQmsJobDescHalamanTest {
         assertTrue(html.contains("name=\"pekerja\""), "jatuh ke isian teks biasa");
         assertFalse(html.contains("name=\"personId\""),
                 "dropdown kosong tidak ditampilkan");
+    }
+
+    /* ============ revisi43-teks-25sep: tidak ada teks terpotong ============ */
+
+    @Test
+    void tidakAdaTulisanYangDipotongDiHalamanIni() {
+        String html = render(QmsRenderUji.admin());
+
+        /* Sel tabel memang sudah membungkus sejak tabel-utuh-24sep. Yang dulu
+           memotong adalah TOMBOL FILTER: .mu-ddbtn .v pada komponen bersama
+           memakai text-overflow:ellipsis, dan itulah asal "General Affa...".
+           Penimpaannya berlingkup halaman ini lewat kelas .jd-utuh. */
+        assertTrue(html.contains("jd-utuh"), "penanda lingkup halaman terpasang");
+        assertTrue(html.contains(".jd-utuh .mu-ddbtn .v"), "tombol filter ikut dibungkus");
+        assertTrue(html.contains("text-overflow:clip"), "pemotongan titik-titik dibatalkan");
+
+        /* colgroup persentase dibuang: dengan table-layout:auto ia memaksa
+           pembagian yang tidak melihat isi, sehingga kolom teks panjang
+           terperas justru pada baris dengan jabatan terpanjang. */
+        assertFalse(html.contains("<colgroup>"),
+                "lebar tidak lagi dipatok persentase mati");
+        for (String pendek : new String[]{"c-no", "c-pendek", "c-status", "c-aksi"}) {
+            assertTrue(html.contains(pendek), "kolom pendek dipatok: " + pendek);
+        }
+    }
+
+    @Test
+    void namaBerkasDitampilkanPenuh() {
+        String html = render(QmsRenderUji.admin());
+        assertTrue(html.contains("jd-01.pdf"), "nama berkas tampil, bukan hanya ikon");
+        assertTrue(html.contains("jd-berkas"), "kelas pembungkus nama berkas terpasang");
+    }
+
+    @Test
+    void tetapRapiSaatDiperkecilDanSaatDicetak() {
+        String html = render(QmsRenderUji.admin());
+        assertTrue(html.contains("@media (max-width:1200px)"), "aturan layar kecil");
+        assertTrue(html.contains("@media print"), "aturan cetak");
+        assertTrue(html.contains("page-break-inside:avoid"),
+                "baris tidak terbelah antar halaman cetak");
+        /* Pembungkus tabel TIDAK boleh diberi overflow: itu memotong menu
+           dropdown filter - bug yang baru diperbaiki 25 Sep pagi. */
+        assertFalse(html.matches("(?s).*xl-tablewrap[^>]*overflow.*"),
+                "wadah tabel tidak boleh jadi konteks gulir");
     }
 }
