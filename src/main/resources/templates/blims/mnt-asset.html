@@ -6,34 +6,38 @@
 <style>
     /* revisi51-26sep: katalog alat bergambar. Pola kartunya mengikuti halaman
        QMS lain supaya tampilannya konsisten. */
-    .ast-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
-        gap:14px; padding:4px 0; }
-    .ast-card { display:flex; flex-direction:column; border:1px solid #e2e9e7;
-        border-radius:13px; background:#fff; overflow:hidden;
-        transition:border-color .2s, transform .2s, box-shadow .2s; }
-    .ast-card:hover { border-color:#0e9384; transform:translateY(-3px);
-        box-shadow:0 10px 24px rgba(9,32,28,.09); }
-    .ast-foto { display:block; height:150px; background:#f2f6f5; overflow:hidden;
-        text-decoration:none; }
-    .ast-foto img { width:100%; height:100%; object-fit:cover; display:block; }
-    .ast-nofoto { height:100%; display:flex; flex-direction:column; align-items:center;
-        justify-content:center; gap:4px; color:#9aa8a4; }
-    .ast-nofoto .material-icons { font-size:38px; }
-    .ast-nofoto small { font-size:10.6px; }
-    .ast-isi { padding:11px 13px 8px; display:flex; flex-direction:column; gap:3px; flex:1 1 auto; }
-    /* nama dan kode TIDAK pernah dipotong (ketentuan revisi #51) */
-    .ast-kode { font-size:14px; font-weight:800; color:#0a3d62; text-decoration:none;
+    .ast-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
+        gap:22px 18px; padding:6px 0 4px; }
+    /* Kartu sengaja tanpa bingkai: gambarnya yang jadi kartu, teks menempel di
+       bawahnya -- pola katalog produk seperti acuan yang dikirim user. */
+    .ast-card { display:flex; flex-direction:column; background:transparent;
+        border:0; border-radius:0; }
+    .ast-foto { display:block; position:relative; width:100%; aspect-ratio:1/1;
+        min-height:210px; background:#f2f4f3; overflow:hidden; text-decoration:none;
+        border-radius:4px; }
+    .ast-foto img { width:100%; height:100%; object-fit:cover; display:block;
+        transition:transform .35s ease; }
+    .ast-card:hover .ast-foto img { transform:scale(1.04); }
+    .ast-nofoto { position:absolute; inset:0; display:flex; flex-direction:column;
+        align-items:center; justify-content:center; gap:6px; color:#a8b3b0; }
+    .ast-nofoto .material-icons { font-size:46px; }
+    .ast-nofoto small { font-size:10.8px; letter-spacing:.3px; }
+    /* Lencana status menumpang di atas gambar, seperti label pada katalog produk */
+    .ast-status { position:absolute; top:10px; left:10px; z-index:2; }
+    .ast-isi { padding:11px 2px 0; display:flex; flex-direction:column; gap:2px; }
+    /* kode dan nama TIDAK pernah dipotong (ketentuan revisi #51) */
+    .ast-kode { font-size:13.4px; font-weight:800; color:#12312c; text-decoration:none;
         white-space:normal; overflow-wrap:break-word; word-break:break-word; }
-    .ast-nama { font-size:12.4px; color:#3a4a45; line-height:1.4;
+    .ast-kode:hover { text-decoration:underline; }
+    .ast-nama { font-size:12.6px; color:#5c6c68; line-height:1.45;
         white-space:normal; overflow-wrap:break-word; word-break:break-word; }
-    .ast-meta { display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:3px;
-        font-size:11.3px; color:#7c8a86; }
+    .ast-meta { display:flex; flex-wrap:wrap; gap:3px 12px; margin-top:4px;
+        font-size:11.4px; color:#8b9a96; }
     .ast-meta > span { display:inline-flex; align-items:center; gap:3px; min-width:0;
         overflow-wrap:anywhere; }
     .ast-meta .material-icons { font-size:13px; }
-    .ast-status { align-self:flex-start; margin-top:6px; }
-    .ast-aksi { display:flex; align-items:center; gap:6px; flex-wrap:wrap;
-        padding:8px 13px 11px; border-top:1px solid #f1f5f4; }
+    .ast-aksi { display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+        padding:9px 2px 0; }
     .ast-aksi form { margin:0; display:inline-flex; align-items:center; }
     /* pemilih berkas disembunyikan; ikon panah ke atas yang jadi tombolnya */
     .ast-unggah input[type=file] { position:absolute; width:1px; height:1px;
@@ -153,6 +157,9 @@
                         <span th:if="${r.fotoId == null}" class="ast-nofoto">
                             <span class="material-icons">precision_manufacturing</span>
                             <small>Belum ada foto</small></span>
+                        <span class="mnt-badge ast-status"
+                              th:classappend="'mnt-b-' + ${#strings.replace(#strings.replace(#strings.toLowerCase(r.status),' ',''),'-','')}"
+                              th:text="${r.status}">-</span>
                     </a>
 
                     <div class="ast-isi">
@@ -170,9 +177,6 @@
                                 <span th:text="${r.pic}">-</span></span>
                         </div>
 
-                        <span class="mnt-badge ast-status"
-                              th:classappend="'mnt-b-' + ${#strings.replace(#strings.replace(#strings.toLowerCase(r.status),' ',''),'-','')}"
-                              th:text="${r.status}">-</span>
                     </div>
 
                     <div class="ast-aksi">
