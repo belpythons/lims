@@ -306,10 +306,15 @@
     .mps-gridtable thead th.mps-i-v     { background: #00B0F0; color: #003a4d; }
     .mps-gridtable thead th.mps-i-e     { background: #C6E0B4; color: #35502a; }
     .mps-gridtable thead th.mps-i-sj    { background: #00FF00; color: #003d00; }
-    /* revisi48-25sep butir 2: "jangan dibuat mepet" -- kolom nama dilebarkan dari
-       110px. Jabatan sudah tidak ditampilkan di sel, jadi ruangnya murni untuk nama. */
-    .mps-gridtable .mps-gname { width: 180px; min-width: 160px; background: #fff;
+    /* revisi48-25sep butir 2: "jangan dibuat mepet". 180px ternyata masih memaksa
+       nama panjang membungkus dua baris (mis. "ABIKRISNA REKASINA IVANOV"), dan
+       tombol ubah ikut memakan ruangnya. Dilebarkan lagi ke 250px. */
+    .mps-gridtable .mps-gname { width: 250px; min-width: 230px; background: #fff;
         text-align: left; overflow: hidden; }
+    /* tombol ubah tidak ikut menekan ruang nama */
+    .mps-gridtable .mps-gname .mps-person { gap: 6px; }
+    .mps-gridtable .mps-gname .mps-person > span { flex: 1 1 auto; min-width: 0; }
+    .mps-gridtable .mps-gname .mps-act { flex: 0 0 auto; }
     /* tabel-utuh-24sep: nama personel dulu dipotong elipsis di kolom 110px.
        Dibiarkan membungkus -- nama yang terpotong menyulitkan pencarian orang. */
     .mps-gridtable .mps-gname .mps-person span > b,

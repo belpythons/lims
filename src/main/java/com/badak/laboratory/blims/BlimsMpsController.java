@@ -422,9 +422,14 @@ public class BlimsMpsController {
     public String manpower(Model model, Authentication auth,
                            @RequestParam(required = false) String month,
                            @RequestParam(required = false) Integer year,
-                           @RequestParam(required = false) String filter) {
+                           @RequestParam(required = false) String filter,
+                           @RequestParam(required = false) String pane) {
         common(model, "mps-manpower");
         model.addAttribute("canWrite", canWrite(auth));
+        /* revisi48-25sep: panel aktif ikut dibawa di tautan ganti bulan/tahun.
+           Tanpa ini, menekan panah bulan saat sedang di Manpower memuat ulang
+           halaman tanpa parameter pane dan layarnya memantul balik ke Agenda. */
+        model.addAttribute("pane", "manpower".equals(nz(pane)) ? "manpower" : "agenda");
         model.addAttribute("personStatus", PERSON_STATUS);
         model.addAttribute("rosterOptions", rosterOptions());
         model.addAttribute("indicatorLegend", indicatorLegend());

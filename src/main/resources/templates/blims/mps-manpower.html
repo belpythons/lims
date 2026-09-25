@@ -91,19 +91,19 @@
                                 <th class="mps-gname"></th>
                                 <th th:attr="colspan=${#lists.size(days)}">
                                     <div class="mps-calnav center">
-                                        <a class="mps-btn" th:href="@{/mps/manpower(month=${prevMonth},year=${tahun})}"
+                                        <a class="mps-btn" th:href="@{/mps/manpower(month=${prevMonth},year=${tahun},pane=${pane})}"
                                            title="Bulan sebelumnya"><span class="material-icons">chevron_left</span></a>
                                         <b th:text="${monthTitle}">-</b>
-                                        <a class="mps-btn" th:href="@{/mps/manpower(month=${nextMonth},year=${tahun})}"
+                                        <a class="mps-btn" th:href="@{/mps/manpower(month=${nextMonth},year=${tahun},pane=${pane})}"
                                            title="Bulan berikutnya"><span class="material-icons">chevron_right</span></a>
                                     </div>
                                 </th>
                                 <th th:attr="colspan=${#lists.size(indicatorLegend)}">
                                     <div class="mps-calnav center">
-                                        <a class="mps-btn" th:href="@{/mps/manpower(month=${monthIso},year=${prevTahun})}"
+                                        <a class="mps-btn" th:href="@{/mps/manpower(month=${monthIso},year=${prevTahun},pane=${pane})}"
                                            title="Tahun sebelumnya"><span class="material-icons">chevron_left</span></a>
                                         <b th:text="${tahun}">-</b>
-                                        <a class="mps-btn" th:href="@{/mps/manpower(month=${monthIso},year=${nextTahun})}"
+                                        <a class="mps-btn" th:href="@{/mps/manpower(month=${monthIso},year=${nextTahun},pane=${pane})}"
                                            title="Tahun berikutnya"><span class="material-icons">chevron_right</span></a>
                                     </div>
                                 </th>
@@ -537,6 +537,18 @@
                 var pane = document.getElementById(b.dataset.pane);
                 if (pane) { pane.hidden = !aktif; }
             });
+            /* Tautan ganti bulan/tahun dirender server dengan pane SAAT DIMUAT.
+               Kalau panel diganti lewat switch tanpa muat ulang, tautan itu jadi
+               basi dan menekan panah bulan memantulkan layar balik ke Agenda. */
+            var nilai = id === 'paneManpower' ? 'manpower' : 'agenda';
+            Array.prototype.forEach.call(
+                document.querySelectorAll('a[href*="/mps/manpower"]'), function (a) {
+                    try {
+                        var u = new URL(a.href, window.location.origin);
+                        u.searchParams.set('pane', nilai);
+                        a.href = u.pathname + u.search + u.hash;
+                    } catch (e) { /* tautan tak lazim dibiarkan apa adanya */ }
+                });
         }
 
         bar.addEventListener('click', function (e) {

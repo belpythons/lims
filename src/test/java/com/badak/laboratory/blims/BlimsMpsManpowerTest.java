@@ -49,7 +49,7 @@ class BlimsMpsManpowerTest {
     private static String render(Authentication auth) {
         ConcurrentModel m = new ConcurrentModel();
         String view = new BlimsMpsController(svcContoh())
-                .manpower(m, auth, "2026-08", Integer.valueOf(2026), null);
+                .manpower(m, auth, "2026-08", Integer.valueOf(2026), null, null);
         assertEquals("blims/mps-manpower", view);
         return QmsRenderUji.render(view, m);
     }
@@ -94,6 +94,21 @@ class BlimsMpsManpowerTest {
         assertTrue(html.contains("#paneManpower { order:2; }"), "Manpower sesudahnya");
         assertTrue(html.indexOf("data-pane=\"paneAgenda\"") < html.indexOf("data-pane=\"paneManpower\""),
                 "tombol Agenda berada di kiri");
+    }
+
+    @Test
+    void a2_gantiBulanTidakMemantulKembaliKeAgenda() {
+        /* Tautan panah bulan/tahun harus membawa panel yang sedang dibuka.
+           Tanpa itu, menekan panah saat di Manpower memuat ulang halaman tanpa
+           parameter pane dan layarnya memantul balik ke Agenda. */
+        ConcurrentModel m = new ConcurrentModel();
+        String view = new BlimsMpsController(svcContoh())
+                .manpower(m, QmsRenderUji.admin(), "2026-10", Integer.valueOf(2026),
+                        null, "manpower");
+        String html = QmsRenderUji.render(view, m);
+        assertEquals("manpower", m.asMap().get("pane"));
+        assertTrue(html.contains("pane=manpower"),
+                "tautan ganti bulan harus membawa panel yang sedang dibuka");
     }
 
     /* ---------------- B. ISI KOLOM ---------------- */
