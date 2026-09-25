@@ -187,6 +187,64 @@ public class BlimsQmsDrhsController {
         model.addAttribute("daftarAkses", daftarAkses);
     }
 
+    /* ============ 1b. Kumpulan seluruh DRHS - khusus admin ============ */
+
+    /**
+     * Daftar DRHS seluruh personel dalam satu tempat.
+     *
+     * <p>revisi42-25sep: sebelum ini DRHS hanya bisa dibuka satu per satu lewat
+     * roster Biodata, sehingga admin tidak punya cara melihat "siapa saja yang
+     * sudah mengisi" selain membuka 18 halaman satu-satu.
+     *
+     * <p><b>Khusus admin, dijaga di sini - bukan di template.</b> Menyembunyikan
+     * tautannya saja tidak cukup: alamatnya bisa diketik langsung, dan halaman
+     * ini merangkum data pribadi SELURUH personel sekaligus. Karena itu
+     * penolakannya terjadi sebelum satu baris pun dibaca.
+     */
+    @GetMapping({"/qms/p/drhs"})
+    public String semua(Model model, Authentication auth, RedirectAttributes ra) {
+        if (!isAdmin(auth)) {
+            ra.addFlashAttribute("err",
+                    "Daftar seluruh DRHS hanya dapat dibuka Administrator.");
+            return "redirect:/qms/p/biodata";
+        }
+        shell(model, auth);
+
+        List<BlimsMasterItem> orang = new ArrayList<>(this.svc.masters("MPS_PERSON"));
+        orang.sort(Comparator.comparing((BlimsMasterItem x) -> nz(x.getName()).toLowerCase()));
+
+        List<Map<String, Object>> baris = new ArrayList<>();
+        int terisi = 0;
+        for (BlimsMasterItem p : orang) {
+            BlimsMasterItem d = drhs(p.getId());
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("personId", p.getId());
+            m.put("nama", nz(p.getName()));
+            m.put("nip", d != null && !nz(d.getCode()).isEmpty() ? nz(d.getCode()) : nz(p.getCode()));
+            m.put("jabatan", d != null && !nz(d.getC5()).isEmpty() ? nz(d.getC5()) : nz(p.getC1()));
+            m.put("unit", d != null && !nz(d.getC6()).isEmpty() ? nz(d.getC6()) : nz(p.getC5()));
+            m.put("pemilik", d == null ? "" : nz(d.getC8()));
+            m.put("ada", Boolean.valueOf(d != null));
+            m.put("butir", Integer.valueOf(d == null ? 0 : butir(d.getId()).size()));
+            m.put("akses", Integer.valueOf(d == null ? 0 : akses(d.getId()).size()));
+            m.put("diperbarui", waktuPembaruan(d));
+            m.put("oleh", pelakuPembaruan(d));
+            if (d != null) {
+                terisi++;
+            }
+            baris.add(m);
+        }
+        /* Yang paling baru diperbarui di atas - itulah yang dicari admin sesudah
+           seseorang menekan Update. Yang belum pernah diisi jatuh ke bawah. */
+        baris.sort(Comparator.comparing((Map<String, Object> m) ->
+                String.valueOf(m.get("diperbarui"))).reversed());
+
+        model.addAttribute("rows", baris);
+        model.addAttribute("jmlPersonel", Integer.valueOf(orang.size()));
+        model.addAttribute("jmlTerisi", Integer.valueOf(terisi));
+        return "blims/qms-drhs-semua";
+    }
+
     /* ================= 2. Simpan isi DRHS ================= */
     @PostMapping({"/qms/drhs/{personId}/save"})
     public String simpan(@PathVariable Long personId,
@@ -219,9 +277,43 @@ public class BlimsQmsDrhsController {
            berhak membuka data ini */
         if (isAdmin(auth)) d.setC8(nz(username));
         d.setDescription(nz(ringkasan));
+        tandaiDiperbarui(d, auth);
         this.svc.save(d);
         ra.addFlashAttribute("msg", "DRHS disimpan.");
         return back;
+    }
+
+    /**
+     * Mencatat kapan dan oleh siapa DRHS ini terakhir diperbarui.
+     *
+     * <p>revisi42-25sep: dibutuhkan daftar DRHS milik admin. Tanpa jejak ini
+     * daftar itu tidak bisa membedakan DRHS yang baru diisi dari yang sudah lama
+     * tidak disentuh - padahal justru "hasil update" yang ingin dilihat admin.
+     *
+     * <p>Disimpan di {@code c9}, satu-satunya kolom yang belum terpakai modul
+     * ini. Bentuknya {@code "<waktu>|<username>"}: satu kolom memang memuat dua
+     * nilai, tetapi menambah kolom pada {@code blims_master_item} berarti migrasi
+     * Oracle untuk 16+ modul lain yang ikut memakainya - biaya yang jauh lebih
+     * besar daripada satu pemisah.
+     */
+    private void tandaiDiperbarui(BlimsMasterItem d, Authentication auth) {
+        String oleh = auth == null ? "" : nz(auth.getName());
+        d.setC9(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
+                + "|" + oleh);
+    }
+
+    /** Waktu pembaruan dari c9, atau kosong bila belum pernah. */
+    static String waktuPembaruan(BlimsMasterItem d) {
+        String raw = d == null ? "" : nz(d.getC9());
+        int p = raw.indexOf('|');
+        return p < 0 ? raw : raw.substring(0, p);
+    }
+
+    /** Pelaku pembaruan dari c9, atau kosong bila belum pernah. */
+    static String pelakuPembaruan(BlimsMasterItem d) {
+        String raw = d == null ? "" : nz(d.getC9());
+        int p = raw.indexOf('|');
+        return p < 0 ? "" : raw.substring(p + 1);
     }
 
     private boolean bolehSunting(BlimsMasterItem person, BlimsMasterItem d, Authentication auth) {

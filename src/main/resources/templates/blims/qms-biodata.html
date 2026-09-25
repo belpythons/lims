@@ -44,6 +44,14 @@
                 <h3>Roster Personil Laboratorium</h3>
                 <p class="sub" th:text="${kTotal} + ' personil'">-</p>
             </div>
+            <!-- revisi42-25sep: pintu ke kumpulan seluruh DRHS. Hanya Administrator
+                 yang melihatnya, dan rutenya sendiri menolak selain admin - jadi
+                 menyembunyikan tautan ini bukan pengamannya, melainkan supaya
+                 pengguna lain tidak diarahkan ke halaman yang pasti ditolak. -->
+            <div class="qms-listact" th:if="${isAdmin}">
+                <a class="qms-btn primary" th:href="@{/qms/p/drhs}">
+                    <span class="material-icons">groups</span> Seluruh DRHS</a>
+            </div>
         </div>
 
         <form class="qms-filter" method="get" th:action="@{/qms/p/biodata}">

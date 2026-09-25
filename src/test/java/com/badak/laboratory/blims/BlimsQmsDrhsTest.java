@@ -188,11 +188,79 @@ class BlimsQmsDrhsTest {
     }
 
     @Test
-    void adminMelihatSeluruhDrhs() {
+    void adminMengaturHakAksesDrhs() {
+        /* Dulu bernama adminMelihatSeluruhDrhs, padahal yang diperiksa cuma panel
+           Hak Akses pada halaman SATU orang - daftar seluruh DRHS baru ada sejak
+           revisi42-25sep dan diuji terpisah di bawah. Namanya diluruskan supaya
+           tidak lagi terbaca seolah acceptance criteria itu sudah terpenuhi. */
         BlimsService svc = svcContoh(new ArrayList<>());
         String html = render(svc, user("admin", "ROLE_ADMIN"));
         assertTrue(html.contains("Hak Akses DRHS"), "admin mengatur hak akses");
         assertTrue(html.contains("name=\"username\""), "admin memasang pemilik DRHS");
+    }
+
+    /* ============ revisi42-25sep: kumpulan seluruh DRHS ============ */
+
+    @Test
+    void adminMelihatDaftarSeluruhDrhsDalamSatuTempat() {
+        BlimsService svc = svcContoh(new ArrayList<>());
+        ConcurrentModel m = new ConcurrentModel();
+        RedirectAttributes ra = new RedirectAttributesModelMap();
+        String view = ctl(svc).semua(m, user("admin", "ROLE_ADMIN"), ra);
+        assertEquals("blims/qms-drhs-semua", view);
+
+        String html = QmsRenderUji.render(view, m);
+        assertTrue(html.contains("Seluruh Personel"), "judul kumpulan DRHS");
+        assertTrue(html.contains("BL-2210"), "personel beserta DRHS-nya ikut terdaftar");
+        assertTrue(html.contains("Sudah diisi"), "keadaan pengisian terbaca");
+        assertTrue(html.contains("/qms/drhs/" + ORANG), "tautan ke DRHS masing-masing");
+    }
+
+    /**
+     * Penolakan terjadi di CONTROLLER, bukan dengan menyembunyikan tombol.
+     *
+     * <p>Halaman ini merangkum data pribadi seluruh personel sekaligus, jadi
+     * mengetik alamatnya langsung harus ditolak - termasuk oleh peran yang boleh
+     * menulis di modul QMS lain (MANAGER, REVIEWER) tetapi bukan Administrator.
+     */
+    @Test
+    void selainAdminDitolakMembukaDaftarSeluruhDrhs() {
+        for (String peran : new String[]{"ROLE_MANAGER", "ROLE_REVIEWER", "ROLE_USER"}) {
+            BlimsService svc = svcContoh(new ArrayList<>());
+            ConcurrentModel m = new ConcurrentModel();
+            RedirectAttributesModelMap ra = new RedirectAttributesModelMap();
+            String view = ctl(svc).semua(m, user("orang.lain", peran), ra);
+            assertEquals("redirect:/qms/p/biodata", view, peran + " harus ditolak");
+            assertNull(m.asMap().get("rows"),
+                    peran + " tidak boleh menerima satu baris pun");
+            assertTrue(String.valueOf(ra.getFlashAttributes().get("err"))
+                    .contains("Administrator"), "penolakannya dijelaskan");
+        }
+    }
+
+    @Test
+    void menyimpanDrhsMencatatWaktuPembaruannya() {
+        /* Tanpa jejak ini daftar admin tidak bisa membedakan DRHS yang baru
+           diisi dari yang sudah lama tidak disentuh. */
+        BlimsService svc = svcContoh(new ArrayList<>());
+        RedirectAttributesModelMap ra = new RedirectAttributesModelMap();
+        ctl(svc).simpan(ORANG, "BL-2210", "Budi Santoso", null, null, null, null,
+                null, null, null, "budi", "ringkasan", user("admin", "ROLE_ADMIN"), ra);
+
+        org.mockito.ArgumentCaptor<BlimsMasterItem> tangkap =
+                org.mockito.ArgumentCaptor.forClass(BlimsMasterItem.class);
+        verify(svc, atLeastOnce()).save(tangkap.capture());
+        BlimsMasterItem d = null;
+        for (BlimsMasterItem x : tangkap.getAllValues()) {
+            if ("QMS_DRHS".equals(x.getModule())) {
+                d = x;
+            }
+        }
+        assertNotNull(d, "DRHS tersimpan");
+        assertFalse(BlimsQmsDrhsController.waktuPembaruan(d).isEmpty(),
+                "waktu pembaruan tercatat");
+        assertEquals("admin", BlimsQmsDrhsController.pelakuPembaruan(d),
+                "pelaku pembaruan tercatat");
     }
 
     @Test

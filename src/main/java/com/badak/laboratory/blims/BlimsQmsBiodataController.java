@@ -69,6 +69,11 @@ public class BlimsQmsBiodataController {
         model.addAttribute("menu", BlimsQmsController.menu());
         model.addAttribute("activeCat", "personnel");
         model.addAttribute("canWrite", canWrite(auth));
+        /* revisi42-25sep: tautan ke kumpulan seluruh DRHS. SENGAJA isAdmin, bukan
+           canWrite: canWrite juga mencakup MANAGER dan REVIEWER, sedangkan
+           halaman itu merangkum data pribadi seluruh personel dan memang hanya
+           untuk Administrator. Penjagaan sebenarnya tetap di controllernya. */
+        model.addAttribute("isAdmin", BlimsQmsDrhsController.isAdmin(auth));
     }
 
     private List<BlimsMasterItem> people() {
