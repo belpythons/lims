@@ -414,6 +414,14 @@ public class BlimsQmsPtFolderController {
                     List<BlimsMasterItem> sub = anak(f.getId());
                     /* folder tanpa subfolder menyimpan checklistnya sendiri */
                     if (sub.isEmpty()) {
+                        /* revisi-tahunperitem-25sep: kecuali bila sebuah ITEM sedang
+                           dibuka. Folder tahun yang kosong jelas tidak memuat item
+                           itu, jadi menghitungnya sebagai daun akan memunculkan
+                           kembali tahun yang seharusnya sudah hilang dari daftar -
+                           tepatnya setelah item terakhirnya dihapus. */
+                        if (!pilihSub.isEmpty()) {
+                            continue;
+                        }
                         terisi += lengkap(f);
                         total += slotsUntuk(f).length;
                         jmlFolder++;
@@ -433,6 +441,23 @@ public class BlimsQmsPtFolderController {
                             }
                         }
                     }
+                }
+                /* revisi-tahunperitem-25sep: tahun adalah milik ITEM, bukan milik
+                   kategori. Daftar tahun di atas (tahunList) dikumpulkan dari
+                   folder AKAR, jadi tanpa penjagaan ini Water Pollutant dan Water
+                   Supply selalu memperlihatkan daftar tahun yang sama persis -
+                   termasuk tahun yang sama sekali tidak punya folder untuk item
+                   yang sedang dibuka.
+
+                   Akibatnya menghapus satu folder tidak pernah mengubah daftar
+                   tahun, tetapi justru melenyapkan ITEM-nya dari daftar ketika
+                   folder itu yang terakhir. Itu yang terjadi pada Water Pollutant
+                   24 Sep 2026.
+
+                   Hanya berlaku saat sebuah item sedang dibuka: tanpa pilihSub,
+                   daftar tahun memang milik kategori dan tidak boleh menyempit. */
+                if (!pilihSub.isEmpty() && jmlFolder == 0) {
+                    continue;
                 }
                 Map<String, Object> c = new LinkedHashMap<String, Object>();
                 c.put("year", th);
@@ -662,18 +687,42 @@ public class BlimsQmsPtFolderController {
 
     /* ============================================================ aksi tulis */
 
-    /** Membuat seluruh struktur folder sebuah tahun sekaligus. */
+    /**
+     * Membuat struktur folder sebuah tahun, sesempit tingkat yang sedang dibuka.
+     *
+     * <p>revisi-tahunperitem-25sep: dulu selalu seluruh kategori sekaligus, jadi
+     * menambah tahun dari dalam WET LAB juga melahirkan tahun itu di GAS LAB dan
+     * ENVIRONMENT CONTROL. Sekarang cakupannya mengikuti tempat tombolnya
+     * ditekan - itulah yang dikirim {@code kategori} dan {@code sub}:
+     *
+     * <ul>
+     *   <li>daftar kategori (keduanya kosong) -&gt; seluruh kategori, seperti dulu;
+     *   <li>di dalam sebuah kategori -&gt; hanya kategori itu beserta item bakunya;
+     *   <li>di dalam sebuah item -&gt; hanya item itu.
+     * </ul>
+     *
+     * <p>Penjagaan "tahun sudah ada" ikut menyempit. Sebelumnya ia menolak
+     * berdasarkan tahun saja untuk seluruh jenis, sehingga melengkapi Water
+     * Pollutant pada tahun yang kategorinya sudah terbentuk MUSTAHIL - persis
+     * jalan buntu yang membuat folder kemarin dibuat lewat ganti nama.
+     *
+     * <p>{@code sub} sengaja diabaikan untuk Uji Banding, mengikuti
+     * {@code daftar()}: alur di sana kategori -&gt; tahun -&gt; daftar item, jadi
+     * tingkat item tidak pernah menjadi tempat menambah tahun.
+     */
     @PostMapping({"/qms/pt/year"})
     public String tambahTahun(@RequestParam String jenis, @RequestParam String year,
                               @RequestParam(required = false) String kategori,
+                              @RequestParam(required = false) String sub,
                               Authentication auth, RedirectAttributes ra) {
         String slug = UB.equalsIgnoreCase(nz(jenis)) ? "uji-banding" : "uji-profisiensi";
         String back = "redirect:/qms/p/" + slug;
         /* revisi-ujibanding-24sep: Uji Banding kembali ke DAFTAR ITEM tahun yang
-           baru dibuat, bukan ke daftar kategori. Uji Profisiensi tidak diubah --
-           kategori sengaja tidak ikut dipakai di sana. */
+           baru dibuat, bukan ke daftar kategori. */
         String katBaru = nz(kategori).trim();
-        boolean keDaftarUb = UB.equalsIgnoreCase(nz(jenis)) && !katBaru.isEmpty();
+        String j = UB.equalsIgnoreCase(nz(jenis)) ? UB : UP;
+        String itemBaru = UB.equals(j) ? "" : nz(sub).trim();
+        boolean keDaftarUb = UB.equals(j) && !katBaru.isEmpty();
         if (!canWrite(auth)) {
             ra.addFlashAttribute("err", "Anda tidak memiliki izin.");
             return back;
@@ -689,21 +738,45 @@ public class BlimsQmsPtFolderController {
             ra.addFlashAttribute("err", "Tahun di luar rentang yang wajar.");
             return back;
         }
-        String j = UB.equalsIgnoreCase(nz(jenis)) ? UB : UP;
+
+        /* Ke mana pengguna dikembalikan - tingkat yang sama dengan tempat
+           tombolnya ditekan, supaya hasilnya langsung terlihat. */
+        String kembali;
+        if (keDaftarUb) {
+            kembali = back + "?kategori=" + katBaru.replace(" ", "%20") + "&year=" + th;
+        } else if (!itemBaru.isEmpty()) {
+            kembali = back + "?kategori=" + katBaru.replace(" ", "%20")
+                    + "&sub=" + itemBaru.replace(" ", "%20");
+        } else if (!katBaru.isEmpty()) {
+            kembali = back + "?kategori=" + katBaru.replace(" ", "%20");
+        } else {
+            kembali = back + "?year=" + th;
+        }
+
+        BlimsMasterItem sudah = katBaru.isEmpty() ? akarPertama(j, th) : akar(j, th, katBaru);
+        if (sudah != null && (itemBaru.isEmpty() || punyaItem(sudah, itemBaru))) {
+            ra.addFlashAttribute("err", itemBaru.isEmpty()
+                    ? "Tahun " + th + " sudah ada."
+                    : itemBaru + " tahun " + th + " sudah ada.");
+            return kembali;
+        }
+
+        buatTahun(j, th, katBaru, itemBaru);
+        ra.addFlashAttribute("msg", itemBaru.isEmpty()
+                ? "Struktur folder tahun " + th + " dibuat."
+                : "Folder " + itemBaru + " tahun " + th + " dibuat.");
+        return kembali;
+    }
+
+    /** Folder akar mana pun pada sebuah (jenis, tahun) - lintas kategori. */
+    private BlimsMasterItem akarPertama(String jenis, int tahun) {
         for (BlimsMasterItem f : folders()) {
-            if (j.equalsIgnoreCase(nz(f.getC1())) && String.valueOf(th).equals(nz(f.getC2()))
-                    && f.getParentId() == null) {
-                ra.addFlashAttribute("err", "Tahun " + th + " sudah ada.");
-                return keDaftarUb
-                        ? back + "?kategori=" + katBaru.replace(" ", "%20") + "&year=" + th
-                        : back + "?year=" + th;
+            if (f.getParentId() == null && jenis.equalsIgnoreCase(nz(f.getC1()))
+                    && String.valueOf(tahun).equals(nz(f.getC2()))) {
+                return f;
             }
         }
-        buatTahun(j, th);
-        ra.addFlashAttribute("msg", "Struktur folder tahun " + th + " dibuat.");
-        return keDaftarUb
-                ? back + "?kategori=" + katBaru.replace(" ", "%20") + "&year=" + th
-                : back + "?year=" + th;
+        return null;
     }
 
     /**
@@ -778,30 +851,101 @@ public class BlimsQmsPtFolderController {
 
     /** Dipakai juga seeder demo - karena itu package-private, bukan private. */
     void buatTahun(String jenis, int tahun) {
-        int urut = 1;
+        buatTahun(jenis, tahun, "", "");
+    }
+
+    /**
+     * Membuat struktur sebuah tahun, dengan cakupan yang dapat dipersempit.
+     *
+     * <p>revisi-tahunperitem-25sep: dulu satu-satunya bentuk adalah "seluruh
+     * kategori sekaligus", sehingga menambah tahun 2025 dari dalam WET LAB juga
+     * melahirkan 2025 di GAS LAB dan ENVIRONMENT CONTROL. Kini:
+     *
+     * <ul>
+     *   <li>{@code hanyaKategori} kosong -&gt; seluruh kategori (dipakai seeder);
+     *   <li>terisi -&gt; hanya kategori itu;
+     *   <li>{@code hanyaItem} terisi -&gt; hanya satu item di dalam kategori itu,
+     *       mis. melengkapi Water Pollutant pada tahun yang kategorinya sudah ada.
+     * </ul>
+     *
+     * <p><b>Idempoten.</b> Folder akar maupun item yang sudah ada tidak pernah
+     * dibuat ulang, jadi memanggilnya dua kali tidak menghasilkan folder ganda.
+     * Itu yang membuatnya aman dipakai untuk "melengkapi", bukan hanya "membuat".
+     *
+     * <p>{@code orderNo} tetap dihitung dari posisi di {@link #STRUKTUR}, bukan
+     * dari urutan pembuatan - {@link #namaPaket} membaca nomor itu untuk
+     * menentukan nama item yang ditampilkan, jadi menggesernya akan mengubah
+     * nama item pada folder yang sudah terlanjur ada.
+     */
+    void buatTahun(String jenis, int tahun, String hanyaKategori, String hanyaItem) {
+        String kat = nz(hanyaKategori).trim();
+        String item = nz(hanyaItem).trim();
+        int urut = 0;
         for (String[] st : STRUKTUR) {
             if (!st[0].equals(jenis)) {
                 continue;
             }
-            BlimsMasterItem root = this.svc.save(BlimsMasterItem.builder()
-                    .module("QMS_PTFOLDER")
-                    .c1(jenis).c2(String.valueOf(tahun)).c3(st[1])
-                    .name(st[1])
-                    .orderNo(Integer.valueOf(urut++))
-                    .status("Active").build());
+            urut++;
+            if (!kat.isEmpty() && !st[1].equalsIgnoreCase(kat)) {
+                continue;
+            }
+            BlimsMasterItem root = akar(jenis, tahun, st[1]);
+            if (root == null) {
+                root = this.svc.save(BlimsMasterItem.builder()
+                        .module("QMS_PTFOLDER")
+                        .c1(jenis).c2(String.valueOf(tahun)).c3(st[1])
+                        .name(st[1])
+                        .orderNo(Integer.valueOf(urut))
+                        .status("Active").build());
+            }
             if (st[2].isEmpty()) {
                 continue;
             }
-            int su = 1;
+            int su = 0;
             for (String sub : st[2].split("\\|")) {
+                su++;
+                if (!item.isEmpty() && !sub.equalsIgnoreCase(item)) {
+                    continue;
+                }
+                if (punyaItem(root, sub)) {
+                    continue;
+                }
                 this.svc.save(BlimsMasterItem.builder()
                         .module("QMS_PTFOLDER").parentId(root.getId())
                         .c1(jenis).c2(String.valueOf(tahun)).c3(st[1])
                         .name(sub)
-                        .orderNo(Integer.valueOf(su++))
+                        .orderNo(Integer.valueOf(su))
                         .status("Active").build());
             }
         }
+    }
+
+    /** Folder akar sebuah (jenis, tahun, kategori), atau null bila belum ada. */
+    private BlimsMasterItem akar(String jenis, int tahun, String kategori) {
+        for (BlimsMasterItem f : folders()) {
+            if (f.getParentId() == null && jenis.equalsIgnoreCase(nz(f.getC1()))
+                    && String.valueOf(tahun).equals(nz(f.getC2()))
+                    && kategori.equalsIgnoreCase(nz(f.getC3()).trim())) {
+                return f;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Apakah folder akar sudah memuat item bernama {@code nama}?
+     *
+     * <p>Dicocokkan lewat {@link #namaPaket}, bukan nama mentah - sama seperti
+     * {@code bukaTahun}. Folder yang sudah diganti nama tetap dikenali, jadi
+     * tidak tercipta folder kembar yang tampil dengan nama sama di layar.
+     */
+    private boolean punyaItem(BlimsMasterItem root, String nama) {
+        for (BlimsMasterItem sf : anak(root.getId())) {
+            if (nama.equalsIgnoreCase(namaPaket(sf))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Mengganti nama folder - subfolder ILM memang dirancang dapat diganti nama. */

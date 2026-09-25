@@ -123,9 +123,21 @@
                     <input type="hidden" name="jenis" th:value="${jenis}">
                     <!-- revisi-ujibanding-24sep: kategori ikut dikirim supaya
                          Uji Banding bisa kembali ke daftar item tahun yang baru
-                         dibuat. Uji Profisiensi mengabaikan nilai ini. -->
+                         dibuat.
+
+                         revisi-tahunperitem-25sep: kategori kini dipakai Uji
+                         Profisiensi juga - ia menentukan CAKUPAN pembuatan, bukan
+                         sekadar alamat kembali. Bersama sub di bawahnya, tahun
+                         hanya dibuat pada tingkat tempat tombol ini ditekan;
+                         keduanya kosong hanya di daftar kategori, dan di situ
+                         perilakunya tetap "seluruh kategori" seperti semula. -->
                     <input type="hidden" name="kategori" th:value="${fKat}">
-                    <label>Tahun baru
+                    <input type="hidden" name="sub" th:value="${fSub}">
+                    <label>
+                        <span th:text="${#strings.isEmpty(fSub)}
+                                       ? (${#strings.isEmpty(fKat)} ? 'Tahun baru'
+                                          : ('Tahun baru untuk ' + ${fKat}))
+                                       : ('Tahun baru untuk ' + ${fSub})">Tahun baru</span>
                         <input class="xl-field" type="number" name="year" min="2000" max="2100"
                                th:placeholder="${#dates.year(#dates.createNow())}"></label>
                     <button class="qms-btn primary" type="submit">
