@@ -89,12 +89,25 @@
                          String di atribut penangan event ("Only variable expressions
                          returning numbers or booleans are allowed in this context")
                          dan penolakannya menggagalkan render SELURUH halaman. -->
+                    <!-- revisi-tahunperitem-25sep: label menyebut TAHUN yang akan
+                         hilang. Dulu hanya tertulis "Hapus", padahal yang dibuang
+                         adalah pasangan (item, tahun) - dan ketika itu tahun
+                         satu-satunya, itemnya ikut lenyap dari daftar sehingga
+                         terbaca seolah kategorinya yang terhapus.
+
+                         Nama dan tahun dikirim lewat data-* lalu dirangkai di
+                         pdHapus(), BUKAN lewat th:onsubmit: Thymeleaf menolak
+                         ekspresi bertipe String di atribut penangan event dan
+                         penolakannya menggagalkan render SELURUH halaman. -->
                     <form th:if="${jenis == 'UP' and #lists.isEmpty(sub)}" method="post"
                           th:action="@{'/qms/pt/f/' + ${d.id} + '/delete'}" style="margin:0"
                           th:data-dok="${have}" th:data-peserta="${#lists.size(peserta)}"
+                          th:data-nama="${d.name}" th:data-tahun="${d.c2}"
                           onsubmit="return pdHapus(this)">
                         <button class="qms-btn pd-hapus" type="submit">
-                            <span class="material-icons">delete</span> Hapus</button>
+                            <span class="material-icons">delete</span>
+                            <span th:text="'Hapus Uji Profisiensi ' + ${d.c2}">
+                                Hapus Uji Profisiensi</span></button>
                     </form>
                 </div>
             </div>
@@ -246,7 +259,11 @@
     function pdHapus(f) {
         var dok = f.dataset.dok || '0';
         var peserta = f.dataset.peserta || '0';
-        return confirm('Yakin ingin menghapus folder ini?\n\n'
+        var nama = f.dataset.nama || 'ini';
+        var tahun = f.dataset.tahun || '';
+        return confirm('Hapus Uji Profisiensi ' + nama + ' tahun ' + tahun + '?\n\n'
+            + 'Yang dihapus HANYA tahun ' + tahun + '. Tahun lain pada ' + nama
+            + ' tidak tersentuh.\n\n'
             + dok + ' dokumen checklist dan ' + peserta + ' data peserta di dalamnya '
             + 'juga akan terhapus.\n\nTindakan ini tidak dapat dibatalkan.');
     }

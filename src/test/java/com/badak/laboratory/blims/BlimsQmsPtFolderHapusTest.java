@@ -231,4 +231,31 @@ class BlimsQmsPtFolderHapusTest {
         assertFalse(htmlBaca.contains("/delete"));
         assertFalse(htmlBaca.contains("Ganti Nama"));
     }
+
+    /**
+     * Tombolnya harus mengatakan apa yang sebenarnya dihapus: SATU TAHUN.
+     *
+     * <p>Selama labelnya cuma "Hapus", tidak ada apa pun di layar yang
+     * membedakan "menghapus tahun ini" dari "menghapus itemnya" - dan itulah
+     * yang membuat hilangnya Water Pollutant 24 Sep 2026 terbaca sebagai
+     * kategorinya yang terhapus.
+     */
+    @Test
+    void tombolHapusMenyebutTahunYangAkanHilang() {
+        BlimsQmsPtFolderController c = controller();
+        ConcurrentModel m = new ConcurrentModel();
+        String html = render(c.folder(Long.valueOf(UP_DAUN), m, admin()), m);
+
+        assertTrue(html.contains("Hapus Uji Profisiensi 2026"),
+                "label menyebut jenis uji beserta tahunnya");
+        assertTrue(html.contains("data-tahun=\"2026\""),
+                "tahun dikirim ke konfirmasi lewat data-*, bukan th:onsubmit");
+        assertTrue(html.contains("data-nama=\"Water Pollutant\""),
+                "nama item ikut dikirim supaya konfirmasi menyebutnya");
+
+        /* sasarannya folder DAUN (item + tahun), bukan folder tahun induknya */
+        assertTrue(html.contains("/qms/pt/f/" + UP_DAUN + "/delete"));
+        assertFalse(html.contains("/qms/pt/f/" + UP_INDUK + "/delete"),
+                "folder induk tidak boleh pernah jadi sasaran tombol ini");
+    }
 }

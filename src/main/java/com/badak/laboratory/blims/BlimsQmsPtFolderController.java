@@ -1020,6 +1020,8 @@ public class BlimsQmsPtFolderController {
 
         Long indukId = f.getParentId();
         String nama = nz(f.getName());
+        /* dibaca SEBELUM penghapusan - sesudahnya entitasnya sudah terlepas */
+        String tahun = nz(f.getC2());
         List<BlimsMasterItem> dokumen = new ArrayList<BlimsMasterItem>(
                 this.svc.children("QMS_PTDOC", id));
         List<BlimsMasterItem> peserta = new ArrayList<BlimsMasterItem>(
@@ -1032,8 +1034,11 @@ public class BlimsQmsPtFolderController {
         }
         this.svc.deleteMaster(id);
 
-        ra.addFlashAttribute("msg", "Folder " + nama + " dihapus beserta " + dokumen.size()
-                + " dokumen checklist dan " + peserta.size() + " data peserta.");
+        /* Pesannya menyebut TAHUN, bukan cuma nama item - supaya yang terbaca
+           adalah "satu tahun hilang", bukan "itemnya hilang". */
+        ra.addFlashAttribute("msg", "Uji Profisiensi " + nama + " tahun " + tahun
+                + " dihapus beserta " + dokumen.size() + " dokumen checklist dan "
+                + peserta.size() + " data peserta.");
         /* Kembali ke folder tahun di atasnya - halaman itu memang sudah memuat
            daftar folder tahun tersebut, jadi folder yang baru dihapus langsung
            terlihat hilang tanpa perlu halaman perantara. */
