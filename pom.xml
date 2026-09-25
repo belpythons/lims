@@ -59,6 +59,7 @@
 
         <ojdbc.version>19.18.0.0</ojdbc.version>
         <poi.version>5.2.5</poi.version>
+        <openpdf.version>1.3.30</openpdf.version>
         <zxing.version>3.5.3</zxing.version>
 
         <spring.profiles.active>prod</spring.profiles.active>
@@ -174,6 +175,17 @@
             <groupId>org.apache.poi</groupId>
             <artifactId>poi-ooxml</artifactId>
             <version>${poi.version}</version>
+        </dependency>
+
+        <!-- PDF generation - lembar DRHS (HRA03), revisi #42.
+             OpenPDF, bukan iText 5+: iText berlisensi AGPL sejak versi 5, yang
+             tidak cocok untuk aplikasi internal tertutup. OpenPDF adalah cabang
+             iText 4 berlisensi LGPL/MPL dan Java murni, jadi tidak menambah
+             pustaka native apa pun ke WAR. -->
+        <dependency>
+            <groupId>com.github.librepdf</groupId>
+            <artifactId>openpdf</artifactId>
+            <version>${openpdf.version}</version>
         </dependency>
 
         <!-- Barcode generation -->

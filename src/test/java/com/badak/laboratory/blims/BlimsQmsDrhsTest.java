@@ -114,8 +114,99 @@ class BlimsQmsDrhsTest {
     void tombolUpdateFromHrisDanExportPdfTersedia() {
         String html = render(svcContoh(new ArrayList<>()), user("admin", "ROLE_ADMIN"));
         assertTrue(html.contains("Update from HRIS"), "tombol tarik HRIS");
-        assertTrue(html.contains("Export PDF"), "tombol export PDF");
-        assertTrue(html.contains("/qms/drhs/" + ORANG + "/print"), "tautan halaman cetak");
+        assertTrue(html.contains("Export DRHS ke PDF"), "tombol export PDF");
+        assertTrue(html.contains("/qms/drhs/" + ORANG + "/pdf"),
+                "tombol export menuju berkas PDF, bukan halaman cetak");
+        assertTrue(html.contains("/qms/drhs/" + ORANG + "/print"),
+                "tampilan cetak tetap tersedia");
+    }
+
+    /* ============ revisi42-25sep: berkas PDF HRA03 ============ */
+
+    @Test
+    void exportMenghasilkanBerkasPdfYangSahDanBernamaJelas() {
+        BlimsService svc = svcContoh(new ArrayList<>());
+        RedirectAttributesModelMap ra = new RedirectAttributesModelMap();
+        Object hasil = ctl(svc).pdf(ORANG, user("admin", "ROLE_ADMIN"), ra);
+
+        assertTrue(hasil instanceof org.springframework.http.ResponseEntity,
+                "export mengembalikan berkas, bukan halaman");
+        @SuppressWarnings("unchecked")
+        org.springframework.http.ResponseEntity<byte[]> r =
+                (org.springframework.http.ResponseEntity<byte[]>) hasil;
+        assertEquals(200, r.getStatusCodeValue());
+        assertEquals(org.springframework.http.MediaType.APPLICATION_PDF,
+                r.getHeaders().getContentType());
+
+        byte[] isi = r.getBody();
+        assertNotNull(isi);
+        /* %PDF- adalah tanda tangan berkas PDF. Tanpa pemeriksaan ini, halaman
+           galat setebal berapa pun tetap lolos sebagai "ada isinya". */
+        assertEquals("%PDF-", new String(isi, 0, 5, java.nio.charset.StandardCharsets.ISO_8859_1));
+        assertTrue(isi.length > 1500, "lembar berisi, bukan dokumen kosong");
+
+        String disposisi = r.getHeaders().getFirst(
+                org.springframework.http.HttpHeaders.CONTENT_DISPOSITION);
+        assertNotNull(disposisi);
+        assertTrue(disposisi.startsWith("attachment;"), "diunduh, bukan dibuka di tab");
+        assertTrue(disposisi.contains("DRHS-"), "nama berkas mengandung penanda DRHS");
+        assertTrue(disposisi.contains(".pdf"));
+    }
+
+    @Test
+    void namaBerkasMembuangKarakterYangMerusakHeader() {
+        /* Nama orang bisa memuat koma, titik, bahkan garis miring. Dibiarkan
+           masuk ke Content-Disposition, sebagian peramban memotong namanya -
+           atau menafsirkannya sebagai jalur berkas. */
+        BlimsMasterItem p = BlimsMasterItem.builder().id(ORANG).module("MPS_PERSON")
+                .code("BL/2210").name("Budi, S.T. / Analis").status("Active").build();
+        String nama = BlimsQmsDrhsController.namaBerkas(p, null);
+        assertTrue(nama.endsWith(".pdf"));
+        assertTrue(nama.matches("[A-Za-z0-9.\\-]+\\.pdf"),
+                "hanya huruf, angka, titik, dan hubung: " + nama);
+        assertFalse(nama.contains("--"), "tidak ada hubung berganda: " + nama);
+    }
+
+    @Test
+    void pekerjaLainTidakBisaMengunduhPdfOrangLain() {
+        /* Berkas PDF memuat SELURUH isi DRHS sekaligus, jadi rute ini tidak boleh
+           jadi pintu belakang yang lebih longgar daripada halamannya. */
+        BlimsService svc = svcContoh(new ArrayList<>());
+        RedirectAttributesModelMap ra = new RedirectAttributesModelMap();
+        Object hasil = ctl(svc).pdf(ORANG, user("orang.lain", "ROLE_USER"), ra);
+        assertEquals("redirect:/qms/p/biodata", hasil);
+        assertTrue(String.valueOf(ra.getFlashAttributes().get("err")).contains("izin"));
+    }
+
+    @Test
+    void jejakHrisDanJejakPembaruanTidakSalingMenimpa() {
+        /* c9 menampung keduanya. Sebelum revisi42-25sep kolom itu ditulis utuh
+           oleh masing-masing, jadi menyimpan DRHS akan menghapus catatan "terakhir
+           ditarik dari HRIS" dan sebaliknya. */
+        BlimsMasterItem d = BlimsMasterItem.builder().module("QMS_DRHS").build();
+        d.setC9("hris=2026-09-01 08:00");
+        BlimsService svc = svcContoh(new ArrayList<>());
+        when(svc.children("QMS_DRHS", ORANG)).thenReturn(Collections.singletonList(d));
+
+        ctl(svc).simpan(ORANG, "BL-2210", "Budi", null, null, null, null, null, null,
+                null, "budi", "ringkasan", user("admin", "ROLE_ADMIN"),
+                new RedirectAttributesModelMap());
+
+        assertEquals("2026-09-01 08:00", BlimsQmsDrhsController.waktuHris(d),
+                "jejak HRIS bertahan setelah DRHS disimpan");
+        assertFalse(BlimsQmsDrhsController.waktuPembaruan(d).isEmpty(),
+                "jejak pembaruan ikut tercatat");
+        assertEquals("admin", BlimsQmsDrhsController.pelakuPembaruan(d));
+    }
+
+    @Test
+    void jejakHrisBentukLamaTetapTerbaca() {
+        /* Baris produksi yang dibuat sebelum revisi42-25sep berisi "HRIS|<waktu>"
+           begitu saja; tanpa penanganan khusus jejaknya hilang dari layar. */
+        BlimsMasterItem d = BlimsMasterItem.builder().module("QMS_DRHS").build();
+        d.setC9("HRIS|2026-08-20 14:30");
+        assertEquals("2026-08-20 14:30", BlimsQmsDrhsController.waktuHris(d));
+        assertEquals("", BlimsQmsDrhsController.waktuPembaruan(d));
     }
 
     @Test

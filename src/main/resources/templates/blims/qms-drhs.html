@@ -53,9 +53,17 @@
                     <button type="submit" class="qms-btn">
                         <span class="material-icons">sync</span> Update from HRIS</button>
                 </form>
-                <a class="qms-btn primary" th:href="@{'/qms/drhs/' + ${person.id} + '/print'}"
-                   target="_blank">
-                    <span class="material-icons">picture_as_pdf</span> Export PDF</a>
+                <!-- revisi42-25sep: menuju /pdf, yang MENGUNDUH berkas PDF susunan
+                     HRA03 dari server. Dulu ke /print, yaitu halaman HTML yang
+                     mengandalkan window.print() peramban - hasilnya berbeda-beda
+                     margin dan skalanya antar orang, padahal lembar ini diminta
+                     seragam. Halaman /print tetap ada untuk yang ingin mencetak
+                     langsung dari layar. -->
+                <a class="qms-btn primary" th:href="@{'/qms/drhs/' + ${person.id} + '/pdf'}">
+                    <span class="material-icons">picture_as_pdf</span> Export DRHS ke PDF</a>
+                <a class="qms-btn" th:href="@{'/qms/drhs/' + ${person.id} + '/print'}"
+                   target="_blank" title="Buka tampilan cetak di tab baru">
+                    <span class="material-icons">print</span> Tampilan Cetak</a>
             </div>
         </div>
 
@@ -65,10 +73,10 @@
             <span class="material-icons">info</span>
             <span th:text="${hrisKeterangan}">Sambungan HRIS belum tersedia.</span>
         </div>
-        <div class="dr-note" th:if="${d != null and !#strings.isEmpty(d.c9)}"
+        <div class="dr-note" th:if="${!#strings.isEmpty(hrisTerakhir)}"
              style="background:#f2faf8;border-color:#bce2cf;color:#0b7a6d">
             <span class="material-icons" style="color:#1a7f4b">sync</span>
-            <span th:text="'Terakhir ditarik dari HRIS: ' + ${#strings.substringAfter(d.c9, '|')}">-</span>
+            <span th:text="'Terakhir ditarik dari HRIS: ' + ${hrisTerakhir}">-</span>
         </div>
 
         <!-- ====== DATA PRIBADI ====== -->

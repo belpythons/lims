@@ -9,6 +9,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -30,7 +34,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  *                   c1=Tempat &amp; Tanggal Lahir, c2=Jenis Kelamin, c3=Alamat,
  *                   c4=Telepon/Email, c5=Jabatan, c6=Unit Kerja,
  *                   c7=Tanggal Mulai Bekerja, c8=username LIMS pemilik,
- *                   c9=jejak tarik HRIS ("HRIS|yyyy-MM-dd HH:mm"),
+ *                   c9=jejak: "hris=<waktu>;upd=<waktu>;oleh=<username>"
+ *                      (bentuk lama "HRIS|<waktu>" tetap terbaca),
  *                   description=Ringkasan Keahlian, status=Active
  *   QMS_DRHSITEM  : parentId=id QMS_DRHS, c1=bagian, name=uraian, c2=mulai,
  *                   c3=selesai, c4=institusi/tempat, c5=keterangan, orderNo
@@ -149,6 +154,12 @@ public class BlimsQmsDrhsController {
         model.addAttribute("person", person);
         model.addAttribute("d", d);
         model.addAttribute("bagianList", BAGIAN);
+        /* revisi42-25sep: jejak dibaca DI SINI, bukan lewat substringAfter di
+           template - c9 kini memuat beberapa kunci, dan memotongnya di layar
+           akan menampilkan kunci yang salah begitu urutannya berubah. */
+        model.addAttribute("hrisTerakhir", waktuHris(d));
+        model.addAttribute("updTerakhir", waktuPembaruan(d));
+        model.addAttribute("updOleh", pelakuPembaruan(d));
         /* hanya admin yang boleh menyunting DRHS orang lain; pemiliknya sendiri
            boleh memperbarui datanya (revisi #42 butir 2) */
         boolean milikSendiri = auth != null && d != null
@@ -290,30 +301,74 @@ public class BlimsQmsDrhsController {
      * daftar itu tidak bisa membedakan DRHS yang baru diisi dari yang sudah lama
      * tidak disentuh - padahal justru "hasil update" yang ingin dilihat admin.
      *
-     * <p>Disimpan di {@code c9}, satu-satunya kolom yang belum terpakai modul
-     * ini. Bentuknya {@code "<waktu>|<username>"}: satu kolom memang memuat dua
-     * nilai, tetapi menambah kolom pada {@code blims_master_item} berarti migrasi
-     * Oracle untuk 16+ modul lain yang ikut memakainya - biaya yang jauh lebih
-     * besar daripada satu pemisah.
+     * <p>Disimpan di {@code c9} bersama jejak tarik HRIS - lihat {@link #jejak}.
+     * Menambah kolom pada {@code blims_master_item} berarti migrasi Oracle untuk
+     * 16+ modul lain yang ikut memakainya, biaya yang jauh lebih besar daripada
+     * satu kolom berisi beberapa kunci.
      */
     private void tandaiDiperbarui(BlimsMasterItem d, Authentication auth) {
-        String oleh = auth == null ? "" : nz(auth.getName());
-        d.setC9(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
-                + "|" + oleh);
+        Map<String, String> j = jejak(d);
+        j.put("upd", LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")));
+        j.put("oleh", auth == null ? "" : nz(auth.getName()));
+        simpanJejak(d, j);
     }
 
-    /** Waktu pembaruan dari c9, atau kosong bila belum pernah. */
+    /**
+     * Isi kolom {@code c9} sebagai pasangan {@code kunci=nilai} dipisah {@code ;}.
+     *
+     * <p>Kuncinya: {@code hris} (kapan terakhir ditarik dari HRIS), {@code upd}
+     * (kapan terakhir disunting), {@code oleh} (siapa penyuntingnya).
+     *
+     * <p><b>Bentuk lama tetap terbaca.</b> Sebelum 25 Sep 2026 kolom ini diisi
+     * {@code "HRIS|<waktu>"} begitu saja, dan baris seperti itu sudah ada di
+     * produksi. Tanpa penanganan di bawah, jejak HRIS mereka akan terbaca sebagai
+     * kunci yang tidak dikenal lalu hilang dari layar.
+     */
+    static Map<String, String> jejak(BlimsMasterItem d) {
+        Map<String, String> m = new LinkedHashMap<>();
+        String raw = d == null ? "" : nz(d.getC9());
+        if (raw.isEmpty()) return m;
+        if (raw.startsWith("HRIS|")) {
+            m.put("hris", raw.substring(5).trim());
+            return m;
+        }
+        for (String bagian : raw.split(";")) {
+            int p = bagian.indexOf('=');
+            if (p > 0) m.put(bagian.substring(0, p).trim(), bagian.substring(p + 1).trim());
+        }
+        return m;
+    }
+
+    /**
+     * Menulis kembali jejak ke {@code c9}.
+     *
+     * <p>{@code ;} dan {@code =} di dalam nilai diganti spasi: keduanya pemisah,
+     * dan username yang kebetulan memuatnya akan memecah jejak jadi kunci palsu.
+     */
+    private static void simpanJejak(BlimsMasterItem d, Map<String, String> j) {
+        StringBuilder sb = new StringBuilder();
+        for (Map.Entry<String, String> e : j.entrySet()) {
+            String v = nz(e.getValue());
+            if (v.isEmpty()) continue;
+            if (sb.length() > 0) sb.append(';');
+            sb.append(e.getKey()).append('=').append(v.replace(';', ' ').replace('=', ' '));
+        }
+        d.setC9(sb.toString());
+    }
+
+    /** Waktu pembaruan terakhir, atau kosong bila belum pernah. */
     static String waktuPembaruan(BlimsMasterItem d) {
-        String raw = d == null ? "" : nz(d.getC9());
-        int p = raw.indexOf('|');
-        return p < 0 ? raw : raw.substring(0, p);
+        return nz(jejak(d).get("upd"));
     }
 
-    /** Pelaku pembaruan dari c9, atau kosong bila belum pernah. */
+    /** Pelaku pembaruan terakhir, atau kosong bila belum pernah. */
     static String pelakuPembaruan(BlimsMasterItem d) {
-        String raw = d == null ? "" : nz(d.getC9());
-        int p = raw.indexOf('|');
-        return p < 0 ? "" : raw.substring(p + 1);
+        return nz(jejak(d).get("oleh"));
+    }
+
+    /** Waktu penarikan HRIS terakhir, atau kosong bila belum pernah. */
+    static String waktuHris(BlimsMasterItem d) {
+        return nz(jejak(d).get("hris"));
     }
 
     private boolean bolehSunting(BlimsMasterItem person, BlimsMasterItem d, Authentication auth) {
@@ -436,8 +491,14 @@ public class BlimsQmsDrhsController {
         d.setC6(pilih(d.getC6(), p.unitKerja));
         d.setC7(pilih(d.getC7(), p.mulaiBekerja));
         d.setDescription(pilih(d.getDescription(), p.ringkasan));
-        d.setC9("HRIS|" + LocalDateTime.now()
+        /* revisi42-25sep: jejak HRIS kini satu kunci di antara kunci lain pada
+           c9, bukan seluruh isi kolom - kalau ditulis utuh seperti dulu, jejak
+           pembaruan manual yang ada di sana akan terhapus setiap kali HRIS
+           ditarik, dan sebaliknya. */
+        Map<String, String> jj = jejak(d);
+        jj.put("hris", LocalDateTime.now()
                 .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")));
+        simpanJejak(d, jj);
         d = this.svc.save(d);
 
         int baru = 0;
@@ -540,6 +601,80 @@ public class BlimsQmsDrhsController {
         model.addAttribute("dicetakPada", LocalDateTime.now()
                 .format(DateTimeFormatter.ofPattern("d MMMM yyyy", new Locale("id", "ID"))));
         return "blims/qms-drhs-print";
+    }
+
+    /* ================= 6. Export DRHS ke berkas PDF ================= */
+
+    /**
+     * Mengunduh DRHS seorang personel sebagai berkas PDF berformat HRA03.
+     *
+     * <p>revisi42-25sep. Menggantikan jalur lama yang hanya membuka halaman HTML
+     * lalu mengandalkan {@code window.print()}: hasilnya bergantung pada
+     * pengaturan cetak tiap peramban, sehingga lembar dua orang bisa berbeda
+     * margin dan skalanya. Berkas dibuat di server, jadi seragam antar personel.
+     *
+     * <p>Izinnya SAMA PERSIS dengan membuka halaman DRHS-nya - {@link #bolehLihat}.
+     * Ini penting: berkas PDF memuat seluruh isi DRHS sekaligus, jadi rute ini
+     * tidak boleh jadi pintu belakang yang lebih longgar daripada halamannya.
+     *
+     * <p>Kegagalan penyusunan ditangkap dan dijelaskan, bukan dibiarkan menjadi
+     * galat 500: satu baris data yang aneh tidak boleh membuat pengguna melihat
+     * layar galat tanpa keterangan.
+     */
+    @GetMapping({"/qms/drhs/{personId}/pdf"})
+    public Object pdf(@PathVariable Long personId, Authentication auth, RedirectAttributes ra) {
+        BlimsMasterItem person = person(personId);
+        if (person == null) {
+            return "redirect:/qms/p/biodata";
+        }
+        BlimsMasterItem d = drhs(personId);
+        if (!bolehLihat(person, d, auth)) {
+            ra.addFlashAttribute("err", "Anda tidak memiliki izin membuka DRHS ini.");
+            return "redirect:/qms/p/biodata";
+        }
+        if (d == null) {
+            ra.addFlashAttribute("err", "DRHS personil ini belum diisi.");
+            return "redirect:/qms/drhs/" + personId;
+        }
+
+        byte[] isi;
+        try {
+            isi = DrhsPdf.buat(person, d, butir(d.getId()));
+        } catch (Exception e) {
+            ra.addFlashAttribute("err", "Berkas PDF gagal disusun: " + e.getMessage());
+            return "redirect:/qms/drhs/" + personId;
+        }
+
+        HttpHeaders h = new HttpHeaders();
+        h.setContentType(MediaType.APPLICATION_PDF);
+        h.setContentLength(isi.length);
+        h.set(HttpHeaders.CONTENT_DISPOSITION,
+                "attachment; filename=\"" + namaBerkas(person, d) + "\"");
+        return new ResponseEntity<byte[]>(isi, h, HttpStatus.OK);
+    }
+
+    /**
+     * Nama berkas unduhan: {@code DRHS-<nama>-<nip>.pdf}.
+     *
+     * <p>Hanya huruf, angka, titik, dan tanda hubung yang dipertahankan. Nama
+     * orang bisa memuat spasi, koma, bahkan garis miring, dan karakter seperti
+     * itu di dalam header Content-Disposition membuat sebagian peramban memotong
+     * nama berkasnya - atau lebih buruk, menafsirkannya sebagai jalur.
+     */
+    static String namaBerkas(BlimsMasterItem person, BlimsMasterItem d) {
+        String nama = nz(d == null ? null : d.getName());
+        if (nama.isEmpty()) {
+            nama = nz(person == null ? null : person.getName());
+        }
+        String nip = nz(d == null ? null : d.getCode());
+        if (nip.isEmpty()) {
+            nip = nz(person == null ? null : person.getCode());
+        }
+        String gabung = ("DRHS-" + nama + (nip.isEmpty() ? "" : "-" + nip))
+                .replaceAll("[^A-Za-z0-9.\\-]+", "-")
+                .replaceAll("-{2,}", "-")
+                .replaceAll("^-|-$", "");
+        return (gabung.isEmpty() ? "DRHS" : gabung) + ".pdf";
     }
 
     private static String nz(String s) { return s == null ? "" : s.trim(); }
