@@ -83,6 +83,25 @@ class BlimsMpsManpowerTest {
     }
 
     @Test
+    void a1_ketigaTombolModalAgendaSatuDeret() {
+        /* Modal Agenda punya cacat yang sama dengan modal Personel: tombol hapus
+           berada di wadah terpisah DI LUAR form, sehingga tidak bisa sebaris. */
+        String html = render(QmsRenderUji.admin());
+        int a = html.indexOf("class=\"mps-formact\"", html.indexOf("id=\"evBg\""));
+        assertTrue(a > 0, "baris aksi modal agenda harus ada");
+        String baris = html.substring(a, html.indexOf("</div>", a));
+        for (String teks : new String[]{"Simpan", "Batal", "Hapus Agenda Ini"}) {
+            assertTrue(baris.contains(teks), "tombol " + teks + " harus satu deret");
+        }
+        assertFalse(html.contains("id=\"evDelete\""), "wadah terpisah sudah tidak ada");
+        int b = html.indexOf("id=\"evDelBtn\"");
+        assertTrue(b > 0 && html.substring(b, html.indexOf('>', b)).contains("formnovalidate"),
+                "hapus agenda tidak boleh terhalang validasi Judul/Tanggal/Durasi");
+        assertTrue(html.contains("Hapus agenda ini? Tindakan ini tidak dapat dibatalkan."),
+                "dialog konfirmasi wajib dipertahankan");
+    }
+
+    @Test
     void a2_agendaTampilLebihDuluDenganSwitch() {
         String html = render(QmsRenderUji.admin());
         assertTrue(html.contains("class=\"mps-switch\""), "switch Agenda | Manpower");

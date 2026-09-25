@@ -480,22 +480,24 @@
             <p class="mps-hint">Isi <b>Personel Terkait</b> dengan nama sesuai data Manpower (pisahkan
                 dengan koma) supaya agenda ini ikut dihitung pada "Kandidat Prioritas" di Dashboard.</p>
 
+            <!-- revisi47-25sep: ketiga tombol satu deret, sama dengan modal Personel.
+                 Tombol hapus dulu berada di wadah terpisah DI LUAR form ini, sehingga
+                 mustahil sebaris -- form tidak boleh bersarang di HTML. Sekarang satu
+                 form dengan dua tombol submit; formaction mengalihkan tujuan tombol
+                 hapus saja, dan isian "back" milik form simpan ikut terkirim karena
+                 nilainya memang sama.
+                 formnovalidate WAJIB: tanpa itu menghapus agenda terhalang validasi
+                 required pada Judul, Tanggal Mulai, dan Durasi. -->
             <div class="mps-formact">
                 <button type="submit" class="mps-btn primary">
                     <span class="material-icons">save</span> Simpan</button>
                 <button type="button" class="mps-btn" onclick="mpsClose('evBg')">Batal</button>
+                <button type="submit" id="evDelBtn" class="mps-btn" formnovalidate
+                        style="display:none;border-color:#f0c4c4;color:#c02626"
+                        onclick="return confirm('Hapus agenda ini? Tindakan ini tidak dapat dibatalkan.')">
+                    <span class="material-icons">delete</span> Hapus Agenda Ini</button>
             </div>
         </form>
-
-        <!-- hanya muncul saat sedang mengubah agenda yang sudah ada -->
-        <div id="evDelete" style="display:none;padding:0 16px 16px">
-            <form method="post" action=""
-                  onsubmit="return confirm('Hapus agenda ini? Tindakan ini tidak dapat dibatalkan.')">
-                <input type="hidden" name="back" th:value="@{/mps/manpower(month=${monthIso},year=${tahun}) + '#agenda'}">
-                <button type="submit" class="mps-btn" style="border-color:#f0c4c4;color:#c02626">
-                    <span class="material-icons">delete</span> Hapus Agenda Ini</button>
-            </form>
-        </div>
     </div>
 </div>
 
@@ -658,16 +660,16 @@
             location: b.dataset.location, people: b.dataset.people,
             note: b.dataset.note, status: b.dataset.status, __title: 'Ubah Agenda'
         });
-        var del = document.getElementById('evDelete');
+        var del = document.getElementById('evDelBtn');
         if (del) {
             del.style.display = '';
-            del.querySelector('form').action = '/blims/mps/event/' + b.dataset.id + '/delete';
+            del.formAction = '/blims/mps/event/' + b.dataset.id + '/delete';
         }
     });
     document.addEventListener('click', function (ev) {
         var b = ev.target.closest ? ev.target.closest('[data-addev]') : null;
         if (!b) return;
-        var del = document.getElementById('evDelete');
+        var del = document.getElementById('evDelBtn');
         if (del) del.style.display = 'none';
     });
 
