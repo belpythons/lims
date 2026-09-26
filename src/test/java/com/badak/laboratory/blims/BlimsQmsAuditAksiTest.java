@@ -145,8 +145,21 @@ class BlimsQmsAuditAksiTest {
                                      "Simpan perubahan status audit", "Tambah temuan baru"}) {
             assertTrue(html.contains(t), label + ": tooltip \"" + t + "\" harus ada");
         }
-        assertTrue(html.contains("Simpan Status"), label + ": Simpan Status tetap ada");
-        assertTrue(html.contains("Tambah Temuan"), label + ": Tambah Temuan tetap ada");
+
+        /* 5. revisi30b-26sep: CAA minta SEMUA aksi ikon-saja ("biar ga pusing
+           liatnya"). Label teks kini hidup hanya sebagai tooltip (title), jadi
+           pola lama <ikon> Teks</button|a> tidak boleh tersisa. Modal Simpan/
+           Batal tetap dikecualikan seperti pada butir 3. */
+        for (String pola : new String[]{"</span> Tambah Temuan</button>",
+                                        "</span> Simpan Status</button>",
+                                        "</span> Edit Metadata</button>",
+                                        "</span> Unggah Laporan</button>",
+                                        "</span> Laporan Audit</a>",
+                                        "</span> Preview</a>",
+                                        "</span> Download</a>"}) {
+            assertFalse(html.contains(pola),
+                    label + ": aksi berlabel teks harus sudah ikon-saja: " + pola);
+        }
     }
 
     @Test

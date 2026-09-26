@@ -87,7 +87,7 @@
                       th:text="'Status: ' + ${d.status}">-</span>
                 <button type="button" class="qms-act" th:if="${canWrite}" onclick="auEditOpen()"
                         style="margin-left:6px" title="Ubah metadata audit">
-                    <span class="material-icons">edit</span> Edit Metadata</button>
+                    <span class="material-icons">edit</span></button>
             </div>
         </div>
         <div class="qms-metagrid">
@@ -106,13 +106,13 @@
         <div class="au-acts" style="margin-top:12px">
             <a class="qms-act" th:if="${ver != null}" th:href="@{'/qms/docs/file/' + ${ver.id}}" target="_blank"
                title="Buka laporan audit di tab baru">
-                <span class="material-icons">visibility</span> Laporan Audit</a>
+                <span class="material-icons">visibility</span></a>
             <a class="qms-act" th:if="${ver != null}" th:href="@{'/qms/docs/file/' + ${ver.id}(download=true)}"
                title="Unduh laporan audit">
-                <span class="material-icons">download</span> Download</a>
+                <span class="material-icons">download</span></a>
             <button type="button" class="qms-act" th:if="${canWrite}" onclick="auFile()"
                     title="Unggah laporan audit">
-                <span class="material-icons">upload_file</span> Unggah Laporan</button>
+                <span class="material-icons">upload_file</span></button>
         </div>
 
         <form th:if="${canWrite}" th:action="@{'/qms/extaudit/' + ${d.id} + '/status'}" method="post"
@@ -123,7 +123,7 @@
                 </select>
             </label>
             <button type="submit" class="qms-act" title="Simpan perubahan status audit">
-                <span class="material-icons">save</span> Simpan Status</button>
+                <span class="material-icons">save</span></button>
             <small style="color:#8a6414" th:if="${kOpen > 0}">
                 Catatan: audit tidak dapat <b>Closed</b> selama masih ada temuan terbuka.</small>
         </form>
@@ -156,19 +156,17 @@
                     <span class="au-acts km-actbtns">
                         <a class="qms-act" th:if="${c.present}" th:href="@{'/qms/docs/file/' + ${c.verId}}"
                            target="_blank" title="Buka dokumen di tab baru">
-                            <span class="material-icons">visibility</span> Preview</a>
+                            <span class="material-icons">visibility</span></a>
                         <a class="qms-act" th:if="${c.present}" th:href="@{'/qms/docs/file/' + ${c.verId}(download=true)}"
                            title="Unduh dokumen">
-                            <span class="material-icons">download</span> Download</a>
-                        <!-- teks tetap dipakai supaya "Ganti" dan "Unggah" tidak tertukar;
-                             th:text dipindah ke <span> di dalam karena kalau dipasang di
-                             tombolnya, ia MENIMPA seluruh isi termasuk ikonnya. -->
+                            <span class="material-icons">download</span></a>
+                        <!-- revisi30b-26sep: ikon saja tanpa teks (permintaan CAA);
+                             pembeda "Ganti" vs "Unggah" pindah sepenuhnya ke tooltip. -->
                         <button type="button" class="qms-act" th:if="${canWrite}"
                                 th:attr="data-slot=${c.slot},data-label=${c.label}"
                                 th:title="${c.present} ? 'Ganti dokumen ini' : 'Unggah dokumen ini'"
                                 onclick="ckUpload(this)">
-                            <span class="material-icons">upload_file</span>
-                            <span th:text="${c.present} ? 'Ganti' : 'Unggah'">Unggah</span></button>
+                            <span class="material-icons">upload_file</span></button>
                     </span>
                 </li>
             </ul>
@@ -190,7 +188,7 @@
             </div>
             <div class="qms-listact" th:if="${canWrite}">
                 <button type="button" class="qms-act" onclick="fdAdd()" title="Tambah temuan baru">
-                    <span class="material-icons">add</span> Tambah Temuan</button>
+                    <span class="material-icons">add</span></button>
             </div>
         </div>
 
@@ -295,10 +293,10 @@
                     <td><span class="au-acts">
                         <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}}" target="_blank"
                            title="Buka versi ini di tab baru">
-                            <span class="material-icons">visibility</span> Preview</a>
+                            <span class="material-icons">visibility</span></a>
                         <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}(download=true)}"
                            title="Unduh versi ini">
-                            <span class="material-icons">download</span> Download</a>
+                            <span class="material-icons">download</span></a>
                     </span></td>
                 </tr>
                 </tbody>

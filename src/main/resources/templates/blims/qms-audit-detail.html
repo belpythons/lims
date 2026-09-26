@@ -62,7 +62,11 @@
        .au-acts.tight menahannya tetap sejajar, dipakai KHUSUS di sel tabel.
        Ini bukan sekadar rapi-rapi: .qms-acts bawaan memakai flex-wrap:wrap,
        jadi begitu kolomnya menyempit ketiga tombol menumpuk ke bawah dan tinggi
-       barisnya melonjak. Kolom Aksi 130px sudah cukup untuk 3 x ~29px + 2 sela. */
+       barisnya melonjak. Kolom Aksi 130px sudah cukup untuk 3 x ~29px + 2 sela.
+
+       revisi30b-26sep: CAA minta SEMUA tombol aksi di halaman ini memakai bentuk
+       ikon-saja seperti kolom Aksi temuan ("biar ga pusing liatnya"). Label teks
+       dihapus; penjelasan tiap tombol pindah ke atribut title (tooltip). */
     .au-acts { display:inline-flex; gap:6px; align-items:center; flex-wrap:wrap; }
     .au-acts.tight { flex-wrap:nowrap; }
     .au-acts .qms-act { flex:0 0 auto; }
@@ -98,7 +102,7 @@
                       th:text="'Status: ' + ${d.status}">-</span>
                 <button type="button" class="qms-act" th:if="${canWrite}" onclick="auEditOpen()"
                         style="margin-left:6px" title="Ubah metadata audit">
-                    <span class="material-icons">edit</span> Edit Metadata</button>
+                    <span class="material-icons">edit</span></button>
             </div>
         </div>
         <div class="qms-metagrid">
@@ -106,7 +110,9 @@
             <div><span>Tgl. Pelaksanaan</span><b th:text="${#strings.isEmpty(d.c2)} ? '-' : ${d.c2}">-</b></div>
             <div><span>Area / Bagian</span><b th:text="${#strings.isEmpty(d.c3)} ? '-' : ${d.c3}">-</b></div>
             <div><span>Auditor</span><b style="white-space:pre-line" th:text="${#strings.isEmpty(d.c4)} ? '-' : ${d.c4}">-</b></div>
-            <div><span>Standar Acuan</span><b th:text="${#strings.isEmpty(d.c5)} ? '-' : ${d.c5}">-</b></div>
+            <!-- revisi22b-26sep: "Standar Acuan" dihapus dari tampilan atas
+                 permintaan CAA (kolom c5 di DB dibiarkan apa adanya; audit lama
+                 tidak kehilangan data, hanya tidak lagi ditampilkan). -->
         </div>
         <div class="qms-note" th:if="${!#strings.isEmpty(d.description)}">
             <span class="material-icons">info</span><span th:text="${d.description}">-</span>
@@ -115,13 +121,13 @@
         <div class="au-acts" style="margin-top:12px">
             <a class="qms-act" th:if="${ver != null}" th:href="@{'/qms/docs/file/' + ${ver.id}}"
                target="_blank" title="Buka laporan audit di tab baru">
-                <span class="material-icons">visibility</span> Laporan Audit</a>
+                <span class="material-icons">visibility</span></a>
             <a class="qms-act" th:if="${ver != null}" th:href="@{'/qms/docs/file/' + ${ver.id}(download=true)}"
                title="Unduh laporan audit">
-                <span class="material-icons">download</span> Download</a>
+                <span class="material-icons">download</span></a>
             <button type="button" class="qms-act" th:if="${canWrite}" onclick="auFile()"
                     title="Unggah laporan audit">
-                <span class="material-icons">upload_file</span> Unggah Laporan</button>
+                <span class="material-icons">upload_file</span></button>
         </div>
 
         <form th:if="${canWrite}" th:action="@{'/qms/audit/' + ${d.id} + '/status'}" method="post"
@@ -133,7 +139,7 @@
                 </select>
             </label>
             <button type="submit" class="qms-act" title="Simpan perubahan status audit">
-                <span class="material-icons">save</span> Simpan Status</button>
+                <span class="material-icons">save</span></button>
             <small style="color:#8a6414" th:if="${kOpen > 0}">
                 Catatan: audit tidak dapat berstatus <b>Closed</b> selama masih ada temuan terbuka.</small>
         </form>
@@ -166,19 +172,17 @@
                     <span class="au-acts km-actbtns">
                         <a class="qms-act" th:if="${c.present}" th:href="@{'/qms/docs/file/' + ${c.verId}}"
                            target="_blank" title="Buka dokumen di tab baru">
-                            <span class="material-icons">visibility</span> Preview</a>
+                            <span class="material-icons">visibility</span></a>
                         <a class="qms-act" th:if="${c.present}" th:href="@{'/qms/docs/file/' + ${c.verId}(download=true)}"
                            title="Unduh dokumen">
-                            <span class="material-icons">download</span> Download</a>
-                        <!-- teks tetap dipakai supaya "Ganti" dan "Unggah" tidak tertukar;
-                             th:text dipindah ke <span> di dalam karena kalau dipasang di
-                             tombolnya, ia MENIMPA seluruh isi termasuk ikonnya. -->
+                            <span class="material-icons">download</span></a>
+                        <!-- revisi30b-26sep: ikon saja tanpa teks (permintaan CAA);
+                             pembeda "Ganti" vs "Unggah" pindah sepenuhnya ke tooltip. -->
                         <button type="button" class="qms-act" th:if="${canWrite}"
                                 th:attr="data-slot=${c.slot},data-label=${c.label}"
                                 th:title="${c.present} ? 'Ganti dokumen ini' : 'Unggah dokumen ini'"
                                 onclick="ckUpload(this)">
-                            <span class="material-icons">upload_file</span>
-                            <span th:text="${c.present} ? 'Ganti' : 'Unggah'">Unggah</span></button>
+                            <span class="material-icons">upload_file</span></button>
                     </span>
                 </li>
             </ul>
@@ -200,7 +204,7 @@
             </div>
             <div class="qms-listact" th:if="${canWrite}">
                 <button type="button" class="qms-act" onclick="fdAdd()" title="Tambah temuan baru">
-                    <span class="material-icons">add</span> Tambah Temuan</button>
+                    <span class="material-icons">add</span></button>
             </div>
         </div>
 
@@ -305,10 +309,10 @@
                     <td><span class="au-acts">
                         <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}}" target="_blank"
                            title="Buka versi ini di tab baru">
-                            <span class="material-icons">visibility</span> Preview</a>
+                            <span class="material-icons">visibility</span></a>
                         <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}(download=true)}"
                            title="Unduh versi ini">
-                            <span class="material-icons">download</span> Download</a>
+                            <span class="material-icons">download</span></a>
                     </span></td>
                 </tr>
                 </tbody>
@@ -476,7 +480,6 @@
                 <label style="grid-column:1 / -1">Auditor
                     <textarea name="auditor" rows="3" class="xl-field" placeholder="Satu nama per baris, mis. 4 asesor" th:text="${d.c4}"></textarea>
                 </label>
-                <label>Standar Acuan <input name="standard" class="xl-field" th:value="${d.c5}"></label>
                 <label>Status
                     <select name="status" class="xl-field">
                         <option th:each="s : ${auditStatus}" th:value="${s}" th:text="${s}" th:selected="${s == d.status}">-</option>
