@@ -487,7 +487,7 @@
                 labels: params.map(function (x) { return x.inggris || x.label || x.nama; }),
                 datasets: [
                     {
-                        label: 'Skor',
+                        label: 'Score',
                         data: params.map(function (x) { return x.computed; }),
                         backgroundColor: '#0e9384',
                         borderRadius: 4,
@@ -503,7 +503,7 @@
                     legend: { display: false },
                     tooltip: {
                         callbacks: {
-                            label: function(ctx) { return ' Skor: ' + ctx.raw + ' / 5.00'; }
+                            label: function(ctx) { return ' Score: ' + ctx.raw + ' / 5.00'; }
                         }
                     }
                 },

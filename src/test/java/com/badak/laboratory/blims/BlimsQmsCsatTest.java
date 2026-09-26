@@ -171,13 +171,14 @@ class BlimsQmsCsatTest {
     @Test
     @DisplayName("ambang kategori mutu GAMBAR 7")
     void kategoriMutu() {
-        assertEquals("Excellent", BlimsQmsCsat.kategori(4.51d));
-        assertEquals("Excellent", BlimsQmsCsat.kategori(4.00d));
-        assertEquals("Good", BlimsQmsCsat.kategori(3.99d));
-        assertEquals("Good", BlimsQmsCsat.kategori(3.00d));
-        assertEquals("Moderate", BlimsQmsCsat.kategori(2.99d));
-        assertEquals("Moderate", BlimsQmsCsat.kategori(2.00d));
-        assertEquals("Poor", BlimsQmsCsat.kategori(1.99d));
+        /* revisi29b-26sep: nama kategori berbahasa Indonesia (permintaan CAA) */
+        assertEquals("Sangat Baik", BlimsQmsCsat.kategori(4.51d));
+        assertEquals("Sangat Baik", BlimsQmsCsat.kategori(4.00d));
+        assertEquals("Baik", BlimsQmsCsat.kategori(3.99d));
+        assertEquals("Baik", BlimsQmsCsat.kategori(3.00d));
+        assertEquals("Cukup", BlimsQmsCsat.kategori(2.99d));
+        assertEquals("Cukup", BlimsQmsCsat.kategori(2.00d));
+        assertEquals("Kurang", BlimsQmsCsat.kategori(1.99d));
     }
 
     @Test
