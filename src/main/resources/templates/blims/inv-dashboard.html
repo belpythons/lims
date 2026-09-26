@@ -16,7 +16,12 @@
             Seluruh data dan berkas tampilan lama telah dicadangkan dan dapat dipulihkan kapan saja.
         </p>
         <div class="inv-empty-actions">
-            <a th:href="@{/modules-select}" class="inv-btn-primary">
+            <!-- rfid-di-inventory-26sep: RFID bukan lagi kartu modul tersendiri;
+                 pintu masuknya ada di sini, di dalam Laboratory Inventory. -->
+            <a th:href="@{/rfid}" class="inv-btn-primary">
+                <span class="material-icons">sensors</span> RFID Gate &amp; Movement
+            </a>
+            <a th:href="@{/modules-select}" class="inv-btn-secondary">
                 <span class="material-icons">apps</span> Pilih Modul Lain
             </a>
             <a th:href="@{/dashboard}" class="inv-btn-secondary">

@@ -116,11 +116,12 @@ public class BlimsLandingData {
                 "Registrasi contoh uji, hasil analisa, validasi, approval, dan pelaporan (LIMS).",
                 true, "/laboratory", "Available"));
         l.add(mod("Laboratory Inventory", "mod-inventory",
-                "Stok bahan, reagen, dan consumable: master bahan, batch & kedaluwarsa FEFO, barcode, dan Lab Assistant.",
+                "Stok bahan, reagen, dan consumable: master bahan, batch & kedaluwarsa FEFO, barcode, Lab Assistant, dan pelacakan keluar/masuk bertag RFID.",
                 true, "/inv", "Available"));
-        l.add(mod("RFID Gate & Movement", "mod-rfid",
-                "Pelacakan keluar/masuk alat, bahan, dan contoh uji bertag RFID lewat gerbang pintu lab, plus konsol alarm.",
-                true, "/rfid", "Available"));
+        /* rfid-di-inventory-26sep: kartu "RFID Gate & Movement" dihapus dari
+           pemilihan modul atas permintaan user -- RFID kini dibuka DARI DALAM
+           modul Laboratory Inventory (tautan di inv-dashboard), bukan modul
+           tersendiri. Route /rfid sendiri tetap aktif. */
         l.add(mod("Quality Management System", "mod-qms",
                 "Dokumen mutu, prosedur, dan pengendalian kualitas.",
                 true, "/qms", "Available"));

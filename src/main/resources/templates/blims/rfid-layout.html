@@ -40,6 +40,10 @@
                       th:text="${rfidOpenAlarms}">0</span></a>
         </nav>
         <div class="rfid-headact">
+            <!-- rfid-di-inventory-26sep: RFID tinggal di dalam modul Laboratory
+                 Inventory, jadi disediakan jalan kembali ke sana. -->
+            <a class="xl-modbtn" th:href="@{/inv}" title="Kembali ke modul Laboratory Inventory">
+                <span class="material-icons">inventory_2</span>Inventory</a>
             <a class="xl-modbtn" th:href="@{/modules-select}" title="Kembali ke pemilihan module">
                 <span class="material-icons">apps</span>Pilih Module</a>
             <a th:href="@{/account}" title="My Account">
