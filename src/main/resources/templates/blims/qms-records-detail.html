@@ -81,11 +81,18 @@
                     <td th:text="${v.c4}">-</td>
                     <td th:text="${v.c5}">-</td>
                     <td><span class="qms-acts">
-                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}}" target="_blank">Preview</a>
-                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}(download=true)}">Download</a>
+                        <!-- revisi36b-26sep: aksi berkas ikut pola ikon satu deret. -->
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}}"
+                           target="_blank" title="Preview berkas">
+                            <span class="material-icons">visibility</span></a>
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}(download=true)}"
+                           title="Unduh berkas">
+                            <span class="material-icons">download</span></a>
                         <form th:if="${canWrite}" th:action="@{'/qms/record/' + ${d.id} + '/file/' + ${v.id} + '/delete'}"
                               method="post" style="display:inline" onsubmit="return confirm('Hapus berkas ini?');">
-                            <button type="submit" class="qms-act">Hapus</button>
+                            <button type="submit" class="qms-act" style="color:#c02626"
+                                    title="Hapus berkas ini">
+                                <span class="material-icons">delete</span></button>
                         </form>
                     </span></td>
                 </tr>

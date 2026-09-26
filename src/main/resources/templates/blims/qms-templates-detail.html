@@ -83,8 +83,13 @@
                     <td><span class="qms-badge" th:classappend="${v.c6 == 'Y'} ? 'ok' : 'bad'"
                               th:text="${v.c6 == 'Y'} ? 'Current' : ${v.status}">-</span></td>
                     <td><span class="qms-acts">
-                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}}" target="_blank">Preview</a>
-                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}(download=true)}">Download</a>
+                        <!-- revisi37b-26sep: aksi riwayat ikut pola ikon satu deret. -->
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}}"
+                           target="_blank" title="Preview berkas">
+                            <span class="material-icons">visibility</span></a>
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}(download=true)}"
+                           title="Unduh berkas">
+                            <span class="material-icons">download</span></a>
                     </span></td>
                 </tr>
                 </tbody>
