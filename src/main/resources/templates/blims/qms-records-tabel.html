@@ -6,8 +6,9 @@
 <style th:replace="~{blims/qms-tablefilter :: styles}"></style>
 <style>
     .qd-add { grid-template-columns:130px 130px 1.3fr 65px 75px 105px 1fr 95px auto; }
-    .rc-fileform { display:flex; gap:5px; align-items:center; margin-top:4px; }
-    .rc-fileform input[type=file] { flex:1; min-width:0; font-size:11px; }
+    /* revisi36b-26sep: baris unggah terpisah (.rc-fileform) tidak ada lagi -
+       CAA minta seluruh aksi satu deret ikon; pemilih berkas disembunyikan
+       dan dipicu dari ikon upload_file di deretan yang sama. */
 </style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
 
@@ -152,6 +153,9 @@
                                 <span class="material-icons">download</span></a>
                         </span>
                         <th:block th:if="${canWrite}">
+                            <!-- revisi36b-26sep: satu deret ikon penuh (ubah,
+                                 hapus, unggah) seperti acuan qms-metode-tabel;
+                                 tooltipnya pun disamakan. -->
                             <div style="display:inline-flex;gap:6px;flex-wrap:wrap;vertical-align:middle">
                                 <button type="button" class="qms-act"
                                         th:data-id="${r.id}"
@@ -163,23 +167,24 @@
                                         th:data-terbit="${r.tglTerbit}"
                                         th:data-ket="${r.ket}"
                                         th:data-status="${r.status}"
-                                        onclick="openEditModal(this)" title="Ubah rekaman ini">
+                                        onclick="openEditModal(this)" title="Ubah entri ini">
                                     <span class="material-icons">edit</span></button>
                                 <form th:action="@{'/qms/record/entry/' + ${r.id} + '/delete'}" method="post"
                                       onsubmit="return confirm('Hapus rekaman ini beserta seluruh berkas buktinya?')"
                                       style="display:inline">
                                     <button class="qms-act" type="submit" style="color:#c02626"
-                                            title="Hapus rekaman ini">
+                                            title="Hapus entri ini">
                                         <span class="material-icons">delete</span></button>
                                 </form>
+                                <form th:action="@{'/qms/record/entry/' + ${r.id} + '/file'}"
+                                      method="post" enctype="multipart/form-data" style="display:inline">
+                                    <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx" required
+                                           style="display:none" onchange="if(this.files.length)this.form.submit()">
+                                    <button class="qms-act" type="button" title="Unggah berkas dokumen ini"
+                                            onclick="this.previousElementSibling.click()">
+                                        <span class="material-icons">upload_file</span></button>
+                                </form>
                             </div>
-                            <form class="rc-fileform"
-                                  th:action="@{'/qms/record/entry/' + ${r.id} + '/file'}"
-                                  method="post" enctype="multipart/form-data">
-                                <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx" required>
-                                <button class="qms-act" type="submit" title="Unggah berkas bukti rekaman">
-                                    <span class="material-icons">upload_file</span></button>
-                            </form>
                         </th:block>
                     </td>
                 </tr>

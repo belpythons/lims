@@ -10,14 +10,12 @@
        lebar kolom persen supaya tabel berkas TKO selalu pas tanpa scroll horizontal. */
     .mu-table { table-layout: auto; width: 100%; }
     .mu-table th, .mu-table td { white-space: normal; overflow-wrap: break-word; word-break: break-word; vertical-align: top; }
-    /* revisi-aksisebaris-25sep: ikon aksi berderet SATU baris, bukan dua.
+    /* revisi-aksisebaris-25sep + revisi33b-26sep: ikon aksi berderet SATU baris.
        Aturan lama memaksa tiap anak sel jadi display:block sehingga kelompok
-       ikon berkas turun terpisah dari ubah/hapus. Baris unggah (.mu-fileform)
-       tetap turun sendiri: input file plus tombol terlalu lebar untuk sebaris. */
+       ikon berkas turun terpisah dari ubah/hapus. */
     .mu-table td.aksi > * { display: inline-flex; align-items: center; gap: 6px;
         margin: 0 6px 0 0; vertical-align: middle; }
     .mu-table td.aksi > *:last-child { margin-right: 0; }
-    .mu-table td.aksi > .mu-fileform { display: flex; margin: 4px 0 0; }
 </style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
 
@@ -78,14 +76,22 @@
                     <td th:text="${f.c3}">-</td>
                     <td th:text="${f.c4}">-</td>
                     <td class="aksi">
+                        <!-- revisi33b-26sep: aksi ikut pola ikon satu deret,
+                             tooltip menggantikan label teks. -->
                         <span>
-                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${f.id}}" target="_blank">Preview</a>
-                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${f.id}(download=true)}">Download</a>
+                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${f.id}}"
+                               target="_blank" title="Preview berkas">
+                                <span class="material-icons">visibility</span></a>
+                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${f.id}(download=true)}"
+                               title="Unduh berkas">
+                                <span class="material-icons">download</span></a>
                         </span>
                         <form th:if="${canWrite}"
                               th:action="@{'/qms/metode/file/' + ${f.id} + '/delete'}" method="post"
-                              onsubmit="return confirm('Hapus berkas ini?')">
-                            <button class="qms-act" type="submit" style="color:#c02626">Hapus</button>
+                              onsubmit="return confirm('Hapus berkas ini?')" style="display:inline">
+                            <button class="qms-act" type="submit" style="color:#c02626"
+                                    title="Hapus berkas ini">
+                                <span class="material-icons">delete</span></button>
                         </form>
                     </td>
                 </tr>

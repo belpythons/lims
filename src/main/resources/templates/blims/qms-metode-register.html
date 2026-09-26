@@ -4,22 +4,18 @@
 <body class="blims">
 <style th:replace="~{blims/qms-layout :: styles}"></style>
 <style>
-    .mu-regform { display:flex; gap:5px; align-items:center; }
-    .mu-regform input[type=file] { flex:1; min-width:0; font-size:11px; }
     .mu-signed { display:flex; align-items:center; gap:5px; color:#0b7a6d; font-weight:600; flex-wrap:wrap; }
     .mu-signed .material-icons { font-size:16px; }
     /* full-view-3aug: sama seperti Daftar TKI/TKPA/TRA - table-layout:auto +
        lebar kolom persen supaya tabel Register selalu pas tanpa scroll horizontal. */
     .mu-table { table-layout: auto; width: 100%; }
     .mu-table th, .mu-table td { white-space: normal; overflow-wrap: break-word; word-break: break-word; vertical-align: top; }
-    /* revisi-aksisebaris-25sep: ikon aksi berderet SATU baris, bukan dua.
-       Aturan lama memaksa tiap anak sel jadi display:block sehingga kelompok
-       ikon berkas turun terpisah dari ubah/hapus. Baris unggah (.mu-fileform)
-       tetap turun sendiri: input file plus tombol terlalu lebar untuk sebaris. */
+    /* revisi-aksisebaris-25sep + revisi33b-26sep: ikon aksi berderet SATU baris.
+       Baris unggah bawa input file (.mu-regform/.mu-fileform) tidak ada lagi -
+       pemilih berkas disembunyikan dan dipicu dari ikon upload_file. */
     .mu-table td.aksi > * { display: inline-flex; align-items: center; gap: 6px;
         margin: 0 6px 0 0; vertical-align: middle; }
     .mu-table td.aksi > *:last-child { margin-right: 0; }
-    .mu-table td.aksi > .mu-fileform { display: flex; margin: 4px 0 0; }
 </style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
 
@@ -88,18 +84,27 @@
                     </td>
                     <td th:text="${r.riwayat} + ' versi'">0</td>
                     <td class="aksi">
+                        <!-- revisi33b-26sep: aksi ikut pola ikon satu deret -
+                             preview/unduh berkas aktif, lalu unggah signed
+                             lewat pemilih berkas tersembunyi. -->
                         <span th:if="${r.aktif != null}">
                             <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.aktif.id}}"
-                               target="_blank">Preview</a>
-                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.aktif.id}(download=true)}">Download</a>
+                               target="_blank" title="Preview berkas">
+                                <span class="material-icons">visibility</span></a>
+                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.aktif.id}(download=true)}"
+                               title="Unduh berkas">
+                                <span class="material-icons">download</span></a>
                         </span>
-                        <form class="mu-regform" th:if="${canWrite}"
+                        <form th:if="${canWrite}"
                               th:action="@{/qms/metode/register/upload}" method="post"
-                              enctype="multipart/form-data">
+                              enctype="multipart/form-data" style="display:inline">
                             <input type="hidden" name="jenis" th:value="${r.jenis}">
                             <input type="hidden" name="lab" th:value="${r.labSlug}">
-                            <input type="file" name="file" accept=".pdf" required>
-                            <button class="qms-act" type="submit">Unggah Signed</button>
+                            <input type="file" name="file" accept=".pdf" required
+                                   style="display:none" onchange="if(this.files.length)this.form.submit()">
+                            <button class="qms-act" type="button" title="Unggah register signed"
+                                    onclick="this.previousElementSibling.click()">
+                                <span class="material-icons">upload_file</span></button>
                         </form>
                     </td>
                 </tr>
