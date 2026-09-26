@@ -99,8 +99,8 @@
                     <small th:if="${sheet != null}"
                            th:text="${sheet.c5} + ' baris · diunggah ' + ${sheet.c3} + ', ' + ${sheet.c4}">-</small>
                 </div>
-                <a class="qms-act" th:if="${sheet != null}" th:href="@{'/qms/docs/file/' + ${sheet.id}}" target="_blank">Preview</a>
-                <a class="qms-act" th:if="${sheet != null}" th:href="@{'/qms/docs/file/' + ${sheet.id}(download=true)}">Download</a>
+                <a class="qms-act" th:if="${sheet != null}" th:href="@{'/qms/docs/file/' + ${sheet.id}}" target="_blank">Pratinjau</a>
+                <a class="qms-act" th:if="${sheet != null}" th:href="@{'/qms/docs/file/' + ${sheet.id}(download=true)}">Unduh</a>
                 <button type="button" class="qms-btn" th:if="${canWrite}" onclick="show('shBg')">
                     <span class="material-icons">upload_file</span> Unggah</button>
             </div>
@@ -146,8 +146,8 @@
                     <b th:unless="${report != null}">Belum ada laporan</b>
                     <small th:if="${report != null}" th:text="'diunggah ' + ${report.c3} + ', ' + ${report.c4}">-</small>
                 </div>
-                <a class="qms-act" th:if="${report != null}" th:href="@{'/qms/docs/file/' + ${report.id}}" target="_blank">Preview</a>
-                <a class="qms-act" th:if="${report != null}" th:href="@{'/qms/docs/file/' + ${report.id}(download=true)}">Download</a>
+                <a class="qms-act" th:if="${report != null}" th:href="@{'/qms/docs/file/' + ${report.id}}" target="_blank">Pratinjau</a>
+                <a class="qms-act" th:if="${report != null}" th:href="@{'/qms/docs/file/' + ${report.id}(download=true)}">Unduh</a>
                 <button type="button" class="qms-btn" th:if="${canWrite}" onclick="show('rpBg')">
                     <span class="material-icons">upload_file</span> Unggah</button>
             </div>
@@ -159,7 +159,7 @@
                 <div class="sv-sub">Riwayat Laporan</div>
                 <div class="xl-tablewrap">
                     <table class="xl-table">
-                        <thead><tr><th>Nama Berkas</th><th>Oleh</th><th>Waktu</th><th>Status</th><th>Action</th></tr></thead>
+                        <thead><tr><th>Nama Berkas</th><th>Oleh</th><th>Waktu</th><th>Status</th><th>Aksi</th></tr></thead>
                         <tbody>
                         <tr th:each="v : ${reports}">
                             <td th:text="${v.name}">-</td>
@@ -167,8 +167,8 @@
                             <td th:text="${v.c4}">-</td>
                             <td><span class="qms-badge" th:classappend="${v.status == 'Active'} ? 'ok' : 'mute'" th:text="${v.status}">-</span></td>
                             <td>
-                                <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}}" target="_blank">Preview</a>
-                                <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}(download=true)}">Download</a>
+                                <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}}" target="_blank">Pratinjau</a>
+                                <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}(download=true)}">Unduh</a>
                             </td>
                         </tr>
                         </tbody>

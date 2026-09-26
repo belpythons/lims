@@ -687,10 +687,17 @@ public class BlimsMntController {
                             @RequestParam(required = false) String model,
                             @RequestParam(required = false) String assetNo,
                             @RequestParam(required = false) String ket,
+                            @RequestParam(required = false) String back,
                             Authentication auth, RedirectAttributes ra) {
         String backUrl = "redirect:/mnt/asset";
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
-        if (nz(kode).isEmpty()) { ra.addFlashAttribute("err", "Kode alat wajib diisi."); return backUrl; }
+        /* revisi51b-26sep: hasil pengubahan kembali ke halaman asal formulir
+           (detail alat) bila dikirim, bukan selalu ke register — keluhan CAA:
+           selesai edit dari /mnt/asset/{id} mental ke halaman depan. Nilai back
+           dibatasi hanya path /mnt/asset* supaya tidak jadi open redirect. */
+        String tujuanEdit = (id != null && nz(back).trim().startsWith("/mnt/asset"))
+                ? "redirect:" + nz(back).trim() : backUrl;
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return tujuanEdit; }
+        if (nz(kode).isEmpty()) { ra.addFlashAttribute("err", "Kode alat wajib diisi."); return tujuanEdit; }
         BlimsMasterItem a;
         if (id != null) {
             a = this.svc.master(id);
@@ -722,10 +729,10 @@ public class BlimsMntController {
                 ? "Aset " + nz(kode) + " diperbarui."
                 : "Aset " + nz(kode) + " ditambahkan ke register.");
         /* aset baru langsung dibuka detailnya supaya kalibrasi/PM bisa segera diisi;
-           hasil pengubahan kembali ke register tempat formulirnya berada. */
+           hasil pengubahan kembali ke halaman asal formulir (detail alat). */
         return id == null && tersimpan != null
                 ? "redirect:/mnt/asset/" + tersimpan.getId()
-                : backUrl;
+                : tujuanEdit;
     }
 
     @PostMapping({"/mnt/asset/{id}/delete"})

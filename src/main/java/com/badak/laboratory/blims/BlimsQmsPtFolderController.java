@@ -971,6 +971,16 @@ public class BlimsQmsPtFolderController {
         if (f == null || !"QMS_PTFOLDER".equals(f.getModule())) {
             return "redirect:/qms/p/uji-profisiensi";
         }
+        /* revisi19b-26sep: folder TAHUN (akar) tidak lagi bisa diganti namanya.
+           Keluhan CAA: mengganti nama folder tahun hanya mengubah label,
+           foldernya tetap tercatat pada tahun lama (kolom c2) sehingga di
+           halaman daftar seolah muncul folder baru. Yang benar: folder tahun
+           dipindah lewat "Ubah Tahun" di bawah. */
+        if (f.getParentId() == null) {
+            ra.addFlashAttribute("err",
+                    "Folder tahun tidak diganti namanya. Gunakan tombol Ubah Tahun untuk memindahkannya ke tahun lain.");
+            return back;
+        }
         if (nz(nama).isEmpty()) {
             ra.addFlashAttribute("err", "Nama folder wajib diisi.");
             return back;
@@ -978,6 +988,61 @@ public class BlimsQmsPtFolderController {
         f.setName(nz(nama));
         this.svc.save(f);
         ra.addFlashAttribute("msg", "Nama folder diubah menjadi " + nz(nama) + ".");
+        return back;
+    }
+
+    /**
+     * Memindahkan sebuah folder tahun (folder akar) ke tahun lain.
+     *
+     * <p>revisi19b-26sep: permintaan CAA - "harusnya ganti TAHUN saja". Kolom
+     * c2 folder beserta seluruh subfoldernya diubah, karena daftar tahun di
+     * halaman depan dikelompokkan dari c2. Perpindahan ke pasangan
+     * (kategori, tahun) yang sudah ada ditolak supaya tidak lahir folder
+     * kembar seperti Water Pollutant 2026 yang sempat ganda.
+     */
+    @PostMapping({"/qms/pt/f/{id}/tahun"})
+    public String ubahTahun(@PathVariable Long id, @RequestParam String tahun,
+                            Authentication auth, RedirectAttributes ra) {
+        String back = "redirect:/qms/pt/f/" + id;
+        if (!canWrite(auth)) {
+            ra.addFlashAttribute("err", "Anda tidak memiliki izin.");
+            return back;
+        }
+        BlimsMasterItem f = this.svc.master(id);
+        if (f == null || !"QMS_PTFOLDER".equals(f.getModule())) {
+            return "redirect:/qms/p/uji-profisiensi";
+        }
+        if (f.getParentId() != null) {
+            ra.addFlashAttribute("err", "Hanya folder tahun yang bisa dipindah tahunnya.");
+            return back;
+        }
+        String th = nz(tahun).trim();
+        if (!th.matches("\\d{4}")) {
+            ra.addFlashAttribute("err", "Tahun harus 4 digit angka, mis. 2026.");
+            return back;
+        }
+        if (th.equals(nz(f.getC2()).trim())) {
+            return back;
+        }
+        for (BlimsMasterItem lain : folders()) {
+            if (!lain.getId().equals(id) && lain.getParentId() == null
+                    && nz(f.getC1()).equalsIgnoreCase(nz(lain.getC1()))
+                    && nz(f.getC3()).trim().equalsIgnoreCase(nz(lain.getC3()).trim())
+                    && th.equals(nz(lain.getC2()).trim())) {
+                ra.addFlashAttribute("err",
+                        "Folder " + nz(f.getC3()) + " tahun " + th + " sudah ada.");
+                return back;
+            }
+        }
+        f.setC2(th);
+        this.svc.save(f);
+        /* subfolder ikut pindah supaya kelompok tahunnya tetap konsisten */
+        for (BlimsMasterItem sf : anak(f.getId())) {
+            sf.setC2(th);
+            this.svc.save(sf);
+        }
+        ra.addFlashAttribute("msg",
+                "Folder " + nz(f.getName()) + " dipindah ke tahun " + th + ".");
         return back;
     }
 

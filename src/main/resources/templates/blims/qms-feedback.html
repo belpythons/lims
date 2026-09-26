@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{blims/layout :: head('Customer Related ' + ${sv != null ? sv.c1 : ''} + ' - QMS')}"></head>
+<head th:replace="~{blims/layout :: head('Kepuasan Pelanggan ' + ${sv != null ? sv.c1 : ''} + ' - QMS')}"></head>
 <body class="blims">
 <style th:replace="~{blims/qms-layout :: styles}"></style>
 <style>
@@ -63,7 +63,7 @@
         <span class="material-icons">chevron_right</span>
         <a th:href="@{/qms/c/qa}">Quality Assurance</a>
         <span class="material-icons">chevron_right</span>
-        <a th:href="@{/qms/p/customer-feedback}">Customer Related</a>
+        <a th:href="@{/qms/p/customer-feedback}">Kepuasan Pelanggan</a>
         <span class="material-icons">chevron_right</span>
         <span th:text="'Tahun ' + (${sv != null} ? ${sv.c1} : '')">Tahun</span>
     </div>
@@ -116,7 +116,7 @@
                     <span><b th:text="${svSheet.name}">-</b> &middot;
                         <span th:text="${svSheet.c5}">0</span> baris respons
                         <small th:text="'- ' + ${svSheet.c4} + ' oleh ' + ${svSheet.c3}"></small></span>
-                    <a class="qms-act" th:href="@{'/qms/docs/file/' + ${svSheet.id}(download=true)}">Download</a>
+                    <a class="qms-act" th:href="@{'/qms/docs/file/' + ${svSheet.id}(download=true)}">Unduh</a>
                 </div>
                 <div class="cr-row" th:if="${svSheet == null}">
                     <span class="material-icons">info</span><span>Belum ada spreadsheet respons.</span>
@@ -138,8 +138,8 @@
                     <span class="material-icons">picture_as_pdf</span>
                     <span><b th:text="${svReport.name}">-</b>
                         <small th:text="'- ' + ${svReport.c4} + ' oleh ' + ${svReport.c3}"></small></span>
-                    <a class="qms-act" th:href="@{'/qms/docs/file/' + ${svReport.id}}" target="_blank">Preview</a>
-                    <a class="qms-act" th:href="@{'/qms/docs/file/' + ${svReport.id}(download=true)}">Download</a>
+                    <a class="qms-act" th:href="@{'/qms/docs/file/' + ${svReport.id}}" target="_blank">Pratinjau</a>
+                    <a class="qms-act" th:href="@{'/qms/docs/file/' + ${svReport.id}(download=true)}">Unduh</a>
                 </div>
                 <div class="cr-row" th:if="${svReport == null}">
                     <span class="material-icons">info</span><span>Belum ada laporan diunggah.</span>
@@ -162,7 +162,7 @@
             <span th:text="'Rata-rata (' + ${csScore.nIncluded} + ' responden)'">Rata-rata</span>
         </div>
         <div class="cr-kpicard"
-             th:classappend="${csScore.kategori == 'Excellent'} ? 'kat-excellent' : (${csScore.kategori == 'Good'} ? 'kat-good' : (${csScore.kategori == 'Moderate'} ? 'kat-moderate' : 'kat-poor'))">
+             th:classappend="${csScore.kategori == 'Sangat Baik'} ? 'kat-excellent' : (${csScore.kategori == 'Baik'} ? 'kat-good' : (${csScore.kategori == 'Cukup'} ? 'kat-moderate' : 'kat-poor'))">
             <b th:text="${csScore.kategori}">-</b>
             <span>Kategori Mutu (GAMBAR 7)</span>
         </div>
@@ -186,8 +186,8 @@
     <div class="chart-card" th:if="${csHasData}">
         <div class="chart-head">
             <div>
-                <h3>Satisfactory Level from all Parameters</h3>
-                <p>Average score per parameter on a 1.00 &ndash; 5.00 scale: Poor, Moderate, Good, Excellent.</p>
+                <h3>Tingkat Kepuasan dari Semua Parameter</h3>
+                <p>Skor rata-rata per parameter pada skala 1,00 &ndash; 5,00: Kurang, Cukup, Baik, Sangat Baik.</p>
             </div>
             <button type="button" class="qms-btn" onclick="downloadChart('csParamC', 'satisfactory-level.png')">
                 <span class="material-icons">download</span> Unduh PNG
@@ -202,8 +202,8 @@
     <div class="chart-card" th:if="${csHasData}">
         <div class="chart-head">
             <div>
-                <h3>Trend of Satisfactory Level</h3>
-                <p>Customer satisfaction level across years, per assessment parameter.</p>
+                <h3>Tren Tingkat Kepuasan</h3>
+                <p>Tingkat kepuasan pelanggan antar tahun, per parameter penilaian.</p>
             </div>
             <button type="button" class="qms-btn" onclick="downloadChart('csTrendC', 'trend-satisfactory-level.png')">
                 <span class="material-icons">download</span> Unduh PNG
@@ -219,8 +219,8 @@
         <div class="chart-card" style="margin-bottom:0">
             <div class="chart-head">
                 <div>
-                    <h3>Feedback from Customer</h3>
-                    <p>Proportion of Positive Feedback vs Need Corrective Action.</p>
+                    <h3>Umpan Balik dari Pelanggan</h3>
+                    <p>Proporsi umpan balik positif vs yang memerlukan tindakan korektif.</p>
                 </div>
                 <button type="button" class="qms-btn" onclick="downloadChart('csPiePosNeg', 'feedback-pos-neg.png')">
                     <span class="material-icons">download</span> Unduh PNG
@@ -234,7 +234,7 @@
         <div class="chart-card" style="margin-bottom:0">
             <div class="chart-head">
                 <div>
-                    <h3>Corrective Category Breakdown</h3>
+                    <h3>Rincian Kategori Tindakan Korektif</h3>
                     <p>Rincian sub-kategori masukan yang memerlukan tindakan korektif.</p>
                 </div>
                 <button type="button" class="qms-btn" onclick="downloadChart('csPieSub', 'corrective-breakdown.png')">
@@ -282,7 +282,7 @@
                     <th>Komentar / Masukan</th>
                     <th style="width:110px">Klasifikasi</th>
                     <th style="width:170px">Sub-Kategori</th>
-                    <th style="width:150px">No. Form RTL</th>
+                    <th style="width:150px">No. Formulir RTL</th>
                     <th style="width:80px">Status</th>
                     <th style="width:90px" th:if="${canWrite}">Aksi</th>
                 </tr>
@@ -311,7 +311,7 @@
                                 th:data-sub="${v.sub}"
                                 th:data-pic="${v.pic}"
                                 th:data-rtl="${v.rtl}"
-                                onclick="openVoiceModal(this)">Edit</button>
+                                onclick="openVoiceModal(this)">Ubah</button>
                     </td>
                 </tr>
                 </tbody>
@@ -330,11 +330,11 @@
         <div class="cr-acc-body">
             <div class="qms-listhead">
                 <div>
-                    <p class="sub" th:text="${kTotal} + ' catatan keluhan/feedback khusus tahun ini'">-</p>
+                    <p class="sub" th:text="${kTotal} + ' catatan keluhan/umpan balik khusus tahun ini'">-</p>
                 </div>
                 <div class="qms-listact" th:if="${canWrite}">
                     <button type="button" class="qms-btn primary" onclick="fbAdd()">
-                        <span class="material-icons">add</span> Catat Feedback
+                        <span class="material-icons">add</span> Catat Umpan Balik
                     </button>
                 </div>
             </div>
@@ -342,8 +342,8 @@
             <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
                 <table class="xl-table">
                     <thead>
-                    <tr><th>No.</th><th>Tanggal</th><th>Subjek</th><th>Jenis</th><th>Customer</th>
-                        <th>Kanal</th><th>Kepuasan</th><th>PIC</th><th>Status</th><th>Action</th></tr>
+                    <tr><th>No.</th><th>Tanggal</th><th>Subjek</th><th>Jenis</th><th>Pelanggan</th>
+                        <th>Kanal</th><th>Kepuasan</th><th>PIC</th><th>Status</th><th>Aksi</th></tr>
                     </thead>
                     <tbody>
                     <tr th:each="r : ${rows}">
@@ -373,7 +373,7 @@
             <div class="qms-empty" th:if="${#lists.isEmpty(rows)}">
                 <span class="material-icons">forum</span>
                 <b>Belum ada keluhan khusus pada tahun ini</b>
-                <p th:if="${canWrite}">Gunakan tombol "Catat Feedback" untuk mendokumentasikan keluhan atau saran insidental.</p>
+                <p th:if="${canWrite}">Gunakan tombol "Catat Umpan Balik" untuk mendokumentasikan keluhan atau saran insidental.</p>
             </div>
         </div>
     </details>
@@ -422,7 +422,7 @@
 <div class="qms-modalbg" id="fbBg" th:if="${canWrite}" onclick="fbClose(event)">
     <div class="qms-modal" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
         <div class="qms-modalhead">
-            <b id="fbTitle">Catat Feedback Pelanggan</b>
+            <b id="fbTitle">Catat Umpan Balik Pelanggan</b>
             <button type="button" class="qms-x" onclick="fbClose()" aria-label="Tutup">
                 <span class="material-icons">close</span></button>
         </div>
@@ -442,7 +442,7 @@
                         <option th:each="j : ${jenisList}" th:value="${j}" th:text="${j}">-</option>
                     </select>
                 </label>
-                <label>Customer / Pelanggan <input name="customer" class="xl-field"></label>
+                <label>Pelanggan <input name="customer" class="xl-field"></label>
                 <label>Kanal
                     <select name="channel" class="xl-field">
                         <option value="">-</option>
@@ -455,7 +455,7 @@
                 <label>PIC Penanganan <input name="pic" class="xl-field"></label>
                 <label>Skor Kepuasan (1-5) <input type="number" name="scoreVal" min="1" max="5" step="1" class="xl-field" placeholder="untuk survei"></label>
             </div>
-            <label>Uraian Feedback <textarea name="detail" rows="3" class="xl-field"></textarea></label>
+            <label>Uraian Umpan Balik <textarea name="detail" rows="3" class="xl-field"></textarea></label>
             <div class="qms-actions">
                 <button type="submit" class="qms-btn primary"><span class="material-icons">save</span> Simpan</button>
                 <button type="button" class="qms-btn" onclick="fbClose()">Batal</button>
@@ -487,7 +487,7 @@
                 labels: params.map(function (x) { return x.inggris || x.label || x.nama; }),
                 datasets: [
                     {
-                        label: 'Score',
+                        label: 'Skor',
                         data: params.map(function (x) { return x.computed; }),
                         backgroundColor: '#0e9384',
                         borderRadius: 4,
@@ -503,7 +503,7 @@
                     legend: { display: false },
                     tooltip: {
                         callbacks: {
-                            label: function(ctx) { return ' Score: ' + ctx.raw + ' / 5.00'; }
+                            label: function(ctx) { return ' Skor: ' + ctx.raw + ' / 5.00'; }
                         }
                     }
                 },
@@ -554,7 +554,7 @@
         new Chart(pnc.getContext('2d'), {
             type: 'pie',
             data: {
-                labels: ['Positive Feedback', 'Need Corrective Action'],
+                labels: ['Umpan Balik Positif', 'Perlu Tindakan Korektif'],
                 datasets: [{
                     data: [klasMap.positif || 0, klasMap.korektif || 0],
                     backgroundColor: ['#1a7f4b', '#b3261e'],

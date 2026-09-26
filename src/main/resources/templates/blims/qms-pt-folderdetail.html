@@ -68,12 +68,25 @@
                     &middot; <span th:text="${have}">0</span> dari <span th:text="${slotCount}">0</span> dokumen checklist terisi.</p>
                 <div th:if="${canWrite}"
                      style="display:flex;gap:7px;align-items:center;margin-top:6px;flex-wrap:wrap">
-                    <form method="post" th:action="@{'/qms/pt/f/' + ${d.id} + '/rename'}"
+                    <!-- revisi19b-26sep: Ganti Nama hanya untuk SUBFOLDER. Pada
+                         folder tahun (akar) yang benar adalah memindah TAHUN-nya
+                         (keluhan CAA: rename hanya mengubah label, folder tetap
+                         tercatat di tahun lama dan seolah muncul ganda di
+                         halaman daftar). -->
+                    <form th:if="${induk != null}" method="post" th:action="@{'/qms/pt/f/' + ${d.id} + '/rename'}"
                           style="display:flex;gap:7px;align-items:center;margin:0">
                         <input class="xl-field" name="nama" th:value="${d.name}" style="max-width:280px"
                                placeholder="Nama folder">
                         <button class="qms-btn" type="submit">
                             <span class="material-icons">drive_file_rename_outline</span> Ganti Nama</button>
+                    </form>
+                    <form th:if="${induk == null}" method="post" th:action="@{'/qms/pt/f/' + ${d.id} + '/tahun'}"
+                          style="display:flex;gap:7px;align-items:center;margin:0"
+                          onsubmit="return confirm('Pindahkan folder ini beserta seluruh subfoldernya ke tahun yang diisi?')">
+                        <input class="xl-field" name="tahun" type="number" min="2000" max="2100"
+                               th:value="${d.c2}" style="max-width:110px" placeholder="Tahun">
+                        <button class="qms-btn" type="submit">
+                            <span class="material-icons">event</span> Ubah Tahun</button>
                     </form>
 
                     <!-- revisi19-tambahan-24sep: hapus folder dari halamannya sendiri,

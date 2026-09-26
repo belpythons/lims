@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{blims/layout :: head('Customer Related - QMS')}"></head>
+<head th:replace="~{blims/layout :: head('Kepuasan Pelanggan - QMS')}"></head>
 <body class="blims">
 <style th:replace="~{blims/qms-layout :: styles}"></style>
 <style>
@@ -23,7 +23,7 @@
         <a th:href="@{/qms}">Quality Management System</a>
         <span class="material-icons">chevron_right</span>
         <a th:href="@{/qms/c/qa}">Quality Assurance</a>
-        <span class="material-icons">chevron_right</span><span>Customer Related</span>
+        <span class="material-icons">chevron_right</span><span>Kepuasan Pelanggan</span>
     </div>
 
     <div class="qms-flash ok" th:if="${msg}" role="status">
@@ -36,7 +36,7 @@
     <div class="qms-card">
         <div class="qms-listhead">
             <div>
-                <h3>Customer Related</h3>
+                <h3>Kepuasan Pelanggan</h3>
                 <p class="sub">Survei Kepuasan Pelanggan &amp; Analisa per Tahun</p>
             </div>
             <div class="qms-listact">
@@ -56,7 +56,7 @@
                           th:classappend="${c.status == 'Selesai' or c.status == 'Published'} ? 'ok' : 'plan'"
                           th:text="${c.status}">Draft</span>
                 </div>
-                <div class="ky-title" th:if="${c.has}" th:text="${c.title}">Customer Satisfaction Survey</div>
+                <div class="ky-title" th:if="${c.has}" th:text="${c.title}">Survei Kepuasan Pelanggan</div>
                 <div class="ky-meta" th:if="${c.has}">
                     <div><span class="material-icons" style="font-size:14px;vertical-align:-2px">people</span>
                         <b th:text="${c.respCount}">0</b> responden
@@ -64,7 +64,7 @@
                     <div th:if="${c.avgScore != '-'}" class="ky-score">
                         Skor: <span th:text="${c.avgScore} + ' / 5.00'">0.00 / 5.00</span>
                         <span class="qms-badge" style="font-size:11px"
-                              th:classappend="${c.kategori == 'Excellent' or c.kategori == 'Good'} ? 'ok' : 'warn'"
+                              th:classappend="${c.kategori == 'Sangat Baik' or c.kategori == 'Baik'} ? 'ok' : 'warn'"
                               th:text="${c.kategori}">-</span>
                     </div>
                     <div style="color:#6c7a76;font-size:11px" th:if="${c.complaints > 0}">

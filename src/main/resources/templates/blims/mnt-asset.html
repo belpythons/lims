@@ -66,7 +66,7 @@
                 <button class="mnt-btn" type="button" th:if="${edit == null}"
                         onclick="mntToggle('formAset', this)" aria-expanded="false" aria-controls="formAset">
                     <span class="material-icons">add</span> Formulir Alat</button>
-                <a class="mnt-btn" th:if="${edit != null}" th:href="@{/mnt/asset}">
+                <a class="mnt-btn" th:if="${edit != null}" th:href="@{'/mnt/asset/' + ${edit.id}}">
                     <span class="material-icons">close</span> Batal</a>
             </div>
         </div>
@@ -74,6 +74,10 @@
              th:classappend="${edit != null} ? 'mnt-editing' : ''">
             <form class="mnt-form" method="post" th:action="@{/mnt/asset/save}">
                 <input type="hidden" name="id" th:if="${edit != null}" th:value="${edit.id}">
+                <!-- revisi51b-26sep: mode ubah kembali ke halaman detail alat setelah
+                     simpan, bukan berhenti di register -->
+                <input type="hidden" name="back" th:if="${edit != null}"
+                       th:value="'/mnt/asset/' + ${edit.id}">
                 <label>Kode Alat *
                     <input type="text" name="kode" required th:value="${edit != null} ? ${edit.code} : ''"
                            placeholder="mis. GC-01"></label>

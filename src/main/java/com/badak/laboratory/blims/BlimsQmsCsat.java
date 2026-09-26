@@ -72,18 +72,21 @@ public class BlimsQmsCsat {
         return v == null ? 0 : v.intValue();
     }
 
-    /** Kategori mutu sesuai GAMBAR 7. */
+    /** Kategori mutu sesuai GAMBAR 7.
+     *  revisi29b-26sep: nama kategori di-Indonesia-kan (permintaan CAA).
+     *  Dulu "Excellent/Good/Moderate/Poor"; template pembanding di
+     *  qms-feedback.html & qms-cr-years.html ikut disesuaikan. */
     static String kategori(double skor) {
         if (skor >= 4.00d) {
-            return "Excellent";
+            return "Sangat Baik";
         }
         if (skor >= 3.00d) {
-            return "Good";
+            return "Baik";
         }
         if (skor >= 2.00d) {
-            return "Moderate";
+            return "Cukup";
         }
-        return "Poor";
+        return "Kurang";
     }
 
     /** Helper hasil klasifikasi otomatis per responden. */
