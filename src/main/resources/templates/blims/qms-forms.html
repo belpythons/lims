@@ -19,19 +19,19 @@
     @media (max-width:1100px){ .mu-add { grid-template-columns:1fr 1fr; } }
     .mu-add label { display:flex; flex-direction:column; gap:4px; font-size:10.6px; font-weight:800;
         color:#7a8a86; text-transform:uppercase; letter-spacing:.5px; }
-    .mu-fileform { display:flex; gap:4px; align-items:center; margin-top:4px; }
-    .mu-fileform input[type=file] { flex:1; min-width:0; font-size:11px; }
 
     .mu-table { table-layout: auto; width: 100%; }
     .mu-table th, .mu-table td { white-space: normal; overflow-wrap: break-word; word-break: break-word; vertical-align: top; }
     /* revisi-aksisebaris-25sep: ikon aksi berderet SATU baris, bukan dua.
        Aturan lama memaksa tiap anak sel jadi display:block sehingga kelompok
-       ikon berkas turun terpisah dari ubah/hapus. Baris unggah (.mu-fileform)
-       tetap turun sendiri: input file plus tombol terlalu lebar untuk sebaris. */
+       ikon berkas turun terpisah dari ubah/hapus.
+
+       revisi33b-26sep: baris unggah (.mu-fileform) TIDAK ADA LAGI - CAA minta
+       seluruh aksi satu deret ikon; input berkas disembunyikan dan dipicu
+       dari ikon upload_file di deretan yang sama. */
     .mu-table td.aksi > * { display: inline-flex; align-items: center; gap: 6px;
         margin: 0 6px 0 0; vertical-align: middle; }
     .mu-table td.aksi > *:last-child { margin-right: 0; }
-    .mu-table td.aksi > .mu-fileform { display: flex; margin: 4px 0 0; }
 </style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
 
@@ -155,10 +155,10 @@
                               th:text="${r.status}">Berlaku</span>
                     </td>
                     <td class="aksi">
-                        <!-- revisi30-24sep: aksi jadi ikon, susunannya mengikuti acuan
-                             qms-metode-tabel (TKI/gas) -- ikon berkas di atas, ubah &
-                             hapus di bawahnya, lalu baris unggah. title= menjaga
-                             maksudnya karena ikonnya tidak bertuliskan apa pun. -->
+                        <!-- revisi33b-26sep: satu deret ikon penuh (preview, unduh,
+                             ubah, hapus, unggah) sesuai permintaan CAA. title=
+                             menjaga maksudnya karena ikonnya tidak bertuliskan
+                             apa pun. -->
                         <span th:if="${r.file != null}">
                             <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.file.id}}"
                                target="_blank" title="Preview berkas">
@@ -183,14 +183,17 @@
                                             title="Hapus entri ini">
                                         <span class="material-icons">delete</span></button>
                                 </form>
+                                <!-- revisi33b-26sep: unggah ikut satu deret ikon;
+                                     input berkas tersembunyi dipicu dari ikon. -->
+                                <form th:action="@{'/qms/form/entry/' + ${r.id} + '/file'}"
+                                      method="post" enctype="multipart/form-data" style="display:inline">
+                                    <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx" required
+                                           style="display:none" onchange="if(this.files.length)this.form.submit()">
+                                    <button class="qms-act" type="button" title="Unggah berkas dokumen ini"
+                                            onclick="this.previousElementSibling.click()">
+                                        <span class="material-icons">upload_file</span></button>
+                                </form>
                             </div>
-                            <form class="mu-fileform"
-                                  th:action="@{'/qms/form/entry/' + ${r.id} + '/file'}"
-                                  method="post" enctype="multipart/form-data">
-                                <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx" required>
-                                <button class="qms-act" type="submit" title="Unggah berkas dokumen ini">
-                                    <span class="material-icons">upload_file</span></button>
-                            </form>
                         </th:block>
                     </td>
                 </tr>

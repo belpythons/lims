@@ -9,15 +9,17 @@
     @media (max-width:1100px){ .ac-add { grid-template-columns:1fr 1fr; } }
     .ac-add label { display:flex; flex-direction:column; gap:4px; font-size:10.6px; font-weight:800;
         color:#5c6c68; text-transform:uppercase; letter-spacing:.5px; }
-    .ac-fileform { display:flex; gap:5px; align-items:center; margin-top:4px; }
-    .ac-fileform input[type=file] { flex:1; min-width:0; font-size:11px; }
 
     .ac-table { table-layout: auto; width: 100%; font-size: 12.5px; }
     .ac-table th, .ac-table td { white-space: normal; overflow-wrap: break-word; word-break: break-word; vertical-align: top; }
     /* revisi-aksisebaris-25sep: ikon aksi berderet SATU baris. Aturan lama
        memaksa tiap anak sel jadi display:block, sehingga "preview/unduh" turun
        ke barisnya sendiri terpisah dari "ubah/hapus" - dua deret untuk empat
-       ikon. Disamakan dengan komponen bersama qms-tablefilter. */
+       ikon. Disamakan dengan komponen bersama qms-tablefilter.
+
+       revisi33b-26sep: baris unggah (.ac-fileform) juga dihapus - CAA minta
+       seluruh aksi satu deret ikon; input berkas disembunyikan dan dipicu
+       dari ikon upload_file di deretan yang sama. */
     .ac-table td.aksi > * { display: inline-flex; align-items: center; gap: 6px;
         margin: 0 6px 0 0; vertical-align: middle; }
     .ac-table td.aksi > *:last-child { margin-right: 0; }
@@ -204,13 +206,17 @@
                                             title="Hapus entri ini">
                                         <span class="material-icons">delete</span></button>
                                 </form>
+                                <!-- revisi33b-26sep: unggah ikut satu deret ikon;
+                                     input berkas tersembunyi dipicu dari ikon. -->
+                                <form th:action="@{'/qms/acuan/entry/' + ${r.id} + '/file'}"
+                                      method="post" enctype="multipart/form-data" style="display:inline">
+                                    <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx" required
+                                           style="display:none" onchange="if(this.files.length)this.form.submit()">
+                                    <button class="qms-act" type="button" title="Unggah berkas dokumen ini"
+                                            onclick="this.previousElementSibling.click()">
+                                        <span class="material-icons">upload_file</span></button>
+                                </form>
                             </div>
-                            <form class="ac-fileform" th:action="@{'/qms/acuan/entry/' + ${r.id} + '/file'}"
-                                  method="post" enctype="multipart/form-data">
-                                <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx" required>
-                                <button class="qms-act" type="submit" title="Unggah berkas dokumen ini">
-                                    <span class="material-icons">upload_file</span></button>
-                            </form>
                         </th:block>
                     </td>
                 </tr>

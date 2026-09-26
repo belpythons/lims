@@ -141,8 +141,13 @@ class BlimsQmsVvHalamanTest {
         }
         assertEquals(Arrays.asList("visibility", "download", "edit", "delete", "upload_file"),
                 ikon, "urutan ikon harus sama dengan acuan metode uji");
-        assertTrue(sel.contains("class=\"qd-fileform\""),
-                "baris unggah memakai wadah yang sama dengan acuan");
+        /* revisi33b-26sep: baris unggah terpisah (.qd-fileform) tidak dipakai
+           lagi di halaman ini - unggah ikut satu deret ikon, pemilih berkasnya
+           disembunyikan dan dipicu dari ikon upload_file. */
+        assertTrue(sel.contains("style=\"display:none\""),
+                "unggah harus ikut satu deret ikon dengan pemilih berkas tersembunyi");
+        assertFalse(sel.contains("qd-fileform"),
+                "baris unggah terpisah harus sudah hilang dari sel aksi");
     }
 
     @Test

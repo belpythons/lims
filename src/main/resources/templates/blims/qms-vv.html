@@ -29,7 +29,11 @@
        SATU BARIS ringkas seperti yang diminta revisi #33. */
     /* revisi-aksisebaris-25sep: ikut sebaris dengan ikon berkas di kirinya -
        margin-top dicabut dan display jadi inline-flex, kalau tidak kelompok ini
-       tetap turun ke baris sendiri meski aturan sel aksi sudah inline. */
+       tetap turun ke baris sendiri meski aturan sel aksi sudah inline.
+
+       revisi33b-26sep: baris unggah (.qd-fileform) tidak dipakai lagi di sini.
+       CAA minta seluruh aksi satu deret ikon, jadi input berkas disembunyikan
+       dan dipicu dari ikon upload_file yang ikut dalam .vv-ikonbaris. */
     .vv-ikonbaris { display:inline-flex; gap:6px; flex-wrap:wrap; vertical-align:middle; }
 </style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
@@ -165,9 +169,8 @@
                         <span class="vv-badge belum" th:if="${r.file == null}">Belum ada</span>
                     </td>
                     <td class="aksi">
-                        <!-- revisi30-24sep: susunannya disamakan dengan acuan
-                             qms-metode-tabel (TKI/gas) -- ikon berkas di atas,
-                             ubah & hapus di bawahnya, lalu baris unggah. -->
+                        <!-- revisi33b-26sep: satu deret ikon penuh - preview,
+                             unduh, ubah, hapus, unggah - sesuai permintaan CAA. -->
                         <span th:if="${r.file != null}">
                             <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.file.id}}"
                                target="_blank" title="Preview berkas">
@@ -198,14 +201,17 @@
                                             title="Hapus entri ini">
                                         <span class="material-icons">delete</span></button>
                                 </form>
+                                <!-- revisi33b-26sep: unggah ikut satu deret ikon;
+                                     input berkas tersembunyi dipicu dari ikon. -->
+                                <form th:action="@{'/qms/paramreg/' + ${r.id} + '/file/' + ${kunci}}"
+                                      method="post" enctype="multipart/form-data" style="display:inline">
+                                    <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx" required
+                                           style="display:none" onchange="if(this.files.length)this.form.submit()">
+                                    <button class="qms-act" type="button" title="Unggah berkas dokumen ini"
+                                            onclick="this.previousElementSibling.click()">
+                                        <span class="material-icons">upload_file</span></button>
+                                </form>
                             </div>
-                            <form class="qd-fileform"
-                                  th:action="@{'/qms/paramreg/' + ${r.id} + '/file/' + ${kunci}}"
-                                  method="post" enctype="multipart/form-data">
-                                <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx" required>
-                                <button class="qms-act" type="submit" title="Unggah berkas dokumen ini">
-                                    <span class="material-icons">upload_file</span></button>
-                            </form>
                         </th:block>
                     </td>
                 </tr>

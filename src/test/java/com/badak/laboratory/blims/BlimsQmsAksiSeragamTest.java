@@ -111,24 +111,22 @@ class BlimsQmsAksiSeragamTest {
     }
 
     @Test
-    void barisUnggahMemakaiTataLetakYangSama() throws IOException {
-        /* Nama kelasnya boleh berbeda per halaman, tetapi aturannya harus sama:
-           pemilih berkas dan tombolnya sebaris, pemilihnya boleh menyusut. */
-        String[][] periksa = {
-                {ACUAN, ".mu-fileform"},
-                {"qms-acuan-tabel.html", ".ac-fileform"},
-                {"qms-vv.html", ".qd-fileform"},
-                {"qms-forms.html", ".mu-fileform"},
-        };
-        for (String[] c : periksa) {
-            String berkas = "qms-vv.html".equals(c[0]) ? "qms-tablefilter.html" : c[0];
-            String html = new String(Files.readAllBytes(DIR.resolve(berkas)),
-                    StandardCharsets.UTF_8);
-            int a = html.indexOf(c[1] + " {");
-            assertTrue(a > 0, "aturan " + c[1] + " harus ada di " + berkas);
-            String aturan = html.substring(a, html.indexOf('}', a)).replaceAll("\\s+", "");
-            assertTrue(aturan.contains("display:flex"),
-                    c[1] + ": pemilih berkas dan tombolnya harus sebaris");
+    void unggahMemakaiIkonSatuDeret() throws IOException {
+        /* revisi33b-26sep: CAA minta seluruh aksi benar-benar satu deret ikon,
+           jadi form unggah bukan lagi baris tersendiri dengan pemilih berkas
+           yang tampak. Polanya kini sama di semua halaman: input file
+           disembunyikan, ikon upload_file memicunya, dan memilih berkas
+           langsung mengirim form. */
+        for (String h : HALAMAN) {
+            String sel = selAksi(h);
+            assertFalse(sel.contains("-fileform"),
+                    h + ": baris unggah terpisah (-fileform) harus sudah hilang");
+            assertTrue(sel.contains("style=\"display:none\""),
+                    h + ": pemilih berkas harus disembunyikan");
+            assertTrue(sel.contains("this.previousElementSibling.click()"),
+                    h + ": ikon unggah harus memicu pemilih berkas tersembunyi");
+            assertTrue(sel.contains("this.form.submit()"),
+                    h + ": memilih berkas harus langsung mengirim form unggah");
         }
     }
 
