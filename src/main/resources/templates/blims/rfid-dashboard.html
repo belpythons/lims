@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/rfid-layout :: head('Dashboard - RFID Gate & Movement')}"></head>
+<body class="blims">
+<style th:replace="~{blims/mnt-layout :: styles}"></style>
+<style th:replace="~{blims/rfid-layout :: styles}"></style>
+<div th:replace="~{blims/rfid-layout :: shell(${active})}"></div>
+
+<div class="mnt-page">
+    <div class="mnt-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="mnt-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <div class="mnt-hero">
+        <span class="ic"><span class="material-icons">sensors</span></span>
+        <span>
+            <b>RFID Gate &amp; Movement</b>
+            <span>Pelacakan keluar/masuk alat, kemasan bahan, dan contoh uji bertag RFID
+                lewat gerbang pintu laboratorium.</span>
+        </span>
+        <span class="mnt-heroright">
+            <span th:text="'Hari ini: ' + ${#temporals.format(#temporals.createNow(), 'dd-MM-yyyy')}">-</span><br>
+            <span th:text="${displayName}">-</span>
+        </span>
+    </div>
+
+    <!-- ================= statistik utama ================= -->
+    <div class="mnt-stats">
+        <div class="mnt-stat" style="--c:#b45309;--c-bg:#fff2e0">
+            <span class="ic"><span class="material-icons">logout</span></span>
+            <span><b th:text="${loanCount}">0</b><span>Sedang di Luar</span></span>
+        </div>
+        <div class="mnt-stat" style="--c:#c02626;--c-bg:#fdeaea">
+            <span class="ic"><span class="material-icons">notifications_active</span></span>
+            <span><b th:text="${alarmCount}">0</b><span>Alarm Belum Ditindaklanjuti</span></span>
+        </div>
+        <div class="mnt-stat">
+            <span class="ic"><span class="material-icons">sell</span></span>
+            <span><b th:text="${tagCount}">0</b><span>Tag Terdaftar</span></span>
+        </div>
+        <div class="mnt-stat" style="--c:#1d6fd0;--c-bg:#e8f1fd">
+            <span class="ic"><span class="material-icons">today</span></span>
+            <span><b th:text="${eventToday}">0</b><span>Scan Gerbang Hari Ini</span></span>
+        </div>
+    </div>
+
+    <!-- ================= aksi cepat ================= -->
+    <div class="mnt-card">
+        <div class="mnt-cardhead">
+            <div><h3>Aksi Cepat</h3>
+                <p>Catat peminjaman di meja petugas, kelola registry tag, atau tindaklanjuti alarm gerbang.</p></div>
+        </div>
+        <div class="mnt-cardbody">
+            <div style="display:flex;flex-wrap:wrap;gap:10px">
+                <a class="mnt-btn primary" th:href="@{/rfid/movement/checkout}" th:if="${canWrite}">
+                    <span class="material-icons">assignment_ind</span> Catat Barang Keluar</a>
+                <a class="mnt-btn" th:href="@{/rfid/movement}">
+                    <span class="material-icons">swap_horiz</span> Keluar / Masuk</a>
+                <a class="mnt-btn" th:href="@{/rfid/tag}">
+                    <span class="material-icons">sell</span> Registry Tag</a>
+                <a class="mnt-btn" th:href="@{/rfid/alarm}" th:classappend="${alarmCount > 0} ? 'danger'">
+                    <span class="material-icons">notifications_active</span> Konsol Alarm
+                    <span th:if="${alarmCount > 0}" th:text="'(' + ${alarmCount} + ')'">(0)</span></a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= scan gerbang terbaru ================= -->
+    <div class="mnt-card">
+        <div class="mnt-cardhead">
+            <div><h3>Scan Gerbang Terbaru</h3>
+                <p>Sepuluh pembacaan tag terakhir oleh reader di pintu laboratorium.</p></div>
+            <div class="mnt-cardact">
+                <a class="mnt-btn" th:href="@{/rfid/alarm}">
+                    <span class="material-icons">list</span> Log Lengkap</a>
+            </div>
+        </div>
+        <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(terbaru)}">
+            <div class="mnt-tablewrap">
+                <table>
+                    <thead><tr>
+                        <th>Waktu</th><th>EPC</th><th>Objek</th><th>Arah</th>
+                        <th>Hasil</th><th>Reader</th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="e : ${terbaru}">
+                        <td th:text="${#temporals.format(e.occurredAt, 'dd-MM-yyyy HH:mm:ss')}">-</td>
+                        <td><code th:text="${e.epc}">-</code></td>
+                        <td><span th:if="${e.objectLabel != null}">
+                                <b th:text="${e.objectLabel}">-</b><br>
+                                <small th:text="${e.objectType}">-</small></span>
+                            <span class="mnt-sub" th:if="${e.objectLabel == null}">tidak terdaftar</span></td>
+                        <td><span class="mnt-badge"
+                                  th:classappend="${e.direction.name() == 'EXIT'} ? 'mnt-b-diluar' : 'mnt-b-masuk'"
+                                  th:text="${e.direction.name() == 'EXIT'} ? 'KELUAR' : 'MASUK'">-</span></td>
+                        <td><span class="mnt-badge"
+                                  th:classappend="${e.result.alarm} ? 'mnt-b-alarm' : (${e.result.name() == 'ENTRY_OK'} ? 'mnt-b-masuk' : 'mnt-b-sah')"
+                                  th:text="${e.result.label}">-</span></td>
+                        <td th:text="${#strings.isEmpty(e.readerId)} ? '-' : ${e.readerId}">-</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="mnt-cardbody" th:if="${#lists.isEmpty(terbaru)}">
+            <div class="mnt-empty">
+                <span class="material-icons">sensors_off</span>
+                <b>Belum ada scan gerbang</b>
+                <p>Begitu reader di pintu membaca tag, hasilnya akan muncul di sini secara otomatis.
+                    Pastikan reader mengarah ke <code>POST /blims/api/gate/scan</code>.</p>
+            </div>
+        </div>
+    </div>
+
+    <p class="mnt-note"><span class="material-icons">info</span>
+        <span>Posisi keluar/masuk dicatat oleh modul ini sendiri dan <b>tidak</b> mengubah status
+            alat di Maintenance, stok bahan di Inventory, maupun status contoh uji. Barang yang
+            melewati gerbang keluar tanpa catatan peminjaman akan memicu alarm.</span></p>
+</div>
+<script th:replace="~{blims/rfid-layout :: scripts}"></script>
+</body>
+</html>

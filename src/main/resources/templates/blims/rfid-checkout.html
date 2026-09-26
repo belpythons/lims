@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/rfid-layout :: head('Catat Barang Keluar - RFID Gate & Movement')}"></head>
+<body class="blims">
+<style th:replace="~{blims/mnt-layout :: styles}"></style>
+<style th:replace="~{blims/rfid-layout :: styles}"></style>
+<div th:replace="~{blims/rfid-layout :: shell(${active})}"></div>
+
+<div class="mnt-page">
+    <div class="mnt-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="mnt-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <div class="mnt-card">
+        <div class="mnt-cardhead">
+            <div><h3>Catat Barang Keluar</h3>
+                <p>Isi sebelum barang dibawa melewati gerbang supaya reader tidak membunyikan
+                    alarm. Pengembalian bisa dicatat manual atau otomatis saat tag terbaca
+                    masuk oleh reader.</p></div>
+            <div class="mnt-cardact">
+                <a class="mnt-btn" th:href="@{/rfid/movement}">
+                    <span class="material-icons">arrow_back</span> Kembali</a>
+            </div>
+        </div>
+        <div class="mnt-cardbody" th:if="${!#lists.isEmpty(tags)}">
+            <form method="post" th:action="@{/rfid/movement/checkout}" class="mnt-form">
+                <label><span>Barang (tag aktif) <em class="mnt-req">*</em></span>
+                    <select name="tagId" required>
+                        <option value="" disabled th:selected="${selectedTagId == null}">
+                            Pilih barang...</option>
+                        <option th:each="t : ${tags}" th:value="${t.id}"
+                                th:selected="${selectedTagId != null and selectedTagId == t.id}"
+                                th:text="${t.label} + '  [' + ${t.epc} + ']'">-</option>
+                    </select>
+                </label>
+                <label><span>Nama Pembawa <em class="mnt-req">*</em></span>
+                    <input type="text" name="holderName" required maxlength="150"
+                           placeholder="nama lengkap pembawa barang">
+                </label>
+                <label><span>Badge / NIP Pembawa</span>
+                    <input type="text" name="holderBadge" maxlength="60" placeholder="opsional">
+                </label>
+                <label><span>Keperluan</span>
+                    <input type="text" name="purpose" maxlength="500"
+                           placeholder="mis. kalibrasi eksternal, uji banding di lab lain">
+                </label>
+                <label><span>Estimasi Kembali</span>
+                    <input type="date" name="expectedReturn">
+                </label>
+                <label><span>Catatan</span>
+                    <input type="text" name="notes" maxlength="1000" placeholder="opsional">
+                </label>
+                <div>
+                    <button type="submit" class="mnt-btn primary">
+                        <span class="material-icons">logout</span> Catat Keluar</button>
+                </div>
+            </form>
+        </div>
+        <div class="mnt-cardbody" th:if="${#lists.isEmpty(tags)}">
+            <div class="mnt-empty">
+                <span class="material-icons">sell</span>
+                <b>Belum ada tag aktif</b>
+                <p th:if="${#strings.isEmpty(q)}">Daftarkan tag dulu di
+                    <a th:href="@{/rfid/tag}">Registry Tag</a> sebelum mencatat barang keluar.</p>
+                <p th:if="${!#strings.isEmpty(q)}">Tidak ada tag aktif yang cocok dengan pencarian.</p>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:replace="~{blims/rfid-layout :: scripts}"></script>
+</body>
+</html>

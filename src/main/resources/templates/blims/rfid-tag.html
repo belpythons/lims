@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/rfid-layout :: head('Registry Tag - RFID Gate & Movement')}"></head>
+<body class="blims">
+<style th:replace="~{blims/mnt-layout :: styles}"></style>
+<style th:replace="~{blims/rfid-layout :: styles}"></style>
+<div th:replace="~{blims/rfid-layout :: shell(${active})}"></div>
+
+<div class="mnt-page">
+    <div class="mnt-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="mnt-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <!-- ================= formulir penugasan tag ================= -->
+    <div class="mnt-card" th:if="${canWrite}">
+        <div class="mnt-cardhead">
+            <div><h3>Tugaskan Tag Baru</h3>
+                <p>Tempelkan tag RFID ke alat, kemasan bahan, atau wadah contoh uji, lalu
+                    daftarkan EPC-nya di sini.</p></div>
+            <div class="mnt-cardact">
+                <button type="button" class="mnt-btn" onclick="rfidToggle('formTag', this)"
+                        aria-expanded="false">
+                    <span class="material-icons">add</span> Formulir Tag</button>
+            </div>
+        </div>
+        <div class="mnt-cardbody" id="formTag" hidden>
+            <form method="post" th:action="@{/rfid/tag/save}" class="mnt-form">
+                <label><span>EPC Tag <em class="mnt-req">*</em></span>
+                    <input type="text" name="epc" required maxlength="64"
+                           placeholder="mis. E2801160A4B2C3D4E5F60708" autocomplete="off">
+                    <small>Kode unik yang tertulis di tag (dibaca reader).</small>
+                </label>
+                <label><span>Jenis Objek <em class="mnt-req">*</em></span>
+                    <select name="objectType" id="rfidTipe" required>
+                        <option value="" disabled selected>Pilih jenis objek...</option>
+                        <option th:each="t : ${tipeList}" th:value="${t.name()}"
+                                th:text="${t.label}">-</option>
+                    </select>
+                </label>
+                <label><span>Objek yang Ditag <em class="mnt-req">*</em></span>
+                    <input type="text" id="rfidCari" autocomplete="off"
+                           placeholder="ketik kode/nama untuk mencari..." disabled>
+                    <input type="hidden" name="objectId" id="rfidObjekId">
+                    <div id="rfidHasil" class="rfid-ac" hidden></div>
+                    <small id="rfidObjekTerpilih" class="mnt-sub">Belum ada objek dipilih.</small>
+                </label>
+                <label><span>Catatan</span>
+                    <input type="text" name="note" maxlength="500"
+                           placeholder="mis. lokasi penyimpanan tag, nomor seri label">
+                </label>
+                <div>
+                    <button type="submit" class="mnt-btn primary">
+                        <span class="material-icons">save</span> Simpan Tag</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= daftar tag ================= -->
+    <div class="mnt-card">
+        <div class="mnt-cardhead">
+            <div><h3>Registry Tag</h3>
+                <p th:text="${#lists.size(rows)} + ' tag' + (${#strings.isEmpty(q)} ? '' : ' — hasil cari: ' + ${q})">-</p></div>
+            <div class="mnt-cardact">
+                <form method="get" th:action="@{/rfid/tag}" style="display:flex;gap:8px">
+                    <input type="text" name="q" th:value="${q}" placeholder="cari EPC / nama objek..."
+                           style="min-width:220px">
+                    <button type="submit" class="mnt-btn">
+                        <span class="material-icons">search</span> Cari</button>
+                    <a class="mnt-btn" th:href="@{/rfid/tag}" th:if="${!#strings.isEmpty(q)}">
+                        <span class="material-icons">close</span> Reset</a>
+                </form>
+            </div>
+        </div>
+        <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(rows)}">
+            <div class="mnt-tablewrap">
+                <table>
+                    <thead><tr>
+                        <th>EPC</th><th>Objek</th><th>Jenis</th><th>Catatan</th>
+                        <th>Didaftarkan</th><th>Status</th><th th:if="${canWrite}">Aksi</th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="t : ${rows}">
+                        <td><code th:text="${t.epc}">-</code></td>
+                        <td><b th:text="${t.label}">-</b></td>
+                        <td><span class="mnt-badge mnt-b-sah" th:text="${t.objectType.label}">-</span></td>
+                        <td th:text="${#strings.isEmpty(t.note)} ? '-' : ${t.note}">-</td>
+                        <td><span th:text="${#temporals.format(t.createdAt, 'dd-MM-yyyy HH:mm')}">-</span><br>
+                            <small class="mnt-sub" th:text="${t.createdBy}">-</small></td>
+                        <td><span class="mnt-badge"
+                                  th:classappend="${t.active} ? 'mnt-b-sah' : 'mnt-b-nonaktif2'"
+                                  th:text="${t.active} ? 'Aktif' : 'Nonaktif'">-</span></td>
+                        <td th:if="${canWrite}">
+                            <form method="post" th:action="@{'/rfid/tag/' + ${t.id} + '/nonaktif'}"
+                                  th:if="${t.active}"
+                                  onsubmit="return confirm('Nonaktifkan tag ini? Tag tidak lagi dikenali gerbang.');">
+                                <button type="submit" class="mnt-btn danger">
+                                    <span class="material-icons">block</span> Nonaktifkan</button>
+                            </form>
+                            <span class="mnt-sub" th:if="${!t.active}">-</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="mnt-cardbody" th:if="${#lists.isEmpty(rows)}">
+            <div class="mnt-empty">
+                <span class="material-icons">sell</span>
+                <b th:text="${#strings.isEmpty(q)} ? 'Belum ada tag terdaftar' : 'Tidak ada hasil'">-</b>
+                <p th:if="${#strings.isEmpty(q)} and ${canWrite}">Daftarkan tag pertama lewat formulir
+                    <b>Tugaskan Tag Baru</b> di atas.</p>
+                <p th:if="${!#strings.isEmpty(q)}">Coba kata kunci lain atau
+                    <a th:href="@{/rfid/tag}">tampilkan semua tag</a>.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    /* Autocomplete objek jangkar: GET /rfid/tag/cari?tipe=..&q=.. */
+    (function () {
+        var URL_CARI = /*[[@{/rfid/tag/cari}]]*/ '/rfid/tag/cari';
+        var sel = document.getElementById('rfidTipe');
+        var inp = document.getElementById('rfidCari');
+        var hid = document.getElementById('rfidObjekId');
+        var box = document.getElementById('rfidHasil');
+        var lbl = document.getElementById('rfidObjekTerpilih');
+        var timer = null;
+
+        function resetPilihan(pesan) {
+            hid.value = '';
+            box.hidden = true;
+            box.innerHTML = '';
+            lbl.textContent = pesan || 'Belum ada objek dipilih.';
+        }
+        function tutup() { box.hidden = true; }
+        function render(items) {
+            box.innerHTML = '';
+            if (!items.length) {
+                box.innerHTML = '<div class="rfid-ac-item kosong">Tidak ditemukan.</div>';
+                box.hidden = false;
+                return;
+            }
+            items.forEach(function (it) {
+                var d = document.createElement('div');
+                d.className = 'rfid-ac-item';
+                d.textContent = it.label;
+                d.addEventListener('click', function () {
+                    hid.value = it.id;
+                    inp.value = it.label;
+                    lbl.textContent = 'Terpilih: ' + it.label;
+                    tutup();
+                });
+                box.appendChild(d);
+            });
+            box.hidden = false;
+        }
+        function cari() {
+            var tipe = sel.value;
+            if (!tipe) return;
+            fetch(URL_CARI + '?tipe=' + encodeURIComponent(tipe)
+                    + '&q=' + encodeURIComponent(inp.value))
+                .then(function (r) { return r.json(); })
+                .then(render)
+                .catch(function () { tutup(); });
+        }
+        sel.addEventListener('change', function () {
+            inp.disabled = !sel.value;
+            inp.value = '';
+            resetPilihan(sel.value ? 'Ketik untuk mencari objek...' : 'Belum ada objek dipilih.');
+            if (sel.value) { inp.focus(); cari(); }
+        });
+        inp.addEventListener('input', function () {
+            hid.value = '';
+            clearTimeout(timer);
+            timer = setTimeout(cari, 250);
+        });
+        inp.addEventListener('focus', function () { if (sel.value) cari(); });
+        document.addEventListener('click', function (ev) {
+            if (!box.contains(ev.target) && ev.target !== inp) tutup();
+        });
+        /* tolak submit bila objek belum dipilih dari daftar */
+        var form = hid.closest('form');
+        form.addEventListener('submit', function (ev) {
+            if (!hid.value) {
+                ev.preventDefault();
+                lbl.textContent = 'Pilih objek dari daftar hasil pencarian dulu.';
+                lbl.style.color = '#c02626';
+                inp.focus();
+            } else {
+                lbl.style.color = '';
+            }
+        });
+    })();
+    /*]]>*/
+</script>
+<style>
+    .rfid-ac { position: absolute; z-index: 40; left: 0; right: 0; top: 100%; margin-top: 4px;
+        background: #fff; border: 1px solid #d5e0dd; border-radius: 10px; max-height: 260px;
+        overflow-y: auto; box-shadow: 0 10px 26px rgba(9,32,28,.18); }
+    .rfid-ac-item { padding: 9px 13px; cursor: pointer; font-size: 14px; }
+    .rfid-ac-item:hover { background: #e7f5f3; }
+    .rfid-ac-item.kosong { cursor: default; color: #6b7a76; }
+    .mnt-form label { position: relative; }
+</style>
+<script th:replace="~{blims/rfid-layout :: scripts}"></script>
+</body>
+</html>

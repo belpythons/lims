@@ -46,7 +46,7 @@ extends OncePerRequestFilter {
             "/media", "/media-file", "/media-slot", "/mnt", "/modules",
             "/modules-select", "/mps", "/my-dashboard", "/notifications",
             "/preparation", "/qms", "/reception", "/register", "/report",
-            "/reporting", "/result-entry", "/runsheets", "/sample", "/shift-report",
+            "/reporting", "/result-entry", "/rfid", "/runsheets", "/sample", "/shift-report",
             "/stock",
             "/test-attachment", "/trending", "/validation", "/access",
             "/admin", "/vendor/", "/image/", "/css/", "/js/", "/img/", "/webjars/",

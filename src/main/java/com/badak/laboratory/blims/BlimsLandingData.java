@@ -118,6 +118,9 @@ public class BlimsLandingData {
         l.add(mod("Laboratory Inventory", "mod-inventory",
                 "Stok bahan, reagen, dan consumable: master bahan, batch & kedaluwarsa FEFO, barcode, dan Lab Assistant.",
                 true, "/inv", "Available"));
+        l.add(mod("RFID Gate & Movement", "mod-rfid",
+                "Pelacakan keluar/masuk alat, bahan, dan contoh uji bertag RFID lewat gerbang pintu lab, plus konsol alarm.",
+                true, "/rfid", "Available"));
         l.add(mod("Quality Management System", "mod-qms",
                 "Dokumen mutu, prosedur, dan pengendalian kualitas.",
                 true, "/qms", "Available"));
