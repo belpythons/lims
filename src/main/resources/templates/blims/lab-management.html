@@ -207,10 +207,10 @@
                     <table class="xl-table">
                         <thead><tr>
                             <th>Sample <span class="sort">⇅</span></th><th>Substance</th><th>Submitter</th>
-                            <th>Status <span class="sort">⇅</span></th><th>Due Date <span class="sort">⇅</span></th>
-                            <th>Lot Number</th><th>Source <span class="sort">⇅</span></th><th>Description</th>
-                            <th>Registered</th><th>Approved By</th><th>Batch Code</th>
-                            <th>Sample Size</th><th>Container</th><th>Location <span class="sort">⇅</span></th>
+                            <th>Status <span class="sort">⇅</span></th><th class="nowrap">Due Date <span class="sort">⇅</span></th>
+                            <th>Lot Number</th><th>Source <span class="sort">⇅</span></th><th style="min-width:180px">Description</th>
+                            <th class="nowrap">Registered</th><th>Approved By</th><th class="nowrap">Batch Code</th>
+                            <th class="nowrap">Sample Size</th><th>Container</th><th>Location <span class="sort">⇅</span></th>
                         </tr></thead>
                         <tbody>
                         <th:block th:each="s,st : ${samples}">
@@ -218,15 +218,15 @@
                         <tr th:classappend="${s.id==selectedId}?'sel'"
                             th:attr="data-id=${s.id},data-code=${s.sampleCode},data-st=${s.status}"
                             onclick="location.href='/blims/laboratory/lab-management?selected='+this.dataset.id">
-                            <td><span th:text="${s.sampleCode}"></span>
-                                <span th:replace="~{blims/layout :: tandaRutin(${s})}"></span></td><td th:text="${s.substanceCode}"></td>
-                            <td th:text="${s.submitterCode}"></td>
+                            <td><span class="nowrap" style="white-space:nowrap" th:text="${s.sampleCode}"></span>
+                                <span th:replace="~{blims/layout :: tandaRutin(${s})}"></span></td><td class="nowrap" th:text="${s.substanceCode}"></td>
+                            <td style="min-width:130px" th:text="${s.submitterCode}"></td>
                             <td><th:block th:replace="~{blims/layout :: stageBadge(${s.status})}"></th:block></td>
-                            <td th:text="${s.dueDate}"></td><td th:text="${s.lotNumber}"></td>
+                            <td class="nowrap" th:text="${s.dueDate}"></td><td th:text="${s.lotNumber}"></td>
                             <td th:text="${s.source}"></td><td th:text="${s.description}"></td>
-                            <td th:text="${s.registeredAt != null ? #temporals.format(s.registeredAt,'MM/dd/yyyy') : ''}"></td>
-                            <td th:text="${s.approvedBy}"></td><td th:text="${s.batchCode}"></td>
-                            <td th:text="${s.sampleSize + ' ' + s.sizeUnit}"></td>
+                            <td class="nowrap" th:text="${s.registeredAt != null ? #temporals.format(s.registeredAt,'MM/dd/yyyy') : ''}"></td>
+                            <td th:text="${s.approvedBy}"></td><td class="nowrap" th:text="${s.batchCode}"></td>
+                            <td class="nowrap" th:text="${s.sampleSize + ' ' + s.sizeUnit}"></td>
                             <td th:text="${s.containerType}"></td><td th:text="${s.location}"></td>
                         </tr>
                         </th:block>

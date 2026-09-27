@@ -283,6 +283,28 @@ body.blims {
 .xl-legend { font-size: 12px; color: var(--lc-ink-soft); display: flex; align-items: center; gap: 6px; margin-top: 10px; }
 .xl-legend i { width: 12px; height: 12px; display: inline-block; border-radius: 3px; }
 
+/* ---------- tabel-gulir-28sep: tabel ber-max-height ----------
+   Puluhan halaman memberi .xl-tablewrap max-height inline (mis. Fast Track
+   330px) supaya tabel panjang bisa digulir. Tapi .xl-tablewrap di atas
+   overflow:visible, jadi max-height itu cuma memendekkan KOTAKNYA: isi
+   meluber keluar dan MENIMPA panel di bawahnya ("Associated Tests" tertumpuk
+   baris sampel). Kotak ber-max-height kini benar-benar menggulir, dengan
+   kepala tabel tetap menempel di atas.
+
+   Karena kotak ini boleh menggulir mendatar, kata tidak perlu lagi dipatah di
+   tengah huruf (overflow-wrap:anywhere membuat "SUBS/TANC/E", "Rout/ine",
+   "08/2/8/20/26"). Di sini teks hanya membungkus di SPASI; kata yang lebih
+   panjang dari kolomnya melebarkan kolom, dan kalau total melebihi layar,
+   kotaknya yang digulir -- bukan hurufnya yang dipotong-potong. */
+.xl-tablewrap[style*="max-height"] { overflow: auto; }
+.xl-tablewrap[style*="max-height"] .xl-table thead th {
+    position: sticky; top: 0; z-index: 2;
+}
+.xl-tablewrap[style*="max-height"] .xl-table th,
+.xl-tablewrap[style*="max-height"] .xl-table td {
+    overflow-wrap: break-word; word-break: normal;
+}
+
 /* ---------- action column ---------- */
 .xl-actions { width: 184px; min-width: 184px; display: flex; flex-direction: column; gap: 8px; }
 .xl-act {
