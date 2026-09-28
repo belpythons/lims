@@ -128,4 +128,18 @@ class BlimsQmsDashboardTabsTest {
         }
         assertEquals(4, terlihat.size(), "keempat keranjang harus terpakai");
     }
+
+    @Test
+    void irisanControlCenterMenggabungSisaJadiLainnya() {
+        java.util.Map<String, Integer> h = new java.util.LinkedHashMap<String, Integer>();
+        h.put("A", 1); h.put("B", 5); h.put("C", 3); h.put("D", 2); h.put("E", 4);
+        java.util.List<java.util.Map<String, Object>> r = BlimsQmsDashboardTabs.keIrisan(h, 3);
+        org.junit.jupiter.api.Assertions.assertEquals(3, r.size());
+        org.junit.jupiter.api.Assertions.assertEquals("B", r.get(0).get("label"));
+        org.junit.jupiter.api.Assertions.assertEquals("E", r.get(1).get("label"));
+        org.junit.jupiter.api.Assertions.assertEquals("Lainnya", r.get(2).get("label"));
+        org.junit.jupiter.api.Assertions.assertEquals(6, r.get(2).get("count"));
+        /* muat seluruhnya: tidak ada irisan Lainnya */
+        org.junit.jupiter.api.Assertions.assertEquals(5, BlimsQmsDashboardTabs.keIrisan(h, 5).size());
+    }
 }

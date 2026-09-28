@@ -592,4 +592,214 @@ class BlimsQmsDashboardTabs {
     void pelanggan(Model model) {
         model.addAttribute("csat", BlimsQmsCsat.indeksTerkini(this.svc));
     }
+
+    /* ================================== Ringkasan: QMS Control Center (28 Sep 2026) */
+
+    /** Palet irisan donut/batang Control Center - urutan tetap supaya warna tidak melompat. */
+    private static final String[] PALET = {
+        "#0e9384", "#2563eb", "#d97706", "#c02626", "#7c3aed", "#0891b2", "#65a30d", "#9aa8a4",
+    };
+
+    private static final String[] BULAN_PENDEK = {
+        "Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des",
+    };
+
+    /**
+     * Grafik Ringkasan dashboard QMS mengikuti contoh "QMS Control Center" dari
+     * CAA (baris DASHBOARD pada REVISI B-LIMS.xlsx).
+     *
+     * <p>Setiap angka dihitung dari data yang tersimpan - sama dengan prinsip tab
+     * lain. Panel contoh yang TIDAK punya sumber data di LIMS (skor "QMS
+     * Readiness" dan kesiapan per klausul ISO/IEC 17025) sengaja tidak dibuat:
+     * persentase karangan di dashboard mutu lebih berbahaya daripada panel
+     * yang tidak ada.
+     *
+     * <p>Donut dokumen, status kalibrasi, dan indeks kepuasan memakai ulang
+     * {@link #dokumen}, {@link #alat}, dan {@link #pelanggan} supaya angkanya
+     * persis sama dengan tab rinciannya.
+     */
+    void kendali(Model model, LocalDate today) {
+        dokumen(model, today, "");
+        alat(model);
+        pelanggan(model);
+
+        Map<String, Object> cc = new LinkedHashMap<String, Object>();
+
+        /* --- 1. Tren aktivitas QMS per bulan, tahun berjalan (dari jejak log) --- */
+        int tahun = today.getYear();
+        String[][] seri = {
+            {"Dokumen",          "QMS_DOCLOG,QMS_INDUKLOG,QMS_FORMLOG,QMS_RECLOG"},
+            {"Audit",            "QMS_AUDITLOG,QMS_EXTAUDITLOG"},
+            {"Kalibrasi",        "MNT_CAL"},
+            {"Survei Pelanggan", "QMS_SURVEYLOG"},
+        };
+        List<Map<String, Object>> tren = new ArrayList<Map<String, Object>>();
+        int trenTotal = 0;
+        for (int i = 0; i < seri.length; i++) {
+            int[] perBulan = new int[12];
+            for (String module : seri[i][1].split(",")) {
+                for (BlimsMasterItem it : all(module)) {
+                    /* jejak log menyimpan waktu di c2; kalibrasi menyimpan tanggal mulai di c1 */
+                    LocalDate d = BlimsQmsController.date("MNT_CAL".equals(module) ? it.getC1() : it.getC2());
+                    if (d != null && d.getYear() == tahun) {
+                        perBulan[d.getMonthValue() - 1]++;
+                        trenTotal++;
+                    }
+                }
+            }
+            List<Integer> data = new ArrayList<Integer>();
+            for (int b = 0; b < today.getMonthValue(); b++) {
+                data.add(Integer.valueOf(perBulan[b]));
+            }
+            Map<String, Object> m = new LinkedHashMap<String, Object>();
+            m.put("label", seri[i][0]);
+            m.put("data", data);
+            m.put("color", PALET[i]);
+            tren.add(m);
+        }
+        List<String> bulan = new ArrayList<String>();
+        for (int b = 0; b < today.getMonthValue(); b++) {
+            bulan.add(BULAN_PENDEK[b]);
+        }
+        cc.put("tahun", Integer.valueOf(tahun));
+        cc.put("bulan", bulan);
+        cc.put("tren", tren);
+        cc.put("trenTotal", Integer.valueOf(trenTotal));
+
+        /* --- 2. Audit & temuan --- */
+        List<Map<String, Object>> audit = new ArrayList<Map<String, Object>>();
+        String[][] jenisAudit = {{"Audit Internal", "QMS_AUDIT"}, {"Audit Eksternal", "QMS_EXTAUDIT"}};
+        int auditTotal = 0;
+        for (String[] ja : jenisAudit) {
+            int rencana = 0;
+            int jalan = 0;
+            int selesai = 0;
+            for (BlimsMasterItem a : all(ja[1])) {
+                String st = nz(a.getStatus());
+                if (BlimsQmsController.isAny(st, "Completed", "Closed", "Selesai", "Done")) {
+                    selesai++;
+                } else if (BlimsQmsController.isAny(st, "In Progress", "Ongoing", "Berjalan")) {
+                    jalan++;
+                } else {
+                    rencana++;
+                }
+            }
+            auditTotal += rencana + jalan + selesai;
+            Map<String, Object> m = new LinkedHashMap<String, Object>();
+            m.put("label", ja[0]);
+            m.put("rencana", Integer.valueOf(rencana));
+            m.put("jalan", Integer.valueOf(jalan));
+            m.put("selesai", Integer.valueOf(selesai));
+            audit.add(m);
+        }
+        cc.put("audit", audit);
+        cc.put("auditTotal", Integer.valueOf(auditTotal));
+
+        /* status temuan disimpan di c4 (Open / Closed / ...), sama untuk internal & eksternal */
+        Map<String, Integer> temuan = new LinkedHashMap<String, Integer>();
+        for (String module : new String[]{"QMS_FINDING", "QMS_EXTFINDING"}) {
+            for (BlimsMasterItem f : all(module)) {
+                String st = nz(f.getC4());
+                tambah(temuan, st.isEmpty() ? "Open" : st);
+            }
+        }
+        cc.put("temuan", keIrisan(temuan, 8));
+
+        /* --- 3. Personel & pelatihan --- */
+        int personel = 0;
+        for (BlimsMasterItem p : all("MPS_PERSON")) {
+            if (BlimsQmsController.isAny(p.getStatus(), "Active", "Aktif", "")) {
+                personel++;
+            }
+        }
+        Map<String, Integer> pelatihan = new LinkedHashMap<String, Integer>();
+        for (BlimsMasterItem t : all("QMS_TRAINING")) {
+            String st = nz(t.getStatus());
+            tambah(pelatihan, st.isEmpty() ? "Planned" : st);
+        }
+        cc.put("personel", Integer.valueOf(personel));
+        cc.put("kompetensi", Integer.valueOf(all("QMS_COMPETENCY").size()));
+        cc.put("pelatihan", keIrisan(pelatihan, 6));
+
+        /* --- 4. Metode & standar: Metode Uji per jenis (c1) --- */
+        Map<String, Integer> metode = new LinkedHashMap<String, Integer>();
+        for (BlimsMasterItem m : all("QMS_METODE")) {
+            if (BlimsQmsController.isAny(m.getStatus(), "Withdrawn", "Ditarik", "Obsolete")) {
+                continue;
+            }
+            String j = nz(m.getC1());
+            tambah(metode, j.isEmpty() ? "Lainnya" : j);
+        }
+        cc.put("metode", keIrisan(metode, 6));
+        cc.put("acuan", Integer.valueOf(all("QMS_ACUAN").size()));
+        cc.put("vv", Integer.valueOf(all("QMS_PARAMREG").size()));
+
+        /* --- 5. Uji Banding / Uji Profisiensi: folder kategori teratas --- */
+        Map<String, Integer> pt = new LinkedHashMap<String, Integer>();
+        for (BlimsMasterItem f : all("QMS_PTFOLDER")) {
+            if (f.getParentId() != null) {
+                continue;
+            }
+            String j = nz(f.getC1());
+            tambah(pt, "UB".equalsIgnoreCase(j) ? "Uji Banding"
+                    : "UP".equalsIgnoreCase(j) ? "Uji Profisiensi" : (j.isEmpty() ? "Lainnya" : j));
+        }
+        cc.put("pt", keIrisan(pt, 6));
+        cc.put("ptPeserta", Integer.valueOf(all("QMS_PTPESERTA").size()));
+
+        /* --- 6. Vendor: dokumen per status --- */
+        Map<String, Integer> vendor = new LinkedHashMap<String, Integer>();
+        for (BlimsMasterItem d : all("QMS_VENDORDOC")) {
+            String st = nz(d.getStatus());
+            tambah(vendor, st.isEmpty() ? "Active" : st);
+        }
+        cc.put("vendorDocs", keIrisan(vendor, 6));
+        cc.put("vendor", Integer.valueOf(all("QMS_VENDOR").size()));
+        cc.put("subkon", Integer.valueOf(all("QMS_SUBKROW").size()));
+
+        /* --- 7. Kaji Ulang Manajemen --- */
+        Map<String, Integer> kum = new LinkedHashMap<String, Integer>();
+        for (BlimsMasterItem k : all("QMS_KUM")) {
+            String st = nz(k.getStatus());
+            tambah(kum, st.isEmpty() ? "Draft" : st);
+        }
+        cc.put("kum", keIrisan(kum, 6));
+        cc.put("kumAgenda", Integer.valueOf(all("QMS_KUMAGENDA").size()));
+
+        model.addAttribute("cc", cc);
+    }
+
+    private static void tambah(Map<String, Integer> m, String k) {
+        Integer n = m.get(k);
+        m.put(k, Integer.valueOf(n == null ? 1 : n.intValue() + 1));
+    }
+
+    /**
+     * Peta hitungan -> irisan grafik, diurutkan terbanyak dulu. Sisa di luar
+     * {@code maks} digabung jadi "Lainnya" supaya donut tidak jadi pelangi
+     * tipis-tipis yang tak terbaca. Diekstrak {@code static} supaya bisa diuji.
+     */
+    static List<Map<String, Object>> keIrisan(Map<String, Integer> hitung, int maks) {
+        List<Map.Entry<String, Integer>> urut = new ArrayList<Map.Entry<String, Integer>>(hitung.entrySet());
+        urut.sort(new Comparator<Map.Entry<String, Integer>>() {
+            @Override
+            public int compare(Map.Entry<String, Integer> a, Map.Entry<String, Integer> b) {
+                return b.getValue().compareTo(a.getValue());
+            }
+        });
+        boolean muat = urut.size() <= maks;
+        List<Map<String, Object>> out = new ArrayList<Map<String, Object>>();
+        int lain = 0;
+        for (Map.Entry<String, Integer> e : urut) {
+            if (muat || out.size() < maks - 1) {
+                out.add(irisan(e.getKey(), e.getValue().intValue(), PALET[out.size() % PALET.length]));
+            } else {
+                lain += e.getValue().intValue();
+            }
+        }
+        if (lain > 0) {
+            out.add(irisan("Lainnya", lain, "#9aa8a4"));
+        }
+        return out;
+    }
 }

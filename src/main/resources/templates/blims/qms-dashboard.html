@@ -100,6 +100,36 @@
     .km-ring.warn { background: conic-gradient(#c47f17 calc(var(--p) * 1%), #e6ecea 0); }
     .km-ring.bad { background: conic-gradient(#b3261e calc(var(--p) * 1%), #e6ecea 0); }
     .qms-card h3 .qd-cardic { font-size: 17px; vertical-align: -3px; margin-right: 6px; color: #0e9384; }
+    /* ---- QMS Control Center (28 Sep 2026): awalan .cc-*, alasan sama dengan .dt-* ---- */
+    .cc-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 4px 0 12px; }
+    .cc-head h2 { margin: 0; font-size: 18px; color: #0a3d62; display: flex; align-items: center; gap: 7px; }
+    .cc-head h2 .material-icons { color: #0e9384; }
+    .cc-head > span { font-size: 12.4px; color: #6b7a76; font-weight: 600; }
+    .cc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .cc-span2 { grid-column: span 2; }
+    @media (max-width: 1100px) { .cc-grid { grid-template-columns: 1fr; } .cc-span2 { grid-column: auto; } }
+    .cc-cardhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .cc-cardhead h3 { margin: 0; }
+    .cc-more { font-size: 12.2px; font-weight: 600; color: #0b7a6d; text-decoration: none; white-space: nowrap; }
+    .cc-pill { font-size: 11.6px; font-weight: 700; color: #31514c; background: #eef3f2; border-radius: 99px; padding: 3px 10px; }
+    .cc-chart { position: relative; margin-top: 8px; }
+    .cc-donutrow { display: flex; align-items: center; gap: 16px; margin-top: 12px; }
+    .cc-donut { width: 132px; height: 132px; flex-shrink: 0; }
+    .cc-donut .dt-donutmid b { font-size: 22px; }
+    .cc-legend { flex: 1; min-width: 0; margin-top: 0; }
+    .cc-alert { display: flex; align-items: center; gap: 7px; margin-top: 12px; padding: 8px 10px; border-radius: 9px;
+        background: #fdf1e0; color: #8a5a0a; font-size: 12.2px; font-weight: 600; }
+    .cc-alert .material-icons { font-size: 17px; }
+    .cc-substat { display: grid; gap: 4px; margin-top: 10px; font-size: 12px; }
+    .cc-substat > b { font-size: 11.4px; color: #6b7a76; text-transform: uppercase; letter-spacing: .4px; }
+    .cc-substat > span { display: flex; align-items: center; gap: 7px; }
+    .cc-substat i { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+    .cc-substat span b { margin-left: auto; color: #0a3d62; }
+    .cc-mini { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
+    .cc-mini3 { grid-template-columns: repeat(3, 1fr); }
+    .cc-mini > span { border: 1px solid #e6ecea; border-radius: 10px; padding: 8px 10px; background: #fbfdfc;
+        font-size: 11.6px; color: #6b7a76; font-weight: 600; }
+    .cc-mini > span b { display: block; font-size: 19px; color: #0a3d62; }
 </style>
 
 <main class="qms-main">
@@ -178,6 +208,197 @@
             <span class="qd-kpi-ic"><span class="material-icons">science</span></span>
             <span class="qd-kpi-txt"><b th:text="${kpi.ptUpcoming}">0</b><span>Uji Profisiensi</span></span>
         </a>
+    </div>
+
+    <!-- ================= QMS Control Center (revisi DASHBOARD, 28 Sep 2026) =================
+         Mengikuti contoh "QMS Control Center" dari CAA: tren kinerja, donut
+         kontrol dokumen, audit & temuan, personel, metode, kalibrasi, PT/ILC,
+         vendor, kaji ulang manajemen. SEMUA dari data tersimpan (lihat
+         BlimsQmsDashboardTabs.kendali). Panel QMS Readiness % dan kesiapan
+         klausul ISO/IEC 17025 dari contoh TIDAK dibuat: LIMS tidak menyimpan
+         penilaian klausul, jadi angkanya pasti karangan. -->
+    <div class="cc-head">
+        <h2><span class="material-icons">monitoring</span>QMS Control Center</h2>
+        <span>Laboratory Quality Management System &middot; ISO/IEC 17025:2017</span>
+    </div>
+
+    <div class="cc-grid">
+        <!-- tren kinerja -->
+        <div class="qms-card cc-span2">
+            <div class="cc-cardhead">
+                <h3><span class="material-icons qd-cardic">show_chart</span>Tren Aktivitas QMS</h3>
+                <span class="cc-pill" th:text="'Tahun ' + ${cc.tahun}">Tahun</span>
+            </div>
+            <p class="sub">Jumlah aktivitas tercatat per bulan: perubahan dokumen, audit, kalibrasi, dan survei pelanggan.</p>
+            <div class="cc-chart" style="height:230px" th:if="${cc.trenTotal > 0}"><canvas id="ccTrenC"></canvas></div>
+            <div class="qms-empty" th:if="${cc.trenTotal == 0}">
+                <span class="material-icons">show_chart</span><b>Belum ada aktivitas tahun ini</b>
+            </div>
+        </div>
+
+        <!-- kepuasan pelanggan -->
+        <div class="qms-card">
+            <div class="cc-cardhead">
+                <h3><span class="material-icons qd-cardic">sentiment_very_satisfied</span>Kepuasan Pelanggan</h3>
+                <a class="cc-more" th:href="@{/qms/p/customer-feedback}">Lihat &rarr;</a>
+            </div>
+            <th:block th:if="${csat != null}">
+                <div class="dt-ring" style="margin-top:14px">
+                    <div class="km-ring" th:classappend="${csat.pct < 68} ? 'bad' : (${csat.pct < 84} ? 'warn' : '')"
+                         th:style="'--p:' + ${csat.pct}">
+                        <b th:text="${csat.indeks}">0</b>
+                    </div>
+                    <div class="dt-ringtx">
+                        <b th:text="${csat.kategori}">-</b>
+                        <span th:text="'dari skala ' + ${csat.skala}">-</span>
+                        <span th:text="${csat.responden} + ' responden'">-</span>
+                    </div>
+                </div>
+            </th:block>
+            <div class="qms-empty" th:if="${csat == null}">
+                <span class="material-icons">poll</span><b>Belum ada survei</b>
+            </div>
+        </div>
+
+        <!-- kontrol dokumen -->
+        <div class="qms-card">
+            <div class="cc-cardhead">
+                <h3><span class="material-icons qd-cardic">description</span>Kontrol Dokumen</h3>
+                <a class="cc-more" th:href="@{/qms(tab='dokumen')}">Lihat &rarr;</a>
+            </div>
+            <div class="cc-donutrow" th:if="${docKpi.total > 0}">
+                <div class="dt-donutwrap cc-donut"><canvas id="ccDocC"></canvas>
+                    <div class="dt-donutmid"><b th:text="${docKpi.total}">0</b><span>Total</span></div></div>
+                <div class="dt-legend cc-legend">
+                    <span th:each="x : ${docDonut}"><i th:style="'background:' + ${x.color}"></i><th:block th:text="${x.label}">-</th:block><b th:text="${x.count}">0</b></span>
+                </div>
+            </div>
+            <div class="cc-alert" th:if="${docKpi.due30 + docKpi.overdue > 0}">
+                <span class="material-icons">warning</span>
+                <span th:text="${docKpi.overdue} + ' lewat tanggal kaji ulang, ' + ${docKpi.due30} + ' jatuh tempo dalam 30 hari'">-</span>
+            </div>
+            <div class="qms-empty" th:if="${docKpi.total == 0}"><span class="material-icons">description</span><b>Belum ada dokumen</b></div>
+        </div>
+
+        <!-- audit & temuan -->
+        <div class="qms-card">
+            <div class="cc-cardhead">
+                <h3><span class="material-icons qd-cardic">fact_check</span>Audit &amp; Temuan</h3>
+                <a class="cc-more" th:href="@{/qms/p/internal-audit}">Lihat &rarr;</a>
+            </div>
+            <div class="cc-chart" style="height:150px" th:if="${cc.auditTotal > 0}"><canvas id="ccAuditC"></canvas></div>
+            <div class="qms-empty" th:if="${cc.auditTotal == 0}"><span class="material-icons">fact_check</span><b>Belum ada audit</b></div>
+            <div class="cc-substat" th:unless="${#lists.isEmpty(cc.temuan)}">
+                <b>Temuan per status</b>
+                <span th:each="x : ${cc.temuan}"><i th:style="'background:' + ${x.color}"></i><th:block th:text="${x.label}">-</th:block><b th:text="${x.count}">0</b></span>
+            </div>
+        </div>
+
+        <!-- personel & pelatihan -->
+        <div class="qms-card">
+            <div class="cc-cardhead">
+                <h3><span class="material-icons qd-cardic">groups</span>Personel &amp; Kompetensi</h3>
+                <a class="cc-more" th:href="@{/qms/p/training-record}">Lihat &rarr;</a>
+            </div>
+            <div class="cc-donutrow" th:unless="${#lists.isEmpty(cc.pelatihan)}">
+                <div class="dt-donutwrap cc-donut"><canvas id="ccTrainC"></canvas>
+                    <div class="dt-donutmid"><b th:text="${#aggregates.sum(cc.pelatihan.![count])}">0</b><span>Pelatihan</span></div></div>
+                <div class="dt-legend cc-legend">
+                    <span th:each="x : ${cc.pelatihan}"><i th:style="'background:' + ${x.color}"></i><th:block th:text="${x.label}">-</th:block><b th:text="${x.count}">0</b></span>
+                </div>
+            </div>
+            <div class="qms-empty" th:if="${#lists.isEmpty(cc.pelatihan)}"><span class="material-icons">school</span><b>Belum ada pelatihan</b></div>
+            <div class="cc-mini">
+                <span><b th:text="${cc.personel}">0</b>Personel aktif</span>
+                <span><b th:text="${cc.kompetensi}">0</b>Kompetensi</span>
+            </div>
+        </div>
+
+        <!-- metode & standar -->
+        <div class="qms-card">
+            <div class="cc-cardhead">
+                <h3><span class="material-icons qd-cardic">rule</span>Metode &amp; Standar</h3>
+                <a class="cc-more" th:href="@{/qms/p/metode-uji}">Lihat &rarr;</a>
+            </div>
+            <div class="cc-donutrow" th:unless="${#lists.isEmpty(cc.metode)}">
+                <div class="dt-donutwrap cc-donut"><canvas id="ccMetodeC"></canvas>
+                    <div class="dt-donutmid"><b th:text="${#aggregates.sum(cc.metode.![count])}">0</b><span>Metode</span></div></div>
+                <div class="dt-legend cc-legend">
+                    <span th:each="x : ${cc.metode}"><i th:style="'background:' + ${x.color}"></i><th:block th:text="${x.label}">-</th:block><b th:text="${x.count}">0</b></span>
+                </div>
+            </div>
+            <div class="qms-empty" th:if="${#lists.isEmpty(cc.metode)}"><span class="material-icons">rule</span><b>Belum ada metode</b></div>
+            <div class="cc-mini">
+                <span><b th:text="${cc.acuan}">0</b>Standar Acuan</span>
+                <span><b th:text="${cc.vv}">0</b>Parameter Verifikasi/Validasi</span>
+            </div>
+        </div>
+
+        <!-- kalibrasi -->
+        <div class="qms-card">
+            <div class="cc-cardhead">
+                <h3><span class="material-icons qd-cardic">precision_manufacturing</span>Pemeliharaan &amp; Kalibrasi</h3>
+                <a class="cc-more" th:href="@{/qms(tab='alat')}">Lihat &rarr;</a>
+            </div>
+            <div class="cc-donutrow" th:if="${eqKpi.total > 0}">
+                <div class="dt-donutwrap cc-donut"><canvas id="ccCalC"></canvas>
+                    <div class="dt-donutmid"><b th:text="${eqKpi.total}">0</b><span>Alat</span></div></div>
+                <div class="dt-legend cc-legend">
+                    <span><i style="background:#0e9384"></i>Valid<b th:text="${eqKpi.aktif}">0</b></span>
+                    <span><i style="background:#d97706"></i>Jatuh tempo &le; 30 hari<b th:text="${eqKpi.due30}">0</b></span>
+                    <span><i style="background:#c02626"></i>Lewat jadwal<b th:text="${eqKpi.overdue}">0</b></span>
+                    <span><i style="background:#9aa8a4"></i>Belum pernah dikalibrasi<b th:text="${eqKpi.belum}">0</b></span>
+                </div>
+            </div>
+            <div class="qms-empty" th:if="${eqKpi.total == 0}"><span class="material-icons">precision_manufacturing</span><b>Register alat masih kosong</b></div>
+        </div>
+
+        <!-- PT / ILC -->
+        <div class="qms-card">
+            <div class="cc-cardhead">
+                <h3><span class="material-icons qd-cardic">science</span>Uji Banding &amp; Profisiensi</h3>
+                <a class="cc-more" th:href="@{/qms/p/uji-profisiensi}">Lihat &rarr;</a>
+            </div>
+            <div class="cc-donutrow" th:unless="${#lists.isEmpty(cc.pt)}">
+                <div class="dt-donutwrap cc-donut"><canvas id="ccPtC"></canvas>
+                    <div class="dt-donutmid"><b th:text="${#aggregates.sum(cc.pt.![count])}">0</b><span>Program</span></div></div>
+                <div class="dt-legend cc-legend">
+                    <span th:each="x : ${cc.pt}"><i th:style="'background:' + ${x.color}"></i><th:block th:text="${x.label}">-</th:block><b th:text="${x.count}">0</b></span>
+                </div>
+            </div>
+            <div class="qms-empty" th:if="${#lists.isEmpty(cc.pt)}"><span class="material-icons">science</span><b>Belum ada program</b></div>
+            <div class="cc-mini"><span><b th:text="${cc.ptPeserta}">0</b>Hasil peserta tercatat</span></div>
+        </div>
+
+        <!-- vendor -->
+        <div class="qms-card">
+            <div class="cc-cardhead">
+                <h3><span class="material-icons qd-cardic">local_shipping</span>Laboratorium Eksternal &amp; Vendor</h3>
+                <a class="cc-more" th:href="@{/qms/p/vendor-document-tracking}">Lihat &rarr;</a>
+            </div>
+            <div class="cc-mini cc-mini3">
+                <span><b th:text="${cc.vendor}">0</b>Vendor</span>
+                <span><b th:text="${cc.subkon}">0</b>Subkontrak</span>
+                <span><b th:text="${#lists.isEmpty(cc.vendorDocs) ? 0 : #aggregates.sum(cc.vendorDocs.![count])}">0</b>Dokumen</span>
+            </div>
+            <div class="cc-chart" style="height:120px" th:unless="${#lists.isEmpty(cc.vendorDocs)}"><canvas id="ccVendorC"></canvas></div>
+        </div>
+
+        <!-- kaji ulang manajemen -->
+        <div class="qms-card">
+            <div class="cc-cardhead">
+                <h3><span class="material-icons qd-cardic">groups_3</span>Kaji Ulang Manajemen</h3>
+                <a class="cc-more" th:href="@{/qms/p/kaji-ulang}">Lihat &rarr;</a>
+            </div>
+            <div class="cc-mini">
+                <span><b th:text="${#lists.isEmpty(cc.kum) ? 0 : #aggregates.sum(cc.kum.![count])}">0</b>Paket kaji ulang</span>
+                <span><b th:text="${cc.kumAgenda}">0</b>Agenda</span>
+            </div>
+            <div class="cc-substat" th:unless="${#lists.isEmpty(cc.kum)}">
+                <b>Status</b>
+                <span th:each="x : ${cc.kum}"><i th:style="'background:' + ${x.color}"></i><th:block th:text="${x.label}">-</th:block><b th:text="${x.count}">0</b></span>
+            </div>
+        </div>
     </div>
 
     <div class="qms-grid">
@@ -354,6 +575,102 @@
                     data: types.map(function (x) { return x.count; }),
                     backgroundColor: '#0e9384', borderRadius: 4, barThickness: 16
                 }]
+            },
+            options: {
+                indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+    }
+})();
+</script>
+</th:block>
+<th:block th:if="${tab == 'ringkas'}">
+<script th:src="@{/js/chart.umd.js}"></script>
+<script th:inline="javascript">
+(function () {
+    /* QMS Control Center: data di-inline Thymeleaf, pola sama dengan tab Dokumen. */
+    if (typeof Chart === 'undefined') { return; }
+    var cc    = /*[[${cc}]]*/ {};
+    var doc   = /*[[${docDonut}]]*/ [];
+    var eq    = /*[[${eqKpi}]]*/ {};
+
+    function donut(id, rows) {
+        var el = document.getElementById(id);
+        if (!el || !rows || !rows.length) { return; }
+        new Chart(el.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: rows.map(function (x) { return x.label; }),
+                datasets: [{ data: rows.map(function (x) { return x.count; }),
+                             backgroundColor: rows.map(function (x) { return x.color; }), borderWidth: 0 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, cutout: '70%',
+                       plugins: { legend: { display: false } } }
+        });
+    }
+
+    var tc = document.getElementById('ccTrenC');
+    if (tc && cc.tren) {
+        new Chart(tc.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: cc.bulan,
+                datasets: cc.tren.map(function (s) {
+                    return { label: s.label, data: s.data, borderColor: s.color, backgroundColor: s.color,
+                             tension: .35, pointRadius: 3, borderWidth: 2 };
+                })
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } },
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+    }
+
+    donut('ccDocC', doc);
+    donut('ccTrainC', cc.pelatihan);
+    donut('ccMetodeC', cc.metode);
+    donut('ccPtC', cc.pt);
+    donut('ccCalC', [
+        { label: 'Valid', count: eq.aktif || 0, color: '#0e9384' },
+        { label: 'Jatuh tempo <= 30 hari', count: eq.due30 || 0, color: '#d97706' },
+        { label: 'Lewat jadwal', count: eq.overdue || 0, color: '#c02626' },
+        { label: 'Belum pernah dikalibrasi', count: eq.belum || 0, color: '#9aa8a4' }
+    ]);
+
+    var ac = document.getElementById('ccAuditC');
+    if (ac && cc.audit) {
+        new Chart(ac.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: cc.audit.map(function (x) { return x.label; }),
+                datasets: [
+                    { label: 'Direncanakan', data: cc.audit.map(function (x) { return x.rencana; }), backgroundColor: '#2563eb' },
+                    { label: 'Berjalan', data: cc.audit.map(function (x) { return x.jalan; }), backgroundColor: '#d97706' },
+                    { label: 'Selesai', data: cc.audit.map(function (x) { return x.selesai; }), backgroundColor: '#0e9384' }
+                ]
+            },
+            options: {
+                indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } },
+                scales: { x: { stacked: true, beginAtZero: true, ticks: { precision: 0 } }, y: { stacked: true } }
+            }
+        });
+    }
+
+    var vc = document.getElementById('ccVendorC');
+    if (vc && cc.vendorDocs && cc.vendorDocs.length) {
+        new Chart(vc.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: cc.vendorDocs.map(function (x) { return x.label; }),
+                datasets: [{ data: cc.vendorDocs.map(function (x) { return x.count; }),
+                             backgroundColor: cc.vendorDocs.map(function (x) { return x.color; }),
+                             borderRadius: 4, barThickness: 14 }]
             },
             options: {
                 indexAxis: 'y', responsive: true, maintainAspectRatio: false,

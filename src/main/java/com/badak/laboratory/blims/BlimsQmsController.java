@@ -190,6 +190,8 @@ public class BlimsQmsController {
         model.addAttribute("feedbacks",  latestFeedback());
         model.addAttribute("alerts",     competencyAlerts(today));
         model.addAttribute("pts",        ptStatus());
+        /* grafik "QMS Control Center" (revisi DASHBOARD, 28 Sep 2026) */
+        this.tabs.getObject().kendali(model, today);
         return "blims/qms-dashboard";
     }
 

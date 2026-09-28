@@ -35,6 +35,7 @@
     .chart-head h3 { margin:0; font-size:1.05rem; color:#0a3d62; }
     .chart-head p { margin:3px 0 0 0; font-size:.8rem; color:#6c7a76; }
     .chart-wrap { position:relative; min-height:260px; }
+    .cs-cap { margin:10px 0 0; text-align:center; font-size:.84rem; color:#1b2b28; }
 
     .fb-two { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px; }
     @media (max-width:960px) { .fb-two { grid-template-columns:1fr; } }
@@ -196,6 +197,7 @@
         <div class="chart-wrap" style="height:280px">
             <canvas id="csParamC"></canvas>
         </div>
+        <p class="cs-cap"><b>Figure-1.</b> Satisfactory Level from all Parameters</p>
     </div>
 
     <!-- 4. GRAFIK 2 (GAMBAR 3) — Trend of Satisfactory Level -->
@@ -212,6 +214,7 @@
         <div class="chart-wrap" style="height:290px">
             <canvas id="csTrendC"></canvas>
         </div>
+        <p class="cs-cap"><b>Figure-2.</b> Customer Satisfaction Level per Year</p>
     </div>
 
     <!-- 5. GRAFIK 3 (GAMBAR 4) — Feedback from Customer (Positive vs Corrective + Subkategori) -->
@@ -244,6 +247,7 @@
             <div class="chart-wrap" style="height:260px">
                 <canvas id="csPieSub"></canvas>
             </div>
+            <p class="cs-cap"><b>Figure-3.</b> Feedback from Customer in Laboratory Satisfaction Survey</p>
         </div>
     </div>
 
@@ -475,9 +479,62 @@
     var klasMap  = /*[[${csKlas}]]*/ {};
     var korektif = /*[[${csKorektif}]]*/ [];
 
+    /* revisi29c-28sep: ketiga grafik dibentuk PERSIS seperti Figure-1/2/3
+       laporan survei resmi yang dilampirkan CAA (GAMBAR 2-4):
+       - Figure-1: batang mendatar skala 1,00-5,00 dengan pita zona
+         Poor / Moderate / Good / Excellent (rentang GAMBAR 7) + angka skor
+         di ujung batang, desimal koma.
+       - Figure-2: batang berkelompok per tahun, sumbu 3-5, nomor parameter
+         di atas batang, legenda bernomor.
+       - Figure-3: pie Positive vs Corrective + pie rincian kategori korektif,
+         persentase tertulis langsung di irisan (persen dari SELURUH umpan balik,
+         sama seperti gambar laporan).
+       Label di dalam grafik tetap Inggris (revisi-grafikinggris-25sep). */
+    var koma = function (v, d) { return Number(v).toFixed(d).replace('.', ','); };
+    /* spasi sesudah kurung siku pembuka WAJIB: dua kurung siku rapat dibaca Thymeleaf sebagai ekspresi inline */
+    var ZONA = [ [1, 2, 'Poor', 'rgba(179,38,30,.06)'], [2, 3, 'Moderate', 'rgba(196,127,23,.07)'],
+                [3, 4, 'Good', 'rgba(14,147,132,.07)'], [4, 5, 'Excellent', 'rgba(118,160,70,.45)'] ];
+
     /* 1. GRAFIK 1: Horizontal Bar 7 Parameter (GAMBAR 2) */
     var pc = document.getElementById('csParamC');
     if (pc && params && params.length) {
+        var zonaPlugin = {
+            id: 'zonaKepuasan',
+            beforeDatasetsDraw: function (chart) {
+                var ca = chart.chartArea, x = chart.scales.x, ctx = chart.ctx;
+                ctx.save();
+                ZONA.forEach(function (z) {
+                    var a = x.getPixelForValue(z[0]), b = x.getPixelForValue(z[1]);
+                    ctx.fillStyle = z[3];
+                    ctx.fillRect(a, ca.top, b - a, ca.bottom - ca.top);
+                });
+                ctx.restore();
+            },
+            afterDraw: function (chart) {
+                var x = chart.scales.x, ctx = chart.ctx;
+                ctx.save();
+                ctx.font = 'bold 12px Arial';
+                ctx.fillStyle = '#1b2b28';
+                ctx.textAlign = 'center';
+                ZONA.forEach(function (z) {
+                    ctx.fillText(z[2], x.getPixelForValue((z[0] + z[1]) / 2), x.bottom + 8);
+                });
+                ctx.restore();
+            },
+            afterDatasetsDraw: function (chart) {
+                var ctx = chart.ctx, meta = chart.getDatasetMeta(0);
+                ctx.save();
+                ctx.font = 'bold 12px Arial';
+                ctx.fillStyle = '#1b2b28';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                meta.data.forEach(function (bar, i) {
+                    var v = chart.data.datasets[0].data[i];
+                    if (v != null) { ctx.fillText(koma(v, 2), bar.x + 6, bar.y); }
+                });
+                ctx.restore();
+            }
+        };
         new Chart(pc.getContext('2d'), {
             type: 'bar',
             data: {
@@ -489,9 +546,9 @@
                     {
                         label: 'Score',
                         data: params.map(function (x) { return x.computed; }),
-                        backgroundColor: '#0e9384',
-                        borderRadius: 4,
-                        barPercentage: 0.65
+                        backgroundColor: '#1f6fbf',
+                        barPercentage: 0.55,
+                        categoryPercentage: 0.9
                     }
                 ]
             },
@@ -499,11 +556,12 @@
                 indexAxis: 'y',
                 responsive: true,
                 maintainAspectRatio: false,
+                layout: { padding: { right: 44, bottom: 18 } },
                 plugins: {
                     legend: { display: false },
                     tooltip: {
                         callbacks: {
-                            label: function(ctx) { return ' Score: ' + ctx.raw + ' / 5.00'; }
+                            label: function(ctx) { return ' Score: ' + koma(ctx.raw, 2) + ' / 5,00'; }
                         }
                     }
                 },
@@ -511,17 +569,45 @@
                     x: {
                         min: 1.0,
                         max: 5.0,
-                        ticks: { stepSize: 0.5 }
-                    }
+                        ticks: { stepSize: 1, callback: function (v) { return koma(v, 2); } },
+                        grid: { color: '#d9dfdd' }
+                    },
+                    y: { grid: { display: false }, ticks: { color: '#1b2b28', font: { size: 12 } } }
                 }
-            }
+            },
+            plugins: [zonaPlugin]
         });
     }
 
     /* 2. GRAFIK 2: Trend of Satisfactory Level (GAMBAR 3) */
     var tc = document.getElementById('csTrendC');
     if (tc && trend.years && trend.years.length) {
-        var palette = ['#0e9384', '#4155b8', '#c47f17', '#b3261e', '#7c3aed', '#0891b2', '#65a30d', '#db2777'];
+        /* warna seri mengikuti Figure-2 laporan */
+        var palette = ['#f5b800', '#44546a', '#a51c30', '#44706f', '#1a1a1a', '#9dc3cf', '#ffc000', '#7f6000'];
+        var semua = [];
+        (trend.series || []).forEach(function (s) {
+            (s.data || []).forEach(function (v) { if (v != null && v > 0) { semua.push(v); } });
+        });
+        var bawah = semua.length ? Math.min(3, Math.floor(Math.min.apply(null, semua) * 2) / 2) : 3;
+        var nomorPlugin = {
+            id: 'nomorParameter',
+            afterDatasetsDraw: function (chart) {
+                var ctx = chart.ctx;
+                ctx.save();
+                ctx.font = '10px Arial';
+                ctx.fillStyle = '#1b2b28';
+                ctx.textAlign = 'center';
+                chart.data.datasets.forEach(function (ds, di) {
+                    var meta = chart.getDatasetMeta(di);
+                    if (meta.hidden) { return; }
+                    meta.data.forEach(function (bar, i) {
+                        var v = ds.data[i];
+                        if (v != null && v > 0) { ctx.fillText(String(di + 1), bar.x, bar.y - 5); }
+                    });
+                });
+                ctx.restore();
+            }
+        };
         new Chart(tc.getContext('2d'), {
             type: 'bar',
             data: {
@@ -529,23 +615,70 @@
                 datasets: (trend.series || []).map(function (s, i) {
                     return {
                         label: s.name,
-                        data: s.data,
-                        backgroundColor: palette[i % palette.length],
-                        borderRadius: 3
+                        data: (s.data || []).map(function (v) { return v > 0 ? v : null; }),
+                        backgroundColor: palette[i % palette.length]
                     };
                 })
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                layout: { padding: { top: 6 } },
                 plugins: {
-                    legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+                    title: { display: true, text: 'Trend of Satisfactory Level', color: '#111',
+                             font: { size: 15, weight: 'bold' }, padding: { bottom: 14 } },
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            boxWidth: 12, font: { size: 11 },
+                            generateLabels: function (chart) {
+                                var l = Chart.defaults.plugins.legend.labels.generateLabels(chart);
+                                l.forEach(function (x, i) { x.text = (i + 1) + '. ' + x.text; });
+                                return l;
+                            }
+                        }
+                    },
+                    tooltip: { callbacks: { label: function (ctx) {
+                        return ' ' + (ctx.datasetIndex + 1) + '. ' + ctx.dataset.label + ': ' + koma(ctx.raw, 2); } } }
                 },
                 scales: {
-                    y: { min: 1.0, max: 5.0, ticks: { stepSize: 0.5 } }
+                    x: { grid: { display: false }, ticks: { font: { size: 12, weight: 'bold' }, color: '#111' } },
+                    y: { min: bawah, max: 5.0, ticks: { stepSize: 0.5, callback: function (v) { return koma(v, 1).replace(',0', ''); } } }
                 }
-            }
+            },
+            plugins: [nomorPlugin]
         });
+    }
+
+    /* Figure-3: persen dari SELURUH umpan balik, sama untuk kedua pie */
+    var nPos = klasMap ? (klasMap.positif || 0) : 0;
+    var nKor = klasMap ? (klasMap.korektif || 0) : 0;
+    var nSemua = nPos + nKor;
+    function labelPie(dalam) {
+        return {
+            id: 'labelIrisan',
+            afterDatasetsDraw: function (chart) {
+                var ctx = chart.ctx, ds = chart.data.datasets[0], meta = chart.getDatasetMeta(0);
+                var basis = nSemua || ds.data.reduce(function (a, b) { return a + b; }, 0);
+                if (!basis) { return; }
+                ctx.save();
+                meta.data.forEach(function (arc, i) {
+                    var v = ds.data[i];
+                    if (!v) { return; }
+                    var pct = Math.round(v * 100 / basis) + '%';
+                    var mid = (arc.startAngle + arc.endAngle) / 2;
+                    var r = dalam ? arc.outerRadius * 0.55 : arc.outerRadius + 12;
+                    var px = arc.x + Math.cos(mid) * r, py = arc.y + Math.sin(mid) * r;
+                    ctx.textAlign = dalam ? 'center' : (Math.cos(mid) >= 0 ? 'left' : 'right');
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = dalam ? '#fff' : '#1b2b28';
+                    ctx.font = 'bold ' + (dalam ? 13 : 11) + 'px Arial';
+                    ctx.fillText(chart.data.labels[i], px, py - 7);
+                    ctx.fillText(pct, px, py + 7);
+                });
+                ctx.restore();
+            }
+        };
     }
 
     /* 3. GRAFIK 3 (Kiri): Positive vs Corrective (GAMBAR 4) */
@@ -554,20 +687,20 @@
         new Chart(pnc.getContext('2d'), {
             type: 'pie',
             data: {
-                labels: ['Umpan Balik Positif', 'Perlu Tindakan Korektif'],
+                labels: ['Positive', 'Corrective'],
                 datasets: [{
-                    data: [klasMap.positif || 0, klasMap.korektif || 0],
-                    backgroundColor: ['#1a7f4b', '#b3261e'],
-                    borderWidth: 1
+                    data: [nPos, nKor],
+                    backgroundColor: ['#1d3b4f', '#6b111a'],
+                    borderColor: '#fff',
+                    borderWidth: 2
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: {
-                    legend: { position: 'bottom' }
-                }
-            }
+                plugins: { legend: { display: false } }
+            },
+            plugins: [labelPie(true)]
         });
     }
 
@@ -576,25 +709,25 @@
     if (subc && korektif && korektif.length) {
         var validSub = korektif.filter(function(x) { return x.count > 0; });
         if (validSub.length === 0) { validSub = korektif.slice(0, 5); }
-        var subPalette = ['#b3261e', '#c47f17', '#4155b8', '#7c3aed', '#0891b2', '#65a30d', '#6c7a76'];
+        var subPalette = ['#a51c30', '#7c3aed', '#9dc3cf', '#1a1a1a', '#f5b800', '#2e5f7f', '#6c7a76'];
         new Chart(subc.getContext('2d'), {
-            type: 'doughnut',
+            type: 'pie',
             data: {
                 labels: validSub.map(function(x) { return x.label; }),
                 datasets: [{
                     data: validSub.map(function(x) { return x.count; }),
                     backgroundColor: subPalette.slice(0, validSub.length),
-                    borderWidth: 1
+                    borderColor: '#fff',
+                    borderWidth: 2
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                cutout: '50%',
-                plugins: {
-                    legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } }
-                }
-            }
+                layout: { padding: 34 },
+                plugins: { legend: { display: false } }
+            },
+            plugins: [labelPie(false)]
         });
     }
 })();
