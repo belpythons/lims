@@ -111,18 +111,8 @@
         .xl-notif-item:last-child{border-bottom:none}
         .xl-notif-empty{padding:16px;color:#999;font-size:12px;text-align:center}
     </style>
-    <script>
-        (function(){
-            fetch('/blims/laboratory/api/notifications',{headers:{'Accept':'application/json'}})
-                .then(function(r){return r.json();})
-                .then(function(list){
-                    var badge=document.getElementById('xlNotifBadge');
-                    if(!badge) return;
-                    if(!list||!list.length){ badge.style.display='none'; return; }
-                    badge.textContent=list.length>9?'9+':list.length; badge.style.display='flex';
-                }).catch(function(){});
-        })();
-    </script>
+    <!-- lonceng = dropdown di tempat (28 Sep 2026); badge ikut diisi skrip ini -->
+    <script th:src="@{/js/blims-notif.js}"></script>
 </div>
 
 <!-- =================================================================
@@ -459,16 +449,14 @@
 
 <script th:fragment="scripts">
     (function () {
-        var badge = document.getElementById('ldNotifBadge');
-        if (!badge) return;
-        fetch('/blims/laboratory/api/notifications', {headers:{'Accept':'application/json'}})
-            .then(function (r) { return r.json(); })
-            .then(function (list) {
-                if (!list || !list.length) { badge.style.display = 'none'; return; }
-                badge.textContent = list.length > 9 ? '9+' : list.length;
-                badge.style.display = 'flex';
-            }).catch(function () {});
+        if (window.__bnLoaded) return;
+        window.__bnLoaded = true;
+        var sc = document.createElement('script');
+        sc.src = '/blims/js/blims-notif.js';
+        document.head.appendChild(sc);
     })();
+    /* lonceng: badge + panel dropdown ditangani static/js/blims-notif.js
+       (dimuat di bawah fragment ini), bukan lagi fetch badge di sini. */
 
     (function () {
         var nav = document.getElementById('ldNav');

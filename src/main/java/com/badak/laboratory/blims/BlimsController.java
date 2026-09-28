@@ -581,6 +581,61 @@ public class BlimsController {
         return this.collectNotifications(30L);
     }
 
+    /**
+     * Isi panel dropdown lonceng (static/js/blims-notif.js). Sumbernya SAMA
+     * dengan {@link #apiNotifications()} - batas waktu sampel lalu catatan
+     * REJECT / BACK TO ANALYST, maksimal 30 - hanya bentuknya terstruktur
+     * supaya tiap baris bisa diberi warna dan tautan ke sampelnya.
+     */
+    @GetMapping(value={"/laboratory/api/notifications/panel"})
+    @ResponseBody
+    public Map<String, Object> apiNotificationPanel() {
+        final long batas = 30L;
+        java.util.ArrayList<Map<String, Object>> items = new java.util.ArrayList<Map<String, Object>>();
+        int over = 0;
+        for (Map<String, Object> d : this.deadlineSamples(batas)) {
+            if ((long) items.size() >= batas) break;
+            if ("over".equals(d.get("kelas"))) ++over;
+            String kode = String.valueOf(d.get("sampleCode"));
+            Map<String, Object> m = new java.util.LinkedHashMap<String, Object>();
+            m.put("kelas", d.get("kelas"));
+            m.put("badge", d.get("label"));
+            m.put("title", kode);
+            m.put("prioritas", d.get("prioritas"));
+            m.put("meta", d.get("status") + " \u00b7 target " + d.get("target"));
+            m.put("href", notifHref(kode));
+            items.add(m);
+        }
+        for (String ln : this.rejectNotes(batas)) {
+            if ((long) items.size() >= batas) break;
+            int i = ln.indexOf(" \u2014 ");
+            String kode = i > 0 ? ln.substring(0, i) : "";
+            Map<String, Object> m = new java.util.LinkedHashMap<String, Object>();
+            m.put("kelas", "reject");
+            m.put("badge", "Dikembalikan");
+            m.put("title", kode.isEmpty() ? "Catatan sampel" : kode);
+            m.put("prioritas", Boolean.FALSE);
+            m.put("meta", i > 0 ? ln.substring(i + 3) : ln);
+            m.put("href", notifHref(kode));
+            items.add(m);
+        }
+        Map<String, Object> out = new java.util.LinkedHashMap<String, Object>();
+        out.put("count", items.size());
+        out.put("over", over);
+        out.put("items", items);
+        return out;
+    }
+
+    /** tautan baris notifikasi: Fast Track tersaring pada kode sampelnya. */
+    private static String notifHref(String kode) {
+        if (kode == null || kode.isEmpty()) return "/blims/laboratory/notifications";
+        try {
+            return "/blims/laboratory/lab-management?sampleCode=" + java.net.URLEncoder.encode(kode, "UTF-8");
+        } catch (java.io.UnsupportedEncodingException e) {
+            return "/blims/laboratory/notifications";
+        }
+    }
+
     @GetMapping(value={"/laboratory/notifications"})
     public String notificationsPage(Model model) {
         model.addAttribute("active", "notifications");
