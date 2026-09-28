@@ -141,6 +141,7 @@ public class BlimsMntController {
         model.addAttribute("siklusCal", SIKLUS_CAL);
         model.addAttribute("statusPm", STATUS_PM);
         model.addAttribute("statusDmg", STATUS_DMG);
+        model.addAttribute("posisiDispo", POSISI_DISPO);
         model.addAttribute("frekuensi", new ArrayList<>(FREKUENSI.keySet()));
         model.addAttribute("lokasiOpsi", new ArrayList<>(BlimsQmsMetodeController.LABS.values()));
     }
@@ -584,6 +585,30 @@ public class BlimsMntController {
         for (BlimsMasterItem f : berkas("DAMAGE", d.getId()))
             if (!"TTD".equalsIgnoreCase(nz(f.getC2()))) lampiran.add(f);
         m.put("berkas", lampiran);
+        /* #54 disposisi: evidence + penerima disposisi yang sudah tercatat */
+        List<Map<String, Object>> ev = evidenceDmg(d, ttd != null);
+        boolean lengkap = true;
+        List<String> kurang = new ArrayList<>();
+        for (Map<String, Object> e : ev)
+            if (!Boolean.TRUE.equals(e.get("ok"))) { lengkap = false; kurang.add(String.valueOf(e.get("label"))); }
+        m.put("evidence", ev);
+        m.put("lengkap", lengkap);
+        m.put("kurang", String.join(", ", kurang));
+        List<Map<String, Object>> dispo = new ArrayList<>();
+        for (BlimsMasterItem x : disposisiDari(d.getId())) {
+            Map<String, Object> r = new LinkedHashMap<>();
+            r.put("kode", nz(x.getCode()));
+            r.put("posisi", nz(x.getC1()));
+            r.put("nama", nz(x.getName()));
+            r.put("uid", nz(x.getC2()));
+            r.put("email", nz(x.getC3()));
+            r.put("waktu", nz(x.getC5()));
+            r.put("oleh", nz(x.getC6()));
+            r.put("mail", nz(x.getC7()));
+            r.put("mailOk", nz(x.getC7()).startsWith("TERKIRIM"));
+            dispo.add(r);
+        }
+        m.put("dispo", dispo);
         return m;
     }
 
@@ -1275,8 +1300,145 @@ public class BlimsMntController {
         String backUrl = kembali(back, d.getParentId(), "/mnt/damage");
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
         hapusBerkas("DAMAGE", id);
+        for (BlimsMasterItem x : disposisiDari(id)) this.svc.deleteMaster(x.getId());
         this.svc.deleteMaster(id);
         ra.addFlashAttribute("msg", "Catatan kerusakan dihapus.");
+        return backUrl;
+    }
+
+
+    /* ==================================================================
+       disposisi berita acara kerusakan (#54, 28 Sep 2026)
+
+       Begitu evidence berita acara lengkap, catatan kerusakan bisa
+       didisposisikan ke TIGA posisi sekaligus: Analyst Daily, Supervisor, dan
+       Chemist. Nama pegawai dipilih dari direktori LDAP (konfigurasi ala
+       TaskMan v2, BlimsLdapDirektori) - alamat surel diambil ULANG dari LDAP di
+       server berdasarkan uid, bukan dipercaya dari isian peramban.
+
+       MNT_DISPO : parentId=kerusakan, code=kode posisi, name=nama pegawai,
+                   c1=label posisi, c2=uid LDAP, c3=surel, c4=NIK (badgeUser),
+                   c5=waktu disposisi, c6=oleh, c7=status surel,
+                   description=catatan disposisi
+       ================================================================== */
+    static final String M_DISPO = "MNT_DISPO";
+
+    /** {kode, label} - urutan inilah urutan tampil di form dan di tabel. */
+    static final String[][] POSISI_DISPO = {
+        {"ANALYST_DAILY", "Analyst Daily"},
+        {"SUPERVISOR", "Supervisor"},
+        {"CHEMIST", "Chemist"},
+    };
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private BlimsLdapDirektori direktori;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private BlimsMntDisposisiMail dispoMail;
+
+    /**
+     * Daftar evidence berita acara. Disposisi hanya boleh bila SEMUANYA terpenuhi.
+     * Diekstrak static supaya bisa diuji tanpa basis data.
+     */
+    static List<Map<String, Object>> evidenceDmg(BlimsMasterItem d, boolean adaTtd) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        out.add(bukti("Uraian kerusakan", !nz(d.getName()).isEmpty()));
+        out.add(bukti("Tanggal lapor", !nz(d.getC1()).isEmpty()));
+        out.add(bukti("Pelapor", !nz(d.getC4()).isEmpty()));
+        out.add(bukti("Berita acara bertanda tangan diunggah", adaTtd));
+        return out;
+    }
+
+    private static Map<String, Object> bukti(String label, boolean ok) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("label", label);
+        m.put("ok", ok);
+        return m;
+    }
+
+    private List<BlimsMasterItem> disposisiDari(Long damageId) {
+        List<BlimsMasterItem> out = new ArrayList<>();
+        List<BlimsMasterItem> semua = this.svc.children(M_DISPO, damageId);
+        if (semua == null) return out;
+        for (String[] ps : POSISI_DISPO)
+            for (BlimsMasterItem x : semua)
+                if (ps[0].equals(nz(x.getCode()))) out.add(x);
+        return out;
+    }
+
+    @GetMapping({"/mnt/api/ldap/cari"})
+    @org.springframework.web.bind.annotation.ResponseBody
+    public ResponseEntity<?> ldapCari(@RequestParam(required = false) String q, Authentication auth) {
+        if (!canWrite(auth)) return ResponseEntity.status(403).build();
+        if (this.direktori == null) return ResponseEntity.ok(new ArrayList<Object>());
+        return ResponseEntity.ok(this.direktori.cari(q, 15));
+    }
+
+    @PostMapping({"/mnt/damage/{id}/disposisi"})
+    public String dmgDisposisi(@PathVariable Long id,
+                               @RequestParam Map<String, String> form,
+                               Principal p, Authentication auth, RedirectAttributes ra) {
+        String backUrl = "redirect:/mnt/damage";
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
+        BlimsMasterItem d = this.svc.master(id);
+        if (d == null || !M_DMG.equals(d.getModule())) {
+            ra.addFlashAttribute("err", "Catatan kerusakan tidak ditemukan.");
+            return backUrl;
+        }
+        BlimsMasterItem ttd = berkasTtd(id);
+        List<String> kurang = new ArrayList<>();
+        for (Map<String, Object> e : evidenceDmg(d, ttd != null))
+            if (!Boolean.TRUE.equals(e.get("ok"))) kurang.add(String.valueOf(e.get("label")));
+        if (!kurang.isEmpty()) {
+            ra.addFlashAttribute("err", "Disposisi belum bisa: evidence belum lengkap (" + String.join(", ", kurang) + ").");
+            return backUrl;
+        }
+        if (this.direktori == null) {
+            ra.addFlashAttribute("err", "Direktori LDAP tidak tersedia.");
+            return backUrl;
+        }
+        /* pastikan ketiga posisi terisi dan setiap uid benar-benar ada di LDAP */
+        List<Map<String, String>> pilihan = new ArrayList<>();
+        for (String[] ps : POSISI_DISPO) {
+            String uid = nz(form.get("uid_" + ps[0]));
+            if (uid.isEmpty()) {
+                ra.addFlashAttribute("err", "Pilih pegawai untuk posisi " + ps[1] + " dari hasil pencarian LDAP.");
+                return backUrl;
+            }
+            Map<String, String> org = this.direktori.cariUid(uid);
+            if (org == null) {
+                ra.addFlashAttribute("err", "Pegawai '" + uid + "' untuk posisi " + ps[1]
+                        + " tidak ditemukan di LDAP (atau LDAP sedang tidak terjangkau).");
+                return backUrl;
+            }
+            pilihan.add(org);
+        }
+
+        String oleh = p != null ? p.getName() : "system";
+        String catatan = potong(nz(form.get("catatan")), BATAS_CATATAN);
+        String waktu = LocalDateTime.now().format(STAMP);
+        Map<String, Object> ba = barisDmg(d);
+        File berkasTtd = Paths.get(DIR).resolve(nz(ttd.getC1())).normalize().toFile();
+
+        /* disposisi ulang MENGGANTIKAN yang lama (penerima bisa diganti) */
+        for (BlimsMasterItem lama : disposisiDari(id)) this.svc.deleteMaster(lama.getId());
+
+        List<String> ringkas = new ArrayList<>();
+        for (int i = 0; i < POSISI_DISPO.length; i++) {
+            String[] ps = POSISI_DISPO[i];
+            Map<String, String> org = pilihan.get(i);
+            String st = this.dispoMail == null ? "MATI (layanan surel tidak ada)"
+                    : this.dispoMail.kirim(ps[1], org, ba, berkasTtd, nz(ttd.getName()), oleh, catatan);
+            this.svc.save(BlimsMasterItem.builder()
+                    .module(M_DISPO).parentId(id).code(ps[0])
+                    .name(potong(org.get("nama"), BATAS_URAIAN))
+                    .c1(ps[1]).c2(org.get("uid")).c3(org.get("email")).c4(org.get("nik"))
+                    .c5(waktu).c6(oleh).c7(potong(st, 200))
+                    .description(catatan)
+                    .status("Active").build());
+            ringkas.add(ps[1] + ": " + org.get("nama") + " [" + st + "]");
+        }
+        ra.addFlashAttribute("msg", "Disposisi tersimpan. " + String.join(" · ", ringkas));
         return backUrl;
     }
 

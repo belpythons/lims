@@ -261,7 +261,8 @@ class BlimsMntDamageTest {
     @Test
     void filterDropdownDiSetiapKolom() {
         String html = render(QmsRenderUji.admin());
-        QmsRenderUji.filterSemuanyaDropdown(html, 12);
+        /* 13 sejak kolom Disposisi (#54, 28 Sep 2026) */
+        QmsRenderUji.filterSemuanyaDropdown(html, 13);
         assertTrue(html.contains("data-fixed=\"Sudah ada|Belum ada\""),
                 "kolom dokumen disaring menurut keadaannya");
         assertTrue(html.contains("data-val=\"Sudah ada\""), "keadaan barisnya ikut ditandai");

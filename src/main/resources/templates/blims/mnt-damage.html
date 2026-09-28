@@ -29,6 +29,45 @@
         opacity: 0; pointer-events: none; }
     .dmg-unggah { display: inline-flex; margin: 0; }
     .dmg-unggah > span { cursor: pointer; }
+
+    /* ---- #54 disposisi (28 Sep 2026) ---- */
+    #dmgTable td:last-child, #dmgTable th:last-child { min-width: 156px; }
+    .dsp-list { display: grid; gap: 3px; min-width: 150px; }
+    .dsp-list span { font-size: 11.6px; line-height: 1.35; }
+    .dsp-list span b { color: #0a3d62; }
+    .dsp-list .material-icons { font-size: 13px !important; vertical-align: -2px; }
+    .dsp-ok { color: #1f7a34; } .dsp-no { color: #b45309; }
+    .dsp-siap { color: #0b7a6d; font-weight: 700; font-size: 11.8px; }
+    .dsp-kurang { color: #8a6d09; font-size: 11.6px; }
+    .mnt-act[disabled] { opacity: .35; cursor: not-allowed; }
+    .dsp-bg { position: fixed; inset: 0; background: rgba(9, 30, 27, .45); z-index: 900;
+        display: none; align-items: flex-start; justify-content: center; padding: 60px 16px; overflow: auto; }
+    .dsp-bg.on { display: flex; }
+    .dsp-box { background: #fff; border-radius: 12px; width: 620px; max-width: 100%;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, .25); padding: 18px 20px; }
+    .dsp-box h3 { margin: 0 0 4px; color: #0a3d62; font-size: 17px; }
+    .dsp-box > p { margin: 0 0 12px; color: #6b7a76; font-size: 12.6px; }
+    .dsp-ev { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .dsp-ev span { font-size: 11.6px; font-weight: 600; background: #e7f6f4; color: #0b7a6d;
+        border-radius: 99px; padding: 3px 9px; }
+    .dsp-slot { border: 1px solid #e2e9e7; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; position: relative; }
+    .dsp-slot > b { display: block; font-size: 12.6px; color: #0a3d62; margin-bottom: 6px; }
+    .dsp-slot input[type=search] { width: 100%; box-sizing: border-box; padding: 8px 10px;
+        border: 1px solid #cfdad7; border-radius: 8px; font: inherit; font-size: 13px; }
+    .dsp-hasil { position: absolute; left: 12px; right: 12px; top: 100%; margin-top: -8px; z-index: 5; background: #fff;
+        border: 1px solid #d3dedb; border-radius: 9px; box-shadow: 0 10px 24px rgba(0, 0, 0, .14);
+        max-height: 240px; overflow-y: auto; display: none; }
+    .dsp-hasil.on { display: block; }
+    .dsp-hasil button { display: block; width: 100%; text-align: left; border: 0; background: none;
+        padding: 7px 10px; cursor: pointer; font: inherit; font-size: 12.6px; border-bottom: 1px solid #f1f4f3; }
+    .dsp-hasil button:hover, .dsp-hasil button:focus { background: #eef6f5; }
+    .dsp-hasil small { display: block; color: #6b7a76; font-size: 11.2px; }
+    .dsp-hasil .dsp-info { padding: 9px 10px; color: #6b7a76; font-size: 12px; }
+    .dsp-pilih { margin-top: 6px; font-size: 12.4px; color: #1f7a34; font-weight: 600; min-height: 16px; }
+    .dsp-pilih.kosong { color: #9aa8a4; font-weight: 500; }
+    .dsp-box textarea { width: 100%; box-sizing: border-box; border: 1px solid #cfdad7; border-radius: 8px;
+        padding: 8px 10px; font: inherit; font-size: 13px; }
+    .dsp-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 </style>
 <div th:replace="~{blims/mnt-layout :: shell(${active})}"></div>
 
@@ -143,7 +182,7 @@
                         <th>Alat</th><th>Lokasi</th><th>No. Laporan</th><th>Uraian Kerusakan</th>
                         <th>Tgl Lapor</th><th>Tgl Selesai</th><th>Lama</th><th>Status</th>
                         <th>Pelapor</th><th>Teknisi / Vendor</th><th>Tindakan</th>
-                        <th>Berita Acara</th><th>Aksi</th>
+                        <th>Berita Acara</th><th>Disposisi</th><th>Aksi</th>
                     </tr>
                     <!-- BARIS FILTER KOLOM (revisi54-26sep) -->
                     <tr class="flt">
@@ -159,6 +198,7 @@
                         <th><div class="mu-dd" data-col="9"></div></th>
                         <th><div class="mu-dd" data-col="10"></div></th>
                         <th><div class="mu-dd" data-col="11" data-fixed="Sudah ada|Belum ada"></div></th>
+                        <th><div class="mu-dd" data-col="12" data-fixed="Sudah didisposisi|Siap didisposisi|Evidence belum lengkap"></div></th>
                         <th></th>
                     </tr></thead>
                     <tbody>
@@ -193,6 +233,20 @@
                                   th:title="${d.ttdNama}">Sudah ada</span>
                             <span th:if="${d.ttdId == null}" style="color:#889">Belum ada</span>
                         </td>
+                        <!-- #54 disposisi: penerima per posisi + status surelnya -->
+                        <td th:data-val="${!#lists.isEmpty(d.dispo)} ? 'Sudah didisposisi'
+                                         : (${d.lengkap} ? 'Siap didisposisi' : 'Evidence belum lengkap')">
+                            <div class="dsp-list" th:if="${!#lists.isEmpty(d.dispo)}">
+                                <span th:each="x : ${d.dispo}"
+                                      th:title="${x.email} + ' · ' + ${x.waktu} + ' oleh ' + ${x.oleh} + ' · surel: ' + ${x.mail}">
+                                    <span class="material-icons" th:classappend="${x.mailOk} ? 'dsp-ok' : 'dsp-no'"
+                                          th:text="${x.mailOk} ? 'mark_email_read' : 'mail_lock'">mail</span>
+                                    <th:block th:text="${x.posisi} + ': '">-</th:block><b th:text="${x.nama}">-</b></span>
+                            </div>
+                            <span class="dsp-siap" th:if="${#lists.isEmpty(d.dispo) and d.lengkap}">Siap didisposisi</span>
+                            <span class="dsp-kurang" th:if="${#lists.isEmpty(d.dispo) and !d.lengkap}"
+                                  th:title="'Belum terpenuhi: ' + ${d.kurang}">Evidence belum lengkap</span>
+                        </td>
                         <td>
                             <div class="mnt-acts">
                                 <a class="mnt-act" th:href="@{'/mnt/damage/' + ${d.id} + '/pdf'}"
@@ -215,6 +269,16 @@
                                         <input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png"
                                                onchange="this.form.submit()"></label>
                                 </form>
+                                <button type="button" class="mnt-act" th:if="${canWrite and d.lengkap}"
+                                        th:data-id="${d.id}" th:data-alat="${d.asetKode} + ' - ' + ${d.asetNama}"
+                                        th:data-dispo="${#strings.listJoin(d.dispo.![kode + '|' + uid + '|' + nama], ';')}"
+                                        onclick="dspBuka(this)"
+                                        th:title="${#lists.isEmpty(d.dispo)} ? 'Disposisi ke Analyst Daily, Supervisor, dan Chemist'
+                                                  : 'Ubah / kirim ulang disposisi'">
+                                    <span class="material-icons">forward_to_inbox</span></button>
+                                <button type="button" class="mnt-act" disabled th:if="${canWrite and !d.lengkap}"
+                                        th:title="'Disposisi terbuka setelah evidence lengkap. Belum terpenuhi: ' + ${d.kurang}">
+                                    <span class="material-icons">forward_to_inbox</span></button>
                                 <a class="mnt-act" th:href="@{'/mnt/asset/' + ${d.assetId}}"
                                    title="Buka alat asal rekaman ini">
                                     <span class="material-icons">precision_manufacturing</span></a>
@@ -244,6 +308,34 @@
         </div>
     </div>
 </div>
+<!-- ================= modal disposisi (#54) ================= -->
+<div class="dsp-bg" id="dspBg" th:if="${canWrite}" onclick="dspTutup(event)">
+    <form class="dsp-box" id="dspForm" method="post" onsubmit="return dspKirim()">
+        <h3>Disposisi Berita Acara Kerusakan Alat</h3>
+        <p id="dspAlat">-</p>
+        <div class="dsp-ev"><span>&#10003; Uraian</span><span>&#10003; Tanggal lapor</span>
+            <span>&#10003; Pelapor</span><span>&#10003; Berita acara bertanda tangan</span></div>
+        <div class="dsp-slot" th:each="ps : ${posisiDispo}" th:attr="data-kode=${ps[0]}">
+            <b th:text="${ps[1]} + ' *'">Posisi</b>
+            <input type="search" autocomplete="off" placeholder="Ketik nama, uid, email, atau NIK pegawai (LDAP)…"
+                   oninput="dspCari(this)" onkeydown="dspKey(event, this)">
+            <input type="hidden" th:name="'uid_' + ${ps[0]}">
+            <div class="dsp-hasil"></div>
+            <div class="dsp-pilih kosong">Belum dipilih</div>
+        </div>
+        <label style="display:block;font-size:12.6px;color:#31514c;font-weight:600">Catatan disposisi (opsional)
+            <textarea name="catatan" rows="2" maxlength="1000"
+                      placeholder="Instruksi singkat untuk penerima."></textarea></label>
+        <p style="margin:8px 0 0;font-size:11.8px;color:#6b7a76">Ketiga penerima menerima surel berisi ringkasan
+            berita acara, lampiran berita acara bertanda tangan, dan tautan untuk mengisi Tindakan Perbaikan.
+            Disposisi ulang menggantikan penerima sebelumnya.</p>
+        <div class="dsp-foot">
+            <button type="button" class="mnt-btn" onclick="dspTutup()">Batal</button>
+            <button type="submit" class="mnt-btn primary">
+                <span class="material-icons">forward_to_inbox</span> Disposisi &amp; Kirim Surel</button>
+        </div>
+    </form>
+</div>
 <script th:replace="~{blims/mnt-layout :: scripts}"></script>
 <script th:replace="~{blims/qms-tablefilter :: scripts}"></script>
 <script>
@@ -263,6 +355,95 @@
         pakai('dmgLokasi', o ? o.getAttribute('data-lokasi') : '');
     }
     document.addEventListener('DOMContentLoaded', dmgIsiAlat);
+
+    /* ---- #54 disposisi: pencarian pegawai lewat LDAP (ala TaskMan v2) ---- */
+    var dspTimer = null;
+    function dspEsc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+    function dspSlotSet(slot, uid, label) {
+        slot.querySelector('input[type=hidden]').value = uid || '';
+        var p = slot.querySelector('.dsp-pilih');
+        p.textContent = uid ? ('\u2713 ' + label) : 'Belum dipilih';
+        p.classList.toggle('kosong', !uid);
+    }
+    function dspBuka(btn) {
+        var f = document.getElementById('dspForm');
+        f.action = '/blims/mnt/damage/' + btn.getAttribute('data-id') + '/disposisi';
+        document.getElementById('dspAlat').textContent = btn.getAttribute('data-alat');
+        var ada = {};
+        (btn.getAttribute('data-dispo') || '').split(';').forEach(function (x) {
+            var p = x.split('|');
+            if (p.length >= 3 && p[1]) ada[p[0]] = { uid: p[1], nama: p.slice(2).join('|') };
+        });
+        [].forEach.call(f.querySelectorAll('.dsp-slot'), function (slot) {
+            var k = ada[slot.getAttribute('data-kode')];
+            slot.querySelector('input[type=search]').value = '';
+            slot.querySelector('.dsp-hasil').classList.remove('on');
+            dspSlotSet(slot, k ? k.uid : '', k ? (k.nama + ' (' + k.uid + ')') : '');
+        });
+        document.getElementById('dspBg').classList.add('on');
+        var pertama = f.querySelector('.dsp-slot input[type=search]');
+        if (pertama) pertama.focus();
+    }
+    function dspTutup(e) {
+        if (e && e.target !== document.getElementById('dspBg')) return;
+        document.getElementById('dspBg').classList.remove('on');
+    }
+    function dspCari(inp) {
+        var slot = inp.closest('.dsp-slot');
+        var box = slot.querySelector('.dsp-hasil');
+        var q = inp.value.trim();
+        clearTimeout(dspTimer);
+        if (q.length < 2) { box.classList.remove('on'); return; }
+        box.innerHTML = '<div class="dsp-info">Mencari di LDAP\u2026</div>';
+        box.classList.add('on');
+        dspTimer = setTimeout(function () {
+            fetch('/blims/mnt/api/ldap/cari?q=' + encodeURIComponent(q), { credentials: 'same-origin' })
+                .then(function (r) { return r.ok ? r.json() : []; })
+                .then(function (list) {
+                    if (inp.value.trim() !== q) return;
+                    if (!list.length) { box.innerHTML = '<div class="dsp-info">Tidak ditemukan di LDAP.</div>'; return; }
+                    box.innerHTML = list.map(function (o) {
+                        return '<button type="button" data-uid="' + dspEsc(o.uid) + '" data-nama="' + dspEsc(o.nama) + '">' +
+                            '<b>' + dspEsc(o.nama) + '</b><small>' + dspEsc(o.uid) + ' \u00b7 ' + dspEsc(o.email) +
+                            (o.nik ? ' \u00b7 NIK ' + dspEsc(o.nik) : '') +
+                            (o.jenis === 'Akun jabatan' ? ' \u00b7 akun jabatan' : '') + '</small></button>';
+                    }).join('');
+                    [].forEach.call(box.querySelectorAll('button'), function (b) {
+                        b.addEventListener('click', function () {
+                            dspSlotSet(slot, b.getAttribute('data-uid'),
+                                       b.getAttribute('data-nama') + ' (' + b.getAttribute('data-uid') + ')');
+                            inp.value = '';
+                            box.classList.remove('on');
+                        });
+                    });
+                })
+                .catch(function () { box.innerHTML = '<div class="dsp-info">LDAP tidak dapat dihubungi.</div>'; });
+        }, 300);
+    }
+    function dspKey(e, inp) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            var b = inp.closest('.dsp-slot').querySelector('.dsp-hasil.on button');
+            if (b) b.click();
+        } else if (e.key === 'Escape') {
+            inp.closest('.dsp-slot').querySelector('.dsp-hasil').classList.remove('on');
+        }
+    }
+    function dspKirim() {
+        var kosong = [];
+        [].forEach.call(document.querySelectorAll('#dspForm .dsp-slot'), function (slot) {
+            if (!slot.querySelector('input[type=hidden]').value) kosong.push(slot.querySelector('b').textContent.replace(' *', ''));
+        });
+        if (kosong.length) { alert('Pilih pegawai dari hasil pencarian LDAP untuk: ' + kosong.join(', ')); return false; }
+        return confirm('Kirim disposisi dan surel ke ketiga penerima?');
+    }
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { var b = document.getElementById('dspBg'); if (b) b.classList.remove('on'); }
+    });
 </script>
 </body>
 </html>
