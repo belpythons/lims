@@ -27,22 +27,27 @@
 <nav class="inv-nav" id="invNav" aria-label="Menu Laboratory Inventory">
             <a th:href="@{/inv}" th:classappend="${active=='dashboard'}?'active'">
                 <span class="material-icons">home</span>Dashboard</a>
-            <a th:href="@{/inv/item}" th:classappend="${active=='item'}?'active'">
-                <span class="material-icons">science</span>Master Bahan</a>
-            <a th:href="@{/inv/rak}" th:classappend="${active=='rak'}?'active'">
-                <span class="material-icons">shelves</span>Master Rak</a>
-            <a th:href="@{/inv/stock}" th:classappend="${active=='stock'}?'active'">
-                <span class="material-icons">inventory_2</span>Stok & Batch</a>
+            <!-- menu-master-30sep: Bahan/Partners/Rak digabung ke satu menu Master -->
+            <div class="inv-dd" th:classappend="${active=='item' or active=='partner' or active=='rak'}?'active'">
+                <a href="#" class="inv-dd-btn" th:classappend="${active=='item' or active=='partner' or active=='rak'}?'active'"
+                   onclick="this.parentNode.classList.toggle('open');return false;">
+                    <span class="material-icons">folder_open</span>Master
+                    <span class="material-icons inv-dd-caret">expand_more</span></a>
+                <div class="inv-dd-menu">
+                    <a th:href="@{/inv/item}" th:classappend="${active=='item'}?'active'">
+                        <span class="material-icons">science</span>1. Bahan</a>
+                    <a th:href="@{/inv/partner}" th:classappend="${active=='partner'}?'active'">
+                        <span class="material-icons">local_shipping</span>2. Partners</a>
+                    <a th:href="@{/inv/rak}" th:classappend="${active=='rak'}?'active'">
+                        <span class="material-icons">shelves</span>3. Rak</a>
+                </div>
+            </div>
             <a th:href="@{/inv/stock-in}" th:classappend="${active=='stockin'}?'active'">
                 <span class="material-icons">move_to_inbox</span>Stock In</a>
             <a th:href="@{/inv/stock-out}" th:classappend="${active=='stockout'}?'active'">
                 <span class="material-icons">outbox</span>Stock Out</a>
-            <a th:href="@{/inv/trx}" th:classappend="${active=='trx'}?'active'">
-                <span class="material-icons">swap_vert</span>Transaksi</a>
             <a th:href="@{/inv/low-stock}" th:classappend="${active=='lowstock'}?'active'">
                 <span class="material-icons">warning</span>Stok Minimum</a>
-            <a th:href="@{/inv/partner}" th:classappend="${active=='partner'}?'active'">
-                <span class="material-icons">local_shipping</span>Partners</a>
             <a th:href="@{/rfid}" th:classappend="${active=='rfid'}?'active'">
                 <span class="material-icons">sensors</span>RFID Gate
                 <span class="rfid-alarmbadge" th:if="${rfidOpenAlarms != null and rfidOpenAlarms > 0}"
@@ -121,6 +126,19 @@
     .inv-nav a .material-icons { font-size: 19px; }
     .inv-nav a:hover { color: #fff; background: rgba(255,255,255,.07); }
     .inv-nav a.active { color: #fff; border-bottom-color: #2dd4bf; background: rgba(255,255,255,.07); }
+    /* menu-master-30sep: dropdown Master */
+    .inv-dd { position: relative; display: flex; }
+    .inv-dd-caret { font-size: 18px !important; margin-left: -2px; transition: transform .2s; }
+    .inv-dd-menu { display: none; position: absolute; top: 100%; left: 0; min-width: 190px; z-index: 70; padding: 6px;
+        background: #14312c; border-radius: 0 0 10px 10px; box-shadow: 0 12px 26px rgba(9,32,28,.35); flex-direction: column; }
+    .inv-dd:hover .inv-dd-menu, .inv-dd:focus-within .inv-dd-menu, .inv-dd.open .inv-dd-menu { display: flex; }
+    .inv-dd:hover .inv-dd-caret, .inv-dd.open .inv-dd-caret { transform: rotate(180deg); }
+    .inv-dd-menu a { border-bottom: none; border-left: 3px solid transparent; border-radius: 6px; padding: 9px 14px; }
+    .inv-dd-menu a.active { border-left-color: #2dd4bf; }
+    @media (max-width: 900px) {
+        .inv-dd { flex-direction: column; }
+        .inv-dd-menu { position: static; box-shadow: none; background: transparent; padding: 0 0 0 18px; }
+    }
     @media (max-width: 900px) {
         .inv-head { position: relative; }
         .inv-burger { display: inline-flex; }

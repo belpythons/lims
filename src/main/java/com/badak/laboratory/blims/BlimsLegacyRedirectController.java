@@ -130,9 +130,9 @@ public class BlimsLegacyRedirectController {
         } else if (path.startsWith("/stock/out")) {
             tujuan = "/inv/stock-out";
         } else if (path.startsWith("/stock/history")) {
-            tujuan = "/inv/trx";
+            tujuan = "/inv";
         } else if (path.startsWith("/stock")) {
-            tujuan = "/inv/stock";
+            tujuan = "/inv";
         } else if (path.startsWith("/items/low-stock")) {
             tujuan = "/inv/low-stock";
         } else if (path.startsWith("/items/suppliers")) {
@@ -142,7 +142,7 @@ public class BlimsLegacyRedirectController {
         } else if (path.startsWith("/items")) {
             tujuan = "/inv/item";
         } else if (path.startsWith("/reports")) {
-            tujuan = "/inv/trx";
+            tujuan = "/inv";
         } else if (path.startsWith("/chat")) {
             tujuan = "/inv/chat";
         } else {

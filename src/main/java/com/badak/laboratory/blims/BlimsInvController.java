@@ -695,51 +695,10 @@ public class BlimsInvController {
     /* ==================================================================
        batch / lot penerimaan
        ================================================================== */
+    /* menu dihapus 30-09-2026 atas permintaan user -> kembali ke dashboard */
     @GetMapping({"/inv/stock"})
-    public String stock(@RequestParam(required = false) String kelas, Model model, Authentication auth) {
-        shell(model, auth, "stock");
-        List<Map<String, Object>> rows = new ArrayList<>();
-        int over = 0, kritis = 0, segera = 0, aman = 0, kosong = 0;
-        for (BlimsMasterItem it : items()) {
-            for (BlimsMasterItem b : batches(it.getId())) {
-                double sisa = sisaBatch(b);
-                Map<String, Object> tp = tempo(nz(b.getC2()));
-                String kls = String.valueOf(tp.get("kelas"));
-                if (sisa <= 0d) kosong++;
-                else if ("over".equals(kls)) over++;
-                else if ("kritis".equals(kls)) kritis++;
-                else if ("segera".equals(kls)) segera++;
-                else aman++;
-                if (!nz(kelas).isEmpty()) {
-                    if ("kosong".equals(nz(kelas))) { if (sisa > 0d) continue; }
-                    else if (sisa <= 0d || !nz(kelas).equals(kls)) continue;
-                }
-                Map<String, Object> m = new LinkedHashMap<>();
-                m.put("itemId", it.getId());
-                m.put("batchId", b.getId());
-                m.put("kode", nz(it.getCode()));
-                m.put("nama", nz(it.getName()));
-                m.put("satuan", nz(it.getC2()));
-m.put("lokasi", rakLocation(it));
-                m.put("lot", nz(b.getCode()));
-                m.put("terima", nz(b.getC1()));
-                m.put("masuk", fmt(b.getNum1() == null ? 0d : b.getNum1()));
-                m.put("sisa", fmt(sisa));
-                m.put("kosong", sisa <= 0d);
-                m.put("coa", nz(b.getC3()));
-                m.put("tempo", tp);
-                rows.add(m);
-            }
-        }
-        model.addAttribute("rows", rows);
-        model.addAttribute("kelas", nz(kelas));
-        model.addAttribute("sOver", over);
-        model.addAttribute("sKritis", kritis);
-        model.addAttribute("sSegera", segera);
-        model.addAttribute("sAman", aman);
-        model.addAttribute("sKosong", kosong);
-        model.addAttribute("items", items());
-        return "blims/inv-stock";
+    public String stockDihapus() {
+        return "redirect:/inv";
     }
 
     @PostMapping({"/inv/batch/save"})
@@ -755,7 +714,7 @@ m.put("lokasi", rakLocation(it));
                             @RequestParam(required = false) String noRef,
                             @RequestParam(required = false) String back,
                             Principal p, Authentication auth, RedirectAttributes ra) {
-        String backUrl = kembali(back, itemId, "/inv/stock");
+        String backUrl = kembali(back, itemId, "/inv");
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
         BlimsMasterItem it = this.svc.master(itemId);
         if (it == null || !M_ITEM.equals(it.getModule())) {
@@ -813,8 +772,8 @@ m.put("lokasi", rakLocation(it));
     public String batchDelete(@PathVariable Long id, @RequestParam(required = false) String back,
                               Authentication auth, RedirectAttributes ra) {
         BlimsMasterItem b = this.svc.master(id);
-        if (b == null || !M_BATCH.equals(b.getModule())) return "redirect:/inv/stock";
-        String backUrl = kembali(back, b.getParentId(), "/inv/stock");
+        if (b == null || !M_BATCH.equals(b.getModule())) return "redirect:/inv";
+        String backUrl = kembali(back, b.getParentId(), "/inv");
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
         /* transaksi yang menunjuk batch ini ikut dihapus supaya stok tetap konsisten */
         int ikut = 0;
@@ -835,7 +794,7 @@ m.put("lokasi", rakLocation(it));
     @GetMapping({"/inv/batch/{id}/label"})
     public String batchLabel(@PathVariable Long id, Model model, Authentication auth) {
         BlimsMasterItem b = this.svc.master(id);
-        if (b == null || !M_BATCH.equals(b.getModule())) return "redirect:/inv/stock";
+        if (b == null || !M_BATCH.equals(b.getModule())) return "redirect:/inv";
         BlimsMasterItem item = this.svc.master(b.getParentId());
         double sisa = sisaBatch(b);
         Map<String, Object> tp = tempo(nz(b.getC2()));
@@ -978,41 +937,10 @@ m.put("lokasi", rakLocation(it));
     /* ==================================================================
        transaksi
        ================================================================== */
+    /* menu dihapus 30-09-2026 atas permintaan user -> kembali ke dashboard */
     @GetMapping({"/inv/trx"})
-    public String trxList(@RequestParam(required = false) String q,
-                          @RequestParam(required = false) String jenis,
-                          @RequestParam(required = false) String dari,
-                          @RequestParam(required = false) String sampai,
-                          Model model, Authentication auth) {
-        shell(model, auth, "trx");
-        String cari = nz(q).toLowerCase(Locale.ROOT);
-        List<BlimsMasterItem> semua = new ArrayList<>(this.svc.masters(M_TRX));
-        semua.sort(Comparator.comparing((BlimsMasterItem x) -> nz(x.getC2())).reversed());
-        List<Map<String, Object>> rows = new ArrayList<>();
-        Map<String, Integer> perJenis = new LinkedHashMap<>();
-        for (String j : TRX_JENIS) perJenis.put(j, 0);
-        for (BlimsMasterItem t : semua) {
-            Map<String, Object> m = barisTrx(t);
-            perJenis.merge(String.valueOf(m.get("jenis")), 1, Integer::sum);
-            if (!nz(jenis).isEmpty() && !nz(jenis).equalsIgnoreCase(String.valueOf(m.get("jenis")))) continue;
-            String tgl = String.valueOf(m.get("tanggal"));
-            if (!nz(dari).isEmpty() && tgl.compareTo(nz(dari)) < 0) continue;
-            if (!nz(sampai).isEmpty() && tgl.compareTo(nz(sampai)) > 0) continue;
-            if (!cari.isEmpty()
-                    && !String.valueOf(m.get("kode")).toLowerCase(Locale.ROOT).contains(cari)
-                    && !String.valueOf(m.get("nama")).toLowerCase(Locale.ROOT).contains(cari)
-                    && !String.valueOf(m.get("keperluan")).toLowerCase(Locale.ROOT).contains(cari)
-                    && !String.valueOf(m.get("oleh")).toLowerCase(Locale.ROOT).contains(cari)) continue;
-            rows.add(m);
-        }
-        model.addAttribute("rows", rows);
-        model.addAttribute("q", nz(q));
-        model.addAttribute("jenis", nz(jenis));
-        model.addAttribute("dari", nz(dari));
-        model.addAttribute("sampai", nz(sampai));
-        model.addAttribute("perJenis", perJenis);
-        model.addAttribute("items", items());
-        return "blims/inv-trx";
+    public String trxDihapus() {
+        return "redirect:/inv";
     }
 
     @PostMapping({"/inv/trx/save"})
@@ -1026,7 +954,7 @@ m.put("lokasi", rakLocation(it));
                           @RequestParam(required = false) String back,
                           @RequestParam(required = false) String pembawa,
                           Principal p, Authentication auth, RedirectAttributes ra) {
-        String backUrl = kembali(back, itemId, "/inv/trx");
+        String backUrl = kembali(back, itemId, "/inv");
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
         BlimsMasterItem it = this.svc.master(itemId);
         if (it == null || !M_ITEM.equals(it.getModule())) {
@@ -1137,8 +1065,8 @@ while (sisaSisaSisa > 0d) {
     public String trxDelete(@PathVariable Long id, @RequestParam(required = false) String back,
                             Authentication auth, RedirectAttributes ra) {
         BlimsMasterItem t = this.svc.master(id);
-        if (t == null || !M_TRX.equals(t.getModule())) return "redirect:/inv/trx";
-        String backUrl = kembali(back, t.getParentId(), "/inv/trx");
+        if (t == null || !M_TRX.equals(t.getModule())) return "redirect:/inv";
+        String backUrl = kembali(back, t.getParentId(), "/inv");
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
         this.svc.deleteMaster(id);
         ra.addFlashAttribute("msg", "Transaksi dihapus; stok dihitung ulang dari transaksi yang tersisa.");

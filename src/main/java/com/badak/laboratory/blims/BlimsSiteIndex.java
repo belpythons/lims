@@ -72,10 +72,8 @@ final class BlimsSiteIndex {
         ENTRIES.add(new Entry(INV, "Master Bahan", "/inv/item", "science"));
         ENTRIES.add(new Entry(INV, "Master Rak", "/inv/rak", "shelves"));
         ENTRIES.add(new Entry(INV, "Pemasok", "/inv/partner", "local_shipping"));
-        ENTRIES.add(new Entry(INV, "Stok & Batch", "/inv/stock", "inventory_2"));
         ENTRIES.add(new Entry(INV, "Stock In", "/inv/stock-in", "move_to_inbox"));
         ENTRIES.add(new Entry(INV, "Stock Out", "/inv/stock-out", "outbox"));
-        ENTRIES.add(new Entry(INV, "Transaksi", "/inv/trx", "sync_alt"));
         ENTRIES.add(new Entry(INV, "Stok Minimum", "/inv/low-stock", "warning"));
         ENTRIES.add(new Entry(INV, "Lab Assistant", "/inv/chat", "forum"));
 
