@@ -1,31 +1,134 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{blims/inv-layout :: head('Laboratory Inventory')}"></head>
+<head th:replace="~{blims/inv-layout :: head('Stok & Batch - Laboratory Inventory')}"></head>
 <body class="blims">
+<style th:replace="~{blims/mnt-layout :: styles}"></style>
 <style th:replace="~{blims/inv-layout :: styles}"></style>
 <div th:replace="~{blims/inv-layout :: shell(${active})}"></div>
 
-<div class="inv-empty-wrapper">
-    <div class="inv-empty-card">
-        <div class="inv-empty-icon">
-            <span class="material-icons">inventory_2</span>
+<div class="mnt-page">
+    <div class="mnt-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="mnt-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <div class="mnt-mini">
+        <div class="mnt-minicard" style="--c:#c02626">
+            <b th:text="${sOver}">0</b><span>Kedaluwarsa</span></div>
+        <div class="mnt-minicard" style="--c:#b45309">
+            <b th:text="${sKritis}">0</b><span>Kedaluwarsa ≤ 30 Hari</span></div>
+        <div class="mnt-minicard" style="--c:#c8a20b">
+            <b th:text="${sSegera}">0</b><span>Kedaluwarsa ≤ 90 Hari</span></div>
+        <div class="mnt-minicard" style="--c:#0b7a6d">
+            <b th:text="${sAman}">0</b><span>Masih Aman</span></div>
+        <div class="mnt-minicard" style="--c:#9aa8a4">
+            <b th:text="${sKosong}">0</b><span>Batch Habis</span></div>
+    </div>
+
+    <div class="mnt-card" th:if="${canWrite}">
+        <div class="mnt-cardhead">
+            <div><h3>Catat Penerimaan Batch</h3>
+                <p>Pilih bahan dari master, lalu isi lot dan jumlah yang diterima. Transaksi Masuk
+                    dibuat otomatis supaya stok langsung sinkron.</p></div>
+            <div class="mnt-cardact">
+                <button class="mnt-btn" type="button" onclick="invToggle('formB', this)"
+                        aria-expanded="false" aria-controls="formB">
+                    <span class="material-icons">add</span> Formulir Penerimaan</button>
+            </div>
         </div>
-        <h2>Modul Laboratory Inventory</h2>
-        <p>
-            Modul ini saat ini dalam keadaan bersih/kosong (<em>Empty Shell</em>).<br>
-            Seluruh data dan berkas tampilan lama telah dicadangkan dan dapat dipulihkan kapan saja.
-        </p>
-        <div class="inv-empty-actions">
-            <a th:href="@{/modules-select}" class="inv-btn-primary">
-                <span class="material-icons">apps</span> Pilih Modul Lain
-            </a>
-            <a th:href="@{/dashboard}" class="inv-btn-secondary">
-                <span class="material-icons">dashboard</span> Dashboard Utama
-            </a>
+        <div class="mnt-cardbody" id="formB" hidden>
+            <div class="mnt-empty" th:if="${#lists.isEmpty(items)}">
+                <span class="material-icons">science</span>
+                <b>Master bahan masih kosong</b>
+                <p>Daftarkan bahannya lebih dulu di <a th:href="@{/inv/item}">Master Bahan</a>.</p>
+            </div>
+            <form class="mnt-form" method="post" th:action="@{/inv/batch/save}"
+                  th:if="${!#lists.isEmpty(items)}">
+                <label class="wide">Bahan *
+                    <select name="itemId" required>
+                        <option value="">- pilih bahan -</option>
+                        <option th:each="x : ${items}" th:value="${x.id}"
+                                th:text="${x.code} + ' - ' + ${x.name}
+                                    + (${#strings.isEmpty(x.c2)} ? '' : ' (' + ${x.c2} + ')')"></option>
+                    </select></label>
+                <label>No. Lot / Batch<input type="text" name="lot"></label>
+                <label>Jumlah Diterima *<input type="text" name="jumlah" inputmode="decimal" required></label>
+                <label>Tanggal Terima<input type="date" name="terima"></label>
+                <label>Tanggal Kedaluwarsa<input type="date" name="kedaluwarsa"></label>
+                <label>No. CoA<input type="text" name="coa"></label>
+                <label class="wide">Catatan<input type="text" name="ket"></label>
+                <div><button class="mnt-btn primary" type="submit">
+                    <span class="material-icons">save</span> Simpan Penerimaan</button></div>
+            </form>
+        </div>
+    </div>
+
+    <div class="mnt-card">
+        <div class="mnt-cardhead">
+            <div><h3>Stok per Batch</h3>
+                <p th:text="${#lists.size(rows)} + ' batch ditampilkan, urut dari yang kedaluwarsa paling dekat (FEFO).'">-</p></div>
+            <div class="mnt-cardact">
+                <form class="mnt-filters" method="get" th:action="@{/inv/stock}">
+                    <label>Kondisi
+                        <select name="kelas">
+                            <option value="">Semua</option>
+                            <option value="over" th:selected="${kelas == 'over'}">Kedaluwarsa</option>
+                            <option value="kritis" th:selected="${kelas == 'kritis'}">≤ 30 hari</option>
+                            <option value="segera" th:selected="${kelas == 'segera'}">≤ 90 hari</option>
+                            <option value="aman" th:selected="${kelas == 'aman'}">Masih aman</option>
+                            <option value="belum" th:selected="${kelas == 'belum'}">Tanpa tanggal kedaluwarsa</option>
+                            <option value="kosong" th:selected="${kelas == 'kosong'}">Batch habis</option>
+                        </select></label>
+                    <button class="mnt-btn" type="submit">
+                        <span class="material-icons">filter_alt</span> Terapkan</button>
+                    <a class="mnt-act" th:if="${!#strings.isEmpty(kelas)}" th:href="@{/inv/stock}">Reset</a>
+                </form>
+            </div>
+        </div>
+        <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(rows)}">
+            <div class="mnt-tablewrap">
+                <table>
+                    <thead><tr>
+                        <th>Bahan</th><th>No. Lot</th><th>Lokasi</th><th>Terima</th>
+                        <th>Diterima</th><th>Sisa</th><th>Kedaluwarsa</th><th>Status</th><th>No. CoA</th><th style="width:120px">Aksi</th>
+                    </tr></thead>
+<tbody>
+                    <tr th:each="r : ${rows}">
+                        <td><b><a th:href="@{'/inv/item/' + ${r.itemId}}" style="text-decoration:none"
+                                  th:text="${r.kode}">-</a></b>
+                            <small th:text="${r.nama}">-</small></td>
+                        <td th:text="${#strings.isEmpty(r.lot)} ? '(tanpa no lot)' : ${r.lot}">-</td>
+                        <td th:text="${#strings.isEmpty(r.lokasi)} ? '-' : ${r.lokasi}">-</td>
+                        <td th:text="${#strings.isEmpty(r.terima)} ? '-' : ${r.terima}">-</td>
+                        <td th:text="${r.masuk} + ' ' + ${r.satuan}">-</td>
+                        <td><b th:text="${r.sisa} + ' ' + ${r.satuan}">-</b>
+                            <small th:if="${r.kosong}" style="color:#c02626">habis</small></td>
+                        <td th:text="${#strings.isEmpty(r.tempo.tanggal)} ? '-' : ${r.tempo.tanggal}">-</td>
+                        <td><span class="mnt-badge" th:classappend="'mnt-b-' + ${r.tempo.kelas}"
+                                  th:text="${r.tempo.label}">-</span></td>
+                        <td th:text="${#strings.isEmpty(r.coa)} ? '-' : ${r.coa}">-</td>
+                        <td style="width: 120px;">
+                            <a th:href="@{'/inv/batch/' + ${r.batchId} + '/label'}" class="mnt-btn tiny" style="font-size: 11px;">
+                                <span class="material-icons">picture_as_pdf</span> Label
+                            </a>
+                        </td>
+                    </tr>
+</tbody>
+                </table>
+            </div>
+        </div>
+        <div class="mnt-cardbody" th:if="${#lists.isEmpty(rows)}">
+            <div class="mnt-empty">
+                <span class="material-icons">inventory_2</span>
+                <b>Belum ada batch</b>
+                <p th:if="${!#strings.isEmpty(kelas)}">Tidak ada batch yang cocok dengan filter -
+                    coba reset filternya.</p>
+                <p th:if="${#strings.isEmpty(kelas)}">Catat penerimaan batch lewat formulir di atas,
+                    atau dari halaman detail bahannya.</p>
+            </div>
         </div>
     </div>
 </div>
-
-<div th:replace="~{blims/inv-layout :: scripts}"></div>
+<script th:replace="~{blims/inv-layout :: scripts}"></script>
 </body>
 </html>

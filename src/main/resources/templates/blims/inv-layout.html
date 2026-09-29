@@ -1,8 +1,18 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <!--
-  Layout module "Laboratory Inventory" (Empty State / Kosongan).
-  Backup template lengkap tersimpan di: backups/inventory-module/templates/
+  Layout module "Laboratory Inventory".
+
+  CATATAN PENTING SOAL GAYA: module ini SENGAJA memakai ulang design system
+  module Maintenance & Calibration (fragment `blims/mnt-layout :: styles`) untuk
+  kartu, tabel, badge, tombol, dan formulir. Alasannya agar tidak menduplikasi
+  ~250 baris CSS yang identik. Yang didefinisikan di sini hanya bar atas + nav
+  milik module ini sendiri.
+
+  Konsekuensinya: setiap halaman inv-*.html WAJIB menyertakan DUA fragment gaya -
+    <style th:replace="~{blims/mnt-layout :: styles}"></style>
+    <style th:replace="~{blims/inv-layout :: styles}"></style>
+  dan jangan menghapus mnt-layout.html tanpa memindahkan gayanya lebih dulu.
 -->
 <head th:fragment="head(title)" th:replace="~{blims/layout :: head(${title})}"></head>
 <body>
@@ -13,6 +23,44 @@
             <img th:src="@{/img/logo-badak-lng-white.png}" alt="Badak LNG">
             <span><b>LIMS</b><small>Laboratory Inventory</small></span>
         </a>
+        <!-- satu-bar-31jul: nav dipindah ke dalam header -> satu baris tunggal -->
+<nav class="inv-nav" id="invNav" aria-label="Menu Laboratory Inventory">
+            <a th:href="@{/inv}" th:classappend="${active=='dashboard'}?'active'">
+                <span class="material-icons">home</span>Dashboard</a>
+            <a th:href="@{/inv/item}" th:classappend="${active=='item'}?'active'">
+                <span class="material-icons">science</span>Master Bahan</a>
+            <a th:href="@{/inv/rak}" th:classappend="${active=='rak'}?'active'">
+                <span class="material-icons">shelves</span>Master Rak</a>
+            <a th:href="@{/inv/stock}" th:classappend="${active=='stock'}?'active'">
+                <span class="material-icons">inventory_2</span>Stok & Batch</a>
+            <a th:href="@{/inv/stock-in}" th:classappend="${active=='stockin'}?'active'">
+                <span class="material-icons">move_to_inbox</span>Stock In</a>
+            <a th:href="@{/inv/stock-out}" th:classappend="${active=='stockout'}?'active'">
+                <span class="material-icons">outbox</span>Stock Out</a>
+            <a th:href="@{/inv/trx}" th:classappend="${active=='trx'}?'active'">
+                <span class="material-icons">swap_vert</span>Transaksi</a>
+            <a th:href="@{/inv/low-stock}" th:classappend="${active=='lowstock'}?'active'">
+                <span class="material-icons">warning</span>Stok Minimum</a>
+            <a th:href="@{/inv/partner}" th:classappend="${active=='partner'}?'active'">
+                <span class="material-icons">local_shipping</span>Partners</a>
+            <a th:href="@{/rfid}" th:classappend="${active=='rfid'}?'active'">
+                <span class="material-icons">sensors</span>RFID Gate
+                <span class="rfid-alarmbadge" th:if="${rfidOpenAlarms != null and rfidOpenAlarms > 0}"
+                      th:text="${rfidOpenAlarms}">0</span></a>
+            <a th:href="@{/inv/chat}" th:classappend="${active=='chat'}?'active'">
+                <span class="material-icons">forum</span>Lab Assistant</a>
+        </nav>
+        <div class="inv-quick-scan" style="margin-left: auto; flex-shrink: 0; display: flex; align-items: center; gap: 10px;">
+            <form th:action="@{/inv/scan}" method="get" style="display: flex; align-items: center; gap: 10px;">
+                <input type="text" name="kode" placeholder="Pindai / Masukkan Barcode..."
+                       style="padding: 6px 10px; font-size: 13px; border: 1px solid rgba(255,255,255,.32);
+                       background: rgba(255,255,255,.1); border-radius: 8px; color: #fff; min-width: 180px;"
+                       autofocus />
+                <button type="submit" class="mnt-btn tiny" style="padding: 4px 8px; font-size: 11px;">
+                    <span class="material-icons">send</span>Enter
+                </button>
+            </form>
+        </div>
         <div class="inv-headact">
             <a class="xl-modbtn" th:href="@{/modules-select}" title="Kembali ke pemilihan module">
                 <span class="material-icons">apps</span>Pilih Module</a>
@@ -21,11 +69,33 @@
             <a th:href="@{/logout}" title="Sign out">
                 <span class="material-icons">logout</span></a>
         </div>
+        <button class="inv-burger" type="button" id="invBurger"
+                aria-label="Buka menu" aria-expanded="false" aria-controls="invNav">
+            <span class="material-icons">menu</span>
+        </button>
     </header>
+    <!-- gerbang-stockout-29sep: sirene alarm gerbang RFID (poll /rfid/alarm/status) -->
+    <script th:src="@{/js/rfid-siren.js}" th:attr="data-status=@{/rfid/alarm/status}"></script>
 </div>
 
 <style th:fragment="styles">
-    .inv-head { display: flex; align-items: center; justify-content: space-between; gap: 22px; padding: 12px 28px; background: linear-gradient(180deg,#1e5047 0%,#1a463d 100%);
+    /* gerbang-stockout-29sep: badge alarm gerbang RFID di nav Inventory */
+    .rfid-alarmbadge { margin-left: 4px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+        background: #dc2626; color: #fff; font-size: 11.5px; font-weight: 800;
+        display: inline-flex; align-items: center; justify-content: center;
+        animation: invPulse 1.4s ease-in-out infinite; }
+    @keyframes invPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(220,38,38,.6); } 50% { box-shadow: 0 0 0 6px rgba(220,38,38,0); } }
+    /* onebar-30jul */
+    /* twobar-30jul */
+    /* headact-account-30jul */
+    /* topbar-gradasi-30jul */
+    /* shrink-topbar-30jul-2 */
+    /* center-enlarge-30jul */
+    /* Hanya bar atas + nav. Sisanya memakai .mnt-* dari mnt-layout :: styles. */
+    /* brand-enlarge-31jul (semua module kecuali QMS) */
+    /* satu-bar-31jul: header+nav digabung jadi satu baris tunggal */
+    /* besarkan-31jul: dibesarkan lagi (mendekati QMS, tak perlu sama persis) */
+    .inv-head { display: flex; align-items: center; gap: 22px; padding: 10px 26px; background:linear-gradient(180deg,#1e5047 0%,#1a463d 100%);
         border-bottom: none; position: sticky; top: 0; z-index: 60; }
     .inv-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; flex-shrink: 0; }
     .inv-brand img { width: 46px; height: 46px; object-fit: contain; }
@@ -41,94 +111,70 @@
     .inv-headact .xl-modbtn:hover { background: #0e9384; border-color: #0e9384; color: #fff; }
     .inv-headact .xl-modbtn .material-icons { font-size: 16px; }
     .inv-headact .material-icons { font-size: 22px; }
-
-    /* Empty Canvas Container */
-    .inv-empty-wrapper {
-        min-height: calc(100vh - 120px);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 40px 20px;
+    .inv-burger { display: none; border: 1px solid rgba(255,255,255,.32); background: rgba(255,255,255,.1); border-radius: 8px;
+        padding: 5px 8px; cursor: pointer; color: #fff; flex-shrink: 0; }
+    .inv-nav { flex: 1; min-width: 0;
+        display: flex; flex-wrap: wrap; justify-content: center; }
+    .inv-nav a { display: flex; align-items: center; gap: 6px; color: rgba(255,255,255,.85);
+        font-size: 14.5px; font-weight: 600; text-decoration: none; padding: 11px 18px;
+        border-bottom: 3px solid transparent; transition: color .2s, background .2s; }
+    .inv-nav a .material-icons { font-size: 19px; }
+    .inv-nav a:hover { color: #fff; background: rgba(255,255,255,.07); }
+    .inv-nav a.active { color: #fff; border-bottom-color: #2dd4bf; background: rgba(255,255,255,.07); }
+    @media (max-width: 900px) {
+        .inv-head { position: relative; }
+        .inv-burger { display: inline-flex; }
+        .inv-head .xl-modbtn { display: none; }
+        .inv-nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; padding: 6px;
+            background: linear-gradient(180deg,#1a463d 0%,#14312c 100%); box-shadow: 0 10px 24px rgba(9,32,28,.28); z-index: 65; }
+        .inv-nav.open { display: flex; }
+        .inv-nav a { border-bottom: none; border-left: 3px solid transparent; border-radius: 6px; }
+        .inv-nav a.active { border-left-color: #2dd4bf; }
     }
-    .inv-empty-card {
-        background: #ffffff;
-        border: 1px dashed #cbd5e1;
-        border-radius: 16px;
-        padding: 48px 36px;
-        max-width: 580px;
-        width: 100%;
-        text-align: center;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    /* brand-enlarge-31jul: layar sangat sempit -- brand+headact yang diperbesar
+       bisa meluber kalau tidak dikecilkan lagi khusus di sini (additive-only). */
+    @media (max-width: 480px) {
+        .inv-head { padding: 6px 14px; gap: 8px; }
+        .inv-brand { gap: 8px; }
+        .inv-brand img { width: 36px; height: 36px; }
+        .inv-brand b { font-size: 14.5px; }
+        .inv-brand small { font-size: 11px; }
+        .inv-headact { gap: 3px; }
+        .inv-headact a { padding: 6px; }
+        .inv-headact .material-icons { font-size: 19px; }
     }
-    .inv-empty-icon {
-        width: 72px;
-        height: 72px;
-        border-radius: 50%;
-        background: #f0fdf4;
-        color: #166534;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        margin-bottom: 20px;
-    }
-    .inv-empty-icon .material-icons {
-        font-size: 36px;
-    }
-    .inv-empty-card h2 {
-        font-size: 22px;
-        font-weight: 700;
-        color: #1e293b;
-        margin: 0 0 10px;
-    }
-    .inv-empty-card p {
-        font-size: 14px;
-        color: #64748b;
-        line-height: 1.6;
-        margin: 0 0 24px;
-    }
-    .inv-empty-actions {
-        display: flex;
-        gap: 12px;
-        justify-content: center;
-        flex-wrap: wrap;
-    }
-    .inv-btn-primary {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        background: #1e5047;
-        color: #ffffff;
-        text-decoration: none;
-        padding: 10px 20px;
-        border-radius: 8px;
-        font-weight: 600;
-        font-size: 14px;
-        transition: background 0.2s;
-    }
-    .inv-btn-primary:hover {
-        background: #163d36;
-        color: #ffffff;
-    }
-    .inv-btn-secondary {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        background: #f1f5f9;
-        color: #334155;
-        text-decoration: none;
-        padding: 10px 20px;
-        border-radius: 8px;
-        font-weight: 600;
-        font-size: 14px;
-        transition: background 0.2s;
-    }
-    .inv-btn-secondary:hover {
-        background: #e2e8f0;
-        color: #0f172a;
-    }
+    /* badge status stok */
+    .mnt-b-habis    { background: #fdeaea; color: #c02626; border-color: #f8c9c9; }
+    .mnt-b-dibawahminimum { background: #fff2e0; color: #b45309; border-color: #fadcb3; }
+    .mnt-b-cukup    { background: #e7f5f3; color: #0b7a6d; border-color: #b9e2dc; }
+    .mnt-b-masuk    { background: #eaf7ec; color: #1f7a34; border-color: #c7e9ce; }
+    .mnt-b-keluar   { background: #e8f1fd; color: #1d6fd0; border-color: #c5dcf8; }
+    .mnt-b-penyesuaian { background: #fff8db; color: #8a6d09; border-color: #f2e3a4; }
+    .mnt-b-pembuangan  { background: #f1f3f3; color: #6b7a76; border-color: #dfe4e3; }
 </style>
 
 <script th:fragment="scripts">
+    (function () {
+        var burger = document.getElementById('invBurger');
+        var nav = document.getElementById('invNav');
+        if (!burger || !nav) return;
+        burger.addEventListener('click', function () {
+            var on = nav.classList.toggle('open');
+            burger.setAttribute('aria-expanded', on ? 'true' : 'false');
+        });
+    })();
+
+    function invToggle(id, btn) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        var buka = el.hasAttribute('hidden');
+        if (buka) el.removeAttribute('hidden'); else el.setAttribute('hidden', '');
+        if (btn) btn.setAttribute('aria-expanded', buka ? 'true' : 'false');
+        if (buka) {
+            var f = el.querySelector('input:not([type=hidden]):not([type=checkbox]), select');
+            if (f) setTimeout(function () { f.focus(); }, 30);
+        }
+    }
 </script>
 </body>
 </html>

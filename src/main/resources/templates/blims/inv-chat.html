@@ -348,24 +348,6 @@
 <script th:inline="javascript">
 /*<![CDATA[*/
 var sendUrl = /*[[@{/inv/chat/send}]]*/ '/blims/inv/chat/send';
-/*]]>*/
-</script>
-
-<!--
-  Blok ini SENGAJA th:inline="none".
-
-  Di dalam blok ber-inline, Thymeleaf memperlakukan kurung siku yang diikuti
-  kurung biasa sebagai awal ekspresi, dan pasangan penutupnya sebagai akhir
-  ekspresi. Urutan itu kebetulan muncul di dalam regex JavaScript pada
-  parseMarkdown, sehingga seluruh halaman gagal di-parse dan pengguna hanya
-  melihat halaman kosong. Penanda tersebut sengaja TIDAK dituliskan di sini,
-  karena komentar pun ikut diproses dan akan memicu galat yang sama.
-
-  Hanya deklarasi sendUrl di atas yang benar-benar butuh inlining, karena
-  memerlukan context-path lewat @{...}. Sisanya JavaScript biasa.
--->
-<script th:inline="none">
-/*<![CDATA[*/
 
 function initWelcomeTime() {
     var d = new Date();
@@ -393,23 +375,8 @@ function parseMarkdown(text) {
     // Parse bold **text**
     escaped = escaped.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
 
-    // Parse italic *text* setelah bold, supaya **tebal** tidak ikut tertangkap.
-    // Tanpa ini penanda bintang dari jawaban asisten tercetak mentah di layar.
-    escaped = escaped.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
-
-    // Parse links [title](url).
-    //
-    // Skema URL WAJIB diperiksa. Jawaban asisten memantulkan kata kunci yang
-    // diketik pengguna DAN nama bahan dari basis data, jadi nama bahan yang
-    // disisipi markdown bisa memicu XSS bagi pengguna lain - bukan sekadar
-    // self-XSS. Hanya http, https, dan path relatif yang diizinkan; sisanya
-    // dimatikan jadi '#'. Tanda kutip ikut di-escape supaya tidak bisa
-    // menembus keluar dari atribut href.
-    escaped = escaped.replace(/\[([^\]]*?)\]\(([^)]*?)\)/g, function (cocok, teks, url) {
-        var aman = /^(https?:\/\/|\/)/i.test(url) ? url : '#';
-        var atribut = aman.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-        return '<a href="' + atribut + '" rel="noopener noreferrer">' + teks + '</a>';
-    });
+    // Parse links [title](url)
+    escaped = escaped.replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2">$1</a>');
 
     // Parse line breaks and bullet lists
     var lines = escaped.split('\n');
@@ -566,10 +533,7 @@ function handleChatSubmit(e) {
     })
     .then(function(data) {
         removeTypingIndicator();
-        // Service mengembalikan field 'response' (lihat BlimsChatBotService dan
-        // LabAssistantService). Berkas ini sebelumnya membaca 'reply' yang tidak
-        // pernah dikirim, sehingga setiap jawaban muncul sebagai "tidak ada respons".
-        var reply = data.response || 'Maaf, tidak ada respons yang diterima.';
+        var reply = data.reply || 'Maaf, tidak ada respons yang diterima.';
         appendAssistantMessage(parseMarkdown(reply));
     })
     .catch(function(err) {
@@ -580,9 +544,6 @@ function handleChatSubmit(e) {
 /*]]>*/
 </script>
 
-<!-- Semua layar inv-* menutup dengan fragment scripts milik inv-layout.
-     Berkas ini sebelumnya menunjuk "blims/mnt-layout :: footer" yang tidak
-     pernah ada, sehingga /inv/chat selalu gagal dirender. -->
-<div th:replace="~{blims/inv-layout :: scripts}"></div>
+<script th:replace="~{blims/inv-layout :: scripts}"></script>
 </body>
 </html>
