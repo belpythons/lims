@@ -45,6 +45,30 @@
         </div>
     </div>
 
+    <!-- ================= uji gerbang (tanpa reader) ================= -->
+    <div class="mnt-card" th:if="${canWrite}">
+        <div class="mnt-cardhead">
+            <div><h3>Uji Gerbang (Simulasi)</h3>
+                <p>Coba tanpa perangkat reader: ketik EPC tag lalu pilih arah. Tag yang keluar tanpa
+                    transaksi Stock Out / izin keluar akan memicu alarm dan sirene, seperti gerbang toko.</p></div>
+        </div>
+        <div class="mnt-cardbody">
+            <form class="mnt-form" method="post" th:action="@{/rfid/simulasi}">
+                <label>EPC Tag *
+                    <input type="text" name="epc" required placeholder="EPC persis seperti di Registry Tag"></label>
+                <label>Arah
+                    <select name="arah">
+                        <option value="EXIT">Keluar (EXIT)</option>
+                        <option value="ENTRY">Masuk (ENTRY)</option>
+                    </select></label>
+                <div>
+                    <button class="mnt-btn primary" type="submit">
+                        <span class="material-icons">sensors</span> Lewatkan di Gerbang</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- ================= aksi cepat ================= -->
     <div class="mnt-card">
         <div class="mnt-cardhead">

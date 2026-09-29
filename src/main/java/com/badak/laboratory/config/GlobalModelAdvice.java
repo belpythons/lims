@@ -28,8 +28,11 @@ public class GlobalModelAdvice {
     @ModelAttribute(value="rfidOpenAlarms")
     public long rfidOpenAlarms(HttpServletRequest request) {
         try {
+            /* gerbang-stockout-29sep: modul Laboratory Inventory (/inv) ikut menampilkan
+               badge alarm karena RFID kini bagian dari modul itu. */
             if (request == null || request.getServletPath() == null
-                    || !request.getServletPath().startsWith("/rfid")) {
+                    || !(request.getServletPath().startsWith("/rfid")
+                    || request.getServletPath().startsWith("/inv"))) {
                 return 0L;
             }
             return this.rfidService.openAlarmCount();

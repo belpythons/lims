@@ -201,6 +201,44 @@ public class BlimsRfidController {
         return "blims/rfid-alarm";
     }
 
+    /**
+     * Dipoll browser tiap beberapa detik oleh static/js/rfid-siren.js untuk
+     * membunyikan sirene selama ada alarm terbuka (gerbang-stockout-29sep).
+     * Hanya baca; wajib login seperti seluruh /rfid/**.
+     */
+    @GetMapping({"/rfid/alarm/status"})
+    @ResponseBody
+    public Map<String, Object> alarmStatus() {
+        return svc.statusAlarm();
+    }
+
+    /**
+     * Uji gerbang tanpa perangkat reader: petugas mengetik EPC lalu sistem
+     * memperlakukannya persis seperti pembacaan reader (arah KELUAR).
+     * Kejadian tercatat dengan reader "SIMULASI" supaya terbedakan di log.
+     */
+    @PostMapping({"/rfid/simulasi"})
+    public String simulasi(@RequestParam String epc,
+                           @RequestParam(required = false, defaultValue = "EXIT") String arah,
+                           Authentication auth, RedirectAttributes ra) {
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/rfid"; }
+        try {
+            BlimsRfidGateEvent.Arah a = "ENTRY".equalsIgnoreCase(arah)
+                    ? BlimsRfidGateEvent.Arah.ENTRY : BlimsRfidGateEvent.Arah.EXIT;
+            BlimsRfidGateEvent e = svc.scan(epc, a, "SIMULASI");
+            if (e.isAlarm()) {
+                ra.addFlashAttribute("err", "ALARM: " + e.getResult().getLabel()
+                        + (e.getObjectLabel() != null ? " - " + e.getObjectLabel() : " - EPC " + e.getEpc()));
+            } else {
+                ra.addFlashAttribute("msg", "Gerbang: " + e.getResult().getLabel()
+                        + (e.getObjectLabel() != null ? " - " + e.getObjectLabel() : ""));
+            }
+        } catch (Exception ex) {
+            ra.addFlashAttribute("err", ex.getMessage());
+        }
+        return "redirect:/rfid";
+    }
+
     @PostMapping({"/rfid/alarm/{id}/ack"})
     public String ack(@PathVariable Long id,
                       @RequestParam(required = false) String note,

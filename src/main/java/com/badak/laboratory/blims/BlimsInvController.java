@@ -77,7 +77,9 @@ public class BlimsInvController {
     public static final String M_SUPPLIER = "INV_SUPPLIER";
 
     static final List<String> KATEGORI = Arrays.asList(
-            "Reagen", "Bahan Kimia", "Gas", "Consumable", "Glassware", "Standar/CRM", "Lainnya");
+            "Reagen", "Bahan Kimia", "Gas", "Consumable", "Glassware", "Standar/CRM",
+            /* kategori dari LIMS lama (8090) supaya data hasil impor tetap bisa diedit */
+            "Bahan Referensi", "Alat Keselamatan", "Kertas Saring & Filter", "Lainnya");
     /** jenis transaksi; tandanya menentukan arah perubahan stok */
     static final List<String> TRX_JENIS = Arrays.asList("Masuk", "Keluar", "Penyesuaian", "Pembuangan");
 
@@ -87,11 +89,36 @@ public class BlimsInvController {
     private final BlimsService svc;
     private final BarcodeService barcodeSvc;
     private final LabAssistantService chatBotSvc;
+    private final BlimsRfidService rfidSvc;
 
-    public BlimsInvController(BlimsService svc, BarcodeService barcodeSvc, LabAssistantService chatBotSvc) {
+    public BlimsInvController(BlimsService svc, BarcodeService barcodeSvc, LabAssistantService chatBotSvc,
+                              BlimsRfidService rfidSvc) {
         this.svc = svc;
         this.barcodeSvc = barcodeSvc;
         this.chatBotSvc = chatBotSvc;
+        this.rfidSvc = rfidSvc;
+    }
+
+    /**
+     * gerbang-stockout-29sep: Stock Out (jenis "Keluar") yang tercatat di sistem
+     * otomatis mengizinkan kemasan bertag RFID milik bahan itu lewat gerbang.
+     * Barang yang lewat gerbang TANPA transaksi ini tidak punya izin -> alarm.
+     * Kegagalan di sini tidak boleh membatalkan transaksi stok (sudah tersimpan);
+     * akibatnya paling jauh gerbang membunyikan alarm, yaitu arah yang aman.
+     *
+     * @return kalimat tambahan untuk pesan sukses, atau "" bila tak ada tag
+     */
+    private String izinkanDiGerbang(BlimsMasterItem it, String jenis, double jml, String pembawa,
+                                    String keperluan, Principal p) {
+        if (!"Keluar".equalsIgnoreCase(nz(jenis))) return "";
+        try {
+            String oleh = p != null ? p.getName() : "sistem";
+            int n = this.rfidSvc.otorisasiKeluarStok(it.getId(), Math.abs(jml), pembawa,
+                    "Stock Out " + nz(it.getCode()) + (nz(keperluan).isEmpty() ? "" : " - " + nz(keperluan)), oleh);
+            return n > 0 ? " Gerbang RFID: " + n + " kemasan bertag diizinkan keluar." : "";
+        } catch (Exception ex) {
+            return " (Peringatan: izin gerbang RFID gagal dibuat - kemasan bertag akan membunyikan alarm.)";
+        }
     }
 
     private boolean canWrite(Authentication auth) {
@@ -908,6 +935,7 @@ m.put("lokasi", rakLocation(it));
                                @RequestParam(required = false) String noRef,
                                @RequestParam(required = false) String idLhu,
                                @RequestParam(required = false) String ket,
+                               @RequestParam(required = false) String pembawa,
                                Principal p, Authentication auth, RedirectAttributes ra) {
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/inv/stock-out"; }
         BlimsMasterItem it = cariByKode(kode);
@@ -917,7 +945,7 @@ m.put("lokasi", rakLocation(it));
             return "redirect:/inv/stock-out";
         }
         String keperluan = nz(noRef) + (nz(idLhu).isEmpty() ? "" : " / LHU " + nz(idLhu));
-        return trxSave(it.getId(), "Keluar", jumlah, null, null, keperluan, ket, "stockout", p, auth, ra);
+        return trxSave(it.getId(), "Keluar", jumlah, null, null, keperluan, ket, "stockout", pembawa, p, auth, ra);
     }
 
     /* ==================================================================
@@ -996,6 +1024,7 @@ m.put("lokasi", rakLocation(it));
                           @RequestParam(required = false) String keperluan,
                           @RequestParam(required = false) String ket,
                           @RequestParam(required = false) String back,
+                          @RequestParam(required = false) String pembawa,
                           Principal p, Authentication auth, RedirectAttributes ra) {
         String backUrl = kembali(back, itemId, "/inv/trx");
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return backUrl; }
@@ -1082,7 +1111,8 @@ while (sisaSisaSisa > 0d) {
                 }
                 ra.addFlashAttribute("msg", nz(jenis) + " " + fmt(Math.abs(jml)) + " " + nz(it.getC2())
                         + " untuk " + nz(it.getCode()) + " dicatat (pecah FEFO). Stok sekarang "
-                        + fmt(stok(itemId)) + " " + nz(it.getC2()) + ".");
+                        + fmt(stok(itemId)) + " " + nz(it.getC2()) + "."
+                        + izinkanDiGerbang(it, jenis, jml, pembawa, keperluan, p));
                 return backUrl;
             }
         }
@@ -1098,7 +1128,8 @@ while (sisaSisaSisa > 0d) {
                 .status("Active").build());
         ra.addFlashAttribute("msg", nz(jenis) + " " + fmt(Math.abs(jml)) + " " + nz(it.getC2())
                 + " untuk " + nz(it.getCode()) + " dicatat. Stok sekarang "
-                + fmt(stok(itemId)) + " " + nz(it.getC2()) + ".");
+                + fmt(stok(itemId)) + " " + nz(it.getC2()) + "."
+                + izinkanDiGerbang(it, jenis, jml, pembawa, keperluan, p));
         return backUrl;
     }
 

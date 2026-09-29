@@ -229,6 +229,73 @@ public class BlimsRfidService {
         return m;
     }
 
+    /**
+     * Izin keluar otomatis dari transaksi Stock Out modul Laboratory Inventory
+     * (gerbang-stockout-29sep): begitu bahan dikeluarkan LEWAT SISTEM, kemasan
+     * bertag miliknya dibuatkan movement ACTIVE sehingga lolos gerbang
+     * (AUTHORIZED_EXIT). Tanpa transaksi ini tag yang lewat gerbang tetap
+     * membunyikan alarm -- itulah inti pengamannya.
+     *
+     * <p>Satu tag = satu kemasan, jadi jumlah tag yang diizinkan = jumlah yang
+     * dikeluarkan dibulatkan ke atas. Yang dipilih hanya tag aktif yang sedang
+     * berada di dalam (belum punya movement ACTIVE). Bahan tanpa tag -> 0.
+     *
+     * @return jumlah kemasan bertag yang diizinkan keluar
+     */
+    public int otorisasiKeluarStok(Long itemId, double jumlah, String pembawa,
+                                   String keperluan, String actor) {
+        if (itemId == null || jumlah <= 0d) return 0;
+        List<BlimsRfidTag> tags = this.em.createQuery(
+                "select t from BlimsRfidTag t where t.objectType = :tp and t.objectId = :oid"
+                        + " and t.active = true order by t.id", BlimsRfidTag.class)
+                .setParameter("tp", Tipe.BAHAN).setParameter("oid", itemId).getResultList();
+        int perlu = (int) Math.ceil(jumlah - 0.000001d);
+        String pembawaBersih = kosong(pembawa) != null ? pembawa.trim() : (actor != null ? actor : "-");
+        int dibuat = 0;
+        for (BlimsRfidTag tag : tags) {
+            if (dibuat >= perlu) break;
+            Long aktif = this.em.createQuery(
+                    "select count(m) from BlimsRfidMovement m where m.tag = :t and m.status = :s", Long.class)
+                    .setParameter("t", tag).setParameter("s", Status.ACTIVE).getSingleResult();
+            if (aktif > 0) continue;
+            BlimsRfidMovement m = new BlimsRfidMovement();
+            m.setTag(tag);
+            m.setHolderName(pembawaBersih);
+            m.setPurpose(kosong(keperluan));
+            m.setAuthorizedBy(actor);
+            m.setCheckoutAt(LocalDateTime.now());
+            m.setStatus(Status.ACTIVE);
+            m.setCheckoutVia("STOCKOUT");
+            this.em.persist(m);
+            dibuat++;
+        }
+        if (dibuat > 0) {
+            audit(actor, "RFID_STOCKOUT", dibuat + " kemasan bertag diizinkan keluar lewat Stock Out: "
+                    + (kosong(keperluan) != null ? keperluan : "-") + " (pembawa " + pembawaBersih + ")");
+        }
+        return dibuat;
+    }
+
+    /** Ringkasan alarm terbuka untuk polling sirene di browser (/rfid/alarm/status). */
+    @Transactional(readOnly = true)
+    public Map<String, Object> statusAlarm() {
+        Map<String, Object> out = new LinkedHashMap<String, Object>();
+        List<BlimsRfidGateEvent> terbuka = openAlarms();
+        out.put("open", terbuka.size());
+        List<Map<String, Object>> daftar = new ArrayList<Map<String, Object>>();
+        for (int i = 0; i < terbuka.size() && i < 3; i++) {
+            BlimsRfidGateEvent e = terbuka.get(i);
+            Map<String, Object> r = new LinkedHashMap<String, Object>();
+            r.put("id", e.getId());
+            r.put("label", e.getObjectLabel() != null ? e.getObjectLabel() : "Tag tak dikenal " + e.getEpc());
+            r.put("hasil", e.getResult().getLabel());
+            r.put("waktu", e.getOccurredAt() == null ? "" : e.getOccurredAt().toString().replace('T', ' '));
+            daftar.add(r);
+        }
+        out.put("latest", daftar);
+        return out;
+    }
+
     /** Check-in manual di meja petugas. */
     public BlimsRfidMovement checkIn(Long movementId, String actor) {
         BlimsRfidMovement m = this.em.find(BlimsRfidMovement.class, movementId);
