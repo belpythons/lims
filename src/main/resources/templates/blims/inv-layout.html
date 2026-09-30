@@ -17,153 +17,192 @@
 <head th:fragment="head(title)" th:replace="~{blims/layout :: head(${title})}"></head>
 <body>
 
+<!-- header-qms-30sep: header dua baris mengikuti pola QMS (brand + cari + aksi, lalu
+     nav kategori berdropdown). Nilai ${active} tiap halaman menentukan kategori aktif. -->
 <div th:fragment="shell(active)">
     <header class="inv-head">
         <a class="inv-brand" th:href="@{/inv}">
             <img th:src="@{/img/logo-badak-lng-white.png}" alt="Badak LNG">
             <span><b>LIMS</b><small>Laboratory Inventory</small></span>
         </a>
-        <!-- satu-bar-31jul: nav dipindah ke dalam header -> satu baris tunggal -->
-<nav class="inv-nav" id="invNav" aria-label="Menu Laboratory Inventory">
-            <a th:href="@{/inv}" th:classappend="${active=='dashboard'}?'active'">
-                <span class="material-icons">home</span>Dashboard</a>
-            <!-- menu-master-30sep: Bahan/Partners/Rak digabung ke satu menu Master -->
-            <div class="inv-dd" th:classappend="${active=='item' or active=='partner' or active=='rak'}?'active'">
-                <a href="#" class="inv-dd-btn" th:classappend="${active=='item' or active=='partner' or active=='rak'}?'active'"
-                   onclick="this.parentNode.classList.toggle('open');return false;">
-                    <span class="material-icons">folder_open</span>Master
-                    <span class="material-icons inv-dd-caret">expand_more</span></a>
-                <div class="inv-dd-menu">
-                    <a th:href="@{/inv/item}" th:classappend="${active=='item'}?'active'">
-                        <span class="material-icons">science</span>1. Bahan</a>
-                    <a th:href="@{/inv/partner}" th:classappend="${active=='partner'}?'active'">
-                        <span class="material-icons">local_shipping</span>2. Partners</a>
-                    <a th:href="@{/inv/rak}" th:classappend="${active=='rak'}?'active'">
-                        <span class="material-icons">shelves</span>3. Rak</a>
+
+        <form class="inv-search" th:action="@{/inv/scan}" method="get" role="search">
+            <span class="material-icons">search</span>
+            <input type="search" name="kode" autocomplete="off"
+                   placeholder="Cari / pindai kode bahan, chip RFID, label unit..."
+                   aria-label="Pencarian Laboratory Inventory">
+        </form>
+
+        <div class="inv-headact">
+            <div class="inv-bellwrap">
+                <button type="button" class="inv-bell" id="invBell" title="Notifikasi stok"
+                        aria-haspopup="true" aria-expanded="false">
+                    <span class="material-icons">notifications</span>
+                    <span class="inv-belldot" id="invBellDot" hidden></span>
+                </button>
+                <div class="inv-belldrop" id="invBellDrop" hidden>
+                    <div class="inv-bellhead"><b>Notifikasi Stok</b><span id="invBellSum">Memuat...</span></div>
+                    <div id="invBellList"></div>
+                    <a class="inv-bellall" th:href="@{/inv/low-stock}">Lihat stok minimum &rarr;</a>
                 </div>
             </div>
-            <a th:href="@{/inv/stock-in}" th:classappend="${active=='stockin'}?'active'">
-                <span class="material-icons">move_to_inbox</span>Stock In</a>
-            <a th:href="@{/inv/stock-out}" th:classappend="${active=='stockout'}?'active'">
-                <span class="material-icons">outbox</span>Stock Out</a>
-            <a th:href="@{/inv/low-stock}" th:classappend="${active=='lowstock'}?'active'">
-                <span class="material-icons">warning</span>Stok Minimum</a>
-            <a th:href="@{/rfid}" th:classappend="${active=='rfid'}?'active'">
-                <span class="material-icons">sensors</span>RFID Gate
-                <span class="rfid-alarmbadge" th:if="${rfidOpenAlarms != null and rfidOpenAlarms > 0}"
-                      th:text="${rfidOpenAlarms}">0</span></a>
-            <a th:href="@{/inv/chat}" th:classappend="${active=='chat'}?'active'">
-                <span class="material-icons">forum</span>Lab Assistant</a>
-        </nav>
-        <div class="inv-quick-scan" style="margin-left: auto; flex-shrink: 0; display: flex; align-items: center; gap: 10px;">
-            <form th:action="@{/inv/scan}" method="get" style="display: flex; align-items: center; gap: 10px;">
-                <input type="text" name="kode" placeholder="Pindai / Masukkan Barcode..."
-                       style="padding: 6px 10px; font-size: 13px; border: 1px solid rgba(255,255,255,.32);
-                       background: rgba(255,255,255,.1); border-radius: 8px; color: #fff; min-width: 180px;"
-                       autofocus />
-                <button type="submit" class="mnt-btn tiny" style="padding: 4px 8px; font-size: 11px;">
-                    <span class="material-icons">send</span>Enter
-                </button>
-            </form>
-        </div>
-        <div class="inv-headact">
             <a class="xl-modbtn" th:href="@{/modules-select}" title="Kembali ke pemilihan module">
                 <span class="material-icons">apps</span>Pilih Module</a>
-            <a th:href="@{/account}" title="My Account">
-                <span class="material-icons">account_circle</span></a>
-            <a th:href="@{/logout}" title="Sign out">
-                <span class="material-icons">logout</span></a>
+            <a th:href="@{/account}" title="My Account"><span class="material-icons">account_circle</span></a>
+            <a th:href="@{/logout}" title="Sign out"><span class="material-icons">logout</span></a>
         </div>
+
         <button class="inv-burger" type="button" id="invBurger"
                 aria-label="Buka menu" aria-expanded="false" aria-controls="invNav">
             <span class="material-icons">menu</span>
         </button>
     </header>
-    <!-- gerbang-stockout-29sep: sirene alarm gerbang RFID (poll /rfid/alarm/status) -->
-    <script th:src="@{/js/rfid-siren.js}" th:attr="data-status=@{/rfid/alarm/status}"></script>
+
+    <nav class="inv-nav" id="invNav" aria-label="Menu Laboratory Inventory">
+        <ul class="inv-cats">
+            <li class="inv-cat" th:classappend="${active=='dashboard'} ? 'active' : ''">
+                <a class="inv-catbtn" th:href="@{/inv}">Dashboard</a>
+            </li>
+            <li class="inv-cat" th:classappend="${active=='item' or active=='partner' or active=='rak'} ? 'active' : ''">
+                <button type="button" class="inv-catbtn" aria-haspopup="true" aria-expanded="false">
+                    <span>Master</span><span class="material-icons caret">expand_more</span></button>
+                <div class="inv-drop">
+                    <a th:href="@{/inv/item}"><span class="material-icons">science</span><span>1. Bahan</span></a>
+                    <a th:href="@{/inv/partner}"><span class="material-icons">local_shipping</span><span>2. Partners</span></a>
+                    <a th:href="@{/inv/rak}"><span class="material-icons">shelves</span><span>3. Rak</span></a>
+                </div>
+            </li>
+            <li class="inv-cat" th:classappend="${active=='stockin' or active=='stockout' or active=='lowstock'} ? 'active' : ''">
+                <button type="button" class="inv-catbtn" aria-haspopup="true" aria-expanded="false">
+                    <span>Stok</span><span class="material-icons caret">expand_more</span></button>
+                <div class="inv-drop">
+                    <a th:href="@{/inv/stock-in}"><span class="material-icons">move_to_inbox</span><span>Stock In</span></a>
+                    <a th:href="@{/inv/stock-out}"><span class="material-icons">outbox</span><span>Stock Out</span></a>
+                    <a th:href="@{/inv/low-stock}"><span class="material-icons">warning</span><span>Stok Minimum</span></a>
+                </div>
+            </li>
+            <li class="inv-cat" th:classappend="${active=='kiosk' or active=='selfservice'} ? 'active' : ''">
+                <button type="button" class="inv-catbtn" aria-haspopup="true" aria-expanded="false">
+                    <span>Self-Service</span><span class="material-icons caret">expand_more</span></button>
+                <div class="inv-drop">
+                    <a th:href="@{/inv/kiosk}"><span class="material-icons">point_of_sale</span><span>Stasiun Self-Service</span></a>
+                    <a th:href="@{/inv/self-service}"><span class="material-icons">insights</span><span>Monitoring Self-Service</span></a>
+                </div>
+            </li>
+            <li class="inv-cat" th:classappend="${active=='chat'} ? 'active' : ''">
+                <a class="inv-catbtn" th:href="@{/inv/chat}">Lab Assistant</a>
+            </li>
+        </ul>
+    </nav>
 </div>
 
 <style th:fragment="styles">
-    /* gerbang-stockout-29sep: badge alarm gerbang RFID di nav Inventory */
-    .rfid-alarmbadge { margin-left: 4px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
-        background: #dc2626; color: #fff; font-size: 11.5px; font-weight: 800;
-        display: inline-flex; align-items: center; justify-content: center;
-        animation: invPulse 1.4s ease-in-out infinite; }
-    @keyframes invPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(220,38,38,.6); } 50% { box-shadow: 0 0 0 6px rgba(220,38,38,0); } }
-    /* onebar-30jul */
-    /* twobar-30jul */
-    /* headact-account-30jul */
-    /* topbar-gradasi-30jul */
-    /* shrink-topbar-30jul-2 */
-    /* center-enlarge-30jul */
-    /* Hanya bar atas + nav. Sisanya memakai .mnt-* dari mnt-layout :: styles. */
-    /* brand-enlarge-31jul (semua module kecuali QMS) */
-    /* satu-bar-31jul: header+nav digabung jadi satu baris tunggal */
-    /* besarkan-31jul: dibesarkan lagi (mendekati QMS, tak perlu sama persis) */
-    .inv-head { display: flex; align-items: center; gap: 22px; padding: 10px 26px; background:linear-gradient(180deg,#1e5047 0%,#1a463d 100%);
-        border-bottom: none; position: sticky; top: 0; z-index: 60; }
-    .inv-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; flex-shrink: 0; }
-    .inv-brand img { width: 46px; height: 46px; object-fit: contain; }
-    .inv-brand span { display: flex; flex-direction: column; line-height: 1.2; }
-    .inv-brand b { font-size: 17px; color: #fff; font-weight: 800; }
-    .inv-brand small { font-size: 12.5px; color: rgba(255,255,255,.72); }
-    .inv-headact { margin-left: auto; flex-shrink: 0; display: flex; align-items: center; gap: 10px; }
+    /* header-qms-30sep: bar atas + nav kategori, disalin dari pola qms-layout.html */
+    .inv-head { display: flex; align-items: center; gap: 16px; padding: 6px 26px;
+        background: linear-gradient(180deg,#1e5047 0%,#1a463d 100%); position: sticky; top: 0; z-index: 60; }
+    .inv-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0; }
+    .inv-brand img { width: 42px; height: 42px; object-fit: contain; }
+    .inv-brand span { display: flex; flex-direction: column; line-height: 1.15; }
+    .inv-brand b { font-size: 16px; color: #fff; font-weight: 800; }
+    .inv-brand small { font-size: 11px; color: rgba(255,255,255,.72); }
+    .inv-search { flex: 1; max-width: 520px; display: flex; align-items: center; gap: 8px;
+        border: 1px solid rgba(255,255,255,.26); border-radius: 8px; padding: 6px 11px; background: rgba(255,255,255,.13); }
+    .inv-search:focus-within { border-color: #2dd4bf; box-shadow: 0 0 0 3px rgba(45,212,191,.18); background: rgba(255,255,255,.2); }
+    .inv-search .material-icons { font-size: 18px; color: rgba(255,255,255,.7); }
+    .inv-search input { border: none; outline: none; background: transparent; width: 100%; font-size: 12.8px; color: #fff; }
+    .inv-search input::placeholder { color: rgba(255,255,255,.6); }
+    .inv-headact { margin-left: auto; display: flex; align-items: center; gap: 12px; }
     .inv-headact a { display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.85);
-        text-decoration: none; padding: 8px; border-radius: 9px; transition: background .15s, color .15s; }
+        padding: 8px; border-radius: 10px; text-decoration: none; transition: background .15s, color .15s; }
     .inv-headact a:hover { color: #fff; background: rgba(255,255,255,.15); }
     .inv-headact .xl-modbtn { color: #fff; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.28);
-        padding: 7px 14px; border-radius: 8px; gap: 6px; font-weight: 700; font-size: 13px; }
+        padding: 7px 14px; border-radius: 9px; gap: 7px; font-weight: 700; }
     .inv-headact .xl-modbtn:hover { background: #0e9384; border-color: #0e9384; color: #fff; }
-    .inv-headact .xl-modbtn .material-icons { font-size: 16px; }
-    .inv-headact .material-icons { font-size: 22px; }
-    .inv-burger { display: none; border: 1px solid rgba(255,255,255,.32); background: rgba(255,255,255,.1); border-radius: 8px;
-        padding: 5px 8px; cursor: pointer; color: #fff; flex-shrink: 0; }
-    .inv-nav { flex: 1; min-width: 0;
-        display: flex; flex-wrap: wrap; justify-content: center; }
-    .inv-nav a { display: flex; align-items: center; gap: 6px; color: rgba(255,255,255,.85);
-        font-size: 14.5px; font-weight: 600; text-decoration: none; padding: 11px 18px;
-        border-bottom: 3px solid transparent; transition: color .2s, background .2s; }
-    .inv-nav a .material-icons { font-size: 19px; }
-    .inv-nav a:hover { color: #fff; background: rgba(255,255,255,.07); }
-    .inv-nav a.active { color: #fff; border-bottom-color: #2dd4bf; background: rgba(255,255,255,.07); }
+    .inv-headact .xl-modbtn .material-icons { font-size: 17px; }
+    .inv-headact .material-icons { font-size: 21px; }
+    .inv-burger { display: none; border: 1px solid rgba(255,255,255,.32); background: rgba(255,255,255,.1);
+        border-radius: 8px; padding: 5px 8px; cursor: pointer; color: #fff; }
+
+    .inv-nav { background: linear-gradient(180deg,#1a463d 0%,#14312c 100%); box-shadow: 0 3px 12px rgba(9,32,28,.16);
+        position: sticky; top: 54px; z-index: 55; }
+    .inv-cats { display: flex; flex-wrap: wrap; justify-content: center; list-style: none; margin: 0; padding: 0 10px; }
+    .inv-cat { position: relative; }
+    .inv-catbtn { display: flex; align-items: center; gap: 4px; background: none; border: none; cursor: pointer;
+        color: rgba(255,255,255,.82); font-size: 13px; font-weight: 600; font-family: inherit; text-decoration: none;
+        padding: 10px 14px; border-bottom: 3px solid transparent; transition: color .2s, background .2s; }
+    .inv-catbtn .caret { font-size: 15px; transition: transform .25s; }
+    .inv-cat:hover .inv-catbtn, .inv-catbtn:focus-visible { color: #fff; background: rgba(255,255,255,.07); }
+    .inv-cat.open .inv-catbtn { color: #fff; background: rgba(255,255,255,.1); }
+    .inv-cat.open .caret { transform: rotate(180deg); }
+    .inv-cat.active .inv-catbtn { color: #fff; border-bottom-color: #2dd4bf; background: rgba(255,255,255,.07); }
+    .inv-drop { position: absolute; top: 100%; left: 0; min-width: 240px; background: #fff;
+        border: 1px solid #e4e9e8; border-radius: 0 0 10px 10px; box-shadow: 0 14px 40px rgba(9,32,28,.2);
+        padding: 6px; z-index: 70; opacity: 0; visibility: hidden; transform: translateY(-6px);
+        transition: opacity .2s, transform .2s, visibility .2s; }
+    .inv-cat.open .inv-drop, .inv-cat:hover .inv-drop, .inv-cat:focus-within .inv-drop { opacity: 1; visibility: visible; transform: none; }
+    @media (hover: none) { .inv-cat:hover .inv-drop { opacity: 0; visibility: hidden; } }
+    .inv-cat:last-child .inv-drop { left: auto; right: 0; }
+    .inv-drop a { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 7px;
+        font-size: 12.8px; color: #33403d; text-decoration: none; transition: background .16s, color .16s; }
+    .inv-drop a:hover, .inv-drop a:focus-visible { background: #f1f6f5; color: #0b7a6d; }
+    .inv-drop .material-icons { font-size: 16px; color: #9aa8a4; }
+    .inv-drop a:hover .material-icons { color: #0e9384; }
+
+    .inv-bellwrap { position: relative; display: inline-flex; }
+    .inv-bell { position: relative; background: none; border: 0; cursor: pointer; padding: 8px; border-radius: 10px;
+        color: rgba(255,255,255,.85); display: inline-flex; align-items: center; transition: background .15s, color .15s; }
+    .inv-bell:hover { color: #fff; background: rgba(255,255,255,.15); }
+    .inv-bell .material-icons { font-size: 20px; }
+    .inv-belldot { position: absolute; top: 1px; right: 1px; min-width: 15px; height: 15px; padding: 0 3px;
+        border-radius: 9px; background: #c02626; color: #fff; font-size: 9.5px; font-weight: 700;
+        line-height: 15px; text-align: center; }
+    .inv-belldrop { position: absolute; right: 0; top: calc(100% + 8px); width: 340px; z-index: 80; background: #fff;
+        border: 1px solid #e4e9e8; border-radius: 10px; box-shadow: 0 12px 32px rgba(20,49,44,.16); padding: 8px 10px 10px; }
+    .inv-bellhead { display: flex; justify-content: space-between; align-items: baseline; padding: 2px 2px 8px;
+        border-bottom: 1px solid #eef2f1; margin-bottom: 4px; }
+    .inv-bellhead b { font-size: 12.8px; color: #0a3d62; }
+    .inv-bellhead span { font-size: 11.2px; color: #9aa8a4; font-weight: 600; }
+    .inv-bellitem { display: flex; gap: 9px; align-items: flex-start; padding: 7px 4px; border-top: 1px solid #eef2f1;
+        text-decoration: none; color: inherit; }
+    .inv-bellitem:first-child { border-top: 0; }
+    .inv-bellitem:hover { background: #f7faf9; }
+    .inv-bellitem .material-icons { font-size: 17px; margin-top: 2px; }
+    .inv-bellitem b { display: block; font-size: 12.6px; color: #0a3d62; }
+    .inv-bellitem small { display: block; font-size: 11.4px; color: #9aa8a4; }
+    .inv-bellall { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px solid #eef2f1; font-size: 11.6px;
+        font-weight: 700; color: #0b7a6d; text-decoration: none; text-align: center; }
+    .inv-bellnone { padding: 16px 4px; text-align: center; font-size: 11.8px; color: #9aa8a4; }
+
     /* kpi-klik-30sep: kartu statistik dashboard bisa diklik */
     .inv-stats-klik a.mnt-stat { color: inherit; cursor: pointer; transition: transform .15s, box-shadow .15s, border-color .15s; }
     .inv-stats-klik a.mnt-stat:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(9,32,28,.12); border-color: #2dd4bf; }
     .inv-stats-klik a.mnt-stat:focus-visible { outline: 3px solid #2dd4bf; outline-offset: 2px; }
-    /* menu-master-30sep: dropdown Master */
-    .inv-dd { position: relative; display: flex; }
-    .inv-dd-caret { font-size: 18px !important; margin-left: -2px; transition: transform .2s; }
-    .inv-dd-menu { display: none; position: absolute; top: 100%; left: 0; min-width: 190px; z-index: 70; padding: 6px;
-        background: #14312c; border-radius: 0 0 10px 10px; box-shadow: 0 12px 26px rgba(9,32,28,.35); flex-direction: column; }
-    .inv-dd:hover .inv-dd-menu, .inv-dd:focus-within .inv-dd-menu, .inv-dd.open .inv-dd-menu { display: flex; }
-    .inv-dd:hover .inv-dd-caret, .inv-dd.open .inv-dd-caret { transform: rotate(180deg); }
-    .inv-dd-menu a { border-bottom: none; border-left: 3px solid transparent; border-radius: 6px; padding: 9px 14px; }
-    .inv-dd-menu a.active { border-left-color: #2dd4bf; }
-    @media (max-width: 900px) {
-        .inv-dd { flex-direction: column; }
-        .inv-dd-menu { position: static; box-shadow: none; background: transparent; padding: 0 0 0 18px; }
+
+    @media (max-width: 980px) {
+        .inv-head { flex-wrap: wrap; }
+        .inv-search { max-width: none; order: 3; flex-basis: 100%; }
+        .inv-burger { display: block; }
+        .inv-nav { display: none; position: static; }
+        .inv-nav.open { display: block; }
+        .inv-cats { flex-direction: column; padding: 6px; }
+        .inv-cat { width: 100%; }
+        .inv-catbtn { width: 100%; justify-content: space-between; border-bottom: none; }
+        .inv-drop { position: static; opacity: 1; visibility: visible; transform: none; box-shadow: none; border: none;
+            border-radius: 0; background: rgba(255,255,255,.06); display: none; padding: 2px 6px 8px; min-width: 0; }
+        .inv-cat.open .inv-drop { display: block; }
+        .inv-cat:hover .inv-drop { display: none; }
+        .inv-cat.open:hover .inv-drop { display: block; }
+        .inv-drop a { color: rgba(255,255,255,.85); }
+        .inv-drop a:hover { background: rgba(255,255,255,.1); color: #fff; }
+        .inv-drop .material-icons { color: rgba(255,255,255,.5); }
+        .inv-belldrop { width: min(340px, calc(100vw - 20px)); }
     }
-    @media (max-width: 900px) {
-        .inv-head { position: relative; }
-        .inv-burger { display: inline-flex; }
-        .inv-head .xl-modbtn { display: none; }
-        .inv-nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; padding: 6px;
-            background: linear-gradient(180deg,#1a463d 0%,#14312c 100%); box-shadow: 0 10px 24px rgba(9,32,28,.28); z-index: 65; }
-        .inv-nav.open { display: flex; }
-        .inv-nav a { border-bottom: none; border-left: 3px solid transparent; border-radius: 6px; }
-        .inv-nav a.active { border-left-color: #2dd4bf; }
-    }
-    /* brand-enlarge-31jul: layar sangat sempit -- brand+headact yang diperbesar
-       bisa meluber kalau tidak dikecilkan lagi khusus di sini (additive-only). */
     @media (max-width: 480px) {
-        .inv-head { padding: 6px 14px; gap: 8px; }
-        .inv-brand { gap: 8px; }
-        .inv-brand img { width: 36px; height: 36px; }
-        .inv-brand b { font-size: 14.5px; }
-        .inv-brand small { font-size: 11px; }
-        .inv-headact { gap: 3px; }
+        .inv-head { padding: 6px 12px; gap: 8px; }
+        .inv-brand img { width: 34px; height: 34px; }
+        .inv-headact { gap: 2px; }
+        .inv-headact .xl-modbtn { display: none; }
         .inv-headact a { padding: 6px; }
-        .inv-headact .material-icons { font-size: 19px; }
     }
     /* badge status stok */
     .mnt-b-habis    { background: #fdeaea; color: #c02626; border-color: #f8c9c9; }
@@ -175,14 +214,70 @@
     .mnt-b-pembuangan  { background: #f1f3f3; color: #6b7a76; border-color: #dfe4e3; }
 </style>
 
-<script th:fragment="scripts">
+<script th:fragment="scripts" th:inline="javascript">
+    /* header-qms-30sep: burger, dropdown kategori (klik + hover), lonceng stok */
     (function () {
         var burger = document.getElementById('invBurger');
         var nav = document.getElementById('invNav');
-        if (!burger || !nav) return;
-        burger.addEventListener('click', function () {
-            var on = nav.classList.toggle('open');
-            burger.setAttribute('aria-expanded', on ? 'true' : 'false');
+        if (burger && nav) {
+            burger.addEventListener('click', function () {
+                var on = nav.classList.toggle('open');
+                burger.setAttribute('aria-expanded', on ? 'true' : 'false');
+            });
+        }
+        var cats = [].slice.call(document.querySelectorAll('.inv-cat'));
+        function tutup() {
+            cats.forEach(function (c) {
+                c.classList.remove('open');
+                var b = c.querySelector('button.inv-catbtn');
+                if (b) b.setAttribute('aria-expanded', 'false');
+            });
+        }
+        cats.forEach(function (cat) {
+            var btn = cat.querySelector('button.inv-catbtn');
+            if (!btn) return;
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var buka = !cat.classList.contains('open');
+                tutup();
+                if (buka) { cat.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); }
+            });
+        });
+        document.addEventListener('click', tutup);
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') tutup(); });
+
+        var bell = document.getElementById('invBell'), drop = document.getElementById('invBellDrop');
+        if (!bell || !drop) return;
+        var dot = document.getElementById('invBellDot'), sum = document.getElementById('invBellSum');
+        var list = document.getElementById('invBellList');
+        var url = /*[[@{/inv/api/notifikasi}]]*/ '/blims/inv/api/notifikasi';
+        function esc(x) {
+            return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+        }
+        fetch(url, { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) {
+                if (!d) { sum.textContent = 'Tidak dapat memuat'; return; }
+                var items = d.items || [];
+                if (d.count > 0) { dot.textContent = d.count > 99 ? '99+' : d.count; dot.hidden = false; }
+                sum.textContent = d.count ? d.count + ' perlu perhatian' : '';
+                list.innerHTML = items.length ? items.map(function (r) {
+                    return '<a class="inv-bellitem" href="' + esc(r.href) + '">'
+                        + '<span class="material-icons" style="color:' + esc(r.color) + '">' + esc(r.icon) + '</span>'
+                        + '<span><b>' + esc(r.title) + '</b><small>' + esc(r.meta) + '</small></span></a>';
+                }).join('') : '<div class="inv-bellnone">Semua stok aman.</div>';
+            })
+            .catch(function () { sum.textContent = 'Tidak dapat memuat'; });
+        bell.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var buka = drop.hidden;
+            drop.hidden = !buka;
+            bell.setAttribute('aria-expanded', buka ? 'true' : 'false');
+        });
+        document.addEventListener('click', function (e) {
+            if (!drop.hidden && !drop.contains(e.target)) { drop.hidden = true; bell.setAttribute('aria-expanded', 'false'); }
         });
     })();
 

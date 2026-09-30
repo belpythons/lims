@@ -55,11 +55,11 @@
             <span class="ic"><span class="material-icons">outbox</span></span>
             <span><b th:text="${qtyKeluarHariIni}">0</b><span>Stock Out Hari Ini</span></span>
         </a>
-        <!-- gerbang-stockout-29sep: barang bertag RFID yang lewat gerbang tanpa transaksi Stock Out -->
-        <a class="mnt-stat" th:href="@{/rfid/alarm}" style="--c:#c02626;--c-bg:#fdeaea;text-decoration:none"
-           title="Barang bertag RFID yang lewat gerbang tanpa transaksi Stock Out">
-            <span class="ic"><span class="material-icons">notifications_active</span></span>
-            <span><b th:text="${rfidOpenAlarms}">0</b><span>Alarm Gerbang RFID</span></span>
+        <!-- self-service-30sep: menggantikan kartu Alarm Gerbang RFID -->
+        <a class="mnt-stat" th:href="@{/inv/self-service}" style="--c:#7c3aed;--c-bg:#f1eafe;text-decoration:none"
+           title="Barang yang sedang diambil (belum kembali ke rak)">
+            <span class="ic"><span class="material-icons">shopping_basket</span></span>
+            <span><b th:text="${k.dipakai}">0</b><span>Sedang Dipakai</span></span>
         </a>
     </div>
 
