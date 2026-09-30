@@ -67,9 +67,9 @@
                 <button type="button" class="inv-catbtn" aria-haspopup="true" aria-expanded="false">
                     <span>Master</span><span class="material-icons caret">expand_more</span></button>
                 <div class="inv-drop">
-                    <a th:href="@{/inv/item}"><span class="material-icons">science</span><span>1. Bahan</span></a>
-                    <a th:href="@{/inv/partner}"><span class="material-icons">local_shipping</span><span>2. Partners</span></a>
-                    <a th:href="@{/inv/rak}"><span class="material-icons">shelves</span><span>3. Rak</span></a>
+                    <a th:href="@{/inv/item}"><span class="material-icons">science</span><span>Bahan</span></a>
+                    <a th:href="@{/inv/partner}"><span class="material-icons">local_shipping</span><span>Partners</span></a>
+                    <a th:href="@{/inv/rak}"><span class="material-icons">grid_view</span><span>Rak</span></a>
                 </div>
             </li>
             <li class="inv-cat" th:classappend="${active=='stockin' or active=='stockout' or active=='lowstock'} ? 'active' : ''">
