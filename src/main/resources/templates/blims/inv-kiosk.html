@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{blims/inv-layout :: head('Stasiun Self-Service - Laboratory Inventory')}"></head>
+<head th:replace="~{blims/inv-layout :: head('Ambil & Kembali Bahan - Stasiun RFID')}"></head>
 <body class="blims">
 <style th:replace="~{blims/mnt-layout :: styles}"></style>
 <style th:replace="~{blims/inv-layout :: styles}"></style>
 <style th:replace="~{blims/inv-layout :: chipstyles}"></style>
 <style>
-    /* self-service-30sep: layar stasiun ala kasir mandiri */
+    /* self-service-30sep: layar Stasiun RFID (Ambil & Kembali Bahan) */
     .ks-wrap { display: grid; grid-template-columns: 360px 1fr; gap: 16px; align-items: start; }
     @media (max-width: 980px) { .ks-wrap { grid-template-columns: 1fr; } }
     .ks-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
@@ -55,8 +55,8 @@
 
     <form th:if="${canWrite}" method="post" th:action="@{/inv/kiosk/proses}" id="ksForm" class="ks-wrap">
         <div class="mnt-card">
-            <div class="mnt-cardhead"><div><h3>Stasiun Self-Service</h3>
-                <p>Taruh barang di atas reader &mdash; semua chip terbaca sekaligus.</p></div></div>
+            <div class="mnt-cardhead"><div><h3>Ambil &amp; Kembali Bahan</h3>
+                <p>Taruh bahan di atas reader Stasiun RFID &mdash; semua chip terbaca sekaligus.</p></div></div>
             <div class="mnt-cardbody">
                 <div class="ks-mode">
                     <label><input type="radio" name="mode" value="AMBIL" checked>

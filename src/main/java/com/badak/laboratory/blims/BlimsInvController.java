@@ -1184,11 +1184,11 @@ public class BlimsInvController {
             String st = statusUnit(u);
             if (kembali) {
                 if (!"Keluar".equals(st)) { tolak.add(e + " (status " + st + ")"); continue; }
-                trxUnit(u, "Penyesuaian", 1d, akun, "Self-service: kembali ke rak", "oleh " + pembawa);
+                trxUnit(u, "Penyesuaian", 1d, akun, "Stasiun RFID: kembali ke rak", "oleh " + pembawa);
             } else {
                 if (!"Di Rak".equals(st)) { tolak.add(e + " (status " + st + ")"); continue; }
                 BlimsMasterItem t = trxUnit(u, "Keluar", 1d, akun,
-                        "Self-service" + (nz(keperluan).isEmpty() ? "" : " - " + nz(keperluan)), "");
+                        "Stasiun RFID" + (nz(keperluan).isEmpty() ? "" : " - " + nz(keperluan)), "");
                 if (t != null) { t.setC6(pembawa); this.svc.save(t); }
             }
             ok.add(e);

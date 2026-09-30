@@ -83,10 +83,10 @@
             </li>
             <li class="inv-cat" th:classappend="${active=='kiosk' or active=='selfservice'} ? 'active' : ''">
                 <button type="button" class="inv-catbtn" aria-haspopup="true" aria-expanded="false">
-                    <span>Self-Service</span><span class="material-icons caret">expand_more</span></button>
+                    <span>Stasiun RFID</span><span class="material-icons caret">expand_more</span></button>
                 <div class="inv-drop">
-                    <a th:href="@{/inv/kiosk}"><span class="material-icons">point_of_sale</span><span>Stasiun Self-Service</span></a>
-                    <a th:href="@{/inv/self-service}"><span class="material-icons">insights</span><span>Monitoring Self-Service</span></a>
+                    <a th:href="@{/inv/kiosk}"><span class="material-icons">point_of_sale</span><span>Ambil &amp; Kembali Bahan</span></a>
+                    <a th:href="@{/inv/self-service}"><span class="material-icons">insights</span><span>Monitoring Pemakaian Bahan</span></a>
                 </div>
             </li>
             <li class="inv-cat" th:classappend="${active=='chat'} ? 'active' : ''">

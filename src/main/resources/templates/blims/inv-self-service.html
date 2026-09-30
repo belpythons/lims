@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{blims/inv-layout :: head('Monitoring Self-Service - Laboratory Inventory')}"></head>
+<head th:replace="~{blims/inv-layout :: head('Monitoring Pemakaian Bahan - Stasiun RFID')}"></head>
 <body class="blims">
 <style th:replace="~{blims/mnt-layout :: styles}"></style>
 <style th:replace="~{blims/inv-layout :: styles}"></style>
@@ -15,8 +15,8 @@
     <div class="mnt-hero">
         <span class="ic"><span class="material-icons">insights</span></span>
         <span>
-            <b>Monitoring Self-Service</b>
-            <span>Pengambilan dan pengembalian barang di stasiun self-service, serta barang yang sedang dipakai.
+            <b>Monitoring Pemakaian Bahan</b>
+            <span>Pengambilan dan pengembalian bahan di Stasiun RFID, serta bahan yang sedang dipakai.
                 Halaman ini memperbarui diri tiap 60 detik.</span>
         </span>
         <span class="mnt-heroright">
@@ -29,7 +29,7 @@
     <div class="mnt-stats inv-stats-klik">
         <div class="mnt-stat">
             <span class="ic"><span class="material-icons">point_of_sale</span></span>
-            <span><b th:text="${k.sesi}">0</b><span>Sesi Self-Service</span></span>
+            <span><b th:text="${k.sesi}">0</b><span>Transaksi Stasiun</span></span>
         </div>
         <div class="mnt-stat" style="--c:#1d6fd0;--c-bg:#e8f1fd">
             <span class="ic"><span class="material-icons">shopping_basket</span></span>
@@ -51,8 +51,8 @@
 
     <div class="mnt-card">
         <div class="mnt-cardhead">
-            <div><h3>Riwayat Sesi</h3>
-                <p th:text="'Sesi tanggal ' + ${tgl} + ' - termasuk chip yang ditolak stasiun.'">-</p></div>
+            <div><h3>Riwayat Transaksi Stasiun</h3>
+                <p th:text="'Transaksi tanggal ' + ${tgl} + ' - termasuk chip yang ditolak stasiun.'">-</p></div>
             <div class="mnt-cardact">
                 <a class="mnt-btn primary" th:href="@{/inv/kiosk}">
                     <span class="material-icons">point_of_sale</span> Buka Stasiun</a>
@@ -83,7 +83,7 @@
         </div>
         <div class="mnt-cardbody" th:if="${#lists.isEmpty(sesi)}">
             <div class="mnt-empty"><span class="material-icons">point_of_sale</span>
-                <b>Belum ada sesi self-service pada tanggal ini</b></div>
+                <b>Belum ada transaksi Stasiun RFID pada tanggal ini</b></div>
         </div>
     </div>
 
