@@ -9,7 +9,10 @@
     .cal-pager { display:flex; align-items:center; justify-content:center; gap:12px;
         padding:12px 0 4px; font-size:12.5px; color:#5c6c68; font-weight:700; }
     .cal-pager .mnt-btn[disabled] { opacity:.4; cursor:default; }
-    .cal-jadwal td, .cal-jadwal th { white-space:normal; overflow-wrap:break-word; }
+    .cal-jadwal td, .cal-jadwal th, .cal-sert td, .cal-sert th { white-space:normal; overflow-wrap:break-word; }
+    /* revisi52b-30sep: aksi SELALU satu deret, tidak turun ke baris kedua */
+    .cal-aksi { display:inline-flex; flex-wrap:nowrap; align-items:center; gap:6px; }
+    .cal-sert td .mnt-files { flex-direction:row; flex-wrap:wrap; gap:6px; }
 </style>
 <div th:replace="~{blims/mnt-layout :: shell(${active})}"></div>
 
@@ -153,12 +156,20 @@
 
         <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(rows)}">
             <div class="mnt-tablewrap">
-                <table class="qd-table" data-filter id="calTable">
+                <!-- revisi52b-30sep: tabel sertifikat dirapikan sesuai Calibration History
+                     yang diminta CAA (Start Date, End Date, Company, Certificate No, Result,
+                     Document). Kolom Lokasi, Nilai/Ketidakpastian, Siklus, dan Keberlakuan
+                     dilepas dari sini (Lokasi ada di Summary Schedule di atas; sisanya di
+                     detail alat) supaya tidak berdesakan. Keberlakuan tetap terbaca sebagai
+                     lencana kecil di bawah End Date. Isi Company dan Certificate No
+                     sebelumnya TERTUKAR terhadap judulnya - sudah dibetulkan. Seluruh aksi
+                     satu deret ikon: unggah, buka alat, hapus. -->
+                <table class="qd-table cal-sert" data-filter id="calTable">
                     <thead><tr>
-                        <th>Equipment ID</th><th>Nama Alat</th><th>Lokasi</th>
+                        <th>Equipment ID</th><th>Nama Alat</th>
                         <th>Company</th><th>Certificate No</th>
-                        <th>Start Date</th><th>End Date</th><th>Keberlakuan</th><th>Result</th>
-                        <th>Nilai / Ketidakpastian</th><th>Siklus</th><th>Dokumen</th><th>Aksi</th>
+                        <th>Start Date</th><th>End Date</th><th>Result</th>
+                        <th>Dokumen</th><th>Aksi</th>
                     </tr>
                     <!-- BARIS FILTER KOLOM (revisi52-26sep) -->
                     <tr class="flt">
@@ -168,12 +179,8 @@
                         <th><div class="mu-dd" data-col="3"></div></th>
                         <th><div class="mu-dd" data-col="4"></div></th>
                         <th><div class="mu-dd" data-col="5"></div></th>
-                        <th><div class="mu-dd" data-col="6"></div></th>
-                        <th><div class="mu-dd" data-col="7"></div></th>
-                        <th><div class="mu-dd" data-col="8" data-fixed="PASS|FAIL"></div></th>
-                        <th><div class="mu-dd" data-col="9"></div></th>
-                        <th><div class="mu-dd" data-col="10"></div></th>
-                        <th><div class="mu-dd" data-col="11" data-fixed="Sudah ada|Belum ada"></div></th>
+                        <th><div class="mu-dd" data-col="6" data-fixed="PASS|FAIL"></div></th>
+                        <th><div class="mu-dd" data-col="7" data-fixed="Sudah ada|Belum ada"></div></th>
                         <th></th>
                     </tr></thead>
                     <tbody>
@@ -181,13 +188,12 @@
                         <td><b><a th:href="@{'/mnt/asset/' + ${c.assetId}}" style="text-decoration:none"
                                   th:text="${c.asetKode}">-</a></b></td>
                         <td th:text="${#strings.isEmpty(c.asetNama)} ? '-' : ${c.asetNama}">-</td>
-                        <td th:text="${#strings.isEmpty(c.lokasi)} ? '-' : ${c.lokasi}">-</td>
-                        <td th:text="${#strings.isEmpty(c.sertifikat)} ? '-' : ${c.sertifikat}">-</td>
                         <td th:text="${#strings.isEmpty(c.pelaksana)} ? '-' : ${c.pelaksana}">-</td>
+                        <td th:text="${#strings.isEmpty(c.sertifikat)} ? '-' : ${c.sertifikat}">-</td>
                         <td th:text="${#strings.isEmpty(c.tglKal)} ? '-' : ${c.tglKal}">-</td>
-                        <td th:text="${#strings.isEmpty(c.berlaku)} ? '-' : ${c.berlaku}">-</td>
-                        <td><span class="mnt-badge" th:classappend="'mnt-b-' + ${c.tempo.kelas}"
-                                  th:text="${c.tempo.label}">-</span></td>
+                        <td><span th:text="${#strings.isEmpty(c.berlaku)} ? '-' : ${c.berlaku}">-</span>
+                            <br><span class="mnt-badge" th:classappend="'mnt-b-' + ${c.tempo.kelas}"
+                                      th:text="${c.tempo.label}">-</span></td>
                         <!-- PASS/FAIL diturunkan dari hasil aslinya; nilai asli tetap
                              terbaca lewat tooltip dan tidak diubah di basis data -->
                         <td th:data-val="${c.passFail}">
@@ -195,13 +201,11 @@
                                   th:classappend="'mnt-b-' + ${#strings.replace(#strings.replace(#strings.toLowerCase(c.hasil),' ',''),'-','')}"
                                   th:title="${c.hasil}" th:text="${c.passFail}">-</span>
                             <span th:if="${#strings.isEmpty(c.hasil)}">-</span></td>
-                        <td th:text="${#strings.isEmpty(c.nilai)} ? '-' : ${c.nilai}">-</td>
-                        <td><span class="mnt-badge" th:classappend="'mnt-b-' + ${#strings.toLowerCase(c.siklus)}"
-                                  th:text="${c.siklus}">-</span></td>
+                        <!-- fast track: sertifikat langsung dilihat/diunduh dari sini -->
                         <td th:data-val="${#lists.isEmpty(c.berkas)} ? 'Belum ada' : 'Sudah ada'">
+                            <span th:if="${#lists.isEmpty(c.berkas)}" class="mnt-sub">Belum ada</span>
                             <div class="mnt-files">
-                                <span th:each="f : ${c.berkas}">
-                                    <span th:text="${f.name}">berkas</span>
+                                <span class="cal-aksi" th:each="f : ${c.berkas}">
                                     <a class="mnt-act" th:href="@{'/mnt/file/' + ${f.id}}"
                                        target="_blank" title="Preview sertifikat">
                                         <span class="material-icons">visibility</span></a>
@@ -209,18 +213,20 @@
                                        title="Unduh sertifikat">
                                         <span class="material-icons">download</span></a>
                                 </span>
-                                <form class="mnt-fileform" th:if="${canWrite}" method="post"
-                                      enctype="multipart/form-data"
-                                      th:action="@{'/mnt/CAL/' + ${c.id} + '/file'}">
-                                    <input type="file" name="file"
-                                           accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" required>
-                                    <button class="mnt-act" type="submit" title="Unggah sertifikat">
-                                        <span class="material-icons">upload</span></button>
-                                </form>
                             </div>
                         </td>
                         <td>
-                            <div class="mnt-acts">
+                            <div class="cal-aksi">
+                                <form th:if="${canWrite}" style="display:inline" method="post"
+                                      enctype="multipart/form-data"
+                                      th:action="@{'/mnt/CAL/' + ${c.id} + '/file'}">
+                                    <input type="file" name="file" style="display:none"
+                                           accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"
+                                           onchange="if(this.files.length)this.form.submit()">
+                                    <button class="mnt-act" type="button" title="Unggah sertifikat"
+                                            onclick="this.previousElementSibling.click()">
+                                        <span class="material-icons">upload</span></button>
+                                </form>
                                 <a class="mnt-act" th:href="@{'/mnt/asset/' + ${c.assetId}}"
                                    title="Buka alat asal rekaman ini">
                                     <span class="material-icons">precision_manufacturing</span></a>

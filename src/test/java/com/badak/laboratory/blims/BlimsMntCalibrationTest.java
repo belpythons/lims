@@ -140,12 +140,36 @@ class BlimsMntCalibrationTest {
         QmsRenderUji.filterSemuanyaDropdown(html, 6);   // tabel jadwal
 
         String summary = html.substring(html.indexOf("id=\"calTable\""));
-        assertEquals(12, summary.split("class=\"mu-dd\"", -1).length - 1,
-                "dua belas kolom tabel summary punya filter dropdown");
+        assertEquals(8, summary.split("class=\"mu-dd\"", -1).length - 1,
+                "delapan kolom tabel summary punya filter dropdown");
         assertTrue(summary.contains("data-fixed=\"PASS|FAIL\""), "filter Result");
-        assertTrue(summary.contains("data-col=\"7\""), "filter keberlakuan / jatuh tempo");
         assertTrue(summary.contains("data-fixed=\"Sudah ada|Belum ada\""),
                 "kolom Dokumen disaring menurut keadaannya, bukan nama berkasnya");
+    }
+
+    @Test
+    void companyDanCertificateNoTidakTertukar() {
+        /* revisi52b-30sep: isi kolom Company dan Certificate No sempat TERTUKAR
+           terhadap judulnya. Company (pelaksana kalibrasi) harus muncul sebelum
+           Certificate No, sesuai urutan judul kolom. */
+        String html = render(QmsRenderUji.admin());
+        String tabel = html.substring(html.indexOf("id=\"calTable\""));
+        int company = tabel.indexOf("PT Kalibrasi Nusantara");
+        int sertifikat = tabel.indexOf("SERT-2024-08");
+        assertTrue(company > 0 && sertifikat > company,
+                "Company harus di kolom sebelum Certificate No");
+        assertTrue(tabel.indexOf("<th>Company</th>") < tabel.indexOf("<th>Certificate No</th>"),
+                "urutan judul kolom");
+    }
+
+    @Test
+    void aksiSatuDeretIkonDenganUnggahTersembunyi() {
+        String html = render(QmsRenderUji.admin());
+        String tabel = html.substring(html.indexOf("id=\"calTable\""));
+        assertTrue(tabel.contains("class=\"cal-aksi\""), "aksi memakai wadah satu deret");
+        assertTrue(tabel.contains("this.previousElementSibling.click()"),
+                "unggah lewat ikon, bukan input file yang tampak");
+        assertFalse(tabel.contains("mnt-fileform"), "baris unggah terpisah sudah hilang");
     }
 
     @Test
