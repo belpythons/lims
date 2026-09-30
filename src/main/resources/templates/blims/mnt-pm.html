@@ -9,7 +9,10 @@
     .pm-pager { display:flex; align-items:center; justify-content:center; gap:12px;
         padding:12px 0 4px; font-size:12.5px; color:#5c6c68; font-weight:700; }
     .pm-pager .mnt-btn[disabled] { opacity:.4; cursor:default; }
-    .pm-jadwal td, .pm-jadwal th { white-space:normal; overflow-wrap:break-word; }
+    .pm-jadwal td, .pm-jadwal th, .pm-riwayat td, .pm-riwayat th { white-space:normal; overflow-wrap:break-word; }
+    /* revisi53b-30sep: aksi SELALU satu deret, tidak turun ke baris kedua */
+    .pm-aksi { display:inline-flex; flex-wrap:nowrap; align-items:center; gap:6px; }
+    .pm-riwayat td .mnt-files { flex-direction:row; flex-wrap:wrap; gap:6px; }
 </style>
 <div th:replace="~{blims/mnt-layout :: shell(${active})}"></div>
 
@@ -164,13 +167,17 @@
 
         <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(rows)}">
             <div class="mnt-tablewrap">
-                <table class="qd-table" data-filter id="pmTable">
+                <!-- revisi53b-30sep: tabel PM dirapikan sesuai PM History yang diminta CAA
+                     (Start Date, End Date, Type, Company, Result, Technician, PIC, Document).
+                     Kolom Lokasi, Jatuh Tempo, dan Status dilepas dari sini: Lokasi ada di
+                     Summary Schedule di atas, sedangkan status dan jatuh tempo tampil sebagai
+                     lencana kecil di bawah uraian pekerjaan. Seluruh aksi satu deret ikon. -->
+                <table class="qd-table pm-riwayat" data-filter id="pmTable">
                     <thead><tr>
-                        <th>Equipment ID</th><th>Nama Alat</th><th>Lokasi</th>
+                        <th>Equipment ID</th><th>Nama Alat</th>
                         <th>Uraian Pekerjaan</th>
                         <th>Start Date</th><th>End Date</th><th>Type</th><th>Company</th>
-                        <th>Technician</th><th>PIC</th>
-                        <th>Jatuh Tempo</th><th>Status</th><th>Result</th>
+                        <th>Technician</th><th>PIC</th><th>Result</th>
                         <th>Document</th><th>Aksi</th>
                     </tr>
                     <!-- BARIS FILTER KOLOM (revisi53-26sep) -->
@@ -185,10 +192,7 @@
                         <th><div class="mu-dd" data-col="7"></div></th>
                         <th><div class="mu-dd" data-col="8"></div></th>
                         <th><div class="mu-dd" data-col="9"></div></th>
-                        <th><div class="mu-dd" data-col="10"></div></th>
-                        <th><div class="mu-dd" data-col="11"></div></th>
-                        <th><div class="mu-dd" data-col="12"></div></th>
-                        <th><div class="mu-dd" data-col="13" data-fixed="Sudah ada|Belum ada"></div></th>
+                        <th><div class="mu-dd" data-col="10" data-fixed="Sudah ada|Belum ada"></div></th>
                         <th></th>
                     </tr></thead>
                     <tbody>
@@ -196,27 +200,25 @@
                         <td><b><a th:href="@{'/mnt/asset/' + ${p.assetId}}" style="text-decoration:none"
                                   th:text="${p.asetKode}">-</a></b></td>
                         <td th:text="${#strings.isEmpty(p.asetNama)} ? '-' : ${p.asetNama}">-</td>
-                        <td th:text="${#strings.isEmpty(p.lokasi)} ? '-' : ${p.lokasi}">-</td>
                         <td><b th:text="${p.uraian}">-</b>
-                            <small th:if="${!#strings.isEmpty(p.order)}" th:text="'Order ' + ${p.order}">-</small></td>
+                            <small th:if="${!#strings.isEmpty(p.order)}" th:text="'Order ' + ${p.order}">-</small>
+                            <span class="mnt-badge" th:classappend="'mnt-b-' + ${#strings.replace(#strings.toLowerCase(p.status),' ','')}"
+                                  th:text="${p.status}">-</span>
+                            <span class="mnt-badge" th:classappend="'mnt-b-' + ${p.tempo.kelas}"
+                                  th:text="${p.selesai} ? 'Selesai' : ${p.tempo.label}">-</span></td>
                         <td th:text="${#strings.isEmpty(p.pelaksanaan)} ? '-' : ${p.pelaksanaan}">-</td>
                         <td th:text="${#strings.isEmpty(p.endDate)} ? '-' : ${p.endDate}">-</td>
                         <td th:text="${#strings.isEmpty(p.tipe)} ? '-' : ${p.tipe}">-</td>
                         <td th:text="${#strings.isEmpty(p.perusahaan)} ? '-' : ${p.perusahaan}">-</td>
                         <td th:text="${#strings.isEmpty(p.pelaksana)} ? '-' : ${p.pelaksana}">-</td>
                         <td th:text="${#strings.isEmpty(p.picPm)} ? '-' : ${p.picPm}">-</td>
-                        <td><span class="mnt-badge" th:classappend="'mnt-b-' + ${p.tempo.kelas}"
-                                  th:text="${p.selesai} ? 'Selesai' : ${p.tempo.label}">-</span></td>
-                        <td><span class="mnt-badge"
-                                  th:classappend="'mnt-b-' + ${#strings.replace(#strings.toLowerCase(p.status),' ','')}"
-                                  th:text="${p.status}">-</span></td>
                         <td th:text="${#strings.isEmpty(p.hasil)} ? '-' : ${p.hasil}">-</td>
                         <!-- kolom Document: disaring menurut KEADAANnya, bukan menurut
                              nama berkas yang berbeda di tiap baris -->
                         <td th:data-val="${#lists.isEmpty(p.berkas)} ? 'Belum ada' : 'Sudah ada'">
+                            <span th:if="${#lists.isEmpty(p.berkas)}" class="mnt-sub">Belum ada</span>
                             <div class="mnt-files">
-                                <span th:each="f : ${p.berkas}">
-                                    <span th:text="${f.name}">berkas</span>
+                                <span class="pm-aksi" th:each="f : ${p.berkas}">
                                     <a class="mnt-act" th:href="@{'/mnt/file/' + ${f.id}}"
                                        target="_blank" title="Preview report">
                                         <span class="material-icons">visibility</span></a>
@@ -224,19 +226,21 @@
                                        title="Unduh report">
                                         <span class="material-icons">download</span></a>
                                 </span>
-                                <form class="mnt-fileform" th:if="${canWrite}" method="post"
-                                      enctype="multipart/form-data"
-                                      th:action="@{'/mnt/PM/' + ${p.id} + '/file'}">
-                                    <input type="hidden" name="back" value="pm">
-                                    <input type="file" name="file"
-                                           accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" required>
-                                    <button class="mnt-act" type="submit" title="Unggah report PM">
-                                        <span class="material-icons">upload</span></button>
-                                </form>
                             </div>
                         </td>
                         <td>
-                            <div class="mnt-acts">
+                            <div class="pm-aksi">
+                                <form th:if="${canWrite}" style="display:inline" method="post"
+                                      enctype="multipart/form-data"
+                                      th:action="@{'/mnt/PM/' + ${p.id} + '/file'}">
+                                    <input type="hidden" name="back" value="pm">
+                                    <input type="file" name="file" style="display:none"
+                                           accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"
+                                           onchange="if(this.files.length)this.form.submit()">
+                                    <button class="mnt-act" type="button" title="Unggah report PM"
+                                            onclick="this.previousElementSibling.click()">
+                                        <span class="material-icons">upload</span></button>
+                                </form>
                                 <form style="display:inline" th:if="${canWrite and !p.selesai}"
                                       th:action="@{'/mnt/pm/' + ${p.id} + '/complete'}" method="post"
                                       onsubmit="return confirm('Tandai PM ini selesai hari ini dan buat jadwal siklus berikutnya?')">

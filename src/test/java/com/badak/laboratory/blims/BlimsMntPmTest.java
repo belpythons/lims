@@ -126,10 +126,20 @@ class BlimsMntPmTest {
            penuh, penghitungan kolom memakai potongan tabelnya masing-masing */
         QmsRenderUji.filterSemuanyaDropdown(html, 6);   // tabel jadwal
         String summary = html.substring(html.indexOf("id=\"pmTable\""));
-        assertEquals(14, summary.split("class=\"mu-dd\"", -1).length - 1,
-                "empat belas kolom tabel summary punya filter dropdown");
+        assertEquals(11, summary.split("class=\"mu-dd\"", -1).length - 1,
+                "sebelas kolom tabel summary punya filter dropdown");
         assertTrue(summary.contains("data-fixed=\"Sudah ada|Belum ada\""),
                 "kolom Document disaring menurut keadaannya");
+    }
+
+    @Test
+    void aksiSatuDeretIkonDenganUnggahTersembunyi() {
+        String html = render(QmsRenderUji.admin());
+        String tabel = html.substring(html.indexOf("id=\"pmTable\""));
+        assertTrue(tabel.contains("class=\"pm-aksi\""), "aksi memakai wadah satu deret");
+        assertTrue(tabel.contains("this.previousElementSibling.click()"),
+                "unggah lewat ikon, bukan input file yang tampak");
+        assertFalse(tabel.contains("mnt-fileform"), "baris unggah terpisah sudah hilang");
     }
 
     @Test
