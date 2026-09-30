@@ -27,6 +27,7 @@
             <div style="text-align: center; font-size: 12px; color: #555;">
                 <b th:text="'INVB-' + ${b.id}">INVB-${b.id}</b><br>
                 <span th:text="'Lot: ' + (${b.code != null ? b.code : '-'})">KODE LOT</span><br>
+                <span th:if="${b.c7 != null and b.c7 != ''}" th:text="'Chip: ' + ${b.c7}" style="font-family:monospace">EPC</span><br th:if="${b.c7 != null and b.c7 != ''}">
                 <b th:text="${item != null ? item.name : '-'}">NAMA BAHAN</b><br>
                 <span th:text="'Exp: ' + (${tempo != null ? tempo.tanggal : '-'})">TGL KEDALUWARSA</span><br>
                 <span th:text="'Sisa: ' + ${sisa} + ' ' + (${(item != null and item.c2 != null) ? item.c2 : ''})">SISA</span><br>

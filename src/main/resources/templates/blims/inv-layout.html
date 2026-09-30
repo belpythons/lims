@@ -194,5 +194,67 @@
         }
     }
 </script>
+
+<!-- unit-rfid-30sep: daftar pindaian chip RFID untuk Stock In / Stock Out -->
+<style th:fragment="chipstyles">
+    .chipbox { border: 1px dashed #9cc9c1; border-radius: 10px; padding: 12px; background: #f6fbfa; }
+    .chip-sum { display: flex; align-items: center; gap: 10px; margin: 8px 0 6px; font-size: 13px; }
+    .chip-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; max-height: 320px; overflow: auto; }
+    .chip-list li { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #dfe9e6;
+        border-left: 4px solid #9aa8a4; border-radius: 7px; padding: 6px 10px; font-size: 13px; }
+    .chip-list li.ok { border-left-color: #16a34a; }
+    .chip-list li.bad { border-left-color: #dc2626; background: #fff5f5; }
+    .chip-list li .ep, .chip-mono { font-family: ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+    .chip-list li .ep { font-weight: 700; }
+    .chip-list li .st { color: #5b6b67; flex: 1; }
+    .chip-list li button { border: 0; background: none; color: #b42318; cursor: pointer; font-size: 18px; line-height: 1; }
+</style>
+<script th:fragment="chipscript" th:inline="javascript">
+    /* okStatus: status dari /inv/unit/cek yang dianggap sah untuk layar ini */
+    function invChip(formId, inputId, okStatus) {
+        var ok = [].concat(okStatus);
+        var urlCek = /*[[@{/inv/unit/cek}]]*/ '/blims/inv/unit/cek';
+        var form = document.getElementById(formId), inp = document.getElementById(inputId);
+        var ta = document.getElementById('epcs'), ul = document.getElementById('chipList');
+        var nEl = document.getElementById('chipN');
+        if (!form || !inp) return;
+        var daftar = (ta.value || '').split(/[\s,;]+/).filter(function (x) { return x; });
+        function simpan() { ta.value = daftar.join('\n'); nEl.textContent = daftar.length; }
+        function baris(epc) {
+            var li = document.createElement('li');
+            li.innerHTML = '<span class="ep"></span><span class="st">memeriksa...</span><button type="button" title="Hapus">&times;</button>';
+            li.querySelector('.ep').textContent = epc;
+            li.querySelector('button').onclick = function () {
+                daftar.splice(daftar.indexOf(epc), 1); li.remove(); simpan(); inp.focus();
+            };
+            ul.insertBefore(li, ul.firstChild);
+            fetch(urlCek + '?epc=' + encodeURIComponent(epc), { credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (d) {
+                    var sah = ok.indexOf(d.status) >= 0;
+                    li.className = sah ? 'ok' : 'bad';
+                    li.querySelector('.st').textContent = d.status + (d.label ? ' - ' + d.label : '')
+                        + (d.lot ? ' - lot ' + d.lot : '') + (sah ? '' : '  (tidak bisa diproses di sini)');
+                })
+                .catch(function () { li.querySelector('.st').textContent = 'gagal memeriksa - tetap dicek saat disimpan'; });
+        }
+        function tambah(raw) {
+            var epc = (raw || '').trim().toUpperCase();
+            if (!epc) return;
+            if (daftar.indexOf(epc) >= 0) return;   /* reader sering membaca chip yang sama 2x */
+            daftar.push(epc); baris(epc); simpan();
+        }
+        inp.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); tambah(inp.value); inp.value = ''; }
+        });
+        inp.addEventListener('blur', function () { if (inp.value.trim()) { tambah(inp.value); inp.value = ''; } });
+        document.getElementById('chipClear').onclick = function () { daftar = []; ul.innerHTML = ''; simpan(); inp.focus(); };
+        form.addEventListener('submit', function (e) {
+            if (inp.value.trim()) { tambah(inp.value); inp.value = ''; }
+            if (!daftar.length) { e.preventDefault(); alert('Pindai minimal satu chip RFID.'); inp.focus(); }
+        });
+        daftar.forEach(baris); simpan();
+    }
+</script>
 </body>
 </html>

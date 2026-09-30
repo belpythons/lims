@@ -4,6 +4,7 @@
 <body class="blims">
 <style th:replace="~{blims/mnt-layout :: styles}"></style>
 <style th:replace="~{blims/inv-layout :: styles}"></style>
+<style th:replace="~{blims/inv-layout :: chipstyles}"></style>
 <style>
     .inv-crumb { display:flex; align-items:center; gap:6px; font-size:12px; color:#9aa8a4; }
     .inv-crumb a { color:#0b7a6d; text-decoration:none; }
@@ -57,8 +58,8 @@
                 <div><span>Pemasok</span><b th:text="${#strings.isEmpty(it.pemasok)} ? '-' : ${it.pemasok}">-</b></div>
                 <div><span>CAS / Spesifikasi</span><b th:text="${#strings.isEmpty(it.spesifikasi)} ? '-' : ${it.spesifikasi}">-</b></div>
                 <div><span>Penanggung Jawab</span><b th:text="${#strings.isEmpty(it.pic)} ? '-' : ${it.pic}">-</b></div>
-                <div><span>Jumlah Batch / Transaksi</span>
-                    <b th:text="${it.jumlahBatch} + ' batch · ' + ${it.trxJumlah} + ' transaksi'">-</b></div>
+                <div><span>Unit Ber-chip</span>
+                    <b th:text="${it.stok} + ' di rak · ' + ${it.unitKeluar} + ' keluar'">-</b></div>
             </div>
             <p class="mnt-note" style="margin-top:12px" th:if="${!#strings.isEmpty(it.ket)}">
                 <span class="material-icons">sticky_note_2</span><span th:text="${it.ket}">-</span></p>
@@ -91,51 +92,39 @@
         </div>
     </div>
 
-    <!-- batch -->
+    <!-- unit-rfid-30sep: 1 barang fisik = 1 chip RFID -->
     <div class="mnt-card">
         <div class="mnt-cardhead">
-            <div><h3>Batch / Lot</h3>
-                <p>Urut dari yang kedaluwarsa paling dekat (FEFO). Penerimaan batch baru otomatis
-                    mencatat transaksi Masuk, supaya stok dan riwayatnya selalu sinkron.</p></div>
+            <div><h3>Unit Barang (Chip RFID)</h3>
+                <p>Setiap baris = satu barang fisik dengan chip RFID sendiri. Stok = jumlah unit
+                    berstatus <b>Di Rak</b>. Urut dari kedaluwarsa terdekat (FEFO); unit habis di paling bawah.</p></div>
             <div class="mnt-cardact">
-                <button class="mnt-btn primary" type="button" th:if="${canWrite}"
-                        onclick="invToggle('formBatch', this)" aria-expanded="false" aria-controls="formBatch">
-                    <span class="material-icons">add</span> Catat Penerimaan</button>
+                <a class="mnt-btn primary" th:if="${canWrite}" th:href="@{/inv/stock-in(kode=${it.kode})}">
+                    <span class="material-icons">add</span> Stock In</a>
+                <a class="mnt-btn" th:if="${canWrite}" th:href="@{/inv/stock-out}">
+                    <span class="material-icons">outbox</span> Stock Out</a>
             </div>
-        </div>
-        <div class="mnt-cardbody" id="formBatch" hidden th:if="${canWrite}">
-            <form class="mnt-form" method="post" th:action="@{/inv/batch/save}">
-                <input type="hidden" name="itemId" th:value="${it.id}">
-                <input type="hidden" name="back" value="item">
-                <label>No. Lot / Batch<input type="text" name="lot"></label>
-                <label>Jumlah Diterima *<input type="text" name="jumlah" inputmode="decimal" required></label>
-                <label>Tanggal Terima<input type="date" name="terima"></label>
-                <label>Tanggal Kedaluwarsa<input type="date" name="kedaluwarsa"></label>
-                <label>No. CoA<input type="text" name="coa"></label>
-                <label class="wide">Catatan<input type="text" name="ket"></label>
-                <div><button class="mnt-btn primary" type="submit">
-                    <span class="material-icons">save</span> Simpan Penerimaan</button></div>
-            </form>
         </div>
         <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(batches)}">
             <div class="mnt-tablewrap">
                 <table>
                     <thead><tr>
-                        <th>No. Lot</th><th>Terima</th><th>Kedaluwarsa</th><th>Status</th>
-                        <th>Diterima</th><th>Sisa</th><th>No. CoA</th><th>Berkas</th><th>Aksi</th>
+                        <th>Chip RFID (EPC)</th><th>Status</th><th>No. Lot</th><th>Terima</th>
+                        <th>Kedaluwarsa</th><th>No. CoA</th><th>Berkas</th><th>Aksi</th>
                     </tr></thead>
                     <tbody>
                     <tr th:each="b : ${batches}" th:id="'batch-' + ${b.id}"
                         th:classappend="${param.highlight != null and #strings.toString(b.id) == #strings.toString(param.highlight)} ? 'mnt-row-highlight' : ''">
-                        <td><b th:text="${#strings.isEmpty(b.lot)} ? '(tanpa no lot)' : ${b.lot}">-</b>
+                        <td><b class="chip-mono" th:text="${#strings.isEmpty(b.epc)} ? '(tanpa chip - data lama)' : ${b.epc}">-</b>
                             <small th:if="${!#strings.isEmpty(b.ket)}" th:text="${b.ket}">-</small></td>
+                        <td><span class="mnt-badge" th:classappend="'mnt-b-' + ${b.statusKelas}"
+                                  th:text="${b.status}">-</span>
+                            <small th:if="${!#strings.isEmpty(b.infoAkhir)}" th:text="${b.infoAkhir}">-</small></td>
+                        <td th:text="${#strings.isEmpty(b.lot)} ? '-' : ${b.lot}">-</td>
                         <td th:text="${#strings.isEmpty(b.terima)} ? '-' : ${b.terima}">-</td>
-                        <td th:text="${#strings.isEmpty(b.kedaluwarsa)} ? '-' : ${b.kedaluwarsa}">-</td>
-                        <td><span class="mnt-badge" th:classappend="'mnt-b-' + ${b.tempo.kelas}"
-                                  th:text="${b.tempo.label}">-</span></td>
-                        <td th:text="${b.masuk} + ' ' + ${it.satuan}">-</td>
-                        <td><b th:text="${b.sisa} + ' ' + ${it.satuan}">-</b>
-                            <small th:if="${b.kosong}" style="color:#c02626">habis</small></td>
+                        <td><span th:text="${#strings.isEmpty(b.kedaluwarsa)} ? '-' : ${b.kedaluwarsa}">-</span>
+                            <span class="mnt-badge" th:if="${b.status != 'Habis'}"
+                                  th:classappend="'mnt-b-' + ${b.tempo.kelas}" th:text="${b.tempo.label}">-</span></td>
                         <td th:text="${#strings.isEmpty(b.coa)} ? '-' : ${b.coa}">-</td>
                         <td>
                             <div class="mnt-files">
@@ -154,12 +143,24 @@
                             </div>
                         </td>
                         <td>
-                            <form style="display:inline" th:if="${canWrite}"
-                                  th:action="@{'/inv/batch/' + ${b.id} + '/delete'}" method="post"
-                                  onsubmit="return confirm('Hapus batch ini? Transaksi yang terkait batch ini ikut dihapus supaya stok tetap konsisten.')">
-                                <input type="hidden" name="back" value="item">
-                                <button class="mnt-act danger" type="submit">Hapus</button>
-                            </form>
+                            <span class="mnt-acts">
+                                <a class="mnt-act" th:href="@{'/inv/batch/' + ${b.id} + '/label'}" target="_blank">Label</a>
+                                <form style="display:inline" th:if="${canWrite and b.status == 'Keluar'}"
+                                      th:action="@{'/inv/unit/' + ${b.id} + '/kembali'}" method="post">
+                                    <button class="mnt-act" type="submit">Kembali ke Rak</button>
+                                </form>
+                                <form style="display:inline" th:if="${canWrite and b.status != 'Habis'}"
+                                      th:action="@{'/inv/unit/' + ${b.id} + '/habis'}" method="post"
+                                      onsubmit="return confirm('Tandai barang ini habis/dibuang? Stoknya berkurang dan chip-nya dinonaktifkan (bisa dipasang ulang ke barang baru).')">
+                                    <button class="mnt-act" type="submit">Habis</button>
+                                </form>
+                                <form style="display:inline" th:if="${canWrite}"
+                                      th:action="@{'/inv/batch/' + ${b.id} + '/delete'}" method="post"
+                                      onsubmit="return confirm('Hapus unit ini (mis. salah input)? Riwayatnya ikut terhapus dan chip dilepas dari registry.')">
+                                    <input type="hidden" name="back" value="item">
+                                    <button class="mnt-act danger" type="submit">Hapus</button>
+                                </form>
+                            </span>
                         </td>
                     </tr>
                     </tbody>
@@ -168,90 +169,10 @@
         </div>
         <div class="mnt-cardbody" th:if="${#lists.isEmpty(batches)}">
             <div class="mnt-empty">
-                <span class="material-icons">inventory_2</span>
-                <b>Belum ada batch</b>
-                <p>Catat penerimaan pertama lewat tombol di atas. Stok akan terisi otomatis dari
-                    transaksi Masuk yang dibuat bersamaan.</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- transaksi -->
-    <div class="mnt-card">
-        <div class="mnt-cardhead">
-            <div><h3>Riwayat Transaksi</h3>
-                <p>Seluruh pergerakan stok bahan ini. Inilah sumber angka stoknya.</p></div>
-            <div class="mnt-cardact">
-                <button class="mnt-btn primary" type="button" th:if="${canWrite}"
-                        onclick="invToggle('formTrx', this)" aria-expanded="false" aria-controls="formTrx">
-                    <span class="material-icons">add</span> Catat Transaksi</button>
-            </div>
-        </div>
-        <div class="mnt-cardbody" id="formTrx" hidden th:if="${canWrite}">
-            <form class="mnt-form" method="post" th:action="@{/inv/trx/save}">
-                <input type="hidden" name="itemId" th:value="${it.id}">
-                <input type="hidden" name="back" value="item">
-                <label>Jenis *
-                    <select name="jenis" required>
-                        <option th:each="j : ${trxJenis}" th:value="${j}" th:text="${j}"></option>
-                    </select></label>
-                <label>Jumlah *
-                    <input type="text" name="jumlah" inputmode="decimal" required
-                           placeholder="negatif hanya untuk Penyesuaian"></label>
-                <label>Tanggal<input type="date" name="tanggal"></label>
-                <label>Dari Lot
-                    <select name="batchId">
-                        <option value="">- tidak spesifik -</option>
-                        <option th:each="b : ${batches}" th:value="${b.id}"
-                                th:selected="${fefoId != null and fefoId == b.id}"
-                                th:text="(${fefoId != null and fefoId == b.id ? '★ FEFO: ' : ''})
-                                    + (${#strings.isEmpty(b.lot)} ? '(tanpa no lot)' : ${b.lot})
-                                    + (${!#strings.isEmpty(b.kedaluwarsa)} ? ' (exp: ' + ${b.kedaluwarsa} + ')' : '')
-                                    + ' - sisa ' + ${b.sisa}"></option>
-                    </select></label>
-                <label class="wide">Keperluan / Sampel Terkait
-                    <input type="text" name="keperluan" placeholder="mis. analisa RLS-2607-0001"></label>
-                <label class="wide">Catatan<input type="text" name="ket"></label>
-                <div><button class="mnt-btn primary" type="submit">
-                    <span class="material-icons">save</span> Simpan Transaksi</button></div>
-            </form>
-        </div>
-        <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(trxs)}">
-            <div class="mnt-tablewrap">
-                <table>
-                    <thead><tr>
-                        <th>Tanggal</th><th>Jenis</th><th>Jumlah</th><th>Lot</th>
-                        <th>Keperluan</th><th>Oleh</th><th>Catatan</th><th>Aksi</th>
-                    </tr></thead>
-                    <tbody>
-                    <tr th:each="t : ${trxs}">
-                        <td th:text="${t.tanggal}">-</td>
-                        <td><span class="mnt-badge"
-                                  th:classappend="'mnt-b-' + ${#strings.toLowerCase(t.jenis)}"
-                                  th:text="${t.jenis}">-</span></td>
-                        <td><b th:text="${t.naik} ? ('+' + ${t.efek}) : ${t.efek}">-</b></td>
-                        <td th:text="${#strings.isEmpty(t.lot)} ? '-' : ${t.lot}">-</td>
-                        <td th:text="${#strings.isEmpty(t.keperluan)} ? '-' : ${t.keperluan}">-</td>
-                        <td th:text="${#strings.isEmpty(t.oleh)} ? '-' : ${t.oleh}">-</td>
-                        <td th:text="${#strings.isEmpty(t.ket)} ? '-' : ${t.ket}">-</td>
-                        <td>
-                            <form style="display:inline" th:if="${canWrite}"
-                                  th:action="@{'/inv/trx/' + ${t.id} + '/delete'}" method="post"
-                                  onsubmit="return confirm('Hapus transaksi ini? Stok akan dihitung ulang.')">
-                                <input type="hidden" name="back" value="item">
-                                <button class="mnt-act danger" type="submit">Hapus</button>
-                            </form>
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-        <div class="mnt-cardbody" th:if="${#lists.isEmpty(trxs)}">
-            <div class="mnt-empty">
-                <span class="material-icons">swap_vert</span>
-                <b>Belum ada transaksi</b>
-                <p>Stok bahan ini masih 0 karena belum ada pergerakan yang dicatat.</p>
+                <span class="material-icons">sensors</span>
+                <b>Belum ada unit</b>
+                <p>Terima barang lewat <a th:href="@{/inv/stock-in(kode=${it.kode})}">Stock In</a>:
+                    pindai chip RFID di setiap barang, stoknya terisi otomatis.</p>
             </div>
         </div>
     </div>

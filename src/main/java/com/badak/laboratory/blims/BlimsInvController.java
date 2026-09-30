@@ -53,6 +53,12 @@ import com.badak.laboratory.service.ai.LabAssistantService;
  *   INV_BATCH : lot/batch. parentId=item, code=no lot, c1=tanggal terima,
  *               c2=tanggal kedaluwarsa, c3=no CoA, c4=diterima oleh,
  *               num1=jumlah diterima, description=catatan
+ *               unit-rfid-30sep: sejak 30-09-2026 SETIAP baris INV_BATCH = SATU
+ *               barang fisik ber-chip RFID: num1=1, c7=EPC chip, status
+ *               "Habis" bila sudah dihabiskan. Stock In memindai N chip -> N
+ *               baris; Stock Out memindai chip -> trx Keluar 1 untuk unit itu +
+ *               izin gerbang khusus chip itu. Perhitungan stok/FEFO lama tetap
+ *               berlaku apa adanya (stok = jumlah unit yang masih di rak).
  *   INV_TRX   : transaksi. parentId=item, c1=jenis, c2=tanggal, c3=id batch,
  *               c4=oleh, c5=keperluan/sampel terkait, num1=jumlah,
  *               description=catatan
@@ -179,6 +185,71 @@ public class BlimsInvController {
         return out;
     }
 
+    /* ==================================================================
+       unit-rfid-30sep: unit barang ber-chip
+       ================================================================== */
+
+    /** pecah isian pindaian chip (reader USB = keyboard, tiap chip diakhiri Enter) */
+    static List<String> daftarEpc(String teks) {
+        List<String> out = new ArrayList<>();
+        for (String s : nz(teks).split("[\\s,;]+")) {
+            String e = s.trim().toUpperCase(Locale.ROOT);
+            if (!e.isEmpty()) out.add(e);
+        }
+        return out;
+    }
+
+    private static List<String> kembar(List<String> epcs) {
+        List<String> lihat = new ArrayList<>(), dobel = new ArrayList<>();
+        for (String e : epcs) {
+            if (lihat.contains(e)) { if (!dobel.contains(e)) dobel.add(e); }
+            else lihat.add(e);
+        }
+        return dobel;
+    }
+
+    private BlimsMasterItem unitByEpc(String epc) {
+        String e = nz(epc);
+        if (e.isEmpty()) return null;
+        for (BlimsMasterItem b : this.svc.masters(M_BATCH)) {
+            if (e.equalsIgnoreCase(nz(b.getC7()))) return b;
+        }
+        return null;
+    }
+
+    private static boolean unitHabis(BlimsMasterItem b) {
+        return "Habis".equalsIgnoreCase(nz(b.getStatus()));
+    }
+
+    /** Di Rak / Keluar / Habis */
+    private String statusUnit(BlimsMasterItem b) {
+        if (unitHabis(b)) return "Habis";
+        return sisaBatch(b) > 0d ? "Di Rak" : "Keluar";
+    }
+
+    /** transaksi terakhir satu unit (untuk info siapa/kapan keluar) */
+    private BlimsMasterItem trxTerakhirUnit(BlimsMasterItem b) {
+        BlimsMasterItem akhir = null;
+        String bid = String.valueOf(b.getId());
+        for (BlimsMasterItem t : this.svc.children(M_TRX, b.getParentId())) {
+            if (!bid.equals(nz(t.getC3()))) continue;
+            if (akhir == null || t.getId() > akhir.getId()) akhir = t;
+        }
+        return akhir;
+    }
+
+    private BlimsMasterItem trxUnit(BlimsMasterItem unit, String jenis, double jml, String oleh,
+                                    String keperluan, String ket) {
+        return this.svc.save(BlimsMasterItem.builder()
+                .module(M_TRX).parentId(unit.getParentId())
+                .c1(jenis).c2(LocalDate.now().format(ISO))
+                .c3(String.valueOf(unit.getId()))
+                .c4(nz(oleh)).c5(nz(keperluan))
+                .num1(jml)
+                .description((nz(ket) + " [EPC " + nz(unit.getC7()) + "]").trim())
+                .status("Active").build());
+    }
+
     private List<BlimsMasterItem> berkas(String jenis, Long indukId) {
         List<BlimsMasterItem> out = new ArrayList<>();
         for (BlimsMasterItem f : this.svc.masters(M_FILE)) {
@@ -273,7 +344,14 @@ public class BlimsInvController {
         m.put("statusStok", s <= 0d ? "Habis" : (min > 0d && s < min ? "Di bawah minimum" : "Cukup"));
 
         List<BlimsMasterItem> bs = batches(it.getId());
-        m.put("jumlahBatch", bs.size());
+        int unitAktif = 0, unitKeluar = 0;
+        for (BlimsMasterItem b : bs) {
+            if (unitHabis(b)) continue;
+            unitAktif++;
+            if (sisaBatch(b) <= 0d) unitKeluar++;
+        }
+        m.put("jumlahBatch", unitAktif);        /* unit ber-chip yang belum habis */
+        m.put("unitKeluar", unitKeluar);
         BlimsMasterItem terdekat = null;
         for (BlimsMasterItem b : bs) {
             if (sisaBatch(b) <= 0d) continue;          /* batch kosong tidak diingatkan */
@@ -361,8 +439,9 @@ public class BlimsInvController {
                 qtyKeluarHariIni += j;
             }
         }
-        model.addAttribute("masukHariIni", masukHariIni);
-        model.addAttribute("keluarHariIni", keluarHariIni);
+        /* unit-rfid-30sep: 1 trx per chip -> tampilkan terkelompok per bahan/lot */
+        model.addAttribute("masukHariIni", rekapHariIni("Masuk"));
+        model.addAttribute("keluarHariIni", rekapHariIni("Keluar"));
         model.addAttribute("qtyMasukHariIni", fmt(qtyMasukHariIni));
         model.addAttribute("qtyKeluarHariIni", fmt(qtyKeluarHariIni));
         return "blims/inv-dashboard";
@@ -386,14 +465,15 @@ public class BlimsInvController {
         m.put("efek", fmt(arah(t.getC1(), j)));
         m.put("naik", arah(t.getC1(), j) >= 0d);
         String bid = nz(t.getC3());
-        String lot = "";
+        String lot = "", epc = "";
         if (!bid.isEmpty()) {
             try {
                 BlimsMasterItem b = this.svc.master(Long.valueOf(bid));
-                if (b != null && M_BATCH.equals(b.getModule())) lot = nz(b.getCode());
+                if (b != null && M_BATCH.equals(b.getModule())) { lot = nz(b.getCode()); epc = nz(b.getC7()); }
             } catch (NumberFormatException ignored) { }
         }
         m.put("lot", lot);
+        m.put("epc", epc);
         return m;
     }
 
@@ -607,8 +687,19 @@ public class BlimsInvController {
             m.put("ket", nz(b.getDescription()));
             m.put("tempo", tempo(nz(b.getC2())));
             m.put("berkas", berkas("BATCH", b.getId()));
+            m.put("epc", nz(b.getC7()));
+            String st = statusUnit(b);
+            m.put("status", st);
+            m.put("statusKelas", "Di Rak".equals(st) ? "cukup" : ("Keluar".equals(st) ? "dibawahminimum" : "habis"));
+            BlimsMasterItem akhir = "Di Rak".equals(st) ? null : trxTerakhirUnit(b);
+            m.put("infoAkhir", akhir == null ? ""
+                    : nz(akhir.getC1()) + " " + nz(akhir.getC2())
+                      + (nz(akhir.getC4()).isEmpty() ? "" : " oleh " + nz(akhir.getC4()))
+                      + (nz(akhir.getC5()).isEmpty() ? "" : " - " + nz(akhir.getC5())));
             bs.add(m);
         }
+        /* yang habis ditaruh paling bawah */
+        bs.sort(Comparator.comparingInt(x -> "Habis".equals(x.get("status")) ? 1 : 0));
         model.addAttribute("batches", bs);
         BlimsMasterItem fefoLot = lotFefo(id);
         model.addAttribute("fefoId", fefoLot != null ? fefoLot.getId() : null);
@@ -680,7 +771,12 @@ public class BlimsInvController {
         BlimsMasterItem it = this.svc.master(id);
         if (it == null || !M_ITEM.equals(it.getModule())) return back;
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return back; }
-        for (BlimsMasterItem b : batches(id)) { hapusBerkas("BATCH", b.getId()); this.svc.deleteMaster(b.getId()); }
+        String olehHapus = auth.getName();
+        for (BlimsMasterItem b : batches(id)) {
+            if (!nz(b.getC7()).isEmpty()) this.rfidSvc.lepasTagUnit(b.getC7(), olehHapus);
+            hapusBerkas("BATCH", b.getId());
+            this.svc.deleteMaster(b.getId());
+        }
         for (BlimsMasterItem t : this.svc.children(M_TRX, id)) this.svc.deleteMaster(t.getId());
         hapusBerkas("ITEM", id);
         this.svc.deleteMaster(id);
@@ -782,9 +878,11 @@ public class BlimsInvController {
             if (bid.equals(nz(t.getC3()))) { this.svc.deleteMaster(t.getId()); ikut++; }
         }
         hapusBerkas("BATCH", id);
+        if (!nz(b.getC7()).isEmpty()) this.rfidSvc.lepasTagUnit(b.getC7(), auth.getName());
         this.svc.deleteMaster(id);
-        ra.addFlashAttribute("msg", "Batch " + nz(b.getCode()) + " dihapus beserta "
-                + ikut + " transaksi yang terkait, supaya stoknya tetap konsisten.");
+        ra.addFlashAttribute("msg", nz(b.getC7()).isEmpty()
+                ? "Batch " + nz(b.getCode()) + " dihapus beserta " + ikut + " transaksi yang terkait."
+                : "Unit dengan chip " + nz(b.getC7()) + " dihapus; chip-nya dilepas dari registry RFID.");
         return backUrl;
     }
 
@@ -807,25 +905,28 @@ public class BlimsInvController {
     }
 
     @GetMapping({"/inv/scan"})
-    public String scan(@RequestParam String kode, Model model, Authentication auth, Principal p) {
-        if (kode.startsWith("INVB-")) {
+    public String scan(@RequestParam String kode, RedirectAttributes ra) {
+        kode = nz(kode);
+        BlimsMasterItem unit = unitByEpc(kode);
+        if (unit != null) return "redirect:/inv/item/" + unit.getParentId() + "?highlight=" + unit.getId();
+        BlimsMasterItem bahan = cariByKode(kode);
+        if (bahan != null) return "redirect:/inv/item/" + bahan.getId();
+        if (kode.matches("INVB-\\d+")) {
             Long batchId = Long.valueOf(kode.substring(5));
             BlimsMasterItem b = this.svc.master(batchId);
             if (b != null && M_BATCH.equals(b.getModule())) {
                 Long itemId = b.getParentId();
                 return "redirect:/inv/item/" + itemId + "?highlight=" + batchId;
             }
-        } else if (kode.startsWith("INVI-")) {
+        } else if (kode.matches("INVI-\\d+")) {
             Long itemId = Long.valueOf(kode.substring(5));
             BlimsMasterItem it = this.svc.master(itemId);
             if (it != null && M_ITEM.equals(it.getModule())) {
                 return "redirect:/inv/item/" + itemId;
             }
         }
-        model.addAttribute("active", "stock");
-        model.addAttribute("err", "Barcode tidak dikenali. Pastikan barcode dimulai dengan INVB- (lot) atau INVI- (bahan).");
-        shell(model, auth, "stock");
-        return "blims/inv-stock";
+        ra.addFlashAttribute("err", "Kode \"" + kode + "\" tidak dikenali - bukan EPC chip unit, kode bahan, INVB- (label unit), atau INVI- (bahan).");
+        return "redirect:/inv";
     }
 
     /* ==================================================================
@@ -838,73 +939,228 @@ public class BlimsInvController {
         shell(model, auth, "stockin");
         model.addAttribute("kodePrefill", nz(kode));
         model.addAttribute("supplierList", suppliers());
-        List<Map<String, Object>> hariIniRows = new ArrayList<>();
+        model.addAttribute("itemList", items());
+        model.addAttribute("hariIniRows", rekapHariIni("Masuk"));
+        return "blims/inv-stock-in";
+    }
+
+    /** unit-rfid-30sep: transaksi hari ini dikelompokkan per bahan + lot + petugas + keperluan */
+    private List<Map<String, Object>> rekapHariIni(String jenis) {
         String hariIni = LocalDate.now().format(ISO);
         List<BlimsMasterItem> semua = new ArrayList<>(this.svc.masters(M_TRX));
-        semua.sort(Comparator.comparing((BlimsMasterItem x) -> nz(x.getC2())).reversed());
+        semua.sort(Comparator.comparing(BlimsMasterItem::getId).reversed());
+        Map<String, Map<String, Object>> grup = new LinkedHashMap<>();
         for (BlimsMasterItem t : semua) {
-            if (!"Masuk".equalsIgnoreCase(nz(t.getC1())) || !hariIni.equals(nz(t.getC2()))) continue;
-            hariIniRows.add(barisTrx(t));
+            if (!jenis.equalsIgnoreCase(nz(t.getC1())) || !hariIni.equals(nz(t.getC2()))) continue;
+            Map<String, Object> r = barisTrx(t);
+            String kunci = r.get("itemId") + "|" + r.get("lot") + "|" + r.get("oleh") + "|" + r.get("keperluan");
+            Map<String, Object> g = grup.get(kunci);
+            if (g == null) {
+                g = new LinkedHashMap<>(r);
+                g.put("n", 0d);
+                g.put("epcList", new ArrayList<String>());
+                grup.put(kunci, g);
+            }
+            g.put("n", (Double) g.get("n") + Math.abs(t.getNum1() == null ? 0d : t.getNum1()));
+            g.put("jumlah", fmt((Double) g.get("n")));
+            if (!nz((String) r.get("epc")).isEmpty()) {
+                @SuppressWarnings("unchecked") List<String> l = (List<String>) g.get("epcList");
+                l.add((String) r.get("epc"));
+            }
         }
-        model.addAttribute("hariIniRows", hariIniRows);
-        return "blims/inv-stock-in";
+        return new ArrayList<>(grup.values());
     }
 
     @PostMapping({"/inv/stock-in/save"})
     public String stockInSave(@RequestParam String kode,
-                              @RequestParam String jumlah,
+                              @RequestParam(required = false) String epcs,
                               @RequestParam(required = false) String lot,
                               @RequestParam(required = false) String kedaluwarsa,
                               @RequestParam(required = false) String pemasok,
                               @RequestParam(required = false) String noRef,
+                              @RequestParam(required = false) String coa,
                               @RequestParam(required = false) String ket,
                               Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/inv/stock-in"; }
+        String back = "redirect:/inv/stock-in";
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return back; }
         BlimsMasterItem it = cariByKode(kode);
         if (it == null) {
-            ra.addFlashAttribute("err", "Barang dengan kode/barcode \"" + nz(kode)
-                    + "\" tidak ditemukan. Daftarkan dulu di menu Items.");
-            return "redirect:/inv/stock-in";
+            ra.addFlashAttribute("err", "Bahan dengan kode \"" + nz(kode)
+                    + "\" tidak ditemukan. Daftarkan dulu di Master > Bahan.");
+            return back;
         }
+        /* unit-rfid-30sep: jumlah = banyaknya chip yang dipindai, 1 chip = 1 barang */
+        List<String> daftar = daftarEpc(epcs);
+        if (daftar.isEmpty()) {
+            ra.addFlashAttribute("err", "Pindai chip RFID tiap barang - minimal satu.");
+            ra.addFlashAttribute("form", formStockIn(kode, epcs, lot, kedaluwarsa, pemasok, noRef, coa, ket));
+            return back;
+        }
+        List<String> masalah = new ArrayList<>();
+        for (String e : kembar(daftar)) masalah.add(e + " terpindai lebih dari sekali");
+        for (String e : daftar) {
+            if (e.length() > 64) masalah.add(e + " terlalu panjang (maks. 64 karakter)");
+            BlimsMasterItem u = unitByEpc(e);
+            if (u != null && !unitHabis(u)) masalah.add(e + " sudah terpasang di unit lain yang belum habis");
+        }
+        for (String e : this.rfidSvc.epcSedangDipakai(daftar)) masalah.add(e + " masih aktif di registry RFID");
+        if (!masalah.isEmpty()) {
+            ra.addFlashAttribute("err", "Stock In dibatalkan, tidak ada yang disimpan: " + String.join("; ", masalah) + ".");
+            ra.addFlashAttribute("form", formStockIn(kode, epcs, lot, kedaluwarsa, pemasok, noRef, coa, ket));
+            return back;
+        }
+        String oleh = p != null ? p.getName() : "";
         String lotFinal = nz(lot).isEmpty()
                 ? "LOT-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"))
                 : nz(lot);
-        return batchSave(null, it.getId(), lotFinal, null, kedaluwarsa, null, jumlah, ket,
-                pemasok, noRef, "stockin", p, auth, ra);
+        int ok = 0;
+        List<String> gagal = new ArrayList<>();
+        for (String e : daftar) {
+            /* unit habis yang chip-nya dipakai ulang: baris lamanya dilepas dari EPC supaya pencarian EPC tidak ambigu */
+            BlimsMasterItem lama = unitByEpc(e);
+            if (lama != null) { lama.setC7(nz(lama.getC7()) + "~lepas"); this.svc.save(lama); }
+            try {
+                this.rfidSvc.pasangTagUnit(e, it.getId(), "Unit " + nz(it.getCode()) + " lot " + lotFinal, oleh);
+            } catch (RuntimeException ex) {
+                gagal.add(e + " (" + ex.getMessage() + ")");
+                continue;
+            }
+            BlimsMasterItem u = this.svc.save(BlimsMasterItem.builder()
+                    .module(M_BATCH).parentId(it.getId()).status("Active")
+                    .code(lotFinal)
+                    .c1(LocalDate.now().format(ISO)).c2(nz(kedaluwarsa)).c3(nz(coa)).c4(oleh)
+                    .c5(nz(pemasok)).c6(nz(noRef)).c7(e)
+                    .num1(1d).description(nz(ket)).build());
+            trxUnit(u, "Masuk", 1d, oleh, "Stock In lot " + lotFinal
+                    + (nz(noRef).isEmpty() ? "" : " / " + nz(noRef)), "Penerimaan unit ber-chip.");
+            ok++;
+        }
+        String satuan = nz(it.getC2()).isEmpty() ? "unit" : nz(it.getC2());
+        ra.addFlashAttribute("msg", "Stock In " + nz(it.getCode()) + ": " + ok + " " + satuan
+                + " diterima, masing-masing dengan chip RFID sendiri. Stok sekarang "
+                + fmt(stok(it.getId())) + " " + satuan + ".");
+        if (!gagal.isEmpty()) ra.addFlashAttribute("err", "Chip yang gagal dipasang: " + String.join("; ", gagal));
+        return back;
+    }
+
+    private static Map<String, String> formStockIn(String kode, String epcs, String lot, String kedaluwarsa,
+                                                   String pemasok, String noRef, String coa, String ket) {
+        Map<String, String> f = new LinkedHashMap<>();
+        f.put("kode", nz(kode)); f.put("epcs", nz(epcs)); f.put("lot", nz(lot));
+        f.put("kedaluwarsa", nz(kedaluwarsa)); f.put("pemasok", nz(pemasok));
+        f.put("noRef", nz(noRef)); f.put("coa", nz(coa)); f.put("ket", nz(ket));
+        return f;
+    }
+
+    /** cek cepat untuk layar Stock In/Out: status chip yang baru dipindai */
+    @GetMapping({"/inv/unit/cek"})
+    @org.springframework.web.bind.annotation.ResponseBody
+    public Map<String, Object> cekChip(@RequestParam String epc) {
+        Map<String, Object> r = new LinkedHashMap<>();
+        String e = nz(epc).toUpperCase(Locale.ROOT);
+        r.put("epc", e);
+        BlimsMasterItem u = unitByEpc(e);
+        if (u == null) {
+            BlimsRfidTag t = this.rfidSvc.tagByEpc(e);
+            r.put("status", t != null && t.isActive() ? "Terpakai di registry" : "Baru");
+            r.put("label", t != null && t.isActive() ? nz(t.getLabel()) : "");
+            return r;
+        }
+        BlimsMasterItem it = this.svc.master(u.getParentId());
+        r.put("status", statusUnit(u));
+        r.put("label", it == null ? "" : nz(it.getCode()) + " - " + nz(it.getName()));
+        r.put("lot", nz(u.getCode()));
+        r.put("kedaluwarsa", nz(u.getC2()));
+        return r;
     }
 
     @GetMapping({"/inv/stock-out"})
     public String stockOutView(Model model, Authentication auth) {
         shell(model, auth, "stockout");
-        List<Map<String, Object>> hariIniRows = new ArrayList<>();
-        String hariIni = LocalDate.now().format(ISO);
-        List<BlimsMasterItem> semua = new ArrayList<>(this.svc.masters(M_TRX));
-        semua.sort(Comparator.comparing((BlimsMasterItem x) -> nz(x.getC2())).reversed());
-        for (BlimsMasterItem t : semua) {
-            if (!"Keluar".equalsIgnoreCase(nz(t.getC1())) || !hariIni.equals(nz(t.getC2()))) continue;
-            hariIniRows.add(barisTrx(t));
-        }
-        model.addAttribute("hariIniRows", hariIniRows);
+        model.addAttribute("hariIniRows", rekapHariIni("Keluar"));
         return "blims/inv-stock-out";
     }
 
     @PostMapping({"/inv/stock-out/save"})
-    public String stockOutSave(@RequestParam String kode,
-                               @RequestParam String jumlah,
+    public String stockOutSave(@RequestParam(required = false) String epcs,
                                @RequestParam(required = false) String noRef,
                                @RequestParam(required = false) String idLhu,
                                @RequestParam(required = false) String ket,
                                @RequestParam(required = false) String pembawa,
                                Principal p, Authentication auth, RedirectAttributes ra) {
-        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/inv/stock-out"; }
-        BlimsMasterItem it = cariByKode(kode);
-        if (it == null) {
-            ra.addFlashAttribute("err", "Barang dengan kode/barcode \"" + nz(kode)
-                    + "\" tidak ditemukan.");
-            return "redirect:/inv/stock-out";
+        String back = "redirect:/inv/stock-out";
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return back; }
+        /* unit-rfid-30sep: yang dikeluarkan adalah chip yang dipindai, bukan jumlah */
+        List<String> daftar = daftarEpc(epcs);
+        if (daftar.isEmpty()) {
+            ra.addFlashAttribute("err", "Pindai chip RFID barang yang akan dikeluarkan - minimal satu.");
+            return back;
         }
+        List<String> masalah = new ArrayList<>();
+        for (String e : kembar(daftar)) masalah.add(e + " terpindai lebih dari sekali");
+        List<BlimsMasterItem> units = new ArrayList<>();
+        for (String e : daftar) {
+            BlimsMasterItem u = unitByEpc(e);
+            if (u == null) { masalah.add(e + " tidak terdaftar sebagai unit barang"); continue; }
+            String st = statusUnit(u);
+            if (!"Di Rak".equals(st)) { masalah.add(e + " berstatus " + st); continue; }
+            if (!units.contains(u)) units.add(u);
+        }
+        if (!masalah.isEmpty()) {
+            ra.addFlashAttribute("err", "Stock Out dibatalkan, tidak ada yang disimpan: " + String.join("; ", masalah) + ".");
+            ra.addFlashAttribute("form", formStockIn("", epcs, "", "", "", noRef, idLhu, ket));
+            ra.addFlashAttribute("pembawa", nz(pembawa));
+            return back;
+        }
+        String oleh = p != null ? p.getName() : "";
         String keperluan = nz(noRef) + (nz(idLhu).isEmpty() ? "" : " / LHU " + nz(idLhu));
-        return trxSave(it.getId(), "Keluar", jumlah, null, null, keperluan, ket, "stockout", pembawa, p, auth, ra);
+        String gerbangGagal = "";
+        for (BlimsMasterItem u : units) {
+            trxUnit(u, "Keluar", 1d, oleh, keperluan, ket);
+            try {
+                this.rfidSvc.otorisasiKeluarTag(u.getC7(), pembawa, "Stock Out " + keperluan, oleh);
+            } catch (RuntimeException ex) {
+                gerbangGagal = " (Peringatan: sebagian izin gerbang gagal dibuat - chip itu akan membunyikan alarm.)";
+            }
+        }
+        ra.addFlashAttribute("msg", "Stock Out " + units.size() + " barang dicatat. Chip-nya diizinkan lewat "
+                + "gerbang RFID; chip lain yang lewat tanpa Stock Out tetap membunyikan alarm." + gerbangGagal);
+        return back;
+    }
+
+    /** unit yang sudah keluar dikembalikan ke rak (mis. batal dipakai) */
+    @PostMapping({"/inv/unit/{id}/kembali"})
+    public String unitKembali(@PathVariable Long id, Principal p, Authentication auth, RedirectAttributes ra) {
+        BlimsMasterItem u = this.svc.master(id);
+        if (u == null || !M_BATCH.equals(u.getModule())) return "redirect:/inv";
+        String back = "redirect:/inv/item/" + u.getParentId() + "?highlight=" + id;
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return back; }
+        if (!"Keluar".equals(statusUnit(u))) {
+            ra.addFlashAttribute("err", "Hanya unit berstatus Keluar yang bisa dikembalikan ke rak.");
+            return back;
+        }
+        trxUnit(u, "Penyesuaian", 1d, p != null ? p.getName() : "", "Kembali ke rak", "");
+        this.rfidSvc.tutupIzinTag(u.getC7(), "MANUAL");
+        ra.addFlashAttribute("msg", "Unit " + nz(u.getC7()) + " kembali ke rak; izin gerbangnya ditutup.");
+        return back;
+    }
+
+    /** unit dihabiskan/dibuang: keluar dari stok, chip dinonaktifkan (boleh dipakai ulang di Stock In) */
+    @PostMapping({"/inv/unit/{id}/habis"})
+    public String unitHabisPost(@PathVariable Long id, Principal p, Authentication auth, RedirectAttributes ra) {
+        BlimsMasterItem u = this.svc.master(id);
+        if (u == null || !M_BATCH.equals(u.getModule())) return "redirect:/inv";
+        String back = "redirect:/inv/item/" + u.getParentId() + "?highlight=" + id;
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return back; }
+        if (unitHabis(u)) return back;
+        String oleh = p != null ? p.getName() : "";
+        if (sisaBatch(u) > 0d) trxUnit(u, "Pembuangan", 1d, oleh, "Habis / dibuang", "");
+        u.setStatus("Habis");
+        this.svc.save(u);
+        if (!nz(u.getC7()).isEmpty()) this.rfidSvc.lepasTagUnit(u.getC7(), oleh);
+        ra.addFlashAttribute("msg", "Unit " + nz(u.getC7()) + " ditandai habis. Chip-nya dinonaktifkan "
+                + "dan bisa dipasang ulang ke barang baru lewat Stock In.");
+        return back;
     }
 
     /* ==================================================================

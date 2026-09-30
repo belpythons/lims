@@ -4,6 +4,7 @@
 <body class="blims">
 <style th:replace="~{blims/mnt-layout :: styles}"></style>
 <style th:replace="~{blims/inv-layout :: styles}"></style>
+<style th:replace="~{blims/inv-layout :: chipstyles}"></style>
 <div th:replace="~{blims/inv-layout :: shell(${active})}"></div>
 
 <div class="mnt-page">
@@ -186,7 +187,7 @@
                 <table>
                     <thead><tr>
                         <th>Tanggal</th><th>Bahan</th><th>Jenis</th><th>Jumlah</th>
-                        <th>Lot</th><th>Keperluan</th><th>Oleh</th>
+                        <th>Lot / Chip</th><th>Keperluan</th><th>Oleh</th>
                     </tr></thead>
                     <tbody>
                     <tr th:each="t : ${trxBaru}">
@@ -199,7 +200,8 @@
                                   th:text="${t.jenis}">-</span></td>
                         <td><b th:text="${t.naik} ? ('+' + ${t.efek}) : ${t.efek}">-</b>
                             <small th:text="${t.satuan}">-</small></td>
-                        <td th:text="${#strings.isEmpty(t.lot)} ? '-' : ${t.lot}">-</td>
+                        <td><span th:text="${#strings.isEmpty(t.lot)} ? '-' : ${t.lot}">-</span>
+                            <small class="chip-mono" th:if="${!#strings.isEmpty(t.epc)}" th:text="${t.epc}">-</small></td>
                         <td th:text="${#strings.isEmpty(t.keperluan)} ? '-' : ${t.keperluan}">-</td>
                         <td th:text="${#strings.isEmpty(t.oleh)} ? '-' : ${t.oleh}">-</td>
                     </tr>

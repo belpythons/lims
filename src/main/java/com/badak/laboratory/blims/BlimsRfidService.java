@@ -276,6 +276,109 @@ public class BlimsRfidService {
         return dibuat;
     }
 
+    /* ==================================================================
+       unit-rfid-30sep: 1 barang fisik = 1 chip RFID (Laboratory Inventory)
+       ================================================================== */
+
+    @Transactional(readOnly = true)
+    public BlimsRfidTag tagByEpc(String epc) {
+        String bersih = kosong(epc);
+        if (bersih == null) return null;
+        List<BlimsRfidTag> ketemu = this.em.createQuery(
+                "select t from BlimsRfidTag t where upper(t.epc) = :e", BlimsRfidTag.class)
+                .setParameter("e", bersih.toUpperCase()).setMaxResults(1).getResultList();
+        return ketemu.isEmpty() ? null : ketemu.get(0);
+    }
+
+    /** EPC dari daftar yang masih AKTIF dipakai tag lain -- tidak boleh dipasang ke unit baru. */
+    @Transactional(readOnly = true)
+    public List<String> epcSedangDipakai(List<String> epcs) {
+        List<String> bentrok = new ArrayList<String>();
+        for (String e : epcs) {
+            BlimsRfidTag t = tagByEpc(e);
+            if (t != null && t.isActive()) bentrok.add(e + " (" + t.getLabel() + ")");
+        }
+        return bentrok;
+    }
+
+    /**
+     * Pasang chip ke satu unit bahan saat Stock In. EPC baru -> tag baru; EPC yang
+     * pernah dipakai lalu dinonaktifkan (unit sebelumnya habis) boleh dipakai ulang:
+     * tag lamanya diaktifkan kembali dan dipindah ke bahan ini, riwayatnya tetap.
+     */
+    public BlimsRfidTag pasangTagUnit(String epc, Long itemId, String note, String actor) {
+        BlimsRfidTag lama = tagByEpc(epc);
+        if (lama == null) return simpanTag(epc, Tipe.BAHAN.name(), itemId, note, actor);
+        if (lama.isActive()) {
+            throw new IllegalStateException("EPC " + lama.getEpc() + " masih aktif dipakai " + lama.getLabel() + ".");
+        }
+        String label = labelObjek(Tipe.BAHAN, itemId);
+        if (label == null) throw new IllegalArgumentException("Bahan dengan id " + itemId + " tidak ditemukan.");
+        lama.setObjectType(Tipe.BAHAN);
+        lama.setObjectId(itemId);
+        lama.setLabel(label);
+        lama.setNote(kosong(note));
+        lama.setActive(true);
+        audit(actor, "RFID_TAG_REUSE", "Tag " + lama.getEpc() + " dipakai ulang -> " + label);
+        return lama;
+    }
+
+    /** Izin keluar gerbang untuk SATU chip tertentu (Stock Out per unit). */
+    public void otorisasiKeluarTag(String epc, String pembawa, String keperluan, String actor) {
+        BlimsRfidTag tag = tagByEpc(epc);
+        if (tag == null || !tag.isActive()) return;
+        Long aktif = this.em.createQuery(
+                "select count(m) from BlimsRfidMovement m where m.tag = :t and m.status = :s", Long.class)
+                .setParameter("t", tag).setParameter("s", Status.ACTIVE).getSingleResult();
+        if (aktif > 0) return;
+        BlimsRfidMovement m = new BlimsRfidMovement();
+        m.setTag(tag);
+        m.setHolderName(kosong(pembawa) != null ? pembawa.trim() : (actor != null ? actor : "-"));
+        m.setPurpose(kosong(keperluan));
+        m.setAuthorizedBy(actor);
+        m.setCheckoutAt(LocalDateTime.now());
+        m.setStatus(Status.ACTIVE);
+        m.setCheckoutVia("STOCKOUT");
+        this.em.persist(m);
+        audit(actor, "RFID_STOCKOUT", "Unit " + tag.getLabel() + " [" + tag.getEpc() + "] diizinkan keluar"
+                + " (pembawa " + m.getHolderName() + ")");
+    }
+
+    /** Tutup izin keluar yang masih terbuka untuk satu chip (unit dikembalikan ke rak). */
+    public void tutupIzinTag(String epc, String via) {
+        BlimsRfidTag tag = tagByEpc(epc);
+        if (tag == null) return;
+        for (BlimsRfidMovement m : this.em.createQuery(
+                "select m from BlimsRfidMovement m where m.tag = :t and m.status = :s", BlimsRfidMovement.class)
+                .setParameter("t", tag).setParameter("s", Status.ACTIVE).getResultList()) {
+            markReturned(m, via);
+        }
+    }
+
+    /**
+     * Lepas chip dari unit: tag tanpa riwayat gerbang/movement dihapus (salah
+     * input, EPC bisa langsung dipakai lagi); yang sudah punya riwayat hanya
+     * dinonaktifkan supaya jejaknya tetap ada.
+     */
+    public void lepasTagUnit(String epc, String actor) {
+        BlimsRfidTag tag = tagByEpc(epc);
+        if (tag == null) return;
+        tutupIzinTag(epc, "MANUAL");
+        long mov = this.em.createQuery(
+                "select count(m) from BlimsRfidMovement m where m.tag = :t", Long.class)
+                .setParameter("t", tag).getSingleResult();
+        long ev = this.em.createQuery(
+                "select count(e) from BlimsRfidGateEvent e where e.tag = :t", Long.class)
+                .setParameter("t", tag).getSingleResult();
+        if (mov == 0 && ev == 0) {
+            this.em.remove(tag);
+            audit(actor, "RFID_TAG_DEL", "Tag " + tag.getEpc() + " dihapus (unit dihapus)");
+        } else {
+            tag.setActive(false);
+            audit(actor, "RFID_TAG_OFF", "Tag " + tag.getEpc() + " dinonaktifkan (unit habis/dihapus)");
+        }
+    }
+
     /** Ringkasan alarm terbuka untuk polling sirene di browser (/rfid/alarm/status). */
     @Transactional(readOnly = true)
     public Map<String, Object> statusAlarm() {

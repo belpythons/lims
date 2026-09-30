@@ -124,7 +124,7 @@
                 <table>
                     <thead><tr>
                         <th>Bahan</th><th>Kategori</th><th>Satuan</th><th>Stok</th><th>Minimum</th>
-                        <th>Status</th><th>Lokasi</th><th>Batch</th><th>Kedaluwarsa Terdekat</th><th>Aksi</th>
+                        <th>Status</th><th>Lokasi</th><th>Unit Aktif</th><th>Kedaluwarsa Terdekat</th><th>Aksi</th>
                     </tr></thead>
                     <tbody>
                     <tr th:each="r : ${rows}">
@@ -151,7 +151,7 @@
                                    th:href="@{/inv/item(edit=${r.id})}">Ubah</a>
                                 <form style="display:inline" th:if="${canWrite}"
                                       th:action="@{'/inv/item/' + ${r.id} + '/delete'}" method="post"
-                                      onsubmit="return confirm('Hapus bahan ini beserta SELURUH batch dan transaksinya? Riwayat stoknya akan hilang.')">
+                                      onsubmit="return confirm('Hapus bahan ini beserta SELURUH unit ber-chip dan riwayatnya? Chip-nya dilepas dari registry RFID.')">
                                     <button class="mnt-act danger" type="submit">Hapus</button>
                                 </form>
                             </span>

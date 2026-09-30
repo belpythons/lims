@@ -4,6 +4,7 @@
 <body class="blims">
 <style th:replace="~{blims/mnt-layout :: styles}"></style>
 <style th:replace="~{blims/inv-layout :: styles}"></style>
+<style th:replace="~{blims/inv-layout :: chipstyles}"></style>
 <div th:replace="~{blims/inv-layout :: shell('stockin')}"></div>
 
 <div class="mnt-page">
@@ -15,31 +16,48 @@
     <div class="mnt-card" th:if="${canWrite}">
         <div class="mnt-cardhead">
             <div>
-                <h3>Stock In (Barcode)</h3>
-                <p>Pindai atau ketik kode bahan, isi jumlah yang diterima. Nomor lot dan tanggal
-                    kedaluwarsa opsional - kalau lot dikosongkan, sistem membuatkan nomor lot otomatis.</p>
+                <h3>Stock In - 1 Barang = 1 Chip RFID</h3>
+                <p>Pilih bahan, isi data lot, lalu pindai chip RFID yang ditempel di <b>setiap</b> barang
+                    (botol/kemasan) satu per satu. Jumlah yang diterima = banyaknya chip yang dipindai.
+                    Reader USB bekerja seperti keyboard: tiap pindaian otomatis masuk ke daftar.</p>
             </div>
         </div>
         <div class="mnt-cardbody">
-            <form class="mnt-form" method="post" th:action="@{/inv/stock-in/save}">
-                <label>Kode / Barcode Barang *
-                    <input type="text" name="kode" required autofocus placeholder="mis. UJI-INV-001"
-                           th:value="${kodePrefill}"></label>
-                <label>Qty *
-                    <input type="text" name="jumlah" inputmode="decimal" required></label>
+            <form class="mnt-form" method="post" th:action="@{/inv/stock-in/save}" id="formIn">
+                <label>Kode Bahan *
+                    <input type="text" name="kode" required list="dlItem" placeholder="pilih / pindai kode bahan"
+                           th:value="${form != null ? form.kode : kodePrefill}">
+                    <datalist id="dlItem">
+                        <option th:each="i : ${itemList}" th:value="${i.code}" th:text="${i.name}"></option>
+                    </datalist></label>
                 <label>No Lot / Batch
-                    <input type="text" name="lot" placeholder="kosongkan untuk auto-generate"></label>
+                    <input type="text" name="lot" placeholder="kosongkan untuk auto-generate"
+                           th:value="${form != null ? form.lot : ''}"></label>
                 <label>Tanggal Kedaluwarsa
-                    <input type="date" name="kedaluwarsa"></label>
+                    <input type="date" name="kedaluwarsa" th:value="${form != null ? form.kedaluwarsa : ''}"></label>
                 <label>Pemasok
-                    <input type="text" name="pemasok" list="dlSupplierIn" placeholder="mis. PT Merck Indonesia">
+                    <input type="text" name="pemasok" list="dlSupplierIn" placeholder="mis. PT Merck Indonesia"
+                           th:value="${form != null ? form.pemasok : ''}">
                     <datalist id="dlSupplierIn">
                         <option th:each="s : ${supplierList}" th:value="${s.name}"></option>
                     </datalist></label>
-                <label>No Referensi
-                    <input type="text" name="noRef" placeholder="mis. PO-2026-0001"></label>
+                <label>No Referensi / PO
+                    <input type="text" name="noRef" placeholder="mis. PO-2026-0001"
+                           th:value="${form != null ? form.noRef : ''}"></label>
+                <label>No. CoA
+                    <input type="text" name="coa" th:value="${form != null ? form.coa : ''}"></label>
                 <label class="wide">Catatan
-                    <input type="text" name="ket"></label>
+                    <input type="text" name="ket" th:value="${form != null ? form.ket : ''}"></label>
+
+                <div class="wide chipbox">
+                    <label>Pindai Chip RFID *
+                        <input type="text" id="chipIn" autocomplete="off" autofocus
+                               placeholder="arahkan reader ke chip, atau ketik EPC lalu Enter"></label>
+                    <textarea name="epcs" id="epcs" hidden th:text="${form != null ? form.epcs : ''}"></textarea>
+                    <div class="chip-sum"><b id="chipN">0</b> barang terpindai
+                        <button type="button" class="mnt-act danger" id="chipClear">Kosongkan</button></div>
+                    <ul class="chip-list" id="chipList"></ul>
+                </div>
                 <div>
                     <button class="mnt-btn primary" type="submit">
                         <span class="material-icons">save</span> Proses Stock IN</button>
@@ -51,21 +69,20 @@
     <div class="mnt-card">
         <div class="mnt-cardhead">
             <div><h3>Stock In Hari Ini</h3>
-                <p>Penerimaan yang tercatat hari ini.</p></div>
-            <div class="mnt-cardact">
-            </div>
+                <p>Penerimaan hari ini, dikelompokkan per bahan dan lot.</p></div>
         </div>
         <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(hariIniRows)}">
             <div class="mnt-tablewrap">
                 <table>
-                    <thead><tr><th>Kode</th><th>Barang</th><th>Qty</th><th>Oleh</th><th>Jam / Tanggal</th></tr></thead>
+                    <thead><tr><th>Kode</th><th>Barang</th><th>Lot</th><th>Qty</th><th>Chip RFID</th><th>Oleh</th></tr></thead>
                     <tbody>
                     <tr th:each="t : ${hariIniRows}">
-                        <td><b th:text="${t.kode}">-</b></td>
+                        <td><b><a th:href="@{'/inv/item/' + ${t.itemId}}" th:text="${t.kode}">-</a></b></td>
                         <td th:text="${t.nama}">-</td>
+                        <td th:text="${#strings.isEmpty(t.lot)} ? '-' : ${t.lot}">-</td>
                         <td><b th:text="'+' + ${t.jumlah}">-</b> <small th:text="${t.satuan}">-</small></td>
+                        <td><small class="chip-mono" th:text="${#strings.listJoin(t.epcList, ', ')}">-</small></td>
                         <td th:text="${#strings.isEmpty(t.oleh)} ? '-' : ${t.oleh}">-</td>
-                        <td th:text="${t.tanggal}">-</td>
                     </tr>
                     </tbody>
                 </table>
@@ -80,5 +97,7 @@
     </div>
 </div>
 <script th:replace="~{blims/inv-layout :: scripts}"></script>
+<script th:replace="~{blims/inv-layout :: chipscript}"></script>
+<script>invChip('formIn', 'chipIn', ['Baru', 'Habis']);</script>
 </body>
 </html>

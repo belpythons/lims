@@ -4,6 +4,7 @@
 <body class="blims">
 <style th:replace="~{blims/mnt-layout :: styles}"></style>
 <style th:replace="~{blims/inv-layout :: styles}"></style>
+<style th:replace="~{blims/inv-layout :: chipstyles}"></style>
 <div th:replace="~{blims/inv-layout :: shell('stockout')}"></div>
 
 <div class="mnt-page">
@@ -15,29 +16,34 @@
     <div class="mnt-card" th:if="${canWrite}">
         <div class="mnt-cardhead">
             <div>
-                <h3>Stock Out (Barcode)</h3>
-                <p>Pindai atau ketik kode bahan, isi jumlah yang diambil. Lot diambil otomatis
-                    mengikuti urutan FEFO (kedaluwarsa terdekat lebih dulu). Kalau stok tidak
-                    mencukupi, transaksi ditolak.</p>
-                <p><b>Gerbang RFID:</b> kemasan bertag RFID milik bahan ini otomatis
-                    diizinkan lewat gerbang setelah transaksi tercatat. Barang yang lewat gerbang
-                    <u>tanpa</u> transaksi Stock Out akan membunyikan alarm.</p>
+                <h3>Stock Out - Pindai Chip Barang</h3>
+                <p>Pindai chip RFID pada setiap barang yang dikeluarkan. Hanya barang berstatus
+                    <b>Di Rak</b> yang bisa dikeluarkan; bahan dan lot-nya dikenali otomatis dari chip.</p>
+                <p><b>Gerbang RFID:</b> hanya chip yang dipindai di sini yang diizinkan lewat gerbang.
+                    Barang lain yang lewat gerbang <u>tanpa</u> Stock Out akan membunyikan alarm.</p>
             </div>
         </div>
         <div class="mnt-cardbody">
-            <form class="mnt-form" method="post" th:action="@{/inv/stock-out/save}">
-                <label>Kode / Barcode Barang *
-                    <input type="text" name="kode" required autofocus placeholder="mis. BNG-CHM-000001"></label>
-                <label>Qty *
-                    <input type="text" name="jumlah" inputmode="decimal" required></label>
+            <form class="mnt-form" method="post" th:action="@{/inv/stock-out/save}" id="formOut">
+                <div class="wide chipbox">
+                    <label>Pindai Chip RFID *
+                        <input type="text" id="chipOut" autocomplete="off" autofocus
+                               placeholder="arahkan reader ke chip, atau ketik EPC lalu Enter"></label>
+                    <textarea name="epcs" id="epcs" hidden th:text="${form != null ? form.epcs : ''}"></textarea>
+                    <div class="chip-sum"><b id="chipN">0</b> barang terpindai
+                        <button type="button" class="mnt-act danger" id="chipClear">Kosongkan</button></div>
+                    <ul class="chip-list" id="chipList"></ul>
+                </div>
                 <label>No Referensi / LHU
-                    <input type="text" name="noRef" placeholder="mis. RLS-2607-0001"></label>
+                    <input type="text" name="noRef" placeholder="mis. RLS-2607-0001"
+                           th:value="${form != null ? form.noRef : ''}"></label>
                 <label>ID Form LHU
-                    <input type="text" name="idLhu"></label>
+                    <input type="text" name="idLhu" th:value="${form != null ? form.coa : ''}"></label>
                 <label>Pembawa / Penerima Barang
-                    <input type="text" name="pembawa" placeholder="nama yang membawa barang keluar"></label>
+                    <input type="text" name="pembawa" placeholder="nama yang membawa barang keluar"
+                           th:value="${pembawa}"></label>
                 <label class="wide">Catatan / Tujuan Penggunaan
-                    <input type="text" name="ket"></label>
+                    <input type="text" name="ket" th:value="${form != null ? form.ket : ''}"></label>
                 <div>
                     <button class="mnt-btn primary" type="submit">
                         <span class="material-icons">save</span> Proses Stock OUT</button>
@@ -49,22 +55,21 @@
     <div class="mnt-card">
         <div class="mnt-cardhead">
             <div><h3>Stock Out Hari Ini</h3>
-                <p>Pengeluaran yang tercatat hari ini.</p></div>
-            <div class="mnt-cardact">
-            </div>
+                <p>Pengeluaran hari ini, dikelompokkan per bahan dan lot.</p></div>
         </div>
         <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(hariIniRows)}">
             <div class="mnt-tablewrap">
                 <table>
-                    <thead><tr><th>Kode</th><th>Barang</th><th>Qty</th><th>Oleh</th><th>Ref</th><th>Jam / Tanggal</th></tr></thead>
+                    <thead><tr><th>Kode</th><th>Barang</th><th>Lot</th><th>Qty</th><th>Chip RFID</th><th>Oleh</th><th>Ref</th></tr></thead>
                     <tbody>
                     <tr th:each="t : ${hariIniRows}">
-                        <td><b th:text="${t.kode}">-</b></td>
+                        <td><b><a th:href="@{'/inv/item/' + ${t.itemId}}" th:text="${t.kode}">-</a></b></td>
                         <td th:text="${t.nama}">-</td>
+                        <td th:text="${#strings.isEmpty(t.lot)} ? '-' : ${t.lot}">-</td>
                         <td><b th:text="'-' + ${t.jumlah}">-</b> <small th:text="${t.satuan}">-</small></td>
+                        <td><small class="chip-mono" th:text="${#strings.listJoin(t.epcList, ', ')}">-</small></td>
                         <td th:text="${#strings.isEmpty(t.oleh)} ? '-' : ${t.oleh}">-</td>
                         <td th:text="${#strings.isEmpty(t.keperluan)} ? '-' : ${t.keperluan}">-</td>
-                        <td th:text="${t.tanggal}">-</td>
                     </tr>
                     </tbody>
                 </table>
@@ -79,5 +84,7 @@
     </div>
 </div>
 <script th:replace="~{blims/inv-layout :: scripts}"></script>
+<script th:replace="~{blims/inv-layout :: chipscript}"></script>
+<script>invChip('formOut', 'chipOut', 'Di Rak');</script>
 </body>
 </html>
