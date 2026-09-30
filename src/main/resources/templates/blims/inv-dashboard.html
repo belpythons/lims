@@ -13,16 +13,12 @@
     <div class="mnt-flash err" th:if="${err}" role="alert">
         <span class="material-icons">error</span><span th:text="${err}">err</span></div>
 
-    <div class="mnt-hero">
-        <span class="ic"><span class="material-icons">inventory_2</span></span>
-        <span>
-            <b>Laboratory Inventory</b>
-            <span>Stok bahan, reagen, dan consumable - beserta batch, kedaluwarsa, dan riwayat pemakaiannya.</span>
-        </span>
-        <span class="mnt-heroright">
-            <span th:text="'Hari ini: ' + ${hariIni}">-</span><br>
-            <span th:text="${displayName}">-</span>
-        </span>
+    <!-- hero-dihapus-30sep: banner judul dihapus, hanya waktu + pengguna -->
+    <div style="display:flex;justify-content:flex-end;gap:14px;font-size:12.5px;color:#6b7a76;margin-bottom:10px">
+        <span><span class="material-icons" style="font-size:15px;vertical-align:-3px">event</span>
+            <span th:text="'Hari ini: ' + ${hariIni}">-</span></span>
+        <span><span class="material-icons" style="font-size:15px;vertical-align:-3px">person</span>
+            <span th:text="${displayName}">-</span></span>
     </div>
 
     <!-- kpi-klik-30sep: semua kartu bisa diklik -->
