@@ -646,6 +646,10 @@ public class BlimsInvController {
             if (!nz(kat).isEmpty() && !nz(kat).equalsIgnoreCase(nz(it.getC1()))) continue;
             if ("habis".equals(nz(saring)) && !Boolean.TRUE.equals(r.get("habis"))) continue;
             if ("dibawah".equals(nz(saring)) && !Boolean.TRUE.equals(r.get("dibawahMin"))) continue;
+            /* kpi-klik-30sep: sama dengan hitungan kartu dashboard (tempo unit terdekat yang masih di rak) */
+            String klsTempo = String.valueOf(((Map<?, ?>) r.get("tempo")).get("kelas"));
+            if ("kedaluwarsa".equals(nz(saring)) && !"over".equals(klsTempo)) continue;
+            if ("segera".equals(nz(saring)) && !"kritis".equals(klsTempo) && !"segera".equals(klsTempo)) continue;
             if (!cari.isEmpty()
                     && !nz(it.getCode()).toLowerCase(Locale.ROOT).contains(cari)
                     && !nz(it.getName()).toLowerCase(Locale.ROOT).contains(cari)

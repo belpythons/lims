@@ -110,6 +110,8 @@
                             <option value="">Semua</option>
                             <option value="habis" th:selected="${saring == 'habis'}">Stok habis</option>
                             <option value="dibawah" th:selected="${saring == 'dibawah'}">Di bawah minimum</option>
+                            <option value="kedaluwarsa" th:selected="${saring == 'kedaluwarsa'}">Ada unit kedaluwarsa</option>
+                            <option value="segera" th:selected="${saring == 'segera'}">Kedaluwarsa &le; 90 hari</option>
                         </select></label>
                     <button class="mnt-btn" type="submit">
                         <span class="material-icons">filter_alt</span> Terapkan</button>

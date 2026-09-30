@@ -25,35 +25,36 @@
         </span>
     </div>
 
-    <div class="mnt-stats">
-        <div class="mnt-stat">
+    <!-- kpi-klik-30sep: semua kartu bisa diklik -->
+    <div class="mnt-stats inv-stats-klik">
+        <a class="mnt-stat" th:href="@{/inv/item}" style="text-decoration:none" title="Buka daftar semua bahan">
             <span class="ic"><span class="material-icons">science</span></span>
             <span><b th:text="${k.bahan}">0</b><span>Bahan Terdaftar</span></span>
-        </div>
-        <div class="mnt-stat" style="--c:#c02626;--c-bg:#fdeaea">
+        </a>
+        <a class="mnt-stat" th:href="@{/inv/item(saring='habis')}" style="--c:#c02626;--c-bg:#fdeaea;text-decoration:none" title="Bahan yang stoknya habis">
             <span class="ic"><span class="material-icons">production_quantity_limits</span></span>
             <span><b th:text="${k.habis}">0</b><span>Stok Habis</span></span>
-        </div>
-        <div class="mnt-stat" style="--c:#b45309;--c-bg:#fff2e0">
+        </a>
+        <a class="mnt-stat" th:href="@{/inv/item(saring='dibawah')}" style="--c:#b45309;--c-bg:#fff2e0;text-decoration:none" title="Bahan di bawah stok minimum">
             <span class="ic"><span class="material-icons">trending_down</span></span>
             <span><b th:text="${k.dibawah}">0</b><span>Di Bawah Minimum</span></span>
-        </div>
-        <div class="mnt-stat" style="--c:#c02626;--c-bg:#fdeaea">
+        </a>
+        <a class="mnt-stat" th:href="@{/inv/item(saring='kedaluwarsa')}" style="--c:#c02626;--c-bg:#fdeaea;text-decoration:none" title="Bahan yang punya unit sudah kedaluwarsa">
             <span class="ic"><span class="material-icons">event_busy</span></span>
-            <span><b th:text="${k.kedaluwarsa}">0</b><span>Ada Batch Kedaluwarsa</span></span>
-        </div>
-        <div class="mnt-stat" style="--c:#b45309;--c-bg:#fff2e0">
+            <span><b th:text="${k.kedaluwarsa}">0</b><span>Ada Unit Kedaluwarsa</span></span>
+        </a>
+        <a class="mnt-stat" th:href="@{/inv/item(saring='segera')}" style="--c:#b45309;--c-bg:#fff2e0;text-decoration:none" title="Bahan yang unitnya kedaluwarsa dalam 90 hari">
             <span class="ic"><span class="material-icons">schedule</span></span>
             <span><b th:text="${k.segera}">0</b><span>Kedaluwarsa ≤ 90 Hari</span></span>
-        </div>
-        <div class="mnt-stat" style="--c:#1f7a34;--c-bg:#eaf7ec">
+        </a>
+        <a class="mnt-stat" th:href="@{/inv/stock-in}" style="--c:#1f7a34;--c-bg:#eaf7ec;text-decoration:none" title="Lihat / catat Stock In hari ini">
             <span class="ic"><span class="material-icons">move_to_inbox</span></span>
             <span><b th:text="${qtyMasukHariIni}">0</b><span>Stock In Hari Ini</span></span>
-        </div>
-        <div class="mnt-stat" style="--c:#1d6fd0;--c-bg:#e8f1fd">
+        </a>
+        <a class="mnt-stat" th:href="@{/inv/stock-out}" style="--c:#1d6fd0;--c-bg:#e8f1fd;text-decoration:none" title="Lihat / catat Stock Out hari ini">
             <span class="ic"><span class="material-icons">outbox</span></span>
             <span><b th:text="${qtyKeluarHariIni}">0</b><span>Stock Out Hari Ini</span></span>
-        </div>
+        </a>
         <!-- gerbang-stockout-29sep: barang bertag RFID yang lewat gerbang tanpa transaksi Stock Out -->
         <a class="mnt-stat" th:href="@{/rfid/alarm}" style="--c:#c02626;--c-bg:#fdeaea;text-decoration:none"
            title="Barang bertag RFID yang lewat gerbang tanpa transaksi Stock Out">
