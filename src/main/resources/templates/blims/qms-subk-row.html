@@ -240,8 +240,9 @@
         </div>
         <form th:action="@{'/qms/subk/row/' + ${r.id} + '/file'}" method="post" enctype="multipart/form-data" class="qms-form">
             <input type="hidden" name="slot" id="upSlot">
-            <label>Berkas * <small>(PDF, DOCX, XLSX, atau gambar - maks 25 MB)</small>
-                <input type="file" name="file" accept=".pdf,.docx,.xlsx,.jpg,.jpeg,.png" required class="xl-field">
+            <label>Berkas * <small>(PDF, DOCX, XLSX, atau gambar - maks 25 MB per berkas; boleh pilih beberapa sekaligus)</small>
+                <!-- revisi39b-30sep: multiple - Invoice/Berita Acara/dll. biasanya lebih dari satu berkas -->
+                <input type="file" name="file" accept=".pdf,.docx,.xlsx,.jpg,.jpeg,.png" required multiple class="xl-field">
             </label>
             <div class="qms-actions">
                 <button type="submit" class="qms-btn primary"><span class="material-icons">upload_file</span> Unggah</button>

@@ -365,43 +365,63 @@ public class BlimsQmsSubkController {
         return new String[]{p[0].trim(), p.length > 1 ? p[1].trim() : ""};
     }
 
+    /**
+     * revisi39b-30sep: satu kali unggah boleh memuat BANYAK berkas (input file
+     * bertanda multiple). Invoice dan Berita Acara biasanya lebih dari satu,
+     * jadi CAA minta semuanya bisa dipilih sekaligus, tidak satu-satu. Tiap
+     * berkas diperiksa sendiri: yang gagal dilaporkan, yang lain tetap tersimpan.
+     */
     @PostMapping({"/qms/subk/row/{rowId}/file"})
     public String upload(@PathVariable Long rowId, @RequestParam String slot,
-                         @RequestParam("file") MultipartFile file,
+                         @RequestParam("file") MultipartFile[] files,
                          Principal p, Authentication auth, RedirectAttributes ra) {
         String back = "redirect:/qms/subk/row/" + rowId;
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin mengunggah berkas."); return back; }
         if (get(rowId, "QMS_SUBKROW") == null) return "redirect:/qms/p/subkontrak";
         if (!slotLabels().containsKey(slot)) { ra.addFlashAttribute("err", "Slot dokumen tidak dikenal."); return back; }
-        if (file == null || file.isEmpty()) { ra.addFlashAttribute("err", "Berkas wajib dipilih."); return back; }
-        if (file.getSize() > MAX_BYTES) { ra.addFlashAttribute("err", "Ukuran berkas melebihi 25 MB."); return back; }
-        String fn = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase(Locale.ROOT);
-        if (!(fn.endsWith(".pdf") || fn.endsWith(".docx") || fn.endsWith(".xlsx")
-                || fn.endsWith(".jpg") || fn.endsWith(".jpeg") || fn.endsWith(".png"))) {
-            ra.addFlashAttribute("err", "Tipe berkas tidak didukung. Gunakan PDF, DOCX, XLSX, atau gambar.");
-            return back;
+        int ok = 0;
+        List<String> gagal = new ArrayList<>();
+        for (MultipartFile file : files == null ? new MultipartFile[0] : files) {
+            if (file == null || file.isEmpty()) continue;
+            String nama = nz(file.getOriginalFilename());
+            if (file.getSize() > MAX_BYTES) { gagal.add(nama + " (lebih dari 25 MB)"); continue; }
+            String fn = nama.toLowerCase(Locale.ROOT);
+            if (!(fn.endsWith(".pdf") || fn.endsWith(".docx") || fn.endsWith(".xlsx")
+                    || fn.endsWith(".jpg") || fn.endsWith(".jpeg") || fn.endsWith(".png"))) {
+                gagal.add(nama + " (tipe tidak didukung)");
+                continue;
+            }
+            String stored;
+            try {
+                Files.createDirectories(Paths.get(DIR));
+                String ext = fn.contains(".") ? fn.substring(fn.lastIndexOf('.')).replaceAll("[^a-z0-9.]", "") : "";
+                /* nanoTime ikut dalam nama: beberapa berkas dalam satu milidetik tidak boleh saling menimpa */
+                stored = "subk-" + System.currentTimeMillis() + "-" + (System.nanoTime() % 100000) + ext;
+                file.transferTo(new File(DIR + stored));
+            } catch (IOException e) {
+                gagal.add(nama + " (gagal disimpan: " + e.getMessage() + ")");
+                continue;
+            }
+            /* revisi39-24sep: unggahan baru DITAMBAHKAN, bukan menggantikan. Kekeliruan
+               unggah dihapus lewat tombol hapusnya sendiri, bukan dengan menimpa diam-diam. */
+            this.svc.save(BlimsMasterItem.builder()
+                    .module("QMS_SUBKFILE").parentId(rowId).code(slot)
+                    .name(file.getOriginalFilename()).c1(stored)
+                    .c3(p != null ? p.getName() : "system")
+                    .c4(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")))
+                    .c6("Y").status("Active").build());
+            ok++;
         }
-        String stored;
-        try {
-            Files.createDirectories(Paths.get(DIR));
-            String ext = fn.contains(".") ? fn.substring(fn.lastIndexOf('.')).replaceAll("[^a-z0-9.]", "") : "";
-            stored = "subk-" + System.currentTimeMillis() + ext;
-            file.transferTo(new File(DIR + stored));
-        } catch (IOException e) {
-            ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage());
-            return back;
+        if (ok == 0 && gagal.isEmpty()) {
+            ra.addFlashAttribute("err", "Berkas wajib dipilih.");
+        } else {
+            if (ok > 0) {
+                ra.addFlashAttribute("msg", ok + " berkas untuk \"" + slotLabels().get(slot) + "\" diunggah.");
+            }
+            if (!gagal.isEmpty()) {
+                ra.addFlashAttribute("err", "Tidak terunggah: " + String.join("; ", gagal) + ".");
+            }
         }
-        /* revisi39-24sep: unggahan baru DITAMBAHKAN, bukan menggantikan. Satu
-           jenis dokumen boleh memuat banyak berkas -- Invoice dan Berita Acara
-           memang biasanya banyak. Kekeliruan unggah dihapus lewat tombol
-           hapusnya sendiri, bukan dengan menimpa diam-diam. */
-        this.svc.save(BlimsMasterItem.builder()
-                .module("QMS_SUBKFILE").parentId(rowId).code(slot)
-                .name(file.getOriginalFilename()).c1(stored)
-                .c3(p != null ? p.getName() : "system")
-                .c4(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")))
-                .c6("Y").status("Active").build());
-        ra.addFlashAttribute("msg", "\"" + slotLabels().get(slot) + "\" diunggah.");
         return back;
     }
 
