@@ -1,0 +1,57 @@
+package com.badak.laboratory.blims;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Perbaikan tindak lanjut komentar CAA (REVISI B-LIMS.xlsx) 30 Sep 2026.
+ *
+ * <p>Diperiksa lewat berkas template dan sumber karena yang dikunci adalah
+ * bentuk halamannya, bukan datanya.
+ */
+class BlimsQmsRevisiCaa30SepTest {
+
+    private static final Path TPL = Paths.get("src/main/resources/templates/blims");
+
+    private static String baca(String nama) throws IOException {
+        return new String(Files.readAllBytes(TPL.resolve(nama)), StandardCharsets.UTF_8);
+    }
+
+    @Test
+    void subkontrakBisaMemilihBanyakBerkasSekaligus() throws IOException {
+        /* baris 48: Invoice, Berita Acara, dan jenis dokumen lain biasanya lebih
+           dari satu berkas, jadi pemilih berkasnya harus mengizinkan banyak. */
+        String html = baca("qms-subk-row.html");
+        int input = html.indexOf("type=\"file\" name=\"file\"");
+        assertTrue(input > 0, "input berkas unggah kelengkapan harus ada");
+        String tag = html.substring(input, html.indexOf('>', input));
+        assertTrue(tag.contains("multiple"), "input berkas harus bertanda multiple");
+    }
+
+    @Test
+    void subkontrakMenerimaDaftarBerkas() throws IOException {
+        String src = new String(Files.readAllBytes(Paths.get(
+                "src/main/java/com/badak/laboratory/blims/BlimsQmsSubkController.java")),
+                StandardCharsets.UTF_8);
+        assertTrue(src.contains("@RequestParam(\"file\") MultipartFile[] files"),
+                "pengendali harus menerima banyak berkas dalam satu unggahan");
+    }
+
+    @Test
+    void kartuTahunUjiBandingTanpaHitunganDokumen() throws IOException {
+        /* baris 9 butir 4: hitungan "0 / 36 dokumen" pada kartu tahun dihapus. */
+        String html = baca("qms-pt-folder.html");
+        int grid = html.indexOf("class=\"ky-grid\" th:if=\"${modeTahun}\"");
+        assertTrue(grid > 0, "grid kartu tahun harus ada");
+        String kartu = html.substring(grid, html.indexOf("ky-act", grid));
+        assertFalse(kartu.contains("c.have"), "hitungan dokumen terpenuhi tidak boleh tampil");
+        assertFalse(kartu.contains("c.total"), "hitungan total dokumen tidak boleh tampil");
+        assertFalse(kartu.contains("ky-docs"), "baris hitungan dokumen sudah dihapus");
+    }
+}

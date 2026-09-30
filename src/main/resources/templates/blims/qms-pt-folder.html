@@ -200,16 +200,9 @@
                           th:text="${c.complete == 100} ? 'Lengkap' : 'Draft'">Draft</span>
                 </div>
 
-                <div>
-                    <div class="ky-mini">
-                        <div class="ky-mbar"
-                             th:classappend="${c.complete == 100} ? '' : (${c.complete >= 60} ? 'warn' : 'bad')">
-                            <span th:style="'width:' + ${c.complete} + '%'"></span></div>
-                        <span class="ky-pct" th:text="${c.complete} + '%'">0%</span>
-                    </div>
-                    <div class="ky-docs" style="margin-top:6px"
-                         th:text="${c.have} + ' / ' + ${c.total} + ' dokumen'">0 / 5 dokumen</div>
-                </div>
+                <!-- revisi-ujibanding2-30sep: bilah persen dan hitungan "0 / 36 dokumen"
+                     dihapus dari kartu tahun (permintaan CAA baris 9 butir 4): kartu
+                     cukup memuat tahun, status, dan tombol Buka. -->
 
                 <div class="ky-act">
                     <!-- revisi-ujibanding-24sep: pada Uji Banding kartu tahun
