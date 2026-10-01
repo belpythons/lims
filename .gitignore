@@ -21,6 +21,8 @@ application-local.properties
 
 # --- Berkas yang diunggah user (dokumen QMS, sertifikat, dll) ---
 uploads/
+# cache pratinjau dokumen (konversi Word/Excel ke PDF oleh BlimsPreviewKonversi); ~/labcore -> folder repo ini
+cache/
 
 # ============================================================
 # Hasil build - bisa dibuat ulang, tidak perlu disimpan
