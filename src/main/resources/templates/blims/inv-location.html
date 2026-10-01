@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/inv-layout :: head('Location - Laboratory Inventory')}"></head>
+<body class="blims">
+<style th:replace="~{blims/mnt-layout :: styles}"></style>
+<style th:replace="~{blims/inv-layout :: styles}"></style>
+<style th:replace="~{blims/inv-layout :: chipstyles}"></style>
+<style>
+    .lc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+    @media (max-width: 1000px) { .lc-grid { grid-template-columns: 1fr; } }
+    .lc-card { background: #fff; border: 1px solid #e2e9e7; border-radius: 14px; overflow: hidden; }
+    .lc-head { padding: 12px 16px 8px; display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+    .lc-head h3 { margin: 0; font-size: 15px; color: #0a3d62; }
+    .lc-head small { display: block; font-size: 12px; color: #6b7a76; margin-top: 2px; }
+    .lc-bar { height: 8px; border-radius: 99px; background: #e8efed; overflow: hidden; margin: 0 16px 10px; }
+    .lc-bar i { display: block; height: 100%; background: linear-gradient(90deg, #0e9384, #34b3a4); }
+    .lc-bar.warn i { background: #d97706; } .lc-bar.bad i { background: #c02626; }
+    .lc-tbl { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+    .lc-tbl th, .lc-tbl td { text-align: left; padding: 7px 16px; border-top: 1px solid #edf1f0; }
+    .lc-tbl th { background: #fafcfb; color: #5c6c68; font-size: 11px; text-transform: uppercase; letter-spacing: .4px; }
+    .lc-kosong { padding: 6px 16px 14px; color: #8a9692; font-size: 12.5px; }
+</style>
+<div th:replace="~{blims/inv-layout :: shell('location')}"></div>
+
+<div class="mnt-page">
+    <div class="mnt-card">
+        <div class="mnt-cardhead">
+            <div><h3>Sedang Diambil</h3>
+                <p>Barang yang sedang berada di luar rak beserta siapa yang mengambilnya.</p></div>
+            <div class="mnt-cardact">
+                <a class="mnt-btn" th:href="@{/inv/return}"><span class="material-icons">assignment_return</span> Return</a>
+            </div>
+        </div>
+        <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(diambil)}">
+            <div class="mnt-tablewrap">
+                <table>
+                    <thead><tr><th>Bahan</th><th>Lot</th><th>Chip RFID</th><th>Diambil Oleh</th><th>Tanggal</th></tr></thead>
+                    <tbody>
+                    <tr th:each="d : ${diambil}">
+                        <td><b><a th:href="@{'/inv/item/' + ${d.itemId}}" style="text-decoration:none" th:text="${d.kode}">-</a></b>
+                            <small th:text="${d.nama}">-</small></td>
+                        <td th:text="${#strings.isEmpty(d.lot)} ? '-' : ${d.lot}">-</td>
+                        <td><small class="chip-mono" th:text="${#strings.isEmpty(d.epc)} ? '-' : ${d.epc}">-</small></td>
+                        <td th:text="${#strings.isEmpty(d.pembawa)} ? '-' : ${d.pembawa}">-</td>
+                        <td th:text="${#strings.isEmpty(d.tanggal)} ? '-' : ${d.tanggal}">-</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="mnt-cardbody" th:if="${#lists.isEmpty(diambil)}">
+            <div class="mnt-empty"><span class="material-icons">inventory_2</span><b>Semua barang ada di rak</b></div>
+        </div>
+    </div>
+
+    <div class="lc-grid" th:if="${!#lists.isEmpty(rows)}">
+        <div class="lc-card" th:each="r : ${rows}">
+            <div class="lc-head">
+                <div><h3 th:text="${r.kode} + ' - ' + ${r.nama}">RAK</h3>
+                    <small th:text="${#strings.isEmpty(r.ruangan)} ? 'Ruangan belum diisi' : ${r.ruangan}">-</small></div>
+                <div style="text-align:right;font-size:12.5px">
+                    <b th:text="${r.terisi} + (${r.pct >= 0} ? (' / ' + ${r.kapasitas}) : '') + ' unit'">0</b><br>
+                    <span class="mnt-badge" th:if="${r.pct >= 0}"
+                          th:classappend="${r.penuh} ? 'mnt-b-over' : (${r.pct >= 90} ? 'mnt-b-segera' : 'mnt-b-aman')"
+                          th:text="${r.penuh} ? 'Melebihi kapasitas' : (${r.pct} + '%')">0%</span>
+                    <span class="mnt-sub" th:if="${r.pct < 0}">kapasitas belum diatur</span>
+                </div>
+            </div>
+            <div class="lc-bar" th:if="${r.pct >= 0}" th:classappend="${r.penuh} ? 'bad' : (${r.pct >= 90} ? 'warn' : '')">
+                <i th:style="'width:' + ${r.pct > 100 ? 100 : r.pct} + '%'"></i></div>
+            <table class="lc-tbl" th:if="${!#lists.isEmpty(r.isi)}">
+                <thead><tr><th>Bahan</th><th>Posisi</th><th>Stok</th></tr></thead>
+                <tbody>
+                <tr th:each="m : ${r.isi}">
+                    <td><b><a th:href="@{'/inv/item/' + ${m.id}}" style="text-decoration:none" th:text="${m.kode}">-</a></b>
+                        <small th:text="${m.nama}">-</small></td>
+                    <td th:text="${#strings.isEmpty(m.posisi)} ? '-' : ${m.posisi}">-</td>
+                    <td><b th:text="${m.stok}">0</b> <small th:text="${m.satuan}">-</small></td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="lc-kosong" th:if="${#lists.isEmpty(r.isi)}">Belum ada bahan di rak ini.</div>
+        </div>
+    </div>
+
+    <div class="mnt-card" th:if="${!#lists.isEmpty(tanpaRak)}">
+        <div class="mnt-cardhead"><div><h3>Belum Ditempatkan di Rak</h3>
+            <p>Bahan yang belum punya rak. Tentukan rak-nya di <a th:href="@{/inv/item}">Bahan &amp; Peralatan</a>.</p></div></div>
+        <div class="mnt-cardbody flush">
+            <div class="mnt-tablewrap">
+                <table>
+                    <thead><tr><th>Bahan</th><th>Stok</th></tr></thead>
+                    <tbody>
+                    <tr th:each="m : ${tanpaRak}">
+                        <td><b><a th:href="@{'/inv/item/' + ${m.id}}" style="text-decoration:none" th:text="${m.kode}">-</a></b>
+                            <small th:text="${m.nama}">-</small></td>
+                        <td><b th:text="${m.stok}">0</b> <small th:text="${m.satuan}">-</small></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="mnt-card" th:if="${#lists.isEmpty(rows) and #lists.isEmpty(tanpaRak)}">
+        <div class="mnt-cardbody"><div class="mnt-empty"><span class="material-icons">shelves</span>
+            <b>Belum ada rak dan bahan</b>
+            <p>Daftarkan rak di <a th:href="@{/inv/rak}">Master &gt; Rak</a> dan bahan di Master &gt; Bahan &amp; Peralatan.</p></div></div>
+    </div>
+</div>
+<script th:replace="~{blims/inv-layout :: scripts}"></script>
+</body>
+</html>

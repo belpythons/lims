@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/inv-layout :: head('Tracking Item - Laboratory Inventory')}"></head>
+<body class="blims">
+<style th:replace="~{blims/mnt-layout :: styles}"></style>
+<style th:replace="~{blims/inv-layout :: styles}"></style>
+<style>
+    .pg-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+    .pg-badge.wait { background: #eef2f1; color: #5f6d69; }
+    .pg-badge.pnk { background: #e8f1fd; color: #1d6fd0; }
+    .pg-badge.pr { background: #e4f1ea; color: #1a7f4b; }
+    .tk-selesai td { color: #8a9692; }
+</style>
+<div th:replace="~{blims/inv-layout :: shell(${active})}"></div>
+
+<div class="mnt-page">
+    <div class="mnt-mini">
+        <div class="mnt-minicard" style="--c:#b45309"><b th:text="${nMenunggu}">0</b>
+            <span th:text="${pr} ? 'Menunggu PR' : 'Menunggu PNK'">Menunggu</span></div>
+        <div class="mnt-minicard" style="--c:#1a7f4b"><b th:text="${nSelesai}">0</b>
+            <span th:text="${pr} ? 'PR Sudah Disubmit' : 'PNK Sudah Disubmit'">Selesai</span></div>
+    </div>
+
+    <div class="mnt-card">
+        <div class="mnt-cardhead">
+            <div>
+                <h3 th:text="${pr} ? 'Tracking Item - PR' : 'Tracking Item - PNK'">Tracking Item</h3>
+                <p th:if="${!pr}">Bahan yang butuh pengajuan <b>PNK</b> (habis, di bawah minimum, atau kedaluwarsa dalam 4 bulan)
+                    beserta progresnya. Progres dicatat di <a th:href="@{/inv/low-stock}">Minimum &amp; Expired</a>.</p>
+                <p th:if="${pr}">Bahan yang PNK-nya sudah disubmit dan menunggu / sudah diajukan <b>PR</b>.</p>
+            </div>
+        </div>
+        <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(rows)}">
+            <div class="mnt-tablewrap">
+                <table>
+                    <thead><tr>
+                        <th>Bahan</th><th>Kategori</th><th>Kondisi</th>
+                        <th th:if="${pr}">No. PNK</th>
+                        <th th:text="${pr} ? 'No. PR' : 'No. PNK'">No.</th>
+                        <th>Status</th><th>Disubmit Oleh</th><th>Waktu</th><th>Aksi</th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="r : ${rows}" th:classappend="${r.selesai} ? 'tk-selesai' : ''">
+                        <td><b><a th:href="@{'/inv/item/' + ${r.id}}" style="text-decoration:none" th:text="${r.kode}">-</a></b>
+                            <small th:text="${r.nama}">-</small></td>
+                        <td th:text="${#strings.isEmpty(r.kategori)} ? '-' : ${r.kategori}">-</td>
+                        <td th:text="${r.kondisi}">-</td>
+                        <td th:if="${pr}" th:text="${#strings.isEmpty(r.pnk)} ? '-' : ${r.pnk}">-</td>
+                        <td><b th:if="${pr}" th:text="${#strings.isEmpty(r.pr)} ? '-' : ${r.pr}">-</b>
+                            <b th:if="${!pr}" th:text="${#strings.isEmpty(r.pnk)} ? '-' : ${r.pnk}">-</b></td>
+                        <td><span class="pg-badge" th:classappend="${r.kelas}"
+                                  th:text="${pr} ? (${r.status == 'Submit PR Done'} ? 'Submit PR Done' : 'Menunggu PR')
+                                                 : ${r.status}">Waiting</span>
+                            <small th:if="${r.selesai}">siklus selesai</small></td>
+                        <td th:text="${#strings.isEmpty(r.oleh)} ? '-' : ${r.oleh}">-</td>
+                        <td th:text="${#strings.isEmpty(r.waktu)} ? '-' : ${r.waktu}">-</td>
+                        <td><a class="mnt-act" th:href="@{'/inv/low-stock/' + ${r.id}}" title="Buka tindak lanjut">
+                            <span class="material-icons">assignment</span></a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="mnt-cardbody" th:if="${#lists.isEmpty(rows)}">
+            <div class="mnt-empty"><span class="material-icons">task_alt</span>
+                <b th:text="${pr} ? 'Belum ada PNK yang disubmit' : 'Tidak ada bahan yang menunggu PNK'">Kosong</b></div>
+        </div>
+    </div>
+</div>
+<script th:replace="~{blims/inv-layout :: scripts}"></script>
+</body>
+</html>

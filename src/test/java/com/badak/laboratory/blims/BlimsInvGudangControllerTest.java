@@ -17,6 +17,7 @@ import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.ui.ConcurrentModel;
+import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
 /**
  * Dashboard monitoring gudang (permintaan CAA 1 Okt 2026): Damage Rate,
@@ -33,6 +34,8 @@ class BlimsInvGudangControllerTest {
     private List<BlimsMasterItem> penerima;
     private List<BlimsMasterItem> terkirim;
     private List<BlimsMasterItem> disimpan;
+    private BlimsMasterItem itemUji;
+    private BlimsInvController invUji;
 
     @BeforeEach
     void siapkan() {
@@ -49,6 +52,8 @@ class BlimsInvGudangControllerTest {
         BlimsMasterItem masuk = trx(21L, "Masuk", 3d, hari, "11", null, null);
         BlimsMasterItem keluar = trx(22L, "Keluar", 1d, hari, "11", null, null);
         BlimsMasterItem rusak = trx(23L, "Rusak", 1d, hari, "11", "Receiving", "Pengemasan kurang kuat");
+        this.itemUji = item;
+        when(svc.master(Long.valueOf(1L))).thenReturn(item);
         List<BlimsMasterItem> semuaTrx = Arrays.asList(masuk, keluar, rusak);
 
         this.penerima = new ArrayList<>();
@@ -70,6 +75,7 @@ class BlimsInvGudangControllerTest {
 
         BlimsInvController inv = new BlimsInvController(svc, mock(BarcodeService.class),
                 mock(LabAssistantService.class), mock(BlimsRfidService.class));
+        this.invUji = inv;
         this.gudang = new BlimsInvGudangController(inv, svc, mail, mock(BlimsRfidService.class));
     }
 
@@ -179,6 +185,97 @@ class BlimsInvGudangControllerTest {
         this.gudang.cekWarningDanKirim("uji");
         assertTrue(this.disimpan.stream().noneMatch(m -> BlimsInvGudangController.M_WARNSENT.equals(m.getModule())),
                 "gagal kirim -> akan dicoba lagi pada pemeriksaan berikutnya");
+    }
+
+    private BlimsMasterItem unit(long id, String epc) {
+        return BlimsMasterItem.builder().id(Long.valueOf(id)).module(BlimsInvController.M_BATCH)
+                .parentId(Long.valueOf(1L)).code("LOT-" + id).c7(epc).num1(Double.valueOf(1d)).status("Active").build();
+    }
+
+    @Test
+    void stockOutWizardMencatatKeluarPerPekerjaDanMengirimSurelKeChemistDanAnalystDaily() {
+        when(svc.masters(BlimsInvController.M_BATCH)).thenReturn(Collections.singletonList(unit(12L, "EPC-OUT-1")));
+        atur("CHEMIST");
+        atur("ANALYST_DAILY");
+        when(mail.kirimCheckout(anyString(), anyMap(), anyMap())).thenReturn("TERKIRIM");
+        /* Stock Out ikut memicu pemeriksaan WARNING (fixture: bahan di bawah minimum) */
+        when(mail.kirimWarning(anyString(), anyMap(), anyList())).thenReturn("TERKIRIM");
+        Principal p = () -> "kiosk";
+
+        String view = this.gudang.stockOutProses("132934", "Abi", "EPC-OUT-1", p, QmsRenderUji.admin(),
+                new RedirectAttributesModelMap());
+        assertEquals("redirect:/inv/stock-out", view);
+        long keluar = this.disimpan.stream().filter(m -> BlimsInvController.M_TRX.equals(m.getModule())
+                && "Keluar".equals(m.getC1()) && String.valueOf(m.getC6()).contains("Abi (132934)"))
+                .distinct().count();   /* objek yang sama disimpan dua kali (trxUnit lalu penanda pekerja) */
+        assertEquals(1L, keluar, "satu transaksi Keluar atas nama pekerja");
+        verify(mail).kirimCheckout(eq("Chemist"), anyMap(), anyMap());
+        verify(mail).kirimCheckout(eq("Analyst Daily"), anyMap(), anyMap());
+        verify(mail, never()).kirimCheckout(eq("Day Supervisor"), anyMap(), anyMap());
+    }
+
+    @Test
+    void stockOutWizardMenolakChipYangSudahTidakDiRakTanpaSurel() {
+        BlimsMasterItem sudahKeluar = unit(13L, "EPC-OUT-2");
+        List<BlimsMasterItem> trx = new ArrayList<>(this.svc.children(BlimsInvController.M_TRX, Long.valueOf(1L)));
+        trx.add(trx(31L, "Keluar", 1d, LocalDate.now().toString(), "13", null, null));
+        when(svc.children(BlimsInvController.M_TRX, Long.valueOf(1L))).thenReturn(trx);
+        when(svc.masters(BlimsInvController.M_BATCH)).thenReturn(Collections.singletonList(sudahKeluar));
+        atur("CHEMIST");
+        RedirectAttributesModelMap ra = new RedirectAttributesModelMap();
+
+        this.gudang.stockOutProses("132934", "Abi", "EPC-OUT-2", () -> "kiosk", QmsRenderUji.admin(), ra);
+        assertTrue(String.valueOf(ra.getFlashAttributes().get("err")).contains("tidak diproses"), "ditolak");
+        verify(mail, never()).kirimCheckout(anyString(), anyMap(), anyMap());
+    }
+
+    @Test
+    void stockOutTanpaNomorPekerjaDitolak() {
+        RedirectAttributesModelMap ra = new RedirectAttributesModelMap();
+        this.gudang.stockOutProses("", "", "EPC-X", () -> "kiosk", QmsRenderUji.admin(), ra);
+        assertEquals("Nomor pekerja wajib diisi.", ra.getFlashAttributes().get("err"));
+    }
+
+    private BlimsMasterItem tindak(String status, String pnk, String pr, String tutup) {
+        return BlimsMasterItem.builder().id(Long.valueOf(700L)).module(BlimsInvGudangController.M_TINDAK)
+                .parentId(Long.valueOf(1L)).code("A1").c1(status).c2(pnk).c3(pr).c4("Chemist")
+                .c5("2026-10-01 09:00").c6(tutup).status("Active").build();
+    }
+
+    @Test
+    void trackingPnkMemuatBahanWarningYangBelumDitindaklanjuti() {
+        BlimsInvTrackingController tr = new BlimsInvTrackingController(this.invUji, this.gudang, this.svc);
+        List<Map<String, Object>> pnk = tr.barisTracking(false);
+        assertEquals(1, pnk.size());
+        assertEquals("Waiting", pnk.get(0).get("status"));
+        assertEquals(Boolean.TRUE, pnk.get(0).get("menunggu"));
+        assertTrue(tr.barisTracking(true).isEmpty(), "belum ada PNK disubmit -> antrean PR kosong");
+    }
+
+    @Test
+    void trackingPrMemuatYangPnkSudahDisubmitDanMenungguPr() {
+        when(svc.masters(BlimsInvGudangController.M_TINDAK))
+                .thenReturn(Collections.singletonList(tindak("Submit PNK Done", "PNK-1", "", "")));
+        BlimsInvTrackingController tr = new BlimsInvTrackingController(this.invUji, this.gudang, this.svc);
+        List<Map<String, Object>> pr = tr.barisTracking(true);
+        assertEquals(1, pr.size());
+        assertEquals("PNK-1", pr.get(0).get("pnk"));
+        assertEquals(Boolean.TRUE, pr.get(0).get("menunggu"), "PR belum disubmit");
+        List<Map<String, Object>> pnk = tr.barisTracking(false);
+        assertEquals(1, pnk.size());
+        assertEquals(Boolean.FALSE, pnk.get(0).get("menunggu"), "PNK sudah disubmit");
+    }
+
+    @Test
+    void riwayatPnkPrDipertahankanDanSiklusBaruDimulaiBilaBahanBermasalahLagi() {
+        /* siklus lama ditutup (stok pernah pulih), kini bahan muncul lagi di WARNING */
+        BlimsMasterItem lama = tindak("Submit PR Done", "PNK-1", "PR-9", "Selesai");
+        when(svc.masters(BlimsInvGudangController.M_TINDAK)).thenReturn(Collections.singletonList(lama));
+        this.gudang.cekWarningDanKirim("uji");
+        assertEquals("Waiting", lama.getC1(), "siklus baru mulai dari Waiting");
+        assertEquals("", lama.getC6(), "tidak lagi ditandai Selesai");
+        assertEquals("", lama.getC3(), "nomor PR siklus lama dikosongkan di rekaman aktif");
+        verify(svc, never()).deleteMaster(Long.valueOf(700L));   /* riwayat tidak dihapus */
     }
 
     @Test

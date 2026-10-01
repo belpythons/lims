@@ -118,8 +118,8 @@
                     </div>
                     <div class="rt-total"><span><b id="rtN">0</b> barang siap di-return</span><span class="mnt-sub" id="rtBad"></span></div>
                     <ul class="rt-list" id="rtList"></ul>
-                    <p class="mnt-sub">Kartu merah tidak diproses (tidak terdaftar atau bukan barang yang sedang diambil).
-                        Periksa daftar di atas; bila sudah benar klik <b>Next</b>.</p>
+                    <p class="mnt-sub">Return hanya untuk barang yang sedang diambil (sudah di-Stock Out). Kartu merah tidak diproses
+                        &mdash; alasannya tertulis di kartunya. Periksa daftar di atas; bila sudah benar klik <b>Next</b>.</p>
                     <div class="rt-actions">
                         <button type="button" class="mnt-btn" data-ke="1"><span class="material-icons">arrow_back</span> Kembali</button>
                         <button type="button" class="mnt-btn primary" id="rtNext" disabled>Next <span class="material-icons">arrow_forward</span></button>
@@ -238,14 +238,21 @@
     noEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); lanjutPekerja(); } });
 
     /* ---- scan & review ---- */
+    /* kartu merah: katakan KENAPA tidak bisa di-return */
+    function alasanTolak(st) {
+        if (st === 'Di Rak') return 'masih di rak - barang ini belum diambil lewat Stock Out, jadi belum bisa di-return';
+        if (st === 'Habis') return 'sudah habis / tidak aktif - tidak bisa di-return';
+        if (st === 'Baru' || st === 'Terpakai di registry') return 'chip tidak terdaftar sebagai barang gudang';
+        if (st === 'Gagal cek') return 'gagal memeriksa, pindai ulang';
+        return st + ' - tidak diproses';
+    }
     function hitung() {
         var ok = 0, bad = 0;
         urutan.forEach(function (e) {
             var d = data[e]; if (!d.status) return;
             var s = d.status === 'Keluar';
             d.li.className = s ? 'ok' : 'bad';
-            d.li.querySelector('small').textContent = e + ' - ' + (d.status === 'Baru' ? 'tidak terdaftar' : d.status)
-                + (s ? '' : ' (tidak diproses)');
+            d.li.querySelector('small').textContent = e + ' - ' + (s ? 'siap di-return' : alasanTolak(d.status));
             if (s) ok++; else bad++;
         });
         nEl.textContent = ok;
