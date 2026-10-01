@@ -32,6 +32,11 @@
     .mr-cellact { display:flex; gap:6px; margin-top:auto; flex-wrap:nowrap; align-items:center; }
     .mr-cellact .qms-act, .mr-table .qms-acts .qms-act { padding:5px 7px; line-height:0; }
     .mr-cellact .material-icons, .mr-table .qms-acts .material-icons { font-size:18px; }
+    /* ikon kartu berbagi lebar kartu secara merata dan boleh mengecil: lima ikon tidak boleh meluber keluar kotak */
+    .mr-cellact > .qms-act, .mr-cellact > form { flex:1 1 0; min-width:0; }
+    .mr-cellact > .qms-act { display:flex; align-items:center; justify-content:center; padding:5px 0; }
+    .mr-cellact > form .qms-act { display:flex; align-items:center; justify-content:center; width:100%; padding:5px 0; }
+    .mr-cellact .material-icons { font-size:17px; }
     .mr-table .qms-acts { display:inline-flex; gap:6px; flex-wrap:nowrap; align-items:center; }
     /* form hapus ikut jadi anak flex - margin bawaan <form> dinolkan supaya
        tombolnya sebaris rapi dengan Detail/Tulis/Preview */

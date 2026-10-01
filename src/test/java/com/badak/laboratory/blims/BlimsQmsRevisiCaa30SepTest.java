@@ -72,6 +72,8 @@ class BlimsQmsRevisiCaa30SepTest {
         }
         assertTrue(html.contains(".mr-cellact { display:flex; gap:6px; margin-top:auto; flex-wrap:nowrap;"),
                 "aksi kartu tidak boleh membungkus ke baris kedua");
+        assertTrue(html.contains(".mr-cellact > .qms-act, .mr-cellact > form { flex:1 1 0; min-width:0; }"),
+                "ikon kartu berbagi lebar kartu dan boleh mengecil, tidak meluber keluar kotak");
     }
 
     @Test
