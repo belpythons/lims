@@ -213,9 +213,19 @@
     document.getElementById('rtStart').addEventListener('click', function () { ke(1); });
 
     /* ---- nomor pekerja ---- */
+    var manualNo = null;       /* nomor yang sedang diisi namanya secara manual */
     function lanjutPekerja() {
         var no = noEl.value.trim();
         if (!no) { noEl.focus(); return; }
+        /* nomor tidak ada di data pegawai dan nama sudah diketik: tombol Lanjut harus ikut membacanya,
+           bukan memeriksa ulang nomornya (perbaikan 01-10) */
+        if (manualNo !== null && manualNo === no) {
+            var kolom = who.querySelector('input');
+            var nm = kolom ? kolom.value.trim() : '';
+            if (!nm) { if (kolom) kolom.focus(); return; }
+            setNama(no, nm); ke(2); return;
+        }
+        manualNo = null;
         fetch(URL_NAMA + '?no=' + encodeURIComponent(no), { credentials: 'same-origin' })
             .then(function (r) { return r.json(); })
             .then(function (d) {
@@ -234,6 +244,7 @@
                         if (e.key === 'Enter') { e.preventDefault(); if (inp.value.trim()) { setNama(no, inp.value.trim()); ke(2); } }
                     });
                     who.appendChild(inp); inp.focus();
+                    manualNo = no;
                 }
             })
             .catch(function () {
@@ -247,6 +258,7 @@
         who2.textContent = 'Pekerja: ' + nama + ' (' + no + ')';
     }
     document.getElementById('rtCek').addEventListener('click', lanjutPekerja);
+    noEl.addEventListener('input', function () { who.hidden = true; manualNo = null; });   /* nomor diganti: periksa ulang */
     noEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); lanjutPekerja(); } });
 
     /* ---- scan & review: yang sah hanya barang berstatus Di Rak ---- */
