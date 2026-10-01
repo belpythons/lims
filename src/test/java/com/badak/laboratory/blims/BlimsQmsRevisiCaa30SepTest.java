@@ -54,4 +54,23 @@ class BlimsQmsRevisiCaa30SepTest {
         assertFalse(kartu.contains("c.total"), "hitungan total dokumen tidak boleh tampil");
         assertFalse(kartu.contains("ky-docs"), "baris hitungan dokumen sudah dihapus");
     }
+
+    @Test
+    void monthlyReportAksiBerupaIkonSatuDeret() throws IOException {
+        /* 01 Okt: kartu bulan Monthly Report terlalu banyak tombol bertulisan -> ikon saja dengan tooltip */
+        String html = baca("qms-mreport.html");
+        for (String teks : new String[]{">Detail</a>", ">Preview</a>", ">Download</a>", ">Hapus</button>",
+                ">Tulis</a>", "Salin ke Bulan Ini</button>", ">Unggah</button>", ">Tulis</button>"}) {
+            assertFalse(html.contains(teks), "aksi bertulisan sudah jadi ikon: " + teks);
+        }
+        for (String ikon : new String[]{"info", "edit", "visibility", "content_copy", "delete", "download"}) {
+            assertTrue(html.contains(">" + ikon + "</span>"), "ikon " + ikon);
+        }
+        for (String tip : new String[]{"title=\"Detail laporan\"", "title=\"Preview berkas\"",
+                "title=\"Salin ke bulan ini\"", "title=\"Hapus laporan\"", "title=\"Unduh berkas\""}) {
+            assertTrue(html.contains(tip), "tooltip " + tip);
+        }
+        assertTrue(html.contains(".mr-cellact { display:flex; gap:6px; margin-top:auto; flex-wrap:nowrap;"),
+                "aksi kartu tidak boleh membungkus ke baris kedua");
+    }
 }

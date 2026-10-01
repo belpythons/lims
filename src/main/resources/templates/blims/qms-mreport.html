@@ -27,7 +27,12 @@
     .mr-dot .material-icons { font-size:15px; }
     .mr-ttl { font-size:.78rem; color:#4a5a55; overflow-wrap:anywhere; word-break:break-word; white-space:normal; min-height:2.1em; }
     .mr-empty-t { font-size:.78rem; color:#9aa8a4; font-style:italic; }
-    .mr-cellact { display:flex; gap:6px; margin-top:auto; flex-wrap:wrap; }
+    /* ikon-aksi-01okt: aksi kartu bulan berupa IKON satu deret (tooltip menjelaskan), bukan lima tombol
+       bertulisan yang membungkus ke beberapa baris. */
+    .mr-cellact { display:flex; gap:6px; margin-top:auto; flex-wrap:nowrap; align-items:center; }
+    .mr-cellact .qms-act, .mr-table .qms-acts .qms-act { padding:5px 7px; line-height:0; }
+    .mr-cellact .material-icons, .mr-table .qms-acts .material-icons { font-size:18px; }
+    .mr-table .qms-acts { display:inline-flex; gap:6px; flex-wrap:nowrap; align-items:center; }
     /* form hapus ikut jadi anak flex - margin bawaan <form> dinolkan supaya
        tombolnya sebaris rapi dengan Detail/Tulis/Preview */
     .mr-cellact form, .qms-acts form { margin: 0; }
@@ -115,27 +120,33 @@
                           th:text="${m.status}">-</span>
                 </div>
                 <div class="mr-cellact">
-                    <a th:if="${m.has}" class="qms-act" th:href="@{'/qms/mreport/' + ${m.id}}">Detail</a>
+                    <a th:if="${m.has}" class="qms-act" th:href="@{'/qms/mreport/' + ${m.id}}" title="Detail laporan">
+                        <span class="material-icons">info</span></a>
                     <a th:if="${m.has and canWrite}" class="qms-act"
                        th:href="@{'/qms/mreport/' + ${m.id} + '/editor'}"
-                       th:text="${m.hasBody} ? 'Edit Isi' : 'Tulis'">Tulis</a>
+                       th:title="${m.hasBody} ? 'Edit isi laporan' : 'Tulis isi laporan'">
+                        <span class="material-icons">edit</span></a>
                     <a th:if="${m.has and m.verId != null}" class="qms-act"
-                       th:href="@{'/qms/docs/file/' + ${m.verId}}" target="_blank">Preview</a>
-                    <button th:if="${m.has and canWrite}" type="button" class="qms-act"
+                       th:href="@{'/qms/docs/file/' + ${m.verId}}" target="_blank" title="Preview berkas">
+                        <span class="material-icons">visibility</span></a>
+                    <button th:if="${m.has and canWrite}" type="button" class="qms-act" title="Salin ke bulan ini"
                             th:attr="data-month=${m.month},data-id=${m.id},data-year=${selYear},data-name=${m.name},
                                       data-title=${m.rTitle},data-code=${m.rCode},data-jenis=${m.rJenis},data-penyusun=${m.rPenyusun}"
-                            onclick="mrCopy(this)">Salin ke Bulan Ini</button>
+                            onclick="mrCopy(this)"><span class="material-icons">content_copy</span></button>
                     <form th:if="${m.has and canWrite}" method="post"
                           th:action="@{'/qms/mreport/' + ${m.id} + '/delete'}"
                           th:attr="data-label=${m.name} + ' ' + ${selYear}"
                           onsubmit="return mrDel(this)">
                         <input type="hidden" name="back" th:value="${selYear}">
-                        <button type="submit" class="qms-act" style="color:#c02626">Hapus</button>
+                        <button type="submit" class="qms-act" style="color:#c02626" title="Hapus laporan">
+                            <span class="material-icons">delete</span></button>
                     </form>
-                    <button th:if="${!m.has and canWrite}" type="button" class="qms-act"
-                            th:attr="data-month=${m.month},data-name=${m.name}" onclick="mrWritePrefill(this)">Tulis</button>
-                    <button th:if="${!m.has and canWrite}" type="button" class="qms-act"
-                            th:attr="data-month=${m.month},data-name=${m.name}" onclick="mrPrefill(this)">Unggah</button>
+                    <button th:if="${!m.has and canWrite}" type="button" class="qms-act" title="Tulis laporan bulan ini"
+                            th:attr="data-month=${m.month},data-name=${m.name}" onclick="mrWritePrefill(this)">
+                        <span class="material-icons">edit_note</span></button>
+                    <button th:if="${!m.has and canWrite}" type="button" class="qms-act" title="Unggah laporan bulan ini"
+                            th:attr="data-month=${m.month},data-name=${m.name}" onclick="mrPrefill(this)">
+                        <span class="material-icons">upload_file</span></button>
                 </div>
             </div>
         </div>
@@ -176,15 +187,19 @@
                               th:classappend="${r.status == 'Approved'} ? 'ok' : (${r.status == 'Ditarik'} ? 'bad' : 'plan')"
                               th:text="${r.status}">-</span></td>
                     <td><span class="qms-acts">
-                        <a class="qms-act" th:if="${r.verId != null}" th:href="@{'/qms/docs/file/' + ${r.verId}}" target="_blank">Preview</a>
-                        <a class="qms-act" th:if="${r.verId != null}" th:href="@{'/qms/docs/file/' + ${r.verId}(download=true)}">Download</a>
-                        <a class="qms-act" th:href="@{'/qms/mreport/' + ${r.id}}">Detail</a>
+                        <a class="qms-act" th:if="${r.verId != null}" th:href="@{'/qms/docs/file/' + ${r.verId}}"
+                           target="_blank" title="Preview berkas"><span class="material-icons">visibility</span></a>
+                        <a class="qms-act" th:if="${r.verId != null}" th:href="@{'/qms/docs/file/' + ${r.verId}(download=true)}"
+                           title="Unduh berkas"><span class="material-icons">download</span></a>
+                        <a class="qms-act" th:href="@{'/qms/mreport/' + ${r.id}}" title="Detail laporan">
+                            <span class="material-icons">info</span></a>
                         <form th:if="${canWrite}" method="post"
                               th:action="@{'/qms/mreport/' + ${r.id} + '/delete'}"
                               th:attr="data-label=${r.month} + ' ' + ${r.year}"
                               onsubmit="return mrDel(this)">
                             <input type="hidden" name="back" th:if="${!allYears}" th:value="${selYear}">
-                            <button type="submit" class="qms-act" style="color:#c02626">Hapus</button>
+                            <button type="submit" class="qms-act" style="color:#c02626" title="Hapus laporan">
+                                <span class="material-icons">delete</span></button>
                         </form>
                     </span></td>
                 </tr>
