@@ -110,6 +110,28 @@ public class BlimsInvImportLims implements CommandLineRunner {
             supBaru++;
         }
 
+        /* merk-harga-01okt: bahan yang diimpor 29 Sep menyimpan nama pemasok di Merk dan belum punya
+           harga. Merk milik bahannya sendiri, pemasok milik penerimaan (batch), dan harga per unit
+           dibutuhkan untuk Inventory Value. Aman diulang: hanya mengisi yang masih kosong. */
+        int diperbaiki = 0;
+        Map<String, String[]> petaBahan = new HashMap<String, String[]>();
+        for (String[] b : BAHAN) petaBahan.put(b[0].toUpperCase(), b);
+        for (BlimsMasterItem it : this.svc.masters(BlimsInvController.M_ITEM)) {
+            String[] b = petaBahan.get(nz(it.getCode()).toUpperCase());
+            if (b == null) continue;
+            boolean ubah = false;
+            if (nz(it.getC4()).equals(b[9])) { it.setC4(merkDari(b[9])); this.svc.save(it); ubah = true; }
+            for (BlimsMasterItem bt : this.svc.children(BlimsInvController.M_BATCH, it.getId())) {
+                if (!"SALDO-AWAL-LIMS".equals(nz(bt.getCode()))) continue;
+                boolean bubah = false;
+                if (nz(bt.getC9()).isEmpty() && !"0".equals(b[10])) { bt.setC9(b[10]); bubah = true; }
+                if (nz(bt.getC5()).isEmpty()) { bt.setC5(b[9]); bubah = true; }
+                if (nz(bt.getC8()).isEmpty()) { bt.setC8(merkDari(b[9])); bubah = true; }
+                if (bubah) { this.svc.save(bt); ubah = true; }
+            }
+            if (ubah) diperbaiki++;
+        }
+
         Map<String, Boolean> adaBahan = new HashMap<String, Boolean>();
         for (BlimsMasterItem it : this.svc.masters(BlimsInvController.M_ITEM)) {
             adaBahan.put(nz(it.getCode()).toUpperCase(), Boolean.TRUE);
@@ -126,7 +148,7 @@ public class BlimsInvImportLims implements CommandLineRunner {
                     .module(BlimsInvController.M_ITEM)
                     .code(b[0]).name(b[2]).c1(b[3]).c2(b[4])
                     .c3(namaRak(b[13]))
-                    .c4(b[9]).c5(b[8])
+                    .c4(merkDari(b[9])).c5(b[8])
                     .c7(rakId == null ? null : String.valueOf(rakId)).c8(b[14]).c9(b[15])
                     .num1(Double.valueOf(angka(b[6]))).num2(Double.valueOf(angka(b[7])))
                     .description(ket.toString())
@@ -136,6 +158,7 @@ public class BlimsInvImportLims implements CommandLineRunner {
                 BlimsMasterItem batch = this.svc.save(BlimsMasterItem.builder()
                         .module(BlimsInvController.M_BATCH).parentId(item.getId())
                         .code("SALDO-AWAL-LIMS").c1(hariIni).c3(b[12]).c4("Impor LIMS lama")
+                        .c5(b[9]).c8(merkDari(b[9])).c9("0".equals(b[10]) ? "" : b[10])
                         .num1(Double.valueOf(stok))
                         .description("Saldo awal hasil impor dari LIMS lama (8090)")
                         .status("Active").build());
@@ -150,7 +173,13 @@ public class BlimsInvImportLims implements CommandLineRunner {
             bahanBaru++;
         }
         System.out.println("[blims.import-lims-inv] rak baru=" + rakBaru + ", supplier baru=" + supBaru
-                + ", bahan baru=" + bahanBaru + " (yang sudah ada dilewati).");
+                + ", bahan baru=" + bahanBaru + ", diperbaiki=" + diperbaiki + " (yang sudah ada dilewati).");
+    }
+
+    /** "PT Merck Indonesia" -> "Merck": nama usaha pemasok tanpa awalan/akhiran badan usaha */
+    static String merkDari(String pemasok) {
+        String m = nz(pemasok).replaceFirst("^(?i)PT\\.?\\s+", "").replaceFirst("(?i)\\s+Indonesia$", "").trim();
+        return m.isEmpty() ? nz(pemasok) : m;
     }
 
     private String namaRak(String kode) {

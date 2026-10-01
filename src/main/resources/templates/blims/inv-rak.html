@@ -44,6 +44,10 @@
                     <input type="text" name="ruangan"
                            th:value="${edit != null} ? ${edit.c1} : ''"
                            placeholder="mis. Ruang Persiapan Basah (Room 102)"></label>
+                <label>Maksimum Capacity (unit)
+                    <input type="text" name="kapasitas" inputmode="decimal"
+                           th:value="${edit != null and edit.num1 != null} ? ${edit.num1} : ''"
+                           placeholder="mis. 200 (kosong = tidak dibatasi)"></label>
                 <label class="wide">Keterangan
                     <input type="text" name="ket"
                            th:value="${edit != null} ? ${edit.description} : ''"
@@ -76,6 +80,7 @@
                         <th style="width:200px">Ruangan / Area</th>
                         <th>Keterangan</th>
                         <th style="width:120px;text-align:center">Bahan Aktif</th>
+                        <th style="width:190px">Kapasitas (Terisi / Maks)</th>
                         <th style="width:130px;text-align:center" th:if="${canWrite}">Aksi</th>
                     </tr>
                     </thead>
@@ -87,6 +92,16 @@
                         <td th:text="${#strings.isEmpty(r.ket)} ? '-' : ${r.ket}">-</td>
                         <td style="text-align:center">
                             <span class="mnt-badge mnt-b-aman" th:text="${r.itemCount} + ' bahan'">0</span>
+                        </td>
+                        <td>
+                            <span th:if="${r.pct < 0}" class="mnt-sub">
+                                <span th:text="${r.terisi}">0</span> terisi &middot; maks. belum diatur</span>
+                            <div th:if="${r.pct >= 0}">
+                                <b th:text="${r.terisi} + ' / ' + ${r.kapasitasTeks}">0 / 0</b>
+                                <span class="mnt-badge" th:classappend="${r.penuh} ? 'mnt-b-over' : (${r.pct >= 90} ? 'mnt-b-segera' : 'mnt-b-aman')"
+                                      th:text="${r.pct} + '%'">0%</span>
+                                <span class="mnt-badge mnt-b-over" th:if="${r.penuh}">Melebihi kapasitas</span>
+                            </div>
                         </td>
                         <td style="text-align:center" th:if="${canWrite}">
                             <a class="mnt-btn tiny" th:href="@{'/inv/rak?edit=' + ${r.id}}" title="Ubah rak">

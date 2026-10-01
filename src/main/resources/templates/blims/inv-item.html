@@ -14,10 +14,10 @@
 
     <div class="mnt-card" th:if="${canWrite}">
         <div class="mnt-cardhead">
-            <div><h3 th:text="${edit != null} ? 'Ubah Data Bahan' : 'Tambah Bahan'">Tambah Bahan</h3>
+            <div><h3 th:text="${edit != null} ? 'Ubah Data Bahan & Peralatan' : 'Tambah Bahan & Peralatan'">Tambah Bahan &amp; Peralatan</h3>
                 <p th:text="${edit != null}
                     ? 'Sedang mengubah data bahan ' + ${edit.code} + '.'
-                    : 'Daftarkan bahan/reagen beserta satuan, lokasi simpan, dan stok minimumnya.'">-</p></div>
+                    : 'Daftarkan bahan/reagen dan peralatan beserta satuan, lokasi simpan, dan stok minimumnya.'">-</p></div>
             <div class="mnt-cardact">
                 <button class="mnt-btn" type="button" th:if="${edit == null}"
                         onclick="invToggle('formItem', this)" aria-expanded="false" aria-controls="formItem">
@@ -69,13 +69,12 @@
                     <input type="text" name="posisi"
                            th:value="${edit != null} ? ${edit.c9} : ''"
                            placeholder="A"></label>
-                <label>Pemasok
-                    <input type="text" name="pemasok" list="dlSupplierItem"
-                           th:value="${edit != null} ? ${edit.c4} : ''">
-                    <datalist id="dlSupplierItem">
-                        <option th:each="s : ${supplierList}" th:value="${s.name}"></option>
-                    </datalist></label>
-                <label>CAS / Spesifikasi
+                <!-- merk-01okt: Merk adalah milik bahan/alatnya sendiri. Pemasok (vendor yang
+                     menyuplai) dicatat per penerimaan di Stock In, bukan di master. -->
+                <label>Merk
+                    <input type="text" name="merk" th:value="${edit != null} ? ${edit.c4} : ''"
+                           placeholder="mis. Merck, Sigma-Aldrich, Pyrex"></label>
+                <label>Spesifikasi
                     <input type="text" name="spesifikasi" th:value="${edit != null} ? ${edit.c5} : ''"></label>
                 <label>Penanggung Jawab
                     <input type="text" name="pic" th:value="${edit != null} ? ${edit.c6} : ''"></label>
@@ -93,7 +92,7 @@
 
     <div class="mnt-card">
         <div class="mnt-cardhead">
-            <div><h3>Master Bahan</h3>
+            <div><h3>Bahan &amp; Peralatan</h3>
                 <p th:text="${#lists.size(rows)} + ' dari ' + ${total} + ' bahan ditampilkan.'">-</p></div>
             <div class="mnt-cardact">
                 <form class="mnt-filters" method="get" th:action="@{/inv/item}">
