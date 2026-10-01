@@ -73,4 +73,17 @@ class BlimsQmsRevisiCaa30SepTest {
         assertTrue(html.contains(".mr-cellact { display:flex; gap:6px; margin-top:auto; flex-wrap:nowrap;"),
                 "aksi kartu tidak boleh membungkus ke baris kedua");
     }
+
+    @Test
+    void indukDokumenAksiBerupaIkonSatuDeret() throws IOException {
+        /* 01 Okt: tombol bertulisan Preview/Download/Detail membungkus jadi dua baris -> ikon, tidak boleh membungkus */
+        String html = baca("qms-induk.html");
+        for (String teks : new String[]{">Preview</a>", ">Download</a>", ">Detail</a>"}) {
+            assertFalse(html.contains(teks), "aksi bertulisan sudah jadi ikon: " + teks);
+        }
+        for (String ikon : new String[]{"visibility", "download", "info"}) {
+            assertTrue(html.contains(">" + ikon + "</span>"), "ikon " + ikon);
+        }
+        assertTrue(html.contains(".id-acts { display:inline-flex; gap:6px; flex-wrap:nowrap;"), "satu deret, tanpa membungkus");
+    }
 }

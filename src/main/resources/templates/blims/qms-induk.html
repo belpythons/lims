@@ -11,6 +11,11 @@
     .id-stat.on { background:#1f5f4f; border-color:#1f5f4f; }
     .id-stat.on b, .id-stat.on span { color:#fff; }
     a.id-stat { text-decoration:none; }
+    /* aksi-ikon-01okt: aksi daftar induk berupa IKON satu deret (tooltip menjelaskan). Tombol bertulisan
+       Preview/Download/Detail membungkus jadi dua baris di layar yang lebih sempit. */
+    .id-acts { display:inline-flex; gap:6px; flex-wrap:nowrap; align-items:center; white-space:nowrap; }
+    .id-acts .qms-act { padding:5px 7px; line-height:0; }
+    .id-acts .material-icons { font-size:18px; }
 </style>
 <div th:replace="~{blims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
 
@@ -99,10 +104,13 @@
                     <td><span class="qms-badge"
                               th:classappend="${r.status == 'Berlaku'} ? 'ok' : (${r.status == 'Kadaluarsa' or r.status == 'Ditarik'} ? 'bad' : 'plan')"
                               th:text="${r.status}">-</span></td>
-                    <td><span class="qms-acts">
-                        <a class="qms-act" th:if="${r.verId != null}" th:href="@{'/qms/docs/file/' + ${r.verId}}" target="_blank">Preview</a>
-                        <a class="qms-act" th:if="${r.verId != null}" th:href="@{'/qms/docs/file/' + ${r.verId}(download=true)}">Download</a>
-                        <a class="qms-act" th:href="@{'/qms/induk/' + ${r.id}}">Detail</a>
+                    <td><span class="id-acts">
+                        <a class="qms-act" th:if="${r.verId != null}" th:href="@{'/qms/docs/file/' + ${r.verId}}"
+                           target="_blank" title="Preview berkas"><span class="material-icons">visibility</span></a>
+                        <a class="qms-act" th:if="${r.verId != null}" th:href="@{'/qms/docs/file/' + ${r.verId}(download=true)}"
+                           title="Unduh berkas"><span class="material-icons">download</span></a>
+                        <a class="qms-act" th:href="@{'/qms/induk/' + ${r.id}}" title="Detail dokumen">
+                            <span class="material-icons">info</span></a>
                     </span></td>
                 </tr>
                 </tbody>
