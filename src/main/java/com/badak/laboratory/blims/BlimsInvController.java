@@ -230,7 +230,7 @@ public class BlimsInvController {
     }
 
     /** transaksi terakhir satu unit (untuk info siapa/kapan keluar) */
-    private BlimsMasterItem trxTerakhirUnit(BlimsMasterItem b) {
+    BlimsMasterItem trxTerakhirUnit(BlimsMasterItem b) {
         BlimsMasterItem akhir = null;
         String bid = String.valueOf(b.getId());
         for (BlimsMasterItem t : this.svc.children(M_TRX, b.getParentId())) {
@@ -465,6 +465,7 @@ public class BlimsInvController {
         m.put("tanggal", nz(t.getC2()));
         m.put("oleh", nz(t.getC4()));
         m.put("keperluan", nz(t.getC5()));
+        m.put("pembawa", nz(t.getC6()));              /* pekerja yang mengambil (Stock Out wizard) */
         m.put("ket", nz(t.getDescription()));
         double j = t.getNum1() == null ? 0d : t.getNum1();
         m.put("jumlah", fmt(Math.abs(j)));
@@ -985,7 +986,7 @@ public class BlimsInvController {
     }
 
     /** unit-rfid-30sep: transaksi hari ini dikelompokkan per bahan + lot + petugas + keperluan */
-    private List<Map<String, Object>> rekapHariIni(String jenis) {
+    List<Map<String, Object>> rekapHariIni(String jenis) {
         String hariIni = LocalDate.now().format(ISO);
         List<BlimsMasterItem> semua = new ArrayList<>(this.svc.masters(M_TRX));
         semua.sort(Comparator.comparing(BlimsMasterItem::getId).reversed());
@@ -993,7 +994,8 @@ public class BlimsInvController {
         for (BlimsMasterItem t : semua) {
             if (!jenis.equalsIgnoreCase(nz(t.getC1())) || !hariIni.equals(nz(t.getC2()))) continue;
             Map<String, Object> r = barisTrx(t);
-            String kunci = r.get("itemId") + "|" + r.get("lot") + "|" + r.get("oleh") + "|" + r.get("keperluan");
+            String kunci = r.get("itemId") + "|" + r.get("lot") + "|" + r.get("oleh") + "|" + r.get("keperluan")
+                    + "|" + r.get("pembawa");
             Map<String, Object> g = grup.get(kunci);
             if (g == null) {
                 g = new LinkedHashMap<>(r);
@@ -1154,7 +1156,7 @@ public class BlimsInvController {
         return r;
     }
 
-    @GetMapping({"/inv/stock-out"})
+    /* stock-out-wizard-01okt: rute /inv/stock-out kini dilayani BlimsInvGudangController (wizard) */
     public String stockOutView(Model model, Authentication auth) {
         shell(model, auth, "stockout");
         model.addAttribute("hariIniRows", rekapHariIni("Keluar"));

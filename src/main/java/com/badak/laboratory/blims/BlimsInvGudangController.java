@@ -62,6 +62,7 @@ public class BlimsInvGudangController {
     static final String M_OPNAME = "INV_OPNAME";
     static final String M_OPNAMELN = "INV_OPNAMELN";
     static final String M_RETURN = "INV_RETURN";
+    static final String M_CHECKOUT = "INV_CHECKOUT";
 
     /** bahan yang kedaluwarsa dalam rentang ini (H-4 bulan) masuk WARNING */
     static final int WARN_HARI = 120;
@@ -211,13 +212,13 @@ public class BlimsInvGudangController {
 
     /* ---------------- WARNING ---------------- */
 
-    private Map<Long, BlimsMasterItem> tindakMap() {
+    Map<Long, BlimsMasterItem> tindakMap() {
         Map<Long, BlimsMasterItem> m = new HashMap<>();
         for (BlimsMasterItem t : svc.masters(M_TINDAK)) if (t.getParentId() != null) m.put(t.getParentId(), t);
         return m;
     }
 
-    private static Map<String, Object> progres(BlimsMasterItem t) {
+    static Map<String, Object> progres(BlimsMasterItem t) {
         Map<String, Object> m = new LinkedHashMap<>();
         String st = t == null || nz(t.getC1()).isEmpty() ? "Waiting" : nz(t.getC1());
         m.put("status", st);
@@ -227,6 +228,7 @@ public class BlimsInvGudangController {
         m.put("oleh", t == null ? "" : nz(t.getC4()));
         m.put("waktu", t == null ? "" : nz(t.getC5()));
         m.put("ket", t == null ? "" : nz(t.getDescription()));
+        m.put("selesai", t != null && "Selesai".equals(nz(t.getC6())));
         return m;
     }
 
@@ -264,7 +266,9 @@ public class BlimsInvGudangController {
             w.put("adaKdl", kdl);
             w.put("kedaluwarsa", sisaObj == null ? "-" : nz(String.valueOf(tempo.get("tanggal"))));
             w.put("urut", habis ? 0 : (lewat ? 1 : (min ? 2 : 3)));
-            w.put("tindak", progres(tindak.get(it.getId())));
+            BlimsMasterItem tt = tindak.get(it.getId());
+            if (tt != null && "Selesai".equals(nz(tt.getC6()))) tt = null;   /* siklus lama sudah ditutup */
+            w.put("tindak", progres(tt));
             out.add(w);
         }
         out.sort(Comparator.comparingInt((Map<String, Object> x) -> (Integer) x.get("urut")));
@@ -522,10 +526,23 @@ public class BlimsInvGudangController {
             if (sekarang.contains(nz(s.getCode()))) terkirim.add(nz(s.getCode()));
             else svc.deleteMaster(s.getId());                     /* kondisi sudah pulih */
         }
+        /* tracking-item-01okt: riwayat PNK/PR TIDAK dihapus (dipakai halaman Tracking Item). Bahan yang stoknya
+           pulih -> siklus ditandai Selesai; bila muncul lagi di WARNING -> siklus baru dimulai dari Waiting. */
+        String hariIni = LocalDate.now().format(ISO);
         for (BlimsMasterItem t : svc.masters(M_TINDAK)) {
-            if (t.getParentId() != null && !itemBermasalah.contains(t.getParentId())) {
-                for (BlimsMasterItem lg : svc.children(M_TINDAKLOG, t.getId())) svc.deleteMaster(lg.getId());
-                svc.deleteMaster(t.getId());                      /* siklus berikutnya mulai dari Waiting */
+            if (t.getParentId() == null) continue;
+            boolean masalah = itemBermasalah.contains(t.getParentId());
+            boolean tutup = "Selesai".equals(nz(t.getC6()));
+            if (!masalah && !tutup) {
+                t.setC6("Selesai");
+                t.setC7(hariIni);
+                svc.save(t);
+                catatLog(t, "Siklus selesai (stok pulih)", "sistem");
+            } else if (masalah && tutup) {
+                t.setC1("Waiting"); t.setC2(""); t.setC3(""); t.setC4(""); t.setC6(""); t.setC7("");
+                t.setC5(LocalDateTime.now().format(STAMP));
+                svc.save(t);
+                catatLog(t, "Siklus baru (stok bermasalah lagi)", "sistem");
             }
         }
 
@@ -651,6 +668,8 @@ public class BlimsInvGudangController {
             t = BlimsMasterItem.builder().module(M_TINDAK).parentId(itemId).code(nz(it.getCode()))
                     .status("Active").build();
         }
+        t.setC6("");                       /* siklus aktif lagi bila sebelumnya ditutup */
+        t.setC7("");
         t.setC1(status);
         t.setC2(pnkDone ? potong(nz(pnk), 120) : "");
         t.setC3(prDone ? potong(nz(pr), 120) : "");
@@ -664,6 +683,12 @@ public class BlimsInvGudangController {
         ra.addFlashAttribute("msg", "Progres " + nz(it.getCode()) + " diperbarui: " + status
                 + (prDone ? " (PR " + nz(pr) + ")" : (pnkDone ? " (PNK " + nz(pnk) + ")" : "")) + ".");
         return back;
+    }
+
+    private void catatLog(BlimsMasterItem t, String status, String user) {
+        svc.save(BlimsMasterItem.builder().module(M_TINDAKLOG).parentId(t.getId()).name(status)
+                .c1(nz(t.getC2())).c2(nz(t.getC3())).c3(nz(t.getC4()))
+                .c4(LocalDateTime.now().format(STAMP)).c5(user).status("Active").build());
     }
 
     /* ==================================================================
@@ -1071,6 +1096,95 @@ public class BlimsInvGudangController {
             ra.addFlashAttribute("msg", "Return selesai: " + ok.size() + " barang (" + alasan + ") oleh " + pembawa
                     + ". Surel - " + (statusSurel.isEmpty() ? "tidak ada" : String.join(" | ", statusSurel)));
             cekWarningDanKirim("return");
+        }
+        if (!tolak.isEmpty()) {
+            ra.addFlashAttribute("err", tolak.size() + " barang tidak diproses: " + String.join("; ", tolak));
+        }
+        return back;
+    }
+
+    /* ==================================================================
+       STOCK OUT (wizard: Start - nomor pekerja - scan & review - Finish)
+       ================================================================== */
+
+    @GetMapping({"/inv/stock-out"})
+    public String stockOutView(Model model, Authentication auth) {
+        inv.shell(model, auth, "stockout");
+        model.addAttribute("hariIniRows", inv.rekapHariIni("Keluar"));
+        List<BlimsMasterItem> semua = new ArrayList<>(svc.masters(M_CHECKOUT));
+        semua.sort(Comparator.comparing((BlimsMasterItem x) -> x.getId()).reversed());
+        List<Map<String, Object>> riwayat = new ArrayList<>();
+        for (BlimsMasterItem r : semua) {
+            if (riwayat.size() >= 15) break;
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("nomor", nz(r.getCode()));
+            m.put("waktu", nz(r.getC1()) + " " + nz(r.getC2()));
+            m.put("nik", nz(r.getC3()));
+            m.put("pekerja", nz(r.getName()));
+            m.put("jumlah", fmt(r.getNum1() == null ? 0d : r.getNum1()));
+            m.put("surel", nz(r.getC7()));
+            riwayat.add(m);
+        }
+        model.addAttribute("riwayat", riwayat);
+        return "blims/inv-stock-out";
+    }
+
+    @PostMapping({"/inv/stock-out/proses"})
+    public String stockOutProses(@RequestParam(required = false) String nomor,
+                                 @RequestParam(required = false) String nama,
+                                 @RequestParam(required = false) String epcs,
+                                 Principal p, Authentication auth, RedirectAttributes ra) {
+        String back = "redirect:/inv/stock-out";
+        if (!inv.canWrite(auth)) { ra.addFlashAttribute("err", "Akun ini tidak memiliki izin mencatat stok."); return back; }
+        if (nz(nomor).isEmpty()) { ra.addFlashAttribute("err", "Nomor pekerja wajib diisi."); return back; }
+        List<String> daftar = new ArrayList<>();
+        for (String e : inv.daftarEpc(epcs)) if (!daftar.contains(e)) daftar.add(e);
+        if (daftar.isEmpty()) { ra.addFlashAttribute("err", "Belum ada barang yang dipindai."); return back; }
+
+        String akun = p != null ? p.getName() : "";
+        String pekerja = nz(nama).isEmpty() ? nz(nomor) : nz(nama);
+        String pembawa = pekerja + " (" + nz(nomor) + ")";
+        List<String> ok = new ArrayList<>(), nama2 = new ArrayList<>(), tolak = new ArrayList<>();
+        for (String e : daftar) {
+            BlimsMasterItem u = inv.unitByEpc(e);
+            if (u == null) { tolak.add(e + " (chip tidak terdaftar)"); continue; }
+            String st = inv.statusUnit(u);
+            if (!"Di Rak".equals(st)) { tolak.add(e + " (status " + st + ", bukan barang yang ada di rak)"); continue; }
+            BlimsMasterItem it = svc.master(u.getParentId());
+            BlimsMasterItem t = inv.trxUnit(u, "Keluar", 1d, akun, "Stock Out oleh " + pembawa, "");
+            if (t != null) { t.setC6(pembawa); svc.save(t); }
+            ok.add(e);
+            nama2.add(it == null ? e : nz(it.getCode()) + " - " + nz(it.getName()));
+        }
+        LocalDateTime now = LocalDateTime.now();
+        String nomorCo = "CO-" + now.format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
+        List<String> statusSurel = new ArrayList<>();
+        if (!ok.isEmpty()) {
+            Map<String, Object> co = new LinkedHashMap<>();
+            co.put("nomor", nomorCo);
+            co.put("pekerja", pekerja);
+            co.put("nik", nz(nomor));
+            co.put("waktu", now.format(STAMP));
+            co.put("jumlah", ok.size() + " barang");
+            co.put("daftar", nama2);
+            Map<String, BlimsMasterItem> pm = penerimaMap();
+            for (String kodePosisi : POSISI_RETURN) {
+                BlimsMasterItem pen = pm.get(kodePosisi);
+                String label = kodePosisi.equals("CHEMIST") ? "Chemist" : "Analyst Daily";
+                if (pen == null) { statusSurel.add(label + ": penerima belum diatur"); continue; }
+                statusSurel.add(label + ": " + mail.kirimCheckout(label, penerimaKirim(pen), co));
+            }
+        }
+        svc.save(BlimsMasterItem.builder().module(M_CHECKOUT).status("Selesai").code(nomorCo)
+                .name(potong(pekerja, 200)).c1(now.format(ISO)).c2(now.format(DateTimeFormatter.ofPattern("HH:mm:ss")))
+                .c3(nz(nomor)).c4(nz(nama)).c6(akun).c7(potong(String.join("; ", statusSurel), 400))
+                .num1((double) ok.size()).num2((double) tolak.size())
+                .description(potong("OK: " + String.join(",", ok)
+                        + (tolak.isEmpty() ? "" : " | DITOLAK: " + String.join("; ", tolak)), 3900)).build());
+        if (!ok.isEmpty()) {
+            ra.addFlashAttribute("msg", "Stock Out selesai: " + ok.size() + " barang diambil oleh " + pembawa
+                    + ". Surel - " + (statusSurel.isEmpty() ? "tidak ada" : String.join(" | ", statusSurel)));
+            cekWarningDanKirim("stock-out");
         }
         if (!tolak.isEmpty()) {
             ra.addFlashAttribute("err", tolak.size() + " barang tidak diproses: " + String.join("; ", tolak));

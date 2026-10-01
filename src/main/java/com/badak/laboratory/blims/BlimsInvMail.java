@@ -104,6 +104,27 @@ public class BlimsInvMail {
         return kirim(posisi, penerima, "Return Barang oleh " + ret.get("pekerja"), t.toString());
     }
 
+    /**
+     * Pemberitahuan Stock Out (check out) oleh pekerja.
+     *
+     * @param co nomor, pekerja, nik, waktu, jumlah, daftar (List&lt;String&gt; nama barang)
+     */
+    @SuppressWarnings("unchecked")
+    public String kirimCheckout(String posisi, Map<String, String> penerima, Map<String, Object> co) {
+        StringBuilder t = new StringBuilder();
+        t.append("<p>Yth. ").append(h(penerima.get("nama"))).append(" (").append(h(posisi)).append("),</p>")
+         .append("<p><b>").append(h(co.get("pekerja"))).append("</b> (No. Pekerja ").append(h(co.get("nik")))
+         .append(") telah melakukan <b>Check Out (Stock Out)</b> barang laboratorium.</p>")
+         .append("<table cellpadding=\"5\" style=\"border-collapse:collapse;font-size:13px\">")
+         .append(baris("No. Check Out", co.get("nomor")))
+         .append(baris("Waktu", co.get("waktu")))
+         .append(baris("Jumlah Barang", co.get("jumlah")))
+         .append("</table><p>Barang yang diambil:</p><ul>");
+        for (String b : (List<String>) co.get("daftar")) t.append("<li>").append(h(b)).append("</li>");
+        t.append("</ul>");
+        return kirim(posisi, penerima, "Stock Out oleh " + co.get("pekerja"), t.toString());
+    }
+
     private static String baris(String k, Object v) {
         String s = v == null ? "-" : String.valueOf(v).trim();
         if (s.isEmpty()) s = "-";
