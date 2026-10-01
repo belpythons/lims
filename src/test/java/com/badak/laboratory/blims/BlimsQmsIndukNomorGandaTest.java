@@ -67,7 +67,7 @@ class BlimsQmsIndukNomorGandaTest {
         assertEquals("PM / 004", rows.get(1).get("code"));
         assertEquals("PM / 004", rows.get(2).get("code"));
         String html = QmsRenderUji.render("blims/qms-induk", m);
-        assertTrue(html.contains("2 entri"), "lencana jumlah entri untuk nomor ganda");
+        assertFalse(html.contains("2 entri"), "tulisan jumlah entri sudah dihapus atas permintaan CAA");
         assertTrue(html.contains(">Kadaluarsa<") && html.contains(">Berlaku<"), "status membedakan kedua entri");
     }
 

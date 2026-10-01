@@ -249,10 +249,6 @@ public class BlimsQmsIndukController {
         /* nomor-ganda-01okt: nomor dokumen yang sama BOLEH didaftarkan lebih dari satu kali (mis. versi lama yang
            sudah kadaluarsa di samping yang berlaku). Yang membedakan adalah Status tiap entri. Sebelumnya ditolak
            dengan "Gunakan Upload Revisi". */
-        int sudahAda = 0;
-        for (BlimsMasterItem d : docs()) {
-            if (nz(d.getCode()).equalsIgnoreCase(code.trim())) sudahAda++;
-        }
         String stored;
         try { stored = store(file); }
         catch (IOException e) { ra.addFlashAttribute("err", "Gagal menyimpan berkas: " + e.getMessage()); return "redirect:/qms/p/induk-dokumen"; }
@@ -268,9 +264,7 @@ public class BlimsQmsIndukController {
                 .build());
         saveVersion(d.getId(), rev, file.getOriginalFilename(), stored, issueDate, effectiveDate, p, notes, true);
         log(d.getId(), "Create", p, "Dokumen dibuat: " + code);
-        ra.addFlashAttribute("msg", "Dokumen '" + title + "' berhasil ditambahkan ke Induk Dokumen."
-                + (sudahAda > 0 ? " Nomor '" + code.trim() + "' kini dipakai " + (sudahAda + 1)
-                + " entri - pastikan Status tiap entri (Berlaku / Kadaluarsa) sudah benar." : ""));
+        ra.addFlashAttribute("msg", "Dokumen '" + title + "' berhasil ditambahkan ke Induk Dokumen.");
         return "redirect:/qms/induk/" + d.getId();
     }
 

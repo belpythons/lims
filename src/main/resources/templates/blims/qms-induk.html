@@ -90,10 +90,7 @@
                 <tbody>
                 <tr th:each="r, s : ${rows}">
                     <td th:text="${(page - 1) * 12 + s.index + 1}">1</td>
-                    <td><a class="qms-link" th:href="@{'/qms/induk/' + ${r.id}}" th:text="${r.code}">-</a>
-                        <!-- nomor-ganda-01okt: nomor yang sama boleh didaftarkan lebih dari sekali; Status membedakannya -->
-                        <span class="qms-badge plan" th:if="${r.kembar > 1}" th:text="${r.kembar} + ' entri'"
-                              title="Nomor ini dipakai lebih dari satu entri - lihat kolom Status (Berlaku / Kadaluarsa)">2 entri</span></td>
+                    <td><a class="qms-link" th:href="@{'/qms/induk/' + ${r.id}}" th:text="${r.code}">-</a></td>
                     <td><a class="qms-link" th:href="@{'/qms/induk/' + ${r.id}}" th:text="${r.title}">-</a></td>
                     <td th:text="${r.jenis}">-</td>
                     <td th:text="${r.bagian}">-</td>
