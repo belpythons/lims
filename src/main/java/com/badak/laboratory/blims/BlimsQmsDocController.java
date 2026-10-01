@@ -50,6 +50,9 @@ import java.util.Arrays;
 public class BlimsQmsDocController {
 
     private static final String DIR = System.getProperty("user.home") + "/labcore/uploads/blims/qms/";
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private BlimsPreviewKonversi konversi;
     private static final long MAX_BYTES = 25L * 1024 * 1024;
 
     /** kategori Akta & SK (kode, nama, deskripsi) */
@@ -299,13 +302,29 @@ public class BlimsQmsDocController {
 
         String fn = "QMS_VENDORDOC".equals(v.getModule()) && !nz(v.getC4()).isEmpty()
                 ? v.getC4() : (nz(v.getName()).isEmpty() ? p.getFileName().toString() : v.getName());
-        MediaType mt = fn.toLowerCase(Locale.ROOT).endsWith(".pdf")
-                ? MediaType.APPLICATION_PDF : MediaType.APPLICATION_OCTET_STREAM;
-        String disp = (download ? "attachment" : "inline") + "; filename=\"" + fn.replace("\"", "") + "\"";
+        /* preview-01okt: Preview harus MENAMPILKAN berkas, bukan mengunduhnya. Sebelumnya hanya PDF yang
+           bertipe benar; gambar dan lainnya octet-stream + nosniff sehingga browser mengunduhnya. Berkas
+           Word/Excel dijadikan PDF dulu (LibreOffice); bila gagal, kembali ke unduhan. Tombol Download
+           (download=true) tetap mengunduh berkas aslinya. */
+        MediaType mt = BlimsPreviewKonversi.tipeLangsung(fn);
+        Path kirim = p;
+        String namaKirim = fn;
+        if (!download && mt == null && this.konversi != null && BlimsPreviewKonversi.bisaDikonversi(fn)) {
+            Path pdf = this.konversi.kePdf(p);
+            if (pdf != null) {
+                kirim = pdf;
+                mt = MediaType.APPLICATION_PDF;
+                int titik = fn.lastIndexOf('.');
+                namaKirim = (titik > 0 ? fn.substring(0, titik) : fn) + ".pdf";
+            }
+        }
+        boolean tampil = !download && mt != null;           /* tipe tak dikenal tidak pernah ditampilkan inline */
+        if (mt == null) mt = MediaType.APPLICATION_OCTET_STREAM;
+        String disp = (tampil ? "inline" : "attachment") + "; filename=\"" + namaKirim.replace("\"", "") + "\"";
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, disp)
                 .contentType(mt)
-                .body(new FileSystemResource(p.toFile()));
+                .body(new FileSystemResource(kirim.toFile()));
     }
 
     /* ---------------- tambah dokumen (versi pertama) ---------------- */
