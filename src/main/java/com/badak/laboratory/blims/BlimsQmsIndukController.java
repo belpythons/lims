@@ -110,6 +110,8 @@ public class BlimsQmsIndukController {
         for (String j : JENIS) byJenis.put(j, 0);
         int active = 0;
 
+        Map<String, Integer> pemakaianNomor = new LinkedHashMap<>();
+        for (BlimsMasterItem d : docs()) pemakaianNomor.merge(nz(d.getCode()).toLowerCase(Locale.ROOT), 1, Integer::sum);
         for (BlimsMasterItem d : docs()) {
             if (!nz(d.getC2()).isEmpty()) bagians.add(nz(d.getC2()));
             byJenis.merge(nz(d.getC1()), 1, Integer::sum);
@@ -129,6 +131,7 @@ public class BlimsQmsIndukController {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("id", d.getId());
             m.put("code", blank(d.getCode()));
+            m.put("kembar", pemakaianNomor.getOrDefault(nz(d.getCode()).toLowerCase(Locale.ROOT), 1));
             m.put("title", blank(d.getName()));
             m.put("jenis", blank(d.getC1()));
             m.put("bagian", blank(d.getC2()));
@@ -143,7 +146,10 @@ public class BlimsQmsIndukController {
 
         rows.sort((a, b) -> {
             String key = "title".equals(sort) ? "title" : "jenis".equals(sort) ? "jenis" : "code";
-            return String.valueOf(a.get(key)).compareTo(String.valueOf(b.get(key)));
+            int c = String.valueOf(a.get(key)).compareTo(String.valueOf(b.get(key)));
+            /* nomor yang sama berdampingan, yang Berlaku di atas */
+            if (c == 0) c = String.valueOf(a.get("status")).compareTo(String.valueOf(b.get("status")));
+            return c;
         });
 
         int per = 12, total = rows.size();
@@ -240,11 +246,12 @@ public class BlimsQmsIndukController {
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin menambah dokumen."); return "redirect:/qms/p/induk-dokumen"; }
         String err = validate(code, title, file);
         if (err != null) { ra.addFlashAttribute("err", err); return "redirect:/qms/p/induk-dokumen"; }
+        /* nomor-ganda-01okt: nomor dokumen yang sama BOLEH didaftarkan lebih dari satu kali (mis. versi lama yang
+           sudah kadaluarsa di samping yang berlaku). Yang membedakan adalah Status tiap entri. Sebelumnya ditolak
+           dengan "Gunakan Upload Revisi". */
+        int sudahAda = 0;
         for (BlimsMasterItem d : docs()) {
-            if (nz(d.getCode()).equalsIgnoreCase(code.trim())) {
-                ra.addFlashAttribute("err", "Nomor dokumen '" + code + "' sudah ada. Gunakan Upload Revisi pada dokumen tersebut.");
-                return "redirect:/qms/p/induk-dokumen";
-            }
+            if (nz(d.getCode()).equalsIgnoreCase(code.trim())) sudahAda++;
         }
         String stored;
         try { stored = store(file); }
@@ -261,7 +268,9 @@ public class BlimsQmsIndukController {
                 .build());
         saveVersion(d.getId(), rev, file.getOriginalFilename(), stored, issueDate, effectiveDate, p, notes, true);
         log(d.getId(), "Create", p, "Dokumen dibuat: " + code);
-        ra.addFlashAttribute("msg", "Dokumen '" + title + "' berhasil ditambahkan ke Induk Dokumen.");
+        ra.addFlashAttribute("msg", "Dokumen '" + title + "' berhasil ditambahkan ke Induk Dokumen."
+                + (sudahAda > 0 ? " Nomor '" + code.trim() + "' kini dipakai " + (sudahAda + 1)
+                + " entri - pastikan Status tiap entri (Berlaku / Kadaluarsa) sudah benar." : ""));
         return "redirect:/qms/induk/" + d.getId();
     }
 
