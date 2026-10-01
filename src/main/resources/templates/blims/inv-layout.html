@@ -67,18 +67,21 @@
                 <button type="button" class="inv-catbtn" aria-haspopup="true" aria-expanded="false">
                     <span>Master</span><span class="material-icons caret">expand_more</span></button>
                 <div class="inv-drop">
-                    <a th:href="@{/inv/item}"><span class="material-icons">science</span><span>Bahan</span></a>
+                    <a th:href="@{/inv/item}"><span class="material-icons">science</span><span>Bahan &amp; Peralatan</span></a>
                     <a th:href="@{/inv/partner}"><span class="material-icons">local_shipping</span><span>Partners</span></a>
                     <a th:href="@{/inv/rak}"><span class="material-icons">grid_view</span><span>Rak</span></a>
                 </div>
             </li>
-            <li class="inv-cat" th:classappend="${active=='stockin' or active=='stockout' or active=='lowstock'} ? 'active' : ''">
+            <li class="inv-cat" th:classappend="${active=='stockin' or active=='stockout' or active=='return' or active=='rusak' or active=='opname' or active=='lowstock'} ? 'active' : ''">
                 <button type="button" class="inv-catbtn" aria-haspopup="true" aria-expanded="false">
                     <span>Stok</span><span class="material-icons caret">expand_more</span></button>
                 <div class="inv-drop">
                     <a th:href="@{/inv/stock-in}"><span class="material-icons">move_to_inbox</span><span>Stock In</span></a>
                     <a th:href="@{/inv/stock-out}"><span class="material-icons">outbox</span><span>Stock Out</span></a>
-                    <a th:href="@{/inv/low-stock}"><span class="material-icons">warning</span><span>Stok Minimum</span></a>
+                    <a th:href="@{/inv/return}"><span class="material-icons">assignment_return</span><span>Return</span></a>
+                    <a th:href="@{/inv/rusak}"><span class="material-icons">broken_image</span><span>Barang Rusak</span></a>
+                    <a th:href="@{/inv/opname}"><span class="material-icons">fact_check</span><span>Stock Opname</span></a>
+                    <a th:href="@{/inv/low-stock}"><span class="material-icons">warning</span><span>Minimum &amp; Kedaluwarsa</span></a>
                 </div>
             </li>
             <li class="inv-cat" th:classappend="${active=='kiosk' or active=='selfservice'} ? 'active' : ''">
