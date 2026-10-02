@@ -13,7 +13,7 @@
     .vv-kpi.ok b { color:#0e9384; }
     .vv-kpi.warn b { color:#d97706; }
 
-    .vv-add { display:grid; grid-template-columns:140px 140px 1.2fr 80px 1.1fr 80px 1fr auto; gap:8px;
+    .vv-add { display:grid; grid-template-columns:120px 120px 1.1fr 64px 1fr 84px 124px 96px 1fr auto; gap:8px;
         align-items:end; margin-bottom:14px; background:#f7faf9; border:1px solid #e2e9e7; padding:12px 14px; border-radius:10px; }
     @media (max-width:1150px){ .vv-add { grid-template-columns:1fr 1fr; } }
     .vv-add label { display:flex; flex-direction:column; gap:4px; font-size:10.6px; font-weight:800;
@@ -109,8 +109,14 @@
             <label>Metode
                 <input class="xl-field" type="text" name="metode" placeholder="mis. ASTM D1945">
             </label>
-            <label>Tahun
+            <label>Tahun Verifikasi
                 <input class="xl-field" type="text" name="tahun" inputmode="numeric" maxlength="4" placeholder="mis. 2022">
+            </label>
+            <label>Tanggal Berlaku
+                <input class="xl-field" type="date" name="berlaku">
+            </label>
+            <label>LOQ
+                <input class="xl-field" type="text" name="loq" placeholder="mis. 0,05 mg/L">
             </label>
             <label>Keterangan
                 <input class="xl-field" type="text" name="ket" placeholder="Keterangan opsional">
@@ -128,10 +134,13 @@
                     <col style="width:14%">
                     <col style="width:18%">
                     <col style="width:8%">
-                    <col style="width:14%">
+                    <col style="width:10%">
                     <col style="width:6%">
-                    <col style="width:13%">
-                    <col style="width:13%">
+                    <col style="width:8%">
+                    <col style="width:6%">
+                    <col style="width:7%">
+                    <col style="width:11%">
+                    <col style="width:14%">
                 </colgroup>
                 <thead>
                 <tr>
@@ -141,7 +150,10 @@
                     <th>Nama Parameter</th>
                     <th>Satuan</th>
                     <th>Metode</th>
-                    <th>Tahun</th>
+                    <th>Tahun Verifikasi</th>
+                    <th>Tanggal Berlaku</th>
+                    <th>LOQ</th>
+                    <th>Status</th>
                     <th th:text="${cfg.reportHeader}">Report Verifikasi/Validasi</th>
                     <th>Aksi</th>
                 </tr>
@@ -154,7 +166,10 @@
                     <th><div class="mu-dd" data-col="4"></div></th>
                     <th><div class="mu-dd" data-col="5"></div></th>
                     <th><div class="mu-dd" data-col="6"></div></th>
-                    <th><div class="mu-dd" data-col="7" data-fixed="Sudah ada|Belum ada"></div></th>
+                    <th><div class="mu-dd" data-col="7"></div></th>
+                    <th><div class="mu-dd" data-col="8"></div></th>
+                    <th><div class="mu-dd" data-col="9" data-fixed="Berlaku|Kadaluarsa|-"></div></th>
+                    <th><div class="mu-dd" data-col="10" data-fixed="Sudah ada|Belum ada"></div></th>
                     <th></th>
                 </tr>
                 </thead>
@@ -167,6 +182,12 @@
                     <td th:text="${r.satuan}">-</td>
                     <td th:text="${r.metode}">-</td>
                     <td th:text="${r.tahun}">-</td>
+                    <td th:text="${r.berlaku}">-</td>
+                    <td th:text="${r.loq}">-</td>
+                    <td><span class="qms-badge" th:if="${r.statusBerlaku != '-'}"
+                              th:classappend="${r.statusBerlaku == 'Berlaku'} ? 'ok' : 'bad'"
+                              th:text="${r.statusBerlaku}">-</span>
+                        <span th:if="${r.statusBerlaku == '-'}">-</span></td>
                     <!-- data-val: kolom ini disaring menurut KEADAANnya, bukan menurut
                          nama berkasnya yang berbeda-beda di tiap baris -->
                     <td th:data-val="${r.file != null ? 'Sudah ada' : 'Belum ada'}">
@@ -196,6 +217,8 @@
                                         th:data-satuan="${r.satuan}"
                                         th:data-metode="${r.metode}"
                                         th:data-tahun="${r.tahun}"
+                                        th:data-berlaku="${r.berlaku}"
+                                        th:data-loq="${r.loq}"
                                         th:data-ket="${r.ket}"
                                         onclick="openEditModal(this)" title="Ubah entri ini">
                                     <span class="material-icons">edit</span></button>
@@ -264,8 +287,16 @@
                     <input name="metode" id="emMetode" class="xl-field">
                 </label>
             </div>
-            <label>Tahun
-                <input name="tahun" id="emTahun" class="xl-field" inputmode="numeric" maxlength="4" placeholder="mis. 2022">
+            <div class="g2">
+                <label>Tahun Verifikasi
+                    <input name="tahun" id="emTahun" class="xl-field" inputmode="numeric" maxlength="4" placeholder="mis. 2022">
+                </label>
+                <label>Tanggal Berlaku
+                    <input name="berlaku" id="emBerlaku" type="date" class="xl-field">
+                </label>
+            </div>
+            <label>LOQ
+                <input name="loq" id="emLoq" class="xl-field" placeholder="mis. 0,05 mg/L">
             </label>
             <label>Keterangan
                 <input name="ket" id="emKet" class="xl-field">
@@ -293,6 +324,10 @@
         document.getElementById('emMetode').value = btn.getAttribute('data-metode') || '';
         var th = btn.getAttribute('data-tahun') || '';
         document.getElementById('emTahun').value = th === '-' ? '' : th;
+        var bl = btn.getAttribute('data-berlaku') || '';
+        document.getElementById('emBerlaku').value = bl === '-' ? '' : bl;
+        var lq = btn.getAttribute('data-loq') || '';
+        document.getElementById('emLoq').value = lq === '-' ? '' : lq;
         document.getElementById('emKet').value = btn.getAttribute('data-ket') || '';
         document.getElementById('editModalBg').classList.add('on');
     }

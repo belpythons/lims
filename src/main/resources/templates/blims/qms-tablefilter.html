@@ -58,6 +58,11 @@
     .qd-table td.aksi > * { display: inline-flex; align-items: center; gap: 6px;
         margin: 0 6px 0 0; vertical-align: middle; }
     .qd-table td.aksi > *:last-child { margin-right: 0; }
+    /* aksi-1deret-02okt: sel Aksi TIDAK boleh membungkus - seluruh ikon (termasuk grup preview/unduh dan
+       grup ubah/hapus/unggah) tetap satu deret walau kolomnya sempit. */
+    .qd-table td.aksi { white-space: nowrap; min-width: 176px; }
+    .qd-table td.aksi div[style*="inline-flex"], .qd-table td.aksi .vv-ikonbaris { flex-wrap: nowrap !important; }
+
     /* Baris unggah TETAP turun sendiri: isinya input file plus tombol, terlalu
        lebar untuk ikut sebaris dan akan memeras kolom lain kalau dipaksakan. */
     .qd-fileform { display: flex; gap: 4px; align-items: center; margin-top: 4px; }

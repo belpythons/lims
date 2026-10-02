@@ -106,7 +106,7 @@ class BlimsQmsVvControllerTest {
         RedirectAttributesModelMap ra = new RedirectAttributesModelMap();
 
         // 1. Non-admin add -> rejected
-        String r1 = ctrl.addParam("Gas Lab", "LNG", "Metana", "% mol", "GPA 2261", "2022", "", "vv", authUser, ra);
+        String r1 = ctrl.addParam("Gas Lab", "LNG", "Metana", "% mol", "GPA 2261", "2022", "2026-01-31", "0,05 mg/L", "", "vv", authUser, ra);
         assertTrue(r1.contains("/qms/p/validasi-metode"));
         assertNotNull(ra.getFlashAttributes().get("err"));
         verify(svc, never()).save(any(BlimsMasterItem.class));
@@ -114,7 +114,7 @@ class BlimsQmsVvControllerTest {
         // 2. Admin add -> allowed
         RedirectAttributesModelMap raAdmin = new RedirectAttributesModelMap();
         when(svc.masters("QMS_PARAMREG")).thenReturn(new ArrayList<>());
-        String r2 = ctrl.addParam("Gas Lab", "LNG", "Metana", "% mol", "GPA 2261", "2022", "", "vv", authAdmin, raAdmin);
+        String r2 = ctrl.addParam("Gas Lab", "LNG", "Metana", "% mol", "GPA 2261", "2022", "2026-01-31", "0,05 mg/L", "", "vv", authAdmin, raAdmin);
         assertTrue(r2.contains("/qms/p/validasi-metode"));
         assertNotNull(raAdmin.getFlashAttributes().get("msg"));
         verify(svc, times(1)).save(any(BlimsMasterItem.class));
@@ -198,5 +198,16 @@ class BlimsQmsVvControllerTest {
         assertFalse(BlimsQmsVvController.tahunValid("22"));
         assertFalse(BlimsQmsVvController.tahunValid("20x2"));
         assertFalse(BlimsQmsVvController.tahunValid("1800"));
+    }
+
+    @Test
+    void tanggalBerlakuDanStatus() {
+        assertTrue(BlimsQmsVvController.tanggalValid(""));
+        assertTrue(BlimsQmsVvController.tanggalValid("2026-01-31"));
+        assertFalse(BlimsQmsVvController.tanggalValid("31/01/2026"));
+        assertFalse(BlimsQmsVvController.tanggalValid("2026-02-30"));
+        assertEquals("-", BlimsQmsVvController.statusBerlaku(""));
+        assertEquals("Kadaluarsa", BlimsQmsVvController.statusBerlaku("2000-01-01"));
+        assertEquals("Berlaku", BlimsQmsVvController.statusBerlaku("2999-01-01"));
     }
 }

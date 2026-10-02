@@ -33,7 +33,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  *     - name: Nama Parameter (mis. Komposisi Hidrokarbon, Merkuri, pH)
  *     - c3: Satuan (mis. % mol, mg/m3, mg/L)
  *     - c4: Metode (mis. ASTM D1945, SNI 19-7117.1-2005)
- *     - c5: Tahun verifikasi/validasi (mis. 2022; opsional, 4 digit)
+ *     - c5: Tahun Verifikasi (mis. 2022; opsional, 4 digit)
+ *     - c6: Tanggal Berlaku (yyyy-MM-dd; opsional)
+ *     - c7: LOQ (Limit of Quantification, teks bebas mis. "0,05 mg/L"; opsional)
  *     - description: Keterangan
  *     - status: Active / Inactive
  *     - orderNo: urutan
@@ -176,6 +178,9 @@ public class BlimsQmsVvController {
             m.put("satuan", blank(p.getC3()));
             m.put("metode", blank(p.getC4()));
             m.put("tahun", blank(p.getC5()));
+            m.put("berlaku", blank(p.getC6()));
+            m.put("loq", blank(p.getC7()));
+            m.put("statusBerlaku", statusBerlaku(p.getC6()));
             m.put("ket", nz(p.getDescription()));
             m.put("status", nz(p.getStatus()).isEmpty() ? "Active" : p.getStatus());
 
@@ -197,6 +202,29 @@ public class BlimsQmsVvController {
     }
 
     /* ================= 2. Tambah / Ubah / Hapus Parameter Register (HANYA ADMIN) ================= */
+    /** tanggal boleh kosong; bila diisi harus yyyy-MM-dd yang sah */
+    static boolean tanggalValid(String t) {
+        String v = nz(t);
+        if (v.isEmpty()) return true;
+        try {
+            java.time.LocalDate.parse(v);
+            return true;
+        } catch (java.time.format.DateTimeParseException e) {
+            return false;
+        }
+    }
+
+    /** Berlaku bila Tanggal Berlaku belum lewat, Kadaluarsa bila sudah lewat, "-" bila belum diisi */
+    static String statusBerlaku(String tanggal) {
+        String v = nz(tanggal);
+        if (v.isEmpty()) return "-";
+        try {
+            return java.time.LocalDate.parse(v).isBefore(java.time.LocalDate.now()) ? "Kadaluarsa" : "Berlaku";
+        } catch (java.time.format.DateTimeParseException e) {
+            return "-";
+        }
+    }
+
     /** tahun boleh kosong; bila diisi harus 4 digit (1990-2100) */
     static boolean tahunValid(String t) {
         String v = nz(t);
@@ -213,6 +241,8 @@ public class BlimsQmsVvController {
                            @RequestParam(required = false) String satuan,
                            @RequestParam(required = false) String metode,
                            @RequestParam(required = false) String tahun,
+                           @RequestParam(required = false) String berlaku,
+                           @RequestParam(required = false) String loq,
                            @RequestParam(required = false) String ket,
                            @RequestParam(required = false, defaultValue = "vv") String kunci,
                            Authentication auth, RedirectAttributes ra) {
@@ -225,7 +255,11 @@ public class BlimsQmsVvController {
             return backUrl;
         }
         if (!tahunValid(tahun)) {
-            ra.addFlashAttribute("err", "Tahun harus berupa 4 digit angka (mis. 2022).");
+            ra.addFlashAttribute("err", "Tahun Verifikasi harus berupa 4 digit angka (mis. 2022).");
+            return backUrl;
+        }
+        if (!tanggalValid(berlaku)) {
+            ra.addFlashAttribute("err", "Tanggal Berlaku tidak valid (format yyyy-MM-dd).");
             return backUrl;
         }
         if (nz(bidang).isEmpty() || nz(bahan).isEmpty() || nz(nama).isEmpty()) {
@@ -246,6 +280,8 @@ public class BlimsQmsVvController {
                 .c3(nz(satuan))
                 .c4(nz(metode))
                 .c5(nz(tahun))
+                .c6(nz(berlaku))
+                .c7(nz(loq))
                 .description(nz(ket))
                 .orderNo(next + 1)
                 .status("Active")
@@ -263,6 +299,8 @@ public class BlimsQmsVvController {
                               @RequestParam(required = false) String satuan,
                               @RequestParam(required = false) String metode,
                               @RequestParam(required = false) String tahun,
+                              @RequestParam(required = false) String berlaku,
+                              @RequestParam(required = false) String loq,
                               @RequestParam(required = false) String ket,
                               @RequestParam(required = false, defaultValue = "vv") String kunci,
                               Authentication auth, RedirectAttributes ra) {
@@ -270,7 +308,11 @@ public class BlimsQmsVvController {
         Config c = CFG.getOrDefault(k, CFG.get("vv"));
         String backUrl = "redirect:/qms/p/" + c.slug;
         if (!tahunValid(tahun)) {
-            ra.addFlashAttribute("err", "Tahun harus berupa 4 digit angka (mis. 2022).");
+            ra.addFlashAttribute("err", "Tahun Verifikasi harus berupa 4 digit angka (mis. 2022).");
+            return backUrl;
+        }
+        if (!tanggalValid(berlaku)) {
+            ra.addFlashAttribute("err", "Tanggal Berlaku tidak valid (format yyyy-MM-dd).");
             return backUrl;
         }
 
@@ -294,6 +336,8 @@ public class BlimsQmsVvController {
         p.setC3(nz(satuan));
         p.setC4(nz(metode));
         p.setC5(nz(tahun));
+        p.setC6(nz(berlaku));
+        p.setC7(nz(loq));
         p.setDescription(nz(ket));
         this.svc.save(p);
 

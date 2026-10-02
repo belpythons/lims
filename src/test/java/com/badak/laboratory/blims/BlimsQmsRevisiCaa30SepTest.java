@@ -98,4 +98,13 @@ class BlimsQmsRevisiCaa30SepTest {
             assertTrue(html.contains("class=\"ac-ygroup\""), f + ": satu kolom per tahun");
         }
     }
+
+    @Test
+    void selAksiTidakBolehMembungkusDiSemuaTabelDokumen() throws IOException {
+        for (String f : new String[]{"qms-tablefilter.html", "qms-metode-tabel.html", "qms-acuan-tabel.html", "qms-forms.html"}) {
+            String html = baca(f);
+            assertTrue(html.contains("td.aksi { white-space: nowrap; min-width: 176px; }"), f + ": sel aksi nowrap");
+            assertTrue(html.contains("flex-wrap: nowrap !important;"), f + ": grup ikon tidak membungkus");
+        }
+    }
 }

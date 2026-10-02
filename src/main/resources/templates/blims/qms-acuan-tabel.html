@@ -23,6 +23,11 @@
     .ac-table td.aksi > * { display: inline-flex; align-items: center; gap: 6px;
         margin: 0 6px 0 0; vertical-align: middle; }
     .ac-table td.aksi > *:last-child { margin-right: 0; }
+    /* aksi-1deret-02okt: sel Aksi TIDAK boleh membungkus - seluruh ikon (termasuk grup preview/unduh dan
+       grup ubah/hapus/unggah) tetap satu deret walau kolomnya sempit. */
+    .ac-table td.aksi { white-space: nowrap; min-width: 176px; }
+    .ac-table td.aksi div[style*="inline-flex"], .ac-table td.aksi .vv-ikonbaris { flex-wrap: nowrap !important; }
+
 
     /* Baris filter tabel */
     .ac-table tr.flt th { background:#eef4f3; padding:5px 6px; font-weight:normal; border-top:1px solid #d3dedb; }
