@@ -88,4 +88,14 @@ class BlimsQmsRevisiCaa30SepTest {
         }
         assertTrue(html.contains(".id-acts { display:inline-flex; gap:6px; flex-wrap:nowrap;"), "satu deret, tanpa membungkus");
     }
+
+    @Test
+    void auditInternalDanEksternalTahunBerderetKeSamping() throws IOException {
+        for (String f : new String[]{"qms-audit.html", "qms-extaudit.html"}) {
+            String html = baca(f);
+            assertTrue(html.contains(".ac-years { display:flex; flex-wrap:nowrap;"), f + ": tahun berderet ke samping");
+            assertTrue(html.contains("class=\"ac-years\""), f + ": pembungkus deretan tahun dipakai");
+            assertTrue(html.contains("class=\"ac-ygroup\""), f + ": satu kolom per tahun");
+        }
+    }
 }

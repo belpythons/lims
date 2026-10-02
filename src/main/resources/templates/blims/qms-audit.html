@@ -16,6 +16,12 @@
     .ac-year { font-size:1.25rem; font-weight:800; color:#1c2e28; letter-spacing:.3px; }
     .ac-ycount { font-size:.8rem; color:#6c7a76; }
     .ac-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:13px; }
+    /* tahun-nyamping-02okt: tahun berderet KE SAMPING (satu kolom per tahun), bukan menumpuk ke bawah;
+       kartu audit menumpuk di dalam kolom tahunnya dan deretan tahun bisa digeser bila banyak. */
+    .ac-years { display:flex; flex-wrap:nowrap; gap:18px; align-items:flex-start; overflow-x:auto; padding-bottom:6px; }
+    .ac-ygroup { flex:0 0 270px; min-width:0; }
+    .ac-ygroup .ac-yhead { margin-top:4px; }
+    .ac-ygroup .ac-grid { grid-template-columns:1fr; }
     .ac-cell { border:1px solid #e2e9e7; border-radius:14px; padding:15px 16px; background:#fbfdfc;
         display:flex; flex-direction:column; gap:7px; }
     .ac-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
@@ -87,8 +93,8 @@
             <a class="qms-btn" th:href="@{/qms/p/internal-audit}">Reset</a>
         </form>
 
-        <div th:if="${!#lists.isEmpty(rows)}">
-            <div th:each="grp : ${groups}">
+        <div th:if="${!#lists.isEmpty(rows)}" class="ac-years">
+            <div th:each="grp : ${groups}" class="ac-ygroup">
                 <div class="ac-yhead">
                     <span class="ac-year" th:text="${grp.key}">2026</span>
                     <span class="ac-ycount" th:text="${#lists.size(grp.value)} + ' audit'">-</span>
