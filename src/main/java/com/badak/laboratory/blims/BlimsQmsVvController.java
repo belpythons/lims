@@ -33,6 +33,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  *     - name: Nama Parameter (mis. Komposisi Hidrokarbon, Merkuri, pH)
  *     - c3: Satuan (mis. % mol, mg/m3, mg/L)
  *     - c4: Metode (mis. ASTM D1945, SNI 19-7117.1-2005)
+ *     - c5: Tahun verifikasi/validasi (mis. 2022; opsional, 4 digit)
  *     - description: Keterangan
  *     - status: Active / Inactive
  *     - orderNo: urutan
@@ -174,6 +175,7 @@ public class BlimsQmsVvController {
             m.put("nama", blank(p.getName()));
             m.put("satuan", blank(p.getC3()));
             m.put("metode", blank(p.getC4()));
+            m.put("tahun", blank(p.getC5()));
             m.put("ket", nz(p.getDescription()));
             m.put("status", nz(p.getStatus()).isEmpty() ? "Active" : p.getStatus());
 
@@ -195,12 +197,22 @@ public class BlimsQmsVvController {
     }
 
     /* ================= 2. Tambah / Ubah / Hapus Parameter Register (HANYA ADMIN) ================= */
+    /** tahun boleh kosong; bila diisi harus 4 digit (1990-2100) */
+    static boolean tahunValid(String t) {
+        String v = nz(t);
+        if (v.isEmpty()) return true;
+        if (!v.matches("\\d{4}")) return false;
+        int y = Integer.parseInt(v);
+        return y >= 1990 && y <= 2100;
+    }
+
     @PostMapping({"/qms/paramreg/add"})
     public String addParam(@RequestParam String bidang,
                            @RequestParam String bahan,
                            @RequestParam String nama,
                            @RequestParam(required = false) String satuan,
                            @RequestParam(required = false) String metode,
+                           @RequestParam(required = false) String tahun,
                            @RequestParam(required = false) String ket,
                            @RequestParam(required = false, defaultValue = "vv") String kunci,
                            Authentication auth, RedirectAttributes ra) {
@@ -210,6 +222,10 @@ public class BlimsQmsVvController {
 
         if (!isAdmin(auth)) {
             ra.addFlashAttribute("err", "Hanya Administrator yang memiliki izin menambahkan parameter uji.");
+            return backUrl;
+        }
+        if (!tahunValid(tahun)) {
+            ra.addFlashAttribute("err", "Tahun harus berupa 4 digit angka (mis. 2022).");
             return backUrl;
         }
         if (nz(bidang).isEmpty() || nz(bahan).isEmpty() || nz(nama).isEmpty()) {
@@ -229,6 +245,7 @@ public class BlimsQmsVvController {
                 .name(nz(nama))
                 .c3(nz(satuan))
                 .c4(nz(metode))
+                .c5(nz(tahun))
                 .description(nz(ket))
                 .orderNo(next + 1)
                 .status("Active")
@@ -245,12 +262,17 @@ public class BlimsQmsVvController {
                               @RequestParam String nama,
                               @RequestParam(required = false) String satuan,
                               @RequestParam(required = false) String metode,
+                              @RequestParam(required = false) String tahun,
                               @RequestParam(required = false) String ket,
                               @RequestParam(required = false, defaultValue = "vv") String kunci,
                               Authentication auth, RedirectAttributes ra) {
         String k = nz(kunci).toLowerCase(Locale.ROOT);
         Config c = CFG.getOrDefault(k, CFG.get("vv"));
         String backUrl = "redirect:/qms/p/" + c.slug;
+        if (!tahunValid(tahun)) {
+            ra.addFlashAttribute("err", "Tahun harus berupa 4 digit angka (mis. 2022).");
+            return backUrl;
+        }
 
         BlimsMasterItem p = this.svc.master(id);
         if (p == null || !"QMS_PARAMREG".equals(p.getModule())) {
@@ -271,6 +293,7 @@ public class BlimsQmsVvController {
         p.setName(nz(nama));
         p.setC3(nz(satuan));
         p.setC4(nz(metode));
+        p.setC5(nz(tahun));
         p.setDescription(nz(ket));
         this.svc.save(p);
 

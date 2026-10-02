@@ -61,7 +61,7 @@ class BlimsQmsVvHalamanTest {
     void enamKolomTabelSesuaiPermintaan() {
         String html = renderVv(QmsRenderUji.admin());
         for (String kolom : new String[]{"Bidang Pengujian", "Bahan Uji", "Nama Parameter",
-                "Satuan", "Metode"}) {
+                "Satuan", "Metode", "Tahun"}) {
             assertTrue(html.contains("<th>" + kolom + "</th>"), "kolom " + kolom);
         }
         assertTrue(html.contains("Report Verifikasi / Validasi"), "kolom Report (#32)");
@@ -84,7 +84,7 @@ class BlimsQmsVvHalamanTest {
     @Test
     void enamKolomMemakaiFilterDropdown() {
         String html = renderVv(QmsRenderUji.admin());
-        QmsRenderUji.filterSemuanyaDropdown(html, 6);
+        QmsRenderUji.filterSemuanyaDropdown(html, 7);
         assertTrue(QmsRenderUji.barisFilter(html).contains("data-fixed=\"Sudah ada|Belum ada\""),
                 "kolom Report disaring menurut keadaan berkasnya");
     }
