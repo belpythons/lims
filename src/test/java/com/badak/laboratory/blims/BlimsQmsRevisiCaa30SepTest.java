@@ -107,4 +107,15 @@ class BlimsQmsRevisiCaa30SepTest {
             assertTrue(html.contains("flex-wrap: nowrap !important;"), f + ": grup ikon tidak membungkus");
         }
     }
+
+    @Test
+    void tampilanSkala80Persen() throws IOException {
+        String css = new String(Files.readAllBytes(Paths.get("src/main/resources/static/css/blims.css")), StandardCharsets.UTF_8);
+        assertTrue(css.replaceAll("\\s+", " ").contains("@media screen { html { zoom: 0.8; }"), "blims.css memperkecil seluruh halaman");
+        for (String f : new String[]{"modules-select.html"}) {
+            assertTrue(baca(f).contains("html { zoom: 0.8; }"), f + " (tanpa blims.css) ikut diperkecil");
+        }
+        String landing = new String(Files.readAllBytes(Paths.get("src/main/resources/templates/landing.html")), StandardCharsets.UTF_8);
+        assertTrue(landing.contains("html { zoom: 0.8; }"), "halaman login ikut diperkecil");
+    }
 }
