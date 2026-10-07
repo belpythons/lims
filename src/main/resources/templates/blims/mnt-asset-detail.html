@@ -7,6 +7,12 @@
     .mnt-crumb { display:flex; align-items:center; gap:6px; font-size:12px; color:#9aa8a4; }
     .mnt-crumb a { color:#0b7a6d; text-decoration:none; }
     .mnt-crumb .material-icons { font-size:15px; }
+    /* ikon-unggah-07okt: berkas & aksi berupa ikon satu deret */
+    .mnt-files { display:flex; flex-wrap:wrap; align-items:center; gap:5px 8px; }
+    .mnt-files > span { display:inline-flex; align-items:center; gap:4px; }
+    .mnt-files > span > a:first-child { max-width:220px; overflow:hidden;
+        text-overflow:ellipsis; white-space:nowrap; }
+    .mnt-fileform { display:inline-flex; margin:0; }
 </style>
 <div th:replace="~{blims/mnt-layout :: shell(${active})}"></div>
 
@@ -99,8 +105,10 @@
                       th:action="@{'/mnt/ASSET/' + ${a.id} + '/file'}">
                     <input type="hidden" name="subjenis" value="MANUAL">
                     <input type="hidden" name="back" value="asset">
-                    <input type="file" name="file" accept=".pdf,.doc,.docx" required>
-                    <button class="mnt-act" type="submit" title="Unggah manual book">
+                    <input type="file" name="file" style="display:none" accept=".pdf,.doc,.docx"
+                           onchange="if(this.files.length)this.form.submit()">
+                    <button class="mnt-act" type="button" title="Unggah manual book"
+                            onclick="this.previousElementSibling.click()">
                         <span class="material-icons">upload</span></button>
                 </form>
             </div>
@@ -113,12 +121,15 @@
                     <span th:each="f : ${berkasAset}">
                         <a th:href="@{'/mnt/file/' + ${f.id}}" target="_blank" th:text="${f.name}">berkas</a>
                         <span class="mnt-sub" th:text="' — ' + ${f.c4} + ' oleh ' + ${f.c3}"></span>
-                        <a class="mnt-act" th:href="@{'/mnt/file/' + ${f.id}(download=true)}">Download</a>
+                        <a class="mnt-act" th:href="@{'/mnt/file/' + ${f.id}(download=true)}"
+                           title="Unduh berkas">
+                            <span class="material-icons">download</span></a>
                         <form style="display:inline" th:if="${canWrite}"
                               th:action="@{'/mnt/file/' + ${f.id} + '/delete'}" method="post"
                               onsubmit="return confirm('Hapus berkas ini?')">
                             <input type="hidden" name="back" value="asset">
-                            <button class="mnt-act danger" type="submit">Hapus</button>
+                            <button class="mnt-act danger" type="submit" title="Hapus berkas ini">
+                                <span class="material-icons">delete</span></button>
                         </form>
                     </span>
                 </div>
@@ -127,8 +138,11 @@
                 <form class="mnt-fileform" th:if="${canWrite}" method="post" enctype="multipart/form-data"
                       th:action="@{'/mnt/ASSET/' + ${a.id} + '/file'}">
                     <input type="hidden" name="back" value="asset">
-                    <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" required>
-                    <button class="mnt-act" type="submit">Unggah Berkas</button>
+                    <input type="file" name="file" style="display:none" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"
+                           onchange="if(this.files.length)this.form.submit()">
+                    <button class="mnt-act" type="button" title="Unggah berkas alat"
+                            onclick="this.previousElementSibling.click()">
+                        <span class="material-icons">upload</span></button>
                 </form>
             </div>
         </div>
@@ -205,16 +219,19 @@
                                           th:action="@{'/mnt/file/' + ${f.id} + '/delete'}" method="post"
                                           onsubmit="return confirm('Hapus berkas ini?')">
                                         <input type="hidden" name="back" value="asset">
-                                        <button class="mnt-act danger" type="submit">×</button>
+                                        <button class="mnt-act danger" type="submit" title="Hapus berkas ini">
+                                            <span class="material-icons">close</span></button>
                                     </form>
                                 </span>
                                 <form class="mnt-fileform" th:if="${canWrite}" method="post"
                                       enctype="multipart/form-data"
                                       th:action="@{'/mnt/CAL/' + ${c.id} + '/file'}">
                                     <input type="hidden" name="back" value="asset">
-                                    <input type="file" name="file"
-                                           accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" required>
-                                    <button class="mnt-act" type="submit">Unggah</button>
+                                    <input type="file" name="file" style="display:none" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"
+                           onchange="if(this.files.length)this.form.submit()">
+                                    <button class="mnt-act" type="button" title="Unggah berkas"
+                            onclick="this.previousElementSibling.click()">
+                        <span class="material-icons">upload</span></button>
                                 </form>
                             </div>
                         </td>
@@ -223,7 +240,8 @@
                                   th:action="@{'/mnt/cal/' + ${c.id} + '/delete'}" method="post"
                                   onsubmit="return confirm('Hapus rekaman kalibrasi ini?')">
                                 <input type="hidden" name="back" value="asset">
-                                <button class="mnt-act danger" type="submit">Hapus</button>
+                                <button class="mnt-act danger" type="submit" title="Hapus rekaman kalibrasi ini">
+                                <span class="material-icons">delete</span></button>
                             </form>
                         </td>
                     </tr>
@@ -329,16 +347,19 @@
                                           th:action="@{'/mnt/file/' + ${f.id} + '/delete'}" method="post"
                                           onsubmit="return confirm('Hapus berkas ini?')">
                                         <input type="hidden" name="back" value="asset">
-                                        <button class="mnt-act danger" type="submit">×</button>
+                                        <button class="mnt-act danger" type="submit" title="Hapus berkas ini">
+                                            <span class="material-icons">close</span></button>
                                     </form>
                                 </span>
                                 <form class="mnt-fileform" th:if="${canWrite}" method="post"
                                       enctype="multipart/form-data"
                                       th:action="@{'/mnt/PM/' + ${p.id} + '/file'}">
                                     <input type="hidden" name="back" value="asset">
-                                    <input type="file" name="file"
-                                           accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" required>
-                                    <button class="mnt-act" type="submit">Unggah</button>
+                                    <input type="file" name="file" style="display:none" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"
+                           onchange="if(this.files.length)this.form.submit()">
+                                    <button class="mnt-act" type="button" title="Unggah berkas"
+                            onclick="this.previousElementSibling.click()">
+                        <span class="material-icons">upload</span></button>
                                 </form>
                             </div>
                         </td>
@@ -349,13 +370,15 @@
                                       onsubmit="return confirm('Tandai PM ini selesai hari ini dan buat jadwal siklus berikutnya?')">
                                     <input type="hidden" name="back" value="asset">
                                     <input type="hidden" name="lanjut" value="on">
-                                    <button class="mnt-act" type="submit">Tandai Selesai</button>
+                                    <button class="mnt-act" type="submit" title="Tandai PM ini selesai hari ini">
+                                        <span class="material-icons">task_alt</span></button>
                                 </form>
                                 <form style="display:inline" th:if="${canWrite}"
                                       th:action="@{'/mnt/pm/' + ${p.id} + '/delete'}" method="post"
                                       onsubmit="return confirm('Hapus jadwal PM ini?')">
                                     <input type="hidden" name="back" value="asset">
-                                    <button class="mnt-act danger" type="submit">Hapus</button>
+                                    <button class="mnt-act danger" type="submit" title="Hapus jadwal PM ini">
+                                <span class="material-icons">delete</span></button>
                                 </form>
                             </div>
                         </td>
@@ -439,16 +462,19 @@
                                           th:action="@{'/mnt/file/' + ${f.id} + '/delete'}" method="post"
                                           onsubmit="return confirm('Hapus berkas ini?')">
                                         <input type="hidden" name="back" value="asset">
-                                        <button class="mnt-act danger" type="submit">×</button>
+                                        <button class="mnt-act danger" type="submit" title="Hapus berkas ini">
+                                            <span class="material-icons">close</span></button>
                                     </form>
                                 </span>
                                 <form class="mnt-fileform" th:if="${canWrite}" method="post"
                                       enctype="multipart/form-data"
                                       th:action="@{'/mnt/DAMAGE/' + ${d.id} + '/file'}">
                                     <input type="hidden" name="back" value="asset">
-                                    <input type="file" name="file"
-                                           accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" required>
-                                    <button class="mnt-act" type="submit">Unggah</button>
+                                    <input type="file" name="file" style="display:none" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"
+                           onchange="if(this.files.length)this.form.submit()">
+                                    <button class="mnt-act" type="button" title="Unggah berkas"
+                            onclick="this.previousElementSibling.click()">
+                        <span class="material-icons">upload</span></button>
                                 </form>
                             </div>
                         </td>
@@ -457,7 +483,8 @@
                                   th:action="@{'/mnt/damage/' + ${d.id} + '/delete'}" method="post"
                                   onsubmit="return confirm('Hapus catatan kerusakan ini?')">
                                 <input type="hidden" name="back" value="asset">
-                                <button class="mnt-act danger" type="submit">Hapus</button>
+                                <button class="mnt-act danger" type="submit" title="Hapus catatan kerusakan ini">
+                                <span class="material-icons">delete</span></button>
                             </form>
                         </td>
                     </tr>

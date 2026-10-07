@@ -29,6 +29,11 @@
     .ast-kode { font-size:13.4px; font-weight:800; color:#12312c; text-decoration:none;
         white-space:normal; overflow-wrap:break-word; word-break:break-word; }
     .ast-kode:hover { text-decoration:underline; }
+    /* assetno-07okt: Asset Number tampil di kartu katalog */
+    .ast-no { display:inline-flex; align-items:center; gap:3px; margin:3px 0 1px;
+        padding:1px 7px; border-radius:6px; background:#e8f4f1; color:#0b6f63;
+        font-size:11.4px; font-weight:700; letter-spacing:.2px; }
+    .ast-no .material-icons { font-size:13px; }
     .ast-nama { font-size:12.6px; color:#5c6c68; line-height:1.45;
         white-space:normal; overflow-wrap:break-word; word-break:break-word; }
     .ast-meta { display:flex; flex-wrap:wrap; gap:3px 12px; margin-top:4px;
@@ -185,6 +190,10 @@
 
                     <div class="ast-isi">
                         <a class="ast-kode" th:href="@{'/mnt/asset/' + ${r.id}}" th:text="${r.kode}">-</a>
+                        <div><span class="ast-no" th:if="${!#strings.isEmpty(r.assetNo)}"
+                                   title="Asset Number">
+                            <span class="material-icons">tag</span>
+                            <span th:text="${r.assetNo}">-</span></span></div>
                         <div class="ast-nama"
                              th:text="${#strings.isEmpty(r.nama)} ? '(nama belum diisi)' : ${r.nama}">-</div>
 
