@@ -46,6 +46,15 @@
     .ast-pager { display:flex; align-items:center; justify-content:center; gap:12px;
         padding:12px 0 4px; font-size:12.5px; color:#5c6c68; font-weight:700; }
     .ast-pager .mnt-btn[disabled] { opacity:.4; cursor:default; }
+    /* nomor-halaman-07okt: semua nomor halaman tampil, bukan "6 / 6" */
+    .ast-hal { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
+    .ast-hal button { min-width:34px; height:34px; padding:0 8px; border-radius:9px;
+        border:1px solid #d6e2df; background:#fff; color:#3d4f4b; font:inherit;
+        font-weight:700; cursor:pointer; }
+    .ast-hal button:hover { border-color:#0f8a74; color:#0f8a74; }
+    .ast-hal button.aktif { background:#0f8a74; border-color:#0f8a74; color:#fff; cursor:default; }
+    .ast-card.ast-sorot { box-shadow:0 0 0 3px #0f8a74; border-radius:12px;
+        transition:box-shadow .4s ease; }
 </style>
 <div th:replace="~{blims/mnt-layout :: shell(${active})}"></div>
 
@@ -161,7 +170,7 @@
              tetap bekerja bersama penyaringan. -->
         <div class="mnt-cardbody" th:if="${!#lists.isEmpty(rows)}">
             <div class="ast-grid" id="astGrid">
-                <div class="ast-card" th:each="r : ${rows}">
+                <div class="ast-card" th:each="r : ${rows}" th:id="'alat-' + ${r.id}">
                     <a class="ast-foto" th:href="@{'/mnt/asset/' + ${r.id}}"
                        th:title="'Buka detail ' + ${r.kode}">
                         <img th:if="${r.fotoId != null}" th:src="@{'/mnt/file/' + ${r.fotoId}}"
@@ -201,9 +210,9 @@
                               class="ast-unggah"
                               th:action="@{'/mnt/asset/' + ${r.id} + '/file'}">
                             <input type="hidden" name="subjenis" value="FOTO">
-                            <input type="hidden" name="back" th:value="@{/mnt/asset}">
+                            <input type="hidden" name="back" value="/mnt/asset">
                             <input type="file" name="file" accept="image/*" required
-                                   th:id="'foto' + ${r.id}" onchange="this.form.submit()">
+                                   th:id="'foto' + ${r.id}" onchange="astUnggahFoto(this)">
                             <label class="mnt-act" th:for="'foto' + ${r.id}"
                                    th:title="${r.fotoId == null} ? 'Unggah foto alat' : 'Ganti foto alat'">
                                 <span class="material-icons">upload</span></label>
@@ -222,7 +231,7 @@
             <div class="ast-pager" id="astPager" hidden>
                 <button type="button" class="mnt-btn" data-arah="-1" title="Halaman sebelumnya">
                     <span class="material-icons">chevron_left</span></button>
-                <span id="astHal">1 / 1</span>
+                <span class="ast-hal" id="astHal"></span>
                 <button type="button" class="mnt-btn" data-arah="1" title="Halaman berikutnya">
                     <span class="material-icons">chevron_right</span></button>
             </div>
@@ -254,6 +263,17 @@
         if (pertama) { pertama.focus(); }
     }
 
+    /* Unggah foto dari katalog: kembali ke saringan yang sama dan ke kartu alat
+       yang diunggah (#alat-ID), jadi tidak mental ke halaman 1. */
+    function astUnggahFoto(inp) {
+        var f = inp.form, kartu = inp.closest ? inp.closest('.ast-card') : null;
+        var back = f.querySelector('input[name=back]');
+        if (back) {
+            back.value = '/mnt/asset' + location.search + (kartu ? '#' + kartu.id : '');
+        }
+        f.submit();
+    }
+
     /* Paginasi katalog di sisi klien.
        Dikerjakan di klien, bukan di server, supaya tetap bekerja bersama
        penyaringan yang sudah ada -- hasil saringan langsung ikut terbagi
@@ -280,7 +300,16 @@
             kartu.forEach(function (k, i) {
                 k.style.display = (i >= awal && i < awal + PER_HALAMAN) ? '' : 'none';
             });
-            label.textContent = halaman + ' / ' + total;
+            label.innerHTML = '';
+            for (var n = 1; n <= total; n++) {
+                var nb = document.createElement('button');
+                nb.type = 'button';
+                nb.textContent = n;
+                nb.dataset.hal = n;
+                nb.title = 'Halaman ' + n;
+                if (n === halaman) { nb.className = 'aktif'; nb.setAttribute('aria-current', 'page'); }
+                label.appendChild(nb);
+            }
             tombol[0].disabled = halaman <= 1;
             tombol[1].disabled = halaman >= total;
             /* pager disembunyikan kalau semuanya muat satu halaman -- tidak ada
@@ -289,6 +318,13 @@
         }
 
         pager.addEventListener('click', function (e) {
+            var nomor = e.target.closest ? e.target.closest('[data-hal]') : null;
+            if (nomor) {
+                halaman = parseInt(nomor.dataset.hal, 10);
+                tampilkan();
+                grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                return;
+            }
             var b = e.target.closest ? e.target.closest('[data-arah]') : null;
             if (!b || b.disabled) { return; }
             halaman += parseInt(b.dataset.arah, 10);
@@ -296,7 +332,17 @@
             grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
 
+        /* datang dari unggah foto (#alat-ID): buka halaman tempat kartu itu
+           berada, gulir ke sana, dan sorot sebentar */
+        var tuju = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+        var idx = tuju ? kartu.indexOf(tuju) : -1;
+        if (idx >= 0) { halaman = Math.floor(idx / PER_HALAMAN) + 1; }
         tampilkan();
+        if (idx >= 0) {
+            tuju.scrollIntoView({ block: 'center' });
+            tuju.classList.add('ast-sorot');
+            setTimeout(function () { tuju.classList.remove('ast-sorot'); }, 2500);
+        }
     })();
 </script>
 </body>

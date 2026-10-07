@@ -1536,6 +1536,13 @@ public class BlimsMntController {
     private static String kembali(String back, Long assetId, String daftar) {
         if ("asset".equalsIgnoreCase(nz(back)) && assetId != null)
             return "redirect:/mnt/asset/" + assetId;
+        /* unggah-foto-07okt: unggah dari katalog Register Alat kembali ke saringan
+           dan kartu yang sama (?q=..#alat-ID), bukan ke halaman 1. Hanya jalur
+           lokal /mnt/asset yang diterima supaya tidak bisa jadi open redirect. */
+        String b = nz(back).trim();
+        if (b.startsWith("/mnt/asset") && !b.contains("//") && !b.contains("\\")
+                && b.indexOf('\r') < 0 && b.indexOf('\n') < 0)
+            return "redirect:" + b;
         return "redirect:" + daftar;
     }
 
