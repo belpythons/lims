@@ -43,4 +43,14 @@ class BlimsInvWizardTemplateTest {
     void stockOutLanjutMembacaNamaManual() throws IOException {
         periksa("inv-stock-out.html");
     }
+
+    @Test
+    void stockInPunyaJendelaMiniPilihBahan() throws IOException {
+        String html = baca("inv-stock-in.html");
+        assertTrue(html.contains("onclick=\"siPilih(true)\""), "tombol Cari membuka jendela pilih bahan");
+        assertTrue(html.contains("id=\"pbBg\""), "jendela mini ada");
+        assertTrue(html.contains("berdasarkan kode atau nama"), "pencarian by kode atau nama");
+        assertFalse(html.contains("<datalist id=\"dlItem\">"), "daftar bawaan browser diganti jendela mini");
+        assertTrue(html.contains("name=\"kode\" id=\"siKode\" required"), "isian kode tetap bisa diketik / dipindai");
+    }
 }
