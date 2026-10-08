@@ -69,7 +69,7 @@ class InventoryRouteFilterTest {
         assertEquals("redirect:/inv/rak", tujuan(alias, "/items/racks"));
         assertEquals("redirect:/inv/stock-in", tujuan(alias, "/stock/in"));
         assertEquals("redirect:/inv/stock-out", tujuan(alias, "/stock/out"));
-        assertEquals("redirect:/inv/trx", tujuan(alias, "/stock/history"));
+        assertEquals("redirect:/inv", tujuan(alias, "/stock/history")); // menu Transaksi dihapus 29-09
         assertEquals("redirect:/inv/chat", tujuan(alias, "/chat"));
         // Kategori bukan tabel tersendiri pada rancangan B-LIMS, jadi diantar
         // ke Master Bahan, bukan dibiarkan jadi 404.
@@ -81,7 +81,7 @@ class InventoryRouteFilterTest {
         BlimsLegacyRedirectController alias = new BlimsLegacyRedirectController();
         assertEquals("redirect:/inv/stock-in", tujuan(alias, "/stock/in"));
         assertEquals("redirect:/inv/stock-out", tujuan(alias, "/stock/out"));
-        assertEquals("redirect:/inv/stock", tujuan(alias, "/stock"));
+        assertEquals("redirect:/inv", tujuan(alias, "/stock")); // menu Stok & Batch dihapus 29-09
     }
 
     private String pantulan(String path) throws Exception {
