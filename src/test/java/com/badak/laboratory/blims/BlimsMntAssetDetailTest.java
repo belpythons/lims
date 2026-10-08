@@ -160,4 +160,24 @@ class BlimsMntAssetDetailTest {
         assertFalse(render(QmsRenderUji.pembaca()).contains("/mnt/pmtype/save"),
                 "hanya admin yang boleh menambah Type");
     }
+
+    @Test
+    void ubahDataAlatDiHalamanIniTanpaPindahKeRegister() throws Exception {
+        java.nio.file.Path f = java.nio.file.Paths.get("src/main/resources/templates/blims/mnt-asset-detail.html");
+        String html = new String(java.nio.file.Files.readAllBytes(f), java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue(html.contains("onclick=\"ubahAlat(true)\""), "tombol Ubah membuka formulir di halaman ini");
+        assertTrue(html.contains("id=\"ubahAlat\""), "formulir ubah ada di halaman detail");
+        assertFalse(html.contains("@{/mnt/asset(edit=${a.id})}"), "tidak lagi menuju halaman Register");
+        assertTrue(html.contains("th:value=\"'/mnt/asset/' + ${aset.id}\""), "setelah simpan kembali ke halaman detail ini");
+    }
+
+    @Test
+    void barisKalibrasiPunyaIkonEditYangMemakaiFormulirSama() throws Exception {
+        java.nio.file.Path f = java.nio.file.Paths.get("src/main/resources/templates/blims/mnt-asset-detail.html");
+        String html = new String(java.nio.file.Files.readAllBytes(f), java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue(html.contains("title=\"Ubah rekaman kalibrasi ini\""), "ikon edit di baris kalibrasi");
+        assertTrue(html.contains("onclick=\"calUbah(this)\""), "ikon edit mengisi formulir");
+        assertTrue(html.contains("name=\"id\" id=\"calId\""), "formulir membawa id rekaman yang diubah");
+        assertTrue(html.contains("onclick=\"calBaru(this)\""), "Catat Kalibrasi mengosongkan sisa mode ubah");
+    }
 }

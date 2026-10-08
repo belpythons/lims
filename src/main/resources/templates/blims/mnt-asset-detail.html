@@ -48,13 +48,55 @@
                 </p>
             </div>
             <div class="mnt-cardact">
-                <a class="mnt-btn" th:if="${canWrite}" th:href="@{/mnt/asset(edit=${a.id})}">
-                    <span class="material-icons">edit</span> Ubah Data Alat</a>
+                <!-- ubah-di-halaman-08okt: Ubah Data Alat membuka formulir DI HALAMAN INI, tidak lagi pindah ke Register -->
+                <button type="button" class="mnt-btn" th:if="${canWrite}" id="ubahBtn" onclick="ubahAlat(true)"
+                        aria-expanded="false" aria-controls="ubahAlat">
+                    <span class="material-icons">edit</span> Ubah Data Alat</button>
                 <a class="mnt-btn" th:href="@{/mnt/asset}">
                     <span class="material-icons">arrow_back</span> Register</a>
             </div>
         </div>
-        <div class="mnt-cardbody">
+        <div class="mnt-cardbody" id="ubahAlat" hidden th:if="${canWrite}">
+            <form class="mnt-form mnt-editing" method="post" th:action="@{/mnt/asset/save}">
+                <input type="hidden" name="id" th:value="${aset.id}">
+                <input type="hidden" name="back" th:value="'/mnt/asset/' + ${aset.id}">
+                <label>Kode Alat *
+                    <input type="text" name="kode" required th:value="${aset.code}"></label>
+                <label>Nama Alat
+                    <input type="text" name="nama" th:value="${aset.name}"></label>
+                <label>Manufacturer
+                    <input type="text" name="merk" th:value="${aset.c1}"></label>
+                <label>Model
+                    <input type="text" name="model" th:value="${aset.c7}"></label>
+                <label>Asset Number
+                    <input type="text" name="assetNo" th:value="${aset.c8}"></label>
+                <label>Serial Number
+                    <input type="text" name="seri" th:value="${aset.c2}"></label>
+                <label>Lokasi
+                    <input type="text" name="lokasi" list="lokasiListUbah" th:value="${aset.c3}"></label>
+                <datalist id="lokasiListUbah">
+                    <option th:each="l : ${lokasiOpsi}" th:value="${l}"></option>
+                </datalist>
+                <label>Penanggung Jawab
+                    <input type="text" name="pic" th:value="${aset.c4}"></label>
+                <label>Status Alat
+                    <select name="status">
+                        <option th:each="st : ${statusAset}" th:value="${st}" th:text="${st}"
+                                th:selected="${a.status == st}"></option>
+                    </select></label>
+                <label>Tanggal Perolehan
+                    <input type="date" name="perolehan" th:value="${aset.c6}"></label>
+                <label class="wide">Keterangan
+                    <input type="text" name="ket" th:value="${aset.description}"></label>
+                <div style="display:flex;gap:8px">
+                    <button class="mnt-btn primary" type="submit">
+                        <span class="material-icons">save</span> Simpan Perubahan</button>
+                    <button class="mnt-btn" type="button" onclick="ubahAlat(false)">
+                        <span class="material-icons">close</span> Batal</button>
+                </div>
+            </form>
+        </div>
+        <div class="mnt-cardbody" id="infoAlat">
             <div class="mnt-info">
                 <div><span>Manufacturer</span><b th:text="${#strings.isEmpty(a.merk)} ? '-' : ${a.merk}">-</b></div>
                 <!-- revisi51-26sep tahap 2: Model dan Asset Number dipisah dari
@@ -155,14 +197,18 @@
                 <p>Sertifikat, hasil, dan masa berlaku kalibrasi alat ini.</p></div>
             <div class="mnt-cardact">
                 <button class="mnt-btn primary" type="button" th:if="${canWrite}"
-                        onclick="mntToggle('formCal', this)" aria-expanded="false" aria-controls="formCal">
+                        onclick="calBaru(this)" aria-expanded="false" aria-controls="formCal">
                     <span class="material-icons">add</span> Catat Kalibrasi</button>
             </div>
         </div>
         <div class="mnt-cardbody" id="formCal" hidden th:if="${canWrite}">
-            <form class="mnt-form" method="post" th:action="@{/mnt/cal/save}">
+            <form class="mnt-form" method="post" th:action="@{/mnt/cal/save}" id="calForm">
                 <input type="hidden" name="assetId" th:value="${a.id}">
                 <input type="hidden" name="back" value="asset">
+                <!-- edit-kalibrasi-08okt: id terisi saat mengubah rekaman yang sudah ada (ikon pensil di tabel) -->
+                <input type="hidden" name="id" id="calId" value="">
+                <p class="mnt-note wide" id="calMode" hidden style="grid-column:1/-1;margin:0">
+                    <span class="material-icons">edit</span> Mengubah rekaman kalibrasi yang sudah ada.</p>
                 <label>No. Sertifikat<input type="text" name="sertifikat"></label>
                 <label>Pelaksana / Lab Kalibrasi<input type="text" name="pelaksana"></label>
                 <label>Tanggal Kalibrasi<input type="date" name="tglKal"></label>
@@ -180,7 +226,7 @@
                     </select></label>
                 <label class="wide">Catatan<input type="text" name="ket"></label>
                 <div><button class="mnt-btn primary" type="submit">
-                    <span class="material-icons">save</span> Simpan Kalibrasi</button></div>
+                    <span class="material-icons">save</span> <span id="calSimpan">Simpan Kalibrasi</span></button></div>
             </form>
         </div>
         <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(cals)}">
@@ -236,6 +282,14 @@
                             </div>
                         </td>
                         <td>
+                            <span style="display:inline-flex;gap:6px;flex-wrap:nowrap;align-items:center">
+                            <button type="button" class="mnt-act" th:if="${canWrite}" title="Ubah rekaman kalibrasi ini"
+                                    onclick="calUbah(this)"
+                                    th:data-id="${c.id}" th:data-sertifikat="${c.sertifikat}" th:data-pelaksana="${c.pelaksana}"
+                                    th:data-tglkal="${c.tglKal}" th:data-berlaku="${c.berlaku}" th:data-hasil="${c.hasil}"
+                                    th:data-nilai="${c.nilai}" th:data-acuan="${c.acuan}" th:data-siklus="${c.siklus}"
+                                    th:data-ket="${c.ket}">
+                                <span class="material-icons">edit</span></button>
                             <form style="display:inline" th:if="${canWrite}"
                                   th:action="@{'/mnt/cal/' + ${c.id} + '/delete'}" method="post"
                                   onsubmit="return confirm('Hapus rekaman kalibrasi ini?')">
@@ -243,6 +297,7 @@
                                 <button class="mnt-act danger" type="submit" title="Hapus rekaman kalibrasi ini">
                                 <span class="material-icons">delete</span></button>
                             </form>
+                            </span>
                         </td>
                     </tr>
                     </tbody>
@@ -502,5 +557,46 @@
     </div>
 </div>
 <script th:replace="~{blims/mnt-layout :: scripts}"></script>
+<script>
+    /* Ubah Data Alat di halaman ini: formulir menggantikan tampilan identitas; Batal mengembalikannya. */
+    /* edit-kalibrasi-08okt: ubah rekaman kalibrasi yang sudah ada memakai formulir yang sama */
+    function calIsi(d) {
+        var f = document.getElementById('calForm');
+        if (!f) { return; }
+        var isi = function (n, v) { var e = f.elements[n]; if (e) { e.value = v || ''; } };
+        isi('id', d.id); isi('sertifikat', d.sertifikat); isi('pelaksana', d.pelaksana); isi('tglKal', d.tglkal);
+        isi('berlaku', d.berlaku); isi('hasil', d.hasil); isi('nilai', d.nilai); isi('acuan', d.acuan);
+        if (d.siklus) { isi('siklus', d.siklus); }
+        isi('ket', d.ket);
+        document.getElementById('calMode').hidden = !d.id;
+        document.getElementById('calSimpan').textContent = d.id ? 'Simpan Perubahan' : 'Simpan Kalibrasi';
+    }
+    function calUbah(btn) {
+        calIsi(btn.dataset);
+        var panel = document.getElementById('formCal');
+        panel.hidden = false;
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        var k = document.getElementById('calForm').elements['sertifikat'];
+        if (k) { k.focus(); }
+    }
+    function calBaru(btn) {
+        calIsi({ id: '', siklus: 'Selesai' });
+        mntToggle('formCal', btn);
+    }
+
+    function ubahAlat(buka) {
+        var f = document.getElementById('ubahAlat'), info = document.getElementById('infoAlat');
+        if (!f || !info) { return; }
+        f.hidden = !buka;
+        info.hidden = buka;
+        var b = document.getElementById('ubahBtn');
+        if (b) { b.setAttribute('aria-expanded', buka ? 'true' : 'false'); b.hidden = buka; }
+        if (buka) {
+            var k = f.querySelector('input[name=nama]');
+            f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (k) { k.focus(); }
+        }
+    }
+</script>
 </body>
 </html>
