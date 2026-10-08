@@ -85,13 +85,14 @@ class BlimsMntAssetKatalogTest {
     }
 
     @Test
-    void tombolNewEquipmentRegisterAdaDiSampingFilter() {
+    void tombolNewEquipmentRegisterHanyaSatu() {
         String html = render(QmsRenderUji.admin());
-        assertTrue(html.contains("New Equipment Register"), "tombol pendaftaran alat");
-        int filter = html.indexOf("class=\"mnt-filters\"");
-        int tombol = html.indexOf("New Equipment Register");
-        assertTrue(filter > 0 && tombol > filter,
-                "tombolnya berada sesudah filter, di baris kendali yang sama");
+        int pertama = html.indexOf("New Equipment Register");
+        assertTrue(pertama > 0, "tombol pendaftaran alat");
+        assertEquals(-1, html.indexOf("New Equipment Register", pertama + 1),
+                "tombol kembar harus sudah dihapus: hanya satu");
+        assertFalse(html.contains("> Formulir Alat</button>"), "label lama Formulir Alat sudah diganti");
+        assertTrue(html.indexOf("id=\"formAset\"") > pertama, "tombol berada di kartu formulir, sebelum isian formulirnya");
     }
 
     @Test
