@@ -1500,9 +1500,12 @@ public class BlimsMntController {
         /* jangan biarkan nama berkas keluar dari folder unggahan */
         if (!p.startsWith(Paths.get(DIR).normalize()) || !Files.exists(p)) return ResponseEntity.notFound().build();
         String fn = nz(f.getName()).isEmpty() ? p.getFileName().toString() : nz(f.getName());
-        MediaType mt = fn.toLowerCase(Locale.ROOT).endsWith(".pdf")
-                ? MediaType.APPLICATION_PDF : MediaType.APPLICATION_OCTET_STREAM;
-        String disp = (download ? "attachment" : "inline") + "; filename=\"" + fn.replace("\"", "") + "\"";
+        /* lihat-foto-08okt: gambar dan PDF disajikan dengan tipe yang benar supaya Preview menampilkannya;
+           jenis lain (HTML, dsb.) tidak pernah inline. */
+        MediaType langsung = BlimsPreviewKonversi.tipeLangsung(fn);
+        MediaType mt = langsung != null ? langsung : MediaType.APPLICATION_OCTET_STREAM;
+        String disp = (!download && langsung != null ? "inline" : "attachment")
+                + "; filename=\"" + fn.replace("\"", "") + "\"";
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, disp)
                 .contentType(mt)

@@ -208,8 +208,13 @@
                     </div>
 
                     <div class="ast-aksi">
-                        <a class="mnt-act" th:href="@{'/mnt/asset/' + ${r.id}}" title="Lihat detail alat">
-                            <span class="material-icons">visibility</span></a>
+                        <!-- lihat-foto-08okt: ikon mata MENAMPILKAN foto alat (pratinjau), bukan pindah ke halaman detail.
+                             Dari pratinjau ada tautan "Buka detail alat". -->
+                        <button type="button" class="mnt-act" title="Lihat foto alat" onclick="astLihat(this)"
+                                th:attr="data-foto=${r.fotoId != null} ? @{'/mnt/file/' + ${r.fotoId}} : ''"
+                                th:data-judul="${r.kode} + (${#strings.isEmpty(r.nama)} ? '' : ' - ' + ${r.nama})"
+                                th:data-detail="@{'/mnt/asset/' + ${r.id}}">
+                            <span class="material-icons">visibility</span></button>
                         <a class="mnt-act" th:if="${canWrite}" th:href="@{/mnt/asset(edit=${r.id})}"
                            title="Ubah data alat">
                             <span class="material-icons">edit</span></a>
@@ -255,8 +260,62 @@
         </div>
     </div>
 </div>
+<!-- ====== PRATINJAU FOTO ALAT ====== -->
+<div id="astLb" class="ast-lb" hidden onclick="astLihatTutup(event)">
+    <div class="ast-lb-box" role="dialog" aria-modal="true" aria-labelledby="astLbJudul">
+        <div class="ast-lb-head">
+            <b id="astLbJudul">-</b>
+            <button type="button" class="mnt-act" onclick="astLihatTutup()" title="Tutup" aria-label="Tutup">
+                <span class="material-icons">close</span></button>
+        </div>
+        <div class="ast-lb-body">
+            <img id="astLbImg" alt="Foto alat" hidden>
+            <div id="astLbKosong" class="ast-lb-kosong" hidden>
+                <span class="material-icons">precision_manufacturing</span>
+                <p>Belum ada foto untuk alat ini.</p>
+            </div>
+        </div>
+        <div class="ast-lb-foot">
+            <a id="astLbDetail" class="mnt-btn" href="#"><span class="material-icons">open_in_new</span> Buka detail alat</a>
+        </div>
+    </div>
+</div>
+<style>
+    .ast-lb { position:fixed; inset:0; z-index:9999; background:rgba(8,20,18,.72); display:flex; align-items:center;
+        justify-content:center; padding:20px; }
+    .ast-lb[hidden] { display:none; }
+    .ast-lb-box { background:#fff; border-radius:16px; max-width:min(900px, 96vw); width:100%; max-height:92vh;
+        display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,.45); }
+    .ast-lb-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; border-bottom:1px solid #e6ebe9; }
+    .ast-lb-head b { font-size:15px; color:#0a3d62; overflow-wrap:anywhere; }
+    .ast-lb-body { flex:1; min-height:0; overflow:auto; background:#0e1a18; display:flex; align-items:center; justify-content:center; }
+    .ast-lb-body img { max-width:100%; max-height:70vh; object-fit:contain; display:block; }
+    .ast-lb-kosong { color:#9fb4ae; text-align:center; padding:50px 20px; }
+    .ast-lb-kosong .material-icons { font-size:64px; }
+    .ast-lb-foot { padding:10px 16px; border-top:1px solid #e6ebe9; display:flex; justify-content:flex-end; }
+</style>
 <script th:replace="~{blims/mnt-layout :: scripts}"></script>
 <script>
+    /* Pratinjau foto alat dari ikon mata di katalog. */
+    function astLihat(btn) {
+        var foto = btn.getAttribute('data-foto') || '';
+        var img = document.getElementById('astLbImg'), kosong = document.getElementById('astLbKosong');
+        document.getElementById('astLbJudul').textContent = btn.getAttribute('data-judul') || '';
+        document.getElementById('astLbDetail').setAttribute('href', btn.getAttribute('data-detail') || '#');
+        if (foto) { img.src = foto; img.hidden = false; kosong.hidden = true; }
+        else { img.removeAttribute('src'); img.hidden = true; kosong.hidden = false; }
+        document.getElementById('astLb').hidden = false;
+    }
+    function astLihatTutup(e) {
+        var lb = document.getElementById('astLb');
+        if (e && e.target !== lb) { return; }
+        lb.hidden = true;
+        document.getElementById('astLbImg').removeAttribute('src');
+    }
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { astLihatTutup(); }
+    });
+
     /* Membuka formulir pendaftaran alat lalu menggulir ke sana. */
     function astBukaForm() {
         var form = document.getElementById('formAset');

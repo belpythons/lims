@@ -118,4 +118,12 @@ class BlimsQmsRevisiCaa30SepTest {
         String landing = new String(Files.readAllBytes(Paths.get("src/main/resources/templates/landing.html")), StandardCharsets.UTF_8);
         assertTrue(landing.contains("html { zoom: 0.8; }"), "halaman login ikut diperkecil");
     }
+
+    @Test
+    void metodeUjiMemakaiTanggalBerlakuBukanTglTerbit() throws IOException {
+        String html = baca("qms-metode-tabel.html");
+        assertTrue(html.contains("<th>Tanggal Berlaku</th>"), "judul kolom");
+        assertFalse(html.contains("<th>Tgl Terbit</th>"), "label lama sudah diganti");
+        assertFalse(html.contains("<label>Tgl. Terbit"), "label formulir lama sudah diganti");
+    }
 }

@@ -127,7 +127,7 @@ class BlimsMntAssetKatalogTest {
             assertFalse(html.contains(teks), "aksi teks \"" + teks + "\" harus sudah jadi ikon");
         }
         assertTrue(html.contains("onsubmit=\"return confirm("), "hapus wajib konfirmasi");
-        for (String judul : new String[]{"Lihat detail alat", "Ubah data alat", "Hapus alat ini"}) {
+        for (String judul : new String[]{"Lihat foto alat", "Ubah data alat", "Hapus alat ini"}) {
             assertTrue(html.contains("title=\"" + judul + "\""), "tooltip \"" + judul + "\"");
         }
     }
@@ -141,5 +141,14 @@ class BlimsMntAssetKatalogTest {
         /* tetap bisa melihat katalognya */
         assertTrue(html.contains("class=\"ast-card\""), "katalog tetap tampil untuk pembaca");
         assertTrue(html.contains("GC-01"), "isi katalog tetap terbaca");
+    }
+
+    @Test
+    void ikonMataMenampilkanFotoBukanPindahKeDetail() {
+        String html = render(QmsRenderUji.admin());
+        assertTrue(html.contains("onclick=\"astLihat(this)\""), "ikon mata memicu pratinjau foto");
+        assertTrue(html.contains("id=\"astLb\""), "jendela pratinjau ada");
+        assertTrue(html.contains("Buka detail alat"), "dari pratinjau tetap bisa ke detail");
+        assertFalse(html.contains("title=\"Lihat detail alat\""), "ikon mata tidak lagi sekadar tautan ke detail");
     }
 }
