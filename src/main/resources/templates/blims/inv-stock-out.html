@@ -73,6 +73,7 @@
                 <input type="hidden" name="nomor" id="rtNomor">
                 <input type="hidden" name="nama" id="rtNama">
                 <textarea name="epcs" id="rtEpcs" hidden></textarea>
+                <textarea name="items" id="rtItems" hidden></textarea>
 
                 <!-- 1. Start -->
                 <div class="rt-pane on" data-pane="0">
@@ -110,7 +111,8 @@
                         <input type="text" id="rtChip" autocomplete="off" aria-label="Pembacaan barcode / chip">
                         <span class="material-icons">qr_code_scanner</span>
                         <b>Pindai barcode / chip tiap barang</b>
-                        <small>Klik area ini bila pembacaan berhenti. Kode juga bisa diketik lalu Enter.</small>
+                        <small>Chip RFID <u>tidak wajib</u>: boleh pindai / ketik <b>kode bahan</b> lalu isi jumlahnya.
+                            Klik area ini bila pembacaan berhenti.</small>
                     </div>
                     <div class="rt-total"><span><b id="rtN">0</b> barang terpindai</span><span class="mnt-sub" id="rtBad"></span></div>
                     <ul class="rt-list" id="rtList"></ul>
@@ -261,20 +263,43 @@
     noEl.addEventListener('input', function () { who.hidden = true; manualNo = null; });   /* nomor diganti: periksa ulang */
     noEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); lanjutPekerja(); } });
 
-    /* ---- scan & review: yang sah hanya barang berstatus Di Rak ---- */
+    /* ---- scan & review ---- */
+    /* rfid-opsional-08okt: yang dipindai boleh CHIP RFID atau KODE/BARCODE bahan (tanpa chip, isi jumlah) */
+    function alasanTolak(st) {
+        if (st === 'Di Rak') return 'masih di rak - belum diambil lewat Stock Out, jadi belum bisa di-return';
+        if (st === 'Keluar') return 'sedang diambil - sudah tidak ada di rak';
+        if (st === 'Habis') return 'sudah habis / tidak aktif';
+        if (st === 'Baru' || st === 'Terpakai di registry') return 'bukan chip atau kode bahan yang dikenal';
+        if (st === 'Gagal cek') return 'gagal memeriksa, pindai ulang';
+        return st + ' - tidak diproses';
+    }
+    function qtyDari(d) {
+        var v = parseFloat(((d.qty && d.qty.value) || '1').replace(',', '.'));
+        return isNaN(v) ? 0 : v;
+    }
+    function sahItem(d) {
+        if (d.bahan) { var q = qtyDari(d); return d.tersedia > 0 && q > 0 && q <= d.tersedia + 1e-9; }
+        return d.status === 'Di Rak';
+    }
     function hitung() {
-        var ok = 0, bad = 0;
+        var ok = 0, bad = 0, chipOk = [], itemOk = [];
         urutan.forEach(function (e) {
             var d = data[e]; if (!d.status) return;
-            var s = d.status === 'Di Rak';
+            var s = sahItem(d);
             d.li.className = s ? 'ok' : 'bad';
-            d.li.querySelector('small').textContent = e + ' - ' + (d.status === 'Baru' ? 'tidak terdaftar' : d.status)
-                + (s ? '' : ' (tidak diproses)');
-            if (s) ok++; else bad++;
+            var ket;
+            if (d.bahan) {
+                ket = e + ' - tersedia ' + d.tersedia + ' ' + (d.satuan || '') + (s ? '' : (d.tersedia > 0 ? ' (jumlah melebihi)' : ' (stok di rak habis)'));
+            } else {
+                ket = e + ' - ' + (s ? 'siap' : alasanTolak(d.status));
+            }
+            d.li.querySelector('small').textContent = ket;
+            if (s) { ok++; if (d.bahan) itemOk.push(e + '|' + qtyDari(d)); else chipOk.push(e); } else bad++;
         });
         nEl.textContent = ok;
         badEl.textContent = bad ? bad + ' barang merah' : '';
-        document.getElementById('rtEpcs').value = urutan.filter(function (e) { return data[e].status === 'Di Rak'; }).join('\n');
+        document.getElementById('rtEpcs').value = chipOk.join('\n');
+        document.getElementById('rtItems').value = itemOk.join('\n');
         nextBtn.disabled = ok === 0;
     }
     function tambah(raw) {
@@ -290,13 +315,24 @@
         };
         ul.insertBefore(li, ul.firstChild);
         data[e] = { li: li, label: '' }; urutan.push(e); hitung();
-        fetch(URL_CEK + '?epc=' + encodeURIComponent(e), { credentials: 'same-origin' })
+        fetch(URL_CEK + '?mode=out&epc=' + encodeURIComponent(e), { credentials: 'same-origin' })
             .then(function (r) { return r.json(); })
             .then(function (d) {
                 if (!data[e]) return;
                 data[e].status = d.status;
                 data[e].label = d.label || '';
                 li.querySelector('b').textContent = d.label || 'Barang tidak dikenal';
+                if (d.status === 'Bahan') {
+                    data[e].bahan = true;
+                    data[e].tersedia = parseFloat(String(d.tersedia).replace(',', '.')) || 0;
+                    data[e].satuan = d.satuan || '';
+                    var q = document.createElement('input');
+                    q.type = 'text'; q.inputMode = 'decimal'; q.value = '1'; q.title = 'Jumlah';
+                    q.style.cssText = 'width:84px;padding:7px 9px;border:1px solid #d3dedb;border-radius:8px;font-size:15px;text-align:center';
+                    q.addEventListener('input', hitung);
+                    li.insertBefore(q, li.querySelector('button'));
+                    data[e].qty = q;
+                }
                 hitung();
             })
             .catch(function () { if (data[e]) { data[e].status = 'Gagal cek'; hitung(); } });
@@ -306,7 +342,7 @@
     });
     drop.addEventListener('click', function () { chip.focus(); });
     nextBtn.addEventListener('click', function () {
-        var sah = urutan.filter(function (e) { return data[e].status === 'Di Rak'; });
+        var sah = urutan.filter(function (e) { return sahItem(data[e]); });
         var box = document.getElementById('rtRingkas');
         box.textContent = '';
         var t = document.createElement('div');
@@ -314,7 +350,9 @@
         t.appendChild(b); t.appendChild(document.createTextNode(' akan mengambil ' + sah.length + ' barang:'));
         var l = document.createElement('ul');
         sah.forEach(function (e) {
-            var li = document.createElement('li'); li.textContent = data[e].label || e; l.appendChild(li);
+            var li = document.createElement('li');
+            li.textContent = (data[e].label || e) + (data[e].bahan ? ' - ' + qtyDari(data[e]) + ' ' + (data[e].satuan || '') : '');
+            l.appendChild(li);
         });
         box.appendChild(t); box.appendChild(l);
         ke(3);

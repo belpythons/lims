@@ -45,7 +45,7 @@
         <div class="mnt-cardhead">
             <div>
                 <h3>Stock In - 1 Barang = 1 Chip RFID</h3>
-                <p class="si-note" style="margin:3px 0 0">Pilih bahan, isi data penerimaan, lalu pindai chip RFID yang ditempel di
+                <p class="si-note" style="margin:3px 0 0">Pilih bahan, isi data penerimaan, lalu isi jumlah atau pindai chip RFID yang ditempel di
                     <b>setiap</b> barang (botol/kemasan). Jumlah yang diterima = banyaknya chip yang dipindai.
                     <b>Semua kolom wajib diisi.</b></p>
             </div>
@@ -104,9 +104,17 @@
                                th:value="${form != null ? form.ket : ''}"></label>
                 </div>
 
-                <div class="si-sect">Chip RFID</div>
+                <div class="si-sect">Jumlah &amp; Chip RFID</div>
+                <div class="si-grid">
+                    <label class="si-f">Jumlah Diterima <span class="req">*</span>
+                        <input type="text" name="jumlah" inputmode="decimal" placeholder="isi bila tanpa chip RFID"
+                               th:value="${form != null ? form.jumlah : ''}"></label>
+                    <p class="si-note" style="grid-column:span 2;align-self:end;margin:0">
+                        Chip RFID <b>tidak wajib</b>. Tanpa chip, isi <b>Jumlah Diterima</b>. Bila chip dipindai di bawah,
+                        jumlah mengikuti banyaknya chip (1 chip = 1 barang) dan isian ini diabaikan.</p>
+                </div>
                 <div class="chipbox">
-                    <label class="si-f">Pindai Chip RFID <span class="req">*</span>
+                    <label class="si-f">Pindai Chip RFID <span style="font-weight:500;text-transform:none">(opsional)</span>
                         <input type="text" id="chipIn" autocomplete="off"
                                placeholder="arahkan reader ke chip, atau ketik EPC lalu Enter"></label>
                     <textarea name="epcs" id="epcs" hidden th:text="${form != null ? form.epcs : ''}"></textarea>

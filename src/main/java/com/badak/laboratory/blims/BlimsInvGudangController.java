@@ -1018,6 +1018,7 @@ public class BlimsInvGudangController {
                                @RequestParam(required = false) String nama,
                                @RequestParam(required = false) String epcs,
                                @RequestParam(required = false) String alasan,
+                               @RequestParam(required = false) String items,
                                Principal p, Authentication auth, RedirectAttributes ra) {
         String back = "redirect:/inv/return";
         if (!inv.canWrite(auth)) { ra.addFlashAttribute("err", "Akun ini tidak memiliki izin mencatat stok."); return back; }
@@ -1025,13 +1026,33 @@ public class BlimsInvGudangController {
         if (!ALASAN_RETURN.contains(nz(alasan))) { ra.addFlashAttribute("err", "Pilih alasan Return."); return back; }
         List<String> daftar = new ArrayList<>();
         for (String e : inv.daftarEpc(epcs)) if (!daftar.contains(e)) daftar.add(e);
-        if (daftar.isEmpty()) { ra.addFlashAttribute("err", "Belum ada barang yang dipindai."); return back; }
+        List<String> tolak = new ArrayList<>();
+        List<Object[]> bahan = barisBahan(items, tolak);
+        if (daftar.isEmpty() && bahan.isEmpty() && tolak.isEmpty()) {
+            ra.addFlashAttribute("err", "Belum ada barang yang dipindai.");
+            return back;
+        }
 
         String akun = p != null ? p.getName() : "";
         String pekerja = nz(nama).isEmpty() ? nz(nomor) : nz(nama);
         String pembawa = pekerja + " (" + nz(nomor) + ")";
         String tgl = LocalDate.now().format(ISO);
-        List<String> ok = new ArrayList<>(), nama2 = new ArrayList<>(), tolak = new ArrayList<>();
+        List<String> ok = new ArrayList<>(), nama2 = new ArrayList<>();
+        /* tanpa chip: kode bahan + jumlah yang sedang keluar */
+        for (Object[] b : bahan) {
+            BlimsMasterItem it = (BlimsMasterItem) b[0];
+            double qty = (Double) b[1];
+            double keluar = inv.sedangKeluar(it.getId());
+            if (qty > keluar) {
+                tolak.add(nz(it.getCode()) + " (di-return " + fmt(qty) + ", yang sedang diambil " + fmt(keluar) + ")");
+                continue;
+            }
+            String ket = "Return oleh " + pembawa + " - " + alasan;
+            boolean ubahStok = !("Finish".equals(alasan) || "Item Expired".equals(alasan));
+            kembalikanFefo(it, qty, akun, ket, ubahStok, "Item is broken/damaged".equals(alasan));
+            ok.add(nz(it.getCode()) + " x" + fmt(qty));
+            nama2.add(nz(it.getCode()) + " - " + nz(it.getName()) + " (" + fmt(qty) + " " + nz(it.getC2()) + ")");
+        }
         for (String e : daftar) {
             BlimsMasterItem u = inv.unitByEpc(e);
             if (u == null) { tolak.add(e + " (chip tidak terdaftar)"); continue; }
@@ -1133,18 +1154,37 @@ public class BlimsInvGudangController {
     public String stockOutProses(@RequestParam(required = false) String nomor,
                                  @RequestParam(required = false) String nama,
                                  @RequestParam(required = false) String epcs,
+                                 @RequestParam(required = false) String items,
                                  Principal p, Authentication auth, RedirectAttributes ra) {
         String back = "redirect:/inv/stock-out";
         if (!inv.canWrite(auth)) { ra.addFlashAttribute("err", "Akun ini tidak memiliki izin mencatat stok."); return back; }
         if (nz(nomor).isEmpty()) { ra.addFlashAttribute("err", "Nomor pekerja wajib diisi."); return back; }
         List<String> daftar = new ArrayList<>();
         for (String e : inv.daftarEpc(epcs)) if (!daftar.contains(e)) daftar.add(e);
-        if (daftar.isEmpty()) { ra.addFlashAttribute("err", "Belum ada barang yang dipindai."); return back; }
+        List<String> tolak = new ArrayList<>();
+        List<Object[]> bahan = barisBahan(items, tolak);
+        if (daftar.isEmpty() && bahan.isEmpty() && tolak.isEmpty()) {
+            ra.addFlashAttribute("err", "Belum ada barang yang dipindai.");
+            return back;
+        }
 
         String akun = p != null ? p.getName() : "";
         String pekerja = nz(nama).isEmpty() ? nz(nomor) : nz(nama);
         String pembawa = pekerja + " (" + nz(nomor) + ")";
-        List<String> ok = new ArrayList<>(), nama2 = new ArrayList<>(), tolak = new ArrayList<>();
+        List<String> ok = new ArrayList<>(), nama2 = new ArrayList<>();
+        /* tanpa chip: kode bahan + jumlah, diambil menurut FEFO */
+        for (Object[] b : bahan) {
+            BlimsMasterItem it = (BlimsMasterItem) b[0];
+            double qty = (Double) b[1];
+            double ada = inv.tersediaRak(it.getId());
+            if (qty > ada) {
+                tolak.add(nz(it.getCode()) + " (diminta " + fmt(qty) + ", yang ada di rak " + fmt(ada) + ")");
+                continue;
+            }
+            keluarkanFefo(it, qty, akun, pembawa);
+            ok.add(nz(it.getCode()) + " x" + fmt(qty));
+            nama2.add(nz(it.getCode()) + " - " + nz(it.getName()) + " (" + fmt(qty) + " " + nz(it.getC2()) + ")");
+        }
         for (String e : daftar) {
             BlimsMasterItem u = inv.unitByEpc(e);
             if (u == null) { tolak.add(e + " (chip tidak terdaftar)"); continue; }
@@ -1190,6 +1230,74 @@ public class BlimsInvGudangController {
             ra.addFlashAttribute("err", tolak.size() + " barang tidak diproses: " + String.join("; ", tolak));
         }
         return back;
+    }
+
+    /* ==================================================================
+       TANPA CHIP: bahan dipilih lewat Kode / Barcode + jumlah (rfid-opsional-08okt)
+       ================================================================== */
+
+    /** baris "KODE|jumlah" -> [bahan, jumlah]; baris tak sah dilaporkan lewat {@code masalah} */
+    private List<Object[]> barisBahan(String teks, List<String> masalah) {
+        List<Object[]> out = new ArrayList<>();
+        java.util.Set<String> lihat = new java.util.HashSet<>();
+        for (String baris : nz(teks).split("\\r?\\n")) {
+            if (baris.trim().isEmpty()) continue;
+            String[] p = baris.split("\\|", 2);
+            String kode = p[0].trim();
+            Double qty = p.length > 1 ? BlimsInvController.angka(p[1]) : Double.valueOf(1d);
+            BlimsMasterItem it = inv.cariByKode(kode);
+            if (it == null) { masalah.add(kode + " (kode bahan tidak ditemukan)"); continue; }
+            if (qty == null || qty <= 0d) { masalah.add(kode + " (jumlah harus lebih dari 0)"); continue; }
+            if (!lihat.add(kode.toUpperCase(Locale.ROOT))) continue;       /* kode yang sama dipindai dua kali */
+            out.add(new Object[]{it, qty});
+        }
+        return out;
+    }
+
+    /** mengeluarkan {@code qty} dari batch menurut FEFO; tiap pengambilan jadi satu transaksi Keluar */
+    private void keluarkanFefo(BlimsMasterItem it, double qty, String akun, String pembawa) {
+        double sisaMinta = qty;
+        for (BlimsMasterItem b : inv.batches(it.getId())) {
+            if (sisaMinta <= 0d) break;
+            if (BlimsInvController.unitHabis(b)) continue;
+            double sisa = inv.sisaBatch(b);
+            if (sisa <= 0d) continue;
+            double ambil = Math.min(sisa, sisaMinta);
+            BlimsMasterItem t = inv.trxUnit(b, "Keluar", ambil, akun, "Stock Out oleh " + pembawa, "");
+            if (t != null) { t.setC6(pembawa); svc.save(t); }
+            sisaMinta -= ambil;
+        }
+    }
+
+    /**
+     * Mengembalikan {@code qty} ke rak dari batch yang sedang keluar (FEFO).
+     *
+     * @param rusak true: yang kembali langsung dicatat rusak (terhitung di Damage Rate)
+     * @param ubahStok false: stok sudah berkurang saat diambil, jadi tidak ada yang dikembalikan
+     *                 (alasan Finish / Item Expired) - hanya diperiksa bahwa jumlahnya memang sedang keluar
+     */
+    private void kembalikanFefo(BlimsMasterItem it, double qty, String akun, String ket,
+                                boolean ubahStok, boolean rusak) {
+        double sisaMinta = qty;
+        String tgl = LocalDate.now().format(ISO);
+        for (BlimsMasterItem b : inv.batches(it.getId())) {
+            if (sisaMinta <= 0d) break;
+            if (BlimsInvController.unitHabis(b)) continue;
+            double diterima = b.getNum1() == null ? 0d : b.getNum1();
+            double out = diterima - inv.sisaBatch(b);
+            if (out <= 0d) continue;
+            double ambil = Math.min(out, sisaMinta);
+            if (ubahStok) {
+                inv.trxUnit(b, "Penyesuaian", ambil, akun, "Return: kembali ke rak", ket);
+                if (rusak) {
+                    svc.save(BlimsMasterItem.builder().module(BlimsInvController.M_TRX).parentId(it.getId())
+                            .c1("Rusak").c2(tgl).c3(String.valueOf(b.getId())).c4(akun)
+                            .c5("Return: Item is broken/damaged").c6("Receiving").c7("Lainnya").num1(ambil)
+                            .description(potong(ket, 900)).status("Active").build());
+                }
+            }
+            sisaMinta -= ambil;
+        }
     }
 
     private void tutupUnit(BlimsMasterItem u, String oleh) {

@@ -230,6 +230,29 @@ public class BlimsInvController {
     }
 
     /** transaksi terakhir satu unit (untuk info siapa/kapan keluar) */
+    /** jumlah yang masih ADA di rak: sisa semua batch aktif (chip maupun tanpa chip) */
+    double tersediaRak(Long itemId) {
+        double s = 0d;
+        for (BlimsMasterItem b : batches(itemId)) {
+            if (unitHabis(b)) continue;
+            double sisa = sisaBatch(b);
+            if (sisa > 0d) s += sisa;
+        }
+        return s;
+    }
+
+    /** jumlah yang sedang DIAMBIL (belum kembali): penerimaan batch dikurangi sisanya, semua batch aktif */
+    double sedangKeluar(Long itemId) {
+        double s = 0d;
+        for (BlimsMasterItem b : batches(itemId)) {
+            if (unitHabis(b)) continue;
+            double diterima = b.getNum1() == null ? 0d : b.getNum1();
+            double out = diterima - sisaBatch(b);
+            if (out > 0d) s += out;
+        }
+        return s;
+    }
+
     BlimsMasterItem trxTerakhirUnit(BlimsMasterItem b) {
         BlimsMasterItem akhir = null;
         String bid = String.valueOf(b.getId());
@@ -1025,6 +1048,7 @@ public class BlimsInvController {
                               @RequestParam(required = false) String merk,
                               @RequestParam(required = false) String harga,
                               @RequestParam(required = false) String pic,
+                              @RequestParam(required = false) String jumlah,
                               Principal p, Authentication auth, RedirectAttributes ra) {
         String back = "redirect:/inv/stock-in";
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return back; }
@@ -1061,11 +1085,16 @@ public class BlimsInvController {
         }
         /* unit-rfid-30sep: jumlah = banyaknya chip yang dipindai, 1 chip = 1 barang */
         List<String> daftar = daftarEpc(epcs);
+        Double jmlTanpaChip = null;
         if (daftar.isEmpty()) {
-            ra.addFlashAttribute("err", "Pindai chip RFID tiap barang - minimal satu.");
-            ra.addFlashAttribute("form", formStockInBaru(kode, epcs, lot, kedaluwarsa, pemasok, noRef, coa, ket,
-                    merk, harga, pic));
-            return back;
+            /* rfid-opsional-08okt: chip RFID TIDAK wajib; tanpa chip, jumlah diisi manual */
+            jmlTanpaChip = angka(jumlah);
+            if (jmlTanpaChip == null || jmlTanpaChip <= 0d) {
+                ra.addFlashAttribute("err", "Isi Jumlah barang yang diterima (atau pindai chip RFID tiap barang).");
+                ra.addFlashAttribute("form", formStockInBaru(kode, epcs, lot, kedaluwarsa, pemasok, noRef, coa, ket,
+                        merk, harga, pic));
+                return back;
+            }
         }
         List<String> masalah = new ArrayList<>();
         for (String e : kembar(daftar)) masalah.add(e + " terpindai lebih dari sekali");
@@ -1087,6 +1116,23 @@ public class BlimsInvController {
         String lotFinal = nz(lot).isEmpty()
                 ? "LOT-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"))
                 : nz(lot);
+        if (jmlTanpaChip != null) {
+            BlimsMasterItem u = this.svc.save(BlimsMasterItem.builder()
+                    .module(M_BATCH).parentId(it.getId()).status("Active")
+                    .code(lotFinal)
+                    .c1(LocalDate.now().format(ISO)).c2(nz(kedaluwarsa)).c3(nz(coa)).c4(oleh)
+                    .c5(nz(pemasok)).c6(nz(noRef)).c7("").c8(nz(merk)).c9(hargaTeks)
+                    .num1(jmlTanpaChip).description(nz(ket)).build());
+            this.svc.save(BlimsMasterItem.builder()
+                    .module(M_TRX).parentId(it.getId())
+                    .c1("Masuk").c2(LocalDate.now().format(ISO)).c3(String.valueOf(u.getId()))
+                    .c4(oleh).c5("Stock In lot " + lotFinal + (nz(noRef).isEmpty() ? "" : " / " + nz(noRef)))
+                    .num1(jmlTanpaChip).description("Penerimaan tanpa chip RFID.").status("Active").build());
+            String sat = nz(it.getC2()).isEmpty() ? "unit" : nz(it.getC2());
+            ra.addFlashAttribute("msg", "Stock In " + nz(it.getCode()) + ": " + fmt(jmlTanpaChip) + " " + sat
+                    + " diterima (tanpa chip RFID). Stok sekarang " + fmt(stok(it.getId())) + " " + sat + ".");
+            return back;
+        }
         int ok = 0;
         List<String> gagal = new ArrayList<>();
         for (String e : daftar) {
@@ -1121,7 +1167,7 @@ public class BlimsInvController {
                                                        String pemasok, String noRef, String coa, String ket,
                                                        String merk, String harga, String pic) {
         Map<String, String> f = formStockIn(kode, epcs, lot, kedaluwarsa, pemasok, noRef, coa, ket);
-        f.put("merk", nz(merk)); f.put("harga", nz(harga)); f.put("pic", nz(pic));
+        f.put("merk", nz(merk)); f.put("harga", nz(harga)); f.put("pic", nz(pic)); f.put("jumlah", "");
         return f;
     }
 
@@ -1137,12 +1183,23 @@ public class BlimsInvController {
     /** cek cepat untuk layar Stock In/Out: status chip yang baru dipindai */
     @GetMapping({"/inv/unit/cek"})
     @org.springframework.web.bind.annotation.ResponseBody
-    public Map<String, Object> cekChip(@RequestParam String epc) {
+    public Map<String, Object> cekChip(@RequestParam String epc,
+                                       @RequestParam(required = false, defaultValue = "out") String mode) {
         Map<String, Object> r = new LinkedHashMap<>();
         String e = nz(epc).toUpperCase(Locale.ROOT);
         r.put("epc", e);
         BlimsMasterItem u = unitByEpc(e);
         if (u == null) {
+            /* rfid-opsional-08okt: bukan chip -> coba sebagai KODE / BARCODE bahan (tanpa chip, pakai jumlah) */
+            BlimsMasterItem bahan = cariByKode(e);
+            if (bahan != null) {
+                r.put("status", "Bahan");
+                r.put("kode", nz(bahan.getCode()));
+                r.put("label", nz(bahan.getCode()) + " - " + nz(bahan.getName()));
+                r.put("satuan", nz(bahan.getC2()));
+                r.put("tersedia", fmt("return".equals(mode) ? sedangKeluar(bahan.getId()) : tersediaRak(bahan.getId())));
+                return r;
+            }
             BlimsRfidTag t = this.rfidSvc.tagByEpc(e);
             r.put("status", t != null && t.isActive() ? "Terpakai di registry" : "Baru");
             r.put("label", t != null && t.isActive() ? nz(t.getLabel()) : "");

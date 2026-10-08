@@ -202,7 +202,7 @@ class BlimsInvGudangControllerTest {
         when(mail.kirimWarning(anyString(), anyMap(), anyList())).thenReturn("TERKIRIM");
         Principal p = () -> "kiosk";
 
-        String view = this.gudang.stockOutProses("132934", "Abi", "EPC-OUT-1", p, QmsRenderUji.admin(),
+        String view = this.gudang.stockOutProses("132934", "Abi", "EPC-OUT-1", "", p, QmsRenderUji.admin(),
                 new RedirectAttributesModelMap());
         assertEquals("redirect:/inv/stock-out", view);
         long keluar = this.disimpan.stream().filter(m -> BlimsInvController.M_TRX.equals(m.getModule())
@@ -224,7 +224,7 @@ class BlimsInvGudangControllerTest {
         atur("CHEMIST");
         RedirectAttributesModelMap ra = new RedirectAttributesModelMap();
 
-        this.gudang.stockOutProses("132934", "Abi", "EPC-OUT-2", () -> "kiosk", QmsRenderUji.admin(), ra);
+        this.gudang.stockOutProses("132934", "Abi", "EPC-OUT-2", "", () -> "kiosk", QmsRenderUji.admin(), ra);
         assertTrue(String.valueOf(ra.getFlashAttributes().get("err")).contains("tidak diproses"), "ditolak");
         verify(mail, never()).kirimCheckout(anyString(), anyMap(), anyMap());
     }
@@ -232,7 +232,7 @@ class BlimsInvGudangControllerTest {
     @Test
     void stockOutTanpaNomorPekerjaDitolak() {
         RedirectAttributesModelMap ra = new RedirectAttributesModelMap();
-        this.gudang.stockOutProses("", "", "EPC-X", () -> "kiosk", QmsRenderUji.admin(), ra);
+        this.gudang.stockOutProses("", "", "EPC-X", "", () -> "kiosk", QmsRenderUji.admin(), ra);
         assertEquals("Nomor pekerja wajib diisi.", ra.getFlashAttributes().get("err"));
     }
 
@@ -294,5 +294,46 @@ class BlimsInvGudangControllerTest {
         Map<String, Object> k = (Map<String, Object>) m.asMap().get("k");
         assertEquals(1, ((Number) k.get("dibawah")).intValue(), "stok 1 < minimum 5");
         assertNotNull(new HashMap<String, Object>(k));
+    }
+
+    private BlimsMasterItem lot(long id, double jml) {
+        return BlimsMasterItem.builder().id(Long.valueOf(id)).module(BlimsInvController.M_BATCH)
+                .parentId(Long.valueOf(1L)).code("LOT-" + id).c2("2027-01-01").c7("")
+                .num1(Double.valueOf(jml)).status("Active").build();
+    }
+
+    @Test
+    void stockOutTanpaChipMemotongStokMenurutJumlah() {
+        /* fixture: bahan A1 punya trx Masuk 3, Keluar 1, Rusak 1 pada batch 11 (sisa 1); tambah lot tanpa chip 10 */
+        BlimsMasterItem tanpaChip = lot(40L, 10d);
+        BlimsMasterItem lama = BlimsMasterItem.builder().id(Long.valueOf(11L)).module(BlimsInvController.M_BATCH)
+                .parentId(Long.valueOf(1L)).code("LOT-1").c2("2026-12-01").c7("").num1(Double.valueOf(3d)).status("Active").build();
+        when(svc.children(BlimsInvController.M_BATCH, Long.valueOf(1L))).thenReturn(Arrays.asList(lama, tanpaChip));
+        List<BlimsMasterItem> trx = new ArrayList<>(this.svc.children(BlimsInvController.M_TRX, Long.valueOf(1L)));
+        trx.add(trx(41L, "Masuk", 10d, LocalDate.now().toString(), "40", null, null));
+        when(svc.children(BlimsInvController.M_TRX, Long.valueOf(1L))).thenReturn(trx);
+        when(mail.kirimWarning(anyString(), anyMap(), anyList())).thenReturn("TERKIRIM");
+        RedirectAttributesModelMap ra = new RedirectAttributesModelMap();
+
+        this.gudang.stockOutProses("132934", "Abi", "", "A1|4", () -> "kiosk", QmsRenderUji.admin(), ra);
+        double keluar = this.disimpan.stream().filter(m -> BlimsInvController.M_TRX.equals(m.getModule())
+                && "Keluar".equals(m.getC1())).distinct().mapToDouble(m -> m.getNum1()).sum();
+        assertEquals(4d, keluar, 0.0001, "empat unit dikeluarkan tanpa memindai chip");
+        assertTrue(String.valueOf(ra.getFlashAttributes().get("msg")).contains("Stock Out selesai"));
+    }
+
+    @Test
+    void stockOutTanpaChipMelebihiStokDitolak() {
+        RedirectAttributesModelMap ra = new RedirectAttributesModelMap();
+        this.gudang.stockOutProses("132934", "Abi", "", "A1|999", () -> "kiosk", QmsRenderUji.admin(), ra);
+        assertTrue(String.valueOf(ra.getFlashAttributes().get("err")).contains("yang ada di rak"));
+        assertTrue(this.disimpan.stream().noneMatch(m -> "Keluar".equals(m.getC1())), "tidak ada yang tercatat");
+    }
+
+    @Test
+    void kodeBahanTakDikenalDilaporkan() {
+        RedirectAttributesModelMap ra = new RedirectAttributesModelMap();
+        this.gudang.stockOutProses("132934", "Abi", "", "TIDAKADA|1", () -> "kiosk", QmsRenderUji.admin(), ra);
+        assertTrue(String.valueOf(ra.getFlashAttributes().get("err")).contains("kode bahan tidak ditemukan"));
     }
 }
