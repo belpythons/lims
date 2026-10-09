@@ -109,7 +109,7 @@
             <div class="mnt-tablewrap">
                 <table>
                     <thead><tr>
-                        <th>Chip RFID (EPC)</th><th>Status</th><th>No. Lot</th><th>Terima</th>
+                        <th>Chip RFID (EPC)</th><th>Status</th><th>No. Lot</th><th>Volume</th><th>Terima</th>
                         <th>Kedaluwarsa</th><th>No. CoA</th><th>Berkas</th><th>Aksi</th>
                     </tr></thead>
                     <tbody>
@@ -121,6 +121,7 @@
                                   th:text="${b.status}">-</span>
                             <small th:if="${!#strings.isEmpty(b.infoAkhir)}" th:text="${b.infoAkhir}">-</small></td>
                         <td th:text="${#strings.isEmpty(b.lot)} ? '-' : ${b.lot}">-</td>
+                        <td th:text="${#strings.isEmpty(b.volume)} ? '-' : ${b.volume}">-</td>
                         <td th:text="${#strings.isEmpty(b.terima)} ? '-' : ${b.terima}">-</td>
                         <td><span th:text="${#strings.isEmpty(b.kedaluwarsa)} ? '-' : ${b.kedaluwarsa}">-</span>
                             <span class="mnt-badge" th:if="${b.status != 'Habis'}"

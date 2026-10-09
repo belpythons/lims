@@ -53,4 +53,12 @@ class BlimsInvWizardTemplateTest {
         assertFalse(html.contains("<datalist id=\"dlItem\">"), "daftar bawaan browser diganti jendela mini");
         assertTrue(html.contains("name=\"kode\" id=\"siKode\" required"), "isian kode tetap bisa diketik / dipindai");
     }
+
+    @Test
+    void stockInPunyaVolumeAngkaDanSatuan() throws IOException {
+        String html = baca("inv-stock-in.html");
+        assertTrue(html.contains("name=\"volume\"") && html.contains("name=\"volSatuan\""), "volume + satuan ada");
+        String detail = baca("inv-item-detail.html");
+        assertTrue(detail.contains("<th>Volume</th>"), "volume tampil di daftar batch");
+    }
 }

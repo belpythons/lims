@@ -731,7 +731,7 @@ public class BlimsInvController {
             Map<String, Object> m = new LinkedHashMap<>();
             double sisa = sisaBatch(b);
             m.put("id", b.getId());
-            m.put("lot", nz(b.getCode()));
+            m.put("lot", nz(b.getCode())); m.put("volume", nz(b.getName()));
             m.put("terima", nz(b.getC1()));
             m.put("kedaluwarsa", nz(b.getC2()));
             m.put("coa", nz(b.getC3()));
@@ -1004,6 +1004,7 @@ public class BlimsInvController {
         model.addAttribute("itemInfo", info);
         model.addAttribute("supplierList", suppliers());
         model.addAttribute("itemList", items());
+        model.addAttribute("satuanVolume", SATUAN_VOLUME);
         model.addAttribute("hariIniRows", rekapHariIni("Masuk"));
         return "blims/inv-stock-in";
     }
@@ -1049,6 +1050,8 @@ public class BlimsInvController {
                               @RequestParam(required = false) String harga,
                               @RequestParam(required = false) String pic,
                               @RequestParam(required = false) String jumlah,
+                              @RequestParam(required = false) String volume,
+                              @RequestParam(required = false) String volSatuan,
                               Principal p, Authentication auth, RedirectAttributes ra) {
         String back = "redirect:/inv/stock-in";
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return back; }
@@ -1062,21 +1065,31 @@ public class BlimsInvController {
         if (nz(noRef).isEmpty()) kosong.add("No. Referensi / PO");
         if (nz(coa).isEmpty()) kosong.add("No. CoA");
         if (nz(harga).isEmpty()) kosong.add("Harga / Unit");
+        if (nz(volume).isEmpty()) kosong.add("Volume");
         if (nz(pic).isEmpty()) kosong.add("PIC");
         if (nz(ket).isEmpty()) kosong.add("Catatan");
         if (!kosong.isEmpty()) {
             ra.addFlashAttribute("err", "Kolom wajib belum diisi: " + String.join(", ", kosong) + ".");
             ra.addFlashAttribute("form", formStockInBaru(kode, epcs, lot, kedaluwarsa, pemasok, noRef, coa, ket,
-                    merk, harga, pic));
+                    merk, harga, pic, volume, volSatuan));
             return back;
         }
         Double hargaNum = angka(harga);
         if (hargaNum == null || hargaNum <= 0d) {
             ra.addFlashAttribute("err", "Harga / Unit harus berupa angka lebih dari 0.");
             ra.addFlashAttribute("form", formStockInBaru(kode, epcs, lot, kedaluwarsa, pemasok, noRef, coa, ket,
-                    merk, harga, pic));
+                    merk, harga, pic, volume, volSatuan));
             return back;
         }
+        /* volume-09okt: volume per kemasan = angka + satuan; disimpan sebagai teks "500 mL" di kolom NAME batch */
+        Double volNum = angka(volume);
+        if (volNum == null || volNum <= 0d) {
+            ra.addFlashAttribute("err", "Volume harus berupa angka lebih dari 0.");
+            ra.addFlashAttribute("form", formStockInBaru(kode, epcs, lot, kedaluwarsa, pemasok, noRef, coa, ket,
+                    merk, harga, pic, volume, volSatuan));
+            return back;
+        }
+        String volTeks = fmt(volNum) + " " + satuanVolume(volSatuan);
         BlimsMasterItem it = cariByKode(kode);
         if (it == null) {
             ra.addFlashAttribute("err", "Bahan dengan kode \"" + nz(kode)
@@ -1092,7 +1105,7 @@ public class BlimsInvController {
             if (jmlTanpaChip == null || jmlTanpaChip <= 0d) {
                 ra.addFlashAttribute("err", "Isi Jumlah barang yang diterima (atau pindai chip RFID tiap barang).");
                 ra.addFlashAttribute("form", formStockInBaru(kode, epcs, lot, kedaluwarsa, pemasok, noRef, coa, ket,
-                        merk, harga, pic));
+                        merk, harga, pic, volume, volSatuan));
                 return back;
             }
         }
@@ -1107,7 +1120,7 @@ public class BlimsInvController {
         if (!masalah.isEmpty()) {
             ra.addFlashAttribute("err", "Stock In dibatalkan, tidak ada yang disimpan: " + String.join("; ", masalah) + ".");
             ra.addFlashAttribute("form", formStockInBaru(kode, epcs, lot, kedaluwarsa, pemasok, noRef, coa, ket,
-                    merk, harga, pic));
+                    merk, harga, pic, volume, volSatuan));
             return back;
         }
         String oleh = nz(pic);                    /* PIC = penginput yang tercatat di batch dan transaksi */
@@ -1119,7 +1132,7 @@ public class BlimsInvController {
         if (jmlTanpaChip != null) {
             BlimsMasterItem u = this.svc.save(BlimsMasterItem.builder()
                     .module(M_BATCH).parentId(it.getId()).status("Active")
-                    .code(lotFinal)
+                    .code(lotFinal).name(volTeks)
                     .c1(LocalDate.now().format(ISO)).c2(nz(kedaluwarsa)).c3(nz(coa)).c4(oleh)
                     .c5(nz(pemasok)).c6(nz(noRef)).c7("").c8(nz(merk)).c9(hargaTeks)
                     .num1(jmlTanpaChip).description(nz(ket)).build());
@@ -1147,7 +1160,7 @@ public class BlimsInvController {
             }
             BlimsMasterItem u = this.svc.save(BlimsMasterItem.builder()
                     .module(M_BATCH).parentId(it.getId()).status("Active")
-                    .code(lotFinal)
+                    .code(lotFinal).name(volTeks)
                     .c1(LocalDate.now().format(ISO)).c2(nz(kedaluwarsa)).c3(nz(coa)).c4(oleh)
                     .c5(nz(pemasok)).c6(nz(noRef)).c7(e).c8(nz(merk)).c9(hargaTeks)
                     .num1(1d).description(nz(ket)).build());
@@ -1163,10 +1176,19 @@ public class BlimsInvController {
         return back;
     }
 
+    static final List<String> SATUAN_VOLUME = java.util.Arrays.asList("mL", "L", "g", "kg", "mg", "uL");
+
+    static String satuanVolume(String s) {
+        for (String x : SATUAN_VOLUME) if (x.equals(nz(s).trim())) return x;
+        return "mL";
+    }
+
     private static Map<String, String> formStockInBaru(String kode, String epcs, String lot, String kedaluwarsa,
                                                        String pemasok, String noRef, String coa, String ket,
-                                                       String merk, String harga, String pic) {
+                                                       String merk, String harga, String pic,
+                                                       String volume, String volSatuan) {
         Map<String, String> f = formStockIn(kode, epcs, lot, kedaluwarsa, pemasok, noRef, coa, ket);
+        f.put("volume", nz(volume)); f.put("volSatuan", nz(volSatuan));
         f.put("merk", nz(merk)); f.put("harga", nz(harga)); f.put("pic", nz(pic)); f.put("jumlah", "");
         return f;
     }
@@ -1397,7 +1419,7 @@ public class BlimsInvController {
                 m.put("kode", nz(it.getCode()));
                 m.put("nama", nz(it.getName()));
                 m.put("epc", nz(b.getC7()));
-                m.put("lot", nz(b.getCode()));
+                m.put("lot", nz(b.getCode())); m.put("volume", nz(b.getName()));
                 String sejak = t == null ? "" : nz(t.getC2());
                 m.put("sejak", sejak);
                 LocalDate d = tgl(sejak);

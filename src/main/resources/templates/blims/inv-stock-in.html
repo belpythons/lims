@@ -38,6 +38,8 @@
         font-weight: 500; letter-spacing: 0; text-transform: none; color: #1b2b28; border: 1px solid #d3dedb;
         border-radius: 9px; background: #fff; }
     .si-kode button { height: 38px; white-space: nowrap; }
+    .si-kode select { width: 92px; height: 38px; box-sizing: border-box; padding: 0 8px; font-size: 13.5px;
+        color: #1b2b28; border: 1px solid #d3dedb; border-radius: 9px; background: #fff; }
     .pb-bg { position: fixed; inset: 0; z-index: 9999; background: rgba(8,20,18,.55); display: flex;
         align-items: flex-start; justify-content: center; padding: 6vh 16px 16px; }
     .pb-bg[hidden] { display: none; }
@@ -134,7 +136,16 @@
                     <label class="si-f">Jumlah Diterima <span class="req">*</span>
                         <input type="text" name="jumlah" inputmode="decimal" placeholder="isi bila tanpa chip RFID"
                                th:value="${form != null ? form.jumlah : ''}"></label>
-                    <p class="si-note" style="grid-column:span 2;align-self:end;margin:0">
+                    <div class="si-f">Volume per Kemasan <span class="req">*</span>
+                        <div class="si-kode">
+                            <input type="text" name="volume" inputmode="decimal" placeholder="mis. 500" required
+                                   th:value="${form != null ? form.volume : ''}">
+                            <select name="volSatuan" aria-label="Satuan volume">
+                                <option th:each="v : ${satuanVolume}" th:value="${v}" th:text="${v}"
+                                        th:selected="${form != null and form.volSatuan == v}"></option>
+                            </select>
+                        </div></div>
+                    <p class="si-note" style="grid-column:1/-1;margin:0">
                         Chip RFID <b>tidak wajib</b>. Tanpa chip, isi <b>Jumlah Diterima</b>. Bila chip dipindai di bawah,
                         jumlah mengikuti banyaknya chip (1 chip = 1 barang) dan isian ini diabaikan.</p>
                 </div>
