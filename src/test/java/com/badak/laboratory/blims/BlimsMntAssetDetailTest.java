@@ -191,4 +191,12 @@ class BlimsMntAssetDetailTest {
         assertTrue(html.contains("onclick=\"pmBaru(this)\"") && html.contains("onclick=\"dmgBaru(this)\""),
                 "tombol tambah mengosongkan sisa mode ubah");
     }
+
+    @Test
+    void katalogAlatTigaKolomLimaBarisPerHalaman() throws Exception {
+        java.nio.file.Path f = java.nio.file.Paths.get("src/main/resources/templates/blims/mnt-asset.html");
+        String html = new String(java.nio.file.Files.readAllBytes(f), java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue(html.contains("grid-template-columns:repeat(3,minmax(0,1fr))"), "3 kolom");
+        assertTrue(html.contains("var PER_HALAMAN = 15;"), "15 kartu = 3 x 5 per halaman");
+    }
 }

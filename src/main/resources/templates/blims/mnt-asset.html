@@ -6,8 +6,11 @@
 <style>
     /* revisi51-26sep: katalog alat bergambar. Pola kartunya mengikuti halaman
        QMS lain supaya tampilannya konsisten. */
-    .ast-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
+    .ast-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
         gap:22px 18px; padding:6px 0 4px; }
+    /* katalog-3x5-09okt: 3 kolom x 5 baris = 15 kartu per halaman; layar sempit turun ke 2 / 1 kolom */
+    @media (max-width: 860px) { .ast-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width: 520px) { .ast-grid { grid-template-columns:minmax(0,1fr); } }
     /* Kartu sengaja tanpa bingkai: gambarnya yang jadi kartu, teks menempel di
        bawahnya -- pola katalog produk seperti acuan yang dikirim user. */
     .ast-card { display:flex; flex-direction:column; background:transparent;
@@ -349,7 +352,7 @@
         var pager = document.getElementById('astPager');
         if (!grid || !pager) { return; }
 
-        var PER_HALAMAN = 12;
+        var PER_HALAMAN = 15;
         var kartu = [].slice.call(grid.querySelectorAll('.ast-card'));
         var label = document.getElementById('astHal');
         var tombol = [].slice.call(pager.querySelectorAll('[data-arah]'));
