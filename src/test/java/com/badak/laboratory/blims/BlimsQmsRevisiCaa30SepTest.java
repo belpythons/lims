@@ -126,4 +126,11 @@ class BlimsQmsRevisiCaa30SepTest {
         assertFalse(html.contains("<th>Tgl Terbit</th>"), "label lama sudah diganti");
         assertFalse(html.contains("<label>Tgl. Terbit"), "label formulir lama sudah diganti");
     }
+
+    @Test
+    void hitungMundurKalibrasiKolomKodeLebar() throws IOException {
+        String html = baca("qms-dash-tabs.html");
+        assertTrue(html.contains("<th style=\"width:270px\">Kode</th>"), "kolom Kode cukup lebar untuk kode alat yang panjang");
+        assertFalse(html.contains("<th style=\"width:120px\">Kode</th>"), "lebar lama yang menyempit sudah diganti");
+    }
 }
