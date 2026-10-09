@@ -180,4 +180,15 @@ class BlimsMntAssetDetailTest {
         assertTrue(html.contains("name=\"id\" id=\"calId\""), "formulir membawa id rekaman yang diubah");
         assertTrue(html.contains("onclick=\"calBaru(this)\""), "Catat Kalibrasi mengosongkan sisa mode ubah");
     }
+
+    @Test
+    void barisPmDanKerusakanPunyaIkonEditYangMemakaiFormulirSama() throws Exception {
+        java.nio.file.Path f = java.nio.file.Paths.get("src/main/resources/templates/blims/mnt-asset-detail.html");
+        String html = new String(java.nio.file.Files.readAllBytes(f), java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue(html.contains("title=\"Ubah jadwal PM ini\"") && html.contains("onclick=\"pmUbah(this)\""), "ikon edit PM");
+        assertTrue(html.contains("title=\"Ubah catatan kerusakan ini\"") && html.contains("onclick=\"dmgUbah(this)\""), "ikon edit kerusakan");
+        assertTrue(html.contains("id=\"pmForm\"") && html.contains("id=\"dmgForm\""), "formulir punya id");
+        assertTrue(html.contains("onclick=\"pmBaru(this)\"") && html.contains("onclick=\"dmgBaru(this)\""),
+                "tombol tambah mengosongkan sisa mode ubah");
+    }
 }

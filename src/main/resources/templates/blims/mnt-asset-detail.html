@@ -321,14 +321,18 @@
                 <p th:text="${a.pmSelesai} + ' dari ' + ${a.pmJumlah} + ' pekerjaan PM sudah selesai.'">-</p></div>
             <div class="mnt-cardact">
                 <button class="mnt-btn primary" type="button" th:if="${canWrite}"
-                        onclick="mntToggle('formPm', this)" aria-expanded="false" aria-controls="formPm">
+                        onclick="pmBaru(this)" aria-expanded="false" aria-controls="formPm">
                     <span class="material-icons">add</span> Tambah Jadwal PM</button>
             </div>
         </div>
         <div class="mnt-cardbody" id="formPm" hidden th:if="${canWrite}">
-            <form class="mnt-form" method="post" th:action="@{/mnt/pm/save}">
+            <form class="mnt-form" method="post" th:action="@{/mnt/pm/save}" id="pmForm">
                 <input type="hidden" name="assetId" th:value="${a.id}">
                 <input type="hidden" name="back" value="asset">
+                <!-- edit-pm-dmg-09okt: id terisi saat mengubah jadwal PM yang sudah ada -->
+                <input type="hidden" name="id" value="">
+                <p class="mnt-note wide" id="pmMode" hidden style="grid-column:1/-1;margin:0">
+                    <span class="material-icons">edit</span> Mengubah jadwal PM yang sudah ada.</p>
                 <label>No. Order / Kode<input type="text" name="order"></label>
                 <label>Uraian Pekerjaan *<input type="text" name="uraian" required></label>
                 <label>Frekuensi
@@ -354,7 +358,7 @@
                 <label>Hasil<input type="text" name="hasil"></label>
                 <label class="wide">Catatan<input type="text" name="ket"></label>
                 <div><button class="mnt-btn primary" type="submit">
-                    <span class="material-icons">save</span> Simpan Jadwal</button></div>
+                    <span class="material-icons">save</span> <span id="pmSimpan">Simpan Jadwal</span></button></div>
             </form>
 
             <!-- revisi51-26sep: hanya admin yang boleh menambah pilihan Type baru -->
@@ -420,6 +424,15 @@
                         </td>
                         <td>
                             <div class="mnt-acts">
+                                <button type="button" class="mnt-act" th:if="${canWrite}" title="Ubah jadwal PM ini"
+                                        onclick="pmUbah(this)"
+                                        th:data-id="${p.id}" th:data-order="${p.order}" th:data-uraian="${p.uraian}"
+                                        th:data-frek="${p.frekuensi}" th:data-jadwal="${p.jadwal}"
+                                        th:data-pelaksanaan="${p.pelaksanaan}" th:data-selesai="${p.endDate}"
+                                        th:data-tipe="${p.tipe}" th:data-perusahaan="${p.perusahaan}"
+                                        th:data-pelaksana="${p.pelaksana}" th:data-picpm="${p.picPm}"
+                                        th:data-status="${p.status}" th:data-hasil="${p.hasil}" th:data-ket="${p.ket}">
+                                    <span class="material-icons">edit</span></button>
                                 <form style="display:inline" th:if="${canWrite and !p.selesai}"
                                       th:action="@{'/mnt/pm/' + ${p.id} + '/complete'}" method="post"
                                       onsubmit="return confirm('Tandai PM ini selesai hari ini dan buat jadwal siklus berikutnya?')">
@@ -459,14 +472,17 @@
                 <p>Laporan kerusakan/breakdown alat ini beserta tindakan perbaikannya.</p></div>
             <div class="mnt-cardact">
                 <button class="mnt-btn primary" type="button" th:if="${canWrite}"
-                        onclick="mntToggle('formDmg', this)" aria-expanded="false" aria-controls="formDmg">
+                        onclick="dmgBaru(this)" aria-expanded="false" aria-controls="formDmg">
                     <span class="material-icons">add</span> Catat Kerusakan</button>
             </div>
         </div>
         <div class="mnt-cardbody" id="formDmg" hidden th:if="${canWrite}">
-            <form class="mnt-form" method="post" th:action="@{/mnt/damage/save}">
+            <form class="mnt-form" method="post" th:action="@{/mnt/damage/save}" id="dmgForm">
                 <input type="hidden" name="assetId" th:value="${a.id}">
                 <input type="hidden" name="back" value="asset">
+                <input type="hidden" name="id" value="">
+                <p class="mnt-note wide" id="dmgMode" hidden style="grid-column:1/-1;margin:0">
+                    <span class="material-icons">edit</span> Mengubah catatan kerusakan yang sudah ada.</p>
                 <label>No. Laporan<input type="text" name="laporan"></label>
                 <label>Uraian Kerusakan *<input type="text" name="uraian" required></label>
                 <label>Tanggal Lapor<input type="date" name="tglLapor"></label>
@@ -483,7 +499,7 @@
                     <input type="checkbox" name="ubahStatusAset" value="on">
                     Sesuaikan status alat mengikuti status kerusakan ini</label>
                 <div><button class="mnt-btn primary" type="submit">
-                    <span class="material-icons">save</span> Simpan Catatan</button></div>
+                    <span class="material-icons">save</span> <span id="dmgSimpan">Simpan Catatan</span></button></div>
             </form>
         </div>
         <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(dmgs)}">
@@ -534,6 +550,15 @@
                             </div>
                         </td>
                         <td>
+                            <span style="display:inline-flex;gap:6px;flex-wrap:nowrap;align-items:center">
+                            <button type="button" class="mnt-act" th:if="${canWrite}" title="Ubah catatan kerusakan ini"
+                                    onclick="dmgUbah(this)"
+                                    th:data-id="${d.id}" th:data-laporan="${d.laporan}" th:data-uraian="${d.uraian}"
+                                    th:data-tgllapor="${d.tglLapor}" th:data-tglselesai="${d.tglSelesai}"
+                                    th:data-status="${d.status}" th:data-pelapor="${d.pelapor}"
+                                    th:data-teknisi="${d.teknisi}" th:data-tindakan="${d.tindakan}"
+                                    th:data-ket="${d.ket}">
+                                <span class="material-icons">edit</span></button>
                             <form style="display:inline" th:if="${canWrite}"
                                   th:action="@{'/mnt/damage/' + ${d.id} + '/delete'}" method="post"
                                   onsubmit="return confirm('Hapus catatan kerusakan ini?')">
@@ -541,6 +566,7 @@
                                 <button class="mnt-act danger" type="submit" title="Hapus catatan kerusakan ini">
                                 <span class="material-icons">delete</span></button>
                             </form>
+                            </span>
                         </td>
                     </tr>
                     </tbody>
@@ -582,6 +608,47 @@
     function calBaru(btn) {
         calIsi({ id: '', siklus: 'Selesai' });
         mntToggle('formCal', btn);
+    }
+
+    /* edit-pm-dmg-09okt: ubah jadwal PM / catatan kerusakan yang sudah ada memakai formulir yang sama */
+    function mntIsiForm(formId, modeId, simpanId, d, nama, labelBaru, labelUbah) {
+        var f = document.getElementById(formId);
+        if (!f) { return; }
+        f.reset();
+        nama.forEach(function (n) {
+            var e = f.elements[n];
+            if (e) { e.value = d[n.toLowerCase()] || ''; }
+        });
+        f.elements['id'].value = d.id || '';
+        document.getElementById(modeId).hidden = !d.id;
+        document.getElementById(simpanId).textContent = d.id ? labelUbah : labelBaru;
+    }
+    function mntBukaForm(panelId, formId, focusName) {
+        var panel = document.getElementById(panelId);
+        panel.hidden = false;
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        var k = document.getElementById(formId).elements[focusName];
+        if (k) { k.focus(); }
+    }
+    var PM_FIELD = ['id', 'order', 'uraian', 'frek', 'jadwal', 'pelaksanaan', 'selesai', 'tipe', 'perusahaan',
+                    'pelaksana', 'picPm', 'status', 'hasil', 'ket'];
+    var DMG_FIELD = ['id', 'laporan', 'uraian', 'tglLapor', 'tglSelesai', 'status', 'pelapor', 'teknisi',
+                     'tindakan', 'ket'];
+    function pmUbah(btn) {
+        mntIsiForm('pmForm', 'pmMode', 'pmSimpan', btn.dataset, PM_FIELD, 'Simpan Jadwal', 'Simpan Perubahan');
+        mntBukaForm('formPm', 'pmForm', 'uraian');
+    }
+    function pmBaru(btn) {
+        mntIsiForm('pmForm', 'pmMode', 'pmSimpan', {}, PM_FIELD, 'Simpan Jadwal', 'Simpan Perubahan');
+        mntToggle('formPm', btn);
+    }
+    function dmgUbah(btn) {
+        mntIsiForm('dmgForm', 'dmgMode', 'dmgSimpan', btn.dataset, DMG_FIELD, 'Simpan Catatan', 'Simpan Perubahan');
+        mntBukaForm('formDmg', 'dmgForm', 'uraian');
+    }
+    function dmgBaru(btn) {
+        mntIsiForm('dmgForm', 'dmgMode', 'dmgSimpan', {}, DMG_FIELD, 'Simpan Catatan', 'Simpan Perubahan');
+        mntToggle('formDmg', btn);
     }
 
     function ubahAlat(buka) {
