@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{blims/inv-layout :: head('Partners - Laboratory Inventory')}"></head>
+<head th:replace="~{blims/inv-layout :: head('Supplier - Laboratory Inventory')}"></head>
 <body class="blims">
 <style th:replace="~{blims/mnt-layout :: styles}"></style>
 <style th:replace="~{blims/inv-layout :: styles}"></style>
@@ -12,23 +12,24 @@
     <div class="mnt-flash err" th:if="${err}" role="alert">
         <span class="material-icons">error</span><span th:text="${err}">err</span></div>
 
-    <!-- Form Tambah Partner -->
+    <!-- Form Tambah / Ubah Supplier (supplier-12okt: label Partner -> Supplier + aksi ubah) -->
     <div class="mnt-card" th:if="${canWrite}">
         <div class="mnt-cardhead">
             <div>
-                <h3>Tambah Partner / Supplier</h3>
+                <h3 id="supJudul">New Register</h3>
                 <p>Daftar pemasok bahan/reagen laboratorium. Dipakai sebagai saran otomatis
                     saat mengisi Pemasok di Stock In.</p>
             </div>
             <div class="mnt-cardact">
                 <button class="mnt-btn" type="button" onclick="invToggle('formPartner', this)"
                         aria-expanded="false" aria-controls="formPartner">
-                    <span class="material-icons">add</span> Formulir Partner
+                    <span class="material-icons">add</span> New Register
                 </button>
             </div>
         </div>
         <div class="mnt-cardbody" id="formPartner" hidden>
-            <form class="mnt-form" method="post" th:action="@{/inv/partner/save}">
+            <form class="mnt-form" method="post" th:action="@{/inv/partner/save}" id="supForm">
+                <input type="hidden" name="id" id="supId">
                 <label>Kode Supplier *
                     <input type="text" name="kode" required placeholder="mis. SUP-MRK"></label>
                 <label>Nama Supplier *
@@ -43,17 +44,19 @@
                     <input type="text" name="alamat"></label>
                 <div>
                     <button class="mnt-btn primary" type="submit">
-                        <span class="material-icons">add</span> Tambah Partner</button>
+                        <span class="material-icons" id="supIkon">add</span> <span id="supSimpan">Tambah Supplier</span></button>
+                    <button class="mnt-btn" type="button" id="supBatal" hidden onclick="supBatal()">
+                        <span class="material-icons">close</span> Batal Ubah</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Tabel Daftar Partner -->
+    <!-- Tabel Daftar Supplier -->
     <div class="mnt-card">
         <div class="mnt-cardhead">
             <div>
-                <h3>Daftar Partners</h3>
+                <h3>Daftar Supplier</h3>
                 <p th:text="${#lists.size(rows)} + ' supplier terdaftar.'">-</p>
             </div>
         </div>
@@ -67,7 +70,7 @@
                         <th>Kontak</th>
                         <th>Telepon</th>
                         <th>Email</th>
-                        <th style="width:90px;text-align:center" th:if="${canWrite}">Aksi</th>
+                        <th style="width:110px;text-align:center" th:if="${canWrite}">Aksi</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -77,7 +80,13 @@
                         <td th:text="${#strings.isEmpty(r.c1)} ? '-' : ${r.c1}">-</td>
                         <td th:text="${#strings.isEmpty(r.c2)} ? '-' : ${r.c2}">-</td>
                         <td th:text="${#strings.isEmpty(r.c3)} ? '-' : ${r.c3}">-</td>
-                        <td style="text-align:center" th:if="${canWrite}">
+                        <td style="text-align:center;white-space:nowrap" th:if="${canWrite}">
+                            <button class="mnt-btn tiny" type="button" title="Ubah supplier" onclick="supUbah(this)"
+                                    th:data-id="${r.id}" th:data-kode="${r.code}" th:data-nama="${r.name}"
+                                    th:data-kontak="${r.c1}" th:data-telepon="${r.c2}" th:data-email="${r.c3}"
+                                    th:data-alamat="${r.c4}">
+                                <span class="material-icons">edit</span>
+                            </button>
                             <form style="display:inline" method="post" th:action="@{'/inv/partner/' + ${r.id} + '/delete'}"
                                   onsubmit="return confirm('Hapus supplier ini?')">
                                 <button class="mnt-btn tiny danger" type="submit" title="Hapus supplier">
@@ -93,7 +102,7 @@
         <div class="mnt-cardbody" th:if="${#lists.isEmpty(rows)}">
             <div class="mnt-empty">
                 <span class="material-icons">local_shipping</span>
-                <b>Belum ada partner/supplier</b>
+                <b>Belum ada supplier</b>
                 <p>Daftarkan supplier bahan laboratorium lewat formulir di atas.</p>
             </div>
         </div>
@@ -101,5 +110,31 @@
 </div>
 
 <script th:replace="~{blims/inv-layout :: scripts}"></script>
+<script>
+/* supplier-12okt: tombol ubah mengisi formulir yang sama, simpan memakai id yang ada */
+function supUbah(btn) {
+    var f = document.getElementById('supForm'), d = btn.dataset;
+    document.getElementById('supId').value = d.id;
+    ['kode', 'nama', 'kontak', 'telepon', 'email', 'alamat'].forEach(function (k) {
+        f.elements[k].value = d[k] || '';
+    });
+    document.getElementById('supJudul').textContent = 'Ubah Supplier ' + (d.kode || '');
+    document.getElementById('supSimpan').textContent = 'Simpan Perubahan';
+    document.getElementById('supIkon').textContent = 'save';
+    document.getElementById('supBatal').hidden = false;
+    document.getElementById('formPartner').removeAttribute('hidden');
+    f.scrollIntoView({behavior: 'smooth', block: 'center'});
+    f.elements.nama.focus();
+}
+function supBatal() {
+    var f = document.getElementById('supForm');
+    f.reset();
+    document.getElementById('supId').value = '';
+    document.getElementById('supJudul').textContent = 'New Register';
+    document.getElementById('supSimpan').textContent = 'Tambah Supplier';
+    document.getElementById('supIkon').textContent = 'add';
+    document.getElementById('supBatal').hidden = true;
+}
+</script>
 </body>
 </html>

@@ -57,6 +57,10 @@
     .pen-hasil div { padding: 7px 10px; cursor: pointer; font-size: 12.5px; }
     .pen-hasil div:hover { background: #eef7f5; }
     .pen-hasil small { color: #6b7a76; }
+    /* warning-gulir-12okt: tabel WARNING cukup 4 baris terlihat, sisanya digulir di dalam kartu */
+    .mnt-tablewrap.wr-gulir { max-height: 250px; overflow-y: auto; }
+    .wr-gulir thead th { position: sticky; top: 0; z-index: 2; }
+    .wr-jumlah { font-size: 12px; color: #7a8a86; font-weight: 600; margin-left: 6px; letter-spacing: 0; }
 </style>
 <div th:replace="~{blims/inv-layout :: shell(${active})}"></div>
 
@@ -113,7 +117,8 @@
     <!-- ================= WARNING ================= -->
     <div class="mnt-card wr-card" style="margin-top:14px">
         <div class="mnt-cardhead">
-            <div><h3><span class="material-icons">warning</span>WARNING</h3></div>
+            <div><h3><span class="material-icons">warning</span>WARNING
+                <span class="wr-jumlah" th:if="${!#lists.isEmpty(warnings)}" th:text="'(' + ${#lists.size(warnings)} + ' bahan)'"></span></h3></div>
             <div class="mnt-cardact" th:if="${canWrite}">
                 <button class="mnt-btn" type="button" onclick="invToggle('penPanel', this)"
                         aria-expanded="false" aria-controls="penPanel" title="Siapa yang menerima surel peringatan">
@@ -142,7 +147,7 @@
             </form>
         </div>
         <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(warnings)}">
-            <div class="mnt-tablewrap">
+            <div class="mnt-tablewrap wr-gulir" id="wrGulir">
                 <table>
                     <thead><tr>
                         <th>Bahan</th><th>Kategori</th><th>Lokasi</th>
@@ -406,6 +411,22 @@
             }, 300);
         });
     });
+})();
+</script>
+<script>
+/* warning-gulir-12okt: tinggi kotak = header + 4 baris pertama (baris bisa 1-2 baris teks) */
+(function () {
+    var w = document.getElementById('wrGulir');
+    if (!w) return;
+    function atur() {
+        var h = w.querySelector('thead'), r = w.querySelectorAll('tbody tr');
+        if (!h || r.length <= 4) { w.style.maxHeight = 'none'; return; }
+        var t = h.offsetHeight;
+        for (var i = 0; i < 4; i++) t += r[i].offsetHeight;
+        w.style.maxHeight = (t + 2) + 'px';
+    }
+    atur();
+    window.addEventListener('resize', atur);
 })();
 </script>
 </body>

@@ -165,6 +165,25 @@ public class BlimsInvController {
         return null;
     }
 
+    /** kode-sama-12okt: satu kode boleh dipakai beberapa bahan (nama sama, merk beda) -> semua yang cocok */
+    List<BlimsMasterItem> semuaByKode(String kode) {
+        String k = nz(kode);
+        List<BlimsMasterItem> out = new ArrayList<>();
+        for (BlimsMasterItem it : items()) {
+            if (k.equalsIgnoreCase(nz(it.getCode()))) out.add(it);
+        }
+        return out;
+    }
+
+    /** pilih bahan lewat id bila diberikan dan kodenya cocok (kode kembar beda merk), selain itu lewat kode */
+    BlimsMasterItem cariBahan(String kode, Long itemId) {
+        if (itemId != null) {
+            BlimsMasterItem it = this.svc.master(itemId);
+            if (it != null && M_ITEM.equals(it.getModule()) && nz(kode).equalsIgnoreCase(nz(it.getCode()))) return it;
+        }
+        return cariByKode(kode);
+    }
+
     private List<BlimsMasterItem> suppliers() {
         List<BlimsMasterItem> out = new ArrayList<>(this.svc.masters(M_SUPPLIER));
         out.sort(Comparator.comparing(x -> nz(x.getName()).toUpperCase(Locale.ROOT)));
@@ -626,7 +645,8 @@ public class BlimsInvController {
     }
 
     @PostMapping({"/inv/partner/save"})
-    public String partnerSave(@RequestParam String kode,
+    public String partnerSave(@RequestParam(required = false) Long id,
+                              @RequestParam String kode,
                               @RequestParam String nama,
                               @RequestParam(required = false) String kontak,
                               @RequestParam(required = false) String telepon,
@@ -637,12 +657,22 @@ public class BlimsInvController {
         if (nz(kode).isEmpty()) { ra.addFlashAttribute("err", "Kode supplier wajib diisi."); return "redirect:/inv/partner"; }
         if (nz(nama).isEmpty()) { ra.addFlashAttribute("err", "Nama supplier wajib diisi."); return "redirect:/inv/partner"; }
         for (BlimsMasterItem existing : this.svc.masters(M_SUPPLIER)) {
+            if (id != null && id.equals(existing.getId())) continue;
             if (nz(kode).equalsIgnoreCase(nz(existing.getCode()))) {
                 ra.addFlashAttribute("err", "Kode supplier " + nz(kode) + " sudah terdaftar.");
                 return "redirect:/inv/partner";
             }
         }
-        BlimsMasterItem s = BlimsMasterItem.builder().module(M_SUPPLIER).status("Active").build();
+        BlimsMasterItem s;
+        if (id != null) {
+            s = this.svc.master(id);
+            if (s == null || !M_SUPPLIER.equals(s.getModule())) {
+                ra.addFlashAttribute("err", "Supplier tidak ditemukan.");
+                return "redirect:/inv/partner";
+            }
+        } else {
+            s = BlimsMasterItem.builder().module(M_SUPPLIER).status("Active").build();
+        }
         s.setCode(nz(kode).toUpperCase(Locale.ROOT));
         s.setName(nz(nama));
         s.setC1(nz(kontak));
@@ -792,12 +822,12 @@ public class BlimsInvController {
                 ra.addFlashAttribute("err", "Bahan tidak ditemukan."); return back;
             }
         } else {
-            for (BlimsMasterItem x : items())
-                if (nz(kode).equalsIgnoreCase(nz(x.getCode()))) {
-                    ra.addFlashAttribute("err", "Kode bahan " + nz(kode) + " sudah terdaftar.");
-                    return back;
-                }
             it = BlimsMasterItem.builder().module(M_ITEM).status("Active").build();
+        }
+        String salah = cekKodeKembar(id, kode, nama, merk);
+        if (salah != null) {
+            ra.addFlashAttribute("err", salah);
+            return id != null ? "redirect:/inv/item?edit=" + id : back;
         }
         it.setCode(nz(kode));
         it.setName(nz(nama));
@@ -818,6 +848,28 @@ public class BlimsInvController {
                 ? "Bahan " + nz(kode) + " diperbarui."
                 : "Bahan " + nz(kode) + " ditambahkan. Stoknya masih 0 - catat transaksi Masuk.");
         return id == null && simpan != null ? "redirect:/inv/item/" + simpan.getId() : back;
+    }
+
+    /**
+     * kode-sama-12okt (permintaan CAA): kode bahan boleh kembar HANYA bila nama bahannya sama
+     * dan merknya berbeda - barang sejenis dari merk lain. Kode sama + nama beda ditolak,
+     * kode + nama + merk sama juga ditolak (itu bahan yang sama). null = boleh disimpan.
+     */
+    String cekKodeKembar(Long id, String kode, String nama, String merk) {
+        for (BlimsMasterItem x : semuaByKode(kode)) {
+            if (id != null && id.equals(x.getId())) continue;
+            String kodeX = nz(x.getCode());
+            if (!nz(nama).equalsIgnoreCase(nz(x.getName()))) {
+                return "Kode " + kodeX + " sudah dipakai bahan \"" + nz(x.getName())
+                        + "\". Kode yang sama hanya boleh untuk nama bahan yang sama (beda merk).";
+            }
+            if (nz(merk).isEmpty() || nz(merk).equalsIgnoreCase(nz(x.getC4()))) {
+                return "Bahan " + kodeX + " - " + nz(x.getName())
+                        + (nz(x.getC4()).isEmpty() ? " tanpa merk" : " merk " + nz(x.getC4()))
+                        + " sudah terdaftar. Kode kembar wajib diisi merk yang berbeda.";
+            }
+        }
+        return null;
     }
 
     @PostMapping({"/inv/item/{id}/delete"})
@@ -967,8 +1019,16 @@ public class BlimsInvController {
         kode = nz(kode);
         BlimsMasterItem unit = unitByEpc(kode);
         if (unit != null) return "redirect:/inv/item/" + unit.getParentId() + "?highlight=" + unit.getId();
-        BlimsMasterItem bahan = cariByKode(kode);
-        if (bahan != null) return "redirect:/inv/item/" + bahan.getId();
+        List<BlimsMasterItem> sekode = semuaByKode(kode);
+        if (sekode.size() > 1) {
+            /* kode-sama-12okt: kode kembar beda merk -> tampilkan semuanya di daftar bahan */
+            try {
+                return "redirect:/inv/item?q=" + java.net.URLEncoder.encode(kode, "UTF-8");
+            } catch (java.io.UnsupportedEncodingException e) {
+                return "redirect:/inv/item";
+            }
+        }
+        if (sekode.size() == 1) return "redirect:/inv/item/" + sekode.get(0).getId();
         if (kode.matches("INVB-\\d+")) {
             Long batchId = Long.valueOf(kode.substring(5));
             BlimsMasterItem b = this.svc.master(batchId);
@@ -1039,6 +1099,7 @@ public class BlimsInvController {
 
     @PostMapping({"/inv/stock-in/save"})
     public String stockInSave(@RequestParam String kode,
+                              @RequestParam(required = false) Long itemId,
                               @RequestParam(required = false) String epcs,
                               @RequestParam(required = false) String lot,
                               @RequestParam(required = false) String kedaluwarsa,
@@ -1090,7 +1151,7 @@ public class BlimsInvController {
             return back;
         }
         String volTeks = fmt(volNum) + " " + satuanVolume(volSatuan);
-        BlimsMasterItem it = cariByKode(kode);
+        BlimsMasterItem it = cariBahan(kode, itemId);
         if (it == null) {
             ra.addFlashAttribute("err", "Bahan dengan kode \"" + nz(kode)
                     + "\" tidak ditemukan. Daftarkan dulu di Master > Bahan.");

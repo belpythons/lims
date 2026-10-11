@@ -212,10 +212,56 @@ public class BlimsInvTrackingController {
             m.put("kapasitas", kap > 0d ? BlimsInvController.fmt(kap) : "");
             m.put("pct", kap > 0d ? (int) Math.round(terisi * 100d / kap) : -1);
             m.put("penuh", kap > 0d && terisi > kap);
+            m.put("terisiNum", terisi);
+            m.put("kapNum", kap);
             m.put("isi", isi);
             rows.add(m);
         }
         diambil.sort(Comparator.comparing((Map<String, Object> x) -> String.valueOf(x.get("tanggal"))).reversed());
+
+        /* location-dashboard-12okt: ringkasan kapasitas & arus barang untuk tampilan monitoring gudang */
+        double totKap = 0d, totIsi = 0d;
+        int rakPenuh = 0, rakTanpaKap = 0;
+        for (Map<String, Object> m : rows) {
+            int pct = (Integer) m.get("pct");
+            if (pct < 0) { rakTanpaKap++; continue; }
+            totKap += (Double) m.get("kapNum");
+            totIsi += (Double) m.get("terisiNum");
+            if (pct >= 90) rakPenuh++;
+        }
+        java.time.LocalDate kini = java.time.LocalDate.now();
+        String hari = kini.toString();
+        String bulan = kini.toString().substring(0, 7);
+        String bulanLalu = kini.minusMonths(1).toString().substring(0, 7);
+        double[] masuk = new double[3], keluar = new double[3];   /* [hari ini, bulan ini, bulan lalu] */
+        for (BlimsMasterItem t : svc.masters(BlimsInvController.M_TRX)) {
+            String tgl = nz(t.getC2());
+            String jenis = nz(t.getC1());
+            double q = t.getNum1() == null ? 0d : Math.abs(t.getNum1());
+            double[] arah = "Masuk".equalsIgnoreCase(jenis) ? masuk : ("Keluar".equalsIgnoreCase(jenis) ? keluar : null);
+            if (arah == null || tgl.length() < 7) continue;
+            if (tgl.startsWith(hari)) arah[0] += q;
+            if (tgl.startsWith(bulan)) arah[1] += q;
+            if (tgl.startsWith(bulanLalu)) arah[2] += q;
+        }
+        Map<String, Object> ring = new LinkedHashMap<>();
+        ring.put("jumlahRak", rows.size());
+        ring.put("kapasitas", BlimsInvController.fmt(totKap));
+        ring.put("terisi", BlimsInvController.fmt(totIsi));
+        ring.put("tersedia", BlimsInvController.fmt(Math.max(0d, totKap - totIsi)));
+        ring.put("pct", totKap > 0d ? (int) Math.round(totIsi * 100d / totKap) : -1);
+        ring.put("pctTersedia", totKap > 0d ? (int) Math.round(Math.max(0d, totKap - totIsi) * 100d / totKap) : -1);
+        ring.put("rakPenuh", rakPenuh);
+        ring.put("rakTanpaKap", rakTanpaKap);
+        ring.put("bahan", items.size());
+        ring.put("tanpaRak", tanpaRak.size());
+        ring.put("diambil", diambil.size());
+        String[] kunciArus = {"hari", "bulan", "lalu"};
+        for (int i = 0; i < 3; i++) {
+            ring.put("masuk_" + kunciArus[i], BlimsInvController.fmt(masuk[i]));
+            ring.put("keluar_" + kunciArus[i], BlimsInvController.fmt(keluar[i]));
+        }
+        model.addAttribute("ring", ring);
         model.addAttribute("rows", rows);
         model.addAttribute("tanpaRak", tanpaRak);
         model.addAttribute("diambil", diambil);

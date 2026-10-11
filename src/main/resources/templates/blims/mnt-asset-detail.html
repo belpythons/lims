@@ -13,6 +13,15 @@
     .mnt-files > span > a:first-child { max-width:220px; overflow:hidden;
         text-overflow:ellipsis; white-space:nowrap; }
     .mnt-fileform { display:inline-flex; margin:0; }
+    /* berkas-ikon-12okt: di tabel riwayat (kalibrasi/PM/kerusakan) berkas = ikon mata, semua ikon
+       ukuran seragam 30x30 dan satu deret supaya kolom Berkas & Aksi rapi sejajar */
+    .mnt-tablewrap td { vertical-align: middle; }
+    .mnt-tablewrap .mnt-files { flex-direction: row; flex-wrap: nowrap; gap: 6px; align-items: center; }
+    .mnt-tablewrap .mnt-files > span { gap: 6px; }
+    .mnt-tablewrap .mnt-files > span > a:first-child { max-width: none; overflow: visible; }
+    .mnt-tablewrap .mnt-act { width: 30px; height: 30px; padding: 0; justify-content: center; box-sizing: border-box; }
+    .mnt-tablewrap .mnt-act .material-icons { font-size: 17px; }
+    .mnt-tablewrap .mnt-act.ad-lihat { color: #0b7a6d; }
 </style>
 <div th:replace="~{blims/mnt-layout :: shell(${active})}"></div>
 
@@ -259,8 +268,9 @@
                         <td>
                             <div class="mnt-files">
                                 <span th:each="f : ${c.berkas}">
-                                    <a th:href="@{'/mnt/file/' + ${f.id}}" target="_blank"
-                                       th:text="${f.name}">berkas</a>
+                                    <a class="mnt-act ad-lihat" th:href="@{'/mnt/file/' + ${f.id}}" target="_blank"
+                                       th:title="'Lihat berkas: ' + ${f.name}" th:attr="aria-label='Lihat berkas ' + ${f.name}">
+                                        <span class="material-icons">visibility</span></a>
                                     <form style="display:inline" th:if="${canWrite}"
                                           th:action="@{'/mnt/file/' + ${f.id} + '/delete'}" method="post"
                                           onsubmit="return confirm('Hapus berkas ini?')">
@@ -400,8 +410,9 @@
                         <td>
                             <div class="mnt-files">
                                 <span th:each="f : ${p.berkas}">
-                                    <a th:href="@{'/mnt/file/' + ${f.id}}" target="_blank"
-                                       th:text="${f.name}">berkas</a>
+                                    <a class="mnt-act ad-lihat" th:href="@{'/mnt/file/' + ${f.id}}" target="_blank"
+                                       th:title="'Lihat berkas: ' + ${f.name}" th:attr="aria-label='Lihat berkas ' + ${f.name}">
+                                        <span class="material-icons">visibility</span></a>
                                     <form style="display:inline" th:if="${canWrite}"
                                           th:action="@{'/mnt/file/' + ${f.id} + '/delete'}" method="post"
                                           onsubmit="return confirm('Hapus berkas ini?')">
@@ -527,8 +538,9 @@
                         <td>
                             <div class="mnt-files">
                                 <span th:each="f : ${d.berkas}">
-                                    <a th:href="@{'/mnt/file/' + ${f.id}}" target="_blank"
-                                       th:text="${f.name}">berkas</a>
+                                    <a class="mnt-act ad-lihat" th:href="@{'/mnt/file/' + ${f.id}}" target="_blank"
+                                       th:title="'Lihat berkas: ' + ${f.name}" th:attr="aria-label='Lihat berkas ' + ${f.name}">
+                                        <span class="material-icons">visibility</span></a>
                                     <form style="display:inline" th:if="${canWrite}"
                                           th:action="@{'/mnt/file/' + ${f.id} + '/delete'}" method="post"
                                           onsubmit="return confirm('Hapus berkas ini?')">

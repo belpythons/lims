@@ -6,9 +6,81 @@
 <style th:replace="~{blims/inv-layout :: styles}"></style>
 <style th:replace="~{blims/inv-layout :: chipstyles}"></style>
 <style>
+    /* location-dashboard-12okt: tampilan monitoring gudang (acuan: FanRuan "Warehouse Inbound
+       Monitoring Dashboard") - denah rak isometrik + panel kapasitas & arus barang */
+    .wh { --wh-bg: #06141d; --wh-panel: rgba(10, 38, 54, .78); --wh-line: #1d5a74; --wh-text: #cfe6f2;
+          --wh-dim: #7fa3b5; --wh-cyan: #3fe0ff; --wh-ok: #19d3b7; --wh-warn: #ffb020; --wh-bad: #ff4d4f;
+          background: radial-gradient(ellipse at 30% 20%, #0f3347 0%, var(--wh-bg) 62%);
+          border: 1px solid #12394c; border-radius: 16px; padding: 16px 18px 18px; color: var(--wh-text);
+          margin-bottom: 16px; box-shadow: 0 10px 30px rgba(3, 14, 20, .35); }
+    .wh-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+              border-bottom: 1px solid var(--wh-line); padding-bottom: 10px; margin-bottom: 14px; }
+    .wh-top h2 { margin: 0; font-size: 19px; letter-spacing: 2.2px; font-weight: 800; color: #eaf8ff;
+                 text-shadow: 0 0 12px rgba(63, 224, 255, .55); }
+    .wh-top small { display: block; color: var(--wh-dim); font-size: 11.5px; letter-spacing: .4px; margin-top: 2px; }
+    .wh-jam { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--wh-cyan); font-weight: 700;
+              border: 1px solid var(--wh-line); border-radius: 8px; padding: 5px 10px; background: rgba(4, 20, 30, .6); }
+    .wh-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; }
+    @media (max-width: 1150px) { .wh-grid { grid-template-columns: 1fr; } }
+    .wh-map { position: relative; background: rgba(3, 16, 24, .55); border: 1px solid #113648; border-radius: 12px;
+              min-height: 420px; overflow: hidden; }
+    .wh-map svg { display: block; width: 100%; height: 100%; min-height: 420px; }
+    .wh-legend { position: absolute; left: 12px; bottom: 10px; display: flex; gap: 12px; flex-wrap: wrap;
+                 font-size: 11px; color: var(--wh-dim); }
+    .wh-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+    .wh-hint { position: absolute; right: 12px; bottom: 10px; font-size: 11px; color: var(--wh-dim); }
+    .wh-side { display: flex; flex-direction: column; gap: 12px; }
+    .wh-panel { background: var(--wh-panel); border: 1px solid var(--wh-line); border-radius: 10px; padding: 11px 13px; }
+    .wh-panel h4 { margin: 0 0 10px; font-size: 13px; font-weight: 800; color: #eaf8ff; letter-spacing: .5px;
+                   display: flex; align-items: center; gap: 7px; }
+    .wh-panel h4::before { content: ""; width: 4px; height: 14px; background: var(--wh-cyan); border-radius: 2px;
+                           box-shadow: 0 0 8px var(--wh-cyan); }
+    .wh-digits { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .wh-digits span { font-size: 12px; color: var(--wh-dim); }
+    .wh-digits b { font-size: 24px; font-weight: 800; color: #fff; letter-spacing: 3px; font-variant-numeric: tabular-nums;
+                   border: 1px solid var(--wh-line); border-radius: 6px; padding: 1px 10px; background: rgba(2, 12, 18, .7); }
+    .wh-barrow { margin-top: 8px; font-size: 11.5px; }
+    .wh-barrow div:first-child { display: flex; justify-content: space-between; color: var(--wh-dim); margin-bottom: 4px; }
+    .wh-barrow div:first-child b { color: var(--wh-text); }
+    .wh-bar { height: 7px; border-radius: 99px; background: #0b2534; overflow: hidden; }
+    .wh-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #1c8fd6, var(--wh-cyan)); }
+    .wh-bar.warn i { background: linear-gradient(90deg, #c77700, var(--wh-warn)); }
+    .wh-bar.bad i { background: linear-gradient(90deg, #b3162a, var(--wh-bad)); }
+    .wh-bar.ok i { background: linear-gradient(90deg, #0d8f7c, var(--wh-ok)); }
+    .wh-status { display: grid; grid-template-columns: 112px 1fr; gap: 12px; align-items: center; }
+    .wh-donut { position: relative; width: 112px; height: 112px; }
+    .wh-donut b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+                  font-size: 21px; color: #fff; font-weight: 800; }
+    .wh-tabs { display: flex; gap: 4px; margin-bottom: 8px; }
+    .wh-tabs button { flex: 1; font: inherit; font-size: 11px; padding: 4px 0; border-radius: 6px; cursor: pointer;
+                      background: transparent; color: var(--wh-dim); border: 1px solid var(--wh-line); }
+    .wh-tabs button.on { background: #12445c; color: #fff; border-color: #2a7fa3; }
+    .wh-vol { display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--wh-line);
+              border-radius: 7px; padding: 6px 9px; margin-top: 6px; font-size: 11.5px; color: var(--wh-dim);
+              background: rgba(2, 12, 18, .5); }
+    .wh-vol b { font-size: 17px; color: #fff; font-variant-numeric: tabular-nums; }
+    .wh-kpi { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .wh-kpi div { border: 1px solid var(--wh-line); border-radius: 8px; padding: 7px 9px; background: rgba(2, 12, 18, .5); }
+    .wh-kpi span { display: block; font-size: 10.8px; color: var(--wh-dim); }
+    .wh-kpi b { font-size: 18px; color: #fff; }
+    .wh-kpi b.warn { color: var(--wh-warn); } .wh-kpi b.bad { color: var(--wh-bad); }
+    .wh-tbl { width: 100%; border-collapse: collapse; font-size: 11.6px; }
+    .wh-tbl th { text-align: left; color: var(--wh-dim); font-weight: 700; font-size: 10.5px; padding: 5px 6px;
+                 background: rgba(18, 68, 92, .45); text-transform: uppercase; letter-spacing: .4px; }
+    .wh-tbl td { padding: 6px; border-bottom: 1px solid rgba(29, 90, 116, .45); color: var(--wh-text); }
+    .wh-tbl tr { cursor: pointer; } .wh-tbl tbody tr:hover td, .wh-tbl tr.on td { background: rgba(63, 224, 255, .08); }
+    .wh-chip { display: inline-block; padding: 2px 8px; border-radius: 5px; font-size: 10.5px; font-weight: 800; color: #04202b; }
+    .wh-chip.ok { background: var(--wh-ok); } .wh-chip.warn { background: var(--wh-warn); }
+    .wh-chip.bad { background: var(--wh-bad); color: #fff; } .wh-chip.none { background: #4e6c7b; color: #e6f2f8; }
+    .wh-tblwrap { max-height: 190px; overflow-y: auto; }
+    .wh-tblwrap thead th { position: sticky; top: 0; }
+
+    /* detail di bawah dashboard (tetap terang, sama dengan halaman lain) */
     .lc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
     @media (max-width: 1000px) { .lc-grid { grid-template-columns: 1fr; } }
-    .lc-card { background: #fff; border: 1px solid #e2e9e7; border-radius: 14px; overflow: hidden; }
+    .lc-card { background: #fff; border: 1px solid #e2e9e7; border-radius: 14px; overflow: hidden; scroll-margin-top: 90px;
+               transition: box-shadow .3s, border-color .3s; }
+    .lc-card.sorot { border-color: #0e9384; box-shadow: 0 0 0 3px rgba(14, 147, 132, .25); }
     .lc-head { padding: 12px 16px 8px; display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
     .lc-head h3 { margin: 0; font-size: 15px; color: #0a3d62; }
     .lc-head small { display: block; font-size: 12px; color: #6b7a76; margin-top: 2px; }
@@ -18,12 +90,111 @@
     .lc-tbl { width: 100%; border-collapse: collapse; font-size: 12.8px; }
     .lc-tbl th, .lc-tbl td { text-align: left; padding: 7px 16px; border-top: 1px solid #edf1f0; }
     .lc-tbl th { background: #fafcfb; color: #5c6c68; font-size: 11px; text-transform: uppercase; letter-spacing: .4px; }
+    .lc-isi { max-height: 300px; overflow-y: auto; }
+    .lc-isi thead th { position: sticky; top: 0; }
     .lc-kosong { padding: 6px 16px 14px; color: #8a9692; font-size: 12.5px; }
 </style>
 <div th:replace="~{blims/inv-layout :: shell('location')}"></div>
 
 <div class="mnt-page">
-    <div class="mnt-card">
+
+    <!-- ================= MONITORING GUDANG ================= -->
+    <section class="wh" aria-label="Monitoring lokasi penyimpanan">
+        <div class="wh-top">
+            <div><h2>WAREHOUSE LOCATION MONITORING</h2>
+                <small>Laboratory Inventory &middot; keterisian rak terhadap Maksimum Capacity, arus Stock In / Stock Out</small></div>
+            <div class="wh-jam" id="whJam">--:--:--</div>
+        </div>
+        <div class="wh-grid">
+            <div class="wh-map" id="whMap">
+                <svg id="whSvg" role="img" aria-label="Denah rak penyimpanan"></svg>
+                <div class="wh-legend">
+                    <span><i style="background:#19d3b7"></i>&lt; 90%</span>
+                    <span><i style="background:#ffb020"></i>&ge; 90%</span>
+                    <span><i style="background:#ff4d4f"></i>Melebihi kapasitas</span>
+                    <span><i style="background:#4e6c7b"></i>Kapasitas belum diatur</span>
+                </div>
+                <div class="wh-hint">Klik rak untuk melihat isinya</div>
+            </div>
+
+            <div class="wh-side">
+                <div class="wh-panel">
+                    <h4>Storage Capacity Status</h4>
+                    <div class="wh-digits"><span>Total Kapasitas Rak</span>
+                        <b th:text="${ring.pct >= 0} ? ${ring.kapasitas} : '-'">0</b></div>
+                    <div class="wh-barrow">
+                        <div><span>Terisi</span><b th:text="${ring.terisi} + ' unit'">0</b></div>
+                        <div class="wh-bar" th:classappend="${ring.pct >= 100} ? 'bad' : (${ring.pct >= 90} ? 'warn' : '')">
+                            <i th:style="'width:' + (${ring.pct < 0} ? 0 : (${ring.pct > 100} ? 100 : ${ring.pct})) + '%'"></i></div>
+                    </div>
+                    <div class="wh-barrow">
+                        <div><span>Tersedia</span><b th:text="${ring.tersedia} + ' unit'">0</b></div>
+                        <div class="wh-bar ok"><i th:style="'width:' + (${ring.pctTersedia < 0} ? 0 : ${ring.pctTersedia}) + '%'"></i></div>
+                    </div>
+                    <div class="wh-barrow">
+                        <div><span>Utilization Rate</span><b th:text="${ring.pct >= 0} ? (${ring.pct} + '%') : 'kapasitas belum diatur'">-</b></div>
+                        <div class="wh-bar"><i th:style="'width:' + (${ring.pct < 0} ? 0 : (${ring.pct > 100} ? 100 : ${ring.pct})) + '%'"></i></div>
+                    </div>
+                </div>
+
+                <div class="wh-panel">
+                    <h4>Storage Status</h4>
+                    <div class="wh-status">
+                        <div class="wh-donut">
+                            <svg viewBox="0 0 120 120" width="112" height="112" aria-hidden="true">
+                                <circle cx="60" cy="60" r="48" fill="none" stroke="#0b2534" stroke-width="13"></circle>
+                                <circle id="whDonut" cx="60" cy="60" r="48" fill="none" stroke="#3fe0ff" stroke-width="13"
+                                        stroke-linecap="round" transform="rotate(-90 60 60)"
+                                        stroke-dasharray="0 302" style="filter:drop-shadow(0 0 5px #3fe0ff)"></circle>
+                            </svg>
+                            <b th:text="${ring.pct >= 0} ? (${ring.pct} + '%') : '-'">0%</b>
+                        </div>
+                        <div>
+                            <div class="wh-tabs" role="tablist">
+                                <button type="button" data-p="lalu">Bulan Lalu</button>
+                                <button type="button" data-p="bulan" class="on">Bulan Ini</button>
+                                <button type="button" data-p="hari">Hari Ini</button>
+                            </div>
+                            <div class="wh-vol"><span>Stock In</span><b id="whIn">0</b></div>
+                            <div class="wh-vol"><span>Stock Out</span><b id="whOut">0</b></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="wh-panel">
+                    <h4>Status Barang</h4>
+                    <div class="wh-kpi">
+                        <div><span>Bahan terdaftar</span><b th:text="${ring.bahan}">0</b></div>
+                        <div><span>Sedang diambil</span><b th:classappend="${ring.diambil > 0} ? 'warn' : ''" th:text="${ring.diambil}">0</b></div>
+                        <div><span>Belum ditempatkan</span><b th:classappend="${ring.tanpaRak > 0} ? 'warn' : ''" th:text="${ring.tanpaRak}">0</b></div>
+                        <div><span>Rak &ge; 90% terisi</span><b th:classappend="${ring.rakPenuh > 0} ? 'bad' : ''" th:text="${ring.rakPenuh}">0</b></div>
+                    </div>
+                </div>
+
+                <div class="wh-panel" th:if="${!#lists.isEmpty(rows)}">
+                    <h4>Informasi Rak</h4>
+                    <div class="wh-tblwrap">
+                        <table class="wh-tbl">
+                            <thead><tr><th>Rak</th><th>Bahan</th><th>Terisi</th><th>Status</th></tr></thead>
+                            <tbody>
+                            <tr th:each="r : ${rows}" th:data-rak="${r.id}" onclick="whPilih(this.dataset.rak)">
+                                <td><b th:text="${r.kode}">RAK</b></td>
+                                <td th:text="${#lists.size(r.isi)}">0</td>
+                                <td th:text="${r.terisi} + (${r.pct >= 0} ? (' / ' + ${r.kapasitas}) : '')">0</td>
+                                <td><span class="wh-chip"
+                                          th:classappend="${r.pct < 0} ? 'none' : (${r.penuh} ? 'bad' : (${r.pct >= 90} ? 'warn' : 'ok'))"
+                                          th:text="${r.pct < 0} ? 'Belum diatur' : (${r.penuh} ? 'Penuh' : (${r.pct} + '%'))">-</span></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= DETAIL ================= -->
+    <div class="mnt-card" id="lcDiambil">
         <div class="mnt-cardhead">
             <div><h3>Sedang Diambil</h3>
                 <p>Barang yang sedang berada di luar rak beserta siapa yang mengambilnya.</p></div>
@@ -54,7 +225,7 @@
     </div>
 
     <div class="lc-grid" th:if="${!#lists.isEmpty(rows)}">
-        <div class="lc-card" th:each="r : ${rows}">
+        <div class="lc-card" th:each="r : ${rows}" th:id="'rak-' + ${r.id}">
             <div class="lc-head">
                 <div><h3 th:text="${r.kode} + ' - ' + ${r.nama}">RAK</h3>
                     <small th:text="${#strings.isEmpty(r.ruangan)} ? 'Ruangan belum diisi' : ${r.ruangan}">-</small></div>
@@ -68,26 +239,28 @@
             </div>
             <div class="lc-bar" th:if="${r.pct >= 0}" th:classappend="${r.penuh} ? 'bad' : (${r.pct >= 90} ? 'warn' : '')">
                 <i th:style="'width:' + ${r.pct > 100 ? 100 : r.pct} + '%'"></i></div>
-            <table class="lc-tbl" th:if="${!#lists.isEmpty(r.isi)}">
-                <thead><tr><th>Bahan</th><th>Posisi</th><th>Stok</th></tr></thead>
-                <tbody>
-                <tr th:each="m : ${r.isi}">
-                    <td><b><a th:href="@{'/inv/item/' + ${m.id}}" style="text-decoration:none" th:text="${m.kode}">-</a></b>
-                        <small th:text="${m.nama}">-</small></td>
-                    <td th:text="${#strings.isEmpty(m.posisi)} ? '-' : ${m.posisi}">-</td>
-                    <td><b th:text="${m.stok}">0</b> <small th:text="${m.satuan}">-</small></td>
-                </tr>
-                </tbody>
-            </table>
+            <div class="lc-isi" th:if="${!#lists.isEmpty(r.isi)}">
+                <table class="lc-tbl">
+                    <thead><tr><th>Bahan</th><th>Posisi</th><th>Stok</th></tr></thead>
+                    <tbody>
+                    <tr th:each="m : ${r.isi}">
+                        <td><b><a th:href="@{'/inv/item/' + ${m.id}}" style="text-decoration:none" th:text="${m.kode}">-</a></b>
+                            <small th:text="${m.nama}">-</small></td>
+                        <td th:text="${#strings.isEmpty(m.posisi)} ? '-' : ${m.posisi}">-</td>
+                        <td><b th:text="${m.stok}">0</b> <small th:text="${m.satuan}">-</small></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
             <div class="lc-kosong" th:if="${#lists.isEmpty(r.isi)}">Belum ada bahan di rak ini.</div>
         </div>
     </div>
 
-    <div class="mnt-card" th:if="${!#lists.isEmpty(tanpaRak)}">
+    <div class="mnt-card" id="lcTanpaRak" th:if="${!#lists.isEmpty(tanpaRak)}">
         <div class="mnt-cardhead"><div><h3>Belum Ditempatkan di Rak</h3>
-            <p>Bahan yang belum punya rak. Tentukan rak-nya di <a th:href="@{/inv/item}">Bahan &amp; Peralatan</a>.</p></div></div>
+            <p>Bahan yang belum punya rak. Tentukan rak-nya di <a th:href="@{/inv/item}">Daftar Bahan &amp; Peralatan</a>.</p></div></div>
         <div class="mnt-cardbody flush">
-            <div class="mnt-tablewrap">
+            <div class="mnt-tablewrap" style="max-height:320px">
                 <table>
                     <thead><tr><th>Bahan</th><th>Stok</th></tr></thead>
                     <tbody>
@@ -109,5 +282,202 @@
     </div>
 </div>
 <script th:replace="~{blims/inv-layout :: scripts}"></script>
+<script th:inline="javascript">
+(function () {
+    var ring = /*[[${ring}]]*/ {};
+    var rakData = /*[[${rows}]]*/ [];
+    var RAKS = rakData.map(function (r) {
+        return { id: String(r.id), kode: r.kode, nama: r.nama, pct: r.pct, penuh: r.penuh,
+                 terisi: r.terisi, kapasitas: r.kapasitas, jml: (r.isi || []).length };
+    });
+
+    /* ---- jam ---- */
+    var jam = document.getElementById('whJam');
+    function detak() {
+        var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+        jam.textContent = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '  '
+            + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+    }
+    detak(); setInterval(detak, 1000);
+
+    /* ---- donut + arus Stock In / Out ---- */
+    var donut = document.getElementById('whDonut');
+    if (donut && ring.pct >= 0) {
+        var keliling = 2 * Math.PI * 48, pakai = Math.min(100, ring.pct) / 100 * keliling;
+        donut.setAttribute('stroke-dasharray', pakai.toFixed(1) + ' ' + keliling.toFixed(1));
+        if (ring.pct >= 90) { donut.setAttribute('stroke', ring.pct > 100 ? '#ff4d4f' : '#ffb020'); }
+    }
+    function periode(p) {
+        document.getElementById('whIn').textContent = ring['masuk_' + p] || '0';
+        document.getElementById('whOut').textContent = ring['keluar_' + p] || '0';
+        document.querySelectorAll('.wh-tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.p === p); });
+    }
+    document.querySelectorAll('.wh-tabs button').forEach(function (b) {
+        b.addEventListener('click', function () { periode(b.dataset.p); });
+    });
+    periode('bulan');
+
+    /* ---- denah isometrik ---- */
+    var NS = 'http://www.w3.org/2000/svg', svg = document.getElementById('whSvg');
+    var S = 26, C = Math.cos(Math.PI / 6), SN = 0.5;
+    function iso(x, y, z) { var px = (x - y) * S * C, py = (x + y) * S * SN - z * S; return [px, py]; }
+    function el(tag, at, induk) {
+        var e = document.createElementNS(NS, tag);
+        for (var k in at) { e.setAttribute(k, at[k]); }
+        (induk || svg).appendChild(e);
+        return e;
+    }
+    function poly(pts, at, induk) {
+        at.points = pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+        return el('polygon', at, induk);
+    }
+    function warna(r) {
+        if (r.pct < 0) return '#4e6c7b';
+        if (r.penuh) return '#ff4d4f';
+        return r.pct >= 90 ? '#ffb020' : '#19d3b7';
+    }
+    var L = 5, D = 1.3, H = 3.4, GAPX = 1.6, GAPY = 2.8;
+    var perBaris = RAKS.length <= 2 ? Math.max(1, RAKS.length) : (RAKS.length <= 6 ? 3 : 4);
+    var nBaris = Math.max(1, Math.ceil(RAKS.length / perBaris));
+    var lebar = perBaris * L + (perBaris - 1) * GAPX, dalam = nBaris * D + (nBaris - 1) * GAPY;
+    var zonaY = dalam + 2.2;                                /* zona lantai di depan rak */
+    var lantaiX = Math.max(lebar, 11) + 2, lantaiY = zonaY + 3.6;
+    var titik = [];
+
+    var defs = el('defs', {});
+    var glow = el('filter', { id: 'whGlow', x: '-50%', y: '-50%', width: '200%', height: '200%' }, defs);
+    el('feGaussianBlur', { stdDeviation: '3', result: 'b' }, glow);
+    var mg = el('feMerge', {}, glow); el('feMergeNode', { 'in': 'b' }, mg); el('feMergeNode', { 'in': 'SourceGraphic' }, mg);
+
+    /* lantai + garis grid */
+    var lantai = [iso(-1, -1, 0), iso(lantaiX - 1, -1, 0), iso(lantaiX - 1, lantaiY - 1, 0), iso(-1, lantaiY - 1, 0)];
+    titik = titik.concat(lantai);
+    poly(lantai, { fill: 'rgba(14,58,80,.45)', stroke: '#2a86ad', 'stroke-width': 1.4 });
+    for (var gx = 0; gx < lantaiX - 1; gx += 1) {
+        var a = iso(gx, -1, 0), b = iso(gx, lantaiY - 1, 0);
+        el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: 'rgba(63,224,255,.07)' });
+    }
+    for (var gy = 0; gy < lantaiY - 1; gy += 1) {
+        var c = iso(-1, gy, 0), d = iso(lantaiX - 1, gy, 0);
+        el('line', { x1: c[0], y1: c[1], x2: d[0], y2: d[1], stroke: 'rgba(63,224,255,.07)' });
+    }
+    /* dinding belakang tipis */
+    var dinding = [iso(-1, -1, 0), iso(lantaiX - 1, -1, 0), iso(lantaiX - 1, -1, 1.1), iso(-1, -1, 1.1)];
+    poly(dinding, { fill: 'rgba(42,134,173,.18)', stroke: '#2a86ad', 'stroke-width': 1 });
+    var dinding2 = [iso(-1, -1, 0), iso(-1, lantaiY - 1, 0), iso(-1, lantaiY - 1, 1.1), iso(-1, -1, 1.1)];
+    poly(dinding2, { fill: 'rgba(42,134,173,.12)', stroke: '#2a86ad', 'stroke-width': 1 });
+
+    function zona(x, y, w, h, judul, isi, warnaZ, sasaran) {
+        var g = el('g', { style: 'cursor:pointer' });
+        var p = [iso(x, y, 0), iso(x + w, y, 0), iso(x + w, y + h, 0), iso(x, y + h, 0)];
+        titik = titik.concat(p);
+        poly(p, { fill: warnaZ + '33', stroke: warnaZ, 'stroke-width': 1.6, filter: 'url(#whGlow)' }, g);
+        var t = iso(x + w / 2, y + h / 2, 0);
+        el('text', { x: t[0], y: t[1] - 3, 'text-anchor': 'middle', fill: '#eaf8ff', 'font-size': 11.5, 'font-weight': 700 }, g)
+            .textContent = judul;
+        el('text', { x: t[0], y: t[1] + 12, 'text-anchor': 'middle', fill: warnaZ, 'font-size': 12, 'font-weight': 800 }, g)
+            .textContent = isi;
+        g.addEventListener('click', function () {
+            var tujuan = document.getElementById(sasaran);
+            if (tujuan) tujuan.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    }
+
+    var gambarRak = [];
+    RAKS.forEach(function (r, n) {
+        var kol = n % perBaris, bar = Math.floor(n / perBaris);
+        var x0 = kol * (L + GAPX), y0 = bar * (D + GAPY);
+        gambarRak.push({ r: r, x0: x0, y0: y0 });
+    });
+    gambarRak.sort(function (a, b) { return (a.x0 + a.y0) - (b.x0 + b.y0); });
+
+    var label = el('g', {});                                 /* label digambar paling akhir (di atas rak) */
+    gambarRak.forEach(function (g0) {
+        var r = g0.r, x0 = g0.x0, y0 = g0.y0, x1 = x0 + L, y1 = y0 + D, w = warna(r);
+        var g = el('g', { 'class': 'wh-rak', 'data-rak': r.id, style: 'cursor:pointer' });
+        g.insertBefore(el('title', {}, g), g.firstChild).textContent = r.kode + ' - ' + r.nama;
+        /* bayangan */
+        poly([iso(x0, y0, 0), iso(x1 + .25, y0, 0), iso(x1 + .25, y1 + .25, 0), iso(x0, y1 + .25, 0)],
+             { fill: 'rgba(0,0,0,.35)' }, g);
+        /* sisi depan (y = y1), sisi kanan (x = x1), atap */
+        var depan = [iso(x0, y1, 0), iso(x1, y1, 0), iso(x1, y1, H), iso(x0, y1, H)];
+        var kanan = [iso(x1, y0, 0), iso(x1, y1, 0), iso(x1, y1, H), iso(x1, y0, H)];
+        var atap = [iso(x0, y0, H), iso(x1, y0, H), iso(x1, y1, H), iso(x0, y1, H)];
+        titik = titik.concat(depan, kanan, atap);
+        poly(depan, { fill: 'rgba(8,30,42,.92)', stroke: w, 'stroke-width': 1.3 }, g);
+        poly(kanan, { fill: 'rgba(6,24,34,.95)', stroke: w, 'stroke-width': 1.3 }, g);
+        /* isi rak: naik dari bawah sesuai persen keterisian */
+        var tinggi = r.pct < 0 ? 0 : Math.min(1, r.pct / 100) * H;
+        if (tinggi > 0) {
+            poly([iso(x0, y1, 0), iso(x1, y1, 0), iso(x1, y1, tinggi), iso(x0, y1, tinggi)],
+                 { fill: w, 'fill-opacity': .55 }, g);
+            poly([iso(x1, y0, 0), iso(x1, y1, 0), iso(x1, y1, tinggi), iso(x1, y0, tinggi)],
+                 { fill: w, 'fill-opacity': .32 }, g);
+        }
+        /* susun rak (4 tingkat) + tiang */
+        for (var k = 1; k < 4; k++) {
+            var z = H * k / 4, p1 = iso(x0, y1, z), p2 = iso(x1, y1, z), p3 = iso(x1, y0, z);
+            el('polyline', { points: p1.join(',') + ' ' + p2.join(',') + ' ' + p3.join(','), fill: 'none',
+                             stroke: w, 'stroke-opacity': .55, 'stroke-width': 1 }, g);
+        }
+        for (var t = 1; t < 4; t++) {
+            var tx = x0 + L * t / 4, b1 = iso(tx, y1, 0), b2 = iso(tx, y1, H);
+            el('line', { x1: b1[0], y1: b1[1], x2: b2[0], y2: b2[1], stroke: w, 'stroke-opacity': .35 }, g);
+        }
+        poly(atap, { fill: w, 'fill-opacity': .18, stroke: w, 'stroke-width': 1.3 }, g);
+        if (r.penuh || r.pct >= 90) g.setAttribute('filter', 'url(#whGlow)');
+        g.addEventListener('click', function () { window.whPilih(r.id); });
+
+        /* label melayang */
+        var pucuk = iso(x0 + L * .55, y0 + D / 2, H);
+        var lx = pucuk[0] - 20, ly = pucuk[1] - 44;
+        var sisa = r.pct < 0 ? 'kapasitas belum diatur' : (r.penuh ? 'Melebihi kapasitas' : 'Sisa kapasitas: ' + Math.max(0, 100 - r.pct) + '%');
+        el('line', { x1: pucuk[0], y1: pucuk[1], x2: lx + 8, y2: ly + 34, stroke: w, 'stroke-width': 1 }, label);
+        var lb = el('g', { style: 'cursor:pointer' }, label);
+        var teks1 = r.kode + (r.nama ? ' · ' + r.nama : ''), lebarLb = Math.max(118, Math.min(230, teks1.length * 6.4 + 16));
+        el('rect', { x: lx, y: ly, width: lebarLb, height: 34, rx: 4, fill: 'rgba(5,22,32,.9)', stroke: w, 'stroke-width': 1 }, lb);
+        el('text', { x: lx + 8, y: ly + 14, fill: '#eaf8ff', 'font-size': 11, 'font-weight': 700 }, lb)
+            .textContent = teks1.length > 34 ? teks1.slice(0, 33) + '…' : teks1;
+        el('text', { x: lx + 8, y: ly + 27, fill: w, 'font-size': 10.5, 'font-weight': 600 }, lb)
+            .textContent = sisa + ' · ' + r.jml + ' bahan';
+        lb.addEventListener('click', function () { window.whPilih(r.id); });
+        titik.push([lx, ly], [lx + lebarLb, ly + 34]);
+    });
+
+    if (!RAKS.length) {
+        var tt = iso(lantaiX / 2 - 1, zonaY / 2, 0);
+        el('text', { x: tt[0], y: tt[1], 'text-anchor': 'middle', fill: '#7fa3b5', 'font-size': 13 })
+            .textContent = 'Belum ada rak - daftarkan di Master > Rak';
+    }
+    zona(0, zonaY, 4.2, 2.6, 'Sedang Diambil', (ring.diambil || 0) + ' unit', ring.diambil > 0 ? '#ffb020' : '#19d3b7', 'lcDiambil');
+    zona(5.4, zonaY, 4.6, 2.6, 'Belum Ditempatkan', (ring.tanpaRak || 0) + ' bahan', ring.tanpaRak > 0 ? '#ff4d4f' : '#19d3b7', 'lcTanpaRak');
+    svg.appendChild(label);
+
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    titik.forEach(function (p) {
+        minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]);
+        minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
+    });
+    var pad = 22;
+    svg.setAttribute('viewBox', (minX - pad) + ' ' + (minY - pad) + ' ' + (maxX - minX + pad * 2) + ' ' + (maxY - minY + pad * 2 + 18));
+    svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+
+    /* pilih rak: sorot di denah + tabel, gulir ke kartu isinya */
+    window.whPilih = function (id) {
+        document.querySelectorAll('.wh-rak').forEach(function (g) {
+            g.style.opacity = g.getAttribute('data-rak') === String(id) ? '1' : '.45';
+        });
+        document.querySelectorAll('.wh-tbl tr[data-rak]').forEach(function (tr) {
+            tr.classList.toggle('on', tr.getAttribute('data-rak') === String(id));
+        });
+        var kartu = document.getElementById('rak-' + id);
+        if (kartu) {
+            document.querySelectorAll('.lc-card.sorot').forEach(function (k) { k.classList.remove('sorot'); });
+            kartu.classList.add('sorot');
+            kartu.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    };
+})();
+</script>
 </body>
 </html>

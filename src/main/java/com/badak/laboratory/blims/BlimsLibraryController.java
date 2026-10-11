@@ -341,7 +341,7 @@ public class BlimsLibraryController {
              + "Maintenance & Calibration, Inventory, Environment Control, Control Media Center, dan Library. "
              + "Rincian tiap module ada di halaman Tentang B-LIMS."},
             {"Bagaimana cara berpindah antar module?",
-             "Lewat tombol \"Pilih Module\" di kanan atas setiap halaman. Halaman itu menampilkan "
+             "Lewat tombol \"Home\" di kanan atas setiap halaman. Halaman itu menampilkan "
              + "seluruh module yang bisa Anda akses."},
         }));
 

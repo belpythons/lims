@@ -22,7 +22,7 @@
             <div class="mnt-cardact" th:if="${edit == null}">
                 <button class="mnt-btn" type="button" onclick="invToggle('formRak', this)"
                         aria-expanded="false" aria-controls="formRak">
-                    <span class="material-icons">add</span> Formulir Rak
+                    <span class="material-icons">add</span> New Register
                 </button>
             </div>
             <div class="mnt-cardact" th:if="${edit != null}">
@@ -66,7 +66,7 @@
     <div class="mnt-card">
         <div class="mnt-cardhead">
             <div>
-                <h3>Daftar Rak &amp; Lemari Penyimpanan</h3>
+                <h3>Daftar Rak</h3>
                 <p th:text="${#lists.size(rows)} + ' rak penyimpanan terdaftar di laboratorium.'">-</p>
             </div>
         </div>

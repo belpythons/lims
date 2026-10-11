@@ -86,6 +86,7 @@
                             <input type="text" name="kode" id="siKode" required autocomplete="off"
                                    placeholder="klik Cari untuk memilih dari daftar, atau ketik / pindai kode"
                                    th:value="${form != null ? form.kode : kodePrefill}">
+                            <input type="hidden" name="itemId" id="siItemId">
                             <button type="button" class="mnt-btn" onclick="siPilih(true)"
                                     title="Cari dari daftar Bahan &amp; Peralatan (kode atau nama)">
                                 <span class="material-icons">search</span> Cari</button>
@@ -220,9 +221,15 @@
     var kode = document.getElementById('siKode');
     var panel = document.getElementById('siInfo');
     var merk = document.getElementById('siMerk');
+    var itemId = document.getElementById('siItemId');
     if (!kode || !panel) return;
+    /* kode-sama-12okt: satu kode bisa milik beberapa bahan (nama sama, merk beda) -> peta berisi daftar */
     var peta = {};
-    ITEMS.forEach(function (i) { var kunci = (i.kode || '').toUpperCase(); peta[kunci] = i; });
+    ITEMS.forEach(function (i) {
+        var kunci = (i.kode || '').toUpperCase();
+        (peta[kunci] = peta[kunci] || []).push(i);
+    });
+    var dipilih = null;
 
     function isi(label, nilai) {
         var d = document.createElement('div');
@@ -235,13 +242,24 @@
         var v = (kode.value || '').trim().toUpperCase();
         panel.className = 'si-info';
         panel.textContent = '';
+        if (itemId) itemId.value = '';
         if (!v) return;
-        var i = peta[v];
-        if (!i) {
+        var calon = peta[v] || [];
+        var i = calon.length === 1 ? calon[0]
+              : calon.filter(function (x) { return dipilih && x.id === dipilih.id; })[0];
+        if (!calon.length) {
             panel.className = 'si-info on gagal';
             panel.textContent = 'Kode "' + kode.value.trim() + '" belum terdaftar. Daftarkan dulu di Master > Bahan & Peralatan.';
             return;
         }
+        if (!i) {
+            panel.className = 'si-info on gagal';
+            panel.textContent = 'Kode "' + kode.value.trim() + '" dipakai ' + calon.length
+                + ' bahan beda merk (' + calon.map(function (x) { return x.merk || 'tanpa merk'; }).join(', ')
+                + '). Klik Cari lalu pilih merk yang benar.';
+            return;
+        }
+        if (itemId) itemId.value = i.id;
         panel.className = 'si-info on';
         var t = document.createElement('div'); t.className = 't'; t.textContent = i.kode + ' - ' + i.nama;
         var g = document.createElement('div'); g.className = 'g';
@@ -254,7 +272,7 @@
         g.appendChild(isi('Stok Minimum', i.adaMin ? i.min + ' ' + (i.satuan || '') : 'tidak dipantau'));
         g.appendChild(isi('Status Stok', i.statusStok));
         panel.appendChild(t); panel.appendChild(g);
-        if (merk && !merk.value && i.merk) merk.value = i.merk;
+        if (merk && i.merk && (!merk.value || calon.length > 1)) merk.value = i.merk;
     }
     /* ---- jendela mini pilih bahan ---- */
     var bg = document.getElementById('pbBg'), cari = document.getElementById('pbCari');
@@ -288,6 +306,7 @@
         jml.textContent = hasil.length + ' dari ' + ITEMS.length + ' bahan';
     }
     function pilih(i) {
+        dipilih = i;
         kode.value = i.kode;
         kode.dispatchEvent(new Event('input', { bubbles: true }));
         kode.dispatchEvent(new Event('change', { bubbles: true }));
@@ -313,8 +332,16 @@
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !bg.hidden) { bg.hidden = true; } });
 
-    kode.addEventListener('input', tampil);
+    kode.addEventListener('input', function (e) { if (e.isTrusted) dipilih = null; tampil(); });
     kode.addEventListener('change', tampil);
+    var formIn = document.getElementById('formIn');
+    if (formIn) formIn.addEventListener('submit', function (e) {
+        var kunci = (kode.value || '').trim().toUpperCase();
+        var calon = peta[kunci] || [];
+        if (calon.length > 1 && !(itemId && itemId.value)) {
+            e.preventDefault(); e.stopImmediatePropagation(); tampil(); kode.focus();
+        }
+    }, true);
     tampil();
 })();
 </script>
