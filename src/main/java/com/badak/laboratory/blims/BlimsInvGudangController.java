@@ -1143,9 +1143,11 @@ public class BlimsInvGudangController {
     @GetMapping({"/inv/stock-out"})
     public String stockOutView(Model model, Authentication auth) {
         inv.shell(model, auth, "stockout");
-        model.addAttribute("hariIniRows", inv.rekapHariIni("Keluar"));
+        List<Map<String, Object>> hariIni = inv.rekapHariIni("Keluar");
         List<BlimsMasterItem> semua = new ArrayList<>(svc.masters(M_CHECKOUT));
         semua.sort(Comparator.comparing((BlimsMasterItem x) -> x.getId()).reversed());
+        waktuCheckOut(hariIni, semua);
+        model.addAttribute("hariIniRows", hariIni);
         List<Map<String, Object>> riwayat = new ArrayList<>();
         for (BlimsMasterItem r : semua) {
             if (riwayat.size() >= 15) break;
@@ -1160,6 +1162,39 @@ public class BlimsInvGudangController {
         }
         model.addAttribute("riwayat", riwayat);
         return "blims/inv-stock-out";
+    }
+
+    /**
+     * waktu-co-12okt: transaksi INV_TRX hanya menyimpan TANGGAL, jadi jam &amp; nomor check out
+     * diambil dari catatan INV_CHECKOUT hari ini yang daftar OK-nya memuat chip baris itu
+     * (atau "KODE xJumlah" untuk bahan tanpa chip). Yang terbaru menang.
+     */
+    private void waktuCheckOut(List<Map<String, Object>> rows, List<BlimsMasterItem> checkoutTerbaruDulu) {
+        String hariIni = LocalDate.now().format(ISO);
+        for (Map<String, Object> r : rows) {
+            Object daftar = r.get("epcList");
+            List<String> kunci = new ArrayList<>();
+            if (daftar instanceof java.util.Collection) for (Object o : (java.util.Collection<?>) daftar) kunci.add(nz(String.valueOf(o)));
+            String kode = nz(String.valueOf(r.get("kode")));
+            for (BlimsMasterItem co : checkoutTerbaruDulu) {
+                if (!hariIni.equals(nz(co.getC1()))) continue;
+                String isi = nz(co.getDescription());
+                int p = isi.indexOf("OK:");
+                if (p < 0) continue;
+                String okTeks = isi.substring(p + 3).split("[|]")[0];
+                boolean cocok = false;
+                for (String bagian : okTeks.split(",")) {
+                    String t = bagian.trim();
+                    if (t.isEmpty()) continue;
+                    if (kunci.contains(t) || t.startsWith(kode + " x")) { cocok = true; break; }
+                }
+                if (cocok) {
+                    r.put("waktuCo", nz(co.getC1()) + " " + nz(co.getC2()));
+                    r.put("nomorCo", nz(co.getCode()));
+                    break;
+                }
+            }
+        }
     }
 
     @PostMapping({"/inv/stock-out/proses"})

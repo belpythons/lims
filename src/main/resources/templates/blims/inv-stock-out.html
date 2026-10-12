@@ -160,9 +160,11 @@
         <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(hariIniRows)}">
             <div class="mnt-tablewrap">
                 <table>
-                    <thead><tr><th>Kode</th><th>Barang</th><th>Lot</th><th>Qty</th><th>Chip RFID</th><th>Pekerja</th></tr></thead>
+                    <thead><tr><th>Waktu Check Out</th><th>Kode</th><th>Barang</th><th>Lot</th><th>Qty</th><th>Chip RFID</th><th>Pekerja</th></tr></thead>
                     <tbody>
                     <tr th:each="t : ${hariIniRows}">
+                        <td style="white-space:nowrap"><b th:text="${t.waktuCo != null} ? ${t.waktuCo} : ${t.tanggal}">-</b>
+                            <small th:if="${t.nomorCo != null}" th:text="${t.nomorCo}" style="display:block;color:#7a8a86">-</small></td>
                         <td><b><a th:href="@{'/inv/item/' + ${t.itemId}}" th:text="${t.kode}">-</a></b></td>
                         <td th:text="${t.nama}">-</td>
                         <td th:text="${#strings.isEmpty(t.lot)} ? '-' : ${t.lot}">-</td>
