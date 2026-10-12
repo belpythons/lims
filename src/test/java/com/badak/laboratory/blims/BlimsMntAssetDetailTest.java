@@ -193,10 +193,10 @@ class BlimsMntAssetDetailTest {
     }
 
     @Test
-    void katalogAlatTigaKolomLimaBarisPerHalaman() throws Exception {
+    void katalogAlatLimaKolomTigaBarisPerHalaman() throws Exception {
         java.nio.file.Path f = java.nio.file.Paths.get("src/main/resources/templates/blims/mnt-asset.html");
         String html = new String(java.nio.file.Files.readAllBytes(f), java.nio.charset.StandardCharsets.UTF_8);
-        assertTrue(html.contains("grid-template-columns:repeat(3,minmax(0,1fr))"), "3 kolom");
-        assertTrue(html.contains("var PER_HALAMAN = 15;"), "15 kartu = 3 x 5 per halaman");
+        assertTrue(html.contains("grid-template-columns:repeat(5,minmax(0,1fr))"), "5 kolom");
+        assertTrue(html.contains("var PER_HALAMAN = 15;"), "15 kartu = 5 x 3 per halaman");
     }
 }

@@ -6,17 +6,20 @@
 <style>
     /* revisi51-26sep: katalog alat bergambar. Pola kartunya mengikuti halaman
        QMS lain supaya tampilannya konsisten. */
-    .ast-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
-        gap:22px 18px; padding:6px 0 4px; }
-    /* katalog-3x5-09okt: 3 kolom x 5 baris = 15 kartu per halaman; layar sempit turun ke 2 / 1 kolom */
-    @media (max-width: 860px) { .ast-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-    @media (max-width: 520px) { .ast-grid { grid-template-columns:minmax(0,1fr); } }
+    .ast-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr));
+        gap:22px 16px; padding:6px 0 4px; }
+    /* katalog-5x3-13okt: 5 kolom x 3 baris = 15 kartu per halaman (dulu 3x5);
+       layar sempit turun ke 4 / 3 / 2 / 1 kolom */
+    @media (max-width: 1100px) { .ast-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+    @media (max-width: 900px) { .ast-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+    @media (max-width: 680px) { .ast-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width: 420px) { .ast-grid { grid-template-columns:minmax(0,1fr); } }
     /* Kartu sengaja tanpa bingkai: gambarnya yang jadi kartu, teks menempel di
        bawahnya -- pola katalog produk seperti acuan yang dikirim user. */
     .ast-card { display:flex; flex-direction:column; background:transparent;
         border:0; border-radius:0; }
     .ast-foto { display:block; position:relative; width:100%; aspect-ratio:1/1;
-        min-height:210px; background:#f2f4f3; overflow:hidden; text-decoration:none;
+        min-height:0; background:#f2f4f3; overflow:hidden; text-decoration:none;
         border-radius:4px; }
     .ast-foto img { width:100%; height:100%; object-fit:cover; display:block;
         transition:transform .35s ease; }
