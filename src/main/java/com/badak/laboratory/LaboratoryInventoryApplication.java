@@ -20,6 +20,15 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 public class LaboratoryInventoryApplication {
     public static void main(String[] args) {
         System.setProperty("oracle.jdbc.timezoneAsRegion", "false");
+        /* wita-12okt: server berzona UTC, padahal semua jam di aplikasi (riwayat Stock Out,
+           transaksi, log) dibaca pengguna sebagai WITA. app.timezone sudah lama tertulis di
+           application.properties tetapi tidak pernah diterapkan - sekarang dipasang sebagai
+           zona bawaan JVM sebelum Spring hidup. Ganti lewat env BLIMS_TZ atau -Dapp.timezone.
+           Aman untuk Oracle karena timezoneAsRegion=false (yang dikirim offset, bukan nama region). */
+        String zona = System.getenv("BLIMS_TZ");
+        if (zona == null || zona.trim().isEmpty()) zona = System.getProperty("app.timezone", "Asia/Makassar");
+        java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone(java.time.ZoneId.of(zona.trim())));
+        System.out.println("[BlimsTimezone] zona waktu aplikasi: " + java.util.TimeZone.getDefault().getID());
         migrateXlimsToBlimsTables();
         SpringApplication.run(LaboratoryInventoryApplication.class, args);
     }
