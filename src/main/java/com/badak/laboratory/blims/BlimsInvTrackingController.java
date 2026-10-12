@@ -8,11 +8,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 /**
  * Menu Laboratory Inventory: Tracking Item (PNK, PR), Location, dan Access
@@ -36,11 +39,20 @@ public class BlimsInvTrackingController {
     private final BlimsInvController inv;
     private final BlimsInvGudangController gudang;
     private final BlimsService svc;
+    /** PO PNK dari ePNK (lewat DWH ClickHouse), hanya-baca; null di uji unit lama */
+    private final BlimsEpnkService epnk;
 
     public BlimsInvTrackingController(BlimsInvController inv, BlimsInvGudangController gudang, BlimsService svc) {
+        this(inv, gudang, svc, null);
+    }
+
+    @Autowired
+    public BlimsInvTrackingController(BlimsInvController inv, BlimsInvGudangController gudang, BlimsService svc,
+                                      BlimsEpnkService epnk) {
         this.inv = inv;
         this.gudang = gudang;
         this.svc = svc;
+        this.epnk = epnk;
     }
 
     private static String nz(String s) {
@@ -126,6 +138,18 @@ public class BlimsInvTrackingController {
             if (Boolean.TRUE.equals(r.get("menunggu"))) menunggu++;
             else selesaiProses++;
         }
+        /* epnk-12okt: PO PNK yang sudah terbit di ePNK, dicocokkan per bahan (hanya-baca) */
+        if (!pr && epnk != null) {
+            List<Map<String, Object>> po = epnk.baris();
+            for (Map<String, Object> r : rows) {
+                List<Map<String, Object>> cocok = epnk.cocokkan(String.valueOf(r.get("nama")),
+                        String.valueOf(r.get("pnk")), po);
+                r.put("epnkTotal", cocok.size());
+                r.put("epnk", cocok.size() > 4 ? new ArrayList<>(cocok.subList(0, 4)) : cocok);
+            }
+            model.addAttribute("epnkStatus", epnk.status());
+            model.addAttribute("epnkLab", poBahanLab(po, 150));
+        }
         model.addAttribute("pr", pr);
         model.addAttribute("rows", rows);
         model.addAttribute("nMenunggu", menunggu);
@@ -136,6 +160,40 @@ public class BlimsInvTrackingController {
     @GetMapping({"/inv/tracking/pnk"})
     public String trackingPnk(Model model, Authentication auth) {
         return tracking(false, model, auth);
+    }
+
+    /** baris PO PNK yang deskripsinya memuat nama salah satu bahan di master inventory */
+    private List<Map<String, Object>> poBahanLab(List<Map<String, Object>> po, int batas) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        List<BlimsMasterItem> bahan = inv.items();
+        for (Map<String, Object> r : po) {
+            String des = String.valueOf(r.get("_n"));
+            for (BlimsMasterItem it : bahan) {
+                String nama = BlimsEpnkService.normal(it.getName());
+                if (nama.length() >= 6 && des.contains(nama)) {
+                    Map<String, Object> m = BlimsEpnkService.tampil(r);
+                    m.put("bahanId", it.getId());
+                    m.put("bahanKode", nz(it.getCode()));
+                    m.put("bahanNama", nz(it.getName()));
+                    out.add(m);
+                    break;
+                }
+            }
+            if (out.size() >= batas) break;
+        }
+        return out;
+    }
+
+    /** pencarian PO PNK ePNK (hanya-baca) untuk panel di Tracking PNK */
+    @GetMapping({"/inv/tracking/pnk/epnk"})
+    @ResponseBody
+    public Map<String, Object> cariEpnk(@RequestParam(required = false) String q) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        if (epnk == null) { m.put("rows", new ArrayList<>()); return m; }
+        List<Map<String, Object>> rows = nz(q).isEmpty() ? poBahanLab(epnk.baris(), 150) : epnk.cari(q, 150);
+        m.put("rows", rows);
+        m.put("status", epnk.status());
+        return m;
     }
 
     @GetMapping({"/inv/tracking/pr"})

@@ -10,6 +10,22 @@
     .pg-badge.pnk { background: #e8f1fd; color: #1d6fd0; }
     .pg-badge.pr { background: #e4f1ea; color: #1a7f4b; }
     .tk-selesai td { color: #8a9692; }
+    /* epnk-12okt: PO PNK dari ePNK (hanya-lihat) */
+    .ep-po { display: block; font-size: 11.5px; line-height: 1.35; margin-bottom: 4px; white-space: nowrap; }
+    .ep-po b { color: #1d6fd0; }
+    .ep-po .ep-cocok { font-size: 10px; font-weight: 700; border-radius: 4px; padding: 0 5px; margin-left: 3px; }
+    .ep-cocok.PNK { background: #e4f1ea; color: #1a7f4b; }
+    .ep-cocok.Nama { background: #fff4de; color: #9a5b00; }
+    .ep-lagi { font-size: 11px; color: #6b7a76; }
+    .ep-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .ep-bar input { height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid #d3dedb; border-radius: 8px;
+                    min-width: 260px; flex: 1; font: inherit; font-size: 13px; }
+    .ep-info { font-size: 12px; color: #6b7a76; margin: 8px 0 0; }
+    .ep-info.err { color: #b42318; }
+    .ep-tbl td { font-size: 12.5px; }
+    .ep-ro { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: #5f6d69;
+             background: #eef2f1; border-radius: 999px; padding: 2px 9px; vertical-align: 2px; }
+    .ep-ro .material-icons { font-size: 14px; }
 </style>
 <div th:replace="~{blims/inv-layout :: shell(${active})}"></div>
 
@@ -37,7 +53,9 @@
                         <th>Bahan</th><th>Kategori</th><th>Kondisi</th>
                         <th th:if="${pr}">No. PNK</th>
                         <th th:text="${pr} ? 'No. PR' : 'No. PNK'">No.</th>
-                        <th>Status</th><th>Disubmit Oleh</th><th>Waktu</th><th>Aksi</th>
+                        <th>Status</th><th>Disubmit Oleh</th><th>Waktu</th>
+                        <th th:if="${!pr}" title="PO Pembelian Nilai Kecil yang sudah terbit di ePNK">PO PNK (ePNK)</th>
+                        <th>Aksi</th>
                     </tr></thead>
                     <tbody>
                     <tr th:each="r : ${rows}" th:classappend="${r.selesai} ? 'tk-selesai' : ''">
@@ -54,6 +72,17 @@
                             <small th:if="${r.selesai}">siklus selesai</small></td>
                         <td th:text="${#strings.isEmpty(r.oleh)} ? '-' : ${r.oleh}">-</td>
                         <td th:text="${#strings.isEmpty(r.waktu)} ? '-' : ${r.waktu}">-</td>
+                        <td th:if="${!pr}">
+                            <span class="ep-po" th:each="e : ${r.epnk}"
+                                  th:title="${e.des} + ' | ' + ${e.vendor} + ' | RFQ ' + ${e.rfq} + ' | ' + ${e.status}">
+                                <b th:text="${e.no}">PNK</b> <span th:text="${e.tgl}">-</span>
+                                <span class="ep-cocok" th:classappend="${e.cocok}"
+                                      th:text="${e.cocok == 'PNK'} ? 'No. PNK' : 'nama mirip'">-</span>
+                                <br><small th:text="${e.vendor}">-</small></span>
+                            <span class="ep-lagi" th:if="${r.epnkTotal != null and r.epnkTotal > 4}"
+                                  th:text="'+' + (${r.epnkTotal} - 4) + ' PO lain'">+</span>
+                            <span th:if="${r.epnkTotal == null or r.epnkTotal == 0}">-</span>
+                        </td>
                         <td><a class="mnt-act" th:href="@{'/inv/low-stock/' + ${r.id}}" title="Buka tindak lanjut">
                             <span class="material-icons">assignment</span></a></td>
                     </tr>
@@ -66,7 +95,107 @@
                 <b th:text="${pr} ? 'Belum ada PNK yang disubmit' : 'Tidak ada bahan yang menunggu PNK'">Kosong</b></div>
         </div>
     </div>
+
+    <!-- epnk-12okt: PO PNK dari ePNK, HANYA LIHAT (tidak ada create) -->
+    <div class="mnt-card" th:if="${!pr and epnkStatus != null}">
+        <div class="mnt-cardhead">
+            <div>
+                <h3>PO PNK dari ePNK <span class="ep-ro"><span class="material-icons">visibility</span>hanya lihat</span></h3>
+                <p>PO Pembelian Nilai Kecil yang sudah terbit di ePNK (disalin ke DWH procurement).
+                    Bawaan: PO yang itemnya memuat nama bahan di master inventory. Ketik untuk mencari semua PO PNK.</p>
+            </div>
+        </div>
+        <div class="mnt-cardbody">
+            <div class="ep-bar">
+                <input type="search" id="epCari" placeholder="cari no. PO / RFQ / vendor / nama atau kode item (mis. reagent, NK010709)">
+                <button class="mnt-btn" type="button" id="epTombol"><span class="material-icons">search</span> Cari</button>
+            </div>
+            <p class="ep-info" id="epInfo"
+               th:classappend="${!#strings.isEmpty(epnkStatus.galat)} ? 'err' : ''"
+               th:text="${!epnkStatus.aktif} ? 'Sambungan ePNK belum diaktifkan (kredensial DWH belum diisi).'
+                       : (${!#strings.isEmpty(epnkStatus.galat)} ? ('Gagal membaca ePNK: ' + ${epnkStatus.galat})
+                       : ('Data PO sejak ' + ${epnkStatus.sejak} + ', diperbarui ' + ${epnkStatus.diambil}
+                          + ' (' + ${epnkStatus.baris} + ' baris item).'))">-</p>
+        </div>
+        <div class="mnt-cardbody flush">
+            <div class="mnt-tablewrap" style="max-height:460px">
+                <table class="ep-tbl">
+                    <thead><tr><th>No. PO</th><th>Tanggal</th><th>Item</th><th>Harga / Satuan</th>
+                        <th>Vendor</th><th>RFQ</th><th>Janji Kirim</th><th>Status</th><th>Bahan Lab</th></tr></thead>
+                    <tbody id="epBody">
+                    <tr th:each="e : ${epnkLab}">
+                        <td><b th:text="${e.no}">PNK</b></td>
+                        <td th:text="${e.tgl}">-</td>
+                        <td><span th:text="${e.des}">-</span><small th:text="${e.kode}">-</small></td>
+                        <td th:text="${#numbers.formatDecimal(e.harga, 1, 'POINT', 0, 'COMMA')} + ' ' + ${e.mu} + ' / ' + ${e.sat}">-</td>
+                        <td th:text="${e.vendor}">-</td>
+                        <td th:text="${#strings.isEmpty(e.rfq)} ? '-' : ${e.rfq}">-</td>
+                        <td th:text="${#strings.isEmpty(e.janji)} ? '-' : ${e.janji}">-</td>
+                        <td th:text="${e.status}">-</td>
+                        <td><a th:href="@{'/inv/item/' + ${e.bahanId}}" style="text-decoration:none" th:text="${e.bahanKode}">-</a>
+                            <small th:text="${e.bahanNama}">-</small></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(epnkLab)}"><td colspan="9" style="color:#8a9692">
+                        Belum ada PO PNK yang itemnya cocok dengan nama bahan di master. Gunakan pencarian di atas.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 </div>
 <script th:replace="~{blims/inv-layout :: scripts}"></script>
+<script th:inline="javascript">
+/* epnk-12okt: pencarian PO PNK (GET, hanya-baca) */
+(function () {
+    var URL_CARI = /*[[@{/inv/tracking/pnk/epnk}]]*/ '/inv/tracking/pnk/epnk';
+    var inp = document.getElementById('epCari'), btn = document.getElementById('epTombol');
+    var body = document.getElementById('epBody'), info = document.getElementById('epInfo');
+    if (!inp || !body) return;
+    function sel(teks, kecil) {
+        var td = document.createElement('td');
+        var s = document.createElement('span'); s.textContent = teks || '-'; td.appendChild(s);
+        if (kecil) { var k = document.createElement('small'); k.textContent = kecil; td.appendChild(k); }
+        return td;
+    }
+    function angka(n) { return Number(n || 0).toLocaleString('id-ID', { maximumFractionDigits: 0 }); }
+    function cari() {
+        var q = inp.value.trim();
+        info.className = 'ep-info'; info.textContent = 'Mencari...';
+        fetch(URL_CARI + '?q=' + encodeURIComponent(q), { credentials: 'same-origin' })
+            .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+            .then(function (d) {
+                var rows = d.rows || [];
+                body.textContent = '';
+                rows.forEach(function (e) {
+                    var tr = document.createElement('tr');
+                    var no = document.createElement('td'), b = document.createElement('b');
+                    b.textContent = e.no; no.appendChild(b); tr.appendChild(no);
+                    tr.appendChild(sel(e.tgl));
+                    tr.appendChild(sel(e.des, e.kode));
+                    tr.appendChild(sel(angka(e.harga) + ' ' + (e.mu || '') + ' / ' + (e.sat || '')));
+                    tr.appendChild(sel(e.vendor));
+                    tr.appendChild(sel(e.rfq));
+                    tr.appendChild(sel(e.janji));
+                    tr.appendChild(sel(e.status));
+                    tr.appendChild(sel(e.bahanKode || '-', e.bahanNama || ''));
+                    body.appendChild(tr);
+                });
+                if (!rows.length) {
+                    var tr = document.createElement('tr'), td = document.createElement('td');
+                    td.colSpan = 9; td.style.color = '#8a9692'; td.textContent = 'Tidak ada PO PNK yang cocok.';
+                    tr.appendChild(td); body.appendChild(tr);
+                }
+                var st = d.status || {};
+                info.className = 'ep-info';
+                info.textContent = (q ? rows.length + ' baris cocok' + (rows.length >= 150 ? ' (dibatasi 150, persempit kata kunci)' : '')
+                                      : 'Menampilkan PO yang memuat nama bahan lab')
+                    + (st.diambil ? ', data diperbarui ' + st.diambil : '');
+            })
+            .catch(function (err) { info.className = 'ep-info err'; info.textContent = 'Gagal mencari: ' + err.message; });
+    }
+    btn.addEventListener('click', cari);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); cari(); } });
+})();
+</script>
 </body>
 </html>
