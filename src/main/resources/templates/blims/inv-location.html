@@ -434,12 +434,16 @@
         var sisa = r.pct < 0 ? 'kapasitas belum diatur' : (r.penuh ? 'Melebihi kapasitas' : 'Sisa kapasitas: ' + Math.max(0, 100 - r.pct) + '%');
         el('line', { x1: pucuk[0], y1: pucuk[1], x2: lx + 8, y2: ly + 34, stroke: w, 'stroke-width': 1 }, label);
         var lb = el('g', { style: 'cursor:pointer' }, label);
-        var teks1 = r.kode + (r.nama ? ' · ' + r.nama : ''), lebarLb = Math.max(118, Math.min(230, teks1.length * 6.4 + 16));
-        el('rect', { x: lx, y: ly, width: lebarLb, height: 34, rx: 4, fill: 'rgba(5,22,32,.9)', stroke: w, 'stroke-width': 1 }, lb);
-        el('text', { x: lx + 8, y: ly + 14, fill: '#eaf8ff', 'font-size': 11, 'font-weight': 700 }, lb)
-            .textContent = teks1.length > 34 ? teks1.slice(0, 33) + '…' : teks1;
-        el('text', { x: lx + 8, y: ly + 27, fill: w, 'font-size': 10.5, 'font-weight': 600 }, lb)
-            .textContent = sisa + ' · ' + r.jml + ' bahan';
+        var teks1 = r.kode + (r.nama ? ' · ' + r.nama : ''), lebarLb = Math.max(118, Math.min(260, teks1.length * 7.2 + 16));
+        var kotak = el('rect', { x: lx, y: ly, width: lebarLb, height: 34, rx: 4, fill: 'rgba(5,22,32,.9)', stroke: w, 'stroke-width': 1 }, lb);
+        var tA = el('text', { x: lx + 8, y: ly + 14, fill: '#eaf8ff', 'font-size': 11, 'font-weight': 700 }, lb);
+        tA.textContent = teks1.length > 34 ? teks1.slice(0, 33) + '…' : teks1;
+        var tB = el('text', { x: lx + 8, y: ly + 27, fill: w, 'font-size': 10.5, 'font-weight': 600 }, lb);
+        tB.textContent = sisa + ' · ' + r.jml + ' bahan';
+        try {                                               /* lebar kotak mengikuti teks terpanjang */
+            lebarLb = Math.max(tA.getBBox().width, tB.getBBox().width) + 16;
+            kotak.setAttribute('width', lebarLb.toFixed(1));
+        } catch (e) { /* getBBox gagal bila svg tersembunyi - pakai perkiraan */ }
         lb.addEventListener('click', function () { window.whPilih(r.id); });
         titik.push([lx, ly], [lx + lebarLb, ly + 34]);
     });
