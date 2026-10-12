@@ -130,6 +130,24 @@ public class BlimsEpnkService {
                 + "   GROUP BY PO_HEADER_ID, PO_LINE_ID) i ON i.PO_HEADER_ID = h.PO_HEADER_ID"
                 + " ORDER BY tgl DESC, no DESC, i.PO_LINE_ID"
                 + " FORMAT JSONEachRow";
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (JsonNode n : kueri(sql)) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            for (String k : new String[]{"no", "tgl", "status", "vendor", "mu", "buyer", "rfq", "janji", "batal",
+                    "kode", "des", "sat"}) {
+                m.put(k, n.path(k).asText(""));
+            }
+            m.put("nilai", n.path("nilai").asDouble(0d));
+            m.put("harga", n.path("harga").asDouble(0d));
+            m.put("_n", normal(n.path("kode").asText("") + " " + n.path("des").asText("")));   /* untuk pencarian cepat */
+            out.add(m);
+        }
+        log.info("ePNK: {} baris item PO PNK sejak {} dibaca dari ClickHouse", out.size(), sejak);
+        return out;
+    }
+
+    /** jalankan satu SELECT ... FORMAT JSONEachRow di DWH ClickHouse (hanya-baca) */
+    List<JsonNode> kueri(String sql) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(5000);
         c.setReadTimeout(30000);
@@ -146,22 +164,49 @@ public class BlimsEpnkService {
         if (kode != 200) {
             throw new IllegalStateException("HTTP " + kode + " " + isi.substring(0, Math.min(200, isi.length())));
         }
-        List<Map<String, Object>> out = new ArrayList<>();
+        List<JsonNode> out = new ArrayList<>();
         for (String baris : isi.split("\n")) {
-            if (baris.trim().isEmpty()) continue;
-            JsonNode n = json.readTree(baris);
-            Map<String, Object> m = new LinkedHashMap<>();
-            for (String k : new String[]{"no", "tgl", "status", "vendor", "mu", "buyer", "rfq", "janji", "batal",
-                    "kode", "des", "sat"}) {
-                m.put(k, n.path(k).asText(""));
-            }
-            m.put("nilai", n.path("nilai").asDouble(0d));
-            m.put("harga", n.path("harga").asDouble(0d));
-            m.put("_n", normal(n.path("kode").asText("") + " " + n.path("des").asText("")));   /* untuk pencarian cepat */
-            out.add(m);
+            if (!baris.trim().isEmpty()) out.add(json.readTree(baris));
         }
-        log.info("ePNK: {} baris item PO PNK sejak {} dibaca dari ClickHouse", out.size(), sejak);
         return out;
+    }
+
+    /* ==================================================================
+       pegawai-hcm-12okt: data pegawai HCM (HCS_MST_EMPL_V) dari DWH yang sama.
+       Dipakai Stock Out / Return bila nomor pekerja tidak ada di Manpower maupun
+       LDAP (hanya 405 dari 1.009 akun LDAP yang berisi badgeUser).
+       ================================================================== */
+    private volatile Map<String, Map<String, String>> pegawai = Collections.emptyMap();
+    private volatile LocalDateTime pegawaiDiambil;
+
+    /** nama & jabatan dari nomor pegawai (EMPL_ID); null bila tidak ada / DWH tidak terjangkau */
+    public Map<String, String> pegawai(String no) {
+        String k = no == null ? "" : no.trim();
+        if (k.isEmpty() || !aktif || password.isEmpty()) return null;
+        synchronized (this) {
+            boolean basi = pegawaiDiambil == null || pegawaiDiambil.plusHours(6).isBefore(LocalDateTime.now())
+                    || (!pegawai.containsKey(k) && pegawaiDiambil.plusMinutes(CACHE_MENIT).isBefore(LocalDateTime.now()));
+            if (basi) {
+                try {
+                    Map<String, Map<String, String>> baru = new java.util.HashMap<>();
+                    for (JsonNode n : kueri("SELECT toString(EMPL_ID) AS id, any(EMPL_NAME) AS nama,"
+                            + " any(POS_TITLE) AS jabatan, any(SECTION_DESC) AS seksi"
+                            + " FROM HCM.HCS_MST_EMPL_V GROUP BY id FORMAT JSONEachRow")) {
+                        Map<String, String> m = new LinkedHashMap<>();
+                        m.put("nama", n.path("nama").asText(""));
+                        m.put("jabatan", n.path("jabatan").asText(""));
+                        m.put("seksi", n.path("seksi").asText(""));
+                        baru.put(n.path("id").asText(""), m);
+                    }
+                    pegawai = baru;
+                    log.info("HCM: {} pegawai dibaca dari ClickHouse", baru.size());
+                } catch (Exception e) {
+                    log.warn("HCM: gagal membaca pegawai dari ClickHouse - {}", e.getMessage());
+                }
+                pegawaiDiambil = LocalDateTime.now();
+            }
+        }
+        return pegawai.get(k);
     }
 
     private static String baca(InputStream in) throws java.io.IOException {

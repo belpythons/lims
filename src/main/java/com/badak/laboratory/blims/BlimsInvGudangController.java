@@ -99,6 +99,10 @@ public class BlimsInvGudangController {
     @Autowired(required = false)
     private BlimsLdapDirektori direktori;
 
+    /** pegawai-hcm-12okt: data pegawai HCM di DWH, sumber ketiga nomor pekerja */
+    @Autowired(required = false)
+    private BlimsEpnkService dwh;
+
     /** kurs USD per 1 USD dalam Rupiah; 0 = nilai persediaan hanya ditampilkan dalam Rupiah */
     @Value("${blims.inv.kurs-usd:0}")
     private double kursUsd;
@@ -1009,6 +1013,14 @@ public class BlimsInvGudangController {
                     }
                 }
             } catch (RuntimeException ignored) { /* LDAP tidak terjangkau */ }
+        }
+        /* pegawai-hcm-12okt: LDAP hanya memuat badge sebagian pegawai -> data HCM */
+        Map<String, String> hcm = dwh == null ? null : dwh.pegawai(n);
+        if (hcm != null) {
+            r.put("ok", true);
+            r.put("nama", nz(hcm.get("nama")));
+            r.put("posisi", nz(hcm.get("jabatan")));
+            r.put("sumber", "HCM");
         }
         return r;
     }
