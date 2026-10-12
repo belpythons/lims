@@ -29,6 +29,18 @@
     .rt-drop .material-icons { font-size: 42px; color: #0e9384; }
     .rt-drop b { display: block; font-size: 17px; color: #0a3d62; margin: 3px 0; }
     .rt-drop input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    /* demo-scan-12okt: tanda siap memindai + kilat hijau/merah tiap pindaian */
+    .rt-drop { transition: background .25s, border-color .25s; }
+    .rt-drop.siap { border-color: #0e9384; border-style: solid; box-shadow: 0 0 0 4px rgba(14,147,132,.12); }
+    .rt-drop.kilat-ok { background: #e3f7ec; border-color: #16a34a; }
+    .rt-drop.kilat-bad { background: #fde8e8; border-color: #dc2626; }
+    .rt-siap { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12.5px; font-weight: 700;
+               padding: 4px 12px; border-radius: 999px; background: #fff4de; color: #9a5b00; }
+    .rt-siap i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: inline-block; }
+    .rt-drop.siap .rt-siap { background: #e3f7ec; color: #15803d; }
+    .rt-drop.siap .rt-siap i { animation: rtDenyut 1.2s infinite; }
+    @keyframes rtDenyut { 50% { opacity: .25; } }
+    .rt-terakhir { margin-top: 6px; font-size: 13px; min-height: 18px; color: #33403d; }
     .rt-total { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 8px; }
     .rt-total b { font-size: 28px; color: #0a3d62; }
     .rt-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; max-height: 42vh; overflow: auto; }
@@ -113,6 +125,8 @@
                         <b>Pindai barcode / chip tiap barang</b>
                         <small>Chip RFID <u>tidak wajib</u>: boleh pindai / ketik <b>kode bahan</b> lalu isi jumlahnya.
                             Klik area ini bila pembacaan berhenti.</small>
+                        <span class="rt-siap" id="rtSiap"><i></i><span>Klik di sini untuk mulai memindai</span></span>
+                        <div class="rt-terakhir" id="rtTerakhir" aria-live="polite"></div>
                     </div>
                     <div class="rt-total"><span><b id="rtN">0</b> barang terpindai</span><span class="mnt-sub" id="rtBad"></span></div>
                     <ul class="rt-list" id="rtList"></ul>
@@ -334,13 +348,67 @@
                     data[e].qty = q;
                 }
                 hitung();
+                if (window.rtUmpan) window.rtUmpan(e);
             })
-            .catch(function () { if (data[e]) { data[e].status = 'Gagal cek'; hitung(); } });
+            .catch(function () { if (data[e]) { data[e].status = 'Gagal cek'; hitung(); if (window.rtUmpan) window.rtUmpan(e); } });
+    }
+    /* demo-scan-12okt: reader USB = keyboard. Terima Enter ATAU Tab sebagai akhir pembacaan; reader yang
+       tidak mengirim apa pun ditangani jeda: ketikan beruntun cepat yang berhenti 250 ms dianggap selesai. */
+    var jedaScan = null, ketikTerakhir = 0, cepat = 0;
+    function kirimChip() {
+        clearTimeout(jedaScan);
+        if (chip.value.trim()) tambah(chip.value);
+        chip.value = ''; cepat = 0;
     }
     chip.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') { e.preventDefault(); tambah(chip.value); chip.value = ''; }
+        if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); kirimChip(); return; }
+        var kini = Date.now();
+        cepat = (kini - ketikTerakhir < 40) ? cepat + 1 : 0;      /* manusia jarang < 40 ms per huruf */
+        ketikTerakhir = kini;
+        clearTimeout(jedaScan);
+        jedaScan = setTimeout(function () { if (cepat >= 4) kirimChip(); }, 250);
     });
     drop.addEventListener('click', function () { chip.focus(); });
+    /* tetap siap memindai di langkah 3: fokus kembali ke penerima pindaian bila terlepas
+       (kecuali sedang mengisi jumlah / tombol) */
+    var siapEl = document.getElementById('rtSiap'), terakhirEl = document.getElementById('rtTerakhir');
+    function langkah3() { return panes[2] && panes[2].classList.contains('on'); }
+    function tandaSiap() {
+        var ya = document.activeElement === chip;
+        drop.classList.toggle('siap', ya);
+        siapEl.lastChild.textContent = ya ? 'Siap memindai - dekatkan barang ke reader' : 'Klik di sini untuk mulai memindai';
+    }
+    chip.addEventListener('focus', tandaSiap);
+    chip.addEventListener('blur', function () {
+        tandaSiap();
+        setTimeout(function () {
+            var a = document.activeElement;
+            if (langkah3() && (!a || a === document.body || a === drop)) chip.focus();
+        }, 120);
+    });
+    window.addEventListener('focus', function () { if (langkah3()) setTimeout(function () { chip.focus(); }, 50); });
+    var audio = null;
+    function bunyi(ok) {
+        try {
+            audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+            var o = audio.createOscillator(), g = audio.createGain();
+            o.frequency.value = ok ? 1046 : 220; o.type = ok ? 'sine' : 'square';
+            g.gain.setValueAtTime(.18, audio.currentTime);
+            g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + (ok ? .18 : .45));
+            o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime + (ok ? .18 : .45));
+        } catch (err) { /* tanpa suara */ }
+    }
+    window.rtUmpan = function (e) {
+        var d = data[e]; if (!d) return;
+        var ok = sahItem(d);
+        bunyi(ok);
+        drop.classList.remove('kilat-ok', 'kilat-bad');
+        void drop.offsetWidth;
+        drop.classList.add(ok ? 'kilat-ok' : 'kilat-bad');
+        setTimeout(function () { drop.classList.remove('kilat-ok', 'kilat-bad'); }, 700);
+        terakhirEl.textContent = (ok ? '✔ ' : '✖ ') + (d.label || e) + (ok ? ' - masuk daftar' : ' - tidak diproses');
+        terakhirEl.style.color = ok ? '#15803d' : '#b42318';
+    };
     nextBtn.addEventListener('click', function () {
         var sah = urutan.filter(function (e) { return sahItem(data[e]); });
         var box = document.getElementById('rtRingkas');
