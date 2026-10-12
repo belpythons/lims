@@ -341,7 +341,7 @@
                     jadi daftar ini adalah sumber angkanya.</p></div>
         </div>
         <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(trxBaru)}">
-            <div class="mnt-tablewrap">
+            <div class="mnt-tablewrap wr-gulir">
                 <table>
                     <thead><tr>
                         <th>Tanggal</th><th>Bahan</th><th>Jenis</th><th>Jumlah</th>
@@ -414,16 +414,19 @@
 })();
 </script>
 <script>
-/* warning-gulir-12okt: tinggi kotak = header + 4 baris pertama (baris bisa 1-2 baris teks) */
+/* warning-gulir-12okt: tinggi kotak = header + 4 baris pertama (baris bisa 1-2 baris teks).
+   Berlaku untuk setiap tabel .wr-gulir (WARNING, Transaksi Terakhir). */
 (function () {
-    var w = document.getElementById('wrGulir');
-    if (!w) return;
+    var semua = document.querySelectorAll('.mnt-tablewrap.wr-gulir');
+    if (!semua.length) return;
     function atur() {
-        var h = w.querySelector('thead'), r = w.querySelectorAll('tbody tr');
-        if (!h || r.length <= 4) { w.style.maxHeight = 'none'; return; }
-        var t = h.offsetHeight;
-        for (var i = 0; i < 4; i++) t += r[i].offsetHeight;
-        w.style.maxHeight = (t + 2) + 'px';
+        semua.forEach(function (w) {
+            var h = w.querySelector('thead'), r = w.querySelectorAll('tbody tr');
+            if (!h || r.length <= 4) { w.style.maxHeight = 'none'; return; }
+            var t = h.offsetHeight;
+            for (var i = 0; i < 4; i++) t += r[i].offsetHeight;
+            w.style.maxHeight = (t + 2) + 'px';
+        });
     }
     atur();
     window.addEventListener('resize', atur);
