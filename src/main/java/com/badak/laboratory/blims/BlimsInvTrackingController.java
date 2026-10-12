@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -54,6 +55,10 @@ public class BlimsInvTrackingController {
         this.svc = svc;
         this.epnk = epnk;
     }
+
+    /** PNK Request ePNK (view ELLPRD), hanya-baca; null di uji unit */
+    @Autowired(required = false)
+    private BlimsEpnkRequestService pnr;
 
     private static String nz(String s) {
         return BlimsInvController.nz(s);
@@ -158,8 +163,151 @@ public class BlimsInvTrackingController {
     }
 
     @GetMapping({"/inv/tracking/pnk"})
-    public String trackingPnk(Model model, Authentication auth) {
-        return tracking(false, model, auth);
+    public String trackingPnk(@RequestParam Map<String, String> q, Model model, Authentication auth) {
+        String view = tracking(false, model, auth);
+        /* pnk-request-12okt: daftar PNK Request seperti layar ePNK (pa010list.do), tanpa Create */
+        if (pnr != null) {
+            Map<String, String> f = formPnr(q);
+            List<Map<String, Object>> rows = saringPnr(f);
+            double item = 0d, pajak = 0d, total = 0d;
+            for (Map<String, Object> r : rows) {
+                item += (Double) r.get("item"); pajak += (Double) r.get("tax"); total += (Double) r.get("total");
+            }
+            model.addAttribute("pnrForm", f);
+            model.addAttribute("pnrRows", rows);
+            model.addAttribute("pnrSum", new double[]{item, pajak, total});
+            model.addAttribute("pnrStatus", pnr.status());
+            model.addAttribute("pnrTab", q.containsKey("pnk") || q.containsKey("dari") || !q.containsKey("tab")
+                    ? "request" : nz(q.get("tab")));
+        }
+        return view;
+    }
+
+    /* ==================================================================
+       PNK REQUEST (ePNK) - hanya baca
+       ================================================================== */
+
+    static final java.time.format.DateTimeFormatter TGL_EPNK =
+            java.time.format.DateTimeFormatter.ofPattern("dd-MMM-yyyy", Locale.ENGLISH);
+    static final java.time.format.DateTimeFormatter TGL_FORM = java.time.format.DateTimeFormatter.ISO_LOCAL_DATE;
+
+    /** isian form pencarian + nilai bawaan seperti ePNK (rentang 18 bulan terakhir, urut PNK No turun) */
+    Map<String, String> formPnr(Map<String, String> q) {
+        Map<String, String> f = new LinkedHashMap<>();
+        java.time.LocalDate kini = java.time.LocalDate.now();
+        for (String k : new String[]{"pnk", "nama", "emp", "tujuan", "status"}) f.put(k, nz(q.get(k)));
+        f.put("dari", nz(q.get("dari")).isEmpty() ? kini.minusMonths(18).format(TGL_FORM) : nz(q.get("dari")));
+        f.put("sampai", nz(q.get("sampai")).isEmpty() ? kini.plusDays(1).format(TGL_FORM) : nz(q.get("sampai")));
+        f.put("urut", nz(q.get("urut")).isEmpty() ? "pnk" : nz(q.get("urut")));
+        f.put("arah", "asc".equals(nz(q.get("arah"))) ? "asc" : "desc");
+        return f;
+    }
+
+    private static String teks(Object o) {
+        return o == null ? "" : String.valueOf(o).trim();
+    }
+
+    private static double angka(Object o) {
+        return o instanceof Number ? ((Number) o).doubleValue() : 0d;
+    }
+
+    /** baris view ELLPRD -> baris tampilan (kolom seperti ePNK + detail) */
+    static Map<String, Object> barisPnr(Map<String, Object> v) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", teks(v.get("PNR_ID")));
+        m.put("no", teks(v.get("PNR_REF")));
+        m.put("nama", teks(v.get("EMP_NAME")));
+        m.put("emp", teks(v.get("EMP_ID")));
+        m.put("requester", teks(v.get("EMP_NAME")) + " (" + teks(v.get("EMP_ID")) + ")");
+        m.put("jabatan", teks(v.get("POSITION_TITLE")));
+        m.put("dept", teks(v.get("ORG_DESC")));
+        m.put("tujuan", teks(v.get("DESCRIPTION")));
+        String kode = teks(v.get("STATUS"));
+        String st = teks(v.get("STATUS_DESC"));
+        m.put("statusKode", kode);
+        m.put("status", st);
+        m.put("statusTeks", "T".equals(kode) && !teks(v.get("CURRENT_APPROVER_NAME")).isEmpty()
+                ? st + " (" + teks(v.get("CURRENT_APPROVER_NAME")) + ")" : st);
+        m.put("approver", teks(v.get("CURRENT_APPROVER_NAME")));
+        m.put("cc", teks(v.get("COST_CENTER")));
+        m.put("ccJenis", teks(v.get("COST_CENTER_TYPE_DESC")));
+        Object dibuat = v.get("CREATE_DATE");
+        java.time.LocalDateTime d = dibuat instanceof java.time.LocalDateTime ? (java.time.LocalDateTime) dibuat : null;
+        m.put("tglIso", d == null ? "" : d.toLocalDate().format(TGL_FORM));
+        m.put("tgl", d == null ? "" : d.format(TGL_EPNK));
+        m.put("waktu", d == null ? "" : d.toString().replace('T', ' ').substring(0, 16));
+        m.put("item", angka(v.get("ITEM_AMOUNT")));
+        m.put("tax", angka(v.get("TAX_AMOUNT")));
+        m.put("total", angka(v.get("TOTAL_AMOUNT")));
+        m.put("submit", waktuOleh(v.get("SUBMIT_DATE"), v.get("SUBMIT_BY_NAME")));
+        m.put("batal", waktuOleh(v.get("CANCEL_DATE"), v.get("CANCEL_BY_NAME")));
+        m.put("tolak", teks(v.get("DECLINE_REMARKS")));
+        m.put("wo", teks(v.get("WO")));
+        m.put("woStatus", teks(v.get("WO_WORK_ORDER_STATUS")));
+        m.put("telepon", teks(v.get("PHONE")));
+        return m;
+    }
+
+    private static String waktuOleh(Object w, Object oleh) {
+        if (!(w instanceof java.time.LocalDateTime)) return "";
+        String s = w.toString().replace('T', ' ');
+        return s.substring(0, Math.min(16, s.length())) + (teks(oleh).isEmpty() ? "" : " - " + teks(oleh));
+    }
+
+    List<Map<String, Object>> saringPnr(Map<String, String> f) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        String pnk = f.get("pnk").toLowerCase(Locale.ROOT), nama = f.get("nama").toLowerCase(Locale.ROOT);
+        String emp = f.get("emp"), tujuan = f.get("tujuan").toLowerCase(Locale.ROOT), status = f.get("status");
+        String dari = f.get("dari"), sampai = f.get("sampai");
+        for (Map<String, Object> v : pnr.semua()) {
+            Map<String, Object> m = barisPnr(v);
+            String tgl = String.valueOf(m.get("tglIso"));
+            if (!pnk.isEmpty() && !String.valueOf(m.get("no")).toLowerCase(Locale.ROOT).contains(pnk)) continue;
+            if (!nama.isEmpty() && !String.valueOf(m.get("nama")).toLowerCase(Locale.ROOT).contains(nama)) continue;
+            if (!emp.isEmpty() && !String.valueOf(m.get("emp")).contains(emp)) continue;
+            if (!tujuan.isEmpty() && !String.valueOf(m.get("tujuan")).toLowerCase(Locale.ROOT).contains(tujuan)) continue;
+            if (!status.isEmpty() && !status.equals(m.get("statusKode"))) continue;
+            if (!dari.isEmpty() && tgl.compareTo(dari) < 0) continue;
+            if (!sampai.isEmpty() && tgl.compareTo(sampai) > 0) continue;
+            out.add(m);
+        }
+        Comparator<Map<String, Object>> c;
+        switch (f.get("urut")) {
+            case "tgl": c = Comparator.comparing((Map<String, Object> x) -> String.valueOf(x.get("waktu"))); break;
+            case "nama": c = Comparator.comparing((Map<String, Object> x) -> String.valueOf(x.get("nama"))); break;
+            case "total": c = Comparator.comparingDouble((Map<String, Object> x) -> (Double) x.get("total")); break;
+            case "status": c = Comparator.comparing((Map<String, Object> x) -> String.valueOf(x.get("status"))); break;
+            default: c = Comparator.comparing((Map<String, Object> x) -> String.valueOf(x.get("no")));
+        }
+        out.sort("asc".equals(f.get("arah")) ? c : c.reversed());
+        return out;
+    }
+
+    /** unduh hasil pencarian PNK Request (CSV, hanya-baca) - setara tombol DOWNLOAD di ePNK */
+    @GetMapping({"/inv/tracking/pnk/request.csv"})
+    public void unduhPnr(@RequestParam Map<String, String> q, javax.servlet.http.HttpServletResponse res)
+            throws java.io.IOException {
+        res.setContentType("text/csv; charset=UTF-8");
+        res.setHeader("Content-Disposition", "attachment; filename=\"pnk-request-lab-"
+                + java.time.LocalDate.now() + ".csv\"");
+        java.io.PrintWriter w = res.getWriter();
+        w.write('﻿');                                   /* BOM supaya Excel membaca UTF-8 */
+        w.println("PNK No;Requester;Jabatan;Dept/Section;Tujuan Pembelian;Status;Cost Center;Create Date;Item;Tax;Total");
+        if (pnr != null) {
+            for (Map<String, Object> m : saringPnr(formPnr(q))) {
+                w.println(String.join(";", csv(m.get("no")), csv(m.get("requester")), csv(m.get("jabatan")),
+                        csv(m.get("dept")), csv(m.get("tujuan")), csv(m.get("statusTeks")), csv(m.get("cc")),
+                        csv(m.get("tglIso")), csv(BlimsInvController.fmt((Double) m.get("item"))),
+                        csv(BlimsInvController.fmt((Double) m.get("tax"))), csv(BlimsInvController.fmt((Double) m.get("total")))));
+            }
+        }
+        w.flush();
+    }
+
+    private static String csv(Object o) {
+        String s = o == null ? "" : String.valueOf(o);
+        if (s.startsWith("=") || s.startsWith("+") || s.startsWith("-") || s.startsWith("@")) s = "'" + s;
+        return "\"" + s.replace("\"", "\"\"") + "\"";
     }
 
     /** baris PO PNK yang deskripsinya memuat nama salah satu bahan di master inventory */
