@@ -15,10 +15,6 @@
                  alur lanjutannya berbeda - non-rutin ke Submit & Approval, rutin
                  langsung ke Reception & Allocation. -->
             <a class="xl-tab" th:classappend="${aktifRutin}?'active'" th:href="@{/laboratory/register-routine}">Register Routine</a>
-            <!-- Dulu tertulis "Bulk Sample Registration". Diganti (R-14) karena di
-                 lab "bulk" berarti pengambilan RUTIN, sedangkan tab ini sebenarnya
-                 cuma mendaftarkan beberapa salinan sample non-rutin sekaligus. -->
-            <a class="xl-tab" th:classappend="${tab=='bulk'}?'active'" th:href="@{/laboratory/register(tab='bulk')}">Beberapa Sample Sekaligus</a>
             <!-- R-71: namanya menyesuaikan isinya. "Workflow Registration" menjanjikan
                  tempat mendaftarkan workflow; isinya sekarang petunjuk alur. -->
             <a class="xl-tab" th:classappend="${tab=='workflow'}?'active'" th:href="@{/laboratory/register(tab='workflow')}">Alur Kerja Sample</a>
