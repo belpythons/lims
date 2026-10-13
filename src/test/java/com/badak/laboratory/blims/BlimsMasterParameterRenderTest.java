@@ -1,5 +1,6 @@
 package com.badak.laboratory.blims;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -50,9 +51,10 @@ class BlimsMasterParameterRenderTest {
                 BlimsMasterItem.builder().id(2L).module("TEST").code("COND").name("Conductivity").c4("uS/cm").build()));
         when(svc.masters("SUBSTANCE")).thenReturn(Arrays.asList(
                 BlimsMasterItem.builder().id(10L).module("SUBSTANCE").code("WL-P31-BW").name("Boiler Water")
-                        .c1("Water").c2("PH,COND").c3("Plant 31").c4("Boiler").c5("BW-1").c6("Utilities").status("Active").build(),
+                        .c1("Water").c2("PH,COND").c3("Plant 31").c4("Boiler").c5("BW-1").c6("Utilities").c8("MP").status("Active").build(),
+                BlimsMasterItem.builder().id(12L).module("SUBSTANCE").code("LAMA-01").name("Titik Lama").c1("Water").status("Active").build(),
                 BlimsMasterItem.builder().id(11L).module("SUBSTANCE").code("1E-1").name("Feed Gas")
-                        .c1("Gas").c7("Train E").c6("Process Train").status("Active").build()));
+                        .c1("Gas").c7("Train E").c6("Process Train").c8("MP").status("Active").build()));
         when(svc.masters("SAMPLETYPE")).thenReturn(Arrays.asList(
                 BlimsMasterItem.builder().id(133L).module("SAMPLETYPE").name("Water").status("Active").build()));
         when(svc.masters(BlimsSpecTitik.MOD)).thenReturn(Arrays.asList(
@@ -68,21 +70,28 @@ class BlimsMasterParameterRenderTest {
     @Test
     void tabDaftarTerpusat() {
         ConcurrentModel m = new ConcurrentModel();
-        String v = controller().index(null, null, null, m, admin());
+        String v = controller().index(null, null, null, null, m, admin());
         String html = render(v, m);
         assertTrue(html.contains("New Register"));
         assertTrue(html.contains("WL-P31-BW"));
         assertTrue(html.contains("9 – 11"), "spesifikasi khusus titik tampil");
         assertTrue(html.contains("24 jam"));
         assertTrue(html.contains("Train E"));
+        assertTrue(html.contains("id=\"fType\" list=\"dlType\""), "Sample Type = isian");
+        assertTrue(html.contains("<datalist id=\"dlArea\">"));
         assertTrue(html.contains("belum ada parameter"), "titik tanpa parameter tetap tampil");
         assertTrue(html.contains("/blims/laboratory/access/parameter/daftar"));
+        assertFalse(html.contains("LAMA-01"), "titik lama disembunyikan");
+        assertTrue(html.contains("1 sample point lama"));
+        ConcurrentModel m2 = new ConcurrentModel();
+        String html2 = render(controller().index(null, null, null, "1", m2, admin()), m2);
+        assertTrue(html2.contains("LAMA-01"), "?lama=1 menampilkan titik lama");
     }
 
     @Test
     void tabKodeParameter() {
         ConcurrentModel m = new ConcurrentModel();
-        String v = controller().index(null, null, "kode", m, admin());
+        String v = controller().index(null, null, "kode", null, m, admin());
         String html = render(v, m);
         assertTrue(html.contains("Nonaktifkan"));
         assertTrue(html.contains("Conductivity"));

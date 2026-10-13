@@ -61,6 +61,9 @@ public class BlimsParamAdminController {
         this.specTitik = specTitik;
     }
 
+    /** Penanda SUBSTANCE.c8: sample point didaftarkan lewat Master Parameter (New Register). */
+    static final String TANDA_MP = "MP";
+
     /** Pilihan Sample Area bawaan (sama dengan pilihan lama di pemilih Substance). */
     static final List<String> AREA_BAWAAN = java.util.Arrays.asList(
             "Process Train", "Utilities", "Storage, Loading & Marine", "Others");
@@ -73,7 +76,7 @@ public class BlimsParamAdminController {
        nama & satuan parameter di master TEST, spesifikasi & TAT per titik di
        SPSPEC (BlimsSpecTitik).
        ===================================================================== */
-    private void isiDaftar(Model model) {
+    private void isiDaftar(Model model, boolean tampilLama) {
         Map<String, BlimsMasterItem> testPerKode = new LinkedHashMap<>();
         for (BlimsMasterItem x : this.svc.masters(MOD)) {
             if (!nz(x.getCode()).isEmpty()) testPerKode.put(nz(x.getCode()).toUpperCase(Locale.ROOT), x);
@@ -89,7 +92,7 @@ public class BlimsParamAdminController {
         Set<String> area = new LinkedHashSet<>(AREA_BAWAAN);
         Set<String> plant = new java.util.TreeSet<>(), train = new java.util.TreeSet<>(),
                 unit = new java.util.TreeSet<>(), subUnit = new java.util.TreeSet<>();
-        int jmlTitik = 0, jmlSpecTitik = 0;
+        int jmlTitik = 0, jmlSpecTitik = 0, jmlLama = 0;
         for (BlimsMasterItem s : titik) {
             String kodeTitik = nz(s.getCode());
             if (kodeTitik.isEmpty()) continue;
@@ -99,6 +102,14 @@ public class BlimsParamAdminController {
             if (!nz(s.getC7()).isEmpty()) train.add(nz(s.getC7()));
             if (!nz(s.getC4()).isEmpty()) unit.add(nz(s.getC4()));
             if (!nz(s.getC5()).isEmpty()) subUnit.add(nz(s.getC5()));
+            /* "Dikosongkan dulu" (permintaan Lab 13-10): bawaan hanya titik yang
+               didaftarkan lewat New Register (c8 = MP). Titik lama TIDAK dihapus --
+               dipakai sample lama & jadwal rutin -- hanya disembunyikan (?lama=1). */
+            if (!tampilLama && !TANDA_MP.equals(nz(s.getC8()))) {
+                jmlLama++;
+                jmlTitik--;
+                continue;
+            }
             List<String> kodeParam = new ArrayList<>();
             for (String raw : nz(s.getC2()).split(",")) {
                 String c = nz(raw);
@@ -133,10 +144,16 @@ public class BlimsParamAdminController {
                 daftar.add(r);
             }
         }
-        List<String> sampleTypes = new ArrayList<>();
+        /* Saran isian Sample Type: master SAMPLETYPE aktif + nilai yang sudah
+           dipakai sample point (isian bebas admin sejak 13-10). */
+        Set<String> tipe = new java.util.TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         for (BlimsMasterItem st : this.svc.masters("SAMPLETYPE")) {
-            if (!nz(st.getName()).isEmpty() && aktif(st)) sampleTypes.add(nz(st.getName()));
+            if (!nz(st.getName()).isEmpty() && aktif(st)) tipe.add(nz(st.getName()));
         }
+        for (BlimsMasterItem s : titik) {
+            if (!nz(s.getC1()).isEmpty() && !"Inactive".equalsIgnoreCase(nz(s.getStatus()))) tipe.add(nz(s.getC1()));
+        }
+        List<String> sampleTypes = new ArrayList<>(tipe);
         List<Map<String, String>> pilihanParam = new ArrayList<>();
         for (BlimsMasterItem x : testPerKode.values()) {
             if (!aktif(x)) continue;
@@ -151,6 +168,8 @@ public class BlimsParamAdminController {
         model.addAttribute("jmlTitik", jmlTitik);
         model.addAttribute("jmlBarisDaftar", daftar.size());
         model.addAttribute("jmlSpecTitik", jmlSpecTitik);
+        model.addAttribute("jmlLama", jmlLama);
+        model.addAttribute("tampilLama", tampilLama);
         model.addAttribute("opsiSampleType", sampleTypes);
         model.addAttribute("opsiArea", new ArrayList<>(area));
         model.addAttribute("opsiPlant", new ArrayList<>(plant));
@@ -277,6 +296,7 @@ public class BlimsParamAdminController {
             if (!sudahAda) daftarKode.add(kodeParam);
             titik.setC2(String.join(",", daftarKode));
         }
+        titik.setC8(TANDA_MP);   // didaftarkan lewat Master Parameter
         this.svc.save(titik);
 
         /* ---- spesifikasi & TAT titik ---- */
@@ -384,6 +404,7 @@ public class BlimsParamAdminController {
     public String index(@RequestParam(required = false) String q,
                         @RequestParam(required = false) String saring,
                         @RequestParam(required = false) String tab,
+                        @RequestParam(required = false) String lama,
                         Model model, Authentication auth) {
         if (!isAdmin(auth)) return "redirect:/laboratory";
         model.addAttribute("active", "access-parameter");
@@ -392,11 +413,11 @@ public class BlimsParamAdminController {
            layar lama pengelolaan kode parameter (nonaktif/induk). */
         String tabDipakai = "kode".equals(tab) || !nz(saring).isEmpty() ? "kode" : "daftar";
         model.addAttribute("tab", tabDipakai);
-        isiDaftar(model);
+        isiDaftar(model, "1".equals(nz(lama)));
 
         /* berapa hasil uji sampel memakai tiap kode parameter */
         Map<String, Integer> pakaiSampel = new LinkedHashMap<>();
-        for (BlimsSampleTest t : this.svc.allTests()) {
+        for (BlimsSampleTest t : this.svc.allTestsSemua()) {
             String c = nz(t.getTestCode()).toUpperCase(Locale.ROOT);
             if (c.isEmpty()) continue;
             pakaiSampel.merge(c, 1, Integer::sum);

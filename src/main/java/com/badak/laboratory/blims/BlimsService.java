@@ -24,6 +24,29 @@ public class BlimsService {
     @PersistenceContext
     private EntityManager em;
 
+    /**
+     * "Dikosongkan dulu" (permintaan Lab 13 Okt 2026, uji coba dari awal):
+     * sample yang didaftarkan SEBELUM waktu ini disembunyikan dari semua daftar
+     * alur kerja (Register, Approval, Reception, Preparation, Result Entry,
+     * Validation, laporan). Datanya TIDAK dihapus; kosongkan properti
+     * {@code blims.sample.tampil-sejak} (format 2026-10-13T15:45) untuk
+     * memunculkannya lagi. Pencarian per id/kode dan penomoran sample tidak
+     * disaring, supaya kode baru tidak bentrok dengan yang lama.
+     */
+    @org.springframework.beans.factory.annotation.Value("${blims.sample.tampil-sejak:}")
+    private String tampilSejak;
+
+    LocalDateTime sejak() {
+        if (this.tampilSejak == null || this.tampilSejak.trim().isEmpty()) {
+            return null;
+        }
+        try {
+            return LocalDateTime.parse(this.tampilSejak.trim());
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
     public List<BlimsMasterItem> masters(String module) {
         return this.em.createQuery("select m from BlimsMasterItem m where m.module = :mod order by m.orderNo, m.code, m.name", BlimsMasterItem.class).setParameter("mod", (Object)module).getResultList();
     }
@@ -565,6 +588,8 @@ public class BlimsService {
         if (real(plant)) { q.append(" and s.plant = :plant"); }
         if (real(unit)) { q.append(" and s.unitName = :unit"); }
         if (real(subUnit)) { q.append(" and s.subUnit = :subUnit"); }
+        LocalDateTime sejak = sejak();
+        if (sejak != null) { q.append(" and s.registeredAt >= :sejak"); }
         q.append(" order by s.id desc");
         TypedQuery<BlimsSample> tq = this.em.createQuery(q.toString(), BlimsSample.class);
         if (real(codeLike)) { tq.setParameter("code", (Object) like(codeLike)); }
@@ -575,6 +600,7 @@ public class BlimsService {
         if (real(plant)) { tq.setParameter("plant", (Object) plant.trim()); }
         if (real(unit)) { tq.setParameter("unit", (Object) unit.trim()); }
         if (real(subUnit)) { tq.setParameter("subUnit", (Object) subUnit.trim()); }
+        if (sejak != null) { tq.setParameter("sejak", (Object) sejak); }
         return tq.getResultList();
     }
 
@@ -630,6 +656,10 @@ public class BlimsService {
         if (BlimsService.real(batchCode)) {
             q.append(" and lower(s.batchCode) like :batch");
         }
+        LocalDateTime sejak = sejak();
+        if (sejak != null) {
+            q.append(" and s.registeredAt >= :sejak");
+        }
         /* Terbaru di paling atas. Dulu "order by s.sampleCode" (menaik), sehingga
            sample yang baru saja didaftarkan/diterima/disiapkan tenggelam di bawah.
            Diurutkan menurut id, bukan sampleCode: id mengikuti urutan pembuatan
@@ -660,11 +690,20 @@ public class BlimsService {
         if (BlimsService.real(batchCode)) {
             tq.setParameter("batch", (Object)BlimsService.like(batchCode));
         }
+        if (sejak != null) {
+            tq.setParameter("sejak", (Object)sejak);
+        }
         return tq.getResultList();
     }
 
     public List<BlimsSample> samplesByBatch(String batchCode) {
-        return this.em.createQuery("select s from BlimsSample s where s.batchCode = :b order by s.id desc", BlimsSample.class).setParameter("b", (Object)batchCode).getResultList();
+        LocalDateTime sejak = sejak();
+        TypedQuery<BlimsSample> tq = this.em.createQuery("select s from BlimsSample s where s.batchCode = :b"
+                + (sejak != null ? " and s.registeredAt >= :sejak" : "") + " order by s.id desc", BlimsSample.class).setParameter("b", (Object)batchCode);
+        if (sejak != null) {
+            tq.setParameter("sejak", (Object)sejak);
+        }
+        return tq.getResultList();
     }
 
     public BlimsSampleTest sampleTest(Long id) {
@@ -793,11 +832,30 @@ public class BlimsService {
     }
 
     public List<BlimsSampleTest> testsByStatus(List<String> statuses) {
-        return this.em.createQuery("select t from BlimsSampleTest t where t.status in :st order by t.sample.sampleCode, t.orderNo", BlimsSampleTest.class).setParameter("st", statuses).getResultList();
+        LocalDateTime sejak = sejak();
+        TypedQuery<BlimsSampleTest> tq = this.em.createQuery("select t from BlimsSampleTest t where t.status in :st"
+                + (sejak != null ? " and t.sample.registeredAt >= :sejak" : "") + " order by t.sample.sampleCode, t.orderNo", BlimsSampleTest.class).setParameter("st", statuses);
+        if (sejak != null) {
+            tq.setParameter("sejak", (Object)sejak);
+        }
+        return tq.getResultList();
+    }
+
+    /** Semua hasil uji TANPA saringan tampil-sejak: untuk hitungan pemakaian
+        parameter (Master Parameter), supaya parameter yang masih dipakai data
+        lama tidak tampak "belum terpakai" lalu dinonaktifkan. */
+    public List<BlimsSampleTest> allTestsSemua() {
+        return this.em.createQuery("select t from BlimsSampleTest t", BlimsSampleTest.class).getResultList();
     }
 
     public List<BlimsSampleTest> allTests() {
-        return this.em.createQuery("select t from BlimsSampleTest t order by t.sample.sampleCode, t.orderNo", BlimsSampleTest.class).getResultList();
+        LocalDateTime sejak = sejak();
+        TypedQuery<BlimsSampleTest> tq = this.em.createQuery("select t from BlimsSampleTest t"
+                + (sejak != null ? " where t.sample.registeredAt >= :sejak" : "") + " order by t.sample.sampleCode, t.orderNo", BlimsSampleTest.class);
+        if (sejak != null) {
+            tq.setParameter("sejak", (Object)sejak);
+        }
+        return tq.getResultList();
     }
 
     public List<BlimsRunsheet> runsheets() {

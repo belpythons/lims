@@ -497,6 +497,24 @@
         document.addEventListener('click', closeAll);
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
     })();
+    /* Tabel ringkas (13-10): kotak .xl-ringkas[data-baris] setinggi header + N
+       baris sample pertama (baris judul ROUTINE/NON-ROUTINE ikut dihitung). */
+    (function () {
+        function atur() {
+            document.querySelectorAll('.xl-ringkas[data-baris]').forEach(function (w) {
+                var t = w.querySelector('table'); if (!t || !t.tBodies[0]) return;
+                var maks = parseInt(w.getAttribute('data-baris'), 10) || 10;
+                var h = t.tHead ? t.tHead.offsetHeight : 0, n = 0;
+                Array.prototype.forEach.call(t.tBodies[0].rows, function (tr) {
+                    if (n >= maks || tr.style.display === 'none') return;
+                    h += tr.offsetHeight;
+                    if (!tr.classList.contains('xl-grup')) n++;
+                });
+                if (n >= maks) w.style.maxHeight = (h + 2) + 'px';
+            });
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', atur); else atur();
+    })();
 </script>
 
 <!-- ================= FLASH + DIALOG ================= -->
@@ -609,6 +627,17 @@
         padding:0;border-radius:50%;border:0;cursor:pointer;vertical-align:middle;letter-spacing:0}
     .xl-stico.xl-stage.g-lain{border:1px dashed #c8ced4}
     .xl-stico .material-icons{font-size:16px}
+    /* Tabel ringkas bersama (13-10): Register, Approval, Reception, Preparation,
+       Result Entry, Validation. Satu baris per sample, header lengket, teks
+       panjang dipotong (isi lengkap di tooltip). */
+    .xl-ringkas{overflow:auto;max-height:460px}
+    .xl-ringkas .xl-table{font-size:11.6px}
+    .xl-ringkas .xl-table thead th{position:sticky;top:0;z-index:2;font-size:10.5px;padding:6px 8px;white-space:nowrap}
+    .xl-ringkas .xl-table tbody td{padding:5px 8px;white-space:nowrap;vertical-align:middle;line-height:1.3}
+    .xl-ringkas .xl-table td.r-pot{max-width:170px;overflow:hidden;text-overflow:ellipsis}
+    .xl-ringkas .xl-table td.r-c{text-align:center}
+    .xl-ringkas .r-pil{display:inline-block;max-width:140px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;
+        background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11px}
 
     /* Rutin vs non-rutin. Sengaja TIDAK memakai warna status di atas: ini
        bukan tahap, melainkan asal sample, dan dua skala warna yang mirip di

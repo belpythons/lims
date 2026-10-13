@@ -52,26 +52,23 @@
                     <span class="va-count" th:text="${#lists.size(belum)}">0</span>
                     <span class="va-ket">hasil sudah lengkap, menunggu diperiksa supervisor</span>
                 </div>
-                <div class="xl-tablewrap">
+                <div class="xl-tablewrap xl-ringkas" data-baris="10">
                     <table class="xl-table">
                         <thead><tr>
                             <th>Sample <span class="sort">&#8645;</span></th><th>Status</th><th>Substance</th>
                             <th>Lot Number</th><th>Description</th><th>Analyst</th>
-                            <th title="Parameter yang sudah lolos, dibanding seluruh parameter sample">Lolos</th>
-                            <th class="re-progres" title="Riwayat perpindahan tahap"></th></tr></thead>
+                            <th title="Parameter yang hasilnya di dalam spesifikasi, dibanding seluruh parameter sample">On Spec</th></tr></thead>
                         <tbody>
                         <tr th:each="s : ${belum}" th:classappend="${s.id==selectedId}?'sel'" style="cursor:pointer"
                             th:attr="data-id=${s.id},data-code=${s.sampleCode},data-url=@{/laboratory/validation(selected=${s.id},sampleCode=${fSampleCode},substance=${fSubstance},lotNumber=${fLotNumber},from=${fFromParam},to=${fToParam})}"
                             onclick="location.href=this.getAttribute('data-url')">
                             <td><span th:text="${s.sampleCode}"></span>
                                 <span th:replace="~{blims/layout :: tandaRutin(${s})}"></span></td>
-                            <td>
-                                <th:block th:replace="~{blims/layout :: stageBadge(${s.status})}"></th:block></td>
+                            <td class="r-c"><th:block th:replace="~{blims/layout :: stageIcon(${s.status}, ${s.sampleCode})}"></th:block></td>
                             <td th:text="${s.substanceCode}"></td>
-                            <td th:text="${s.lotNumber}"></td><td th:text="${s.description}"></td>
+                            <td th:text="${s.lotNumber}"></td><td class="r-pot" th:text="${s.description}" th:title="${s.description}"></td>
                             <td><span th:if="${!#strings.isEmpty(s.analyst)}" class="va-orang" th:text="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">-</span></td>
-                            <td><span class="va-lolos" th:text="${lolosDari.containsKey(s.id) ? lolosDari.get(s.id) : '-'}">0/0</span></td>
-                            <td class="re-progres"><button type="button" class="xl-see xl-icobtn" title="Lihat progres sample" th:attr="data-st=${s.status},data-code=${s.sampleCode}" onclick="event.stopPropagation();xlSeeStatus(this)"><span class="material-icons">progres_sample</span></button></td></tr>
+                            <td><span class="va-lolos" th:classappend="${adaOffSpec != null and adaOffSpec.containsKey(s.id) and adaOffSpec.get(s.id)} ? 'va-lolos-off' : 'va-lolos-ok'" th:text="${lolosDari.containsKey(s.id) ? lolosDari.get(s.id) : '-'}">0/0</span></td></tr>
                         <tr th:if="${#lists.isEmpty(belum)}">
                             <td colspan="8" style="text-align:center;color:#8fa0ab;padding:14px">
                                 Tidak ada sample yang menunggu validasi.</td></tr>
@@ -86,29 +83,26 @@
                     <span class="va-count va-count-ok" th:text="${#lists.size(sudah)}">0</span>
                     <span class="va-ket">termasuk yang sudah disetujui manajer dan sudah dilaporkan</span>
                 </div>
-                <div class="xl-tablewrap">
+                <div class="xl-tablewrap xl-ringkas" data-baris="10">
                     <table class="xl-table">
                         <thead><tr>
                             <th>Sample <span class="sort">&#8645;</span></th><th>Status</th><th>Substance</th>
                             <th>Lot Number</th><th>Description</th>
-                            <th>Divalidasi oleh</th><th>Lolos</th>
-                            <th class="re-progres" title="Riwayat perpindahan tahap"></th></tr></thead>
+                            <th>Divalidasi oleh</th><th title="Parameter yang hasilnya di dalam spesifikasi, dibanding seluruh parameter sample">On Spec</th></tr></thead>
                         <tbody>
                         <tr th:each="s : ${sudah}" th:classappend="${s.id==selectedId}?'sel'" style="cursor:pointer"
                             th:attr="data-id=${s.id},data-code=${s.sampleCode},data-url=@{/laboratory/validation(selected=${s.id},sampleCode=${fSampleCode},substance=${fSubstance},lotNumber=${fLotNumber},from=${fFromParam},to=${fToParam})}"
                             onclick="location.href=this.getAttribute('data-url')">
                             <td><span th:text="${s.sampleCode}"></span>
                                 <span th:replace="~{blims/layout :: tandaRutin(${s})}"></span></td>
-                            <td>
-                                <th:block th:replace="~{blims/layout :: stageBadge(${s.status})}"></th:block></td>
+                            <td class="r-c"><th:block th:replace="~{blims/layout :: stageIcon(${s.status}, ${s.sampleCode})}"></th:block></td>
                             <td th:text="${s.substanceCode}"></td>
-                            <td th:text="${s.lotNumber}"></td><td th:text="${s.description}"></td>
+                            <td th:text="${s.lotNumber}"></td><td class="r-pot" th:text="${s.description}" th:title="${s.description}"></td>
                             <!-- Siapa & kapan diambil dari parameternya sendiri (validatedBy /
                                  validatedAt), bukan dari kolom di sample: kolom itu tidak ada,
                                  dan jejaknya memang tersimpan di tingkat parameter. -->
                             <td th:text="${(validatorInfo.containsKey(s.id) and !#strings.isEmpty(validatorInfo.get(s.id))) ? validatorInfo.get(s.id) : '-'}"></td>
-                            <td><span class="va-lolos va-lolos-ok" th:text="${lolosDari.containsKey(s.id) ? lolosDari.get(s.id) : '-'}">0/0</span></td>
-                            <td class="re-progres"><button type="button" class="xl-see xl-icobtn" title="Lihat progres sample" th:attr="data-st=${s.status},data-code=${s.sampleCode}" onclick="event.stopPropagation();xlSeeStatus(this)"><span class="material-icons">progres_sample</span></button></td></tr>
+                            <td><span class="va-lolos" th:classappend="${adaOffSpec != null and adaOffSpec.containsKey(s.id) and adaOffSpec.get(s.id)} ? 'va-lolos-off' : 'va-lolos-ok'" th:text="${lolosDari.containsKey(s.id) ? lolosDari.get(s.id) : '-'}">0/0</span></td></tr>
                         <tr th:if="${#lists.isEmpty(sudah)}">
                             <td colspan="8" style="text-align:center;color:#8fa0ab;padding:14px">
                                 Belum ada hasil yang divalidasi pada rentang filter ini.</td></tr>
@@ -422,6 +416,7 @@
     .va-ket{font-weight:400;font-size:11.5px;color:#8b98a1;font-family:Arial,Helvetica,sans-serif}
     .va-lolos{font-weight:700;font-size:11.5px;color:#8a6100;background:#fdf5e6;border:1px solid #f0dfbc;border-radius:100px;padding:1px 8px;white-space:nowrap}
     .va-lolos-ok{color:#0f6b36;background:#eaf7ef;border-color:#c5e6d2}
+    .va-lolos-off{color:#b3261e;background:#fdecea;border-color:#f3c4bf}
     .va-orang{background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11.5px;white-space:nowrap}
     .va-st{display:inline-block;padding:2px 9px;border-radius:11px;font-size:10.8px;font-weight:700;white-space:nowrap}
     .va-st-off{background:#eceff1;color:#5b6770}

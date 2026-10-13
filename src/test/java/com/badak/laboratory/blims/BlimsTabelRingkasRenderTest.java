@@ -71,10 +71,71 @@ class BlimsTabelRingkasRenderTest {
         m.addAttribute("tab", "single");
         m.addAttribute("batchSamples", contoh());
         m.addAttribute("substNames", new HashMap<String, String>());
+        m.addAttribute("opsiArea", Arrays.asList("Utilities", "Area Isian Admin"));
         String html = render("blims/register", m);
         assertTrue(html.contains("xl-stico"));
         assertTrue(html.contains("g-lain"), "status tak dikenal tetap tampil netral");
         assertTrue(html.contains("Sample Area"));
         assertTrue(html.contains(".xl-stage.g-recv"), "CSS warna tahap ikut dimuat");
+        assertTrue(html.contains("<option value=\"Area Isian Admin\">"), "dropdown Sample Area dari isian admin");
+        assertTrue(html.contains("pilih sample area"));
+    }
+
+    private static ConcurrentModel dasar(String active) {
+        ConcurrentModel m = new ConcurrentModel();
+        m.addAttribute("active", active);
+        m.addAttribute("samples", contoh());
+        m.addAttribute("substances", Collections.emptyList());
+        m.addAttribute("substNames", new HashMap<String, String>());
+        for (String b : new String[]{"adminSekarang", "canValidate", "selectedSudah", "canApprove", "canWrite"}) {
+            m.addAttribute(b, Boolean.FALSE);
+        }
+        return m;
+    }
+
+    @Test
+    void preparation() {
+        String html = render("blims/preparation", dasar("preparation"));
+        assertTrue(html.contains("xl-ringkas"));
+        assertTrue(html.contains("xl-stico"));
+        assertTrue(html.contains("100 ml"));
+        assertFalse(html.contains("null null"));
+    }
+
+    @Test
+    void resultEntry() {
+        String html = render("blims/result-entry", dasar("result-entry"));
+        assertTrue(html.contains("xl-ringkas"));
+        assertTrue(html.contains("xl-stico"));
+        assertFalse(html.contains("null null"));
+    }
+
+    @Test
+    void sampleApproval() {
+        String html = render("blims/sample-approval", dasar("sample-approval"));
+        assertTrue(html.contains("xl-ringkas"));
+        assertTrue(html.contains("xl-stico"));
+    }
+
+    @Test
+    void validationOnSpec() {
+        ConcurrentModel m = dasar("validation");
+        List<BlimsSample> c = contoh();
+        m.addAttribute("belum", c.subList(0, 1));
+        m.addAttribute("sudah", c.subList(1, 3));
+        java.util.Map<Long, String> lolos = new HashMap<Long, String>();
+        lolos.put(1L, "1/2");
+        lolos.put(2L, "3/3");
+        java.util.Map<Long, Boolean> off = new HashMap<Long, Boolean>();
+        off.put(1L, Boolean.TRUE);
+        off.put(2L, Boolean.FALSE);
+        m.addAttribute("lolosDari", lolos);
+        m.addAttribute("adaOffSpec", off);
+        m.addAttribute("validatorInfo", new HashMap<Long, String>());
+        String html = render("blims/validation", m);
+        assertTrue(html.contains(">On Spec<"));
+        assertFalse(html.contains(">Lolos<"));
+        assertTrue(html.contains("va-lolos-off"), "sample dengan off-spec berwarna merah");
+        assertTrue(html.contains("va-lolos-ok"));
     }
 }

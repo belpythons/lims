@@ -3949,10 +3949,28 @@ public class BlimsController {
         Map<Long, String> validatorInfo = new LinkedHashMap<Long, String>();
         java.time.format.DateTimeFormatter fmt =
                 java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+        /* Kolom "On Spec" (13-10, dulu "Lolos" = jumlah parameter tervalidasi):
+           parameter yang hasilnya di dalam batas spesifikasi -- spesifikasi titik
+           bila ada (BlimsSpecTitik), selain itu spesifikasi umum. Parameter tanpa
+           batas atau tanpa hasil angka dihitung on spec (tidak ada yang dilanggar). */
+        Map<String, BlimsMasterItem> testPerKode = new LinkedHashMap<String, BlimsMasterItem>();
+        for (BlimsMasterItem m : this.svc.masters("TEST")) {
+            if (m.getCode() != null) testPerKode.put(m.getCode(), m);
+        }
+        Map<Long, Boolean> adaOffSpec = new LinkedHashMap<Long, Boolean>();
         for (Map.Entry<Long, List<BlimsSampleTest>> e : perSample.entrySet()) {
             int lolos = 0;
+            int onSpec = 0;
             String oleh = null;
             LocalDateTime pada = null;
+            for (BlimsSampleTest t : e.getValue()) {
+                BlimsMasterItem tm = this.specTitik.efektif(testPerKode.get(t.getTestCode()), t);
+                Double v = parseNum(t.getResult());
+                Double mn = tm == null ? null : tm.getNum1(), mx = tm == null ? null : tm.getNum2();
+                if (v == null || !((mn != null && v < mn) || (mx != null && v > mx))) { ++onSpec; }
+            }
+            lolosDari.put(e.getKey(), onSpec + "/" + e.getValue().size());
+            adaOffSpec.put(e.getKey(), Boolean.valueOf(onSpec < e.getValue().size()));
             for (BlimsSampleTest t : e.getValue()) {
                 if (!"Validated".equals(t.getStatus()) && !"Approved".equals(t.getStatus())) { continue; }
                 ++lolos;
@@ -3961,13 +3979,13 @@ public class BlimsController {
                     oleh = t.getValidatedBy();
                 }
             }
-            lolosDari.put(e.getKey(), lolos + "/" + e.getValue().size());
             String info = "";
             if (oleh != null && !oleh.trim().isEmpty()) { info = oleh.trim(); }
             if (pada != null) { info = (info.isEmpty() ? "" : info + " \u00b7 ") + fmt.format(pada); }
             validatorInfo.put(e.getKey(), info);
         }
         model.addAttribute("lolosDari", lolosDari);
+        model.addAttribute("adaOffSpec", adaOffSpec);
         model.addAttribute("validatorInfo", validatorInfo);
 
         /* Bawaan: baris pertama daftar "belum", karena di situ pekerjaannya. */
@@ -5729,11 +5747,23 @@ public class BlimsController {
     }
 
     private void addMasters(Model model) {
-        model.addAttribute("substances", this.svc.masters("SUBSTANCE"));
+        List<BlimsMasterItem> titik = this.svc.masters("SUBSTANCE");
+        model.addAttribute("substances", titik);
         model.addAttribute("submitters", this.svc.masters("SUBMITTER"));
         model.addAttribute("sampleTypes", this.svc.masters("SAMPLETYPE"));
         model.addAttribute("containers", this.svc.masters("CONTAINER"));
         model.addAttribute("sites", this.svc.masters("SITE"));
+        /* Dropdown Sample Area di Register = nilai yang diisi admin di Master
+           Parameter (SUBSTANCE c6), bukan daftar tetap di template (13-10).
+           Belum ada satu pun -> pilihan bawaan lama. */
+        java.util.TreeSet<String> area = new java.util.TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        for (BlimsMasterItem s : titik) {
+            if (s.getC6() != null && !s.getC6().trim().isEmpty() && !"Inactive".equalsIgnoreCase(s.getStatus())) {
+                area.add(s.getC6().trim());
+            }
+        }
+        model.addAttribute("opsiArea", area.isEmpty()
+                ? new ArrayList<>(BlimsParamAdminController.AREA_BAWAAN) : new ArrayList<>(area));
         /* daftar pilihan: parameter nonaktif disembunyikan. Halaman kelola
            master (/maintenance/general) sengaja TIDAK disaring. */
         model.addAttribute("tests", this.svc.masters("TEST").stream().filter(BlimsParamAdminController::aktif).collect(Collectors.toList()));

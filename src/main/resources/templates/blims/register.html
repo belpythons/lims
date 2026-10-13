@@ -24,17 +24,13 @@
         <form th:if="${tab!='workflow'}" th:action="@{/laboratory/register}" method="post" enctype="multipart/form-data" class="xl-body" onsubmit="return xlRegValidate(this)">
             <div class="xl-formgrid">
                 <div class="xl-box">
-                    <div class="xl-field"><label>Sample Type *</label>
+                    <!-- 13-10: label "Sample Type" -> "Sample Area" (isinya kolom site,
+                         sama dengan Sample List). Pilihannya dari nilai Sample Area yang
+                         diisi admin di Master Parameter (opsiArea), bukan daftar tetap. -->
+                    <div class="xl-field"><label>Sample Area *</label>
                         <select name="site" id="siteSel" required>
-                            <!-- Teks sisa nama lama field ini. Labelnya sudah jadi
-                                 "Sample Type" sejak R-10, tapi placeholder-nya masih
-                                 menyuruh memilih "source location" -- satu-satunya
-                                 tempat di aplikasi yang masih menyebut nama lama itu. -->
-                            <option value="">-- pilih sample type --</option>
-                            <option value="Process Train">Process Train</option>
-                            <option value="Utilities">Utilities</option>
-                            <option value="Storage, Loading &amp; Marine">Storage, Loading &amp; Marine</option>
-                            <option value="Others">Others</option>
+                            <option value="">-- pilih sample area --</option>
+                            <option th:each="a : ${opsiArea}" th:value="${a}" th:text="${a}"></option>
                         </select>
                     </div>
                     <div class="xl-field"><label>Substance *</label>
@@ -81,7 +77,7 @@
                             </details>
                         </div>
                     </div>
-                    <div class="xl-field"><label>Wujud Sample *</label>
+                    <div class="xl-field"><label>Sample Type *</label>
                         <input name="sampleType" id="sampleType" readonly required placeholder="(otomatis dari substance)" style="background:#f1f1f1;color:#555">
                     </div>
                     <div class="xl-field"><label>Submitter *</label>
@@ -694,7 +690,7 @@
         if(d.plant) parts.push('Plant: '+d.plant);
         if(d.unit) parts.push('Unit: '+d.unit);
         if(d.subUnit) parts.push('Sub Unit: '+d.subUnit);
-        if(d.sampleType) parts.push('Wujud Sample: '+d.sampleType);
+        if(d.sampleType) parts.push('Sample Type: '+d.sampleType);
         var msg='Substance '+(d.code||'')+' dipilih. '+(parts.length?parts.join(' · ')+'. ':'')+n+' parameter analisa dimuat & tercentang otomatis - masih bisa Anda sesuaikan di bawah.';
         if(typeof xlDialog==='function') xlDialog('Analisa disesuaikan dengan Substance', msg); else alert(msg);
     }
@@ -943,7 +939,7 @@
         if(kind=='substance'){
             var siteEl=document.querySelector('[name="site"]');
             xlPickSite=siteEl?(siteEl.value||''):'';
-            if(!xlPickSite){ alert('Pilih Sample Type dulu.'); var s=document.querySelector('[name="site"]'); if(s) s.focus(); return; }
+            if(!xlPickSite){ alert('Pilih Sample Area dulu.'); var s=document.querySelector('[name="site"]'); if(s) s.focus(); return; }
             xlFilter('sub'); xlPickClear('sub');
         } else if(kind=='batch'){ xlPickClear('bat'); }
         var m=document.getElementById(kind+'Picker'); if(m) m.style.display='flex';
