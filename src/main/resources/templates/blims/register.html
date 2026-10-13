@@ -163,7 +163,7 @@
                     <style>.xl-flt{padding:7px 9px;border:1px solid #cfd8d6;border-radius:8px;font-size:12.4px;box-sizing:border-box;width:100%;font-family:inherit;background:#fbfdfc;color:var(--lc-ink);outline:none}
     .xl-flt:focus{border-color:var(--xl-blue);box-shadow:0 0 0 3px rgba(14,147,132,.13)}</style>
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-bottom:8px">
-                        <select id="flSite" class="xl-flt" onchange="xlSlFilter('site')"><option value="">All Sample Types</option></select>
+                        <select id="flSite" class="xl-flt" onchange="xlSlFilter('site')"><option value="">All Sample Areas</option></select>
                         <select id="flPlant" class="xl-flt" onchange="xlSlFilter('plant')"><option value="">All Plants</option></select>
                         <select id="flUnit" class="xl-flt" onchange="xlSlFilter('unit')"><option value="">All Units</option></select>
                         <select id="flSubUnit" class="xl-flt" onchange="xlSlFilter('subunit')"><option value="">All Sub Units</option></select>
@@ -171,46 +171,81 @@
                             <option>Registered</option><option>Received</option><option>Prepared</option><option>Tested</option><option>Validated</option><option>Approved</option><option>Reported</option></select>
                         <input id="flQ" class="xl-flt" placeholder="Cari RLS / Code / Substance / Submitter…" oninput="xlSlApply()">
                     </div>
-                    <div class="xl-tablewrap">
-                        <table class="xl-table" id="slTable">
+                    <!-- Revisi 13-10: tabel dipadatkan (huruf kecil, satu baris per
+                         sample, teks panjang dipotong + tooltip), kotak gulir setinggi
+                         10 baris (dihitung JS dari tinggi baris sebenarnya), header
+                         "Sample Type" -> "Sample Area" (isinya kolom site),
+                         "Wujud Sample" -> "Sample Type", status & aksi jadi ikon. -->
+                    <style>
+    #slWrap{overflow:auto;max-height:420px;border:1px solid var(--lc-line);border-radius:8px}
+    #slTable{font-size:11.5px;width:100%;border-collapse:collapse}
+    #slTable thead th{position:sticky;top:0;z-index:2;background:#eef4f2;font-size:10.5px;
+        padding:6px 7px;white-space:nowrap;line-height:1.25}
+    #slTable tbody td{padding:5px 7px;white-space:nowrap;vertical-align:middle;line-height:1.3}
+    #slTable td.sl-pot{max-width:130px;overflow:hidden;text-overflow:ellipsis}
+    #slTable td.sl-c{text-align:center}
+    #slTable tbody tr:nth-child(even){background:#fafcfb}
+    #slTable tbody tr:hover{background:rgba(14,147,132,.07)}
+    .sl-ico,.sl-ico.xl-stage{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;
+        border-radius:50%;border:0;cursor:pointer;padding:0;vertical-align:middle;text-decoration:none}
+    .sl-ico .material-icons{font-size:16px}
+    .sl-act{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;
+        border-radius:6px;border:1px solid #0a3d62;color:#0a3d62;background:#fff;cursor:pointer;
+        padding:0;margin:0 1px;vertical-align:middle;text-decoration:none}
+    .sl-act .material-icons{font-size:16px}
+    .sl-act:hover{background:#0a3d62;color:#fff}
+    .sl-act.sl-sub{border-color:#1e6fd0;color:#1e6fd0}.sl-act.sl-sub:hover{background:#1e6fd0;color:#fff}
+    .sl-act.sl-appr{border-color:#128a12;color:#128a12}.sl-act.sl-appr:hover{background:#128a12;color:#fff}
+                    </style>
+                    <div id="slWrap">
+                        <table id="slTable">
                             <thead><tr>
-                                <th>RLS Number</th><th>Sample Code</th><th>Sample Type</th><th>Plant</th><th>Unit</th><th>Sub Unit</th>
-                                <th>Substance Code</th><th>Substance Desc</th><th>Wujud Sample</th><th>Amount</th>
-                                <th>Sampling</th><th>Target Completion</th><th>Submitter</th><th>Status</th><th>Action</th>
+                                <th>RLS Number</th><th>Sample Code</th><th>Sample Area</th><th>Plant</th><th>Unit</th><th>Sub Unit</th>
+                                <th>Subst. Code</th><th>Substance Desc</th><th>Sample Type</th><th>Amt</th>
+                                <th>Sampling</th><th>Target</th><th>Submitter</th><th>Status</th><th>Action</th>
                             </tr></thead>
                             <tbody>
                             <tr th:each="s : ${batchSamples}"
                                 th:attr="data-site=${s.site},data-plant=${s.plant},data-unit=${s.unitName},data-subunit=${s.subUnit},data-status=${s.status},data-text=${(s.batchCode ?: '') + ' ' + (s.sampleCode ?: '') + ' ' + (s.substanceCode ?: '') + ' ' + (substNames.get(s.substanceCode) ?: '') + ' ' + (s.submitterCode ?: '')}">
                                 <td th:text="${s.batchCode}"></td>
                                 <td th:text="${s.sampleCode}"></td>
-                                <td th:text="${s.site}"></td>
-                                <td th:text="${s.plant}"></td>
+                                <td class="sl-pot" th:text="${s.site}" th:title="${s.site}"></td>
+                                <td class="sl-pot" th:text="${s.plant}" th:title="${s.plant}"></td>
                                 <td th:text="${s.unitName}"></td>
                                 <td th:text="${s.subUnit}"></td>
                                 <td th:text="${s.substanceCode}"></td>
-                                <td th:text="${substNames.get(s.substanceCode)}"></td>
+                                <td class="sl-pot" th:text="${substNames.get(s.substanceCode)}" th:title="${substNames.get(s.substanceCode)}"></td>
                                 <td th:text="${s.sampleType}"></td>
-                                <td style="text-align:center" th:text="${s.amountOfSample}"></td>
+                                <td class="sl-c" th:text="${s.amountOfSample}"></td>
                                 <td th:text="${s.dateOfSampling != null ? s.dateOfSampling + (s.timeSampled != null ? ' ' + s.timeSampled : '') : ''}"></td>
                                 <td th:text="${s.targetCompletionDate != null ? s.targetCompletionDate + (s.targetCompletionTime != null ? ' ' + s.targetCompletionTime : '') : ''}"></td>
-                                <td th:text="${s.submitterCode}"></td>
-                                <td><th:block th:replace="~{blims/layout :: stageBadge(${s.status})}"></th:block>
-                                    <button type="button" class="xl-see" th:attr="data-st=${s.status},data-code=${s.sampleCode}"
-                                        onclick="xlSeeStatus(this)">See Status</button></td>
-                                <td>
+                                <td class="sl-pot" th:text="${s.submitterCode}" th:title="${s.submitterCode}"></td>
+                                <!-- Status = satu ikon berwarna tahap (warna sama dengan lencana
+                                     stageBadge); keterangannya di tooltip, klik = timeline status. -->
+                                <td class="sl-c" th:with="SLBL=${ {'Registered':'Belum di-submit','Submitted':'Menunggu persetujuan atasan','Approved by Superior':'Menunggu diterima lab','Received':'Sudah diterima lab','Prepared':'Preparation / isi hasil','Tested':'Menunggu validasi','Validated':'Menunggu approval manager','Approved':'Disetujui manager','Reported':'Report terbit','Rejected by Lab':'Ditolak lab','Rejected':'Ditolak'} },
+                                        SICO=${ {'Registered':'edit_note','Submitted':'hourglass_top','Approved by Superior':'how_to_reg','Received':'inventory_2','Prepared':'science','Tested':'fact_check','Validated':'verified','Approved':'task_alt','Reported':'description','Rejected by Lab':'cancel','Rejected':'cancel'} },
+                                        SCLS=${ {'Registered':'g-draft','Submitted':'g-wait','Approved by Superior':'g-appr','Received':'g-recv','Prepared':'g-prep','Tested':'g-test','Validated':'g-val','Approved':'g-done','Reported':'g-done','Rejected by Lab':'g-tolak','Rejected':'g-tolak'} }">
+                                    <button type="button" class="sl-ico xl-stage"
+                                            th:classappend="${SCLS.containsKey(s.status) ? SCLS.get(s.status) : 'g-lain'}"
+                                            th:attr="data-st=${s.status},data-code=${s.sampleCode}"
+                                            th:title="${(SLBL.containsKey(s.status) ? SLBL.get(s.status) : s.status) + ' - klik untuk lihat status'}"
+                                            onclick="xlSeeStatus(this)"><span class="material-icons"
+                                            th:text="${SICO.containsKey(s.status) ? SICO.get(s.status) : 'help_outline'}">help_outline</span></button>
+                                </td>
+                                <td style="white-space:nowrap">
                                     <!-- Baru didaftarkan: pemilik sample harus SUBMIT dulu. -->
-                                    <button type="button" class="xl-see xl-sub" th:if="${s.status=='Registered'}"
+                                    <button type="button" class="sl-act sl-sub" th:if="${s.status=='Registered'}" title="Submit sample"
                                             th:attr="data-id=${s.id},data-code=${s.sampleCode}"
-                                            onclick="xlSubmitSample(this)">Submit</button>
+                                            onclick="xlSubmitSample(this)"><span class="material-icons">send</span></button>
                                     <!-- Sudah di-submit: persetujuannya dikerjakan di halaman
                                          Submit &amp; Approval, bukan di sini, supaya cuma ada SATU
                                          tempat menyetujui. -->
-                                    <a class="xl-see xl-appr" th:if="${s.status=='Submitted'}"
+                                    <a class="sl-act sl-appr" th:if="${s.status=='Submitted'}"
                                        th:href="@{/laboratory/sample-approval(sampleCode=${s.sampleCode})}"
-                                       title="Buka halaman Submit &amp; Approval">Menunggu atasan</a>
+                                       title="Menunggu atasan - buka halaman Submit &amp; Approval"><span class="material-icons">pending_actions</span></a>
                                     <th:block th:if="${s.status=='Approved' or s.status=='Reported'}">
-                                        <a class="xl-see xl-icobtn" title="Download report" th:href="@{'/laboratory/report/'+${s.id}}" target="_blank"><span class="material-icons">download</span></a>
-                                        <a class="xl-see xl-icobtn" title="Print report" th:href="@{'/laboratory/report/'+${s.id}(print='1')}" target="_blank"><span class="material-icons">print</span></a>
+                                        <a class="sl-act" title="Download report" th:href="@{'/laboratory/report/'+${s.id}}" target="_blank"><span class="material-icons">download</span></a>
+                                        <a class="sl-act" title="Print report" th:href="@{'/laboratory/report/'+${s.id}(print='1')}" target="_blank"><span class="material-icons">print</span></a>
                                     </th:block>
                                     <span th:if="${s.status!='Registered' and s.status!='Submitted' and s.status!='Approved' and s.status!='Reported'}"
                                           style="color:#bbb">-</span>
@@ -610,7 +645,7 @@
         if(a) a.disabled = !all.length;
         if(b) b.disabled = !all.length;
     }
-    // ==== Sample List cascading filter (Sample Type -> Plant -> Unit -> Sub Unit) ====
+    // ==== Sample List cascading filter (Sample Area -> Plant -> Unit -> Sub Unit) ====
     var SL_ROWS=[];
     function slV(id){ var e=document.getElementById(id); return e?e.value:''; }
     function slSetV(id,val){ var e=document.getElementById(id); if(e) e.value=val; }
@@ -635,11 +670,19 @@
             var ok=slMatch(d,f,3) && (!f.status||d.status===f.status) && (!f.q||d.text.indexOf(f.q)>-1);
             d.tr.style.display=ok?'':'none';
         });
+        slTinggi();
+    }
+    // Kotak gulir Sample List setinggi header + 10 baris yang sedang tampil.
+    function slTinggi(){
+        var w=document.getElementById('slWrap'), tb=document.getElementById('slTable'); if(!w||!tb) return;
+        var th=tb.tHead?tb.tHead.offsetHeight:0, h=th, n=0;
+        SL_ROWS.forEach(function(d){ if(n<10 && d.tr.style.display!=='none'){ h+=d.tr.offsetHeight; n++; } });
+        if(n && h>th) w.style.maxHeight=(h+2)+'px';
     }
     document.addEventListener('DOMContentLoaded',function(){
         var tb=document.getElementById('slTable'); if(!tb) return;
         tb.querySelectorAll('tbody tr').forEach(function(tr){ if(tr.hasAttribute('data-site')) SL_ROWS.push(slRowData(tr)); });
-        slFill(document.getElementById('flSite'), slUniq(SL_ROWS.map(function(d){return d.site;})),'Semua Sample Type');
+        slFill(document.getElementById('flSite'), slUniq(SL_ROWS.map(function(d){return d.site;})),'Semua Sample Area');
         xlSlFilter('');
     });
     // Register Non-Routine: pilih Substance -> auto-isi Plant/Unit/Sub Unit/Wujud Sample + parameter + popup
