@@ -204,11 +204,29 @@ public class BlimsParamAdminController {
                                Authentication auth, RedirectAttributes ra) {
         String back = "redirect:/laboratory/access/parameter";
         if (!isAdmin(auth)) return "redirect:/laboratory";
+        String[] pesan = new String[1];
+        String gagal = daftarkan(sampleType, area, plant, train, unit, code, namaTitik, subUnit,
+                paramCode, paramName, satuan, specMin, specMax, tat, mode, pesan);
+        if (gagal != null) {
+            ra.addFlashAttribute("flashError", gagal);
+        } else {
+            ra.addFlashAttribute("flash", pesan[0]);
+        }
+        return back;
+    }
+
+    /**
+     * Inti New Register / ubah, dipakai form di atas DAN importer Excel
+     * (BlimsParamImporter). Mengembalikan pesan galat, atau null bila berhasil
+     * (pesan sukses di pesan[0]).
+     */
+    String daftarkan(String sampleType, String area, String plant, String train, String unit,
+                     String code, String namaTitik, String subUnit, String paramCode, String paramName,
+                     String satuan, String specMin, String specMax, String tat, String mode, String[] pesan) {
         String kodeTitik = nz(code);
         String kodeParam = nz(paramCode);
         if (kodeTitik.isEmpty()) {
-            ra.addFlashAttribute("flashError", "CODE sample point wajib diisi.");
-            return back;
+            return ("CODE sample point wajib diisi.");
         }
         Double min, max, jamTat;
         try {
@@ -216,16 +234,13 @@ public class BlimsParamAdminController {
             max = angka(specMax);
             jamTat = angka(tat);
         } catch (NumberFormatException e) {
-            ra.addFlashAttribute("flashError", "Spesifikasi dan TAT harus berupa angka (contoh 6,5 atau 8.5).");
-            return back;
+            return ("Spesifikasi dan TAT harus berupa angka (contoh 6,5 atau 8.5).");
         }
         if (min != null && max != null && min > max) {
-            ra.addFlashAttribute("flashError", "Spesifikasi minimum lebih besar dari maksimum.");
-            return back;
+            return ("Spesifikasi minimum lebih besar dari maksimum.");
         }
         if (jamTat != null && jamTat < 0) {
-            ra.addFlashAttribute("flashError", "TAT tidak boleh negatif.");
-            return back;
+            return ("TAT tidak boleh negatif.");
         }
 
         /* ---- sample point ---- */
@@ -233,8 +248,7 @@ public class BlimsParamAdminController {
         boolean titikBaru = titik == null;
         if (titikBaru) {
             if ("ubah".equals(mode)) {
-                ra.addFlashAttribute("flashError", "Sample point " + kodeTitik + " tidak ditemukan.");
-                return back;
+                return ("Sample point " + kodeTitik + " tidak ditemukan.");
             }
             titik = new BlimsMasterItem();
             titik.setModule("SUBSTANCE");
@@ -260,9 +274,8 @@ public class BlimsParamAdminController {
             BlimsMasterItem tm = cariKode(MOD, kodeParam);
             if (tm == null) {
                 if (nz(paramName).isEmpty()) {
-                    ra.addFlashAttribute("flashError", "Parameter " + kodeParam
+                    return ("Parameter " + kodeParam
                             + " belum terdaftar - isi juga Nama Parameter untuk mendaftarkannya.");
-                    return back;
                 }
                 tm = new BlimsMasterItem();
                 tm.setModule(MOD);
@@ -320,9 +333,9 @@ public class BlimsParamAdminController {
             }
             this.specTitik.segarkan();
         }
-        ra.addFlashAttribute("flash", (titikBaru ? "Sample point baru " : "Sample point ") + kodeTitik
-                + (kodeParam.isEmpty() ? " disimpan." : " / " + kodeParam + " disimpan.") + pesanParam);
-        return back;
+        pesan[0] = (titikBaru ? "Sample point baru " : "Sample point ") + kodeTitik
+                + (kodeParam.isEmpty() ? " disimpan." : " / " + kodeParam + " disimpan.") + pesanParam;
+        return null;
     }
 
     /**
