@@ -64,6 +64,8 @@ public class BlimsController {
     private final BlimsRoutineSchedule jadwal;
     /** Metode uji dan alat yang boleh dipakai per parameter (R-17, R-18). */
     private final BlimsParamMapping petaParam;
+    /** Spesifikasi &amp; TAT per sample point (13 Okt 2026), menimpa spesifikasi umum TEST. */
+    private final BlimsSpecTitik specTitik;
 
     /**
      * Kalau true (bawaan), yang boleh menyetujui sebuah sample HANYA orang yang
@@ -799,7 +801,7 @@ public class BlimsController {
             for (String raw : c2.split(",")) {
                 String c = raw.trim();
                 if (c.isEmpty()) continue;
-                BlimsMasterItem t = testMasters.stream().filter(x -> Objects.equals(x.getCode(), c)).findFirst().orElse(null);
+                BlimsMasterItem t = this.specTitik.efektif(testMasters.stream().filter(x -> Objects.equals(x.getCode(), c)).findFirst().orElse(null), sub == null ? null : sub.getCode());
                 java.util.LinkedHashMap<String, String> m = new java.util.LinkedHashMap<String, String>();
                 m.put("code", c);
                 m.put("name", t != null && t.getName() != null ? t.getName() : c);
@@ -1038,7 +1040,7 @@ public class BlimsController {
         List<BlimsMasterItem> tm = this.svc.masters("TEST");
         java.util.ArrayList<Map<String, String>> params = new java.util.ArrayList<Map<String, String>>();
         for (BlimsSampleTest t : tests) {
-            BlimsMasterItem m = tm.stream().filter(x -> Objects.equals(x.getCode(), t.getTestCode())).findFirst().orElse(null);
+            BlimsMasterItem m = this.specTitik.efektif(tm.stream().filter(x -> Objects.equals(x.getCode(), t.getTestCode())).findFirst().orElse(null), t);
             java.util.LinkedHashMap<String, String> p = new java.util.LinkedHashMap<String, String>();
             p.put("code", t.getTestCode() == null ? "" : t.getTestCode());
             p.put("name", t.getDescription() != null ? t.getDescription() : (m != null && m.getName() != null ? m.getName() : (t.getTestCode() == null ? "" : t.getTestCode())));
@@ -1343,7 +1345,7 @@ public class BlimsController {
         model.addAttribute("jenisPilihan", jumlahPerJenis);
         model.addAttribute("jenis", jenisDipakai);
         /* Gas dikelompokkan per TRAIN, bukan per Plant (bentuk PODS). Kolom yang
-           dibaca tetap kolom Plant milik master Substance -- di situlah lab
+           dibaca kolom Train master Substance (c7, sejak 13-10) atau Plant -- di situlah lab
            mencatat train-nya; yang berubah cuma namanya di layar. Kalau ternyata
            train disimpan di kolom lain, yang perlu diubah cuma baris ini. */
         boolean gas = jenisDipakai != null && jenisDipakai.toLowerCase().contains("gas");
@@ -1427,8 +1429,11 @@ public class BlimsController {
             totalTerjadwal += tanpaJadwal ? param.size() : terjadwal.size();
             totalTitik++;
 
-            String plant = sub.getC3() == null || sub.getC3().trim().isEmpty()
-                    ? ("Tanpa " + (gas ? "Train" : "Plant")) : sub.getC3().trim();
+            /* 13-10: master kini punya kolom Train sendiri (SUBSTANCE c7, diisi di
+               Master Parameter). Gas memakai Train bila terisi, selain itu Plant. */
+            String kolom = gas && sub.getC7() != null && !sub.getC7().trim().isEmpty() ? sub.getC7() : sub.getC3();
+            String plant = kolom == null || kolom.trim().isEmpty()
+                    ? ("Tanpa " + (gas ? "Train" : "Plant")) : kolom.trim();
             if (!perPlant.containsKey(plant)) {
                 Map<String, Object> kel = new LinkedHashMap<>();
                 /* SEMUA kunci diisi di sini, tidak ada yang di-put() bersyarat:
@@ -3479,8 +3484,8 @@ public class BlimsController {
                 if (kode.isEmpty() || indeks.containsKey(kode)) {
                     continue;
                 }
-                BlimsMasterItem m = testMasters.stream()
-                        .filter(y -> Objects.equals(y.getCode(), x.getTestCode())).findFirst().orElse(null);
+                BlimsMasterItem m = this.specTitik.efektif(testMasters.stream()
+                        .filter(y -> Objects.equals(y.getCode(), x.getTestCode())).findFirst().orElse(null), x);
                 Map<String, Object> k = new LinkedHashMap<>();
                 k.put("kode", kode);
                 k.put("judul", ringkasKodeSenyawa(kode));
@@ -3592,7 +3597,7 @@ public class BlimsController {
 
             List<Map<String, Object>> kolom = new ArrayList<>();
             for (BlimsSampleTest x : anak) {
-                BlimsMasterItem m = masterKode.get(x.getTestCode());
+                BlimsMasterItem m = this.specTitik.efektif(masterKode.get(x.getTestCode()), x);
                 Double min = m != null ? m.getNum1() : null;
                 Double max = m != null ? m.getNum2() : null;
                 Double v = parseNum(x.getResult());
@@ -4093,9 +4098,9 @@ public class BlimsController {
         List<BlimsMasterItem> testMasters = this.svc.masters("TEST");
         List<Map<String, String>> keluar = new ArrayList<>();
         for (BlimsSampleTest t : this.svc.testsOf(sampleId)) {
-            BlimsMasterItem tm = testMasters.stream()
+            BlimsMasterItem tm = this.specTitik.efektif(testMasters.stream()
                     .filter(m -> Objects.equals(m.getCode(), t.getTestCode()))
-                    .findFirst().orElse(null);
+                    .findFirst().orElse(null), t);
             Double min = tm != null ? tm.getNum1() : null;
             Double max = tm != null ? tm.getNum2() : null;
             String spec = "";
@@ -4288,7 +4293,7 @@ public class BlimsController {
         java.util.LinkedHashMap<Long, String> specByTest = new java.util.LinkedHashMap<Long, String>();
         java.util.LinkedHashMap<Long, Boolean> offSpecByTest = new java.util.LinkedHashMap<Long, Boolean>();
         for (BlimsSampleTest t : tests) {
-            BlimsMasterItem tm = testMasters.stream().filter(m -> Objects.equals(m.getCode(), t.getTestCode())).findFirst().orElse(null);
+            BlimsMasterItem tm = this.specTitik.efektif(testMasters.stream().filter(m -> Objects.equals(m.getCode(), t.getTestCode())).findFirst().orElse(null), t);
             Double min = tm != null ? tm.getNum1() : null;
             Double max = tm != null ? tm.getNum2() : null;
             String spec = "";
@@ -4373,7 +4378,7 @@ public class BlimsController {
             int off = 0;
             for (BlimsSampleTest x : this.svc.testsOf(s.getId())) {
                 totalParam++;
-                BlimsMasterItem m = masterTest.get(x.getTestCode());
+                BlimsMasterItem m = this.specTitik.efektif(masterTest.get(x.getTestCode()), x);
                 Double min = m != null ? m.getNum1() : null;
                 Double max = m != null ? m.getNum2() : null;
                 Double v = parseNum(x.getResult());
@@ -4419,7 +4424,7 @@ public class BlimsController {
                 java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
         List<Map<String, Object>> hasilLap = new ArrayList<>();
         for (BlimsSampleTest x : paramLap) {
-            BlimsMasterItem m = masterTest.get(x.getTestCode());
+            BlimsMasterItem m = this.specTitik.efektif(masterTest.get(x.getTestCode()), x);
             Double min = m != null ? m.getNum1() : null;
             Double max = m != null ? m.getNum2() : null;
             Double v = parseNum(x.getResult());
@@ -4510,8 +4515,8 @@ public class BlimsController {
 
         for (BlimsSample s : samples) {
             for (BlimsSampleTest x : this.svc.testsOf(s.getId())) {
-                BlimsMasterItem tm = testMasters.stream()
-                        .filter(m -> Objects.equals(m.getCode(), x.getTestCode())).findFirst().orElse(null);
+                BlimsMasterItem tm = this.specTitik.efektif(testMasters.stream()
+                        .filter(m -> Objects.equals(m.getCode(), x.getTestCode())).findFirst().orElse(null), x);
                 Double min = tm != null ? tm.getNum1() : null;
                 Double max = tm != null ? tm.getNum2() : null;
                 String spec = "";
@@ -5441,10 +5446,28 @@ public class BlimsController {
         return "redirect:/laboratory/maintenance/general?tab=routine-schedule";
     }
 
+    /* Sample point (SUBSTANCE), parameter (TEST) dan spesifikasi per titik
+       (SPSPEC) didaftarkan TERPUSAT di Administration > Master Parameter, khusus
+       admin (permintaan Lab 13 Okt 2026). Endpoint master generik ini menolaknya
+       -- termasuk mengganti module baris lama lewat id -- supaya tidak ada jalan
+       pintas dari layar lain. */
+    static final String PESAN_TERPUSAT = "Sample point & parameter kini didaftarkan terpusat di "
+            + "Administration > Master Parameter (khusus admin).";
+
+    static boolean masterTerpusat(String module) {
+        String x = module == null ? "" : module.trim();
+        return "SUBSTANCE".equalsIgnoreCase(x) || "TEST".equalsIgnoreCase(x)
+                || BlimsSpecTitik.MOD.equalsIgnoreCase(x);
+    }
+
     @PostMapping(value={"/laboratory/master/save"})
     public String saveMaster(@RequestParam String module, @RequestParam(required=false) Long id, @RequestParam(required=false) String code, @RequestParam(required=false) String name, @RequestParam(required=false) String description, @RequestParam(required=false) String c1, @RequestParam(required=false) String c2, @RequestParam(required=false) String c3, @RequestParam(required=false) String c4, @RequestParam(required=false) String c5, @RequestParam(required=false) String c6, @RequestParam(required=false) Double num1, @RequestParam(required=false) Double num2, @RequestParam(required=false) Long parentId, @RequestParam(required=false) Integer orderNo, @RequestParam(required=false) String status, @RequestParam String back, RedirectAttributes ra) {
         BlimsMasterItem m;
         BlimsMasterItem blimsMasterItem = m = id != null ? this.svc.master(id) : new BlimsMasterItem();
+        if (masterTerpusat(module) || (m != null && masterTerpusat(m.getModule()))) {
+            ra.addFlashAttribute("flashError", PESAN_TERPUSAT);
+            return "redirect:" + back;
+        }
         if (m == null) {
             m = new BlimsMasterItem();
         }
@@ -5498,6 +5521,11 @@ public class BlimsController {
 
     @PostMapping(value={"/laboratory/master/delete/{id}"})
     public String deleteMaster(@PathVariable Long id, @RequestParam String back, RedirectAttributes ra) {
+        BlimsMasterItem lama = this.svc.master(id);
+        if (lama != null && masterTerpusat(lama.getModule())) {
+            ra.addFlashAttribute("flashError", PESAN_TERPUSAT);
+            return "redirect:" + back;
+        }
         this.svc.deleteMaster(id);
         ra.addFlashAttribute("flash", "Deleted successfully");
         return "redirect:" + back;
@@ -5825,7 +5853,8 @@ public class BlimsController {
         return v == null ? "" : v.replace(",", " ");
     }
 
-    public BlimsController(BlimsService svc, UserRepository userRepository, PasswordEncoder passwordEncoder, LdapService ldapService, BlimsApprovalMailService approvalMail, BlimsResultImporter importer, BlimsGcReader gcReader, BlimsOnDutyService onDuty, BlimsRoutineSchedule jadwal, BlimsParamMapping petaParam) {
+    public BlimsController(BlimsService svc, UserRepository userRepository, PasswordEncoder passwordEncoder, LdapService ldapService, BlimsApprovalMailService approvalMail, BlimsResultImporter importer, BlimsGcReader gcReader, BlimsOnDutyService onDuty, BlimsRoutineSchedule jadwal, BlimsParamMapping petaParam, BlimsSpecTitik specTitik) {
+        this.specTitik = specTitik;
         this.svc = svc;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;

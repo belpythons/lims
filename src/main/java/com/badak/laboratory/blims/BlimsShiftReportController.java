@@ -87,8 +87,10 @@ public class BlimsShiftReportController {
     private static final DateTimeFormatter JAM = DateTimeFormatter.ofPattern("HH:mm");
 
     private final BlimsService svc;
+    private final BlimsSpecTitik specTitik;
 
-    public BlimsShiftReportController(BlimsService svc) {
+    public BlimsShiftReportController(BlimsService svc, BlimsSpecTitik specTitik) {
+        this.specTitik = specTitik;
         this.svc = svc;
     }
 
@@ -277,7 +279,7 @@ public class BlimsShiftReportController {
             if (s != null) sampleDianalisa.add(nz(s.getSampleCode()));
             if (!nz(t.getEnteredBy()).isEmpty()) analis.add(nz(t.getEnteredBy()));
 
-            BlimsMasterItem tm = testMaster.get(nz(t.getTestCode()));
+            BlimsMasterItem tm = this.specTitik.efektif(testMaster.get(nz(t.getTestCode())), t);
             String kelas = klasifikasiSpec(tm, t.getResult());
             if ("off".equals(kelas)) off++; else if ("on".equals(kelas)) on++; else tanpa++;
 
@@ -343,7 +345,7 @@ public class BlimsShiftReportController {
         for (BlimsSampleTest t : tests) {
             LocalDateTime at = t.getEnteredAt();
             if (at == null || at.isBefore(dari) || !at.isBefore(sampai)) continue;
-            BlimsMasterItem tm = testMaster.get(nz(t.getTestCode()));
+            BlimsMasterItem tm = this.specTitik.efektif(testMaster.get(nz(t.getTestCode())), t);
             String kelas = klasifikasiSpec(tm, t.getResult());
             if ("none".equals(kelas)) { tanpa++; continue; }
             BlimsSample s = t.getSample();

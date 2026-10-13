@@ -542,6 +542,21 @@
               th:text="${LBL.containsKey(st) ? LBL.get(st) : st}"></span>
     </th:block>
 </th:block>
+<th:block th:fragment="stageIcon(st, code)">
+    <!-- Versi ikon stageBadge untuk tabel padat (Sample List Register, Reception;
+         13 Okt 2026). Warna = kelas g-* yang sama; keterangan di tooltip; klik =
+         timeline status. Butuh stageBadgeStyle di halaman pemakainya. -->
+    <th:block th:with="LBL=${ {'Registered':'Belum di-submit','Submitted':'Menunggu persetujuan atasan','Approved by Superior':'Menunggu diterima lab','Received':'Sudah diterima lab','Prepared':'Preparation / isi hasil','Tested':'Menunggu validasi','Validated':'Menunggu approval manager','Approved':'Disetujui manager','Reported':'Report terbit','Rejected by Lab':'Ditolak lab','Rejected':'Ditolak'} },
+                       ICO=${ {'Registered':'edit_note','Submitted':'hourglass_top','Approved by Superior':'how_to_reg','Received':'inventory_2','Prepared':'science','Tested':'fact_check','Validated':'verified','Approved':'task_alt','Reported':'description','Rejected by Lab':'cancel','Rejected':'cancel'} },
+                       CLS=${ {'Registered':'g-draft','Submitted':'g-wait','Approved by Superior':'g-appr','Received':'g-recv','Prepared':'g-prep','Tested':'g-test','Validated':'g-val','Approved':'g-done','Reported':'g-done','Rejected by Lab':'g-tolak','Rejected':'g-tolak'} }">
+        <button type="button" class="xl-stico xl-stage"
+                th:classappend="${CLS.containsKey(st) ? CLS.get(st) : 'g-lain'}"
+                th:attr="data-st=${st},data-code=${code}"
+                th:title="${(LBL.containsKey(st) ? LBL.get(st) : st) + ' - klik untuk lihat status'}"
+                onclick="event.stopPropagation();xlSeeStatus(this)"><span class="material-icons"
+                th:text="${ICO.containsKey(st) ? ICO.get(st) : 'help_outline'}">help_outline</span></button>
+    </th:block>
+</th:block>
 <th:block th:fragment="grupRutin(daftar, s, idx, kolom)">
     <!-- Baris judul kelompok, muncul HANYA di batas antara rutin dan non-rutin.
          Client: "memisahkan atau membagi Routine sample dan Non-routine sample
@@ -589,6 +604,11 @@
     /* Status yang belum punya terjemahan: abu-abu bergaris, supaya terlihat
        sebagai "belum diterjemahkan" dan bukan sebagai tahap yang sah. */
     .xl-stage.g-lain {background:#f4f5f6;color:#5b6770;border:1px dashed #c8ced4}
+    /* stageIcon: lencana tahap berbentuk bulatan ikon */
+    .xl-stico.xl-stage{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;
+        padding:0;border-radius:50%;border:0;cursor:pointer;vertical-align:middle;letter-spacing:0}
+    .xl-stico.xl-stage.g-lain{border:1px dashed #c8ced4}
+    .xl-stico .material-icons{font-size:16px}
 
     /* Rutin vs non-rutin. Sengaja TIDAK memakai warna status di atas: ini
        bukan tahap, melainkan asal sample, dan dua skala warna yang mirip di

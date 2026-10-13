@@ -57,20 +57,26 @@
                                onkeydown="if(event.key==='Enter'){event.preventDefault();location.href='?sampleCode='+this.value;}">
                     </div>
                 </div>
-                <div class="xl-tablewrap">
-                    <table class="xl-table">
+                <!-- Revisi 13-10 (disamakan dengan Sample List di Register): tabel
+                     dipadatkan, satu baris per sample, teks panjang dipotong +
+                     tooltip, kotak gulir setinggi 10 sample, status jadi ikon
+                     (klik = timeline; kolom "Sample progress" yang isinya sama
+                     dan ikonnya tidak ada di Material Icons dibuang). Dulu ada
+                     <td> sisa komentar rusak yang tampil sebagai sel teks dan
+                     menggeser semua kolom setelah Sample. -->
+                <div id="rcWrap">
+                    <table class="xl-table" id="rcTable">
                         <thead><tr>
                             <th class="rc-cbcol" th:if="${tab=='allocation'}">
                                 <input type="checkbox" id="rcAll" onclick="rcSemua(this)"
                                        title="Select all"></th>
-                            <th>Sample <span class="sort">⇅</span></th><th>Status</th><th>RLS Code</th><th>Substance</th>
-                            <th>Date <span class="sort">⇅</span></th><th>Submitter</th><th>Description</th>
-                            <th>Sample Size</th><th>Container Type <span class="sort">⇅</span></th><th>Analyst</th>
-                        <th class="re-progres" title="Sample progress"></th></tr></thead>
+                            <th>Sample</th><th>Status</th><th>RLS Code</th><th>Substance</th>
+                            <th>Date</th><th>Submitter</th><th>Description</th>
+                            <th>Size</th><th>Container</th><th>Analyst</th></tr></thead>
                         <tbody>
                         <th:block th:each="s,st : ${samples}">
-                            <th:block th:replace="~{blims/layout :: grupRutin(${samples}, ${s}, ${st.index}, 12)}"></th:block>
-                        <tr onclick="xlSelectRow(this)"
+                            <th:block th:replace="~{blims/layout :: grupRutin(${samples}, ${s}, ${st.index}, 11)}"></th:block>
+                        <tr onclick="xlSelectRow(this)" class="rc-row"
                             th:attr="data-id=${s.id},data-sub=${s.substanceCode},data-code=${s.sampleCode},data-analyst=${s.analyst}">
                             <td class="rc-cbcol" th:if="${tab=='allocation'}"
                                 onclick="event.stopPropagation()">
@@ -78,17 +84,16 @@
                                        th:value="${s.id}" onclick="rcHitung()"></td>
                             <td><span th:text="${s.sampleCode}"></span>
                                 <span th:replace="~{blims/layout :: tandaRutin(${s})}"></span></td>
-                            <td>
-                                 Style inline mengalahkan CSS mana pun, jadi selama masih ada
-                                 di sini lencana status MUSTAHIL disuruh membungkus. -->
-                            <td>
-                                <th:block th:replace="~{blims/layout :: stageBadge(${s.status})}"></th:block></td><td th:text="${s.batchCode}"></td>
-                            <td th:text="${s.substanceCode}"></td><td th:text="${s.dateOfSampling}"></td>
-                            <td th:text="${s.submitterCode}"></td><td th:text="${s.description}"></td>
-                            <td th:text="${s.sampleSize + ' ' + s.sizeUnit}"></td>
-                            <td th:text="${s.containerType}"></td>
-                            <td><span th:if="${!#strings.isEmpty(s.analyst)}" style="background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11.5px" th:text="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">-</span></td>
-                        <td class="re-progres"><button type="button" class="xl-see xl-icobtn" title="Sample progress" th:attr="data-st=${s.status},data-code=${s.sampleCode}" onclick="event.stopPropagation();xlSeeStatus(this)"><span class="material-icons">progres_sample</span></button></td></tr>
+                            <td class="rc-c"><th:block th:replace="~{blims/layout :: stageIcon(${s.status}, ${s.sampleCode})}"></th:block></td>
+                            <td th:text="${s.batchCode}"></td>
+                            <td th:text="${s.substanceCode}"></td>
+                            <td th:text="${s.dateOfSampling}"></td>
+                            <td class="rc-pot" th:text="${s.submitterCode}" th:title="${s.submitterCode}"></td>
+                            <td class="rc-pot rc-desc" th:text="${s.description}" th:title="${s.description}"></td>
+                            <td th:text="${s.sampleSize == null ? '' : (s.sampleSize % 1 == 0 ? s.sampleSize.longValue() : s.sampleSize) + (s.sizeUnit == null ? '' : ' ' + s.sizeUnit)}"></td>
+                            <td class="rc-pot" th:text="${s.containerType}" th:title="${s.containerType}"></td>
+                            <td><span th:if="${!#strings.isEmpty(s.analyst)}" class="rc-an" th:text="${s.analyst}" th:title="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">-</span></td>
+                        </tr>
                         </th:block>
                         </tbody>
                     </table>
@@ -179,8 +184,9 @@
     function xlTolakSample(){
         const sel = xlSelRow();
         if (!sel) { xlDialog('Reject Sample', 'Pilih baris sample dulu.'); return; }
+        /* dataset.code, bukan sel pertama: di tab Allocation sel pertama = kotak centang */
         document.getElementById('xlTolakKode').textContent =
-            sel.children[0] ? sel.children[0].textContent.trim() : '';
+            sel.dataset.code || '';
         const f = document.getElementById('xlTolakForm');
         /* setAttribute, BUKAN f.action = ... : sebuah kontrol bernama "action" di
            dalam form akan menutupi properti bawaannya, dan penugasan lewat properti
@@ -367,6 +373,31 @@
 </script>
 <div th:replace="~{blims/layout :: paramEditor}"></div>
 <style th:replace="~{blims/layout :: stageBadgeStyle}"></style>
+<style>
+    /* Tabel Reception ringkas (13-10), pola sama dengan Sample List Register */
+    #rcWrap{overflow:auto;max-height:440px;border:1px solid var(--lc-line);border-radius:8px;background:#fff}
+    #rcTable{font-size:11.6px;width:100%}
+    #rcTable thead th{position:sticky;top:0;z-index:2;background:#eef4f2;font-size:10.5px;padding:6px 8px;white-space:nowrap}
+    #rcTable tbody td{padding:5px 8px;white-space:nowrap;vertical-align:middle;line-height:1.3}
+    #rcTable td.rc-pot{max-width:140px;overflow:hidden;text-overflow:ellipsis}
+    #rcTable td.rc-desc{max-width:200px}
+    #rcTable td.rc-c{text-align:center}
+    #rcTable tr.rc-row:nth-child(even){background:#fafcfb}
+    #rcTable .rc-an{display:inline-block;max-width:140px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;
+        background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11px}
+</style>
+<script>
+    /* Kotak gulir setinggi header + 10 sample pertama (baris judul ROUTINE/NON-ROUTINE ikut dihitung). */
+    document.addEventListener('DOMContentLoaded', function(){
+        var w=document.getElementById('rcWrap'), t=document.getElementById('rcTable'); if(!w||!t) return;
+        var h=t.tHead?t.tHead.offsetHeight:0, n=0;
+        Array.prototype.forEach.call(t.tBodies[0].rows, function(tr){
+            if(n>=10) return;
+            h+=tr.offsetHeight; if(tr.classList.contains('rc-row')) n++;
+        });
+        if(n) w.style.maxHeight=(h+2)+'px';
+    });
+</script>
 <div th:replace="~{blims/layout :: statusTimeline}"></div>
 <div th:replace="~{blims/layout :: flash}"></div>
 <script th:replace="~{blims/layout :: scripts}"></script>

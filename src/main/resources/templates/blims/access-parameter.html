@@ -50,16 +50,195 @@
         margin-bottom:14px; }
     .pm-note .material-icons { font-size:18px; color:#9aa6b0; }
     .pm-note code { background:rgba(0,0,0,.05); padding:1px 5px; border-radius:4px; font-size:11.6px; }
+    /* ---- daftar terpusat (13 Okt 2026) ---- */
+    .pm-tabs { display:flex; gap:4px; border-bottom:2px solid #e3e8ec; margin-bottom:14px; }
+    .pm-tabs a { display:inline-flex; align-items:center; gap:6px; padding:9px 16px; font-size:13px;
+        font-weight:700; color:#6b7a86; text-decoration:none; border-bottom:2px solid transparent; margin-bottom:-2px; }
+    .pm-tabs a .material-icons { font-size:17px; }
+    .pm-tabs a.on { color:var(--xl-blue,#0e9384); border-bottom-color:var(--xl-blue,#0e9384); }
+    .pd-new { display:inline-flex; align-items:center; gap:6px; margin-left:auto; padding:8px 14px; border:0;
+        border-radius:8px; background:var(--xl-blue,#0e9384); color:#fff; font-weight:700; font-size:12.6px;
+        cursor:pointer; font-family:inherit; }
+    .pd-new .material-icons { font-size:17px; }
+    .pd-wrap { overflow:auto; max-height:560px; background:#fff; border:1px solid #e3e8ec; border-radius:12px; }
+    .pd-tbl { width:100%; border-collapse:collapse; font-size:11.8px; }
+    .pd-tbl thead th { position:sticky; top:0; z-index:2; background:#f6f9fa; text-align:left; font-size:10.4px;
+        font-weight:800; color:#6b7a86; text-transform:uppercase; letter-spacing:.5px; padding:8px 9px;
+        border-bottom:1px solid #e3e8ec; white-space:nowrap; }
+    .pd-tbl td { padding:6px 9px; border-bottom:1px solid #f0f4f6; color:#2a3a45; white-space:nowrap;
+        vertical-align:middle; }
+    .pd-tbl td.pd-pot { max-width:150px; overflow:hidden; text-overflow:ellipsis; }
+    .pd-tbl td small { display:block; font-size:10.2px; color:#9aa6b0; }
+    .pd-tbl tbody tr:hover { background:rgba(14,147,132,.06); }
+    .pd-tbl tr.off td { color:#9aa6b0; }
+    .pd-ico { display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; padding:0;
+        border:1px solid #0a3d62; border-radius:6px; background:#fff; color:#0a3d62; cursor:pointer; margin:0 1px; }
+    .pd-ico .material-icons { font-size:15px; }
+    .pd-ico:hover { background:#0a3d62; color:#fff; }
+    .pd-ico.merah { border-color:#c0392b; color:#c0392b; }
+    .pd-ico.merah:hover { background:#c0392b; color:#fff; }
+    .pd-bg { position:fixed; inset:0; background:rgba(10,26,23,.5); z-index:300; display:none;
+        align-items:center; justify-content:center; padding:16px; }
+    .pd-bg.on { display:flex; }
+    .pd-card { background:#fff; border-radius:14px; width:760px; max-width:100%; max-height:92vh; overflow:auto;
+        box-shadow:0 24px 60px rgba(9,32,28,.45); }
+    .pd-head { display:flex; align-items:center; gap:9px; padding:14px 18px; font-size:16px; font-weight:700;
+        color:var(--xl-navy,#11283c); border-bottom:1px solid #e3e8ec; }
+    .pd-head .material-icons { color:var(--xl-blue,#0e9384); }
+    .pd-x { margin-left:auto; border:0; background:none; cursor:pointer; color:#6b7a86; }
+    .pd-body { padding:6px 18px 14px; }
+    .pd-sec { font-size:11px; font-weight:800; letter-spacing:.7px; text-transform:uppercase;
+        color:var(--xl-blue,#0e9384); margin:14px 0 8px; }
+    .pd-sec small { text-transform:none; letter-spacing:0; font-weight:600; color:#9aa6b0; margin-left:6px; }
+    .pd-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px 14px; }
+    .pd-grid label { display:flex; flex-direction:column; gap:4px; font-size:11.8px; font-weight:600; color:#5a6b78; }
+    .pd-grid input, .pd-grid select { padding:7px 9px; border:1px solid #cfd8d6; border-radius:7px;
+        font-size:12.6px; font-family:inherit; background:#fff; color:#2a3a45; }
+    .pd-grid input:focus, .pd-grid select:focus { outline:none; border-color:var(--xl-blue,#0e9384);
+        box-shadow:0 0 0 3px rgba(14,147,132,.13); }
+    .pd-grid input[readonly] { background:#f4f6f7; color:#6b7a86; }
+    .pd-hint { margin-top:12px; font-size:11.6px; color:#6b7a86; background:#f7f9fb; border:1px solid #e3e8ec;
+        border-radius:8px; padding:9px 11px; line-height:1.55; }
+    .pd-foot { display:flex; justify-content:flex-end; gap:8px; padding:12px 18px; border-top:1px solid #e3e8ec; }
+    .pd-foot .pd-new { margin-left:0; }
 </style>
 <div th:replace="~{blims/layout :: shell(${active})}"></div>
 <main class="ld-main">
-    <div class="xl-title">Master Parameter Uji</div>
+    <div class="xl-title">Master Parameter</div>
     <div class="xl-body">
-        <div style="max-width:1180px;width:100%">
+        <div style="max-width:1400px;width:100%">
 
             <!-- pesan hasil aksi memakai fragment flash Lab Data (toast di kanan atas),
                  lewat model attribute flash / flashError -->
 
+            <div class="pm-tabs">
+                <a th:classappend="${tab=='daftar'}?'on'" th:href="@{/laboratory/access/parameter}">
+                    <span class="material-icons">table_view</span> Daftar Parameter</a>
+                <a th:classappend="${tab=='kode'}?'on'" th:href="@{/laboratory/access/parameter(tab='kode')}">
+                    <span class="material-icons">tune</span> Kode Parameter</a>
+            </div>
+
+            <!-- ================= DAFTAR TERPUSAT (13 Okt 2026) =================
+                 Satu-satunya tempat mendaftarkan sample point + parameter +
+                 spesifikasi + TAT. Layar lain (pemilih Substance di Register,
+                 Maintenance > General) tidak lagi bisa menambah/mengubahnya. -->
+            <th:block th:if="${tab=='daftar'}">
+            <div class="pm-kpi">
+                <div><b th:text="${jmlTitik}">0</b><span>Sample Point</span></div>
+                <div><b th:text="${jmlBarisDaftar}">0</b><span>Baris Parameter</span></div>
+                <div><b th:text="${jmlSpecTitik}">0</b><span>Spesifikasi Khusus Titik</span></div>
+            </div>
+            <div class="pm-bar">
+                <input type="search" id="pdQ" placeholder="cari CODE, parameter, plant, unit..." oninput="pdSaring()">
+                <select id="pdType" onchange="pdSaring()"><option value="">Semua Sample Type</option>
+                    <option th:each="o : ${opsiSampleType}" th:value="${o}" th:text="${o}"></option></select>
+                <select id="pdArea" onchange="pdSaring()"><option value="">Semua Sample Area</option>
+                    <option th:each="o : ${opsiArea}" th:value="${o}" th:text="${o}"></option></select>
+                <span class="pm-free" id="pdJml"></span>
+                <button type="button" class="pd-new" onclick="pdBuka(null)">
+                    <span class="material-icons">add_circle</span> New Register</button>
+            </div>
+            <div class="pd-wrap">
+                <table class="pd-tbl" id="pdTbl">
+                    <thead><tr>
+                        <th>Sample Type</th><th>Sample Area</th><th>Plant</th><th>Train</th><th>Unit</th>
+                        <th>CODE</th><th>Sub Unit</th><th>Parameter</th><th>Satuan</th>
+                        <th>Spesifikasi</th><th>TAT</th><th>Aksi</th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="r : ${daftar}" th:classappend="${r.titikAktif} ? '' : 'off'"
+                        th:attr="data-type=${r.sampleType},data-area=${r.area},data-plant=${r.plant},data-train=${r.train},data-unit=${r.unit},data-code=${r.code},data-nama=${r.namaTitik},data-subunit=${r.subUnit},data-param=${r.paramCode},data-pnama=${r.paramName},data-satuan=${r.satuan},data-min=${r.min},data-max=${r.max},data-tat=${r.tat}">
+                        <td th:text="${r.sampleType}"></td>
+                        <td class="pd-pot" th:text="${r.area}" th:title="${r.area}"></td>
+                        <td class="pd-pot" th:text="${r.plant}" th:title="${r.plant}"></td>
+                        <td th:text="${r.train}"></td>
+                        <td class="pd-pot" th:text="${r.unit}" th:title="${r.unit}"></td>
+                        <td><b th:text="${r.code}"></b></td>
+                        <td class="pd-pot" th:text="${r.subUnit}" th:title="${r.subUnit}"></td>
+                        <td class="pd-pot" th:title="${r.paramCode + (#strings.isEmpty(r.paramName) ? '' : ' - ' + r.paramName)}">
+                            <span th:if="${#strings.isEmpty(r.paramCode)}" class="pm-free">belum ada parameter</span>
+                            <th:block th:unless="${#strings.isEmpty(r.paramCode)}">
+                                <span th:text="${#strings.isEmpty(r.paramName) ? r.paramCode : r.paramName}"></span>
+                                <small th:if="${!#strings.isEmpty(r.paramName)}" th:text="${r.paramCode}"></small>
+                            </th:block>
+                        </td>
+                        <td th:text="${r.satuan}"></td>
+                        <td>
+                            <span th:text="${r.spec}"></span>
+                            <small th:if="${r.specUmum}" title="Belum ada spesifikasi khusus titik ini; yang berlaku spesifikasi umum parameter">umum</small>
+                        </td>
+                        <td th:text="${#strings.isEmpty(r.tat) ? '' : r.tat + ' jam'}"></td>
+                        <td style="white-space:nowrap">
+                            <button type="button" class="pd-ico" title="Ubah baris ini" onclick="pdBuka(this.closest('tr'))">
+                                <span class="material-icons">edit</span></button>
+                            <button type="button" class="pd-ico merah" title="Lepas parameter dari sample point ini"
+                                    th:if="${!#strings.isEmpty(r.paramCode)}" onclick="pdLepas(this.closest('tr'))">
+                                <span class="material-icons">link_off</span></button>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p style="color:#9aa6b0;font-size:12px;margin-top:12px" th:if="${#lists.isEmpty(daftar)}">
+                Belum ada sample point. Klik <b>New Register</b> untuk mendaftarkan.</p>
+
+            <!-- form lepas parameter (diisi JS) -->
+            <form id="pdLepasForm" method="post" th:action="@{/laboratory/access/parameter/lepas}" style="display:none">
+                <input type="hidden" name="code"><input type="hidden" name="paramCode"></form>
+
+            <!-- ===== Modal New Register / Ubah ===== -->
+            <div class="pd-bg" id="pdModal" onclick="if(event.target===this)pdTutup()">
+                <form class="pd-card" method="post" th:action="@{/laboratory/access/parameter/daftar}">
+                    <div class="pd-head"><span class="material-icons">playlist_add</span>
+                        <span id="pdJudul">New Register</span>
+                        <button type="button" class="pd-x" onclick="pdTutup()"><span class="material-icons">close</span></button></div>
+                    <input type="hidden" name="mode" id="pdMode" value="baru">
+                    <div class="pd-body">
+                        <div class="pd-sec">Sample Point <small>berlaku untuk semua parameter titik ini</small></div>
+                        <div class="pd-grid">
+                            <label>Sample Type
+                                <select name="sampleType" id="fType"><option value="">--</option>
+                                    <option th:each="o : ${opsiSampleType}" th:value="${o}" th:text="${o}"></option></select></label>
+                            <label>Sample Area
+                                <select name="area" id="fArea"><option value="">--</option>
+                                    <option th:each="o : ${opsiArea}" th:value="${o}" th:text="${o}"></option></select></label>
+                            <label>Plant <input name="plant" id="fPlant" list="dlPlant" autocomplete="off"></label>
+                            <label>Train <input name="train" id="fTrain" list="dlTrain" autocomplete="off"></label>
+                            <label>Unit <input name="unit" id="fUnit" list="dlUnit" autocomplete="off"></label>
+                            <label>Sub Unit <input name="subUnit" id="fSubUnit" list="dlSubUnit" autocomplete="off"></label>
+                            <label>CODE * <input name="code" id="fCode" required autocomplete="off" oninput="pdIsiTitik()"></label>
+                            <label>Nama Sample Point <input name="namaTitik" id="fNama" placeholder="mis. Boiler Water"></label>
+                        </div>
+                        <div class="pd-sec">Parameter</div>
+                        <div class="pd-grid">
+                            <label>Kode Parameter <input name="paramCode" id="fParam" list="dlParam" autocomplete="off" oninput="pdIsiParam()"
+                                   placeholder="pilih atau ketik kode baru"></label>
+                            <label>Nama Parameter <input name="paramName" id="fPNama" placeholder="wajib untuk kode baru"></label>
+                            <label>Satuan <input name="satuan" id="fSatuan" placeholder="mg/L, ppm, ..."></label>
+                            <label>TAT (jam) <input name="tat" id="fTat" inputmode="decimal" placeholder="mis. 24"></label>
+                            <label>Spesifikasi Min <input name="specMin" id="fMin" inputmode="decimal" placeholder="kosong = tanpa batas bawah"></label>
+                            <label>Spesifikasi Maks <input name="specMax" id="fMax" inputmode="decimal" placeholder="kosong = tanpa batas atas"></label>
+                        </div>
+                        <div class="pd-hint">Spesifikasi &amp; TAT berlaku khusus untuk titik ini. Bila Min dan Maks
+                            dikosongkan, yang berlaku spesifikasi umum parameter. Nama &amp; satuan parameter berlaku
+                            di semua titik.</div>
+                    </div>
+                    <div class="pd-foot">
+                        <button type="button" class="pm-act" onclick="pdTutup()">Batal</button>
+                        <button type="submit" class="pd-new"><span class="material-icons">save</span> Simpan</button>
+                    </div>
+                </form>
+            </div>
+            <datalist id="dlPlant"><option th:each="o : ${opsiPlant}" th:value="${o}"></option></datalist>
+            <datalist id="dlTrain"><option th:each="o : ${opsiTrain}" th:value="${o}"></option></datalist>
+            <datalist id="dlUnit"><option th:each="o : ${opsiUnit}" th:value="${o}"></option></datalist>
+            <datalist id="dlSubUnit"><option th:each="o : ${opsiSubUnit}" th:value="${o}"></option></datalist>
+            <datalist id="dlParam"><option th:each="p : ${opsiParam}" th:value="${p.kode}"
+                th:attr="label=${p.nama + (#strings.isEmpty(p.satuan) ? '' : ' (' + p.satuan + ')')},data-nama=${p.nama},data-satuan=${p.satuan}"
+                ></option></datalist>
+            </th:block>
+
+            <th:block th:if="${tab=='kode'}">
             <div class="pm-note">
                 <span class="material-icons">info</span>
                 <span>
@@ -85,6 +264,7 @@
             </div>
 
             <form class="pm-bar" method="get" th:action="@{/laboratory/access/parameter}">
+                <input type="hidden" name="tab" value="kode">
                 <input type="search" name="q" th:value="${q}" placeholder="cari kode atau nama parameter">
                 <select name="saring">
                     <option value="" th:selected="${saring == ''}">Semua</option>
@@ -96,7 +276,7 @@
                 <button class="xl-apply" type="submit">
                     <span class="material-icons" style="font-size:16px">filter_alt</span> Terapkan</button>
                 <a class="pm-act" th:if="${!#strings.isEmpty(q) or !#strings.isEmpty(saring)}"
-                   th:href="@{/laboratory/access/parameter}">Reset</a>
+                   th:href="@{/laboratory/access/parameter(tab='kode')}">Reset</a>
             </form>
 
             <div class="pm-wrap">
@@ -164,10 +344,85 @@
             <p style="color:#9aa6b0;font-size:12px;margin-top:12px" th:if="${#lists.isEmpty(rows)}">
                 Tidak ada parameter yang cocok dengan pencarian/saringan.
             </p>
+            </th:block>
         </div>
     </div>
 </main>
 <div th:replace="~{blims/layout :: flash}"></div>
 <script th:replace="~{blims/layout :: scripts}"></script>
+<script>
+    /* Daftar terpusat: saring di browser, modal New Register / Ubah, lepas parameter. */
+    function pdV(id){ var e=document.getElementById(id); return e ? e.value : ''; }
+    function pdSet(id,v){
+        var e=document.getElementById(id); if(!e) return;
+        /* nilai lama yang tidak ada di pilihan (mis. Sample Type nonaktif) tetap dipertahankan */
+        if(e.tagName==='SELECT' && v && !Array.prototype.some.call(e.options,function(o){return o.value===v;})){
+            var o=document.createElement('option'); o.value=v; o.textContent=v; e.appendChild(o);
+        }
+        e.value = v || '';
+    }
+    function pdSaring(){
+        var t=document.getElementById('pdTbl'); if(!t) return;
+        var q=pdV('pdQ').toLowerCase().trim(), ty=pdV('pdType'), ar=pdV('pdArea'), n=0, tot=0;
+        t.querySelectorAll('tbody tr').forEach(function(tr){
+            tot++;
+            var ok=(!ty || tr.getAttribute('data-type')===ty) && (!ar || tr.getAttribute('data-area')===ar)
+                && (!q || tr.textContent.toLowerCase().indexOf(q)>-1);
+            tr.style.display = ok ? '' : 'none'; if(ok) n++;
+        });
+        var j=document.getElementById('pdJml'); if(j) j.textContent = n===tot ? tot+' baris' : n+' dari '+tot+' baris';
+    }
+    /* Data titik yang sudah ada, untuk mengisi otomatis form saat CODE diketik. */
+    function pdTitik(code){
+        var hasil=null, k=(code||'').trim().toUpperCase(); if(!k) return null;
+        document.querySelectorAll('#pdTbl tbody tr').forEach(function(tr){
+            if(!hasil && (tr.getAttribute('data-code')||'').toUpperCase()===k) hasil=tr;
+        });
+        return hasil;
+    }
+    function pdIsiTitik(){
+        if(pdV('pdMode')!=='baru') return;
+        var tr=pdTitik(pdV('fCode')); if(!tr) return;
+        [ ['fType','data-type'],['fArea','data-area'],['fPlant','data-plant'],['fTrain','data-train'],
+         ['fUnit','data-unit'],['fSubUnit','data-subunit'],['fNama','data-nama']].forEach(function(p){
+            if(!pdV(p[0])) pdSet(p[0], tr.getAttribute(p[1]));
+        });
+    }
+    function pdIsiParam(){
+        var k=pdV('fParam').trim().toUpperCase(); if(!k) return;
+        document.querySelectorAll('#dlParam option').forEach(function(o){
+            if((o.value||'').toUpperCase()===k){
+                pdSet('fPNama', o.getAttribute('data-nama'));
+                if(!pdV('fSatuan')) pdSet('fSatuan', o.getAttribute('data-satuan'));
+            }
+        });
+    }
+    function pdBuka(tr){
+        var g=function(a){ return tr ? (tr.getAttribute(a)||'') : ''; };
+        var ubah = !!tr;
+        pdSet('pdMode', ubah ? 'ubah' : 'baru');
+        document.getElementById('pdJudul').textContent = ubah ? 'Ubah: '+g('data-code')+(g('data-param')?' / '+g('data-param'):'') : 'New Register';
+        pdSet('fType',g('data-type')); pdSet('fArea',g('data-area')); pdSet('fPlant',g('data-plant'));
+        pdSet('fTrain',g('data-train')); pdSet('fUnit',g('data-unit')); pdSet('fSubUnit',g('data-subunit'));
+        pdSet('fCode',g('data-code')); pdSet('fNama',g('data-nama')); pdSet('fParam',g('data-param'));
+        pdSet('fPNama',g('data-pnama')); pdSet('fSatuan',g('data-satuan'));
+        pdSet('fMin',g('data-min')); pdSet('fMax',g('data-max')); pdSet('fTat',g('data-tat'));
+        /* Saat mengubah, CODE tetap; kode parameter hanya bisa diisi bila baris itu belum punya parameter. */
+        document.getElementById('fCode').readOnly = ubah;
+        document.getElementById('fParam').readOnly = ubah && !!g('data-param');
+        document.getElementById('pdModal').classList.add('on');
+        setTimeout(function(){ var f=document.getElementById(ubah?'fMin':'fCode'); if(f) f.focus(); }, 30);
+    }
+    function pdTutup(){ document.getElementById('pdModal').classList.remove('on'); }
+    function pdLepas(tr){
+        var c=tr.getAttribute('data-code'), p=tr.getAttribute('data-param');
+        if(!confirm('Lepas parameter '+p+' dari sample point '+c+'?\n\nParameter tidak akan muncul lagi saat mendaftarkan sample titik ini, '
+            +'dan spesifikasi khusus titiknya dihapus. Master parameter dan hasil uji lama tidak berubah.')) return;
+        var f=document.getElementById('pdLepasForm');
+        f.elements['code'].value=c; f.elements['paramCode'].value=p; f.submit();
+    }
+    document.addEventListener('keydown', function(e){ if(e.key==='Escape') pdTutup(); });
+    document.addEventListener('DOMContentLoaded', pdSaring);
+</script>
 </body>
 </html>

@@ -59,7 +59,8 @@
             </div>
 
             <div class="xl-actions">
-                <div th:replace="~{blims/crud :: actions('TEST','/laboratory/maintenance/general')}"></div>
+                <!-- 13-10: parameter didaftarkan terpusat di Master Parameter (khusus admin). -->
+                <a class="xl-act primary" th:href="@{/laboratory/access/parameter}" style="text-decoration:none"><span class="material-icons">open_in_new</span> Kelola di Master Parameter</a>
                 <a class="xl-act plain" href="#" onclick="xlDialog('Copy Test','Duplicates the selected test with a new code.');return false;">
                     <span class="material-icons">content_copy</span> Copy Test</a>
                 <a class="xl-act plain" href="#" onclick="xlDialog('Approve','Marks the selected record as approved for use.');return false;">
@@ -113,7 +114,8 @@
                 </div>
             </div>
             <div class="xl-actions">
-                <div th:replace="~{blims/crud :: actions('SUBSTANCE','/laboratory/maintenance/general?tab=substances')}"></div>
+                <!-- 13-10: sample point didaftarkan terpusat di Master Parameter (khusus admin). -->
+                <a class="xl-act primary" th:href="@{/laboratory/access/parameter}" style="text-decoration:none"><span class="material-icons">open_in_new</span> Kelola di Master Parameter</a>
             </div>
         </div>
 

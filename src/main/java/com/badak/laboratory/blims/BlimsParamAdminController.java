@@ -42,6 +42,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  * sampel yang memakainya dan substance mana yang mendaftarkannya - supaya
  * terlihat jelas mana yang aman dinonaktifkan dan mana yang tidak boleh
  * disentuh. Hanya untuk ROLE_ADMIN.
+ *
+ * 13 Okt 2026: halaman ini juga jadi tempat TERPUSAT mendaftarkan sample point
+ * + parameter + spesifikasi + TAT (tab "Daftar Parameter", tombol New Register).
+ * Endpoint master generik menolak SUBSTANCE/TEST/SPSPEC
+ * (BlimsController.masterTerpusat), jadi hanya admin lewat sini yang bisa.
  */
 @Controller
 public class BlimsParamAdminController {
@@ -49,9 +54,315 @@ public class BlimsParamAdminController {
     static final String MOD = "TEST";
 
     private final BlimsService svc;
+    private final BlimsSpecTitik specTitik;
 
-    public BlimsParamAdminController(BlimsService svc) {
+    public BlimsParamAdminController(BlimsService svc, BlimsSpecTitik specTitik) {
         this.svc = svc;
+        this.specTitik = specTitik;
+    }
+
+    /** Pilihan Sample Area bawaan (sama dengan pilihan lama di pemilih Substance). */
+    static final List<String> AREA_BAWAAN = java.util.Arrays.asList(
+            "Process Train", "Utilities", "Storage, Loading & Marine", "Others");
+
+    /* =====================================================================
+       DAFTAR TERPUSAT (13 Okt 2026)
+       Satu baris = satu parameter pada satu sample point. Kolom sample point
+       (Sample Type, Sample Area, Plant, Train, Unit, Sub Unit) ada di master
+       SUBSTANCE (c1, c6, c3, c7, c4, c5), daftar parameter titik di c2,
+       nama & satuan parameter di master TEST, spesifikasi & TAT per titik di
+       SPSPEC (BlimsSpecTitik).
+       ===================================================================== */
+    private void isiDaftar(Model model) {
+        Map<String, BlimsMasterItem> testPerKode = new LinkedHashMap<>();
+        for (BlimsMasterItem x : this.svc.masters(MOD)) {
+            if (!nz(x.getCode()).isEmpty()) testPerKode.put(nz(x.getCode()).toUpperCase(Locale.ROOT), x);
+        }
+        Map<String, BlimsMasterItem> spec = this.specTitik.peta();
+        List<BlimsMasterItem> titik = new ArrayList<>(this.svc.masters("SUBSTANCE"));
+        titik.sort(Comparator.comparing((BlimsMasterItem x) -> nz(x.getC1()).toUpperCase(Locale.ROOT))
+                .thenComparing(x -> nz(x.getC6()).toUpperCase(Locale.ROOT))
+                .thenComparing(x -> nz(x.getC3()).toUpperCase(Locale.ROOT))
+                .thenComparing(x -> nz(x.getCode()).toUpperCase(Locale.ROOT)));
+
+        List<Map<String, Object>> daftar = new ArrayList<>();
+        Set<String> area = new LinkedHashSet<>(AREA_BAWAAN);
+        Set<String> plant = new java.util.TreeSet<>(), train = new java.util.TreeSet<>(),
+                unit = new java.util.TreeSet<>(), subUnit = new java.util.TreeSet<>();
+        int jmlTitik = 0, jmlSpecTitik = 0;
+        for (BlimsMasterItem s : titik) {
+            String kodeTitik = nz(s.getCode());
+            if (kodeTitik.isEmpty()) continue;
+            jmlTitik++;
+            if (!nz(s.getC6()).isEmpty()) area.add(nz(s.getC6()));
+            if (!nz(s.getC3()).isEmpty()) plant.add(nz(s.getC3()));
+            if (!nz(s.getC7()).isEmpty()) train.add(nz(s.getC7()));
+            if (!nz(s.getC4()).isEmpty()) unit.add(nz(s.getC4()));
+            if (!nz(s.getC5()).isEmpty()) subUnit.add(nz(s.getC5()));
+            List<String> kodeParam = new ArrayList<>();
+            for (String raw : nz(s.getC2()).split(",")) {
+                String c = nz(raw);
+                if (!c.isEmpty() && !kodeParam.contains(c)) kodeParam.add(c);
+            }
+            if (kodeParam.isEmpty()) kodeParam.add("");   // titik tanpa parameter tetap tampil
+            for (String kp : kodeParam) {
+                BlimsMasterItem tm = kp.isEmpty() ? null : testPerKode.get(kp.toUpperCase(Locale.ROOT));
+                BlimsMasterItem sp = kp.isEmpty() ? null : spec.get(BlimsSpecTitik.kunci(kodeTitik, kp));
+                boolean specSendiri = sp != null && (sp.getNum1() != null || sp.getNum2() != null);
+                Map<String, Object> r = new LinkedHashMap<>();
+                r.put("subId", s.getId());
+                r.put("sampleType", nz(s.getC1()));
+                r.put("area", nz(s.getC6()));
+                r.put("plant", nz(s.getC3()));
+                r.put("train", nz(s.getC7()));
+                r.put("unit", nz(s.getC4()));
+                r.put("code", kodeTitik);
+                r.put("namaTitik", nz(s.getName()));
+                r.put("subUnit", nz(s.getC5()));
+                r.put("paramCode", kp);
+                r.put("paramName", tm == null ? "" : nz(tm.getName()));
+                r.put("satuan", tm == null ? "" : nz(tm.getC4()));
+                r.put("min", specSendiri ? trim(sp.getNum1()) : "");
+                r.put("max", specSendiri ? trim(sp.getNum2()) : "");
+                r.put("spec", specSendiri ? spec(sp.getNum1(), sp.getNum2())
+                        : (tm == null ? "" : spec(tm.getNum1(), tm.getNum2())));
+                r.put("specUmum", !specSendiri && tm != null && (tm.getNum1() != null || tm.getNum2() != null));
+                r.put("tat", sp == null ? "" : nz(sp.getC2()));
+                r.put("titikAktif", !"Inactive".equalsIgnoreCase(nz(s.getStatus())));
+                if (specSendiri) jmlSpecTitik++;
+                daftar.add(r);
+            }
+        }
+        List<String> sampleTypes = new ArrayList<>();
+        for (BlimsMasterItem st : this.svc.masters("SAMPLETYPE")) {
+            if (!nz(st.getName()).isEmpty() && aktif(st)) sampleTypes.add(nz(st.getName()));
+        }
+        List<Map<String, String>> pilihanParam = new ArrayList<>();
+        for (BlimsMasterItem x : testPerKode.values()) {
+            if (!aktif(x)) continue;
+            Map<String, String> p = new LinkedHashMap<>();
+            p.put("kode", nz(x.getCode()));
+            p.put("nama", nz(x.getName()));
+            p.put("satuan", nz(x.getC4()));
+            pilihanParam.add(p);
+        }
+        pilihanParam.sort(Comparator.comparing(p -> p.get("kode").toUpperCase(Locale.ROOT)));
+        model.addAttribute("daftar", daftar);
+        model.addAttribute("jmlTitik", jmlTitik);
+        model.addAttribute("jmlBarisDaftar", daftar.size());
+        model.addAttribute("jmlSpecTitik", jmlSpecTitik);
+        model.addAttribute("opsiSampleType", sampleTypes);
+        model.addAttribute("opsiArea", new ArrayList<>(area));
+        model.addAttribute("opsiPlant", new ArrayList<>(plant));
+        model.addAttribute("opsiTrain", new ArrayList<>(train));
+        model.addAttribute("opsiUnit", new ArrayList<>(unit));
+        model.addAttribute("opsiSubUnit", new ArrayList<>(subUnit));
+        model.addAttribute("opsiParam", pilihanParam);
+    }
+
+    /**
+     * New Register / ubah satu baris daftar terpusat (sample point + parameter).
+     * Sample point dibuat bila kodenya belum ada; parameter (TEST) dibuat bila
+     * kodenya belum ada; parameter ditambahkan ke daftar parameter titik; lalu
+     * spesifikasi & TAT titik disimpan (kosong = pakai spesifikasi umum).
+     */
+    @PostMapping({"/laboratory/access/parameter/daftar"})
+    public String daftarSimpan(@RequestParam(required = false) String sampleType,
+                               @RequestParam(required = false) String area,
+                               @RequestParam(required = false) String plant,
+                               @RequestParam(required = false) String train,
+                               @RequestParam(required = false) String unit,
+                               @RequestParam(required = false) String code,
+                               @RequestParam(required = false) String namaTitik,
+                               @RequestParam(required = false) String subUnit,
+                               @RequestParam(required = false) String paramCode,
+                               @RequestParam(required = false) String paramName,
+                               @RequestParam(required = false) String satuan,
+                               @RequestParam(required = false) String specMin,
+                               @RequestParam(required = false) String specMax,
+                               @RequestParam(required = false) String tat,
+                               @RequestParam(required = false) String mode,
+                               Authentication auth, RedirectAttributes ra) {
+        String back = "redirect:/laboratory/access/parameter";
+        if (!isAdmin(auth)) return "redirect:/laboratory";
+        String kodeTitik = nz(code);
+        String kodeParam = nz(paramCode);
+        if (kodeTitik.isEmpty()) {
+            ra.addFlashAttribute("flashError", "CODE sample point wajib diisi.");
+            return back;
+        }
+        Double min, max, jamTat;
+        try {
+            min = angka(specMin);
+            max = angka(specMax);
+            jamTat = angka(tat);
+        } catch (NumberFormatException e) {
+            ra.addFlashAttribute("flashError", "Spesifikasi dan TAT harus berupa angka (contoh 6,5 atau 8.5).");
+            return back;
+        }
+        if (min != null && max != null && min > max) {
+            ra.addFlashAttribute("flashError", "Spesifikasi minimum lebih besar dari maksimum.");
+            return back;
+        }
+        if (jamTat != null && jamTat < 0) {
+            ra.addFlashAttribute("flashError", "TAT tidak boleh negatif.");
+            return back;
+        }
+
+        /* ---- sample point ---- */
+        BlimsMasterItem titik = cariKode("SUBSTANCE", kodeTitik);
+        boolean titikBaru = titik == null;
+        if (titikBaru) {
+            if ("ubah".equals(mode)) {
+                ra.addFlashAttribute("flashError", "Sample point " + kodeTitik + " tidak ditemukan.");
+                return back;
+            }
+            titik = new BlimsMasterItem();
+            titik.setModule("SUBSTANCE");
+            titik.setCode(kodeTitik);
+            titik.setStatus("Active");
+        }
+        if (!nz(namaTitik).isEmpty()) titik.setName(nz(namaTitik));
+        if (nz(titik.getName()).isEmpty()) titik.setName(kodeTitik);
+        /* Mode ubah (form terisi data lama) menimpa semua kolom titik. New Register
+           untuk titik yang SUDAH ada hanya mengisi kolom yang diisi, supaya
+           menambah parameter tidak mengosongkan Plant/Unit titik itu. */
+        boolean timpa = titikBaru || "ubah".equals(mode);
+        if (timpa || !nz(sampleType).isEmpty()) titik.setC1(kosongNull(sampleType));
+        if (timpa || !nz(area).isEmpty()) titik.setC6(kosongNull(area));
+        if (timpa || !nz(plant).isEmpty()) titik.setC3(kosongNull(plant));
+        if (timpa || !nz(train).isEmpty()) titik.setC7(kosongNull(train));
+        if (timpa || !nz(unit).isEmpty()) titik.setC4(kosongNull(unit));
+        if (timpa || !nz(subUnit).isEmpty()) titik.setC5(kosongNull(subUnit));
+
+        /* ---- parameter ---- */
+        String pesanParam = "";
+        if (!kodeParam.isEmpty()) {
+            BlimsMasterItem tm = cariKode(MOD, kodeParam);
+            if (tm == null) {
+                if (nz(paramName).isEmpty()) {
+                    ra.addFlashAttribute("flashError", "Parameter " + kodeParam
+                            + " belum terdaftar - isi juga Nama Parameter untuk mendaftarkannya.");
+                    return back;
+                }
+                tm = new BlimsMasterItem();
+                tm.setModule(MOD);
+                tm.setCode(kodeParam);
+                tm.setName(nz(paramName));
+                tm.setC4(kosongNull(satuan));
+                tm.setStatus("Active");
+                this.svc.save(tm);
+                pesanParam = " Parameter baru " + kodeParam + " didaftarkan.";
+            } else {
+                kodeParam = nz(tm.getCode());   // pakai ejaan kode yang tersimpan
+                boolean ubah = false;
+                if (!nz(satuan).isEmpty() && !nz(satuan).equals(nz(tm.getC4()))) {
+                    tm.setC4(nz(satuan));
+                    ubah = true;
+                }
+                if (!nz(paramName).isEmpty() && !nz(paramName).equals(nz(tm.getName()))) {
+                    tm.setName(nz(paramName));
+                    ubah = true;
+                }
+                if (ubah) this.svc.save(tm);
+            }
+            List<String> daftarKode = new ArrayList<>();
+            boolean sudahAda = false;
+            for (String raw : nz(titik.getC2()).split(",")) {
+                String c = nz(raw);
+                if (c.isEmpty()) continue;
+                if (c.equalsIgnoreCase(kodeParam)) sudahAda = true;
+                daftarKode.add(c);
+            }
+            if (!sudahAda) daftarKode.add(kodeParam);
+            titik.setC2(String.join(",", daftarKode));
+        }
+        this.svc.save(titik);
+
+        /* ---- spesifikasi & TAT titik ---- */
+        if (!kodeParam.isEmpty()) {
+            BlimsMasterItem sp = cariSpec(kodeTitik, kodeParam);
+            if (min == null && max == null && jamTat == null) {
+                if (sp != null) this.svc.deleteMaster(sp.getId());
+            } else {
+                if (sp == null) {
+                    sp = new BlimsMasterItem();
+                    sp.setModule(BlimsSpecTitik.MOD);
+                    sp.setCode(kodeTitik);
+                    sp.setC1(kodeParam);
+                    sp.setName(kodeTitik + " / " + kodeParam);
+                    sp.setStatus("Active");
+                }
+                sp.setNum1(min);
+                sp.setNum2(max);
+                sp.setC2(jamTat == null ? null : trim(jamTat));
+                this.svc.save(sp);
+            }
+            this.specTitik.segarkan();
+        }
+        ra.addFlashAttribute("flash", (titikBaru ? "Sample point baru " : "Sample point ") + kodeTitik
+                + (kodeParam.isEmpty() ? " disimpan." : " / " + kodeParam + " disimpan.") + pesanParam);
+        return back;
+    }
+
+    /**
+     * Melepas satu parameter dari sample point: kodenya dikeluarkan dari daftar
+     * parameter titik dan spesifikasi titiknya dihapus. Master parameter (TEST)
+     * dan hasil uji lama TIDAK disentuh.
+     */
+    @PostMapping({"/laboratory/access/parameter/lepas"})
+    public String lepas(@RequestParam String code, @RequestParam String paramCode,
+                        Authentication auth, RedirectAttributes ra) {
+        String back = "redirect:/laboratory/access/parameter";
+        if (!isAdmin(auth)) return "redirect:/laboratory";
+        BlimsMasterItem titik = cariKode("SUBSTANCE", code);
+        if (titik == null) {
+            ra.addFlashAttribute("flashError", "Sample point tidak ditemukan.");
+            return back;
+        }
+        List<String> sisa = new ArrayList<>();
+        for (String raw : nz(titik.getC2()).split(",")) {
+            String c = nz(raw);
+            if (!c.isEmpty() && !c.equalsIgnoreCase(nz(paramCode))) sisa.add(c);
+        }
+        titik.setC2(sisa.isEmpty() ? null : String.join(",", sisa));
+        this.svc.save(titik);
+        BlimsMasterItem sp = cariSpec(nz(titik.getCode()), paramCode);
+        if (sp != null) this.svc.deleteMaster(sp.getId());
+        this.specTitik.segarkan();
+        ra.addFlashAttribute("flash", "Parameter " + nz(paramCode) + " dilepas dari sample point "
+                + nz(titik.getCode()) + ". Master parameter dan hasil uji lama tidak berubah.");
+        return back;
+    }
+
+    private BlimsMasterItem cariKode(String module, String kode) {
+        String k = nz(kode);
+        if (k.isEmpty()) return null;
+        for (BlimsMasterItem x : this.svc.masters(module)) {
+            if (nz(x.getCode()).equalsIgnoreCase(k)) return x;
+        }
+        return null;
+    }
+
+    private BlimsMasterItem cariSpec(String kodeTitik, String kodeParam) {
+        for (BlimsMasterItem x : this.svc.masters(BlimsSpecTitik.MOD)) {
+            if (nz(x.getCode()).equalsIgnoreCase(nz(kodeTitik)) && nz(x.getC1()).equalsIgnoreCase(nz(kodeParam))) {
+                return x;
+            }
+        }
+        return null;
+    }
+
+    /** Angka dari isian form; koma desimal (gaya Indonesia) diterima. Kosong = null. */
+    static Double angka(String s) {
+        String x = nz(s).replace(" ", "");
+        if (x.isEmpty()) return null;
+        if (x.indexOf(',') >= 0 && x.indexOf('.') < 0) x = x.replace(',', '.');
+        return Double.valueOf(x);
+    }
+
+    private static String kosongNull(String s) {
+        return nz(s).isEmpty() ? null : nz(s);
     }
 
     private boolean isAdmin(Authentication auth) {
@@ -72,9 +383,16 @@ public class BlimsParamAdminController {
     @GetMapping({"/laboratory/access/parameter"})
     public String index(@RequestParam(required = false) String q,
                         @RequestParam(required = false) String saring,
+                        @RequestParam(required = false) String tab,
                         Model model, Authentication auth) {
         if (!isAdmin(auth)) return "redirect:/laboratory";
         model.addAttribute("active", "access-parameter");
+        /* Dua tab: "daftar" (bawaan) = daftar terpusat sample point x parameter
+           lengkap dengan spesifikasi & TAT per titik (13 Okt 2026); "kode" =
+           layar lama pengelolaan kode parameter (nonaktif/induk). */
+        String tabDipakai = "kode".equals(tab) || !nz(saring).isEmpty() ? "kode" : "daftar";
+        model.addAttribute("tab", tabDipakai);
+        isiDaftar(model);
 
         /* berapa hasil uji sampel memakai tiap kode parameter */
         Map<String, Integer> pakaiSampel = new LinkedHashMap<>();

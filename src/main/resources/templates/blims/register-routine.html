@@ -248,12 +248,12 @@
             <span class="material-icons">gpp_maybe</span>
             <div>
                 <b th:text="${'Belum ada sample point rutin berjenis ' + jenis + '.'}">Belum ada.</b>
-                Tambahkan sample point-nya di <b>Maintenance &rarr; Substance</b>
+                Daftarkan sample point-nya di <b>Administration &rarr; Master Parameter</b> (admin)
                 (kolom <b>Sample Type</b> diisi <b th:text="${jenis}">jenis</b>), lalu atur jadwalnya di
                 <b>Maintenance &rarr; Test Maintenance &rarr; Jadwal Rutin</b>.
                 <div th:if="${gasMode}" style="margin-top:5px">
-                    Untuk gas, pengelompokan di layar ini memakai kolom <b>Plant</b> master Substance
-                    sebagai <b>Train</b> (bentuk PODS: satu formulir per train).
+                    Untuk gas, pengelompokan di layar ini memakai kolom <b>Train</b> master sample point
+                    (bila kosong, kolom <b>Plant</b>) - bentuk PODS: satu formulir per train.
                 </div>
             </div>
         </div>

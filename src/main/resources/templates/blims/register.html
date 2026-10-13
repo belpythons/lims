@@ -186,9 +186,6 @@
     #slTable td.sl-c{text-align:center}
     #slTable tbody tr:nth-child(even){background:#fafcfb}
     #slTable tbody tr:hover{background:rgba(14,147,132,.07)}
-    .sl-ico,.sl-ico.xl-stage{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;
-        border-radius:50%;border:0;cursor:pointer;padding:0;vertical-align:middle;text-decoration:none}
-    .sl-ico .material-icons{font-size:16px}
     .sl-act{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;
         border-radius:6px;border:1px solid #0a3d62;color:#0a3d62;background:#fff;cursor:pointer;
         padding:0;margin:0 1px;vertical-align:middle;text-decoration:none}
@@ -222,16 +219,7 @@
                                 <td class="sl-pot" th:text="${s.submitterCode}" th:title="${s.submitterCode}"></td>
                                 <!-- Status = satu ikon berwarna tahap (warna sama dengan lencana
                                      stageBadge); keterangannya di tooltip, klik = timeline status. -->
-                                <td class="sl-c" th:with="SLBL=${ {'Registered':'Belum di-submit','Submitted':'Menunggu persetujuan atasan','Approved by Superior':'Menunggu diterima lab','Received':'Sudah diterima lab','Prepared':'Preparation / isi hasil','Tested':'Menunggu validasi','Validated':'Menunggu approval manager','Approved':'Disetujui manager','Reported':'Report terbit','Rejected by Lab':'Ditolak lab','Rejected':'Ditolak'} },
-                                        SICO=${ {'Registered':'edit_note','Submitted':'hourglass_top','Approved by Superior':'how_to_reg','Received':'inventory_2','Prepared':'science','Tested':'fact_check','Validated':'verified','Approved':'task_alt','Reported':'description','Rejected by Lab':'cancel','Rejected':'cancel'} },
-                                        SCLS=${ {'Registered':'g-draft','Submitted':'g-wait','Approved by Superior':'g-appr','Received':'g-recv','Prepared':'g-prep','Tested':'g-test','Validated':'g-val','Approved':'g-done','Reported':'g-done','Rejected by Lab':'g-tolak','Rejected':'g-tolak'} }">
-                                    <button type="button" class="sl-ico xl-stage"
-                                            th:classappend="${SCLS.containsKey(s.status) ? SCLS.get(s.status) : 'g-lain'}"
-                                            th:attr="data-st=${s.status},data-code=${s.sampleCode}"
-                                            th:title="${(SLBL.containsKey(s.status) ? SLBL.get(s.status) : s.status) + ' - klik untuk lihat status'}"
-                                            onclick="xlSeeStatus(this)"><span class="material-icons"
-                                            th:text="${SICO.containsKey(s.status) ? SICO.get(s.status) : 'help_outline'}">help_outline</span></button>
-                                </td>
+                                <td class="sl-c"><th:block th:replace="~{blims/layout :: stageIcon(${s.status}, ${s.sampleCode})}"></th:block></td>
                                 <td style="white-space:nowrap">
                                     <!-- Baru didaftarkan: pemilik sample harus SUBMIT dulu. -->
                                     <button type="button" class="sl-act sl-sub" th:if="${s.status=='Registered'}" title="Submit sample"
@@ -766,8 +754,9 @@
             <div class="xl-pick-side">
                 <div class="xl-pick-now empty" id="nowSub"><span class="k">Terpilih</span><span class="v">Belum ada</span></div>
                 <button type="button" class="xl-pick-btn primary" onclick="xlPickConfirm('sub')"><span class="material-icons">check</span> Select</button>
-                <button type="button" class="xl-pick-btn" onclick="xlPickAdd('sub')"><span class="material-icons">add</span> Add</button>
-                <button type="button" class="xl-pick-btn" onclick="xlPickEdit('sub')"><span class="material-icons">edit</span> Edit</button>
+                <!-- 13-10: sample point &amp; parameter kini didaftarkan terpusat oleh admin di
+                     Administration > Master Parameter; Add/Edit di sini dihapus. -->
+                <a class="xl-pick-btn" th:href="@{/laboratory/access/parameter}" title="Daftarkan sample point baru (khusus admin)" style="text-decoration:none"><span class="material-icons">open_in_new</span> Master Parameter</a>
                 <button type="button" class="xl-pick-btn" onclick="xlClosePicker('substance')"><span class="material-icons">close</span> Exit</button>
             </div>
         </div>
@@ -857,6 +846,7 @@
     </form>
 </div>
 <div th:replace="~{blims/layout :: statusTimeline}"></div>
+<style th:replace="~{blims/layout :: stageBadgeStyle}"></style>
 <style>
     .xl-sub{background:#1e6fd0;color:#fff;border-color:#1e6fd0}
     .xl-appr{background:#128a12;color:#fff;border-color:#128a12}
