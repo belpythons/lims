@@ -1130,7 +1130,7 @@
                        selesai, atau sudah lewat tangan siapa -- dan mencampur
                        ketiganya membuat semuanya sama-sama sulit ditemukan. */
                     body.innerHTML=
-                        '<div class="dc-sec">Identitas</div>'+
+                        '<div class="dc-sec">Identitas Sampel</div>'+
                         '<div class="dc-grid">'+
                             xlField('No. RLS', d.batchCode)+
                             xlField('Substance', (d.substanceCode||'')+(d.substanceName?' - '+d.substanceName:''))+
@@ -1146,7 +1146,7 @@
                             xlField('Ukuran', d.sampleSize)+
                             xlField('Wadah', d.containerType)+
                         '</div>'+
-                        '<div class="dc-sec">Asal &amp; Prioritas</div>'+
+                        '<div class="dc-sec">Lokasi &amp; Prioritas</div>'+
                         '<div class="dc-grid">'+
                             xlField('Plant', d.plant)+
                             xlField('Unit', d.unit)+
@@ -1155,7 +1155,7 @@
                             xlField('Pengambilan', (d.dateOfSampling||'')+(d.timeSampled?' '+d.timeSampled:''))+
                             xlField('Target Selesai', d.targetCompletion)+
                         '</div>'+
-                        '<div class="dc-sec">Orang</div>'+
+                        '<div class="dc-sec">Personnel</div>'+
                         '<div class="dc-grid">'+
                             xlField('Submitter', d.submitter)+
                             xlField('Email', d.submitterEmail)+
@@ -1164,7 +1164,7 @@
                             xlField('Analis', d.analyst)+
                             xlField('Disetujui Manajer', d.approvedBy)+
                         '</div>'+
-                        '<div class="dc-sec">Perjalanan</div>'+
+                        '<div class="dc-sec">Riwayat Status</div>'+
                         '<div class="dc-grid">'+
                             xlField('Didaftarkan', (d.registeredAt||'')+(d.registeredBy?' - '+d.registeredBy:''))+
                             xlField('Di-submit', d.submittedAt)+
