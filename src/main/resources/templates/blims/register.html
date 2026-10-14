@@ -82,8 +82,8 @@
                                         <input type="checkbox" name="parameters" th:value="${t.code}" onchange="xlpSync(this)">
                                         <span class="xlp-tick"></span>
                                         <span class="xlp-txt">
-                                            <span class="xlp-code" th:text="${t.code}"></span>
-                                            <span class="xlp-name" th:if="${t.name}" th:text="${t.name}"></span>
+                                            <!-- 14-10: parameter tanpa kode (permintaan Lab) -->
+                                            <span class="xlp-code" th:text="${#strings.isEmpty(t.name) ? t.code : t.name}"></span>
                                         </span>
                                     </label>
                                 </div>
@@ -574,8 +574,7 @@
             return '<label class="xlp-item on" data-text="'+xlpEsc(txt)+'">'+
                    '<input type="checkbox" name="parameters" value="'+xlpEsc(p.code)+'" checked onchange="xlpSync(this)">'+
                    '<span class="xlp-tick"></span><span class="xlp-txt">'+
-                   '<span class="xlp-code">'+xlpEsc(p.code)+'</span>'+
-                   (p.name?'<span class="xlp-name">'+xlpEsc(p.name)+'</span>':'')+spec+
+                   '<span class="xlp-code">'+xlpEsc(p.name||p.code)+'</span>'+spec+
                    '</span></label>';
         }).join('');
         if(srch){ srch.disabled=false; srch.value=''; }

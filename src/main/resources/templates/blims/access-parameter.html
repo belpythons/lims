@@ -138,9 +138,9 @@
                  Maintenance > General) tidak lagi bisa menambah/mengubahnya. -->
             <th:block th:if="${tab=='daftar'}">
             <div class="pm-kpi">
-                <div><b th:text="${jmlTitik}">0</b><span>Sample Point</span></div>
-                <div><b th:text="${jmlBarisDaftar}">0</b><span>Baris Parameter</span></div>
-                <div><b th:text="${jmlSpecTitik}">0</b><span>Spesifikasi Khusus Titik</span></div>
+                <div><b th:text="${jmlTitik}">0</b><span>Sample Point terdaftar</span></div>
+                <div><b th:text="${jmlBarisDaftar}">0</b><span>Total parameter (semua titik)</span></div>
+                <div><b th:text="${jmlSpecTitik}">0</b><span>Parameter yang sudah punya spesifikasi</span></div>
             </div>
             <!-- 13-10: daftar "dikosongkan" -- titik lama (belum lewat New Register)
                  disembunyikan, bukan dihapus. Tautan ini membuka/menutupnya. -->
@@ -182,11 +182,10 @@
                         <td class="pd-pot" th:text="${r.unit}" th:title="${r.unit}"></td>
                         <td><b th:text="${r.code}"></b></td>
                         <td class="pd-pot" th:text="${r.subUnit}" th:title="${r.subUnit}"></td>
-                        <td class="pd-pot" th:title="${r.paramCode + (#strings.isEmpty(r.paramName) ? '' : ' - ' + r.paramName)}">
+                        <td class="pd-pot" th:title="${#strings.isEmpty(r.paramName) ? r.paramCode : r.paramName}">
                             <span th:if="${#strings.isEmpty(r.paramCode)}" class="pm-free">belum ada parameter</span>
                             <th:block th:unless="${#strings.isEmpty(r.paramCode)}">
                                 <span th:text="${#strings.isEmpty(r.paramName) ? r.paramCode : r.paramName}"></span>
-                                <small th:if="${!#strings.isEmpty(r.paramName)}" th:text="${r.paramCode}"></small>
                             </th:block>
                         </td>
                         <td th:text="${r.satuan}"></td>

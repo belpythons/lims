@@ -118,7 +118,6 @@
                                 <td th:text="${t.orderNo}"></td>
                                 <td>
                                     <b th:text="${#strings.isEmpty(t.description) ? t.testCode : t.description}"></b>
-                                    <div class="pr-kode" th:text="${t.testCode}"></div>
                                 </td>
                                 <td class="pr-sel">
                                     <select th:name="${'metode_' + t.id}" class="pr-instr"
