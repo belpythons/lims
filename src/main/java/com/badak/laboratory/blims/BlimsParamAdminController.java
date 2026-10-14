@@ -158,12 +158,13 @@ public class BlimsParamAdminController {
                 r.put("specUmum", !specSendiri && tm != null && (tm.getNum1() != null || tm.getNum2() != null));
                 r.put("tat", sp == null ? "" : nz(sp.getC2()));
                 List<String> mt = BlimsSpecTitik.daftarMetode(sp);
-                r.put("metode", String.join(",", mt));
-                r.put("metodeLabel", mt.isEmpty() ? "" : (mt.get(0) + (mt.size() > 1 ? " +" + (mt.size() - 1) : "")));
+                r.put("metode", String.join("; ", mt));
+                r.put("metodeLabel", String.join("; ", mt));
                 r.put("vv", sp == null ? "" : nz(sp.getC4()));
-                r.put("vvLabel", sp == null || nz(sp.getC4()).isEmpty() ? "" : labelVv.getOrDefault(nz(sp.getC4()), "(terhapus)"));
+                r.put("spId", sp == null ? "" : String.valueOf(sp.getId()));
+                r.put("vvLabel", sp == null ? "" : namaBerkas(sp.getC4()));
                 r.put("kp", sp == null ? "" : nz(sp.getC5()));
-                r.put("kpLabel", sp == null || nz(sp.getC5()).isEmpty() ? "" : labelKp.getOrDefault(nz(sp.getC5()), "(terhapus)"));
+                r.put("kpLabel", sp == null ? "" : namaBerkas(sp.getC5()));
                 r.put("loq", sp == null ? "" : nz(sp.getC6()));
                 r.put("titikAktif", !"Inactive".equalsIgnoreCase(nz(s.getStatus())));
                 if (specSendiri) jmlSpecTitik++;
@@ -230,9 +231,11 @@ public class BlimsParamAdminController {
                                @RequestParam(required = false) String specMax,
                                @RequestParam(required = false) String tat,
                                @RequestParam(required = false) String mode,
-                               @RequestParam(required = false) List<String> metode,
-                               @RequestParam(required = false) String vv,
-                               @RequestParam(required = false) String kp,
+                               @RequestParam(required = false) String metode,
+                               @RequestParam(required = false) org.springframework.web.multipart.MultipartFile berkasVv,
+                               @RequestParam(required = false) org.springframework.web.multipart.MultipartFile berkasKp,
+                               @RequestParam(required = false) String hapusVv,
+                               @RequestParam(required = false) String hapusKp,
                                @RequestParam(required = false) String loq,
                                Authentication auth, RedirectAttributes ra) {
         String back = "redirect:/laboratory/access/parameter";
@@ -240,7 +243,9 @@ public class BlimsParamAdminController {
         String[] pesan = new String[1];
         String gagal = daftarkan(sampleType, area, plant, train, unit, code, namaTitik, subUnit,
                 paramCode, paramName, satuan, specMin, specMax, tat, mode, pesan,
-                new String[]{metode == null ? "" : String.join(",", metode), vv, kp, loq});
+                new String[]{metode == null ? "" : metode,
+                        "1".equals(hapusVv) ? "" : simpanBerkas(berkasVv, "vv"),
+                        "1".equals(hapusKp) ? "" : simpanBerkas(berkasKp, "kp"), loq});
         if (gagal != null) {
             ra.addFlashAttribute("flashError", gagal);
         } else {
@@ -381,10 +386,10 @@ public class BlimsParamAdminController {
         if (!kodeParam.isEmpty()) {
             BlimsMasterItem sp = cariSpec(kodeTitik, kodeParam);
             /* tautan == null: form lama / importer, kolom tautan tidak disentuh. */
-            String tMetode = tautan == null ? (sp == null ? null : sp.getC3()) : kosongNull(tautan[0]);
-            String tVv = tautan == null ? (sp == null ? null : sp.getC4()) : kosongNull(tautan[1]);
-            String tKp = tautan == null ? (sp == null ? null : sp.getC5()) : kosongNull(tautan[2]);
-            String tLoq = tautan == null ? (sp == null ? null : sp.getC6()) : kosongNull(tautan[3]);
+            String tMetode = tautan == null || tautan[0] == null ? (sp == null ? null : sp.getC3()) : kosongNull(tautan[0]);
+            String tVv = tautan == null || tautan[1] == null ? (sp == null ? null : sp.getC4()) : kosongNull(tautan[1]);
+            String tKp = tautan == null || tautan[2] == null ? (sp == null ? null : sp.getC5()) : kosongNull(tautan[2]);
+            String tLoq = tautan == null || tautan[3] == null ? (sp == null ? null : sp.getC6()) : kosongNull(tautan[3]);
             boolean adaTautan = tMetode != null || tVv != null || tKp != null || tLoq != null;
             if (min == null && max == null && jamTat == null && !adaTautan) {
                 if (sp != null) this.svc.deleteMaster(sp.getId());
@@ -559,6 +564,56 @@ public class BlimsParamAdminController {
             else out.append(Character.toUpperCase(k.charAt(0)));
         }
         return out.toString();
+    }
+
+    /* ---- berkas Verifikasi/Validasi & Uncertainty (14-10: upload, bukan pilih register) ----
+       Disimpan di uploads/master-parameter (direktori kerja aplikasi); kolom SPSPEC
+       c4/c5 berisi "path|nama asli". */
+    static final java.nio.file.Path DIR_BERKAS = java.nio.file.Paths.get("uploads", "master-parameter");
+
+    /** null bila tidak ada berkas diunggah (kolom tidak diubah). */
+    String simpanBerkas(org.springframework.web.multipart.MultipartFile f, String jenis) {
+        if (f == null || f.isEmpty()) return null;
+        try {
+            java.nio.file.Path dir = DIR_BERKAS.toAbsolutePath();
+            java.nio.file.Files.createDirectories(dir);
+            String asli = f.getOriginalFilename() == null ? jenis : f.getOriginalFilename().replaceAll(".*[/\\\\]", "");
+            String bersih = asli.replaceAll("[^A-Za-z0-9._-]", "_");
+            java.nio.file.Path dest = dir.resolve(System.currentTimeMillis() + "_" + jenis + "_" + bersih);
+            java.nio.file.Files.copy(f.getInputStream(), dest);
+            return dest.getFileName().toString() + "|" + asli.replace("|", "_");
+        } catch (java.io.IOException e) {
+            return null;
+        }
+    }
+
+    static String namaBerkas(String nilai) {
+        String v = nz(nilai);
+        if (v.isEmpty()) return "";
+        int i = v.indexOf('|');
+        return i < 0 ? "(berkas lama)" : v.substring(i + 1);
+    }
+
+    /** Unduh berkas VV/Uncertainty sebuah baris master (semua pengguna yang login). */
+    @GetMapping({"/laboratory/access/parameter/berkas/{id}/{jenis}"})
+    public org.springframework.http.ResponseEntity<org.springframework.core.io.Resource> unduhBerkas(
+            @PathVariable Long id, @PathVariable String jenis) {
+        BlimsMasterItem sp = this.svc.master(id);
+        if (sp == null || !BlimsSpecTitik.MOD.equals(sp.getModule())) return org.springframework.http.ResponseEntity.notFound().build();
+        String v = nz("vv".equals(jenis) ? sp.getC4() : sp.getC5());
+        int i = v.indexOf('|');
+        if (i <= 0) return org.springframework.http.ResponseEntity.notFound().build();
+        String simpan = v.substring(0, i);
+        if (simpan.contains("/") || simpan.contains("\\") || simpan.contains("..")) return org.springframework.http.ResponseEntity.notFound().build();
+        java.nio.file.Path p = DIR_BERKAS.toAbsolutePath().resolve(simpan);
+        if (!java.nio.file.Files.exists(p)) return org.springframework.http.ResponseEntity.notFound().build();
+        String asli = v.substring(i + 1);
+        return org.springframework.http.ResponseEntity.ok()
+                .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION,
+                        org.springframework.http.ContentDisposition.inline().filename(asli, java.nio.charset.StandardCharsets.UTF_8).build().toString())
+                .contentType(org.springframework.http.MediaTypeFactory.getMediaType(asli)
+                        .orElse(org.springframework.http.MediaType.APPLICATION_OCTET_STREAM))
+                .body(new org.springframework.core.io.FileSystemResource(p));
     }
 
     private static Map<String, String> opsi(String nilai, String label, String info) {

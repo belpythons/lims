@@ -97,14 +97,14 @@ public class BlimsSpecTitik {
 
     /**
      * Kode metode (QMS_METODE) yang ditautkan ke baris master ini (c3, dipisah
-     * koma). Daftar baru yang boleh diubah pemanggil; kosong bila tidak ada.
-     * 14-10: c3 = metode, c4 = id Verifikasi/Validasi (QMS_VV), c5 = id
-     * Ketidakpastian (QMS_KP), c6 = LoQ.
+     * titik koma). Daftar baru yang boleh diubah pemanggil; kosong bila tidak ada.
+     * 14-10: c3 = metode (teks, dipisah ";"), c4 / c5 = berkas Verifikasi-Validasi /
+     * Uncertainty ("path|nama asli"), c6 = LoQ.
      */
     public static List<String> daftarMetode(BlimsMasterItem sp) {
         List<String> out = new java.util.ArrayList<>();
         if (sp == null || sp.getC3() == null) return out;
-        for (String k : sp.getC3().split(",")) {
+        for (String k : sp.getC3().split("[;\\n]")) {
             String x = k.trim();
             if (!x.isEmpty() && !out.contains(x)) out.add(x);
         }

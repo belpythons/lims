@@ -71,4 +71,14 @@ class BlimsSpecTitikTest {
         assertFalse(BlimsController.masterTerpusat("INSTRUMENT"));
         assertFalse(BlimsController.masterTerpusat(null));
     }
+
+    @Test
+    void metodeTeksDanNamaBerkas() {
+        BlimsMasterItem sp = spec("WL-1", "PH", null, null, null);
+        sp.setC3("ASTM D1945, Rev 2; ASTM D6667 ;  ; ASTM D1945, Rev 2");
+        assertEquals(java.util.Arrays.asList("ASTM D1945, Rev 2", "ASTM D6667"), BlimsSpecTitik.daftarMetode(sp));
+        assertTrue(BlimsSpecTitik.daftarMetode(null).isEmpty());
+        assertEquals("Laporan VV.pdf", BlimsParamAdminController.namaBerkas("1700_vv_Laporan_VV.pdf|Laporan VV.pdf"));
+        assertEquals("", BlimsParamAdminController.namaBerkas(null));
+    }
 }

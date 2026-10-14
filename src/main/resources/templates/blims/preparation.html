@@ -126,7 +126,7 @@
                                         <option value=""></option>
                                         <option th:each="m : ${metodePerTest.get(#strings.toString(t.id))}"
                                                 th:value="${m.kode}"
-                                                th:text="${m.kode} + ' - ' + ${m.nama}"
+                                                th:text="${m.kode == m.nama ? m.kode : m.kode + ' - ' + m.nama}"
                                                 th:selected="${m.kode == t.metodeUji}"></option>
                                     </select>
                                     <button type="button" class="pr-samakan" onclick="prSamakan(this)"

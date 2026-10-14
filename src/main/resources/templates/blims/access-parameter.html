@@ -102,6 +102,10 @@
     .pd-foot { display:flex; justify-content:flex-end; gap:8px; padding:12px 18px; border-top:1px solid #e3e8ec; }
     .pd-foot .pd-new { margin-left:0; }
     .pd-grid select[multiple] { min-height:130px; padding:4px; }
+    .pd-berkas { font-size:11.2px; color:#5a6b78; font-weight:400; }
+    .pd-berkas a { color:var(--xl-blue,#0e9384); font-weight:600; }
+    .pd-hapus { display:inline !important; margin-left:8px; color:#c0392b; font-weight:600; }
+    .pd-grid input[type=file] { padding:5px; font-size:12px; }
     .pd-lama { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px; color:#6b7a86;
         background:#f7f9fb; border:1px dashed #d5dde2; border-radius:9px; padding:8px 12px; margin-bottom:12px; }
     .pd-lama .material-icons { font-size:16px; color:#9aa6b0; }
@@ -170,7 +174,7 @@
                     </tr></thead>
                     <tbody>
                     <tr th:each="r : ${daftar}" th:classappend="${r.titikAktif} ? '' : 'off'"
-                        th:attr="data-type=${r.sampleType},data-area=${r.area},data-plant=${r.plant},data-train=${r.train},data-unit=${r.unit},data-code=${r.code},data-nama=${r.namaTitik},data-subunit=${r.subUnit},data-param=${r.paramCode},data-pnama=${r.paramName},data-satuan=${r.satuan},data-min=${r.min},data-max=${r.max},data-tat=${r.tat},data-metode=${r.metode},data-vv=${r.vv},data-kp=${r.kp},data-loq=${r.loq}">
+                        th:attr="data-type=${r.sampleType},data-area=${r.area},data-plant=${r.plant},data-train=${r.train},data-unit=${r.unit},data-code=${r.code},data-nama=${r.namaTitik},data-subunit=${r.subUnit},data-param=${r.paramCode},data-pnama=${r.paramName},data-satuan=${r.satuan},data-min=${r.min},data-max=${r.max},data-tat=${r.tat},data-metode=${r.metode},data-sp=${r.spId},data-vvnama=${r.vvLabel},data-kpnama=${r.kpLabel},data-loq=${r.loq}">
                         <td th:text="${r.sampleType}"></td>
                         <td class="pd-pot" th:text="${r.area}" th:title="${r.area}"></td>
                         <td class="pd-pot" th:text="${r.plant}" th:title="${r.plant}"></td>
@@ -192,8 +196,8 @@
                         </td>
                         <td th:text="${#strings.isEmpty(r.tat) ? '' : r.tat + ' jam'}"></td>
                         <td class="pd-pot" th:text="${r.metodeLabel}" th:title="${r.metode}"></td>
-                        <td class="pd-pot" th:text="${r.vvLabel}" th:title="${r.vvLabel}"></td>
-                        <td class="pd-pot" th:text="${r.kpLabel}" th:title="${r.kpLabel}"></td>
+                        <td class="pd-pot"><a th:if="${!#strings.isEmpty(r.vvLabel)}" target="_blank" th:href="@{'/laboratory/access/parameter/berkas/' + ${r.spId} + '/vv'}" th:text="${r.vvLabel}" th:title="${r.vvLabel}"></a></td>
+                        <td class="pd-pot"><a th:if="${!#strings.isEmpty(r.kpLabel)}" target="_blank" th:href="@{'/laboratory/access/parameter/berkas/' + ${r.spId} + '/kp'}" th:text="${r.kpLabel}" th:title="${r.kpLabel}"></a></td>
                         <td th:text="${r.loq}"></td>
                         <td style="white-space:nowrap">
                             <button type="button" class="pd-ico" title="Ubah baris ini" onclick="pdBuka(this.closest('tr'))">
@@ -214,8 +218,8 @@
                 <input type="hidden" name="code"><input type="hidden" name="paramCode"></form>
 
             <!-- ===== Modal New Register / Ubah ===== -->
-            <div class="pd-bg" id="pdModal" onclick="if(event.target===this)pdTutup()">
-                <form class="pd-card" method="post" th:action="@{/laboratory/access/parameter/daftar}">
+            <div class="pd-bg" id="pdModal" th:attr="data-base=@{/}" onclick="if(event.target===this)pdTutup()">
+                <form class="pd-card" method="post" enctype="multipart/form-data" th:action="@{/laboratory/access/parameter/daftar}">
                     <div class="pd-head"><span class="material-icons">playlist_add</span>
                         <span id="pdJudul">New Register</span>
                         <button type="button" class="pd-x" onclick="pdTutup()"><span class="material-icons">close</span></button></div>
@@ -251,17 +255,16 @@
                              analis di Preparation untuk titik + parameter ini. -->
                         <div class="pd-sec">Method &amp; Validasi <small>pilihan Method analis di Preparation</small></div>
                         <div class="pd-grid">
-                            <label style="grid-column:1/-1">Method <small style="font-weight:400;color:#9aa6b0">(boleh lebih dari satu - Ctrl/klik untuk memilih)</small>
-                                <input type="search" id="fMetodeCari" placeholder="cari kode / nama metode..." oninput="pdCariMetode(this.value)">
-                                <select name="metode" id="fMetode" multiple size="6">
-                                    <option th:each="o : ${opsiMetode}" th:value="${o.nilai}" th:text="${o.label}" th:attr="data-jenis=${o.info}"></option>
-                                </select></label>
+                            <!-- 14-10: Method = isian (dipisah ";" bila lebih dari satu);
+                                 Verifikasi/Validasi & Uncertainty = unggah berkas. -->
+                            <label style="grid-column:1/-1">Method <small style="font-weight:400;color:#9aa6b0">(lebih dari satu? pisahkan dengan titik koma ;)</small>
+                                <input name="metode" id="fMetode" autocomplete="off" placeholder="mis. ASTM D1945; ASTM D6667"></label>
                             <label>Verifikasi / Validasi
-                                <select name="vv" id="fVv"><option value="">--</option>
-                                    <option th:each="o : ${opsiVv}" th:value="${o.nilai}" th:text="${(#strings.isEmpty(o.info) ? '' : o.info + ' - ') + o.label}"></option></select></label>
+                                <input type="file" name="berkasVv" id="fBerkasVv">
+                                <span class="pd-berkas" id="fVvAda"></span></label>
                             <label>Uncertainty
-                                <select name="kp" id="fKp"><option value="">--</option>
-                                    <option th:each="o : ${opsiKp}" th:value="${o.nilai}" th:text="${(#strings.isEmpty(o.info) ? '' : o.info + ' - ') + o.label}"></option></select></label>
+                                <input type="file" name="berkasKp" id="fBerkasKp">
+                                <span class="pd-berkas" id="fKpAda"></span></label>
                             <label>LoQ <input name="loq" id="fLoq" placeholder="mis. 0,01 mg/l"></label>
                         </div>
                         <div class="pd-hint">Spesifikasi &amp; TAT berlaku khusus untuk titik ini. Bila Min dan Maks
@@ -488,10 +491,10 @@
         pdSet('fCode',g('data-code')); pdSet('fNama',g('data-nama')); pdSet('fParam',g('data-param'));
         pdSet('fPNama',g('data-pnama')); pdSet('fSatuan',g('data-satuan'));
         pdSet('fMin',g('data-min')); pdSet('fMax',g('data-max')); pdSet('fTat',g('data-tat'));
-        pdSet('fVv',g('data-vv')); pdSet('fKp',g('data-kp')); pdSet('fLoq',g('data-loq'));
-        var mt=(g('data-metode')||'').split(',');
-        Array.prototype.forEach.call(document.getElementById('fMetode').options, function(o){ o.selected=mt.indexOf(o.value)>-1; o.hidden=false; });
-        pdSet('fMetodeCari','');
+        pdSet('fLoq',g('data-loq')); pdSet('fMetode',g('data-metode'));
+        pdSet('fBerkasVv',''); pdSet('fBerkasKp','');
+        pdBerkas('fVvAda','vv',g('data-sp'),g('data-vvnama'));
+        pdBerkas('fKpAda','kp',g('data-sp'),g('data-kpnama'));
         /* Saat mengubah, nama parameter baris yang sudah punya parameter dikunci
            (kodenya dibawa input tersembunyi); mengganti nama di sini akan
            mengganti nama parameter itu di semua titik. */
@@ -499,11 +502,18 @@
         document.getElementById('pdModal').classList.add('on');
         setTimeout(function(){ var f=document.getElementById(ubah?'fMin':'fType'); if(f) f.focus(); }, 30);
     }
-    function pdCariMetode(q){
-        q=(q||'').toLowerCase();
-        Array.prototype.forEach.call(document.getElementById('fMetode').options, function(o){
-            o.hidden = !!q && !o.selected && o.text.toLowerCase().indexOf(q)<0;   // yang terpilih tetap terlihat
-        });
+    /* Berkas yang sudah tersimpan: tautan buka + centang hapus (input hapusVv/hapusKp). */
+    var PD_BASE=(document.getElementById('pdModal')||{getAttribute:function(){return '/';}}).getAttribute('data-base')||'/';
+    function pdBerkas(idBox, jenis, sp, nama){
+        var box=document.getElementById(idBox); if(!box) return;
+        box.innerHTML='';
+        if(!sp || !nama) return;
+        var a=document.createElement('a');
+        a.href=PD_BASE+'laboratory/access/parameter/berkas/'+sp+'/'+jenis; a.target='_blank'; a.textContent=nama;
+        var l=document.createElement('label'); l.className='pd-hapus';
+        var c=document.createElement('input'); c.type='checkbox'; c.name=(jenis==='vv'?'hapusVv':'hapusKp'); c.value='1';
+        l.appendChild(c); l.appendChild(document.createTextNode(' hapus'));
+        box.appendChild(document.createTextNode('Tersimpan: ')); box.appendChild(a); box.appendChild(l);
     }
     function pdTutup(){ document.getElementById('pdModal').classList.remove('on'); }
     function pdLepas(tr){

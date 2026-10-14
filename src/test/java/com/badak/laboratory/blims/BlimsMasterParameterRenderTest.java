@@ -79,6 +79,7 @@ class BlimsMasterParameterRenderTest {
         assertTrue(html.contains("Train E"));
         assertTrue(html.contains(">Uncertainty<") && html.contains(">LoQ<"), "kolom tautan QMS");
         assertTrue(html.contains("id=\"fMetode\""));
+        assertTrue(html.contains("name=\"berkasVv\"") && html.contains("multipart/form-data"), "VV & Uncertainty = upload");
         assertTrue(html.contains("id=\"fType\" list=\"dlType\""), "Sample Type = isian");
         assertTrue(html.contains("<datalist id=\"dlArea\">"));
         assertTrue(html.contains("belum ada parameter"), "titik tanpa parameter tetap tampil");
