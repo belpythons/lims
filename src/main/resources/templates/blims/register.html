@@ -1045,7 +1045,7 @@
         if(q.length<2){ box.innerHTML='<tr><td colspan="6" style="color:#999;padding:12px">Ketik minimal 2 karakter…</td></tr>'; return; }
         box.innerHTML='<tr><td colspan="6" style="padding:12px;color:#888">Mencari…</td></tr>';
         fetch('/blims/laboratory/api/employees?q='+encodeURIComponent(q),{headers:{'Accept':'application/json'}})
-            .then(function(r){return r.json();})
+            .then(function(r){ var ct=(r.headers.get('content-type')||''); if(r.redirected||ct.indexOf('json')<0) throw new Error('sesi'); if(!r.ok) throw new Error('http'); return r.json(); })
             .then(function(list){
                 if(!list||!list.length){ box.innerHTML='<tr><td colspan="6" style="color:#999;padding:12px">Tidak ada hasil</td></tr>'; return; }
                 box.innerHTML=list.map(function(e){
@@ -1053,7 +1053,7 @@
                     return '<tr data-name="'+nm2+'" data-nik="'+(e.nik||'')+'" data-email="'+(e.email||'')+'" data-phone="'+(e.phone||'')+'" onclick="xlPickRow(this,\'subm\')" ondblclick="xlSubmitterConfirm()">'+
                            '<td>'+(e.name||'')+'</td><td>'+xlSumber(e)+(e.nik||'')+'</td><td style="color:#555">'+(e.dept||'')+'</td><td style="color:#555">'+(e.section||'')+'</td><td style="color:#555">'+(e.jabatan||'')+'</td><td style="color:#555">'+(e.email||'')+'</td></tr>';
                 }).join('');
-            }).catch(function(){ box.innerHTML='<tr><td colspan="6" style="color:#c0392b;padding:12px">Gagal memuat data</td></tr>'; });
+            }).catch(function(e){ box.innerHTML='<tr><td colspan="6" style="color:#c0392b;padding:12px">'+((e&&e.message==='sesi')?'Sesi login habis (aplikasi baru diperbarui). Muat ulang halaman lalu login lagi.':'Gagal memuat daftar.')+'</td></tr>'; });
     }
     function xlSubmitterConfirm(){
         var tr=xlPickSel.subm; if(!tr){ alert('Pilih baris submitter dulu.'); return; }

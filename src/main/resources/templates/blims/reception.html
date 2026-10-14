@@ -77,7 +77,7 @@
                         <th:block th:each="s,st : ${samples}">
                             <th:block th:replace="~{blims/layout :: grupRutin(${samples}, ${s}, ${st.index}, 11)}"></th:block>
                         <tr onclick="xlSelectRow(this)" class="rc-row"
-                            th:attr="data-id=${s.id},data-sub=${s.substanceCode},data-code=${s.kodeSementara ? s.batchCode : s.sampleCode},data-analyst=${s.analyst}">
+                            th:attr="data-id=${s.id},data-sub=${s.substanceCode},data-code=${s.kodeSementara ? s.batchCode : s.sampleCode},data-analyst=${s.analyst},data-jenis=${s.sampleType},data-subunit=${s.subUnit},data-size=${s.sampleSize == null ? '' : (s.sampleSize % 1 == 0 ? s.sampleSize.longValue() : s.sampleSize)},data-sizeunit=${s.sizeUnit},data-container=${s.containerType}">
                             <td class="rc-cbcol" th:if="${tab=='allocation'}"
                                 onclick="event.stopPropagation()">
                                 <input type="checkbox" class="rc-cb" name="ids"
@@ -109,9 +109,10 @@
                 <a class="xl-act primary" th:if="${tab=='allocation'}" href="#" onclick="xlOpenAnalyst();return false;">
                     <span class="material-icons">person_add</span>
                     Assign Analyst &amp; Receive<span id="rcJml"></span></a>
-                <a class="xl-act" href="#" onclick="xlEditParams();return false;"><span class="material-icons">edit_note</span> Edit Sample</a>
-                <a class="xl-act" href="#" onclick="xlChangeSubstance();return false;"><span class="material-icons">edit</span> Change Substance</a>
-                <a class="xl-act plain" href="#" onclick="window.print();return false;">
+                <!-- 14-10: Edit Sample = Jenis Sampel/Sub Unit/Size/Container; Change Substance
+                     dihapus; Print Labels = label barcode per parameter (permintaan Lab). -->
+                <a class="xl-act" href="#" onclick="rcEditSample();return false;"><span class="material-icons">edit_note</span> Edit Sample</a>
+                <a class="xl-act plain" href="#" onclick="rcCetakLabel();return false;">
                     <span class="material-icons">print</span> Print Labels</a>
 
                 <!-- R-25 (transkrip [81]): "lab itu boleh menolak sampel ... kita
@@ -181,7 +182,7 @@
     .xl-modal{background:#fff;border-radius:8px;padding:20px 22px;min-width:360px;box-shadow:0 12px 44px rgba(0,0,0,.35)}
 </style>
 <script>
-    function xlSelRow(){ return document.querySelector('.xl-table tbody tr.sel'); }
+    function xlSelRow(){ var r=(typeof rcTerpilih==='function') ? rcTerpilih() : []; return r.length===1 ? r[0] : document.querySelector('.xl-table tbody tr.sel'); }
     function xlTolakSample(){
         const sel = xlSelRow();
         if (!sel) { xlDialog('Reject Sample', 'Pilih baris sample dulu.'); return; }
@@ -347,7 +348,7 @@
         if(q.length<2){ box.innerHTML='<div class="xl-apick-kosong">Ketik minimal 2 huruf.</div>'; return; }
         box.innerHTML='<div class="xl-apick-kosong">Mencari&hellip;</div>';
         fetch('/blims/laboratory/api/employees?q='+encodeURIComponent(q),{headers:{'Accept':'application/json'}})
-            .then(function(r){return r.json();}).then(function(list){
+            .then(function(r){ var ct=(r.headers.get('content-type')||''); if(r.redirected||ct.indexOf('json')<0) throw new Error('sesi'); if(!r.ok) throw new Error('http'); return r.json(); }).then(function(list){
                 if(!list||!list.length){ box.innerHTML='<div class="xl-apick-kosong">Tidak ada hasil.</div>'; return; }
                 box.innerHTML=list.map(function(e){
                     var nm=(e.name||'').replace(/"/g,'&quot;');
@@ -355,7 +356,7 @@
                            (e.name||'')+'<small>'+xlAnSumber(e)+(e.nik||'')+
                            (e.email?' &middot; '+e.email:'')+'</small></div>';
                 }).join('');
-            }).catch(function(){ box.innerHTML='<div class="xl-apick-kosong" style="color:#c0392b">Gagal memuat daftar.</div>'; });
+            }).catch(function(e){ box.innerHTML='<div class="xl-apick-kosong" style="color:#c0392b">'+((e&&e.message==='sesi')?'Sesi login habis (aplikasi baru diperbarui). Muat ulang halaman lalu login lagi.':'Gagal memuat daftar.')+'</div>'; });
     }
     /* Penanda sumber dibuang bersama data Oracle HR (26 Agu 2026). */
     function xlAnSumber(e){ return ''; }
@@ -373,6 +374,65 @@
        terjadi -- yang lama tidak pernah berpindah halaman sama sekali. */
 </script>
 <div th:replace="~{blims/layout :: paramEditor}"></div>
+<!-- ===== Edit Sample (14-10): hanya Jenis Sampel, Sub Unit, Size, Container ===== -->
+<div id="rcEditModal" class="xl-modal-bg" th:attr="data-base=@{/}" onclick="if(event.target===this)this.style.display='none'">
+    <form id="rcEditForm" method="post" class="xl-modal" style="width:460px;max-width:94vw">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <b style="font-size:16px">Edit Sample <span id="rcEditKode" style="color:#0e9384"></span></b>
+            <span class="material-icons" style="cursor:pointer;color:#888" onclick="document.getElementById('rcEditModal').style.display='none'">close</span>
+        </div>
+        <div class="rc-ef">
+            <label>Jenis Sampel <input name="sampleType" id="rcEfJenis" list="rcDlJenis" autocomplete="off"></label>
+            <label>Sub Unit <input name="subUnit" id="rcEfSub"></label>
+            <div style="display:flex;gap:10px">
+                <label style="flex:2">Size <input name="sampleSize" id="rcEfSize" inputmode="decimal"></label>
+                <label style="flex:1">Satuan <input name="sizeUnit" id="rcEfUnit" placeholder="ml"></label>
+            </div>
+            <label>Container <select name="containerType" id="rcEfCont">
+                <option value=""></option>
+                <option th:each="c : ${containers}" th:value="${c.name}" th:text="${c.name}"></option></select></label>
+        </div>
+        <datalist id="rcDlJenis"><option th:each="t : ${sampleTypes}" th:if="${t.status != 'Inactive'}" th:value="${t.name}"></option></datalist>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+            <button type="button" class="xl-apick-btn" style="padding:8px 14px" onclick="document.getElementById('rcEditModal').style.display='none'">Batal</button>
+            <button type="submit" class="xl-apick-btn primary" style="padding:8px 14px">Simpan</button>
+        </div>
+    </form>
+</div>
+<style>
+    .rc-ef label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#5a6b78;margin-bottom:10px}
+    .rc-ef input,.rc-ef select{padding:8px 10px;border:1px solid #cfd8d6;border-radius:7px;font-size:13px;font-family:inherit}
+</style>
+<script>
+    /* Baris terpilih: yang DICENTANG, atau bila tidak ada, baris yang diklik. */
+    function rcTerpilih(){
+        var cek=Array.prototype.map.call(document.querySelectorAll('.rc-cb:checked'), function(cb){ return cb.closest('tr'); });
+        if(cek.length) return cek;
+        var sel=document.querySelector('#rcTable tbody tr.sel');
+        return sel ? [sel] : [];
+    }
+    function rcEditSample(){
+        var rows=rcTerpilih();
+        if(rows.length!==1){ xlDialog('Edit Sample', rows.length ? 'Pilih SATU sample saja untuk diedit.' : 'Centang satu sample dulu.'); return; }
+        var tr=rows[0], c=tr.cells, g=function(a){ return tr.getAttribute(a)||''; };
+        document.getElementById('rcEditKode').textContent=g('data-code');
+        document.getElementById('rcEditForm').setAttribute('action', document.getElementById('rcEditModal').getAttribute('data-base')+'laboratory/reception/edit/'+g('data-id'));
+        document.getElementById('rcEfJenis').value=g('data-jenis');
+        document.getElementById('rcEfSub').value=g('data-subunit');
+        document.getElementById('rcEfSize').value=g('data-size');
+        document.getElementById('rcEfUnit').value=g('data-sizeunit');
+        var cs=document.getElementById('rcEfCont'), cv=g('data-container');
+        if(cv && !Array.prototype.some.call(cs.options,function(o){return o.value===cv;})){ var o=document.createElement('option'); o.value=cv; o.textContent=cv; cs.appendChild(o); }
+        cs.value=cv;
+        document.getElementById('rcEditModal').style.display='flex';
+    }
+    function rcCetakLabel(){
+        var rows=rcTerpilih();
+        if(!rows.length){ xlDialog('Print Labels','Centang sample yang mau dicetak labelnya.'); return; }
+        var q=rows.map(function(tr){ return 'ids='+encodeURIComponent(tr.getAttribute('data-id')); }).join('&');
+        window.open(document.getElementById('rcEditModal').getAttribute('data-base')+'laboratory/reception/labels?'+q, '_blank');
+    }
+</script>
 <style th:replace="~{blims/layout :: stageBadgeStyle}"></style>
 <style>
     /* Tabel Reception ringkas (13-10), pola sama dengan Sample List Register */

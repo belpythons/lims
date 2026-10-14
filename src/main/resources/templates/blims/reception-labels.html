@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Label Sample</title>
+    <!-- 14-10 (permintaan Lab): satu label per PARAMETER - barcode sample code,
+         jenis sampel, sub unit, nama parameter. Ukuran label 50 x 25 mm. -->
+    <style>
+        @page { size: A4; margin: 8mm; }
+        * { box-sizing: border-box; }
+        body { font-family: Arial, Helvetica, sans-serif; margin: 0; padding: 12px; background: #f0f4f3; color: #11283c; }
+        .bar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; font-size: 13px; }
+        .bar button { padding: 8px 16px; border: 0; border-radius: 8px; background: #0e9384; color: #fff; font-weight: 700; cursor: pointer; }
+        .catat { font-size: 12px; color: #a4712a; background: #fff5e0; border: 1px solid #f0d9a8; border-radius: 8px; padding: 8px 11px; margin-bottom: 12px; }
+        .kosong { font-size: 13px; color: #6b7a86; }
+        .grid { display: flex; flex-wrap: wrap; gap: 3mm; }
+        .lbl { width: 50mm; height: 25mm; background: #fff; border: 1px dashed #b9c4c9; padding: 1.2mm 2mm;
+               display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; page-break-inside: avoid; }
+        .lbl img { width: 100%; height: 9mm; object-fit: fill; image-rendering: pixelated; }
+        .kode { font-size: 8pt; font-weight: 700; text-align: center; letter-spacing: .3px; line-height: 1.05; }
+        .info { font-size: 6.6pt; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .info b { font-weight: 700; }
+        .param { font-size: 7.6pt; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        @media print {
+            body { background: #fff; padding: 0; }
+            .bar, .catat { display: none; }
+            .lbl { border: 1px solid #ddd; }
+        }
+    </style>
+</head>
+<body>
+<div class="bar">
+    <button type="button" onclick="window.print()">Cetak</button>
+    <span th:text="${#lists.size(label) + ' label'}">0 label</span>
+</div>
+<div class="catat" th:if="${!#lists.isEmpty(dilewati)}">
+    Dilewati (belum diterima lab, sample code belum dibuat):
+    <span th:text="${#strings.listJoin(dilewati, ', ')}"></span>
+</div>
+<p class="kosong" th:if="${#lists.isEmpty(label)}">Tidak ada label. Pilih sample yang sudah diterima lab.</p>
+<div class="grid">
+    <div class="lbl" th:each="l : ${label}">
+        <img th:src="${l.barcode}" alt="barcode">
+        <div class="kode" th:text="${l.kode}">B26-301-0001</div>
+        <div class="info"><b th:text="${l.jenis}">Gas</b> <span th:if="${!#strings.isEmpty(l.subUnit)}" th:text="${'· ' + l.subUnit}"></span></div>
+        <div class="param" th:text="${l.parameter}">Parameter</div>
+    </div>
+</div>
+<script>
+    /* Langsung buka dialog cetak bila ada label. */
+    window.addEventListener('load', function () {
+        if (document.querySelector('.lbl')) setTimeout(function () { window.print(); }, 300);
+    });
+</script>
+</body>
+</html>

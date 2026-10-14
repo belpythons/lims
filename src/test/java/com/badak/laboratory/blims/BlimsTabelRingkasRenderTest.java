@@ -142,4 +142,26 @@ class BlimsTabelRingkasRenderTest {
         assertTrue(html.contains("va-lolos-off"), "sample dengan off-spec berwarna merah");
         assertTrue(html.contains("va-lolos-ok"));
     }
+
+    @Test
+    void labelPerParameter() {
+        ConcurrentModel m = new ConcurrentModel();
+        java.util.Map<String, String> l = new java.util.LinkedHashMap<>();
+        l.put("barcode", "data:image/png;base64,AAAA"); l.put("kode", "B26-301-0001");
+        l.put("jenis", "Gas"); l.put("subUnit", "Feed Gas"); l.put("parameter", "Methane");
+        m.addAttribute("label", Arrays.asList(l, l));
+        m.addAttribute("dilewati", Arrays.asList("RLS-2026-00099"));
+        String html = render("blims/reception-labels", m);
+        assertTrue(html.contains("B26-301-0001") && html.contains("Methane") && html.contains("Feed Gas"));
+        assertTrue(html.contains("RLS-2026-00099"), "sample belum diterima disebut");
+    }
+
+    @Test
+    void receptionTanpaChangeSubstance() {
+        ConcurrentModel m = dasar("reception");
+        m.addAttribute("tab", "allocation");
+        String html = render("blims/reception", m);
+        assertFalse(html.contains("onclick=\"xlChangeSubstance();"), "tombol Change Substance dihapus");
+        assertTrue(html.contains("rcEditSample()") && html.contains("rcCetakLabel()"));
+    }
 }
