@@ -70,7 +70,7 @@
                             <th class="rc-cbcol" th:if="${tab=='allocation'}">
                                 <input type="checkbox" id="rcAll" onclick="rcSemua(this)"
                                        title="Select all"></th>
-                            <th>Sample</th><th>Status</th><th>RLS Code</th><th>Substance</th>
+                            <th>Jenis Sampel</th><th>Status</th><th>RLS Code</th><th>Sub Unit</th>
                             <th>Date</th><th>Submitter</th><th>Description</th>
                             <th>Size</th><th>Container</th><th>Analyst</th></tr></thead>
                         <tbody>
@@ -82,11 +82,12 @@
                                 onclick="event.stopPropagation()">
                                 <input type="checkbox" class="rc-cb" name="ids"
                                        th:value="${s.id}" onclick="rcHitung()"></td>
-                            <td><span th:text="${s.kodeSementara} ? '-' : ${s.sampleCode}" th:title="${s.kodeSementara} ? 'Sample code dibuat saat diterima lab' : null"></span>
+                            <!-- 14-10: kolom Sample -> Jenis Sampel, Substance -> Sub Unit (permintaan Lab) -->
+                            <td><span th:text="${#strings.isEmpty(s.sampleType) ? '-' : s.sampleType}" th:title="${s.kodeSementara} ? 'Sample code dibuat saat diterima lab' : ${s.sampleCode}"></span>
                                 <span th:replace="~{blims/layout :: tandaRutin(${s})}"></span></td>
                             <td class="rc-c"><th:block th:replace="~{blims/layout :: stageIcon(${s.status}, ${s.sampleCode})}"></th:block></td>
                             <td th:text="${s.batchCode}"></td>
-                            <td th:text="${s.substanceCode}"></td>
+                            <td class="rc-pot" th:text="${s.subUnit}" th:title="${s.subUnit}"></td>
                             <td th:text="${s.dateOfSampling}"></td>
                             <td class="rc-pot" th:text="${s.submitterCode}" th:title="${s.submitterCode}"></td>
                             <td class="rc-pot rc-desc" th:text="${s.description}" th:title="${s.description}"></td>
