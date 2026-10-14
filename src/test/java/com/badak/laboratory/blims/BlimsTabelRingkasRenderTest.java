@@ -72,13 +72,15 @@ class BlimsTabelRingkasRenderTest {
         m.addAttribute("batchSamples", contoh());
         m.addAttribute("substNames", new HashMap<String, String>());
         m.addAttribute("opsiArea", Arrays.asList("Utilities", "Area Isian Admin"));
+        m.addAttribute("titikMaster", Arrays.asList(BlimsMasterItem.builder().code("WL-P31-BW-B1").name("BOILER WATER - BOILER #1")
+                .c1("Water").c6("Utilities").c3("Plant #31").c4("BOILER WATER").c5("BOILER #1").c8("MP").build()));
         String html = render("blims/register", m);
         assertTrue(html.contains("xl-stico"));
         assertTrue(html.contains("g-lain"), "status tak dikenal tetap tampil netral");
         assertTrue(html.contains("Sample Area"));
         assertTrue(html.contains(".xl-stage.g-recv"), "CSS warna tahap ikut dimuat");
-        assertTrue(html.contains("<option value=\"Area Isian Admin\">"), "dropdown Sample Area dari isian admin");
-        assertTrue(html.contains("pilih sample area"));
+        assertTrue(html.contains("data-code=\"WL-P31-BW-B1\""), "titik master untuk dropdown bertingkat");
+        assertTrue(html.contains("id=\"mpUnit\""));
     }
 
     private static ConcurrentModel dasar(String active) {

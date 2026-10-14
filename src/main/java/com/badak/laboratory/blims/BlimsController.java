@@ -5764,6 +5764,13 @@ public class BlimsController {
         }
         model.addAttribute("opsiArea", area.isEmpty()
                 ? new ArrayList<>(BlimsParamAdminController.AREA_BAWAAN) : new ArrayList<>(area));
+        /* Sample point dari Master Parameter (c8 = MP, aktif) untuk dropdown
+           bertingkat Register: Sample Type > Sample Area > Plant > Train > Unit >
+           Sub Unit (permintaan Lab 14-10). */
+        model.addAttribute("titikMaster", titik.stream()
+                .filter(s -> BlimsParamAdminController.TANDA_MP.equals(s.getC8())
+                        && !"Inactive".equalsIgnoreCase(s.getStatus()))
+                .collect(Collectors.toList()));
         /* daftar pilihan: parameter nonaktif disembunyikan. Halaman kelola
            master (/maintenance/general) sengaja TIDAK disaring. */
         model.addAttribute("tests", this.svc.masters("TEST").stream().filter(BlimsParamAdminController::aktif).collect(Collectors.toList()));

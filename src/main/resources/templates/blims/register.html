@@ -24,31 +24,44 @@
         <form th:if="${tab!='workflow'}" th:action="@{/laboratory/register}" method="post" enctype="multipart/form-data" class="xl-body" onsubmit="return xlRegValidate(this)">
             <div class="xl-formgrid">
                 <div class="xl-box">
-                    <!-- 13-10: label "Sample Type" -> "Sample Area" (isinya kolom site,
-                         sama dengan Sample List). Pilihannya dari nilai Sample Area yang
-                         diisi admin di Master Parameter (opsiArea), bukan daftar tetap. -->
+                    <!-- 14-10 (permintaan Lab): sample point dipilih lewat dropdown
+                         bertingkat dari Master Parameter -- Sample Type > Sample Area >
+                         Plant > Train > Unit > Sub Unit. Tiap tingkat hanya berisi nilai
+                         yang ada pada titik yang cocok dengan pilihan di atasnya; satu
+                         pilihan otomatis terpilih. Begitu mengerucut ke satu titik,
+                         parameternya dimuat & tercentang (user boleh uncheck).
+                         Dropdown sengaja TANPA name: nilai yang dikirim diambil dari
+                         titik terpilih (input hidden di bawah), jadi "(kosong)" pada
+                         satu tingkat tidak ikut terkirim sebagai teks. -->
+                    <div id="mpData" hidden>
+                        <i th:each="s : ${titikMaster}" th:attr="data-code=${s.code},data-name=${s.name},data-type=${s.c1},data-area=${s.c6},data-plant=${s.c3},data-train=${s.c7},data-unit=${s.c4},data-sub=${s.c5}"></i>
+                    </div>
+                    <div class="xl-field"><label>Sample Type *</label>
+                        <select id="mpType" onchange="mpUbah(0)"><option value="">-- pilih --</option></select></div>
                     <div class="xl-field"><label>Sample Area *</label>
-                        <select name="site" id="siteSel" required>
-                            <option value="">-- pilih sample area --</option>
-                            <option th:each="a : ${opsiArea}" th:value="${a}" th:text="${a}"></option>
-                        </select>
-                    </div>
-                    <div class="xl-field"><label>Substance *</label>
-                        <input id="substanceDisplay" readonly required placeholder="Klik untuk pilih substance…"
-                               style="cursor:pointer;background:#fff" onclick="xlOpenPicker('substance')">
-                        <input type="hidden" name="substanceCode" id="substanceCode">
-                        <span class="material-icons" style="color:var(--xl-blue);cursor:pointer" onclick="xlOpenPicker('substance')">search</span>
-                    </div>
-                    <div class="xl-field"><label>Substance Code</label>
-                        <input id="subCodeDisplay" readonly placeholder="(otomatis dari substance)" style="background:#f1f1f1;color:#555"></div>
-                    <div class="xl-field"><label>Substance Description</label>
-                        <input id="subDescDisplay" readonly placeholder="(otomatis dari substance)" style="background:#f1f1f1;color:#555"></div>
+                        <select id="mpArea" onchange="mpUbah(1)"><option value="">-- pilih --</option></select></div>
                     <div class="xl-field"><label>Plant</label>
-                        <input id="plantDisplay" name="plant" readonly placeholder="(otomatis dari substance)" style="background:#f1f1f1;color:#555"></div>
+                        <select id="mpPlant" onchange="mpUbah(2)"><option value="">-- pilih --</option></select></div>
+                    <div class="xl-field" id="mpTrainRow"><label>Train</label>
+                        <select id="mpTrain" onchange="mpUbah(3)"><option value="">-- pilih --</option></select></div>
                     <div class="xl-field"><label>Unit</label>
-                        <input id="unitDisplay" name="unit" readonly placeholder="(otomatis dari substance)" style="background:#f1f1f1;color:#555"></div>
+                        <select id="mpUnit" onchange="mpUbah(4)"><option value="">-- pilih --</option></select></div>
                     <div class="xl-field"><label>Sub Unit</label>
-                        <input id="subUnitDisplay" name="subUnit" readonly placeholder="(otomatis dari substance)" style="background:#f1f1f1;color:#555"></div>
+                        <select id="mpSub" onchange="mpUbah(5)"><option value="">-- pilih --</option></select></div>
+                    <div class="xl-field" id="mpTitikRow" style="display:none"><label>Sample Point *</label>
+                        <select id="mpTitik" onchange="mpPilihKode(this.value)"></select></div>
+                    <div class="xl-field"><label>Sample Point</label>
+                        <input id="substanceDisplay" readonly placeholder="(otomatis setelah pilihan di atas lengkap)" style="background:#f1f1f1;color:#555">
+                        <input type="hidden" name="substanceCode" id="substanceCode">
+                        <input type="hidden" name="sampleType" id="sampleType">
+                        <input type="hidden" name="site" id="siteSel">
+                        <input type="hidden" name="plant" id="plantDisplay">
+                        <input type="hidden" name="unit" id="unitDisplay">
+                        <input type="hidden" name="subUnit" id="subUnitDisplay">
+                    </div>
+                    <p class="mp-kosong" th:if="${#lists.isEmpty(titikMaster)}">
+                        Belum ada sample point di Master Parameter. Admin mendaftarkannya di
+                        <a th:href="@{/laboratory/access/parameter}">Administration &rarr; Master Parameter</a>.</p>
                     <div class="xl-field" style="align-items:flex-start"><label>Parameter</label>
                         <div class="xlp-wrap">
                             <div class="xlp-bar">
@@ -76,9 +89,6 @@
                                 </div>
                             </details>
                         </div>
-                    </div>
-                    <div class="xl-field"><label>Sample Type *</label>
-                        <input name="sampleType" id="sampleType" readonly required placeholder="(otomatis dari substance)" style="background:#f1f1f1;color:#555">
                     </div>
                     <div class="xl-field"><label>Submitter *</label>
                         <input id="submitterInput" name="submitterCode" required readonly
@@ -670,7 +680,62 @@
         xlSlFilter('');
     });
     // Register Non-Routine: pilih Substance -> auto-isi Plant/Unit/Sub Unit/Wujud Sample + parameter + popup
-    function xlLoadSubstance(code){
+    // ==== 14-10: sample point bertingkat dari Master Parameter ====
+    var MP_TITIK=[], MP_LV=[ ['mpType','type'],['mpArea','area'],['mpPlant','plant'],['mpTrain','train'],['mpUnit','unit'],['mpSub','sub']];
+    var MP_KOSONG='__kosong__';
+    function mpNilai(i){ var e=document.getElementById(MP_LV[i][0]); return e?e.value:''; }
+    function mpCocok(d,sampai){
+        for(var i=0;i<sampai;i++){
+            var v=mpNilai(i); if(!v) continue;
+            if(v===MP_KOSONG ? d[MP_LV[i][1]]!=='' : d[MP_LV[i][1]]!==v) return false;
+        }
+        return true;
+    }
+    function mpIsi(i){
+        var sel=document.getElementById(MP_LV[i][0]), k=MP_LV[i][1], lama=sel.value, ada=[], kosong=false;
+        MP_TITIK.forEach(function(d){ if(!mpCocok(d,i)) return; var v=d[k]; if(!v) kosong=true; else if(ada.indexOf(v)<0) ada.push(v); });
+        ada.sort();
+        var opsi=ada.map(function(v){ return '<option value="'+xlpEsc(v)+'">'+xlpEsc(v)+'</option>'; });
+        if(kosong && ada.length) opsi.push('<option value="'+MP_KOSONG+'">(tanpa '+sel.closest('.xl-field').querySelector('label').textContent.replace('*','').trim().toLowerCase()+')</option>');
+        sel.innerHTML='<option value="">-- pilih --</option>'+opsi.join('');
+        var nilai=ada.concat(kosong&&ada.length?[MP_KOSONG]:[]);
+        if(nilai.indexOf(lama)>-1) sel.value=lama;
+        else if(nilai.length===1) sel.value=nilai[0];      // satu pilihan: langsung terpilih
+        sel.disabled=!ada.length;                           // tingkat ini kosong untuk semua titik yang cocok
+        if(k==='train') document.getElementById('mpTrainRow').style.display=ada.length?'':'none';
+    }
+    function mpUbah(dari){
+        for(var i=dari+1;i<MP_LV.length;i++){ var e=document.getElementById(MP_LV[i][0]); if(e) e.value=''; }
+        for(var j=dari+1;j<MP_LV.length;j++) mpIsi(j);
+        var calon=MP_TITIK.filter(function(d){ return mpCocok(d,MP_LV.length); });
+        var row=document.getElementById('mpTitikRow'), ts=document.getElementById('mpTitik');
+        var lengkap=mpNilai(0) && mpNilai(1);
+        if(lengkap && calon.length===1){ row.style.display='none'; mpPilihKode(calon[0].code); return; }
+        if(lengkap && calon.length>1 && calon.length<=30 && MP_LV.slice(2).every(function(l,ix){ var e=document.getElementById(l[0]); return e.disabled||e.value; })){
+            ts.innerHTML='<option value="">-- pilih sample point --</option>'+calon.map(function(d){ return '<option value="'+xlpEsc(d.code)+'">'+xlpEsc(d.code+' - '+d.name)+'</option>'; }).join('');
+            row.style.display='';
+        } else row.style.display='none';
+        mpPilihKode('');
+    }
+    function mpPilihKode(code){
+        var d=MP_TITIK.filter(function(x){ return x.code===code; })[0];
+        document.getElementById('substanceCode').value=d?d.code:'';
+        document.getElementById('substanceDisplay').value=d?(d.code+' - '+d.name):'';
+        [ ['sampleType','type'],['siteSel','area'],['plantDisplay','plant'],['unitDisplay','unit'],['subUnitDisplay','sub']].forEach(function(p){
+            var e=document.getElementById(p[0]); if(e) e.value=d?d[p[1]]:'';
+        });
+        if(d) xlLoadSubstance(d.code, true);
+        else xlpMsg('Lengkapi pilihan sample point di atas untuk melihat parameter.',false);
+    }
+    document.addEventListener('DOMContentLoaded',function(){
+        document.querySelectorAll('#mpData i').forEach(function(e){
+            MP_TITIK.push({code:e.getAttribute('data-code')||'', name:e.getAttribute('data-name')||'',
+                type:e.getAttribute('data-type')||'', area:e.getAttribute('data-area')||'', plant:e.getAttribute('data-plant')||'',
+                train:e.getAttribute('data-train')||'', unit:e.getAttribute('data-unit')||'', sub:e.getAttribute('data-sub')||''});
+        });
+        if(document.getElementById('mpType')){ mpIsi(0); mpUbah(0); }
+    });
+    function xlLoadSubstance(code, diam){
         xlpMsg('Memuat parameter…',false);
         fetch('/blims/laboratory/api/substance-detail?code='+encodeURIComponent(code),{headers:{'Accept':'application/json'}})
           .then(function(r){return r.json();})
@@ -682,7 +747,7 @@
             var sd=document.getElementById('subDescDisplay'); if(sd) sd.value=d.name||'';
             var st=document.getElementById('sampleType'); if(st) st.value=d.sampleType||'';
             xlpRender(d.params||[]);
-            xlSubstanceNotice(d);
+            if(!diam) xlSubstanceNotice(d);
           }).catch(function(){ xlpMsg('Gagal memuat parameter.',true); });
     }
     function xlSubstanceNotice(d){
@@ -843,6 +908,8 @@
 </div>
 <div th:replace="~{blims/layout :: statusTimeline}"></div>
 <style th:replace="~{blims/layout :: stageBadgeStyle}"></style>
+<style>.mp-kosong{font-size:12px;color:#a4712a;background:#fff5e0;border:1px solid #f0d9a8;border-radius:8px;padding:8px 11px;margin:6px 0}
+    #mpData{display:none}</style>
 <style>
     .xl-sub{background:#1e6fd0;color:#fff;border-color:#1e6fd0}
     .xl-appr{background:#128a12;color:#fff;border-color:#128a12}
@@ -1023,7 +1090,12 @@
     }
     function xlRegValidate(form){
         var sc=(document.getElementById('substanceCode').value||'').trim();
-        if(!sc){ alert('Substance wajib dipilih.'); xlOpenPicker('substance'); return false; }
+        if(!sc){
+            alert('Lengkapi pilihan Sample Type, Sample Area, Plant, Unit dan Sub Unit sampai Sample Point terisi.');
+            var kosong=MP_LV.map(function(l){ return document.getElementById(l[0]); }).filter(function(e){ return e && !e.disabled && !e.value; })[0];
+            if(kosong) kosong.focus();
+            return false;
+        }
         var sub=(document.getElementById('submitterInput').value||'').trim();
         if(!sub){ alert('Submitter wajib dipilih.'); return false; }
         if(!xlCheckTarget()){ alert('Target Completion Date & Time minimal 5 jam setelah Sampling Date & Time.'); return false; }
