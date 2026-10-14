@@ -69,40 +69,6 @@ public class BlimsReceptionLabelController {
         return "blims/reception-labels";
     }
 
-    @PostMapping({"/laboratory/reception/edit/{id}"})
-    public String edit(@PathVariable Long id,
-                       @RequestParam(required = false) String sampleType,
-                       @RequestParam(required = false) String subUnit,
-                       @RequestParam(required = false) String sampleSize,
-                       @RequestParam(required = false) String sizeUnit,
-                       @RequestParam(required = false) String containerType,
-                       RedirectAttributes ra) {
-        String back = "redirect:/laboratory/reception";
-        BlimsSample s = this.svc.sample(id);
-        if (s == null) {
-            ra.addFlashAttribute("flashError", "Sample tidak ditemukan.");
-            return back;
-        }
-        Double size = null;
-        if (!nz(sampleSize).isEmpty()) {
-            try {
-                size = Double.valueOf(nz(sampleSize).replace(',', '.'));
-            } catch (NumberFormatException e) {
-                ra.addFlashAttribute("flashError", "Size harus berupa angka.");
-                return back;
-            }
-        }
-        s.setSampleType(kosongNull(sampleType));
-        s.setSubUnit(kosongNull(subUnit));
-        s.setSampleSize(size);
-        s.setSizeUnit(kosongNull(sizeUnit));
-        s.setContainerType(kosongNull(containerType));
-        this.svc.save(s);
-        ra.addFlashAttribute("flash", "Sample " + (s.isKodeSementara() ? nz(s.getBatchCode()) : s.getSampleCode())
-                + " diperbarui.");
-        return back;
-    }
-
     private static String kosongNull(String s) {
         return nz(s).isEmpty() ? null : nz(s);
     }

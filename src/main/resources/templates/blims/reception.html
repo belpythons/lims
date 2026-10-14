@@ -374,35 +374,7 @@
        terjadi -- yang lama tidak pernah berpindah halaman sama sekali. */
 </script>
 <div th:replace="~{blims/layout :: paramEditor}"></div>
-<!-- ===== Edit Sample (14-10): hanya Jenis Sampel, Sub Unit, Size, Container ===== -->
-<div id="rcEditModal" class="xl-modal-bg" th:attr="data-base=@{/}" onclick="if(event.target===this)this.style.display='none'">
-    <form id="rcEditForm" method="post" class="xl-modal" style="width:460px;max-width:94vw">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-            <b style="font-size:16px">Edit Sample <span id="rcEditKode" style="color:#0e9384"></span></b>
-            <span class="material-icons" style="cursor:pointer;color:#888" onclick="document.getElementById('rcEditModal').style.display='none'">close</span>
-        </div>
-        <div class="rc-ef">
-            <label>Jenis Sampel <input name="sampleType" id="rcEfJenis" list="rcDlJenis" autocomplete="off"></label>
-            <label>Sub Unit <input name="subUnit" id="rcEfSub"></label>
-            <div style="display:flex;gap:10px">
-                <label style="flex:2">Size <input name="sampleSize" id="rcEfSize" inputmode="decimal"></label>
-                <label style="flex:1">Satuan <input name="sizeUnit" id="rcEfUnit" placeholder="ml"></label>
-            </div>
-            <label>Container <select name="containerType" id="rcEfCont">
-                <option value=""></option>
-                <option th:each="c : ${containers}" th:value="${c.name}" th:text="${c.name}"></option></select></label>
-        </div>
-        <datalist id="rcDlJenis"><option th:each="t : ${sampleTypes}" th:if="${t.status != 'Inactive'}" th:value="${t.name}"></option></datalist>
-        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
-            <button type="button" class="xl-apick-btn" style="padding:8px 14px" onclick="document.getElementById('rcEditModal').style.display='none'">Batal</button>
-            <button type="submit" class="xl-apick-btn primary" style="padding:8px 14px">Simpan</button>
-        </div>
-    </form>
-</div>
-<style>
-    .rc-ef label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#5a6b78;margin-bottom:10px}
-    .rc-ef input,.rc-ef select{padding:8px 10px;border:1px solid #cfd8d6;border-radius:7px;font-size:13px;font-family:inherit}
-</style>
+<div th:replace="~{blims/layout :: editSampleModal}"></div>
 <script>
     /* Baris terpilih: yang DICENTANG, atau bila tidak ada, baris yang diklik. */
     function rcTerpilih(){
@@ -414,23 +386,15 @@
     function rcEditSample(){
         var rows=rcTerpilih();
         if(rows.length!==1){ xlDialog('Edit Sample', rows.length ? 'Pilih SATU sample saja untuk diedit.' : 'Centang satu sample dulu.'); return; }
-        var tr=rows[0], c=tr.cells, g=function(a){ return tr.getAttribute(a)||''; };
-        document.getElementById('rcEditKode').textContent=g('data-code');
-        document.getElementById('rcEditForm').setAttribute('action', document.getElementById('rcEditModal').getAttribute('data-base')+'laboratory/reception/edit/'+g('data-id'));
-        document.getElementById('rcEfJenis').value=g('data-jenis');
-        document.getElementById('rcEfSub').value=g('data-subunit');
-        document.getElementById('rcEfSize').value=g('data-size');
-        document.getElementById('rcEfUnit').value=g('data-sizeunit');
-        var cs=document.getElementById('rcEfCont'), cv=g('data-container');
-        if(cv && !Array.prototype.some.call(cs.options,function(o){return o.value===cv;})){ var o=document.createElement('option'); o.value=cv; o.textContent=cv; cs.appendChild(o); }
-        cs.value=cv;
-        document.getElementById('rcEditModal').style.display='flex';
+        var g=function(a){ return rows[0].getAttribute(a)||''; };
+        xlEditSampleBuka({id:g('data-id'), kode:g('data-code'), jenis:g('data-jenis'), titik:g('data-sub'),
+            size:g('data-size'), sizeunit:g('data-sizeunit'), container:g('data-container')});
     }
     function rcCetakLabel(){
         var rows=rcTerpilih();
         if(!rows.length){ xlDialog('Print Labels','Centang sample yang mau dicetak labelnya.'); return; }
         var q=rows.map(function(tr){ return 'ids='+encodeURIComponent(tr.getAttribute('data-id')); }).join('&');
-        window.open(document.getElementById('rcEditModal').getAttribute('data-base')+'laboratory/reception/labels?'+q, '_blank');
+        window.open(document.getElementById('xlEsModal').getAttribute('data-base')+'laboratory/reception/labels?'+q, '_blank');
     }
 </script>
 <style th:replace="~{blims/layout :: stageBadgeStyle}"></style>

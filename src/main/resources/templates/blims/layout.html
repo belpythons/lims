@@ -1,3 +1,8 @@
+        XL_ES={id:d.id, titikAwal:d.titik||''};
+        xlEsIsiJenis(d.jenis||'');
+        xlEsIsiSub(d.titik||'');
+        document.getElementById('xlEsKodeTitik').value=d.titik||'';
+        xlEsMuatParam(d.titik||'');
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:fragment="head(title)">
@@ -560,6 +565,143 @@
               th:text="${LBL.containsKey(st) ? LBL.get(st) : st}"></span>
     </th:block>
 </th:block>
+<!-- ===== Edit Sample bersama (14-10, permintaan Lab): hanya Jenis Sampel, Sub Unit,
+     Size, Container. Dipakai Reception & Preparation; butuh model containers &
+     sampleTypes (addMasters). Buka lewat xlEditSampleBuka({id,kode,jenis,subunit,
+     size,sizeunit,container}). ===== -->
+<div th:fragment="editSampleModal" th:remove="tag">
+<div id="xlEsModal" class="xl-modal-bg" th:attr="data-base=@{/}" onclick="if(event.target===this)this.style.display='none'">
+    <form id="xlEsForm" method="post" class="xl-modal" style="width:460px;max-width:94vw">
+        <input type="hidden" name="back" id="xlEsBack">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <b style="font-size:16px">Edit Sample <span id="xlEsKode" style="color:#0e9384"></span></b>
+            <span class="material-icons" style="cursor:pointer;color:#888" onclick="document.getElementById('xlEsModal').style.display='none'">close</span>
+        </div>
+        <div class="xl-es">
+            <!-- Jenis Sampel > Sub Unit dari Master Parameter; Sub Unit = sample point -->
+            <label>Jenis Sampel <select id="xlEsJenis" onchange="xlEsIsiSub('')"></select></label>
+            <label>Sub Unit <select id="xlEsSub" onchange="xlEsPilihTitik(this.value)"></select></label>
+            <input type="hidden" name="substanceCode" id="xlEsKodeTitik">
+            <div style="display:flex;gap:10px">
+                <label style="flex:2">Size <input name="sampleSize" id="xlEsSize" inputmode="decimal"></label>
+                <label style="flex:1">Satuan <input name="sizeUnit" id="xlEsUnit" placeholder="ml"></label>
+            </div>
+            <label>Container <select name="containerType" id="xlEsCont">
+                <option value=""></option>
+                <option th:each="c : ${containers}" th:value="${c.name}" th:text="${c.name}"></option></select></label>
+        </div>
+        <div class="xl-es-psec">Parameter <small>centang yang dianalisa; yang sudah ada hasilnya terkunci</small></div>
+        <input type="hidden" name="adaParam" value="1">
+        <div id="xlEsParam" class="xl-es-param">Memuat...</div>
+        <div id="xlEsData" hidden>
+            <i th:each="s : ${titikMaster}" th:attr="data-code=${s.code},data-type=${s.c1},data-sub=${s.c5},data-plant=${s.c3},data-train=${s.c7}"></i>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+            <button type="button" class="xl-es-btn" onclick="document.getElementById('xlEsModal').style.display='none'">Batal</button>
+            <button type="submit" class="xl-es-btn primary">Simpan</button>
+        </div>
+    </form>
+</div>
+<style>
+    .xl-es label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#5a6b78;margin-bottom:10px}
+    .xl-es input,.xl-es select{padding:8px 10px;border:1px solid #cfd8d6;border-radius:7px;font-size:13px;font-family:inherit}
+    .xl-es-btn{padding:8px 14px;border:1px solid #b9b9b9;background:#fff;border-radius:6px;cursor:pointer;font-size:13px;font-family:inherit}
+    .xl-es-psec{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--xl-blue,#0e9384);margin:4px 0 6px}
+    .xl-es-psec small{text-transform:none;letter-spacing:0;font-weight:600;color:#9aa6b0;margin-left:4px}
+    .xl-es-param{max-height:190px;overflow:auto;border:1px solid #e3e8ec;border-radius:8px;padding:6px 8px;font-size:12.5px}
+    .xl-es-param label{display:flex;align-items:center;gap:7px;padding:3px 0;cursor:pointer}
+    .xl-es-param .kunci{font-size:10.5px;color:#a4712a;margin-left:auto}
+    .xl-es-btn.primary{background:var(--xl-blue,#0e9384);color:#fff;border-color:var(--xl-blue,#0e9384)}
+</style>
+<script>
+    var XL_ES={}, XL_ES_TITIK=null;
+    function xlEsTitik(){
+        if(XL_ES_TITIK) return XL_ES_TITIK;
+        XL_ES_TITIK=Array.prototype.map.call(document.querySelectorAll('#xlEsData i'), function(e){
+            return {code:e.getAttribute('data-code')||'', type:e.getAttribute('data-type')||'', sub:e.getAttribute('data-sub')||'',
+                    plant:e.getAttribute('data-plant')||'', train:e.getAttribute('data-train')||''};
+        });
+        return XL_ES_TITIK;
+    }
+    function xlEsOpsi(v,t){ var o=document.createElement('option'); o.value=v; o.textContent=t; return o; }
+    function xlEsIsiJenis(pilih){
+        var sel=document.getElementById('xlEsJenis'), ada=[];
+        xlEsTitik().forEach(function(t){ if(t.type && ada.indexOf(t.type)<0) ada.push(t.type); });
+        if(pilih && ada.indexOf(pilih)<0) ada.push(pilih);
+        ada.sort(); sel.innerHTML=''; sel.appendChild(xlEsOpsi('','-- pilih --'));
+        ada.forEach(function(v){ sel.appendChild(xlEsOpsi(v,v)); });
+        sel.value=pilih;
+    }
+    /* Sub Unit = sample point dengan jenis terpilih. Sub Unit kembar (mis. aMDEA
+       Lean Train A/B) dibedakan dengan plant/train di labelnya. */
+    function xlEsIsiSub(kodePilih){
+        var jenis=document.getElementById('xlEsJenis').value, sel=document.getElementById('xlEsSub');
+        var daftar=xlEsTitik().filter(function(t){ return t.type===jenis; });
+        var hit={}; daftar.forEach(function(t){ hit[t.sub]=(hit[t.sub]||0)+1; });
+        daftar.sort(function(a,b){ return (a.sub+a.train).localeCompare(b.sub+b.train); });
+        sel.innerHTML=''; sel.appendChild(xlEsOpsi('','-- pilih --'));
+        daftar.forEach(function(t){
+            var beda=[t.plant,t.train].filter(Boolean).join(' / ')||t.code;
+            sel.appendChild(xlEsOpsi(t.code,(t.sub||t.code)+(hit[t.sub]>1 ? ' ('+beda+')' : '')));
+        });
+        if(kodePilih && !daftar.some(function(t){return t.code===kodePilih;})) sel.appendChild(xlEsOpsi(kodePilih,kodePilih));
+        sel.value=kodePilih||'';
+        if(!kodePilih){ document.getElementById('xlEsKodeTitik').value=''; xlEsMuatParam(''); }
+    }
+    function xlEsPilihTitik(kode){
+        document.getElementById('xlEsKodeTitik').value=kode;
+        xlEsMuatParam(kode);
+    }
+    /* Titik asli -> parameter sample (tercentang = yang ada). Titik lain ->
+       parameter titik itu, tercentang semua; yang sudah ada hasilnya tetap ikut. */
+    function xlEsMuatParam(kode){
+        var box=document.getElementById('xlEsParam'), base=document.getElementById('xlEsModal').getAttribute('data-base')||'/';
+        if(!kode){ box.textContent='Pilih Sub Unit dulu.'; return; }
+        box.textContent='Memuat...';
+        var json=function(r){ return r.json(); };
+        var asal=fetch(base+'laboratory/api/sample-params/'+XL_ES.id,{headers:{'Accept':'application/json'}}).then(json);
+        var p = (kode===XL_ES.titikAwal) ? asal.then(function(l){ return l.filter(function(x){ return !x.other; }); })
+            : Promise.all([asal, fetch(base+'laboratory/api/substance-detail?code='+encodeURIComponent(kode),{headers:{'Accept':'application/json'}}).then(json)])
+              .then(function(h){
+                  var out=[];
+                  (h[1].params||[]).forEach(function(x){ out.push({code:x.code,name:x.name,checked:true,locked:false}); });
+                  h[0].filter(function(x){ return x.locked; }).forEach(function(x){
+                      var sama=out.filter(function(o){ return o.code===x.code; });
+                      if(sama.length) sama[0].locked=true; else out.push(x);
+                  });
+                  return out;
+              });
+        p.then(function(list){
+            if(!list.length){ box.textContent='Sample point ini belum punya parameter di Master Parameter.'; return; }
+            box.innerHTML='';
+            list.forEach(function(x){
+                var l=document.createElement('label'), c=document.createElement('input');
+                c.type='checkbox'; c.name='parameters'; c.value=x.code; c.checked=!!(x.checked||x.locked);
+                if(x.locked){ c.disabled=true; var h=document.createElement('input'); h.type='hidden'; h.name='parameters'; h.value=x.code; l.appendChild(h); }
+                l.appendChild(c); l.appendChild(document.createTextNode(' '+(x.name||x.code)));
+                if(x.locked){ var k=document.createElement('span'); k.className='kunci'; k.textContent='ada hasil'; l.appendChild(k); }
+                box.appendChild(l);
+            });
+        }).catch(function(){ box.textContent='Gagal memuat parameter (sesi habis? muat ulang halaman).'; });
+    }
+    function xlEditSampleBuka(d){
+        d=d||{};
+        var m=document.getElementById('xlEsModal'), base=m.getAttribute('data-base')||'/';
+        document.getElementById('xlEsForm').setAttribute('action', base+'laboratory/reception/edit/'+d.id);
+        /* kembali ke halaman ini (tanpa context path, divalidasi di server) */
+        document.getElementById('xlEsBack').value=(location.pathname+location.search).replace(base.replace(/\/$/,''),'');
+        document.getElementById('xlEsKode').textContent=d.kode||'';
+        document.getElementById('xlEsJenis').value=d.jenis||'';
+        document.getElementById('xlEsSub').value=d.subunit||'';
+        document.getElementById('xlEsSize').value=d.size||'';
+        document.getElementById('xlEsUnit').value=d.sizeunit||'';
+        var cs=document.getElementById('xlEsCont'), cv=d.container||'';
+        if(cv && !Array.prototype.some.call(cs.options,function(o){return o.value===cv;})){ var o=document.createElement('option'); o.value=cv; o.textContent=cv; cs.appendChild(o); }
+        cs.value=cv;
+        m.style.display='flex';
+    }
+</script>
+</div>
 <th:block th:fragment="stageIcon(st, code)">
     <!-- Versi ikon stageBadge untuk tabel padat (Sample List Register, Reception;
          13 Okt 2026). Warna = kelas g-* yang sama; keterangan di tooltip; klik =

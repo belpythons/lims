@@ -60,19 +60,22 @@
                 <div class="xl-tablewrap xl-ringkas" data-baris="10">
                     <table class="xl-table">
                         <thead><tr>
+                            <!-- 14-10: checklist seperti Reception (permintaan Lab) -->
+                            <th class="pr-cbcol"><input type="checkbox" id="prAll" onclick="prSemua(this)" title="Pilih semua"></th>
                             <th>Sample <span class="sort">⇅</span></th><th>Status</th><th>RLS Code <span class="sort">⇅</span></th>
-                            <th>Sample Type</th><th>Substance</th><th>Sample Size</th>
+                            <th>Sample Type</th><th>Sub Unit</th><th>Sample Size</th>
                             <th>Container</th><th>Location <span class="sort">⇅</span></th><th>Analyst</th></tr></thead>
                         <tbody>
                         <th:block th:each="s,st : ${samples}">
                             <th:block th:replace="~{blims/layout :: grupRutin(${samples}, ${s}, ${st.index}, 11)}"></th:block>
                         <tr onclick="prPilih(this)"
                             th:classappend="${s.id==selectedId}?'sel'"
-                            th:attr="data-id=${s.id},data-sub=${s.substanceCode},data-code=${s.sampleCode}">
+                            th:attr="data-id=${s.id},data-sub=${s.substanceCode},data-code=${s.sampleCode},data-jenis=${s.sampleType},data-size=${s.sampleSize == null ? '' : (s.sampleSize % 1 == 0 ? s.sampleSize.longValue() : s.sampleSize)},data-sizeunit=${s.sizeUnit},data-container=${s.containerType}">
+                            <td class="pr-cbcol" onclick="event.stopPropagation()"><input type="checkbox" class="pr-cb" th:value="${s.id}" onclick="prHitung()"></td>
                             <td><span th:text="${s.sampleCode}"></span>
                                 <span th:replace="~{blims/layout :: tandaRutin(${s})}"></span></td>
                             <td class="r-c"><th:block th:replace="~{blims/layout :: stageIcon(${s.status}, ${s.sampleCode})}"></th:block></td><td th:text="${s.batchCode}"></td>
-                            <td th:text="${s.sampleType}"></td><td th:text="${s.substanceCode}"></td>
+                            <td th:text="${s.sampleType}"></td><td class="r-pot" th:text="${s.subUnit}" th:title="${s.subUnit}"></td>
                             <td th:text="${s.sampleSize == null ? '' : (s.sampleSize % 1 == 0 ? s.sampleSize.longValue() : s.sampleSize) + (s.sizeUnit == null ? '' : ' ' + s.sizeUnit)}"></td>
                             <td th:text="${s.containerType}"></td><td th:text="${s.location}"></td>
                             <td><span th:if="${!#strings.isEmpty(s.analyst)}" class="r-pil" th:text="${s.analyst}" th:title="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">-</span></td></tr>
@@ -247,8 +250,9 @@
             <div class="xl-actions">
                 <button class="xl-act primary" onclick="xlPost('prepare')">
                     <span class="material-icons">cleaning_services</span> Prepare</button>
-                <a class="xl-act" href="#" onclick="xlEditParams();return false;"><span class="material-icons">edit_note</span> Edit Sample</a>
-                <a class="xl-act" href="#" onclick="xlChangeSubstance();return false;"><span class="material-icons">edit</span> Change Substance</a>
+                <!-- 14-10: Edit Sample = popup bersama (Jenis Sampel > Sub Unit dari master,
+                     Size, Container, Parameter); Change Substance dihapus. -->
+                <a class="xl-act" href="#" onclick="prEditSample();return false;"><span class="material-icons">edit_note</span> Edit Sample</a>
 
                 <!-- Mundur satu tahap (permintaan client 26 Agu: "di preparation
                      bisa kembali karena salah assign analyst"). Analis ditetapkan
@@ -272,8 +276,17 @@
                        diam-diam meleset. Itu persis yang mematikan tombol
                        "Setujui & Lepas Hasil" di halaman Approval. */
                     function xlPost(op) {
-                        const sel = document.querySelector('.xl-table tbody tr.sel');
-                        if (!sel) { xlDialog('Preparation', 'Pilih baris sample dulu.'); return; }
+                        const rows = prTerpilih();
+                        if (!rows.length) { xlDialog('Preparation', 'Centang sample dulu.'); return; }
+                        if (op === 'prepare' && rows.length > 1) {
+                            const f2 = document.getElementById('xlPostForm');
+                            f2.innerHTML = '';
+                            rows.forEach(function (r) { const i = document.createElement('input'); i.type = 'hidden'; i.name = 'ids'; i.value = r.dataset.id; f2.appendChild(i); });
+                            f2.setAttribute('action', '/blims/laboratory/preparation/prepare-banyak');
+                            f2.submit();
+                            return;
+                        }
+                        const sel = rows[0];
                         const f = document.getElementById('xlPostForm');
                         f.setAttribute('action', '/blims/laboratory/preparation/' + op + '/' + sel.dataset.id);
                         f.submit();
@@ -284,6 +297,8 @@
     </main>
 <style>
     .pr-mt-kosong{font-size:10.8px;color:#a4712a;margin-top:3px}
+    .pr-cbcol{width:30px;text-align:center;padding-left:8px;padding-right:0}
+    .pr-cbcol input{cursor:pointer;width:15px;height:15px}
     /* Tema B-LIMS itu teal (--xl-blue: #0e9384), bukan biru. Kotak ini sempat
        memakai biru sendiri dan terlihat seperti tempelan dari aplikasi lain. */
     .xl-milikku{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 12px;
@@ -384,7 +399,26 @@
         u.searchParams.set('selected', id);
         window.location.href = u.toString();
     }
-    function xlSelRow(){ return document.querySelector('.xl-table tbody tr.sel'); }
+    /* Baris terpilih: yang DICENTANG, atau bila tidak ada, baris yang diklik. */
+    function prTerpilih(){
+        var cek=Array.prototype.map.call(document.querySelectorAll('.pr-cb:checked'), function(cb){ return cb.closest('tr'); });
+        if(cek.length) return cek;
+        var sel=document.querySelector('.xl-table tbody tr.sel');
+        return sel ? [sel] : [];
+    }
+    function xlSelRow(){ var r=prTerpilih(); return r.length ? r[0] : null; }
+    function prSemua(el){ document.querySelectorAll('.pr-cb').forEach(function(cb){ cb.checked=el.checked; }); }
+    function prHitung(){
+        var semua=document.querySelectorAll('.pr-cb'), n=document.querySelectorAll('.pr-cb:checked').length, a=document.getElementById('prAll');
+        if(a){ a.checked = n>0 && n===semua.length; a.indeterminate = n>0 && n<semua.length; }
+    }
+    function prEditSample(){
+        var rows=prTerpilih();
+        if(rows.length!==1){ xlDialog('Edit Sample', rows.length ? 'Pilih SATU sample saja untuk diedit.' : 'Centang satu sample dulu.'); return; }
+        var g=function(a){ return rows[0].getAttribute(a)||''; };
+        xlEditSampleBuka({id:g('data-id'), kode:g('data-code'), jenis:g('data-jenis'), titik:g('data-sub'),
+            size:g('data-size'), sizeunit:g('data-sizeunit'), container:g('data-container')});
+    }
     function xlChangeSubstance(){
         var sel=xlSelRow(); if(!sel){xlDialog('Change Substance','Select a sample row first.');return;}
         document.getElementById('xlEditForm').action='/blims/laboratory/sample/change-substance/'+sel.dataset.id;
@@ -400,6 +434,7 @@
     }
 </script>
 <div th:replace="~{blims/layout :: paramEditor}"></div>
+<div th:replace="~{blims/layout :: editSampleModal}"></div>
 <style th:replace="~{blims/layout :: stageBadgeStyle}"></style>
 <div th:replace="~{blims/layout :: statusTimeline}"></div>
 <!-- Alasan mundur WAJIB: sample yang tiba-tiba kembali ke antrean Reception

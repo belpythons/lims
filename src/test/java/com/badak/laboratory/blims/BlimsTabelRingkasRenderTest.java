@@ -100,6 +100,9 @@ class BlimsTabelRingkasRenderTest {
     @Test
     void preparation() {
         String html = render("blims/preparation", dasar("preparation"));
+        assertTrue(html.contains("class=\"pr-cb\""), "checklist");
+        assertFalse(html.contains("onclick=\"xlChangeSubstance();"));
+        assertTrue(html.contains("id=\"xlEsModal\""));
         assertTrue(html.contains("xl-ringkas"));
         assertTrue(html.contains("xl-stico"));
         assertTrue(html.contains("100 ml"));
@@ -163,5 +166,6 @@ class BlimsTabelRingkasRenderTest {
         String html = render("blims/reception", m);
         assertFalse(html.contains("onclick=\"xlChangeSubstance();"), "tombol Change Substance dihapus");
         assertTrue(html.contains("rcEditSample()") && html.contains("rcCetakLabel()"));
+        assertTrue(html.contains("id=\"xlEsModal\""), "popup Edit Sample bersama");
     }
 }

@@ -2075,6 +2075,61 @@ public class BlimsController {
         return "redirect:" + BlimsController.safeBack(back);
     }
 
+    /**
+     * Edit Sample (Reception & Preparation, permintaan Lab 14-10): sample point
+     * dipilih dari master (Jenis Sampel > Sub Unit) -- ikut memperbarui jenis,
+     * site, plant, unit, sub unit -- plus Size, Container, dan parameter.
+     * Parameter yang sudah ada hasilnya tidak pernah dihapus (syncSampleTests).
+     */
+    @PostMapping(value={"/laboratory/reception/edit/{id}"})
+    public String editSampleMaster(@PathVariable Long id, @RequestParam(required=false) String substanceCode,
+                             @RequestParam(required=false) String sampleSize, @RequestParam(required=false) String sizeUnit,
+                             @RequestParam(required=false) String containerType,
+                             @RequestParam(required=false) List<String> parameters,
+                             @RequestParam(required=false) String adaParam,
+                             @RequestParam(required=false) String back, Principal principal, RedirectAttributes ra) {
+        String balik = "redirect:" + BlimsController.safeBack(back);
+        String tolak = this.tolakUbahSample(id, principal);
+        if (tolak != null) {
+            ra.addFlashAttribute("flashError", tolak);
+            return balik;
+        }
+        BlimsSample s = this.svc.sample(id);
+        Double size = null;
+        if (sampleSize != null && !sampleSize.trim().isEmpty()) {
+            try {
+                size = Double.valueOf(sampleSize.trim().replace(',', '.'));
+            } catch (NumberFormatException e) {
+                ra.addFlashAttribute("flashError", "Size harus berupa angka.");
+                return balik;
+            }
+        }
+        String kode = substanceCode == null ? "" : substanceCode.trim();
+        if (!kode.isEmpty() && !kode.equalsIgnoreCase(n(s.getSubstanceCode()))) {
+            BlimsMasterItem titik = this.svc.masters("SUBSTANCE").stream()
+                    .filter(m -> m.getCode() != null && m.getCode().trim().equalsIgnoreCase(kode)).findFirst().orElse(null);
+            if (titik == null) {
+                ra.addFlashAttribute("flashError", "Sample point " + kode + " tidak ditemukan di master.");
+                return balik;
+            }
+            s.setSubstanceCode(titik.getCode());
+            s.setSampleType(BlimsController.emptyToNull(titik.getC1()));
+            s.setSite(BlimsController.emptyToNull(titik.getC6()));
+            s.setPlant(BlimsController.emptyToNull(titik.getC3()));
+            s.setUnitName(BlimsController.emptyToNull(titik.getC4()));
+            s.setSubUnit(BlimsController.emptyToNull(titik.getC5()));
+        }
+        s.setSampleSize(size);
+        s.setSizeUnit(BlimsController.emptyToNull(sizeUnit));
+        s.setContainerType(BlimsController.emptyToNull(containerType));
+        this.svc.save(s);
+        if ("1".equals(adaParam) && parameters != null && !parameters.isEmpty()) {
+            this.svc.syncSampleTests(id, parameters);
+        }
+        ra.addFlashAttribute("flash", "Sample " + (s.isKodeSementara() ? n(s.getBatchCode()) : s.getSampleCode()) + " diperbarui.");
+        return balik;
+    }
+
     @PostMapping(value={"/laboratory/sample/change-substance/{id}"})
     public String changeSubstance(@PathVariable Long id, @RequestParam String substanceCode, @RequestParam(required=false) String back, RedirectAttributes ra) {
         BlimsSample s = this.svc.sample(id);
@@ -2315,6 +2370,33 @@ public class BlimsController {
            menekan Prepare, satu-satunya hal berikutnya yang dilakukan analis
            memang mengisi hasil sample itu. */
         return "redirect:/laboratory/result-entry?selected=" + id;
+    }
+
+    /** Prepare beberapa sample tercentang sekaligus (checklist Preparation, 14-10). */
+    @PostMapping(value={"/laboratory/preparation/prepare-banyak"})
+    public String prepareBanyak(@RequestParam(required=false) List<Long> ids, Principal principal, RedirectAttributes ra) {
+        if (ids == null || ids.isEmpty()) {
+            ra.addFlashAttribute("flashError", "Centang sample yang mau di-Prepare.");
+            return "redirect:/laboratory/preparation";
+        }
+        int ok = 0;
+        List<String> ditolak = new ArrayList<>();
+        for (Long id : ids) {
+            String tolak = this.tolakUbahSample(id, principal);
+            if (tolak != null) {
+                BlimsSample s = this.svc.sample(id);
+                ditolak.add((s == null ? String.valueOf(id) : s.getSampleCode()) + ": " + tolak);
+                continue;
+            }
+            this.svc.prepare(id);
+            ok++;
+        }
+        if (ok > 0) {
+            ra.addFlashAttribute("flash", ok + " sample siap diuji." + (ditolak.isEmpty() ? "" : " Dilewati: " + String.join("; ", ditolak)));
+        } else {
+            ra.addFlashAttribute("flashError", "Tidak ada sample yang di-Prepare. " + String.join("; ", ditolak));
+        }
+        return ok > 0 ? "redirect:/laboratory/result-entry" : "redirect:/laboratory/preparation";
     }
 
     @PostMapping(value={"/laboratory/preparation/unreceive/{id}"})
