@@ -565,52 +565,93 @@
               th:text="${LBL.containsKey(st) ? LBL.get(st) : st}"></span>
     </th:block>
 </th:block>
-<!-- ===== Edit Sample bersama (14-10, permintaan Lab): hanya Jenis Sampel, Sub Unit,
-     Size, Container. Dipakai Reception & Preparation; butuh model containers &
-     sampleTypes (addMasters). Buka lewat xlEditSampleBuka({id,kode,jenis,subunit,
-     size,sizeunit,container}). ===== -->
+<!-- ===== Edit Sample bersama (14-10, permintaan Lab). Dipakai Reception & Preparation;
+     butuh model containers & titikMaster (addMasters). Sub Unit dipilih lewat pencarian
+     (gaya Select Submitter) dari Master Parameter = memilih sample point; Jenis Sampel
+     ikut dari titik itu. Parameter = checklist + cari; yang sudah ada hasilnya terkunci.
+     Buka lewat xlEditSampleBuka({id,kode,jenis,titik,size,sizeunit,container}). ===== -->
 <div th:fragment="editSampleModal" th:remove="tag">
 <div id="xlEsModal" class="xl-modal-bg" th:attr="data-base=@{/}" onclick="if(event.target===this)this.style.display='none'">
-    <form id="xlEsForm" method="post" class="xl-modal" style="width:460px;max-width:94vw">
+    <form id="xlEsForm" method="post" class="xl-modal xl-es-card">
         <input type="hidden" name="back" id="xlEsBack">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-            <b style="font-size:16px">Edit Sample <span id="xlEsKode" style="color:#0e9384"></span></b>
+        <input type="hidden" name="substanceCode" id="xlEsKodeTitik">
+        <input type="hidden" name="adaParam" value="1">
+        <div class="xl-es-head">
+            <b>Edit Sample <span id="xlEsKode" style="color:#0e9384"></span></b>
             <span class="material-icons" style="cursor:pointer;color:#888" onclick="document.getElementById('xlEsModal').style.display='none'">close</span>
         </div>
         <div class="xl-es">
-            <!-- Jenis Sampel > Sub Unit dari Master Parameter; Sub Unit = sample point -->
-            <label>Jenis Sampel <select id="xlEsJenis" onchange="xlEsIsiSub('')"></select></label>
-            <label>Sub Unit <select id="xlEsSub" onchange="xlEsPilihTitik(this.value)"></select></label>
-            <input type="hidden" name="substanceCode" id="xlEsKodeTitik">
+            <div style="display:flex;gap:10px">
+                <label style="flex:1">Jenis Sampel <input id="xlEsJenis" readonly placeholder="(dari sample point)"></label>
+                <label style="flex:2">Sub Unit
+                    <span class="xl-es-pick">
+                        <input id="xlEsSub" readonly placeholder="Klik untuk pilih..." onclick="xlEsBukaCari()">
+                        <span class="material-icons" onclick="xlEsBukaCari()">search</span>
+                    </span></label>
+            </div>
+            <!-- pencarian sample point (gaya Select Submitter) -->
+            <div id="xlEsCari" class="xl-es-cari" style="display:none">
+                <div class="xl-es-cbar">
+                    <span class="material-icons">filter_alt</span>
+                    <input id="xlEsCariQ" placeholder="Cari sub unit / jenis / plant / train / unit..." oninput="xlEsSaringTitik()">
+                </div>
+                <div class="xl-es-tabel">
+                    <table><thead><tr><th>Sub Unit</th><th>Jenis Sampel</th><th>Plant</th><th>Train</th><th>Unit</th></tr></thead>
+                        <tbody id="xlEsTitikRows"></tbody></table>
+                </div>
+            </div>
             <div style="display:flex;gap:10px">
                 <label style="flex:2">Size <input name="sampleSize" id="xlEsSize" inputmode="decimal"></label>
                 <label style="flex:1">Satuan <input name="sizeUnit" id="xlEsUnit" placeholder="ml"></label>
+                <label style="flex:3">Container <select name="containerType" id="xlEsCont">
+                    <option value=""></option>
+                    <option th:each="c : ${containers}" th:value="${c.name}" th:text="${c.name}"></option></select></label>
             </div>
-            <label>Container <select name="containerType" id="xlEsCont">
-                <option value=""></option>
-                <option th:each="c : ${containers}" th:value="${c.name}" th:text="${c.name}"></option></select></label>
         </div>
-        <div class="xl-es-psec">Parameter <small>centang yang dianalisa; yang sudah ada hasilnya terkunci</small></div>
-        <input type="hidden" name="adaParam" value="1">
+        <div class="xl-es-psec">Parameter <small>centang yang dianalisa; yang sudah ada hasilnya terkunci</small>
+            <span id="xlEsJml" class="xl-es-jml"></span></div>
+        <input id="xlEsParamQ" class="xl-es-pq" placeholder="Cari parameter..." oninput="xlEsSaringParam()">
         <div id="xlEsParam" class="xl-es-param">Memuat...</div>
         <div id="xlEsData" hidden>
-            <i th:each="s : ${titikMaster}" th:attr="data-code=${s.code},data-type=${s.c1},data-sub=${s.c5},data-plant=${s.c3},data-train=${s.c7}"></i>
+            <i th:each="s : ${titikMaster}" th:attr="data-code=${s.code},data-type=${s.c1},data-sub=${s.c5},data-plant=${s.c3},data-train=${s.c7},data-unit=${s.c4},data-nama=${s.name}"></i>
         </div>
-        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
             <button type="button" class="xl-es-btn" onclick="document.getElementById('xlEsModal').style.display='none'">Batal</button>
-            <button type="submit" class="xl-es-btn primary">Simpan</button>
+            <button type="submit" class="xl-es-btn primary"><span class="material-icons" style="font-size:16px;vertical-align:-3px">save</span> Simpan</button>
         </div>
     </form>
 </div>
 <style>
+    .xl-es-card{width:720px;max-width:96vw;max-height:94vh;overflow:auto;border-radius:14px!important}
+    .xl-es-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:16px}
     .xl-es label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#5a6b78;margin-bottom:10px}
-    .xl-es input,.xl-es select{padding:8px 10px;border:1px solid #cfd8d6;border-radius:7px;font-size:13px;font-family:inherit}
-    .xl-es-btn{padding:8px 14px;border:1px solid #b9b9b9;background:#fff;border-radius:6px;cursor:pointer;font-size:13px;font-family:inherit}
-    .xl-es-psec{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--xl-blue,#0e9384);margin:4px 0 6px}
-    .xl-es-psec small{text-transform:none;letter-spacing:0;font-weight:600;color:#9aa6b0;margin-left:4px}
-    .xl-es-param{max-height:190px;overflow:auto;border:1px solid #e3e8ec;border-radius:8px;padding:6px 8px;font-size:12.5px}
-    .xl-es-param label{display:flex;align-items:center;gap:7px;padding:3px 0;cursor:pointer}
+    .xl-es input,.xl-es select{padding:8px 10px;border:1px solid #cfd8d6;border-radius:7px;font-size:13px;font-family:inherit;width:100%;box-sizing:border-box}
+    .xl-es input[readonly]{background:#f4f6f7}
+    .xl-es-pick{display:flex;align-items:center;gap:6px}
+    .xl-es-pick input{cursor:pointer;background:#fff!important}
+    .xl-es-pick .material-icons{color:var(--xl-blue,#0e9384);cursor:pointer}
+    .xl-es-cari{border:1px solid #e3e8ec;border-radius:10px;padding:8px;margin:-4px 0 12px;background:#f7f9fb}
+    .xl-es-cbar{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+    .xl-es-cbar .material-icons{font-size:18px;color:var(--xl-blue,#0e9384)}
+    .xl-es-cbar input{flex:1;padding:8px 10px;border:1px solid #cfd8d6;border-radius:7px;font-size:13px}
+    .xl-es-tabel{max-height:220px;overflow:auto;background:#fff;border:1px solid #e3e8ec;border-radius:8px}
+    .xl-es-tabel table{width:100%;border-collapse:collapse;font-size:12.4px}
+    .xl-es-tabel th{position:sticky;top:0;background:#eef4f2;text-align:left;padding:7px 9px;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:#11283c}
+    .xl-es-tabel td{padding:7px 9px;border-bottom:1px solid #f0f4f3;white-space:nowrap}
+    .xl-es-tabel tbody tr{cursor:pointer}
+    .xl-es-tabel tbody tr:hover{background:rgba(14,147,132,.08)}
+    .xl-es-tabel tbody tr.on{background:#e4f4ef;font-weight:600}
+    .xl-es-psec{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--xl-blue,#0e9384);margin:4px 0 6px;display:flex;align-items:center;gap:6px}
+    .xl-es-psec small{text-transform:none;letter-spacing:0;font-weight:600;color:#9aa6b0}
+    .xl-es-jml{margin-left:auto;text-transform:none;letter-spacing:0;color:#5a6b78}
+    .xl-es-pq{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #cfd8d6;border-radius:7px;font-size:13px;margin-bottom:6px;font-family:inherit}
+    .xl-es-param{max-height:260px;overflow:auto;border:1px solid #e3e8ec;border-radius:10px;padding:2px 10px;font-size:13px}
+    .xl-es-param label{display:flex;align-items:center;gap:9px;padding:8px 2px;border-bottom:1px solid #f0f4f3;cursor:pointer}
+    .xl-es-param label:last-child{border-bottom:0}
+    .xl-es-param input{width:16px;height:16px;accent-color:var(--xl-blue,#0e9384)}
     .xl-es-param .kunci{font-size:10.5px;color:#a4712a;margin-left:auto}
+    .xl-es-param .sep{font-size:11px;color:#9aa6b0;padding:8px 2px 4px;border-bottom:1px dashed #dfe4e6}
+    .xl-es-btn{padding:9px 16px;border:1px solid #b9b9b9;background:#fff;border-radius:8px;cursor:pointer;font-size:13px;font-family:inherit;font-weight:600}
     .xl-es-btn.primary{background:var(--xl-blue,#0e9384);color:#fff;border-color:var(--xl-blue,#0e9384)}
 </style>
 <script>
@@ -618,86 +659,106 @@
     function xlEsTitik(){
         if(XL_ES_TITIK) return XL_ES_TITIK;
         XL_ES_TITIK=Array.prototype.map.call(document.querySelectorAll('#xlEsData i'), function(e){
-            return {code:e.getAttribute('data-code')||'', type:e.getAttribute('data-type')||'', sub:e.getAttribute('data-sub')||'',
-                    plant:e.getAttribute('data-plant')||'', train:e.getAttribute('data-train')||''};
+            var g=function(a){ return e.getAttribute(a)||''; };
+            return {code:g('data-code'), type:g('data-type'), sub:g('data-sub'), plant:g('data-plant'),
+                    train:g('data-train'), unit:g('data-unit'), nama:g('data-nama')};
         });
         return XL_ES_TITIK;
     }
-    function xlEsOpsi(v,t){ var o=document.createElement('option'); o.value=v; o.textContent=t; return o; }
-    function xlEsIsiJenis(pilih){
-        var sel=document.getElementById('xlEsJenis'), ada=[];
-        xlEsTitik().forEach(function(t){ if(t.type && ada.indexOf(t.type)<0) ada.push(t.type); });
-        if(pilih && ada.indexOf(pilih)<0) ada.push(pilih);
-        ada.sort(); sel.innerHTML=''; sel.appendChild(xlEsOpsi('','-- pilih --'));
-        ada.forEach(function(v){ sel.appendChild(xlEsOpsi(v,v)); });
-        sel.value=pilih;
+    function xlEsTeks(s){ var d=document.createElement('div'); d.textContent=s==null?'':s; return d.innerHTML; }
+    function xlEsBukaCari(){
+        var p=document.getElementById('xlEsCari');
+        p.style.display = p.style.display==='none' ? '' : 'none';
+        if(p.style.display===''){ xlEsSaringTitik(); document.getElementById('xlEsCariQ').focus(); }
     }
-    /* Sub Unit = sample point dengan jenis terpilih. Sub Unit kembar (mis. aMDEA
-       Lean Train A/B) dibedakan dengan plant/train di labelnya. */
-    function xlEsIsiSub(kodePilih){
-        var jenis=document.getElementById('xlEsJenis').value, sel=document.getElementById('xlEsSub');
-        var daftar=xlEsTitik().filter(function(t){ return t.type===jenis; });
-        var hit={}; daftar.forEach(function(t){ hit[t.sub]=(hit[t.sub]||0)+1; });
-        daftar.sort(function(a,b){ return (a.sub+a.train).localeCompare(b.sub+b.train); });
-        sel.innerHTML=''; sel.appendChild(xlEsOpsi('','-- pilih --'));
-        daftar.forEach(function(t){
-            var beda=[t.plant,t.train].filter(Boolean).join(' / ')||t.code;
-            sel.appendChild(xlEsOpsi(t.code,(t.sub||t.code)+(hit[t.sub]>1 ? ' ('+beda+')' : '')));
+    function xlEsSaringTitik(){
+        var q=(document.getElementById('xlEsCariQ').value||'').toLowerCase().trim();
+        var kode=document.getElementById('xlEsKodeTitik').value;
+        var daftar=xlEsTitik().filter(function(t){
+            return !q || [t.sub,t.type,t.plant,t.train,t.unit,t.nama].join(' ').toLowerCase().indexOf(q)>-1;
         });
-        if(kodePilih && !daftar.some(function(t){return t.code===kodePilih;})) sel.appendChild(xlEsOpsi(kodePilih,kodePilih));
-        sel.value=kodePilih||'';
-        if(!kodePilih){ document.getElementById('xlEsKodeTitik').value=''; xlEsMuatParam(''); }
+        daftar.sort(function(a,b){ return (a.type+a.sub+a.train).localeCompare(b.type+b.sub+b.train); });
+        document.getElementById('xlEsTitikRows').innerHTML = daftar.length ? daftar.slice(0,300).map(function(t){
+            return '<tr data-code="'+xlEsTeks(t.code)+'"'+(t.code===kode?' class="on"':'')+' onclick="xlEsPilihTitik(this.getAttribute(\'data-code\'))">'+
+                   '<td>'+xlEsTeks(t.sub||t.nama)+'</td><td>'+xlEsTeks(t.type)+'</td><td>'+xlEsTeks(t.plant)+'</td><td>'+xlEsTeks(t.train)+'</td><td>'+xlEsTeks(t.unit)+'</td></tr>';
+        }).join('') : '<tr><td colspan="5" style="color:#9aa6b0">Tidak ada sample point yang cocok.</td></tr>';
+    }
+    function xlEsTampilTitik(kode){
+        var t=xlEsTitik().filter(function(x){ return x.code===kode; })[0];
+        document.getElementById('xlEsKodeTitik').value=kode||'';
+        document.getElementById('xlEsJenis').value=t ? t.type : (XL_ES.jenisAwal||'');
+        document.getElementById('xlEsSub').value=t ? (t.sub||t.nama)+([t.plant,t.train].filter(Boolean).length ? ' - '+[t.plant,t.train].filter(Boolean).join(' / ') : '') : (XL_ES.subAwal||kode||'');
     }
     function xlEsPilihTitik(kode){
-        document.getElementById('xlEsKodeTitik').value=kode;
+        xlEsTampilTitik(kode);
+        document.getElementById('xlEsCari').style.display='none';
         xlEsMuatParam(kode);
     }
-    /* Titik asli -> parameter sample (tercentang = yang ada). Titik lain ->
-       parameter titik itu, tercentang semua; yang sudah ada hasilnya tetap ikut. */
+    function xlEsSaringParam(){
+        var q=(document.getElementById('xlEsParamQ').value||'').toLowerCase().trim();
+        document.querySelectorAll('#xlEsParam label').forEach(function(l){
+            l.style.display = !q || l.textContent.toLowerCase().indexOf(q)>-1 ? '' : 'none';
+        });
+        var sep=document.querySelector('#xlEsParam .sep'); if(sep) sep.style.display = q ? 'none' : '';
+    }
+    function xlEsHitung(){
+        var n=document.querySelectorAll('#xlEsParam input[type=checkbox]:checked').length;
+        document.getElementById('xlEsJml').textContent = n+' dipilih';
+    }
+    /* Titik asli -> parameter sample (tercentang = yang ada) + parameter lain (tak tercentang).
+       Titik lain -> parameter titik itu (tercentang semua), yang sudah ada hasilnya tetap ikut. */
     function xlEsMuatParam(kode){
         var box=document.getElementById('xlEsParam'), base=document.getElementById('xlEsModal').getAttribute('data-base')||'/';
-        if(!kode){ box.textContent='Pilih Sub Unit dulu.'; return; }
+        document.getElementById('xlEsParamQ').value='';
+        if(!kode){ box.textContent='Pilih Sub Unit dulu.'; xlEsHitung(); return; }
         box.textContent='Memuat...';
         var json=function(r){ return r.json(); };
         var asal=fetch(base+'laboratory/api/sample-params/'+XL_ES.id,{headers:{'Accept':'application/json'}}).then(json);
-        var p = (kode===XL_ES.titikAwal) ? asal.then(function(l){ return l.filter(function(x){ return !x.other; }); })
+        var p = (kode===XL_ES.titikAwal) ? asal
             : Promise.all([asal, fetch(base+'laboratory/api/substance-detail?code='+encodeURIComponent(kode),{headers:{'Accept':'application/json'}}).then(json)])
               .then(function(h){
-                  var out=[];
-                  (h[1].params||[]).forEach(function(x){ out.push({code:x.code,name:x.name,checked:true,locked:false}); });
-                  h[0].filter(function(x){ return x.locked; }).forEach(function(x){
-                      var sama=out.filter(function(o){ return o.code===x.code; });
-                      if(sama.length) sama[0].locked=true; else out.push(x);
+                  var out=[], ada={};
+                  (h[1].params||[]).forEach(function(x){ out.push({code:x.code,name:x.name,checked:true,locked:false,other:false}); ada[x.code]=1; });
+                  h[0].forEach(function(x){
+                      if(ada[x.code]){ if(x.locked) out.forEach(function(o){ if(o.code===x.code) o.locked=true; }); return; }
+                      if(x.locked){ out.push({code:x.code,name:x.name,checked:true,locked:true,other:false}); ada[x.code]=1; }
                   });
+                  h[0].forEach(function(x){ if(!ada[x.code]){ out.push({code:x.code,name:x.name,checked:false,locked:false,other:true}); ada[x.code]=1; } });
                   return out;
               });
         p.then(function(list){
-            if(!list.length){ box.textContent='Sample point ini belum punya parameter di Master Parameter.'; return; }
+            if(!list.length){ box.textContent='Sample point ini belum punya parameter di Master Parameter.'; xlEsHitung(); return; }
             box.innerHTML='';
+            var sudahSep=false;
             list.forEach(function(x){
+                if(x.other && !sudahSep){ sudahSep=true; var s=document.createElement('div'); s.className='sep'; s.textContent='Parameter lain (bisa ditambahkan)'; box.appendChild(s); }
                 var l=document.createElement('label'), c=document.createElement('input');
-                c.type='checkbox'; c.name='parameters'; c.value=x.code; c.checked=!!(x.checked||x.locked);
+                c.type='checkbox'; c.name='parameters'; c.value=x.code; c.checked=!!(x.checked||x.locked); c.onchange=xlEsHitung;
                 if(x.locked){ c.disabled=true; var h=document.createElement('input'); h.type='hidden'; h.name='parameters'; h.value=x.code; l.appendChild(h); }
-                l.appendChild(c); l.appendChild(document.createTextNode(' '+(x.name||x.code)));
+                l.appendChild(c); l.appendChild(document.createTextNode(x.name||x.code));
                 if(x.locked){ var k=document.createElement('span'); k.className='kunci'; k.textContent='ada hasil'; l.appendChild(k); }
                 box.appendChild(l);
             });
+            xlEsHitung();
         }).catch(function(){ box.textContent='Gagal memuat parameter (sesi habis? muat ulang halaman).'; });
     }
     function xlEditSampleBuka(d){
         d=d||{};
         var m=document.getElementById('xlEsModal'), base=m.getAttribute('data-base')||'/';
+        XL_ES={id:d.id, titikAwal:d.titik||'', jenisAwal:d.jenis||'', subAwal:d.subunit||''};
         document.getElementById('xlEsForm').setAttribute('action', base+'laboratory/reception/edit/'+d.id);
         /* kembali ke halaman ini (tanpa context path, divalidasi di server) */
         document.getElementById('xlEsBack').value=(location.pathname+location.search).replace(base.replace(/\/$/,''),'');
         document.getElementById('xlEsKode').textContent=d.kode||'';
-        document.getElementById('xlEsJenis').value=d.jenis||'';
-        document.getElementById('xlEsSub').value=d.subunit||'';
+        document.getElementById('xlEsCari').style.display='none';
+        document.getElementById('xlEsCariQ').value='';
+        xlEsTampilTitik(d.titik||'');
         document.getElementById('xlEsSize').value=d.size||'';
         document.getElementById('xlEsUnit').value=d.sizeunit||'';
         var cs=document.getElementById('xlEsCont'), cv=d.container||'';
         if(cv && !Array.prototype.some.call(cs.options,function(o){return o.value===cv;})){ var o=document.createElement('option'); o.value=cv; o.textContent=cv; cs.appendChild(o); }
         cs.value=cv;
+        xlEsMuatParam(d.titik||'');
         m.style.display='flex';
     }
 </script>

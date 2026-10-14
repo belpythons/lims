@@ -387,7 +387,7 @@
         var rows=rcTerpilih();
         if(rows.length!==1){ xlDialog('Edit Sample', rows.length ? 'Pilih SATU sample saja untuk diedit.' : 'Centang satu sample dulu.'); return; }
         var g=function(a){ return rows[0].getAttribute(a)||''; };
-        xlEditSampleBuka({id:g('data-id'), kode:g('data-code'), jenis:g('data-jenis'), titik:g('data-sub'),
+        xlEditSampleBuka({id:g('data-id'), kode:g('data-code'), jenis:g('data-jenis'), titik:g('data-sub'), subunit:g('data-subunit'),
             size:g('data-size'), sizeunit:g('data-sizeunit'), container:g('data-container')});
     }
     function rcCetakLabel(){
