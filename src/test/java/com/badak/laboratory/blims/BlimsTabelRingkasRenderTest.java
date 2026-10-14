@@ -44,7 +44,8 @@ class BlimsTabelRingkasRenderTest {
         BlimsSample b = BlimsSample.builder().id(2L).sampleCode("1E-1-2026-0005").batchCode("RLS-2026-00009")
                 .substanceCode("1E-1").status("Status Aneh").sampleSize(2.5).build();
         BlimsSample c = BlimsSample.builder().id(3L).sampleCode("X-1").status("Approved").build();
-        return Arrays.asList(a, b, c);
+        BlimsSample d = BlimsSample.builder().id(4L).sampleCode(BlimsSample.kodeSementara()).batchCode("RLS-2026-00099").status("Submitted").build();
+        return Arrays.asList(a, b, c, d);
     }
 
     @Test
@@ -62,6 +63,7 @@ class BlimsTabelRingkasRenderTest {
         assertFalse(html.contains("null null"), "ukuran kosong tidak tampil 'null null'");
         assertFalse(html.contains("class=\"re-progres\""), "kolom Sample progress dibuang");
         assertFalse(html.contains("MUSTAHIL disuruh membungkus"), "sisa komentar rusak tidak lagi tampil");
+        assertFalse(html.contains(">TMP-"), "kode sementara tidak tampil");
     }
 
     @Test

@@ -77,12 +77,12 @@
                         <th:block th:each="s,st : ${samples}">
                             <th:block th:replace="~{blims/layout :: grupRutin(${samples}, ${s}, ${st.index}, 11)}"></th:block>
                         <tr onclick="xlSelectRow(this)" class="rc-row"
-                            th:attr="data-id=${s.id},data-sub=${s.substanceCode},data-code=${s.sampleCode},data-analyst=${s.analyst}">
+                            th:attr="data-id=${s.id},data-sub=${s.substanceCode},data-code=${s.kodeSementara ? s.batchCode : s.sampleCode},data-analyst=${s.analyst}">
                             <td class="rc-cbcol" th:if="${tab=='allocation'}"
                                 onclick="event.stopPropagation()">
                                 <input type="checkbox" class="rc-cb" name="ids"
                                        th:value="${s.id}" onclick="rcHitung()"></td>
-                            <td><span th:text="${s.sampleCode}"></span>
+                            <td><span th:text="${s.kodeSementara} ? '-' : ${s.sampleCode}" th:title="${s.kodeSementara} ? 'Sample code dibuat saat diterima lab' : null"></span>
                                 <span th:replace="~{blims/layout :: tandaRutin(${s})}"></span></td>
                             <td class="rc-c"><th:block th:replace="~{blims/layout :: stageIcon(${s.status}, ${s.sampleCode})}"></th:block></td>
                             <td th:text="${s.batchCode}"></td>

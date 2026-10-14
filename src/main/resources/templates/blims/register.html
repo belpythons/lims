@@ -209,7 +209,7 @@
                             <tr th:each="s : ${batchSamples}"
                                 th:attr="data-site=${s.site},data-plant=${s.plant},data-unit=${s.unitName},data-subunit=${s.subUnit},data-status=${s.status},data-text=${(s.batchCode ?: '') + ' ' + (s.sampleCode ?: '') + ' ' + (s.substanceCode ?: '') + ' ' + (substNames.get(s.substanceCode) ?: '') + ' ' + (s.submitterCode ?: '')}">
                                 <td th:text="${s.batchCode}"></td>
-                                <td th:text="${s.sampleCode}"></td>
+                                <td th:text="${s.kodeTampil}" th:title="${s.kodeSementara} ? 'Sample code dibuat saat diterima lab' : null"></td>
                                 <td class="sl-pot" th:text="${s.site}" th:title="${s.site}"></td>
                                 <td class="sl-pot" th:text="${s.plant}" th:title="${s.plant}"></td>
                                 <td th:text="${s.unitName}"></td>

@@ -172,7 +172,7 @@ public class BlimsApprovalMailService {
             tujuan = new java.util.ArrayList<>();
             tujuan.add(this.alihkanKe.trim());
             log.info("Surel persetujuan {} DIALIHKAN ke {} (seharusnya {})",
-                    s.getSampleCode(), this.alihkanKe.trim(), seharusnya);
+                    kodeUntukSurel(s), this.alihkanKe.trim(), seharusnya);
         }
         try {
             /* MimeMessage, bukan SimpleMailMessage: surel dikirim dalam dua versi
@@ -184,11 +184,11 @@ public class BlimsApprovalMailService {
             h.setFrom(this.pengirim);
             h.setTo(tujuan.toArray(new String[0]));
             h.setSubject((dialihkan ? "[UJI] " : "") + "[B-LIMS] Permintaan persetujuan sample "
-                    + nz(s.getSampleCode()) + " - " + nz(s.getSubmitterCode()));
+                    + nz(kodeUntukSurel(s)) + " - " + nz(s.getSubmitterCode()));
             h.setText(susunTeks(s, dialihkan ? seharusnya : null),
                       susunHtml(s, dialihkan ? seharusnya : null));
             sender.send(mm);
-            log.info("Surel persetujuan {} terkirim ke {}", s.getSampleCode(), tujuan);
+            log.info("Surel persetujuan {} terkirim ke {}", kodeUntukSurel(s), tujuan);
             return dialihkan
                     ? "UJI, dialihkan ke " + this.alihkanKe.trim()
                             + (sebabKosong != null ? " -- " + sebabKosong
@@ -196,7 +196,7 @@ public class BlimsApprovalMailService {
                     : "TERKIRIM ke " + seharusnya;
         }
         catch (Exception e) {
-            log.warn("Surel persetujuan {} GAGAL: {}", s.getSampleCode(), e.toString());
+            log.warn("Surel persetujuan {} GAGAL: {}", kodeUntukSurel(s), e.toString());
             String sebab = e.getMessage() == null ? e.toString() : e.getMessage();
             if (sebab.length() > 180) {
                 sebab = sebab.substring(0, 180);
@@ -317,7 +317,7 @@ public class BlimsApprovalMailService {
             tujuan = new java.util.ArrayList<>();
             tujuan.add(this.alihkanKe.trim());
             log.info("Surel approval akhir {} DIALIHKAN ke {} (seharusnya {})",
-                    s.getSampleCode(), this.alihkanKe.trim(), seharusnya);
+                    kodeUntukSurel(s), this.alihkanKe.trim(), seharusnya);
         }
         try {
             javax.mail.internet.MimeMessage mm = sender.createMimeMessage();
@@ -326,11 +326,11 @@ public class BlimsApprovalMailService {
             h.setFrom(this.pengirim);
             h.setTo(tujuan.toArray(new String[0]));
             h.setSubject((dialihkan ? "[UJI] " : "") + "[B-LIMS] APPROVAL AKHIR - pelepasan hasil sample "
-                    + nz(s.getSampleCode()));
+                    + nz(kodeUntukSurel(s)));
             h.setText(teksApprovalAkhir(s, hasil, dialihkan ? seharusnya : null),
                       htmlApprovalAkhir(s, hasil, dialihkan ? seharusnya : null));
             sender.send(mm);
-            log.info("Surel approval akhir {} terkirim ke {}", s.getSampleCode(), tujuan);
+            log.info("Surel approval akhir {} terkirim ke {}", kodeUntukSurel(s), tujuan);
             return dialihkan
                     ? "UJI, dialihkan ke " + this.alihkanKe.trim()
                             + (sebabKosong != null ? " -- " + sebabKosong
@@ -338,7 +338,7 @@ public class BlimsApprovalMailService {
                     : "TERKIRIM ke " + seharusnya;
         }
         catch (Exception e) {
-            log.warn("Surel approval akhir {} GAGAL: {}", s.getSampleCode(), e.toString());
+            log.warn("Surel approval akhir {} GAGAL: {}", kodeUntukSurel(s), e.toString());
             String sebab = e.getMessage() == null ? e.toString() : e.getMessage();
             if (sebab.length() > 180) {
                 sebab = sebab.substring(0, 180);
@@ -374,7 +374,7 @@ public class BlimsApprovalMailService {
                     new org.springframework.mail.javamail.MimeMessageHelper(mm, true, "UTF-8");
             h.setFrom(this.pengirim);
             h.setTo(tujuan);
-            h.setSubject((dialihkan ? "[UJI] " : "") + "[B-LIMS] Sample " + nz(s.getSampleCode())
+            h.setSubject((dialihkan ? "[UJI] " : "") + "[B-LIMS] Sample " + nz(kodeUntukSurel(s))
                     + (disetujui ? " - hasil sudah disetujui" : " - dikembalikan untuk ditinjau"));
             StringBuilder b = new StringBuilder();
             if (dialihkan) {
@@ -383,7 +383,7 @@ public class BlimsApprovalMailService {
             b.append(disetujui
                     ? "Hasil uji sample berikut telah DISETUJUI manajer laboratorium dan siap dilaporkan.\n\n"
                     : "Hasil uji sample berikut DIKEMBALIKAN oleh manajer laboratorium untuk ditinjau ulang.\n\n");
-            b.append("  Sample Code : ").append(isiAtau(s.getSampleCode())).append('\n');
+            b.append("  Sample Code : ").append(isiAtau(kodeUntukSurel(s))).append('\n');
             b.append("  Substance   : ").append(isiAtau(s.getSubstanceCode())).append('\n');
             b.append("  Diproses    : ").append(isiAtau(s.getApprovedBy())).append('\n');
             if (!disetujui) {
@@ -393,13 +393,13 @@ public class BlimsApprovalMailService {
             b.append("\n-- \nSurel ini dikirim otomatis oleh B-LIMS. Mohon tidak dibalas.\n");
             h.setText(b.toString());
             sender.send(mm);
-            log.info("Surel pemberitahuan pendaftar {} terkirim ke {}{}", s.getSampleCode(), tujuan,
+            log.info("Surel pemberitahuan pendaftar {} terkirim ke {}{}", kodeUntukSurel(s), tujuan,
                     dialihkan ? " (seharusnya " + alamatAsli + ")" : "");
             return (dialihkan ? "UJI, dialihkan ke " : "TERKIRIM ke ") + tujuan
                     + (dialihkan && !adaAlamatAsli ? " -- email pendaftar tidak ketemu" : "");
         }
         catch (Exception e) {
-            log.warn("Surel pemberitahuan pendaftar {} GAGAL: {}", s.getSampleCode(), e.toString());
+            log.warn("Surel pemberitahuan pendaftar {} GAGAL: {}", kodeUntukSurel(s), e.toString());
             return "GAGAL";
         }
     }
@@ -434,14 +434,14 @@ public class BlimsApprovalMailService {
                     new org.springframework.mail.javamail.MimeMessageHelper(mm, true, "UTF-8");
             h.setFrom(this.pengirim);
             h.setTo(tujuan);
-            h.setSubject((dialihkan ? "[UJI] " : "") + "[B-LIMS] Sample " + nz(s.getSampleCode())
+            h.setSubject((dialihkan ? "[UJI] " : "") + "[B-LIMS] Sample " + nz(kodeUntukSurel(s))
                     + " - ditolak laboratorium");
             StringBuilder b = new StringBuilder();
             if (dialihkan) {
                 b.append("*** SUREL UJI COBA *** aslinya akan dikirim ke: ").append(alamatAsli).append("\n\n");
             }
             b.append("Laboratorium TIDAK dapat mengerjakan permintaan uji berikut.\n\n");
-            b.append("  Sample Code : ").append(isiAtau(s.getSampleCode())).append('\n');
+            b.append("  Sample Code : ").append(isiAtau(kodeUntukSurel(s))).append('\n');
             b.append("  No. RLS     : ").append(isiAtau(s.getBatchCode())).append('\n');
             b.append("  Substance   : ").append(isiAtau(s.getSubstanceCode())).append('\n');
             b.append("  Ditolak oleh: ").append(isiAtau(oleh)).append('\n');
@@ -452,18 +452,18 @@ public class BlimsApprovalMailService {
             b.append("\n-- \nSurel ini dikirim otomatis oleh B-LIMS. Mohon tidak dibalas.\n");
             h.setText(b.toString());
             sender.send(mm);
-            log.info("Surel penolakan lab {} terkirim ke {}{}", s.getSampleCode(), tujuan,
+            log.info("Surel penolakan lab {} terkirim ke {}{}", kodeUntukSurel(s), tujuan,
                     dialihkan ? " (seharusnya " + alamatAsli + ")" : "");
             return (dialihkan ? "UJI, dialihkan ke " : "TERKIRIM ke ") + tujuan;
         }
         catch (Exception e) {
-            log.warn("Surel penolakan lab {} GAGAL: {}", s.getSampleCode(), e.toString());
+            log.warn("Surel penolakan lab {} GAGAL: {}", kodeUntukSurel(s), e.toString());
             return "GAGAL";
         }
     }
 
     private String tautanApproval(BlimsSample s) {
-        return this.baseUrl + "/laboratory/approval?sampleCode=" + nz(s.getSampleCode());
+        return this.baseUrl + "/laboratory/approval?sampleCode=" + nz(kodeUntukSurel(s));
     }
 
     private String teksApprovalAkhir(BlimsSample s, List<Map<String, String>> hasil, String seharusnya) {
@@ -625,7 +625,7 @@ public class BlimsApprovalMailService {
 
     /** Alamat halaman persetujuan untuk sample ini. */
     private String tautan(BlimsSample s) {
-        return this.baseUrl + "/laboratory/sample-approval?sampleCode=" + nz(s.getSampleCode());
+        return this.baseUrl + "/laboratory/sample-approval?sampleCode=" + nz(kodeUntukSurel(s));
     }
 
     /** Isian yang sama dipakai versi teks maupun versi HTML. */
@@ -636,7 +636,7 @@ public class BlimsApprovalMailService {
         }
         return new String[][] {
             { "RLS Number",        isiAtau(s.getBatchCode()) },
-            { "Sample Code",       isiAtau(s.getSampleCode()) },
+            { "Sample Code",       isiAtau(kodeUntukSurel(s)) },
             { "Substance",         isiAtau(s.getSubstanceCode()) },
             { "Plant / Unit",      gabung(s.getPlant(), s.getUnitName(), " / ") },
             { "Submitter",         submitter },
@@ -754,5 +754,11 @@ public class BlimsApprovalMailService {
 
     private static String kosongJadiNull(String s) {
         return s == null || s.trim().isEmpty() ? null : s.trim();
+    }
+
+    /** Sample code untuk surel; selama belum diterima lab (kode sementara) dipakai nomor RLS. */
+    static String kodeUntukSurel(BlimsSample s) {
+        if (s == null) return "";
+        return s.isKodeSementara() ? "RLS " + (s.getBatchCode() == null ? "" : s.getBatchCode()) : s.getSampleCode();
     }
 }

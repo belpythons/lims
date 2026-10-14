@@ -229,6 +229,24 @@ public class BlimsSample {
         return this.sampleCode;
     }
 
+    /** Awalan kode sementara: sample code resmi (B26-304-0001) baru dibuat saat
+        sample diterima lab di Reception (permintaan Lab 14-10). */
+    public static final String AWALAN_SEMENTARA = "TMP-";
+
+    public static String kodeSementara() {
+        return AWALAN_SEMENTARA + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase();
+    }
+
+    /** true = belum diterima lab, sample code resmi belum dibuat. */
+    public boolean isKodeSementara() {
+        return this.sampleCode != null && this.sampleCode.startsWith(AWALAN_SEMENTARA);
+    }
+
+    /** Untuk tampilan: kode resmi, atau kosong selama masih kode sementara. */
+    public String getKodeTampil() {
+        return this.isKodeSementara() ? "" : this.sampleCode;
+    }
+
     public String getBatchCode() {
         return this.batchCode;
     }

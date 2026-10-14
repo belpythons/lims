@@ -1539,7 +1539,7 @@ public class BlimsController {
             }
 
             BlimsSample s = BlimsSample.builder()
-                    .sampleCode(this.svc.nextSampleCode(master.getCode()))
+                    .sampleCode(BlimsSample.kodeSementara())
                     .batchCode(rls)
                     .substanceCode(master.getCode())
                     .sampleType(BlimsController.emptyToNull(master.getC1()))
@@ -1604,7 +1604,7 @@ public class BlimsController {
                  .append(" (rutin tidak perlu persetujuan atasan)");
         }
         ra.addFlashAttribute("flash", pesan.toString());
-        ra.addFlashAttribute("lastCode", kodePertama);
+        ra.addFlashAttribute("lastCode", rls);
         return "redirect:/laboratory/register-routine?tanggal=" + hariIni + bawaJenis
                 + "&shift=" + shiftDipakai + "&batch=" + rls;
     }
@@ -1692,7 +1692,7 @@ public class BlimsController {
             }
         }
         for (int i = 0; i < Math.max(1, Math.min(copies, 50)); ++i) {
-            BlimsSample s = BlimsSample.builder().sampleCode(this.svc.nextSampleCode(substanceCode)).batchCode(rls).substanceCode(substanceCode).sampleType(sampleType).submitterCode(submitterCode).sampleSize(sampleSize).sizeUnit(sizeUnit).containerType(BlimsController.emptyToNull(containerType)).storageLocation(BlimsController.emptyToNull(storageLocation)).site(site).dateOfSampling(dateOfSampling).timeSampled(BlimsController.emptyToNull(timeSampled)).dueDate(dueDate).availableDate(availableDate).targetCompletionDate(targetCompletionDate).courier(BlimsController.emptyToNull(courier)).lotNumber(BlimsController.emptyToNull(lotNumber)).description(BlimsController.emptyToNull(description)).quoteReference(BlimsController.emptyToNull(quoteReference)).highPriority(prioritasTinggi(priority)).selectiveTesting(false).status("Registered").registeredAt(LocalDateTime.now()).registeredBy(user).source("Manual").build();
+            BlimsSample s = BlimsSample.builder().sampleCode(BlimsSample.kodeSementara()).batchCode(rls).substanceCode(substanceCode).sampleType(sampleType).submitterCode(submitterCode).sampleSize(sampleSize).sizeUnit(sizeUnit).containerType(BlimsController.emptyToNull(containerType)).storageLocation(BlimsController.emptyToNull(storageLocation)).site(site).dateOfSampling(dateOfSampling).timeSampled(BlimsController.emptyToNull(timeSampled)).dueDate(dueDate).availableDate(availableDate).targetCompletionDate(targetCompletionDate).courier(BlimsController.emptyToNull(courier)).lotNumber(BlimsController.emptyToNull(lotNumber)).description(BlimsController.emptyToNull(description)).quoteReference(BlimsController.emptyToNull(quoteReference)).highPriority(prioritasTinggi(priority)).selectiveTesting(false).status("Registered").registeredAt(LocalDateTime.now()).registeredBy(user).source("Manual").build();
             s.setSubmitterPhone(BlimsController.emptyToNull(submitterPhone));
             s.setSubmitterEmail(BlimsController.emptyToNull(submitterEmail));
             /* Employee Number submitter - disimpan apa adanya
@@ -1733,7 +1733,7 @@ public class BlimsController {
         }
 
         StringBuilder pesan = new StringBuilder("Register Non-Routine berhasil - RLS ")
-                .append(rls).append(" · Sample ").append(firstCode);
+                .append(rls).append(" · sample code dibuat saat diterima lab");
         if (copies != null && copies > 1) {
             pesan.append(" (").append(copies).append(" samples)");
         }
@@ -1745,7 +1745,7 @@ public class BlimsController {
             }
         }
         ra.addFlashAttribute("flash", pesan.toString());
-        ra.addFlashAttribute("lastCode", firstCode);
+        ra.addFlashAttribute("lastCode", rls);
         /* Langsung ke Submit & Approval, bukan kembali ke Register (permintaan
            client: "biar kita gausah klik 2 kali"). Nomor RLS-nya TIDAK ikut
            sebagai parameter: layar Submit & Approval tidak punya penyaring

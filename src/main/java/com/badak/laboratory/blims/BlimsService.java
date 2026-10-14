@@ -1032,6 +1032,18 @@ public class BlimsService {
         } else {
             s.setStatus("Received");
             s.setReceivedAt(LocalDateTime.now());
+            this.beriKodeResmi(s);
+        }
+    }
+
+    /**
+     * Sample code resmi (B26-304-0001) dibuat SAAT diterima lab, bukan saat
+     * register (permintaan Lab 14-10): sample yang ditolak tidak memakan nomor.
+     * Sample yang sudah punya kode resmi tidak diubah.
+     */
+    void beriKodeResmi(BlimsSample s) {
+        if (s != null && s.isKodeSementara()) {
+            s.setSampleCode(this.nextSampleCode(s.getSubstanceCode()));
         }
     }
 
@@ -1044,6 +1056,7 @@ public class BlimsService {
         if (s.getAnalyst() != null && "Approved by Superior".equals(s.getStatus())) {
             s.setStatus("Received");
             s.setReceivedAt(LocalDateTime.now());
+            this.beriKodeResmi(s);
         }
         this.save(s);
     }

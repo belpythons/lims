@@ -80,7 +80,7 @@
                         <tr th:each="s : ${samples}" th:classappend="${s.id == selectedId} ? 'sel' : ''"
                             th:attr="data-id=${s.id}" onclick="saPilih(this)">
                             <td th:text="${s.batchCode}"></td>
-                            <td style="font-weight:600"><span th:text="${s.sampleCode}"></span>
+                            <td style="font-weight:600"><span th:text="${s.kodeSementara} ? '-' : ${s.sampleCode}" th:title="${s.kodeSementara} ? 'Sample code dibuat saat diterima lab' : null"></span>
                                 <span th:replace="~{blims/layout :: tandaRutin(${s})}"></span></td>
                             <td class="r-pot" th:text="${substNames.get(s.substanceCode)}" th:title="${substNames.get(s.substanceCode)}"></td>
                             <td class="r-pot" th:with="pu=${(s.plant ?: '') + (s.unitName != null ? ' / ' + s.unitName : '')}" th:text="${pu}" th:title="${pu}"></td>
@@ -126,7 +126,7 @@
                  form.action. -->
             <div class="xl-actions" th:attr="data-selected=${selectedId}">
                 <div class="sa-terpilih" th:if="${selectedSample != null}">
-                    <div class="sa-terpilih-kode" th:text="${selectedSample.batchCode != null ? selectedSample.batchCode : selectedSample.sampleCode}" th:title="${selectedSample.sampleCode}">kode</div>
+                    <div class="sa-terpilih-kode" th:text="${selectedSample.batchCode != null ? selectedSample.batchCode : selectedSample.sampleCode}" th:title="${selectedSample.kodeTampil}">kode</div>
                     <div class="sa-terpilih-sub">
                         <th:block th:replace="~{blims/layout :: stageBadge(${selectedSample.status})}"></th:block>
                     </div>
@@ -245,7 +245,7 @@
         <input type="hidden" name="back" th:value="${'/laboratory/sample-approval?tab=' + tab}">
         <h3 style="margin:0 0 4px;font-family:Ubuntu">Return to Submitter</h3>
         <p style="margin:0 0 12px;font-size:12.5px;color:#6b7a86;line-height:1.55">
-            Sample <b th:text="${selectedSample != null ? selectedSample.sampleCode : ''}">-</b>
+            Sample <b th:text="${selectedSample != null ? (selectedSample.kodeSementara ? selectedSample.batchCode : selectedSample.sampleCode) : ''}">-</b>
             kembali ke pemohon dengan status <b>Belum di-submit</b>, beserta alasannya.
             Ia bisa diperbaiki lalu di-submit ulang.
         </p>
