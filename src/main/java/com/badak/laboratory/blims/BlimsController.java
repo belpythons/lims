@@ -1612,8 +1612,34 @@ public class BlimsController {
     @PostMapping(value={"/laboratory/register"})
     public String doRegister(@RequestParam(required=false) String batchCode, @RequestParam String substanceCode, @RequestParam(required=false) String sampleType, @RequestParam String submitterCode, @RequestParam(required=false) String submitterPhone, @RequestParam(required=false) String submitterEmail, @RequestParam(required=false) String submitterNik, @RequestParam(required=false, defaultValue="100") Double sampleSize, @RequestParam(required=false, defaultValue="ml") String sizeUnit, @RequestParam(required=false) String containerType, @RequestParam(required=false) String storageLocation, @RequestParam(required=false, defaultValue="Lakeville") String site, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate dateOfSampling, @RequestParam(required=false) String timeSampled, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate dueDate, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate availableDate, @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate targetCompletionDate, @RequestParam(required=false) String courier, @RequestParam(required=false) String lotNumber, @RequestParam(required=false) String description, @RequestParam(required=false) String quoteReference, @RequestParam(required=false, defaultValue="Normal") String priority, @RequestParam(required=false) MultipartFile attachment, @RequestParam(required=false) List<String> parameters, @RequestParam(required=false, defaultValue="1") Integer copies, @RequestParam(required=false) Integer amountOfSample, @RequestParam(required=false) String plant, @RequestParam(required=false) String unit, @RequestParam(required=false) String subUnit, @RequestParam(required=false) String targetCompletionTime, @RequestParam(required=false) String analysisType, Principal principal, RedirectAttributes ra) {
         String user = principal != null ? principal.getName() : "admin";
+        /* 14-10: isian Target Completion dihapus dari form (permintaan Lab).
+           Bila tidak dikirim, target = waktu sampling + TAT terpanjang dari
+           parameter terpilih (TAT per sample point di Master Parameter). Tanpa
+           TAT, target dibiarkan kosong. */
+        boolean targetOtomatis = false;
+        if (targetCompletionDate == null && dateOfSampling != null && timeSampled != null
+                && !timeSampled.trim().isEmpty() && parameters != null) {
+            double jam = 0;
+            for (String p : parameters) {
+                BlimsMasterItem sp = this.specTitik.baris(substanceCode, p);
+                if (sp != null && sp.getC2() != null) {
+                    try { jam = Math.max(jam, Double.parseDouble(sp.getC2().trim())); } catch (NumberFormatException ignore) { }
+                }
+            }
+            if (jam > 0) {
+                try {
+                    LocalDateTime target = LocalDateTime.of(dateOfSampling, java.time.LocalTime.parse(timeSampled))
+                            .plusMinutes(Math.round(jam * 60));
+                    targetCompletionDate = target.toLocalDate();
+                    targetCompletionTime = String.format("%02d:%02d", target.getHour(), target.getMinute());
+                    targetOtomatis = true;
+                } catch (Exception ignore) {
+                    // jam sampling tidak terbaca - target dibiarkan kosong
+                }
+            }
+        }
         // Validasi server-side: Target Completion minimal 5 jam setelah Sampling Date & Time.
-        if (dateOfSampling != null && timeSampled != null && !timeSampled.trim().isEmpty() && targetCompletionDate != null && targetCompletionTime != null && !targetCompletionTime.trim().isEmpty()) {
+        if (!targetOtomatis && dateOfSampling != null && timeSampled != null && !timeSampled.trim().isEmpty() && targetCompletionDate != null && targetCompletionTime != null && !targetCompletionTime.trim().isEmpty()) {
             try {
                 LocalDateTime samplingDT = LocalDateTime.of(dateOfSampling, java.time.LocalTime.parse(timeSampled));
                 LocalDateTime targetDT = LocalDateTime.of(targetCompletionDate, java.time.LocalTime.parse(targetCompletionTime));

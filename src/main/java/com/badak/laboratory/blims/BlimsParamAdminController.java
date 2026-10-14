@@ -225,8 +225,30 @@ public class BlimsParamAdminController {
                      String satuan, String specMin, String specMax, String tat, String mode, String[] pesan) {
         String kodeTitik = nz(code);
         String kodeParam = nz(paramCode);
+        /* 14-10: form tidak lagi menampilkan CODE & Kode Parameter (permintaan
+           Lab). CODE kosong -> pakai titik dengan kombinasi Sample Type/Area/
+           Plant/Train/Unit/Sub Unit yang sama, atau buat kode baru dengan aturan
+           yang sama dengan impor Excel. Kode parameter kosong -> cari menurut
+           nama + satuan, atau buat baru. */
         if (kodeTitik.isEmpty()) {
-            return ("CODE sample point wajib diisi.");
+            if ("ubah".equals(mode)) return "CODE sample point tidak terbaca - muat ulang halaman.";
+            if (nz(subUnit).isEmpty() && nz(namaTitik).isEmpty()) {
+                return "Isi minimal Sub Unit atau Nama Sample Point.";
+            }
+            BlimsMasterItem ada = cariTitikKombinasi(sampleType, area, plant, train, unit, subUnit);
+            kodeTitik = ada != null ? nz(ada.getCode())
+                    : kodeTitikOtomatis(sampleType, plant, unit, nz(subUnit).isEmpty() ? namaTitik : subUnit);
+        }
+        if (kodeParam.isEmpty() && !nz(paramName).isEmpty()) {
+            List<BlimsMasterItem> tests = this.svc.masters(MOD);
+            BlimsMasterItem t = BlimsParamImporter.cariNamaSatuan(tests, paramName, satuan);
+            if (t != null) {
+                kodeParam = nz(t.getCode());
+            } else {
+                Set<String> dipakai = new java.util.HashSet<>();
+                for (BlimsMasterItem x : tests) dipakai.add(nz(x.getCode()).toUpperCase(Locale.ROOT));
+                kodeParam = BlimsParamImporter.kodeBaru(paramName, satuan, dipakai);
+            }
         }
         Double min, max, jamTat;
         try {
@@ -366,6 +388,76 @@ public class BlimsParamAdminController {
         ra.addFlashAttribute("flash", "Parameter " + nz(paramCode) + " dilepas dari sample point "
                 + nz(titik.getCode()) + ". Master parameter dan hasil uji lama tidak berubah.");
         return back;
+    }
+
+    /** Sample point dengan kombinasi Sample Type/Area/Plant/Train/Unit/Sub Unit yang sama (abaikan besar-kecil). */
+    private BlimsMasterItem cariTitikKombinasi(String tipe, String area, String plant, String train,
+                                               String unit, String subUnit) {
+        for (BlimsMasterItem s : this.svc.masters("SUBSTANCE")) {
+            if (sama(s.getC1(), tipe) && sama(s.getC6(), area) && sama(s.getC3(), plant)
+                    && sama(s.getC7(), train) && sama(s.getC4(), unit) && sama(s.getC5(), subUnit)
+                    && !nz(s.getCode()).isEmpty()) {
+                return s;
+            }
+        }
+        return null;
+    }
+
+    private static boolean sama(String a, String b) {
+        return nz(a).equalsIgnoreCase(nz(b));
+    }
+
+    static final Map<String, String> PREFIX_TIPE = new LinkedHashMap<>();
+    static final Map<String, String> SINGKAT_UNIT = new LinkedHashMap<>();
+    static {
+        PREFIX_TIPE.put("GAS", "G");
+        PREFIX_TIPE.put("WATER", "WL");
+        PREFIX_TIPE.put("AMINE", "AM");
+        PREFIX_TIPE.put("CONDENSATE", "CD");
+        SINGKAT_UNIT.put("COMMUNITY WATER", "CW");
+        SINGKAT_UNIT.put("CONDENSATE WATER", "CDW");
+        SINGKAT_UNIT.put("COOLING WATER", "CLW");
+    }
+
+    /**
+     * Kode sample point otomatis, aturan SAMA dengan skrip pembersih impor Excel
+     * (import/bersih-master-parameter.py): PREFIX-P{no plant}-{singkatan unit}-
+     * {singkatan sub unit}, mis. WL-P31-BW-B1. Diberi akhiran -2, -3 bila terpakai.
+     */
+    String kodeTitikOtomatis(String tipe, String plant, String unit, String subUnit) {
+        String t = nz(tipe).toUpperCase(Locale.ROOT);
+        String pfx = PREFIX_TIPE.containsKey(t) ? PREFIX_TIPE.get(t)
+                : t.replaceAll("[^A-Z0-9]", "").substring(0, Math.min(2, t.replaceAll("[^A-Z0-9]", "").length()));
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d+)").matcher(nz(plant));
+        List<String> bag = new ArrayList<>();
+        for (String b : new String[]{pfx, m.find() ? "P" + m.group(1) : "", singkat(unit), singkat(subUnit)}) {
+            if (!b.isEmpty()) bag.add(b);
+        }
+        String dasar = bag.isEmpty() ? "SP" : String.join("-", bag);
+        Set<String> ada = new java.util.HashSet<>();
+        for (BlimsMasterItem s : this.svc.masters("SUBSTANCE")) ada.add(nz(s.getCode()).toUpperCase(Locale.ROOT));
+        String k = dasar;
+        int i = 2;
+        while (ada.contains(k.toUpperCase(Locale.ROOT))) k = dasar + "-" + (i++);
+        return k;
+    }
+
+    static String singkat(String s) {
+        String x = nz(s);
+        if (SINGKAT_UNIT.containsKey(x.toUpperCase(Locale.ROOT))) return SINGKAT_UNIT.get(x.toUpperCase(Locale.ROOT));
+        x = x.replace("/", "").replace(",", " ").replace("(", " ").replace(")", " ");
+        String[] kata = x.trim().isEmpty() ? new String[0] : x.trim().split("\\s+");
+        if (kata.length == 0) return "";
+        if (kata.length == 1) {
+            String w = kata[0].replaceAll("[^A-Za-z0-9]", "").toUpperCase(Locale.ROOT);
+            return w.length() > 10 ? w.substring(0, 10) : w;
+        }
+        StringBuilder out = new StringBuilder();
+        for (String k : kata) {
+            if (k.matches(".*\\d.*")) out.append(k.replaceAll("[^A-Za-z0-9]", "").toUpperCase(Locale.ROOT));
+            else out.append(Character.toUpperCase(k.charAt(0)));
+        }
+        return out.toString();
     }
 
     private BlimsMasterItem cariKode(String module, String kode) {

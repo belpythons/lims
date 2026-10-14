@@ -156,10 +156,8 @@
                                 <input type="date" name="dateOfSampling" id="dateOfSampling" th:value="${#temporals.format(#temporals.createToday(),'yyyy-MM-dd')}" required onchange="xlCheckTarget()"></div>
                             <div class="xl-field"><label>Time Sampled *</label>
                                 <input type="time" name="timeSampled" id="timeSampled" required onchange="xlCheckTarget()"></div>
-                            <div class="xl-field"><label>Target Completion Date *</label>
-                                <input type="date" name="targetCompletionDate" id="targetCompletionDate" required onchange="xlCheckTarget()"></div>
-                            <div class="xl-field"><label>Target Completion Time *</label>
-                                <input type="time" name="targetCompletionTime" id="targetCompletionTime" required onchange="xlCheckTarget()"></div>
+                            <!-- 14-10: Target Completion Date/Time dihapus (permintaan Lab). Target
+                                 dihitung server: sampling + TAT terpanjang parameter terpilih. -->
                         </div>
                     </div>
                 </div>
@@ -772,8 +770,10 @@
     }
 </script>
 <!-- ===== Xybion-style Select Submitter ===== -->
+<!-- 14-10: popup Submitter dilebarkan (permintaan Lab: "kekecilan, mepet2"): kotak cari
+     pindah ke atas selebar penuh, tabel tidak lagi memecah nama per huruf. -->
 <div id="submitterPicker" class="xl-pick-bg">
-    <div class="xl-pick">
+    <div class="xl-pick sm-pick">
         <div class="xl-pick-title"><span class="material-icons">person</span> Select Submitter</div>
         <div class="xl-pick-main">
             <div class="xl-pick-filter">
@@ -943,6 +943,18 @@
     .xl-editcard .ei{width:100%;padding:7px 9px;border:1px solid #b9b9b9;border-radius:3px;box-sizing:border-box;font-family:inherit}
     .xl-pick-bg{position:fixed;inset:0;background:rgba(10,26,23,.5);z-index:300;display:none;
         align-items:center;justify-content:center}
+    #submitterPicker .sm-pick{width:1180px;max-width:96vw}
+    #submitterPicker .xl-pick-main{grid-template-columns:1fr 180px;padding:16px 18px}
+    #submitterPicker .xl-pick-filter{grid-column:1/-1;display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+    #submitterPicker .xl-pick-filter h4{margin:0 8px 8px 0}
+    #submitterPicker .xl-pick-filter label{display:none}
+    #submitterPicker .xl-pick-filter input{flex:1;min-width:260px;font-size:13.5px;padding:10px 12px}
+    #submitterPicker .xl-pick-filter .xl-pick-btn{width:auto!important;margin-top:0!important;padding:9px 18px}
+    #submitterPicker .xl-pick-grid{max-height:430px}
+    #submitterPicker .xl-pick-grid table{font-size:13px;table-layout:auto}
+    #submitterPicker .xl-pick-grid th,#submitterPicker .xl-pick-grid td{white-space:nowrap;overflow:visible;text-overflow:clip;word-break:normal}
+    #submitterPicker .xl-pick-grid td:first-child{font-weight:600;color:var(--xl-navy)}
+    @media (max-width:900px){#submitterPicker .xl-pick-main{grid-template-columns:1fr}}
     .xl-pick{background:var(--lc-bg,#f0f4f3);border-radius:14px;width:880px;max-width:94vw;
         box-shadow:0 24px 60px rgba(9,32,28,.45);overflow:hidden}
     .xl-pick-title{background:#fff;padding:14px 20px;font-size:17px;font-weight:700;color:var(--xl-navy);

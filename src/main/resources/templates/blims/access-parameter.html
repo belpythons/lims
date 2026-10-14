@@ -222,14 +222,16 @@
                             <label>Train <input name="train" id="fTrain" list="dlTrain" autocomplete="off"></label>
                             <label>Unit <input name="unit" id="fUnit" list="dlUnit" autocomplete="off"></label>
                             <label>Sub Unit <input name="subUnit" id="fSubUnit" list="dlSubUnit" autocomplete="off"></label>
-                            <label>CODE * <input name="code" id="fCode" required autocomplete="off" oninput="pdIsiTitik()"></label>
+                            <!-- 14-10: CODE & Kode Parameter tidak ditampilkan (permintaan Lab); dibuat
+                                 otomatis di server. Saat mengubah, kode lama dibawa lewat input tersembunyi. -->
+                            <input type="hidden" name="code" id="fCode">
                             <label>Nama Sample Point <input name="namaTitik" id="fNama" placeholder="mis. Boiler Water"></label>
                         </div>
                         <div class="pd-sec">Parameter</div>
                         <div class="pd-grid">
-                            <label>Kode Parameter <input name="paramCode" id="fParam" list="dlParam" autocomplete="off" oninput="pdIsiParam()"
-                                   placeholder="pilih atau ketik kode baru"></label>
-                            <label>Nama Parameter <input name="paramName" id="fPNama" placeholder="wajib untuk kode baru"></label>
+                            <input type="hidden" name="paramCode" id="fParam">
+                            <label>Nama Parameter <input name="paramName" id="fPNama" list="dlParam" autocomplete="off" oninput="pdIsiParam()"
+                                   placeholder="pilih atau ketik nama baru"></label>
                             <label>Satuan <input name="satuan" id="fSatuan" placeholder="mg/L, ppm, ..."></label>
                             <label>TAT (jam) <input name="tat" id="fTat" inputmode="decimal" placeholder="mis. 24"></label>
                             <label>Spesifikasi Min <input name="specMin" id="fMin" inputmode="decimal" placeholder="kosong = tanpa batas bawah"></label>
@@ -251,8 +253,8 @@
             <datalist id="dlTrain"><option th:each="o : ${opsiTrain}" th:value="${o}"></option></datalist>
             <datalist id="dlUnit"><option th:each="o : ${opsiUnit}" th:value="${o}"></option></datalist>
             <datalist id="dlSubUnit"><option th:each="o : ${opsiSubUnit}" th:value="${o}"></option></datalist>
-            <datalist id="dlParam"><option th:each="p : ${opsiParam}" th:value="${p.kode}"
-                th:attr="label=${p.nama + (#strings.isEmpty(p.satuan) ? '' : ' (' + p.satuan + ')')},data-nama=${p.nama},data-satuan=${p.satuan}"
+            <datalist id="dlParam"><option th:each="p : ${opsiParam}" th:value="${p.nama}"
+                th:attr="label=${#strings.isEmpty(p.satuan) ? p.kode : p.satuan + ' - ' + p.kode},data-kode=${p.kode},data-satuan=${p.satuan}"
                 ></option></datalist>
             </th:block>
 
@@ -398,38 +400,29 @@
         });
         return hasil;
     }
-    function pdIsiTitik(){
-        if(pdV('pdMode')!=='baru') return;
-        var tr=pdTitik(pdV('fCode')); if(!tr) return;
-        [ ['fType','data-type'],['fArea','data-area'],['fPlant','data-plant'],['fTrain','data-train'],
-         ['fUnit','data-unit'],['fSubUnit','data-subunit'],['fNama','data-nama']].forEach(function(p){
-            if(!pdV(p[0])) pdSet(p[0], tr.getAttribute(p[1]));
-        });
-    }
     function pdIsiParam(){
-        var k=pdV('fParam').trim().toUpperCase(); if(!k) return;
+        /* nama parameter dipilih dari saran -> satuan ikut terisi (bila masih kosong) */
+        var k=pdV('fPNama').trim().toLowerCase(); if(!k || pdV('pdMode')==='ubah') return;
         document.querySelectorAll('#dlParam option').forEach(function(o){
-            if((o.value||'').toUpperCase()===k){
-                pdSet('fPNama', o.getAttribute('data-nama'));
-                if(!pdV('fSatuan')) pdSet('fSatuan', o.getAttribute('data-satuan'));
-            }
+            if((o.value||'').toLowerCase()===k && !pdV('fSatuan')) pdSet('fSatuan', o.getAttribute('data-satuan'));
         });
     }
     function pdBuka(tr){
         var g=function(a){ return tr ? (tr.getAttribute(a)||'') : ''; };
         var ubah = !!tr;
         pdSet('pdMode', ubah ? 'ubah' : 'baru');
-        document.getElementById('pdJudul').textContent = ubah ? 'Ubah: '+g('data-code')+(g('data-param')?' / '+g('data-param'):'') : 'New Register';
+        document.getElementById('pdJudul').textContent = ubah ? 'Ubah: '+(g('data-nama')||g('data-subunit'))+(g('data-pnama')?' / '+g('data-pnama'):'') : 'New Register';
         pdSet('fType',g('data-type')); pdSet('fArea',g('data-area')); pdSet('fPlant',g('data-plant'));
         pdSet('fTrain',g('data-train')); pdSet('fUnit',g('data-unit')); pdSet('fSubUnit',g('data-subunit'));
         pdSet('fCode',g('data-code')); pdSet('fNama',g('data-nama')); pdSet('fParam',g('data-param'));
         pdSet('fPNama',g('data-pnama')); pdSet('fSatuan',g('data-satuan'));
         pdSet('fMin',g('data-min')); pdSet('fMax',g('data-max')); pdSet('fTat',g('data-tat'));
-        /* Saat mengubah, CODE tetap; kode parameter hanya bisa diisi bila baris itu belum punya parameter. */
-        document.getElementById('fCode').readOnly = ubah;
-        document.getElementById('fParam').readOnly = ubah && !!g('data-param');
+        /* Saat mengubah, nama parameter baris yang sudah punya parameter dikunci
+           (kodenya dibawa input tersembunyi); mengganti nama di sini akan
+           mengganti nama parameter itu di semua titik. */
+        document.getElementById('fPNama').readOnly = ubah && !!g('data-param');
         document.getElementById('pdModal').classList.add('on');
-        setTimeout(function(){ var f=document.getElementById(ubah?'fMin':'fCode'); if(f) f.focus(); }, 30);
+        setTimeout(function(){ var f=document.getElementById(ubah?'fMin':'fType'); if(f) f.focus(); }, 30);
     }
     function pdTutup(){ document.getElementById('pdModal').classList.remove('on'); }
     function pdLepas(tr){

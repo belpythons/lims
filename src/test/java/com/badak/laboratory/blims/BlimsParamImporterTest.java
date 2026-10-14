@@ -47,4 +47,13 @@ class BlimsParamImporterTest {
                 t(13L, "PH", "pH", null, null));
         assertEquals(Arrays.asList("G-N2", "G-C1"), BlimsParamImporter.anakKomposisi(tests));
     }
+
+    @Test
+    void singkatanKodeTitikSamaDenganSkripImpor() {
+        assertEquals("B1", BlimsParamAdminController.singkat("BOILER #1"));
+        assertEquals("CLW", BlimsParamAdminController.singkat("COOLING WATER"));
+        assertEquals("IR36V1", BlimsParamAdminController.singkat("IRON REMOVAL 36V-1"));
+        assertEquals("FOABC", BlimsParamAdminController.singkat("FILTER OUTLET A/B/C"));
+        assertEquals("AERATOR", BlimsParamAdminController.singkat("AERATOR"));
+    }
 }
