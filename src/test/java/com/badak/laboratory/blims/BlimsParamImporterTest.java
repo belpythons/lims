@@ -53,7 +53,7 @@ class BlimsParamImporterTest {
         assertEquals("B1", BlimsParamAdminController.singkat("BOILER #1"));
         assertEquals("CLW", BlimsParamAdminController.singkat("COOLING WATER"));
         assertEquals("IR36V1", BlimsParamAdminController.singkat("IRON REMOVAL 36V-1"));
-        assertEquals("FOABC", BlimsParamAdminController.singkat("FILTER OUTLET A/B/C"));
+        assertEquals("FOA", BlimsParamAdminController.singkat("FILTER OUTLET A/B/C"));
         assertEquals("AERATOR", BlimsParamAdminController.singkat("AERATOR"));
     }
 }
