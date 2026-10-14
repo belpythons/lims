@@ -15,6 +15,7 @@ import java.util.Set;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 /**
@@ -36,8 +37,13 @@ import org.springframework.stereotype.Component;
  * TEST menurut nama + satuan: satuan disimpan per parameter, jadi "Iron mg/l"
  * dan "Iron μg/l" harus jadi dua parameter. "Komposisi" dipetakan ke seluruh
  * sub-parameter induk komposisi gas (GC) bila induk itu ada.
+ *
+ * <p>TIDAK aktif di profil test: tes build (@SpringBootTest) ikut membaca
+ * config/application.properties server, dan pada 13-10 importer sempat jalan
+ * di H2 tes lalu menulis .selesai yang menahan impor sungguhan.
  */
 @Component
+@Profile("!test")
 public class BlimsParamImporter implements ApplicationRunner {
 
     private final BlimsService svc;
