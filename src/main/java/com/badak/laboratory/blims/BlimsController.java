@@ -177,7 +177,9 @@ public class BlimsController {
         for (BlimsQmsController.Cat c : NAV_MENU) {
             BlimsQmsController.Cat salinan = new BlimsQmsController.Cat(c.slug, c.name);
             for (String[] it : c.items) {
-                if (!NAV_ADMIN_ONLY.contains(it[0])) salinan.items.add(it);
+                // 14-10: editor Master Parameter (akun LDAP Lab) boleh melihat menunya walau bukan admin
+                if (!NAV_ADMIN_ONLY.contains(it[0])
+                        || ("access-parameter".equals(it[0]) && BlimsParamAdminController.editorSekarang())) salinan.items.add(it);
             }
             // kategori yang jadi kosong seluruhnya tidak perlu ditampilkan
             if (!salinan.items.isEmpty()) out.add(salinan);

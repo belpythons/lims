@@ -239,13 +239,46 @@ public class BlimsParamAdminController {
                                @RequestParam(required = false) String loq,
                                Authentication auth, RedirectAttributes ra) {
         String back = "redirect:/laboratory/access/parameter";
-        if (!isAdmin(auth)) return "redirect:/laboratory";
+        if (!editor(auth)) { ra.addFlashAttribute("flashError", PESAN_BUKAN_EDITOR); return "redirect:/laboratory/access/parameter"; }
+        /* 14-10: Nama Parameter bisa diubah saat Ubah. Nama diganti -> baris ini
+           pindah ke parameter dengan nama (+ satuan) itu; kode lama dilepas dari
+           titik INI saja, titik lain yang memakai parameter lama tidak berubah. */
+        String kodeLama = null;
+        if ("ubah".equals(mode) && !nz(paramCode).isEmpty() && !nz(paramName).isEmpty()) {
+            BlimsMasterItem lama = cariKode(MOD, paramCode);
+            if (lama != null && !nz(lama.getName()).equalsIgnoreCase(nz(paramName))) {
+                List<BlimsMasterItem> tests = this.svc.masters(MOD);
+                BlimsMasterItem t = BlimsParamImporter.cariNamaSatuan(tests, paramName, satuan);
+                String baru;
+                if (t != null) {
+                    baru = nz(t.getCode());
+                } else {
+                    Set<String> dipakai = new java.util.HashSet<>();
+                    for (BlimsMasterItem x : tests) dipakai.add(nz(x.getCode()).toUpperCase(Locale.ROOT));
+                    baru = BlimsParamImporter.kodeBaru(paramName, satuan, dipakai);
+                }
+                if (!baru.equalsIgnoreCase(nz(lama.getCode()))) {
+                    kodeLama = nz(lama.getCode());
+                    paramCode = baru;
+                }
+            }
+        }
         String[] pesan = new String[1];
         String gagal = daftarkan(sampleType, area, plant, train, unit, code, namaTitik, subUnit,
                 paramCode, paramName, satuan, specMin, specMax, tat, mode, pesan,
                 new String[]{metode == null ? "" : metode,
                         "1".equals(hapusVv) ? "" : simpanBerkas(berkasVv, "vv"),
                         "1".equals(hapusKp) ? "" : simpanBerkas(berkasKp, "kp"), loq});
+        if (gagal == null && kodeLama != null) {
+            BlimsMasterItem spLama = cariSpec(code, kodeLama), spBaru = cariSpec(code, paramCode);
+            if (spLama != null && spBaru != null) {   // berkas VV/Uncertainty ikut pindah bila tidak diganti
+                if (nz(spBaru.getC4()).isEmpty() && !"1".equals(hapusVv)) spBaru.setC4(spLama.getC4());
+                if (nz(spBaru.getC5()).isEmpty() && !"1".equals(hapusKp)) spBaru.setC5(spLama.getC5());
+                this.svc.save(spBaru);
+            }
+            lepaskanParam(code, kodeLama);
+            pesan[0] = pesan[0] + " Parameter baris ini diganti menjadi " + nz(paramName) + ".";
+        }
         if (gagal != null) {
             ra.addFlashAttribute("flashError", gagal);
         } else {
@@ -427,7 +460,7 @@ public class BlimsParamAdminController {
     public String lepas(@RequestParam String code, @RequestParam String paramCode,
                         Authentication auth, RedirectAttributes ra) {
         String back = "redirect:/laboratory/access/parameter";
-        if (!isAdmin(auth)) return "redirect:/laboratory";
+        if (!editor(auth)) { ra.addFlashAttribute("flashError", PESAN_BUKAN_EDITOR); return "redirect:/laboratory/access/parameter"; }
         BlimsMasterItem titik = cariKode("SUBSTANCE", code);
         if (titik == null) {
             ra.addFlashAttribute("flashError", "Sample point tidak ditemukan.");
@@ -460,7 +493,7 @@ public class BlimsParamAdminController {
                                    @RequestParam(required = false) String hapus,
                                    Authentication auth, RedirectAttributes ra) {
         String back = "redirect:/laboratory/access/parameter?tab=kodesampel";
-        if (!isAdmin(auth)) return "redirect:/laboratory";
+        if (!editor(auth)) { ra.addFlashAttribute("flashError", PESAN_BUKAN_EDITOR); return "redirect:/laboratory/access/parameter"; }
         BlimsMasterItem m = id == null ? null : this.svc.master(id);
         if (m != null && !BlimsService.MOD_KODE_SAMPEL.equals(m.getModule())) m = null;
         if ("1".equals(hapus)) {
@@ -624,6 +657,22 @@ public class BlimsParamAdminController {
         return m;
     }
 
+    /** Keluarkan satu parameter dari daftar parameter titik + hapus baris SPSPEC-nya. */
+    void lepaskanParam(String kodeTitik, String kodeParam) {
+        BlimsMasterItem titik = cariKode("SUBSTANCE", kodeTitik);
+        if (titik == null) return;
+        List<String> sisa = new ArrayList<>();
+        for (String raw : nz(titik.getC2()).split(",")) {
+            String c = nz(raw);
+            if (!c.isEmpty() && !c.equalsIgnoreCase(nz(kodeParam))) sisa.add(c);
+        }
+        titik.setC2(sisa.isEmpty() ? null : String.join(",", sisa));
+        this.svc.save(titik);
+        BlimsMasterItem sp = cariSpec(nz(titik.getCode()), kodeParam);
+        if (sp != null) this.svc.deleteMaster(sp.getId());
+        this.specTitik.segarkan();
+    }
+
     private BlimsMasterItem cariKode(String module, String kode) {
         String k = nz(kode);
         if (k.isEmpty()) return null;
@@ -654,6 +703,37 @@ public class BlimsParamAdminController {
         return nz(s).isEmpty() ? null : nz(s);
     }
 
+    /* 14-10 (permintaan Lab): Master Parameter hanya boleh DIISI oleh akun LDAP
+       tertentu (bawaan cherynayudya; ubah lewat blims.master-param.editor,
+       dipisah koma). Admin lain tetap bisa melihat, tidak bisa mengubah. */
+    static volatile Set<String> EDITOR = new LinkedHashSet<>(java.util.Arrays.asList("cherynayudya"));
+    static final String PESAN_BUKAN_EDITOR = "Master Parameter hanya bisa diubah oleh akun yang ditunjuk Lab.";
+
+    @org.springframework.beans.factory.annotation.Value("${blims.master-param.editor:cherynayudya}")
+    void setEditor(String daftar) {
+        Set<String> s = new LinkedHashSet<>();
+        for (String x : nz(daftar).split(",")) {
+            if (!nz(x).isEmpty()) s.add(nz(x).toLowerCase(Locale.ROOT));
+        }
+        EDITOR = s;
+    }
+
+    static boolean editor(Authentication auth) {
+        if (auth == null || auth.getName() == null) return false;
+        String u = auth.getName().trim().toLowerCase(Locale.ROOT);
+        int at = u.indexOf('@');
+        return EDITOR.contains(u) || (at > 0 && EDITOR.contains(u.substring(0, at)));
+    }
+
+    /** Untuk navigasi: user yang sedang login termasuk editor Master Parameter? */
+    public static boolean editorSekarang() {
+        return editor(org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication());
+    }
+
+    private boolean bolehLihat(Authentication auth) {
+        return isAdmin(auth) || editor(auth);
+    }
+
     private boolean isAdmin(Authentication auth) {
         return auth != null && auth.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
@@ -675,8 +755,10 @@ public class BlimsParamAdminController {
                         @RequestParam(required = false) String tab,
                         @RequestParam(required = false) String lama,
                         Model model, Authentication auth) {
-        if (!isAdmin(auth)) return "redirect:/laboratory";
+        if (!bolehLihat(auth)) return "redirect:/laboratory";
         model.addAttribute("active", "access-parameter");
+        model.addAttribute("bolehUbah", editor(auth));
+        model.addAttribute("editorList", String.join(", ", EDITOR));
         /* Dua tab: "daftar" (bawaan) = daftar terpusat sample point x parameter
            lengkap dengan spesifikasi & TAT per titik (13 Okt 2026); "kode" =
            layar lama pengelolaan kode parameter (nonaktif/induk). */
@@ -796,7 +878,7 @@ public class BlimsParamAdminController {
     public String toggle(@PathVariable Long id, @RequestParam(required = false) String ke,
                          Authentication auth, RedirectAttributes ra) {
         String back = "redirect:/laboratory/access/parameter";
-        if (!isAdmin(auth)) return "redirect:/laboratory";
+        if (!editor(auth)) { ra.addFlashAttribute("flashError", PESAN_BUKAN_EDITOR); return "redirect:/laboratory/access/parameter"; }
         BlimsMasterItem t = this.svc.master(id);
         if (t == null || !MOD.equals(t.getModule())) {
             ra.addFlashAttribute("flashError", "Parameter tidak ditemukan.");
@@ -823,7 +905,7 @@ public class BlimsParamAdminController {
     public String induk(@PathVariable Long id, @RequestParam(required = false) String indukId,
                         Authentication auth, RedirectAttributes ra) {
         String back = "redirect:/laboratory/access/parameter";
-        if (!isAdmin(auth)) return "redirect:/laboratory";
+        if (!editor(auth)) { ra.addFlashAttribute("flashError", PESAN_BUKAN_EDITOR); return "redirect:/laboratory/access/parameter"; }
         Long target = null;
         if (indukId != null && !indukId.trim().isEmpty()) {
             try {

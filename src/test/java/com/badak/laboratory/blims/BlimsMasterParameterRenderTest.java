@@ -63,7 +63,7 @@ class BlimsMasterParameterRenderTest {
     }
 
     private static Authentication admin() {
-        return new UsernamePasswordAuthenticationToken("admin", "x",
+        return new UsernamePasswordAuthenticationToken("cherynayudya", "x",
                 Collections.singletonList(new SimpleGrantedAuthority("ROLE_ADMIN")));
     }
 
@@ -101,5 +101,16 @@ class BlimsMasterParameterRenderTest {
         ConcurrentModel m3 = new ConcurrentModel();
         String html3 = render(controller().index(null, null, "kodesampel", null, m3, admin()), m3);
         assertTrue(html3.contains("B26-304-0001"), "tab Kode Sampel tampil");
+    }
+
+    @Test
+    void adminLainHanyaLihat() {
+        ConcurrentModel m = new ConcurrentModel();
+        Authentication adminBiasa = new UsernamePasswordAuthenticationToken("admin", "x",
+                Collections.singletonList(new SimpleGrantedAuthority("ROLE_ADMIN")));
+        String html = render(controller().index(null, null, null, null, m, adminBiasa), m);
+        assertTrue(html.contains("WL-P31-BW"), "tetap bisa melihat");
+        assertFalse(html.contains("onclick=\"pdBuka(null)\""), "bukan editor: tanpa tombol New Register");
+        assertTrue(html.contains("Hanya-lihat"));
     }
 }

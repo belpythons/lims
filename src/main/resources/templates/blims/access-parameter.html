@@ -123,6 +123,10 @@
             <!-- pesan hasil aksi memakai fragment flash Lab Data (toast di kanan atas),
                  lewat model attribute flash / flashError -->
 
+            <div class="pm-note" th:unless="${bolehUbah}">
+                <span class="material-icons">lock</span>
+                <span>Hanya-lihat. Master Parameter hanya bisa diubah oleh: <b th:text="${editorList}">-</b>.</span>
+            </div>
             <div class="pm-tabs">
                 <a th:classappend="${tab=='daftar'}?'on'" th:href="@{/laboratory/access/parameter}">
                     <span class="material-icons">table_view</span> Daftar Parameter</a>
@@ -162,7 +166,7 @@
                 <select id="pdArea" onchange="pdSaring()"><option value="">Semua Sample Area</option>
                     <option th:each="o : ${opsiArea}" th:value="${o}" th:text="${o}"></option></select>
                 <span class="pm-free" id="pdJml"></span>
-                <button type="button" class="pd-new" onclick="pdBuka(null)">
+                <button type="button" class="pd-new" th:if="${bolehUbah}" onclick="pdBuka(null)">
                     <span class="material-icons">add_circle</span> New Register</button>
             </div>
             <div class="pd-wrap">
@@ -199,10 +203,10 @@
                         <td class="pd-pot"><a th:if="${!#strings.isEmpty(r.kpLabel)}" target="_blank" th:href="@{'/laboratory/access/parameter/berkas/' + ${r.spId} + '/kp'}" th:text="${r.kpLabel}" th:title="${r.kpLabel}"></a></td>
                         <td th:text="${r.loq}"></td>
                         <td style="white-space:nowrap">
-                            <button type="button" class="pd-ico" title="Ubah baris ini" onclick="pdBuka(this.closest('tr'))">
+                            <button type="button" class="pd-ico" th:if="${bolehUbah}" title="Ubah baris ini" onclick="pdBuka(this.closest('tr'))">
                                 <span class="material-icons">edit</span></button>
                             <button type="button" class="pd-ico merah" title="Lepas parameter dari sample point ini"
-                                    th:if="${!#strings.isEmpty(r.paramCode)}" onclick="pdLepas(this.closest('tr'))">
+                                    th:if="${bolehUbah and !#strings.isEmpty(r.paramCode)}" onclick="pdLepas(this.closest('tr'))">
                                 <span class="material-icons">link_off</span></button>
                         </td>
                     </tr>
@@ -235,9 +239,9 @@
                             <label>Train <input name="train" id="fTrain" list="dlTrain" autocomplete="off"></label>
                             <label>Unit <input name="unit" id="fUnit" list="dlUnit" autocomplete="off"></label>
                             <label>Sub Unit <input name="subUnit" id="fSubUnit" list="dlSubUnit" autocomplete="off"></label>
-                            <!-- 14-10: CODE & Kode Parameter tidak ditampilkan (permintaan Lab); dibuat
-                                 otomatis di server. Saat mengubah, kode lama dibawa lewat input tersembunyi. -->
-                            <input type="hidden" name="code" id="fCode">
+                            <!-- 14-10 sore: CODE diisi Lab sendiri (kosong = dibuat otomatis); dikunci saat
+                                 Ubah karena sample yang sudah ada merujuk kode ini. Kode Parameter tetap tersembunyi. -->
+                            <label>CODE <input name="code" id="fCode" autocomplete="off" placeholder="mis. 1G-1-A (kosong = otomatis)"></label>
                             <label>Nama Sample Point <input name="namaTitik" id="fNama" placeholder="mis. Boiler Water"></label>
                         </div>
                         <div class="pd-sec">Parameter</div>
@@ -302,7 +306,10 @@
                 <table class="pd-tbl">
                     <thead><tr><th>Nama Jenis Sample</th><th style="width:130px">Kode Sampel</th><th style="width:110px">Aksi</th></tr></thead>
                     <tbody>
-                    <tr th:each="k : ${kodeSampel}">
+                    <tr th:each="k : ${kodeSampel}" th:unless="${bolehUbah}">
+                        <td th:text="${k.name}"></td><td th:text="${#strings.isEmpty(k.c1) ? '000' : k.c1}"></td><td></td>
+                    </tr>
+                    <tr th:each="k : ${kodeSampel}" th:if="${bolehUbah}">
                         <td colspan="3" style="padding:4px 9px">
                             <form method="post" th:action="@{/laboratory/access/parameter/kode-sampel}" class="ks-baris">
                                 <input type="hidden" name="id" th:value="${k.id}">
@@ -316,7 +323,7 @@
                             </form>
                         </td>
                     </tr>
-                    <tr>
+                    <tr th:if="${bolehUbah}">
                         <td colspan="3" style="padding:6px 9px;background:#f7f9fb">
                             <form method="post" th:action="@{/laboratory/access/parameter/kode-sampel}" class="ks-baris">
                                 <input name="nama" required placeholder="Jenis sample baru (= Sample Type)">
@@ -399,7 +406,7 @@
                         <td>
                             <span class="pm-grup" th:if="${r.jmlAnak > 0}"
                                   th:text="'induk ' + ${r.jmlAnak} + ' sub-parameter'">-</span>
-                            <form method="post" th:if="${r.jmlAnak == 0}" class="pm-indukform"
+                            <form method="post" th:if="${bolehUbah and r.jmlAnak == 0}" class="pm-indukform"
                                   th:action="@{'/laboratory/access/parameter/' + ${r.id} + '/induk'}">
                                 <select name="indukId" onchange="this.form.submit()">
                                     <option value="">- berdiri sendiri -</option>
@@ -419,7 +426,7 @@
                         <td><span class="pm-st" th:classappend="${r.aktif} ? 'on' : 'off'"
                                   th:text="${r.aktif} ? 'Aktif' : 'Nonaktif'">-</span></td>
                         <td>
-                            <form method="post" style="display:inline"
+                            <form method="post" style="display:inline" th:if="${bolehUbah}"
                                   th:action="@{'/laboratory/access/parameter/' + ${r.id} + '/toggle'}"
                                   th:onsubmit="${r.aktif and r.terpakai}
                                       ? 'return confirm(&quot;Parameter ini DIPAKAI data nyata. Menonaktifkannya hanya menyembunyikannya dari daftar pilihan dan tidak menghapus apa pun, tapi sebaiknya jangan. Tetap lanjutkan?&quot;)'
@@ -494,10 +501,9 @@
         pdSet('fBerkasVv',''); pdSet('fBerkasKp','');
         pdBerkas('fVvAda','vv',g('data-sp'),g('data-vvnama'));
         pdBerkas('fKpAda','kp',g('data-sp'),g('data-kpnama'));
-        /* Saat mengubah, nama parameter baris yang sudah punya parameter dikunci
-           (kodenya dibawa input tersembunyi); mengganti nama di sini akan
-           mengganti nama parameter itu di semua titik. */
-        document.getElementById('fPNama').readOnly = ubah && !!g('data-param');
+        /* Nama Parameter bisa diubah (14-10): menggantinya memindah baris INI ke
+           parameter bernama itu, titik lain tidak berubah. CODE dikunci saat Ubah. */
+        document.getElementById('fCode').readOnly = ubah;
         document.getElementById('pdModal').classList.add('on');
         setTimeout(function(){ var f=document.getElementById(ubah?'fMin':'fType'); if(f) f.focus(); }, 30);
     }
