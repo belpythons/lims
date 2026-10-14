@@ -101,6 +101,7 @@
         border-radius:8px; padding:9px 11px; line-height:1.55; }
     .pd-foot { display:flex; justify-content:flex-end; gap:8px; padding:12px 18px; border-top:1px solid #e3e8ec; }
     .pd-foot .pd-new { margin-left:0; }
+    .pd-grid select[multiple] { min-height:130px; padding:4px; }
     .pd-lama { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px; color:#6b7a86;
         background:#f7f9fb; border:1px dashed #d5dde2; border-radius:9px; padding:8px 12px; margin-bottom:12px; }
     .pd-lama .material-icons { font-size:16px; color:#9aa6b0; }
@@ -165,11 +166,11 @@
                     <thead><tr>
                         <th>Sample Type</th><th>Sample Area</th><th>Plant</th><th>Train</th><th>Unit</th>
                         <th>CODE</th><th>Sub Unit</th><th>Parameter</th><th>Satuan</th>
-                        <th>Spesifikasi</th><th>TAT</th><th>Aksi</th>
+                        <th>Spesifikasi</th><th>TAT</th><th>Method</th><th>Verval</th><th>Uncertainty</th><th>LoQ</th><th>Aksi</th>
                     </tr></thead>
                     <tbody>
                     <tr th:each="r : ${daftar}" th:classappend="${r.titikAktif} ? '' : 'off'"
-                        th:attr="data-type=${r.sampleType},data-area=${r.area},data-plant=${r.plant},data-train=${r.train},data-unit=${r.unit},data-code=${r.code},data-nama=${r.namaTitik},data-subunit=${r.subUnit},data-param=${r.paramCode},data-pnama=${r.paramName},data-satuan=${r.satuan},data-min=${r.min},data-max=${r.max},data-tat=${r.tat}">
+                        th:attr="data-type=${r.sampleType},data-area=${r.area},data-plant=${r.plant},data-train=${r.train},data-unit=${r.unit},data-code=${r.code},data-nama=${r.namaTitik},data-subunit=${r.subUnit},data-param=${r.paramCode},data-pnama=${r.paramName},data-satuan=${r.satuan},data-min=${r.min},data-max=${r.max},data-tat=${r.tat},data-metode=${r.metode},data-vv=${r.vv},data-kp=${r.kp},data-loq=${r.loq}">
                         <td th:text="${r.sampleType}"></td>
                         <td class="pd-pot" th:text="${r.area}" th:title="${r.area}"></td>
                         <td class="pd-pot" th:text="${r.plant}" th:title="${r.plant}"></td>
@@ -190,6 +191,10 @@
                             <small th:if="${r.specUmum}" title="Belum ada spesifikasi khusus titik ini; yang berlaku spesifikasi umum parameter">umum</small>
                         </td>
                         <td th:text="${#strings.isEmpty(r.tat) ? '' : r.tat + ' jam'}"></td>
+                        <td class="pd-pot" th:text="${r.metodeLabel}" th:title="${r.metode}"></td>
+                        <td class="pd-pot" th:text="${r.vvLabel}" th:title="${r.vvLabel}"></td>
+                        <td class="pd-pot" th:text="${r.kpLabel}" th:title="${r.kpLabel}"></td>
+                        <td th:text="${r.loq}"></td>
                         <td style="white-space:nowrap">
                             <button type="button" class="pd-ico" title="Ubah baris ini" onclick="pdBuka(this.closest('tr'))">
                                 <span class="material-icons">edit</span></button>
@@ -241,6 +246,23 @@
                             <label>TAT (jam) <input name="tat" id="fTat" inputmode="decimal" placeholder="mis. 24"></label>
                             <label>Spesifikasi Min <input name="specMin" id="fMin" inputmode="decimal" placeholder="kosong = tanpa batas bawah"></label>
                             <label>Spesifikasi Maks <input name="specMax" id="fMax" inputmode="decimal" placeholder="kosong = tanpa batas atas"></label>
+                        </div>
+                        <!-- 14-10: tautan ke QMS. Method yang dicentang di sini = pilihan Method
+                             analis di Preparation untuk titik + parameter ini. -->
+                        <div class="pd-sec">Method &amp; Validasi <small>pilihan Method analis di Preparation</small></div>
+                        <div class="pd-grid">
+                            <label style="grid-column:1/-1">Method <small style="font-weight:400;color:#9aa6b0">(boleh lebih dari satu - Ctrl/klik untuk memilih)</small>
+                                <input type="search" id="fMetodeCari" placeholder="cari kode / nama metode..." oninput="pdCariMetode(this.value)">
+                                <select name="metode" id="fMetode" multiple size="6">
+                                    <option th:each="o : ${opsiMetode}" th:value="${o.nilai}" th:text="${o.label}" th:attr="data-jenis=${o.info}"></option>
+                                </select></label>
+                            <label>Verifikasi / Validasi
+                                <select name="vv" id="fVv"><option value="">--</option>
+                                    <option th:each="o : ${opsiVv}" th:value="${o.nilai}" th:text="${(#strings.isEmpty(o.info) ? '' : o.info + ' - ') + o.label}"></option></select></label>
+                            <label>Uncertainty
+                                <select name="kp" id="fKp"><option value="">--</option>
+                                    <option th:each="o : ${opsiKp}" th:value="${o.nilai}" th:text="${(#strings.isEmpty(o.info) ? '' : o.info + ' - ') + o.label}"></option></select></label>
+                            <label>LoQ <input name="loq" id="fLoq" placeholder="mis. 0,01 mg/l"></label>
                         </div>
                         <div class="pd-hint">Spesifikasi &amp; TAT berlaku khusus untuk titik ini. Bila Min dan Maks
                             dikosongkan, yang berlaku spesifikasi umum parameter. Nama &amp; satuan parameter berlaku
@@ -466,12 +488,22 @@
         pdSet('fCode',g('data-code')); pdSet('fNama',g('data-nama')); pdSet('fParam',g('data-param'));
         pdSet('fPNama',g('data-pnama')); pdSet('fSatuan',g('data-satuan'));
         pdSet('fMin',g('data-min')); pdSet('fMax',g('data-max')); pdSet('fTat',g('data-tat'));
+        pdSet('fVv',g('data-vv')); pdSet('fKp',g('data-kp')); pdSet('fLoq',g('data-loq'));
+        var mt=(g('data-metode')||'').split(',');
+        Array.prototype.forEach.call(document.getElementById('fMetode').options, function(o){ o.selected=mt.indexOf(o.value)>-1; o.hidden=false; });
+        pdSet('fMetodeCari','');
         /* Saat mengubah, nama parameter baris yang sudah punya parameter dikunci
            (kodenya dibawa input tersembunyi); mengganti nama di sini akan
            mengganti nama parameter itu di semua titik. */
         document.getElementById('fPNama').readOnly = ubah && !!g('data-param');
         document.getElementById('pdModal').classList.add('on');
         setTimeout(function(){ var f=document.getElementById(ubah?'fMin':'fType'); if(f) f.focus(); }, 30);
+    }
+    function pdCariMetode(q){
+        q=(q||'').toLowerCase();
+        Array.prototype.forEach.call(document.getElementById('fMetode').options, function(o){
+            o.hidden = !!q && !o.selected && o.text.toLowerCase().indexOf(q)<0;   // yang terpilih tetap terlihat
+        });
     }
     function pdTutup(){ document.getElementById('pdModal').classList.remove('on'); }
     function pdLepas(tr){

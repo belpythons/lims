@@ -133,6 +133,8 @@
                                             title="Pakai metode ini untuk SEMUA parameter sample ini">
                                         <span class="material-icons">done_all</span>
                                         <span>semua</span></button>
+                                    <!-- 14-10: Method diambil dari tautan Master Parameter. -->
+                                    <div class="pr-mt-kosong" th:if="${metodeBelumDipetakan.get(#strings.toString(t.id)) == 'ya'}">Method belum ditautkan di Master Parameter</div>
                                     <!-- Kelas pembeda: sejak kolom Alat punya catatannya
                                          sendiri, ".pr-catat" saja tidak lagi cukup untuk
                                          menunjuk catatan yang mana. -->
@@ -282,6 +284,7 @@
         </div>
     </main>
 <style>
+    .pr-mt-kosong{font-size:10.8px;color:#a4712a;margin-top:3px}
     /* Tema B-LIMS itu teal (--xl-blue: #0e9384), bukan biru. Kotak ini sempat
        memakai biru sendiri dan terlihat seperti tempelan dari aplikasi lain. */
     .xl-milikku{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 12px;

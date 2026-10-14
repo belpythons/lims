@@ -2126,13 +2126,28 @@ public class BlimsController {
         Map<String, List<Map<String, String>>> alatPerTest = new LinkedHashMap<>();
         Map<String, String> belumDipetakan = new LinkedHashMap<>();
         if (sampleId != null) {
+            /* 14-10 (permintaan Lab): pilihan Method = metode yang DITAUTKAN di
+               Master Parameter untuk sample point + parameter ini (SPSPEC c3),
+               bukan seluruh register TKI/TKPA/TKO/TRA. Belum ditautkan -> kosong.
+               Metode yang sudah tersimpan di hasil uji tetap ikut ditampilkan
+               supaya pilihan lama tidak hilang diam-diam saat disimpan ulang. */
+            Map<String, BlimsMasterItem> metodePerKode = new LinkedHashMap<>();
+            for (BlimsMasterItem m : this.svc.masters(BlimsParamMapping.MODUL_SUMBER_METODE)) {
+                if (m.getCode() != null) metodePerKode.put(m.getCode(), m);
+            }
             for (BlimsSampleTest t : this.svc.testsOf(sampleId)) {
                 String kunci = String.valueOf(t.getId());
                 List<Map<String, String>> metode = new ArrayList<>();
-                for (BlimsMasterItem m : this.petaParam.metodeUntuk(t.getTestCode())) {
+                List<String> tautan = BlimsSpecTitik.daftarMetode(this.specTitik.baris(
+                        t.getSample() == null ? null : t.getSample().getSubstanceCode(), t.getTestCode()));
+                if (t.getMetodeUji() != null && !t.getMetodeUji().trim().isEmpty() && !tautan.contains(t.getMetodeUji())) {
+                    tautan.add(t.getMetodeUji());
+                }
+                for (String kode : tautan) {
+                    BlimsMasterItem m = metodePerKode.get(kode);
                     Map<String, String> p = new LinkedHashMap<>();
-                    p.put("kode", m.getCode());
-                    p.put("nama", m.getName() == null ? m.getCode() : m.getName());
+                    p.put("kode", kode);
+                    p.put("nama", m == null || m.getName() == null ? kode : m.getName());
                     metode.add(p);
                 }
                 List<Map<String, String>> alat = new ArrayList<>();
@@ -2149,7 +2164,7 @@ public class BlimsController {
                 }
                 metodePerTest.put(kunci, metode);
                 alatPerTest.put(kunci, alat);
-                belumDipetakan.put(kunci, this.petaParam.metodeDipetakan(t.getTestCode()) ? "tidak" : "ya");
+                belumDipetakan.put(kunci, metode.isEmpty() ? "ya" : "tidak");
             }
         }
         model.addAttribute("metodePerTest", metodePerTest);

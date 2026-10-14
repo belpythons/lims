@@ -77,6 +77,8 @@ class BlimsMasterParameterRenderTest {
         assertTrue(html.contains("9 – 11"), "spesifikasi khusus titik tampil");
         assertTrue(html.contains("24 jam"));
         assertTrue(html.contains("Train E"));
+        assertTrue(html.contains(">Uncertainty<") && html.contains(">LoQ<"), "kolom tautan QMS");
+        assertTrue(html.contains("id=\"fMetode\""));
         assertTrue(html.contains("id=\"fType\" list=\"dlType\""), "Sample Type = isian");
         assertTrue(html.contains("<datalist id=\"dlArea\">"));
         assertTrue(html.contains("belum ada parameter"), "titik tanpa parameter tetap tampil");

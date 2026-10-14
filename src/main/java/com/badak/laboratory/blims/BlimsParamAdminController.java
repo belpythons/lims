@@ -82,6 +82,24 @@ public class BlimsParamAdminController {
             if (!nz(x.getCode()).isEmpty()) testPerKode.put(nz(x.getCode()).toUpperCase(Locale.ROOT), x);
         }
         Map<String, BlimsMasterItem> spec = this.specTitik.peta();
+        /* 14-10: tautan Method (QMS_METODE), Verifikasi/Validasi (QMS_VV),
+           Ketidakpastian (QMS_KP) per baris master. */
+        Map<String, String> labelVv = new LinkedHashMap<>(), labelKp = new LinkedHashMap<>();
+        List<Map<String, String>> opsiVv = new ArrayList<>(), opsiKp = new ArrayList<>(), opsiMetode = new ArrayList<>();
+        for (BlimsMasterItem v : this.svc.masters("QMS_VV")) {
+            String lbl = nz(v.getC1()).isEmpty() ? nz(v.getName()) : nz(v.getC1()) + " - " + nz(v.getName());
+            labelVv.put(String.valueOf(v.getId()), lbl);
+            opsiVv.add(opsi(String.valueOf(v.getId()), lbl, nz(v.getCode())));
+        }
+        for (BlimsMasterItem k : this.svc.masters("QMS_KP")) {
+            String u = nz(k.getC4()).isEmpty() ? "" : " (U = " + nz(k.getC4()) + (nz(k.getC6()).isEmpty() ? "" : " " + nz(k.getC6())) + ")";
+            labelKp.put(String.valueOf(k.getId()), nz(k.getName()) + u);
+            opsiKp.add(opsi(String.valueOf(k.getId()), nz(k.getName()) + u, nz(k.getCode())));
+        }
+        for (BlimsMasterItem m : this.svc.masters(BlimsParamMapping.MODUL_SUMBER_METODE)) {
+            if (nz(m.getCode()).isEmpty() || "Inactive".equalsIgnoreCase(nz(m.getStatus()))) continue;
+            opsiMetode.add(opsi(nz(m.getCode()), nz(m.getCode()) + " - " + nz(m.getName()), nz(m.getC1())));
+        }
         List<BlimsMasterItem> titik = new ArrayList<>(this.svc.masters("SUBSTANCE"));
         titik.sort(Comparator.comparing((BlimsMasterItem x) -> nz(x.getC1()).toUpperCase(Locale.ROOT))
                 .thenComparing(x -> nz(x.getC6()).toUpperCase(Locale.ROOT))
@@ -139,6 +157,14 @@ public class BlimsParamAdminController {
                         : (tm == null ? "" : spec(tm.getNum1(), tm.getNum2())));
                 r.put("specUmum", !specSendiri && tm != null && (tm.getNum1() != null || tm.getNum2() != null));
                 r.put("tat", sp == null ? "" : nz(sp.getC2()));
+                List<String> mt = BlimsSpecTitik.daftarMetode(sp);
+                r.put("metode", String.join(",", mt));
+                r.put("metodeLabel", mt.isEmpty() ? "" : (mt.get(0) + (mt.size() > 1 ? " +" + (mt.size() - 1) : "")));
+                r.put("vv", sp == null ? "" : nz(sp.getC4()));
+                r.put("vvLabel", sp == null || nz(sp.getC4()).isEmpty() ? "" : labelVv.getOrDefault(nz(sp.getC4()), "(terhapus)"));
+                r.put("kp", sp == null ? "" : nz(sp.getC5()));
+                r.put("kpLabel", sp == null || nz(sp.getC5()).isEmpty() ? "" : labelKp.getOrDefault(nz(sp.getC5()), "(terhapus)"));
+                r.put("loq", sp == null ? "" : nz(sp.getC6()));
                 r.put("titikAktif", !"Inactive".equalsIgnoreCase(nz(s.getStatus())));
                 if (specSendiri) jmlSpecTitik++;
                 daftar.add(r);
@@ -177,6 +203,9 @@ public class BlimsParamAdminController {
         model.addAttribute("opsiUnit", new ArrayList<>(unit));
         model.addAttribute("opsiSubUnit", new ArrayList<>(subUnit));
         model.addAttribute("opsiParam", pilihanParam);
+        model.addAttribute("opsiMetode", opsiMetode);
+        model.addAttribute("opsiVv", opsiVv);
+        model.addAttribute("opsiKp", opsiKp);
     }
 
     /**
@@ -201,12 +230,17 @@ public class BlimsParamAdminController {
                                @RequestParam(required = false) String specMax,
                                @RequestParam(required = false) String tat,
                                @RequestParam(required = false) String mode,
+                               @RequestParam(required = false) List<String> metode,
+                               @RequestParam(required = false) String vv,
+                               @RequestParam(required = false) String kp,
+                               @RequestParam(required = false) String loq,
                                Authentication auth, RedirectAttributes ra) {
         String back = "redirect:/laboratory/access/parameter";
         if (!isAdmin(auth)) return "redirect:/laboratory";
         String[] pesan = new String[1];
         String gagal = daftarkan(sampleType, area, plant, train, unit, code, namaTitik, subUnit,
-                paramCode, paramName, satuan, specMin, specMax, tat, mode, pesan);
+                paramCode, paramName, satuan, specMin, specMax, tat, mode, pesan,
+                new String[]{metode == null ? "" : String.join(",", metode), vv, kp, loq});
         if (gagal != null) {
             ra.addFlashAttribute("flashError", gagal);
         } else {
@@ -223,6 +257,15 @@ public class BlimsParamAdminController {
     String daftarkan(String sampleType, String area, String plant, String train, String unit,
                      String code, String namaTitik, String subUnit, String paramCode, String paramName,
                      String satuan, String specMin, String specMax, String tat, String mode, String[] pesan) {
+        return daftarkan(sampleType, area, plant, train, unit, code, namaTitik, subUnit, paramCode, paramName,
+                satuan, specMin, specMax, tat, mode, pesan, null);
+    }
+
+    /** tautan = {metode CSV, id VV, id Ketidakpastian, LoQ}; null = tidak diubah. */
+    String daftarkan(String sampleType, String area, String plant, String train, String unit,
+                     String code, String namaTitik, String subUnit, String paramCode, String paramName,
+                     String satuan, String specMin, String specMax, String tat, String mode, String[] pesan,
+                     String[] tautan) {
         String kodeTitik = nz(code);
         String kodeParam = nz(paramCode);
         /* 14-10: form tidak lagi menampilkan CODE & Kode Parameter (permintaan
@@ -337,7 +380,13 @@ public class BlimsParamAdminController {
         /* ---- spesifikasi & TAT titik ---- */
         if (!kodeParam.isEmpty()) {
             BlimsMasterItem sp = cariSpec(kodeTitik, kodeParam);
-            if (min == null && max == null && jamTat == null) {
+            /* tautan == null: form lama / importer, kolom tautan tidak disentuh. */
+            String tMetode = tautan == null ? (sp == null ? null : sp.getC3()) : kosongNull(tautan[0]);
+            String tVv = tautan == null ? (sp == null ? null : sp.getC4()) : kosongNull(tautan[1]);
+            String tKp = tautan == null ? (sp == null ? null : sp.getC5()) : kosongNull(tautan[2]);
+            String tLoq = tautan == null ? (sp == null ? null : sp.getC6()) : kosongNull(tautan[3]);
+            boolean adaTautan = tMetode != null || tVv != null || tKp != null || tLoq != null;
+            if (min == null && max == null && jamTat == null && !adaTautan) {
                 if (sp != null) this.svc.deleteMaster(sp.getId());
             } else {
                 if (sp == null) {
@@ -351,6 +400,10 @@ public class BlimsParamAdminController {
                 sp.setNum1(min);
                 sp.setNum2(max);
                 sp.setC2(jamTat == null ? null : trim(jamTat));
+                sp.setC3(tMetode);
+                sp.setC4(tVv);
+                sp.setC5(tKp);
+                sp.setC6(tLoq);
                 this.svc.save(sp);
             }
             this.specTitik.segarkan();
@@ -506,6 +559,14 @@ public class BlimsParamAdminController {
             else out.append(Character.toUpperCase(k.charAt(0)));
         }
         return out.toString();
+    }
+
+    private static Map<String, String> opsi(String nilai, String label, String info) {
+        Map<String, String> m = new LinkedHashMap<>();
+        m.put("nilai", nilai);
+        m.put("label", label);
+        m.put("info", info);
+        return m;
     }
 
     private BlimsMasterItem cariKode(String module, String kode) {

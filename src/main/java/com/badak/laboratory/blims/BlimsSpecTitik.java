@@ -95,6 +95,22 @@ public class BlimsSpecTitik {
         return efektif(tm, t == null || t.getSample() == null ? null : t.getSample().getSubstanceCode());
     }
 
+    /**
+     * Kode metode (QMS_METODE) yang ditautkan ke baris master ini (c3, dipisah
+     * koma). Daftar baru yang boleh diubah pemanggil; kosong bila tidak ada.
+     * 14-10: c3 = metode, c4 = id Verifikasi/Validasi (QMS_VV), c5 = id
+     * Ketidakpastian (QMS_KP), c6 = LoQ.
+     */
+    public static List<String> daftarMetode(BlimsMasterItem sp) {
+        List<String> out = new java.util.ArrayList<>();
+        if (sp == null || sp.getC3() == null) return out;
+        for (String k : sp.getC3().split(",")) {
+            String x = k.trim();
+            if (!x.isEmpty() && !out.contains(x)) out.add(x);
+        }
+        return out;
+    }
+
     /** Daftar semua baris SPSPEC (untuk halaman admin). */
     public List<BlimsMasterItem> semua() {
         return this.svc.masters(MOD);
