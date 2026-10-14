@@ -634,6 +634,10 @@
     .xl-ringkas .xl-table{font-size:11.6px}
     .xl-ringkas .xl-table thead th{position:sticky;top:0;z-index:2;font-size:10.5px;padding:6px 8px;white-space:nowrap}
     .xl-ringkas .xl-table tbody td{padding:5px 8px;white-space:nowrap;vertical-align:middle;line-height:1.3}
+    /* overflow-wrap:anywhere bawaan .xl-table membuat lebar minimum sel nyaris nol, jadi
+       teks nowrap meluber menimpa kolom sebelah (badge NON-ROUTINE di Approval 14-10). */
+    .xl-ringkas .xl-table th,.xl-ringkas .xl-table td{overflow-wrap:normal;word-break:normal}
+    .xl-ringkas .xl-table td .xl-rut{white-space:nowrap}
     .xl-ringkas .xl-table td.r-pot{max-width:170px;overflow:hidden;text-overflow:ellipsis}
     .xl-ringkas .xl-table td.r-c{text-align:center}
     .xl-ringkas .r-pil{display:inline-block;max-width:140px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;

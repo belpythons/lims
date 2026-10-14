@@ -95,5 +95,8 @@ class BlimsMasterParameterRenderTest {
         String html = render(v, m);
         assertTrue(html.contains("Nonaktifkan"));
         assertTrue(html.contains("Conductivity"));
+        ConcurrentModel m3 = new ConcurrentModel();
+        String html3 = render(controller().index(null, null, "kodesampel", null, m3, admin()), m3);
+        assertTrue(html3.contains("B26-304-0001"), "tab Kode Sampel tampil");
     }
 }

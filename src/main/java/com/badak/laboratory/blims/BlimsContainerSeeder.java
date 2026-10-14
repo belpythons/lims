@@ -43,5 +43,35 @@ public class BlimsContainerSeeder implements ApplicationRunner {
         } catch (RuntimeException e) {
             System.out.println("[container] GAGAL menambah container: " + e);
         }
+        this.isiKodeSampel();
+    }
+
+    /** Kode sampel awal (tabel Lab 14 Okt 2026 + pemetaan Sample Type master).
+        Hanya diisi bila tabel KODESAMPEL masih kosong, supaya ubahan admin tetap. */
+    static final String[][] KODE_SAMPEL_AWAL = {
+        {"Air Bersih", "300"}, {"Gas", "301"}, {"Kimia", "302"}, {"Air Limbah", "303"},
+        {"Minyak", "304"}, {"LNG Shipment", "305"}, {"LPG Shipment", "306"},
+        {"Kalibrasi Peralatan", "307"}, {"Tanah", "308"}, {"Curah Hujan", "309"},
+        {"Udara dan Emisi", "310"}, {"Air Laut", "311"}, {"Steam Condensate", ""},
+        // Sample Type yang dipakai Master Parameter (keputusan Lab 14-10)
+        {"Water", "300"}, {"Amine", "302"}, {"Condensate", "304"}};
+
+    void isiKodeSampel() {
+        try {
+            if (!this.svc.masters(BlimsService.MOD_KODE_SAMPEL).isEmpty()) return;
+            int urut = 0;
+            for (String[] k : KODE_SAMPEL_AWAL) {
+                BlimsMasterItem m = new BlimsMasterItem();
+                m.setModule(BlimsService.MOD_KODE_SAMPEL);
+                m.setName(k[0]);
+                m.setC1(k[1].isEmpty() ? null : k[1]);
+                m.setOrderNo(urut++);
+                m.setStatus("Active");
+                this.svc.save(m);
+            }
+            System.out.println("[kode-sampel] " + KODE_SAMPEL_AWAL.length + " kode sampel awal dibuat");
+        } catch (RuntimeException e) {
+            System.out.println("[kode-sampel] GAGAL: " + e);
+        }
     }
 }

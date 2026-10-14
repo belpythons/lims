@@ -390,6 +390,54 @@ public class BlimsParamAdminController {
         return back;
     }
 
+    /**
+     * Tabel Kode Sampel (14 Okt 2026): jenis sample -> kode 3 digit yang dipakai
+     * kode sample B{yy}-{kode}-{nnnn}. Nama dicocokkan dengan Sample Type sample
+     * point (abaikan besar-kecil). hapus=1 menghapus baris.
+     */
+    @PostMapping({"/laboratory/access/parameter/kode-sampel"})
+    public String kodeSampelSimpan(@RequestParam(required = false) Long id,
+                                   @RequestParam(required = false) String nama,
+                                   @RequestParam(required = false) String kode,
+                                   @RequestParam(required = false) String hapus,
+                                   Authentication auth, RedirectAttributes ra) {
+        String back = "redirect:/laboratory/access/parameter?tab=kodesampel";
+        if (!isAdmin(auth)) return "redirect:/laboratory";
+        BlimsMasterItem m = id == null ? null : this.svc.master(id);
+        if (m != null && !BlimsService.MOD_KODE_SAMPEL.equals(m.getModule())) m = null;
+        if ("1".equals(hapus)) {
+            if (m != null) {
+                this.svc.deleteMaster(m.getId());
+                ra.addFlashAttribute("flash", "Kode sampel " + nz(m.getName()) + " dihapus.");
+            }
+            return back;
+        }
+        if (nz(nama).isEmpty()) {
+            ra.addFlashAttribute("flashError", "Nama jenis sample wajib diisi.");
+            return back;
+        }
+        if (!nz(kode).isEmpty() && !nz(kode).matches("[0-9A-Za-z]{1,6}")) {
+            ra.addFlashAttribute("flashError", "Kode sampel hanya huruf/angka, maksimal 6 karakter (mis. 304).");
+            return back;
+        }
+        for (BlimsMasterItem x : this.svc.masters(BlimsService.MOD_KODE_SAMPEL)) {
+            if (nz(x.getName()).equalsIgnoreCase(nz(nama)) && (m == null || !x.getId().equals(m.getId()))) {
+                ra.addFlashAttribute("flashError", "Jenis sample " + nz(nama) + " sudah ada.");
+                return back;
+            }
+        }
+        if (m == null) {
+            m = new BlimsMasterItem();
+            m.setModule(BlimsService.MOD_KODE_SAMPEL);
+            m.setStatus("Active");
+        }
+        m.setName(nz(nama));
+        m.setC1(kosongNull(kode));
+        this.svc.save(m);
+        ra.addFlashAttribute("flash", "Kode sampel " + nz(nama) + " = " + (nz(kode).isEmpty() ? "(kosong, dipakai 000)" : nz(kode)) + " disimpan.");
+        return back;
+    }
+
     /** Sample point dengan kombinasi Sample Type/Area/Plant/Train/Unit/Sub Unit yang sama (abaikan besar-kecil). */
     private BlimsMasterItem cariTitikKombinasi(String tipe, String area, String plant, String train,
                                                String unit, String subUnit) {
@@ -516,7 +564,9 @@ public class BlimsParamAdminController {
         /* Dua tab: "daftar" (bawaan) = daftar terpusat sample point x parameter
            lengkap dengan spesifikasi & TAT per titik (13 Okt 2026); "kode" =
            layar lama pengelolaan kode parameter (nonaktif/induk). */
-        String tabDipakai = "kode".equals(tab) || !nz(saring).isEmpty() ? "kode" : "daftar";
+        String tabDipakai = "kode".equals(tab) || !nz(saring).isEmpty() ? "kode"
+                : ("kodesampel".equals(tab) ? "kodesampel" : "daftar");
+        model.addAttribute("kodeSampel", this.svc.masters(BlimsService.MOD_KODE_SAMPEL));
         model.addAttribute("tab", tabDipakai);
         isiDaftar(model, "1".equals(nz(lama)));
 

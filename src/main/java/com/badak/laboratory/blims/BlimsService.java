@@ -381,25 +381,16 @@ public class BlimsService {
     }
 
     /**
-     * Kode sample berikutnya untuk sebuah substance.
+     * Kode sample berikutnya (format Lab 14 Okt 2026): B{yy}-{kode sampel}-{nnnn},
+     * mis. B26-304-0001. Kode sampel diambil dari jenis sample (Sample Type
+     * sample point) lewat tabel KODESAMPEL di Master Parameter; jenis tanpa kode
+     * memakai 000. Nomor urut dihitung per kode sampel per tahun.
      *
-     * @param substanceCode kode substance; null/kosong jatuh ke bentuk lama
+     * @param substanceCode kode sample point (SUBSTANCE)
      */
     public String nextSampleCode(String substanceCode) {
-        String sc = substanceCode == null ? "" : substanceCode.trim().toUpperCase();
-        /* Kolom sampleCode selebar 30 karakter. Ekor "-YYYY-NNNN" makan 10,
-           jadi kode substance yang lebih panjang dari 20 tidak akan muat.
-           Dalam keadaan itu dipakai bentuk lama -- memotong kode substance
-           akan membuat dua substance berbeda berbagi awalan yang sama, dan
-           nomor urutnya dihitung per awalan. */
-        if (sc.isEmpty() || sc.length() > 20) {
-            if (!sc.isEmpty()) {
-                LOG_RLS.warn("Kode substance {} terlalu panjang untuk kode sample R-03 ({} karakter,"
-                        + " maksimum 20); dipakai bentuk lama yyMM-####", sc, sc.length());
-            }
-            return this.nextSampleCodeLama();
-        }
-        String prefix = sc + "-" + LocalDate.now().getYear() + "-";
+        String prefix = "B" + String.format("%02d", LocalDate.now().getYear() % 100) + "-"
+                + this.kodeSampelUntukTitik(substanceCode) + "-";
         List<String> ada = this.em.createQuery(
                 "select s.sampleCode from BlimsSample s where s.sampleCode like :p", String.class)
                 .setParameter("p", (Object) (prefix + "%")).getResultList();
@@ -408,10 +399,8 @@ public class BlimsService {
             if (kode == null || kode.length() <= prefix.length()) {
                 continue;
             }
-            /* Hanya ekor yang seluruhnya angka yang dihitung. Substance
-               WL-P49-FI dan WL-P49-FO tidak saling mengganggu karena
-               awalannya memang berbeda, tapi kode yang pernah diedit
-               tangan bisa saja berbentuk lain. */
+            /* Hanya ekor yang seluruhnya angka yang dihitung: kode yang pernah
+               diedit tangan bisa saja berbentuk lain. */
             String ekor = kode.substring(prefix.length()).trim();
             int n;
             try {
@@ -425,6 +414,33 @@ public class BlimsService {
             }
         }
         return String.format("%s%04d", prefix, tertinggi + 1);
+    }
+
+    public static final String MOD_KODE_SAMPEL = "KODESAMPEL";
+
+    /** Kode sampel (300, 301, ...) untuk jenis sample; tidak terdaftar -> "000". */
+    public String kodeSampel(String sampleType) {
+        String t = sampleType == null ? "" : sampleType.trim();
+        if (!t.isEmpty()) {
+            for (BlimsMasterItem m : this.masters(MOD_KODE_SAMPEL)) {
+                if (m.getName() != null && m.getName().trim().equalsIgnoreCase(t)
+                        && m.getC1() != null && !m.getC1().trim().isEmpty()) {
+                    return m.getC1().trim();
+                }
+            }
+        }
+        return "000";
+    }
+
+    /** Kode sampel menurut Sample Type (c1) sample point. */
+    public String kodeSampelUntukTitik(String substanceCode) {
+        String sc = substanceCode == null ? "" : substanceCode.trim();
+        for (BlimsMasterItem m : this.masters("SUBSTANCE")) {
+            if (m.getCode() != null && m.getCode().trim().equalsIgnoreCase(sc)) {
+                return this.kodeSampel(m.getC1());
+            }
+        }
+        return "000";
     }
 
     private String nextSampleCodeLama() {

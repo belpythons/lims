@@ -5501,7 +5501,7 @@ public class BlimsController {
     static boolean masterTerpusat(String module) {
         String x = module == null ? "" : module.trim();
         return "SUBSTANCE".equalsIgnoreCase(x) || "TEST".equalsIgnoreCase(x)
-                || BlimsSpecTitik.MOD.equalsIgnoreCase(x);
+                || BlimsSpecTitik.MOD.equalsIgnoreCase(x) || BlimsService.MOD_KODE_SAMPEL.equalsIgnoreCase(x);
     }
 
     @PostMapping(value={"/laboratory/master/save"})

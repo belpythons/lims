@@ -126,7 +126,7 @@
                  form.action. -->
             <div class="xl-actions" th:attr="data-selected=${selectedId}">
                 <div class="sa-terpilih" th:if="${selectedSample != null}">
-                    <div class="sa-terpilih-kode" th:text="${selectedSample.sampleCode}">kode</div>
+                    <div class="sa-terpilih-kode" th:text="${selectedSample.batchCode != null ? selectedSample.batchCode : selectedSample.sampleCode}" th:title="${selectedSample.sampleCode}">kode</div>
                     <div class="sa-terpilih-sub">
                         <th:block th:replace="~{blims/layout :: stageBadge(${selectedSample.status})}"></th:block>
                     </div>

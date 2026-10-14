@@ -104,6 +104,9 @@
     .pd-lama { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px; color:#6b7a86;
         background:#f7f9fb; border:1px dashed #d5dde2; border-radius:9px; padding:8px 12px; margin-bottom:12px; }
     .pd-lama .material-icons { font-size:16px; color:#9aa6b0; }
+    .ks-baris { display:flex; gap:8px; align-items:center; margin:0; }
+    .ks-baris input { flex:1; padding:6px 9px; border:1px solid #cfd8d6; border-radius:7px; font-size:12.6px; font-family:inherit; }
+    .ks-baris span { white-space:nowrap; }
     .pd-lama a { font-weight:700; color:var(--xl-blue,#0e9384); }
 </style>
 <div th:replace="~{blims/layout :: shell(${active})}"></div>
@@ -120,6 +123,8 @@
                     <span class="material-icons">table_view</span> Daftar Parameter</a>
                 <a th:classappend="${tab=='kode'}?'on'" th:href="@{/laboratory/access/parameter(tab='kode')}">
                     <span class="material-icons">tune</span> Kode Parameter</a>
+                <a th:classappend="${tab=='kodesampel'}?'on'" th:href="@{/laboratory/access/parameter(tab='kodesampel')}">
+                    <span class="material-icons">pin</span> Kode Sampel</a>
             </div>
 
             <!-- ================= DAFTAR TERPUSAT (13 Okt 2026) =================
@@ -256,6 +261,50 @@
             <datalist id="dlParam"><option th:each="p : ${opsiParam}" th:value="${p.nama}"
                 th:attr="label=${#strings.isEmpty(p.satuan) ? p.kode : p.satuan + ' - ' + p.kode},data-kode=${p.kode},data-satuan=${p.satuan}"
                 ></option></datalist>
+            </th:block>
+
+            <!-- ================= KODE SAMPEL (14 Okt 2026) =================
+                 Jenis sample -> kode 3 digit untuk kode sample B{yy}-{kode}-{nnnn}.
+                 Nama dicocokkan dengan Sample Type sample point. -->
+            <th:block th:if="${tab=='kodesampel'}">
+            <div class="pm-note">
+                <span class="material-icons">info</span>
+                <span>Kode sample baru berbentuk <b>B{tahun}-{kode sampel}-{nomor}</b>, mis. <code>B26-304-0001</code>.
+                    Kode sampel dipilih menurut <b>Sample Type</b> sample point (nama di tabel ini harus sama
+                    dengan Sample Type di Daftar Parameter). Sample Type yang tidak ada di sini memakai <code>000</code>.
+                    Nomor urut dihitung ulang per kode sampel setiap tahun.</span>
+            </div>
+            <div class="pd-wrap" style="max-width:620px">
+                <table class="pd-tbl">
+                    <thead><tr><th>Nama Jenis Sample</th><th style="width:130px">Kode Sampel</th><th style="width:110px">Aksi</th></tr></thead>
+                    <tbody>
+                    <tr th:each="k : ${kodeSampel}">
+                        <td colspan="3" style="padding:4px 9px">
+                            <form method="post" th:action="@{/laboratory/access/parameter/kode-sampel}" class="ks-baris">
+                                <input type="hidden" name="id" th:value="${k.id}">
+                                <input name="nama" th:value="${k.name}" required>
+                                <input name="kode" th:value="${k.c1}" placeholder="000" style="width:110px">
+                                <span>
+                                    <button type="submit" class="pd-ico" title="Simpan"><span class="material-icons">save</span></button>
+                                    <button type="submit" class="pd-ico merah" name="hapus" value="1" title="Hapus"
+                                            onclick="return confirm('Hapus kode sampel ini?')"><span class="material-icons">delete</span></button>
+                                </span>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="3" style="padding:6px 9px;background:#f7f9fb">
+                            <form method="post" th:action="@{/laboratory/access/parameter/kode-sampel}" class="ks-baris">
+                                <input name="nama" required placeholder="Jenis sample baru (= Sample Type)">
+                                <input name="kode" placeholder="kode, mis. 312" style="width:110px">
+                                <span><button type="submit" class="pd-new" style="margin-left:0;padding:6px 12px">
+                                    <span class="material-icons">add</span> Tambah</button></span>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
             </th:block>
 
             <th:block th:if="${tab=='kode'}">
