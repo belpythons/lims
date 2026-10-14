@@ -52,22 +52,23 @@
                 <div class="xl-tablewrap xl-ringkas" data-baris="10">
                     <table class="xl-table">
                         <thead><tr>
-                            <th>Sample <span class="sort">⇅</span></th><th>Status</th><th>RLS Code</th><th>Substance</th>
-                            <th>Description</th><th>Submitter</th><th>Prep Date <span class="sort">⇅</span></th>
-                            <th>Source <span class="sort">⇅</span></th><th>Sample Size</th><th>Container</th>
-                            <th>Location <span class="sort">⇅</span></th><th>Analyst</th></tr></thead>
+                            <!-- 14-10: tabel disamakan dengan Preparation (permintaan Lab) -->
+                            <th class="pr-cbcol"><input type="checkbox" id="reAll" onclick="document.querySelectorAll('.re-cb').forEach(function(c){c.checked=this.checked;},this)" title="Pilih semua"></th>
+                            <th>Sample Code</th><th>Status</th><th>RLS Code</th><th>Jenis Sampel</th><th>Sub Unit</th><th>Sample Size</th><th>Container</th><th>Location</th><th>Analyst</th></tr></thead>
                         <tbody>
                         <th:block th:each="s,st : ${samples}">
-                            <th:block th:replace="~{blims/layout :: grupRutin(${samples}, ${s}, ${st.index}, 8)}"></th:block>
+                            <th:block th:replace="~{blims/layout :: grupRutin(${samples}, ${s}, ${st.index}, 10)}"></th:block>
                         <tr th:classappend="${s.id==selectedId}?'sel'"
-                            th:attr="data-id=${s.id},data-sub=${s.substanceCode},data-code=${s.sampleCode}"
+                            th:attr="data-id=${s.id},data-sub=${s.substanceCode},data-code=${s.sampleCode},data-jenis=${s.sampleType},data-size=${s.sampleSize == null ? '' : (s.sampleSize % 1 == 0 ? s.sampleSize.longValue() : s.sampleSize)},data-sizeunit=${s.sizeUnit},data-container=${s.containerType},data-subunit=${s.subUnit}"
                             onclick="location.href='/blims/laboratory/result-entry?selected='+this.dataset.id">
-                            <td><span th:text="${s.sampleCode}"></span>
+                            <td class="pr-cbcol" onclick="event.stopPropagation()"><input type="checkbox" class="re-cb" th:value="${s.id}"></td>
+                            <td><span th:text="${#strings.isEmpty(s.kodeTampil) ? '-' : s.kodeTampil}"></span>
                                 <span th:replace="~{blims/layout :: tandaRutin(${s})}"></span></td>
-                            <td class="r-c"><th:block th:replace="~{blims/layout :: stageIcon(${s.status}, ${s.sampleCode})}"></th:block></td><td th:text="${s.batchCode}"></td>
-                            <td th:text="${s.substanceCode}"></td><td class="r-pot" th:text="${s.description}" th:title="${s.description}"></td>
-                            <td th:text="${s.submitterCode}"></td><td th:text="${s.preparedAt != null ? #temporals.format(s.preparedAt,'MM/dd/yyyy') : ''}"></td>
-                            <td th:text="${s.source}"></td><td th:text="${s.sampleSize == null ? '' : (s.sampleSize % 1 == 0 ? s.sampleSize.longValue() : s.sampleSize) + (s.sizeUnit == null ? '' : ' ' + s.sizeUnit)}"></td>
+                            <td class="r-c"><th:block th:replace="~{blims/layout :: stageIcon(${s.status}, ${s.sampleCode})}"></th:block></td>
+                            <td th:text="${s.batchCode}"></td>
+                            <td th:text="${#strings.isEmpty(s.sampleType) ? '-' : s.sampleType}"></td>
+                            <td class="r-pot" th:text="${s.subUnit}" th:title="${s.subUnit}"></td>
+                            <td th:text="${s.sampleSize == null ? '' : (s.sampleSize % 1 == 0 ? s.sampleSize.longValue() : s.sampleSize) + (s.sizeUnit == null ? '' : ' ' + s.sizeUnit)}"></td>
                             <td th:text="${s.containerType}"></td><td th:text="${s.location}"></td>
                             <td><span th:if="${!#strings.isEmpty(s.analyst)}" class="r-pil" th:text="${s.analyst}" th:title="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">-</span></td></tr>
                         </th:block>
@@ -87,8 +88,8 @@
                 <div class="xl-panel-title re-judul">
                     <span>Hasil Uji</span>
                     <a class="re-edit" th:if="${selectedSample != null}" href="#"
-                       onclick="xlEditParams();return false;"
-                       title="Ubah kode, deskripsi, atau lot number sample ini">
+                       onclick="reEditSample();return false;"
+                       title="Ubah sample point, size, container, dan parameter sample ini">
                         <span class="material-icons">edit_note</span> Edit Sample</a>
                 </div>
                 <div class="re-hasil">
@@ -1106,6 +1107,19 @@
        testIds, jadi nilai yang belum tersimpan hilang tanpa tanda. */
 
     function reBuka(id) { document.getElementById(id).style.display = 'flex'; }
+</script>
+<div th:replace="~{blims/layout :: editSampleModal}"></div>
+<style>.pr-cbcol{width:30px;text-align:center;padding-left:8px;padding-right:0}.pr-cbcol input{cursor:pointer;width:15px;height:15px}</style>
+<script>
+    /* Edit Sample (14-10): popup bersama; sample = yang dicentang (satu) atau yang terpilih. */
+    function reEditSample(){
+        var cek=Array.prototype.map.call(document.querySelectorAll('.re-cb:checked'), function(c){ return c.closest('tr'); });
+        var rows=cek.length ? cek : [document.querySelector('.xl-table tbody tr.sel')].filter(Boolean);
+        if(rows.length!==1){ xlDialog('Edit Sample', rows.length ? 'Pilih SATU sample saja untuk diedit.' : 'Pilih satu sample dulu.'); return; }
+        var g=function(a){ return rows[0].getAttribute(a)||''; };
+        xlEditSampleBuka({id:g('data-id'), kode:g('data-code'), jenis:g('data-jenis'), titik:g('data-sub'), subunit:g('data-subunit'),
+            size:g('data-size'), sizeunit:g('data-sizeunit'), container:g('data-container')});
+    }
 </script>
 <style th:replace="~{blims/layout :: stageBadgeStyle}"></style>
 <div th:replace="~{blims/layout :: statusTimeline}"></div>
