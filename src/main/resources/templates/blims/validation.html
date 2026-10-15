@@ -149,14 +149,9 @@
                                       th:classappend="${t.status == 'Validated' ? 'va-st-ok' : (t.status == 'Approved' or t.status == 'Published' ? 'va-st-done' : (t.status == 'Tested' ? 'va-st-wait' : 'va-st-off'))}"
                                       th:text="${t.status == 'Not Started' ? 'Belum diisi' : (t.status == 'Entered' ? 'Terisi' : (t.status == 'Tested' ? 'Menunggu validasi' : (t.status == 'Validated' ? 'Lolos validasi' : (t.status == 'Approved' ? 'Disetujui manajer' : (t.status == 'Published' ? 'Sudah dilaporkan' : t.status)))))}"></span></td>
                             <td style="white-space:nowrap;color:#5a6b78" th:text="${specVal.get(t.id) == null or #strings.isEmpty(specVal.get(t.id).teks) ? '-' : specVal.get(t.id).teks}">-</td>
-                            <td style="white-space:nowrap;color:#5a6b78" th:text="${specVal.get(t.id) == null or #strings.isEmpty(specVal.get(t.id).teks) ? '-' : specVal.get(t.id).teks}">-</td>
                             <td style="font-weight:600"
                                 th:with="u=${(unitByTest != null and unitByTest.containsKey(t.testCode)) ? unitByTest.get(t.testCode) : t.resultUnits}"
                                 th:text="${#strings.isEmpty(t.result) ? '-' : ((#strings.contains(t.result,' ') or #strings.isEmpty(u)) ? t.result : (t.result + ' ' + u))}"></td>
-                            <td th:with="h=${specVal.get(t.id) == null ? '' : specVal.get(t.id).hasil}">
-                                <span th:if="${h == 'on'}" class="va-spec va-spec-on">On Spec</span>
-                                <span th:if="${h == 'off'}" class="va-spec va-spec-off">Off Spec</span>
-                                <span th:if="${h != 'on' and h != 'off'}" style="color:#c9d2d8">-</span></td>
                             <td th:with="h=${specVal.get(t.id) == null ? '' : specVal.get(t.id).hasil}">
                                 <span th:if="${h == 'on'}" class="va-spec va-spec-on">On Spec</span>
                                 <span th:if="${h == 'off'}" class="va-spec va-spec-off">Off Spec</span>

@@ -1099,6 +1099,10 @@
                 var gulir = window.scrollY;
                 lama.replaceWith(baru.cloneNode(true));
                 window.scrollTo(0, gulir);
+                /* 15-10: DOMContentLoaded tidak jalan lagi untuk bagian yang baru
+                   ditukar; halaman yang perlu merapikan ulang (mis. warna off-spec
+                   Result Entry) mendengarkan peristiwa ini. */
+                document.dispatchEvent(new CustomEvent('xl:ditukar', { detail: { sasaran: sasaran } }));
 
                 /* Alamatnya ikut disamakan dengan tujuan redirect, supaya menekan
                    F5 sesudah ini memberi layar yang sama -- bukan mengirim ulang

@@ -1124,7 +1124,10 @@
         var off=(mn!=='' && mn!=null && v<parseFloat(mn)) || (mx!=='' && mx!=null && v>parseFloat(mx));
         el.classList.add(off?'re-off':'re-on');
     }
-    document.addEventListener('DOMContentLoaded', function(){ document.querySelectorAll('.re-in-v').forEach(reCekSpec); });
+    function reCekSemua(){ document.querySelectorAll('.re-in-v').forEach(reCekSpec); }
+    document.addEventListener('DOMContentLoaded', reCekSemua);
+    /* Save menukar bagian halaman tanpa memuat ulang -> merah harus dipasang lagi. */
+    document.addEventListener('xl:ditukar', reCekSemua);
 </script>
 <div th:replace="~{blims/layout :: editSampleModal}"></div>
 <style>.pr-cbcol{width:30px;text-align:center;padding-left:8px;padding-right:0}.pr-cbcol input{cursor:pointer;width:15px;height:15px}</style>
