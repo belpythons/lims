@@ -237,4 +237,16 @@
     } else {
         run();
     }
+    /* 15-10: setelah Save di Result Entry ikon sempat hilang semua. Jalankan lagi
+       saat halaman selesai dimuat / ditampilkan ulang, dan untuk elemen yang
+       disisipkan belakangan (MutationObserver), supaya tidak ada ikon yang tertinggal. */
+    window.addEventListener('load', function () { run(); });
+    window.addEventListener('pageshow', function () { run(); });
+    if (window.MutationObserver) {
+        var tunda = null;
+        new MutationObserver(function () {
+            if (tunda) return;
+            tunda = setTimeout(function () { tunda = null; run(); }, 50);
+        }).observe(document.documentElement, { childList: true, subtree: true });
+    }
 })();

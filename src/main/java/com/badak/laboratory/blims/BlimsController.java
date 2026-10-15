@@ -2841,6 +2841,7 @@ public class BlimsController {
                detik ini statusnya sudah "Entered", dan itulah inti perubahannya. */
             List<Long> ids = new ArrayList<>();
             List<String> ditolak = new ArrayList<>();
+            List<String> tanpaBukti = new ArrayList<>();
             for (String raw : dipilih) {
                 Long testId;
                 try {
@@ -2858,6 +2859,14 @@ public class BlimsController {
                 }
                 if (t.getResult() == null || t.getResult().trim().isEmpty()) {
                     ditolak.add(t.getTestCode());
+                    continue;
+                }
+                /* 15-10 (permintaan Lab): nilai yang diketik WAJIB punya Evidence Raw
+                   Data sebelum dikirim ke Validation. Parameter komposisi GC sudah
+                   punya berkas injeksinya sendiri (gcRuns), jadi tidak ditahan. */
+                if ((t.getAttachmentName() == null || t.getAttachmentName().trim().isEmpty())
+                        && injeksi.isEmpty()) {
+                    tanpaBukti.add(t.getDescription() == null ? t.getTestCode() : t.getDescription());
                     continue;
                 }
                 ids.add(testId);
@@ -2900,6 +2909,10 @@ public class BlimsController {
             if (!ditolak.isEmpty()) {
                 pesan.append(" \u00b7 dilewati karena belum ada nilainya: ")
                         .append(String.join(", ", ditolak));
+            }
+            if (!tanpaBukti.isEmpty()) {
+                pesan.append(" · BELUM dikirim karena belum ada Evidence Raw Data: ")
+                        .append(String.join(", ", tanpaBukti));
             }
             if (!pindah) {
                 pesan.append(" \u00b7 SAMPLE BELUM MASUK VALIDATION: sample baru pindah "
@@ -3691,6 +3704,7 @@ public class BlimsController {
         if (sampleId == null || tests == null || tests.isEmpty()) {
             model.addAttribute("grupKomposisi", grup);
             model.addAttribute("testTunggal", sisa);
+            model.addAttribute("specPerTest", new LinkedHashMap<Long, Map<String, String>>());
             return;
         }
 
@@ -3853,6 +3867,27 @@ public class BlimsController {
 
         model.addAttribute("grupKomposisi", grup);
         model.addAttribute("testTunggal", sisa);
+        model.addAttribute("specPerTest", this.specPerTest(sisa));
+    }
+
+    /** testId -> {teks, min, max}: spesifikasi yang berlaku (titik > umum), untuk kolom Spec & penanda merah (15-10). */
+    Map<Long, Map<String, String>> specPerTest(List<BlimsSampleTest> tests) {
+        Map<String, BlimsMasterItem> tm = new LinkedHashMap<>();
+        for (BlimsMasterItem m : this.svc.masters("TEST")) {
+            if (m.getCode() != null) tm.put(m.getCode(), m);
+        }
+        Map<Long, Map<String, String>> out = new LinkedHashMap<>();
+        for (BlimsSampleTest t : tests) {
+            BlimsMasterItem m = this.specTitik.efektif(tm.get(t.getTestCode()), t);
+            Double mn = m == null ? null : m.getNum1(), mx = m == null ? null : m.getNum2();
+            Map<String, String> sp = new LinkedHashMap<>();
+            sp.put("teks", mn != null && mx != null ? fmtNum(mn) + " 2013 " + fmtNum(mx)
+                    : mn != null ? "2265 " + fmtNum(mn) : mx != null ? "2264 " + fmtNum(mx) : "");
+            sp.put("min", mn == null ? "" : String.valueOf(mn));
+            sp.put("max", mx == null ? "" : String.valueOf(mx));
+            out.put(t.getId(), sp);
+        }
+        return out;
     }
 
     /**

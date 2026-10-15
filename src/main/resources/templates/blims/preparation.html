@@ -103,7 +103,7 @@
                 <form th:if="${selectedSample != null}" method="post" id="prAlatForm"
                       data-simpan-ditempat="#prAlatForm"
                       th:action="@{'/laboratory/preparation/instrument-multi/' + ${selectedId}}">
-                    <div class="xl-tablewrap" style="max-height:280px">
+                    <div class="xl-tablewrap pr-ringkas" style="max-height:340px">
                         <table class="xl-table xl-re">
                             <!-- Kolom "Parameter" menampilkan NAMA parameternya (pH), bukan
                                  kodenya - sesuai rapat [90] "parameter itu langsung pH".
@@ -112,9 +112,9 @@
                                  (dropdown dari master QMS_METODE), bukan deskripsi parameter
                                  seperti sebelumnya. -->
                             <thead><tr>
-                                <th style="width:52px">Number</th><th>Parameter</th>
+                                <th style="width:40px;white-space:nowrap">No</th><th>Parameter</th>
                                 <th style="width:300px">Test Method</th>
-                                <th style="width:280px">Instrument</th>
+                                <th style="width:320px">Instrument</th>
                                 <th>Status</th>
                             </tr></thead>
                             <tbody>
@@ -126,7 +126,7 @@
                                 <td class="pr-sel">
                                     <select th:name="${'metode_' + t.id}" class="pr-instr"
                                             th:classappend="${#strings.isEmpty(t.metodeUji)} ? 'kosong' : ''">
-                                        <option value=""></option>
+                                        <option value="" th:text="${metodeBelumDipetakan.get(#strings.toString(t.id)) == 'ya' ? '(belum ditautkan di Master Parameter)' : ''}"></option>
                                         <option th:each="m : ${metodePerTest.get(#strings.toString(t.id))}"
                                                 th:value="${m.kode}"
                                                 th:text="${m.kode == m.nama ? m.kode : m.kode + ' - ' + m.nama}"
@@ -134,10 +134,7 @@
                                     </select>
                                     <button type="button" class="pr-samakan" onclick="prSamakan(this)"
                                             title="Pakai metode ini untuk SEMUA parameter sample ini">
-                                        <span class="material-icons">done_all</span>
-                                        <span>semua</span></button>
-                                    <!-- 14-10: Method diambil dari tautan Master Parameter. -->
-                                    <div class="pr-mt-kosong" th:if="${metodeBelumDipetakan.get(#strings.toString(t.id)) == 'ya'}">Method belum ditautkan di Master Parameter</div>
+                                        <span class="material-icons">done_all</span></button>
                                     <!-- Kelas pembeda: sejak kolom Alat punya catatannya
                                          sendiri, ".pr-catat" saja tidak lagi cukup untuk
                                          menunjuk catatan yang mana. -->
@@ -164,8 +161,7 @@
                                     </select>
                                     <button type="button" class="pr-samakan" onclick="prSamakan(this)"
                                             title="Pakai alat ini untuk SEMUA parameter sample ini">
-                                        <span class="material-icons">done_all</span>
-                                        <span>semua</span></button>
+                                        <span class="material-icons">done_all</span></button>
                                     <!-- Catatan "register alat masih kosong" dibuang atas
                                          permintaan client. -->
                                 </td>
@@ -298,6 +294,12 @@
     </main>
 <style>
     .pr-mt-kosong{font-size:10.8px;color:#a4712a;margin-top:3px}
+    /* 15-10: tabel Parameter & Alat satu baris per parameter, seperti Result Entry */
+    .pr-ringkas .xl-table td{vertical-align:middle;padding-top:5px;padding-bottom:5px}
+    .pr-ringkas td.pr-sel{white-space:nowrap}
+    .pr-ringkas td.pr-sel select{width:calc(100% - 38px)!important;display:inline-block;vertical-align:middle}
+    .pr-ringkas .pr-samakan{display:inline-flex!important;align-items:center;justify-content:center;width:30px;height:30px;padding:0!important;margin:0 0 0 4px!important;vertical-align:middle}
+    .pr-ringkas .pr-samakan .material-icons{font-size:16px}
     .pr-cbcol{width:30px;text-align:center;padding-left:8px;padding-right:0}
     .pr-cbcol input{cursor:pointer;width:15px;height:15px}
     /* Tema B-LIMS itu teal (--xl-blue: #0e9384), bukan biru. Kotak ini sempat

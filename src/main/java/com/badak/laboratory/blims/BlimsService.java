@@ -389,6 +389,11 @@ public class BlimsService {
      * @param substanceCode kode sample point (SUBSTANCE)
      */
     public String nextSampleCode(String substanceCode) {
+        return this.nextSampleCode(substanceCode, false);
+    }
+
+    /** rutin = nomor urut 5001 ke atas (sama dengan RLS), non-rutin 0001-5000 (15-10). */
+    public String nextSampleCode(String substanceCode, boolean rutin) {
         String prefix = "B" + String.format("%02d", LocalDate.now().getYear() % 100) + "-"
                 + this.kodeSampelUntukTitik(substanceCode) + "-";
         List<String> ada = this.em.createQuery(
@@ -409,12 +414,18 @@ public class BlimsService {
             catch (NumberFormatException e) {
                 continue;
             }
+            if (rutin != (n > BATAS_RUTIN)) {
+                continue;   // deret rutin & non-rutin dihitung terpisah
+            }
             if (n > tertinggi) {
                 tertinggi = n;
             }
         }
+        if (rutin && tertinggi < BATAS_RUTIN) tertinggi = BATAS_RUTIN;
         return String.format("%s%04d", prefix, tertinggi + 1);
     }
+
+    static final int BATAS_RUTIN = 5000;
 
     public static final String MOD_KODE_SAMPEL = "KODESAMPEL";
 
@@ -1043,7 +1054,7 @@ public class BlimsService {
      */
     void beriKodeResmi(BlimsSample s) {
         if (s != null && s.isKodeSementara()) {
-            s.setSampleCode(this.nextSampleCode(s.getSubstanceCode()));
+            s.setSampleCode(this.nextSampleCode(s.getSubstanceCode(), s.isRutin()));
         }
     }
 

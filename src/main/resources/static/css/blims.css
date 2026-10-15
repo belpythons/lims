@@ -33,7 +33,9 @@ body.blims {
     width: 1em; height: 1em; font-size: 18px; line-height: 1; flex: none;
     font-family: inherit; letter-spacing: normal; box-sizing: content-box;
 }
-.material-icons:not([data-xi]) { visibility: hidden; }
+.material-icons:not([data-xi]) { visibility: hidden; animation: xi-tampil 0s 3s forwards; }
+/* 15-10: kalau skrip ikon tidak sempat jalan, tampilkan namanya sesudah 3 dtk alih-alih kosong */
+@keyframes xi-tampil { to { visibility: visible; } }
 .material-icons svg { width: 100%; height: 100%; display: block; }
 
 /* ---------- sidebar ---------- */

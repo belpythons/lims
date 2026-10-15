@@ -480,19 +480,20 @@
                             <th style="width:58px" title="Centang parameter yang dilanjutkan ke Validation">
                                 <input type="checkbox" id="rePickAll" onclick="rePilihSemua(this)"
                                        title="Centang semua"></th>
-                            <th style="width:52px">Number</th><th>Parameter</th><th>Test Method</th>
+                            <th style="width:40px;white-space:nowrap">No</th><th>Parameter</th><th>Test Method</th>
                             <th>Instrument</th>
                             <!-- Kolom Unit tersendiri (R-15). Satuannya memang sudah tertulis
                                  kecil di samping kotak nilai, tapi di situ ia tidak bisa
                                  dipindai sekilas ke bawah waktu memeriksa selembar hasil. -->
                             <th style="width:70px">Unit</th>
-                            <th style="width:300px">Nilai</th>
+                            <th style="width:230px">Nilai</th>
+                            <th style="width:90px;white-space:nowrap">Spec</th>
                             <!-- Dulu berjudul "Raw Data (audit)" dan selebar kolom biasa,
                                  sehingga terbaca seperti sesuatu yang harus diisi setiap
                                  kali padahal ia cuma tempat melampirkan bukti mentah dan
                                  melihat riwayat nilai yang pernah ditimpa. Dipersempit
                                  jadi kolom ikon. -->
-                            <th class="re-bukti" title="Lampiran bukti mentah dari alat, dan riwayat nilai yang pernah ditimpa">Evidence</th>
+                            <th class="re-bukti" title="Lampiran bukti mentah dari alat (wajib sebelum dikirim ke Validation), dan riwayat nilai yang pernah ditimpa">Evidence Raw Data</th>
                         </tr></thead>
                         <tbody>
                         <!-- testTunggal, BUKAN associatedTests: parameter yang punya
@@ -526,7 +527,6 @@
                             <td th:text="${t.orderNo}"></td>
                             <td>
                                 <b th:text="${#strings.isEmpty(t.description) ? t.testCode : t.description}"></b>
-                                <div class="re-kode" th:text="${t.testCode}"></div>
                             </td>
                             <!-- Metode & alat bisa DIPERBAIKI di sini, tidak lagi
                                  hanya-baca. Keduanya memang ditetapkan di Preparation,
@@ -585,10 +585,12 @@
                                         <option value="&lt;" th:selected="${t.remark == '<'}">&lt;</option>
                                         <option value="&gt;" th:selected="${t.remark == '>'}">&gt;</option>
                                     </select>
-                                    <input th:name="${'v_' + t.id}" th:value="${t.result}" class="re-in"
-                                           placeholder="ketik nilai" title="Nilai hasil">
+                                    <input th:name="${'v_' + t.id}" th:value="${t.result}" class="re-in re-in-v"
+                                           th:attr="data-min=${specPerTest.get(t.id) == null ? '' : specPerTest.get(t.id).min},data-max=${specPerTest.get(t.id) == null ? '' : specPerTest.get(t.id).max}"
+                                           oninput="reCekSpec(this)" placeholder="ketik nilai" title="Nilai hasil">
                                 </div>
                             </td>
+                            <td class="re-spec" th:text="${specPerTest.get(t.id) == null or #strings.isEmpty(specPerTest.get(t.id).teks) ? '-' : specPerTest.get(t.id).teks}">-</td>
                             <td class="re-bukti"
                                 th:with="nv=${versiBukti != null and versiBukti.containsKey(t.id) ? versiBukti.get(t.id) : 0}">
                                 <a th:if="${!#strings.isEmpty(t.attachmentName)}" class="re-ico"
@@ -625,7 +627,7 @@
                             </td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(testTunggal)}">
-                            <td colspan="8" style="text-align:center;color:#999;padding:20px;white-space:normal">
+                            <td colspan="9" style="text-align:center;color:#999;padding:20px;white-space:normal">
                                 <span th:if="${#lists.isEmpty(associatedTests)}">
                                     Pilih satu sample di atas.</span>
                                 <span th:unless="${#lists.isEmpty(associatedTests)}">
@@ -810,6 +812,11 @@
                     .re-edit .material-icons{font-size:15px}
                     .re-unit{font-size:11.5px;color:#777;min-width:34px}
                     .re-kode{font-size:10.3px;color:#8b98a1;letter-spacing:.2px;margin-top:1px}
+                    /* 15-10: operator (=, &lt;, &gt;) terbaca; nilai di luar spec merah; kolom Spec */
+                    .xl-re select.re-in-rm{width:54px!important;min-width:54px;padding:4px 6px!important;color:#11283c;font-weight:700;text-align:center}
+                    .xl-re input.re-in-v.re-off{background:#fdecea!important;border-color:#e57368!important;color:#b3261e;font-weight:700}
+                    .xl-re input.re-in-v.re-on{border-color:#7cc49a!important}
+                    .xl-re td.re-spec{white-space:nowrap;color:#5a6b78;font-size:12px}
                     .re-satuan{font-size:11.8px;color:#4a5a64;white-space:nowrap}
                     .re-belum{font-size:11px;color:#a4712a}
                     .re-st{font-size:12px;font-weight:700}
@@ -1107,6 +1114,17 @@
        testIds, jadi nilai yang belum tersimpan hilang tanpa tanda. */
 
     function reBuka(id) { document.getElementById(id).style.display = 'flex'; }
+</script>
+<script>
+    /* 15-10: nilai di luar spesifikasi langsung merah saat diketik (batas = spec titik / umum). */
+    function reCekSpec(el){
+        var v=parseFloat(String(el.value||'').replace(',','.')), mn=el.getAttribute('data-min'), mx=el.getAttribute('data-max');
+        el.classList.remove('re-off','re-on');
+        if(isNaN(v) || (!mn && !mx)) return;
+        var off=(mn!=='' && mn!=null && v<parseFloat(mn)) || (mx!=='' && mx!=null && v>parseFloat(mx));
+        el.classList.add(off?'re-off':'re-on');
+    }
+    document.addEventListener('DOMContentLoaded', function(){ document.querySelectorAll('.re-in-v').forEach(reCekSpec); });
 </script>
 <div th:replace="~{blims/layout :: editSampleModal}"></div>
 <style>.pr-cbcol{width:30px;text-align:center;padding-left:8px;padding-right:0}.pr-cbcol input{cursor:pointer;width:15px;height:15px}</style>
