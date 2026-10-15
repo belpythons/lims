@@ -22,6 +22,34 @@
     .mnt-tablewrap .mnt-act { width: 30px; height: 30px; padding: 0; justify-content: center; box-sizing: border-box; }
     .mnt-tablewrap .mnt-act .material-icons { font-size: 17px; }
     .mnt-tablewrap .mnt-act.ad-lihat { color: #0b7a6d; }
+    /* status-kal-15okt: Not in Service & tanggal tidak valid */
+    .mnt-b-nis     { background:#eef0f1; color:#4b5563; border-color:#d5dadd; }
+    .mnt-b-invalid { background:#fdeaea; color:#9b1c1c; border-color:#f8c9c9; border-style:dashed; }
+    /* dok-alat-15okt: manual book & berkas alat = dua kartu rapi, nama dokumen jelas */
+    .ad-docs { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
+    .ad-doc { border:1px solid #e3e9e7; border-radius:10px; padding:12px 14px; background:#fbfcfc; min-width:0; }
+    .ad-doc-h { display:flex; align-items:center; gap:7px; font-size:12px; font-weight:800;
+        letter-spacing:.6px; text-transform:uppercase; color:#3d4f4b; margin-bottom:8px; }
+    .ad-doc-h .material-icons { font-size:18px; color:#0b7a6d; }
+    .ad-doc-list { list-style:none; margin:0 0 10px; padding:0; }
+    .ad-doc-list li { display:flex; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid #edf1f0; }
+    .ad-doc-list li:last-child { border-bottom:0; }
+    .ad-doc-ic { font-size:20px; color:#8aa19c; }
+    .ad-doc-txt { flex:1; min-width:0; text-align:left; }
+    .ad-doc-txt a { display:block; font-weight:700; font-size:13px; color:#0b5e55; text-decoration:none;
+        overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .ad-doc-txt a:hover { text-decoration:underline; }
+    .ad-doc-txt small { display:block; font-size:11px; color:#7a8a86; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .ad-doc-list .mnt-act { width:30px; height:30px; padding:0; justify-content:center; box-sizing:border-box; flex:none; }
+    .ad-doc-kosong { margin:0 0 10px; font-size:12px; color:#9aa8a4; font-style:italic; }
+    .ad-doc-up { display:flex; gap:8px; align-items:center; }
+    .ad-doc-up input[type=text] { flex:1; min-width:0; padding:7px 10px; border:1px solid #d5dedb;
+        border-radius:7px; font-size:12.5px; }
+    .ad-doc-btn { display:inline-flex; align-items:center; gap:5px; padding:7px 12px; border:1px solid #0b7a6d;
+        border-radius:7px; background:#fff; color:#0b7a6d; font-weight:700; font-size:12.5px; cursor:pointer; white-space:nowrap; }
+    .ad-doc-btn:hover { background:#e7f5f3; }
+    .ad-doc-btn .material-icons { font-size:17px; }
+    @media (max-width:900px){ .ad-docs { grid-template-columns:1fr; } }
 </style>
 <div th:replace="~{blims/mnt-layout :: shell(${active})}"></div>
 
@@ -48,8 +76,8 @@
                     <span class="mnt-badge"
                           th:classappend="'mnt-b-' + ${#strings.replace(#strings.replace(#strings.toLowerCase(a.status),' ',''),'-','')}"
                           th:text="${a.status}">-</span>
-                    <span class="mnt-badge" th:classappend="'mnt-b-' + ${a.calTempo.kelas}"
-                          th:text="'Kalibrasi: ' + ${a.calTempo.label}">-</span>
+                    <span class="mnt-badge" th:classappend="'mnt-b-' + ${a.calStatus.kelas}"
+                          th:text="${a.calStatus.label}">-</span>
                     <span class="mnt-badge" th:classappend="'mnt-b-' + ${a.pmTempo.kelas}"
                           th:text="'PM: ' + ${a.pmTempo.label}">-</span>
                     <span class="mnt-badge mnt-b-terbuka" th:if="${a.dmgTerbuka > 0}"
@@ -94,7 +122,7 @@
                                 th:selected="${a.status == st}"></option>
                     </select></label>
                 <label>Tanggal Perolehan
-                    <input type="date" name="perolehan" th:value="${aset.c6}"></label>
+                    <input type="date" min="1990-01-01" max="2100-12-31" name="perolehan" th:value="${aset.c6}"></label>
                 <label class="wide">Keterangan
                     <input type="text" name="ket" th:value="${aset.description}"></label>
                 <div style="display:flex;gap:8px">
@@ -127,74 +155,91 @@
                 <span class="material-icons">sticky_note_2</span><span th:text="${a.ket}">-</span></p>
 
             <!-- revisi51-26sep tahap 2: Manual Book punya slot sendiri, terpisah
-                 dari berkas pendukung lain, supaya mudah ditemukan. -->
-            <div style="margin-top:13px">
-                <p class="mnt-sub" style="margin:0 0 6px;font-weight:800;letter-spacing:.6px;text-transform:uppercase">
-                    Manual Book</p>
-                <div class="mnt-files" th:if="${manualAset != null}">
-                    <span>
-                        <a th:href="@{'/mnt/file/' + ${manualAset.id}}" target="_blank"
-                           th:text="${manualAset.name}">manual</a>
-                        <a class="mnt-act" th:href="@{'/mnt/file/' + ${manualAset.id}}" target="_blank"
-                           title="Preview manual book">
-                            <span class="material-icons">visibility</span></a>
-                        <a class="mnt-act" th:href="@{'/mnt/file/' + ${manualAset.id}(download=true)}"
-                           title="Unduh manual book">
-                            <span class="material-icons">download</span></a>
-                        <form style="display:inline" th:if="${canWrite}"
-                              th:action="@{'/mnt/file/' + ${manualAset.id} + '/delete'}" method="post"
-                              onsubmit="return confirm('Hapus manual book alat ini?')">
-                            <input type="hidden" name="back" value="asset">
-                            <button class="mnt-act danger" type="submit" title="Hapus manual book">
-                                <span class="material-icons">delete</span></button>
-                        </form>
-                    </span>
+                 dari berkas pendukung lain, supaya mudah ditemukan.
+                 15-10 (permintaan Lab "kasih nama dokumen, lebih rapi"): dua kartu
+                 berdampingan; tiap berkas satu baris (nama dokumen, nama berkas,
+                 waktu & pengunggah, ikon di kanan); unggah = tombol berlabel +
+                 isian Nama dokumen opsional (disimpan di description MNT_FILE). -->
+            <div class="ad-docs">
+                <div class="ad-doc">
+                    <div class="ad-doc-h"><span class="material-icons">menu_book</span> Manual Book</div>
+                    <ul class="ad-doc-list" th:if="${manualAset != null}">
+                        <li>
+                            <span class="material-icons ad-doc-ic">description</span>
+                            <div class="ad-doc-txt">
+                                <a th:href="@{'/mnt/file/' + ${manualAset.id}}" target="_blank"
+                                   th:text="${#strings.isEmpty(manualAset.description)} ? ${manualAset.name} : ${manualAset.description}">manual</a>
+                                <small><span th:if="${!#strings.isEmpty(manualAset.description)}" th:text="${manualAset.name} + ' · '"></span><span th:text="${manualAset.c4} + ' oleh ' + ${manualAset.c3}"></span></small>
+                            </div>
+                            <a class="mnt-act" th:href="@{'/mnt/file/' + ${manualAset.id}}" target="_blank"
+                               title="Preview manual book">
+                                <span class="material-icons">visibility</span></a>
+                            <a class="mnt-act" th:href="@{'/mnt/file/' + ${manualAset.id}(download=true)}"
+                               title="Unduh manual book">
+                                <span class="material-icons">download</span></a>
+                            <form style="display:inline" th:if="${canWrite}"
+                                  th:action="@{'/mnt/file/' + ${manualAset.id} + '/delete'}" method="post"
+                                  onsubmit="return confirm('Hapus manual book alat ini?')">
+                                <input type="hidden" name="back" value="asset">
+                                <button class="mnt-act danger" type="submit" title="Hapus manual book">
+                                    <span class="material-icons">delete</span></button>
+                            </form>
+                        </li>
+                    </ul>
+                    <p class="ad-doc-kosong" th:if="${manualAset == null}">Belum ada manual book untuk alat ini.</p>
+                    <form class="mnt-fileform ad-doc-up" th:if="${canWrite}" method="post" enctype="multipart/form-data"
+                          th:action="@{'/mnt/ASSET/' + ${a.id} + '/file'}">
+                        <input type="hidden" name="subjenis" value="MANUAL">
+                        <input type="hidden" name="back" value="asset">
+                        <input type="text" name="namaDok" maxlength="200" placeholder="Nama dokumen (opsional)">
+                        <input type="file" name="file" style="display:none" accept=".pdf,.doc,.docx"
+                               onchange="if(this.files.length)this.form.submit()">
+                        <button class="ad-doc-btn" type="button" title="Unggah manual book"
+                                onclick="this.previousElementSibling.click()">
+                            <span class="material-icons">upload</span> Unggah Manual Book</button>
+                    </form>
                 </div>
-                <p class="mnt-sub" th:if="${manualAset == null}" style="margin:0 0 7px">
-                    Belum ada manual book untuk alat ini.</p>
-                <form class="mnt-fileform" th:if="${canWrite}" method="post" enctype="multipart/form-data"
-                      th:action="@{'/mnt/ASSET/' + ${a.id} + '/file'}">
-                    <input type="hidden" name="subjenis" value="MANUAL">
-                    <input type="hidden" name="back" value="asset">
-                    <input type="file" name="file" style="display:none" accept=".pdf,.doc,.docx"
-                           onchange="if(this.files.length)this.form.submit()">
-                    <button class="mnt-act" type="button" title="Unggah manual book"
-                            onclick="this.previousElementSibling.click()">
-                        <span class="material-icons">upload</span></button>
-                </form>
-            </div>
 
-            <!-- berkas alat (foto, dokumen serah terima, pendukung lain) -->
-            <div style="margin-top:13px">
-                <p class="mnt-sub" style="margin:0 0 6px;font-weight:800;letter-spacing:.6px;text-transform:uppercase">
-                    Berkas Alat</p>
-                <div class="mnt-files" th:if="${!#lists.isEmpty(berkasAset)}">
-                    <span th:each="f : ${berkasAset}">
-                        <a th:href="@{'/mnt/file/' + ${f.id}}" target="_blank" th:text="${f.name}">berkas</a>
-                        <span class="mnt-sub" th:text="' — ' + ${f.c4} + ' oleh ' + ${f.c3}"></span>
-                        <a class="mnt-act" th:href="@{'/mnt/file/' + ${f.id}(download=true)}"
-                           title="Unduh berkas">
-                            <span class="material-icons">download</span></a>
-                        <form style="display:inline" th:if="${canWrite}"
-                              th:action="@{'/mnt/file/' + ${f.id} + '/delete'}" method="post"
-                              onsubmit="return confirm('Hapus berkas ini?')">
-                            <input type="hidden" name="back" value="asset">
-                            <button class="mnt-act danger" type="submit" title="Hapus berkas ini">
-                                <span class="material-icons">delete</span></button>
-                        </form>
-                    </span>
+                <!-- berkas alat (foto, dokumen serah terima, pendukung lain); manual
+                     book sudah punya kartu sendiri, jadi tidak diulang di sini -->
+                <div class="ad-doc">
+                    <div class="ad-doc-h"><span class="material-icons">folder_open</span> Berkas Alat</div>
+                    <ul class="ad-doc-list" th:if="${!#lists.isEmpty(berkasAset)}">
+                        <li th:each="f : ${berkasAset}" th:unless="${#strings.equalsIgnoreCase(f.c2, 'MANUAL')}">
+                            <span class="material-icons ad-doc-ic">description</span>
+                            <div class="ad-doc-txt">
+                                <a th:href="@{'/mnt/file/' + ${f.id}}" target="_blank"
+                                   th:text="${#strings.isEmpty(f.description)} ? ${f.name} : ${f.description}">berkas</a>
+                                <small><span th:if="${!#strings.isEmpty(f.description)}" th:text="${f.name} + ' · '"></span><span th:text="${f.c4} + ' oleh ' + ${f.c3}"></span></small>
+                            </div>
+                            <a class="mnt-act" th:href="@{'/mnt/file/' + ${f.id}}" target="_blank"
+                               title="Preview berkas">
+                                <span class="material-icons">visibility</span></a>
+                            <a class="mnt-act" th:href="@{'/mnt/file/' + ${f.id}(download=true)}"
+                               title="Unduh berkas">
+                                <span class="material-icons">download</span></a>
+                            <form style="display:inline" th:if="${canWrite}"
+                                  th:action="@{'/mnt/file/' + ${f.id} + '/delete'}" method="post"
+                                  onsubmit="return confirm('Hapus berkas ini?')">
+                                <input type="hidden" name="back" value="asset">
+                                <button class="mnt-act danger" type="submit" title="Hapus berkas ini">
+                                    <span class="material-icons">delete</span></button>
+                            </form>
+                        </li>
+                    </ul>
+                    <p class="ad-doc-kosong" th:if="${#lists.isEmpty(berkasAset)}">
+                        Belum ada berkas (foto, dokumen serah terima, pendukung lain).</p>
+                    <form class="mnt-fileform ad-doc-up" th:if="${canWrite}" method="post" enctype="multipart/form-data"
+                          th:action="@{'/mnt/ASSET/' + ${a.id} + '/file'}">
+                        <input type="hidden" name="back" value="asset">
+                        <input type="text" name="namaDok" maxlength="200" placeholder="Nama dokumen (opsional)">
+                        <input type="file" name="file" style="display:none" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"
+                               onchange="if(this.files.length)this.form.submit()">
+                        <button class="ad-doc-btn" type="button" title="Unggah berkas alat"
+                                onclick="this.previousElementSibling.click()">
+                            <span class="material-icons">upload</span> Unggah Berkas Alat</button>
+                    </form>
                 </div>
-                <p class="mnt-sub" th:if="${#lists.isEmpty(berkasAset)}" style="margin:0 0 7px">
-                    Belum ada berkas (manual alat, foto, dokumen serah terima).</p>
-                <form class="mnt-fileform" th:if="${canWrite}" method="post" enctype="multipart/form-data"
-                      th:action="@{'/mnt/ASSET/' + ${a.id} + '/file'}">
-                    <input type="hidden" name="back" value="asset">
-                    <input type="file" name="file" style="display:none" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"
-                           onchange="if(this.files.length)this.form.submit()">
-                    <button class="mnt-act" type="button" title="Unggah berkas alat"
-                            onclick="this.previousElementSibling.click()">
-                        <span class="material-icons">upload</span></button>
-                </form>
             </div>
         </div>
     </div>
@@ -220,8 +265,8 @@
                     <span class="material-icons">edit</span> Mengubah rekaman kalibrasi yang sudah ada.</p>
                 <label>No. Sertifikat<input type="text" name="sertifikat"></label>
                 <label>Pelaksana / Lab Kalibrasi<input type="text" name="pelaksana"></label>
-                <label>Tanggal Kalibrasi<input type="date" name="tglKal"></label>
-                <label>Berlaku Sampai<input type="date" name="berlaku"></label>
+                <label>Tanggal Kalibrasi<input type="date" min="1990-01-01" max="2100-12-31" name="tglKal"></label>
+                <label>Berlaku Sampai<input type="date" min="1990-01-01" max="2100-12-31" name="berlaku"></label>
                 <label>Hasil
                     <select name="hasil">
                         <option value="">— pilih —</option>
@@ -229,7 +274,7 @@
                     </select></label>
                 <label>Nilai / Ketidakpastian<input type="text" name="nilai"></label>
                 <label>Metode / Standar Acuan<input type="text" name="acuan"></label>
-                <label>Status Siklus
+                <label>Status Pelaksanaan
                     <select name="siklus">
                         <option th:each="s : ${siklusCal}" th:value="${s}" th:text="${s}"></option>
                     </select></label>
@@ -244,7 +289,7 @@
                     <thead><tr>
                         <th>No. Sertifikat</th><th>Pelaksana</th><th>Tgl Kalibrasi</th>
                         <th>Berlaku Sampai</th><th>Keberlakuan</th><th>Result</th>
-                        <th>Nilai / Ketidakpastian</th><th>Acuan</th><th>Siklus</th>
+                        <th>Nilai / Ketidakpastian</th><th>Acuan</th><th>Pelaksanaan</th>
                         <th>Berkas</th><th>Aksi</th>
                     </tr></thead>
                     <tbody>
@@ -350,9 +395,9 @@
                         <option value="">— pilih —</option>
                         <option th:each="f : ${frekuensi}" th:value="${f}" th:text="${f}"></option>
                     </select></label>
-                <label>Jadwal Berikutnya<input type="date" name="jadwal"></label>
-                <label>Start Date<input type="date" name="pelaksanaan"></label>
-                <label>End Date<input type="date" name="selesai"></label>
+                <label>Jadwal Berikutnya<input type="date" min="1990-01-01" max="2100-12-31" name="jadwal"></label>
+                <label>Start Date<input type="date" min="1990-01-01" max="2100-12-31" name="pelaksanaan"></label>
+                <label>End Date<input type="date" min="1990-01-01" max="2100-12-31" name="selesai"></label>
                 <label>Type
                     <select name="tipe">
                         <option value="">&mdash; pilih &mdash;</option>
@@ -496,8 +541,8 @@
                     <span class="material-icons">edit</span> Mengubah catatan kerusakan yang sudah ada.</p>
                 <label>No. Laporan<input type="text" name="laporan"></label>
                 <label>Uraian Kerusakan *<input type="text" name="uraian" required></label>
-                <label>Tanggal Lapor<input type="date" name="tglLapor"></label>
-                <label>Tanggal Selesai<input type="date" name="tglSelesai"></label>
+                <label>Tanggal Lapor<input type="date" min="1990-01-01" max="2100-12-31" name="tglLapor"></label>
+                <label>Tanggal Selesai<input type="date" min="1990-01-01" max="2100-12-31" name="tglSelesai"></label>
                 <label>Status
                     <select name="status">
                         <option th:each="s : ${statusDmg}" th:value="${s}" th:text="${s}"></option>

@@ -13,6 +13,9 @@
     /* revisi52b-30sep: aksi SELALU satu deret, tidak turun ke baris kedua */
     .cal-aksi { display:inline-flex; flex-wrap:nowrap; align-items:center; gap:6px; }
     .cal-sert td .mnt-files { flex-direction:row; flex-wrap:wrap; gap:6px; }
+    /* status-kal-15okt: Not in Service & tanggal tidak valid */
+    .mnt-b-nis     { background:#eef0f1; color:#4b5563; border-color:#d5dadd; }
+    .mnt-b-invalid { background:#fdeaea; color:#9b1c1c; border-color:#f8c9c9; border-style:dashed; }
 </style>
 <div th:replace="~{blims/mnt-layout :: shell(${active})}"></div>
 
@@ -60,8 +63,8 @@
                     </select></label>
                 <label>No. Sertifikat<input type="text" name="sertifikat"></label>
                 <label>Pelaksana / Lab Kalibrasi<input type="text" name="pelaksana"></label>
-                <label>Tanggal Kalibrasi<input type="date" name="tglKal"></label>
-                <label>Berlaku Sampai<input type="date" name="berlaku"></label>
+                <label>Tanggal Kalibrasi<input type="date" min="1990-01-01" max="2100-12-31" name="tglKal"></label>
+                <label>Berlaku Sampai<input type="date" min="1990-01-01" max="2100-12-31" name="berlaku"></label>
                 <label>Hasil
                     <select name="hasil">
                         <option value="">— pilih —</option>
@@ -69,7 +72,7 @@
                     </select></label>
                 <label>Nilai / Ketidakpastian<input type="text" name="nilai"></label>
                 <label>Metode / Standar Acuan<input type="text" name="acuan"></label>
-                <label>Status Siklus
+                <label>Status Pelaksanaan
                     <select name="siklus">
                         <option th:each="s : ${siklusCal}" th:value="${s}" th:text="${s}"></option>
                     </select></label>

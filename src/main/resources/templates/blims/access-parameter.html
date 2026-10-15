@@ -67,7 +67,14 @@
         border-bottom:1px solid #e3e8ec; white-space:nowrap; }
     .pd-tbl td { padding:6px 9px; border-bottom:1px solid #f0f4f6; color:#2a3a45; white-space:nowrap;
         vertical-align:middle; }
-    .pd-tbl td.pd-pot { max-width:150px; overflow:hidden; text-overflow:ellipsis; }
+    /* 15-10: dulu teks panjang dipaksa satu baris -> tabel lebih lebar dari layar dan kolom
+       kanan (Uncertainty/LoQ/Aksi) hanya terlihat setelah menggulir ke dasar kotak. Kini
+       kolom teks boleh turun baris, dan kolom Aksi menempel di kanan. */
+    .pd-tbl td.pd-pot { max-width:150px; white-space:normal; overflow-wrap:break-word; line-height:1.3; }
+    .pd-tbl th.pd-aksi, .pd-tbl td.pd-aksi { position:sticky; right:0; background:#fff; z-index:1;
+        box-shadow:-6px 0 8px -6px rgba(16,42,67,.18); }
+    .pd-tbl thead th.pd-aksi { background:#f6f9fa; z-index:3; }
+    .pd-tbl tbody tr:hover td.pd-aksi { background:#eef7f5; }
     .pd-tbl td small { display:block; font-size:10.2px; color:#9aa6b0; }
     .pd-tbl tbody tr:hover { background:rgba(14,147,132,.06); }
     .pd-tbl tr.off td { color:#9aa6b0; }
@@ -174,7 +181,7 @@
                     <thead><tr>
                         <th>Sample Type</th><th>Sample Area</th><th>Plant</th><th>Train</th><th>Unit</th>
                         <th>CODE</th><th>Sub Unit</th><th>Parameter</th><th>Satuan</th>
-                        <th>Spesifikasi</th><th>TAT</th><th>Method</th><th>Verval</th><th>Uncertainty</th><th>LoQ</th><th>Aksi</th>
+                        <th>Spesifikasi</th><th>TAT</th><th>Method</th><th>Verval</th><th>Uncertainty</th><th>LoQ</th><th class="pd-aksi" th:if="${bolehUbah}">Aksi</th>
                     </tr></thead>
                     <tbody>
                     <tr th:each="r : ${daftar}" th:classappend="${r.titikAktif} ? '' : 'off'"
@@ -202,7 +209,7 @@
                         <td class="pd-pot"><a th:if="${!#strings.isEmpty(r.vvLabel)}" target="_blank" th:href="@{'/laboratory/access/parameter/berkas/' + ${r.spId} + '/vv'}" th:text="${r.vvLabel}" th:title="${r.vvLabel}"></a></td>
                         <td class="pd-pot"><a th:if="${!#strings.isEmpty(r.kpLabel)}" target="_blank" th:href="@{'/laboratory/access/parameter/berkas/' + ${r.spId} + '/kp'}" th:text="${r.kpLabel}" th:title="${r.kpLabel}"></a></td>
                         <td th:text="${r.loq}"></td>
-                        <td style="white-space:nowrap">
+                        <td class="pd-aksi" style="white-space:nowrap" th:if="${bolehUbah}">
                             <button type="button" class="pd-ico" th:if="${bolehUbah}" title="Ubah baris ini" onclick="pdBuka(this.closest('tr'))">
                                 <span class="material-icons">edit</span></button>
                             <button type="button" class="pd-ico merah" title="Lepas parameter dari sample point ini"

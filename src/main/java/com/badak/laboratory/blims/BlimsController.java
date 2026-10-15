@@ -3886,8 +3886,8 @@ public class BlimsController {
             BlimsMasterItem m = this.specTitik.efektif(tm.get(t.getTestCode()), t);
             Double mn = m == null ? null : m.getNum1(), mx = m == null ? null : m.getNum2();
             Map<String, String> sp = new LinkedHashMap<>();
-            sp.put("teks", mn != null && mx != null ? fmtNum(mn) + " 2013 " + fmtNum(mx)
-                    : mn != null ? "2265 " + fmtNum(mn) : mx != null ? "2264 " + fmtNum(mx) : "");
+            sp.put("teks", mn != null && mx != null ? fmtNum(mn) + " – " + fmtNum(mx)
+                    : mn != null ? "≥ " + fmtNum(mn) : mx != null ? "≤ " + fmtNum(mx) : "");
             sp.put("min", mn == null ? "" : String.valueOf(mn));
             sp.put("max", mx == null ? "" : String.valueOf(mx));
             Double v = parseNum(t.getResult());

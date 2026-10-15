@@ -71,7 +71,7 @@
             </div>
             <div class="qms-listact" th:if="${canWrite}">
                 <button type="button" class="qms-btn primary" onclick="auOpen()">
-                    <span class="material-icons">add</span> Buat Audit
+                    <span class="material-icons">add</span> New Register
                 </button>
             </div>
         </div>
@@ -101,8 +101,10 @@
                 </div>
                 <div class="ac-grid">
                     <div class="ac-cell" th:each="r : ${grp.value}">
-                        <div class="ac-top">
-                            <span class="ac-code" th:text="${r.code}">IA-2026-01</span>
+                        <!-- 15-10 (permintaan Lab): kode audit (IA-yyyy-nn) tidak lagi
+                             ditampilkan; kartu cukup judul + status. Kode tetap dibuat
+                             otomatis & tersimpan di DB. -->
+                        <div class="ac-top" style="justify-content:flex-end">
                             <span class="qms-badge" th:classappend="${r.status == 'Closed'} ? 'ok' : 'plan'"
                                   th:text="${r.status}">Planned</span>
                         </div>
@@ -113,10 +115,10 @@
                             <span class="ac-pct" th:text="${r.complete} + '%'">0%</span>
                         </div>
                         <div class="ac-docs" th:text="${r.have} + '/' + ${r.slotCount} + ' dokumen checklist'">0/5 dokumen checklist</div>
+                        <!-- 15-10: nama auditor tidak ditampilkan di kartu (tetap ada di detail). -->
                         <div class="ac-meta">
                             <span th:if="${r.area != '-'}" th:text="${r.area}">-</span>
-                            <span th:if="${r.auditor != '-'}" th:text="' · ' + ${r.auditor}">-</span>
-                            <span th:if="${r.date != '-'}" th:text="' · ' + ${r.date}">-</span>
+                            <span th:if="${r.date != '-'}" th:text="(${r.area != '-'} ? ' · ' : '') + ${r.date}">-</span>
                         </div>
                         <div class="ac-findings">
                             <span th:text="${r.findings} + ' temuan'">0 temuan</span>
@@ -144,29 +146,25 @@
 <div class="qms-modalbg" id="auBg" th:if="${canWrite}" onclick="auClose(event)">
     <div class="qms-modal" role="dialog" aria-modal="true" aria-labelledby="auTitle">
         <div class="qms-modalhead">
-            <b id="auTitle">Buat Audit Internal</b>
+            <b id="auTitle">New Register Audit Internal</b>
             <button type="button" class="qms-x" onclick="auClose()" aria-label="Tutup">
                 <span class="material-icons">close</span></button>
         </div>
         <form th:action="@{/qms/audit/create}" method="post" class="qms-form">
-            <div class="qms-note">
-                <span class="material-icons">info</span>
-                <span>No. Audit dibuat otomatis (mis. IA-2026-01) bila dikosongkan.</span>
-            </div>
             <label>Lingkup / Judul Audit *
                 <input name="title" required class="xl-field" placeholder="mis. Audit Internal Laboratorium Pengujian">
             </label>
             <div class="g2">
-                <label>No. Audit <input name="code" class="xl-field" placeholder="otomatis bila kosong"></label>
+                <!-- 15-10: isian No. Audit dihapus; kode dibuat otomatis oleh server. -->
                 <label>Tahun <input name="year" type="number" min="2000" max="2100" class="xl-field" th:value="${nextYear}"></label>
                 <label>Tgl. Pelaksanaan <input type="date" name="date" class="xl-field"></label>
-                <label>Area / Bagian (Auditee) <input name="area" class="xl-field" placeholder="mis. Wet Lab"></label>
+                <label>Nama Auditee <input name="area" class="xl-field" placeholder="mis. Wet Lab"></label>
                 <!-- revisi21-24sep: asesor biasanya 4 orang, jadi isian satu baris
                      tidak memadai. Dijadikan textarea 3 baris (dapat digulir sendiri
                      bila lebih). Nama field, endpoint, dan kolom simpannya tidak
                      berubah - tetap "auditor" -> c4, yang di Oracle berukuran 1020
                      karakter sehingga muat jauh lebih dari empat nama. -->
-                <label>Auditor
+                <label>Nama Auditor
                     <textarea name="auditor" rows="3" class="xl-field"
                               placeholder="mis. Ratu Ulfiati, Aulia, Ferry, dst."></textarea></label>
                 <!-- revisi21-24sep: isian "Standar Acuan" dihapus dari form BUAT
@@ -185,7 +183,7 @@
             </div>
             <label>Catatan <textarea name="notes" rows="2" class="xl-field"></textarea></label>
             <div class="qms-actions">
-                <button type="submit" class="qms-btn primary"><span class="material-icons">save</span> Buat Audit</button>
+                <button type="submit" class="qms-btn primary"><span class="material-icons">save</span> Simpan</button>
                 <button type="button" class="qms-btn" onclick="auClose()">Batal</button>
             </div>
         </form>

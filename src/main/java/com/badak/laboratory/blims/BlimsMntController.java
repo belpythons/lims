@@ -216,24 +216,69 @@ public class BlimsMntController {
             u.put("label", "kalibrasi".equals(jenis) ? "Belum pernah dikalibrasi" : "Belum dijadwalkan");
             return u;
         }
+        /* 15-10: tahun salah ketik di input tanggal (0024, 0018) dulu tampil
+           "Kedaluwarsa 731231 hari". Tanggal di luar rentang wajar ditandai saja;
+           datanya tidak diubah. */
+        if (!tahunWajar(due)) {
+            u.put("kelas", "invalid");
+            u.put("sisa", null);
+            u.put("label", "Tanggal tidak valid");
+            return u;
+        }
         long sisa = ChronoUnit.DAYS.between(LocalDate.now(), due);
         u.put("sisa", sisa);
+        boolean kal = "kalibrasi".equals(jenis);
+        /* 15-10 (permintaan Lab): status kalibrasi memakai 4 istilah baku --
+           Calibration Valid / Due for Calibration / Calibration Overdue, plus
+           Not in Service dari status alat (lihat statusKalibrasi). Kelas warna
+           tetap sama supaya hitungan dashboard tidak berubah. */
         if (sisa < 0) {
             u.put("kelas", "over");
-            u.put("label", ("kalibrasi".equals(jenis) ? "Kedaluwarsa " : "Terlewat ") + (-sisa) + " hari");
+            u.put("label", kal ? "Calibration Overdue · " + (-sisa) + " hari" : "Terlewat " + (-sisa) + " hari");
         } else if (sisa == 0) {
             u.put("kelas", "kritis");
-            u.put("label", "Jatuh tempo hari ini");
+            u.put("label", kal ? "Due for Calibration · jatuh tempo hari ini" : "Jatuh tempo hari ini");
         } else if (sisa <= 7) {
             u.put("kelas", "kritis");
-            u.put("label", sisa + " hari lagi");
-        } else if (sisa <= 30) {
+            u.put("label", (kal ? "Due for Calibration · " : "") + sisa + " hari lagi");
+        } else if (sisa <= HARI_PENGINGAT_KAL) {
             u.put("kelas", "segera");
-            u.put("label", sisa + " hari lagi");
+            u.put("label", (kal ? "Due for Calibration · " : "") + sisa + " hari lagi");
         } else {
             u.put("kelas", "aman");
-            u.put("label", sisa + " hari lagi");
+            u.put("label", (kal ? "Calibration Valid · " : "") + sisa + " hari lagi");
         }
+        return u;
+    }
+
+    /** Batas "Due for Calibration": sekian hari sebelum jatuh tempo. */
+    static final int HARI_PENGINGAT_KAL = 30;
+
+    /** Rentang tahun yang diterima untuk tanggal kalibrasi/PM/kerusakan. */
+    static final int TAHUN_MIN = 1990, TAHUN_MAKS = 2100;
+
+    static boolean tahunWajar(LocalDate d) {
+        return d == null || (d.getYear() >= TAHUN_MIN && d.getYear() <= TAHUN_MAKS);
+    }
+
+    /** Isian tanggal terisi tetapi tak terbaca atau tahunnya di luar rentang wajar. */
+    static boolean tanggalSalah(String s) {
+        if (nz(s).isEmpty()) return false;
+        LocalDate d = tgl(s);
+        return d == null || !tahunWajar(d);
+    }
+
+    /**
+     * Status kalibrasi per alat (satu sumber untuk header detail, katalog, dan
+     * jadwal kalibrasi): alat yang tidak Active = "Not in Service", terpisah
+     * dari masa berlaku; selain itu label dari {@link #tempo}.
+     */
+    static Map<String, Object> statusKalibrasi(Map<String, Object> calTempo, String statusAset) {
+        String st = statusAsetTampil(statusAset);
+        if ("Active".equalsIgnoreCase(st)) return calTempo;
+        Map<String, Object> u = new LinkedHashMap<>(calTempo);
+        u.put("kelas", "nis");
+        u.put("label", "Not in Service · " + st);
         return u;
     }
 
@@ -361,6 +406,9 @@ public class BlimsMntController {
         m.put("calHasil", calAkhir == null ? "" : nz(calAkhir.getC3()));
         m.put("calSertifikat", calAkhir == null ? "" : nz(calAkhir.getCode()));
         m.put("calTempo", tempo(calAkhir == null ? "" : nz(calAkhir.getC2()), "kalibrasi"));
+        @SuppressWarnings("unchecked")
+        Map<String, Object> ct = (Map<String, Object>) m.get("calTempo");
+        m.put("calStatus", statusKalibrasi(ct, a.getC5()));
 
         BlimsMasterItem pmBerikut = null;
         int pmSelesai = 0;
@@ -407,7 +455,7 @@ public class BlimsMntController {
             else nonAktif++;
 
             String ck = String.valueOf(kelas(r.get("calTempo")));
-            if ("belum".equals(ck)) calBelum++;
+            if ("belum".equals(ck) || "invalid".equals(ck)) calBelum++;
             else if ("over".equals(ck)) calKedaluwarsa++;
             else if ("kritis".equals(ck) || "segera".equals(ck)) calSegera++;
             else calBerlaku++;
@@ -847,7 +895,7 @@ public class BlimsMntController {
             j.put("adaKalibrasi", terbaru != null);
             j.put("berlaku", terbaru == null ? "" : nz(terbaru.getC2()));
             j.put("sertifikat", terbaru == null ? "" : nz(terbaru.getCode()));
-            j.put("tempo", tempo(terbaru == null ? "" : nz(terbaru.getC2()), "kalibrasi"));
+            j.put("tempo", statusKalibrasi(tempo(terbaru == null ? "" : nz(terbaru.getC2()), "kalibrasi"), a.getC5()));
             jadwal.add(j);
         }
         /* Yang paling mendesak di atas: belum pernah dikalibrasi lebih dulu,
@@ -889,6 +937,15 @@ public class BlimsMntController {
             }
         } else {
             c = BlimsMasterItem.builder().module(M_CAL).status("Active").build();
+        }
+        if (tanggalSalah(tglKal) || tanggalSalah(berlaku)) {
+            ra.addFlashAttribute("err", "Tanggal tidak valid (tahun harus " + TAHUN_MIN + "–" + TAHUN_MAKS
+                    + "). Periksa Tanggal Kalibrasi dan Berlaku Sampai.");
+            return backUrl;
+        }
+        if (tgl(tglKal) != null && tgl(berlaku) != null && tgl(berlaku).isBefore(tgl(tglKal))) {
+            ra.addFlashAttribute("err", "Berlaku Sampai tidak boleh sebelum Tanggal Kalibrasi.");
+            return backUrl;
         }
         c.setParentId(assetId);
         c.setCode(nz(sertifikat));
@@ -1047,6 +1104,10 @@ public class BlimsMntController {
             }
         } else {
             p = BlimsMasterItem.builder().module(M_PM).status("Active").build();
+        }
+        if (tanggalSalah(jadwal) || tanggalSalah(pelaksanaan) || tanggalSalah(selesai)) {
+            ra.addFlashAttribute("err", "Tanggal tidak valid (tahun harus " + TAHUN_MIN + "–" + TAHUN_MAKS + ").");
+            return backUrl;
         }
         p.setParentId(assetId);
         p.setCode(nz(order));
@@ -1218,7 +1279,11 @@ public class BlimsMntController {
         } else {
             d = BlimsMasterItem.builder().module(M_DMG).status("Active").build();
         }
-        String st = nz(status).isEmpty() ? "Terbuka" : nz(status);
+        if (tanggalSalah(tglLapor) || tanggalSalah(tglSelesai)) {
+            ra.addFlashAttribute("err", "Tanggal tidak valid (tahun harus " + TAHUN_MIN + "–" + TAHUN_MAKS + ").");
+            return backUrl;
+        }
+        String st =nz(status).isEmpty() ? "Terbuka" : nz(status);
         /* revisi54-26sep: kolom name hanya 250 karakter -- dipakai bersama 16+ modul,
            jadi melebarkannya bukan perkara halaman ini. Uraian yang kepanjangan dulu
            membuat simpan berakhir di halaman galat 500 tanpa penjelasan apa pun;
@@ -1449,6 +1514,7 @@ public class BlimsMntController {
     public String fileUpload(@PathVariable String jenis, @PathVariable Long id,
                              @RequestParam("file") MultipartFile file,
                              @RequestParam(required = false) String subjenis,
+                             @RequestParam(required = false) String namaDok,
                              @RequestParam(required = false) String back,
                              Principal p, Authentication auth, RedirectAttributes ra) {
         String j = nz(jenis).toUpperCase(Locale.ROOT);
@@ -1467,6 +1533,8 @@ public class BlimsMntController {
                 .name(file.getOriginalFilename()).c1(stored)
                 .c3(p != null ? p.getName() : "system")
                 .c4(LocalDateTime.now().format(STAMP))
+                /* 15-10: nama dokumen opsional (Manual Book / Berkas Alat) */
+                .description(nz(namaDok).length() > 200 ? nz(namaDok).substring(0, 200) : nz(namaDok))
                 .status("Active").build());
         ra.addFlashAttribute("msg", "Berkas diunggah.");
         return backUrl;

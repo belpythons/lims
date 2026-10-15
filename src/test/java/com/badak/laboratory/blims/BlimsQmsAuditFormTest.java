@@ -15,7 +15,7 @@ import org.thymeleaf.spring5.SpringTemplateEngine;
 import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
 
 /**
- * Form "Buat Audit Internal" pada halaman Internal Audit (revisi #21).
+ * Form "New Register Audit Internal" pada halaman Internal Audit (revisi #21).
  *
  * <p>Dua hal yang dijaga: isian Standar Acuan tidak lagi ada di form BUAT, dan
  * isian Auditor berupa textarea -- bukan input satu baris -- karena asesornya
@@ -55,15 +55,15 @@ class BlimsQmsAuditFormTest {
     }
 
     /**
-     * Isi modal "Buat Audit Internal" saja.
+     * Isi modal "New Register Audit Internal" saja.
      *
      * <p>Diperlukan karena halaman ini juga memuat menu samping QMS yang punya
      * butir "Standar Acuan (Reference Standard)" menuju halaman lain. Memeriksa
      * seluruh HTML akan menuduh menu itu sebagai sisa isian form.
      */
     private static String isiFormBuat(String html) {
-        int a = html.indexOf("Buat Audit Internal");
-        assertTrue(a > 0, "modal Buat Audit Internal harus ada di halaman ini");
+        int a = html.indexOf("New Register Audit Internal");
+        assertTrue(a > 0, "modal New Register Audit Internal harus ada di halaman ini");
         int b = html.indexOf("</form>", a);
         assertTrue(b > a, "form-nya harus tertutup dengan benar");
         return html.substring(a, b);
@@ -104,11 +104,21 @@ class BlimsQmsAuditFormTest {
     @Test
     void isianLainTetapUtuh() {
         String html = halamanInternalAudit();
-        for (String n : new String[]{"name=\"title\"", "name=\"code\"", "name=\"year\"",
+        for (String n : new String[]{"name=\"title\"", "name=\"year\"",
                                      "name=\"date\"", "name=\"area\"", "name=\"status\"",
                                      "name=\"notes\""}) {
             assertTrue(html.contains(n), "isian " + n + " tidak boleh ikut hilang");
         }
-        assertTrue(html.contains("IA-"), "keterangan penomoran otomatis tetap ada");
+    }
+
+    @Test
+    void kodeAuditTidakDitampilkan() {
+        /* 15-10: No. Audit (IA-yyyy-nn) dibuat otomatis oleh server dan tidak
+           lagi tampil maupun bisa diisi di form. */
+        String form = isiFormBuat(halamanInternalAudit());
+        assertFalse(form.contains("name=\"code\""), "isian No. Audit harus sudah hilang");
+        assertFalse(form.contains("No. Audit"), "label No. Audit tidak boleh tersisa");
+        assertTrue(form.contains("Nama Auditee"), "label Nama Auditee");
+        assertTrue(form.contains("Nama Auditor"), "label Nama Auditor");
     }
 }
