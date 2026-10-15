@@ -118,22 +118,22 @@
              atasan penyetujunya tidak bisa ditentukan otomatis. -->
         <div class="rr-box">
             <div class="xl-panel-title" style="margin-top:0">Submitter</div>
-            <div class="rr-subm">
-                <div class="rr-fld" style="position:relative">
-                    <label>Nama *</label>
+            <!-- 15-10: susunan sama dengan Register Non-Routine (label kiri, isian kanan,
+                 ikon cari). Ketik nama/Employee No untuk mencari. Priority rutin selalu Normal. -->
+            <div class="rr-form2">
+                <label>Submitter *</label>
+                <div class="rr-cari" style="position:relative">
                     <input id="rrSubm" name="submitterCode" required autocomplete="off"
-                           placeholder="Ketik nama / Employee No…"
-                           oninput="rrCariPegawai(this.value)">
+                           placeholder="Pilih submitter…" oninput="rrCariPegawai(this.value)">
+                    <span class="material-icons" title="Cari submitter" onclick="var i=document.getElementById('rrSubm');i.focus();rrCariPegawai(i.value)">search</span>
                     <div id="rrHasil" class="rr-hasil"></div>
                 </div>
-                <div class="rr-fld">
-                    <label>Email</label>
-                    <input id="rrEmail" name="submitterEmail" type="email" placeholder="Email">
-                </div>
-                <div class="rr-fld">
-                    <label>Phone</label>
-                    <input id="rrPhone" name="submitterPhone" type="tel" placeholder="Phone">
-                </div>
+                <label>Email *</label>
+                <input id="rrEmail" name="submitterEmail" type="email" required placeholder="Email address">
+                <label>Phone</label>
+                <input id="rrPhone" name="submitterPhone" type="tel" placeholder="Phone number">
+                <label>Priority *</label>
+                <select disabled title="Sample rutin selalu berprioritas Normal"><option>Normal</option></select>
                 <input type="hidden" id="rrNik" name="submitterNik">
             </div>
         </div>
@@ -344,6 +344,13 @@
         .rr-box{border:1px solid var(--lc-line);border-radius:var(--lc-radius);background:var(--lc-card);
             box-shadow:var(--lc-shadow);padding:12px 15px;margin-bottom:12px}
         .rr-subm{display:flex;flex-wrap:wrap;gap:14px}
+        .rr-form2{display:grid;grid-template-columns:140px minmax(0,520px);gap:10px 16px;align-items:center}
+        .rr-form2>label{font-size:13px;font-weight:700;color:#5a6b78}
+        .rr-form2 input,.rr-form2 select{width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid #cfd8d6;border-radius:8px;font-size:13px;font-family:inherit;background:#fff}
+        .rr-form2 select:disabled{background:#f4f6f7;color:#11283c}
+        .rr-cari{display:flex;align-items:center;gap:8px}
+        .rr-cari .material-icons{color:var(--xl-blue);cursor:pointer;font-size:22px}
+        .rr-cari .rr-hasil{top:100%;left:0;right:30px}
         .rr-hasil{display:none;position:absolute;top:100%;left:0;z-index:40;min-width:340px;
             max-height:260px;overflow:auto;background:#fff;border:1px solid var(--lc-line);
             border-radius:7px;box-shadow:0 8px 22px rgba(0,0,0,.13)}

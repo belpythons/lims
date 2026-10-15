@@ -7,6 +7,11 @@
 <main class="ld-main">
         <div class="xl-title">Reporting</div>
         <div th:replace="~{blims/layout :: workflowNav(${active})}"></div>
+        <!-- 15-10 (permintaan Lab): tab Routine / Non-Routine Analysis = saringan jenis -->
+        <div class="xl-tabs">
+            <a class="xl-tab" th:classappend="${fJenis == 'rutin'}?'active'" th:href="@{/laboratory/reporting(jenis='rutin')}">Routine Analysis</a>
+            <a class="xl-tab" th:classappend="${fJenis == 'non'}?'active'" th:href="@{/laboratory/reporting(jenis='non')}">Non-Routine Analysis</a>
+        </div>
 
         <!-- Tab "Invoicing" DIBUANG (client 26 Agu: "untuk invoicing itu kek apa?,
              ga jelas tau"). Isinya lima daftar harga bawaan produk aslinya --
@@ -86,24 +91,26 @@
                         <span>parameter terlapor</span>
                     </div>
                 </div>
-                <div class="xl-tablewrap">
+                <div class="xl-tablewrap xl-ringkas" data-baris="10">
                     <table class="xl-table">
                         <thead><tr>
-                            <th>Sample <span class="sort">⇅</span></th><th>Batch Code</th><th>Substance</th>
-                            <th>Submitter</th><th>Lot Number</th><th>Description</th>
-                            <th>Registered <span class="sort">⇅</span></th><th>Status</th>
+                            <th>Sample Code</th><th>Status</th><th>RLS Code</th><th>Jenis Sampel</th><th>Sub Unit</th>
+                            <th>Submitter</th><th>Registered</th>
                             <th style="width:120px" title="Berapa parameter yang nilainya di luar batas spesifikasi">Di luar spec</th>
                         </tr></thead>
                         <tbody>
                         <th:block th:each="s,st : ${samples}">
-                            <th:block th:replace="~{blims/layout :: grupRutin(${samples}, ${s}, ${st.index}, 9)}"></th:block>
+                            <th:block th:replace="~{blims/layout :: grupRutin(${samples}, ${s}, ${st.index}, 8)}"></th:block>
                         <tr onclick="rpPilih(this)" th:classappend="${s.id==selectedId}?'sel'"
                             th:attr="data-id=${s.id}">
-                            <td th:text="${s.sampleCode}"></td><td><span th:text="${s.batchCode}"></span> <span th:replace="~{blims/layout :: tandaRutin(${s})}"></span></td>
-                            <td th:text="${s.substanceCode}"></td><td th:text="${s.submitterCode}"></td>
-                            <td th:text="${s.lotNumber}"></td><td th:text="${s.description}"></td>
-                            <td th:text="${s.registeredAt != null ? #temporals.format(s.registeredAt,'MM/dd/yyyy') : ''}"></td>
-                            <td><th:block th:replace="~{blims/layout :: stageBadge(${s.status})}"></th:block></td>
+                            <td><span th:text="${#strings.isEmpty(s.kodeTampil) ? '-' : s.kodeTampil}"></span>
+                                <span th:replace="~{blims/layout :: tandaRutin(${s})}"></span></td>
+                            <td class="r-c"><th:block th:replace="~{blims/layout :: stageIcon(${s.status}, ${s.sampleCode})}"></th:block></td>
+                            <td th:text="${s.batchCode}"></td>
+                            <td th:text="${#strings.isEmpty(s.sampleType) ? '-' : s.sampleType}"></td>
+                            <td class="r-pot" th:text="${s.subUnit}" th:title="${s.subUnit}"></td>
+                            <td class="r-pot" th:text="${s.submitterCode}" th:title="${s.submitterCode}"></td>
+                            <td th:text="${s.registeredAt != null ? #temporals.format(s.registeredAt,'dd/MM/yyyy') : ''}"></td>
                             <!-- Angka off-spec DI DAFTAR, bukan cuma di dalam LHU.
                                  Yang perlu diketahui sebelum menerbitkan report
                                  adalah sample mana yang perlu dilihat dulu, dan
@@ -334,6 +341,7 @@
     .rp-koff td{opacity:.55}
     .rp-krata td{background:#eef5f3;border-top:2px solid #cfe0dc;font-weight:700}
 </style>
+<style th:replace="~{blims/layout :: stageBadgeStyle}"></style>
 <div th:replace="~{blims/layout :: flash}"></div>
 <script th:replace="~{blims/layout :: scripts}"></script>
 </body>

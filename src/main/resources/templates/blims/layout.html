@@ -1378,11 +1378,12 @@
                         '</div>'+
                         (d.description ? '<div class="dc-sec">Keterangan</div>'+
                             '<div class="dc-ket">'+xlEsc(d.description)+'</div>' : '')+
+                        '<div class="dc-param">'+
                         '<div class="dc-sec">Parameter &amp; Hasil ('+ps.length+')</div>'+
                         '<div class="dc-tblwrap"><table class="dc-table"><thead><tr>'+
                         '<th>Parameter</th><th>Metode</th><th>Alat</th><th>Satuan</th>'+
                         '<th>Spesifikasi</th><th>Hasil</th><th>Status</th>'+
-                        '</tr></thead><tbody>'+rows+'</tbody></table></div>';
+                        '</tr></thead><tbody>'+rows+'</tbody></table></div></div>';
                     /* Hanya kalau kartunya dibuka oleh klik. Waktu ia terbuka
                        sendiri saat halaman dimuat, menggulir berarti memindahkan
                        layar orang tanpa ia meminta apa pun. */

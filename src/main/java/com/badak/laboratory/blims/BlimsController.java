@@ -3051,7 +3051,7 @@ public class BlimsController {
     }
 
     @GetMapping(value={"/laboratory/test-attachment/{testId}"})
-    public ResponseEntity<byte[]> downloadTestAttachment(@PathVariable Long testId) throws IOException {
+    public ResponseEntity<byte[]> downloadTestAttachment(@PathVariable Long testId, @RequestParam(required=false) String inline) throws IOException {
         BlimsSampleTest t = this.svc.sampleTest(testId);
         if (t == null || t.getAttachmentPath() == null) {
             return ResponseEntity.notFound().build();
@@ -3061,6 +3061,11 @@ public class BlimsController {
             return ResponseEntity.notFound().build();
         }
         String name = t.getAttachmentName() != null ? t.getAttachmentName() : p.getFileName().toString();
+        if ("1".equals(inline)) {   // 15-10: pratinjau Evidence Raw Data di pop up Validation
+            return ResponseEntity.ok().header("Content-Disposition", "inline; filename=\"" + name.replace("\"", "") + "\"")
+                    .contentType(org.springframework.http.MediaTypeFactory.getMediaType(name).orElse(MediaType.APPLICATION_OCTET_STREAM))
+                    .body(Files.readAllBytes(p));
+        }
         return ((ResponseEntity.BodyBuilder)ResponseEntity.ok().header("Content-Disposition", "attachment; filename=\"" + name + "\"")).contentType(MediaType.APPLICATION_OCTET_STREAM).body(Files.readAllBytes(p));
     }
 
@@ -3885,6 +3890,8 @@ public class BlimsController {
                     : mn != null ? "2265 " + fmtNum(mn) : mx != null ? "2264 " + fmtNum(mx) : "");
             sp.put("min", mn == null ? "" : String.valueOf(mn));
             sp.put("max", mx == null ? "" : String.valueOf(mx));
+            Double v = parseNum(t.getResult());
+            sp.put("hasil", v == null || (mn == null && mx == null) ? "" : ((mn != null && v < mn) || (mx != null && v > mx) ? "off" : "on"));
             out.put(t.getId(), sp);
         }
         return out;
@@ -4155,6 +4162,7 @@ public class BlimsController {
         model.addAttribute("selectedSample", ss);
         List<BlimsSampleTest> paramSel = sel != null ? this.svc.testsOf(sel) : Collections.<BlimsSampleTest>emptyList();
         model.addAttribute("associatedTests", paramSel);
+        model.addAttribute("specVal", this.specPerTest(paramSel));   // semua parameter, termasuk sub-parameter GC
         /* Komposisi (mis. gas dari satu injeksi GC) ikut disusun MELINTANG untuk
            supervisor: senyawa jadi kolom, tiap Running jadi baris, baris terakhir
            rata-rata yang benar-benar tersimpan. Empat belas baris tegak bernama

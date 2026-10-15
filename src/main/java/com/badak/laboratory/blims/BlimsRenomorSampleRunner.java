@@ -46,8 +46,26 @@ public class BlimsRenomorSampleRunner implements ApplicationRunner {
         return s.isRutin() != (nomor > BlimsService.BATAS_RUTIN);
     }
 
+    /** Koreksi kode satu-satu, "LAMA:BARU,LAMA2:BARU2" (blims.sample.ganti-kode). Baru tidak boleh sudah dipakai. */
+    @Value("${blims.sample.ganti-kode:}")
+    private String gantiKode;
+
     @Override
     public void run(ApplicationArguments args) {
+        if (gantiKode != null && !gantiKode.trim().isEmpty()) {
+            for (String pasang : gantiKode.split(",")) {
+                String[] p = pasang.trim().split(":");
+                if (p.length != 2) continue;
+                BlimsSample s = this.svc.sampleByCode(p[0].trim());
+                if (s == null || this.svc.sampleByCode(p[1].trim()) != null) {
+                    System.out.println("[renomor] lewati " + pasang + " (lama tidak ada / baru sudah dipakai)");
+                    continue;
+                }
+                s.setSampleCode(p[1].trim());
+                this.svc.save(s);
+                System.out.println("[renomor] " + p[0].trim() + " -> " + p[1].trim() + " (koreksi)");
+            }
+        }
         if (!aktif) return;
         if (this.svc.sejak() == null) {
             System.out.println("[renomor] blims.sample.tampil-sejak kosong - dilewati demi keamanan (semua sample akan tersentuh)");

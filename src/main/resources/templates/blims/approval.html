@@ -66,42 +66,28 @@
             </form>
 
             <div class="xl-grid">
-                <div class="xl-tablewrap" style="max-height:320px">
+                <!-- 15-10: kolom disamakan dengan tabel Submit &amp; Approval (tanpa atasan penyetuju) -->
+                <div class="xl-tablewrap xl-ringkas" data-baris="10">
                     <table class="xl-table">
                         <thead><tr>
-                            <th>Sample <span class="sort">⇅</span></th><th>RLS Code <span class="sort">⇅</span></th>
-                            <th>Status</th><th>Penyetuju (Manajer)</th><th>Surel</th><th>Substance</th><th>Submitter</th><th>Lot Number</th><th>Description</th>
-                            <th>Registered <span class="sort">⇅</span></th><th>Sample Size</th>
-                            <th>Container</th><th>Location <span class="sort">⇅</span></th><th>Analyst</th>
-                        <th class="re-progres" title="Riwayat perpindahan tahap"></th></tr></thead>
+                            <th>RLS Number</th><th>Sample Code</th><th>Status</th><th>Description</th><th>Plant / Unit</th>
+                            <th>Submitter</th><th>Priority</th><th>Sampling</th><th>Target</th></tr></thead>
                         <tbody>
                         <th:block th:each="s,st : ${samples}">
-                            <th:block th:replace="~{blims/layout :: grupRutin(${samples}, ${s}, ${st.index}, 10)}"></th:block>
+                            <th:block th:replace="~{blims/layout :: grupRutin(${samples}, ${s}, ${st.index}, 9)}"></th:block>
                         <tr th:classappend="${s.id==selectedId}?'sel'"
                             th:attr="data-id=${s.id},data-sub=${s.substanceCode},data-code=${s.sampleCode}"
                             onclick="location.href='/blims/laboratory/approval?selected='+this.dataset.id">
-                            <td th:text="${s.sampleCode}"></td><td><span th:text="${s.batchCode}"></span> <span th:replace="~{blims/layout :: tandaRutin(${s})}"></span></td>
-                            <td>
-                                <th:block th:replace="~{blims/layout :: stageBadge(${s.status})}"></th:block></td>
-                            <td>
-                                <th:block th:if="${s.finalApproverName != null}">
-                                    <div style="font-weight:600" th:text="${s.finalApproverName}"></div>
-                                    <div class="ap-pos" th:title="${s.finalApproverPosition}"
-                                         th:text="${s.finalApproverPosition}"></div>
-                                </th:block>
-                                <span th:if="${s.finalApproverName == null}" style="color:#c0392b;font-size:11.5px"
-                                      title="Penetapan penyetuju otomatis dicabut bersama data Oracle HR. Persetujuan jatuh ke peran Manager/Admin.">
-                                    manajer tidak ketemu<br><span style="color:#a4712a">disetujui lewat peran</span></span>
-                            </td>
-                            <td class="ap-mail" th:title="${s.finalMailStatus}"
-                                th:text="${s.finalMailStatus ?: '-'}"></td>
-                            <td th:text="${s.substanceCode}"></td><td th:text="${s.submitterCode}"></td>
-                            <td th:text="${s.lotNumber}"></td><td th:text="${s.description}"></td>
-                            <td th:text="${s.registeredAt != null ? #temporals.format(s.registeredAt,'MM/dd/yyyy') : ''}"></td>
-                            <td th:text="${s.sampleSize + ' ' + s.sizeUnit}"></td>
-                            <td th:text="${s.containerType}"></td><td th:text="${s.location}"></td>
-                            <td><span th:if="${!#strings.isEmpty(s.analyst)}" style="background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11.5px" th:text="${s.analyst}"></span><span th:unless="${!#strings.isEmpty(s.analyst)}" style="color:#c4c4c4">-</span></td>
-                        <td class="re-progres"><button type="button" class="xl-see xl-icobtn" title="Lihat progres sample" th:attr="data-st=${s.status},data-code=${s.sampleCode}" onclick="event.stopPropagation();xlSeeStatus(this)"><span class="material-icons">progres_sample</span></button></td></tr>
+                            <td th:text="${s.batchCode}"></td>
+                            <td><span th:text="${#strings.isEmpty(s.kodeTampil) ? '-' : s.kodeTampil}"></span>
+                                <span th:replace="~{blims/layout :: tandaRutin(${s})}"></span></td>
+                            <td class="r-c"><th:block th:replace="~{blims/layout :: stageIcon(${s.status}, ${s.sampleCode})}"></th:block></td>
+                            <td class="r-pot" th:with="d=${#strings.isEmpty(s.description) ? s.subUnit : s.description}" th:text="${d}" th:title="${d}"></td>
+                            <td class="r-pot" th:with="pu=${(s.plant ?: '') + (s.unitName != null ? ' / ' + s.unitName : '')}" th:text="${pu}" th:title="${pu}"></td>
+                            <td class="r-pot" th:text="${s.submitterCode}" th:title="${s.submitterCode}"></td>
+                            <td><span class="ap-pri" th:classappend="${s.priority == 'Critical' ? 'p-crit' : (s.priority == 'High Priority' ? 'p-high' : 'p-norm')}" th:text="${#strings.isEmpty(s.priority) ? 'Normal' : s.priority}"></span></td>
+                            <td th:text="${s.dateOfSampling != null ? #temporals.format(s.dateOfSampling,'dd/MM/yy') + (s.timeSampled != null ? ' ' + s.timeSampled : '') : ''}"></td>
+                            <td th:text="${s.targetCompletionDate != null ? #temporals.format(s.targetCompletionDate,'dd/MM/yy') + (s.targetCompletionTime != null ? ' ' + s.targetCompletionTime : '') : ''}"></td></tr>
                         </th:block>
                         </tbody>
                     </table>
@@ -113,7 +99,7 @@
                         <thead><tr><th>Parameter</th><th>Test Status</th><th>Result</th><th>Spec</th></tr></thead>
                         <tbody>
                         <tr th:each="t : ${associatedTests}">
-                            <td th:text="${t.testCode}"></td><td th:text="${t.status}"></td>
+                            <td th:text="${#strings.isEmpty(t.description) ? t.testCode : t.description}"></td><td th:text="${t.status}"></td>
                             <td th:with="u=${(unitByTest != null and unitByTest.containsKey(t.testCode)) ? unitByTest.get(t.testCode) : t.resultUnits},off=${offSpecByTest != null and offSpecByTest.containsKey(t.id) ? offSpecByTest.get(t.id) : false}"
                                 th:style="${off} ? 'color:#e00000;font-weight:700' : 'font-weight:600'"
                                 th:text="${#strings.isEmpty(t.result) ? '-' : ((#strings.contains(t.result,' ') or #strings.isEmpty(u)) ? t.result : (t.result + ' ' + u))}"></td>
@@ -124,6 +110,7 @@
                 </div>
                 <div th:replace="~{blims/layout :: substanceCard}"></div>
             </div>
+            <style>.ap-pri{display:inline-block;padding:1px 8px;border-radius:10px;font-size:10.8px;font-weight:700}.ap-pri.p-norm{background:#eef1f3;color:#5b6770}.ap-pri.p-high{background:#fff3cd;color:#8a6100}.ap-pri.p-crit{background:#fdecea;color:#b3261e}</style>
 
             <div class="xl-actions" th:attr="data-selected=${selectedId}">
                 <th:block th:if="${selectedId != null and idBolehLepas.contains(selectedId)}">
