@@ -1,3 +1,9 @@
+        vals.forEach(function (v) {
+            if (v && !Array.prototype.some.call(sel.options, function (o) { return o.value === v; })) {
+                var o = document.createElement('option'); o.value = v;
+                o.textContent = v.charAt(0) === '@' ? 'Sub Unit: ' + v.substring(1) : v; sel.appendChild(o);
+            }
+        });
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{blims/layout :: head('Your Own Dashboard')}"></head>
@@ -250,15 +256,23 @@
             <aside class="xl-pal" th:if="${owner}">
                 <div class="xl-card">
                     <h4><span class="material-icons">drag_indicator</span> Parameter Tersedia</h4>
-                    <p class="h">Tarik parameter ke area dashboard untuk membuat visualisasi baru.</p>
+                    <p class="h">Saring dulu Sample Type, Unit, Sub Unit, lalu tarik parameter ke area dashboard
+                        (atau isi Tambah Visualisasi di bawah).</p>
+                    <!-- 16-10 (permintaan Lab): saringan dari Master Parameter -->
+                    <div class="xl-f pd-saring">
+                        <label>Sample Type<select id="pdJenis" onchange="pdIsi('jenis')"></select></label>
+                        <label>Unit<select id="pdUnit" onchange="pdIsi('unit')"></select></label>
+                        <label>Sub Unit<select id="pdSub" onchange="pdIsi('sub')"></select></label>
+                        <label>Parameter<select id="pdParam" onchange="pdIsi('param')"></select></label>
+                    </div>
                     <div class="xl-params">
-                        <div th:each="t : ${testCodes}" class="paldrag grid-stack-item"
-                             th:attr="data-param=${t}, gs-w=6, gs-h=4">
+                        <div th:each="p : ${paramDash}" class="paldrag grid-stack-item"
+                             th:attr="data-param=${p[0]}, data-nama=${p[1]}, data-samples='', data-title=${p[1]}, gs-w=6, gs-h=4">
                             <span class="material-icons">drag_indicator</span>
-                            <span th:text="${t}">PARAM</span>
+                            <span th:text="${p[1]}">PARAM</span>
                         </div>
-                        <div class="xl-none" th:if="${#lists.isEmpty(testCodes)}">
-                            Belum ada parameter dengan hasil analisa.
+                        <div class="xl-none" id="pdKosong" th:style="${#lists.isEmpty(paramDash)} ? '' : 'display:none'">
+                            Tidak ada parameter untuk saringan ini.
                         </div>
                     </div>
                 </div>
@@ -266,7 +280,7 @@
                 <div class="xl-card">
                     <h4><span class="material-icons">add_chart</span> Tambah Visualisasi</h4>
                     <p class="h">Atur sendiri jenis, parameter, sample, periode, dan tampilannya.</p>
-                    <form method="post" th:action="@{'/laboratory/my-dashboard/widget/add/' + ${sel.id}}" class="xl-f">
+                    <form method="post" th:action="@{'/laboratory/my-dashboard/widget/add/' + ${sel.id}}" class="xl-f" onsubmit="return tvKirim(this)">
                         <label>Jenis Visualisasi
                             <select name="type">
                                 <option value="line">Line Chart</option>
@@ -283,16 +297,11 @@
                         <label>Judul Visualisasi
                             <input type="text" name="title" maxlength="60" placeholder="otomatis bila kosong">
                         </label>
-                        <label>Parameter (bisa lebih dari satu)
-                            <select name="tests" multiple>
-                                <option th:each="t : ${testCodes}" th:value="${t}" th:text="${t}"></option>
-                            </select>
-                        </label>
-                        <label>Sample / Sumber Data
-                            <select name="samples" multiple>
-                                <option th:each="s : ${sampleCodes}" th:value="${s}" th:text="${s}"></option>
-                            </select>
-                        </label>
+                        <!-- 16-10: Parameter & Sample tidak dipilih di sini lagi - ikut saringan
+                             Parameter Tersedia di atas (Sample Type > Unit > Sub Unit > Parameter). -->
+                        <input type="hidden" name="tests" id="tvTests">
+                        <input type="hidden" name="samples" id="tvSamples">
+                        <div class="tv-pilih" id="tvPilih">Pilih Parameter di panel atas dulu.</div>
                         <div class="row2">
                             <label>Dari
                                 <input type="date" name="from"></label>
@@ -371,6 +380,8 @@
               th:action="@{'/laboratory/my-dashboard/widget/add/' + ${sel.id}}">
             <input type="hidden" name="type" value="line">
             <input type="hidden" name="tests" value="">
+            <input type="hidden" name="samples" value="">
+            <input type="hidden" name="title" value="">
             <input type="hidden" name="xmode" value="date">
             <input type="hidden" name="agg" value="avg">
             <input type="hidden" name="legend" value="on">
@@ -507,6 +518,68 @@
         if (document.getElementById('xlGrid')) XlDash.init(editable);
     });
 </script>
+<script th:inline="javascript">
+    var PD_TITIK = /*[[${titikTrend}]]*/ [];
+</script>
+<script>
+    function pdUnik(a){ var o=[]; a.forEach(function(x){ if(o.indexOf(x)<0) o.push(x); }); return o.sort(function(a,b){ return a.localeCompare(b); }); }
+    function pdOpsi(sel, daftar, kosong){
+        if(!sel) return; var lama=sel.value; sel.innerHTML='';
+        var o=document.createElement('option'); o.value=''; o.textContent=kosong; sel.appendChild(o);
+        daftar.forEach(function(d){ var x=document.createElement('option'); x.value=d[0]; x.textContent=d[1]; sel.appendChild(x); });
+        if(Array.prototype.some.call(sel.options,function(x){ return x.value===lama; })) sel.value=lama;
+    }
+    function pdV(id){ var e=document.getElementById(id); return e ? e.value : ''; }
+    function pdTitik(){
+        var j=pdV('pdJenis'), u=pdV('pdUnit'), s=pdV('pdSub');
+        return PD_TITIK.filter(function(t){ return (!j || t.type===j) && (!u || t.unit===u || (u==='-' && !t.unit)) && (!s || t.code===s); });
+    }
+    function pdLabel(t){ var x=[t.plant, t.train].filter(function(v){ return v; }).join(' / '); return t.sub + (x ? ' · ' + x : ''); }
+    function pdIsi(dari){
+        if(!document.getElementById('pdJenis')) return;
+        if(!dari) pdOpsi(document.getElementById('pdJenis'), pdUnik(PD_TITIK.map(function(t){ return t.type; }).filter(Boolean)).map(function(v){ return [v,v]; }), 'Semua Sample Type');
+        var j=pdV('pdJenis');
+        if(!dari || dari==='jenis') pdOpsi(document.getElementById('pdUnit'),
+            pdUnik(PD_TITIK.filter(function(t){ return !j || t.type===j; }).map(function(t){ return t.unit || '-'; })).map(function(v){ return [v, v==='-' ? '(tanpa unit)' : v]; }), 'Semua Unit');
+        if(!dari || dari==='jenis' || dari==='unit'){
+            var j2=pdV('pdJenis'), u2=pdV('pdUnit');
+            pdOpsi(document.getElementById('pdSub'), PD_TITIK.filter(function(t){ return (!j2 || t.type===j2) && (!u2 || t.unit===u2 || (u2==='-' && !t.unit)); })
+                .map(function(t){ return [t.code, pdLabel(t)]; }), 'Semua Sub Unit');
+        }
+        var titik=pdTitik(), ada={};
+        titik.forEach(function(t){ (t.param||[]).forEach(function(p){ ada[p[0]]=p[1]; }); });
+        if(dari!=='param') pdOpsi(document.getElementById('pdParam'), Object.keys(ada).map(function(k){ return [k, ada[k]]; })
+            .sort(function(a,b){ return a[1].localeCompare(b[1]); }), 'Semua Parameter');
+        var pilihParam=pdV('pdParam'), saring=!!(pdV('pdJenis') || pdV('pdUnit') || pdV('pdSub'));
+        var subLabel=pdV('pdSub') ? pdLabel(titik[0]) : '', n=0;
+        document.querySelectorAll('.xl-params .paldrag').forEach(function(el){
+            var kode=el.getAttribute('data-param'), tampil=!!ada[kode] && (!pilihParam || pilihParam===kode);
+            el.style.display = tampil ? '' : 'none'; if(tampil) n++;
+            /* sample point yang punya parameter ini dalam saringan -> "@KODE" (dibaca api/trend) */
+            var pts = saring ? titik.filter(function(t){ return (t.param||[]).some(function(p){ return p[0]===kode; }); }).map(function(t){ return '@'+t.code; }) : [];
+            el.setAttribute('data-samples', pts.join(','));
+            el.setAttribute('data-title', el.getAttribute('data-nama') + (subLabel ? ' - ' + subLabel : ''));
+        });
+        var k=document.getElementById('pdKosong'); if(k) k.style.display = n ? 'none' : '';
+        var info=document.getElementById('tvPilih');
+        if(info) info.textContent = pilihParam ? 'Parameter: ' + ada[pilihParam] + (subLabel ? ' · ' + subLabel : (saring ? ' · ' + titik.length + ' sub unit' : ' · semua sub unit'))
+            : 'Pilih Parameter di panel atas dulu.';
+    }
+    function tvKirim(f){
+        var kode=pdV('pdParam');
+        if(!kode){ alert('Pilih Parameter di panel Parameter Tersedia dulu.'); return false; }
+        var el=document.querySelector('.xl-params .paldrag[data-param="'+kode.replace(/"/g,'')+'"]');
+        f.querySelector('#tvTests').value=kode;
+        f.querySelector('#tvSamples').value=el ? el.getAttribute('data-samples') : '';
+        var jdl=f.querySelector('[name=title]'); if(jdl && !jdl.value.trim() && el) jdl.value=el.getAttribute('data-title');
+        return true;
+    }
+    document.addEventListener('DOMContentLoaded', function(){ pdIsi(null); });
+</script>
+<style>
+    .pd-saring { margin-bottom:8px; }
+    .tv-pilih { font-size:12px; color:#0b7a6d; background:#eef7f5; border:1px solid #d6ebe6; border-radius:7px; padding:7px 9px; }
+</style>
 <script th:replace="~{blims/layout :: scripts}"></script>
 </body>
 </html>

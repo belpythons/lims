@@ -80,6 +80,15 @@ public class BlimsShiftReportController {
     };
 
     private static final String MOD_HANDOVER = "SHIFT_HANDOVER";
+
+    /**
+     * Personel Bertugas yang diisi supervisor (16-10, permintaan Lab):
+     * code=yyyy-MM-dd|KODE shift, name=nama, c1=badge (NIK), c2=jabatan,
+     * c3=keterangan (KETERANGAN_PERSONEL), c4=diisi oleh, c5=waktu, orderNo.
+     */
+    static final String MOD_PERSONEL = "SHIFT_PERSON";
+    static final List<String> KETERANGAN_PERSONEL = java.util.Arrays.asList(
+            "On Schedule", "Overtime", "Business", "Training", "Leave", "Sick");
     private static final Pattern TIME_RE = Pattern.compile("(\\d{1,2})[:.](\\d{2})");
     private static final Pattern NUM_RE  = Pattern.compile("[-+]?[0-9]*\\.?[0-9]+");
     private static final DateTimeFormatter TGL_ID =
@@ -175,7 +184,96 @@ public class BlimsShiftReportController {
         model.addAttribute("handoverText", h != null ? nz(h.getDescription()) : "");
         model.addAttribute("handoverBy",   h != null ? nz(h.getC2()) : "");
         model.addAttribute("handoverAt",   h != null ? nz(h.getC3()) : "");
+        model.addAttribute("personel", this.personel(day, def[0]));
+        model.addAttribute("keteranganPersonel", KETERANGAN_PERSONEL);
+        model.addAttribute("bolehIsiPersonel", bolehIsiPersonel());
         return "blims/shift-report-detail";
+    }
+
+    /* ===================== Personel Bertugas (isian supervisor) ===================== */
+
+    private List<BlimsMasterItem> personel(LocalDate day, String kode) {
+        String k = day.toString() + "|" + kode;
+        List<BlimsMasterItem> out = new ArrayList<BlimsMasterItem>();
+        for (BlimsMasterItem m : this.svc.masters(MOD_PERSONEL)) {
+            if (k.equals(m.getCode())) out.add(m);
+        }
+        out.sort(java.util.Comparator.comparing((BlimsMasterItem x) -> x.getOrderNo() == null ? 0 : x.getOrderNo()));
+        return out;
+    }
+
+    /** Supervisor (atau manajer / admin) yang mengisi personel bertugas. */
+    static boolean bolehIsiPersonel() {
+        org.springframework.security.core.Authentication a =
+                org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        if (a == null || !a.isAuthenticated()) return false;
+        return a.getAuthorities().stream().anyMatch(x -> "ROLE_ADMIN".equals(x.getAuthority())
+                || "ROLE_MANAGER".equals(x.getAuthority()) || "ROLE_SUPERVISOR".equals(x.getAuthority()));
+    }
+
+    @PostMapping(value={"/personel"})
+    public String simpanPersonel(@RequestParam String kode,
+                                 @RequestParam @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate date,
+                                 @RequestParam(required=false) Long id,
+                                 @RequestParam(required=false) String nama,
+                                 @RequestParam(required=false) String badge,
+                                 @RequestParam(required=false) String jabatan,
+                                 @RequestParam(required=false) String keterangan,
+                                 Principal principal, RedirectAttributes ra) {
+        String[] def = defOf(kode);
+        if (def == null) return "redirect:/laboratory/shift-report";
+        String balik = "redirect:/laboratory/shift-report/" + def[0] + "?date=" + date;
+        if (!bolehIsiPersonel()) {
+            ra.addFlashAttribute("flashError", "Personel bertugas hanya bisa diisi supervisor.");
+            return balik;
+        }
+        if (nz(nama).isEmpty()) {
+            ra.addFlashAttribute("flashError", "Pilih nama personel dulu.");
+            return balik;
+        }
+        String ket = KETERANGAN_PERSONEL.contains(nz(keterangan)) ? nz(keterangan) : KETERANGAN_PERSONEL.get(0);
+        String k = date.toString() + "|" + def[0];
+        BlimsMasterItem p = id != null ? this.svc.master(id) : null;
+        if (p != null && (!MOD_PERSONEL.equals(p.getModule()) || !k.equals(p.getCode()))) p = null;
+        if (p == null) {
+            for (BlimsMasterItem x : this.personel(date, def[0])) {
+                boolean samaBadge = !nz(badge).isEmpty() && nz(badge).equalsIgnoreCase(nz(x.getC1()));
+                if (samaBadge || nz(nama).equalsIgnoreCase(nz(x.getName()))) {
+                    ra.addFlashAttribute("flashError", nz(nama) + " sudah tercatat di shift ini - ubah keterangannya di barisnya.");
+                    return balik;
+                }
+            }
+            p = BlimsMasterItem.builder().module(MOD_PERSONEL).code(k)
+                    .orderNo(this.personel(date, def[0]).size() + 1).status("Active").build();
+        }
+        p.setName(nz(nama));
+        p.setC1(nz(badge));
+        p.setC2(nz(jabatan));
+        p.setC3(ket);
+        p.setC4(principal != null ? principal.getName() : "admin");
+        p.setC5(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")));
+        this.svc.save(p);
+        ra.addFlashAttribute("flash", nz(nama) + " (" + ket + ") tersimpan di personel shift " + def[1] + ".");
+        return balik;
+    }
+
+    @PostMapping(value={"/personel/{id}/hapus"})
+    public String hapusPersonel(@PathVariable Long id, @RequestParam String kode,
+                                @RequestParam @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate date,
+                                RedirectAttributes ra) {
+        String[] def = defOf(kode);
+        if (def == null) return "redirect:/laboratory/shift-report";
+        String balik = "redirect:/laboratory/shift-report/" + def[0] + "?date=" + date;
+        if (!bolehIsiPersonel()) {
+            ra.addFlashAttribute("flashError", "Personel bertugas hanya bisa diubah supervisor.");
+            return balik;
+        }
+        BlimsMasterItem p = this.svc.master(id);
+        if (p != null && MOD_PERSONEL.equals(p.getModule())) {
+            this.svc.deleteMaster(id);
+            ra.addFlashAttribute("flash", nz(p.getName()) + " dihapus dari personel shift ini.");
+        }
+        return balik;
     }
 
     @PostMapping(value={"/handover"})
@@ -332,6 +430,20 @@ public class BlimsShiftReportController {
         o.put("spvDariAtasan", crew.get("dariAtasan"));
         o.put("anggota", rinci ? crew.get("anggota") : head(asRows(crew.get("anggota")), 6));
         o.put("anggotaCount", crew.get("jumlah"));
+        /* 16-10: personel yang diisi supervisor menggantikan roster MPS bila ada */
+        List<BlimsMasterItem> isian = this.personel(day, def[0]);
+        if (!isian.isEmpty()) {
+            List<String> spv = new ArrayList<String>();
+            for (BlimsMasterItem p : isian) {
+                if (nz(p.getC2()).toLowerCase(Locale.ROOT).contains("supervisor")) spv.add(nz(p.getName()));
+            }
+            o.put("anggotaCount", Integer.valueOf(isian.size()));
+            if (!spv.isEmpty()) {
+                o.put("spvText", String.join(", ", spv));
+                o.put("adaSpv", Boolean.TRUE);
+                o.put("spvDariAtasan", Boolean.FALSE);
+            }
+        }
         return o;
     }
 

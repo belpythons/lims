@@ -4910,6 +4910,12 @@ public class BlimsController {
     @GetMapping(value={"/laboratory/trending"})
     public String trending(Model model) {
         model.addAttribute("active", "trending");
+        model.addAttribute("titikTrend", this.titikTrendList());
+        return "blims/trending";
+    }
+
+    /** Sample point Master Parameter (c8=MP) + parameternya, untuk saringan Trending & Your Own Dashboard. */
+    java.util.List<java.util.Map<String, Object>> titikTrendList() {
         java.util.Map<String, String> namaTest = new java.util.HashMap<>();
         for (BlimsMasterItem t : this.svc.masters("TEST")) {
             if (t.getCode() != null) namaTest.put(t.getCode(), t.getName() == null ? t.getCode() : t.getName());
@@ -4930,8 +4936,7 @@ public class BlimsController {
             titik.add(m);
         }
         titik.sort(java.util.Comparator.comparing((java.util.Map<String, Object> m) -> String.valueOf(m.get("sub")), String.CASE_INSENSITIVE_ORDER));
-        model.addAttribute("titikTrend", titik);
-        return "blims/trending";
+        return titik;
     }
 
     /** Data Trending Data: satu parameter di satu/lebih sample point. Waktu = tanggal + jam sampling. */
@@ -5043,7 +5048,8 @@ public class BlimsController {
             String sc = t.getSample().getSampleCode();
             if (tc == null || sc == null) continue;
             if (!tf.isEmpty() && !tf.contains(tc)) continue;
-            if (!sf.isEmpty() && !sf.contains(sc)) continue;
+            /* 16-10: entri berawalan "@" = sample point (Your Own Dashboard per Sub Unit) */
+            if (!sf.isEmpty() && !sf.contains(sc) && !sf.contains("@" + t.getSample().getSubstanceCode())) continue;
             Double v = BlimsController.xlTrendNum(t.getResult());
             if (v == null) continue;
             LocalDate d = t.getSample().getDateOfSampling();
@@ -5226,6 +5232,20 @@ public class BlimsController {
         model.addAttribute("sel", sel);
         model.addAttribute("owner", sel != null && u.equals(sel.getC1()));
         model.addAttribute("widgets", widgets);
+        java.util.List<java.util.Map<String, Object>> titikDash = this.titikTrendList();
+        model.addAttribute("titikTrend", titikDash);
+        /* 16-10: kartu "Parameter Tersedia" = parameter Master Parameter {kode, nama}, urut nama */
+        java.util.LinkedHashMap<String, String> paramDash = new java.util.LinkedHashMap<>();
+        for (java.util.Map<String, Object> m : titikDash) {
+            for (Object o : (java.util.List<?>) m.get("param")) {
+                String[] p = (String[]) o;
+                paramDash.putIfAbsent(p[0], p[1]);
+            }
+        }
+        java.util.List<String[]> daftarParamDash = new java.util.ArrayList<>();
+        for (java.util.Map.Entry<String, String> e : paramDash.entrySet()) daftarParamDash.add(new String[]{e.getKey(), e.getValue()});
+        daftarParamDash.sort((a, b) -> a[1].compareToIgnoreCase(b[1]));
+        model.addAttribute("paramDash", daftarParamDash);
         model.addAttribute("mine", mine);
         model.addAttribute("received", received);
         model.addAttribute("incoming", incoming);
@@ -5461,12 +5481,6 @@ public class BlimsController {
     }
 
     // ==== XL_OWNDASH_END ====
-
-    @GetMapping(value={"/laboratory/modules"})
-    public String modules(Model model) {
-        model.addAttribute("active", "modules");
-        return "blims/modules";
-    }
 
     @GetMapping(value={"/laboratory/contact-person"})
     public String contactPerson(Model model) {

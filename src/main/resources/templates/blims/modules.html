@@ -4,248 +4,140 @@
 <body class="blims">
 <style th:replace="~{blims/layout :: styles}"></style>
 <style>
-    /* ===== Procedure =====
-       Sebelumnya halaman ini cuma deretan tombol seragam, dan penjelasan tiap
-       modul SEMBUNYI di dalam popup — jadi tidak ada yang bisa dibaca tanpa
-       mengklik satu per satu, dan modul yang sudah jalan tidak bisa dibedakan
-       dari yang masih rencana. Sekarang deskripsinya ditampilkan langsung dan
-       statusnya ditandai jujur. */
-    .pr-hero{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#0e9384,#0a3d62);
-        color:#fff;border-radius:14px;padding:18px 20px;margin-bottom:18px}
-    .pr-hero .ic{width:46px;height:46px;flex:none;border-radius:12px;background:rgba(255,255,255,.16);
-        display:flex;align-items:center;justify-content:center}
-    .pr-hero .ic .material-icons{font-size:24px;color:#fff}
-    .pr-hero h2{margin:0;font-size:17px;font-weight:700}
-    .pr-hero p{margin:3px 0 0;font-size:12.5px;color:rgba(255,255,255,.85);line-height:1.5;max-width:70ch}
-
-    .pr-sec{display:flex;align-items:center;gap:10px;margin:22px 0 12px}
-    .pr-sec h3{margin:0;font-size:12px;font-weight:800;color:var(--lc-ink-soft);
-        text-transform:uppercase;letter-spacing:1.6px}
-    .pr-sec .line{flex:1;height:1px;background:var(--lc-line)}
-    .pr-sec .cnt{font-size:11px;font-weight:700;color:var(--xl-blue);
-        background:rgba(14,147,132,.11);border-radius:999px;padding:3px 10px}
-
-    .pr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(288px,1fr));gap:14px}
-    .pr-card{display:flex;flex-direction:column;gap:0;background:var(--lc-card);
-        border:1px solid var(--lc-line);border-radius:13px;box-shadow:var(--lc-shadow);
-        text-decoration:none;color:inherit;overflow:hidden;position:relative;
-        transition:border-color .16s,transform .16s,box-shadow .16s}
-    .pr-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--pc,#0e9384)}
-    .pr-card:hover{border-color:var(--pc,#0e9384);transform:translateY(-2px);
-        box-shadow:0 10px 24px rgba(9,32,28,.09)}
-    .pr-top{display:flex;align-items:flex-start;gap:11px;padding:14px 15px 0}
-    .pr-ic{width:38px;height:38px;flex:none;border-radius:10px;display:flex;align-items:center;
-        justify-content:center;background:color-mix(in srgb, var(--pc,#0e9384) 12%, #fff)}
-    .pr-ic .material-icons{font-size:20px;color:var(--pc,#0e9384)}
-    .pr-nm{font-size:13.6px;font-weight:700;color:var(--xl-navy);line-height:1.3}
-    .pr-desc{padding:9px 15px 0;font-size:12px;color:var(--lc-ink-soft);line-height:1.55;flex:1}
-    .pr-foot{display:flex;align-items:center;gap:7px;padding:11px 15px 13px;margin-top:10px}
-    .pr-tag{font-size:10px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;
-        border-radius:999px;padding:3px 9px;border:1px solid transparent;white-space:nowrap}
-    .pr-tag.ok{background:#e7f6f1;color:#0b7f72;border-color:#bfe6dc}
-    .pr-tag.soon{background:#f1f3f2;color:#8a978f;border-color:#e2e8e6}
-    .pr-cta{margin-left:auto;display:inline-flex;align-items:center;gap:4px;
-        font-size:11.5px;font-weight:700;color:var(--pc,#0e9384)}
-    .pr-cta .material-icons{font-size:14px}
-    .pr-card.soon{--pc:#9aa8a4}
-    .pr-card.soon .pr-nm{color:var(--lc-ink-soft)}
-
-    .pr-note{margin-top:18px;background:#fff;border:1px solid var(--lc-line);border-radius:11px;
-        padding:12px 14px;font-size:11.8px;color:var(--lc-ink-soft);line-height:1.65}
-    .pr-note b{color:var(--xl-navy)}
-    @supports not (background: color-mix(in srgb, red 10%, white)) {
-        .pr-ic{background:rgba(14,147,132,.12)}
-    }
+    /* ===== Procedure (16-10) =====
+       Salinan HANYA-LIHAT dari QMS: Standar Acuan di atas, Metode Uji di bawah.
+       Klik kartu = daftar dokumennya tampil di bawah deretan kartu. */
+    .pc-sec { background:#fff; border:1px solid var(--lc-line,#e2e9e7); border-radius:14px; padding:16px 18px; margin-bottom:16px; }
+    .pc-sec h3 { margin:0; font-size:15.5px; color:#11283c; }
+    .pc-sec .sub { margin:3px 0 12px; font-size:12px; color:#7a8a86; }
+    .pc-ro { display:inline-block; margin-left:8px; padding:1px 8px; border-radius:10px; background:#eef1f3; color:#5b6770;
+        font-size:10.5px; font-weight:700; vertical-align:middle; }
+    .pc-wrap { position:relative; }
+    .pc-row { display:flex; gap:14px; overflow-x:auto; scroll-behavior:smooth; padding:2px 2px 6px; scrollbar-width:thin; }
+    .pc-card { flex:0 0 250px; display:flex; flex-direction:column; gap:6px; text-align:left; border:1px solid #e2e9e7;
+        border-radius:14px; padding:16px 18px; background:#fff; cursor:pointer; font:inherit; color:inherit; transition:border-color .15s, box-shadow .15s; }
+    .pc-card:hover { border-color:#9fd3cb; box-shadow:0 6px 18px rgba(9,32,28,.06); }
+    .pc-card.on { border-color:var(--xl-blue,#0e9384); box-shadow:0 0 0 2px rgba(14,147,132,.18); }
+    .pc-card .ic { width:44px; height:44px; border-radius:10px; background:#e7f5f3; color:#0e9384; display:flex; align-items:center; justify-content:center; }
+    .pc-card .ic .material-icons { font-size:22px; }
+    .pc-card.reg .ic { background:#f0ecfd; color:#7c3aed; }
+    .pc-card b { font-size:16px; color:#0b4f6c; margin-top:6px; }
+    .pc-card .nm { font-size:12.5px; font-weight:600; color:#33413d; }
+    .pc-card .ket { font-size:11.5px; color:#7a8a86; line-height:1.45; }
+    .pc-card .cnt { margin-top:auto; padding-top:8px; font-size:12px; font-weight:700; color:#0e9384; }
+    .pc-nav { position:absolute; top:50%; transform:translateY(-50%); width:34px; height:34px; border-radius:50%; border:none;
+        background:rgba(40,48,46,.75); color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; z-index:2; }
+    .pc-nav.kiri { left:-8px; } .pc-nav.kanan { right:-8px; }
+    .pc-list { display:none; margin-top:14px; border-top:1px solid #eef2f1; padding-top:12px; }
+    .pc-list.on { display:block; }
+    .pc-list .judul { display:flex; align-items:center; gap:10px; margin-bottom:8px; font-size:13px; font-weight:700; color:#11283c; }
+    .pc-list .judul input { margin-left:auto; padding:6px 10px; border:1px solid #cfd8d6; border-radius:7px; font:inherit; font-size:12px; width:240px; }
+    .pc-tbl { font-size:12px; }
+    .pc-tbl td, .pc-tbl th { padding:6px 8px; vertical-align:top; }
+    .pc-file { display:inline-flex; align-items:center; gap:3px; margin:0 6px 2px 0; color:#0b7a6d; text-decoration:none; font-weight:600; }
+    .pc-file .material-icons { font-size:15px; }
+    .pc-kosong { color:#8a9894; text-align:center; padding:16px !important; }
 </style>
 <div th:replace="~{blims/layout :: shell(${active})}"></div>
 <main class="ld-main">
     <div class="xl-title">Procedure</div>
+    <div class="xl-body" style="display:block">
 
-    <div class="pr-hero">
-        <div class="ic"><span class="material-icons">extension</span></div>
-        <div>
-            <h2>Modul &amp; Prosedur Laboratorium</h2>
-            <p>Daftar modul pendukung alur kerja laboratorium. Modul bertanda <b>Tersedia</b> sudah bisa
-                dipakai sekarang; yang bertanda <b>Belum Tersedia</b> masih berupa rencana — klik untuk
-                membaca cakupannya.</p>
+        <!-- ================= STANDAR ACUAN ================= -->
+        <div class="pc-sec">
+            <h3>Standar Acuan (Reference Standard) <span class="pc-ro">HANYA LIHAT · dari QMS</span></h3>
+            <p class="sub">Kumpulan dokumen standar acuan resmi per badan standardisasi internasional dan nasional.
+                Pilih salah satu folder untuk melihat register dokumennya.</p>
+            <div class="pc-wrap">
+                <button type="button" class="pc-nav kiri" onclick="pcGeser(this,-1)" aria-label="Geser kiri"><span class="material-icons">chevron_left</span></button>
+                <div class="pc-row">
+                    <button type="button" class="pc-card" th:each="c : ${kartuAcuan}" th:attr="data-target='pcA-' + ${c.kode}" onclick="pcBuka(this)">
+                        <span class="ic"><span class="material-icons" th:text="${c.kode == 'SNI'} ? 'verified' : (${c.kode == 'ASTM'} ? 'science' : 'remove_circle_outline')">description</span></span>
+                        <b th:text="${c.kode}">SNI</b>
+                        <span class="nm" th:text="${c.nama}">Standar Nasional Indonesia</span>
+                        <span class="ket" th:text="${c.ket}">-</span>
+                        <span class="cnt" th:text="${c.count} + ' ' + ${c.satuan}">0 dokumen</span>
+                    </button>
+                </div>
+                <button type="button" class="pc-nav kanan" onclick="pcGeser(this,1)" aria-label="Geser kanan"><span class="material-icons">chevron_right</span></button>
+            </div>
+            <div class="pc-list" th:each="c : ${kartuAcuan}" th:id="'pcA-' + ${c.kode}">
+                <div class="judul"><span th:text="${c.kode} + ' - ' + ${c.nama}">SNI</span>
+                    <input type="search" placeholder="cari no. / judul dokumen…" oninput="pcCari(this)"></div>
+                <div class="xl-tablewrap" style="max-height:420px">
+                    <table class="xl-table pc-tbl">
+                        <thead><tr><th style="width:40px">No</th><th>No. Dokumen</th><th>Judul Dokumen</th><th>Revisi / Edisi</th><th>Tanggal Terbit</th><th>Status</th><th>Berkas</th></tr></thead>
+                        <tbody>
+                        <tr th:each="r,st : ${c.rows}">
+                            <td th:text="${st.count}">1</td><td th:text="${r.no}">-</td><td th:text="${r.judul}">-</td>
+                            <td th:text="${r.rev}">-</td><td th:text="${r.tgl}">-</td><td th:text="${r.ket}">-</td>
+                            <td><a class="pc-file" th:each="f : ${r.berkas}" th:href="@{/qms/docs/file/{id}(id=${f.id})}" target="_blank" th:title="${f.nama}">
+                                <span class="material-icons">visibility</span>Lihat</a>
+                                <span th:if="${#lists.isEmpty(r.berkas)}" style="color:#9aa8a4">-</span></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(c.rows)}"><td colspan="7" class="pc-kosong">Belum ada dokumen.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= METODE UJI ================= -->
+        <div class="pc-sec">
+            <h3>Metode Uji (Test Method) <span class="pc-ro">HANYA LIHAT · dari QMS</span></h3>
+            <p class="sub">Dokumen tata kerja per jenis (TKI, TKPA, TKO, TRA) dan register yang sudah ditandatangani.</p>
+            <div class="pc-wrap">
+                <button type="button" class="pc-nav kiri" onclick="pcGeser(this,-1)" aria-label="Geser kiri"><span class="material-icons">chevron_left</span></button>
+                <div class="pc-row">
+                    <button type="button" class="pc-card" th:each="c : ${kartuMetode}" th:classappend="${c.kode == 'REGISTER'} ? 'reg'"
+                            th:attr="data-target='pcM-' + ${c.kode}" onclick="pcBuka(this)">
+                        <span class="ic"><span class="material-icons"
+                            th:text="${c.kode == 'TKI'} ? 'person' : (${c.kode == 'TKPA'} ? 'biotech' : (${c.kode == 'TKO'} ? 'account_tree' : (${c.kode == 'TRA'} ? 'health_and_safety' : 'verified')))">description</span></span>
+                        <b th:text="${c.kode == 'REGISTER'} ? 'Register' : ${c.kode}">TKI</b>
+                        <span class="nm" th:text="${c.nama}">Tata Kerja Individu</span>
+                        <span class="cnt" th:text="${c.count} + ' ' + ${c.satuan}">0 dokumen</span>
+                    </button>
+                </div>
+                <button type="button" class="pc-nav kanan" onclick="pcGeser(this,1)" aria-label="Geser kanan"><span class="material-icons">chevron_right</span></button>
+            </div>
+            <div class="pc-list" th:each="c : ${kartuMetode}" th:id="'pcM-' + ${c.kode}">
+                <div class="judul"><span th:text="${c.kode == 'REGISTER'} ? 'Register' : (${c.kode} + ' - ' + ${c.nama})">TKI</span>
+                    <input type="search" placeholder="cari no. / judul / laboratorium…" oninput="pcCari(this)"></div>
+                <div class="xl-tablewrap" style="max-height:420px">
+                    <table class="xl-table pc-tbl">
+                        <thead><tr><th style="width:40px">No</th><th>No. Dokumen</th><th>Judul</th><th>Laboratorium</th><th>Revisi</th><th>Tanggal</th><th>Keterangan</th><th>Berkas</th></tr></thead>
+                        <tbody>
+                        <tr th:each="r,st : ${c.rows}">
+                            <td th:text="${st.count}">1</td><td th:text="${r.no}">-</td><td th:text="${r.judul}">-</td>
+                            <td th:text="${#strings.isEmpty(r.lab)} ? '-' : ${r.lab}">-</td>
+                            <td th:text="${r.rev}">-</td><td th:text="${r.tgl}">-</td>
+                            <td th:text="${#strings.isEmpty(r.ket)} ? '-' : ${r.ket}">-</td>
+                            <td><a class="pc-file" th:each="f : ${r.berkas}" th:href="@{/qms/docs/file/{id}(id=${f.id})}" target="_blank" th:title="${f.nama}">
+                                <span class="material-icons">visibility</span>Lihat</a>
+                                <span th:if="${#lists.isEmpty(r.berkas)}" style="color:#9aa8a4">-</span></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(c.rows)}"><td colspan="8" class="pc-kosong">Belum ada dokumen.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
-
-    <div class="pr-sec">
-        <h3>Modul Standar</h3><span class="cnt">7 modul</span><span class="line"></span>
-    </div>
-    <div class="pr-grid">
-
-        <a class="pr-card" th:href="@{/laboratory/preparation}" style="--pc:#0e9384">
-            <div class="pr-top">
-                <span class="pr-ic"><span class="material-icons">cleaning_services</span></span>
-                <span class="pr-nm">Preparation Steps</span>
-            </div>
-            <div class="pr-desc">Tahapan preparasi contoh uji sebelum analisa: pembagian aliquot,
-                perlakuan awal, dan penandaan wadah.</div>
-            <div class="pr-foot"><span class="pr-tag ok">Tersedia</span>
-                <span class="pr-cta">Buka <span class="material-icons">chevron_right</span></span></div>
-        </a>
-
-        <a class="pr-card" th:href="@{/laboratory/maintenance/workflows}" style="--pc:#0e9384">
-            <div class="pr-top">
-                <span class="pr-ic"><span class="material-icons">account_tree</span></span>
-                <span class="pr-nm">Workflow Steps</span>
-            </div>
-            <div class="pr-desc">Template alur kerja yang bisa dipakai ulang — urutan tahapan dari
-                registrasi sampai pelaporan, beserta aturan approval otomatisnya.</div>
-            <div class="pr-foot"><span class="pr-tag ok">Tersedia</span>
-                <span class="pr-cta">Buka <span class="material-icons">chevron_right</span></span></div>
-        </a>
-
-        <a class="pr-card" th:href="@{/laboratory/maintenance/quoting}" style="--pc:#0e9384">
-            <div class="pr-top">
-                <span class="pr-ic"><span class="material-icons">request_quote</span></span>
-                <span class="pr-nm">Quotes</span>
-            </div>
-            <div class="pr-desc">Penawaran biaya pengujian untuk permintaan dari luar: daftar harga
-                per parameter dan rekap nilai penawaran.</div>
-            <div class="pr-foot"><span class="pr-tag ok">Tersedia</span>
-                <span class="pr-cta">Buka <span class="material-icons">chevron_right</span></span></div>
-        </a>
-
-        <a class="pr-card" th:href="@{/laboratory/maintenance/subcontracting}" style="--pc:#0e9384">
-            <div class="pr-top">
-                <span class="pr-ic"><span class="material-icons">local_shipping</span></span>
-                <span class="pr-nm">Subcontractor Shipping</span>
-            </div>
-            <div class="pr-desc">Pengiriman contoh uji ke laboratorium subkontrak beserta pelacakan
-                status dan pengembalian hasilnya.</div>
-            <div class="pr-foot"><span class="pr-tag ok">Tersedia</span>
-                <span class="pr-cta">Buka <span class="material-icons">chevron_right</span></span></div>
-        </a>
-
-        <a class="pr-card soon" href="#" onclick="xlDialog('Sample Storage','Penyimpanan bertingkat: site, freezer, rak, dan posisi. Contoh uji disimpan dan diambil dengan jejak chain of custody yang lengkap.\n\nStatus: belum tersedia — masih berupa rencana modul.');return false;">
-            <div class="pr-top">
-                <span class="pr-ic"><span class="material-icons">inventory_2</span></span>
-                <span class="pr-nm">Sample Storage</span>
-            </div>
-            <div class="pr-desc">Penyimpanan bertingkat: site, freezer, rak, dan posisi — contoh uji
-                disimpan dan diambil dengan jejak lengkap.</div>
-            <div class="pr-foot"><span class="pr-tag soon">Belum Tersedia</span>
-                <span class="pr-cta">Rincian <span class="material-icons">info</span></span></div>
-        </a>
-
-        <a class="pr-card soon" href="#" onclick="xlDialog('Chain of Custody','Mencatat setiap perpindahan contoh uji antar orang dan antar lokasi, lengkap dengan waktu dan penanggung jawabnya.\n\nStatus: belum tersedia — masih berupa rencana modul.');return false;">
-            <div class="pr-top">
-                <span class="pr-ic"><span class="material-icons">play_circle</span></span>
-                <span class="pr-nm">Chain of Custody</span>
-            </div>
-            <div class="pr-desc">Mencatat setiap perpindahan contoh uji antar orang dan antar lokasi,
-                lengkap dengan waktu dan penanggung jawabnya.</div>
-            <div class="pr-foot"><span class="pr-tag soon">Belum Tersedia</span>
-                <span class="pr-cta">Rincian <span class="material-icons">info</span></span></div>
-        </a>
-
-        <a class="pr-card soon" href="#" onclick="xlDialog('Electronic Laboratory Notebook','Buku catatan percobaan terstruktur, lengkap dengan proses review dan tanda tangan persetujuan.\n\nStatus: belum tersedia — masih berupa rencana modul.');return false;">
-            <div class="pr-top">
-                <span class="pr-ic"><span class="material-icons">book</span></span>
-                <span class="pr-nm">Electronic Laboratory Notebook</span>
-            </div>
-            <div class="pr-desc">Buku catatan percobaan terstruktur, lengkap dengan proses review dan
-                tanda tangan persetujuan.</div>
-            <div class="pr-foot"><span class="pr-tag soon">Belum Tersedia</span>
-                <span class="pr-cta">Rincian <span class="material-icons">info</span></span></div>
-        </a>
-    </div>
-
-    <div class="pr-sec">
-        <h3>Modul Opsional &mdash; Biaya Tambahan</h3><span class="cnt">7 modul</span><span class="line"></span>
-    </div>
-    <div class="pr-grid">
-
-        <a class="pr-card" th:href="@{/laboratory/maintenance/inventory}" style="--pc:#1d6fd0">
-            <div class="pr-top">
-                <span class="pr-ic"><span class="material-icons">science</span></span>
-                <span class="pr-nm">Inventory Manager</span>
-            </div>
-            <div class="pr-desc">Pengelolaan stok bahan, reagen, dan consumable beserta batch dan
-                tanggal kedaluwarsanya.</div>
-            <div class="pr-foot"><span class="pr-tag ok">Tersedia</span>
-                <span class="pr-cta">Buka <span class="material-icons">chevron_right</span></span></div>
-        </a>
-
-        <a class="pr-card" th:href="@{/laboratory/maintenance/staff}" style="--pc:#1d6fd0">
-            <div class="pr-top">
-                <span class="pr-ic"><span class="material-icons">person</span></span>
-                <span class="pr-nm">Competency Management</span>
-            </div>
-            <div class="pr-desc">Kompetensi dan kewenangan analis: pelatihan yang diikuti, hasil
-                penilaian, dan masa berlaku kewenangannya.</div>
-            <div class="pr-foot"><span class="pr-tag ok">Tersedia</span>
-                <span class="pr-cta">Buka <span class="material-icons">chevron_right</span></span></div>
-        </a>
-
-        <a class="pr-card" th:href="@{/laboratory/maintenance/plating}" style="--pc:#1d6fd0">
-            <div class="pr-top">
-                <span class="pr-ic"><span class="material-icons">grid_on</span></span>
-                <span class="pr-nm">Plate Manager</span>
-            </div>
-            <div class="pr-desc">Pengaturan tata letak plate/tray untuk pengujian mikrobiologi dan
-                analisa berbasis sumuran.</div>
-            <div class="pr-foot"><span class="pr-tag ok">Tersedia</span>
-                <span class="pr-cta">Buka <span class="material-icons">chevron_right</span></span></div>
-        </a>
-
-        <a class="pr-card soon" href="#" onclick="xlDialog('Corrective &amp; Preventive Actions','Pelacakan tindakan perbaikan dengan analisa akar masalah dan pemeriksaan efektivitas tindakan.
-
-Catatan: module CAPA tersendiri dicabut 23 Sep 2026. Analisa penyebab, koreksi, dan tindakan korektif kini dicatat langsung pada temuan audit di QMS - Internal Audit / External Audit.');return false;">
-            <div class="pr-top">
-                <span class="pr-ic"><span class="material-icons">pest_control</span></span>
-                <span class="pr-nm">Corrective &amp; Preventive Actions</span>
-            </div>
-            <div class="pr-desc">Analisa akar masalah, koreksi, dan tindakan korektif kini
-                dicatat langsung pada temuan audit di QMS.</div>
-            <div class="pr-foot"><span class="pr-tag soon">Lihat di Temuan Audit</span>
-                <span class="pr-cta">Rincian <span class="material-icons">info</span></span></div>
-        </a>
-
-        <a class="pr-card soon" href="#" onclick="xlDialog('Instrument Calibration and Maintenance','Jadwal kalibrasi, sertifikat, dan pengendalian alat yang keluar dari layanan.\n\nCatatan: sudah tersedia sebagai module tersendiri — Maintenance &amp; Calibration.');return false;">
-            <div class="pr-top">
-                <span class="pr-ic"><span class="material-icons">biotech</span></span>
-                <span class="pr-nm">Instrument Calibration &amp; Maintenance</span>
-            </div>
-            <div class="pr-desc">Jadwal kalibrasi, sertifikat, dan pengendalian alat yang keluar dari
-                layanan. Sudah tersedia sebagai module tersendiri.</div>
-            <div class="pr-foot"><span class="pr-tag soon">Lihat di Maintenance</span>
-                <span class="pr-cta">Rincian <span class="material-icons">info</span></span></div>
-        </a>
-
-        <a class="pr-card soon" href="#" onclick="xlDialog('Controlled Documents','Distribusi SOP dengan pengendalian versi dan bukti pembacaan oleh personel.\n\nCatatan: sudah tersedia di module Quality Management System (QMS) dan Environment Control.');return false;">
-            <div class="pr-top">
-                <span class="pr-ic"><span class="material-icons">folder_open</span></span>
-                <span class="pr-nm">Controlled Documents</span>
-            </div>
-            <div class="pr-desc">Distribusi SOP dengan pengendalian versi dan bukti pembacaan personel.
-                Sudah tersedia di module QMS &amp; Environment Control.</div>
-            <div class="pr-foot"><span class="pr-tag soon">Lihat di QMS</span>
-                <span class="pr-cta">Rincian <span class="material-icons">info</span></span></div>
-        </a>
-
-        <a class="pr-card soon" href="#" onclick="xlDialog('Environmental Monitoring','Titik sampling pemantauan lingkungan terjadwal, lengkap dengan batas dan alur penanganan penyimpangan.\n\nStatus: belum tersedia — masih berupa rencana modul.');return false;">
-            <div class="pr-top">
-                <span class="pr-ic"><span class="material-icons">language</span></span>
-                <span class="pr-nm">Environmental Monitoring</span>
-            </div>
-            <div class="pr-desc">Titik sampling pemantauan lingkungan terjadwal, lengkap dengan batas
-                dan alur penanganan penyimpangan.</div>
-            <div class="pr-foot"><span class="pr-tag soon">Belum Tersedia</span>
-                <span class="pr-cta">Rincian <span class="material-icons">info</span></span></div>
-        </a>
-    </div>
-
-    <div class="pr-note">
-        <b>Kenapa sebagian bertanda &ldquo;Lihat di QMS/Maintenance&rdquo;:</b> beberapa modul opsional pada
-        daftar asli ternyata sudah dibangun sebagai module tersendiri di BLIMS (Controlled
-        Documents di QMS, kalibrasi alat di Maintenance &amp; Calibration). Entri di sini dipertahankan
-        supaya daftar modulnya tetap utuh, tetapi diarahkan ke tempat fiturnya benar-benar berada.
-    </div>
 </main>
+<script>
+    function pcGeser(btn, arah){ var r=btn.parentNode.querySelector('.pc-row'); r.scrollLeft += arah * (r.clientWidth * 0.8); }
+    function pcBuka(card){
+        var sec=card.closest('.pc-sec'), id=card.getAttribute('data-target'), el=document.getElementById(id), buka=!card.classList.contains('on');
+        sec.querySelectorAll('.pc-card').forEach(function(c){ c.classList.remove('on'); });
+        sec.querySelectorAll('.pc-list').forEach(function(l){ l.classList.remove('on'); });
+        if(buka && el){ card.classList.add('on'); el.classList.add('on'); el.scrollIntoView({behavior:'smooth', block:'nearest'}); }
+    }
+    function pcCari(inp){
+        var q=inp.value.toLowerCase(), tb=inp.closest('.pc-list').querySelector('tbody');
+        tb.querySelectorAll('tr').forEach(function(tr){ if(tr.querySelector('.pc-kosong')) return;
+            tr.style.display = !q || tr.textContent.toLowerCase().indexOf(q) > -1 ? '' : 'none'; });
+    }
+</script>
 <div th:replace="~{blims/layout :: flash}"></div>
 <script th:replace="~{blims/layout :: scripts}"></script>
 </body>

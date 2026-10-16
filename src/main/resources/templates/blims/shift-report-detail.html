@@ -110,35 +110,106 @@
             <span th:text="'On Time Completion (' + ${s.otcOn} + '/' + ${s.otcEval} + ')'">On Time Completion</span></div>
     </div>
 
-    <!-- ===== personel bertugas ===== -->
+    <!-- ===== personel bertugas (16-10: diisi supervisor) ===== -->
     <div class="xl-widget" style="margin-bottom:14px">
         <div class="wtitle">Personel Bertugas
-            <span class="wsub" th:text="'Supervisor: ' + ${s.spvText}">Supervisor</span></div>
-        <div class="shr-legend inline" th:if="${s.spvDariAtasan}">
-            Tidak ada personel berjabatan Supervisor pada roster shift ini, jadi yang ditampilkan adalah
-            <b>atasan</b> dari personel yang bertugas (kolom atasan di Manpower) - bukan orang yang
-            benar-benar terjadwal di shift ini.
-        </div>
+            <span class="wsub" th:text="${#lists.size(personel)} + ' personel'">0 personel</span></div>
+        <form class="ps-form" th:if="${bolehIsiPersonel}" method="post" th:action="@{/laboratory/shift-report/personel}" autocomplete="off">
+            <input type="hidden" name="kode" th:value="${kode}">
+            <input type="hidden" name="date" th:value="${tanggalIso}">
+            <input type="hidden" name="badge" id="psBadge">
+            <input type="hidden" name="jabatan" id="psJabatan">
+            <div class="ps-cari">
+                <label>Nama</label>
+                <input name="nama" id="psNama" placeholder="ketik nama / badge, lalu pilih…" oninput="psTunda()" required>
+                <div class="ps-hasil" id="psHasil"></div>
+            </div>
+            <div class="ps-info"><label>Badge</label><span id="psBadgeT">-</span></div>
+            <div class="ps-info"><label>Jabatan</label><span id="psJabatanT">-</span></div>
+            <div><label>Keterangan</label>
+                <select name="keterangan">
+                    <option th:each="k : ${keteranganPersonel}" th:value="${k}" th:text="${k}">On Schedule</option>
+                </select></div>
+            <button type="submit" class="ps-btn"><span class="material-icons">person_add</span> Tambah</button>
+        </form>
         <div class="xl-tablewrap">
             <table class="xl-table">
-                <thead><tr><th>Nama</th><th>NIK</th><th>Jabatan</th><th>Crew</th><th>Unit / Area</th><th>Atasan</th></tr></thead>
+                <thead><tr><th style="width:40px">No</th><th>Nama</th><th>Badge</th><th>Jabatan</th><th>Keterangan</th>
+                    <th th:if="${bolehIsiPersonel}" style="width:70px">Aksi</th></tr></thead>
                 <tbody>
-                <tr th:each="a : ${s.anggota}" onclick="xlSelectRow(this)">
-                    <td><b th:text="${a.nama}">-</b></td>
-                    <td th:text="${a.nik}">-</td>
-                    <td th:text="${a.jabatan}">-</td>
-                    <td th:text="${a.crew}">-</td>
-                    <td th:text="${a.unit}">-</td>
-                    <td th:text="${a.atasan}">-</td>
+                <tr th:each="p,st : ${personel}">
+                    <td th:text="${st.count}">1</td>
+                    <td><b th:text="${p.name}">-</b></td>
+                    <td th:text="${#strings.isEmpty(p.c1)} ? '-' : ${p.c1}">-</td>
+                    <td th:text="${#strings.isEmpty(p.c2)} ? '-' : ${p.c2}">-</td>
+                    <td>
+                        <form th:if="${bolehIsiPersonel}" method="post" th:action="@{/laboratory/shift-report/personel}" style="margin:0">
+                            <input type="hidden" name="kode" th:value="${kode}"><input type="hidden" name="date" th:value="${tanggalIso}">
+                            <input type="hidden" name="id" th:value="${p.id}"><input type="hidden" name="nama" th:value="${p.name}">
+                            <input type="hidden" name="badge" th:value="${p.c1}"><input type="hidden" name="jabatan" th:value="${p.c2}">
+                            <select name="keterangan" class="ps-ket" onchange="this.form.submit()" title="Ubah keterangan">
+                                <option th:each="k : ${keteranganPersonel}" th:value="${k}" th:text="${k}" th:selected="${k == p.c3}">-</option>
+                            </select>
+                        </form>
+                        <span th:unless="${bolehIsiPersonel}" class="ps-tag" th:text="${p.c3}">On Schedule</span>
+                    </td>
+                    <td th:if="${bolehIsiPersonel}">
+                        <form method="post" th:action="@{/laboratory/shift-report/personel/{id}/hapus(id=${p.id})}" style="margin:0"
+                              th:attr="data-nama=${p.name}" onsubmit="return confirm('Hapus ' + this.dataset.nama + ' dari personel shift ini?');">
+                            <input type="hidden" name="kode" th:value="${kode}"><input type="hidden" name="date" th:value="${tanggalIso}">
+                            <button type="submit" class="ps-hapus" title="Hapus"><span class="material-icons">delete</span></button>
+                        </form>
+                    </td>
                 </tr>
-                <tr th:if="${s.anggotaCount} == 0">
-                    <td colspan="6" class="xl-empty-note">
-                        Belum ada roster MPS untuk shift ini pada tanggal tersebut.
-                        Isi lewat Manpower &amp; Schedule &rarr; Schedule.</td></tr>
+                <tr th:if="${#lists.isEmpty(personel)}">
+                    <td th:attr="colspan=${bolehIsiPersonel} ? 6 : 5" class="xl-empty-note">
+                        Belum ada personel tercatat untuk shift ini<span th:if="${bolehIsiPersonel}"> - tambahkan lewat isian di atas</span>.</td></tr>
                 </tbody>
             </table>
         </div>
     </div>
+    <style>
+        .ps-form{display:grid;grid-template-columns:minmax(220px,2fr) 1fr 1.3fr 170px auto;gap:10px;align-items:end;padding:10px 14px;border-bottom:1px solid #eef2f1}
+        @media(max-width:900px){.ps-form{grid-template-columns:1fr 1fr}}
+        .ps-form label{display:block;font-size:11px;font-weight:700;color:#5a6b78;text-transform:uppercase;letter-spacing:.3px;margin-bottom:4px}
+        .ps-form input,.ps-form select{width:100%;box-sizing:border-box;padding:7px 9px;border:1px solid #cfd8d6;border-radius:7px;font:inherit;font-size:12.5px;background:#fff}
+        .ps-info span{display:block;padding:7px 9px;border:1px solid #e6ecea;border-radius:7px;background:#f6f8f8;font-size:12.5px;color:#33413d;min-height:17px}
+        .ps-cari{position:relative}
+        .ps-hasil{position:absolute;top:100%;left:0;right:0;z-index:30;background:#fff;border:1px solid #cfd8d6;border-radius:8px;box-shadow:0 8px 22px rgba(0,0,0,.12);max-height:240px;overflow:auto;display:none}
+        .ps-hasil div{padding:7px 10px;cursor:pointer;font-size:12.5px;border-bottom:1px solid #f1f4f3}
+        .ps-hasil div:hover{background:#eef7f5}
+        .ps-hasil small{color:#7a8a86}
+        .ps-btn{display:inline-flex;align-items:center;gap:5px;padding:8px 14px;border:none;border-radius:7px;background:var(--xl-blue,#0e9384);color:#fff;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+        .ps-btn .material-icons{font-size:16px}
+        .ps-ket{padding:4px 6px;border:1px solid #cfd8d6;border-radius:6px;font:inherit;font-size:12px;background:#fff}
+        .ps-tag{display:inline-block;padding:1px 8px;border-radius:10px;background:#e7f5f3;color:#0b7a6d;font-size:11.5px;font-weight:700}
+        .ps-hapus{border:1px solid #f1c9c5;background:#fff;color:#b3261e;border-radius:6px;width:28px;height:28px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+        .ps-hapus .material-icons{font-size:16px}
+    </style>
+    <script>
+        var psTimer=null;
+        function psEsc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+        function psSet(b,j){ document.getElementById('psBadge').value=b||''; document.getElementById('psJabatan').value=j||'';
+            document.getElementById('psBadgeT').textContent=b||'-'; document.getElementById('psJabatanT').textContent=j||'-'; }
+        function psTunda(){ psSet('',''); clearTimeout(psTimer); psTimer=setTimeout(psCari,350); }
+        function psCari(){
+            var q=document.getElementById('psNama').value.trim(), box=document.getElementById('psHasil');
+            if(q.length<2){ box.style.display='none'; return; }
+            box.innerHTML='<div style="color:#888">Mencari…</div>'; box.style.display='block';
+            fetch('/blims/laboratory/api/employees?q='+encodeURIComponent(q), {headers:{'Accept':'application/json'}, credentials:'same-origin'})
+                .then(function(r){ if(r.redirected || (r.headers.get('content-type')||'').indexOf('json')<0) throw new Error('sesi'); return r.json(); })
+                .then(function(l){
+                    if(!l || !l.length){ box.innerHTML='<div style="color:#888">Tidak ada hasil - nama tetap bisa disimpan apa adanya</div>'; return; }
+                    box.innerHTML=l.slice(0,20).map(function(e){
+                        return '<div data-n="'+psEsc(e.name)+'" data-b="'+psEsc(e.nik)+'" data-j="'+psEsc(e.jabatan)+'" onclick="psPilih(this)">'
+                            +psEsc(e.name)+' <small>'+psEsc(e.nik)+(e.jabatan?' · '+psEsc(e.jabatan):'')+'</small></div>'; }).join('');
+                })
+                .catch(function(e){ box.innerHTML='<div style="color:#c0392b">'+(e.message==='sesi'?'Sesi login habis. Muat ulang halaman.':'Gagal memuat daftar.')+'</div>'; });
+        }
+        function psPilih(el){ document.getElementById('psNama').value=el.getAttribute('data-n'); psSet(el.getAttribute('data-b'), el.getAttribute('data-j'));
+            document.getElementById('psHasil').style.display='none'; }
+        document.addEventListener('click', function(e){ var b=document.getElementById('psHasil'); if(b && !e.target.closest('.ps-cari')) b.style.display='none'; });
+    </script>
 
     <!-- ===== hasil analisa pada shift ini ===== -->
     <div class="xl-widget" style="margin-bottom:14px">

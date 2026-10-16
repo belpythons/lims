@@ -150,7 +150,7 @@
                     <span class="v" th:classappend="${s.adaSpv} ? '' : 'none'" th:text="${s.spvText}">-</span>
                     <span class="shr-note" th:if="${s.spvDariAtasan}">diambil dari kolom atasan, bukan dari roster shift</span>
                     <span class="shr-note" th:if="${s.anggotaCount} == 0" style="color:#a8b3b0">
-                        Belum ada roster MPS untuk tanggal ini</span>
+                        Belum ada personel tercatat (diisi supervisor di Shift Detail)</span>
                 </div>
                 <span class="shr-pill na" style="margin-left:auto;align-self:center"
                       th:text="${s.anggotaCount} + ' personel'">0 personel</span>

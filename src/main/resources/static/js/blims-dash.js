@@ -297,6 +297,11 @@
                 grid.removeWidget(node.el, true);
                 var f = document.getElementById('dropForm');
                 f.querySelector('[name=tests]').value = param;
+                /* 16-10: kartu parameter membawa sample point hasil saringan Sub Unit */
+                var smp = f.querySelector('[name=samples]');
+                if (smp) smp.value = node.el.getAttribute('data-samples') || '';
+                var jdl = f.querySelector('[name=title]');
+                if (jdl) jdl.value = node.el.getAttribute('data-title') || '';
                 f.querySelector('[name=gx]').value = x;
                 f.querySelector('[name=gy]').value = y;
                 f.submit();
