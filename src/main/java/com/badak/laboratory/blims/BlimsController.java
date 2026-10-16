@@ -4539,6 +4539,8 @@ public class BlimsController {
         model.addAttribute("pengawas", pengawas.isEmpty() ? "-" : String.join(", ", pengawas));
         model.addAttribute("tglTerbit", (s != null && s.getApprovedAt() != null ? s.getApprovedAt().toLocalDate()
                 : java.time.LocalDate.now()).format(fmt));
+        model.addAttribute("noLhu", s == null ? "-" : s.getKodeTampil() + "/BP32/"
+                + (s.getApprovedAt() != null ? s.getApprovedAt().getYear() : java.time.LocalDate.now().getYear()));
         model.addAttribute("tglSampling", s != null && s.getDateOfSampling() != null ? s.getDateOfSampling().format(fmt) : "-");
         return "blims/report";
     }
