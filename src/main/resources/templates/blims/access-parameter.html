@@ -103,6 +103,11 @@
         font-size:12.6px; font-family:inherit; background:#fff; color:#2a3a45; }
     .pd-grid input:focus, .pd-grid select:focus { outline:none; border-color:var(--xl-blue,#0e9384);
         box-shadow:0 0 0 3px rgba(14,147,132,.13); }
+    /* 16-10: berkas Verval / Uncertainty = ikon mata */
+    .pd-c { text-align:center; }
+    .pd-mata { display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:50%; background:#e6f2ef; color:#0f6e5c; text-decoration:none; }
+    .pd-mata:hover { background:#cfe7e1; }
+    .pd-mata .material-icons { font-size:16px; }
     .pd-grid input[readonly] { background:#f4f6f7; color:#6b7a86; }
     .pd-hint { margin-top:12px; font-size:11.6px; color:#6b7a86; background:#f7f9fb; border:1px solid #e3e8ec;
         border-radius:8px; padding:9px 11px; line-height:1.55; }
@@ -206,8 +211,8 @@
                         </td>
                         <td th:text="${#strings.isEmpty(r.tat) ? '' : r.tat + ' jam'}"></td>
                         <td class="pd-pot" th:text="${r.metodeLabel}" th:title="${r.metode}"></td>
-                        <td class="pd-pot"><a th:if="${!#strings.isEmpty(r.vvLabel)}" target="_blank" th:href="@{'/laboratory/access/parameter/berkas/' + ${r.spId} + '/vv'}" th:text="${r.vvLabel}" th:title="${r.vvLabel}"></a></td>
-                        <td class="pd-pot"><a th:if="${!#strings.isEmpty(r.kpLabel)}" target="_blank" th:href="@{'/laboratory/access/parameter/berkas/' + ${r.spId} + '/kp'}" th:text="${r.kpLabel}" th:title="${r.kpLabel}"></a></td>
+                        <td class="pd-c"><a class="pd-mata" th:if="${!#strings.isEmpty(r.vvLabel)}" target="_blank" onclick="event.stopPropagation()" th:href="@{'/laboratory/access/parameter/berkas/' + ${r.spId} + '/vv'}" th:title="'Verifikasi / Validasi: ' + ${r.vvLabel}"><span class="material-icons">visibility</span></a></td>
+                        <td class="pd-c"><a class="pd-mata" th:if="${!#strings.isEmpty(r.kpLabel)}" target="_blank" onclick="event.stopPropagation()" th:href="@{'/laboratory/access/parameter/berkas/' + ${r.spId} + '/kp'}" th:title="'Uncertainty: ' + ${r.kpLabel}"><span class="material-icons">visibility</span></a></td>
                         <td th:text="${r.loq}"></td>
                         <td class="pd-aksi" style="white-space:nowrap" th:if="${bolehUbah}">
                             <button type="button" class="pd-ico" th:if="${bolehUbah}" title="Ubah baris ini" onclick="pdBuka(this.closest('tr'))">
