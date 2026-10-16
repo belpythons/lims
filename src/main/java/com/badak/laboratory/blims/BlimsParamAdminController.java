@@ -156,7 +156,7 @@ public class BlimsParamAdminController {
                 r.put("spec", specSendiri ? spec(sp.getNum1(), sp.getNum2())
                         : (tm == null ? "" : spec(tm.getNum1(), tm.getNum2())));
                 r.put("specUmum", !specSendiri && tm != null && (tm.getNum1() != null || tm.getNum2() != null));
-                r.put("tat", sp == null ? "" : nz(sp.getC2()));
+                r.put("tat", sp == null ? "" : jamKeMenit(nz(sp.getC2())));   // 16-10: tampil dalam menit
                 List<String> mt = BlimsSpecTitik.daftarMetode(sp);
                 r.put("metode", String.join("; ", mt));
                 r.put("metodeLabel", String.join("; ", mt));
@@ -273,6 +273,9 @@ public class BlimsParamAdminController {
             if (g != null) { ra.addFlashAttribute("flashError", g); return back; }
             infoKode = " CODE sample point " + nz(codeLama) + " diganti menjadi " + nz(code) + ".";
         }
+        /* 16-10: TAT diisi dalam MENIT di form; disimpan tetap dalam JAM (SPSPEC c2)
+           supaya Target Completion & importer Excel tidak berubah. */
+        tat = menitKeJam(tat);
         String[] pesan = new String[1];
         String gagal = daftarkan(sampleType, area, plant, train, unit, code, namaTitik, subUnit,
                 paramCode, paramName, satuan, specMin, specMax, tat, mode, pesan,
@@ -966,6 +969,27 @@ public class BlimsParamAdminController {
         if (min != null) return "≥ " + trim(min);
         if (max != null) return "≤ " + trim(max);
         return "";
+    }
+
+    /** "90" (menit) -> "1.5" (jam); kosong / bukan angka dibiarkan (divalidasi di daftarkan). */
+    static String menitKeJam(String menit) {
+        if (menit == null || menit.trim().isEmpty()) return menit;
+        try {
+            double m = Double.parseDouble(menit.trim().replace(',', '.'));
+            return trim(Math.round(m / 60.0 * 1e6) / 1e6);
+        } catch (NumberFormatException e) {
+            return menit;
+        }
+    }
+
+    /** "1.5" (jam) -> "90" (menit), dibulatkan ke menit. */
+    static String jamKeMenit(String jam) {
+        if (jam == null || jam.trim().isEmpty()) return "";
+        try {
+            return String.valueOf(Math.round(Double.parseDouble(jam.trim().replace(',', '.')) * 60.0));
+        } catch (NumberFormatException e) {
+            return jam;
+        }
     }
 
     private static String trim(Double d) {

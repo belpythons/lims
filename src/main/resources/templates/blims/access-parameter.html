@@ -209,7 +209,7 @@
                             <span th:text="${r.spec}"></span>
                             <small th:if="${r.specUmum}" title="Belum ada spesifikasi khusus titik ini; yang berlaku spesifikasi umum parameter">umum</small>
                         </td>
-                        <td th:text="${#strings.isEmpty(r.tat) ? '' : r.tat + ' jam'}"></td>
+                        <td th:text="${#strings.isEmpty(r.tat) ? '' : r.tat + ' menit'}"></td>
                         <td class="pd-pot" th:text="${r.metodeLabel}" th:title="${r.metode}"></td>
                         <td class="pd-c"><a class="pd-mata" th:if="${!#strings.isEmpty(r.vvLabel)}" target="_blank" onclick="event.stopPropagation()" th:href="@{'/laboratory/access/parameter/berkas/' + ${r.spId} + '/vv'}" th:title="'Verifikasi / Validasi: ' + ${r.vvLabel}"><span class="material-icons">visibility</span></a></td>
                         <td class="pd-c"><a class="pd-mata" th:if="${!#strings.isEmpty(r.kpLabel)}" target="_blank" onclick="event.stopPropagation()" th:href="@{'/laboratory/access/parameter/berkas/' + ${r.spId} + '/kp'}" th:title="'Uncertainty: ' + ${r.kpLabel}"><span class="material-icons">visibility</span></a></td>
@@ -263,7 +263,7 @@
                             <label>Nama Parameter <input name="paramName" id="fPNama" list="dlParam" autocomplete="off" oninput="pdIsiParam()"
                                    placeholder="pilih atau ketik nama baru"></label>
                             <label>Satuan <input name="satuan" id="fSatuan" placeholder="mg/L, ppm, ..."></label>
-                            <label>TAT (jam) <input name="tat" id="fTat" inputmode="decimal" placeholder="mis. 24"></label>
+                            <label>TAT (menit) <input name="tat" id="fTat" inputmode="numeric" placeholder="mis. 60"></label>
                             <label>Spesifikasi Min <input name="specMin" id="fMin" inputmode="decimal" placeholder="kosong = tanpa batas bawah"></label>
                             <label>Spesifikasi Maks <input name="specMax" id="fMax" inputmode="decimal" placeholder="kosong = tanpa batas atas"></label>
                         </div>
