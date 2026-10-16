@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{blims/layout :: head('Routine Result')}"></head>
+<body class="blims">
+<style th:replace="~{blims/layout :: styles}"></style>
+<div th:replace="~{blims/layout :: shell(${active})}"></div>
+<main class="ld-main">
+    <div class="xl-title" th:text="${jenisLabel} + ' Routine List'">Water Routine List</div>
+    <!-- 16-10 (permintaan Lab): Overview > Routine Result. Satu tab per jenis sampel. -->
+    <div class="xl-tabs">
+        <a class="xl-tab" th:each="j : ${jenisList}" th:classappend="${j[0] == jenis}?'active'"
+           th:href="@{'/laboratory/routine-result/' + ${j[0]}}" th:text="${j[1]}">Water</a>
+    </div>
+
+    <div class="xl-body rr-body">
+        <form class="rr-cari" method="get" id="rrForm" th:action="@{'/laboratory/routine-result/' + ${jenis}}">
+            <div class="rr-judul">Search</div>
+            <div class="rr-grid">
+                <label>Shift Date Start<input type="date" name="from" th:value="${fFrom}"></label>
+                <label>Shift Date End<input type="date" name="to" th:value="${fTo}"></label>
+                <label>Shift
+                    <select name="shift">
+                        <option value=""></option>
+                        <option value="1" th:selected="${fShift == '1'}">1 (07:00-15:00)</option>
+                        <option value="2" th:selected="${fShift == '2'}">2 (15:00-23:00)</option>
+                        <option value="3" th:selected="${fShift == '3'}">3 (23:00-07:00)</option>
+                    </select></label>
+                <label>Plant
+                    <select name="plant"><option value=""></option>
+                        <option th:each="o : ${opsiPlant}" th:value="${o}" th:text="${o}" th:selected="${o == fPlant}"></option>
+                    </select></label>
+                <label>Unit
+                    <select name="unit"><option value=""></option>
+                        <option th:each="o : ${opsiUnit}" th:value="${o}" th:text="${o}" th:selected="${o == fUnit}"></option>
+                    </select></label>
+                <label>Sub Unit
+                    <select name="subUnit"><option value=""></option>
+                        <option th:each="o : ${opsiSubUnit}" th:value="${o}" th:text="${o}" th:selected="${o == fSubUnit}"></option>
+                    </select></label>
+            </div>
+            <div class="rr-aksi">
+                <button type="submit" class="rr-btn"><span class="material-icons">search</span> Search</button>
+                <button type="button" class="rr-btn" onclick="rrEkspor()" title="Baris tercentang saja; tanpa centang = semua hasil saringan">
+                    <span class="material-icons">file_download</span> Export</button>
+                <a class="rr-btn ghost" th:href="@{'/laboratory/routine-result/' + ${jenis}}">Reset</a>
+            </div>
+        </form>
+
+        <div class="rr-list">
+            <div class="rr-judul" th:text="${jenisLabel} + ' Routine List'">Water Routine List</div>
+            <div class="rr-hal">
+                <a class="rr-pg" th:classappend="${page <= 1} ? 'off'" th:href="${page <= 1} ? null : @{'/laboratory/routine-result/' + ${jenis}(from=${fFrom},to=${fTo},shift=${fShift},plant=${fPlant},unit=${fUnit},subUnit=${fSubUnit},page=${page - 1})}">Prev</a>
+                <a class="rr-pg" th:classappend="${page >= pages} ? 'off'" th:href="${page >= pages} ? null : @{'/laboratory/routine-result/' + ${jenis}(from=${fFrom},to=${fTo},shift=${fShift},plant=${fPlant},unit=${fUnit},subUnit=${fSubUnit},page=${page + 1})}">Next</a>
+                <span th:text="'Page ' + ${page} + ' of ' + ${pages} + ' · ' + ${total} + ' hasil'">Page 1 of 1</span>
+            </div>
+            <div class="xl-tablewrap">
+                <table class="xl-table rr-tbl">
+                    <thead><tr>
+                        <th style="width:44px"><input type="checkbox" title="Pilih semua di halaman ini" onclick="rrSemua(this)"></th>
+                        <th style="width:44px">No</th><th>Shift Date</th><th style="width:48px">Shift</th><th>Sample Code</th>
+                        <th>Plant</th><th>Unit</th><th>Sub Unit</th><th>Analyzed Item</th>
+                        <th class="n">Min</th><th class="n">Max</th><th class="n">Value</th><th>Unit</th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="r,st : ${rows}">
+                        <td><input type="checkbox" class="rr-cb" th:value="${r.id}"></td>
+                        <td th:text="${offset + st.count}">1</td>
+                        <td th:text="${r.tgl}">-</td>
+                        <td th:text="${r.shift}">1</td>
+                        <td><a th:href="@{/laboratory/report/{id}(id=${r.sampleId})}" target="_blank" th:text="${r.kode}" title="Lihat report sample">-</a></td>
+                        <td th:text="${r.plant}">-</td>
+                        <td th:text="${r.unit}">-</td>
+                        <td th:text="${r.subUnit}">-</td>
+                        <td th:text="${r.item}">-</td>
+                        <td class="n" th:text="${r.min}">-</td>
+                        <td class="n" th:text="${r.max}">-</td>
+                        <td class="n"><span th:classappend="${r.off} ? 'rr-off'" th:title="${r.off} ? 'Di luar spesifikasi' : ''" th:text="${r.nilai}">-</span></td>
+                        <td th:text="${r.satuan}">-</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(rows)}"><td colspan="13" class="rr-kosong">
+                        Belum ada hasil rutin <span th:text="${jenisLabel}"></span> pada periode &amp; saringan ini.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<style>
+    .rr-body{display:flex;flex-direction:column;gap:14px}
+    .rr-cari,.rr-list{background:#fff;border:1px solid var(--lc-line,#e2e9e7);border-radius:12px;padding:14px 16px}
+    .rr-judul{font-size:15px;font-weight:700;color:var(--xl-navy,#11283c);margin-bottom:10px}
+    .rr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,240px));gap:10px 18px}
+    @media(max-width:800px){.rr-grid{grid-template-columns:1fr 1fr}}
+    .rr-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#5a6b78}
+    .rr-grid input,.rr-grid select{padding:7px 9px;border:1px solid #cfd8d6;border-radius:7px;font:inherit;font-weight:400;font-size:12.5px;background:#fff;color:#11283c}
+    .rr-aksi{display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #eef2f1}
+    .rr-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border:1px solid #cfd8d6;background:#fff;border-radius:7px;
+        font:inherit;font-size:12.5px;font-weight:600;color:#33413d;cursor:pointer;text-decoration:none}
+    .rr-btn:hover{border-color:var(--xl-blue,#0e9384);color:var(--xl-blue,#0e9384)}
+    .rr-btn .material-icons{font-size:16px}
+    .rr-btn.ghost{color:#6c7a76}
+    .rr-hal{display:flex;align-items:center;gap:6px;font-size:12px;color:#6c7a76;margin-bottom:8px}
+    .rr-pg{padding:4px 10px;border:1px solid #cfd8d6;border-radius:6px;color:#33413d;text-decoration:none;font-weight:600}
+    .rr-pg.off{color:#b8c2c0;pointer-events:none}
+    .rr-tbl{font-size:12px}
+    .rr-tbl td,.rr-tbl th{padding:6px 8px;white-space:nowrap}
+    .rr-tbl .n{text-align:right}
+    .rr-off{background:#d32f2f;color:#fff;padding:1px 5px;border-radius:3px;font-weight:700}
+    .rr-kosong{text-align:center;color:#8a9894;padding:22px !important}
+</style>
+<script>
+    function rrSemua(cb){ document.querySelectorAll('.rr-cb').forEach(function(x){ x.checked=cb.checked; }); }
+    function rrEkspor(){
+        var f=document.getElementById('rrForm'), q=new URLSearchParams(new FormData(f));
+        document.querySelectorAll('.rr-cb:checked').forEach(function(x){ q.append('ids', x.value); });
+        location.href=f.getAttribute('action')+'/export?'+q.toString();
+    }
+</script>
+<div th:replace="~{blims/layout :: flash}"></div>
+<script th:replace="~{blims/layout :: scripts}"></script>
+</body>
+</html>

@@ -234,6 +234,7 @@
                         <span id="pdJudul">New Register</span>
                         <button type="button" class="pd-x" onclick="pdTutup()"><span class="material-icons">close</span></button></div>
                     <input type="hidden" name="mode" id="pdMode" value="baru">
+                    <input type="hidden" name="codeLama" id="pdCodeLama" value="">
                     <div class="pd-body">
                         <div class="pd-sec">Sample Point <small>berlaku untuk semua parameter titik ini</small></div>
                         <div class="pd-grid">
@@ -509,8 +510,11 @@
         pdBerkas('fVvAda','vv',g('data-sp'),g('data-vvnama'));
         pdBerkas('fKpAda','kp',g('data-sp'),g('data-kpnama'));
         /* Nama Parameter bisa diubah (14-10): menggantinya memindah baris INI ke
-           parameter bernama itu, titik lain tidak berubah. CODE dikunci saat Ubah. */
-        document.getElementById('fCode').readOnly = ubah;
+           parameter bernama itu, titik lain tidak berubah.
+           16-10: CODE juga bisa diubah - berlaku untuk seluruh sample point itu. */
+        pdSet('pdCodeLama', ubah ? g('data-code') : '');
+        document.getElementById('fCode').readOnly = false;
+        document.getElementById('fCode').title = ubah ? 'Mengganti CODE berlaku untuk semua parameter sample point ini' : '';
         document.getElementById('pdModal').classList.add('on');
         setTimeout(function(){ var f=document.getElementById(ubah?'fMin':'fType'); if(f) f.focus(); }, 30);
     }

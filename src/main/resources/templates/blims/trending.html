@@ -3,12 +3,34 @@
 <head th:replace="~{blims/layout :: head('Trending Data')}"></head>
 <body class="blims">
 <style th:replace="~{blims/layout :: styles}"></style>
-<th:block th:replace="~{blims/trend :: styles}"></th:block>
 <style>
     .xl-body.xl-col { flex-direction: column; align-items: stretch; gap: 12px; }
     .xl-tdnote { display: flex; align-items: flex-start; gap: 9px; font-size: 12.2px; color: #63706c;
         background: #f2f8f7; border: 1px solid #dbe9e6; border-radius: 8px; padding: 9px 12px; }
     .xl-tdnote .material-icons { font-size: 16px; color: var(--xl-blue); }
+    .td-card { background:#fff; border:1px solid var(--lc-line,#e2e9e7); border-radius:12px; padding:14px 16px; }
+    .td-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px 14px; }
+    .td-grid2 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px 14px; margin-top:10px; }
+    @media(max-width:900px){ .td-grid,.td-grid2{ grid-template-columns:1fr 1fr; } }
+    .td-grid label,.td-grid2 label { display:flex; flex-direction:column; gap:4px; font-size:11px; font-weight:700;
+        color:#5a6b78; text-transform:uppercase; letter-spacing:.3px; }
+    .td-grid select,.td-grid2 select,.td-grid2 input { padding:7px 9px; border:1px solid #cfd8d6; border-radius:7px;
+        font:inherit; font-size:12.8px; font-weight:400; text-transform:none; letter-spacing:0; background:#fff; color:#11283c; }
+    .td-grid select:disabled { background:#f4f6f7; color:#9aa8a4; }
+    .td-aksi { display:flex; align-items:center; gap:8px; margin-top:12px; }
+    .td-btn { display:inline-flex; align-items:center; gap:5px; padding:7px 14px; border:1px solid #cfd8d6; background:#fff;
+        border-radius:7px; font:inherit; font-size:12.5px; font-weight:600; color:#33413d; cursor:pointer; }
+    .td-btn.pri { background:var(--xl-blue,#0e9384); border-color:var(--xl-blue,#0e9384); color:#fff; }
+    .td-btn .material-icons { font-size:16px; }
+    .td-stat { margin-left:auto; font-size:12px; color:#5a6b78; }
+    .td-stat b { color:#11283c; }
+    .td-judul { font-size:14px; font-weight:700; color:#11283c; margin-bottom:2px; }
+    .td-sub { font-size:12px; color:#6c7a76; margin-bottom:10px; }
+    .td-kanvas { position:relative; height:420px; }
+    .td-kosong { text-align:center; color:#8a9894; padding:60px 0; font-size:13px; }
+    .td-tbl { font-size:12px; }
+    .td-tbl td,.td-tbl th { padding:5px 8px; white-space:nowrap; }
+    .td-off { color:#c0000a; font-weight:700; }
 </style>
 <div th:replace="~{blims/layout :: shell(${active})}"></div>
 <main class="ld-main">
@@ -17,18 +39,172 @@
         <div class="xl-body xl-col">
             <div class="xl-tdnote">
                 <span class="material-icons">info</span>
-                <span>Pilih satu atau beberapa <b>parameter analisa</b> dan <b>sample</b> untuk dibandingkan,
-                    tentukan <b>periode</b>, lalu pilih <b>jenis grafik</b>. Hanya hasil analisa berupa angka yang
-                    ditampilkan. Bila satu titik memiliki lebih dari satu hasil, nilainya dirata-ratakan.</span>
+                <span>Pilih <b>Jenis Sampel</b>, <b>Unit</b>, <b>Sub Unit</b>, lalu <b>Parameter</b> yang ingin di-trend
+                    (mis. pH di Inlet Filter). Garis putus-putus merah = batas spesifikasi sample point.
+                    "Semua Sub Unit" membandingkan seluruh sub unit di unit itu dalam satu grafik.</span>
             </div>
 
-            <div th:replace="~{blims/trend :: panel('tr1', 'Analisis Tren Hasil Analisa',
-                 'Bandingkan parameter & sample lintas periode', ${testCodes}, ${sampleCodes}, 430)}"></div>
+            <div class="td-card">
+                <div class="td-grid">
+                    <label>Jenis Sampel<select id="tdJenis" onchange="tdIsi('jenis')"></select></label>
+                    <label>Unit<select id="tdUnit" onchange="tdIsi('unit')"></select></label>
+                    <label>Sub Unit<select id="tdSub" onchange="tdIsi('sub')"></select></label>
+                    <label>Parameter<select id="tdParam"></select></label>
+                </div>
+                <div class="td-grid2">
+                    <label>Dari Tanggal<input type="date" id="tdFrom"></label>
+                    <label>Sampai Tanggal<input type="date" id="tdTo"></label>
+                    <label>Jenis Grafik
+                        <select id="tdGrafik"><option value="line">Line Chart</option><option value="scatter">Titik (Scatter)</option><option value="bar">Bar Chart</option></select></label>
+                </div>
+                <div class="td-aksi">
+                    <button type="button" class="td-btn pri" onclick="tdTampil()"><span class="material-icons">refresh</span> Tampilkan</button>
+                    <button type="button" class="td-btn" onclick="tdReset()">Reset</button>
+                    <span class="td-stat" id="tdStat"></span>
+                </div>
+            </div>
+
+            <div class="td-card">
+                <div class="td-judul" id="tdJudul">Grafik Tren</div>
+                <div class="td-sub" id="tdSubJudul">Pilih parameter lalu klik Tampilkan.</div>
+                <div class="td-kanvas"><canvas id="tdChart"></canvas><div class="td-kosong" id="tdKosong">Belum ada data ditampilkan.</div></div>
+            </div>
+
+            <div class="td-card" id="tdDataWrap" style="display:none">
+                <div class="td-judul">Data</div>
+                <div class="xl-tablewrap" style="max-height:320px">
+                    <table class="xl-table td-tbl">
+                        <thead><tr><th>No</th><th>Tanggal &amp; Jam Sampling</th><th>Sample Code</th><th>Sub Unit</th><th style="text-align:right">Nilai</th><th>Status</th></tr></thead>
+                        <tbody id="tdData"></tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </main>
 <div th:replace="~{blims/layout :: flash}"></div>
-<th:block th:replace="~{blims/trend :: scripts}"></th:block>
-<script>document.addEventListener('DOMContentLoaded', function () { XlTrend.init('tr1'); });</script>
+<script th:src="@{/js/chart.umd.js}"></script>
+<script th:inline="javascript">
+    var TD_TITIK = /*[[${titikTrend}]]*/ [];
+    var TD_API = /*[[@{/laboratory/api/trend-titik}]]*/ '/blims/laboratory/api/trend-titik';
+    var TD_REPORT = /*[[@{/laboratory/report/}]]*/ '/blims/laboratory/report/';
+</script>
+<script>
+    var TD_WARNA = ['#0e9384', '#4155b8', '#e11d48', '#a4681a', '#7c3aed', '#0891b2', '#65a30d', '#db2777'];
+    var tdGrafik = null;
+    function $td(id){ return document.getElementById(id); }
+    function tdUnik(a){ var o=[]; a.forEach(function(x){ if(o.indexOf(x)<0) o.push(x); }); return o.sort(function(a,b){ return a.localeCompare(b); }); }
+    function tdOpsi(sel, daftar, kosong){
+        var lama=sel.value; sel.innerHTML='';
+        if(kosong!==null){ var o=document.createElement('option'); o.value=''; o.textContent=kosong; sel.appendChild(o); }
+        daftar.forEach(function(d){ var o=document.createElement('option'); o.value=d[0]; o.textContent=d[1]; sel.appendChild(o); });
+        if(Array.prototype.some.call(sel.options,function(o){ return o.value===lama; })) sel.value=lama;
+    }
+    function tdLabelTitik(t){
+        var x=[t.plant, t.train].filter(function(v){ return v; }).join(' / ');
+        return t.sub + (x ? ' · ' + x : '');
+    }
+    /* titik yang lolos saringan Jenis + Unit (+ Sub Unit bila dipilih) */
+    function tdTitikTerpilih(pakaiSub){
+        var j=$td('tdJenis').value, u=$td('tdUnit').value, s=$td('tdSub').value;
+        return TD_TITIK.filter(function(t){
+            return (!j || t.type===j) && (u==='' || t.unit===u || (u==='-' && !t.unit)) && (!pakaiSub || !s || t.code===s);
+        });
+    }
+    function tdIsi(dari){
+        if(!dari){
+            tdOpsi($td('tdJenis'), tdUnik(TD_TITIK.map(function(t){ return t.type; }).filter(Boolean)).map(function(v){ return [v,v]; }), '— pilih jenis sampel —');
+        }
+        var j=$td('tdJenis').value;
+        if(!dari || dari==='jenis'){
+            var units=TD_TITIK.filter(function(t){ return !j || t.type===j; }).map(function(t){ return t.unit || '-'; });
+            tdOpsi($td('tdUnit'), tdUnik(units).map(function(v){ return [v, v==='-' ? '(tanpa unit)' : v]; }), 'Semua Unit');
+        }
+        if(!dari || dari==='jenis' || dari==='unit'){
+            tdOpsi($td('tdSub'), tdTitikTerpilih(false).map(function(t){ return [t.code, tdLabelTitik(t)]; }), 'Semua Sub Unit');
+        }
+        var par={};
+        tdTitikTerpilih(true).forEach(function(t){ (t.param||[]).forEach(function(p){ par[p[0]]=p[1]; }); });
+        tdOpsi($td('tdParam'), Object.keys(par).map(function(k){ return [k, par[k]]; }).sort(function(a,b){ return a[1].localeCompare(b[1]); }), '— pilih parameter —');
+        $td('tdUnit').disabled = !j; $td('tdSub').disabled = !j; $td('tdParam').disabled = !j;
+    }
+    function tdReset(){
+        $td('tdJenis').value=''; $td('tdFrom').value=''; $td('tdTo').value=''; tdIsi('jenis');
+        if(tdGrafik){ tdGrafik.destroy(); tdGrafik=null; }
+        $td('tdKosong').style.display=''; $td('tdDataWrap').style.display='none'; $td('tdStat').textContent='';
+        $td('tdJudul').textContent='Grafik Tren'; $td('tdSubJudul').textContent='Pilih parameter lalu klik Tampilkan.';
+    }
+    function tdTgl(ms){ var d=new Date(ms); var p=function(n){ return (n<10?'0':'')+n; };
+        return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+String(d.getFullYear()).slice(2)+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+    function tdTampil(){
+        var param=$td('tdParam').value;
+        if(!$td('tdJenis').value || !param){ alert('Pilih Jenis Sampel dan Parameter dulu.'); return; }
+        var titik=tdTitikTerpilih(true).filter(function(t){ return (t.param||[]).some(function(p){ return p[0]===param; }); });
+        if(!titik.length){ alert('Parameter ini tidak terdaftar di sub unit terpilih.'); return; }
+        var nama={}; titik.forEach(function(t){ nama[t.code]=tdLabelTitik(t); });
+        var q=new URLSearchParams({titik: titik.map(function(t){ return t.code; }).join(','), param: param,
+            from: $td('tdFrom').value, to: $td('tdTo').value});
+        $td('tdStat').textContent='Memuat…';
+        fetch(TD_API+'?'+q.toString(), {credentials:'same-origin'}).then(function(r){
+            if(!r.ok || (r.headers.get('content-type')||'').indexOf('json')<0) throw new Error('sesi');
+            return r.json();
+        }).then(function(d){ tdGambar(d, titik, nama); }).catch(function(){
+            $td('tdStat').textContent='Gagal memuat data (sesi login mungkin habis - muat ulang halaman).';
+        });
+    }
+    function tdGambar(d, titik, nama){
+        var rows=d.rows||[], jenisG=$td('tdGrafik').value;
+        if(tdGrafik){ tdGrafik.destroy(); tdGrafik=null; }
+        var satuan=d.unit ? ' ('+d.unit+')' : '';
+        $td('tdJudul').textContent=(d.nama||'')+satuan;
+        $td('tdSubJudul').textContent=$td('tdJenis').value+' · '+($td('tdUnit').value ? ($td('tdUnit').value==='-'?'(tanpa unit)':$td('tdUnit').value) : 'Semua Unit')
+            +' · '+($td('tdSub').value ? nama[$td('tdSub').value] : 'Semua Sub Unit ('+titik.length+')');
+        $td('tdKosong').style.display = rows.length ? 'none' : '';
+        $td('tdKosong').textContent='Belum ada hasil angka untuk parameter ini pada periode terpilih.';
+        var seri={}, xs=[];
+        rows.forEach(function(r){ var x=new Date(r.d).getTime(); r.x=x; xs.push(x); (seri[r.p]=seri[r.p]||[]).push({x:x, y:r.v}); });
+        var ds=Object.keys(seri).map(function(p,i){ var c=TD_WARNA[i%TD_WARNA.length];
+            return {type: jenisG==='bar'?'bar':'line', label: nama[p]||p, data: seri[p], borderColor:c, backgroundColor: jenisG==='bar'? c+'aa' : c,
+                showLine: jenisG==='line', tension:.25, pointRadius:3.5, borderWidth:2, spanGaps:true}; });
+        /* garis spesifikasi: hanya bila satu sample point (spesifikasi per titik bisa berbeda) */
+        var stat='';
+        var sp = Object.keys(seri).length===1 ? (d.spec||{})[Object.keys(seri)[0]] : (titik.length===1 ? (d.spec||{})[titik[0].code] : null);
+        if(sp && xs.length){
+            var x0=Math.min.apply(null,xs), x1=Math.max.apply(null,xs); if(x0===x1){ x0-=43200000; x1+=43200000; }
+            [ ['min','Spec Min'], ['max','Spec Max'] ].forEach(function(k){
+                if(sp[k[0]]!=null) ds.push({type:'line', label:k[1]+' ('+sp[k[0]]+')', data:[{x:x0,y:sp[k[0]]},{x:x1,y:sp[k[0]]}],
+                    borderColor:'#d32f2f', borderDash:[6,4], borderWidth:1.5, pointRadius:0, fill:false, showLine:true});
+            });
+        }
+        if(rows.length){
+            var v=rows.map(function(r){ return r.v; }), sum=v.reduce(function(a,b){ return a+b; },0);
+            var off=0; rows.forEach(function(r){ var s=(d.spec||{})[r.p]; if(s && ((s.min!=null && r.v<s.min) || (s.max!=null && r.v>s.max))){ r.off=true; off++; } });
+            stat='<b>'+rows.length+'</b> data · rata-rata <b>'+(sum/v.length).toFixed(3).replace(/\.?0+$/,'')+'</b> · min <b>'+Math.min.apply(null,v)
+                +'</b> · max <b>'+Math.max.apply(null,v)+'</b>'+(off ? ' · <span class="td-off">'+off+' off-spec</span>' : '');
+        }
+        $td('tdStat').innerHTML=stat;
+        if(rows.length && window.Chart){
+            tdGrafik=new Chart($td('tdChart'), {type: jenisG==='bar'?'bar':'line', data:{datasets:ds},
+                options:{responsive:true, maintainAspectRatio:false, parsing:false, interaction:{mode:'nearest', intersect:false},
+                    scales:{x:{type:'linear', ticks:{callback:function(v){ return tdTgl(v); }, maxRotation:0, autoSkip:true}},
+                            y:{title:{display:true, text:'Nilai'+satuan}}},
+                    plugins:{legend:{position:'top', labels:{boxWidth:12, font:{size:11}}},
+                        tooltip:{callbacks:{title:function(it){ return it.length ? tdTgl(it[0].parsed.x) : ''; }}}}}});
+        }
+        var tb=$td('tdData'); tb.innerHTML='';
+        rows.slice().reverse().forEach(function(r,i){
+            var tr=document.createElement('tr');
+            var c=[i+1, tdTgl(r.x), null, nama[r.p]||r.p, r.v, r.st||''];
+            c.forEach(function(x,k){ var td=document.createElement('td');
+                if(k===2){ var a=document.createElement('a'); a.href=TD_REPORT+r.id; a.target='_blank'; a.textContent=r.s; td.appendChild(a); }
+                else td.textContent=x;
+                if(k===4){ td.style.textAlign='right'; if(r.off) td.className='td-off'; }
+                tr.appendChild(td); });
+            tb.appendChild(tr);
+        });
+        $td('tdDataWrap').style.display = rows.length ? '' : 'none';
+    }
+    document.addEventListener('DOMContentLoaded', function(){ tdIsi(null); });
+</script>
 <script th:replace="~{blims/layout :: scripts}"></script>
 </body>
 </html>

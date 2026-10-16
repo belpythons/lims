@@ -278,10 +278,9 @@
                  tombol yang tidak ada. -->
             <div class="xl-actions">
                 <th:block th:if="${canValidate and selectedId != null and !selectedSudah}">
-                    <form method="post" th:action="@{'/laboratory/validation/validate/' + ${selectedId}}">
-                        <button class="xl-act primary" type="submit">
-                            <span class="material-icons">check</span> Validasi seluruh parameter</button>
-                    </form>
+                    <!-- 16-10: tombol "Validasi seluruh parameter" dihapus (permintaan Lab) -
+                         validasi hanya lewat ✓ per parameter, yang mewajibkan supervisor
+                         meninjau nilai + Evidence Raw Data di pop up. -->
                     <!-- Bedanya ditulis DI TOMBOLNYA, bukan cuma di dalam modal yang
                          baru terbaca sesudah diklik. Client: "apa bedanya? tolong
                          perbaiki karena kurang jelas". -->

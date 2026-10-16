@@ -73,6 +73,9 @@ public class BlimsQmsAuditController {
             {"notulen",   "Notulen Rapat & Daftar Hadir",                      "FL/FIL.01"},
     };
 
+    static final String MOD_AUDIT_HAPUS = "QMS_AUDIT_DEL";
+    static final String MOD_FINDING_HAPUS = "QMS_FINDING_DEL";
+
     private final BlimsService svc;
 
     public BlimsQmsAuditController(BlimsService svc) {
@@ -392,6 +395,27 @@ public class BlimsQmsAuditController {
         log(id, "Update", p, "Metadata audit diperbarui: " + d.getCode() + " — " + d.getName());
         ra.addFlashAttribute("msg", "Metadata audit berhasil diperbarui.");
         return "redirect:/qms/audit/" + id;
+    }
+
+    /* ---------------- hapus folder audit (16-10: bila admin salah register) ---------------- */
+    @PostMapping({"/qms/audit/{id}/delete"})
+    public String delete(@PathVariable Long id, Principal p, Authentication auth, RedirectAttributes ra) {
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin menghapus audit."); return "redirect:/qms/audit/" + id; }
+        BlimsMasterItem d = this.svc.master(id);
+        if (d == null || !"QMS_AUDIT".equals(d.getModule())) return "redirect:/qms/p/internal-audit";
+        /* Diarsipkan, bukan dihapus fisik: modul audit & temuannya diberi akhiran
+           _DEL sehingga hilang dari daftar, KPI, dashboard, dan notifikasi (semuanya
+           membaca per modul). Berkas, tindakan, dan log tetap tertaut lewat parentId;
+           kembalikan dengan mengganti modul ke QMS_AUDIT / QMS_FINDING. */
+        for (BlimsMasterItem f : this.svc.children("QMS_FINDING", id)) {
+            f.setModule(MOD_FINDING_HAPUS);
+            this.svc.save(f);
+        }
+        log(id, "Delete", p, "Folder audit dihapus (diarsipkan): " + nz(d.getCode()) + " - " + nz(d.getName()));
+        d.setModule(MOD_AUDIT_HAPUS);
+        this.svc.save(d);
+        ra.addFlashAttribute("msg", "Audit " + nz(d.getCode()) + " (" + nz(d.getName()) + ") dihapus.");
+        return "redirect:/qms/p/internal-audit";
     }
 
     /* ---------------- ubah status audit ---------------- */

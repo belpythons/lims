@@ -95,12 +95,13 @@
                     <table class="xl-table">
                         <thead><tr>
                             <th>Sample Code</th><th>Status</th><th>RLS Code</th><th>Jenis Sampel</th><th>Sub Unit</th>
-                            <th>Submitter</th><th>Registered</th>
+                            <!-- 16-10: Submitter & Registered dihapus; kolom Report = lihat laporan -->
                             <th style="width:120px" title="Berapa parameter yang nilainya di luar batas spesifikasi">Di luar spec</th>
+                            <th style="width:64px;text-align:center">Report</th>
                         </tr></thead>
                         <tbody>
                         <th:block th:each="s,st : ${samples}">
-                            <th:block th:replace="~{blims/layout :: grupRutin(${samples}, ${s}, ${st.index}, 8)}"></th:block>
+                            <th:block th:replace="~{blims/layout :: grupRutin(${samples}, ${s}, ${st.index}, 7)}"></th:block>
                         <tr onclick="rpPilih(this)" th:classappend="${s.id==selectedId}?'sel'"
                             th:attr="data-id=${s.id}">
                             <td><span th:text="${#strings.isEmpty(s.kodeTampil) ? '-' : s.kodeTampil}"></span>
@@ -109,8 +110,6 @@
                             <td th:text="${s.batchCode}"></td>
                             <td th:text="${#strings.isEmpty(s.sampleType) ? '-' : s.sampleType}"></td>
                             <td class="r-pot" th:text="${s.subUnit}" th:title="${s.subUnit}"></td>
-                            <td class="r-pot" th:text="${s.submitterCode}" th:title="${s.submitterCode}"></td>
-                            <td th:text="${s.registeredAt != null ? #temporals.format(s.registeredAt,'dd/MM/yyyy') : ''}"></td>
                             <!-- Angka off-spec DI DAFTAR, bukan cuma di dalam LHU.
                                  Yang perlu diketahui sebelum menerbitkan report
                                  adalah sample mana yang perlu dilihat dulu, dan
@@ -120,6 +119,8 @@
                                 <span th:if="${n > 0}" class="rp-off" th:text="${n} + ' parameter'">-</span>
                                 <span th:unless="${n > 0}" class="rp-aman">semua dalam spec</span>
                             </td>
+                            <td class="r-c"><a class="rp-lihat" th:href="@{'/laboratory/report/' + ${s.id}}" target="_blank"
+                                   onclick="event.stopPropagation()" title="Lihat report (template rutin / non-rutin)"><span class="material-icons">visibility</span></a></td>
                         </tr>
                         </th:block>
                         </tbody>
@@ -343,6 +344,8 @@
 </style>
 <style th:replace="~{blims/layout :: stageBadgeStyle}"></style>
 <div th:replace="~{blims/layout :: flash}"></div>
+<div th:replace="~{blims/layout :: statusTimeline}"></div>
+<style>.rp-lihat{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;color:#0f6e5c;background:#e6f2ef}.rp-lihat:hover{background:#cfe7e1}.rp-lihat .material-icons{font-size:16px}</style>
 <script th:replace="~{blims/layout :: scripts}"></script>
 </body>
 </html>

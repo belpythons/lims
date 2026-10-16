@@ -18,8 +18,10 @@
     .ac-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:13px; }
     /* tahun-nyamping-02okt: tahun berderet KE SAMPING (satu kolom per tahun), bukan menumpuk ke bawah;
        kartu audit menumpuk di dalam kolom tahunnya dan deretan tahun bisa digeser bila banyak. */
-    .ac-years { display:flex; flex-wrap:nowrap; gap:18px; align-items:flex-start; overflow-x:auto; padding-bottom:6px; }
-    .ac-ygroup { flex:0 0 270px; min-width:0; }
+    /* 16-10: deretan tahun tidak lagi digeser ke samping - bila penuh, tahun berikutnya
+       turun ke baris bawah (2026..2022 di baris 1, 2021.. di baris 2, dst). */
+    .ac-years { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:18px 16px; align-items:start; }
+    .ac-ygroup { min-width:0; }
     .ac-ygroup .ac-yhead { margin-top:4px; }
     .ac-ygroup .ac-grid { grid-template-columns:1fr; }
     .ac-cell { border:1px solid #e2e9e7; border-radius:14px; padding:15px 16px; background:#fbfdfc;

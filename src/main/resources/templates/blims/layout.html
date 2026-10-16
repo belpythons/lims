@@ -170,7 +170,7 @@
                     </button>
                     <div class="ld-drop">
                         <a th:each="it : ${c.items}" th:href="@{${it[2]}}"
-                           th:classappend="${it[0]==active} ? 'cur' : ''">
+                           th:classappend="${(it[0]==active ? 'cur' : '') + (#arrays.length(it) > 3 ? ' ld-' + it[3] : '')}">
                             <span class="material-icons">chevron_right</span>
                             <span th:text="${it[1]}">Submenu</span>
                         </a>
@@ -355,6 +355,10 @@
     }
     .ld-drop a:hover, .ld-drop a:focus-visible { background:#f1f6f5; color:#0b7a6d; }
     .ld-drop a.cur { background:#e7f5f3; color:#0b7a6d; font-weight:700; }
+    /* 16-10: submenu bertingkat (Routine Result > Water, Gas, ...) */
+    .ld-drop a.ld-grup { font-weight:700; }
+    .ld-drop a.ld-sub { padding-left:34px; font-size:12px; }
+    .ld-drop a.ld-sub .material-icons { font-size:13px; }
     .ld-drop .material-icons { font-size:15px; color:#9aa8a4; }
     .ld-drop a:hover .material-icons { color:#0e9384; }
 

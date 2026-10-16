@@ -108,6 +108,12 @@ public class BlimsController {
         overview.items.add(new String[]{"dashboard", "Dashboard", "/laboratory"});
         overview.items.add(new String[]{"trending", "Trending Data", "/laboratory/trending"});
         overview.items.add(new String[]{"my-dashboard", "Your Own Dashboard", "/laboratory/my-dashboard"});
+        /* 16-10: Routine Result - daftar hasil analisa rutin per jenis sampel.
+           Elemen ke-4 = gaya baris di dropdown (grup / sub). */
+        overview.items.add(new String[]{"routine-result", "Routine Result", "/laboratory/routine-result", "grup"});
+        for (String[] j : BlimsRoutineResultController.JENIS) {
+            overview.items.add(new String[]{"rr-" + j[0], j[1], "/laboratory/routine-result/" + j[0], "sub"});
+        }
 
         BlimsQmsController.Cat workflow = new BlimsQmsController.Cat("workflow", "Sample Workflow");
         /* Pendaftaran rutin BUKAN entri menu sendiri. Ia satu tahap alur dengan
@@ -4212,13 +4218,16 @@ public class BlimsController {
                supervisor melihat pekerjaan yang tidak bisa dikerjakan siapa pun. */
             this.svc.turunkanKePrepared(sampleId);
         }
+        boolean rutinLepas = false;
         if (reject == null) {
             /* Baru dipanggil di sini, bukan di dalam perulangan di atas: sample
                berstatus Validated hanya kalau SELURUH parameternya sudah lolos. */
-            this.mintaApprovalAkhir(sampleId);
+            rutinLepas = this.lepasRutinOtomatis(sampleId, user);
+            if (!rutinLepas) this.mintaApprovalAkhir(sampleId);
         }
         ra.addFlashAttribute("flash", reject != null
                 ? "Sample dikembalikan untuk UJI ULANG \u2014 nilainya dikosongkan dan tercatat di riwayat, dan sample kembali ke Preparation."
+                : rutinLepas ? "Sample rutin divalidasi dan langsung masuk Reporting (tanpa approval manajer)."
                 : "Sample divalidasi. Sekarang menunggu approval manajer.");
         return "redirect:/laboratory/validation";
     }
@@ -4252,11 +4261,39 @@ public class BlimsController {
             ra.addFlashAttribute("flashError", TOLAK_VALIDASI);
             return balik;
         }
-        this.svc.validateTest(testId, reject != null, principal != null ? principal.getName() : "admin");
+        String user = principal != null ? principal.getName() : "admin";
+        this.svc.validateTest(testId, reject != null, user);
+        /* 16-10: validasi kini HANYA lewat ✓ per parameter (tombol "Validasi
+           seluruh parameter" dihapus), jadi parameter terakhir yang lolos di sini
+           yang menuntaskan sample: rutin -> langsung Reporting, non-rutin ->
+           minta approval manajer (dulu jalur ini tidak pernah mengirimnya). */
+        boolean rutinLepas = false;
+        if (reject == null && t != null && t.getSample() != null) {
+            Long sid = t.getSample().getId();
+            rutinLepas = this.lepasRutinOtomatis(sid, user);
+            if (!rutinLepas) this.mintaApprovalAkhir(sid);
+        }
         ra.addFlashAttribute("flash", reject != null
                 ? "Parameter dikembalikan ke analis untuk dikerjakan ulang."
+                : rutinLepas ? "Parameter divalidasi. Semua parameter sudah lolos — sample rutin langsung masuk Reporting."
                 : "Parameter divalidasi.");
         return balik;
+    }
+
+    /**
+     * 16-10 (permintaan Lab): sample RUTIN tidak perlu approval manajer. Begitu
+     * seluruh parameternya tervalidasi (status sample Validated), hasilnya
+     * langsung dilepas ke Reporting. Tahap Sample Approval hanya untuk non-rutin.
+     */
+    boolean lepasRutinOtomatis(Long sampleId, String user) {
+        BlimsSample s = this.svc.sample(sampleId);
+        if (s == null || !s.isRutin() || !"Validated".equals(s.getStatus())) {
+            return false;
+        }
+        this.svc.approveSample(sampleId, "Approve", user);
+        this.svc.appendSampleNote(sampleId, "Sample RUTIN: hasil dilepas otomatis ke Reporting setelah divalidasi oleh "
+                + user + " (tanpa approval manajer).");
+        return true;
     }
 
 
@@ -4390,10 +4427,22 @@ public class BlimsController {
         /* Dulu "Validated" ATAU "Tested". "Tested" berarti BELUM divalidasi --
            memasukkannya ke sini berarti hasil bisa dilepas tanpa pernah melewati
            Validation, dan justru tahap ini yang paling tidak boleh dilewati. */
-        List<BlimsSample> samples = BlimsController.saringJenis(
-                this.svc.findSamples(sampleCode, substance, null, Arrays.asList("Validated"), null, from, to, null), jenis);
+        List<BlimsSample> samples = new ArrayList<>();
+        /* 16-10: Sample Approval hanya untuk NON-RUTIN. Sample rutin yang masih
+           tertahan di sini (divalidasi sebelum aturan ini berlaku) dilepas ke
+           Reporting saat halaman dibuka. */
+        for (BlimsSample x : BlimsController.saringJenis(
+                this.svc.findSamples(sampleCode, substance, null, Arrays.asList("Validated"), null, from, to, null), jenis)) {
+            if (x.isRutin()) {
+                this.lepasRutinOtomatis(x.getId(), "sistem");
+            } else {
+                samples.add(x);
+            }
+        }
         model.addAttribute("samples", samples);
-        Long sel = selected != null ? selected : (samples.isEmpty() ? null : samples.get(0).getId());
+        final Long dipilih = selected;
+        boolean adaDiDaftar = dipilih != null && samples.stream().anyMatch(x -> x.getId().equals(dipilih));
+        Long sel = adaDiDaftar ? dipilih : (samples.isEmpty() ? null : samples.get(0).getId());
         model.addAttribute("selectedId", sel);
         model.addAttribute("selectedSample", sel != null ? this.svc.sample(sel) : null);
         List<BlimsSampleTest> atests = sel != null ? this.svc.testsOf(sel) : Collections.emptyList();
@@ -4471,6 +4520,26 @@ public class BlimsController {
         List<BlimsSampleTest> tests = this.svc.testsOf(sampleId);
         model.addAttribute("tests", tests);
         this.addSpecMaps(model, tests);
+        /* 16-10: format laporan mengikuti template Lab - rutin = SUMMARY OF REPORT,
+           non-rutin = LAPORAN HASIL UJI (+ tanda tangan manajer & distribusi).
+           Tanggal analisis = pengisian hasil pertama..terakhir; Pengawas = validator. */
+        java.time.LocalDate awal = null, akhir = null;
+        java.util.LinkedHashSet<String> pengawas = new java.util.LinkedHashSet<>();
+        for (BlimsSampleTest t : tests) {
+            if (t.getEnteredAt() != null) {
+                java.time.LocalDate d = t.getEnteredAt().toLocalDate();
+                if (awal == null || d.isBefore(awal)) awal = d;
+                if (akhir == null || d.isAfter(akhir)) akhir = d;
+            }
+            if (t.getValidatedBy() != null && !t.getValidatedBy().trim().isEmpty()) pengawas.add(t.getValidatedBy().trim());
+        }
+        java.time.format.DateTimeFormatter fmt = java.time.format.DateTimeFormatter.ofPattern("dd MMMM yyyy", new java.util.Locale("id", "ID"));
+        model.addAttribute("tglAnalisis", awal == null ? "-"
+                : awal.equals(akhir) ? awal.format(fmt) : awal.format(fmt) + " s.d. " + akhir.format(fmt));
+        model.addAttribute("pengawas", pengawas.isEmpty() ? "-" : String.join(", ", pengawas));
+        model.addAttribute("tglTerbit", (s != null && s.getApprovedAt() != null ? s.getApprovedAt().toLocalDate()
+                : java.time.LocalDate.now()).format(fmt));
+        model.addAttribute("tglSampling", s != null && s.getDateOfSampling() != null ? s.getDateOfSampling().format(fmt) : "-");
         return "blims/report";
     }
 
@@ -4831,12 +4900,101 @@ public class BlimsController {
         return ((ResponseEntity.BodyBuilder)ResponseEntity.ok().header("Content-Disposition", "attachment; filename=blims-samples.csv")).contentType(MediaType.parseMediaType("text/csv")).body(csv);
     }
 
+    /**
+     * Trending Data (remake 16-10, permintaan Lab): engineer men-trend SATU
+     * parameter rutin di sample point tertentu, mis. pH di Inlet Filter.
+     * Saringan bertingkat Jenis Sampel > Unit > Sub Unit > Parameter dari
+     * Master Parameter (titik c8=MP); data dari {@code /laboratory/api/trend-titik}.
+     * Panel trend lama (blims/trend + blims-trend.js) tetap dipakai Your Own Dashboard.
+     */
     @GetMapping(value={"/laboratory/trending"})
     public String trending(Model model) {
         model.addAttribute("active", "trending");
-        model.addAttribute("testCodes", this.trendTestCodes());
-        model.addAttribute("sampleCodes", this.trendSampleCodes());
+        java.util.Map<String, String> namaTest = new java.util.HashMap<>();
+        for (BlimsMasterItem t : this.svc.masters("TEST")) {
+            if (t.getCode() != null) namaTest.put(t.getCode(), t.getName() == null ? t.getCode() : t.getName());
+        }
+        java.util.List<java.util.Map<String, Object>> titik = new java.util.ArrayList<>();
+        for (BlimsMasterItem s : this.svc.masters("SUBSTANCE")) {
+            if (!BlimsParamAdminController.TANDA_MP.equals(s.getC8()) || "Inactive".equalsIgnoreCase(s.getStatus())) continue;
+            java.util.List<String[]> param = new java.util.ArrayList<>();
+            for (String c : BlimsController.xlSplitCsv(s.getC2())) param.add(new String[]{c, namaTest.getOrDefault(c, c)});
+            java.util.Map<String, Object> m = new java.util.LinkedHashMap<>();
+            m.put("code", s.getCode());
+            m.put("type", s.getC1() == null ? "" : s.getC1());
+            m.put("plant", s.getC3() == null ? "" : s.getC3());
+            m.put("train", s.getC7() == null ? "" : s.getC7());
+            m.put("unit", s.getC4() == null ? "" : s.getC4());
+            m.put("sub", s.getC5() == null || s.getC5().trim().isEmpty() ? (s.getName() == null ? s.getCode() : s.getName()) : s.getC5());
+            m.put("param", param);
+            titik.add(m);
+        }
+        titik.sort(java.util.Comparator.comparing((java.util.Map<String, Object> m) -> String.valueOf(m.get("sub")), String.CASE_INSENSITIVE_ORDER));
+        model.addAttribute("titikTrend", titik);
         return "blims/trending";
+    }
+
+    /** Data Trending Data: satu parameter di satu/lebih sample point. Waktu = tanggal + jam sampling. */
+    @GetMapping(value={"/laboratory/api/trend-titik"})
+    @ResponseBody
+    public java.util.Map<String, Object> apiTrendTitik(@RequestParam(required=false) String titik,
+                                                       @RequestParam(required=false) String param,
+                                                       @RequestParam(required=false) String from,
+                                                       @RequestParam(required=false) String to) {
+        java.util.Set<String> pts = new java.util.HashSet<>(BlimsController.xlSplitCsv(titik));
+        java.util.Map<String, Object> out = new java.util.LinkedHashMap<>();
+        java.util.List<java.util.Map<String, Object>> rows = new java.util.ArrayList<>();
+        out.put("rows", rows);
+        if (pts.isEmpty() || param == null || param.trim().isEmpty()) return out;
+        LocalDate fromD = from == null || from.trim().isEmpty() ? null : LocalDate.parse(from);
+        LocalDate toD = to == null || to.trim().isEmpty() ? null : LocalDate.parse(to);
+        java.util.List<Long> ids = new java.util.ArrayList<>();
+        java.util.Map<Long, BlimsSample> peta = new java.util.HashMap<>();
+        for (BlimsSample s : this.svc.findSamples(null, null, null, null, null, fromD, toD, null)) {
+            if (s.getSubstanceCode() != null && pts.contains(s.getSubstanceCode())) { ids.add(s.getId()); peta.put(s.getId(), s); }
+        }
+        if (!ids.isEmpty()) {
+            for (java.util.Map.Entry<Long, List<BlimsSampleTest>> e : this.svc.testsOfSamples(ids).entrySet()) {
+                BlimsSample s = peta.get(e.getKey());
+                for (BlimsSampleTest t : e.getValue()) {
+                    if (!param.equals(t.getTestCode())) continue;
+                    Double v = BlimsController.xlTrendNum(t.getResult());
+                    if (v == null) continue;
+                    LocalDate d = s.getDateOfSampling() != null ? s.getDateOfSampling()
+                            : (t.getEnteredAt() != null ? t.getEnteredAt().toLocalDate() : null);
+                    if (d == null) continue;
+                    String jam = s.getTimeSampled() != null && s.getTimeSampled().trim().matches("\\d{1,2}:\\d{2}.*")
+                            ? s.getTimeSampled().trim().substring(0, s.getTimeSampled().trim().indexOf(':') + 3) : "00:00";
+                    if (jam.length() == 4) jam = "0" + jam;
+                    java.util.Map<String, Object> r = new java.util.LinkedHashMap<>();
+                    r.put("d", d + "T" + jam);
+                    r.put("v", v);
+                    r.put("s", s.getKodeTampil());
+                    r.put("p", s.getSubstanceCode());
+                    r.put("st", t.getStatus());
+                    r.put("id", s.getId());
+                    rows.add(r);
+                }
+            }
+        }
+        rows.sort(java.util.Comparator.comparing(a -> (String) a.get("d")));
+        /* spesifikasi per titik (SPSPEC) atau umum (TEST) + satuan */
+        BlimsMasterItem tm = null;
+        for (BlimsMasterItem m : this.svc.masters("TEST")) if (param.equals(m.getCode())) { tm = m; break; }
+        java.util.Map<String, Object> spec = new java.util.LinkedHashMap<>();
+        for (String p : pts) {
+            BlimsMasterItem e = this.specTitik.efektif(tm, p);
+            if (e != null && (e.getNum1() != null || e.getNum2() != null)) {
+                java.util.Map<String, Object> mm = new java.util.HashMap<>();
+                mm.put("min", e.getNum1());
+                mm.put("max", e.getNum2());
+                spec.put(p, mm);
+            }
+        }
+        out.put("spec", spec);
+        out.put("unit", tm == null || tm.getC4() == null ? "" : tm.getC4());
+        out.put("nama", tm == null || tm.getName() == null ? param : tm.getName());
+        return out;
     }
 
     private java.util.List<String> trendTestCodes() {

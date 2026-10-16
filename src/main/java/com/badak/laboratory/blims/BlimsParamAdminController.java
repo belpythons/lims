@@ -237,6 +237,7 @@ public class BlimsParamAdminController {
                                @RequestParam(required = false) String hapusVv,
                                @RequestParam(required = false) String hapusKp,
                                @RequestParam(required = false) String loq,
+                               @RequestParam(required = false) String codeLama,
                                Authentication auth, RedirectAttributes ra) {
         String back = "redirect:/laboratory/access/parameter";
         if (!editor(auth)) { ra.addFlashAttribute("flashError", PESAN_BUKAN_EDITOR); return "redirect:/laboratory/access/parameter"; }
@@ -263,6 +264,15 @@ public class BlimsParamAdminController {
                 }
             }
         }
+        /* 16-10: CODE sample point boleh diganti saat Ubah - berlaku untuk SELURUH
+           titik itu (semua parameternya, spesifikasi titik, dan sample terdaftar). */
+        String infoKode = "";
+        if ("ubah".equals(mode) && !nz(codeLama).isEmpty() && !nz(code).isEmpty()
+                && !nz(code).equals(nz(codeLama))) {
+            String g = gantiKodeTitik(nz(codeLama), nz(code));
+            if (g != null) { ra.addFlashAttribute("flashError", g); return back; }
+            infoKode = " CODE sample point " + nz(codeLama) + " diganti menjadi " + nz(code) + ".";
+        }
         String[] pesan = new String[1];
         String gagal = daftarkan(sampleType, area, plant, train, unit, code, namaTitik, subUnit,
                 paramCode, paramName, satuan, specMin, specMax, tat, mode, pesan,
@@ -280,11 +290,35 @@ public class BlimsParamAdminController {
             pesan[0] = pesan[0] + " Parameter baris ini diganti menjadi " + nz(paramName) + ".";
         }
         if (gagal != null) {
-            ra.addFlashAttribute("flashError", gagal);
+            ra.addFlashAttribute("flashError", infoKode.isEmpty() ? gagal : gagal + infoKode);
         } else {
-            ra.addFlashAttribute("flash", pesan[0]);
+            ra.addFlashAttribute("flash", pesan[0] + infoKode);
         }
         return back;
+    }
+
+    /** Ganti CODE sample point lama -> baru: SUBSTANCE, SPSPEC titik itu, dan
+        substanceCode sample. Mengembalikan pesan galat, atau null bila berhasil. */
+    String gantiKodeTitik(String lama, String baru) {
+        if (!baru.matches("[A-Za-z0-9][A-Za-z0-9 ._/()#&+-]{0,59}")) {
+            return "CODE baru tidak valid (huruf, angka, - . _ / spasi; maks. 60 karakter).";
+        }
+        BlimsMasterItem titik = cariKode("SUBSTANCE", lama);
+        if (titik == null) return "Sample point " + lama + " tidak ditemukan - muat ulang halaman.";
+        BlimsMasterItem bentrok = cariKode("SUBSTANCE", baru);
+        if (bentrok != null && !bentrok.getId().equals(titik.getId())) {
+            return "CODE " + baru + " sudah dipakai sample point lain (" + nz(bentrok.getName()) + ").";
+        }
+        titik.setCode(baru);
+        if (nz(titik.getName()).equals(lama)) titik.setName(baru);
+        this.svc.save(titik);
+        for (BlimsMasterItem sp : this.svc.masters(BlimsSpecTitik.MOD)) {
+            if (lama.equals(nz(sp.getCode()))) { sp.setCode(baru); this.svc.save(sp); }
+        }
+        int n = this.svc.gantiSubstanceSample(lama, baru);
+        this.specTitik.segarkan();
+        System.out.println("[master-param] CODE titik " + lama + " -> " + baru + " (" + n + " sample ikut)");
+        return null;
     }
 
     /**

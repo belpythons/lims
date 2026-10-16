@@ -102,6 +102,13 @@
                 <button type="button" class="qms-act" th:if="${canWrite}" onclick="auEditOpen()"
                         style="margin-left:6px" title="Ubah metadata audit">
                     <span class="material-icons">edit</span></button>
+                <!-- 16-10: hapus folder audit (bila admin salah register) -->
+                <form th:if="${canWrite}" th:action="@{'/qms/audit/' + ${d.id} + '/delete'}" method="post"
+                      style="display:inline" th:attr="data-n=${#lists.size(findings)}"
+                      onsubmit="return confirm('Hapus folder audit ini (' + this.dataset.n + ' temuan)?\nFolder hilang dari daftar Internal Audit; datanya diarsipkan dan masih bisa dipulihkan admin sistem.');">
+                    <button type="submit" class="qms-act bad" style="margin-left:4px" title="Hapus folder audit">
+                        <span class="material-icons">delete</span></button>
+                </form>
             </div>
         </div>
         <div class="qms-metagrid">

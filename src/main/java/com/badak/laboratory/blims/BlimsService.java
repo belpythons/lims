@@ -576,6 +576,13 @@ public class BlimsService {
         return this.em.merge(s);
     }
 
+    /** 16-10: CODE sample point diganti di Master Parameter - sample yang sudah
+        terdaftar (termasuk yang disembunyikan tampil-sejak) ikut menunjuk kode baru. */
+    public int gantiSubstanceSample(String lama, String baru) {
+        return this.em.createQuery("update BlimsSample s set s.substanceCode = :b where s.substanceCode = :l")
+                .setParameter("b", (Object)baru).setParameter("l", (Object)lama).executeUpdate();
+    }
+
     public void deleteSample(Long id) {
         BlimsSample s = this.em.find(BlimsSample.class, id);
         if (s == null) {
