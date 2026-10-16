@@ -75,7 +75,7 @@ class BlimsMasterParameterRenderTest {
         assertTrue(html.contains("New Register"));
         assertTrue(html.contains("WL-P31-BW"));
         assertTrue(html.contains("9 – 11"), "spesifikasi khusus titik tampil");
-        assertTrue(html.contains("24 jam"));
+        assertTrue(html.contains("1440 menit"), "TAT 24 jam tampil dalam menit (16-10)");
         assertTrue(html.contains("Train E"));
         assertTrue(html.contains(">Uncertainty<") && html.contains(">LoQ<"), "kolom tautan QMS");
         assertTrue(html.contains("id=\"fMetode\""));
