@@ -244,12 +244,7 @@
         </div>
     </div>
 
-    <div class="shr-legend">
-        Satu &ldquo;hari&rdquo; di halaman ini = gabungan ketiga shift (<span th:text="${periodeLabel}">-</span>), bukan kalender 00:00&ndash;24:00 - supaya angka KPI selalu cocok dengan penjumlahan per shift. Batas jam shift mengikuti roster MPS (P = Morning, S = Evening, M = Night). On Time Completion dihitung
-        hanya dari sample yang punya Target Completion <b>dan</b> seluruh parameternya sudah diisi - bila belum ada
-        yang bisa dinilai, ditampilkan &ldquo;-&rdquo;, bukan 0%. Batas on/off-spec berasal dari Master Parameter
-        (nilai minimum &amp; maksimum) - parameter yang belum punya batas dihitung sebagai &ldquo;Tanpa Batas Spec&rdquo;.
-    </div>
+    <!-- 16-10: catatan penjelasan di bawah halaman dihapus (permintaan Lab) -->
 </main>
 <div th:replace="~{blims/layout :: flash}"></div>
 <script th:replace="~{blims/layout :: scripts}"></script>

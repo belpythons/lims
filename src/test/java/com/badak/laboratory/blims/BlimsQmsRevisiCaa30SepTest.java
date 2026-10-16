@@ -93,7 +93,8 @@ class BlimsQmsRevisiCaa30SepTest {
     void auditInternalDanEksternalTahunBerderetKeSamping() throws IOException {
         for (String f : new String[]{"qms-audit.html", "qms-extaudit.html"}) {
             String html = baca(f);
-            assertTrue(html.contains(".ac-years { display:flex; flex-wrap:nowrap;"), f + ": tahun berderet ke samping");
+            /* 16-10: Internal Audit - tahun yang tidak muat turun ke baris bawah (grid), Eksternal tetap ke samping */
+            assertTrue(html.contains(f.equals("qms-audit.html") ? ".ac-years { display:grid;" : ".ac-years { display:flex; flex-wrap:nowrap;"), f + ": tata letak deretan tahun");
             assertTrue(html.contains("class=\"ac-years\""), f + ": pembungkus deretan tahun dipakai");
             assertTrue(html.contains("class=\"ac-ygroup\""), f + ": satu kolom per tahun");
         }

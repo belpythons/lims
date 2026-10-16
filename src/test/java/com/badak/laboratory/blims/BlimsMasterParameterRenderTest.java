@@ -108,7 +108,16 @@ class BlimsMasterParameterRenderTest {
         ConcurrentModel m = new ConcurrentModel();
         Authentication adminBiasa = new UsernamePasswordAuthenticationToken("admin", "x",
                 Collections.singletonList(new SimpleGrantedAuthority("ROLE_ADMIN")));
-        String html = render(controller().index(null, null, null, null, m, adminBiasa), m);
+        /* EDITOR statis bisa terisi config server (labcore = symlink repo) lewat tes
+            lain - kunci ke nilai bawaan supaya tes tidak bergantung urutan. */
+        java.util.Set<String> simpan = BlimsParamAdminController.EDITOR;
+        BlimsParamAdminController.EDITOR = new java.util.LinkedHashSet<>(Collections.singletonList("cherynayudya"));
+        String html;
+        try {
+            html = render(controller().index(null, null, null, null, m, adminBiasa), m);
+        } finally {
+            BlimsParamAdminController.EDITOR = simpan;
+        }
         assertTrue(html.contains("WL-P31-BW"), "tetap bisa melihat");
         assertFalse(html.contains("onclick=\"pdBuka(null)\""), "bukan editor: tanpa tombol New Register");
         assertTrue(html.contains("Hanya-lihat"));

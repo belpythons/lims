@@ -259,11 +259,7 @@
                 MIDAS import status good
             </div>
 
-            <!-- ====== TREN HASIL ANALISA ====== -->
-            <div style="margin-top:16px">
-                <div th:replace="~{blims/trend :: panel('trd', 'Graphic Trend',
-                     'Tren hasil analisa - atur sesuai kebutuhan', ${testCodes}, ${sampleCodes}, 320)}"></div>
-            </div>
+            <!-- 16-10: Graphic Trend dihapus dari Dashboard - sudah ada di Overview > Trending Data -->
         </div>
 
         <div class="xl-quick">
@@ -306,8 +302,6 @@
 </style>
 </main>
 <div th:replace="~{blims/layout :: flash}"></div>
-<th:block th:replace="~{blims/trend :: scripts}"></th:block>
-<script>document.addEventListener('DOMContentLoaded', function () { XlTrend.init('trd'); });</script>
 <script th:replace="~{blims/layout :: scripts}"></script>
 </body>
 </html>
