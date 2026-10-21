@@ -256,11 +256,14 @@
                             <p th:if="${!#strings.isEmpty(f.actKorektif)}">
                                 <b>Tindakan Korektif :</b><br><span th:text="${f.actKorektif}">-</span></p>
                             <p th:if="${!#lists.isEmpty(f.actFiles)}"><b>Bukti :</b>
-                                <span class="au-acts">
-                                    <a class="qms-act" th:each="bk : ${f.actFiles}"
-                                       th:href="@{'/qms/docs/file/' + ${bk.id}(download=true)}"
+                                <span class="fd-bukti" th:each="bk : ${f.actFiles}" style="display:flex;align-items:center;gap:4px;margin-top:2px">
+                                    <a class="qms-act" th:href="@{'/qms/docs/file/' + ${bk.id}}" target="_blank"
+                                       th:title="'Lihat ' + ${bk.name}">
+                                        <span class="material-icons">visibility</span></a>
+                                    <a class="qms-act" th:href="@{'/qms/docs/file/' + ${bk.id}(download=true)}"
                                        th:title="'Unduh ' + ${bk.name}">
                                         <span class="material-icons">download</span></a>
+                                    <span class="small" th:text="${bk.name}">berkas</span>
                                 </span>
                             </p>
                         </div>
@@ -456,8 +459,8 @@
             <label>Tindakan Korektif
                 <textarea name="korektif" id="fdActKorektif" rows="3" class="xl-field"
                           placeholder="Tindakan agar tidak terulang..."></textarea></label>
-            <label>Berkas Bukti (opsional)
-                <input type="file" name="bukti" class="xl-field" accept=".pdf,.docx,.xlsx,.jpg,.jpeg,.png"></label>
+            <label>Berkas Bukti (opsional, bisa pilih lebih dari satu file)
+                <input type="file" name="bukti" multiple class="xl-field" accept=".pdf,.docx,.xlsx,.jpg,.jpeg,.png"></label>
             <div class="qms-actions">
                 <button type="submit" class="qms-btn primary"><span class="material-icons">save</span> Simpan Tindakan</button>
                 <button type="button" class="qms-btn" onclick="fdActClose()">Batal</button>

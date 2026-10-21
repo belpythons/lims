@@ -542,7 +542,7 @@ public class BlimsQmsAuditController {
                              @RequestParam(required = false) String sebab,
                              @RequestParam(required = false) String koreksi,
                              @RequestParam(required = false) String korektif,
-                             @RequestParam(value = "bukti", required = false) MultipartFile bukti,
+                             @RequestParam(value = "bukti", required = false) MultipartFile[] bukti,
                              Principal p, Authentication auth, RedirectAttributes ra) {
         String back = "redirect:/qms/audit/" + id;
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return back; }
@@ -551,6 +551,15 @@ public class BlimsQmsAuditController {
         if (nz(sebab).isEmpty() && nz(koreksi).isEmpty() && nz(korektif).isEmpty()) {
             ra.addFlashAttribute("err", "Isi minimal salah satu dari analisa penyebab, koreksi, atau tindakan korektif.");
             return back;
+        }
+        /* semua berkas divalidasi dulu, supaya tidak ada yang tersimpan separuh bila salah satu ditolak */
+        List<MultipartFile> files = new ArrayList<>();
+        if (bukti != null) {
+            for (MultipartFile b : bukti) { if (b != null && !b.isEmpty()) files.add(b); }
+        }
+        for (MultipartFile b : files) {
+            String err = cekBukti(b);
+            if (err != null) { ra.addFlashAttribute("err", err); return back; }
         }
         for (BlimsMasterItem a : this.svc.children("QMS_FINDACTION", findingId)) {
             if ("Y".equalsIgnoreCase(nz(a.getC6()))) { a.setC6("N"); a.setStatus("Superseded"); this.svc.save(a); }
@@ -564,12 +573,13 @@ public class BlimsQmsAuditController {
                 .c3(nz(sebab)).c4(nz(koreksi)).c5(nz(korektif))
                 .c6("Y").orderNo(n + 1).status("Active").build());
 
-        if (bukti != null && !bukti.isEmpty()) {
-            String err = simpanBukti(findingId, bukti, p);
+        for (MultipartFile b : files) {
+            String err = simpanBukti(findingId, b, p);
             if (err != null) { ra.addFlashAttribute("err", err); return back; }
         }
-        log(id, "Action", p, "Tindakan perbaikan disimpan untuk temuan " + nz(f.getCode()));
-        ra.addFlashAttribute("msg", "Tindakan perbaikan tersimpan.");
+        log(id, "Action", p, "Tindakan perbaikan disimpan untuk temuan " + nz(f.getCode())
+                + (files.isEmpty() ? "" : " (" + files.size() + " berkas bukti)"));
+        ra.addFlashAttribute("msg", "Tindakan perbaikan tersimpan" + (files.isEmpty() ? "." : " dengan " + files.size() + " berkas bukti."));
         return back;
     }
 
@@ -586,22 +596,31 @@ public class BlimsQmsAuditController {
         return back;
     }
 
-    /** Menyimpan berkas bukti; mengembalikan pesan galat, atau null bila berhasil. */
-    private String simpanBukti(Long findingId, MultipartFile file, Principal p) {
+    /** Memeriksa ukuran dan tipe satu berkas bukti; mengembalikan pesan galat, atau null bila layak. */
+    private String cekBukti(MultipartFile file) {
         if (file.getSize() > MAX_BYTES) {
-            return "Ukuran berkas bukti melebihi 25 MB.";
+            return "Ukuran berkas bukti \"" + file.getOriginalFilename() + "\" melebihi 25 MB.";
         }
         String orig = file.getOriginalFilename();
         String fn = orig == null ? "" : orig.toLowerCase(Locale.ROOT);
         if (!(fn.endsWith(".pdf") || fn.endsWith(".docx") || fn.endsWith(".xlsx")
                 || fn.endsWith(".jpg") || fn.endsWith(".jpeg") || fn.endsWith(".png"))) {
-            return "Tipe berkas bukti tidak didukung. Gunakan PDF, DOCX, XLSX, atau gambar.";
+            return "Tipe berkas bukti \"" + orig + "\" tidak didukung. Gunakan PDF, DOCX, XLSX, atau gambar.";
         }
+        return null;
+    }
+
+    /** Menyimpan satu berkas bukti; mengembalikan pesan galat, atau null bila berhasil. */
+    private String simpanBukti(Long findingId, MultipartFile file, Principal p) {
+        String err = cekBukti(file);
+        if (err != null) return err;
+        String orig = file.getOriginalFilename();
         try {
             Files.createDirectories(Paths.get(DIR));
             String ext = orig != null && orig.contains(".") ? orig.substring(orig.lastIndexOf('.')) : "";
             ext = ext.replaceAll("[^A-Za-z0-9.]", "");
-            String stored = "bukti-" + System.currentTimeMillis() + ext;
+            /* UUID agar beberapa berkas dalam milidetik yang sama tidak saling menimpa */
+            String stored = "bukti-" + System.currentTimeMillis() + "-" + java.util.UUID.randomUUID().toString().substring(0, 8) + ext;
             file.transferTo(new File(DIR + stored));
             this.svc.save(BlimsMasterItem.builder()
                     .module("QMS_FINDFILE").parentId(findingId)
