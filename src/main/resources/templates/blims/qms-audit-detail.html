@@ -255,8 +255,10 @@
                                 <b>Koreksi :</b><br><span th:text="${f.actKoreksi}">-</span></p>
                             <p th:if="${!#strings.isEmpty(f.actKorektif)}">
                                 <b>Tindakan Korektif :</b><br><span th:text="${f.actKorektif}">-</span></p>
-                            <p th:if="${!#lists.isEmpty(f.actFiles)}"><b>Bukti :</b>
-                                <span class="fd-bukti" th:each="bk : ${f.actFiles}" style="display:flex;align-items:center;gap:4px;margin-top:2px">
+                            <!-- div, bukan p: <form> di dalam <p> menutup <p> otomatis (parser HTML)
+                                 sehingga form keluar dari th:each dan bk = null -> halaman kosong (21-10) -->
+                            <div th:if="${!#lists.isEmpty(f.actFiles)}" style="margin:0 0 6px"><b>Bukti :</b>
+                                <div class="fd-bukti" th:each="bk : ${f.actFiles}" style="display:flex;align-items:center;gap:4px;margin-top:2px">
                                     <a class="qms-act" th:href="@{'/qms/docs/file/' + ${bk.id}}" target="_blank"
                                        th:title="'Lihat ' + ${bk.name}">
                                         <span class="material-icons">visibility</span></a>
@@ -270,8 +272,8 @@
                                             <span class="material-icons">delete</span></button>
                                     </form>
                                     <span class="small" th:text="${bk.name}">berkas</span>
-                                </span>
-                            </p>
+                                </div>
+                            </div>
                         </div>
                         <span class="fd-none" th:unless="${!#strings.isEmpty(f.actSebab)} or ${!#strings.isEmpty(f.actKoreksi)} or ${!#strings.isEmpty(f.actKorektif)}">
                             Belum ada tindakan</span>
