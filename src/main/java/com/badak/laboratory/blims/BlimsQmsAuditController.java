@@ -488,8 +488,16 @@ public class BlimsQmsAuditController {
     public String deleteFinding(@PathVariable Long id, @PathVariable Long findingId,
                                 Principal p, Authentication auth, RedirectAttributes ra) {
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/audit/" + id; }
-        this.svc.deleteMaster(findingId);
-        log(id, "Finding-", p, "Temuan dihapus (id " + findingId + ")");
+        BlimsMasterItem f = this.svc.master(findingId);
+        if (f == null || !"QMS_FINDING".equals(f.getModule()) || !id.equals(f.getParentId())) {
+            return "redirect:/qms/audit/" + id;
+        }
+        /* Diarsipkan, bukan dihapus fisik (21-10): hapus fisik membuat tindakan perbaikan &
+           berkas bukti temuan kehilangan induk dan tak tampil lagi (temuan 17 audit 5326).
+           Kembalikan dengan mengganti modul ke QMS_FINDING. */
+        f.setModule(MOD_FINDING_HAPUS);
+        this.svc.save(f);
+        log(id, "Finding-", p, "Temuan " + nz(f.getCode()) + " dihapus/diarsipkan (id " + findingId + ")");
         ra.addFlashAttribute("msg", "Temuan dihapus.");
         return "redirect:/qms/audit/" + id;
     }
