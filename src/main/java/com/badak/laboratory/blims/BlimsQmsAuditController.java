@@ -593,12 +593,16 @@ public class BlimsQmsAuditController {
 
     @PostMapping({"/qms/audit/{id}/finding/{findingId}/bukti/{fileId}/delete"})
     public String deleteBukti(@PathVariable Long id, @PathVariable Long findingId,
-                              @PathVariable Long fileId, Authentication auth, RedirectAttributes ra) {
+                              @PathVariable Long fileId, Principal p, Authentication auth, RedirectAttributes ra) {
         String back = "redirect:/qms/audit/" + id;
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return back; }
         BlimsMasterItem f = this.svc.master(fileId);
-        if (f != null && "QMS_FINDFILE".equals(f.getModule())) {
+        BlimsMasterItem temuan = this.svc.master(findingId);
+        /* berkas harus milik temuan ini, dan temuan milik audit ini */
+        if (f != null && "QMS_FINDFILE".equals(f.getModule()) && findingId.equals(f.getParentId())
+                && temuan != null && id.equals(temuan.getParentId())) {
             this.svc.deleteMaster(fileId);
+            log(id, "Bukti-", p, "Berkas bukti \"" + nz(f.getName()) + "\" dihapus dari temuan " + nz(temuan.getCode()));
             ra.addFlashAttribute("msg", "Berkas bukti dihapus.");
         }
         return back;

@@ -263,6 +263,12 @@
                                     <a class="qms-act" th:href="@{'/qms/docs/file/' + ${bk.id}(download=true)}"
                                        th:title="'Unduh ' + ${bk.name}">
                                         <span class="material-icons">download</span></a>
+                                    <form th:if="${canWrite}" th:action="@{'/qms/audit/' + ${d.id} + '/finding/' + ${f.id} + '/bukti/' + ${bk.id} + '/delete'}"
+                                          method="post" style="display:inline;margin:0" th:attr="data-nama=${bk.name}"
+                                          onsubmit="return confirm('Hapus berkas bukti ini?\n' + this.dataset.nama);">
+                                        <button type="submit" class="qms-act bad" th:title="'Hapus ' + ${bk.name}">
+                                            <span class="material-icons">delete</span></button>
+                                    </form>
                                     <span class="small" th:text="${bk.name}">berkas</span>
                                 </span>
                             </p>
