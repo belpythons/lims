@@ -302,6 +302,9 @@
                 </tbody>
             </table>
         </div>
+        <!-- 21-10: 10 temuan per halaman, diisi fdPaginate() -->
+        <div id="fdPager" th:if="${!#lists.isEmpty(findings)}"
+             style="display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:10px;flex-wrap:wrap"></div>
         <div class="qms-empty" th:if="${#lists.isEmpty(findings)}">
             <span class="material-icons">rule</span><b>Belum ada temuan</b>
             <p th:if="${canWrite}">Tambahkan temuan (Major/Minor NC, Observasi, atau OFI) melalui tombol di atas.</p>
@@ -603,6 +606,8 @@
                 if (!x || !y) continue;
                 var xVal = (x.textContent || x.innerText).toLowerCase().trim();
                 var yVal = (y.textContent || y.innerText).toLowerCase().trim();
+                /* kolom angka (No) dibandingkan sebagai angka: tanpa ini urutannya 1, 10, 11, ..., 2 */
+                if (/^\d+(\.\d+)?$/.test(xVal) && /^\d+(\.\d+)?$/.test(yVal)) { xVal = parseFloat(xVal); yVal = parseFloat(yVal); }
                 if (dir === "asc") {
                     if (xVal > yVal) { shouldSwitch = true; break; }
                 } else if (dir === "desc") {
@@ -620,7 +625,41 @@
                 }
             }
         }
+        fdPaginate(1);
     }
+    /* ---- pagination tabel temuan: 10 per halaman (21-10). Halaman aktif disimpan per audit
+       di sessionStorage, supaya setelah simpan tindakan (reload) tetap di halaman yang sama. ---- */
+    var FD_PER = 10, fdPage = 1, FD_KEY = 'fdPage:' + location.pathname;
+    function fdPaginate(page, gulir) {
+        var tb = document.querySelector('#fdTable tbody');
+        var pg = document.getElementById('fdPager');
+        if (!tb || !pg) return;
+        var rows = [].slice.call(tb.rows);
+        var pages = Math.max(1, Math.ceil(rows.length / FD_PER));
+        fdPage = Math.min(Math.max(1, page || 1), pages);
+        try { sessionStorage.setItem(FD_KEY, fdPage); } catch (e) {}
+        rows.forEach(function(r, i){
+            r.style.display = (i >= (fdPage - 1) * FD_PER && i < fdPage * FD_PER) ? '' : 'none';
+        });
+        if (pages <= 1) { pg.innerHTML = ''; return; }
+        var btn = function(label, p, aktif, mati, judul){
+            return '<button type="button" class="qms-act" title="' + judul + '"' + (mati ? ' disabled style="opacity:.4;cursor:default"' : '')
+                + (aktif ? ' style="background:#178b86;color:#fff;border-color:#178b86"' : '')
+                + (mati || aktif ? '' : ' onclick="fdPaginate(' + p + ',true)"') + '>' + label + '</button>';
+        };
+        var h = '<span style="color:#6c7a76;font-size:12px;margin-right:6px">' + ((fdPage - 1) * FD_PER + 1) + '&ndash;'
+              + Math.min(fdPage * FD_PER, rows.length) + ' dari ' + rows.length + ' temuan</span>';
+        h += btn('&lsaquo;', fdPage - 1, false, fdPage === 1, 'Sebelumnya');
+        for (var p = 1; p <= pages; p++) h += btn(p, p, p === fdPage, false, 'Halaman ' + p);
+        h += btn('&rsaquo;', fdPage + 1, false, fdPage === pages, 'Berikutnya');
+        pg.innerHTML = h;
+        if (gulir) document.getElementById('fdTable').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    (function(){
+        var awal = 1;
+        try { awal = parseInt(sessionStorage.getItem(FD_KEY), 10) || 1; } catch (e) {}
+        fdPaginate(awal);
+    })();
     document.addEventListener('keydown', function(e){
         if(e.key==='Escape'){ ['fdBg','flBg','ckBg','fdaBg','auEditBg'].forEach(function(id){ var b=document.getElementById(id); if(b) b.classList.remove('on'); }); }
     });
