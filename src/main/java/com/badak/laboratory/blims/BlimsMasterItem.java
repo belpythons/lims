@@ -20,7 +20,7 @@ public class BlimsMasterItem {
     private String module;
     @Column(length=120)
     private String code;
-    @Column(length=250)
+    @Column(length=1000)
     private String name;
     @Column(length=1000)
     private String description;

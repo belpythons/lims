@@ -457,6 +457,7 @@ public class BlimsQmsAuditController {
                               Principal p, Authentication auth, RedirectAttributes ra) {
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return "redirect:/qms/audit/" + id; }
         if (nz(desc).isEmpty()) { ra.addFlashAttribute("err", "Uraian temuan wajib diisi."); return "redirect:/qms/audit/" + id; }
+        if (nz(desc).length() > 1000) { ra.addFlashAttribute("err", "Uraian temuan maksimal 1000 karakter (saat ini " + nz(desc).length() + "). Pindahkan detail ke kolom Evidence."); return "redirect:/qms/audit/" + id; }
         BlimsMasterItem it;
         boolean isNew = findingId == null;
         if (!isNew) { it = this.svc.master(findingId); if (it == null) return "redirect:/qms/audit/" + id; }
