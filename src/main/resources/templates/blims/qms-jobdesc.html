@@ -5,7 +5,9 @@
 <style th:replace="~{blims/qms-layout :: styles}"></style>
 <style th:replace="~{blims/qms-tablefilter :: styles}"></style>
 <style>
-    .qd-add { grid-template-columns:125px 1fr 1.3fr 60px 70px 105px 1fr 95px auto; }
+    /* rapi-filter-26okt: 10 isian + tombol = 11 kolom grid. Dulu hanya 9 jalur
+       sehingga isian bergeser ke jalur sempit ("Judul d", "Keterangan o"). */
+    .qd-add { grid-template-columns:110px minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.2fr) 58px 64px 104px minmax(0,1fr) 100px auto; }
     .jd-fileform { display:flex; gap:5px; align-items:center; margin-top:4px; }
     .jd-fileform input[type=file] { flex:1; min-width:0; font-size:11px; }
 
@@ -24,7 +26,13 @@
        ======================================================================= */
     .jd-utuh .mu-ddbtn { align-items:flex-start; }
     .jd-utuh .mu-ddbtn .v { white-space:normal; overflow:visible; text-overflow:clip;
-        overflow-wrap:break-word; word-break:break-word; line-height:1.35; }
+        overflow-wrap:break-word; word-break:normal; line-height:1.35; }
+    /* rapi-filter-26okt: word-break:break-word ikut menurunkan lebar minimum kolom
+       sampai satu huruf, jadi "Semua" pecah "Se/mu/a". Dengan word-break:normal
+       kata utuh menjadi lebar minimum; kata yang memang panjang tetap boleh
+       dibungkus oleh overflow-wrap. */
+    .jd-utuh tr.flt th { vertical-align:middle; }
+    .jd-utuh tr.flt .mu-ddbtn { min-height:26px; }
 
     /* Kolom pendek dipatok agar tidak ikut melebar saat kolom teks membungkus;
        kolom teks panjang dibiarkan menyerap sisa ruang. Dipakai bersama
@@ -33,7 +41,15 @@
     .jd-utuh .c-no { width:34px; text-align:center; }
     .jd-utuh .c-pendek { width:72px; }
     .jd-utuh .c-status { width:88px; }
-    .jd-utuh .c-aksi { width:132px; }
+    .jd-utuh .c-aksi { width:226px; }
+    /* rapi-filter-26okt: sel Aksi dulu nowrap (aturan bersama) dan memuat nama
+       berkas + ikon + "Choose File" sebaris, sehingga melebar ratusan piksel dan
+       memeras kolom lain. Kini: nama berkas di atas (membungkus), di bawahnya satu
+       deret ikon; input berkas disembunyikan dan dipicu ikon upload_file. */
+    .jd-utuh td.aksi { white-space:normal; min-width:0; }
+    .jd-utuh td.aksi > .jd-berkas { display:block; margin:0 0 4px; }
+    .jd-utuh td.aksi > .jd-ikon { display:flex; flex-wrap:nowrap; gap:5px; margin:0; }
+    .jd-utuh td.aksi .jd-ikon form { display:inline-flex; margin:0; }
 
     /* Nama berkas ditampilkan PENUH: membungkus, tidak dipangkas. */
     .jd-berkas { display:block; font-size:11px; color:#5c6c68; line-height:1.35;
@@ -44,7 +60,7 @@
        filter, persis bug yang diperbaiki 25 Sep pagi. */
     @media (max-width:1200px) {
         .jd-utuh { font-size:11.5px; }
-        .jd-utuh .c-aksi { width:112px; }
+        .jd-utuh .c-aksi { width:214px; }
     }
 
     /* Cetak: baris tidak terbelah antar halaman, dan kolom aksi dibuang karena
@@ -201,16 +217,16 @@
                              membungkus, bukan dipangkas titik-titik. -->
                         <span class="jd-berkas" th:if="${r.docId != null}"
                               th:text="${r.docName}">-</span>
-                        <span th:if="${r.docId != null}">
+                        <div class="jd-ikon">
+                        <th:block th:if="${r.docId != null}">
                             <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.docId}}"
                                target="_blank" title="Preview dokumen">
                                 <span class="material-icons">visibility</span></a>
                             <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.docId}(download=true)}"
                                title="Unduh dokumen">
                                 <span class="material-icons">download</span></a>
-                        </span>
+                        </th:block>
                         <th:block th:if="${canWrite}">
-                            <div style="display:inline-flex;gap:6px;flex-wrap:wrap;vertical-align:middle">
                                 <button type="button" class="qms-act"
                                         th:data-id="${r.id}"
                                         th:data-code="${r.code}"
@@ -230,15 +246,19 @@
                                             title="Hapus dokumen ini">
                                         <span class="material-icons">delete</span></button>
                                 </form>
-                            </div>
-                            <form class="jd-fileform" th:action="@{'/qms/jobdesc/' + ${r.id} + '/doc'}"
-                                  method="post" enctype="multipart/form-data">
-                                <input type="hidden" name="back" value="list">
-                                <input type="file" name="file" accept=".pdf,.docx,.xlsx" required>
-                                <button class="qms-act" type="submit" title="Unggah dokumen uraian jabatan">
-                                    <span class="material-icons">upload_file</span></button>
-                            </form>
+                                <!-- rapi-filter-26okt: unggah ikut deret ikon (pola
+                                     qms-metode-tabel); input berkas disembunyikan. -->
+                                <form th:action="@{'/qms/jobdesc/' + ${r.id} + '/doc'}"
+                                      method="post" enctype="multipart/form-data" style="display:inline">
+                                    <input type="hidden" name="back" value="list">
+                                    <input type="file" name="file" accept=".pdf,.docx,.xlsx" required
+                                           style="display:none" onchange="if(this.files.length)this.form.submit()">
+                                    <button class="qms-act" type="button" title="Unggah dokumen uraian jabatan"
+                                            onclick="this.previousElementSibling.click()">
+                                        <span class="material-icons">upload_file</span></button>
+                                </form>
                         </th:block>
+                        </div>
                     </td>
                 </tr>
                 </tbody>
