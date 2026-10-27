@@ -30,17 +30,26 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  * <p>Katalog bergambar seperti Register Alat; di detail tiap silinder ada riwayat
  * inspeksi ketebalan dinding mengikuti lembar kerja Lab (S1-S3 titik A-D, ketebalan
  * minimum, ketebalan brosur Swagelok, Thickness Result, Shell, boroscope, Final
- * Result) ditambah Tanggal dan unggah report.
+ * Result) ditambah Tanggal, unggah report, dan foto boroscope.
+ *
+ * <p>27-10: kolom mengikuti "Bomb Cylinder.xlsx" Lab (termasuk kolom E-G yang
+ * sebelumnya tersembunyi). Cylinder Number = kunci (unik, 1..205); Unique Number
+ * (cap DOT) boleh kembar antar silinder. Isi awal dari {@link BlimsMntCylinderSeeder}.
  *
  * <p>TANPA tabel baru - blims_master_item:
  * <pre>
- *   MNT_CYL     : code=Unique Number, name=Cylinder Number, c1=Volume,
- *                 c2=Rating Pressure, c3=Brand, c4=Jenis Sample, c5=Fluida,
- *                 description=keterangan
- *   MNT_CYLINSP : parentId=silinder, c1=tanggal (yyyy-MM-dd), c2=12 ketebalan
- *                 "S1A;S1B;..;S3D" (mm, titik desimal), num1=ketebalan brosur (mm),
- *                 c3=Shell (Good/Not Good), c4=hasil boroscope, description=catatan
- *   MNT_FILE    : code=CYL c2=FOTO (foto silinder) | code=CYLINSP (report inspeksi)
+ *   MNT_CYL     : name=Cylinder Number (kunci), code=Unique Number (cap DOT),
+ *                 c1=Volume, c2=Rating Pressure, c3=Brand, c4=Jenis Sample, c5=Fluida,
+ *                 c6=Unique Number (pendek), c7=Kode Unik Final,
+ *                 c8=Thickness Inspection, c9=Boroscope Inspection (Done/kosong),
+ *                 description=Keterangan (lokasi)
+ *   MNT_CYLINSP : parentId=silinder, c1=tanggal (yyyy-MM-dd; kosong = dari Excel),
+ *                 c2=12 ketebalan "S1A;S1B;..;S3D" (mm, titik desimal),
+ *                 num1=ketebalan brosur (mm), c3=Shell (Good/Bulging/Dent/Not Good),
+ *                 c4=tautan boroscope lama (Excel), c5=Thickness Result manual,
+ *                 c6=Final Result salinan Excel, c7=sumber ("EXCEL"), description=catatan
+ *   MNT_FILE    : code=CYL c2=FOTO (foto silinder)
+ *                 code=CYLINSP c2=REPORT (report inspeksi) | c2=BOROSCOPE (foto boroscope)
  * </pre>
  * Berkas disajikan lewat /mnt/file/{id} milik {@link BlimsMntController}.
  */
@@ -61,6 +70,9 @@ public class BlimsMntCylinderController {
             "S2 A", "S2 B", "S2 C", "S2 D",
             "S3 A", "S3 B", "S3 C", "S3 D");
     static final List<String> HASIL = Arrays.asList("Good", "Not Good");
+    /** Shell sesuai isi Excel Lab; selain Good berarti Final Result Not Good. */
+    static final List<String> SHELL = Arrays.asList("Good", "Bulging", "Dent", "Not Good");
+    static final List<String> STATUS = Arrays.asList("Done");
 
     private final BlimsService svc;
 
@@ -83,6 +95,8 @@ public class BlimsMntCylinderController {
         model.addAttribute("canWrite", canWrite(auth));
         model.addAttribute("titik", TITIK);
         model.addAttribute("hasilOpsi", HASIL);
+        model.addAttribute("shellOpsi", SHELL);
+        model.addAttribute("statusOpsi", STATUS);
     }
 
     /* ==================================================================
@@ -91,14 +105,24 @@ public class BlimsMntCylinderController {
 
     private List<BlimsMasterItem> silinder() {
         List<BlimsMasterItem> out = new ArrayList<>(this.svc.masters(M_CYL));
-        out.sort(Comparator.comparing((BlimsMasterItem x) -> nz(x.getCode()).toUpperCase(Locale.ROOT)));
+        out.sort(Comparator.comparing((BlimsMasterItem x) -> urutNomor(x.getName()))
+                .thenComparing(x -> nz(x.getName()).toUpperCase(Locale.ROOT)));
         return out;
+    }
+
+    /** "12" -> 12; nomor bukan angka di belakang */
+    static long urutNomor(String s) {
+        try { return Long.parseLong(nz(s)); } catch (NumberFormatException e) { return Long.MAX_VALUE; }
     }
 
     /** inspeksi satu silinder, terbaru di atas */
     private List<BlimsMasterItem> inspeksi(Long cylId) {
+        return inspeksi(cylId, this.svc.masters(M_INSP));
+    }
+
+    private static List<BlimsMasterItem> inspeksi(Long cylId, List<BlimsMasterItem> semua) {
         List<BlimsMasterItem> out = new ArrayList<>();
-        for (BlimsMasterItem r : this.svc.masters(M_INSP))
+        for (BlimsMasterItem r : semua)
             if (cylId.equals(r.getParentId())) out.add(r);
         out.sort(Comparator.comparing((BlimsMasterItem x) -> nz(x.getC1()))
                 .thenComparing(x -> x.getId() == null ? 0L : x.getId()).reversed());
@@ -106,8 +130,12 @@ public class BlimsMntCylinderController {
     }
 
     private List<BlimsMasterItem> berkas(String jenis, Long indukId) {
+        return berkas(jenis, indukId, this.svc.masters(M_FILE));
+    }
+
+    private static List<BlimsMasterItem> berkas(String jenis, Long indukId, List<BlimsMasterItem> semua) {
         List<BlimsMasterItem> out = new ArrayList<>();
-        for (BlimsMasterItem f : this.svc.masters(M_FILE)) {
+        for (BlimsMasterItem f : semua) {
             if (!jenis.equalsIgnoreCase(nz(f.getCode()))) continue;
             if (!indukId.equals(f.getParentId())) continue;
             out.add(f);
@@ -116,8 +144,8 @@ public class BlimsMntCylinderController {
         return out;
     }
 
-    private BlimsMasterItem foto(Long cylId) {
-        for (BlimsMasterItem f : berkas("CYL", cylId))
+    private static BlimsMasterItem foto(Long cylId, List<BlimsMasterItem> semuaBerkas) {
+        for (BlimsMasterItem f : berkas("CYL", cylId, semuaBerkas))
             if ("FOTO".equalsIgnoreCase(nz(f.getC2()))) return f;
         return null;
     }
@@ -171,13 +199,18 @@ public class BlimsMntCylinderController {
         return "Good".equalsIgnoreCase(tebal) && "Good".equalsIgnoreCase(nz(shell)) ? "Good" : "Not Good";
     }
 
-    private Map<String, Object> barisInspeksi(BlimsMasterItem r) {
+    /** nilai hitungan bila bisa dihitung; bila tidak, nilai tersimpan (manual / Excel) */
+    static String atau(String hitung, String simpan) {
+        return !nz(hitung).isEmpty() ? hitung : (HASIL.contains(nz(simpan)) ? nz(simpan) : "");
+    }
+
+    private static Map<String, Object> barisInspeksi(BlimsMasterItem r, List<BlimsMasterItem> semuaBerkas) {
         Map<String, Object> m = new LinkedHashMap<>();
         List<Double> v = nilai(r.getC2());
         List<String> tampil = new ArrayList<>();
         for (Double d : v) tampil.add(fmt(d));
         Double min = minimum(v);
-        String tebal = hasilTebal(min, r.getNum1());
+        String tebal = atau(hasilTebal(min, r.getNum1()), r.getC5());
         m.put("id", r.getId());
         m.put("tgl", nz(r.getC1()));
         m.put("nilai", tampil);
@@ -186,29 +219,49 @@ public class BlimsMntCylinderController {
         m.put("brosur", fmt(r.getNum1()));
         m.put("tebal", tebal);
         m.put("shell", nz(r.getC3()));
-        m.put("boroscope", nz(r.getC4()));
-        m.put("akhir", hasilAkhir(tebal, r.getC3()));
+        m.put("tebalManual", nz(r.getC5()));
+        String link = nz(r.getC4());
+        boolean url = link.startsWith("http://") || link.startsWith("https://");
+        m.put("boroLink", url ? link : "");
+        m.put("boroscope", url ? "" : link);
+        m.put("akhir", atau(hasilAkhir(tebal, r.getC3()), r.getC6()));
+        m.put("excel", "EXCEL".equals(nz(r.getC7())));
         m.put("catatan", nz(r.getDescription()));
-        List<BlimsMasterItem> rep = berkas("CYLINSP", r.getId());
-        m.put("report", rep.isEmpty() ? null : rep.get(0));
+        BlimsMasterItem report = null;
+        List<BlimsMasterItem> boro = new ArrayList<>();
+        for (BlimsMasterItem f : berkas("CYLINSP", r.getId(), semuaBerkas)) {
+            if ("BOROSCOPE".equalsIgnoreCase(nz(f.getC2()))) boro.add(f);
+            else if (report == null) report = f;
+        }
+        m.put("report", report);
+        m.put("boroFoto", boro);
         return m;
     }
 
-    private Map<String, Object> ringkas(BlimsMasterItem c) {
+    private static Map<String, Object> ringkas(BlimsMasterItem c, List<BlimsMasterItem> semuaInsp,
+                                               List<BlimsMasterItem> semuaBerkas) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", c.getId());
         m.put("unik", nz(c.getCode()));
         m.put("nomor", nz(c.getName()));
+        m.put("unik2", nz(c.getC6()));
+        m.put("kodeFinal", nz(c.getC7()));
+        m.put("insTebal", nz(c.getC8()));
+        m.put("insBoro", nz(c.getC9()));
+        /* judul kartu: nomor silinder + kode yang dipakai Lab sehari-hari */
+        String kode = !nz(c.getC7()).isEmpty() ? nz(c.getC7()) : nz(c.getC6());
+        m.put("judul", "No. " + (nz(c.getName()).isEmpty() ? "-" : nz(c.getName()))
+                + (kode.isEmpty() ? "" : " - " + kode));
         m.put("volume", nz(c.getC1()));
         m.put("rating", nz(c.getC2()));
         m.put("brand", nz(c.getC3()));
         m.put("jenis", nz(c.getC4()));
         m.put("fluida", nz(c.getC5()));
         m.put("ket", nz(c.getDescription()));
-        BlimsMasterItem f = foto(c.getId());
+        BlimsMasterItem f = foto(c.getId(), semuaBerkas);
         m.put("fotoId", f == null ? null : f.getId());
-        List<BlimsMasterItem> ins = inspeksi(c.getId());
-        Map<String, Object> akhir = ins.isEmpty() ? null : barisInspeksi(ins.get(0));
+        List<BlimsMasterItem> ins = inspeksi(c.getId(), semuaInsp);
+        Map<String, Object> akhir = ins.isEmpty() ? null : barisInspeksi(ins.get(0), semuaBerkas);
         m.put("jumlahInspeksi", ins.size());
         m.put("tglInspeksi", akhir == null ? "" : akhir.get("tgl"));
         String hasil = akhir == null ? "" : String.valueOf(akhir.get("akhir"));
@@ -230,14 +283,18 @@ public class BlimsMntCylinderController {
         List<Map<String, Object>> rows = new ArrayList<>();
         BlimsMasterItem sedangEdit = null;
         List<BlimsMasterItem> semua = silinder();
+        /* sekali ambil untuk semua kartu - katalog berisi ratusan silinder */
+        List<BlimsMasterItem> semuaInsp = this.svc.masters(M_INSP);
+        List<BlimsMasterItem> semuaBerkas = this.svc.masters(M_FILE);
         for (BlimsMasterItem c : semua) {
             if (edit != null && edit.equals(c.getId())) sedangEdit = c;
             if (!cari.isEmpty()) {
-                String gabung = (nz(c.getCode()) + " " + nz(c.getName()) + " " + nz(c.getC3()) + " "
-                        + nz(c.getC4()) + " " + nz(c.getC5())).toLowerCase(Locale.ROOT);
+                String gabung = (nz(c.getCode()) + " " + nz(c.getName()) + " " + nz(c.getC1()) + " "
+                        + nz(c.getC3()) + " " + nz(c.getC4()) + " " + nz(c.getC5()) + " " + nz(c.getC6()) + " "
+                        + nz(c.getC7()) + " " + nz(c.getDescription())).toLowerCase(Locale.ROOT);
                 if (!gabung.contains(cari)) continue;
             }
-            Map<String, Object> r = ringkas(c);
+            Map<String, Object> r = ringkas(c, semuaInsp, semuaBerkas);
             if (!nz(hasil).isEmpty() && !nz(hasil).equalsIgnoreCase(String.valueOf(r.get("hasil")))) continue;
             rows.add(r);
         }
@@ -256,11 +313,13 @@ public class BlimsMntCylinderController {
         BlimsMasterItem c = this.svc.master(id);
         if (c == null || !M_CYL.equals(c.getModule())) return "redirect:/mnt/cylinder";
         shell(model, auth);
-        model.addAttribute("c", ringkas(c));
+        List<BlimsMasterItem> semuaInsp = this.svc.masters(M_INSP);
+        List<BlimsMasterItem> semuaBerkas = this.svc.masters(M_FILE);
+        model.addAttribute("c", ringkas(c, semuaInsp, semuaBerkas));
         List<Map<String, Object>> rows = new ArrayList<>();
         Map<String, Object> sedangUbah = null;
-        for (BlimsMasterItem r : inspeksi(id)) {
-            Map<String, Object> b = barisInspeksi(r);
+        for (BlimsMasterItem r : inspeksi(id, semuaInsp)) {
+            Map<String, Object> b = barisInspeksi(r, semuaBerkas);
             if (ubah != null && ubah.equals(r.getId())) sedangUbah = b;
             rows.add(b);
         }
@@ -278,8 +337,12 @@ public class BlimsMntCylinderController {
 
     @PostMapping({"/mnt/cylinder/save"})
     public String save(@RequestParam(required = false) Long id,
-                       @RequestParam String unik,
-                       @RequestParam(required = false) String nomor,
+                       @RequestParam String nomor,
+                       @RequestParam(required = false) String unik,
+                       @RequestParam(required = false) String unik2,
+                       @RequestParam(required = false) String kodeFinal,
+                       @RequestParam(required = false) String insTebal,
+                       @RequestParam(required = false) String insBoro,
                        @RequestParam(required = false) String volume,
                        @RequestParam(required = false) String rating,
                        @RequestParam(required = false) String brand,
@@ -289,10 +352,10 @@ public class BlimsMntCylinderController {
                        Authentication auth, RedirectAttributes ra) {
         String daftar = "redirect:/mnt/cylinder";
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return daftar; }
-        if (nz(unik).isEmpty()) { ra.addFlashAttribute("err", "Unique Number wajib diisi."); return daftar; }
+        if (nz(nomor).isEmpty()) { ra.addFlashAttribute("err", "Cylinder Number wajib diisi."); return daftar; }
         for (BlimsMasterItem x : silinder()) {
-            if (nz(unik).equalsIgnoreCase(nz(x.getCode())) && !x.getId().equals(id)) {
-                ra.addFlashAttribute("err", "Unique Number " + nz(unik) + " sudah terdaftar.");
+            if (nz(nomor).equalsIgnoreCase(nz(x.getName())) && !x.getId().equals(id)) {
+                ra.addFlashAttribute("err", "Cylinder Number " + nz(nomor) + " sudah terdaftar.");
                 return daftar;
             }
         }
@@ -313,11 +376,15 @@ public class BlimsMntCylinderController {
         c.setC3(nz(brand));
         c.setC4(nz(jenis));
         c.setC5(nz(fluida));
+        c.setC6(nz(unik2));
+        c.setC7(nz(kodeFinal));
+        c.setC8(STATUS.contains(nz(insTebal)) ? nz(insTebal) : "");
+        c.setC9(STATUS.contains(nz(insBoro)) ? nz(insBoro) : "");
         c.setDescription(nz(ket));
         BlimsMasterItem tersimpan = this.svc.save(c);
         ra.addFlashAttribute("msg", id != null
-                ? "Silinder " + nz(unik) + " diperbarui."
-                : "Silinder " + nz(unik) + " ditambahkan.");
+                ? "Silinder No. " + nz(nomor) + " diperbarui."
+                : "Silinder No. " + nz(nomor) + " ditambahkan.");
         return tersimpan != null ? "redirect:/mnt/cylinder/" + tersimpan.getId() : daftar;
     }
 
@@ -333,7 +400,7 @@ public class BlimsMntCylinderController {
         }
         for (BlimsMasterItem f : berkas("CYL", id)) this.svc.deleteMaster(f.getId());
         this.svc.deleteMaster(id);
-        ra.addFlashAttribute("msg", "Silinder " + nz(c.getCode()) + " beserta riwayat inspeksinya dihapus.");
+        ra.addFlashAttribute("msg", "Silinder No. " + nz(c.getName()) + " beserta riwayat inspeksinya dihapus.");
         return daftar;
     }
 
@@ -365,9 +432,10 @@ public class BlimsMntCylinderController {
                                @RequestParam(required = false) List<String> t,
                                @RequestParam(required = false) String brosur,
                                @RequestParam(required = false) String shell,
-                               @RequestParam(required = false) String boroscope,
+                               @RequestParam(required = false) String tebalManual,
                                @RequestParam(required = false) String catatan,
                                @RequestParam(value = "file", required = false) MultipartFile file,
+                               @RequestParam(value = "boro", required = false) List<MultipartFile> boro,
                                Principal p, Authentication auth, RedirectAttributes ra) {
         BlimsMasterItem c = this.svc.master(id);
         if (c == null || !M_CYL.equals(c.getModule())) return "redirect:/mnt/cylinder";
@@ -389,7 +457,8 @@ public class BlimsMntCylinderController {
             if (d != null) adaNilai = true;
             isi.add(fmt(d));
         }
-        if (!adaNilai) { ra.addFlashAttribute("err", "Isi minimal satu nilai ketebalan."); return kembali; }
+        /* data Excel lama boleh tanpa ketebalan (hanya boroscope), jadi syarat ini hanya untuk data baru */
+        if (!adaNilai && inspId == null) { ra.addFlashAttribute("err", "Isi minimal satu nilai ketebalan."); return kembali; }
         Double br = angka(brosur);
         if (!nz(brosur).isEmpty() && br == null) {
             ra.addFlashAttribute("err", "Ketebalan brosur bukan angka: " + nz(brosur));
@@ -398,6 +467,10 @@ public class BlimsMntCylinderController {
         if (file != null && !file.isEmpty() && !dokumen(file)) {
             ra.addFlashAttribute("err", "Report harus PDF, DOC(X), XLS(X), JPG, atau PNG.");
             return kembali;
+        }
+        List<MultipartFile> fotoBoro = terisi(boro);
+        for (MultipartFile b : fotoBoro) {
+            if (!gambar(b)) { ra.addFlashAttribute("err", "Foto boroscope harus JPG atau PNG."); return kembali; }
         }
         BlimsMasterItem r;
         if (inspId != null) {
@@ -412,8 +485,8 @@ public class BlimsMntCylinderController {
         r.setC1(BlimsMntController.tgl(tgl).toString());
         r.setC2(String.join(";", isi));
         r.setNum1(br);
-        r.setC3(HASIL.contains(nz(shell)) ? nz(shell) : "");
-        r.setC4(nz(boroscope));
+        r.setC3(SHELL.contains(nz(shell)) ? nz(shell) : "");
+        r.setC5(HASIL.contains(nz(tebalManual)) ? nz(tebalManual) : "");
         r.setDescription(nz(catatan));
         BlimsMasterItem tersimpan = this.svc.save(r);
         String pesan = inspId != null ? "Data inspeksi diperbarui." : "Data inspeksi ditambahkan.";
@@ -422,6 +495,14 @@ public class BlimsMntCylinderController {
             if (stored == null) return kembali;
             catatBerkas(tersimpan.getId(), "CYLINSP", "REPORT", file, stored, p);
             pesan += " Report diunggah.";
+        }
+        if (!fotoBoro.isEmpty() && tersimpan != null) {
+            for (MultipartFile b : fotoBoro) {
+                String stored = simpan(b, "mnt-cylboro", ra);
+                if (stored == null) return kembali;
+                catatBerkas(tersimpan.getId(), "CYLINSP", "BOROSCOPE", b, stored, p);
+            }
+            pesan += " " + fotoBoro.size() + " foto boroscope diunggah.";
         }
         ra.addFlashAttribute("msg", pesan);
         return kembali;
@@ -445,6 +526,29 @@ public class BlimsMntCylinderController {
         return kembali;
     }
 
+    /** Tambah foto boroscope ke inspeksi yang sudah ada (boleh beberapa sekaligus). */
+    @PostMapping({"/mnt/cylinder/inspeksi/{iid}/boroscope"})
+    public String boroscope(@PathVariable Long iid,
+                            @RequestParam(value = "boro", required = false) List<MultipartFile> boro,
+                            Principal p, Authentication auth, RedirectAttributes ra) {
+        BlimsMasterItem r = this.svc.master(iid);
+        if (r == null || !M_INSP.equals(r.getModule())) return "redirect:/mnt/cylinder";
+        String kembali = "redirect:/mnt/cylinder/" + r.getParentId();
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return kembali; }
+        List<MultipartFile> fotoBoro = terisi(boro);
+        if (fotoBoro.isEmpty()) { ra.addFlashAttribute("err", "Pilih foto boroscope."); return kembali; }
+        for (MultipartFile b : fotoBoro) {
+            if (!gambar(b)) { ra.addFlashAttribute("err", "Foto boroscope harus JPG atau PNG."); return kembali; }
+        }
+        for (MultipartFile b : fotoBoro) {
+            String stored = simpan(b, "mnt-cylboro", ra);
+            if (stored == null) return kembali;
+            catatBerkas(iid, "CYLINSP", "BOROSCOPE", b, stored, p);
+        }
+        ra.addFlashAttribute("msg", fotoBoro.size() + " foto boroscope diunggah.");
+        return kembali;
+    }
+
     @PostMapping({"/mnt/cylinder/inspeksi/{iid}/delete"})
     public String inspeksiDelete(@PathVariable Long iid, Authentication auth, RedirectAttributes ra) {
         BlimsMasterItem r = this.svc.master(iid);
@@ -457,7 +561,7 @@ public class BlimsMntCylinderController {
         return kembali;
     }
 
-    /** Hapus report inspeksi (berkas CYLINSP saja; foto dihapus dengan mengganti). */
+    /** Hapus report / foto boroscope inspeksi (berkas CYLINSP saja; foto silinder dihapus dengan mengganti). */
     @PostMapping({"/mnt/cylinder/file/{fid}/delete"})
     public String fileDelete(@PathVariable Long fid, Authentication auth, RedirectAttributes ra) {
         BlimsMasterItem f = this.svc.master(fid);
@@ -467,7 +571,7 @@ public class BlimsMntCylinderController {
         String kembali = r == null ? "redirect:/mnt/cylinder" : "redirect:/mnt/cylinder/" + r.getParentId();
         if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin."); return kembali; }
         this.svc.deleteMaster(fid);
-        ra.addFlashAttribute("msg", "Report dihapus.");
+        ra.addFlashAttribute("msg", "BOROSCOPE".equalsIgnoreCase(nz(f.getC2())) ? "Foto boroscope dihapus." : "Report dihapus.");
         return kembali;
     }
 
@@ -482,6 +586,12 @@ public class BlimsMntCylinderController {
                 .c3(p != null ? p.getName() : "system")
                 .c4(LocalDateTime.now().format(STAMP))
                 .status("Active").build());
+    }
+
+    private static List<MultipartFile> terisi(List<MultipartFile> l) {
+        List<MultipartFile> out = new ArrayList<>();
+        if (l != null) for (MultipartFile f : l) if (f != null && !f.isEmpty()) out.add(f);
+        return out;
     }
 
     private static String ekstensi(MultipartFile f) {

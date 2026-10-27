@@ -21,8 +21,8 @@ class BlimsMntCylinderTest {
     private static BlimsService svcContoh() {
         BlimsService svc = mock(BlimsService.class);
         BlimsMasterItem c = BlimsMasterItem.builder().id(CYL).module("MNT_CYL")
-                .code("UJI-BC-01").name("C-117").c1("300 mL").c2("1800 psig")
-                .c3("Swagelok").c4("LNG").c5("Hydrocarbon").build();
+                .code("UJI-BC-01").name("117").c1("300 cc").c2("1800 psig")
+                .c3("Swagelok").c4("Routine").c5("LNG").c7("300-117").description("GUDANG PARKIRAN").build();
         /* baris 1 & 2 lembar kerja Lab: 2,49 > 2,4 = Good; 2,4 = 2,4 = Not Good */
         BlimsMasterItem i1 = BlimsMasterItem.builder().id(Long.valueOf(9701L)).module("MNT_CYLINSP")
                 .parentId(CYL).c1("2026-10-01")
@@ -42,7 +42,10 @@ class BlimsMntCylinderTest {
                         .parentId(CYL).code("CYL").c2("FOTO").name("bc-01.jpg").c4("2026-10-26 09:00").build(),
                 BlimsMasterItem.builder().id(Long.valueOf(9802L)).module("MNT_FILE")
                         .parentId(Long.valueOf(9701L)).code("CYLINSP").c2("REPORT")
-                        .name("report-bc-01.pdf").c4("2026-10-26 09:05").build()));
+                        .name("report-bc-01.pdf").c4("2026-10-26 09:05").build(),
+                BlimsMasterItem.builder().id(Long.valueOf(9803L)).module("MNT_FILE")
+                        .parentId(Long.valueOf(9702L)).code("CYLINSP").c2("BOROSCOPE")
+                        .name("boro-1.jpg").c4("2026-10-27 08:00").build()));
         return svc;
     }
 
@@ -67,6 +70,7 @@ class BlimsMntCylinderTest {
         assertEquals("blims/mnt-cylinder", view);
         String html = QmsRenderUji.render(view, m);
         assertTrue(html.contains("UJI-BC-01"), "Unique Number tampil");
+        assertTrue(html.contains("No. 117 - 300-117"), "judul kartu = Cylinder Number + Kode Unik Final");
         assertTrue(html.contains("/mnt/file/9801"), "foto silinder tampil");
         assertTrue(html.contains(">Not Good</span>"), "Final Result inspeksi terbaru (20-10) = Not Good");
         assertTrue(html.contains("New Cylinder Register"), "admin bisa mendaftarkan silinder");
@@ -88,6 +92,53 @@ class BlimsMntCylinderTest {
         assertTrue(html.contains("/mnt/cylinder/inspeksi/9701/report"), "upload report per inspeksi");
         assertTrue(html.contains("name=\"tgl\""), "formulir punya tanggal");
         assertTrue(html.contains("type=\"file\""), "formulir bisa upload report");
+        assertTrue(html.contains("name=\"boro\""), "formulir bisa unggah foto boroscope");
+        assertTrue(html.contains("/mnt/file/9803"), "foto boroscope tampil di riwayat");
+        assertTrue(html.contains("/mnt/cylinder/inspeksi/9702/boroscope"), "tambah foto boroscope per inspeksi");
+        assertFalse(html.contains("name=\"boroscope\""), "boroscope bukan lagi isian teks");
+        assertTrue(html.contains("Kode Unik Final") && html.contains("300-117"), "kolom Excel E-G tampil");
+    }
+
+    @Test
+    void hasilDariExcelDipakaiBilaBrosurKosong() {
+        /* silinder Hoke di Excel: tanpa brosur, Thickness Result = Good apa adanya */
+        assertEquals("Good", BlimsMntCylinderController.atau(
+                BlimsMntCylinderController.hasilTebal(3.02, null), "Good"));
+        assertEquals("Not Good", BlimsMntCylinderController.atau(
+                BlimsMntCylinderController.hasilTebal(2.4, 2.4), "Good"), "hitungan menang atas salinan");
+        assertEquals("Not Good", BlimsMntCylinderController.hasilAkhir("Good", "Bulging"));
+        assertEquals("Not Good", BlimsMntCylinderController.hasilAkhir("Good", "Dent"));
+    }
+
+    @Test
+    void seedExcelLabSekaliSaja() throws Exception {
+        BlimsService svc = mock(BlimsService.class);
+        when(svc.masters(anyString())).thenReturn(Collections.emptyList());
+        java.util.List<BlimsMasterItem> tersimpan = new java.util.ArrayList<>();
+        when(svc.save(any(BlimsMasterItem.class))).thenAnswer(a -> {
+            BlimsMasterItem x = a.getArgument(0);
+            x.setId(Long.valueOf(100000L + tersimpan.size()));
+            tersimpan.add(x);
+            return x;
+        });
+        new BlimsMntCylinderSeeder(svc).seed();
+        long cyl = tersimpan.stream().filter(x -> "MNT_CYL".equals(x.getModule())).count();
+        long ins = tersimpan.stream().filter(x -> "MNT_CYLINSP".equals(x.getModule())).count();
+        assertEquals(193, cyl, "193 silinder dari Bomb Cylinder.xlsx");
+        assertEquals(141, ins, "141 baris berisi data inspeksi");
+        BlimsMasterItem no2 = tersimpan.stream().filter(x -> "MNT_CYL".equals(x.getModule()) && "2".equals(x.getName()))
+                .findFirst().get();
+        assertEquals("75-001", no2.getC7());
+        assertEquals("H3C-9", no2.getDescription());
+        assertTrue(tersimpan.stream().anyMatch(x -> "MNT_CYL_SEED".equals(x.getModule())), "penanda seed dicatat");
+
+        /* sudah ada penanda -> tidak menyimpan apa pun lagi */
+        BlimsService svc2 = mock(BlimsService.class);
+        when(svc2.masters(anyString())).thenReturn(Collections.emptyList());
+        when(svc2.masters("MNT_CYL_SEED")).thenReturn(Collections.singletonList(
+                BlimsMasterItem.builder().module("MNT_CYL_SEED").code(BlimsMntCylinderSeeder.PENANDA).build()));
+        new BlimsMntCylinderSeeder(svc2).seed();
+        verify(svc2, never()).save(any(BlimsMasterItem.class));
     }
 
     @Test
