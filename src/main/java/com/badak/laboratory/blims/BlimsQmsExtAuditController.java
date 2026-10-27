@@ -94,6 +94,9 @@ public class BlimsQmsExtAuditController {
         this.svc = svc;
     }
 
+    static final String MOD_AUDIT_HAPUS = "QMS_EXTAUDIT_DEL";
+    static final String MOD_FINDING_HAPUS = "QMS_EXTFINDING_DEL";
+
     private boolean canWrite(Authentication auth) {
         if (auth == null) return false;
         return auth.getAuthorities().stream().anyMatch(a ->
@@ -465,6 +468,26 @@ public class BlimsQmsExtAuditController {
         log(id, "Update", p, "Metadata external audit diperbarui: " + d.getCode() + " — " + d.getName());
         ra.addFlashAttribute("msg", "Metadata audit berhasil diperbarui.");
         return "redirect:/qms/extaudit/" + id;
+    }
+
+    /* ---------------- hapus folder audit (27-10, sama dengan Internal Audit) ---------------- */
+    @PostMapping({"/qms/extaudit/{id}/delete"})
+    public String delete(@PathVariable Long id, Principal p, Authentication auth, RedirectAttributes ra) {
+        if (!canWrite(auth)) { ra.addFlashAttribute("err", "Anda tidak memiliki izin menghapus audit."); return "redirect:/qms/extaudit/" + id; }
+        BlimsMasterItem d = this.svc.master(id);
+        if (d == null || !"QMS_EXTAUDIT".equals(d.getModule())) return "redirect:/qms/p/external-audit";
+        /* Diarsipkan, bukan dihapus fisik: modul audit & temuannya diberi akhiran _DEL
+           sehingga hilang dari daftar, KPI, dan dashboard. Berkas, tindakan, dan log tetap
+           tertaut lewat parentId; kembalikan dengan mengganti modul ke QMS_EXTAUDIT / QMS_EXTFINDING. */
+        for (BlimsMasterItem f : this.svc.children("QMS_EXTFINDING", id)) {
+            f.setModule(MOD_FINDING_HAPUS);
+            this.svc.save(f);
+        }
+        log(id, "Delete", p, "Folder audit dihapus (diarsipkan): " + nz(d.getCode()) + " - " + nz(d.getName()));
+        d.setModule(MOD_AUDIT_HAPUS);
+        this.svc.save(d);
+        ra.addFlashAttribute("msg", "Audit " + nz(d.getCode()) + " (" + nz(d.getName()) + ") dihapus.");
+        return "redirect:/qms/p/external-audit";
     }
 
     /* ---------------- ubah status ---------------- */

@@ -22,8 +22,10 @@
     .ac-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:13px; }
     /* tahun-nyamping-02okt: tahun berderet KE SAMPING (satu kolom per tahun), bukan menumpuk ke bawah;
        kartu audit menumpuk di dalam kolom tahunnya dan deretan tahun bisa digeser bila banyak. */
-    .ac-years { display:flex; flex-wrap:nowrap; gap:18px; align-items:flex-start; overflow-x:auto; padding-bottom:6px; }
-    .ac-ygroup { flex:0 0 270px; min-width:0; }
+    /* 27-10: disamakan dengan Internal Audit - deretan tahun tidak digeser ke samping;
+       bila penuh, tahun berikutnya turun ke baris bawah. */
+    .ac-years { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:18px 16px; align-items:start; }
+    .ac-ygroup { min-width:0; }
     .ac-ygroup .ac-yhead { margin-top:4px; }
     .ac-ygroup .ac-grid { grid-template-columns:1fr; }
     .ac-cell { border:1px solid #e2e9e7; border-radius:14px; padding:15px 16px; background:#fbfdfc;
@@ -78,7 +80,7 @@
             </div>
             <div class="qms-listact" th:if="${canWrite}">
                 <button type="button" class="qms-btn primary" onclick="auOpen()">
-                    <span class="material-icons">add</span> Buat Audit
+                    <span class="material-icons">add</span> New Register
                 </button>
             </div>
         </div>
@@ -112,8 +114,9 @@
                 </div>
                 <div class="ac-grid">
                     <div class="ac-cell" th:each="r : ${grp.value}">
-                        <div class="ac-top">
-                            <span class="ac-code" th:text="${r.code}">EA-2026-01</span>
+                        <!-- 27-10: seperti Internal Audit, kode audit (EA-yyyy-nn) tidak ditampilkan
+                             di kartu; tetap dibuat otomatis & terlihat di halaman detail. -->
+                        <div class="ac-top" style="justify-content:flex-end">
                             <span class="qms-badge" th:classappend="${r.status == 'Closed'} ? 'ok' : 'plan'"
                                   th:text="${r.status}">Planned</span>
                         </div>
@@ -128,8 +131,8 @@
                         </div>
                         <div class="ac-docs" th:text="${r.have} + '/' + ${r.slotCount} + ' dokumen checklist'">0/6 dokumen checklist</div>
                         <div class="ac-meta">
+                            <!-- 27-10: nama asesor tidak ditampilkan di kartu (tetap ada di detail). -->
                             <span th:if="${r.body != '-'}" th:text="${r.body}">-</span>
-                            <span th:if="${r.assessor != '-'}" th:text="' · ' + ${r.assessor}">-</span>
                         </div>
                         <div class="ac-findings">
                             <span th:text="${r.findings} + ' temuan'">0 temuan</span>
@@ -159,20 +162,16 @@
 <div class="qms-modalbg" id="auBg" th:if="${canWrite}" onclick="auClose(event)">
     <div class="qms-modal" role="dialog" aria-modal="true" aria-labelledby="auTitle">
         <div class="qms-modalhead">
-            <b id="auTitle">Buat Audit Eksternal</b>
+            <b id="auTitle">New Register Audit Eksternal</b>
             <button type="button" class="qms-x" onclick="auClose()" aria-label="Tutup">
                 <span class="material-icons">close</span></button>
         </div>
         <form th:action="@{/qms/extaudit/create}" method="post" class="qms-form">
-            <div class="qms-note">
-                <span class="material-icons">info</span>
-                <span>No. Audit dibuat otomatis (mis. EA-2026-01) bila dikosongkan.</span>
-            </div>
             <label>Lingkup / Judul Audit *
                 <input name="title" required class="xl-field" placeholder="mis. Asesmen Surveilans Akreditasi ISO/IEC 17025">
             </label>
             <div class="g2">
-                <label>No. Audit <input name="code" class="xl-field" placeholder="otomatis bila kosong"></label>
+                <!-- 27-10: isian No. Audit dihapus seperti Internal Audit; kode dibuat otomatis oleh server. -->
                 <label>Tahun <input name="year" type="number" min="2000" max="2100" class="xl-field" th:value="${nextYear}"></label>
                 <label>Tgl. Pelaksanaan <input type="date" name="date" class="xl-field"></label>
                 <label>Badan Audit <input name="body" class="xl-field" placeholder="mis. KAN"></label>
