@@ -158,6 +158,38 @@ class BlimsQmsPtTahunPerItemTest {
         assertEquals(Arrays.asList("2026"), tahunKartu(m));
     }
 
+    /** 27-10: item baku yang belum punya folder tahun tetap tampil sebagai kartu. */
+    @Test
+    @SuppressWarnings("unchecked")
+    void itemBakuTanpaFolderTetapTampil() {
+        BlimsQmsPtFolderController c = controller();
+        /* tidak ada folder Water Supply sama sekali */
+        when(this.svc.children("QMS_PTFOLDER", 10L)).thenReturn(Arrays.asList(
+                item(110L, 10L, "2026", "WET LAB", "Water Pollutant", 1),
+                item(112L, 10L, "2026", "WET LAB", "Air Emission", 3)));
+        when(this.svc.children("QMS_PTFOLDER", 11L)).thenReturn(Collections.emptyList());
+
+        ConcurrentModel m = new ConcurrentModel();
+        c.uji(null, null, "WET LAB", null, m, admin());
+        List<String> nama = new ArrayList<String>();
+        for (Map<String, Object> s : (List<Map<String, Object>>) m.asMap().get("subCards")) {
+            nama.add(String.valueOf(s.get("nama")));
+        }
+        assertEquals(Arrays.asList("Water Pollutant", "Water Supply", "Air Emission"), nama);
+
+        /* dibuka: belum ada tahun, tapi tombol Tambah tahun membawa item itu */
+        ConcurrentModel mWs = new ConcurrentModel();
+        c.uji(null, null, "WET LAB", "Water Supply", mWs, admin());
+        assertEquals(Boolean.TRUE, mWs.asMap().get("modeTahun"));
+        assertTrue(tahunKartu(mWs).isEmpty());
+        assertEquals("Water Supply", mWs.asMap().get("fSub"));
+
+        this.tersimpan.clear();
+        c.tambahTahun("UP", "2026", "WET LAB", "Water Supply", admin(), new RedirectAttributesModelMap());
+        assertEquals(Arrays.asList("WET LAB 2026 / Water Supply"), itemBaru());
+        assertEquals(Integer.valueOf(2), this.tersimpan.get(0).getOrderNo());
+    }
+
     /** Kategori tanpa item sama sekali tetap memakai folder tahunnya sendiri. */
     @Test
     void kategoriTanpaItemTidakIkutTersaring() {

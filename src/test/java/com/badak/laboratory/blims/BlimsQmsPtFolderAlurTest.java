@@ -197,8 +197,11 @@ class BlimsQmsPtFolderAlurTest {
         assertEquals(Boolean.TRUE, m1.asMap().get("modeSub"),
                 "Uji Profisiensi harus tetap memakai tingkat subfolder");
         assertEquals(Boolean.FALSE, m1.asMap().get("modeTahun"));
-        assertEquals(1, daftar(m1, "subCards").size());
+        /* 27-10: ketiga item baku WET LAB selalu tampil, termasuk yang belum
+           punya folder tahun (Water Supply, Air Emission). */
+        assertEquals(3, daftar(m1, "subCards").size());
         assertTrue(render(v1, m1).contains("Water Pollutant"));
+        assertTrue(render(v1, m1).contains("Water Supply"));
 
         /* subfolder dipilih -> baru kartu tahun, dan tahun menuju checklist */
         ConcurrentModel m2 = new ConcurrentModel();

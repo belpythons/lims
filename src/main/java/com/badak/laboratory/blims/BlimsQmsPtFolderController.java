@@ -8,6 +8,7 @@ import java.security.Principal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -308,6 +309,26 @@ public class BlimsQmsPtFolderController {
                     subNama.add(namaPaket(sf));
                 }
             }
+        }
+        /* 27-10: item baku dari STRUKTUR selalu tampil, walau belum punya folder
+           tahun satu pun. Sebelumnya kartu item hanya lahir dari folder yang sudah
+           ada, sehingga Water Supply (WET LAB) tidak pernah muncul dan tidak ada
+           jalan untuk mengunggah ke sana. Urutan mengikuti STRUKTUR, lalu nama
+           tambahan lain. Hanya bila kategori itu memang memakai subfolder, supaya
+           kategori tanpa item tetap langsung ke daftar tahun. */
+        if (pakaiSub && !subNama.isEmpty()) {
+            LinkedHashSet<String> baku = new LinkedHashSet<String>(
+                    Arrays.asList(strukturSub(jenis, pilihKat)));
+            for (String nm : subNama) {
+                boolean sudah = false;
+                for (String b : baku) {
+                    sudah = sudah || b.equalsIgnoreCase(nm);
+                }
+                if (!sudah) {
+                    baku.add(nm);
+                }
+            }
+            subNama = baku;
         }
         boolean adaSub = !subNama.isEmpty();
 
