@@ -554,8 +554,6 @@
     }
     /* tanggal N hari kerja (Sen–Jum) dari hari ini -> 'YYYY-MM-DD' */
     function qmsBizDays(n){var d=new Date();var a=0;while(a<n){d.setDate(d.getDate()+1);var w=d.getDay();if(w!==0&&w!==6)a++;}var mm=('0'+(d.getMonth()+1)).slice(-2),dd=('0'+d.getDate()).slice(-2);return d.getFullYear()+'-'+mm+'-'+dd;}
-    /* sisa hari kerja dari hari ini ke tanggal t (negatif = terlambat) */
-    function bizLeft(t){var today=new Date();today.setHours(0,0,0,0);var tgt=new Date(t+'T00:00:00');if(isNaN(tgt.getTime()))return null;var days=0,dir=tgt>=today?1:-1,cur=new Date(today);while(cur.getTime()!==tgt.getTime()){cur.setDate(cur.getDate()+dir);var w=cur.getDay();if(w!==0&&w!==6)days+=dir;}return days;}
     function fdHint(){
         var t=document.getElementById('fdTarget'),h=document.getElementById('fdTargetHint');if(!t||!h)return;
         var max=qmsBizDays(30);
@@ -663,19 +661,6 @@
     document.addEventListener('keydown', function(e){
         if(e.key==='Escape'){ ['fdBg','flBg','ckBg','fdaBg','auEditBg'].forEach(function(id){ var b=document.getElementById(id); if(b) b.classList.remove('on'); }); }
     });
-    /* tandai sisa/keterlambatan hari kerja pada kolom Target temuan yang masih terbuka (aturan 30 hari kerja PM/008) */
-    (function(){
-        [].forEach.call(document.querySelectorAll('.fdTargetCell'), function(td){
-            var t=td.getAttribute('data-target'), st=(td.getAttribute('data-status')||'').toLowerCase();
-            if(!t || st==='closed') return;
-            var d=bizLeft(t); if(d===null) return;
-            var s=document.createElement('small'); s.style.display='block'; s.style.marginTop='2px';
-            if(d>0){ s.style.color='#6c7a76'; s.textContent='sisa '+d+' hk'; }
-            else if(d===0){ s.style.color='#b8860b'; s.textContent='jatuh tempo hari ini'; }
-            else { s.style.color='#c0392b'; s.textContent='terlambat '+Math.abs(d)+' hk'; }
-            td.appendChild(s);
-        });
-    })();
 </script>
 </body>
 </html>
