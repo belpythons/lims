@@ -64,6 +64,7 @@ final class BlimsSiteIndex {
         ENTRIES.add(new Entry(MNT, "Kalibrasi", "/mnt/calibration", "straighten"));
         ENTRIES.add(new Entry(MNT, "Preventive Maintenance", "/mnt/pm", "build"));
         ENTRIES.add(new Entry(MNT, "Kerusakan Alat", "/mnt/damage", "report_problem"));
+        ENTRIES.add(new Entry(MNT, "Bomb Cylinder Monitoring", "/mnt/cylinder", "inventory_2"));
 
         // Sebelumnya hanya 4 entri dan sudah basi. Seluruh 10 layar modul
         // didaftarkan supaya pencarian global benar-benar menemukan semuanya.

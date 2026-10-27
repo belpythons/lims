@@ -112,6 +112,7 @@ public class BlimsQmsController {
         h.items.add(new String[]{"/mnt/calibration", "Kalibrasi (Calibration)", "7"});
         h.items.add(new String[]{"/mnt/pm", "Preventive Maintenance", "7"});
         h.items.add(new String[]{"/mnt/damage", "Kerusakan Alat", "7"});
+        h.items.add(new String[]{"/mnt/cylinder", "Bomb Cylinder Monitoring", "7"});
 
         MENU.add(a); MENU.add(b); MENU.add(g); MENU.add(c); MENU.add(d); MENU.add(e); MENU.add(h);
         for (Cat cat : MENU) {
