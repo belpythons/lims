@@ -46,6 +46,19 @@
             </div>
         </form>
 
+        <div class="rr-list rr-trend">
+            <div class="rr-judul">Trend</div>
+            <div class="rr-tr-bar">
+                <label>Analyzed Item
+                    <select id="rrItem">
+                        <option th:each="o : ${opsiItem}" th:value="${o}" th:text="${o}"></option>
+                    </select></label>
+                <button type="button" class="rr-btn" onclick="rrTrend()"><span class="material-icons">show_chart</span> Tampilkan Trend</button>
+                <span class="rr-tr-info" id="rrTrInfo">Saringan Shift Date / Plant / Unit / Sub Unit di atas ikut berlaku. Klik Search dulu bila saringan diubah.</span>
+            </div>
+            <div class="rr-tr-wrap"><canvas id="rrChart"></canvas></div>
+        </div>
+
         <div class="rr-list">
             <div class="rr-judul" th:text="${jenisLabel} + ' Routine List'">Water Routine List</div>
             <div class="rr-hal">
@@ -66,8 +79,9 @@
                         <td><input type="checkbox" class="rr-cb" th:value="${r.id}"></td>
                         <td th:text="${offset + st.count}">1</td>
                         <td th:text="${r.tgl}">-</td>
-                        <td th:text="${r.shift}">1</td>
-                        <td><a th:href="@{/laboratory/report/{id}(id=${r.sampleId})}" target="_blank" th:text="${r.kode}" title="Lihat report sample">-</a></td>
+                        <td th:text="${r.shift == 0} ? '-' : ${r.shift}">1</td>
+                        <td th:if="${r.sampleId != null}"><a th:href="@{/laboratory/report/{id}(id=${r.sampleId})}" target="_blank" th:text="${r.kode}" title="Lihat report sample">-</a></td>
+                        <td th:if="${r.sampleId == null}"><span class="rr-hist" th:text="${r.kode}" th:title="${r.remark != null and r.remark != ''} ? ${'Data riwayat (Excel Lab). Remark: ' + r.remark} : 'Data riwayat (Excel Lab)'">Histori</span></td>
                         <td th:text="${r.plant}">-</td>
                         <td th:text="${r.unit}">-</td>
                         <td th:text="${r.subUnit}">-</td>
@@ -107,7 +121,43 @@
     .rr-tbl .n{text-align:right}
     .rr-off{background:#d32f2f;color:#fff;padding:1px 5px;border-radius:3px;font-weight:700}
     .rr-kosong{text-align:center;color:#8a9894;padding:22px !important}
+    .rr-hist{display:inline-block;padding:1px 6px;border-radius:4px;background:#eef2f1;color:#5a6b78;font-size:11px;font-weight:600;cursor:help}
+    .rr-tr-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px}
+    .rr-tr-bar label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#5a6b78}
+    .rr-tr-bar select{padding:7px 9px;border:1px solid #cfd8d6;border-radius:7px;font:inherit;font-weight:400;font-size:12.5px;min-width:220px}
+    .rr-tr-info{font-size:11.5px;color:#8a9894}
+    .rr-tr-wrap{position:relative;height:340px;margin-top:12px;display:none}
 </style>
+<script th:src="@{/js/chart.umd.js}"></script>
+<script th:inline="javascript">
+    var rrTrendUrl = /*[[@{'/laboratory/routine-result/' + ${jenis} + '/trend'}]]*/ '/laboratory/routine-result/water/trend';
+    var rrGrafik = null;
+    function rrTgl(ms){ var d=new Date(ms); return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'}); }
+    function rrTrend(){
+        var f=document.getElementById('rrForm'), q=new URLSearchParams(new FormData(f)), it=document.getElementById('rrItem').value;
+        var info=document.getElementById('rrTrInfo');
+        if(!it){ info.textContent='Tidak ada Analyzed Item pada periode ini.'; return; }
+        q.set('item', it); info.textContent='Memuat...';
+        fetch(rrTrendUrl+'?'+q.toString(),{credentials:'same-origin'}).then(function(r){
+            if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(d){
+            var wrap=document.querySelector('.rr-tr-wrap'); wrap.style.display='block';
+            var warna=['#0e9384','#1f6feb','#d97706','#c2185b','#6d28d9','#2e7d32','#b91c1c','#0891b2','#7c5c3b','#475569','#ca8a04','#db2777'];
+            var ds=(d.datasets||[]).map(function(s,i){ var c=warna[i%warna.length];
+                return {label:s.label,data:s.data,borderColor:c,backgroundColor:c,borderWidth:1.6,pointRadius:2,tension:0.15}; });
+            var n=ds.reduce(function(a,s){return a+s.data.length;},0);
+            info.textContent=d.item+(d.satuan?' ('+d.satuan+')':'')+' - '+n+' titik, '+ds.length+' garis'
+                +(d.jumlahSeri>ds.length?' (dari '+d.jumlahSeri+' unit; pilih Unit di saringan untuk melihat unit lain)':'');
+            if(rrGrafik) rrGrafik.destroy();
+            rrGrafik=new Chart(document.getElementById('rrChart'),{type:'line',data:{datasets:ds},
+                options:{responsive:true,maintainAspectRatio:false,parsing:false,interaction:{mode:'nearest',intersect:false},
+                    scales:{x:{type:'linear',ticks:{callback:function(v){return rrTgl(v);},maxTicksLimit:10}},
+                            y:{title:{display:!!d.satuan,text:d.satuan}}},
+                    plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}},
+                        tooltip:{callbacks:{title:function(x){return x.length?rrTgl(x[0].parsed.x):'';},
+                            label:function(x){return x.dataset.label+': '+x.parsed.y;}}}}}});
+        }).catch(function(e){ info.textContent='Gagal memuat trend: '+e.message+' (sesi login habis? muat ulang halaman)'; });
+    }
+</script>
 <script>
     function rrSemua(cb){ document.querySelectorAll('.rr-cb').forEach(function(x){ x.checked=cb.checked; }); }
     function rrEkspor(){

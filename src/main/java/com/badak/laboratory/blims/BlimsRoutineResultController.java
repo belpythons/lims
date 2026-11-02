@@ -15,15 +15,22 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
+import javax.sql.DataSource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.dao.DataAccessException;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 /**
  * Overview > Routine Result (permintaan Lab 16 Okt 2026): daftar hasil analisa
@@ -53,12 +60,20 @@ public class BlimsRoutineResultController {
     static final int PER_HALAMAN = 50;
     private static final DateTimeFormatter TGL = DateTimeFormatter.ofPattern("dd-MMM-yyyy", Locale.ENGLISH);
 
+    private static final Logger LOG = LoggerFactory.getLogger(BlimsRoutineResultController.class);
+    /** Batas garis pada grafik trend supaya tetap terbaca. */
+    static final int MAKS_SERI_TREND = 12;
+
     private final BlimsService svc;
     private final BlimsSpecTitik specTitik;
+    /** DataSource utama BLIMS (bukan HR) untuk tabel riwayat blims_lube_hist. */
+    private final JdbcTemplate jdbc;
 
-    public BlimsRoutineResultController(BlimsService svc, BlimsSpecTitik specTitik) {
+    public BlimsRoutineResultController(BlimsService svc, BlimsSpecTitik specTitik,
+                                        @Qualifier("dataSource") DataSource ds) {
         this.svc = svc;
         this.specTitik = specTitik;
+        this.jdbc = new JdbcTemplate(ds);
     }
 
     static String[] jenisDari(String slug) {
@@ -136,6 +151,9 @@ public class BlimsRoutineResultController {
         model.addAttribute("opsiPlant", opsi.getOrDefault("plant", new TreeSet<>()));
         model.addAttribute("opsiUnit", opsi.getOrDefault("unit", new TreeSet<>()));
         model.addAttribute("opsiSubUnit", opsi.getOrDefault("subUnit", new TreeSet<>()));
+        Set<String> opsiItem = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        for (Map<String, Object> r : semua) opsiItem.add((String) r.get("item"));
+        model.addAttribute("opsiItem", opsiItem);
         return "blims/routine-result";
     }
 
@@ -161,7 +179,9 @@ public class BlimsRoutineResultController {
             no++;
             sb.append(no);
             for (String k : new String[]{"tgl", "shift", "kode", "plant", "unit", "subUnit", "item", "min", "max", "nilai", "satuan", "status"}) {
-                sb.append(',').append(csv(String.valueOf(r.get(k) == null ? "" : r.get(k))));
+                Object v = r.get(k);
+                if ("shift".equals(k) && Integer.valueOf(0).equals(v)) v = "-";
+                sb.append(',').append(csv(String.valueOf(v == null ? "" : v)));
             }
             sb.append('\n');
         }
@@ -228,6 +248,9 @@ public class BlimsRoutineResultController {
                 out.add(r);
             }
         }
+        if ("lube-oil".equals(jenis)) {
+            tambahRiwayatLube(out, dari, sampai, shift, plant, unit, subUnit, oPlant, oUnit, oSub);
+        }
         out.sort(Comparator.comparing((Map<String, Object> r) -> (LocalDate) r.get("tglD")).reversed()
                 .thenComparing(r -> (Integer) r.get("shift"))
                 .thenComparing(r -> (String) r.get("plant"), String.CASE_INSENSITIVE_ORDER)
@@ -238,6 +261,119 @@ public class BlimsRoutineResultController {
         opsi.put("unit", oUnit);
         opsi.put("subUnit", oSub);
         return out;
+    }
+
+    /**
+     * Riwayat hasil rutin Lube Oil hasil impor Excel Lab (tabel blims_lube_hist,
+     * sql/migration_20261102_lube_hist.sql). Kolom Excel: SAMPLE AREA = Plant,
+     * CODE UNIT = Unit, DTE TYPE = Sub Unit. Tanpa jam sampling -> shift 0 ("-"),
+     * jadi tidak ikut bila saringan Shift diisi. Id baris = negatif (beda dari id test).
+     * Tabel belum ada (mis. H2 lokal) = diam-diam dilewati.
+     */
+    void tambahRiwayatLube(List<Map<String, Object>> out, LocalDate dari, LocalDate sampai, String shift,
+                           String plant, String unit, String subUnit,
+                           Set<String> oPlant, Set<String> oUnit, Set<String> oSub) {
+        List<Map<String, Object>> hasil;
+        try {
+            hasil = this.jdbc.queryForList(
+                "SELECT id, tgl, plant, unit, sub_unit, item, nilai, satuan, remark FROM blims_lube_hist"
+                + " WHERE tgl >= ? AND tgl < ?",
+                java.sql.Date.valueOf(dari), java.sql.Date.valueOf(sampai.plusDays(1)));
+        } catch (DataAccessException e) {
+            LOG.warn("[routine-result] riwayat Lube Oil tidak terbaca: {}", e.getMessage());
+            return;
+        }
+        boolean adaShift = !nz(shift).isEmpty();
+        for (Map<String, Object> h : hasil) {
+            String hp = str(h.get("PLANT")), hu = str(h.get("UNIT")), hs = str(h.get("SUB_UNIT"));
+            if (!hp.isEmpty()) oPlant.add(hp);
+            if (!nz(plant).isEmpty() && !nz(plant).equalsIgnoreCase(hp)) continue;
+            if (!hu.isEmpty()) oUnit.add(hu);
+            if (!nz(unit).isEmpty() && !nz(unit).equalsIgnoreCase(hu)) continue;
+            if (!hs.isEmpty()) oSub.add(hs);
+            if (!nz(subUnit).isEmpty() && !nz(subUnit).equalsIgnoreCase(hs)) continue;
+            if (adaShift) continue;
+            Object tg = h.get("TGL");
+            LocalDate tgl = tg instanceof java.sql.Timestamp ? ((java.sql.Timestamp) tg).toLocalDateTime().toLocalDate()
+                    : tg instanceof java.sql.Date ? ((java.sql.Date) tg).toLocalDate() : null;
+            if (tgl == null) continue;
+            Map<String, Object> r = new LinkedHashMap<>();
+            r.put("id", -((Number) h.get("ID")).longValue());
+            r.put("sampleId", null);
+            r.put("kode", "Histori");
+            r.put("tglD", tgl);
+            r.put("tgl", tgl.format(TGL));
+            r.put("shift", 0);
+            r.put("plant", hp);
+            r.put("unit", hu);
+            r.put("subUnit", hs);
+            r.put("item", str(h.get("ITEM")));
+            r.put("min", "-");
+            r.put("max", "-");
+            r.put("nilai", str(h.get("NILAI")));
+            r.put("satuan", str(h.get("SATUAN")));
+            r.put("status", "HISTORI");
+            r.put("off", false);
+            r.put("remark", str(h.get("REMARK")));
+            out.add(r);
+        }
+    }
+
+    /**
+     * Data grafik trend untuk satu Analyzed Item pada saringan yang sama dengan daftar:
+     * satu garis per Unit (+ Sub Unit), titik = {x: epoch ms tanggal shift, y: nilai}.
+     * Maks {@link #MAKS_SERI_TREND} garis (yang titiknya terbanyak).
+     */
+    @GetMapping({"/laboratory/routine-result/{jenis}/trend"})
+    @ResponseBody
+    public Map<String, Object> trend(@PathVariable String jenis,
+                                     @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+                                     @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+                                     @RequestParam(required = false) String shift,
+                                     @RequestParam(required = false) String plant,
+                                     @RequestParam(required = false) String unit,
+                                     @RequestParam(required = false) String subUnit,
+                                     @RequestParam(required = false) String item) {
+        Map<String, Object> hasil = new LinkedHashMap<>();
+        if (jenisDari(jenis) == null) return hasil;
+        LocalDate dari = from != null ? from : LocalDate.now().withDayOfMonth(1);
+        LocalDate sampai = to != null ? to : LocalDate.now();
+        List<Map<String, Object>> semua = baris(jenis, dari, sampai, shift, plant, unit, subUnit, new HashMap<>());
+        Map<String, List<Map<String, Object>>> seri = new LinkedHashMap<>();
+        String satuan = "";
+        for (int i = semua.size() - 1; i >= 0; i--) {
+            Map<String, Object> r = semua.get(i);
+            if (!nz(item).equalsIgnoreCase((String) r.get("item"))) continue;
+            Double v = angka((String) r.get("nilai"));
+            if (v == null) continue;
+            if (satuan.isEmpty()) satuan = (String) r.get("satuan");
+            String sub = (String) r.get("subUnit");
+            String label = r.get("unit") + (sub == null || sub.isEmpty() ? "" : " (" + sub + ")");
+            Map<String, Object> p = new LinkedHashMap<>();
+            p.put("x", ((LocalDate) r.get("tglD")).toEpochDay() * 86400000L);
+            p.put("y", v);
+            seri.computeIfAbsent(label, k -> new ArrayList<>()).add(p);
+        }
+        List<Map.Entry<String, List<Map<String, Object>>>> urut = new ArrayList<>(seri.entrySet());
+        urut.sort((a, b) -> b.getValue().size() - a.getValue().size());
+        List<Map<String, Object>> ds = new ArrayList<>();
+        for (int i = 0; i < urut.size() && i < MAKS_SERI_TREND; i++) {
+            Map<String, Object> d = new LinkedHashMap<>();
+            d.put("label", urut.get(i).getKey());
+            List<Map<String, Object>> titik = urut.get(i).getValue();
+            titik.sort(Comparator.comparing(p -> (Long) p.get("x")));
+            d.put("data", titik);
+            ds.add(d);
+        }
+        hasil.put("item", nz(item));
+        hasil.put("satuan", satuan);
+        hasil.put("jumlahSeri", seri.size());
+        hasil.put("datasets", ds);
+        return hasil;
+    }
+
+    private static String str(Object o) {
+        return o == null ? "" : o.toString().trim();
     }
 
     private static Double angka(String s) {
