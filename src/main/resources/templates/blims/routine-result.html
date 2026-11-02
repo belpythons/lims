@@ -51,7 +51,7 @@
             <div class="rr-tr-bar">
                 <label>Analyzed Item
                     <select id="rrItem">
-                        <option th:each="o : ${opsiItem}" th:value="${o}" th:text="${o}"></option>
+                        <option th:each="o : ${opsiItem}" th:value="${o[0]}" th:text="${o[0] + ' (' + o[1] + ' data)'}"></option>
                     </select></label>
                 <button type="button" class="rr-btn" onclick="rrTrend()"><span class="material-icons">show_chart</span> Tampilkan Trend</button>
                 <span class="rr-tr-info" id="rrTrInfo">Saringan Shift Date / Plant / Unit / Sub Unit di atas ikut berlaku. Klik Search dulu bila saringan diubah.</span>
@@ -145,13 +145,16 @@
             var ds=(d.datasets||[]).map(function(s,i){ var c=warna[i%warna.length];
                 return {label:s.label,data:s.data,borderColor:c,backgroundColor:c,borderWidth:1.6,pointRadius:2,tension:0.15}; });
             var n=ds.reduce(function(a,s){return a+s.data.length;},0);
+            var ys=[]; ds.forEach(function(s){ s.data.forEach(function(p){ ys.push(p.y); }); });
+            var yMin=ys.length?Math.min.apply(null,ys):0, yMax=ys.length?Math.max.apply(null,ys):0;
             info.textContent=d.item+(d.satuan?' ('+d.satuan+')':'')+' - '+n+' titik, '+ds.length+' garis'
-                +(d.jumlahSeri>ds.length?' (dari '+d.jumlahSeri+' unit; pilih Unit di saringan untuk melihat unit lain)':'');
+                +(d.jumlahSeri>ds.length?' (dari '+d.jumlahSeri+' unit; pilih Unit di saringan untuk melihat unit lain)':'')
+                +(ds.length && n/ds.length<2?'. Data parameter ini jarang (rata-rata <2 titik per unit), jadi tampil sebagai titik, bukan garis.':'');
             if(rrGrafik) rrGrafik.destroy();
             rrGrafik=new Chart(document.getElementById('rrChart'),{type:'line',data:{datasets:ds},
                 options:{responsive:true,maintainAspectRatio:false,parsing:false,interaction:{mode:'nearest',intersect:false},
                     scales:{x:{type:'linear',ticks:{callback:function(v){return rrTgl(v);},maxTicksLimit:10}},
-                            y:{title:{display:!!d.satuan,text:d.satuan}}},
+                            y:{beginAtZero:yMin>=0,suggestedMax:yMax===0?1:undefined,title:{display:!!d.satuan,text:d.satuan}}},
                     plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}},
                         tooltip:{callbacks:{title:function(x){return x.length?rrTgl(x[0].parsed.x):'';},
                             label:function(x){return x.dataset.label+': '+x.parsed.y;}}}}}});

@@ -151,8 +151,13 @@ public class BlimsRoutineResultController {
         model.addAttribute("opsiPlant", opsi.getOrDefault("plant", new TreeSet<>()));
         model.addAttribute("opsiUnit", opsi.getOrDefault("unit", new TreeSet<>()));
         model.addAttribute("opsiSubUnit", opsi.getOrDefault("subUnit", new TreeSet<>()));
-        Set<String> opsiItem = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
-        for (Map<String, Object> r : semua) opsiItem.add((String) r.get("item"));
+        /* {item, jumlah data}: terbanyak dulu, supaya pilihan bawaan trend = parameter yang datanya cukup */
+        Map<String, Integer> hitung = new HashMap<>();
+        for (Map<String, Object> r : semua) hitung.merge((String) r.get("item"), 1, Integer::sum);
+        List<String[]> opsiItem = new ArrayList<>();
+        for (Map.Entry<String, Integer> en : hitung.entrySet()) opsiItem.add(new String[]{en.getKey(), String.valueOf(en.getValue())});
+        opsiItem.sort((a, b) -> Integer.parseInt(b[1]) != Integer.parseInt(a[1])
+                ? Integer.parseInt(b[1]) - Integer.parseInt(a[1]) : a[0].compareToIgnoreCase(b[0]));
         model.addAttribute("opsiItem", opsiItem);
         return "blims/routine-result";
     }
