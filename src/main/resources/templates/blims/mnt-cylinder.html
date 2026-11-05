@@ -29,6 +29,18 @@
     .ast-meta .material-icons { font-size:13px; }
     .ast-aksi { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:9px 2px 0; }
     .ast-aksi form { margin:0; display:inline-flex; align-items:center; }
+    /* revisi-ikon-05nov: mata = lihat foto (lightbox), pensil = halaman detail */
+    .ast-aksi .mnt-act[disabled] { opacity:.4; cursor:not-allowed; }
+    .cyl-lb { position:fixed; inset:0; z-index:9999; background:rgba(10,14,12,.82); display:flex;
+              flex-direction:column; align-items:center; justify-content:center; padding:24px 16px; }
+    .cyl-lb[hidden] { display:none; }
+    .cyl-lb img { max-width:min(92vw,1100px); max-height:80vh; object-fit:contain; border-radius:8px;
+                  background:#fff; box-shadow:0 10px 40px rgba(0,0,0,.45); }
+    .cyl-lb .cyl-lb-judul { color:#fff; font-weight:600; margin-top:12px; text-align:center; }
+    .cyl-lb .cyl-lb-tutup { position:absolute; top:14px; right:16px; background:rgba(255,255,255,.15);
+              color:#fff; border:0; border-radius:50%; width:40px; height:40px; cursor:pointer;
+              display:flex; align-items:center; justify-content:center; }
+    .cyl-lb .cyl-lb-tutup:hover { background:rgba(255,255,255,.3); }
     .ast-unggah input[type=file] { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
     .ast-unggah label { cursor:pointer; }
     .cyl-good { background:#eaf7ec; color:#1f7a34; border-color:#c7e9ce; }
@@ -177,9 +189,14 @@
                         </div>
                     </div>
                     <div class="ast-aksi">
-                        <a class="mnt-act" th:href="@{'/mnt/cylinder/' + ${r.id}}" title="Lihat detail &amp; riwayat inspeksi">
-                            <span class="material-icons">visibility</span></a>
-                        <a class="mnt-act" th:if="${canWrite}" th:href="@{/mnt/cylinder(edit=${r.id})}" title="Ubah data silinder">
+                        <button type="button" class="mnt-act cyl-lihatfoto" th:if="${r.fotoId != null}"
+                                th:attr="data-foto=@{'/mnt/file/' + ${r.fotoId}},data-judul=${r.judul}"
+                                title="Lihat foto silinder">
+                            <span class="material-icons">visibility</span></button>
+                        <button type="button" class="mnt-act" th:if="${r.fotoId == null}" disabled
+                                title="Belum ada foto silinder">
+                            <span class="material-icons">visibility</span></button>
+                        <a class="mnt-act" th:if="${canWrite}" th:href="@{'/mnt/cylinder/' + ${r.id}}" title="Buka detail &amp; inspeksi silinder">
                             <span class="material-icons">edit</span></a>
                         <form th:if="${canWrite}" method="post" enctype="multipart/form-data" class="ast-unggah"
                               th:action="@{'/mnt/cylinder/' + ${r.id} + '/foto'}">
@@ -216,7 +233,31 @@
         </div>
     </div>
 </div>
+<div class="cyl-lb" id="cylLb" hidden role="dialog" aria-modal="true" aria-label="Foto silinder">
+    <button type="button" class="cyl-lb-tutup" title="Tutup (Esc)"><span class="material-icons">close</span></button>
+    <img id="cylLbImg" alt="">
+    <div class="cyl-lb-judul" id="cylLbJudul"></div>
+</div>
 <script th:replace="~{blims/mnt-layout :: scripts}"></script>
+<script>
+    /* Ikon mata: tampilkan foto silinder di layar penuh (revisi-ikon-05nov). */
+    (function () {
+        var lb = document.getElementById('cylLb'), img = document.getElementById('cylLbImg'),
+            judul = document.getElementById('cylLbJudul');
+        if (!lb) { return; }
+        function tutup() { lb.hidden = true; img.removeAttribute('src'); }
+        document.addEventListener('click', function (e) {
+            var b = e.target.closest('.cyl-lihatfoto');
+            if (b) {
+                img.src = b.getAttribute('data-foto');
+                img.alt = judul.textContent = b.getAttribute('data-judul') || '';
+                lb.hidden = false; return;
+            }
+            if (!lb.hidden && (e.target === lb || e.target.closest('.cyl-lb-tutup'))) { tutup(); }
+        });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !lb.hidden) { tutup(); } });
+    })();
+</script>
 <script>
     /* Paginasi katalog 15 kartu per halaman (sama dengan Register Alat). */
     (function () {
