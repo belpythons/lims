@@ -1,4 +1,4 @@
-# Standarisasi B-LIMS ke standar pengembangan web PT Badak LNG
+# Standarisasi LIMS ke standar pengembangan web PT LIMS
 
 Dokumen ini untuk **system analyst** dan siapa pun yang mereview repo ini:
 apa standarnya, apa yang sudah dikerjakan, apa yang sengaja berbeda beserta
@@ -10,7 +10,7 @@ Acuan yang dipakai, semuanya nyata dan bisa dibuka:
 
 | Acuan | Perannya |
 |---|---|
-| `com.badaklng:platform` (repo `platform`) | **Pustaka bersama.** Tidak boleh diubah dari sisi aplikasi. Menyediakan layar administrasi, tabel `app_*`, `PageAccessGuard`, scheduler, dan antrean surel. |
+| `Spring Security` (repo `platform`) | **Pustaka bersama.** Tidak boleh diubah dari sisi aplikasi. Menyediakan layar administrasi, tabel `app_*`, `PageAccessGuard`, scheduler, dan antrean surel. |
 | repo `engineering` (Engineering Portal) | **Template proyek.** Bentuk `pom.xml`, profil dev/prod, `weblogic.xml`, `SecurityConfig`. |
 | `http://10.10.1.187:8090/maints` (mansuite) | Contoh aplikasi jadi yang dibangun dari template itu sejak awal. |
 
@@ -29,7 +29,7 @@ Bentuk yang dituntut standar:
 |---|---|
 | **Tidak ada `pom.xml`** | Build memakai `javac` terhadap folder berisi 100 jar lepas, lalu `jar uf` menimpa `BOOT-INF/classes` di dalam `pristine.jar` |
 | Tidak ada yang mendeklarasikan dependensi | 13 jar iText dan driver PostgreSQL ikut terkirim padahal **nol** referensi di kode |
-| Berkas mati ikut terkirim | `jar uf` tidak pernah menghapus entri lama — `templates/blims/mps-training.html` sudah dihapus di commit `f3bbab5` tapi tetap ada di jar produksi |
+| Berkas mati ikut terkirim | `jar uf` tidak pernah menghapus entri lama — `templates/lims/mps-training.html` sudah dihapus di commit `f3bbab5` tapi tetap ada di jar produksi |
 | Versi kerangka kerja tidak sesuai standar | Spring Boot 3.2.5 / Java 17 / `jakarta`, sedangkan pustaka perusahaan di 2.7.18 / Java 8 / `javax` |
 | Tidak memakai pustaka bersama | Manajemen user/role ditulis sendiri, hak akses hardcode |
 | Tidak ada `weblogic.xml`, profil dev/prod, `src/test`, maupun `sql/` | — |
@@ -44,7 +44,7 @@ Semuanya di cabang, **belum di-merge ke `main`, belum di-deploy ke 8103**.
 `pom.xml` menggantikan `javac` + tempel ke jar. Versi kerangka kerja **belum**
 diubah supaya perbandingannya adil. Ditambah `weblogic.xml`, `docs/BUILD.md`;
 `scripts/build.sh` memanggil `mvn`, `scripts/deploy.sh` menunjuk
-`target/blims.war`.
+`target/lims.war`.
 
 **Bukti setara:** 256 dari 256 resource non-class identik byte-per-byte;
 14 dari 14 halaman identik byte-per-byte saat diadu langsung dengan 8103.
@@ -59,7 +59,7 @@ persis), switch expression (2), `Map.of` berargumen→`LinkedHashMap`,
 
 **Bukti:** 16 dari 16 halaman tetap identik byte-per-byte dengan 8103.
 
-### Tahap 2b — memasang `com.badaklng:platform`
+### Tahap 2b — memasang `Spring Security`
 
 - `platform` 1.2.1 + starter quartz + mail di `pom.xml`
 - `@EntityScan` / `@EnableJpaRepositories` diperluas ke `com.badaklng.platform`
@@ -75,7 +75,7 @@ persis), switch expression (2), `Map.of` berargumen→`LinkedHashMap`,
   satu-satunya tempat CSRF menyala
 
 **Bukti:** 15 halaman + halaman login identik byte-per-byte dengan 8103;
-pengalihan `/`, `/login`, `/blims` sama persis; 11 layar `/admin` HTTP 200
+pengalihan `/`, `/login`, `/lims` sama persis; 11 layar `/admin` HTTP 200
 beserta seluruh asetnya; POST tanpa token CSRF ditolak 403.
 
 ### Tahap 2c — hak akses halaman pindah ke database
@@ -83,7 +83,7 @@ beserta seluruh asetnya; POST tanpa token CSRF ditolak 403.
 - `PlatformRbacBridge.registerModulePages()` mendaftarkan **96 halaman module**
   ke `app_page`, diambil dari `RequestMappingHandlerMapping` (rute yang benar-benar
   dikenal aplikasi), bukan daftar tulisan tangan.
-- `PageAccessInterceptor` menegakkan `app_role_page` pada setiap GET `/blims/**`
+- `PageAccessInterceptor` menegakkan `app_role_page` pada setiap GET `/lims/**`
   yang URL-nya terdaftar. Bisa dimatikan tanpa build ulang lewat
   `app.page-access.enforce=false`.
 - Hibah awal mengikuti **keputusan client 5 Agustus 2026**: role laboratorium
@@ -105,7 +105,7 @@ repo ini. Ternyata **gagal boot**, dan dua sebabnya diperbaiki:
 
 1. Migrasi pra-Spring membaca `application.properties` dengan `Properties.load()`,
    yang tidak menyentuh placeholder, sehingga sandi terbaca harfiah
-   `${BLIMS_DB_PASSWORD:}`. Pada database baru koneksi itu **membuat** database
+   `${LIMS_DB_PASSWORD:}`. Pada database baru koneksi itu **membuat** database
    dengan sandi harfiah tersebut, lalu HikariCP ditolak
    (`Wrong user name or password [28000]`). Di 8103 efeknya berbeda dan juga
    salah: migrasinya gagal autentikasi dan diam-diam tidak pernah berjalan.
@@ -133,7 +133,7 @@ Aturan dari pemilik pekerjaan: **desain, tampilan, dan fitur tidak boleh
 berubah; yang berubah hanya struktur dan arsitektur.** Karena itu setiap tahap
 diuji begini, bukan diklaim:
 
-1. Salin database produksi ke folder uji (`/home/alfian/blims-t4/data/`).
+1. Salin database produksi ke folder uji (`/home/alfian/lims-t4/data/`).
 2. Jalankan war di port lain (8127).
 3. Login ke kedua instance, ambil halaman yang sama, `cmp` byte-per-byte.
 
@@ -148,7 +148,7 @@ lokal).
 | Tidak memakai `spring-boot-starter-data-ldap` | `service/LdapService` memakai `javax.naming` (JNDI) bawaan JDK, bukan `LdapTemplate`. Menambah dependensi yang tidak dipakai justru menyalahi maksud standar. |
 | Tidak memakai actuator + Prometheus | Belum ada sistem pemantauan yang menunjuk instance ini, dan `BlimsOnlyFilter` menutup `/actuator`. Ditambahkan kalau nanti dipantau. |
 | Tidak memakai Lombok | Tidak ada kelas aplikasi yang memakainya. |
-| `context-path` tetap `/`, bukan `/blims` | Seluruh route aplikasi **sudah** membawa awalan `/blims` di dalam kodenya. Memindahkannya ke `context-path` akan menggandakan awalan (`/blims/blims/...`) dan mengubah semua URL yang sudah dipakai client. |
+| `context-path` tetap `/`, bukan `/lims` | Seluruh route aplikasi **sudah** membawa awalan `/lims` di dalam kodenya. Memindahkannya ke `context-path` akan menggandakan awalan (`/lims/lims/...`) dan mengubah semua URL yang sudah dipakai client. |
 | Autentikasi tidak memakai `CustomAuthenticationProvider` platform | Aplikasi ini punya `DaoAuthenticationProvider` + `LdapAuthenticationProvider` sendiri yang sudah berjalan di produksi dengan direktori eDirectory Badak. Menggantinya = mengubah perilaku login. Ditinjau ulang saat Tahap 2c. |
 | CSRF hanya menyala di `/admin/**` | Menyalakannya global membuat ratusan form lama gagal POST. Bertahap, bukan sekaligus. |
 | Bean `JdbcTemplate` `@Primary` ditambahkan | Aplikasi punya **dua** DataSource. Karena `hrJdbcTemplate` (Oracle HR, baca-saja) sudah ada, auto-configuration Boot mundur dan tidak membuat `JdbcTemplate` untuk database aplikasi — sehingga permintaan `JdbcTemplate` menurut tipe diam-diam menerima koneksi HR. `AppJobRunner` milik platform menjalankan SQL bebas lewat `JdbcTemplate`; tanpa bean ini SQL itu akan jalan di database HR. Ada uji regresinya di `src/test/java`. |
@@ -157,7 +157,7 @@ lokal).
 
 1. **Penjagaan aksi tulis (POST)** dengan `requireAction(url, "CREATE"/...)`,
    plus penyembunyian tombol di template dengan `hasAction(...)`. Halaman
-   berparameter (`/blims/qms/docs/{id}`) juga belum terdaftar.
+   berparameter (`/lims/qms/docs/{id}`) juga belum terdaftar.
 2. **Alur approval atasan** untuk permintaan dari dept lain, dan keputusan
    client untuk role `REVIEWER` + `VIEWER` — lihat `docs/RENCANA-RBAC.md`.
 3. **Deploy ke 8103.** Masih menjalankan jar lama. Menunggu review.

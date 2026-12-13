@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/layout :: head('Detail Feedback - QMS')}"></head>
+<body class="lims">
+<style th:replace="~{lims/qms-layout :: styles}"></style>
+<style>
+    .fb-stars { color:#e0a516; letter-spacing:2px; font-size:1.1rem; }
+    .tl { list-style:none; margin:8px 0 0; padding:0; }
+    .tl li { position:relative; padding:0 0 14px 22px; border-left:2px solid #dfe7e4; }
+    .tl li:last-child { border-left-color:transparent; }
+    .tl li::before { content:''; position:absolute; left:-7px; top:2px; width:12px; height:12px;
+        border-radius:50%; background:#1f5f4f; border:2px solid #fff; box-shadow:0 0 0 1px #dfe7e4; }
+    .tl .meta { font-size:.76rem; color:#6c7a76; }
+    .tl .txt { color:#2b3a35; white-space:pre-wrap; margin:2px 0 0; }
+    .tl .del { float:right; }
+</style>
+<div th:replace="~{lims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/qms/p/customer-feedback}">Customer Feedback</a>
+        <span class="material-icons">chevron_right</span><span th:text="${d.code}">Feedback</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span>
+    </div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">error</span>
+    </div>
+
+    <div class="qms-card">
+        <div class="qms-listhead">
+            <div>
+                <h3 th:text="${d.name}">Subjek</h3>
+                <p class="sub" th:text="'No. ' + ${d.code} + ' · ' + ${d.c2}">-</p>
+            </div>
+            <div class="qms-listact">
+                <span class="qms-badge"
+                      th:classappend="${status == 'Selesai'} ? 'ok' : (${status == 'Baru'} ? 'bad' : 'plan')"
+                      th:text="'Status: ' + ${status}">-</span>
+                <button type="button" class="qms-btn" th:if="${canWrite}" onclick="fbEdit()" style="margin-left:6px">
+                    <span class="material-icons">edit</span> Ubah</button>
+            </div>
+        </div>
+
+        <div class="qms-metagrid">
+            <div><span>Tanggal Diterima</span><b th:text="${#strings.isEmpty(d.c1)} ? '-' : ${d.c1}">-</b></div>
+            <div><span>Jenis</span><b th:text="${#strings.isEmpty(d.c2)} ? '-' : ${d.c2}">-</b></div>
+            <div><span>Customer</span><b th:text="${#strings.isEmpty(d.c3)} ? '-' : ${d.c3}">-</b></div>
+            <div><span>Kanal</span><b th:text="${#strings.isEmpty(d.c4)} ? '-' : ${d.c4}">-</b></div>
+            <div><span>PIC Penanganan</span><b th:text="${#strings.isEmpty(d.c5)} ? '-' : ${d.c5}">-</b></div>
+            <div><span>Skor Kepuasan</span>
+                <b><span class="fb-stars" th:if="${score != null}" th:text="${stars}">★</span>
+                    <span th:if="${score != null}" th:text="' ' + ${score} + ' / 5'">-</span>
+                    <span th:if="${score == null}">-</span></b></div>
+        </div>
+
+        <div style="margin-top:10px">
+            <span style="font-size:.78rem;color:#6c7a76;font-weight:600">URAIAN FEEDBACK</span>
+            <p style="margin:4px 0 0;color:#33413d;white-space:pre-wrap"
+               th:text="${#strings.isEmpty(d.description)} ? 'Belum diisi.' : ${d.description}">-</p>
+        </div>
+
+        <form th:if="${canWrite}" th:action="@{'/qms/feedback/' + ${d.id} + '/status'}" method="post"
+              class="qms-statusform">
+            <label>Ubah Status
+                <select name="status" class="xl-field">
+                    <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == status}">-</option>
+                </select>
+            </label>
+            <button type="submit" class="qms-btn">Simpan Status</button>
+        </form>
+    </div>
+
+    <!-- ====== TANGGAPAN / TINDAK LANJUT ====== -->
+    <div class="qms-card" style="margin-top:12px">
+        <div class="qms-listhead">
+            <div>
+                <h3>Tanggapan &amp; Tindak Lanjut</h3>
+                <p class="sub" th:text="${#lists.size(responses)} + ' tanggapan'">-</p>
+            </div>
+            <div class="qms-listact" th:if="${canWrite}">
+                <button type="button" class="qms-btn primary" onclick="rsAdd()">
+                    <span class="material-icons">add</span> Tambah Tanggapan</button>
+            </div>
+        </div>
+
+        <ul class="tl" th:if="${!#lists.isEmpty(responses)}">
+            <li th:each="r : ${responses}">
+                <form th:if="${canWrite}" class="del" th:action="@{'/qms/feedback/' + ${d.id} + '/response/' + ${r.id} + '/delete'}"
+                      method="post" onsubmit="return confirm('Hapus tanggapan ini?');">
+                    <button type="submit" class="qms-act">Hapus</button>
+                </form>
+                <div class="meta"><b th:text="${r.date}">-</b> · <span th:text="${r.by}">-</span></div>
+                <p class="txt" th:text="${r.text}">-</p>
+            </li>
+        </ul>
+        <div class="qms-empty" th:if="${#lists.isEmpty(responses)}">
+            <span class="material-icons">chat</span><b>Belum ada tanggapan</b>
+            <p th:if="${canWrite}">Catat tanggapan atau tindak lanjut penanganan feedback melalui tombol di atas.</p>
+        </div>
+    </div>
+</main>
+
+<!-- ====== MODAL UBAH METADATA ====== -->
+<div class="qms-modalbg" id="fbBg" th:if="${canWrite}" onclick="fbClose(event)">
+    <div class="qms-modal" role="dialog" aria-modal="true">
+        <div class="qms-modalhead">
+            <b>Ubah Feedback</b>
+            <button type="button" class="qms-x" onclick="fbClose()" aria-label="Tutup"><span class="material-icons">close</span></button>
+        </div>
+        <form th:action="@{/qms/feedback/save}" method="post" class="qms-form">
+            <input type="hidden" name="id" th:value="${d.id}">
+            <label>Subjek / Ringkasan * <input name="subject" required class="xl-field" th:value="${d.name}"></label>
+            <div class="g2">
+                <label>Tanggal Diterima <input type="date" name="date" class="xl-field" th:value="${d.c1}"></label>
+                <label>Jenis
+                    <select name="jenis" class="xl-field">
+                        <option th:each="j : ${jenisList}" th:value="${j}" th:text="${j}" th:selected="${j == d.c2}">-</option>
+                    </select>
+                </label>
+                <label>Customer <input name="customer" class="xl-field" th:value="${d.c3}"></label>
+                <label>Kanal
+                    <select name="channel" class="xl-field">
+                        <option value="">-</option>
+                        <option th:each="k : ${kanalList}" th:value="${k}" th:text="${k}" th:selected="${k == d.c4}">-</option>
+                    </select>
+                </label>
+                <label>PIC <input name="pic" class="xl-field" th:value="${d.c5}"></label>
+                <label>Skor Kepuasan (1-5) <input type="number" name="scoreVal" min="1" max="5" step="1" class="xl-field" th:value="${d.c6}"></label>
+            </div>
+            <label>Uraian Feedback <textarea name="detail" rows="3" class="xl-field" th:text="${d.description}"></textarea></label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary"><span class="material-icons">save</span> Simpan</button>
+                <button type="button" class="qms-btn" onclick="fbClose()">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ====== MODAL TANGGAPAN ====== -->
+<div class="qms-modalbg" id="rsBg" th:if="${canWrite}" onclick="rsClose(event)">
+    <div class="qms-modal" role="dialog" aria-modal="true">
+        <div class="qms-modalhead">
+            <b>Tambah Tanggapan</b>
+            <button type="button" class="qms-x" onclick="rsClose()" aria-label="Tutup"><span class="material-icons">close</span></button>
+        </div>
+        <form th:action="@{'/qms/feedback/' + ${d.id} + '/response'}" method="post" class="qms-form">
+            <label>Tanggal <input type="date" name="date" class="xl-field"></label>
+            <label>Uraian Tanggapan / Tindak Lanjut * <textarea name="text" rows="3" required class="xl-field"></textarea></label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary"><span class="material-icons">save</span> Simpan</button>
+                <button type="button" class="qms-btn" onclick="rsClose()">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script th:replace="~{lims/qms-layout :: scripts}"></script>
+<script>
+    function show(id){ var b=document.getElementById(id); if(b) b.classList.add('on'); }
+    function hide(id,e){ var b=document.getElementById(id); if(!b) return; if(e && e.target!==b) return; b.classList.remove('on'); }
+    function fbEdit(){ show('fbBg'); } function fbClose(e){ hide('fbBg',e); }
+    function rsAdd(){ show('rsBg'); } function rsClose(e){ hide('rsBg',e); }
+    document.addEventListener('keydown', function(e){
+        if(e.key==='Escape'){ ['fbBg','rsBg'].forEach(function(id){ var b=document.getElementById(id); if(b) b.classList.remove('on'); }); }
+    });
+</script>
+</body>
+</html>

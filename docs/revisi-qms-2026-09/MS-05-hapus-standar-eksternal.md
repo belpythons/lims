@@ -10,10 +10,10 @@
    juga dipakai `INDEX` (fallback `/qms/p/{slug}` + pencarian, :118-125).
 2. Controller `BlimsQmsExtStdController.java` (route :88, :138, :182, :195, :214) — memakai `BlimsQmsAcuanController.BADAN` (:129).
 3. Template `qms-extstd.html`.
-4. Seeder `BlimsQmsExtStdSeeder.java` (@Order 78) + properti `blims.seed-qms-extstd` di `application-h2.properties:105`.
+4. Seeder `BlimsQmsExtStdSeeder.java` (@Order 78) + properti `lims.seed-qms-extstd` di `application-h2.properties:105`.
 5. `BlimsQmsMasifMethodSeeder.java`: `standarEksternal()` :405-453, pemanggilan :130, teks log :133, `LOKASI` :103-106, javadoc :16.
 6. Whitelist file `BlimsQmsDocController.java:289` (`QMS_EXTSTDFILE`).
-7. Komentar saja: `static/js/blims-icons.js:148-149`.
+7. Komentar saja: `static/js/lims-icons.js:148-149`.
 Tidak dirujuk: dashboard QMS, notifikasi, test.
 
 ## Langkah
@@ -43,7 +43,7 @@ Tidak dirujuk: dashboard QMS, notifikasi, test.
    - Log ringkas: jumlah dimigrasi / dilewati / tidak terpetakan.
 4a. Whitelist `QMS_EXTSTDFILE` di `BlimsQmsDocController` boleh dihapus setelah migrasi (berkas kini dilayani lewat
     `QMS_ACUANFILE`); runner migrasi tetap membaca modul lama dari DB.
-5. Bersihkan komentar di `blims-icons.js`.
+5. Bersihkan komentar di `lims-icons.js`.
 
 ## Kriteria selesai
 - Menu Method & Standard: Metode Uji, Standar Acuan, Validasi & Verifikasi, Estimasi Ketidakpastian (4 item).

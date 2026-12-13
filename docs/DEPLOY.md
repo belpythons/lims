@@ -11,7 +11,7 @@ git add + git commit          ← ini menggantikan bikin file .bak
    ↓
 ADA KOLOM ENTITY BARU?        ← kalau ya, jalankan migrasi Oracle DULU (lihat di bawah)
    ↓
-bash scripts/build.sh         ← mvn clean package → menghasilkan target/blims.war
+bash scripts/build.sh         ← mvn clean package → menghasilkan target/lims.war
    ↓
 bash scripts/deploy.sh        ← pasang ke 8103 + restart + verifikasi
    ↓
@@ -31,7 +31,7 @@ tabel — ia hanya memeriksa, lalu **menolak boot** kalau entity dan skema tidak
 kolom baru harus sudah ada di database **sebelum** jar barunya dipasang.
 
 ```bash
-cd /home/alfian/B-LIMS
+cd /home/alfian/LIMS
 bash scripts/sqlblims.sh @sql/migration_<tanggal>_<nama>.sql
 ```
 
@@ -46,17 +46,17 @@ aman juga untuk instance lain yang skemanya sudah lebih dulu terurus.
 ### Build
 
 ```bash
-cd /home/alfian/B-LIMS
+cd /home/alfian/LIMS
 bash scripts/build.sh
 ```
 
 Yang dilakukan: `mvn clean package` dengan **JDK 8**, menghasilkan
-`target/blims.war` (tetap bisa dijalankan `java -jar`). Uji otomatis ikut
+`target/lims.war` (tetap bisa dijalankan `java -jar`). Uji otomatis ikut
 dijalankan; kalau ada yang gagal, artefaknya tidak jadi dibuat.
 
-Folder `/home/alfian/blims-deps/lib/` dan `pristine.jar` **sudah tidak dipakai**.
+Folder `/home/alfian/lims-deps/lib/` dan `pristine.jar` **sudah tidak dipakai**.
 Itu peninggalan cara lama (`javac` + `jar uf` ke jar jadi). Maven mengunduh
-dependensinya sendiri; `com.badaklng:platform` diambil dari registry Gitea PTB_IT
+dependensinya sendiri; `Spring Security` diambil dari registry Gitea PTB_IT
 yang sudah tertulis di `pom.xml`.
 
 ### Deploy
@@ -65,14 +65,14 @@ yang sudah tertulis di `pom.xml`.
 bash scripts/deploy.sh
 ```
 
-> `/home/alfian/labcore` adalah **symlink** ke `/home/alfian/B-LIMS` — dua nama untuk
+> `/home/alfian/labcore` adalah **symlink** ke `/home/alfian/LIMS` — dua nama untuk
 > satu folder yang sama. Path `labcore/…` di seluruh dokumen ini tetap benar; dipakai
 > karena unit systemd menyebut nama itu dan menggantinya butuh sudo.
 
 Yang dilakukan:
-1. Salin `target/blims.war` → `/home/alfian/labcore/laboratory-inventory-1.0.0.jar`
+1. Salin `target/lims.war` → `/home/alfian/labcore/laboratory-inventory-1.0.0.jar`
 2. Ambil PID lewat `systemctl show xlims-8103.service -p MainPID` — **`xlims-`**, bukan
-   `blims-`: unit systemd tidak ikut berganti nama saat aplikasi jadi BLIMS (butuh sudo)
+   `lims-`: unit systemd tidak ikut berganti nama saat aplikasi jadi LIMS (butuh sudo)
 3. `kill -9 <PID>` — systemd (`Restart=on-failure`) menyalakan ulang otomatis
 4. Tunggu ±32 detik, lalu `curl` untuk memastikan HTTP 200
 
@@ -116,7 +116,7 @@ Spring Boot membacanya karena systemd menjalankan aplikasi dengan
 `WorkingDirectory=/home/alfian/labcore`. Setelan di berkas itu **menimpa** yang ada di
 dalam jar, dan isinya **tidak ikut tersimpan di git**.
 
-Isinya: konfigurasi LDAP, `app.blims-only=true`, dan batas unggah 25 MB. Kalau server
+Isinya: konfigurasi LDAP, `app.lims-only=true`, dan batas unggah 25 MB. Kalau server
 dibangun ulang hanya dari repo ini tanpa berkas tersebut, **login LDAP mati** dan
 **unggah dokumen QMS di atas 1 MB gagal**.
 

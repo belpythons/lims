@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/layout :: head('Register Sample')}"></head>
+<body class="lims">
+<style th:replace="~{lims/layout :: styles}"></style>
+<div th:replace="~{lims/layout :: shell(${active})}"></div>
+<main class="ld-main">
+        <div class="xl-title">Register Sample</div>
+        <div th:replace="~{lims/layout :: workflowNav(${active})}"></div>
+
+        <div class="xl-tabs">
+            <a class="xl-tab" th:classappend="${tab=='single'}?'active'" th:href="@{/laboratory/register}">Register Non-Routine Sample</a>
+            <!-- Register Routine duduk PERSIS di sebelah kanan Non-Routine: keduanya
+                 pintu masuk yang saling menggantikan untuk tahap alur yang sama, dan
+                 alur lanjutannya berbeda - non-rutin ke Submit & Approval, rutin
+                 langsung ke Reception & Allocation. -->
+            <a class="xl-tab" th:classappend="${aktifRutin}?'active'" th:href="@{/laboratory/register-routine}">Register Routine</a>
+            <!-- R-71: namanya menyesuaikan isinya. "Workflow Registration" menjanjikan
+                 tempat mendaftarkan workflow; isinya sekarang petunjuk alur. -->
+            <a class="xl-tab" th:classappend="${tab=='workflow'}?'active'" th:href="@{/laboratory/register(tab='workflow')}">Alur Kerja Sample</a>
+        </div>
+
+        <!-- ============ single / bulk registration ============ -->
+        <form th:if="${tab!='workflow'}" th:action="@{/laboratory/register}" method="post" enctype="multipart/form-data" class="xl-body" onsubmit="return xlRegValidate(this)">
+            <div class="xl-formgrid">
+                <div class="xl-box">
+                    <!-- 14-10 (permintaan Lab): sample point dipilih lewat dropdown
+                         bertingkat dari Master Parameter -- Sample Type > Sample Area >
+                         Plant > Train > Unit > Sub Unit. Tiap tingkat hanya berisi nilai
+                         yang ada pada titik yang cocok dengan pilihan di atasnya; satu
+                         pilihan otomatis terpilih. Begitu mengerucut ke satu titik,
+                         parameternya dimuat & tercentang (user boleh uncheck).
+                         Dropdown sengaja TANPA name: nilai yang dikirim diambil dari
+                         titik terpilih (input hidden di bawah), jadi "(kosong)" pada
+                         satu tingkat tidak ikut terkirim sebagai teks. -->
+                    <div id="mpData" hidden>
+                        <i th:each="s : ${titikMaster}" th:attr="data-code=${s.code},data-name=${s.name},data-type=${s.c1},data-area=${s.c6},data-plant=${s.c3},data-train=${s.c7},data-unit=${s.c4},data-sub=${s.c5}"></i>
+                    </div>
+                    <div class="xl-field"><label>Sample Type *</label>
+                        <select id="mpType" onchange="mpUbah(0)"><option value="">-- pilih --</option></select></div>
+                    <div class="xl-field"><label>Sample Area *</label>
+                        <select id="mpArea" onchange="mpUbah(1)"><option value="">-- pilih --</option></select></div>
+                    <div class="xl-field"><label>Plant</label>
+                        <select id="mpPlant" onchange="mpUbah(2)"><option value="">-- pilih --</option></select></div>
+                    <div class="xl-field" id="mpTrainRow"><label>Train</label>
+                        <select id="mpTrain" onchange="mpUbah(3)"><option value="">-- pilih --</option></select></div>
+                    <div class="xl-field"><label>Unit</label>
+                        <select id="mpUnit" onchange="mpUbah(4)"><option value="">-- pilih --</option></select></div>
+                    <div class="xl-field"><label>Sub Unit</label>
+                        <select id="mpSub" onchange="mpUbah(5)"><option value="">-- pilih --</option></select></div>
+                    <div class="xl-field" id="mpTitikRow" style="display:none"><label>Sample Point *</label>
+                        <select id="mpTitik" onchange="mpPilihKode(this.value)"></select></div>
+                    <div class="xl-field"><label>Sample Point</label>
+                        <input id="substanceDisplay" readonly placeholder="(otomatis setelah pilihan di atas lengkap)" style="background:#f1f1f1;color:#555">
+                        <input type="hidden" name="substanceCode" id="substanceCode">
+                        <input type="hidden" name="sampleType" id="sampleType">
+                        <input type="hidden" name="site" id="siteSel">
+                        <input type="hidden" name="plant" id="plantDisplay">
+                        <input type="hidden" name="unit" id="unitDisplay">
+                        <input type="hidden" name="subUnit" id="subUnitDisplay">
+                    </div>
+                    <p class="mp-kosong" th:if="${#lists.isEmpty(titikMaster)}">
+                        Belum ada sample point di Master Parameter. Admin mendaftarkannya di
+                        <a th:href="@{/laboratory/access/parameter}">Administration &rarr; Master Parameter</a>.</p>
+                    <div class="xl-field" style="align-items:flex-start"><label>Parameter</label>
+                        <div class="xlp-wrap">
+                            <div class="xlp-bar">
+                                <input type="text" id="paramSearch" class="xlp-search" disabled
+                                       placeholder="Cari parameter…" title="Cari berdasarkan code atau nama parameter" oninput="xlFilterParams(this.value)">
+                                <button type="button" class="xlp-btn" id="xlpAllBtn" disabled onclick="xlpSetAll(true)">
+                                    <span class="material-icons">check</span> Pilih Semua</button>
+                                <button type="button" class="xlp-btn" id="xlpNoneBtn" disabled onclick="xlpSetAll(false)">
+                                    <span class="material-icons">close</span> Kosongkan</button>
+                                <span class="xlp-count zero" id="paramSummary">0 dipilih</span>
+                            </div>
+                            <div id="paramList" class="xlp-list msg">Pilih Substance dulu untuk melihat parameter.</div>
+                            <details class="xlp-more">
+                                <summary><span class="material-icons">add</span> Others parameter - tambah di luar default substance</summary>
+                                <div class="xlp-morehead">Centang parameter lain yang perlu dianalisa untuk sample ini:</div>
+                                <div class="xlp-morebody">
+                                    <label class="xlp-item" th:each="t : ${tests}">
+                                        <input type="checkbox" name="parameters" th:value="${t.code}" onchange="xlpSync(this)">
+                                        <span class="xlp-tick"></span>
+                                        <span class="xlp-txt">
+                                            <!-- 14-10: parameter tanpa kode (permintaan Lab) -->
+                                            <span class="xlp-code" th:text="${#strings.isEmpty(t.name) ? t.code : t.name}"></span>
+                                        </span>
+                                    </label>
+                                </div>
+                            </details>
+                        </div>
+                    </div>
+                    <div class="xl-field"><label>Submitter *</label>
+                        <input id="submitterInput" name="submitterCode" required readonly
+                               placeholder="Pilih submitter…" style="cursor:pointer;background:#fff" onclick="xlOpenSubmitter()">
+                        <span class="material-icons" style="color:var(--xl-blue);cursor:pointer" onclick="xlOpenSubmitter()">search</span>
+                    </div>
+                    <div class="xl-field"><label>Email *</label>
+                        <input id="submitterEmailInput" name="submitterEmail" type="email" required placeholder="Email address"></div>
+                    <!-- Employee Number submitter, diisi otomatis oleh pemilih karyawan.
+                         Disimpan bersama sample sebagai identitas pemohon. -->
+                    <input type="hidden" id="submitterNikInput" name="submitterNik">
+                    <div class="xl-field"><label>Phone</label>
+                        <input id="submitterPhoneInput" name="submitterPhone" type="tel" placeholder="Phone number"></div>
+                    <div class="xl-field"><label>Priority *</label>
+                        <select name="priority" required>
+                            <option value="Normal" selected>Normal</option>
+                            <option value="High Priority">High Priority</option>
+                            <option value="Critical">Critical</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Kolom kanan berisi tiga kotak bertumpuk. Diberi kelas supaya
+                     kotak TERAKHIR bisa memanjang mengisi sisa tinggi kolom:
+                     tanpa itu kolom kanan berhenti lebih tinggi daripada kolom
+                     kiri dan menyisakan ruang kosong di pojok kanan bawah
+                     formulir, yang terbaca seperti ada yang belum termuat. -->
+                <div class="xl-formcol">
+                    <div class="xl-box">
+                        <div class="xl-field"><label>Amount of Sample *</label>
+                            <input type="number" name="amountOfSample" value="1" min="1" step="1" required style="max-width:120px">
+                            <small style="color:#888;font-size:11px;margin-left:6px">bilangan bulat (1, 2, 3)</small>
+                        </div>
+                        <div class="xl-field"><label>Container Type *</label>
+                            <select name="containerType" required>
+                                <option value="">Select item</option>
+                                <option th:each="c : ${containers}" th:value="${c.name}" th:text="${c.name}"></option>
+                            </select>
+                        </div>
+                        <div class="xl-field" th:if="${tab=='bulk'}"><label>Number of Samples *</label>
+                            <input type="number" name="copies" value="5" min="1" max="50" style="max-width:110px" required>
+                        </div>
+                    </div>
+                    <div class="xl-box">
+                        <div class="xl-field"><label>Taken by *</label>
+                            <select name="courier" required><option value=""></option>
+                                <option value="Internal by Operation">Internal by Operation</option>
+                                <option value="Internal by Laboratory &amp; EC">Internal by Laboratory &amp; EC</option>
+                                <option value="Eksternal">Eksternal</option>
+                                <option value="Others">Others</option>
+                            </select>
+                        </div>
+                        <div class="xl-field" style="align-items:flex-start"><label>Description *</label>
+                            <textarea name="description" rows="3" required></textarea></div>
+                        <div class="xl-field"><label>Attachment</label>
+                            <input type="file" name="attachment"></div>
+                    </div>
+
+                    <div class="xl-box">
+                        <h4>Scheduling</h4>
+                        <div style="display:grid;grid-template-columns:1fr;gap:0">
+                            <div class="xl-field"><label>Issue Date</label>
+                                <input type="text" readonly value="(otomatis saat submit)" style="background:#f1f1f1;color:#555"></div>
+                            <div class="xl-field"><label>Date of Sampling *</label>
+                                <input type="date" name="dateOfSampling" id="dateOfSampling" th:value="${#temporals.format(#temporals.createToday(),'yyyy-MM-dd')}" required onchange="xlCheckTarget()"></div>
+                            <div class="xl-field"><label>Time Sampled *</label>
+                                <input type="time" name="timeSampled" id="timeSampled" required onchange="xlCheckTarget()"></div>
+                            <!-- 14-10: Target Completion Date/Time dihapus (permintaan Lab). Target
+                                 dihitung server: sampling + TAT terpanjang parameter terpilih. -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="xl-box full">
+                    <h4>Sample List</h4>
+                    <style>.xl-flt{padding:7px 9px;border:1px solid #cfd8d6;border-radius:8px;font-size:12.4px;box-sizing:border-box;width:100%;font-family:inherit;background:#fbfdfc;color:var(--lc-ink);outline:none}
+    .xl-flt:focus{border-color:var(--xl-blue);box-shadow:0 0 0 3px rgba(14,147,132,.13)}</style>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-bottom:8px">
+                        <select id="flSite" class="xl-flt" onchange="xlSlFilter('site')"><option value="">All Sample Areas</option></select>
+                        <select id="flPlant" class="xl-flt" onchange="xlSlFilter('plant')"><option value="">All Plants</option></select>
+                        <select id="flUnit" class="xl-flt" onchange="xlSlFilter('unit')"><option value="">All Units</option></select>
+                        <select id="flSubUnit" class="xl-flt" onchange="xlSlFilter('subunit')"><option value="">All Sub Units</option></select>
+                        <select id="flStatus" class="xl-flt" onchange="xlSlApply()"><option value="">All Statuses</option>
+                            <option>Registered</option><option>Received</option><option>Prepared</option><option>Tested</option><option>Validated</option><option>Approved</option><option>Reported</option></select>
+                        <input id="flQ" class="xl-flt" placeholder="Cari RLS / Code / Substance / Submitter…" oninput="xlSlApply()">
+                    </div>
+                    <!-- Revisi 13-10: tabel dipadatkan (huruf kecil, satu baris per
+                         sample, teks panjang dipotong + tooltip), kotak gulir setinggi
+                         10 baris (dihitung JS dari tinggi baris sebenarnya), header
+                         "Sample Type" -> "Sample Area" (isinya kolom site),
+                         "Wujud Sample" -> "Sample Type", status & aksi jadi ikon. -->
+                    <style>
+    #slWrap{overflow:auto;max-height:420px;border:1px solid var(--lc-line);border-radius:8px}
+    #slTable{font-size:11.5px;width:100%;border-collapse:collapse}
+    #slTable thead th{position:sticky;top:0;z-index:2;background:#eef4f2;font-size:10.5px;
+        padding:6px 7px;white-space:nowrap;line-height:1.25}
+    #slTable tbody td{padding:5px 7px;white-space:nowrap;vertical-align:middle;line-height:1.3}
+    #slTable td.sl-pot{max-width:130px;overflow:hidden;text-overflow:ellipsis}
+    #slTable td.sl-c{text-align:center}
+    #slTable tbody tr:nth-child(even){background:#fafcfb}
+    #slTable tbody tr:hover{background:rgba(14,147,132,.07)}
+    .sl-act{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;
+        border-radius:6px;border:1px solid #0a3d62;color:#0a3d62;background:#fff;cursor:pointer;
+        padding:0;margin:0 1px;vertical-align:middle;text-decoration:none}
+    .sl-act .material-icons{font-size:16px}
+    .sl-act:hover{background:#0a3d62;color:#fff}
+    .sl-act.sl-sub{border-color:#1e6fd0;color:#1e6fd0}.sl-act.sl-sub:hover{background:#1e6fd0;color:#fff}
+    .sl-act.sl-appr{border-color:#128a12;color:#128a12}.sl-act.sl-appr:hover{background:#128a12;color:#fff}
+                    </style>
+                    <div id="slWrap">
+                        <table id="slTable">
+                            <thead><tr>
+                                <th>RLS Number</th><th>Sample Code</th><th>Sample Area</th><th>Plant</th><th>Unit</th><th>Sub Unit</th>
+                                <th>Subst. Code</th><th>Substance Desc</th><th>Sample Type</th><th>Amt</th>
+                                <th>Sampling</th><th>Target</th><th>Submitter</th><th>Status</th><th>Action</th>
+                            </tr></thead>
+                            <tbody>
+                            <tr th:each="s : ${batchSamples}"
+                                th:attr="data-site=${s.site},data-plant=${s.plant},data-unit=${s.unitName},data-subunit=${s.subUnit},data-status=${s.status},data-text=${(s.batchCode ?: '') + ' ' + (s.sampleCode ?: '') + ' ' + (s.substanceCode ?: '') + ' ' + (substNames.get(s.substanceCode) ?: '') + ' ' + (s.submitterCode ?: '')}">
+                                <td th:text="${s.batchCode}"></td>
+                                <td th:text="${s.kodeTampil}" th:title="${s.kodeSementara} ? 'Sample code dibuat saat diterima lab' : null"></td>
+                                <td class="sl-pot" th:text="${s.site}" th:title="${s.site}"></td>
+                                <td class="sl-pot" th:text="${s.plant}" th:title="${s.plant}"></td>
+                                <td th:text="${s.unitName}"></td>
+                                <td th:text="${s.subUnit}"></td>
+                                <td th:text="${s.substanceCode}"></td>
+                                <td class="sl-pot" th:text="${substNames.get(s.substanceCode)}" th:title="${substNames.get(s.substanceCode)}"></td>
+                                <td th:text="${s.sampleType}"></td>
+                                <td class="sl-c" th:text="${s.amountOfSample}"></td>
+                                <td th:text="${s.dateOfSampling != null ? s.dateOfSampling + (s.timeSampled != null ? ' ' + s.timeSampled : '') : ''}"></td>
+                                <td th:text="${s.targetCompletionDate != null ? s.targetCompletionDate + (s.targetCompletionTime != null ? ' ' + s.targetCompletionTime : '') : ''}"></td>
+                                <td class="sl-pot" th:text="${s.submitterCode}" th:title="${s.submitterCode}"></td>
+                                <!-- Status = satu ikon berwarna tahap (warna sama dengan lencana
+                                     stageBadge); keterangannya di tooltip, klik = timeline status. -->
+                                <td class="sl-c"><th:block th:replace="~{lims/layout :: stageIcon(${s.status}, ${s.sampleCode})}"></th:block></td>
+                                <td style="white-space:nowrap">
+                                    <!-- Baru didaftarkan: pemilik sample harus SUBMIT dulu. -->
+                                    <button type="button" class="sl-act sl-sub" th:if="${s.status=='Registered'}" title="Submit sample"
+                                            th:attr="data-id=${s.id},data-code=${s.sampleCode}"
+                                            onclick="xlSubmitSample(this)"><span class="material-icons">send</span></button>
+                                    <!-- Sudah di-submit: persetujuannya dikerjakan di halaman
+                                         Submit &amp; Approval, bukan di sini, supaya cuma ada SATU
+                                         tempat menyetujui. -->
+                                    <a class="sl-act sl-appr" th:if="${s.status=='Submitted'}"
+                                       th:href="@{/laboratory/sample-approval(sampleCode=${s.sampleCode})}"
+                                       title="Menunggu atasan - buka halaman Submit &amp; Approval"><span class="material-icons">pending_actions</span></a>
+                                    <th:block th:if="${s.status=='Approved' or s.status=='Reported'}">
+                                        <a class="sl-act" title="Download report" th:href="@{'/laboratory/report/'+${s.id}}" target="_blank"><span class="material-icons">download</span></a>
+                                        <a class="sl-act" title="Print report" th:href="@{'/laboratory/report/'+${s.id}(print='1')}" target="_blank"><span class="material-icons">print</span></a>
+                                    </th:block>
+                                    <span th:if="${s.status!='Registered' and s.status!='Submitted' and s.status!='Approved' and s.status!='Reported'}"
+                                          style="color:#bbb">-</span>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="xl-actions">
+                <button type="submit" class="xl-act primary"><span class="material-icons">add_circle</span> Register</button>
+                <div>
+                    <div style="font-size:12.5px;color:#333;margin:4px 0 3px">Sample Code</div>
+                    <input readonly th:value="${lastCode}" style="width:100%;padding:6px;border:1px solid #b9b9b9;background:#f5f5f5">
+                </div>
+                <a class="xl-act primary2" th:if="${tab=='single'}" th:href="@{/laboratory/register(tab='bulk')}">
+                    <span class="material-icons">add_circle</span> Register Multiple Samples</a>
+                <a class="xl-act" th:href="@{/laboratory/maintenance/general}"><span class="material-icons">list_alt</span> Tests</a>
+                <a class="xl-act plain" href="#" onclick="xlDialog('Notes','Free-text notes can be attached to the sample after registration via Fast Track.');return false;">
+                    <span class="material-icons">description</span> Notes</a>
+                <a class="xl-act plain" href="#" onclick="window.print();return false;">
+                    <span class="material-icons">print</span> Labels</a>
+            </div>
+        </form>
+
+        <!-- ============ workflow registration ============ -->
+        <!-- ============ Alur Kerja Sample (R-74 + R-69) ============
+             Menggantikan tabel template workflow yang isinya data demo produk
+             aslinya, kalimat "samples are created automatically by the workflow
+             steps" yang tidak pernah benar di LIMS, dan tombol "Start Workflow"
+             yang cuma menautkan balik ke halaman ini.
+
+             Yang tertulis di bawah dibaca dari kode yang benar-benar berjalan:
+             nama status persis seperti yang disimpan LimsSample.status, dan
+             aturan naik-tahapnya persis seperti refreshSampleStatus(). Kalau
+             alurnya diubah, halaman ini ikut diubah -- petunjuk alur yang
+             ketinggalan lebih menyesatkan daripada tidak ada. -->
+        <div th:if="${tab=='workflow'}" class="xl-body" style="display:block">
+            <div class="wf-intro">
+                <b>Perjalanan satu sample, dari didaftarkan sampai laporannya terbit.</b>
+                Tiap kotak menyebut pelakunya, layarnya, dan status yang tersimpan.
+            </div>
+
+            <ol class="wf-alur">
+                <li class="wf-step">
+                    <div class="wf-no">1</div>
+                    <div class="wf-isi">
+                        <div class="wf-judul">Register Sample</div>
+                        <div class="wf-siapa">Pemohon (non-rutin) &middot; analis lab (rutin)</div>
+                        <p>Non-rutin didaftarkan satu per satu di <a th:href="@{/laboratory/register}">Register Sample</a>;
+                            rutin didaftarkan sekaligus per shift di
+                            <a th:href="@{/laboratory/register-routine}">Register Routine</a>, dengan parameter yang
+                            sudah tercentang menurut jadwal hari itu.</p>
+                        <div class="wf-st">
+                            <span class="wf-pil">Registered</span>
+                            <span class="wf-cat">non-rutin, menunggu di-submit</span>
+                        </div>
+                        <div class="wf-st">
+                            <span class="wf-pil wf-lompat">Approved by Superior</span>
+                            <span class="wf-cat">rutin - langsung masuk antrean lab, tanpa persetujuan atasan:
+                                pengambilannya memang sudah dijadwalkan lab sendiri</span>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="wf-step">
+                    <div class="wf-no">2</div>
+                    <div class="wf-isi">
+                        <div class="wf-judul">Submit &amp; Approval</div>
+                        <div class="wf-siapa">Admin / Manager / Supervisor</div>
+                        <p>Pemohon menekan Submit, atasannya menerima surel berisi tautan
+                            <a th:href="@{/laboratory/sample-approval}">Submit &amp; Approval</a>.
+                            Hanya sample yang disetujui atasan yang boleh diterima lab.</p>
+                        <div class="wf-st"><span class="wf-pil">Submitted</span>
+                            <span class="wf-cat">menunggu atasan</span></div>
+                        <div class="wf-st"><span class="wf-pil">Approved by Superior</span>
+                            <span class="wf-cat">disetujui</span></div>
+                        <div class="wf-st"><span class="wf-pil wf-balik">Registered</span>
+                            <span class="wf-cat">ditolak atasan - kembali ke pemohon beserta catatannya</span></div>
+                    </div>
+                </li>
+
+                <li class="wf-step">
+                    <div class="wf-no">3</div>
+                    <div class="wf-isi">
+                        <div class="wf-judul">Reception and Allocation</div>
+                        <div class="wf-siapa">Lab &amp; EC</div>
+                        <p>Lab mengevaluasi sample-nya: cukup atau tidak, sanggup atau tidak.
+                            Menerimanya sekaligus menunjuk analis di
+                            <a th:href="@{/laboratory/reception}">Reception and Allocation</a>.
+                            Lab juga boleh <b>menolak</b>, dan alasannya wajib diisi.</p>
+                        <div class="wf-st"><span class="wf-pil">Received</span>
+                            <span class="wf-cat">diterima, analis sudah ditunjuk</span></div>
+                        <div class="wf-st"><span class="wf-pil wf-tolak">Rejected by Lab</span>
+                            <span class="wf-cat">ditolak - pemohon diberi tahu lewat surel beserta alasannya</span></div>
+                    </div>
+                </li>
+
+                <li class="wf-step">
+                    <div class="wf-no">4</div>
+                    <div class="wf-isi">
+                        <div class="wf-judul">Preparation</div>
+                        <div class="wf-siapa">Analis</div>
+                        <p>Tiap parameter ditetapkan <b>metode ujinya</b> (dari dokumen TKI/TKPA)
+                            dan <b>alatnya</b> (dari register alat Maintenance) di
+                            <a th:href="@{/laboratory/preparation}">Preparation</a>.</p>
+                        <div class="wf-st"><span class="wf-pil">Prepared</span>
+                            <span class="wf-cat">siap diuji</span></div>
+                    </div>
+                </li>
+
+                <li class="wf-step">
+                    <div class="wf-no">5</div>
+                    <div class="wf-isi">
+                        <div class="wf-judul">Result Entry</div>
+                        <div class="wf-siapa">Analis</div>
+                        <p>Nilainya diketik langsung, atau dibaca dari berkas keluaran alat
+                            (baru GC yang terbaca otomatis) di
+                            <a th:href="@{/laboratory/result-entry}">Result Entry</a>.
+                            Bukti mentahnya dilampirkan per parameter; <b>tiap unggahan
+                            tersimpan sebagai versi tersendiri</b> dan yang lama tidak pernah
+                            dihapus. Analis lalu mencentang parameter mana yang dilanjutkan.</p>
+                        <!-- wf-param: ini status per PARAMETER, bukan status sample.
+                             Dibedakan supaya pembaca (dan uji cek-alur-kerja) tidak
+                             mencarinya di daftar status sample dan tidak menemukannya. -->
+                        <div class="wf-st"><span class="wf-pil wf-param">Entered</span>
+                            <span class="wf-cat">status per parameter - ada nilainya, belum dilanjutkan</span></div>
+                        <div class="wf-st"><span class="wf-pil">Tested</span>
+                            <span class="wf-cat">sample naik ke sini kalau <b>semua</b> parameternya sudah dilanjutkan</span></div>
+                    </div>
+                </li>
+
+                <li class="wf-step">
+                    <div class="wf-no">6</div>
+                    <div class="wf-isi">
+                        <div class="wf-judul">Validation</div>
+                        <div class="wf-siapa">Supervisor</div>
+                        <p>Supervisor memeriksa nilainya di
+                            <a th:href="@{/laboratory/validation}">Validation</a> - satu layar berisi
+                            daftar yang <b>belum</b> dan yang <b>sudah</b> divalidasi. Boleh divalidasi
+                            per parameter maupun sekaligus satu sample.</p>
+                        <div class="wf-st"><span class="wf-pil">Validated</span>
+                            <span class="wf-cat">sample naik ke sini hanya kalau <b>semua</b> parameternya divalidasi</span></div>
+                        <div class="wf-st"><span class="wf-pil wf-balik">kembali ke analis</span>
+                            <span class="wf-cat">parameter yang ditolak dikembalikan untuk diuji ulang</span></div>
+                    </div>
+                </li>
+
+                <li class="wf-step">
+                    <div class="wf-no">7</div>
+                    <div class="wf-isi">
+                        <div class="wf-judul">Approval</div>
+                        <div class="wf-siapa">Manajer Lab &amp; EC</div>
+                        <p>Hasil dilepas jadi resmi lewat tombol <b>Setujui &amp; Lepas Hasil</b> di
+                            <a th:href="@{/laboratory/approval}">Approval</a>. Pemohon diberi tahu lewat surel.
+                            Kalau dikembalikan, alasannya wajib diisi.</p>
+                        <div class="wf-st"><span class="wf-pil">Approved</span>
+                            <span class="wf-cat">hasil resmi, report boleh diterbitkan</span></div>
+                        <div class="wf-st"><span class="wf-pil wf-balik">Tested</span>
+                            <span class="wf-cat">dikembalikan untuk ditinjau ulang - turun satu tahap ke Validation,
+                                bukan diulang dari awal</span></div>
+                    </div>
+                </li>
+
+                <li class="wf-step">
+                    <div class="wf-no">8</div>
+                    <div class="wf-isi">
+                        <div class="wf-judul">Reporting and Invoicing</div>
+                        <div class="wf-siapa">Lab &amp; EC</div>
+                        <p>Laporan hasil uji dan Certificate of Analysis diterbitkan di
+                            <a th:href="@{/laboratory/reporting}">Reporting</a>. Hasilnya juga bisa
+                            diekspor ke CSV, mengikuti penyaring tanggal, plant, unit, dan sub unit.</p>
+                        <div class="wf-st"><span class="wf-pil wf-akhir">Reported</span>
+                            <span class="wf-cat">selesai</span></div>
+                    </div>
+                </li>
+            </ol>
+
+            <div class="wf-nota">
+                <b>Belum ada di alur ini:</b> nomor LHU / B-SIGN dan pendelegasian saat
+                atasan cuti (DOA) - keduanya menunggu keterangan dari Lab.
+            </div>
+        </div>
+    </main>
+<style>
+    /* ===== Petunjuk alur (tab Alur Kerja Sample) ===== */
+    .wf-intro{max-width:900px;font-size:13.2px;color:#42525e;line-height:1.65;margin:2px 2px 18px}
+    .wf-alur{list-style:none;margin:0;padding:0;max-width:900px}
+    .wf-step{display:flex;gap:14px;position:relative;padding:0 0 22px 0}
+    /* Garis penyambung antar langkah, berhenti di langkah terakhir. */
+    .wf-step:not(:last-child)::before{content:"";position:absolute;left:15px;top:34px;bottom:0;
+        width:2px;background:#dce4ea}
+    .wf-no{flex:0 0 32px;height:32px;border-radius:50%;background:var(--xl-blue,#0e9384);color:#fff;
+        display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;
+        font-family:Ubuntu,sans-serif;position:relative;z-index:1}
+    .wf-isi{flex:1;min-width:0;padding-top:3px}
+    .wf-judul{font-family:Ubuntu,sans-serif;font-size:15px;font-weight:600;color:#123}
+    .wf-siapa{font-size:11.8px;color:#6b7a86;margin:1px 0 7px;letter-spacing:.2px}
+    .wf-isi p{margin:0 0 9px;font-size:13px;color:#42525e;line-height:1.62}
+    .wf-st{display:flex;gap:9px;align-items:baseline;margin:0 0 5px;flex-wrap:wrap}
+    .wf-pil{display:inline-block;padding:2px 10px;border-radius:11px;font-size:11px;font-weight:700;
+        background:#e4f4ef;color:#0d7a63;white-space:nowrap}
+    .wf-pil.wf-lompat{background:#e8f1ff;color:#0a49a8}
+    .wf-pil.wf-balik{background:#fff3cd;color:#8a6100}
+    .wf-pil.wf-tolak{background:#fdecea;color:#b3261e}
+    .wf-pil.wf-akhir{background:#128a12;color:#fff}
+    .wf-pil.wf-param{background:#f0e9fb;color:#5b34a8}
+    .wf-cat{font-size:12.2px;color:#6b7a86;line-height:1.5}
+    .wf-nota{max-width:900px;margin:6px 2px 20px;padding:13px 16px;background:#f7f9fb;
+        border:1px solid #e2e8ee;border-radius:6px;font-size:12.5px;color:#42525e;line-height:1.6}
+    @media (max-width:600px){
+        .wf-step{gap:10px}
+        .wf-no{flex-basis:26px;height:26px;font-size:12px}
+        .wf-step:not(:last-child)::before{left:12px;top:28px}
+    }
+
+    .xl-emp-results{position:absolute;top:100%;left:0;right:0;z-index:60;background:#fff;border:1px solid #b9b9b9;
+        max-height:230px;overflow:auto;display:none;box-shadow:0 8px 22px rgba(0,0,0,.16);border-radius:6px}
+    .xl-emp-item{padding:7px 11px;cursor:pointer;font-size:13px;border-bottom:1px solid #eee;line-height:1.25}
+    .xl-emp-item:last-child{border-bottom:none}
+    .xl-emp-item:hover{background:#eef5ff}
+    .xl-emp-item small{color:#777;display:block;font-size:11px}
+
+    /* ===== Parameter picker - selaras tema LIMS (teal), status pilih terlihat jelas ===== */
+    .xlp-wrap{flex:1;min-width:0}
+    .xlp-bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:8px}
+    .xlp-search{flex:1 1 100%;min-width:120px;padding:7px 10px;border:1px solid #cfd8d6;border-radius:7px;
+        font-size:12.5px;font-family:inherit;box-sizing:border-box;background:#fff;color:var(--lc-ink)}
+    .xlp-search:focus{outline:none;border-color:var(--xl-blue);box-shadow:0 0 0 3px rgba(14,147,132,.13)}
+    .xlp-search:disabled{background:#f1f3f2;color:#9aa5a2}
+    .xlp-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border:1px solid #cfd8d6;
+        background:#fff;border-radius:7px;cursor:pointer;font-size:11.5px;font-family:inherit;
+        color:var(--lc-ink-soft);font-weight:600;white-space:nowrap;transition:all .15s}
+    .xlp-btn:hover:not(:disabled){border-color:var(--xl-blue);color:var(--xl-blue);background:rgba(14,147,132,.06)}
+    .xlp-btn:disabled{opacity:.45;cursor:not-allowed}
+    .xlp-btn .material-icons{font-size:14px}
+    .xlp-count{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--xl-blue);
+        background:rgba(14,147,132,.11);border-radius:999px;padding:4px 11px;white-space:nowrap}
+    .xlp-count.zero{color:#96a19d;background:#f1f3f2}
+
+    .xlp-list{border:1px solid #dde4e2;border-radius:9px;padding:9px;min-height:92px;max-height:300px;
+        overflow:auto;background:#f7faf9;display:grid;gap:7px;align-content:start;
+        grid-template-columns:repeat(auto-fill,minmax(232px,1fr))}
+    .xlp-list.msg{display:block;color:#8a938f;font-size:12.5px;padding:18px 12px;text-align:center}
+    .xlp-list.msg.warn{color:#b4531a}
+
+    .xlp-item{display:flex;align-items:flex-start;gap:9px;padding:8px 10px;margin:0;
+        border:1.5px solid #e3e9e7;border-radius:8px;background:#fff;cursor:pointer;
+        font-size:12.5px;line-height:1.35;transition:border-color .15s,background .15s,box-shadow .15s}
+    .xlp-item:hover{border-color:var(--xl-blue-light);background:rgba(14,147,132,.05)}
+    .xlp-item input{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
+    .xlp-tick{flex:0 0 auto;width:17px;height:17px;margin-top:1px;border:1.5px solid #c2ccc9;
+        border-radius:5px;background:#fff;position:relative;transition:background .15s,border-color .15s}
+    .xlp-tick::after{content:'';position:absolute;left:5px;top:1.5px;width:4px;height:9px;
+        border:solid #fff;border-width:0 2.2px 2.2px 0;transform:rotate(45deg) scale(.4);
+        opacity:0;transition:opacity .15s,transform .15s}
+    .xlp-item.on,.xlp-item:has(input:checked){border-color:var(--xl-blue);
+        background:rgba(14,147,132,.08);box-shadow:inset 3px 0 0 var(--xl-blue)}
+    .xlp-item.on .xlp-tick,.xlp-item:has(input:checked) .xlp-tick{background:var(--xl-blue);border-color:var(--xl-blue)}
+    .xlp-item.on .xlp-tick::after,.xlp-item:has(input:checked) .xlp-tick::after{opacity:1;transform:rotate(45deg) scale(1)}
+    .xlp-item input:focus-visible ~ .xlp-tick{box-shadow:0 0 0 3px rgba(14,147,132,.25)}
+    .xlp-txt{min-width:0;flex:1}
+    .xlp-code{font-weight:700;color:var(--lc-ink);word-break:break-word}
+    .xlp-name{color:var(--lc-ink-soft);font-size:11.5px;display:block;margin-top:1px;word-break:break-word}
+    .xlp-spec{display:inline-block;margin-top:3px;font-size:10.5px;font-weight:600;color:#7a6a1f;
+        background:#fdf6dc;border:1px solid #f0e4b0;border-radius:5px;padding:1px 6px}
+
+    .xlp-more{margin-top:8px;border:1px solid #dde4e2;border-radius:9px;background:#fff;overflow:hidden}
+    .xlp-more>summary{list-style:none;cursor:pointer;padding:8px 12px;font-size:11.5px;font-weight:700;
+        color:var(--xl-blue);background:rgba(14,147,132,.05);display:flex;align-items:center;gap:6px}
+    .xlp-more>summary::-webkit-details-marker{display:none}
+    .xlp-more>summary:hover{background:rgba(14,147,132,.1)}
+    .xlp-more>summary .material-icons{font-size:15px}
+    .xlp-more[open]>summary{border-bottom:1px solid #e3e9e7}
+    .xlp-morehead{font-size:11.5px;color:var(--lc-ink-soft);padding:9px 10px 0}
+    .xlp-morebody{padding:9px;max-height:240px;overflow:auto;display:grid;gap:7px;
+        grid-template-columns:repeat(auto-fill,minmax(232px,1fr))}
+</style>
+<script>
+    var xlEmpTimer;
+    function xlEmpSearch(q){
+        clearTimeout(xlEmpTimer);
+        var box=document.getElementById('empResults');
+        if(!q||q.trim().length<2){box.style.display='none';return;}
+        xlEmpTimer=setTimeout(function(){
+            fetch('/lims/laboratory/api/employees?q='+encodeURIComponent(q.trim()),{headers:{'Accept':'application/json'}})
+                .then(function(r){return r.json();})
+                .then(function(list){
+                    if(!list||!list.length){box.innerHTML='<div class="xl-emp-item"><small>Tidak ada hasil</small></div>';box.style.display='block';return;}
+                    box.innerHTML=list.map(function(e){
+                        var nm=(e.name||'').replace(/"/g,'&quot;');
+                        return '<div class="xl-emp-item" data-name="'+nm+'" data-nik="'+(e.nik||'')+'" data-email="'+(e.email||'')+'" data-phone="'+(e.phone||'')+'" onmousedown="xlEmpPick(this)">'+
+                               (e.name||'')+'<small>'+xlSumber(e)+(e.nik||'')+(e.email?' - '+e.email:'')+'</small></div>';
+                    }).join('');
+                    box.style.display='block';
+                }).catch(function(){box.style.display='none';});
+        },300);
+    }
+    /* Penanda sumber DIBUANG 26 Agu 2026 bersama data Oracle HR. Yang tersisa
+       cuma satu sumber -- akun LIMS sendiri (ditambah LDAP kalau akun
+       service-nya diisi) -- dan penanda untuk satu sumber tidak membedakan
+       apa pun. */
+    function xlSumber(e){ return ''; }
+    function xlEmpPick(el){
+        document.getElementById('submitterInput').value=el.getAttribute('data-name');
+        var em=el.getAttribute('data-email'); if(em) document.getElementById('submitterEmailInput').value=em;
+        var ph=el.getAttribute('data-phone'); if(ph) document.getElementById('submitterPhoneInput').value=ph;
+        document.getElementById('submitterNikInput').value=el.getAttribute('data-nik')||'';
+        document.getElementById('empResults').style.display='none';
+    }
+    // ===== Parameter picker =====
+    // Satu renderer dipakai bersama xlLoadParams() dan xlLoadSubstance(). Dulu keduanya
+    // punya markup sendiri-sendiri (yang satu bahkan tanpa indikator terpilih sama sekali),
+    // jadi tampilan centangnya beda tergantung jalur mana yang kebetulan dipakai.
+    function xlpEsc(s){ return String(s==null?'':s)
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function xlpRender(list){
+        var box=document.getElementById('paramList'); if(!box) return;
+        var srch=document.getElementById('paramSearch');
+        if(!list||!list.length){
+            box.className='xlp-list msg warn';
+            box.textContent='Substance ini belum punya parameter - pakai "Others parameter" di bawah.';
+            if(srch){ srch.disabled=true; srch.value=''; }
+            xlParamSummary(); return;
+        }
+        box.className='xlp-list';
+        box.innerHTML=list.map(function(p){
+            var spec='';
+            if(p.spec) spec='<span class="xlp-spec">'+xlpEsc(p.spec)+(p.unit?' '+xlpEsc(p.unit):'')+'</span>';
+            else if(p.unit) spec='<span class="xlp-spec">'+xlpEsc(p.unit)+'</span>';
+            var txt=((p.code||'')+' '+(p.name||'')).toLowerCase();
+            return '<label class="xlp-item on" data-text="'+xlpEsc(txt)+'">'+
+                   '<input type="checkbox" name="parameters" value="'+xlpEsc(p.code)+'" checked onchange="xlpSync(this)">'+
+                   '<span class="xlp-tick"></span><span class="xlp-txt">'+
+                   '<span class="xlp-code">'+xlpEsc(p.name||p.code)+'</span>'+spec+
+                   '</span></label>';
+        }).join('');
+        if(srch){ srch.disabled=false; srch.value=''; }
+        xlParamSummary();
+    }
+    function xlpMsg(text,warn){
+        var box=document.getElementById('paramList'); if(!box) return;
+        box.className='xlp-list msg'+(warn?' warn':'');
+        box.textContent=text;
+        var srch=document.getElementById('paramSearch');
+        if(srch){ srch.disabled=true; srch.value=''; }
+        xlParamSummary();
+    }
+    // Menyelaraskan kelas .on dengan state checkbox - kelas inilah yang membuat baris
+    // terpilih kelihatan (border + latar teal + tanda centang). CSS :has() dipasang
+    // sebagai pelengkap saja, bukan andalan: belum ada satu pun :has() lain di codebase ini.
+    function xlpSync(cb){
+        var it=cb.closest('.xlp-item');
+        if(it) it.classList.toggle('on', cb.checked);
+        xlParamSummary();
+    }
+    function xlpSetAll(on){
+        document.querySelectorAll('#paramList input[name="parameters"]').forEach(function(cb){
+            var it=cb.closest('.xlp-item');
+            if(it && it.style.display==='none') return;   // hormati hasil pencarian yang sedang aktif
+            cb.checked=on;
+            if(it) it.classList.toggle('on', on);
+        });
+        xlParamSummary();
+    }
+    function xlLoadParams(code){
+        if(!code){ xlpMsg('Pilih Substance dulu untuk melihat parameter.',false); return; }
+        xlpMsg('Memuat parameter…',false);
+        fetch('/lims/laboratory/api/substance-params?code='+encodeURIComponent(code),{headers:{'Accept':'application/json'}})
+          .then(function(r){return r.json();})
+          .then(function(list){ xlpRender(list); })
+          .catch(function(){ xlpMsg('Gagal memuat parameter.',true); });
+    }
+    function xlFilterParams(q){
+        q=(q||'').toLowerCase().trim();
+        document.querySelectorAll('#paramList .xlp-item').forEach(function(it){
+            it.style.display=(!q || (it.getAttribute('data-text')||'').indexOf(q)>-1)?'flex':'none';
+        });
+    }
+    function xlParamSummary(){
+        var all=document.querySelectorAll('#paramList input[name="parameters"]');
+        var sel=document.querySelectorAll('#paramList input[name="parameters"]:checked');
+        var extra=document.querySelectorAll('.xlp-morebody input[name="parameters"]:checked');
+        var el=document.getElementById('paramSummary');
+        var n=sel.length+extra.length;
+        if(el){
+            if(all.length) el.textContent = n+' dipilih'+(extra.length
+                ? ' ('+sel.length+'/'+all.length+' + '+extra.length+' others)'
+                : ' dari '+all.length);
+            else el.textContent = n ? n+' dipilih (others)' : '0 dipilih';
+            el.classList.toggle('zero', n===0);
+        }
+        var a=document.getElementById('xlpAllBtn'), b=document.getElementById('xlpNoneBtn');
+        if(a) a.disabled = !all.length;
+        if(b) b.disabled = !all.length;
+    }
+    // ==== Sample List cascading filter (Sample Area -> Plant -> Unit -> Sub Unit) ====
+    var SL_ROWS=[];
+    function slV(id){ var e=document.getElementById(id); return e?e.value:''; }
+    function slSetV(id,val){ var e=document.getElementById(id); if(e) e.value=val; }
+    function slRowData(tr){ return { site:tr.getAttribute('data-site')||'', plant:tr.getAttribute('data-plant')||'', unit:tr.getAttribute('data-unit')||'', subunit:tr.getAttribute('data-subunit')||'', status:tr.getAttribute('data-status')||'', text:(tr.getAttribute('data-text')||'').toLowerCase(), tr:tr }; }
+    function slUniq(a){ return a.filter(function(v,i){return v && a.indexOf(v)===i;}).sort(); }
+    function slFill(sel,vals,label){ if(!sel)return; var cur=sel.value; sel.innerHTML='<option value="">'+label+'</option>'+vals.map(function(v){return '<option value="'+v.replace(/"/g,'&quot;')+'">'+v+'</option>';}).join(''); sel.value=(vals.indexOf(cur)>-1)?cur:''; }
+    function slSel(){ return { site:slV('flSite'),plant:slV('flPlant'),unit:slV('flUnit'),subunit:slV('flSubUnit'),status:slV('flStatus'),q:(slV('flQ')||'').toLowerCase().trim() }; }
+    function slMatch(d,f,upto){ if(f.site&&d.site!==f.site)return false; if(upto>=1&&f.plant&&d.plant!==f.plant)return false; if(upto>=2&&f.unit&&d.unit!==f.unit)return false; if(upto>=3&&f.subunit&&d.subunit!==f.subunit)return false; return true; }
+    function xlSlFilter(level){
+        if(level==='site'){slSetV('flPlant','');slSetV('flUnit','');slSetV('flSubUnit','');}
+        else if(level==='plant'){slSetV('flUnit','');slSetV('flSubUnit','');}
+        else if(level==='unit'){slSetV('flSubUnit','');}
+        var f=slSel();
+        slFill(document.getElementById('flPlant'), slUniq(SL_ROWS.filter(function(d){return slMatch(d,f,0);}).map(function(d){return d.plant;})),'Semua Plant');
+        slFill(document.getElementById('flUnit'), slUniq(SL_ROWS.filter(function(d){return slMatch(d,f,1);}).map(function(d){return d.unit;})),'Semua Unit');
+        slFill(document.getElementById('flSubUnit'), slUniq(SL_ROWS.filter(function(d){return slMatch(d,f,2);}).map(function(d){return d.subunit;})),'Semua Sub Unit');
+        xlSlApply();
+    }
+    function xlSlApply(){
+        var f=slSel();
+        SL_ROWS.forEach(function(d){
+            var ok=slMatch(d,f,3) && (!f.status||d.status===f.status) && (!f.q||d.text.indexOf(f.q)>-1);
+            d.tr.style.display=ok?'':'none';
+        });
+        slTinggi();
+    }
+    // Kotak gulir Sample List setinggi header + 10 baris yang sedang tampil.
+    function slTinggi(){
+        var w=document.getElementById('slWrap'), tb=document.getElementById('slTable'); if(!w||!tb) return;
+        var th=tb.tHead?tb.tHead.offsetHeight:0, h=th, n=0;
+        SL_ROWS.forEach(function(d){ if(n<10 && d.tr.style.display!=='none'){ h+=d.tr.offsetHeight; n++; } });
+        if(n && h>th) w.style.maxHeight=(h+2)+'px';
+    }
+    document.addEventListener('DOMContentLoaded',function(){
+        var tb=document.getElementById('slTable'); if(!tb) return;
+        tb.querySelectorAll('tbody tr').forEach(function(tr){ if(tr.hasAttribute('data-site')) SL_ROWS.push(slRowData(tr)); });
+        slFill(document.getElementById('flSite'), slUniq(SL_ROWS.map(function(d){return d.site;})),'Semua Sample Area');
+        xlSlFilter('');
+    });
+    // Register Non-Routine: pilih Substance -> auto-isi Plant/Unit/Sub Unit/Wujud Sample + parameter + popup
+    // ==== 14-10: sample point bertingkat dari Master Parameter ====
+    var MP_TITIK=[], MP_LV=[ ['mpType','type'],['mpArea','area'],['mpPlant','plant'],['mpTrain','train'],['mpUnit','unit'],['mpSub','sub']];
+    var MP_KOSONG='__kosong__';
+    function mpNilai(i){ var e=document.getElementById(MP_LV[i][0]); return e?e.value:''; }
+    function mpCocok(d,sampai){
+        for(var i=0;i<sampai;i++){
+            var v=mpNilai(i); if(!v) continue;
+            if(v===MP_KOSONG ? d[MP_LV[i][1]]!=='' : d[MP_LV[i][1]]!==v) return false;
+        }
+        return true;
+    }
+    function mpIsi(i){
+        var sel=document.getElementById(MP_LV[i][0]), k=MP_LV[i][1], lama=sel.value, ada=[], kosong=false;
+        MP_TITIK.forEach(function(d){ if(!mpCocok(d,i)) return; var v=d[k]; if(!v) kosong=true; else if(ada.indexOf(v)<0) ada.push(v); });
+        ada.sort();
+        var opsi=ada.map(function(v){ return '<option value="'+xlpEsc(v)+'">'+xlpEsc(v)+'</option>'; });
+        if(kosong && ada.length) opsi.push('<option value="'+MP_KOSONG+'">(tanpa '+sel.closest('.xl-field').querySelector('label').textContent.replace('*','').trim().toLowerCase()+')</option>');
+        sel.innerHTML='<option value="">-- pilih --</option>'+opsi.join('');
+        var nilai=ada.concat(kosong&&ada.length?[MP_KOSONG]:[]);
+        if(nilai.indexOf(lama)>-1) sel.value=lama;
+        else if(nilai.length===1) sel.value=nilai[0];      // satu pilihan: langsung terpilih
+        sel.disabled=!ada.length;                           // tingkat ini kosong untuk semua titik yang cocok
+        if(k==='train') document.getElementById('mpTrainRow').style.display=ada.length?'':'none';
+    }
+    function mpUbah(dari){
+        for(var i=dari+1;i<MP_LV.length;i++){ var e=document.getElementById(MP_LV[i][0]); if(e) e.value=''; }
+        for(var j=dari+1;j<MP_LV.length;j++) mpIsi(j);
+        var calon=MP_TITIK.filter(function(d){ return mpCocok(d,MP_LV.length); });
+        var row=document.getElementById('mpTitikRow'), ts=document.getElementById('mpTitik');
+        var lengkap=mpNilai(0) && mpNilai(1);
+        if(lengkap && calon.length===1){ row.style.display='none'; mpPilihKode(calon[0].code); return; }
+        if(lengkap && calon.length>1 && calon.length<=30 && MP_LV.slice(2).every(function(l,ix){ var e=document.getElementById(l[0]); return e.disabled||e.value; })){
+            ts.innerHTML='<option value="">-- pilih sample point --</option>'+calon.map(function(d){ return '<option value="'+xlpEsc(d.code)+'">'+xlpEsc(d.code+' - '+d.name)+'</option>'; }).join('');
+            row.style.display='';
+        } else row.style.display='none';
+        mpPilihKode('');
+    }
+    function mpPilihKode(code){
+        var d=MP_TITIK.filter(function(x){ return x.code===code; })[0];
+        document.getElementById('substanceCode').value=d?d.code:'';
+        document.getElementById('substanceDisplay').value=d?(d.code+' - '+d.name):'';
+        [ ['sampleType','type'],['siteSel','area'],['plantDisplay','plant'],['unitDisplay','unit'],['subUnitDisplay','sub']].forEach(function(p){
+            var e=document.getElementById(p[0]); if(e) e.value=d?d[p[1]]:'';
+        });
+        if(d) xlLoadSubstance(d.code, true);
+        else xlpMsg('Lengkapi pilihan sample point di atas untuk melihat parameter.',false);
+    }
+    document.addEventListener('DOMContentLoaded',function(){
+        document.querySelectorAll('#mpData i').forEach(function(e){
+            MP_TITIK.push({code:e.getAttribute('data-code')||'', name:e.getAttribute('data-name')||'',
+                type:e.getAttribute('data-type')||'', area:e.getAttribute('data-area')||'', plant:e.getAttribute('data-plant')||'',
+                train:e.getAttribute('data-train')||'', unit:e.getAttribute('data-unit')||'', sub:e.getAttribute('data-sub')||''});
+        });
+        if(document.getElementById('mpType')){ mpIsi(0); mpUbah(0); }
+    });
+    function xlLoadSubstance(code, diam){
+        xlpMsg('Memuat parameter…',false);
+        fetch('/lims/laboratory/api/substance-detail?code='+encodeURIComponent(code),{headers:{'Accept':'application/json'}})
+          .then(function(r){return r.json();})
+          .then(function(d){
+            var p=document.getElementById('plantDisplay'); if(p) p.value=d.plant||'';
+            var u=document.getElementById('unitDisplay'); if(u) u.value=d.unit||'';
+            var su=document.getElementById('subUnitDisplay'); if(su) su.value=d.subUnit||'';
+            var sc=document.getElementById('subCodeDisplay'); if(sc) sc.value=d.code||'';
+            var sd=document.getElementById('subDescDisplay'); if(sd) sd.value=d.name||'';
+            var st=document.getElementById('sampleType'); if(st) st.value=d.sampleType||'';
+            xlpRender(d.params||[]);
+            if(!diam) xlSubstanceNotice(d);
+          }).catch(function(){ xlpMsg('Gagal memuat parameter.',true); });
+    }
+    function xlSubstanceNotice(d){
+        var n=(d.params||[]).length, parts=[];
+        if(d.plant) parts.push('Plant: '+d.plant);
+        if(d.unit) parts.push('Unit: '+d.unit);
+        if(d.subUnit) parts.push('Sub Unit: '+d.subUnit);
+        if(d.sampleType) parts.push('Sample Type: '+d.sampleType);
+        var msg='Substance '+(d.code||'')+' dipilih. '+(parts.length?parts.join(' · ')+'. ':'')+n+' parameter analisa dimuat & tercentang otomatis - masih bisa Anda sesuaikan di bawah.';
+        if(typeof xlDialog==='function') xlDialog('Analisa disesuaikan dengan Substance', msg); else alert(msg);
+    }
+    function xlCheckTarget(){
+        var d=document.getElementById('dateOfSampling'), t=document.getElementById('timeSampled');
+        var td=document.getElementById('targetCompletionDate'), tt=document.getElementById('targetCompletionTime');
+        var hint=document.getElementById('targetHint');
+        function setH(c,m){ if(hint){ hint.style.color=c; hint.textContent=m; } }
+        if(!d||!t||!td||!tt||!d.value||!t.value||!td.value||!tt.value){ setH('#888','Target Completion minimal 5 jam setelah Sampling Date & Time.'); return true; }
+        var s=new Date(d.value+'T'+t.value), g=new Date(td.value+'T'+tt.value);
+        var min=new Date(s.getTime()+5*3600*1000);
+        if(g<min){ setH('#c0392b','Minimal 5 jam setelah Sampling (paling cepat '+min.toLocaleString()+').'); return false; }
+        setH('#128a12','OK - memenuhi minimal 5 jam.'); return true;
+    }
+</script>
+<!-- ===== Xybion-style Select Submitter ===== -->
+<!-- 14-10: popup Submitter dilebarkan (permintaan Lab: "kekecilan, mepet2"): kotak cari
+     pindah ke atas selebar penuh, tabel tidak lagi memecah nama per huruf. -->
+<div id="submitterPicker" class="xl-pick-bg">
+    <div class="xl-pick sm-pick">
+        <div class="xl-pick-title"><span class="material-icons">person</span> Select Submitter</div>
+        <div class="xl-pick-main">
+            <div class="xl-pick-filter">
+                <h4><span class="material-icons">filter_alt</span> Filter Results</h4>
+                <label>Search Employee</label>
+                <input id="fSubmQ" oninput="xlSubmDebounce()" placeholder="Employee No / Nama / Dept / Section / Position">
+                <button type="button" class="xl-pick-btn primary" style="margin-top:12px;width:100%" onclick="xlSubmitterSearch()"><span class="material-icons">search</span> Search</button>
+            </div>
+            <div class="xl-pick-grid">
+                <table class="xl-table"><thead><tr><th>Name</th><th>Employee No</th><th>Department</th><th>Section</th><th>Position</th><th>Email</th></tr></thead>
+                    <tbody id="submRows"><tr><td colspan="6" style="color:#999;padding:12px">Ketik Employee No / Nama / Dept / Section / Position lalu Search…</td></tr></tbody></table>
+            </div>
+            <div class="xl-pick-side">
+                <div class="xl-pick-now empty" id="nowSubm"><span class="k">Terpilih</span><span class="v">Belum ada</span></div>
+                <button type="button" class="xl-pick-btn primary" onclick="xlSubmitterConfirm()"><span class="material-icons">check</span> Select</button>
+                <button type="button" class="xl-pick-btn" onclick="document.getElementById('submitterPicker').style.display='none'"><span class="material-icons">close</span> Exit</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- ===== Xybion-style Select Substance ===== -->
+<div id="substancePicker" class="xl-pick-bg">
+    <div class="xl-pick">
+        <div class="xl-pick-title"><span class="material-icons">science</span> Select Substance</div>
+        <div class="xl-pick-main">
+            <div class="xl-pick-filter">
+                <h4><span class="material-icons">filter_alt</span> Filter Results</h4>
+                <label>Substance Code</label><input id="fSubCode" oninput="xlFilter('sub')" placeholder="*">
+                <label>Description</label><input id="fSubDesc" oninput="xlFilter('sub')" placeholder="*">
+            </div>
+            <div class="xl-pick-grid">
+                <table class="xl-table"><thead><tr><th>Substance Code</th><th>Description</th></tr></thead>
+                    <tbody id="subRows">
+                        <tr th:each="s : ${substances}" th:attr="data-id=${s.id},data-code=${s.code},data-name=${s.name},data-c1=${s.c1},data-c3=${s.c3},data-c4=${s.c4},data-c5=${s.c5},data-c6=${s.c6}"
+                            onclick="xlPickRow(this,'sub')" ondblclick="xlPickConfirm('sub')">
+                            <td th:text="${s.code}"></td><td th:text="${s.name}"></td></tr>
+                    </tbody></table>
+            </div>
+            <div class="xl-pick-side">
+                <div class="xl-pick-now empty" id="nowSub"><span class="k">Terpilih</span><span class="v">Belum ada</span></div>
+                <button type="button" class="xl-pick-btn primary" onclick="xlPickConfirm('sub')"><span class="material-icons">check</span> Select</button>
+                <!-- 13-10: sample point &amp; parameter kini didaftarkan terpusat oleh admin di
+                     Administration > Master Parameter; Add/Edit di sini dihapus. -->
+                <a class="xl-pick-btn" th:href="@{/laboratory/access/parameter}" title="Daftarkan sample point baru (khusus admin)" style="text-decoration:none"><span class="material-icons">open_in_new</span> Master Parameter</a>
+                <button type="button" class="xl-pick-btn" onclick="xlClosePicker('substance')"><span class="material-icons">close</span> Exit</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- ===== Xybion-style Select Batch ===== -->
+<div id="batchPicker" class="xl-pick-bg">
+    <div class="xl-pick">
+        <div class="xl-pick-title"><span class="material-icons">view_week</span> Select Batch</div>
+        <div class="xl-pick-main">
+            <div class="xl-pick-filter">
+                <h4><span class="material-icons">filter_alt</span> Filter Results</h4>
+                <label>Batch Code</label><input id="fBatCode" oninput="xlFilter('bat')" placeholder="*">
+            </div>
+            <div class="xl-pick-grid">
+                <table class="xl-table"><thead><tr><th>Batch Code</th><th>Description</th></tr></thead>
+                    <tbody id="batRows">
+                        <tr th:each="b : ${batchMasters}" th:attr="data-id=${b.id},data-code=${b.code},data-name=${b.name},data-c1=${b.c1},data-c2=${b.c2},data-c3=${b.c3},data-num1=${b.num1}"
+                            onclick="xlPickRow(this,'bat')" ondblclick="xlPickConfirm('bat')">
+                            <td th:text="${b.code}"></td><td th:text="${b.name}"></td></tr>
+                        <tr th:each="b : ${batches}" th:attr="data-code=${b}"
+                            onclick="xlPickRow(this,'bat')" ondblclick="xlPickConfirm('bat')">
+                            <td th:text="${b}"></td><td style="color:#aaa">(dari sample)</td></tr>
+                    </tbody></table>
+            </div>
+            <div class="xl-pick-side">
+                <div class="xl-pick-now empty" id="nowBat"><span class="k">Terpilih</span><span class="v">Belum ada</span></div>
+                <button type="button" class="xl-pick-btn primary" onclick="xlPickConfirm('bat')"><span class="material-icons">check</span> Select</button>
+                <button type="button" class="xl-pick-btn" onclick="xlPickAdd('bat')"><span class="material-icons">add</span> Add</button>
+                <button type="button" class="xl-pick-btn" onclick="xlPickEdit('bat')"><span class="material-icons">edit</span> Edit</button>
+                <button type="button" class="xl-pick-btn" onclick="xlClosePicker('batch')"><span class="material-icons">close</span> Exit</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- ===== Substance Add/Edit ===== -->
+<div id="subEdit" class="xl-pick-bg" style="z-index:310">
+    <form method="post" class="xl-editcard" th:action="@{/laboratory/master/save}">
+        <div class="xl-pick-title" id="subEditTitle">Substance Add/Edit</div>
+        <div style="padding:18px 22px">
+            <input type="hidden" name="module" value="SUBSTANCE">
+            <input type="hidden" name="id" id="subEditId">
+            <input type="hidden" name="back" value="/laboratory/register">
+            <label class="el">Substance Code *</label><input name="code" id="subEditCode" required class="ei">
+            <label class="el">Description</label><input name="name" id="subEditName" class="ei">
+            <label class="el">Wujud Sample</label><input name="c1" id="subEditC1" class="ei">
+            <label class="el">Plant</label><input name="c3" id="subEditC3" class="ei">
+            <label class="el">Unit</label><input name="c4" id="subEditC4" class="ei">
+            <label class="el">Sub Unit</label><input name="c5" id="subEditC5" class="ei">
+            <label class="el">Sample Type</label>
+            <select name="c6" id="subEditC6" class="ei">
+                <option value="">--</option>
+                <option value="Process Train">Process Train</option>
+                <option value="Utilities">Utilities</option>
+                <option value="Storage, Loading &amp; Marine">Storage, Loading &amp; Marine</option>
+                <option value="Others">Others</option>
+            </select>
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px">
+                <button type="button" class="xl-pick-btn" onclick="document.getElementById('subEdit').style.display='none'"><span class="material-icons">close</span> Cancel</button>
+                <button type="submit" class="xl-pick-btn primary"><span class="material-icons">save</span> Save</button>
+            </div>
+        </div>
+    </form>
+</div>
+<!-- ===== Batch Add/Edit ===== -->
+<div id="batEdit" class="xl-pick-bg" style="z-index:310">
+    <form method="post" class="xl-editcard" th:action="@{/laboratory/master/save}">
+        <div class="xl-pick-title" id="batEditTitle">Batch Add/Edit</div>
+        <div style="padding:18px 22px">
+            <input type="hidden" name="module" value="BATCH">
+            <input type="hidden" name="id" id="batEditId">
+            <input type="hidden" name="back" value="/laboratory/register">
+            <label class="el">Batch Code *</label><input name="code" id="batEditCode" required class="ei">
+            <label class="el">Batch Description *</label><textarea name="name" id="batEditName" rows="2" class="ei"></textarea>
+            <div style="display:flex;gap:12px">
+                <div style="flex:1"><label class="el">Date Submitted</label><input type="date" name="c2" id="batEditC2" class="ei"></div>
+                <div style="flex:1"><label class="el">Due Date</label><input type="date" name="c3" id="batEditC3" class="ei"></div>
+            </div>
+            <label class="el">Country Of Origin</label><input name="c1" id="batEditC1" maxlength="80" placeholder="Maximum of 80 characters" class="ei">
+            <label class="el">Batch Num1</label><input name="num1" id="batEditNum1" type="number" step="any" class="ei" style="max-width:160px">
+            <label style="font-size:13px;display:flex;align-items:center;gap:6px;margin-top:12px"><input type="checkbox" name="c4" value="Yes" id="batEditC4"> Project Requires Approval</label>
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px">
+                <button type="button" class="xl-pick-btn" onclick="document.getElementById('batEdit').style.display='none'"><span class="material-icons">close</span> Cancel</button>
+                <button type="submit" class="xl-pick-btn primary"><span class="material-icons">save</span> Save</button>
+            </div>
+        </div>
+    </form>
+</div>
+<div th:replace="~{lims/layout :: statusTimeline}"></div>
+<style th:replace="~{lims/layout :: stageBadgeStyle}"></style>
+<style>.mp-kosong{font-size:12px;color:#a4712a;background:#fff5e0;border:1px solid #f0d9a8;border-radius:8px;padding:8px 11px;margin:6px 0}
+    #mpData{display:none}</style>
+<style>
+    .xl-sub{background:#1e6fd0;color:#fff;border-color:#1e6fd0}
+    .xl-appr{background:#128a12;color:#fff;border-color:#128a12}
+    .xl-rej{background:#c0392b;color:#fff;border-color:#c0392b}
+</style>
+<script th:inline="javascript">
+    /* Tabel Sample List berada DI DALAM form register, jadi aksi di sini tidak boleh
+       memakai <form> bersarang (HTML tidak mengizinkannya). Form dibuat sesaat lalu
+       dikirim. XL_BASE ikut context-path aplikasi (/lims) supaya URL tetap benar. */
+    var XL_BASE = /*[[@{/}]]*/ '/';
+    function xlKirim(path, isian){
+        var f=document.createElement('form');
+        f.method='post'; f.action=XL_BASE.replace(/\/$/,'') + path;
+        for(var k in isian){
+            if(!isian.hasOwnProperty(k)) continue;
+            var i=document.createElement('input');
+            i.type='hidden'; i.name=k; i.value=isian[k];
+            f.appendChild(i);
+        }
+        document.body.appendChild(f); f.submit();
+    }
+    function xlSubmitSample(b){
+        var code=b.getAttribute('data-code')||'';
+        if(!confirm('Submit sample '+code+'? Atasan submitter akan dicari di data HR lalu dikirimi surel permintaan persetujuan.')) return;
+        xlKirim('/laboratory/sample/submit/'+b.getAttribute('data-id'), {back:'/laboratory/register'});
+    }
+</script>
+<style>
+    .xl-editcard{background:#fff;border-radius:8px;width:520px;max-width:94vw;box-shadow:0 16px 50px rgba(0,0,0,.45);overflow:hidden}
+    .xl-editcard .el{display:block;font-size:13px;color:#555;margin:11px 0 3px}
+    .xl-editcard .ei{width:100%;padding:7px 9px;border:1px solid #b9b9b9;border-radius:3px;box-sizing:border-box;font-family:inherit}
+    .xl-pick-bg{position:fixed;inset:0;background:rgba(10,26,23,.5);z-index:300;display:none;
+        align-items:center;justify-content:center}
+    #submitterPicker .sm-pick{width:1180px;max-width:96vw}
+    #submitterPicker .xl-pick-main{grid-template-columns:1fr 180px;padding:16px 18px}
+    #submitterPicker .xl-pick-filter{grid-column:1/-1;display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+    #submitterPicker .xl-pick-filter h4{margin:0 8px 8px 0}
+    #submitterPicker .xl-pick-filter label{display:none}
+    #submitterPicker .xl-pick-filter input{flex:1;min-width:260px;font-size:13.5px;padding:10px 12px}
+    #submitterPicker .xl-pick-filter .xl-pick-btn{width:auto!important;margin-top:0!important;padding:9px 18px}
+    #submitterPicker .xl-pick-grid{max-height:430px}
+    #submitterPicker .xl-pick-grid table{font-size:13px;table-layout:auto}
+    #submitterPicker .xl-pick-grid th,#submitterPicker .xl-pick-grid td{white-space:nowrap;overflow:visible;text-overflow:clip;word-break:normal}
+    #submitterPicker .xl-pick-grid td:first-child{font-weight:600;color:var(--xl-navy)}
+    @media (max-width:900px){#submitterPicker .xl-pick-main{grid-template-columns:1fr}}
+    .xl-pick{background:var(--lc-bg,#f0f4f3);border-radius:14px;width:880px;max-width:94vw;
+        box-shadow:0 24px 60px rgba(9,32,28,.45);overflow:hidden}
+    .xl-pick-title{background:#fff;padding:14px 20px;font-size:17px;font-weight:700;color:var(--xl-navy);
+        border-bottom:1px solid var(--lc-line);display:flex;align-items:center;gap:9px}
+    .xl-pick-title .material-icons{font-size:20px;color:var(--xl-blue)}
+    .xl-pick-main{display:grid;grid-template-columns:205px 1fr 152px;gap:14px;padding:16px}
+    .xl-pick-filter{font-size:12px;background:#fff;border:1px solid var(--lc-line);border-radius:10px;padding:12px;align-self:start}
+    .xl-pick-filter h4{color:var(--xl-navy);margin:0 0 9px;font-size:12.5px;display:flex;align-items:center;gap:6px}
+    .xl-pick-filter h4 .material-icons{font-size:15px;color:var(--xl-blue)}
+    .xl-pick-filter label{display:block;color:var(--lc-ink-soft);margin:9px 0 3px;font-weight:600;font-size:11.5px}
+    .xl-pick-filter input{width:100%;padding:7px 9px;border:1px solid #cfd8d6;border-radius:7px;
+        box-sizing:border-box;font-family:inherit;font-size:12.5px}
+    .xl-pick-filter input:focus{outline:none;border-color:var(--xl-blue);box-shadow:0 0 0 3px rgba(14,147,132,.13)}
+    .xl-pick-grid{max-height:330px;overflow:auto;background:#fff;border:1px solid var(--lc-line);border-radius:10px}
+    .xl-pick-grid table{width:100%;border-collapse:collapse;font-size:12.5px}
+    .xl-pick-grid thead th{position:sticky;top:0;z-index:1;background:#eef4f2;color:var(--xl-navy);
+        text-align:left;padding:9px 11px;font-size:11.5px;font-weight:700;white-space:nowrap;
+        border-bottom:1px solid var(--lc-line)}
+    .xl-pick-grid tbody td{padding:8px 11px;border-bottom:1px solid #f0f4f3}
+    .xl-pick-grid tr{cursor:pointer}
+    .xl-pick-grid tbody tr:hover{background:rgba(14,147,132,.07)}
+    .xl-pick-grid tbody tr.psel{background:var(--xl-row-sel);box-shadow:inset 3px 0 0 var(--xl-blue)}
+    .xl-pick-grid tbody tr.psel td{font-weight:600;color:var(--xl-navy)}
+    .xl-pick-grid tbody tr.psel td:first-child::before{content:'\2713';color:var(--xl-blue);
+        font-weight:800;margin-right:6px}
+    .xl-pick-side{display:flex;flex-direction:column;gap:8px}
+    .xl-pick-btn{display:flex;align-items:center;gap:6px;justify-content:center;padding:9px 10px;
+        border:1px solid #cfd8d6;background:#fff;border-radius:8px;cursor:pointer;font-size:12.5px;
+        font-family:inherit;font-weight:600;color:var(--lc-ink-soft);transition:all .15s}
+    .xl-pick-btn:hover{border-color:var(--xl-blue);color:var(--xl-blue);background:rgba(14,147,132,.06)}
+    .xl-pick-btn .material-icons{font-size:16px}
+    .xl-pick-btn.primary{background:var(--xl-blue);color:#fff;border-color:var(--xl-blue)}
+    .xl-pick-btn.primary:hover{background:#0b7f72;border-color:#0b7f72;color:#fff}
+    /* Pratinjau baris yang sedang terpilih - sebelumnya tidak ada sama sekali,
+       user harus menebak apakah kliknya sudah kena sebelum menekan Select. */
+    .xl-pick-now{background:#fff;border:1px solid var(--lc-line);border-radius:9px;padding:9px 10px;
+        font-size:11.5px;line-height:1.4;color:var(--lc-ink-soft)}
+    .xl-pick-now .k{display:block;font-size:9.5px;font-weight:700;text-transform:uppercase;
+        letter-spacing:.4px;color:#9aa8a4;margin-bottom:3px}
+    .xl-pick-now .v{color:var(--xl-navy);font-weight:700;word-break:break-word}
+    .xl-pick-now.empty .v{color:#b3bebb;font-weight:500;font-style:italic}
+    @media(max-width:820px){
+        .xl-pick-main{grid-template-columns:1fr;gap:10px}
+        .xl-pick-side{flex-direction:row;flex-wrap:wrap}
+        .xl-pick-side .xl-pick-btn{flex:1;min-width:112px}
+        .xl-pick-now{width:100%}
+    }
+</style>
+<script>
+    var xlPickSel={sub:null,bat:null,subm:null};
+    var xlPickSite='';
+    var XL_PICK_NOW={sub:'nowSub',bat:'nowBat',subm:'nowSubm'};
+    function xlPickShowNow(k,text){
+        var box=document.getElementById(XL_PICK_NOW[k]); if(!box) return;
+        var v=box.querySelector('.v'); if(!v) return;
+        box.classList.toggle('empty', !text);
+        v.textContent = text || 'Belum ada';
+    }
+    function xlPickClear(k){ xlPickSel[k]=null; xlPickShowNow(k,''); }
+    function xlOpenPicker(kind){
+        if(kind=='substance'){
+            var siteEl=document.querySelector('[name="site"]');
+            xlPickSite=siteEl?(siteEl.value||''):'';
+            if(!xlPickSite){ alert('Pilih Sample Area dulu.'); var s=document.querySelector('[name="site"]'); if(s) s.focus(); return; }
+            xlFilter('sub'); xlPickClear('sub');
+        } else if(kind=='batch'){ xlPickClear('bat'); }
+        var m=document.getElementById(kind+'Picker'); if(m) m.style.display='flex';
+        var f=document.getElementById(kind=='substance'?'fSubCode':'fBatCode');
+        if(f) setTimeout(function(){f.focus();},60);
+    }
+    var xlSubmTimer;
+    function xlOpenSubmitter(){
+        xlPickClear('subm');
+        document.getElementById('submitterPicker').style.display='flex';
+        setTimeout(function(){document.getElementById('fSubmQ').focus();},60);
+    }
+    // Escape menutup picker teratas yang sedang terbuka.
+    document.addEventListener('keydown',function(e){
+        if(e.key!=='Escape') return;
+        var open=Array.prototype.filter.call(document.querySelectorAll('.xl-pick-bg'),function(m){
+            return m.style.display==='flex';
+        });
+        if(open.length) open[open.length-1].style.display='none';
+    });
+    function xlSubmDebounce(){ clearTimeout(xlSubmTimer); xlSubmTimer=setTimeout(xlSubmitterSearch,350); }
+    function xlSubmitterSearch(){
+        var q=(document.getElementById('fSubmQ').value||'').trim();
+        var box=document.getElementById('submRows');
+        if(q.length<2){ box.innerHTML='<tr><td colspan="6" style="color:#999;padding:12px">Ketik minimal 2 karakter…</td></tr>'; return; }
+        box.innerHTML='<tr><td colspan="6" style="padding:12px;color:#888">Mencari…</td></tr>';
+        fetch('/lims/laboratory/api/employees?q='+encodeURIComponent(q),{headers:{'Accept':'application/json'}})
+            .then(function(r){ var ct=(r.headers.get('content-type')||''); if(r.redirected||ct.indexOf('json')<0) throw new Error('sesi'); if(!r.ok) throw new Error('http'); return r.json(); })
+            .then(function(list){
+                if(!list||!list.length){ box.innerHTML='<tr><td colspan="6" style="color:#999;padding:12px">Tidak ada hasil</td></tr>'; return; }
+                box.innerHTML=list.map(function(e){
+                    var nm2=(e.name||'').replace(/"/g,'&quot;');
+                    return '<tr data-name="'+nm2+'" data-nik="'+(e.nik||'')+'" data-email="'+(e.email||'')+'" data-phone="'+(e.phone||'')+'" onclick="xlPickRow(this,\'subm\')" ondblclick="xlSubmitterConfirm()">'+
+                           '<td>'+(e.name||'')+'</td><td>'+xlSumber(e)+(e.nik||'')+'</td><td style="color:#555">'+(e.dept||'')+'</td><td style="color:#555">'+(e.section||'')+'</td><td style="color:#555">'+(e.jabatan||'')+'</td><td style="color:#555">'+(e.email||'')+'</td></tr>';
+                }).join('');
+            }).catch(function(e){ box.innerHTML='<tr><td colspan="6" style="color:#c0392b;padding:12px">'+((e&&e.message==='sesi')?'Sesi login habis (aplikasi baru diperbarui). Muat ulang halaman lalu login lagi.':'Gagal memuat daftar.')+'</td></tr>'; });
+    }
+    function xlSubmitterConfirm(){
+        var tr=xlPickSel.subm; if(!tr){ alert('Pilih baris submitter dulu.'); return; }
+        document.getElementById('submitterInput').value=tr.getAttribute('data-name');
+        var em=tr.getAttribute('data-email'); if(em) document.getElementById('submitterEmailInput').value=em;
+        var ph=tr.getAttribute('data-phone'); if(ph) document.getElementById('submitterPhoneInput').value=ph;
+        document.getElementById('submitterNikInput').value=tr.getAttribute('data-nik')||'';
+        document.getElementById('submitterPicker').style.display='none';
+    }
+    function xlClosePicker(kind){ var m=document.getElementById(kind+'Picker'); if(m) m.style.display='none'; }
+    function xlPickRow(tr,k){
+        var tb=tr.parentNode;
+        Array.prototype.forEach.call(tb.children,function(r){r.classList.remove('psel');});
+        tr.classList.add('psel'); xlPickSel[k]=tr;
+        var nm=tr.getAttribute('data-name')||'';
+        var cd=tr.getAttribute('data-code')||tr.getAttribute('data-nik')||'';
+        xlPickShowNow(k, (cd&&nm)?(cd+' - '+nm):(cd||nm));
+    }
+    function xlFilter(k){
+        var codeF=(document.getElementById(k=='sub'?'fSubCode':'fBatCode').value||'').toLowerCase();
+        var descF=(k=='sub'?(document.getElementById('fSubDesc').value||''):'').toLowerCase();
+        var rows=document.getElementById(k=='sub'?'subRows':'batRows').children;
+        Array.prototype.forEach.call(rows,function(r){
+            if(!r.getAttribute('data-code')){ return; }
+            var c=(r.children[0]?r.children[0].textContent:'').toLowerCase();
+            var d=(k=='sub'&&r.children[1]?r.children[1].textContent.toLowerCase():'');
+            var okSite=true;
+            if(k=='sub' && xlPickSite){ var st=(r.getAttribute('data-c6')||''); okSite=(!st || st===xlPickSite); }
+            r.style.display=(c.indexOf(codeF)>=0 && d.indexOf(descF)>=0 && okSite)?'':'none';
+        });
+    }
+    function xlPickConfirm(k){
+        var tr=xlPickSel[k];
+        if(!tr){ xlDialog('Select','Pilih satu baris dulu.'); return; }
+        if(k=='sub'){
+            var code=tr.getAttribute('data-code'), name=tr.getAttribute('data-name');
+            document.getElementById('substanceCode').value=code;
+            document.getElementById('substanceDisplay').value=code+' - '+name;
+            xlClosePicker('substance');
+            xlLoadSubstance(code);
+        } else {
+            var bc=document.getElementById('batchCode'); if(bc) bc.value=tr.getAttribute('data-code');
+            xlClosePicker('batch');
+        }
+    }
+    function xlRegValidate(form){
+        var sc=(document.getElementById('substanceCode').value||'').trim();
+        if(!sc){
+            alert('Lengkapi pilihan Sample Type, Sample Area, Plant, Unit dan Sub Unit sampai Sample Point terisi.');
+            var kosong=MP_LV.map(function(l){ return document.getElementById(l[0]); }).filter(function(e){ return e && !e.disabled && !e.value; })[0];
+            if(kosong) kosong.focus();
+            return false;
+        }
+        var sub=(document.getElementById('submitterInput').value||'').trim();
+        if(!sub){ alert('Submitter wajib dipilih.'); return false; }
+        if(!xlCheckTarget()){ alert('Target Completion Date & Time minimal 5 jam setelah Sampling Date & Time.'); return false; }
+        return true;
+    }
+    function xlSetReq(formId, on){
+        var f=document.getElementById(formId); if(!f) return;
+        f.querySelectorAll('input.ei, textarea.ei, select.ei').forEach(function(el){
+            if(el.type==='hidden'||el.type==='checkbox') return;
+            if(on) el.setAttribute('required','required'); else el.removeAttribute('required');
+        });
+    }
+    function xlPickAdd(k){
+        if(k=='sub'){
+            document.getElementById('subEditId').value='';
+            document.getElementById('subEditCode').value='';
+            document.getElementById('subEditName').value='';
+            document.getElementById('subEditC1').value='';
+            document.getElementById('subEditC3').value='';
+            document.getElementById('subEditC4').value='';
+            document.getElementById('subEditC5').value='';
+            document.getElementById('subEditC6').value='';
+            document.getElementById('subEditTitle').textContent='Substance Add';
+            xlSetReq('subEdit', true);
+            document.getElementById('subEdit').style.display='flex';
+        } else {
+            ['batEditId','batEditCode','batEditName','batEditC1','batEditC2','batEditC3','batEditNum1'].forEach(function(i){document.getElementById(i).value='';});
+            document.getElementById('batEditC4').checked=false;
+            document.getElementById('batEditTitle').textContent='Batch Add';
+            xlSetReq('batEdit', true);
+            document.getElementById('batEdit').style.display='flex';
+        }
+    }
+    function xlPickEdit(k){
+        var tr=xlPickSel[k];
+        if(!tr){ xlDialog('Edit','Pilih satu baris dulu.'); return; }
+        if(!tr.getAttribute('data-id')){ xlDialog('Edit','Baris ini tidak punya data master untuk di-edit. Gunakan Add untuk membuat entri master.'); return; }
+        function g(a){ var v=tr.getAttribute(a); return (v==null||v==='null')?'':v; }
+        if(k=='sub'){
+            document.getElementById('subEditId').value=g('data-id');
+            document.getElementById('subEditCode').value=g('data-code');
+            document.getElementById('subEditName').value=g('data-name');
+            document.getElementById('subEditC1').value=g('data-c1');
+            document.getElementById('subEditC3').value=g('data-c3');
+            document.getElementById('subEditC4').value=g('data-c4');
+            document.getElementById('subEditC5').value=g('data-c5');
+            document.getElementById('subEditC6').value=g('data-c6');
+            document.getElementById('subEditTitle').textContent='Substance Edit';
+            xlSetReq('subEdit', false);
+            document.getElementById('subEdit').style.display='flex';
+        } else {
+            document.getElementById('batEditId').value=g('data-id');
+            document.getElementById('batEditCode').value=g('data-code');
+            document.getElementById('batEditName').value=g('data-name');
+            document.getElementById('batEditC1').value=g('data-c1');
+            document.getElementById('batEditC2').value=g('data-c2');
+            document.getElementById('batEditC3').value=g('data-c3');
+            document.getElementById('batEditNum1').value=g('data-num1');
+            document.getElementById('batEditTitle').textContent='Batch Edit';
+            xlSetReq('batEdit', false);
+            document.getElementById('batEdit').style.display='flex';
+        }
+    }
+</script>
+<div th:replace="~{lims/layout :: flash}"></div>
+<script th:replace="~{lims/layout :: scripts}"></script>
+</body>
+</html>

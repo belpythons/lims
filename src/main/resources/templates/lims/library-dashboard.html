@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Library > Beranda -- pintu masuk pusat informasi LIMS untuk departemen pengguna.
+  Isi: hero + pencarian ke SELURUH halaman LIMS + ringkasan angka nyata + peta module.
+  Halaman Katalog Buku / Pinjaman / Kategori sudah dihapus (4 Agu 2026).
+-->
+<head th:replace="~{lims/layout :: head('Library')}"></head>
+<body class="lims">
+<style th:replace="~{lims/lib-layout :: styles}"></style>
+<div th:replace="~{lims/lib-layout :: shell(${active})}"></div>
+
+<main class="lib-main">
+    <div class="lib-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="lib-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <section class="lib-herobig">
+        <span class="eyebrow"><span class="material-icons">auto_stories</span>Pusat Informasi</span>
+        <h1>Selamat datang di LIMS</h1>
+        <p>Halaman ini dibuat untuk <b>departemen pengguna layanan laboratorium</b>. Di sini Anda bisa
+            mencari halaman atau fitur apa pun di LIMS, memahami cara kerja laboratorium dari contoh
+            uji masuk sampai laporan terbit, membaca pertanyaan yang sering diajukan, dan melihat
+            angka-angka nyata dari sistem.</p>
+        <div class="lib-heroquick">
+            <a th:href="@{/library/about}"><span class="material-icons">info</span>Tentang LIMS</a>
+            <a th:href="@{/library/faq}"><span class="material-icons">help_outline</span>FAQ</a>
+            <a th:href="@{/library/stats}"><span class="material-icons">insights</span>Data &amp; Statistik</a>
+            <a th:href="@{/library/files}"><span class="material-icons">description</span>Panduan &amp; Dokumen</a>
+        </div>
+    </section>
+
+    <div class="lib-searchwrap">
+        <form class="lib-searchbig" id="libSearchForm" th:action="@{/library}" method="get">
+            <span class="material-icons">search</span>
+            <input type="text" name="q" id="libSearchInput" th:value="${q}"
+                   placeholder="Cari halaman atau fitur di seluruh LIMS -- mis. Register Sample, Kalibrasi, Audit, Shift Report..."
+                   autocomplete="off" role="combobox" aria-expanded="false" aria-controls="libSuggest">
+            <button class="lib-btn primary" type="submit">Cari</button>
+        </form>
+        <div class="lib-suggest" id="libSuggest" hidden role="listbox"></div>
+    </div>
+
+    <!-- ================= hasil pencarian ================= -->
+    <th:block th:if="${q != null and !#strings.isEmpty(q)}">
+        <div class="lib-card">
+            <h3 style="display:flex;align-items:center;gap:8px">
+                <span class="material-icons" style="font-size:18px;color:#0e9384">apps</span>
+                Halaman &amp; fitur untuk &ldquo;<span th:text="${q}"></span>&rdquo;</h3>
+            <p class="sub" th:text="${#lists.size(pageResults)} + ' halaman ditemukan di seluruh module.'">0</p>
+            <div class="lib-empty" th:if="${#lists.isEmpty(pageResults)}">
+                <span class="material-icons">search_off</span>
+                <b>Tidak ada halaman yang cocok</b>
+                <p>Coba kata kunci lain, mis. nama fitur atau nama module
+                    (Result Entry, QMS, Kalibrasi, Inventory).</p>
+            </div>
+            <div class="lib-flist" th:unless="${#lists.isEmpty(pageResults)}">
+                <a class="lib-fitem" th:each="r : ${pageResults}" th:href="@{${r.url}}">
+                    <span class="ic"><span class="material-icons" th:text="${r.icon}">topic</span></span>
+                    <span class="tx">
+                        <b th:text="${r.title}">Judul</b>
+                        <small th:text="${r.module}">Module</small>
+                    </span>
+                    <span class="material-icons" style="color:#cfd8d6">chevron_right</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="lib-card" th:unless="${#lists.isEmpty(fileResults)}">
+            <h3 style="display:flex;align-items:center;gap:8px">
+                <span class="material-icons" style="font-size:18px;color:#0e9384">description</span>
+                Panduan &amp; dokumen untuk &ldquo;<span th:text="${q}"></span>&rdquo;</h3>
+            <p class="sub" th:text="${#lists.size(fileResults)} + ' dokumen ditemukan.'">0</p>
+            <div class="lib-flist">
+                <a class="lib-fitem" th:each="f : ${fileResults}" th:href="@{${f.url}}">
+                    <span class="ic"><span class="material-icons">description</span></span>
+                    <span class="tx">
+                        <b th:text="${f.title}">Judul</b>
+                        <small th:text="${f.type} + ' &middot; ' + ${f.sizeKb} + ' KB'">-</small>
+                    </span>
+                    <span class="material-icons" style="color:#cfd8d6">download</span>
+                </a>
+            </div>
+        </div>
+    </th:block>
+
+    <!-- ================= ringkasan angka ================= -->
+    <div class="lib-sec">
+        <span class="material-icons">insights</span>
+        <h2>LIMS dalam angka</h2>
+        <span class="sub">Dihitung langsung dari database saat halaman dibuka</span>
+    </div>
+    <div class="lib-statgrid">
+        <div class="lib-stat" th:each="k : ${kpis}" th:style="'--c:' + ${k.color}">
+            <div class="top">
+                <span class="ic"><span class="material-icons" th:text="${k.icon}">info</span></span>
+                <span class="lbl" th:text="${k.label}">Label</span>
+            </div>
+            <span class="val" th:text="${k.value}">0</span>
+            <span class="hint" th:text="${k.hint}">-</span>
+        </div>
+    </div>
+    <div style="margin-top:10px">
+        <a class="lib-btn" th:href="@{/library/stats}">
+            <span class="material-icons">insights</span>Lihat data selengkapnya</a>
+    </div>
+
+    <!-- ================= peta module ================= -->
+    <div class="lib-sec">
+        <span class="material-icons">apps</span>
+        <h2>Module di LIMS</h2>
+        <span class="sub">Klik untuk membuka</span>
+    </div>
+    <div class="lib-modgrid">
+        <a class="lib-modcard" th:each="m : ${modules}" th:href="@{${m.url}}" th:style="'--c:' + ${m.color}">
+            <span class="top">
+                <span class="ic"><span class="material-icons" th:text="${m.icon}">apps</span></span>
+                <b th:text="${m.name}">Module</b>
+            </span>
+            <p th:text="${m.desc}">Keterangan</p>
+        </a>
+    </div>
+
+    <!-- ================= arahan ================= -->
+    <div class="lib-sec">
+        <span class="material-icons">help_outline</span>
+        <h2>Masih ada yang ingin ditanyakan?</h2>
+    </div>
+    <div class="lib-modgrid">
+        <a class="lib-modcard" th:href="@{/library/faq}" style="--c:#2563eb">
+            <span class="top">
+                <span class="ic"><span class="material-icons">quiz</span></span>
+                <b>Pertanyaan yang sering diajukan</b>
+            </span>
+            <p>Alur pengujian, beda Validation dan Approval, sumber data karyawan, hak akses,
+                dan pertanyaan umum lainnya.</p>
+        </a>
+        <a class="lib-modcard" th:href="@{/laboratory/contact-person}" style="--c:#0e9384">
+            <span class="top">
+                <span class="ic"><span class="material-icons">support_agent</span></span>
+                <b>Hubungi laboratorium</b>
+            </span>
+            <p>Daftar kontak resmi laboratorium ada di module Laboratory Data, halaman
+                Contact Person — selalu versi terbaru.</p>
+        </a>
+        <a class="lib-modcard" th:href="@{/library/files}" style="--c:#d97706">
+            <span class="top">
+                <span class="ic"><span class="material-icons">description</span></span>
+                <b>Panduan &amp; dokumen</b>
+            </span>
+            <p th:text="${totalFiles} + ' dokumen tersedia untuk diunduh.'">0 dokumen</p>
+        </a>
+    </div>
+</main>
+
+<script th:replace="~{lims/lib-layout :: scripts}"></script>
+<script th:inline="none">
+    /* Saran pencarian langsung sambil mengetik -- dropdown di bawah kotak cari besar,
+       mengambil data dari /lims/library/api/suggest (JSON), bukan reload halaman.
+       Pencarian-lengkap (submit form) tetap ada sebagai fallback/Enter. */
+    (function () {
+        var input = document.getElementById('libSearchInput');
+        var box = document.getElementById('libSuggest');
+        var wrap = input ? input.closest('.lib-searchwrap') : null;
+        if (!input || !box || !wrap) return;
+
+        var timer = null, current = [], activeIdx = -1;
+
+        function render(items) {
+            current = items; activeIdx = -1;
+            if (!items.length) {
+                box.hidden = true; box.innerHTML = '';
+                input.setAttribute('aria-expanded', 'false');
+                return;
+            }
+            box.innerHTML = items.map(function (it, i) {
+                return '<a class="lib-sitem" href="' + it.url + '" data-idx="' + i + '" role="option">' +
+                    '<span class="ic"><span class="material-icons"></span></span>' +
+                    '<span class="tx"><b></b><small></small></span></a>';
+            }).join('');
+            /* isi teks lewat textContent (bukan innerHTML) supaya aman dari karakter aneh */
+            var rows = box.querySelectorAll('.lib-sitem');
+            rows.forEach(function (row, i) {
+                row.querySelector('.material-icons').textContent = items[i].icon || 'search';
+                row.querySelector('b').textContent = items[i].title;
+                row.querySelector('small').textContent = items[i].subtitle;
+            });
+            /* ikon di aplikasi ini digambar oleh lims-icons.js saat DOMContentLoaded;
+               baris saran dibuat SETELAH itu, jadi harus digambar ulang manual. */
+            if (window.limsIcons && typeof window.limsIcons.refresh === 'function') {
+                window.limsIcons.refresh(box);
+            }
+            box.hidden = false;
+            input.setAttribute('aria-expanded', 'true');
+        }
+
+        function fetchSuggest(q) {
+            fetch('/lims/library/api/suggest?q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' } })
+                .then(function (r) { return r.ok ? r.json() : []; })
+                .then(function (items) { if (input.value.trim() === q) render(items || []); })
+                .catch(function () { /* diam -- pencarian submit biasa tetap jalan */ });
+        }
+
+        input.addEventListener('input', function () {
+            var q = input.value.trim();
+            if (timer) clearTimeout(timer);
+            if (!q) { render([]); return; }
+            timer = setTimeout(function () { fetchSuggest(q); }, 180);
+        });
+
+        input.addEventListener('keydown', function (e) {
+            if (box.hidden || !current.length) return;
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                activeIdx = Math.min(activeIdx + 1, current.length - 1);
+                highlight();
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                activeIdx = Math.max(activeIdx - 1, 0);
+                highlight();
+            } else if (e.key === 'Enter' && activeIdx >= 0) {
+                e.preventDefault();
+                window.location.href = current[activeIdx].url;
+            } else if (e.key === 'Escape') {
+                render([]);
+            }
+        });
+
+        function highlight() {
+            var rows = box.querySelectorAll('.lib-sitem');
+            rows.forEach(function (r, i) { r.classList.toggle('active', i === activeIdx); });
+            if (rows[activeIdx]) rows[activeIdx].scrollIntoView({ block: 'nearest' });
+        }
+
+        document.addEventListener('click', function (e) {
+            if (!wrap.contains(e.target)) render([]);
+        });
+        input.addEventListener('blur', function () {
+            setTimeout(function () { render([]); }, 150); /* biar klik pada saran sempat kena dulu */
+        });
+    })();
+</script>
+</body>
+</html>

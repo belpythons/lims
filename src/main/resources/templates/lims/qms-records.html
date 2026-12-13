@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/layout :: head('Records - QMS')}"></head>
+<body class="lims">
+<style th:replace="~{lims/qms-layout :: styles}"></style>
+<style>
+    /* revisi36-24sep: halaman Record dibuka sebagai DAFTAR FOLDER, tabel
+       unggahnya baru muncul setelah salah satu folder dibuka. */
+    .rc-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:14px; }
+    .rc-card { display:flex; flex-direction:column; gap:8px; border:1px solid #e2e9e7; border-radius:13px;
+        padding:18px; background:#fff; text-decoration:none;
+        transition:border-color .2s, transform .2s, box-shadow .2s; }
+    .rc-card:hover { border-color:#0e9384; transform:translateY(-3px); box-shadow:0 10px 24px rgba(9,32,28,.09); }
+    .rc-card .ic { width:46px; height:46px; border-radius:12px; display:grid; place-items:center;
+        background:#e7f5f3; color:#0b7a6d; }
+    .rc-card .ic .material-icons { font-size:24px; }
+    /* nama folder tidak boleh terpotong (revisi #41) */
+    .rc-card b { font-size:16px; color:#0a3d62; white-space:normal; overflow-wrap:break-word; }
+    .rc-card span.desc { font-size:11.8px; color:#6b7a76; line-height:1.45;
+        white-space:normal; overflow-wrap:break-word; }
+    .rc-card .cnt { margin-top:auto; padding-top:6px; font-size:12px; color:#0b7a6d; font-weight:700; }
+</style>
+<div th:replace="~{lims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/qms/c/form-record}">Form &amp; Record</a>
+        <span class="material-icons">chevron_right</span><span>Records</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <div class="qms-card">
+        <h3>Records</h3>
+        <p class="sub" th:text="'Sepuluh folder rekaman mutu laboratorium · ' + ${total}
+                + ' rekaman terdaftar. Pilih salah satu folder untuk membuka daftar dan mengunggah berkasnya.'">-</p>
+
+        <div class="rc-grid">
+            <a class="rc-card" th:each="c : ${cards}" th:href="@{'/qms/records/' + ${c.slug}}">
+                <span class="ic"><span class="material-icons" th:text="${c.ikon}">folder</span></span>
+                <b th:text="${c.label}">FL/MDC</b>
+                <span class="desc" th:text="${c.ket}">Keterangan folder</span>
+                <span class="cnt" th:text="${c.count} + ' rekaman'">0 rekaman</span>
+            </a>
+        </div>
+    </div>
+</main>
+<script th:replace="~{lims/qms-layout :: scripts}"></script>
+</body>
+</html>

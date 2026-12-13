@@ -1,8 +1,8 @@
 SEQ_ACTIVITY_LOGS|activity_logs
-SEQ_BLIMS_MASTER_ITEM|blims_master_item
-SEQ_BLIMS_RUNSHEET|blims_runsheet
-SEQ_BLIMS_SAMPLE|blims_sample
-SEQ_BLIMS_SAMPLE_TEST|blims_sample_test
+SEQ_BLIMS_MASTER_ITEM|lims_master_item
+SEQ_BLIMS_RUNSHEET|lims_runsheet
+SEQ_BLIMS_SAMPLE|lims_sample
+SEQ_BLIMS_SAMPLE_TEST|lims_sample_test
 SEQ_CATEGORIES|categories
 SEQ_CHAT_MESSAGES|chat_messages
 SEQ_EQUIPMENT|equipment

@@ -1,7 +1,7 @@
 # Roadmap — ke mana aplikasi ini dibawa
 
 > **Ditulis ulang 5 Agustus 2026.** Versi sebelumnya merencanakan pemindahan ke
-> repo terpisah `BLIMS-old` (dulu `blims-gitea`) yang porting-nya ±60% jadi.
+> repo terpisah `LIMS-old` (dulu `lims-gitea`) yang porting-nya ±60% jadi.
 > Rencana itu **dibatalkan**: yang distandarkan justru repo ini, yaitu source
 > yang benar-benar berjalan di produksi. Alasannya di bagian 1.
 
@@ -19,10 +19,10 @@ sama".
 
 Yang dikerjakan sebagai gantinya adalah yang di dokumen lama disebut sebagai
 "alternatif yang juga masuk akal": **membawa standar perusahaan ke source yang
-hidup**, bukan sebaliknya. Ternyata bisa sekaligus — pustaka `com.badaklng:platform`
+hidup**, bukan sebaliknya. Ternyata bisa sekaligus — pustaka `Spring Security`
 tetap dipasang, jadi standarnya diikuti penuh tanpa memindahkan siapa pun.
 
-`BLIMS-old` **tidak dipakai lagi**.
+`LIMS-old` **tidak dipakai lagi**.
 
 ## 2. Yang sudah tercapai
 
@@ -34,7 +34,7 @@ yang menjadi lanjutannya — belum dikerjakan — dirancang di `RENCANA-APPROVAL
 |---|---|
 | Build yang bisa diulang siapa saja, dependensi terdeklarasi | **Selesai** — `pom.xml` menggantikan `javac` + tempel ke jar |
 | Mengikuti bentuk proyek standar perusahaan | **Selesai** — Spring Boot 2.7.18 / Java 8, war + `weblogic.xml`, profil dev/prod, registry Gitea PTB_IT |
-| Memakai pustaka bersama `com.badaklng:platform` | **Selesai** — layar admin, tabel `app_*`, `PageAccessGuard` |
+| Memakai pustaka bersama `Spring Security` | **Selesai** — layar admin, tabel `app_*`, `PageAccessGuard` |
 | "Manajer/supervisor bisa akses menu tertentu, analis tidak" | **Selesai** — `app_role_page`, diatur lewat `/admin/role` tanpa build ulang |
 | "Dept lain hanya Laboratory Data dan Library" | **Selesai** — role `CUSTOMER` dibatasi, terbukti 403 di module lain |
 | "Supervisor cuti bisa digantikan sementara" | **Belum** — butuh delegasi peran; tabel `app_user_role` sudah mendukung banyak peran per user, tinggal alurnya |

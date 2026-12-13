@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/layout :: head('Jadwal Kegiatan - QMS')}"></head>
+<body class="lims">
+<style th:replace="~{lims/qms-layout :: styles}"></style>
+<style>
+    /* judul-utuh-23sep: kolom "Judul" dulu terpotong elipsis. Sebabnya .xl-table
+       memakai table-layout:auto TANPA colgroup - 10 kolom dibagi rata, jadi judul
+       cuma kebagian ~10% lebar - di atas warisan .xl-table td {white-space:nowrap;
+       text-overflow:ellipsis}. Pola perbaikannya sama persis dengan yang sudah
+       terbukti di qms-metode-tabel.html: colgroup persen + white-space:normal,
+       sehingga judul panjang MEMBUNGKUS ke baris berikutnya dan tidak menimpa
+       kolom sebelahnya. Semua aturan diberi awalan .jk- supaya tidak menyentuh
+       tabel halaman lain. */
+    .jk-table { table-layout: auto; width: 100%; }
+    .jk-table th, .jk-table td { white-space: normal; overflow: visible;
+        overflow-wrap: break-word; word-break: break-word; vertical-align: top; }
+    .jk-table td.jk-judul { font-weight: 600; line-height: 1.4; }
+    /* badge dan tombol aksi tetap utuh, tidak ikut dipecah per huruf */
+    .jk-table .qms-badge { white-space: nowrap; word-break: normal; display: inline-block; }
+    .jk-table .qms-act { white-space: nowrap; word-break: normal; }
+    /* tabel-utuh-24sep: dulu di bawah 900px tabel digeser mendatar. Syaratnya
+       sekarang: tidak ada scroll horizontal di area tabel, titik. Dengan
+       table-layout:auto + overflow-wrap:anywhere, 10 kolom ini menyusut sendiri
+       sampai muat -- yang bertambah tinggi barisnya, bukan lebar tabelnya. */
+    .jk-tablewrap { overflow-x: visible; }
+</style>
+<div th:replace="~{lims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/qms/c/governance}">Governance &amp; Management System</a>
+        <span class="material-icons">chevron_right</span><span>Jadwal Kegiatan</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span>
+    </div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">error</span>
+    </div>
+
+    <div class="qms-card">
+        <div class="qms-listhead">
+            <div>
+                <h3>Jadwal Kegiatan Mutu</h3>
+                <p class="sub" th:text="${#lists.size(rows)} + ' periode tahunan — terbaru di atas'">-</p>
+            </div>
+            <div class="qms-listact" th:if="${canWrite}">
+                <button type="button" class="qms-btn primary" onclick="jkOpen()">
+                    <span class="material-icons">add</span> Buat Jadwal Tahun Baru
+                </button>
+            </div>
+        </div>
+
+        <form class="qms-filter" method="get" th:action="@{/qms/p/jadwal-kegiatan}">
+            <select name="year" class="xl-field">
+                <option value="">Semua Tahun</option>
+                <option th:each="y : ${years}" th:value="${y}" th:text="${y}" th:selected="${y == fYear}">-</option>
+            </select>
+            <select name="wf" class="xl-field">
+                <option value="">Semua Workflow Status</option>
+                <option th:each="s : ${ {'Draft','Submitted','Under Review','Revision Required','Approved','Rejected'} }"
+                        th:value="${s}" th:text="${s}" th:selected="${s == fWf}">-</option>
+            </select>
+            <button type="submit" class="qms-btn">Terapkan</button>
+            <a class="qms-btn" th:href="@{/qms/p/jadwal-kegiatan}">Reset</a>
+        </form>
+
+        <!-- tabel: TANPA kolom Halaman; No. Terbit & No. Revisi ditampilkan -->
+        <div class="xl-tablewrap jk-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
+            <table class="xl-table jk-table">
+                <colgroup>
+                    <col style="width:6%">
+                    <col style="width:15%">
+                    <col style="width:10%">
+                    <col style="width:23%">
+                    <col style="width:6%">
+                    <col style="width:6%">
+                    <col style="width:9%">
+                    <col style="width:8%">
+                    <col style="width:9%">
+                    <col style="width:8%">
+                </colgroup>
+                <thead>
+                <tr>
+                    <th>Tahun</th><th>No. Rekaman</th><th>No. Formulir</th><th>Judul</th>
+                    <th>No. Terbit</th><th>No. Revisi</th><th>Tgl. Terbit</th>
+                    <th>Kegiatan</th><th>Workflow Status</th><th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${rows}">
+                    <td><b th:text="${r.year}">-</b></td>
+                    <td><a class="qms-link" th:href="@{'/qms/jadwal/' + ${r.id}}" th:text="${r.code}">-</a></td>
+                    <td th:text="${r.form}">-</td>
+                    <td class="jk-judul"><a class="qms-link" th:href="@{'/qms/jadwal/' + ${r.id}}" th:text="${r.title}">-</a></td>
+                    <td><b th:text="${r.terbit}">-</b></td>
+                    <td><b th:text="${r.revisi}">-</b></td>
+                    <td th:text="${r.issue}">-</td>
+                    <td th:text="${r.items} + ' kegiatan'">-</td>
+                    <td><span class="qms-badge"
+                              th:classappend="${r.wf == 'Approved'} ? 'ok' : (${r.wf == 'Rejected'} ? 'bad' : 'plan')"
+                              th:text="${r.wf}">-</span></td>
+                    <td>
+                        <span class="qms-acts">
+                            <a class="qms-act" th:href="@{'/qms/jadwal/' + ${r.id}}">Detail</a>
+                            <a class="qms-act" th:if="${r.verId != null}"
+                               th:href="@{'/qms/docs/file/' + ${r.verId}}" target="_blank">Preview</a>
+                            <a class="qms-act" th:if="${r.verId != null}"
+                               th:href="@{'/qms/docs/file/' + ${r.verId}(download=true)}">Download</a>
+                        </span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="qms-empty" th:if="${#lists.isEmpty(rows)}">
+            <span class="material-icons">event_note</span>
+            <b>Belum ada Jadwal Kegiatan</b>
+            <p th:if="${canWrite}">Buat jadwal untuk tahun tertentu melalui tombol di atas.</p>
+            <p th:unless="${canWrite}">Hubungi QMS Administrator atau Document Controller.</p>
+        </div>
+    </div>
+</main>
+
+<!-- ====== MODAL: buat tahun baru ====== -->
+<div class="qms-modalbg" id="jkBg" th:if="${canWrite}" onclick="jkClose(event)">
+    <div class="qms-modal" role="dialog" aria-modal="true" aria-labelledby="jkTitle">
+        <div class="qms-modalhead">
+            <b id="jkTitle">Buat Jadwal Kegiatan Tahun Baru</b>
+            <button type="button" class="qms-x" onclick="jkClose()" aria-label="Tutup">
+                <span class="material-icons">close</span></button>
+        </div>
+        <form th:action="@{/qms/jadwal/create}" method="post" class="qms-form">
+            <div class="qms-note">
+                <span class="material-icons">info</span>
+                <span>Tahun bersifat dinamis — tahun berapa pun dapat dibuat tanpa mengubah kode.</span>
+            </div>
+            <div class="g2">
+                <label>Tahun / Periode *
+                    <input name="year" required class="xl-field" type="number" min="2000" max="2100"
+                           th:value="${nextYear}">
+                </label>
+                <label>No. Formulir
+                    <input name="form" class="xl-field" value="FL/ACT.03">
+                </label>
+                <label>No. Rekaman
+                    <input name="code" class="xl-field" placeholder="mis. FL/ACT.03/12/2020">
+                </label>
+                <label>No. Terbit
+                    <input name="terbit" class="xl-field" placeholder="mis. 3">
+                </label>
+                <label>No. Revisi
+                    <input name="revisi" class="xl-field" placeholder="mis. 0">
+                </label>
+                <label>Tgl. Terbit
+                    <input type="date" name="issueDate" class="xl-field">
+                </label>
+            </div>
+            <label>Judul Dokumen *
+                <input name="title" required class="xl-field" placeholder="mis. Jadwal Kegiatan Mutu Periode 2026">
+            </label>
+            <label>Salin kegiatan dari tahun sebelumnya (opsional)
+                <select name="copyFrom" class="xl-field">
+                    <option value="">— jangan salin —</option>
+                    <option th:each="r : ${rows}" th:value="${r.id}"
+                            th:text="'Tahun ' + ${r.year} + ' (' + ${r.items} + ' kegiatan)'">-</option>
+                </select>
+            </label>
+            <label>Source URL (opsional)
+                <input name="sourceUrl" class="xl-field" placeholder="tautan Drive sumber, bila ada">
+            </label>
+            <label>Catatan
+                <textarea name="notes" rows="2" class="xl-field"></textarea>
+            </label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary">
+                    <span class="material-icons">save</span> Buat Jadwal</button>
+                <button type="button" class="qms-btn" onclick="jkClose()">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script th:replace="~{lims/qms-layout :: scripts}"></script>
+<script>
+    function jkOpen() { document.getElementById('jkBg').classList.add('on'); }
+    function jkClose(e) {
+        if (e && e.target !== document.getElementById('jkBg')) return;
+        document.getElementById('jkBg').classList.remove('on');
+    }
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { var b = document.getElementById('jkBg'); if (b) b.classList.remove('on'); }
+    });
+</script>
+</body>
+</html>

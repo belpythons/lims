@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/layout :: head('Laboratorium Subkontrak - QMS')}"></head>
+<body class="lims">
+<style th:replace="~{lims/qms-layout :: styles}"></style>
+<style>
+    .ky-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:13px; }
+    .ky-cell { border:1px solid #e2e9e7; border-radius:14px; padding:15px 16px; background:#fbfdfc;
+        display:flex; flex-direction:column; gap:9px; min-height:130px; }
+    .ky-cell.has { border-color:#c6e6d4; background:#f4fbf7; }
+    .ky-year { font-size:1.5rem; font-weight:800; color:#1c2e28; letter-spacing:.5px; }
+    .ky-docs { font-size:.8rem; color:#42544e; font-weight:600; }
+    .ky-empty-t { font-size:.82rem; color:#9aa8a4; font-style:italic; }
+    .ky-act { margin-top:auto; display:flex; gap:7px; flex-wrap:wrap; }
+</style>
+<div th:replace="~{lims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/qms/c/external-lab}">External Laboratory &amp; Vendor</a>
+        <span class="material-icons">chevron_right</span><span>Laboratorium Subkontrak</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span>
+    </div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">error</span>
+    </div>
+
+    <div class="qms-card">
+        <div class="qms-listhead">
+            <div>
+                <h3>Laboratorium Subkontrak</h3>
+                <p class="sub">Rekap subkontrak pengujian per tahun</p>
+            </div>
+            <div class="qms-listact">
+                <a class="qms-btn" th:href="@{/qms/p/subkontrak/lab}">
+                    <span class="material-icons">science</span> Daftar Lab</a>
+                <form th:if="${canWrite}" th:action="@{/qms/subk/add-year}" method="post" style="display:flex;gap:6px;margin:0">
+                    <input name="year" required class="xl-field" type="number" min="2000" max="2100"
+                           th:value="${nextYear}" style="width:100px" aria-label="Tahun">
+                    <button type="submit" class="qms-btn primary"><span class="material-icons">add</span> Tambah Tahun</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="ky-grid">
+            <div class="ky-cell" th:each="c : ${cards}" th:classappend="${c.has} ? 'has' : ''">
+                <span class="ky-year" th:text="${c.year}">2026</span>
+                <div th:if="${c.has}" class="ky-docs" th:text="${c.rows} + ' laboratorium'">0 laboratorium</div>
+                <div th:unless="${c.has}" class="ky-empty-t">Belum ada data untuk tahun ini.</div>
+                <div class="ky-act">
+                    <a th:if="${c.has}" class="qms-btn primary" th:href="@{'/qms/subk/' + ${c.id}}">
+                        <span class="material-icons">folder_open</span> Buka</a>
+                    <form th:unless="${c.has}" th:if="${canWrite}" th:action="@{/qms/subk/add-year}" method="post" style="margin:0">
+                        <input type="hidden" name="year" th:value="${c.year}">
+                        <button type="submit" class="qms-btn primary"><span class="material-icons">add</span> Buat &amp; Isi</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script th:replace="~{lims/qms-layout :: scripts}"></script>
+</body>
+</html>

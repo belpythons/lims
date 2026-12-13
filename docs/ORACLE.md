@@ -1,11 +1,11 @@
-# B-LIMS di atas Oracle XE 11.2
+# LIMS di atas Oracle XE 11.2
 
 **Sudah pindah 24 Agustus 2026, 02:50 UTC.** Instance 8103 tidak lagi memakai H2.
 
 > **26 Agustus 2026 — H2 dicabut seluruhnya.** Sampai tanggal itu Oracle hanya
 > menang karena produksi menyetel `spring.profiles.active=oracle` dari luar jar;
 > konfigurasi BAWAAN di dalam jar masih menunjuk `jdbc:h2:file:./data/laboratory_db`.
-> Artinya `java -jar blims.war` tanpa profil tetap **berhasil boot** — di atas basis
+> Artinya `java -jar lims.war` tanpa profil tetap **berhasil boot** — di atas basis
 > data yang salah, tanpa satu pun peringatan. Sekarang Oracle adalah bawaannya,
 > `application-oracle.properties` tinggal keterangan kosong, driver H2 turun ke
 > `<scope>test</scope>` sehingga **tidak ikut di dalam war**, dan konsol H2 dimatikan.
@@ -13,10 +13,10 @@
 > uji otomatis tidak butuh server basis data.
 >
 > Akibatnya untuk kerja di laptop: profil `dev` tidak lagi punya basis data sendiri.
-> Ia butuh **schema Oracle terpisah** (mis. `blims_dev`) yang diberikan lewat
-> `BLIMS_ORA_URL` / `BLIMS_ORA_USER` / `BLIMS_ORA_PW`. Mengarahkannya ke schema
-> `blims` di 10.10.1.187 berarti setiap percobaan menulis ke data client sungguhan —
-> jangan. Schema `blims` sendiri cuma punya CONNECT + RESOURCE, jadi ia **tidak bisa
+> Ia butuh **schema Oracle terpisah** (mis. `lims_dev`) yang diberikan lewat
+> `LIMS_ORA_URL` / `LIMS_ORA_USER` / `LIMS_ORA_PW`. Mengarahkannya ke schema
+> `lims` di 10.10.1.187 berarti setiap percobaan menulis ke data client sungguhan —
+> jangan. Schema `lims` sendiri cuma punya CONNECT + RESOURCE, jadi ia **tidak bisa
 > membuat user baru**; permintaan schema dev harus lewat yang memegang DBA.
 
 ## Kenapa pindah
@@ -41,9 +41,9 @@ halaman alur sample balas 200/302.
 
 | Tabel | H2 (berkas beku) | Oracle |
 |---|---|---|
-| `BLIMS_SAMPLE` | 8 (id tertinggi 484) | 8 |
-| `BLIMS_SAMPLE_TEST` | 13 | 13 |
-| `BLIMS_MASTER_ITEM` | 568 | 568 |
+| `LIMS_SAMPLE` | 8 (id tertinggi 484) | 8 |
+| `LIMS_SAMPLE_TEST` | 13 | 13 |
+| `LIMS_MASTER_ITEM` | 568 | 568 |
 | `ACTIVITY_LOGS` | 17.933 | 17.933 |
 
 Total **21.273 baris ke 56 tabel**, 59 foreign key menyala kembali dengan
@@ -82,14 +82,14 @@ kill -9 $(systemctl show xlims-8103.service -p MainPID --value)
 **Jangan hapus `labcore/data/laboratory_db.mv.db`** sampai Oracle berjalan
 mulus beberapa hari. Salinan beku H2 pra-cutover masih ada di
 `backup/data-h2-lama/` dan di `/home/alfian/xlims-work/tpl-backups/`.
-(`blims-oracle/snapshot/h2-cutover.mv.db` sudah dihapus 27 Agu 2026 bersama
-seluruh folder `blims-oracle/` — lihat bagian berikutnya.)
+(`lims-oracle/snapshot/h2-cutover.mv.db` sudah dihapus 27 Agu 2026 bersama
+seluruh folder `lims-oracle/` — lihat bagian berikutnya.)
 
 ## Bentuknya sekarang
 
 | | |
 |---|---|
-| Schema | `blims`, `DEFAULT TABLESPACE users`, kuota **500 MB** (terpakai ~12 MB), hak `CONNECT` + `RESOURCE` saja |
+| Schema | `lims`, `DEFAULT TABLESPACE users`, kuota **500 MB** (terpakai ~12 MB), hak `CONNECT` + `RESOURCE` saja |
 | Dialect | `Oracle10gDialect` — XE 11.2 belum punya identity column maupun `OFFSET/FETCH` |
 | `ddl-auto` | `validate`, bukan `update`: skema dibangun dari DDL yang ditinjau, bukan ditebak Hibernate saat boot |
 | Kolam koneksi | maksimum 10, leak detection menyala |
@@ -100,7 +100,7 @@ Membuat ulang DDL-nya sesudah kelas `@Entity` berubah:
 
 ```bash
 mvn -o test -Dtest=BuatDdlOracleTest -DfailIfNoSpecifiedTests=false \
-    -Dblims.buat-ddl=/tmp/blims_oracle_ddl.sql
+    -Dblims.buat-ddl=/tmp/lims_oracle_ddl.sql
 ```
 
 Menyalin data H2 ke Oracle lagi kalau perlu mengulang:
@@ -129,13 +129,13 @@ sqlplus -S "/ as sysdba"
 Tidak perlu sandi, tidak perlu `sudo`. Untuk masuk sebagai user aplikasi:
 
 ```bash
-bash /home/alfian/B-LIMS/scripts/sqlblims.sh            # interaktif
-bash /home/alfian/B-LIMS/scripts/sqlblims.sh @kueri.sql # jalankan berkas
+bash /home/alfian/LIMS/scripts/sqlblims.sh            # interaktif
+bash /home/alfian/LIMS/scripts/sqlblims.sh @kueri.sql # jalankan berkas
 ```
 
-**Pindah 27 Agu 2026.** Dulu letaknya `/home/alfian/blims-oracle/bin/sqlblims.sh`;
-folder `blims-oracle/` sudah dihapus dan isinya yang masih terpakai pindah ke
-dalam repo: skripnya ke `scripts/`, kredensial schema `blims` ke
+**Pindah 27 Agu 2026.** Dulu letaknya `/home/alfian/lims-oracle/bin/sqlblims.sh`;
+folder `lims-oracle/` sudah dihapus dan isinya yang masih terpakai pindah ke
+dalam repo: skripnya ke `scripts/`, kredensial schema `lims` ke
 `config/oracle.properties` (tetap di luar git lewat aturan `/config/` di
 `.gitignore`, sama seperti `secrets.properties`). Sandi di berkas itu identik
 dengan `spring.datasource.password`, jadi tidak ada rahasia yang hilang.
@@ -147,7 +147,7 @@ dengan `spring.datasource.password`, jadi tidak ada rahasia yang hilang.
 Penyalinan pertama gagal di sini. Driver Oracle menolak zona waktu JVM-nya.
 Penawarnya `-Doracle.jdbc.timezoneAsRegion=false` — dan ternyata seluruh
 aplikasi Tomcat lain di server ini sudah memasangnya sejak lama. Aplikasi
-B-LIMS sendiri tidak terkena karena systemd menjalankannya dengan zona waktu
+LIMS sendiri tidak terkena karena systemd menjalankannya dengan zona waktu
 bawaan; yang terkena JVM fork milik Maven Surefire.
 
 ### `VARCHAR2` dibatasi 4000 **bita**, bukan karakter
@@ -199,17 +199,17 @@ data utama harus meminta `DataSource` dengan `@Qualifier("dataSource")`.
 MOTOR_OVERHAUL, DOR, BADAKLNG_CLONE, BADAK_UTIL, SIMPER, SES_USER, BGUEST,
 WHOUSE, INTERN, BIFAMS, BIFAMS_FS, SHEQADMIN, HR_USER.
 
-Sesudah B-LIMS ikut masuk: `processes` 92/300, `sessions` 95/500 — dan jumlah
+Sesudah LIMS ikut masuk: `processes` 92/300, `sessions` 95/500 — dan jumlah
 sesi aplikasi lain **tidak berubah sama sekali**. Kuota 500 MB dan kolam koneksi
 10 dipatok justru supaya tetap begitu: batas `processes`/`sessions` milik
 seluruh instance, dan kolam yang membengkak akan muncul sebagai `ORA-00020` di
 aplikasi orang lain, bukan di sini.
 
-> **Peringatan yang bukan urusan B-LIMS tapi perlu diketahui.** Sebelas aplikasi
+> **Peringatan yang bukan urusan LIMS tapi perlu diketahui.** Sebelas aplikasi
 > itu menyimpan datanya di tablespace **SYSTEM**, bukan USERS. SYSTEM cuma bisa
 > tumbuh sampai 600 MB, sudah terpakai 380 MB, dan ruang bebas di dalam
 > datafile-nya tinggal 2 MB. Sisa pertumbuhannya ±220 MB untuk sebelas aplikasi
-> bersama-sama. B-LIMS sengaja memakai USERS, jadi tidak menambah tekanan itu.
+> bersama-sama. LIMS sengaja memakai USERS, jadi tidak menambah tekanan itu.
 
 ## Yang masih terbuka
 

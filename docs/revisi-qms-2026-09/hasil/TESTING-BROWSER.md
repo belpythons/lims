@@ -2,9 +2,9 @@
 
 ## Persiapan
 - **Profil:** H2 (`application-h2.properties`)
-- **Launch Config:** `blims-h2`
+- **Launch Config:** `lims-h2`
 - **Port:** `8099`
-- **Base URL:** `http://localhost:8099/blims`
+- **Base URL:** `http://localhost:8099/lims`
 - **Akun Uji:**
   - Login Admin: `admin` (kata sandi sesuai database/seeder, untuk verifikasi hak akses penuh & fitur input/edit/delete/upload)
   - Login Non-Admin: (misal akun analis / reviewer / user biasa) untuk verifikasi pembatasan hak akses ("hanya admin")
@@ -23,7 +23,7 @@
 ---
 
 ## FX-01 — Laboratorium Subkontrak: kolom tabel sesuai GAMBAR A
-- [ ] Buka `http://localhost:8099/blims/qms/p/subkontrak`.
+- [ ] Buka `http://localhost:8099/lims/qms/p/subkontrak`.
 - [ ] Klik kartu tahun berjalan (mis. `Tahun 2026`).
 - [ ] Verifikasi header tabel persis: `No.` · `Nama Perusahaan / Instansi` · `Alamat` · `No. Telp/Fax` · `Keterangan` · `Action`.
 - [ ] Verifikasi teks panjang seperti nama panjang *Baristand Industri Samarinda* dan alamat *PT TÜV NORD Indonesia* membungkus ke bawah (wrap) dan tidak terpotong (ellipsis/clipping).
@@ -36,42 +36,42 @@
 ---
 
 ## FX-02 — Vendor Document Tracking: tampilkan dokumen yang sudah di-submit di Subkontrak
-- [ ] Buka `http://localhost:8099/blims/qms/p/vendor-document-tracking`.
+- [ ] Buka `http://localhost:8099/lims/qms/p/vendor-document-tracking`.
 - [ ] Pastikan tabel menampilkan dokumen manual (`QMS_VENDORDOC`) serta dokumen yang otomatis ditarik dari Subkontrak (berlabel hijau `Subkontrak` di bawah nama perusahaan).
 - [ ] Verifikasi dokumen Subkontrak (seperti SOW, Invoice, Berita Acara dari PT Mutuagung Lestari / PT Sucofindo) memiliki tombol **Preview** dan **Download** yang berfungsi membuka/mengunduh berkas.
 - [ ] Klik tautan **Subkontrak** pada baris dokumen otomatis. Pastikan browser diarahkan langsung ke halaman detail baris subkontrak (`/qms/subk/row/{rowId}`).
 - [ ] Di halaman baris subkontrak (`/qms/subk/row/{rowId}`), pada kartu **Vendor Evaluation**, klik tombol **Cetak Evaluasi**. Pastikan terbuka halaman pratinjau cetak A4 FL/CTR.03.
 - [ ] Di kartu **Vendor Evaluation**, klik **Unggah Berkas** pada slot *Berkas Vendor Evaluation (Bertanda Tangan)*, pilih file PDF dummy, lalu simpan.
-- [ ] Kembali ke `http://localhost:8099/blims/qms/p/vendor-document-tracking`. Pastikan berkas *Vendor Evaluation* untuk vendor tersebut kini berstatus berkas terunggah lengkap dengan tombol Preview/Download.
+- [ ] Kembali ke `http://localhost:8099/lims/qms/p/vendor-document-tracking`. Pastikan berkas *Vendor Evaluation* untuk vendor tersebut kini berstatus berkas terunggah lengkap dengan tombol Preview/Download.
 - [ ] Uji filter tahun (mis. pilih `2025` atau `2026`), filter perusahaan, dan filter jenis dokumen (mis. pilih `SOW` atau `Vendor Evaluation`). Pastikan hasil filter mencakup kedua sumber data secara akurat.
 - [ ] Pastikan nama file dan judul dokumen tidak terpotong (tidak ada elipsis di tengah kata).
 
 ---
 
 ## FX-03 — Nama dokumen / teks terpotong (elipsis) (NO 41)
-- [ ] Buka `http://localhost:8099/blims/qms/subk/{id}` (mis. Tahun 2026).
+- [ ] Buka `http://localhost:8099/lims/qms/subk/{id}` (mis. Tahun 2026).
   - Buka console browser (`F12`), jalankan:
     ```js
     [...document.querySelectorAll('main td, main .fn')].filter(e=>e.scrollWidth>e.clientWidth+1 && getComputedStyle(e).textOverflow==='ellipsis').length === 0
     ```
     Pastikan mengembalikan nilai `true` (0 sel terpotong).
   - Pastikan nama perusahaan panjang membungkus ke bawah tanpa elipsis (`...`).
-- [ ] Buka `http://localhost:8099/blims/qms/subk/row/{id}`.
+- [ ] Buka `http://localhost:8099/lims/qms/subk/row/{id}`.
   - Verifikasi seluruh nama file checklist (SOW, Kuesioner, Surat Balasan, dll.) yang memiliki nama panjang membungkus secara rapi dan tidak berakhiran `...`.
-- [ ] Buka `http://localhost:8099/blims/qms/p/vendor-document-tracking`.
+- [ ] Buka `http://localhost:8099/lims/qms/p/vendor-document-tracking`.
   - Verifikasi nama perusahaan, nama dokumen, dan nama file panjang membungkus rapi.
-- [ ] Buka `http://localhost:8099/blims/qms/kum/{id}` dan `http://localhost:8099/blims/krd/{id}`.
+- [ ] Buka `http://localhost:8099/lims/qms/kum/{id}` dan `http://localhost:8099/lims/krd/{id}`.
   - Verifikasi seluruh nama berkas dan judul rekaman ditampilkan penuh.
-- [ ] Buka `http://localhost:8099/blims/qms/audit/{id}` dan `http://localhost:8099/blims/extaudit/{id}`.
+- [ ] Buka `http://localhost:8099/lims/qms/audit/{id}` dan `http://localhost:8099/lims/extaudit/{id}`.
   - Verifikasi seluruh nama berkas checklist dan tabel temuan ditampilkan penuh tanpa elipsis.
-- [ ] Buka `http://localhost:8099/blims/qms/p/monthly-report` dan `http://localhost:8099/blims/qms/p/customer-survey`.
+- [ ] Buka `http://localhost:8099/lims/qms/p/monthly-report` dan `http://localhost:8099/lims/qms/p/customer-survey`.
   - Verifikasi judul laporan bulanan dan survei pelanggan tidak terpotong.
 - [ ] Uji responsivitas pada lebar 1400px (Desktop) dan 375px (Mobile viewport) untuk memastikan seluruh teks membungkus dan tabel tidak rusak.
 
 ---
 
 ## QA-01 — Internal Audit: Auditor isian panjang & header bisa diedit
-- [ ] (Login Admin) Buka `http://localhost:8099/blims/qms/p/internal-audit`.
+- [ ] (Login Admin) Buka `http://localhost:8099/lims/qms/p/internal-audit`.
 - [ ] Klik tombol **Buat Audit**.
   - Pastikan field **Auditor** berupa kotak isian panjang (`<textarea>`) dengan placeholder "Satu nama per baris, mis. 4 asesor".
   - Isi form:
@@ -105,7 +105,7 @@
 ---
 
 ## QA-02 — Internal Audit: 6 dokumen checklist, hapus Agenda & Riwayat Berkas
-- [ ] Buka halaman detail audit (`http://localhost:8099/blims/qms/audit/{id}`).
+- [ ] Buka halaman detail audit (`http://localhost:8099/lims/qms/audit/{id}`).
 - [ ] Pada kartu **Checklist Internal Audit**:
   - Pastikan tertera "X dari 6 dokumen terpenuhi — sesuai PM/008 §4.2 & §5 Lampiran".
   - Verifikasi terdapat tepat 6 slot dokumen:
@@ -122,13 +122,13 @@
 - [ ] Klik tombol **Preview** dan **Download** pada slot *Agenda Internal Audit* yang baru diunggah untuk memastikan berkas dapat dibuka dan diunduh.
 - [ ] Pastikan **TIDAK ADA** kartu *Agenda Internal Audit* (tabel topik dan tombol Isi Agenda Baku / Tambah Agenda sudah hilang).
 - [ ] Pastikan **TIDAK ADA** kartu *Riwayat Berkas Checklist* (hanya kartu Riwayat Laporan Audit dan Audit Log yang tetap ada).
-- [ ] Buka `http://localhost:8099/blims/qms/p/internal-audit` (daftar audit):
+- [ ] Buka `http://localhost:8099/lims/qms/p/internal-audit` (daftar audit):
   - Verifikasi bar kelengkapan atau badge persentase audit tersebut menghitung dari total 6 dokumen.
 
 ---
 
 ## QA-03 — Internal Audit: tabel Temuan persis GAMBAR 2
-- [ ] Buka halaman detail audit (`http://localhost:8099/blims/qms/audit/{id}`).
+- [ ] Buka halaman detail audit (`http://localhost:8099/lims/qms/audit/{id}`).
 - [ ] Pada kartu **Temuan Audit**:
   - Verifikasi **TIDAK ADA** baris info catatan "PM/008: koreksi atas temuan ditutup maks. 30 hari kerja...".
   - Verifikasi header tabel memiliki urutan persis:
@@ -154,7 +154,7 @@
 ---
 
 ## QA-04 — External Audit: samakan dengan Internal Audit terbaru
-- [ ] Buka `http://localhost:8099/blims/qms/p/external-audit` (daftar external audit).
+- [ ] Buka `http://localhost:8099/lims/qms/p/external-audit` (daftar external audit).
 - [ ] Verifikasi filter di atas tabel memuat filter dropdown: **Semua Tahun**, **Semua Status**, **Semua Badan**, dan **Semua Jenis Asesmen**.
 - [ ] (Login Admin) Klik tombol **Buat Audit**:
   - Verifikasi field **Lead Assessor / Tim Asesor** berupa `textarea` multi-baris.
@@ -169,7 +169,7 @@
 - [ ] Pada kartu ringkasan di daftar audit:
   - Verifikasi badge **Jenis Asesmen** (mis. `Surveillance`) muncul di bawah judul audit.
   - Verifikasi teks kelengkapan checklist tertulis `X/6 dokumen checklist` (bukan 5).
-- [ ] Buka halaman detail audit eksternal tersebut (`http://localhost:8099/blims/qms/extaudit/{id}`):
+- [ ] Buka halaman detail audit eksternal tersebut (`http://localhost:8099/lims/qms/extaudit/{id}`):
   - Verifikasi di header terdapat tombol **Edit Metadata** (hanya untuk Admin/canWrite).
   - Verifikasi di baris metadata menampilkan: **Jenis Asesmen** (`Surveillance`) dan **Lead Assessor / Tim Asesor** tampil rapi tiap baris (tanpa terpotong / wrapping rapi).
 - [ ] Klik tombol **Edit Metadata**:
@@ -193,7 +193,7 @@
 ---
 
 ## QA-05 — Customer Related: halaman awal kartu per tahun
-- [ ] Buka `http://localhost:8099/blims/qms/p/customer-feedback`.
+- [ ] Buka `http://localhost:8099/lims/qms/p/customer-feedback`.
 - [ ] Verifikasi halaman utama menampilkan grid kartu per tahun (gaya Kaji Ulang Manajemen / Subkontrak), bukan tabel register umpan balik mentah.
 - [ ] Verifikasi kartu tahun diurutkan secara menurun (mis. 2026, 2025, dst.).
 - [ ] Pada kartu tahun yang sudah memiliki survei/data CSAT:
@@ -208,7 +208,7 @@
 ---
 
 ## QA-06 — Customer Related: 1 halaman analisa, 3 grafik langsung & klasifikasi otomatis
-- [ ] Buka `http://localhost:8099/blims/qms/p/customer-feedback/year/2026` (atau klik Buka pada tahun yang aktif).
+- [ ] Buka `http://localhost:8099/lims/qms/p/customer-feedback/year/2026` (atau klik Buka pada tahun yang aktif).
 - [ ] Verifikasi halaman merupakan **1 halaman penuh tanpa tab**:
   - Di atas: Kartu **Form** (link Google Form & unggah spreadsheet) di kiri, Kartu **Laporan** (laporan bertandatangan) di kanan.
   - Tidak ada tab "Kuesioner & Import", "Dashboard Analitik", "Umpan Balik", "Laporan & Memorandum".
@@ -248,7 +248,7 @@
 ---
 
 ## MS-01 — Metode Uji: filter kolom, No. Terbit, Status & input admin saja
-- [ ] Buka `http://localhost:8099/blims/qms/p/metode-uji`.
+- [ ] Buka `http://localhost:8099/lims/qms/p/metode-uji`.
 - [ ] Klik salah satu jenis dokumen, misal **TKI** (`/qms/metode/TKI`).
 - [ ] Klik salah satu laboratorium, misal **Gas Laboratory** (`/qms/metode/TKI/gas`).
 - [ ] Verifikasi susunan header kolom tabel:
@@ -277,7 +277,7 @@
 ---
 
 ## MS-02 — Standar Acuan: 5 folder (SNI, ASTM, GPA, SM, ISO) bergaya tabel TKI
-- [ ] Buka `http://localhost:8099/blims/qms/p/standar-acuan`.
+- [ ] Buka `http://localhost:8099/lims/qms/p/standar-acuan`.
 - [ ] Verifikasi halaman menampilkan **5 kartu folder**:
   - `SNI` (Standar Nasional Indonesia)
   - `ASTM` (American Society for Testing and Materials)
@@ -285,7 +285,7 @@
   - `SM` (Standard Methods)
   - `ISO` (International Organization for Standardization)
   Beserta counter jumlah dokumen terdaftar di tiap folder.
-- [ ] Klik folder **ASTM** (`http://localhost:8099/blims/qms/acuan/ASTM`):
+- [ ] Klik folder **ASTM** (`http://localhost:8099/lims/qms/acuan/ASTM`):
   - Verifikasi judul halaman: "Daftar Standar Acuan - ASTM (American Society for Testing and Materials)".
   - Verifikasi tabel register memiliki 9 kolom:
     `No.` · `No. Dokumen` · `Judul Dokumen` · `Revisi` · `No. Terbit` · `Tgl Terbit` · `Keterangan` · `Status` · `Berkas & Aksi`.
@@ -307,7 +307,7 @@
   - Klik tombol **Unggah** berkas pada baris tersebut, pilih file PDF dummy: pastikan berkas tersimpan dan tombol Preview/Download muncul.
   - Klik tombol **Hapus** pada baris tersebut: pastikan baris terhapus.
 - [ ] (Login Non-Admin):
-  - Buka `http://localhost:8099/blims/qms/acuan/ASTM`.
+  - Buka `http://localhost:8099/lims/qms/acuan/ASTM`.
   - Pastikan formulir **Tambah**, tombol **Edit**, tombol **Hapus**, dan formulir **Unggah** berkas tidak muncul.
   - Tombol **Preview** dan **Download** tetap dapat diakses.
 - [ ] Uji folder lain: buka `SNI`, `GPA`, `SM`, dan `ISO` untuk memastikan struktur tabel dan filter berfungsi seragam di semua folder.
@@ -315,7 +315,7 @@
 ---
 
 ## MS-03 — Verifikasi & Validasi Metode: tabel isian admin + unggah report
-- [ ] Buka `http://localhost:8099/blims/qms/p/validasi-metode`.
+- [ ] Buka `http://localhost:8099/lims/qms/p/validasi-metode`.
 - [ ] Verifikasi di bagian atas terdapat **3 kartu KPI**:
   - `TOTAL PARAMETER UJI` (mis. 20)
   - `SUDAH ADA VERIFIKASI/VALIDASI` (mis. 14)
@@ -345,14 +345,14 @@
     - Muncul dialog konfirmasi "Hapus parameter ini? Parameter ini dan seluruh laporannya (baik Verifikasi/Validasi maupun Ketidakpastian) akan dihapus."
     - Klik OK. Pastikan baris terhapus dan KPI kembali berkurang.
 - [ ] (Login Non-Admin):
-  - Buka `http://localhost:8099/blims/qms/p/validasi-metode`.
+  - Buka `http://localhost:8099/lims/qms/p/validasi-metode`.
   - Pastikan form **Tambah**, tombol **Edit**, tombol **Hapus**, dan form **Unggah** berkas tidak tampil.
   - Tombol **Preview** dan **Download** tetap dapat diakses.
 
 ---
 
 ## MS-04 — Estimasi Ketidakpastian: tabel isian admin + unggah report
-- [ ] Buka `http://localhost:8099/blims/qms/p/ketidakpastian`.
+- [ ] Buka `http://localhost:8099/lims/qms/p/ketidakpastian`.
 - [ ] Verifikasi di bagian atas terdapat **3 kartu KPI**:
   - `TOTAL PARAMETER UJI` (mis. 20)
   - `SUDAH ADA ESTIMASI KETIDAKPASTIAN` (mis. 10)
@@ -363,21 +363,21 @@
 - [ ] Verifikasi independensi slot report:
   - Cari parameter yang memiliki report di Validasi Metode tapi belum di Estimasi Ketidakpastian: pastikan di halaman ini statusnya bertuliskan badge abu-abu "Belum ada".
   - (Login Admin) Unggah file PDF report ketidakpastian pada baris tersebut: pastikan berkas tersimpan dan tombol Preview/Download muncul.
-  - Buka kembali `http://localhost:8099/blims/qms/p/validasi-metode`: pastikan berkas laporan validasi pada baris tersebut tetap utuh dan tidak terpengaruh.
+  - Buka kembali `http://localhost:8099/lims/qms/p/validasi-metode`: pastikan berkas laporan validasi pada baris tersebut tetap utuh dan tidak terpengaruh.
 - [ ] (Login Admin):
   - Uji penambahan parameter baru dari formulir di atas halaman `/qms/p/ketidakpastian`.
   - Pastikan parameter baru langsung muncul di kedua menu (`/qms/p/ketidakpastian` dan `/qms/p/validasi-metode`).
   - Uji tombol **Edit** parameter dari modal.
   - Uji tombol **Hapus** parameter: pastikan konfirmasi penghapusan muncul dan parameter terhapus dari kedua menu beserta seluruh laporannya.
 - [ ] (Login Non-Admin):
-  - Buka `http://localhost:8099/blims/qms/p/ketidakpastian`.
+  - Buka `http://localhost:8099/lims/qms/p/ketidakpastian`.
   - Pastikan formulir **Tambah**, tombol **Edit**, tombol **Hapus**, dan formulir **Unggah** berkas tidak muncul.
   - Tombol **Preview** dan **Download** tetap dapat diakses.
 
 ---
 
 ## MS-05 — Hapus menu Daftar Standar Eksternal & Migrasi ke Standar Acuan
-- [ ] Buka `http://localhost:8099/blims/qms`.
+- [ ] Buka `http://localhost:8099/lims/qms`.
 - [ ] Periksa navbar / menu samping kategori **Method & Standard**:
   - Pastikan submenu **Daftar Standar Eksternal** sudah tidak ada.
   - Pastikan hanya ada 4 submenu:
@@ -385,8 +385,8 @@
     2. Standar Acuan (Reference Standard)
     3. Validasi & Verifikasi Metode
     4. Estimasi Ketidakpastian
-- [ ] Ketik URL lama di address bar browser: `http://localhost:8099/blims/qms/p/standar-eksternal`.
-  - Pastikan halaman otomatis me-redirect ke `http://localhost:8099/blims/qms/p/standar-acuan` (tidak menampilkan 404 atau halaman kosong).
+- [ ] Ketik URL lama di address bar browser: `http://localhost:8099/lims/qms/p/standar-eksternal`.
+  - Pastikan halaman otomatis me-redirect ke `http://localhost:8099/lims/qms/p/standar-acuan` (tidak menampilkan 404 atau halaman kosong).
 - [ ] Buka folder-folder di Standar Acuan (misal `ASTM`, `SNI`, `GPA`, `SM`, `ISO`):
   - Pastikan data standar eksternal yang sebelumnya ada telah muncul di folder yang sesuai dengan status `Active` (jika dulu Berlaku) atau `Withdrawn` (jika dulu Digantikan/Ditarik).
   - Pastikan berkas lampirannya dapat dibuka lewat tombol **Preview** dan **Download**.

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/layout :: head('Records ' + ${folderLabel} + ' - QMS')}"></head>
+<body class="lims">
+<style th:replace="~{lims/qms-layout :: styles}"></style>
+<style th:replace="~{lims/qms-tablefilter :: styles}"></style>
+<style>
+    .qd-add { grid-template-columns:130px 130px 1.3fr 65px 75px 105px 1fr 95px auto; }
+    /* revisi36b-26sep: baris unggah terpisah (.rc-fileform) tidak ada lagi -
+       CAA minta seluruh aksi satu deret ikon; pemilih berkas disembunyikan
+       dan dipicu dari ikon upload_file di deretan yang sama. */
+</style>
+<div th:replace="~{lims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/qms/c/form-record}">Form &amp; Record</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/qms/p/records}">Records</a>
+        <span class="material-icons">chevron_right</span>
+        <span th:text="${folderLabel}">FL/MDC</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <div class="qd-sum">
+        <div class="qd-sumcard">
+            <span class="material-icons">folder_open</span>
+            <div><div class="n" th:text="${kTotal}">0</div><div class="l">Total Rekaman</div></div>
+        </div>
+        <div class="qd-sumcard ok">
+            <span class="material-icons">check_circle</span>
+            <div><div class="n" th:text="${kActive}">0</div><div class="l">Active</div></div>
+        </div>
+        <div class="qd-sumcard no">
+            <span class="material-icons">remove_circle</span>
+            <div><div class="n" th:text="${kWithdrawn}">0</div><div class="l">Withdrawn</div></div>
+        </div>
+    </div>
+
+    <div class="qms-card">
+        <div class="qms-listhead">
+            <div>
+                <h3 th:text="'Daftar Rekaman - ' + ${folderLabel}">Daftar Rekaman</h3>
+                <p class="sub" th:text="${folderKet}">-</p>
+            </div>
+        </div>
+
+        <!-- Formulir Tambah Rekaman (HANYA ADMIN) -->
+        <form class="qd-add" th:if="${canWrite}" th:action="@{/qms/record/add}" method="post"
+              enctype="multipart/form-data">
+            <input type="hidden" name="folder" th:value="${folderSlug}">
+            <label>Nomor Dokumen
+                <input class="xl-field" type="text" name="docno"
+                       th:placeholder="'mis. ' + ${folderLabel} + '-01'">
+            </label>
+            <label>Nomor Rekaman
+                <input class="xl-field" type="text" name="recno" placeholder="mis. REK-2026-001">
+            </label>
+            <label>Nama Rekaman *
+                <input class="xl-field" type="text" name="judul" required placeholder="Nama rekaman mutu">
+            </label>
+            <label>Revisi
+                <input class="xl-field" type="text" name="rev" value="00">
+            </label>
+            <label>No. Terbit
+                <input class="xl-field" type="text" name="noTerbit" value="01">
+            </label>
+            <label>Tgl Terbit
+                <input class="xl-field" type="text" name="terbit" placeholder="dd/mm/yyyy">
+            </label>
+            <label>Keterangan
+                <input class="xl-field" type="text" name="ket" placeholder="Keterangan opsional">
+            </label>
+            <label>Status
+                <select name="status" class="xl-field">
+                    <option value="Active">Active</option>
+                    <option value="Withdrawn">Withdrawn</option>
+                </select>
+            </label>
+            <button class="qms-btn primary" type="submit"><span class="material-icons">add</span> Tambah</button>
+        </form>
+
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
+            <table class="xl-table qd-table" data-filter>
+                <colgroup>
+                    <col style="width:4%">
+                    <col style="width:12%">
+                    <col style="width:12%">
+                    <col style="width:21%">
+                    <col style="width:6%">
+                    <col style="width:7%">
+                    <col style="width:9%">
+                    <col style="width:11%">
+                    <col style="width:8%">
+                    <col style="width:10%">
+                </colgroup>
+                <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Nomor Dokumen</th>
+                    <th>Nomor Rekaman</th>
+                    <th>Nama Rekaman</th>
+                    <th>Revisi</th>
+                    <th>No. Terbit</th>
+                    <th>Tgl Terbit</th>
+                    <th>Keterangan</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+                <!-- BARIS FILTER KOLOM (revisi36-24sep) -->
+                <tr class="flt">
+                    <th></th>
+                    <th><div class="mu-dd" data-col="1"></div></th>
+                    <th><div class="mu-dd" data-col="2"></div></th>
+                    <th><div class="mu-dd" data-col="3"></div></th>
+                    <th><div class="mu-dd" data-col="4"></div></th>
+                    <th><div class="mu-dd" data-col="5"></div></th>
+                    <th><div class="mu-dd" data-col="6"></div></th>
+                    <th><div class="mu-dd" data-col="7"></div></th>
+                    <th><div class="mu-dd" data-col="8" data-fixed="Active|Withdrawn"></div></th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${rows}">
+                    <td th:text="${r.no}">1</td>
+                    <td><b th:text="${r.docno}">-</b></td>
+                    <td th:text="${r.recno}">-</td>
+                    <td><a class="qms-link" style="font-weight:600"
+                           th:href="@{'/qms/record/' + ${r.id}}" th:text="${r.name}">-</a></td>
+                    <td th:text="${r.rev}">00</td>
+                    <td th:text="${r.noTerbit}">01</td>
+                    <td th:text="${r.tglTerbit}">-</td>
+                    <td th:text="${r.ket}">-</td>
+                    <td>
+                        <span class="st-badge"
+                              th:classappend="${r.status == 'Active'} ? 'st-active' : 'st-withdrawn'"
+                              th:text="${r.status}">Active</span>
+                    </td>
+                    <td class="aksi">
+                        <span th:if="${r.file != null}">
+                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.file.id}}"
+                               target="_blank" title="Preview berkas">
+                                <span class="material-icons">visibility</span></a>
+                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.file.id}(download=true)}"
+                               title="Unduh berkas">
+                                <span class="material-icons">download</span></a>
+                        </span>
+                        <th:block th:if="${canWrite}">
+                            <!-- revisi36b-26sep: satu deret ikon penuh (ubah,
+                                 hapus, unggah) seperti acuan qms-metode-tabel;
+                                 tooltipnya pun disamakan. -->
+                            <div style="display:inline-flex;gap:6px;flex-wrap:wrap;vertical-align:middle">
+                                <button type="button" class="qms-act"
+                                        th:data-id="${r.id}"
+                                        th:data-docno="${r.docno}"
+                                        th:data-recno="${r.recno}"
+                                        th:data-judul="${r.name}"
+                                        th:data-rev="${r.rev}"
+                                        th:data-noterbit="${r.noTerbit}"
+                                        th:data-terbit="${r.tglTerbit}"
+                                        th:data-ket="${r.ket}"
+                                        th:data-status="${r.status}"
+                                        onclick="openEditModal(this)" title="Ubah entri ini">
+                                    <span class="material-icons">edit</span></button>
+                                <form th:action="@{'/qms/record/entry/' + ${r.id} + '/delete'}" method="post"
+                                      onsubmit="return confirm('Hapus rekaman ini beserta seluruh berkas buktinya?')"
+                                      style="display:inline">
+                                    <button class="qms-act" type="submit" style="color:#c02626"
+                                            title="Hapus entri ini">
+                                        <span class="material-icons">delete</span></button>
+                                </form>
+                                <form th:action="@{'/qms/record/entry/' + ${r.id} + '/file'}"
+                                      method="post" enctype="multipart/form-data" style="display:inline">
+                                    <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx" required
+                                           style="display:none" onchange="if(this.files.length)this.form.submit()">
+                                    <button class="qms-act" type="button" title="Unggah berkas dokumen ini"
+                                            onclick="this.previousElementSibling.click()">
+                                        <span class="material-icons">upload_file</span></button>
+                                </form>
+                            </div>
+                        </th:block>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="qms-empty" th:if="${#lists.isEmpty(rows)}">
+            <span class="material-icons">folder_open</span>
+            <b th:text="'Belum ada rekaman di folder ' + ${folderLabel}">Belum ada rekaman</b>
+            <p th:if="${canWrite}">Tambahkan rekaman lewat formulir di atas, lalu unggah berkas buktinya.</p>
+            <p th:unless="${canWrite}">Hubungi QMS Administrator.</p>
+        </div>
+    </div>
+</main>
+
+<!-- ====== MODAL EDIT REKAMAN (HANYA ADMIN) ====== -->
+<div class="qms-modalbg" id="editModalBg" th:if="${canWrite}" onclick="closeEditModal(event)">
+    <div class="qms-modal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+        <div class="qms-modalhead">
+            <b id="editModalTitle">Edit Rekaman</b>
+            <button type="button" class="qms-x" onclick="closeEditModal()" aria-label="Tutup">
+                <span class="material-icons">close</span></button>
+        </div>
+        <form id="editForm" method="post" th:action="@{/qms/record/save}" class="qms-form">
+            <input type="hidden" name="id" id="emId">
+            <input type="hidden" name="folder" th:value="${folderSlug}">
+            <div class="g2">
+                <label>Nomor Dokumen
+                    <input name="docno" id="emDocno" class="xl-field">
+                </label>
+                <label>Nomor Rekaman
+                    <input name="recno" id="emRecno" class="xl-field">
+                </label>
+            </div>
+            <label>Nama Rekaman *
+                <input name="judul" id="emJudul" required class="xl-field">
+            </label>
+            <div class="g2">
+                <label>Revisi
+                    <input name="rev" id="emRev" class="xl-field">
+                </label>
+                <label>No. Terbit
+                    <input name="noTerbit" id="emNoTerbit" class="xl-field">
+                </label>
+                <label>Tgl Terbit
+                    <input name="terbit" id="emTerbit" class="xl-field">
+                </label>
+                <label>Status
+                    <select name="status" id="emStatus" class="xl-field">
+                        <option value="Active">Active</option>
+                        <option value="Withdrawn">Withdrawn</option>
+                    </select>
+                </label>
+            </div>
+            <label>Keterangan
+                <input name="ket" id="emKet" class="xl-field">
+            </label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary">
+                    <span class="material-icons">save</span> Simpan Perubahan</button>
+                <button type="button" class="qms-btn" onclick="closeEditModal()">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script th:replace="~{lims/qms-layout :: scripts}"></script>
+<script th:replace="~{lims/qms-tablefilter :: scripts}"></script>
+<script>
+    function nilaiData(btn, nama) {
+        var v = btn.getAttribute(nama) || '';
+        return v === '-' ? '' : v;
+    }
+
+    function openEditModal(btn) {
+        document.getElementById('emId').value = btn.getAttribute('data-id') || '';
+        document.getElementById('emDocno').value = nilaiData(btn, 'data-docno');
+        document.getElementById('emRecno').value = nilaiData(btn, 'data-recno');
+        document.getElementById('emJudul').value = nilaiData(btn, 'data-judul');
+        document.getElementById('emRev').value = nilaiData(btn, 'data-rev');
+        document.getElementById('emNoTerbit').value = nilaiData(btn, 'data-noterbit');
+        document.getElementById('emTerbit').value = nilaiData(btn, 'data-terbit');
+        document.getElementById('emKet').value = nilaiData(btn, 'data-ket');
+        document.getElementById('emStatus').value = btn.getAttribute('data-status') || 'Active';
+        document.getElementById('editModalBg').classList.add('on');
+    }
+
+    function closeEditModal(e) {
+        if (e && e.target !== document.getElementById('editModalBg')) return;
+        document.getElementById('editModalBg').classList.remove('on');
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            var m = document.getElementById('editModalBg');
+            if (m) m.classList.remove('on');
+        }
+    });
+</script>
+</body>
+</html>

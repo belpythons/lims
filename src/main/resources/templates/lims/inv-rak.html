@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/inv-layout :: head('Master Rak & Lokasi - Laboratory Inventory')}"></head>
+<body class="lims">
+<style th:replace="~{lims/mnt-layout :: styles}"></style>
+<style th:replace="~{lims/inv-layout :: styles}"></style>
+<div th:replace="~{lims/inv-layout :: shell('rak')}"></div>
+
+<div class="mnt-page">
+    <div class="mnt-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="mnt-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <!-- Form Tambah / Edit Rak -->
+    <div class="mnt-card" th:if="${canWrite}">
+        <div class="mnt-cardhead">
+            <div>
+                <h3 th:text="${edit != null} ? 'Ubah Data Rak' : 'Tambah Rak Penyimpanan Baru'">Tambah Rak</h3>
+                <p>Kelola lemari, rak, dan area penyimpanan reagen/bahan kimia di laboratorium.</p>
+            </div>
+            <div class="mnt-cardact" th:if="${edit == null}">
+                <button class="mnt-btn" type="button" onclick="invToggle('formRak', this)"
+                        aria-expanded="false" aria-controls="formRak">
+                    <span class="material-icons">add</span> New Register
+                </button>
+            </div>
+            <div class="mnt-cardact" th:if="${edit != null}">
+                <a class="mnt-act" th:href="@{/inv/rak}">Batal Edit</a>
+            </div>
+        </div>
+        <div class="mnt-cardbody" id="formRak" th:hidden="${edit == null}">
+            <form class="mnt-form" method="post" th:action="@{/inv/rak/save}">
+                <input type="hidden" name="id" th:if="${edit != null}" th:value="${edit.id}">
+                <label>Kode Rak *
+                    <input type="text" name="kode" required
+                           th:value="${edit != null} ? ${edit.code} : ''"
+                           placeholder="mis. RAK-A1"></label>
+                <label>Nama Rak / Lemari *
+                    <input type="text" name="nama" required
+                           th:value="${edit != null} ? ${edit.name} : ''"
+                           placeholder="mis. Lemari Asam Anorganik"></label>
+                <label>Ruangan / Lokasi Fisik
+                    <input type="text" name="ruangan"
+                           th:value="${edit != null} ? ${edit.c1} : ''"
+                           placeholder="mis. Ruang Persiapan Basah (Room 102)"></label>
+                <label>Maksimum Capacity (unit)
+                    <input type="text" name="kapasitas" inputmode="decimal"
+                           th:value="${edit != null and edit.num1 != null} ? ${edit.num1} : ''"
+                           placeholder="mis. 200 (kosong = tidak dibatasi)"></label>
+                <label class="wide">Keterangan
+                    <input type="text" name="ket"
+                           th:value="${edit != null} ? ${edit.description} : ''"
+                           placeholder="mis. Khusus bahan korosif kelas asam, ventilated cabinet"></label>
+                <div>
+                    <button class="mnt-btn primary" type="submit">
+                        <span class="material-icons" th:text="${edit != null} ? 'save' : 'add'">add</span>
+                        <span th:text="${edit != null} ? 'Simpan Perubahan' : 'Tambah Rak'">Tambah</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabel Daftar Rak -->
+    <div class="mnt-card">
+        <div class="mnt-cardhead">
+            <div>
+                <h3>Daftar Rak</h3>
+                <p th:text="${#lists.size(rows)} + ' rak penyimpanan terdaftar di laboratorium.'">-</p>
+            </div>
+        </div>
+        <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(rows)}">
+            <div class="mnt-tablewrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th style="width:130px">Kode Rak</th>
+                        <th style="width:220px">Nama Rak / Lemari</th>
+                        <th style="width:200px">Ruangan / Area</th>
+                        <th>Keterangan</th>
+                        <th style="width:120px;text-align:center">Bahan Aktif</th>
+                        <th style="width:190px">Kapasitas (Terisi / Maks)</th>
+                        <th style="width:130px;text-align:center" th:if="${canWrite}">Aksi</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${rows}">
+                        <td><b th:text="${r.code}">-</b></td>
+                        <td th:text="${r.name}">-</td>
+                        <td th:text="${#strings.isEmpty(r.ruangan)} ? '-' : ${r.ruangan}">-</td>
+                        <td th:text="${#strings.isEmpty(r.ket)} ? '-' : ${r.ket}">-</td>
+                        <td style="text-align:center">
+                            <span class="mnt-badge mnt-b-aman" th:text="${r.itemCount} + ' bahan'">0</span>
+                        </td>
+                        <td>
+                            <span th:if="${r.pct < 0}" class="mnt-sub">
+                                <span th:text="${r.terisi}">0</span> terisi &middot; maks. belum diatur</span>
+                            <div th:if="${r.pct >= 0}">
+                                <b th:text="${r.terisi} + ' / ' + ${r.kapasitasTeks}">0 / 0</b>
+                                <span class="mnt-badge" th:classappend="${r.penuh} ? 'mnt-b-over' : (${r.pct >= 90} ? 'mnt-b-segera' : 'mnt-b-aman')"
+                                      th:text="${r.pct} + '%'">0%</span>
+                                <span class="mnt-badge mnt-b-over" th:if="${r.penuh}">Melebihi kapasitas</span>
+                            </div>
+                        </td>
+                        <td style="text-align:center" th:if="${canWrite}">
+                            <a class="mnt-btn tiny" th:href="@{'/inv/rak?edit=' + ${r.id}}" title="Ubah rak">
+                                <span class="material-icons">edit</span>
+                            </a>
+                            <form style="display:inline" method="post" th:action="@{'/inv/rak/' + ${r.id} + '/delete'}"
+                                  onsubmit="return confirm('Hapus rak ini?')">
+                                <button class="mnt-btn tiny danger" type="submit" title="Hapus rak">
+                                    <span class="material-icons">delete</span>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="mnt-cardbody" th:if="${#lists.isEmpty(rows)}">
+            <div class="mnt-empty">
+                <span class="material-icons">shelves</span>
+                <b>Belum ada master rak</b>
+                <p>Daftarkan rak atau lemari penyimpanan untuk mengatur lokasi bahan kimia secara terstruktur.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:replace="~{lims/inv-layout :: scripts}"></script>
+</body>
+</html>

@@ -9,9 +9,9 @@
 - Menyeragamkan status temuan menjadi `Open`, `Dalam Tindakan`, `Memenuhi`, `Tidak Memenuhi`, `Closed` (menggantikan "In Progress" dengan "Dalam Tindakan").
 
 ## 2. Daftar File yang Diubah
-- `src/main/resources/templates/blims/qms-audit-detail.html`: Penataan tabel temuan 9 kolom GAMBAR 2, penghapusan baris info PM/008, penghapusan field bukti objektif pada modal `fdBg`, perapian tombol aksi, dan penambahan fungsi `sortTable`.
-- `src/main/java/com/badak/laboratory/blims/BlimsQmsAuditController.java`: Mengubah `FINDING_STATUS` menjadi 5 status standar (`Open`, `Dalam Tindakan`, `Memenuhi`, `Tidak Memenuhi`, `Closed`), normalisasi status "In Progress" -> "Dalam Tindakan", dan pembaruan `saveFinding`.
-- `src/test/java/com/badak/laboratory/blims/BlimsQmsAuditControllerTest.java`: Penambahan asersi untuk kolom GAMBAR 2, tidak adanya PM/008 dan Bukti Objektif di form temuan, serta daftar status temuan standar.
+- `src/main/resources/templates/lims/qms-audit-detail.html`: Penataan tabel temuan 9 kolom GAMBAR 2, penghapusan baris info PM/008, penghapusan field bukti objektif pada modal `fdBg`, perapian tombol aksi, dan penambahan fungsi `sortTable`.
+- `src/main/java/com/badak/laboratory/lims/BlimsQmsAuditController.java`: Mengubah `FINDING_STATUS` menjadi 5 status standar (`Open`, `Dalam Tindakan`, `Memenuhi`, `Tidak Memenuhi`, `Closed`), normalisasi status "In Progress" -> "Dalam Tindakan", dan pembaruan `saveFinding`.
+- `src/test/java/com/badak/laboratory/lims/BlimsQmsAuditControllerTest.java`: Penambahan asersi untuk kolom GAMBAR 2, tidak adanya PM/008 dan Bukti Objektif di form temuan, serta daftar status temuan standar.
 
 ## 3. Checklist Kriteria Selesai
 - ✅ Urutan dan nama kolom tabel temuan sesuai persis GAMBAR 2.

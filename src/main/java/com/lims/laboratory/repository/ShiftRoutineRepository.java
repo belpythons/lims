@@ -1,0 +1,17 @@
+package com.lims.laboratory.repository;
+
+import com.lims.laboratory.model.Shift;
+import com.lims.laboratory.model.ShiftRoutine;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface ShiftRoutineRepository
+extends JpaRepository<ShiftRoutine, Long> {
+    public List<ShiftRoutine> findByShiftAndActiveTrueOrderBySubstanceNameAsc(Shift var1);
+
+    public List<ShiftRoutine> findByShiftOrderBySubstanceNameAsc(Shift var1);
+
+    public Optional<ShiftRoutine> findFirstByShiftAndSubstanceId(Shift var1, Long var2);
+}
+

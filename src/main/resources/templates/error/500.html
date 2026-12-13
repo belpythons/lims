@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <!--
-  Halaman 500 milik B-LIMS sendiri, menimpa milik platform.
+  Halaman 500 milik LIMS sendiri, menimpa milik platform.
 
   Yang di platform (`error/500.html` di dalam jar) memakai `layout:decorate`
   ke `layout/base`, dan di baris 9 layout itu ada:
 
       <meta name="_csrf" th:content="${_csrf.token}"/>
 
-  tanpa penjaga null. B-LIMS mematikan CSRF (SecurityConfig: csrf.disable()),
+  tanpa penjaga null. LIMS mematikan CSRF (SecurityConfig: csrf.disable()),
   jadi `_csrf` SELALU null di sini dan halaman 500-nya sendiri melempar
   `SpelEvaluationException EL1007E: Property or field 'token' cannot be found
   on null`.
@@ -24,8 +24,8 @@
   dirender BasicErrorController yang tidak menyiapkan data untuk fragment
   sidebar/topbar.
 -->
-<head th:replace="~{blims/layout :: head('Terjadi kesalahan')}"></head>
-<body class="blims" style="background:#f4f6f8">
+<head th:replace="~{lims/layout :: head('Terjadi kesalahan')}"></head>
+<body class="lims" style="background:#f4f6f8">
 
 <main style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px">
     <section style="max-width:620px;width:100%;background:#fff;border:1px solid #e3e8ee;
@@ -39,7 +39,7 @@
         <p style="margin:0 0 18px;color:#5b6b7c;line-height:1.6">
             Permintaan Anda gagal diproses. Kesalahannya sudah tercatat di log aplikasi.
             Kalau berulang, sampaikan <b>waktu</b> dan <b>alamat halaman</b> di bawah ini
-            ke administrator B-LIMS - dua hal itu yang dipakai menemukan barisnya
+            ke administrator LIMS - dua hal itu yang dipakai menemukan barisnya
             di log.
         </p>
 

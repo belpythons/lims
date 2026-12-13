@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/layout :: head('Pencarian - Quality Management System')}"></head>
+<body class="lims">
+<style th:replace="~{lims/qms-layout :: styles}"></style>
+<div th:replace="~{lims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <span>Pencarian</span>
+    </div>
+
+    <div class="qms-card">
+        <h3 th:text="${#strings.isEmpty(q)} ? 'Pencarian' : 'Hasil pencarian'">Pencarian</h3>
+        <p class="sub" th:text="${#lists.size(hits)} + ' hasil ditemukan'">0 hasil</p>
+
+        <div class="qms-grid qms-catlist" th:if="${!#lists.isEmpty(hits)}">
+            <a th:each="h : ${hits}" th:href="@{'/qms/p/' + ${h.slug}}">
+                <span class="material-icons">chevron_right</span>
+                <span>
+                    <b th:text="${h.name}">Nama</b><br>
+                    <small th:text="${h.cat}">Kategori</small>
+                </span>
+            </a>
+        </div>
+
+        <div class="qms-empty" th:if="${#lists.isEmpty(hits)}">
+            <span class="material-icons">search_off</span>
+            <b th:text="${#strings.isEmpty(q)} ? 'Ketik kata kunci pada kolom pencarian' : 'Tidak ada hasil'">-</b>
+            <p>Tahap 1 mencari nama halaman dan kategori. Pencarian isi dokumen, audit, temuan,
+                personel, dan training aktif seiring datanya tersedia pada tahap berikutnya.</p>
+        </div>
+    </div>
+</main>
+<script th:replace="~{lims/qms-layout :: scripts}"></script>
+</body>
+</html>

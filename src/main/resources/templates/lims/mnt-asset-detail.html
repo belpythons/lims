@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/mnt-layout :: head('Detail Alat - Maintenance & Calibration')}"></head>
+<body class="lims">
+<style th:replace="~{lims/mnt-layout :: styles}"></style>
+<style>
+    .mnt-crumb { display:flex; align-items:center; gap:6px; font-size:12px; color:#9aa8a4; }
+    .mnt-crumb a { color:#0b7a6d; text-decoration:none; }
+    .mnt-crumb .material-icons { font-size:15px; }
+    /* ikon-unggah-07okt: berkas & aksi berupa ikon satu deret */
+    .mnt-files { display:flex; flex-wrap:wrap; align-items:center; gap:5px 8px; }
+    .mnt-files > span { display:inline-flex; align-items:center; gap:4px; }
+    .mnt-files > span > a:first-child { max-width:220px; overflow:hidden;
+        text-overflow:ellipsis; white-space:nowrap; }
+    .mnt-fileform { display:inline-flex; margin:0; }
+    /* berkas-ikon-12okt: di tabel riwayat (kalibrasi/PM/kerusakan) berkas = ikon mata, semua ikon
+       ukuran seragam 30x30 dan satu deret supaya kolom Berkas & Aksi rapi sejajar */
+    .mnt-tablewrap td { vertical-align: middle; }
+    .mnt-tablewrap .mnt-files { flex-direction: row; flex-wrap: nowrap; gap: 6px; align-items: center; }
+    .mnt-tablewrap .mnt-files > span { gap: 6px; }
+    .mnt-tablewrap .mnt-files > span > a:first-child { max-width: none; overflow: visible; }
+    .mnt-tablewrap .mnt-act { width: 30px; height: 30px; padding: 0; justify-content: center; box-sizing: border-box; }
+    .mnt-tablewrap .mnt-act .material-icons { font-size: 17px; }
+    .mnt-tablewrap .mnt-act.ad-lihat { color: #0b7a6d; }
+    /* status-kal-15okt: Not in Service & tanggal tidak valid */
+    .mnt-b-nis     { background:#eef0f1; color:#4b5563; border-color:#d5dadd; }
+    .mnt-b-invalid { background:#fdeaea; color:#9b1c1c; border-color:#f8c9c9; border-style:dashed; }
+    /* dok-alat-15okt: manual book & berkas alat = dua kartu rapi, nama dokumen jelas */
+    .ad-docs { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
+    .ad-doc { border:1px solid #e3e9e7; border-radius:10px; padding:12px 14px; background:#fbfcfc; min-width:0; }
+    .ad-doc-h { display:flex; align-items:center; gap:7px; font-size:12px; font-weight:800;
+        letter-spacing:.6px; text-transform:uppercase; color:#3d4f4b; margin-bottom:8px; }
+    .ad-doc-h .material-icons { font-size:18px; color:#0b7a6d; }
+    .ad-doc-list { list-style:none; margin:0 0 10px; padding:0; }
+    .ad-doc-list li { display:flex; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid #edf1f0; }
+    .ad-doc-list li:last-child { border-bottom:0; }
+    .ad-doc-ic { font-size:20px; color:#8aa19c; }
+    .ad-doc-txt { flex:1; min-width:0; text-align:left; }
+    .ad-doc-txt a { display:block; font-weight:700; font-size:13px; color:#0b5e55; text-decoration:none;
+        overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .ad-doc-txt a:hover { text-decoration:underline; }
+    .ad-doc-txt small { display:block; font-size:11px; color:#7a8a86; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .ad-doc-list .mnt-act { width:30px; height:30px; padding:0; justify-content:center; box-sizing:border-box; flex:none; }
+    .ad-doc-kosong { margin:0 0 10px; font-size:12px; color:#9aa8a4; font-style:italic; }
+    .ad-doc-up { display:flex; gap:8px; align-items:center; }
+    .ad-doc-up input[type=text] { flex:1; min-width:0; padding:7px 10px; border:1px solid #d5dedb;
+        border-radius:7px; font-size:12.5px; }
+    .ad-doc-btn { display:inline-flex; align-items:center; gap:5px; padding:7px 12px; border:1px solid #0b7a6d;
+        border-radius:7px; background:#fff; color:#0b7a6d; font-weight:700; font-size:12.5px; cursor:pointer; white-space:nowrap; }
+    .ad-doc-btn:hover { background:#e7f5f3; }
+    .ad-doc-btn .material-icons { font-size:17px; }
+    @media (max-width:900px){ .ad-docs { grid-template-columns:1fr; } }
+</style>
+<div th:replace="~{lims/mnt-layout :: shell(${active})}"></div>
+
+<div class="mnt-page">
+    <div class="mnt-crumb">
+        <a th:href="@{/mnt}">Maintenance &amp; Calibration</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/mnt/asset}">Register Alat</a>
+        <span class="material-icons">chevron_right</span>
+        <span th:text="${a.kode}">-</span>
+    </div>
+
+    <div class="mnt-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="mnt-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <!-- ================= identitas alat ================= -->
+    <div class="mnt-card">
+        <div class="mnt-cardhead">
+            <div>
+                <h3 th:text="${a.kode} + ' · ' + (${#strings.isEmpty(a.nama)} ? '(nama belum diisi)' : ${a.nama})">-</h3>
+                <p>
+                    <span class="mnt-badge"
+                          th:classappend="'mnt-b-' + ${#strings.replace(#strings.replace(#strings.toLowerCase(a.status),' ',''),'-','')}"
+                          th:text="${a.status}">-</span>
+                    <span class="mnt-badge" th:classappend="'mnt-b-' + ${a.calStatus.kelas}"
+                          th:text="${a.calStatus.label}">-</span>
+                    <span class="mnt-badge" th:classappend="'mnt-b-' + ${a.pmTempo.kelas}"
+                          th:text="'PM: ' + ${a.pmTempo.label}">-</span>
+                    <span class="mnt-badge mnt-b-terbuka" th:if="${a.dmgTerbuka > 0}"
+                          th:text="${a.dmgTerbuka} + ' kerusakan terbuka'">-</span>
+                </p>
+            </div>
+            <div class="mnt-cardact">
+                <!-- ubah-di-halaman-08okt: Ubah Data Alat membuka formulir DI HALAMAN INI, tidak lagi pindah ke Register -->
+                <button type="button" class="mnt-btn" th:if="${canWrite}" id="ubahBtn" onclick="ubahAlat(true)"
+                        aria-expanded="false" aria-controls="ubahAlat">
+                    <span class="material-icons">edit</span> Ubah Data Alat</button>
+                <a class="mnt-btn" th:href="@{/mnt/asset}">
+                    <span class="material-icons">arrow_back</span> Register</a>
+            </div>
+        </div>
+        <div class="mnt-cardbody" id="ubahAlat" hidden th:if="${canWrite}">
+            <form class="mnt-form mnt-editing" method="post" th:action="@{/mnt/asset/save}">
+                <input type="hidden" name="id" th:value="${aset.id}">
+                <input type="hidden" name="back" th:value="'/mnt/asset/' + ${aset.id}">
+                <label>Kode Alat *
+                    <input type="text" name="kode" required th:value="${aset.code}"></label>
+                <label>Nama Alat
+                    <input type="text" name="nama" th:value="${aset.name}"></label>
+                <label>Manufacturer
+                    <input type="text" name="merk" th:value="${aset.c1}"></label>
+                <label>Model
+                    <input type="text" name="model" th:value="${aset.c7}"></label>
+                <label>Asset Number
+                    <input type="text" name="assetNo" th:value="${aset.c8}"></label>
+                <label>Serial Number
+                    <input type="text" name="seri" th:value="${aset.c2}"></label>
+                <label>Lokasi
+                    <input type="text" name="lokasi" list="lokasiListUbah" th:value="${aset.c3}"></label>
+                <datalist id="lokasiListUbah">
+                    <option th:each="l : ${lokasiOpsi}" th:value="${l}"></option>
+                </datalist>
+                <label>Penanggung Jawab
+                    <input type="text" name="pic" th:value="${aset.c4}"></label>
+                <label>Status Alat
+                    <select name="status">
+                        <option th:each="st : ${statusAset}" th:value="${st}" th:text="${st}"
+                                th:selected="${a.status == st}"></option>
+                    </select></label>
+                <label>Tanggal Perolehan
+                    <input type="date" min="1990-01-01" max="2100-12-31" name="perolehan" th:value="${aset.c6}"></label>
+                <label class="wide">Keterangan
+                    <input type="text" name="ket" th:value="${aset.description}"></label>
+                <div style="display:flex;gap:8px">
+                    <button class="mnt-btn primary" type="submit">
+                        <span class="material-icons">save</span> Simpan Perubahan</button>
+                    <button class="mnt-btn" type="button" onclick="ubahAlat(false)">
+                        <span class="material-icons">close</span> Batal</button>
+                </div>
+            </form>
+        </div>
+        <div class="mnt-cardbody" id="infoAlat">
+            <div class="mnt-info">
+                <div><span>Manufacturer</span><b th:text="${#strings.isEmpty(a.merk)} ? '-' : ${a.merk}">-</b></div>
+                <!-- revisi51-26sep tahap 2: Model dan Asset Number dipisah dari
+                     kolom "Merk/Tipe" yang dulu menampung keduanya sekaligus -->
+                <div><span>Model</span><b th:text="${#strings.isEmpty(a.model)} ? '-' : ${a.model}">-</b></div>
+                <div><span>Asset Number</span><b th:text="${#strings.isEmpty(a.assetNo)} ? '-' : ${a.assetNo}">-</b></div>
+                <div><span>Serial Number</span><b th:text="${#strings.isEmpty(a.seri)} ? '-' : ${a.seri}">-</b></div>
+                <div><span>Lokasi</span><b th:text="${#strings.isEmpty(a.lokasi)} ? '-' : ${a.lokasi}">-</b></div>
+                <div><span>Penanggung Jawab</span><b th:text="${#strings.isEmpty(a.pic)} ? '-' : ${a.pic}">-</b></div>
+                <div><span>Tanggal Perolehan</span><b th:text="${#strings.isEmpty(a.perolehan)} ? '-' : ${a.perolehan}">-</b></div>
+                <div><span>Sertifikat Kalibrasi Terakhir</span>
+                    <b th:text="${#strings.isEmpty(a.calSertifikat)} ? '-' : ${a.calSertifikat}">-</b></div>
+                <div><span>Hasil Kalibrasi Terakhir</span>
+                    <b th:text="${#strings.isEmpty(a.calHasil)} ? '-' : ${a.calHasil}">-</b></div>
+                <div><span>Rekaman</span>
+                    <b th:text="${a.calJumlah} + ' kalibrasi · ' + ${a.pmJumlah} + ' PM · ' + ${a.dmgJumlah} + ' kerusakan'">-</b></div>
+            </div>
+            <p class="mnt-note" style="margin-top:12px" th:if="${!#strings.isEmpty(a.ket)}">
+                <span class="material-icons">sticky_note_2</span><span th:text="${a.ket}">-</span></p>
+
+            <!-- revisi51-26sep tahap 2: Manual Book punya slot sendiri, terpisah
+                 dari berkas pendukung lain, supaya mudah ditemukan.
+                 15-10 (permintaan Lab "kasih nama dokumen, lebih rapi"): dua kartu
+                 berdampingan; tiap berkas satu baris (nama dokumen, nama berkas,
+                 waktu & pengunggah, ikon di kanan); unggah = tombol berlabel +
+                 isian Nama dokumen opsional (disimpan di description MNT_FILE). -->
+            <div class="ad-docs">
+                <div class="ad-doc">
+                    <div class="ad-doc-h"><span class="material-icons">menu_book</span> Manual Book</div>
+                    <ul class="ad-doc-list" th:if="${manualAset != null}">
+                        <li>
+                            <span class="material-icons ad-doc-ic">description</span>
+                            <div class="ad-doc-txt">
+                                <a th:href="@{'/mnt/file/' + ${manualAset.id}}" target="_blank"
+                                   th:text="${#strings.isEmpty(manualAset.description)} ? ${manualAset.name} : ${manualAset.description}">manual</a>
+                                <small><span th:if="${!#strings.isEmpty(manualAset.description)}" th:text="${manualAset.name} + ' · '"></span><span th:text="${manualAset.c4} + ' oleh ' + ${manualAset.c3}"></span></small>
+                            </div>
+                            <a class="mnt-act" th:href="@{'/mnt/file/' + ${manualAset.id}}" target="_blank"
+                               title="Preview manual book">
+                                <span class="material-icons">visibility</span></a>
+                            <a class="mnt-act" th:href="@{'/mnt/file/' + ${manualAset.id}(download=true)}"
+                               title="Unduh manual book">
+                                <span class="material-icons">download</span></a>
+                            <form style="display:inline" th:if="${canWrite}"
+                                  th:action="@{'/mnt/file/' + ${manualAset.id} + '/delete'}" method="post"
+                                  onsubmit="return confirm('Hapus manual book alat ini?')">
+                                <input type="hidden" name="back" value="asset">
+                                <button class="mnt-act danger" type="submit" title="Hapus manual book">
+                                    <span class="material-icons">delete</span></button>
+                            </form>
+                        </li>
+                    </ul>
+                    <p class="ad-doc-kosong" th:if="${manualAset == null}">Belum ada manual book untuk alat ini.</p>
+                    <form class="mnt-fileform ad-doc-up" th:if="${canWrite}" method="post" enctype="multipart/form-data"
+                          th:action="@{'/mnt/ASSET/' + ${a.id} + '/file'}">
+                        <input type="hidden" name="subjenis" value="MANUAL">
+                        <input type="hidden" name="back" value="asset">
+                        <input type="text" name="namaDok" maxlength="200" placeholder="Nama dokumen (opsional)">
+                        <input type="file" name="file" style="display:none" accept=".pdf,.doc,.docx"
+                               onchange="if(this.files.length)this.form.submit()">
+                        <button class="ad-doc-btn" type="button" title="Unggah manual book"
+                                onclick="this.previousElementSibling.click()">
+                            <span class="material-icons">upload</span> Unggah Manual Book</button>
+                    </form>
+                </div>
+
+                <!-- berkas alat (foto, dokumen serah terima, pendukung lain); manual
+                     book sudah punya kartu sendiri, jadi tidak diulang di sini -->
+                <div class="ad-doc">
+                    <div class="ad-doc-h"><span class="material-icons">folder_open</span> Berkas Alat</div>
+                    <ul class="ad-doc-list" th:if="${!#lists.isEmpty(berkasAset)}">
+                        <li th:each="f : ${berkasAset}" th:unless="${#strings.equalsIgnoreCase(f.c2, 'MANUAL')}">
+                            <span class="material-icons ad-doc-ic">description</span>
+                            <div class="ad-doc-txt">
+                                <a th:href="@{'/mnt/file/' + ${f.id}}" target="_blank"
+                                   th:text="${#strings.isEmpty(f.description)} ? ${f.name} : ${f.description}">berkas</a>
+                                <small><span th:if="${!#strings.isEmpty(f.description)}" th:text="${f.name} + ' · '"></span><span th:text="${f.c4} + ' oleh ' + ${f.c3}"></span></small>
+                            </div>
+                            <a class="mnt-act" th:href="@{'/mnt/file/' + ${f.id}}" target="_blank"
+                               title="Preview berkas">
+                                <span class="material-icons">visibility</span></a>
+                            <a class="mnt-act" th:href="@{'/mnt/file/' + ${f.id}(download=true)}"
+                               title="Unduh berkas">
+                                <span class="material-icons">download</span></a>
+                            <form style="display:inline" th:if="${canWrite}"
+                                  th:action="@{'/mnt/file/' + ${f.id} + '/delete'}" method="post"
+                                  onsubmit="return confirm('Hapus berkas ini?')">
+                                <input type="hidden" name="back" value="asset">
+                                <button class="mnt-act danger" type="submit" title="Hapus berkas ini">
+                                    <span class="material-icons">delete</span></button>
+                            </form>
+                        </li>
+                    </ul>
+                    <p class="ad-doc-kosong" th:if="${#lists.isEmpty(berkasAset)}">
+                        Belum ada berkas (foto, dokumen serah terima, pendukung lain).</p>
+                    <form class="mnt-fileform ad-doc-up" th:if="${canWrite}" method="post" enctype="multipart/form-data"
+                          th:action="@{'/mnt/ASSET/' + ${a.id} + '/file'}">
+                        <input type="hidden" name="back" value="asset">
+                        <input type="text" name="namaDok" maxlength="200" placeholder="Nama dokumen (opsional)">
+                        <input type="file" name="file" style="display:none" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"
+                               onchange="if(this.files.length)this.form.submit()">
+                        <button class="ad-doc-btn" type="button" title="Unggah berkas alat"
+                                onclick="this.previousElementSibling.click()">
+                            <span class="material-icons">upload</span> Unggah Berkas Alat</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= kalibrasi ================= -->
+    <div class="mnt-card">
+        <div class="mnt-cardhead">
+            <div><h3>Riwayat &amp; Jadwal Kalibrasi</h3>
+                <p>Sertifikat, hasil, dan masa berlaku kalibrasi alat ini.</p></div>
+            <div class="mnt-cardact">
+                <button class="mnt-btn primary" type="button" th:if="${canWrite}"
+                        onclick="calBaru(this)" aria-expanded="false" aria-controls="formCal">
+                    <span class="material-icons">add</span> Catat Kalibrasi</button>
+            </div>
+        </div>
+        <div class="mnt-cardbody" id="formCal" hidden th:if="${canWrite}">
+            <form class="mnt-form" method="post" th:action="@{/mnt/cal/save}" id="calForm">
+                <input type="hidden" name="assetId" th:value="${a.id}">
+                <input type="hidden" name="back" value="asset">
+                <!-- edit-kalibrasi-08okt: id terisi saat mengubah rekaman yang sudah ada (ikon pensil di tabel) -->
+                <input type="hidden" name="id" id="calId" value="">
+                <p class="mnt-note wide" id="calMode" hidden style="grid-column:1/-1;margin:0">
+                    <span class="material-icons">edit</span> Mengubah rekaman kalibrasi yang sudah ada.</p>
+                <label>No. Sertifikat<input type="text" name="sertifikat"></label>
+                <label>Pelaksana / Lab Kalibrasi<input type="text" name="pelaksana"></label>
+                <label>Tanggal Kalibrasi<input type="date" min="1990-01-01" max="2100-12-31" name="tglKal"></label>
+                <label>Berlaku Sampai<input type="date" min="1990-01-01" max="2100-12-31" name="berlaku"></label>
+                <label>Hasil
+                    <select name="hasil">
+                        <option value="">— pilih —</option>
+                        <option th:each="h : ${hasilCal}" th:value="${h}" th:text="${h}"></option>
+                    </select></label>
+                <label>Nilai / Ketidakpastian<input type="text" name="nilai"></label>
+                <label>Metode / Standar Acuan<input type="text" name="acuan"></label>
+                <label>Status Pelaksanaan
+                    <select name="siklus">
+                        <option th:each="s : ${siklusCal}" th:value="${s}" th:text="${s}"></option>
+                    </select></label>
+                <label class="wide">Catatan<input type="text" name="ket"></label>
+                <div><button class="mnt-btn primary" type="submit">
+                    <span class="material-icons">save</span> <span id="calSimpan">Simpan Kalibrasi</span></button></div>
+            </form>
+        </div>
+        <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(cals)}">
+            <div class="mnt-tablewrap">
+                <table>
+                    <thead><tr>
+                        <th>No. Sertifikat</th><th>Pelaksana</th><th>Tgl Kalibrasi</th>
+                        <th>Berlaku Sampai</th><th>Keberlakuan</th><th>Result</th>
+                        <th>Nilai / Ketidakpastian</th><th>Acuan</th><th>Pelaksanaan</th>
+                        <th>Berkas</th><th>Aksi</th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="c : ${cals}">
+                        <td><b th:text="${#strings.isEmpty(c.sertifikat)} ? '-' : ${c.sertifikat}">-</b>
+                            <small th:if="${!#strings.isEmpty(c.ket)}" th:text="${c.ket}">-</small></td>
+                        <td th:text="${#strings.isEmpty(c.pelaksana)} ? '-' : ${c.pelaksana}">-</td>
+                        <td th:text="${#strings.isEmpty(c.tglKal)} ? '-' : ${c.tglKal}">-</td>
+                        <td th:text="${#strings.isEmpty(c.berlaku)} ? '-' : ${c.berlaku}">-</td>
+                        <td><span class="mnt-badge" th:classappend="'mnt-b-' + ${c.tempo.kelas}"
+                                  th:text="${c.tempo.label}">-</span></td>
+                        <td><span class="mnt-badge" th:if="${!#strings.isEmpty(c.hasil)}"
+                                  th:classappend="'mnt-b-' + ${#strings.replace(#strings.replace(#strings.toLowerCase(c.hasil),' ',''),'-','')}"
+                                  th:title="${c.hasil}" th:text="${c.passFail}">-</span>
+                            <span th:if="${#strings.isEmpty(c.hasil)}">-</span></td>
+                        <td th:text="${#strings.isEmpty(c.nilai)} ? '-' : ${c.nilai}">-</td>
+                        <td th:text="${#strings.isEmpty(c.acuan)} ? '-' : ${c.acuan}">-</td>
+                        <td><span class="mnt-badge"
+                                  th:classappend="'mnt-b-' + ${#strings.toLowerCase(c.siklus)}"
+                                  th:text="${c.siklus}">-</span></td>
+                        <td>
+                            <div class="mnt-files">
+                                <span th:each="f : ${c.berkas}">
+                                    <a class="mnt-act ad-lihat" th:href="@{'/mnt/file/' + ${f.id}}" target="_blank"
+                                       th:title="'Lihat berkas: ' + ${f.name}" th:attr="aria-label='Lihat berkas ' + ${f.name}">
+                                        <span class="material-icons">visibility</span></a>
+                                    <form style="display:inline" th:if="${canWrite}"
+                                          th:action="@{'/mnt/file/' + ${f.id} + '/delete'}" method="post"
+                                          onsubmit="return confirm('Hapus berkas ini?')">
+                                        <input type="hidden" name="back" value="asset">
+                                        <button class="mnt-act danger" type="submit" title="Hapus berkas ini">
+                                            <span class="material-icons">close</span></button>
+                                    </form>
+                                </span>
+                                <form class="mnt-fileform" th:if="${canWrite}" method="post"
+                                      enctype="multipart/form-data"
+                                      th:action="@{'/mnt/CAL/' + ${c.id} + '/file'}">
+                                    <input type="hidden" name="back" value="asset">
+                                    <input type="file" name="file" style="display:none" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"
+                           onchange="if(this.files.length)this.form.submit()">
+                                    <button class="mnt-act" type="button" title="Unggah berkas"
+                            onclick="this.previousElementSibling.click()">
+                        <span class="material-icons">upload</span></button>
+                                </form>
+                            </div>
+                        </td>
+                        <td>
+                            <span style="display:inline-flex;gap:6px;flex-wrap:nowrap;align-items:center">
+                            <button type="button" class="mnt-act" th:if="${canWrite}" title="Ubah rekaman kalibrasi ini"
+                                    onclick="calUbah(this)"
+                                    th:data-id="${c.id}" th:data-sertifikat="${c.sertifikat}" th:data-pelaksana="${c.pelaksana}"
+                                    th:data-tglkal="${c.tglKal}" th:data-berlaku="${c.berlaku}" th:data-hasil="${c.hasil}"
+                                    th:data-nilai="${c.nilai}" th:data-acuan="${c.acuan}" th:data-siklus="${c.siklus}"
+                                    th:data-ket="${c.ket}">
+                                <span class="material-icons">edit</span></button>
+                            <form style="display:inline" th:if="${canWrite}"
+                                  th:action="@{'/mnt/cal/' + ${c.id} + '/delete'}" method="post"
+                                  onsubmit="return confirm('Hapus rekaman kalibrasi ini?')">
+                                <input type="hidden" name="back" value="asset">
+                                <button class="mnt-act danger" type="submit" title="Hapus rekaman kalibrasi ini">
+                                <span class="material-icons">delete</span></button>
+                            </form>
+                            </span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="mnt-cardbody" th:if="${#lists.isEmpty(cals)}">
+            <div class="mnt-empty">
+                <span class="material-icons">straighten</span>
+                <b>Belum ada rekaman kalibrasi</b>
+                <p>Catat kalibrasi yang sudah dilaksanakan, atau daftarkan yang masih dijadwalkan
+                    dengan status siklus "Dijadwalkan".</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= preventive maintenance ================= -->
+    <div class="mnt-card">
+        <div class="mnt-cardhead">
+            <div><h3>Preventive Maintenance</h3>
+                <p th:text="${a.pmSelesai} + ' dari ' + ${a.pmJumlah} + ' pekerjaan PM sudah selesai.'">-</p></div>
+            <div class="mnt-cardact">
+                <button class="mnt-btn primary" type="button" th:if="${canWrite}"
+                        onclick="pmBaru(this)" aria-expanded="false" aria-controls="formPm">
+                    <span class="material-icons">add</span> Tambah Jadwal PM</button>
+            </div>
+        </div>
+        <div class="mnt-cardbody" id="formPm" hidden th:if="${canWrite}">
+            <form class="mnt-form" method="post" th:action="@{/mnt/pm/save}" id="pmForm">
+                <input type="hidden" name="assetId" th:value="${a.id}">
+                <input type="hidden" name="back" value="asset">
+                <!-- edit-pm-dmg-09okt: id terisi saat mengubah jadwal PM yang sudah ada -->
+                <input type="hidden" name="id" value="">
+                <p class="mnt-note wide" id="pmMode" hidden style="grid-column:1/-1;margin:0">
+                    <span class="material-icons">edit</span> Mengubah jadwal PM yang sudah ada.</p>
+                <label>No. Order / Kode<input type="text" name="order"></label>
+                <label>Uraian Pekerjaan *<input type="text" name="uraian" required></label>
+                <label>Frekuensi
+                    <select name="frek">
+                        <option value="">— pilih —</option>
+                        <option th:each="f : ${frekuensi}" th:value="${f}" th:text="${f}"></option>
+                    </select></label>
+                <label>Jadwal Berikutnya<input type="date" min="1990-01-01" max="2100-12-31" name="jadwal"></label>
+                <label>Start Date<input type="date" min="1990-01-01" max="2100-12-31" name="pelaksanaan"></label>
+                <label>End Date<input type="date" min="1990-01-01" max="2100-12-31" name="selesai"></label>
+                <label>Type
+                    <select name="tipe">
+                        <option value="">&mdash; pilih &mdash;</option>
+                        <option th:each="t : ${tipePm}" th:value="${t}" th:text="${t}"></option>
+                    </select></label>
+                <label>Company<input type="text" name="perusahaan"></label>
+                <label>Technician<input type="text" name="pelaksana"></label>
+                <label>PIC<input type="text" name="picPm"></label>
+                <label>Status
+                    <select name="status">
+                        <option th:each="s : ${statusPm}" th:value="${s}" th:text="${s}"></option>
+                    </select></label>
+                <label>Hasil<input type="text" name="hasil"></label>
+                <label class="wide">Catatan<input type="text" name="ket"></label>
+                <div><button class="mnt-btn primary" type="submit">
+                    <span class="material-icons">save</span> <span id="pmSimpan">Simpan Jadwal</span></button></div>
+            </form>
+
+            <!-- revisi51-26sep: hanya admin yang boleh menambah pilihan Type baru -->
+            <form class="mnt-fileform" method="post" th:action="@{/mnt/pmtype/save}"
+                  style="margin-top:8px">
+                <input type="hidden" name="back" th:value="'/mnt/asset/' + ${a.id}">
+                <input type="text" name="nama" maxlength="60" required
+                       placeholder="Tambah jenis pekerjaan baru (Type)">
+                <button class="mnt-act" type="submit" title="Tambah pilihan Type">
+                    <span class="material-icons">add</span></button>
+            </form>
+        </div>
+        <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(pms)}">
+            <div class="mnt-tablewrap">
+                <table>
+                    <thead><tr>
+                        <th>Uraian Pekerjaan</th><th>Start Date</th><th>End Date</th>
+                        <th>Type</th><th>Company</th><th>Technician</th><th>PIC</th>
+                        <th>Jatuh Tempo</th><th>Status</th><th>Result</th>
+                        <th>Berkas</th><th>Aksi</th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${pms}">
+                        <td><b th:text="${p.uraian}">-</b>
+                            <small th:if="${!#strings.isEmpty(p.order)}" th:text="'Order ' + ${p.order}">-</small>
+                            <small th:if="${!#strings.isEmpty(p.ket)}" th:text="${p.ket}">-</small></td>
+                        <td th:text="${#strings.isEmpty(p.pelaksanaan)} ? '-' : ${p.pelaksanaan}">-</td>
+                        <td th:text="${#strings.isEmpty(p.endDate)} ? '-' : ${p.endDate}">-</td>
+                        <td th:text="${#strings.isEmpty(p.tipe)} ? '-' : ${p.tipe}">-</td>
+                        <td th:text="${#strings.isEmpty(p.perusahaan)} ? '-' : ${p.perusahaan}">-</td>
+                        <td th:text="${#strings.isEmpty(p.pelaksana)} ? '-' : ${p.pelaksana}">-</td>
+                        <td th:text="${#strings.isEmpty(p.picPm)} ? '-' : ${p.picPm}">-</td>
+                        <td><span class="mnt-badge" th:classappend="'mnt-b-' + ${p.tempo.kelas}"
+                                  th:text="${p.selesai} ? 'Selesai' : ${p.tempo.label}">-</span></td>
+                        <td><span class="mnt-badge"
+                                  th:classappend="'mnt-b-' + ${#strings.replace(#strings.toLowerCase(p.status),' ','')}"
+                                  th:text="${p.status}">-</span></td>
+                        <td th:text="${#strings.isEmpty(p.hasil)} ? '-' : ${p.hasil}">-</td>
+                        <td>
+                            <div class="mnt-files">
+                                <span th:each="f : ${p.berkas}">
+                                    <a class="mnt-act ad-lihat" th:href="@{'/mnt/file/' + ${f.id}}" target="_blank"
+                                       th:title="'Lihat berkas: ' + ${f.name}" th:attr="aria-label='Lihat berkas ' + ${f.name}">
+                                        <span class="material-icons">visibility</span></a>
+                                    <form style="display:inline" th:if="${canWrite}"
+                                          th:action="@{'/mnt/file/' + ${f.id} + '/delete'}" method="post"
+                                          onsubmit="return confirm('Hapus berkas ini?')">
+                                        <input type="hidden" name="back" value="asset">
+                                        <button class="mnt-act danger" type="submit" title="Hapus berkas ini">
+                                            <span class="material-icons">close</span></button>
+                                    </form>
+                                </span>
+                                <form class="mnt-fileform" th:if="${canWrite}" method="post"
+                                      enctype="multipart/form-data"
+                                      th:action="@{'/mnt/PM/' + ${p.id} + '/file'}">
+                                    <input type="hidden" name="back" value="asset">
+                                    <input type="file" name="file" style="display:none" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"
+                           onchange="if(this.files.length)this.form.submit()">
+                                    <button class="mnt-act" type="button" title="Unggah berkas"
+                            onclick="this.previousElementSibling.click()">
+                        <span class="material-icons">upload</span></button>
+                                </form>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="mnt-acts">
+                                <button type="button" class="mnt-act" th:if="${canWrite}" title="Ubah jadwal PM ini"
+                                        onclick="pmUbah(this)"
+                                        th:data-id="${p.id}" th:data-order="${p.order}" th:data-uraian="${p.uraian}"
+                                        th:data-frek="${p.frekuensi}" th:data-jadwal="${p.jadwal}"
+                                        th:data-pelaksanaan="${p.pelaksanaan}" th:data-selesai="${p.endDate}"
+                                        th:data-tipe="${p.tipe}" th:data-perusahaan="${p.perusahaan}"
+                                        th:data-pelaksana="${p.pelaksana}" th:data-picpm="${p.picPm}"
+                                        th:data-status="${p.status}" th:data-hasil="${p.hasil}" th:data-ket="${p.ket}">
+                                    <span class="material-icons">edit</span></button>
+                                <form style="display:inline" th:if="${canWrite and !p.selesai}"
+                                      th:action="@{'/mnt/pm/' + ${p.id} + '/complete'}" method="post"
+                                      onsubmit="return confirm('Tandai PM ini selesai hari ini dan buat jadwal siklus berikutnya?')">
+                                    <input type="hidden" name="back" value="asset">
+                                    <input type="hidden" name="lanjut" value="on">
+                                    <button class="mnt-act" type="submit" title="Tandai PM ini selesai hari ini">
+                                        <span class="material-icons">task_alt</span></button>
+                                </form>
+                                <form style="display:inline" th:if="${canWrite}"
+                                      th:action="@{'/mnt/pm/' + ${p.id} + '/delete'}" method="post"
+                                      onsubmit="return confirm('Hapus jadwal PM ini?')">
+                                    <input type="hidden" name="back" value="asset">
+                                    <button class="mnt-act danger" type="submit" title="Hapus jadwal PM ini">
+                                <span class="material-icons">delete</span></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="mnt-cardbody" th:if="${#lists.isEmpty(pms)}">
+            <div class="mnt-empty">
+                <span class="material-icons">build</span>
+                <b>Belum ada jadwal PM</b>
+                <p>Tambahkan pekerjaan preventive maintenance beserta frekuensinya. Saat pekerjaan
+                    ditandai selesai, jadwal siklus berikutnya dibuat otomatis dari frekuensi itu.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= kerusakan ================= -->
+    <div class="mnt-card">
+        <div class="mnt-cardhead">
+            <div><h3>Catatan Kerusakan</h3>
+                <p>Laporan kerusakan/breakdown alat ini beserta tindakan perbaikannya.</p></div>
+            <div class="mnt-cardact">
+                <button class="mnt-btn primary" type="button" th:if="${canWrite}"
+                        onclick="dmgBaru(this)" aria-expanded="false" aria-controls="formDmg">
+                    <span class="material-icons">add</span> Catat Kerusakan</button>
+            </div>
+        </div>
+        <div class="mnt-cardbody" id="formDmg" hidden th:if="${canWrite}">
+            <form class="mnt-form" method="post" th:action="@{/mnt/damage/save}" id="dmgForm">
+                <input type="hidden" name="assetId" th:value="${a.id}">
+                <input type="hidden" name="back" value="asset">
+                <input type="hidden" name="id" value="">
+                <p class="mnt-note wide" id="dmgMode" hidden style="grid-column:1/-1;margin:0">
+                    <span class="material-icons">edit</span> Mengubah catatan kerusakan yang sudah ada.</p>
+                <label>No. Laporan<input type="text" name="laporan"></label>
+                <label>Uraian Kerusakan *<input type="text" name="uraian" required></label>
+                <label>Tanggal Lapor<input type="date" min="1990-01-01" max="2100-12-31" name="tglLapor"></label>
+                <label>Tanggal Selesai<input type="date" min="1990-01-01" max="2100-12-31" name="tglSelesai"></label>
+                <label>Status
+                    <select name="status">
+                        <option th:each="s : ${statusDmg}" th:value="${s}" th:text="${s}"></option>
+                    </select></label>
+                <label>Pelapor<input type="text" name="pelapor"></label>
+                <label>Teknisi / Vendor<input type="text" name="teknisi"></label>
+                <label class="wide">Tindakan Perbaikan<input type="text" name="tindakan"></label>
+                <label class="wide">Catatan<input type="text" name="ket"></label>
+                <label class="cek wide">
+                    <input type="checkbox" name="ubahStatusAset" value="on">
+                    Sesuaikan status alat mengikuti status kerusakan ini</label>
+                <div><button class="mnt-btn primary" type="submit">
+                    <span class="material-icons">save</span> <span id="dmgSimpan">Simpan Catatan</span></button></div>
+            </form>
+        </div>
+        <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(dmgs)}">
+            <div class="mnt-tablewrap">
+                <table>
+                    <thead><tr>
+                        <th>Uraian Kerusakan</th><th>No. Laporan</th><th>Tgl Lapor</th><th>Tgl Selesai</th>
+                        <th>Lama</th><th>Status</th><th>Pelapor</th><th>Teknisi / Vendor</th>
+                        <th>Tindakan</th><th>Berkas</th><th>Aksi</th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="d : ${dmgs}">
+                        <td><b th:text="${d.uraian}">-</b>
+                            <small th:if="${!#strings.isEmpty(d.ket)}" th:text="${d.ket}">-</small></td>
+                        <td th:text="${#strings.isEmpty(d.laporan)} ? '-' : ${d.laporan}">-</td>
+                        <td th:text="${#strings.isEmpty(d.tglLapor)} ? '-' : ${d.tglLapor}">-</td>
+                        <td th:text="${#strings.isEmpty(d.tglSelesai)} ? '-' : ${d.tglSelesai}">-</td>
+                        <td th:text="${d.lamaHari == null} ? '-' : (${d.lamaHari} + ' hari')">-</td>
+                        <td><span class="mnt-badge"
+                                  th:classappend="'mnt-b-' + ${#strings.replace(#strings.toLowerCase(d.status),' ','')}"
+                                  th:text="${d.status}">-</span></td>
+                        <td th:text="${#strings.isEmpty(d.pelapor)} ? '-' : ${d.pelapor}">-</td>
+                        <td th:text="${#strings.isEmpty(d.teknisi)} ? '-' : ${d.teknisi}">-</td>
+                        <td th:text="${#strings.isEmpty(d.tindakan)} ? '-' : ${d.tindakan}">-</td>
+                        <td>
+                            <div class="mnt-files">
+                                <span th:each="f : ${d.berkas}">
+                                    <a class="mnt-act ad-lihat" th:href="@{'/mnt/file/' + ${f.id}}" target="_blank"
+                                       th:title="'Lihat berkas: ' + ${f.name}" th:attr="aria-label='Lihat berkas ' + ${f.name}">
+                                        <span class="material-icons">visibility</span></a>
+                                    <form style="display:inline" th:if="${canWrite}"
+                                          th:action="@{'/mnt/file/' + ${f.id} + '/delete'}" method="post"
+                                          onsubmit="return confirm('Hapus berkas ini?')">
+                                        <input type="hidden" name="back" value="asset">
+                                        <button class="mnt-act danger" type="submit" title="Hapus berkas ini">
+                                            <span class="material-icons">close</span></button>
+                                    </form>
+                                </span>
+                                <form class="mnt-fileform" th:if="${canWrite}" method="post"
+                                      enctype="multipart/form-data"
+                                      th:action="@{'/mnt/DAMAGE/' + ${d.id} + '/file'}">
+                                    <input type="hidden" name="back" value="asset">
+                                    <input type="file" name="file" style="display:none" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"
+                           onchange="if(this.files.length)this.form.submit()">
+                                    <button class="mnt-act" type="button" title="Unggah berkas"
+                            onclick="this.previousElementSibling.click()">
+                        <span class="material-icons">upload</span></button>
+                                </form>
+                            </div>
+                        </td>
+                        <td>
+                            <span style="display:inline-flex;gap:6px;flex-wrap:nowrap;align-items:center">
+                            <button type="button" class="mnt-act" th:if="${canWrite}" title="Ubah catatan kerusakan ini"
+                                    onclick="dmgUbah(this)"
+                                    th:data-id="${d.id}" th:data-laporan="${d.laporan}" th:data-uraian="${d.uraian}"
+                                    th:data-tgllapor="${d.tglLapor}" th:data-tglselesai="${d.tglSelesai}"
+                                    th:data-status="${d.status}" th:data-pelapor="${d.pelapor}"
+                                    th:data-teknisi="${d.teknisi}" th:data-tindakan="${d.tindakan}"
+                                    th:data-ket="${d.ket}">
+                                <span class="material-icons">edit</span></button>
+                            <form style="display:inline" th:if="${canWrite}"
+                                  th:action="@{'/mnt/damage/' + ${d.id} + '/delete'}" method="post"
+                                  onsubmit="return confirm('Hapus catatan kerusakan ini?')">
+                                <input type="hidden" name="back" value="asset">
+                                <button class="mnt-act danger" type="submit" title="Hapus catatan kerusakan ini">
+                                <span class="material-icons">delete</span></button>
+                            </form>
+                            </span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="mnt-cardbody" th:if="${#lists.isEmpty(dmgs)}">
+            <div class="mnt-empty">
+                <span class="material-icons">verified</span>
+                <b>Belum ada catatan kerusakan</b>
+                <p>Alat ini belum pernah dilaporkan rusak.</p>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:replace="~{lims/mnt-layout :: scripts}"></script>
+<script>
+    /* Ubah Data Alat di halaman ini: formulir menggantikan tampilan identitas; Batal mengembalikannya. */
+    /* edit-kalibrasi-08okt: ubah rekaman kalibrasi yang sudah ada memakai formulir yang sama */
+    function calIsi(d) {
+        var f = document.getElementById('calForm');
+        if (!f) { return; }
+        var isi = function (n, v) { var e = f.elements[n]; if (e) { e.value = v || ''; } };
+        isi('id', d.id); isi('sertifikat', d.sertifikat); isi('pelaksana', d.pelaksana); isi('tglKal', d.tglkal);
+        isi('berlaku', d.berlaku); isi('hasil', d.hasil); isi('nilai', d.nilai); isi('acuan', d.acuan);
+        if (d.siklus) { isi('siklus', d.siklus); }
+        isi('ket', d.ket);
+        document.getElementById('calMode').hidden = !d.id;
+        document.getElementById('calSimpan').textContent = d.id ? 'Simpan Perubahan' : 'Simpan Kalibrasi';
+    }
+    function calUbah(btn) {
+        calIsi(btn.dataset);
+        var panel = document.getElementById('formCal');
+        panel.hidden = false;
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        var k = document.getElementById('calForm').elements['sertifikat'];
+        if (k) { k.focus(); }
+    }
+    function calBaru(btn) {
+        calIsi({ id: '', siklus: 'Selesai' });
+        mntToggle('formCal', btn);
+    }
+
+    /* edit-pm-dmg-09okt: ubah jadwal PM / catatan kerusakan yang sudah ada memakai formulir yang sama */
+    function mntIsiForm(formId, modeId, simpanId, d, nama, labelBaru, labelUbah) {
+        var f = document.getElementById(formId);
+        if (!f) { return; }
+        f.reset();
+        nama.forEach(function (n) {
+            var e = f.elements[n];
+            if (e) { e.value = d[n.toLowerCase()] || ''; }
+        });
+        f.elements['id'].value = d.id || '';
+        document.getElementById(modeId).hidden = !d.id;
+        document.getElementById(simpanId).textContent = d.id ? labelUbah : labelBaru;
+    }
+    function mntBukaForm(panelId, formId, focusName) {
+        var panel = document.getElementById(panelId);
+        panel.hidden = false;
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        var k = document.getElementById(formId).elements[focusName];
+        if (k) { k.focus(); }
+    }
+    var PM_FIELD = ['id', 'order', 'uraian', 'frek', 'jadwal', 'pelaksanaan', 'selesai', 'tipe', 'perusahaan',
+                    'pelaksana', 'picPm', 'status', 'hasil', 'ket'];
+    var DMG_FIELD = ['id', 'laporan', 'uraian', 'tglLapor', 'tglSelesai', 'status', 'pelapor', 'teknisi',
+                     'tindakan', 'ket'];
+    function pmUbah(btn) {
+        mntIsiForm('pmForm', 'pmMode', 'pmSimpan', btn.dataset, PM_FIELD, 'Simpan Jadwal', 'Simpan Perubahan');
+        mntBukaForm('formPm', 'pmForm', 'uraian');
+    }
+    function pmBaru(btn) {
+        mntIsiForm('pmForm', 'pmMode', 'pmSimpan', {}, PM_FIELD, 'Simpan Jadwal', 'Simpan Perubahan');
+        mntToggle('formPm', btn);
+    }
+    function dmgUbah(btn) {
+        mntIsiForm('dmgForm', 'dmgMode', 'dmgSimpan', btn.dataset, DMG_FIELD, 'Simpan Catatan', 'Simpan Perubahan');
+        mntBukaForm('formDmg', 'dmgForm', 'uraian');
+    }
+    function dmgBaru(btn) {
+        mntIsiForm('dmgForm', 'dmgMode', 'dmgSimpan', {}, DMG_FIELD, 'Simpan Catatan', 'Simpan Perubahan');
+        mntToggle('formDmg', btn);
+    }
+
+    function ubahAlat(buka) {
+        var f = document.getElementById('ubahAlat'), info = document.getElementById('infoAlat');
+        if (!f || !info) { return; }
+        f.hidden = !buka;
+        info.hidden = buka;
+        var b = document.getElementById('ubahBtn');
+        if (b) { b.setAttribute('aria-expanded', buka ? 'true' : 'false'); b.hidden = buka; }
+        if (buka) {
+            var k = f.querySelector('input[name=nama]');
+            f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (k) { k.focus(); }
+        }
+    }
+</script>
+</body>
+</html>

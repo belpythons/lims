@@ -12,8 +12,8 @@
 
 ## Langkah
 1. Cari pola pemotong di seluruh template QMS:
-   `rg -n "text-overflow:\s*ellipsis|-webkit-line-clamp" src/main/resources/templates/blims/qms-*.html`
-   dan gaya `.xl-table td` di `layout.html` / `static/css/blims.css`.
+   `rg -n "text-overflow:\s*ellipsis|-webkit-line-clamp" src/main/resources/templates/lims/qms-*.html`
+   dan gaya `.xl-table td` di `layout.html` / `static/css/lims.css`.
 2. Untuk tabel QMS yang berisi nama/judul dokumen: pakai pola `.mu-table` (`qms-forms.html:25-26`) —
    `table-layout:fixed; white-space:normal; overflow-wrap:break-word; word-break:break-word`. Jangan ubah
    `.xl-table` global (dipakai modul LIMS lain yang sengaja satu baris) — tambahkan kelas di tabel QMS saja.

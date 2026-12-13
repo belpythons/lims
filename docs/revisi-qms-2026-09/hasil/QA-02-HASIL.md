@@ -8,11 +8,11 @@
 - Memperbarui `BlimsQmsMasifQaSeeder.java` agar mencakup slot `agenda` dan tidak lagi meng-generate `QMS_AUDITAGENDA`.
 
 ## 2. Daftar File yang Diubah
-- `src/main/java/com/badak/laboratory/blims/BlimsQmsAuditController.java`: Mengubah `SLOTS` menjadi 6 elemen, menghapus pengambilan `agenda`/`cfiles` pada model `detail()`, serta menghapus route `POST /qms/audit/{id}/agenda` dan delete agenda.
-- `src/main/java/com/badak/laboratory/blims/BlimsQmsStandardController.java`: Menghapus konstanta `AUDIT_AGENDA` dan method `seedAuditAgenda`.
-- `src/main/resources/templates/blims/qms-audit-detail.html`: Menghapus markup kartu Agenda Internal Audit, kartu Riwayat Berkas Checklist, modal `agBg`, dan fungsi helper JavaScript agenda.
-- `src/main/java/com/badak/laboratory/blims/BlimsQmsMasifQaSeeder.java`: Memperbarui `SLOT_IA` dan `SLOT_IA_LABEL` dengan slot `agenda`, serta menonaktifkan pemanggilan `agendaAudit`.
-- `src/test/java/com/badak/laboratory/blims/BlimsQmsAuditControllerTest.java`: Menambahkan verifikasi `SLOTS.length == 6`, slot `agenda`, dan memastikan markup agenda/riwayat berkas checklist sudah bersih.
+- `src/main/java/com/badak/laboratory/lims/BlimsQmsAuditController.java`: Mengubah `SLOTS` menjadi 6 elemen, menghapus pengambilan `agenda`/`cfiles` pada model `detail()`, serta menghapus route `POST /qms/audit/{id}/agenda` dan delete agenda.
+- `src/main/java/com/badak/laboratory/lims/BlimsQmsStandardController.java`: Menghapus konstanta `AUDIT_AGENDA` dan method `seedAuditAgenda`.
+- `src/main/resources/templates/lims/qms-audit-detail.html`: Menghapus markup kartu Agenda Internal Audit, kartu Riwayat Berkas Checklist, modal `agBg`, dan fungsi helper JavaScript agenda.
+- `src/main/java/com/badak/laboratory/lims/BlimsQmsMasifQaSeeder.java`: Memperbarui `SLOT_IA` dan `SLOT_IA_LABEL` dengan slot `agenda`, serta menonaktifkan pemanggilan `agendaAudit`.
+- `src/test/java/com/badak/laboratory/lims/BlimsQmsAuditControllerTest.java`: Menambahkan verifikasi `SLOTS.length == 6`, slot `agenda`, dan memastikan markup agenda/riwayat berkas checklist sudah bersih.
 
 ## 3. Checklist Kriteria Selesai
 - ✅ Checklist Internal Audit menampilkan 6 slot dokumen.

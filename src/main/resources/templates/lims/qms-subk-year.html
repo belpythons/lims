@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/layout :: head('Laboratorium Subkontrak - QMS')}"></head>
+<body class="lims">
+<style th:replace="~{lims/qms-layout :: styles}"></style>
+<style th:replace="~{lims/qms-tablefilter :: styles}"></style>
+<style>
+    .sk-aksi { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+    .sk-aksi form { margin:0; display:inline; }
+    .sk-lengkap { font-size:11px; color:#0b7a6d; font-weight:700; white-space:nowrap; }
+</style>
+<div th:replace="~{lims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/qms/p/subkontrak}">Laboratorium Subkontrak</a>
+        <span class="material-icons">chevron_right</span><span th:text="'Tahun ' + ${d.c1}">Tahun</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span>
+    </div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">error</span>
+    </div>
+
+    <div class="qms-card">
+        <div class="qms-listhead">
+            <div>
+                <h3 th:text="'Laboratorium Subkontrak ' + ${d.c1}">Laboratorium Subkontrak</h3>
+                <p class="sub" th:text="${#lists.size(rows)} + ' baris'">-</p>
+            </div>
+            <div class="qms-listact" th:if="${canWrite}">
+                <button type="button" class="qms-btn primary" onclick="rwAdd()">
+                    <span class="material-icons">add</span> Tambah Baris</button>
+            </div>
+        </div>
+        <div class="xl-tablewrap" style="max-height:none">
+            <table class="xl-table qd-table">
+                <thead><tr>
+                    <th style="width:4%">No.</th>
+                    <!-- judul kolom dibaca dari COLS di controller, jadi mengganti
+                         nama kolom cukup di satu tempat -->
+                    <th th:each="c : ${cols}" th:text="${c}">Kolom</th>
+                    <th>Keterangan</th>
+                    <th style="width:11%">Action</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="r, s : ${rows}">
+                    <td th:text="${s.index + 1}">1</td>
+                    <td th:each="v : ${r.cols}" th:text="${#strings.isEmpty(v)} ? '-' : ${v}">-</td>
+                    <td th:text="${#strings.isEmpty(r.notes)} ? '-' : ${r.notes}">-</td>
+                    <td class="aksi">
+                        <div class="sk-aksi">
+                            <!-- revisi38-24sep: aksi jadi ikon; alamatnya memakai nomor
+                                 urut baris, bukan id basis data yang meloncat jauh -->
+                            <a class="qms-act" th:href="@{'/qms/subk/' + ${d.id} + '/baris/' + ${s.index + 1}}"
+                               title="Buka submit dokumen kelengkapan dan vendor evaluation">
+                                <span class="material-icons">folder_open</span></a>
+                            <button type="button" class="qms-act" th:if="${canWrite}"
+                                    th:attr="data-id=${r.id},data-c1=${r.cols[0]},data-c2=${r.cols[1]},data-c3=${r.cols[2]},data-c4=${r.cols[3]},data-c5=${r.cols[4]},data-c6=${r.cols[5]},data-c7=${r.cols[6]},data-notes=${r.notes}"
+                                    onclick="rwEdit(this)" title="Ubah baris ini">
+                                <span class="material-icons">edit</span></button>
+                            <form th:if="${canWrite}"
+                                  th:action="@{'/qms/subk/' + ${d.id} + '/row/' + ${r.id} + '/delete'}"
+                                  method="post"
+                                  onsubmit="return confirm('Hapus baris ini beserta dokumen &amp; evaluasinya?');">
+                                <button type="submit" class="qms-act" style="color:#c02626"
+                                        title="Hapus baris ini">
+                                    <span class="material-icons">delete</span></button>
+                            </form>
+                        </div>
+                        <span class="sk-lengkap"
+                              th:text="${r.have} + '/' + ${slotCount} + ' dokumen'
+                                       + (${r.avg} != null ? ' · nilai ' + ${r.avg} : '')">0/10</span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(rows)}">
+                    <td th:attr="colspan=${#lists.size(cols) + 3}"
+                        style="text-align:center;color:#9aa8a4;font-style:italic">
+                        Belum ada data. Tambahkan melalui tombol "Tambah Baris".</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<div class="qms-modalbg" id="rwBg" th:if="${canWrite}" onclick="rwClose(event)">
+    <div class="qms-modal" role="dialog" aria-modal="true" aria-labelledby="rwTitle">
+        <div class="qms-modalhead">
+            <b id="rwTitle">Tambah Baris</b>
+            <button type="button" class="qms-x" onclick="rwClose()" aria-label="Tutup">
+                <span class="material-icons">close</span></button>
+        </div>
+        <form th:action="@{'/qms/subk/' + ${d.id} + '/row'}" method="post" class="qms-form" id="rwForm">
+            <input type="hidden" name="rowId" id="rwId">
+            <!-- tujuh isian dibangkitkan dari COLS: menambah atau mengganti nama
+                 kolom cukup di controller, formulirnya ikut sendiri -->
+            <label th:each="c, i : ${cols}">
+                <span th:text="${c} + (${i.index == 0} ? ' *' : '')">Kolom</span>
+                <input class="xl-field" th:name="'c' + ${i.index + 1}" th:id="'rwC' + ${i.index + 1}"
+                       th:required="${i.index == 0}">
+            </label>
+            <label>Keterangan
+                <input class="xl-field" name="notes" id="rwNotes" list="ketOptions"
+                       placeholder="Pilih atau ketik keterangan">
+                <datalist id="ketOptions">
+                    <option value="Laboratorium Penguji">
+                    <option value="Laboratorium Kalibrasi">
+                    <option value="Laboratorium Penguji dan Kalibrasi">
+                </datalist>
+            </label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary">
+                    <span class="material-icons">save</span> Simpan</button>
+                <button type="button" class="qms-btn" onclick="rwClose()">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script th:replace="~{lims/qms-layout :: scripts}"></script>
+<script>
+    function rwClose(e){ var b=document.getElementById('rwBg'); if(e && e.target!==b) return; b.classList.remove('on'); }
+    function rwAdd(){
+        document.getElementById('rwTitle').textContent='Tambah Baris';
+        document.getElementById('rwForm').reset(); document.getElementById('rwId').value='';
+        document.getElementById('rwBg').classList.add('on');
+    }
+    function rwEdit(btn){
+        document.getElementById('rwTitle').textContent='Ubah Baris';
+        document.getElementById('rwId').value=btn.getAttribute('data-id');
+        for (var i=1; i<=7; i++) {
+            var el = document.getElementById('rwC'+i);
+            if (el) el.value = btn.getAttribute('data-c'+i) || '';
+        }
+        document.getElementById('rwNotes').value=btn.getAttribute('data-notes')||'';
+        document.getElementById('rwBg').classList.add('on');
+    }
+    document.addEventListener('keydown', function(e){
+        if(e.key==='Escape'){ var b=document.getElementById('rwBg'); if(b) b.classList.remove('on'); }
+    });
+</script>
+</body>
+</html>

@@ -9,19 +9,19 @@
 - Memperbaiki tata letak tabel `.mu-table` dan menghapus pemotongan elipsis nama file (NO 41).
 
 ## 2. Daftar File yang Diubah / Dibuat
-1. `src/main/java/com/badak/laboratory/blims/BlimsQmsSubkController.java`:
+1. `src/main/java/com/badak/laboratory/lims/BlimsQmsSubkController.java`:
    - Mendaftarkan slot `eval` di `slotLabels()` untuk mendukung penyimpanan berkas `QMS_SUBKFILE` bertipe `eval`.
    - Mengirim `evalFile` ke model di method `row()`.
-2. `src/main/resources/templates/blims/qms-subk-row.html`:
+2. `src/main/resources/templates/lims/qms-subk-row.html`:
    - Mengganti label tombol Print menjadi "Cetak Evaluasi".
    - Menambahkan kotak unggah berkas bertanda tangan "Vendor Evaluation (Bertanda Tangan)" lengkap dengan aksi Preview, Download, dan Ganti/Unggah berkas.
-3. `src/main/java/com/badak/laboratory/blims/BlimsQmsVendorController.java`:
+3. `src/main/java/com/badak/laboratory/lims/BlimsQmsVendorController.java`:
    - Memperbarui method `list()` untuk menggabungkan data `QMS_VENDORDOC` (manual) dan `QMS_SUBKFILE` + `QMS_SUBKEVAL` (otomatis subkontrak).
    - Menyesuaikan filter (tahun, perusahaan, jenis, query) dan penghitungan KPI untuk mencakup seluruh data gabungan.
-4. `src/main/resources/templates/blims/qms-vendor.html`:
+4. `src/main/resources/templates/lims/qms-vendor.html`:
    - Mengadopsi tabel `.mu-table` dengan text wrapping penuh.
    - Menyesuaikan kolom aksi agar ramah terhadap dokumen dari Subkontrak (Preview, Download, Cetak Evaluasi, dan tautan Subkontrak) serta membatasi aksi edit/hapus hanya untuk input manual.
-5. `src/test/java/com/badak/laboratory/blims/BlimsQmsVendorControllerTest.java`:
+5. `src/test/java/com/badak/laboratory/lims/BlimsQmsVendorControllerTest.java`:
    - Membuat pengujian otomatis untuk memverifikasi agregasi 4 sumber data dokumen.
 
 ## 3. Checklist Kriteria Selesai

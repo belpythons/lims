@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/layout :: head('Sertifikat Uji Banding dan Uji Profisiensi - QMS')}"></head>
+<body class="lims">
+<style th:replace="~{lims/qms-layout :: styles}"></style>
+<style>
+    /* revisi20-24sep: "tombol titik-tiga" yang dilingkari pada foto revisi ternyata
+       BUKAN tombol - itu elipsis pemotongan CSS. Kolom Aksi hanya 150px sedangkan
+       Preview + Download butuh 171px (diukur di halaman), sehingga warisan
+       .xl-table td {white-space:nowrap; text-overflow:ellipsis} memotongnya jadi
+       "Preview ...". Tautan Download memang sudah ada, cuma tersembunyi.
+       Sel dibuat membungkus dan kolom Aksi dilebarkan supaya keduanya tampil utuh;
+       kolom Berkas dan Waktu yang juga terpotong ikut tertangani. Tombolnya sendiri
+       dijaga nowrap agar labelnya tidak pecah per huruf. */
+    .ct-table th, .ct-table td { white-space: normal; overflow: visible;
+        overflow-wrap: break-word; word-break: break-word; vertical-align: top; }
+    .ct-table .qms-act { white-space: nowrap; word-break: normal;
+        display: inline-block; margin: 0 4px 4px 0; }
+</style>
+<div th:replace="~{lims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/qms/c/governance}">Governance &amp; Management System</a>
+        <span class="material-icons">chevron_right</span><span>Sertifikat Uji Banding dan Uji Profisiensi</span>
+    </div>
+
+    <div class="qms-card">
+        <h3>Sertifikat Uji Banding dan Uji Profisiensi</h3>
+        <!-- Sejak 23 Sep 2026 sertifikat bukan module tersendiri: ia salah satu
+             dari 8 slot checklist pada folder Uji Profisiensi / Uji Banding.
+             Halaman ini hanya merangkumnya lintas folder dan lintas tahun. -->
+        <p class="sub">Seluruh berkas pada slot <b>Sertifikat</b> dari folder Uji Profisiensi dan
+            Uji Banding, terbaru di atas. Unggah sertifikat lewat folder masing-masing.</p>
+
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
+            <table class="xl-table ct-table">
+                <thead><tr>
+                    <th style="width:80px">Tahun</th>
+                    <th style="width:130px">Jenis</th>
+                    <th style="width:170px">Kategori</th>
+                    <th>Folder</th>
+                    <th style="width:230px">Berkas</th>
+                    <th style="width:140px">Waktu</th>
+                    <th style="width:200px">Aksi</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="r : ${rows}">
+                    <td><b th:text="${r.tahun}">-</b></td>
+                    <td th:text="${r.jenis}">-</td>
+                    <td th:text="${r.kategori}">-</td>
+                    <td><a th:href="@{'/qms/pt/f/' + ${r.folderId}}" th:text="${r.folder}">-</a></td>
+                    <td th:text="${r.fileName}">-</td>
+                    <td th:text="${r.at}">-</td>
+                    <td class="ct-aksi">
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.id}}" target="_blank">Preview</a>
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.id}(download=true)}">Download</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="qms-empty" th:if="${#lists.isEmpty(rows)}">
+            <span class="material-icons">workspace_premium</span>
+            <b>Belum ada sertifikat terunggah</b>
+            <p>Sertifikat muncul di sini setelah diunggah pada slot <b>Sertifikat</b> di folder
+                <a th:href="@{/qms/p/uji-profisiensi}">Uji Profisiensi</a> atau
+                <a th:href="@{/qms/p/uji-banding}">Uji Banding</a>.</p>
+        </div>
+    </div>
+</main>
+<script th:replace="~{lims/qms-layout :: scripts}"></script>
+</body>
+</html>

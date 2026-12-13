@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/layout :: head(${pageTitle})}"></head>
+<body class="lims">
+<style th:replace="~{lims/qms-layout :: styles}"></style>
+<div th:replace="~{lims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <span th:text="${pageCat}">Kategori</span>
+        <span class="material-icons">chevron_right</span>
+        <span th:text="${pageTitle}">Halaman</span>
+    </div>
+
+    <div class="qms-card">
+        <h3 th:text="${pageTitle}">Halaman</h3>
+        <p class="sub" th:text="${pageCat}">Kategori</p>
+        <div class="qms-empty">
+            <span class="material-icons">construction</span>
+            <b>Halaman belum berisi data</b>
+            <p>Navigasi dan route halaman ini sudah aktif. Tabel, form, filter, dan pengelolaan
+                datanya dikerjakan pada tahap berikutnya sesuai urutan yang disepakati.</p>
+            <p><b th:text="'Dijadwalkan pada Tahap ' + ${pageStage}">Tahap</b></p>
+        </div>
+    </div>
+</main>
+<script th:replace="~{lims/qms-layout :: scripts}"></script>
+</body>
+</html>

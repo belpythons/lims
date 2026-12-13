@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/layout :: head('Metode Uji - QMS')}"></head>
+<body class="lims">
+<style th:replace="~{lims/qms-layout :: styles}"></style>
+<style>
+    .mu-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+    .mu-card { display:flex; flex-direction:column; gap:8px; border:1px solid #e2e9e7; border-radius:13px;
+        padding:16px; background:#fff; text-decoration:none; transition:border-color .2s, transform .2s, box-shadow .2s; }
+    .mu-card:hover { border-color:#0e9384; transform:translateY(-3px); box-shadow:0 10px 24px rgba(9,32,28,.09); }
+    .mu-card .ic { width:44px; height:44px; border-radius:12px; display:grid; place-items:center;
+        background:#e7f5f3; color:#0b7a6d; }
+    .mu-card .ic .material-icons { font-size:22px; }
+    .mu-card b { font-size:15px; color:#0a3d62; }
+    .mu-card span.nm { font-size:12px; color:#6b7a76; line-height:1.5; }
+    .mu-card .cnt { margin-top:auto; font-size:11.6px; color:#0b7a6d; font-weight:700; }
+    .mu-card.reg .ic { background:#eceafd; color:#5b46c9; }
+</style>
+<div th:replace="~{lims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/qms/c/method}">Method &amp; Standard</a>
+        <span class="material-icons">chevron_right</span><span>Metode Uji (Test Method)</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <div class="qms-card">
+        <h3>Metode Uji (Test Method)</h3>
+        <p class="sub">Dokumen tata kerja per jenis. Pilih salah satu kartu - TKI/TKPA/TRA berisi
+            folder per laboratorium; TKO langsung berisi berkas. Register menampung PDF register
+            yang sudah ditandatangani.</p>
+        <div class="mu-grid">
+            <a class="mu-card" th:each="c : ${cards}" th:href="@{'/qms/metode/' + ${c.kode}}">
+                <span class="ic"><span class="material-icons"
+                    th:text="${c.kode == 'TKI'} ? 'person' : (${c.kode == 'TKPA'} ? 'biotech' : (${c.kode == 'TKO'} ? 'account_tree' : 'health_and_safety'))">description</span></span>
+                <b th:text="${c.kode}">TKI</b>
+                <span class="nm" th:text="${c.nama}">Tata Kerja Individu</span>
+                <span class="cnt" th:text="${c.count} + ' ' + ${c.satuan}">0 dokumen</span>
+            </a>
+            <a class="mu-card reg" th:href="@{/qms/metode/register}">
+                <span class="ic"><span class="material-icons">verified</span></span>
+                <b>Register</b>
+                <span class="nm">PDF register yang sudah ditandatangani (signed) per jenis &amp; laboratorium</span>
+                <span class="cnt" th:text="${regCount} + ' berkas'">0 berkas</span>
+            </a>
+        </div>
+    </div>
+</main>
+<script th:replace="~{lims/qms-layout :: scripts}"></script>
+</body>
+</html>

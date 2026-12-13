@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Layout module "Environment Control" -- penyimpanan dokumen & data laboratory
+  per folder (kartu folder, unggah berkas, riwayat revisi, tanda tangan B-Sign).
+  Berdiri sendiri seperti QMS/MPS/Inventory/Maintenance: bar atas + nav sendiri,
+  gaya kartu/tabel/badge sendiri (tidak menumpang module lain).
+-->
+<head th:fragment="head(title)" th:replace="~{lims/layout :: head(${title})}"></head>
+<body>
+
+<div th:fragment="shell(active)">
+    <header class="env-head">
+        <a class="env-brand" th:href="@{/env}">
+            <span class="fw-bold px-2 py-1 rounded bg-primary text-white" style="letter-spacing:0.06em;font-size:0.95rem;">LIMS</span>
+            <span><b>LIMS</b><small>Environment Control</small></span>
+        </a>
+        <!-- satu-bar-31jul: nav dipindah ke dalam header -> satu baris tunggal -->
+        <nav class="env-nav" id="envNav" aria-label="Menu Environment Control">
+            <a th:href="@{/env}" th:classappend="${active=='dashboard'}?'active'">
+                <span class="material-icons">folder</span>Folder Dokumen</a>
+        </nav>
+        <div class="env-headact">
+            <a class="xl-modbtn" th:href="@{/modules-select}" title="Kembali ke pemilihan module">
+                <span class="material-icons">home</span>Home</a>
+            <a th:href="@{/account}" title="My Account">
+                <span class="material-icons">account_circle</span></a>
+            <a th:href="@{/logout}" title="Sign out">
+                <span class="material-icons">logout</span></a>
+        </div>
+        <button class="env-burger" type="button" id="envBurger"
+                aria-label="Buka menu" aria-expanded="false" aria-controls="envNav">
+            <span class="material-icons">menu</span>
+        </button>
+    </header>
+</div>
+
+<style th:fragment="styles">
+    /* onebar-30jul */
+    /* twobar-30jul */
+    /* headact-account-30jul */
+    /* shrink-topbar-30jul-2 */
+    /* center-enlarge-30jul */
+    /* brand-enlarge-31jul (semua module kecuali QMS) */
+    /* satu-bar-31jul: header+nav digabung jadi satu baris tunggal */
+    /* besarkan-31jul: dibesarkan lagi (mendekati QMS, tak perlu sama persis) */
+    .env-head { display: flex; align-items: center; gap: 22px; padding: 10px 26px;
+        background:linear-gradient(180deg,#1e5047 0%,#1a463d 100%);
+        border-bottom: none; position: sticky; top: 0; z-index: 60; }
+    .env-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; flex-shrink: 0; }
+    .env-brand img { width: 46px; height: 46px; object-fit: contain; }
+    .env-brand span { display: flex; flex-direction: column; line-height: 1.2; }
+    .env-brand b { font-size: 17px; color: #fff; font-weight: 800; }
+    .env-brand small { font-size: 12.5px; color: rgba(255,255,255,.72); }
+    .env-headact { margin-left: auto; flex-shrink: 0; display: flex; align-items: center; gap: 10px; }
+    .env-headact a { display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.85);
+        text-decoration: none; padding: 8px; border-radius: 9px; transition: background .15s, color .15s; }
+    .env-headact a:hover { color: #fff; background: rgba(255,255,255,.15); }
+    .env-headact .xl-modbtn { color: #fff; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.28);
+        padding: 7px 14px; border-radius: 8px; gap: 6px; font-weight: 700; font-size: 13px; }
+    .env-headact .xl-modbtn:hover { background: #0e9384; border-color: #0e9384; color: #fff; }
+    .env-headact .xl-modbtn .material-icons { font-size: 16px; }
+    .env-headact .material-icons { font-size: 22px; }
+    .env-burger { display: none; border: 1px solid rgba(255,255,255,.32); background: rgba(255,255,255,.1); border-radius: 8px;
+        padding: 5px 8px; cursor: pointer; color: #fff; flex-shrink: 0; }
+    .env-nav { flex: 1; min-width: 0;
+        display: flex; flex-wrap: wrap; justify-content: center; }
+    .env-nav a { display: flex; align-items: center; gap: 6px; color: rgba(255,255,255,.85);
+        font-size: 14.5px; font-weight: 600; text-decoration: none; padding: 11px 18px;
+        border-bottom: 3px solid transparent; transition: color .2s, background .2s; }
+    .env-nav a .material-icons { font-size: 19px; }
+    .env-nav a:hover { color: #fff; background: rgba(255,255,255,.07); }
+    .env-nav a.active { color: #fff; border-bottom-color: #2dd4bf; background: rgba(255,255,255,.07); }
+    @media (max-width: 900px) {
+        .env-head { position: relative; }
+        .env-burger { display: inline-flex; }
+        .env-head .xl-modbtn { display: none; }
+        .env-nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; padding: 6px;
+            background: linear-gradient(180deg,#1a463d 0%,#14312c 100%); box-shadow: 0 10px 24px rgba(9,32,28,.28); z-index: 65; }
+        .env-nav.open { display: flex; }
+        .env-nav a { border-bottom: none; border-left: 3px solid transparent; border-radius: 6px; }
+        .env-nav a.active { border-left-color: #2dd4bf; }
+    }
+
+    /* brand-enlarge-31jul: layar sangat sempit -- brand+headact yang diperbesar
+       bisa meluber kalau tidak dikecilkan lagi khusus di sini (additive-only). */
+    @media (max-width: 480px) {
+        .env-head { padding: 6px 14px; gap: 8px; }
+        .env-brand { gap: 8px; }
+        .env-brand img { width: 36px; height: 36px; }
+        .env-brand b { font-size: 14.5px; }
+        .env-brand small { font-size: 11px; }
+        .env-headact { gap: 3px; }
+        .env-headact a { padding: 6px; }
+        .env-headact .material-icons { font-size: 19px; }
+    }
+
+    /* ---------- isi halaman ---------- */
+    /* perbesar-31jul: lihat catatan sama di layout.html (Lab Data) */
+    .env-main { padding: 18px; max-width: 1320px; margin: 0 auto; zoom: 1.18; }
+    .env-crumb { display: flex; align-items: center; gap: 6px; font-size: 11.8px; color: #9aa8a4; margin-bottom: 10px; }
+    .env-crumb a { color: #6b7a76; text-decoration: none; }
+    .env-crumb a:hover { color: #0e9384; }
+    .env-crumb .material-icons { font-size: 14px; }
+    .env-card { background: #fff; border: 1px solid #e4e9e8; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+    .env-card h3 { margin: 0 0 4px; font-size: 16.5px; color: #0a3d62; }
+    .env-card .sub { margin: 0 0 14px; font-size: 12.8px; color: #6b7a76; }
+
+    .env-flash { display: flex; align-items: center; gap: 8px; border-radius: 9px;
+        padding: 10px 14px; margin-bottom: 14px; font-size: 12.8px; font-weight: 600; }
+    .env-flash .material-icons { font-size: 18px; }
+    .env-flash.ok  { background: #eaf7ec; color: #1f7a34; border: 1px solid #c7e9ce; }
+    .env-flash.err { background: #fdeaea; color: #c02626; border: 1px solid #f8c9c9; }
+
+    .env-empty { display: flex; flex-direction: column; align-items: center; gap: 6px;
+        padding: 40px 16px; text-align: center; }
+    .env-empty .material-icons { font-size: 34px; color: #cfd8d6; }
+    .env-empty b { font-size: 12.8px; color: #6b7a76; }
+    .env-empty p { margin: 0; font-size: 11.8px; line-height: 1.6; max-width: 400px; color: #9aa8a4; }
+
+    .env-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #dfe4e3;
+        background: #fff; color: #33403d; font-size: 13.3px; font-weight: 700; padding: 9px 16px;
+        border-radius: 8px; cursor: pointer; text-decoration: none; font-family: inherit; }
+    .env-btn:hover { border-color: #c3cbc9; background: #f7f9fb; }
+    .env-btn .material-icons { font-size: 17px; }
+    .env-btn.primary { background: #0e9384; border-color: #0e9384; color: #fff; }
+    .env-btn.primary:hover { background: #0b7a6d; border-color: #0b7a6d; }
+    .env-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+    .env-act { display: inline-flex; align-items: center; gap: 4px; font-size: 12.4px; font-weight: 700;
+        color: #0b7a6d; text-decoration: none; padding: 4px 9px; border-radius: 6px; background: none;
+        border: none; cursor: pointer; font-family: inherit; }
+    .env-act:hover { background: #f1f6f5; }
+
+    .env-badge { display: inline-block; font-size: 11.2px; font-weight: 700; letter-spacing: .2px;
+        padding: 3px 8px; border-radius: 20px; border: 1px solid transparent; }
+    .env-badge.ok   { background: #e8f6f1; color: #0b7a6d; border-color: #b9e4da; }
+    .env-badge.warn { background: #fef4e6; color: #9a6207; border-color: #f6dcae; }
+    .env-badge.bad  { background: #fdecec; color: #b32020; border-color: #f5c4c4; }
+    .env-badge.mute { background: #f2f5f4; color: #6b7a76; border-color: #e0e7e5; }
+    .env-badge.plan { background: #e8f1fd; color: #1d6fd0; border-color: #c5dcf8; }
+
+    .env-note { display: flex; gap: 8px; align-items: flex-start; background: #f7f9fb;
+        border: 1px solid #e4e9e8; border-radius: 9px; padding: 10px 13px; font-size: 11.8px;
+        color: #56635f; line-height: 1.6; margin-top: 12px; }
+    .env-note .material-icons { font-size: 17px; color: #0e9384; flex-shrink: 0; }
+
+    /* ---------- hero + KPI (gaya "My Drive", permintaan client 31 Jul 2026) ---------- */
+    .env-hero { display: flex; align-items: center; gap: 14px; padding: 18px 20px; border-radius: 12px;
+        color: #fff; background: linear-gradient(115deg, #0a3d62 0%, #0d6b62 58%, #0e9384 100%);
+        box-shadow: 0 6px 18px rgba(10,61,98,.18); flex-wrap: wrap; margin-bottom: 14px; }
+    .env-hero .ic { width: 46px; height: 46px; border-radius: 13px; flex-shrink: 0;
+        background: rgba(255,255,255,.16); display: grid; place-items: center; }
+    .env-hero .ic .material-icons { font-size: 23px; }
+    .env-hero .tx b { display: block; font-size: 19px; font-weight: 700; letter-spacing: -.2px; }
+    .env-hero .tx > span { display: block; margin-top: 3px; font-size: 13.4px; opacity: .9;
+        max-width: 640px; line-height: 1.55; }
+    .env-heroright { margin-left: auto; text-align: right; font-size: 12.4px; opacity: .92; line-height: 1.7; }
+    @media (max-width: 720px) { .env-heroright { margin-left: 0; text-align: left; } }
+
+    .env-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 900px) { .env-kpis { grid-template-columns: repeat(2, 1fr); } }
+    .env-kpi { background: #fff; border: 1px solid #e4e9e8; border-radius: 10px; padding: 13px 15px;
+        display: flex; align-items: center; gap: 12px; }
+    .env-kpi .ic { width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0;
+        display: grid; place-items: center; background: var(--k-bg, #eef6f5); }
+    .env-kpi .ic .material-icons { font-size: 20px; color: var(--k, #0e9384); }
+    .env-kpi .tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .env-kpi b { font-size: 24px; color: var(--xl-navy, #0a3d62); font-weight: 700; line-height: 1.1; }
+    .env-kpi .tx span { font-size: 11.8px; color: #6b7a76; font-weight: 600; }
+
+    /* ---------- toolbar: cari + urutkan + folder baru ---------- */
+    .env-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+    .env-search { display: flex; align-items: center; gap: 7px; border: 1px solid #dfe4e3; border-radius: 9px;
+        padding: 8px 12px; min-width: 220px; background: #fbfdfc; }
+    .env-search .material-icons { font-size: 18px; color: #9aa8a4; }
+    .env-search input { border: none; outline: none; background: transparent; font-size: 12.8px;
+        font-family: inherit; color: #33403d; width: 100%; }
+    .env-sort { font-size: 12.6px; padding: 8px 10px; border: 1px solid #dfe4e3; border-radius: 9px;
+        font-family: inherit; color: #33403d; background: #fff; }
+
+    /* ---------- kartu folder, gaya Google Drive ---------- */
+    .env-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .env-fcard-wrap { position: relative; display: flex; }
+    .env-fcard { display: flex; flex-direction: column; gap: 8px; border: 1px solid #e2e9e7; border-radius: 13px;
+        padding: 16px; background: #fff; text-decoration: none; flex: 1; min-width: 0;
+        transition: border-color .2s, transform .2s, box-shadow .2s; position: relative; }
+    .env-fcard:hover { border-color: #0e9384; transform: translateY(-3px); box-shadow: 0 10px 24px rgba(9,32,28,.09); }
+    .env-fcard .ic { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center;
+        background: linear-gradient(140deg, #0e9384 0%, #0a3d62 100%); color: #fff;
+        box-shadow: 0 4px 10px rgba(14,147,132,.28); }
+    .env-fcard .ic .material-icons { font-size: 26px; }
+    /* revisi41-24sep: nama folder panjang turun ke baris berikutnya, tidak dipotong */
+    .env-fcard b { font-size: 15.5px; color: #0a3d62;
+        white-space: normal; overflow-wrap: break-word; word-break: break-word; }
+    .env-fcard .kt { font-size: 12.4px; color: #6b7a76; line-height: 1.5; min-height: 17px; }
+    .env-fcard .cnt { margin-top: auto; font-size: 11.6px; color: #0b7a6d; font-weight: 700; }
+    .env-fcard .by { font-size: 10.5px; color: #9aa8a4; }
+    .env-fcard-actions { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px;
+        opacity: 0; transition: opacity .15s; }
+    .env-fcard-wrap:hover .env-fcard-actions { opacity: 1; }
+    .env-fmini { font-size: 10.8px; font-weight: 700; padding: 5px 9px; border-radius: 7px;
+        border: 1px solid #dfe4e3; background: #fff; color: #56635f; cursor: pointer; }
+    .env-fmini:hover { background: #f1f6f5; border-color: #0e9384; color: #0b7a6d; }
+    .env-fmini.danger:hover { background: #fdeaea; border-color: #f5c4c4; color: #c02626; }
+
+    /* ---------- aktivitas terbaru ---------- */
+    .env-alist { display: flex; flex-direction: column; }
+    .env-aitem { display: flex; align-items: flex-start; gap: 10px; padding: 9px 4px;
+        border-top: 1px solid #eef2f1; text-decoration: none; color: inherit; transition: background .16s; }
+    .env-aitem:first-child { border-top: 0; }
+    .env-aitem:hover { background: #f7faf9; }
+    .env-aitem .material-icons { font-size: 17px; color: #9aa8a4; margin-top: 2px; flex-shrink: 0; }
+    .env-aitem .tx { flex: 1; min-width: 0; }
+    .env-aitem b { display: block; font-size: 13px; font-weight: 600; color: var(--xl-navy, #0a3d62); }
+    .env-aitem small { display: block; font-size: 11.8px; color: #9aa8a4; margin-top: 1px;
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .env-adate { font-size: 11px; color: #6b7a76; font-weight: 600; text-align: right; flex-shrink: 0;
+        white-space: nowrap; line-height: 1.5; }
+
+    /* ---------- form ---------- */
+    .env-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin-bottom: 4px; }
+    .env-form.wide { grid-template-columns: 1fr; }
+    .env-form label { display: flex; flex-direction: column; gap: 4px; font-size: 10.6px; font-weight: 800;
+        color: #9aa8a4; text-transform: uppercase; letter-spacing: .6px; }
+    .env-form input, .env-form select, .env-form textarea { font-size: 12.8px; padding: 8px 10px;
+        border: 1px solid #dfe4e3; border-radius: 8px; font-family: inherit; color: #33403d; background: #fff; }
+    .env-form input:focus, .env-form select:focus, .env-form textarea:focus {
+        outline: none; border-color: #0e9384; box-shadow: 0 0 0 3px rgba(14,147,132,.12); }
+    .env-form textarea { resize: vertical; min-height: 54px; }
+    .env-form .full { grid-column: 1 / -1; }
+    @media (max-width: 760px) { .env-form { grid-template-columns: 1fr; } }
+</style>
+
+<script th:fragment="scripts">
+    (function () {
+        var burger = document.getElementById('envBurger');
+        var nav = document.getElementById('envNav');
+        if (!burger || !nav) return;
+        burger.addEventListener('click', function () {
+            var on = nav.classList.toggle('open');
+            burger.setAttribute('aria-expanded', on ? 'true' : 'false');
+        });
+    })();
+
+    function envToggle(id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        var buka = el.hasAttribute('hidden');
+        if (buka) el.removeAttribute('hidden'); else el.setAttribute('hidden', '');
+        if (buka) {
+            var f = el.querySelector('input:not([type=hidden]):not([type=checkbox]), select, textarea');
+            /* jangan rebut fokus kalau pengguna (atau pengisian otomatis) sudah
+               pindah ke field lain di dalam form ini sebelum timeout ini jalan --
+               kalau tidak, karakter yang sedang diketik di field lain bisa
+               "lompat" balik ke field pertama ini di tengah jalan. */
+            if (f) setTimeout(function () {
+                if (el.contains(document.activeElement)) return;
+                f.focus();
+            }, 30);
+        }
+    }
+</script>
+</body>
+</html>

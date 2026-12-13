@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/layout :: head('Laboratorium Subkontrak - QMS')}"></head>
+<body class="lims">
+<style th:replace="~{lims/qms-layout :: styles}"></style>
+<style>
+    .sl-kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:14px; }
+    .sl-card { border:1px solid #e2e9e7; border-radius:12px; padding:13px 15px; background:#fbfdfc; }
+    .sl-card b { font-size:1.5rem; line-height:1; display:block; color:#1f5f4f; }
+    .sl-card span { font-size:.78rem; color:#6c7a76; }
+    .sl-card.ok b { color:#1a7f4b; }
+    .a-badge { display:inline-block; padding:1px 9px; border-radius:999px; font-size:.72rem; font-weight:700; }
+    .a-yes { background:#e4f1ea; color:#1a7f4b; }
+    .a-no { background:#eef2f1; color:#5f6d69; }
+    .a-exp { background:#f7e0de; color:#b3261e; }
+</style>
+<div th:replace="~{lims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/qms/c/external-lab}">External Laboratory &amp; Vendor</a>
+        <span class="material-icons">chevron_right</span><span>Laboratorium Subkontrak</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span>
+    </div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">error</span>
+    </div>
+
+    <div class="sl-kpi">
+        <div class="sl-card"><b th:text="${kTotal}">0</b><span>Total Lab Subkontrak</span></div>
+        <div class="sl-card ok"><b th:text="${kAccredited}">0</b><span>Terakreditasi</span></div>
+        <div class="sl-card"><b th:text="${kActive}">0</b><span>Aktif</span></div>
+    </div>
+
+    <div class="qms-card">
+        <div class="qms-listhead">
+            <div>
+                <h3>Laboratorium Subkontrak</h3>
+                <p class="sub" th:text="${kTotal} + ' laboratorium terdaftar'">-</p>
+            </div>
+            <div class="qms-listact" th:if="${canWrite}">
+                <button type="button" class="qms-btn primary" onclick="slAdd()">
+                    <span class="material-icons">add</span> Tambah Lab
+                </button>
+            </div>
+        </div>
+
+        <form class="qms-filter" method="get" th:action="@{/qms/p/subkontrak/lab}">
+            <select name="akreditasi" class="xl-field">
+                <option value="">Semua Akreditasi</option>
+                <option th:each="a : ${akreditasiList}" th:value="${a}" th:text="${a}" th:selected="${a == fAkreditasi}">-</option>
+            </select>
+            <select name="status" class="xl-field">
+                <option value="">Semua Status</option>
+                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == fStatus}">-</option>
+            </select>
+            <button type="submit" class="qms-btn">Terapkan</button>
+            <a class="qms-btn" th:href="@{/qms/p/subkontrak/lab}">Reset</a>
+        </form>
+
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
+            <table class="xl-table">
+                <thead>
+                <tr><th>Kode</th><th>Nama Laboratorium</th><th>No. Akreditasi</th><th>Ruang Lingkup</th>
+                    <th>Akreditasi</th><th>Berlaku s/d</th><th>Sertifikat</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${rows}">
+                    <td><a class="qms-link" th:href="@{'/qms/sublab/' + ${r.id}}" th:text="${r.code}">-</a></td>
+                    <td><a class="qms-link" th:href="@{'/qms/sublab/' + ${r.id}}" th:text="${r.name}">-</a></td>
+                    <td th:text="${r.akreditasiNo}">-</td>
+                    <td th:text="${r.scope}">-</td>
+                    <td><span class="a-badge"
+                              th:classappend="${r.akreditasi == 'Terakreditasi'} ? 'a-yes' : (${r.akreditasi == 'Kadaluarsa'} ? 'a-exp' : 'a-no')"
+                              th:text="${r.akreditasi}">-</span></td>
+                    <td th:text="${r.valid}">-</td>
+                    <td>
+                        <a class="qms-act" th:if="${r.certId != null}" th:href="@{'/qms/docs/file/' + ${r.certId}}" target="_blank">Lihat</a>
+                        <span th:if="${r.certId == null}" style="color:#9aa8a4">-</span>
+                    </td>
+                    <td><span class="qms-badge"
+                              th:classappend="${r.status == 'Aktif'} ? 'ok' : (${r.status == 'Suspended'} ? 'bad' : 'plan')"
+                              th:text="${r.status}">-</span></td>
+                    <td><a class="qms-act" th:href="@{'/qms/sublab/' + ${r.id}}">Detail</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="qms-empty" th:if="${#lists.isEmpty(rows)}">
+            <span class="material-icons">biotech</span>
+            <b>Belum ada laboratorium subkontrak</b>
+            <p th:if="${canWrite}">Daftarkan laboratorium eksternal beserta status akreditasi dan evaluasi kompetensinya melalui tombol di atas.</p>
+            <p th:unless="${canWrite}">Hubungi QMS Administrator.</p>
+        </div>
+    </div>
+</main>
+
+<!-- ====== MODAL TAMBAH LAB ====== -->
+<div class="qms-modalbg" id="slBg" th:if="${canWrite}" onclick="slClose(event)">
+    <div class="qms-modal" role="dialog" aria-modal="true" aria-labelledby="slTitle">
+        <div class="qms-modalhead">
+            <b id="slTitle">Tambah Laboratorium Subkontrak</b>
+            <button type="button" class="qms-x" onclick="slClose()" aria-label="Tutup">
+                <span class="material-icons">close</span></button>
+        </div>
+        <form th:action="@{/qms/sublab/save}" method="post" class="qms-form">
+            <div class="qms-note"><span class="material-icons">info</span>
+                <span>Kode dibuat otomatis (mis. SL-01) bila dikosongkan.</span></div>
+            <label>Nama Laboratorium * <input name="name" required class="xl-field"></label>
+            <div class="g2">
+                <label>Kode <input name="code" class="xl-field" placeholder="otomatis bila kosong"></label>
+                <label>No. Akreditasi <input name="akreditasiNo" class="xl-field" placeholder="mis. LP-XXX-IDN"></label>
+                <label>Status Akreditasi
+                    <select name="akreditasi" class="xl-field">
+                        <option value="">-</option>
+                        <option th:each="a : ${akreditasiList}" th:value="${a}" th:text="${a}">-</option>
+                    </select>
+                </label>
+                <label>Berlaku s/d <input type="date" name="valid" class="xl-field"></label>
+                <label>Kontak <input name="kontak" class="xl-field"></label>
+                <label>Status
+                    <select name="status" class="xl-field">
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}">-</option>
+                    </select>
+                </label>
+            </div>
+            <label>Ruang Lingkup <input name="scope" class="xl-field" placeholder="mis. Pengujian air, logam berat"></label>
+            <label>Catatan <textarea name="notes" rows="2" class="xl-field"></textarea></label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary"><span class="material-icons">save</span> Simpan</button>
+                <button type="button" class="qms-btn" onclick="slClose()">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script th:replace="~{lims/qms-layout :: scripts}"></script>
+<script>
+    function slAdd() { document.getElementById('slBg').classList.add('on'); }
+    function slClose(e) {
+        if (e && e.target !== document.getElementById('slBg')) return;
+        document.getElementById('slBg').classList.remove('on');
+    }
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { var b = document.getElementById('slBg'); if (b) b.classList.remove('on'); }
+    });
+</script>
+</body>
+</html>

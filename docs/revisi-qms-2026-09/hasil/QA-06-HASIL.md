@@ -17,23 +17,23 @@ Menyelesaikan perbaikan alur dan tampilan analisa survei kepuasan pelanggan (CSA
    - Penanda `status = "Manual"` melindungi hasil override admin agar tidak tertimpa saat impor ulang.
 
 ## Daftar File yang Diubah / Dibuat
-- `src/main/java/com/badak/laboratory/blims/BlimsQmsCsat.java`:
+- `src/main/java/com/badak/laboratory/lims/BlimsQmsCsat.java`:
   - Mengubah rentang `kategori(double skor)` ke GAMBAR 7.
   - Menambahkan method `klasifikasiResponden(int[] vek, List<BlimsMasterItem> params, List<BlimsMasterItem> questions)`.
   - Mengintegrasikan klasifikasi otomatis dan fallback CSVOICE per responden saat `importSheet`.
   - Menyesuaikan tone ambang batas ke 4.00 dan 3.00.
-- `src/main/java/com/badak/laboratory/blims/BlimsQmsSurveyController.java`:
+- `src/main/java/com/badak/laboratory/lims/BlimsQmsSurveyController.java`:
   - Menginjeksi `BlimsQmsCsat`.
   - Menjalankan `importSheet` secara otomatis pada `POST /qms/survey/{id}/sheet`.
   - Menyesuaikan `backTo` agar redirect kembali ke `/qms/p/customer-feedback/year/{year}`.
-- `src/main/java/com/badak/laboratory/blims/BlimsQmsCsatController.java`:
+- `src/main/java/com/badak/laboratory/lims/BlimsQmsCsatController.java`:
   - Mengarahkan `back` ke rute detail tahun `/qms/p/customer-feedback/year/{year}`.
   - Memperbarui `saveVoice` untuk menyimpan status `Manual` dan menautkan RTL jika dicentang wajib tindak lanjut.
-- `src/main/java/com/badak/laboratory/blims/BlimsQmsFeedbackController.java`:
+- `src/main/java/com/badak/laboratory/lims/BlimsQmsFeedbackController.java`:
   - Menambahkan parameter `backYear` pada `save` catatan feedback insidental agar redirect ke halaman tahun yang bersangkutan.
-- `src/main/resources/templates/blims/qms-feedback.html`:
+- `src/main/resources/templates/lims/qms-feedback.html`:
   - Mengganti seluruh sistem tab lama dengan 1-page dashboard terpadu: Form & Laporan, Total Nilai, 3 Grafik (Chart.js) + tombol Unduh PNG, Tabel Override Feedback / RTL, dan Accordion Catatan Keluhan Khusus.
-- `src/test/java/com/badak/laboratory/blims/BlimsQmsCsatTest.java`:
+- `src/test/java/com/badak/laboratory/lims/BlimsQmsCsatTest.java`:
   - Menambahkan unit test rentang `kategoriMutu` GAMBAR 7 dan pengujian `testKlasifikasiResponden` (skor 3.2 positif, skor 3.2 dengan butir 2 korektif, skor 2.8 korektif).
 
 ## Checklist Kriteria Selesai

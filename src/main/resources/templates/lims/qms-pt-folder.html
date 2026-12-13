@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!-- Template ini dipakai BERSAMA oleh Uji Profisiensi dan Uji Banding, dibedakan
+     ${jenis} (UP|UB). Judul tab dulu selalu "Uji Profisiensi - QMS" sehingga tab
+     Uji Banding pun tertulis begitu. Dipilih eksplisit per jenis, bukan diturunkan
+     dari ${judul}, supaya judul tab Uji Profisiensi tetap persis seperti semula. -->
+<head th:replace="~{lims/layout :: head(${jenis == 'UB'} ? 'Uji Banding - QMS' : 'Uji Profisiensi - QMS')}"></head>
+<body class="lims">
+<style th:replace="~{lims/qms-layout :: styles}"></style>
+<!-- Tampilan folder (23 Sep 2026) menggantikan tabel datar QMS_PT.
+     Folder tahun di atas, isinya langsung di bawah, plus pencarian cepat. -->
+<style>
+    /* Kartu kategori - disalin dari qms-metode.html supaya seragam. */
+    /* Lebar kolom TETAP 220px, bukan 1fr. Dengan 1fr sisa ruang dibagi rata ke
+       tiap kolom sehingga kartu ikut memanjang saat kategorinya cuma sedikit.
+       Lebar tetap membuat kartunya tetap sebesar kotak pada Metode Uji dan
+       merapat ke kiri. */
+    .mu-grid { display:grid; grid-template-columns:repeat(auto-fill,220px); gap:12px; }
+    /* aspect-ratio 1/1 membuat tinggi kartu mengikuti lebarnya, jadi kotaknya
+       persegi - bukan persegi panjang yang tingginya ditentukan panjang teks.
+       Keterangan dipangkas maksimal 3 baris supaya tidak meluber keluar kotak. */
+    .mu-card { display:flex; flex-direction:column; gap:8px; border:1px solid #e2e9e7; border-radius:13px;
+        padding:16px; background:#fff; text-decoration:none; overflow:hidden; aspect-ratio:1 / 1;
+        transition:border-color .2s, transform .2s, box-shadow .2s; }
+    .mu-card:hover { border-color:#0e9384; transform:translateY(-3px); box-shadow:0 10px 24px rgba(9,32,28,.09); }
+    .mu-card .ic { width:44px; height:44px; border-radius:12px; display:grid; place-items:center;
+        background:#e7f5f3; color:#0b7a6d; }
+    .mu-card .ic .material-icons { font-size:22px; }
+    .mu-card b { font-size:15px; color:#0a3d62; }
+    .mu-card span.nm { font-size:12px; color:#6b7a76; line-height:1.5;
+        display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+    .mu-card .cnt { margin-top:auto; font-size:11.6px; color:#0b7a6d; font-weight:700; }
+    /* revisi10/16/17-24sep: kartu kedua jenis kini hanya berisi ikon dan nama,
+       sehingga kotak 220px menyisakan rongga mencolok - diukur di layar, isinya
+       cuma ~85px di dalam kotak 260px. Isi dipusatkan vertikal DAN kotaknya
+       diperkecil ke 170px. Bukan 150px: pada lebar itu nama terpanjang
+       "ILM 121 PHKT Lawe-Lawe" persis menyentuh batas kartu (tinggi isi 148 dari
+       148) tanpa margin aman, dan "ILM 120 PERTAGAS" ikut pecah dua baris.
+       align-items SENGAJA tidak disentuh, jadi ikon dan nama tetap rata kiri.
+       Aturan ini mula-mula disaring kelas .ub untuk Uji Banding saja; sejak
+       revisi 16/17 Uji Profisiensi diminta sama, jadi selektornya dilebarkan dan
+       kelas itu tidak dipakai lagi. Hasil render Uji Banding tidak berubah.
+       Bentuk persegi, hover, warna, border, radius, dan bayangan tidak diubah. */
+    .mu-grid { grid-template-columns:repeat(auto-fill,170px); }
+    .mu-grid .mu-card { justify-content:center; padding:14px; }
+    .ky-pct { font-weight:700; color:#33413d; font-size:.85rem; }
+    .ky-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:13px; }
+    .ky-cell { border:1px solid #e2e9e7; border-radius:14px; padding:15px 16px; background:#fbfdfc;
+        display:flex; flex-direction:column; gap:9px; min-height:150px; }
+    .ky-cell.has { border-color:#c6e6d4; background:#f4fbf7; }
+    .ky-top { display:flex; align-items:center; justify-content:space-between; }
+    .ky-year { font-size:1.5rem; font-weight:800; color:#1c2e28; letter-spacing:.5px; }
+    .ky-badge { font-size:.72rem; }
+    .ky-mini { display:flex; align-items:center; gap:8px; }
+    .ky-mbar { position:relative; flex:1; height:8px; border-radius:999px; background:#e6ecea; overflow:hidden; }
+    .ky-mbar > span { position:absolute; inset:0 auto 0 0; border-radius:999px; background:#1a7f4b; }
+    .ky-mbar.warn > span { background:#c47f17; } .ky-mbar.bad > span { background:#b3261e; }
+    .ky-docs { font-size:.8rem; color:#42544e; font-weight:600; }
+    .ky-empty-t { font-size:.82rem; color:#9aa8a4; font-style:italic; }
+    .ky-act { margin-top:auto; display:flex; gap:7px; flex-wrap:wrap; }
+    .pf-years { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+    .pf-year { padding:7px 15px; border-radius:999px; border:1px solid #e2e9e7; background:#fff;
+        color:#31514c; text-decoration:none; font-size:12.8px; font-weight:700; }
+    .pf-year:hover { border-color:#0e9384; }
+    .pf-year.on { background:#0a3d62; border-color:#0a3d62; color:#fff; }
+    .pf-find { display:flex; gap:8px; align-items:center; margin-bottom:12px; }
+    .pf-find input { max-width:320px; }
+    .pf-cat { border:1px solid #e2e9e7; border-radius:13px; background:#fff; margin-bottom:12px;
+        overflow:hidden; }
+    .pf-cathead { display:flex; align-items:center; gap:11px; padding:13px 16px; background:#f7faf9;
+        border-bottom:1px solid #eef3f2; }
+    .pf-cathead .ic { width:38px; height:38px; border-radius:11px; display:grid; place-items:center;
+        background:#e7edf3; color:#0a3d62; flex-shrink:0; }
+    .pf-cathead b { font-size:14.5px; color:#0a3d62; }
+    .pf-cathead small { display:block; font-size:11.6px; color:#6b7a76; }
+    .pf-subs { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:10px;
+        padding:14px 16px; }
+    .pf-sub { display:flex; align-items:center; gap:10px; padding:11px 13px; border-radius:11px;
+        border:1px solid #e6ecea; text-decoration:none; background:#fbfdfc; }
+    .pf-sub:hover { border-color:#0e9384; }
+    .pf-sub .fi { color:#c9a227; font-size:22px; flex-shrink:0; }
+    .pf-sub .tx { flex:1; min-width:0; }
+    .pf-sub .tx b { display:block; font-size:13px; color:#0a3d62; }
+    .pf-sub .tx small { font-size:11.3px; color:#6b7a76; }
+    .pf-chk { font-size:11.4px; font-weight:700; padding:2px 8px; border-radius:999px;
+        background:#eef3f2; color:#31514c; white-space:nowrap; }
+    .pf-chk.full { background:#e7f6f4; color:#0b7a6d; }
+    .pf-chk.none { background:#fdeaea; color:#c02626; }
+    .pf-addyear { display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; }
+    .pf-addyear input { max-width:130px; }
+    /* revisi-tahunperitem-25sep: judul, konteks, dan keterangan cakupan disusun
+       vertikal supaya tombolnya tetap sebaris dengan kolom isian. */
+    .pf-ay-txt { display:flex; flex-direction:column; line-height:1.4; }
+    .pf-ay-txt b { font-size:13.5px; color:#0a3d62; }
+    .pf-ay-txt small { font-size:11.6px; color:#6b7a76; }
+    /* Tombol mati sampai tahunnya diisi - penandanya harus terlihat, kalau tidak
+       tombolnya tampak rusak, bukan sengaja dikunci. */
+    .pf-addyear button[disabled] { opacity:.42; cursor:not-allowed; box-shadow:none; }
+</style>
+<div th:replace="~{lims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/qms/c/governance}">Governance &amp; Management System</a>
+        <span class="material-icons">chevron_right</span><span th:text="${judul}">-</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <div class="qms-card">
+        <div class="qms-listhead">
+            <div><h3 th:text="${judul}">-</h3>
+                <!-- revisi16/17-24sep: subjudul tingkat kategori dan tingkat folder
+                     dihapus seluruhnya. Dulu hanya disembunyikan untuk Uji Banding
+                     (revisi 8/9); kini Uji Profisiensi diminta sama, jadi penjagaan
+                     ${jenis} tidak diperlukan lagi dan elemennya dibuang.
+                     Subjudul tingkat TAHUN di bawah ini sengaja dipertahankan -
+                     halaman daftar tahun tidak termasuk permintaan. -->
+                <p class="sub" th:if="${modeTahun}"
+                   th:text="(${#strings.isEmpty(fSub)} ? ${fKat} : (${fKat} + ' / ' + ${fSub}))
+                            + ' - ' + ${#lists.size(cards)} + ' paket tahunan, ' + ${doneCount} + ' lengkap'">-</p>
+                <p class="sub" th:unless="${modeTahun or modeKategori or modeSub}"
+                   th:text="${#strings.isEmpty(fKat)} ? ('Tahun ' + ${fYear}) : (${fKat} + ' - Tahun ' + ${fYear})">-</p></div>
+            <div class="qms-listact" th:if="${canWrite and modeTahun}">
+                <form class="pf-addyear" method="post" th:action="@{/qms/pt/year}">
+                    <input type="hidden" name="jenis" th:value="${jenis}">
+                    <!-- revisi-ujibanding-24sep: kategori ikut dikirim supaya
+                         Uji Banding bisa kembali ke daftar item tahun yang baru
+                         dibuat.
+
+                         revisi-tahunperitem-25sep: kategori kini dipakai Uji
+                         Profisiensi juga - ia menentukan CAKUPAN pembuatan, bukan
+                         sekadar alamat kembali. Bersama sub di bawahnya, tahun
+                         hanya dibuat pada tingkat tempat tombol ini ditekan;
+                         keduanya kosong hanya di daftar kategori, dan di situ
+                         perilakunya tetap "seluruh kategori" seperti semula. -->
+                    <input type="hidden" name="kategori" th:value="${fKat}">
+                    <input type="hidden" name="sub" th:value="${fSub}">
+                    <!-- Judulnya sama untuk kedua jenis dan seluruh tingkat, jadi
+                         ditulis langsung. Yang berbeda cuma KONTEKS di bawahnya -
+                         itu disiapkan controller (tahunKonteks), bukan dirangkai
+                         di sini: ternary bertingkat di template sudah pernah
+                         menggagalkan render seluruh halaman. -->
+                    <div class="pf-ay-txt">
+                        <b>Tambah tahun</b>
+                        <small th:unless="${#strings.isEmpty(tahunKonteks)}"
+                               th:text="${tahunKonteks}">-</small>
+                    </div>
+                    <!-- Tahun WAJIB diisi. Placeholder sengaja berawalan "mis."
+                         supaya tidak terbaca sebagai nilai yang sudah terisi -
+                         dulu angkanya polos dan tombolnya bisa ditekan, sehingga
+                         kiriman kosong sempat mungkin terjadi. Penjagaannya tiga
+                         lapis: required, tombol terkunci sampai angkanya sah, dan
+                         validasi di tambahTahun() yang tetap menolak nilai buruk. -->
+                    <input class="xl-field" type="number" name="year" min="2000" max="2100"
+                           required aria-label="Tahun"
+                           th:placeholder="'mis. ' + ${#dates.year(#dates.createNow())}"
+                           oninput="pfYear(this)" onchange="pfYear(this)">
+                    <button class="qms-btn primary" type="submit" disabled>
+                        <span class="material-icons">create_new_folder</span> Buat</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="mu-grid" th:if="${modeKategori}">
+            <a class="mu-card" th:each="k : ${katCards}"
+               th:href="@{'/qms/p/' + ${slug}(kategori=${k.nama})}">
+                <span class="ic"><span class="material-icons" th:text="${k.ikon}">folder_special</span></span>
+                <b th:text="${k.nama}">ILM</b>
+                <!-- revisi16-24sep: keterangan kategori dan baris hitungan dihapus
+                     untuk KEDUA jenis. Datanya (k.ket, k.have, k.total, k.tahun)
+                     tetap dihitung controller dan tidak diubah - hanya tidak lagi
+                     dirender, jadi tidak ada data yang hilang. -->
+            </a>
+            <div class="ky-empty-t" th:if="${#lists.isEmpty(katCards)}">
+                Belum ada kategori. Buat tahun baru lebih dulu.</div>
+        </div>
+
+        <div class="mu-grid" th:if="${modeSub}">
+            <a class="mu-card" th:each="sc : ${subCards}"
+               th:href="@{'/qms/p/' + ${slug}(kategori=${fKat}, sub=${sc.nama})}">
+                <span class="ic"><span class="material-icons">folder</span></span>
+                <b th:text="${sc.nama}">-</b>
+                <!-- revisi17-24sep: sama seperti kartu kategori - keterangan dan
+                     baris hitungan dihapus untuk kedua jenis. -->
+            </a>
+        </div>
+
+        <div class="ky-grid" th:if="${modeTahun}">
+            <div class="ky-cell has" th:each="c : ${cards}">
+                <div class="ky-top">
+                    <span class="ky-year" th:text="${c.year}">2026</span>
+                    <span class="qms-badge ky-badge"
+                          th:classappend="${c.complete == 100} ? 'ok' : 'plan'"
+                          th:text="${c.complete == 100} ? 'Lengkap' : 'Draft'">Draft</span>
+                </div>
+
+                <!-- revisi-ujibanding2-30sep: bilah persen dan hitungan "0 / 36 dokumen"
+                     dihapus dari kartu tahun (permintaan CAA baris 9 butir 4): kartu
+                     cukup memuat tahun, status, dan tombol Buka. -->
+
+                <div class="ky-act">
+                    <!-- revisi-ujibanding-24sep: pada Uji Banding kartu tahun
+                         membuka DAFTAR ITEM tahun itu (ILM 138 PKT dkk), bukan
+                         melompat ke salah satu itemnya. Kategori tanpa item
+                         (ATCT, ANTAR ANALIS) dan seluruh Uji Profisiensi tetap
+                         memakai tautan folder di bawahnya. -->
+                    <a class="qms-btn primary" th:if="${c.keDaftarItem}"
+                       th:href="@{'/qms/p/' + ${slug}(kategori=${fKat}, year=${c.year})}">
+                        <span class="material-icons">folder_open</span> Buka</a>
+                    <a class="qms-btn primary" th:if="${!c.keDaftarItem and c.folderId != null}"
+                       th:href="@{'/qms/pt/f/' + ${c.folderId}}">
+                        <span class="material-icons">folder_open</span> Buka</a>
+                    <!-- revisi18-24sep: dulu tautan cadangan ini mengarah balik ke
+                         halaman DAFTAR, sehingga kartu tahun yang folder paketnya
+                         belum ada terlihat seperti "kembali ke halaman sebelumnya".
+                         Kini menuju /qms/pt/buka yang melengkapi folder yang kurang
+                         lalu masuk ke halaman folder tahun itu - tidak pernah lagi
+                         jatuh ke daftar. POST karena menulis data. -->
+                    <form th:if="${!c.keDaftarItem and c.folderId == null}" method="post"
+                          th:action="@{/qms/pt/buka}" style="margin:0">
+                        <input type="hidden" name="jenis" th:value="${jenis}">
+                        <input type="hidden" name="kategori" th:value="${fKat}">
+                        <input type="hidden" name="sub" th:value="${fSub}">
+                        <input type="hidden" name="year" th:value="${c.year}">
+                        <button class="qms-btn primary" type="submit">
+                            <span class="material-icons">folder_open</span> Buka</button>
+                    </form>
+                </div>
+            </div>
+            <div class="ky-empty-t" th:if="${#lists.isEmpty(cards)}">
+                Belum ada tahun. Buat tahun baru lewat tombol di atas.</div>
+        </div>
+
+        <div class="pf-years" th:unless="${modeTahun or modeKategori or modeSub}" style="align-items:center">
+            <a class="qms-btn" th:href="@{'/qms/p/' + ${slug}}">
+                <span class="material-icons">arrow_back</span> Semua kategori</a>
+            <!-- revisi-ujibanding-24sep: tautan ini menuju satu tingkat di atas
+                 daftar item. Pada Uji Profisiensi itu daftar folder lintas
+                 tahun; pada Uji Banding tingkat itu sudah tidak ada, jadi ia
+                 menuju daftar TAHUN dan labelnya ikut menyesuaikan supaya tidak
+                 menyesatkan. -->
+            <a class="qms-btn" th:if="${!#strings.isEmpty(fKat)}"
+               th:href="@{'/qms/p/' + ${slug}(kategori=${fKat})}">
+                <span class="material-icons"
+                      th:text="${pakaiSub} ? 'folder' : 'calendar_month'">folder</span>
+                <span th:text="${pakaiSub} ? 'Semua folder' : 'Semua tahun'">Semua folder</span></a>
+            <a class="qms-btn" th:if="${!#strings.isEmpty(fSub)}"
+               th:href="@{'/qms/p/' + ${slug}(kategori=${fKat}, sub=${fSub})}">
+                <span class="material-icons">calendar_month</span> Semua tahun</a>
+            <a class="pf-year" th:each="y : ${years}" th:classappend="${y == fYear} ? 'on' : ''"
+               th:href="@{'/qms/p/' + ${slug}(kategori=${fKat}, sub=${fSub}, year=${y})}" th:text="${y}">2026</a>
+        </div>
+
+        <form class="pf-find" th:unless="${modeTahun or modeKategori or modeSub}" method="get" th:action="@{'/qms/p/' + ${slug}}">
+            <input type="hidden" name="year" th:value="${fYear}">
+            <input class="xl-field" type="search" name="q" th:value="${fQ}"
+                   placeholder="Cari kategori atau subfolder...">
+            <button class="qms-btn" type="submit"><span class="material-icons">search</span> Cari</button>
+            <a class="qms-btn" th:if="${!#strings.isEmpty(fQ)}"
+               th:href="@{'/qms/p/' + ${slug}(year=${fYear})}">Bersihkan</a>
+        </form>
+
+        <div th:unless="${modeTahun or modeKategori or modeSub}" th:each="c : ${kategori}" class="pf-cat">
+            <div class="pf-cathead">
+                <span class="ic"><span class="material-icons">folder_special</span></span>
+                <span><b th:text="${c.kategori}">-</b>
+                    <small th:text="'Tahun ' + ${c.tahun}">-</small></span>
+                <span style="margin-left:auto" th:if="${c.lengkap >= 0}">
+                    <a class="qms-btn" th:href="@{'/qms/pt/f/' + ${c.id}}">
+                        <span class="material-icons">folder_open</span> Buka</a></span>
+            </div>
+
+            <div class="pf-subs" th:if="${c.subCount > 0}">
+                <a class="pf-sub" th:each="s : ${c.sub}" th:href="@{'/qms/pt/f/' + ${s.id}}">
+                    <span class="material-icons fi">folder</span>
+                    <span class="tx"><b th:text="${s.nama}">-</b>
+                        <small th:if="${s.peserta > 0}" th:text="${s.peserta} + ' hasil peserta'">-</small>
+                        <small th:unless="${s.peserta > 0}">Checklist dokumen</small></span>
+                    <span class="pf-chk"
+                          th:classappend="${s.lengkap == s.slotCount} ? 'full' : (${s.lengkap == 0} ? 'none' : '')"
+                          th:text="${s.lengkap} + '/' + ${s.slotCount}">0/0</span>
+                </a>
+            </div>
+
+            <div class="pf-subs" th:if="${c.subCount == 0}">
+                <a class="pf-sub" th:href="@{'/qms/pt/f/' + ${c.id}}">
+                    <span class="material-icons fi">folder_open</span>
+                    <span class="tx"><b>Dokumen kategori</b>
+                        <small th:if="${c.peserta > 0}" th:text="${c.peserta} + ' hasil peserta'">-</small>
+                        <small th:unless="${c.peserta > 0}">Checklist dokumen</small></span>
+                    <span class="pf-chk"
+                          th:classappend="${c.lengkap == c.slotCount} ? 'full' : (${c.lengkap == 0} ? 'none' : '')"
+                          th:text="${c.lengkap} + '/' + ${c.slotCount}">0/0</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="qms-empty" th:if="${#lists.isEmpty(kategori)}">
+            <span class="material-icons">folder_off</span>
+            <b th:if="${#lists.isEmpty(years)}">Belum ada tahun yang dibuat</b>
+            <b th:unless="${#lists.isEmpty(years)}">Tidak ada folder yang cocok</b>
+            <!-- revisi-tahunperitem-25sep: kalimat lama menjanjikan "seluruh kategori
+                 dan subfolder bakunya ikut terbentuk sekaligus" - sejak cakupannya
+                 menyempit menurut tingkat, janji itu tidak lagi benar di dalam
+                 kategori maupun item, jadi janjinya dibuang seluruhnya. -->
+            <p th:if="${#lists.isEmpty(years)}">Buat tahun lewat formulir di atas.</p>
+            <p th:unless="${#lists.isEmpty(years)}">Coba kata kunci lain atau pilih tahun lain.</p>
+        </div>
+    </div>
+</main>
+<script>
+    /*
+     * Tombol "Buat" terkunci sampai tahunnya benar-benar diisi.
+     *
+     * Atribut required saja tidak cukup untuk yang diminta: tombolnya tetap
+     * dapat diklik, dan penolakannya baru muncul sesudah klik. Di sini tombol
+     * memang dimatikan, jadi tidak ada klik yang sia-sia.
+     *
+     * Dimulai dari keadaan disabled di HTML - bukan dinyalakan lewat skrip saat
+     * muat - supaya kalau skripnya gagal dimuat, yang terjadi adalah tombol
+     * terkunci (aman), bukan tombol terbuka tanpa penjagaan.
+     *
+     * Rentangnya disamakan dengan penjagaan di tambahTahun(): 2000-2100.
+     */
+    function pfYear(el) {
+        var v = String(el.value || '').trim();
+        var n = parseInt(v, 10);
+        var sah = /^\d{4}$/.test(v) && n >= 2000 && n <= 2100;
+        var tombol = el.form.querySelector('button[type="submit"]');
+        if (tombol) { tombol.disabled = !sah; }
+    }
+    /* Peramban memulihkan isi kolom saat tombol Back ditekan, dan pemulihan itu
+       terjadi TANPA memicu input/change - tanpa baris ini tombolnya akan tetap
+       terkunci padahal kolomnya sudah terisi. */
+    document.addEventListener('DOMContentLoaded', function () {
+        var kolom = document.querySelectorAll('.pf-addyear input[name="year"]');
+        for (var i = 0; i < kolom.length; i++) { pfYear(kolom[i]); }
+    });
+</script>
+<script th:replace="~{lims/qms-layout :: scripts}"></script>
+</body>
+</html>

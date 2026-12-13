@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/layout :: head('Contact Person')}"></head>
+<body class="lims">
+<style th:replace="~{lims/layout :: styles}"></style>
+<style>
+    .xl-body.xl-col { flex-direction: column; align-items: stretch; gap: 12px; }
+    .xl-cphead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .xl-cphead h3 { margin: 0; font-size: 14px; color: var(--xl-navy); font-weight: 700; }
+    .xl-cphead p { margin: 0; font-size: 12.2px; color: #6b7a76; }
+    .xl-cpsearch { display: flex; align-items: center; gap: 6px;
+        border: 1px solid #dfe4e3; border-radius: 8px; padding: 5px 10px; background: #fff; }
+    .xl-cpsearch .material-icons { font-size: 17px; color: #9aa8a4; }
+    .xl-cpsearch input { border: none; outline: none; font-size: 12.5px; width: 190px; background: transparent; }
+    .xl-cpright { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+    .xl-cptag { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: .4px;
+        text-transform: uppercase; border-radius: 20px; padding: 2px 9px;
+        background: #e8f5f2; color: #0e7c70; border: 1px solid #cbe9e3; }
+    .xl-cptag.Office { background: #eef2ff; color: #4155b8; border-color: #d8e0fb; }
+    .xl-cptag.Support { background: #fff6e8; color: #a4681a; border-color: #f6e2c4; }
+    .xl-ext { font-weight: 800; color: var(--xl-navy); font-variant-numeric: tabular-nums; }
+    .xl-cpnone { padding: 26px; text-align: center; color: #8d9a96; font-size: 12.5px; }
+    .xl-rowact { display: flex; gap: 5px; }
+    .xl-iact { border: 1px solid #e0e4e3; background: #fff; border-radius: 6px; cursor: pointer;
+        padding: 3px 6px; display: inline-flex; align-items: center; color: #5b6966; transition: .15s; }
+    .xl-iact:hover { border-color: var(--xl-blue); color: var(--xl-blue); }
+    .xl-iact.del:hover { border-color: var(--xl-red); color: var(--xl-red); }
+    .xl-iact .material-icons { font-size: 15px; }
+
+    /* form panel */
+    .xl-cpform { border: 1px solid var(--lc-line); border-radius: var(--lc-radius); background: var(--lc-card);
+        box-shadow: var(--lc-shadow); padding: 14px 16px; }
+    .xl-cpform .fh { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .xl-cpform .fh .material-icons { font-size: 18px; color: var(--xl-blue); }
+    .xl-cpform .fh b { font-size: 13px; color: var(--xl-navy); }
+    .xl-cpgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    .xl-cpgrid label { display: flex; flex-direction: column; gap: 4px;
+        font-size: 11px; font-weight: 700; color: #6b7a76; text-transform: uppercase; letter-spacing: .4px; }
+    .xl-cpgrid input, .xl-cpgrid select { border: 1px solid #dfe4e3; border-radius: 7px; padding: 7px 9px;
+        font-size: 12.8px; font-family: inherit; outline: none; background: #fff; color: #26312e; }
+    .xl-cpgrid input:focus, .xl-cpgrid select:focus { border-color: var(--xl-blue); box-shadow: 0 0 0 3px rgba(14,147,132,.13); }
+    .xl-cpbtns { display: flex; gap: 8px; margin-top: 11px; }
+    .xl-cpsave { background: var(--xl-blue); color: #fff; border: none; border-radius: 7px; cursor: pointer;
+        padding: 8px 16px; font-size: 12.5px; font-weight: 700; font-family: inherit;
+        display: inline-flex; align-items: center; gap: 6px; }
+    .xl-cpsave:hover { filter: brightness(1.07); }
+    .xl-cpsave .material-icons { font-size: 16px; }
+    .xl-cpcancel { background: #fff; color: #5b6966; border: 1px solid #e0e4e3; border-radius: 7px;
+        cursor: pointer; padding: 8px 14px; font-size: 12.5px; font-weight: 600; font-family: inherit; }
+    .xl-cpcancel:hover { border-color: #c3cbc9; }
+    @media (max-width: 1100px) { .xl-cpgrid { grid-template-columns: repeat(2, 1fr); } }
+</style>
+<div th:replace="~{lims/layout :: shell(${active})}"></div>
+<main class="ld-main">
+        <div class="xl-title">Contact Person</div>
+
+        <div class="xl-body xl-col">
+
+            <!-- ===== FORM TAMBAH / EDIT ===== -->
+            <div class="xl-cpform">
+                <div class="fh">
+                    <span class="material-icons" id="cpFormIcon">add_circle</span>
+                    <b id="cpFormTitle">Tambah Kontak Baru</b>
+                </div>
+                <form method="post" th:action="@{/laboratory/master/save}" id="cpForm">
+                    <input type="hidden" name="module" value="CONTACT">
+                    <input type="hidden" name="back" value="/laboratory/contact-person">
+                    <input type="hidden" name="id" id="cpId">
+                    <div class="xl-cpgrid">
+                        <label>Ruangan / Area
+                            <input type="text" name="name" id="cpName" required placeholder="cth. Sample Reception">
+                        </label>
+                        <label>Kategori
+                            <select name="c1" id="cpCat">
+                                <option value="Lab">Lab</option>
+                                <option value="Office">Office</option>
+                                <option value="Support">Support</option>
+                            </select>
+                        </label>
+                        <label>Contact Person
+                            <input type="text" name="c2" id="cpPic" placeholder="cth. Analyst on Duty">
+                        </label>
+                        <label>Extension
+                            <input type="text" name="c3" id="cpExt" placeholder="cth. 2101">
+                        </label>
+                        <label>Mobile / Email
+                            <input type="text" name="c4" id="cpMob" placeholder="cth. 0812xxxx / user@example.com">
+                        </label>
+                    </div>
+                    <div class="xl-cpbtns">
+                        <button type="submit" class="xl-cpsave">
+                            <span class="material-icons">save</span><span id="cpSaveLbl">Simpan</span></button>
+                        <button type="button" class="xl-cpcancel" id="cpCancel" style="display:none" onclick="cpReset()">Batal</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- ===== DAFTAR ===== -->
+            <div class="xl-cphead">
+                <div>
+                    <h3>Daftar Kontak per Ruangan</h3>
+                    <p>Nomor telepon / extension penanggung jawab tiap ruangan laboratorium.</p>
+                </div>
+                <div class="xl-cpright">
+                    <div class="xl-cpsearch">
+                        <span class="material-icons">search</span>
+                        <input type="text" id="cpq" placeholder="Cari ruangan / nama / extension..." onkeyup="cpFilter()">
+                    </div>
+                </div>
+            </div>
+
+            <div class="xl-tablewrap" style="max-height:none">
+                <table class="xl-table" id="cpTable">
+                    <thead>
+                    <tr>
+                        <th style="width:26%">Ruangan / Area</th>
+                        <th style="width:13%">Kategori</th>
+                        <th style="width:22%">Contact Person</th>
+                        <th style="width:12%">Extension</th>
+                        <th style="width:22%">Mobile / Email</th>
+                        <th style="width:5%"></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${contacts}" onclick="xlSelectRow(this)"
+                        th:attr="data-id=${c.id},data-name=${c.name},data-cat=${c.c1},data-pic=${c.c2},data-ext=${c.c3},data-mob=${c.c4}">
+                        <td><b th:text="${c.name}">Ruangan</b></td>
+                        <td><span class="xl-cptag" th:classappend="${c.c1}" th:text="${c.c1} ?: 'Lab'">Lab</span></td>
+                        <td th:text="${c.c2} ?: '-'">-</td>
+                        <td><span class="xl-ext" th:text="${c.c3} ?: '-'">-</span></td>
+                        <td th:text="${c.c4} ?: '-'">-</td>
+                        <td>
+                            <div class="xl-rowact">
+                                <button type="button" class="xl-iact" title="Edit" onclick="cpEdit(this)">
+                                    <span class="material-icons">edit</span></button>
+                                <button type="button" class="xl-iact del" title="Hapus" onclick="cpDel(this)">
+                                    <span class="material-icons">delete</span></button>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                <div class="xl-cpnone" th:if="${#lists.isEmpty(contacts)}">
+                    Belum ada kontak. Tambahkan lewat form di atas.
+                </div>
+                <div class="xl-cpnone" id="cpNone" style="display:none">Tidak ada kontak yang cocok dengan pencarian.</div>
+            </div>
+        </div>
+
+        <!-- form tersembunyi untuk hapus -->
+        <form method="post" id="cpDelForm" style="display:none" th:attr="data-base=@{/laboratory/master/delete/}">
+            <input type="hidden" name="back" value="/laboratory/contact-person">
+        </form>
+    </main>
+<div th:replace="~{lims/layout :: flash}"></div>
+<script>
+    function cpFilter() {
+        var q = document.getElementById('cpq').value.toLowerCase().trim();
+        var rows = document.querySelectorAll('#cpTable tbody tr');
+        var shown = 0;
+        rows.forEach(function (r) {
+            var hit = r.textContent.toLowerCase().indexOf(q) > -1;
+            r.style.display = hit ? '' : 'none';
+            if (hit) shown++;
+        });
+        var none = document.getElementById('cpNone');
+        if (none) none.style.display = (shown === 0 && rows.length > 0) ? 'block' : 'none';
+    }
+
+    function cpEdit(btn) {
+        var tr = btn.closest('tr');
+        document.getElementById('cpId').value = tr.getAttribute('data-id');
+        document.getElementById('cpName').value = tr.getAttribute('data-name') || '';
+        document.getElementById('cpCat').value = tr.getAttribute('data-cat') || 'Lab';
+        document.getElementById('cpPic').value = tr.getAttribute('data-pic') || '';
+        document.getElementById('cpExt').value = tr.getAttribute('data-ext') || '';
+        document.getElementById('cpMob').value = tr.getAttribute('data-mob') || '';
+        document.getElementById('cpFormTitle').textContent = 'Edit Kontak: ' + (tr.getAttribute('data-name') || '');
+        document.getElementById('cpFormIcon').textContent = 'edit';
+        document.getElementById('cpSaveLbl').textContent = 'Update';
+        document.getElementById('cpCancel').style.display = '';
+        document.getElementById('cpForm').scrollIntoView({behavior: 'smooth', block: 'center'});
+        document.getElementById('cpName').focus();
+    }
+
+    function cpReset() {
+        document.getElementById('cpForm').reset();
+        document.getElementById('cpId').value = '';
+        document.getElementById('cpFormTitle').textContent = 'Tambah Kontak Baru';
+        document.getElementById('cpFormIcon').textContent = 'add_circle';
+        document.getElementById('cpSaveLbl').textContent = 'Simpan';
+        document.getElementById('cpCancel').style.display = 'none';
+    }
+
+    function cpDel(btn) {
+        var tr = btn.closest('tr');
+        var nm = tr.getAttribute('data-name') || 'kontak ini';
+        if (!confirm('Hapus kontak "' + nm + '"?')) return;
+        var f = document.getElementById('cpDelForm');
+        f.action = f.getAttribute('data-base') + tr.getAttribute('data-id');
+        f.submit();
+    }
+</script>
+<script th:replace="~{lims/layout :: scripts}"></script>
+</body>
+</html>

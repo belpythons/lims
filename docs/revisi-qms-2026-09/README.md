@@ -1,6 +1,6 @@
 # Revisi QMS September 2026 — Quality Assurance, Method & Standard, dan Hasil Uji
 
-Sumber: spreadsheet **REVISI B-LIMS** (kolom Rekomendasi Revisi + gambar referensi), dibaca 24 Sep 2026.
+Sumber: spreadsheet **REVISI LIMS** (kolom Rekomendasi Revisi + gambar referensi), dibaca 24 Sep 2026.
 
 Folder ini berisi **satu file planning per pekerjaan**. Setiap file berdiri sendiri: permintaan asli,
 kondisi kode sekarang (file:baris), langkah, keputusan terbuka, kriteria selesai, dan cara uji.
@@ -49,10 +49,10 @@ Hasil pengujian Form & Record dan External Laboratory & Vendor ada di
 
 ## Aturan bersama (berlaku untuk semua file)
 
-1. **Tanpa tabel baru.** Semua data QMS memakai `blims_master_item` (`BlimsService.masters()/children()/save()`),
+1. **Tanpa tabel baru.** Semua data QMS memakai `lims_master_item` (`BlimsService.masters()/children()/save()`),
    ikuti pola modul yang sudah ada. Tulis pemetaan field di javadoc controller.
 2. **Java 8.** `pom.xml` memakai `-source 8`: tidak ada `var`, `List.of`, switch expression, text block.
-3. **Folder unggahan:** `System.getProperty("user.home") + "/labcore/uploads/blims/qms/"`. Setiap modul file
+3. **Folder unggahan:** `System.getProperty("user.home") + "/labcore/uploads/lims/qms/"`. Setiap modul file
    baru **wajib** ditambahkan ke whitelist `GET /qms/docs/file/{verId}` di
    `BlimsQmsDocController.java` (±baris 254–291), kalau tidak Preview/Download membalas 404.
 4. **Hak akses.** `canWrite()` yang ada = ADMIN/MANAGER/REVIEWER. Bila sheet menyebut "hanya admin",
@@ -62,9 +62,9 @@ Hasil pengujian Form & Record dan External Laboratory & Vendor ada di
    overflow-wrap:break-word`).
 6. **Data dummy** (bila perlu) lewat seeder masif: `BlimsQmsMasifKit.b(module)` memberi penanda `c9='UJI-MASIF'`,
    hanya jalan di H2 (`kit.bolehJalan`). PDF contoh diambil dari folder `dummy file/` lewat `kit.berkasBerikut()`.
-7. **Satu cek otomatis per pekerjaan.** Contoh pola: `src/test/java/com/badak/laboratory/blims/BlimsQmsSubkControllerTest.java`
+7. **Satu cek otomatis per pekerjaan.** Contoh pola: `src/test/java/com/badak/laboratory/lims/BlimsQmsSubkControllerTest.java`
    (controller + `BlimsService` di-mock, template dirender dengan `SpringTemplateEngine` + `WebContext`).
    Jalankan: `mvn -o -q test -Dtest=<NamaTest>`.
-8. **Verifikasi di browser** memakai profil H2 (`.claude/launch.json` → `blims-h2`, port 8099, context `/blims`).
-   File H2 `data-lokal/blims_lokal` hanya bisa dipakai satu server; hentikan server lain dulu.
+8. **Verifikasi di browser** memakai profil H2 (`.claude/launch.json` → `lims-h2`, port 8099, context `/lims`).
+   File H2 `data-lokal/lims_lokal` hanya bisa dipakai satu server; hentikan server lain dulu.
 9. Abaikan folder `backup/` dan `target/` — salinan lama.

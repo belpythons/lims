@@ -1,4 +1,4 @@
-/* BLIMS Landing - hero carousel, roda Kebijakan Mutu, reveal, nav.
+/* LIMS Landing - hero carousel, roda Kebijakan Mutu, reveal, nav.
    Tanpa library eksternal. Menghormati prefers-reduced-motion. */
 (function () {
     'use strict';

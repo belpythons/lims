@@ -2,7 +2,7 @@
 
 Belum dikerjakan. Dokumen rencana, sebelum eksekusi — langkah ini menyentuh
 **data client asli** dan butuh Oracle sungguhan dari tim infra, yang saat ini
-belum tersedia untuk BLIMS.
+belum tersedia untuk LIMS.
 
 ## 1. Jawaban singkat: apakah tabel harus dibuat lagi?
 
@@ -24,10 +24,10 @@ diserahkan ke DBA untuk direview, baru dijalankan.
 
 Ini yang bikin langkah ini belum bisa dieksekusi sekarang:
 
-- [ ] **Instance/schema Oracle untuk BLIMS**, terpisah dari schema HR yang
+- [ ] **Instance/schema Oracle untuk LIMS**, terpisah dari schema HR yang
       sudah ada. HR itu **hanya baca** — tidak boleh dipakai menyimpan data
       aplikasi ke dalamnya (lihat `docs/KEAMANAN.md` / memory
-      `blims-sumber-data-identitas`).
+      `lims-sumber-data-identitas`).
 - [ ] **User/kredensial Oracle** dengan hak `CREATE TABLE` (untuk DBA/cara B
       di atas), lalu setelah migrasi diturunkan ke hak baca-tulis biasa.
 - [ ] **Akses jaringan** dari server `10.10.1.187` ke host Oracle itu.
@@ -41,7 +41,7 @@ Tanpa empat hal ini, langkah berikutnya tidak bisa dimulai — bukan soal kode.
 ```bash
 # 1. Hasilkan ulang DDL dengan dialek Oracle, di direktori kosong
 JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64 mvn -o clean package -DskipTests
-java -jar target/blims.war \
+java -jar target/lims.war \
      --spring.datasource.url="jdbc:h2:mem:ddlgen;DB_CLOSE_DELAY=-1" \
      --spring.jpa.database-platform=org.hibernate.dialect.Oracle12cDialect \
      --spring.jpa.properties.javax.persistence.schema-generation.scripts.action=create \
@@ -98,6 +98,6 @@ Sama seperti pola pengujian standarisasi sebelumnya (lihat
 |---|---|
 | Driver Oracle (`ojdbc8`) di `pom.xml` | Sudah ada (dipakai koneksi HR) |
 | DDL bisa dihasilkan ulang untuk Oracle | Sudah bisa — tinggal ganti dialek |
-| Instance/schema Oracle untuk BLIMS | **Belum ada** — perlu tim infra |
+| Instance/schema Oracle untuk LIMS | **Belum ada** — perlu tim infra |
 | Skrip migrasi data | **Belum ditulis** |
 | Rencana uji & cutover | Sudah disusun di dokumen ini |

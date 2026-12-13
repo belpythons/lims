@@ -6,9 +6,9 @@
 kredensial asli:
 
 ```properties
-spring.datasource.password=${BLIMS_DB_PASSWORD:}
-hr-datasource.password=${BLIMS_HR_PASSWORD:}
-ldap.service-password=${BLIMS_LDAP_PASSWORD:}
+spring.datasource.password=${LIMS_DB_PASSWORD:}
+hr-datasource.password=${LIMS_HR_PASSWORD:}
+ldap.service-password=${LIMS_LDAP_PASSWORD:}
 ```
 
 Alasannya: dua di antaranya adalah **kredensial korporat sungguhan** — password database
@@ -41,7 +41,7 @@ ldap.service-password=<nilai asli>
 pengembangan lokal). Berkas ini sudah masuk `.gitignore` — pastikan tetap begitu.
 
 > Nilai asli saat ini masih ada di
-> `/home/alfian/blims-work-lama/extracted/BOOT-INF/classes/application.properties`.
+> `/home/alfian/lims-work-lama/extracted/BOOT-INF/classes/application.properties`.
 > Salin dari sana saat menyiapkan `secrets.properties`, **jangan** ditempel ke repo.
 
 ## 2. Temuan audit — status per 30 Juli 2026
@@ -73,7 +73,7 @@ Yang berlaku sekarang:
 
 - 96 halaman module terdaftar di `app_page`, didaftarkan otomatis dari rute yang
   benar-benar dikenal aplikasi.
-- `PageAccessInterceptor` menjaga setiap permintaan ke `/blims/**` — GET maupun tulis —
+- `PageAccessInterceptor` menjaga setiap permintaan ke `/lims/**` — GET maupun tulis —
   dengan mencocokkan URL ke halaman terdaftar terdekat, sehingga endpoint data (`/api`)
   dan halaman berparameter ikut terjaga.
 - Sakelar darurat tanpa build ulang, di `labcore/application.properties`:

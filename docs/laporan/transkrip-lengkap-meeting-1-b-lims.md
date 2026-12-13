@@ -1,4 +1,4 @@
-# TRANSKRIP LENGKAP: PERTEMUAN PERENCANAAN B-LIMS (FASE 1)
+# TRANSKRIP LENGKAP: PERTEMUAN PERENCANAAN LIMS (FASE 1)
 **Sumber Dokumen:** Thu 09.22, Meeting 1 B-Lims.mp3 [1]  
 **Tanggal Transkrip:** 20 Agustus 2026  
 **Daftar Singkatan & Istilah:**
@@ -19,7 +19,7 @@
 4. [Bagian 4: Pembahasan Arsitektur LIMS & Struktur Menu Utama](#bagian-4-pembahasan-arsitektur-lims--struktur-menu-utama) [21-27]
 5. [Bagian 5: Detail Teknis Alur Registrasi & Kode Sampel (RLS, Substance, & Sample Codes)](#bagian-5-detail-teknis-alur-registrasi--kode-sampel-rls-substance--sample-codes) [28-50]
 6. [Bagian 6: Hubungan Koneksi Tim & Kendala Teknis Layar (Zoom/Teams & HDMI)](#bagian-6-hubungan-koneksi-tim--kendala-teknis-layar-zoomteams--hdmi) [51-56]
-7. [Bagian 7: Demonstrasi Sistem PODS & Perbandingan Fitur (PODS vs. B-LIMS)](#bagian-7-demonstrasi-sistem-pods--perbandingan-fitur-pods-vs-b-lims) [57-81]
+7. [Bagian 7: Demonstrasi Sistem PODS & Perbandingan Fitur (PODS vs. LIMS)](#bagian-7-demonstrasi-sistem-pods--perbandingan-fitur-pods-vs-b-lims) [57-81]
 8. [Bagian 8: Kelanjutan Alokasi Alur Kerja & Persiapan Pengujian](#bagian-8-kelanjutan-alokasi-alur-kerja--persiapan-pengujian) [82-93]
 9. [Bagian 9: Pembahasan QMS - Matriks Kompetensi & Profil Personel](#bagian-9-pembahasan-qms---matriks-kompetensi--profil-personel) [94-128]
 10. [Bagian 10: Pengelolaan Kode Sumber & Masalah Keamanan PDF/Dokumen](#bagian-10-pengelolaan-kode-sumber--masalah-keamanan-pdfdokumen) [129-137]
@@ -448,7 +448,7 @@
 
 ---
 
-### Bagian 7: Demonstrasi Sistem PODS & Perbandingan Fitur (PODS vs. B-LIMS)
+### Bagian 7: Demonstrasi Sistem PODS & Perbandingan Fitur (PODS vs. LIMS)
 
 **[57]**
 **Anggota Tim 3:** Berapa sih HDMI-nya? Satu ya Windows sih. Window salah. Window itu kalau yang bisa gak dia lagi bisa Iya. I tariknya turun gak bisa. Oke. Nah, SS ini dari siapa? Dari bau, dari sini ya?

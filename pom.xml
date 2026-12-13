@@ -11,50 +11,18 @@
         <relativePath />
     </parent>
 
-    <groupId>com.badaklng</groupId>
-    <artifactId>blims</artifactId>
+    <groupId>com.lims</groupId>
+    <artifactId>lims</artifactId>
     <version>1.0.0</version>
     <packaging>war</packaging>
-    <name>B-LIMS</name>
-    <description>Badak Laboratory Information Management System</description>
+    <name>LIMS</name>
+    <description>Laboratory Information Management System</description>
 
     <!--
-        Replaces scripts/build.sh, which compiled src/main/java with javac against a
-        folder of loose jars and then overwrote BOOT-INF/classes inside a pre-existing
-        pristine.jar. That worked, but nothing declared what the application actually
-        depended on, and `jar uf` never removes stale entries, so deleted classes kept
-        shipping. The dependency set below was derived from the 100 jars in
-        blims-deps/lib and verified against the imports in src/main/java.
-
-        Riwayat versi kerangka kerja:
-          Tahap 1  Spring Boot 3.2.5 / Java 17 - sama persis dengan produksi saat itu,
-                   supaya penggantian javac -> Maven bisa dibuktikan setara.
-          Tahap 2a turun ke Spring Boot 2.7.18 / Java 8 / javax. Bukan pilihan gaya:
-                   com.badaklng:platform berjalan di 2.7.18/javax dan tidak bisa hidup
-                   berdampingan dengan jakarta.
-          Tahap 2b pustaka com.badaklng:platform dipasang (layar admin, tabel app_*,
-                   PageAccessGuard).
-          Fase B   service/LdapService ditulis ulang dari javax.naming (JNDI) manual
-                   ke spring-boot-starter-data-ldap (LdapTemplate/LdapContextSource),
-                   supaya sesuai template engineering. Filter pencarian & timeout
-                   koneksi dipertahankan persis sama dengan versi JNDI sebelumnya.
-
-        Susunannya mengikuti repo template perusahaan (engineering portal): parent
-        spring-boot-starter-parent 2.7.18, groupId com.badaklng, packaging war,
-        finalName = artifactId, profil dev/prod, dan registry Maven Gitea PTB_IT.
-
-        Yang sengaja TIDAK diambil dari template engineering, dengan alasannya:
-          actuator + micrometer-prometheus  belum ada sistem pemantauan yang menunjuk
-                                         instance ini, dan BlimsOnlyFilter menutup
-                                         /actuator. Ditambahkan kalau nanti dipantau.
-          lombok                         tidak ada satu pun kelas aplikasi yang
-                                         memakainya (platform memakainya, tapi itu
-                                         sudah ter-compile di dalam jar-nya).
+        Spring Boot 2.7.18 / Java 8 WAR build.
     -->
     <properties>
-        <platform.version>1.2.1</platform.version>
         <java.version>1.8</java.version>
-        <!-- Diturunkan dari 17 pada Tahap 2a: platform berjalan di Java 8. -->
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
         <ojdbc.version>19.18.0.0</ojdbc.version>
@@ -66,15 +34,7 @@
     </properties>
 
     <dependencies>
-        <!-- PLATFORM-DEPS -->
-        <!-- Pustaka bersama perusahaan: layar admin user/role/page/menu, tabel app_*,
-             PageAccessGuard. Tahap 2b standarisasi. -->
-        <dependency>
-            <groupId>com.badaklng</groupId>
-            <artifactId>platform</artifactId>
-            <version>${platform.version}</version>
-        </dependency>
-        <!-- Dibutuhkan scheduler + antrean surel milik platform -->
+        <!-- Scheduler + Mail -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-quartz</artifactId>
@@ -248,9 +208,7 @@
     </profiles>
 
     <build>
-        <!-- Deploy copies target/blims.war over labcore's jar; the name is what
-             scripts/deploy.sh looks for. -->
-        <finalName>blims</finalName>
+        <finalName>lims</finalName>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
@@ -263,21 +221,5 @@
             </plugin>
         </plugins>
     </build>
-
-    <repositories>
-        <repository>
-            <id>gitea</id>
-            <name>Gitea Maven Registry - PTB_IT</name>
-            <url>https://gitea.badaklng.com/api/packages/PTB_IT/maven</url>
-        </repository>
-    </repositories>
-
-    <distributionManagement>
-        <repository>
-            <id>gitea</id>
-            <name>Gitea Maven Registry - PTB_IT</name>
-            <url>https://gitea.badaklng.com/api/packages/PTB_IT/maven</url>
-        </repository>
-    </distributionManagement>
 
 </project>

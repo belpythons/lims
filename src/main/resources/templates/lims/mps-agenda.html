@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/layout :: head('Agenda - Manpower & Schedule')}"></head>
+<body class="lims" th:attr="data-today=${todayIso}">
+<style th:replace="~{lims/mps-layout :: styles}"></style>
+<div th:replace="~{lims/mps-layout :: shell('mps-agenda')}"></div>
+<main class="mps-main">
+        <div class="xl-title">Agenda</div>
+
+        <div class="xl-tabs">
+            <a class="xl-tab" th:classappend="${filter == 'semua'} ? 'active'"
+               th:href="@{/mps/agenda(filter='semua')}">Semua (<span th:text="${totalAgenda}">0</span>)</a>
+            <a class="xl-tab" th:classappend="${filter == 'belum'} ? 'active'"
+               th:href="@{/mps/agenda(filter='belum')}">Belum Diregistrasi (<span th:text="${belumCount}">0</span>)</a>
+            <a class="xl-tab" th:classappend="${filter == 'sudah'} ? 'active'"
+               th:href="@{/mps/agenda(filter='sudah')}">Sudah Diregistrasi (<span th:text="${sudahCount}">0</span>)</a>
+        </div>
+
+        <div class="mps-page">
+
+            <div class="mps-flash ok" th:if="${msg}">
+                <span class="material-icons">check_circle</span><span th:text="${msg}">-</span></div>
+            <div class="mps-flash err" th:if="${err}">
+                <span class="material-icons">error_outline</span><span th:text="${err}">-</span></div>
+
+            <div class="mps-card">
+                <div class="mps-cardhead">
+                    <div>
+                        <h3>Agenda Kegiatan</h3>
+                        <p>Tanggal pelaksanaan, durasi, dan status registrasi personel. Status
+                            <b>Sudah Diregistrasi</b> berarti field Personnel sudah diisi.</p>
+                    </div>
+                    <div class="mps-cardact">
+                        <button type="button" class="mps-btn primary" th:if="${canWrite}" data-addev
+                                onclick="mpsOpen('evBg', {date: document.body.dataset.today, durasi: 1, __title: 'Tambah Agenda'})">
+                            <span class="material-icons">add</span> Tambah Agenda</button>
+                    </div>
+                </div>
+
+                <div class="mps-cardbody flush" th:if="${!#lists.isEmpty(agenda)}">
+                    <div class="mps-tablewrap">
+                        <table class="xl-table">
+                            <thead>
+                            <tr><th>Agenda</th><th>Kategori</th><th style="width:170px">Tanggal / Durasi</th>
+                                <th>Waktu</th><th>Lokasi</th><th>Personel</th>
+                                <th style="width:150px">Status Registrasi</th><th>Catatan</th>
+                                <th th:if="${canWrite}">Aksi</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="a : ${agenda}">
+                                <td th:text="${a.title}">-</td>
+                                <td th:text="${#strings.isEmpty(a.category)} ? '—' : ${a.category}">—</td>
+                                <td><span th:text="${a.rangeLabel}">-</span>
+                                    <small style="display:block;color:#9aa8a4" th:text="${a.durasi} + ' hari'">-</small></td>
+                                <td th:text="${a.timeLabel}">—</td>
+                                <td th:text="${a.location}">—</td>
+                                <td th:text="${a.people}">—</td>
+                                <td>
+                                    <span class="mps-badge mps-b-assigned" th:if="${a.assigned}">
+                                        <i></i> Sudah Diregistrasi</span>
+                                    <span class="mps-badge mps-b-unassigned" th:unless="${a.assigned}">
+                                        <i></i> Belum Diregistrasi</span>
+                                </td>
+                                <td th:text="${a.note}">—</td>
+                                <td th:if="${canWrite}">
+                                    <span class="mps-acts">
+                                        <button type="button" class="mps-act mps-editev"
+                                                th:data-id="${a.id}" th:data-title="${a.title}"
+                                                th:data-category="${a.category}" th:data-date="${a.dateIso}"
+                                                th:data-durasi="${a.durasi}"
+                                                th:data-start="${a.start}" th:data-end="${a.end}"
+                                                th:data-location="${a.locationRaw}" th:data-people="${a.peopleRaw}"
+                                                th:data-note="${a.noteRaw}" th:data-status="${a.status}">Ubah</button>
+                                        <form th:action="@{'/mps/event/' + ${a.id} + '/delete'}" method="post"
+                                              style="display:inline"
+                                              onsubmit="return confirm('Hapus agenda ini? Tindakan ini tidak dapat dibatalkan.')">
+                                            <input type="hidden" name="back" th:value="'/mps/agenda?filter=' + ${filter}">
+                                            <button type="submit" class="mps-act danger">Hapus</button>
+                                        </form>
+                                    </span>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="mps-empty" th:if="${#lists.isEmpty(agenda)}">
+                    <span class="material-icons">event_note</span>
+                    <b>Belum ada agenda</b>
+                    <p>Tambahkan agenda lewat tombol <b>Tambah Agenda</b> di atas.</p>
+                </div>
+            </div>
+
+            <div class="mps-note">
+                <span class="material-icons">info</span>
+                <span>Status registrasi murni dari field <b>Personel Terkait</b> — kosong berarti
+                    <b>Belum Diregistrasi</b>, terisi berarti <b>Sudah Diregistrasi</b>. Status
+                    Planned/Ongoing/Completed/Cancelled tetap tersimpan sebagai info tambahan.</span>
+            </div>
+        </div>
+</main>
+
+<!-- ====== MODAL: TAMBAH / UBAH AGENDA ====== -->
+<div class="mps-modalbg" id="evBg" th:if="${canWrite}" onclick="mpsClose('evBg', event)">
+    <div class="mps-modal" role="dialog" aria-modal="true" aria-labelledby="evTitle">
+        <div class="mps-modalhead">
+            <b id="evTitle" data-title="Tambah Agenda">Tambah Agenda</b>
+            <button type="button" class="mps-x" onclick="mpsClose('evBg')" aria-label="Tutup">
+                <span class="material-icons">close</span></button>
+        </div>
+        <form class="mps-form" th:action="@{/mps/event/save}" method="post">
+            <input type="hidden" name="id">
+            <input type="hidden" name="back" th:value="'/mps/agenda?filter=' + ${filter}">
+
+            <label>Judul Agenda *
+                <input name="title" required maxlength="150" placeholder="mis. Audit External ISO 17025"></label>
+
+            <div class="g2">
+                <label>Tanggal Mulai *
+                    <input type="date" name="date" required></label>
+                <label>Durasi (hari) *
+                    <input type="number" name="durasi" min="1" max="366" value="1" required></label>
+            </div>
+
+            <div class="g2">
+                <label>Lokasi
+                    <input name="location" maxlength="120" placeholder="mis. Ruang Meeting Lab"></label>
+                <label>Personel Terkait <small>kosong = belum diregistrasi</small>
+                    <input name="people" maxlength="200" placeholder="mis. Ahmad Fauzi, Dewi Anggraini"></label>
+            </div>
+
+            <p class="mps-hint">Isi <b>Personel Terkait</b> dengan nama sesuai data Manpower (pisahkan
+                dengan koma) supaya agenda ini ikut dihitung pada "Kandidat Prioritas" di Dashboard.</p>
+
+            <div class="mps-formact">
+                <button type="submit" class="mps-btn primary">
+                    <span class="material-icons">save</span> Simpan</button>
+                <button type="button" class="mps-btn" onclick="mpsClose('evBg')">Batal</button>
+            </div>
+        </form>
+
+        <!-- hanya muncul saat sedang mengubah agenda yang sudah ada -->
+        <div id="evDelete" style="display:none;padding:0 16px 16px">
+            <form method="post" action=""
+                  onsubmit="return confirm('Hapus agenda ini? Tindakan ini tidak dapat dibatalkan.')">
+                <input type="hidden" name="back" th:value="'/mps/agenda?filter=' + ${filter}">
+                <button type="submit" class="mps-btn" style="border-color:#f0c4c4;color:#c02626">
+                    <span class="material-icons">delete</span> Hapus Agenda Ini</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script th:replace="~{lims/mps-layout :: scripts}"></script>
+<script>
+    document.addEventListener('click', function (ev) {
+        var b = ev.target.closest ? ev.target.closest('.mps-editev') : null;
+        if (!b) return;
+        mpsOpen('evBg', {
+            id: b.dataset.id, title: b.dataset.title, category: b.dataset.category,
+            date: b.dataset.date, durasi: b.dataset.durasi, start: b.dataset.start, end: b.dataset.end,
+            location: b.dataset.location, people: b.dataset.people,
+            note: b.dataset.note, status: b.dataset.status, __title: 'Ubah Agenda'
+        });
+        var del = document.getElementById('evDelete');
+        if (del) {
+            del.style.display = '';
+            del.querySelector('form').action = '/lims/mps/event/' + b.dataset.id + '/delete';
+        }
+    });
+    document.addEventListener('click', function (ev) {
+        var b = ev.target.closest ? ev.target.closest('[data-addev]') : null;
+        if (!b) return;
+        var del = document.getElementById('evDelete');
+        if (del) del.style.display = 'none';
+    });
+</script>
+</body>
+</html>

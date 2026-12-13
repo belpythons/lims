@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="${area.name} + ' - Laboratory PT Badak NGL'">Area Laboratorium</title>
-    <link rel="icon" th:href="@{/img/logo-badak-lng.png}">
+    <title th:text="${area.name} + ' - Laboratory LIMS'">Area Laboratorium</title>
+    <link rel="icon" th:href="@{/favicon.ico}">
     <link rel="stylesheet" th:href="@{/css/landing.css}">
     <style>
         .la-hero { position: relative; min-height: 56vh; display: flex; align-items: flex-end; overflow: hidden; }
@@ -59,8 +59,8 @@
 
 <nav class="lp-nav solid" id="lpNav">
     <a class="lp-brand" th:href="@{/login}">
-        <img th:src="@{/img/logo-badak-lng.png}" alt="Logo PT Badak NGL">
-        <span><b>Laboratory &amp; Environment Control</b><small>PT Badak NGL</small></span>
+        <span class="fw-bold px-2 py-1 rounded bg-primary text-white" style="letter-spacing:0.06em;font-size:0.95rem;">LIMS</span>
+        <span><b>Laboratory &amp; Environment Control</b><small>LIMS</small></span>
     </a>
     <div class="lp-menu" id="lpMenu" style="position:static;display:flex;background:none;border:0;box-shadow:none;padding:0">
         <a th:href="@{/login(anchor='tentang')}">Tentang Kami</a>
@@ -148,7 +148,7 @@
 <footer class="lp-foot">
     <div class="lp-wrap">
         <div class="lp-foot-btm" style="margin-top:0;border:0;padding-top:0">
-            <span>&copy; <span th:text="${#dates.year(#dates.createNow())}">2026</span> PT Badak NGL - Laboratory &amp; Environment Control.</span>
+            <span>&copy; <span th:text="${#dates.year(#dates.createNow())}">2026</span> LIMS - Laboratory &amp; Environment Control.</span>
             <a th:href="@{/login}" style="color:rgba(255,255,255,.6)">Kembali ke halaman utama</a>
         </div>
     </div>

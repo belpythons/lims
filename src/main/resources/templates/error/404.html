@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <!--
-  Halaman 404 milik B-LIMS sendiri, menimpa milik platform.
+  Halaman 404 milik LIMS sendiri, menimpa milik platform.
 
   Alasannya sama dengan error/500.html di folder ini: yang di jar platform
   memakai `layout:decorate` ke `layout/base`, dan layout itu membaca
-  `${_csrf.token}` tanpa penjaga null. B-LIMS mematikan CSRF, jadi halaman
+  `${_csrf.token}` tanpa penjaga null. LIMS mematikan CSRF, jadi halaman
   404-nya sendiri melempar EL1007E dan yang sampai ke pengguna adalah 500 -
   alamat yang salah ketik terlihat seperti aplikasi yang rusak.
 -->
-<head th:replace="~{blims/layout :: head('Halaman tidak ditemukan')}"></head>
-<body class="blims" style="background:#f4f6f8">
+<head th:replace="~{lims/layout :: head('Halaman tidak ditemukan')}"></head>
+<body class="lims" style="background:#f4f6f8">
 
 <main style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px">
     <section style="max-width:520px;width:100%;background:#fff;border:1px solid #e3e8ee;

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/inv-layout :: head('Label Barcode - Laboratory Inventory')}"></head>
+<body class="lims">
+<style th:replace="~{lims/mnt-layout :: styles}"></style>
+<style th:replace="~{lims/inv-layout :: styles}"></style>
+
+<div th:replace="~{lims/inv-layout :: shell('stock')}"></div>
+
+<div class="mnt-page">
+    <div class="mnt-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="mnt-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <div class="mnt-card" style="margin: 40px auto; max-width: 210mm; padding: 10px; box-sizing: border-box;">
+        <div class="mnt-cardhead" style="text-align: center; margin-bottom: 20px;">
+            <h3>Label Barcode Lot</h3>
+        </div>
+
+        <div class="mnt-cardbody" style="padding: 10px; box-sizing: border-box;">
+            <div style="text-align: center; margin-bottom: 20px;">
+                <!-- Barcode CODE128 -->
+                <img th:src="${barcode}" alt="Barcode INVB-${b.id}" style="width: 300px; height: 100px; display: block; margin: 0 auto;"></img>
+            </div>
+
+            <div style="text-align: center; font-size: 12px; color: #555;">
+                <b th:text="'INVB-' + ${b.id}">INVB-${b.id}</b><br>
+                <span th:text="'Lot: ' + (${b.code != null ? b.code : '-'})">KODE LOT</span><br>
+                <span th:if="${b.c7 != null and b.c7 != ''}" th:text="'Chip: ' + ${b.c7}" style="font-family:monospace">EPC</span><br th:if="${b.c7 != null and b.c7 != ''}">
+                <b th:text="${item != null ? item.name : '-'}">NAMA BAHAN</b><br>
+                <span th:text="'Exp: ' + (${tempo != null ? tempo.tanggal : '-'})">TGL KEDALUWARSA</span><br>
+                <span th:text="'Sisa: ' + ${sisa} + ' ' + (${(item != null and item.c2 != null) ? item.c2 : ''})">SISA</span><br>
+                <small style="display: block; margin-top: 5px;">Print ke sticker 50×25mm</small>
+            </div>
+        </div>
+
+        <style>
+            @media print {
+                .mnt-page * {
+                    -webkit-print-color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                }
+                body { margin: 0; padding: 0; }
+                .mnt-card {
+                    margin: 0;
+                    border: none;
+                    padding: 0;
+                    width: 50mm;
+                    height: 25mm;
+                    float: left;
+                    margin-bottom: 5mm;
+                    margin-right: 5mm;
+                    box-sizing: border-box;
+                    page-break-inside: avoid;
+                }
+                .mnt-card:last-child { margin-right: 0; }
+                .mnt-cardhead, .mnt-cardbody { padding: 3mm; }
+                img { width: 100%; height: auto; margin: 2mm 0; }
+            }
+        </style>
+    </div>
+</div>
+
+<script th:replace="~{lims/inv-layout :: scripts}"></script>
+</body>
+</html>

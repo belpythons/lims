@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/inv-layout :: head('Tracking Item - Laboratory Inventory')}"></head>
+<body class="lims">
+<style th:replace="~{lims/mnt-layout :: styles}"></style>
+<style th:replace="~{lims/inv-layout :: styles}"></style>
+<style>
+    .pg-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+    .pg-badge.wait { background: #eef2f1; color: #5f6d69; }
+    .pg-badge.pnk { background: #e8f1fd; color: #1d6fd0; }
+    .pg-badge.pr { background: #e4f1ea; color: #1a7f4b; }
+    .tk-selesai td { color: #8a9692; }
+    /* epnk-12okt: PO PNK dari ePNK (hanya-lihat) */
+    .ep-po { display: block; font-size: 11.5px; line-height: 1.35; margin-bottom: 4px; white-space: nowrap; }
+    .ep-po b { color: #1d6fd0; }
+    .ep-po .ep-cocok { font-size: 10px; font-weight: 700; border-radius: 4px; padding: 0 5px; margin-left: 3px; }
+    .ep-cocok.PNK { background: #e4f1ea; color: #1a7f4b; }
+    .ep-cocok.Nama { background: #fff4de; color: #9a5b00; }
+    .ep-lagi { font-size: 11px; color: #6b7a76; }
+    .ep-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .ep-bar input { height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid #d3dedb; border-radius: 8px;
+                    min-width: 260px; flex: 1; font: inherit; font-size: 13px; }
+    .ep-info { font-size: 12px; color: #6b7a76; margin: 8px 0 0; }
+    .ep-info.err { color: #b42318; }
+    .ep-tbl td { font-size: 12.5px; }
+    .ep-ro { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: #5f6d69;
+             background: #eef2f1; border-radius: 999px; padding: 2px 9px; vertical-align: 2px; }
+    .ep-ro .material-icons { font-size: 14px; }
+    /* pnk-request-12okt: tab + tampilan PNK Request ala ePNK */
+    .tk-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tk-tabs button { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 13px; font-weight: 700;
+                      padding: 8px 14px; border-radius: 9px; border: 1px solid #d3dedb; background: #fff; color: #44524e; cursor: pointer; }
+    .tk-tabs button .material-icons { font-size: 17px; }
+    .tk-tabs button b { background: #fff2e0; color: #b45309; border-radius: 999px; padding: 0 7px; font-size: 11px; }
+    .tk-tabs button.on { background: #0e9384; border-color: #0e9384; color: #fff; }
+    .tk-tab[hidden] { display: none !important; }
+    .pr-card { overflow: hidden; }
+    .pr-head { background: #e3f1fa; color: #1b5e8c; font-weight: 800; font-size: 15px; padding: 12px 14px;
+               border-bottom: 1px solid #cfe3f0; display: flex; align-items: center; gap: 10px; }
+    .pr-cari { padding: 10px 14px 12px; border-bottom: 1px solid #e6ecea; }
+    .pr-sub { font-weight: 700; font-size: 12.5px; color: #33403d; margin-bottom: 8px; }
+    .pr-sub small { font-weight: 600; color: #7a8a86; margin-left: 6px; }
+    .pr-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 16px; }
+    @media (max-width: 900px) { .pr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .pr-grid label { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; font-weight: 700; color: #44524e; }
+    .pr-grid input, .pr-grid select { height: 30px; box-sizing: border-box; border: 1px solid #c9d4d1; border-radius: 3px;
+                                      padding: 0 8px; font: inherit; font-size: 12px; font-weight: 400; background: #fff; }
+    .pr-btns { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+    .pr-btn { display: inline-block; font: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: .3px; padding: 5px 11px;
+              border-radius: 3px; border: 1px solid #2a7fc0; background: #337ab7; color: #fff; text-decoration: none; cursor: pointer; }
+    .pr-btn:hover { background: #286090; }
+    .pr-btn.ghost { background: #fff; color: #337ab7; }
+    .pr-info { font-size: 11.5px; color: #7a8a86; margin-left: 6px; }
+    .pr-info.err { color: #b42318; }
+    .pr-wrap { overflow: auto; max-height: 560px; }
+    .pr-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .pr-tbl th { text-align: left; font-size: 11.5px; font-weight: 700; color: #33403d; padding: 6px 8px;
+                 border-bottom: 1px solid #d8e0de; background: #fafcfb; position: sticky; top: 0; z-index: 1; }
+    .pr-tbl thead tr:nth-child(2) th { top: 29px; }
+    .pr-tbl td { padding: 5px 8px; border-bottom: 1px solid #eef2f1; color: #33403d; vertical-align: top; }
+    .pr-tbl tbody tr:hover td { background: #f6fafc; }
+    .pr-tbl .r { text-align: right; white-space: nowrap; } .pr-tbl .c { text-align: center; } .pr-tbl .nw { white-space: nowrap; }
+    .pr-tbl tfoot td { border-top: 2px solid #d8e0de; background: #fafcfb; }
+    .pr-no { color: #337ab7; text-decoration: none; white-space: nowrap; } .pr-no:hover { text-decoration: underline; }
+    .st-C td { color: #9aa5a2; } .st-T .pr-st { color: #b45309; font-weight: 700; } .st-N .pr-st { color: #5f6d69; font-style: italic; }
+    .pr-kosong { color: #8a9692; padding: 16px 8px !important; }
+    .pr-modal { position: fixed; inset: 0; background: rgba(9, 32, 28, .45); z-index: 60; display: flex;
+                align-items: center; justify-content: center; padding: 16px; }
+    .pr-modal[hidden] { display: none; }
+    .pr-box { background: #fff; border-radius: 12px; width: min(620px, 100%); max-height: 85vh; overflow: auto;
+              box-shadow: 0 18px 50px rgba(9, 32, 28, .3); }
+    .pr-boxhead { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px;
+                  background: #e3f1fa; color: #1b5e8c; font-size: 15px; }
+    .pr-boxhead button { border: 0; background: none; font-size: 22px; cursor: pointer; color: #1b5e8c; }
+    .pr-box dl { display: grid; grid-template-columns: 150px 1fr; gap: 6px 12px; margin: 0; padding: 14px 16px 18px; font-size: 13px; }
+    .pr-box dt { color: #6b7a76; font-weight: 700; } .pr-box dd { margin: 0; color: #22302c; }
+</style>
+<div th:replace="~{lims/inv-layout :: shell(${active})}"></div>
+
+<div class="mnt-page">
+    <!-- pnk-request-12okt: tab PNK Request (seperti layar ePNK, hanya lihat) | Bahan Menunggu PNK | PO PNK -->
+    <div class="tk-tabs" role="tablist" th:if="${!pr and pnrForm != null}">
+        <button type="button" data-tab="request"><span class="material-icons">receipt_long</span> PNK Request</button>
+        <button type="button" data-tab="bahan"><span class="material-icons">inventory_2</span> Bahan Menunggu PNK
+            <b th:text="${nMenunggu}">0</b></button>
+        <button type="button" data-tab="po"><span class="material-icons">local_shipping</span> PO PNK</button>
+    </div>
+
+    <div class="tk-tab" data-tab="request" th:if="${!pr and pnrForm != null}">
+        <div class="mnt-card pr-card">
+            <div class="pr-head">PNK Request
+                <span class="ep-ro"><span class="material-icons">visibility</span>hanya lihat</span></div>
+            <form class="pr-cari" method="get" th:action="@{/inv/tracking/pnk}">
+                <div class="pr-sub">Search</div>
+                <div class="pr-grid">
+                    <label>PNK No :<input type="text" name="pnk" th:value="${pnrForm.pnk}"></label>
+                    <label>Employee Name :<input type="text" name="nama" th:value="${pnrForm.nama}"></label>
+                    <label>Employee Id :<input type="text" name="emp" th:value="${pnrForm.emp}"></label>
+                    <label>Tujuan Pembelian :<input type="text" name="tujuan" th:value="${pnrForm.tujuan}"></label>
+                    <label>Date From :<input type="date" name="dari" th:value="${pnrForm.dari}"></label>
+                    <label>Date To :<input type="date" name="sampai" th:value="${pnrForm.sampai}"></label>
+                    <label>Status :
+                        <select name="status">
+                            <option value="" th:selected="${pnrForm.status == ''}">ALL</option>
+                            <option value="T" th:selected="${pnrForm.status == 'T'}">TO BE APPROVED</option>
+                            <option value="D" th:selected="${pnrForm.status == 'D'}">APPROVED</option>
+                            <option value="N" th:selected="${pnrForm.status == 'N'}">DRAFT</option>
+                            <option value="C" th:selected="${pnrForm.status == 'C'}">CANCELLED</option>
+                        </select></label>
+                    <span></span>
+                    <label>Sort By :
+                        <select name="urut">
+                            <option value="pnk" th:selected="${pnrForm.urut == 'pnk'}">PNK NO</option>
+                            <option value="tgl" th:selected="${pnrForm.urut == 'tgl'}">CREATE DATE</option>
+                            <option value="nama" th:selected="${pnrForm.urut == 'nama'}">REQUESTER</option>
+                            <option value="status" th:selected="${pnrForm.urut == 'status'}">STATUS</option>
+                            <option value="total" th:selected="${pnrForm.urut == 'total'}">AMOUNT</option>
+                        </select></label>
+                    <label>Sort Direction :
+                        <select name="arah">
+                            <option value="desc" th:selected="${pnrForm.arah == 'desc'}">DESCENDING</option>
+                            <option value="asc" th:selected="${pnrForm.arah == 'asc'}">ASCENDING</option>
+                        </select></label>
+                </div>
+                <div class="pr-btns">
+                    <button class="pr-btn" type="submit">SEARCH</button>
+                    <a class="pr-btn" id="prUnduh" th:href="@{/inv/tracking/pnk/request.csv(pnk=${pnrForm.pnk},nama=${pnrForm.nama},emp=${pnrForm.emp},tujuan=${pnrForm.tujuan},dari=${pnrForm.dari},sampai=${pnrForm.sampai},status=${pnrForm.status},urut=${pnrForm.urut},arah=${pnrForm.arah})}">DOWNLOAD</a>
+                    <a class="pr-btn ghost" th:href="@{/inv/tracking/pnk}">RESET</a>
+                    <span class="pr-info" th:classappend="${!#strings.isEmpty(pnrStatus.galat)} ? 'err' : ''"
+                          th:text="${!pnrStatus.aktif} ? 'Sambungan ePNK belum diaktifkan.'
+                                  : (${!#strings.isEmpty(pnrStatus.galat)} ? ('Gagal membaca ePNK: ' + ${pnrStatus.galat})
+                                  : ('Sumber: ePNK (ELLPRD), diperbarui ' + ${pnrStatus.diambil}))">-</span>
+                </div>
+            </form>
+            <div class="pr-sub" style="padding:10px 14px 6px">Results
+                <small th:text="${#lists.size(pnrRows)} + ' PNK'">0</small></div>
+            <div class="pr-wrap">
+                <table class="pr-tbl">
+                    <thead>
+                    <tr><th rowspan="2">PNK No</th><th rowspan="2">Requester</th><th rowspan="2">Dept/Section</th>
+                        <th rowspan="2">Tujuan Pembelian</th><th rowspan="2">Status</th><th rowspan="2">Cost Center</th>
+                        <th rowspan="2">Create Date</th><th colspan="3" class="c">Amount</th></tr>
+                    <tr><th class="r">Item</th><th class="r">Tax</th><th class="r">Total</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${pnrRows}" th:classappend="'st-' + ${r.statusKode}">
+                        <td><a href="#" class="pr-no" th:text="${r.no}" th:data-id="${r.id}" onclick="prDetail(this); return false;">PNR</a></td>
+                        <td th:text="${r.requester}">-</td>
+                        <td th:text="${r.dept}">-</td>
+                        <td th:text="${r.tujuan}">-</td>
+                        <td><span class="pr-st" th:text="${r.statusTeks}">-</span></td>
+                        <td th:text="${r.cc}">-</td>
+                        <td class="nw" th:text="${r.tgl}">-</td>
+                        <td class="r" th:text="${#numbers.formatDecimal(r.item, 1, 'COMMA', 0, 'POINT')}">0</td>
+                        <td class="r" th:text="${#numbers.formatDecimal(r.tax, 1, 'COMMA', 0, 'POINT')}">0</td>
+                        <td class="r" th:text="${#numbers.formatDecimal(r.total, 1, 'COMMA', 0, 'POINT')}">0</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(pnrRows)}"><td colspan="10" class="pr-kosong">Tidak ada PNK Request yang cocok.</td></tr>
+                    </tbody>
+                    <tfoot th:if="${!#lists.isEmpty(pnrRows)}">
+                    <tr><td colspan="7" class="r"><b>Jumlah</b></td>
+                        <td class="r" th:text="${#numbers.formatDecimal(pnrSum[0], 1, 'COMMA', 0, 'POINT')}">0</td>
+                        <td class="r" th:text="${#numbers.formatDecimal(pnrSum[1], 1, 'COMMA', 0, 'POINT')}">0</td>
+                        <td class="r" th:text="${#numbers.formatDecimal(pnrSum[2], 1, 'COMMA', 0, 'POINT')}">0</td></tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- detail satu PNK (hanya lihat) -->
+    <div class="pr-modal" id="prModal" hidden onclick="if (event.target === this) this.hidden = true">
+        <div class="pr-box" role="dialog" aria-modal="true" aria-labelledby="prJudul">
+            <div class="pr-boxhead"><b id="prJudul">PNK</b>
+                <button type="button" onclick="document.getElementById('prModal').hidden = true" title="Tutup">&times;</button></div>
+            <dl id="prIsi"></dl>
+        </div>
+    </div>
+
+    <div class="tk-tab" data-tab="bahan">
+    <div class="mnt-mini">
+        <div class="mnt-minicard" style="--c:#b45309"><b th:text="${nMenunggu}">0</b>
+            <span th:text="${pr} ? 'Menunggu PR' : 'Menunggu PNK'">Menunggu</span></div>
+        <div class="mnt-minicard" style="--c:#1a7f4b"><b th:text="${nSelesai}">0</b>
+            <span th:text="${pr} ? 'PR Sudah Disubmit' : 'PNK Sudah Disubmit'">Selesai</span></div>
+    </div>
+
+    <div class="mnt-card">
+        <div class="mnt-cardhead">
+            <div>
+                <h3 th:text="${pr} ? 'Tracking Item - PR' : 'Tracking Item - PNK'">Tracking Item</h3>
+                <p th:if="${!pr}">Bahan yang butuh pengajuan <b>PNK</b> (habis, di bawah minimum, atau kedaluwarsa dalam 4 bulan)
+                    beserta progresnya. Progres dicatat di <a th:href="@{/inv/low-stock}">Minimum &amp; Expired</a>.</p>
+                <p th:if="${pr}">Bahan yang PNK-nya sudah disubmit dan menunggu / sudah diajukan <b>PR</b>.</p>
+            </div>
+        </div>
+        <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(rows)}">
+            <div class="mnt-tablewrap">
+                <table>
+                    <thead><tr>
+                        <th>Bahan</th><th>Kategori</th><th>Kondisi</th>
+                        <th th:if="${pr}">No. PNK</th>
+                        <th th:text="${pr} ? 'No. PR' : 'No. PNK'">No.</th>
+                        <th>Status</th><th>Disubmit Oleh</th><th>Waktu</th>
+                        <th th:if="${!pr}" title="PO Pembelian Nilai Kecil yang sudah terbit di ePNK">PO PNK (ePNK)</th>
+                        <th>Aksi</th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="r : ${rows}" th:classappend="${r.selesai} ? 'tk-selesai' : ''">
+                        <td><b><a th:href="@{'/inv/item/' + ${r.id}}" style="text-decoration:none" th:text="${r.kode}">-</a></b>
+                            <small th:text="${r.nama}">-</small></td>
+                        <td th:text="${#strings.isEmpty(r.kategori)} ? '-' : ${r.kategori}">-</td>
+                        <td th:text="${r.kondisi}">-</td>
+                        <td th:if="${pr}" th:text="${#strings.isEmpty(r.pnk)} ? '-' : ${r.pnk}">-</td>
+                        <td><b th:if="${pr}" th:text="${#strings.isEmpty(r.pr)} ? '-' : ${r.pr}">-</b>
+                            <b th:if="${!pr}" th:text="${#strings.isEmpty(r.pnk)} ? '-' : ${r.pnk}">-</b></td>
+                        <td><span class="pg-badge" th:classappend="${r.kelas}"
+                                  th:text="${pr} ? (${r.status == 'Submit PR Done'} ? 'Submit PR Done' : 'Menunggu PR')
+                                                 : ${r.status}">Waiting</span>
+                            <small th:if="${r.selesai}">siklus selesai</small></td>
+                        <td th:text="${#strings.isEmpty(r.oleh)} ? '-' : ${r.oleh}">-</td>
+                        <td th:text="${#strings.isEmpty(r.waktu)} ? '-' : ${r.waktu}">-</td>
+                        <td th:if="${!pr}">
+                            <span class="ep-po" th:each="e : ${r.epnk}"
+                                  th:title="${e.des} + ' | ' + ${e.vendor} + ' | RFQ ' + ${e.rfq} + ' | ' + ${e.status}">
+                                <b th:text="${e.no}">PNK</b> <span th:text="${e.tgl}">-</span>
+                                <span class="ep-cocok" th:classappend="${e.cocok}"
+                                      th:text="${e.cocok == 'PNK'} ? 'No. PNK' : 'nama mirip'">-</span>
+                                <br><small th:text="${e.vendor}">-</small></span>
+                            <span class="ep-lagi" th:if="${r.epnkTotal != null and r.epnkTotal > 4}"
+                                  th:text="'+' + (${r.epnkTotal} - 4) + ' PO lain'">+</span>
+                            <span th:if="${r.epnkTotal == null or r.epnkTotal == 0}">-</span>
+                        </td>
+                        <td><a class="mnt-act" th:href="@{'/inv/low-stock/' + ${r.id}}" title="Buka tindak lanjut">
+                            <span class="material-icons">assignment</span></a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="mnt-cardbody" th:if="${#lists.isEmpty(rows)}">
+            <div class="mnt-empty"><span class="material-icons">task_alt</span>
+                <b th:text="${pr} ? 'Belum ada PNK yang disubmit' : 'Tidak ada bahan yang menunggu PNK'">Kosong</b></div>
+        </div>
+    </div>
+
+    </div><!-- /tab bahan -->
+
+    <!-- epnk-12okt: PO PNK dari ePNK, HANYA LIHAT (tidak ada create) -->
+    <div class="tk-tab" data-tab="po" th:if="${!pr and epnkStatus != null}">
+    <div class="mnt-card">
+        <div class="mnt-cardhead">
+            <div>
+                <h3>PO PNK dari ePNK <span class="ep-ro"><span class="material-icons">visibility</span>hanya lihat</span></h3>
+                <p>PO Pembelian Nilai Kecil yang sudah terbit di ePNK (disalin ke DWH procurement).
+                    Bawaan: PO yang itemnya memuat nama bahan di master inventory. Ketik untuk mencari semua PO PNK.</p>
+            </div>
+        </div>
+        <div class="mnt-cardbody">
+            <div class="ep-bar">
+                <input type="search" id="epCari" placeholder="cari no. PO / RFQ / vendor / nama atau kode item (mis. reagent, NK010709)">
+                <button class="mnt-btn" type="button" id="epTombol"><span class="material-icons">search</span> Cari</button>
+            </div>
+            <p class="ep-info" id="epInfo"
+               th:classappend="${!#strings.isEmpty(epnkStatus.galat)} ? 'err' : ''"
+               th:text="${!epnkStatus.aktif} ? 'Sambungan ePNK belum diaktifkan (kredensial DWH belum diisi).'
+                       : (${!#strings.isEmpty(epnkStatus.galat)} ? ('Gagal membaca ePNK: ' + ${epnkStatus.galat})
+                       : ('Data PO sejak ' + ${epnkStatus.sejak} + ', diperbarui ' + ${epnkStatus.diambil}
+                          + ' (' + ${epnkStatus.baris} + ' baris item).'))">-</p>
+        </div>
+        <div class="mnt-cardbody flush">
+            <div class="mnt-tablewrap" style="max-height:460px">
+                <table class="ep-tbl">
+                    <thead><tr><th>No. PO</th><th>Tanggal</th><th>Item</th><th>Harga / Satuan</th>
+                        <th>Vendor</th><th>RFQ</th><th>Janji Kirim</th><th>Status</th><th>Bahan Lab</th></tr></thead>
+                    <tbody id="epBody">
+                    <tr th:each="e : ${epnkLab}">
+                        <td><b th:text="${e.no}">PNK</b></td>
+                        <td th:text="${e.tgl}">-</td>
+                        <td><span th:text="${e.des}">-</span><small th:text="${e.kode}">-</small></td>
+                        <td th:text="${#numbers.formatDecimal(e.harga, 1, 'POINT', 0, 'COMMA')} + ' ' + ${e.mu} + ' / ' + ${e.sat}">-</td>
+                        <td th:text="${e.vendor}">-</td>
+                        <td th:text="${#strings.isEmpty(e.rfq)} ? '-' : ${e.rfq}">-</td>
+                        <td th:text="${#strings.isEmpty(e.janji)} ? '-' : ${e.janji}">-</td>
+                        <td th:text="${e.status}">-</td>
+                        <td><a th:href="@{'/inv/item/' + ${e.bahanId}}" style="text-decoration:none" th:text="${e.bahanKode}">-</a>
+                            <small th:text="${e.bahanNama}">-</small></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(epnkLab)}"><td colspan="9" style="color:#8a9692">
+                        Belum ada PO PNK yang itemnya cocok dengan nama bahan di master. Gunakan pencarian di atas.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    </div><!-- /tab po -->
+</div>
+<script th:replace="~{lims/inv-layout :: scripts}"></script>
+<script th:inline="javascript">
+/* pnk-request-12okt: tab + detail PNK (hanya lihat) */
+(function () {
+    var tabs = document.querySelectorAll('.tk-tabs button');
+    if (!tabs.length) return;
+    var awal = /*[[${pnrTab}]]*/ 'request';
+    function buka(t) {
+        tabs.forEach(function (b) { b.classList.toggle('on', b.dataset.tab === t); });
+        document.querySelectorAll('.tk-tab').forEach(function (p) { p.hidden = p.dataset.tab !== t; });
+        try { history.replaceState(null, '', '#' + t); } catch (e) { /* abaikan */ }
+    }
+    tabs.forEach(function (b) { b.addEventListener('click', function () { buka(b.dataset.tab); }); });
+    var hash = (location.hash || '').replace('#', '');
+    buka(['request', 'bahan', 'po'].indexOf(hash) >= 0 && !/[?&](pnk|dari)=/.test(location.search) ? hash : (awal || 'request'));
+})();
+var PNR = /*[[${pnrRows}]]*/ [];
+function prDetail(a) {
+    var r = null;
+    for (var i = 0; i < PNR.length; i++) { if (PNR[i].id === a.getAttribute('data-id')) { r = PNR[i]; break; } }
+    if (!r) return;
+    var f = function (n) { return Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 0 }); };
+    var baris = [
+        ['PNK No', r.no], ['Requester', r.requester], ['Jabatan', r.jabatan], ['Telepon', r.telepon],
+        ['Dept/Section', r.dept], ['Tujuan Pembelian', r.tujuan], ['Status', r.statusTeks],
+        ['Cost Center', r.cc + (r.ccJenis ? ' (' + r.ccJenis + ')' : '')], ['Create Date', r.waktu],
+        ['Submit', r.submit], ['Cancel', r.batal], ['Catatan Tolak', r.tolak],
+        ['Work Order', r.wo ? r.wo + (r.woStatus ? ' - ' + r.woStatus : '') : ''],
+        ['Amount', 'Item ' + f(r.item) + ' + Tax ' + f(r.tax) + ' = Total ' + f(r.total)]
+    ];
+    var dl = document.getElementById('prIsi');
+    dl.textContent = '';
+    baris.forEach(function (b) {
+        if (!b[1]) return;
+        var dt = document.createElement('dt'); dt.textContent = b[0];
+        var dd = document.createElement('dd'); dd.textContent = b[1];
+        dl.appendChild(dt); dl.appendChild(dd);
+    });
+    document.getElementById('prJudul').textContent = r.no;
+    document.getElementById('prModal').hidden = false;
+}
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { var m = document.getElementById('prModal'); if (m) m.hidden = true; }
+});
+</script>
+<script th:inline="javascript">
+/* epnk-12okt: pencarian PO PNK (GET, hanya-baca) */
+(function () {
+    var URL_CARI = /*[[@{/inv/tracking/pnk/epnk}]]*/ '/inv/tracking/pnk/epnk';
+    var inp = document.getElementById('epCari'), btn = document.getElementById('epTombol');
+    var body = document.getElementById('epBody'), info = document.getElementById('epInfo');
+    if (!inp || !body) return;
+    function sel(teks, kecil) {
+        var td = document.createElement('td');
+        var s = document.createElement('span'); s.textContent = teks || '-'; td.appendChild(s);
+        if (kecil) { var k = document.createElement('small'); k.textContent = kecil; td.appendChild(k); }
+        return td;
+    }
+    function angka(n) { return Number(n || 0).toLocaleString('id-ID', { maximumFractionDigits: 0 }); }
+    function cari() {
+        var q = inp.value.trim();
+        info.className = 'ep-info'; info.textContent = 'Mencari...';
+        fetch(URL_CARI + '?q=' + encodeURIComponent(q), { credentials: 'same-origin' })
+            .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+            .then(function (d) {
+                var rows = d.rows || [];
+                body.textContent = '';
+                rows.forEach(function (e) {
+                    var tr = document.createElement('tr');
+                    var no = document.createElement('td'), b = document.createElement('b');
+                    b.textContent = e.no; no.appendChild(b); tr.appendChild(no);
+                    tr.appendChild(sel(e.tgl));
+                    tr.appendChild(sel(e.des, e.kode));
+                    tr.appendChild(sel(angka(e.harga) + ' ' + (e.mu || '') + ' / ' + (e.sat || '')));
+                    tr.appendChild(sel(e.vendor));
+                    tr.appendChild(sel(e.rfq));
+                    tr.appendChild(sel(e.janji));
+                    tr.appendChild(sel(e.status));
+                    tr.appendChild(sel(e.bahanKode || '-', e.bahanNama || ''));
+                    body.appendChild(tr);
+                });
+                if (!rows.length) {
+                    var tr = document.createElement('tr'), td = document.createElement('td');
+                    td.colSpan = 9; td.style.color = '#8a9692'; td.textContent = 'Tidak ada PO PNK yang cocok.';
+                    tr.appendChild(td); body.appendChild(tr);
+                }
+                var st = d.status || {};
+                info.className = 'ep-info';
+                info.textContent = (q ? rows.length + ' baris cocok' + (rows.length >= 150 ? ' (dibatasi 150, persempit kata kunci)' : '')
+                                      : 'Menampilkan PO yang memuat nama bahan lab')
+                    + (st.diambil ? ', data diperbarui ' + st.diambil : '');
+            })
+            .catch(function (err) { info.className = 'ep-info err'; info.textContent = 'Gagal mencari: ' + err.message; });
+    }
+    btn.addEventListener('click', cari);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); cari(); } });
+})();
+</script>
+</body>
+</html>

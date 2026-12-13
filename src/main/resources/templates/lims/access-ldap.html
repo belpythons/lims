@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/layout :: head('LDAP Directory')}"></head>
+<body class="lims">
+<style th:replace="~{lims/layout :: styles}"></style>
+<style>
+    .lp-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; }
+    .lp-cfg { width:100%; border-collapse:collapse; font-size:12.4px; }
+    .lp-cfg td { padding:7px 9px; border-bottom:1px solid #f1f4f3; vertical-align:top; }
+    .lp-cfg td:first-child { color:#6b7a76; font-weight:700; width:180px; }
+    .lp-cfg td.kosong { color:#c02626; font-weight:700; }
+    .lp-uji { display:flex; flex-direction:column; gap:9px; }
+    .lp-row { display:flex; gap:10px; align-items:flex-start; border:1px solid #eef2f1;
+        border-radius:10px; padding:10px 12px; background:#fbfdfc; }
+    .lp-row.ok  { border-color:#c7e9ce; background:#f6fdf8; }
+    .lp-row.bad { border-color:#f8c9c9; background:#fffafa; }
+    .lp-dot { width:20px; height:20px; border-radius:50%; flex:none; display:grid; place-items:center;
+        color:#fff; font-size:13px; font-weight:800; background:#9aa8a4; }
+    .lp-row.ok .lp-dot  { background:#1f7a34; }
+    .lp-row.bad .lp-dot { background:#c02626; }
+    .lp-row b { display:block; font-size:12.6px; color:#0a3d62; }
+    .lp-row .d { font-size:11.8px; color:#4a5854; margin-top:2px; line-height:1.55; }
+    .lp-row .s { font-size:11.6px; color:#8a6a08; margin-top:4px; line-height:1.55; }
+    .lp-verdict { display:flex; gap:9px; align-items:flex-start; border-radius:10px; padding:12px 14px;
+        font-size:12.6px; line-height:1.6; }
+    .lp-verdict.bad { background:#fdeaea; color:#8f2020; border:1px solid #f8c9c9; }
+    .lp-verdict.ok  { background:#eaf7ec; color:#1f6b31; border:1px solid #c7e9ce; }
+    .lp-verdict code { background:rgba(0,0,0,.06); padding:1px 5px; border-radius:4px; font-size:11.6px; }
+    .lp-search { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .lp-search input { border:1px solid #dfe4e3; border-radius:8px; padding:7px 10px; font-size:12.4px;
+        font-family:inherit; min-width:220px; flex:none; }
+    /* .xl-apply melebar penuh kalau dibiarkan jadi flex item */
+    .lp-search .xl-apply { flex:none; }
+    .lp-tbl { width:100%; border-collapse:collapse; font-size:12.2px; margin-top:10px; }
+    .lp-tbl th { background:#f6f9f8; text-align:left; font-size:10.6px; font-weight:800; color:#6b7a76;
+        text-transform:uppercase; letter-spacing:.6px; padding:8px 10px; border-bottom:1px solid #e4e9e8; }
+    .lp-tbl td { padding:8px 10px; border-bottom:1px solid #f1f4f3; }
+</style>
+<div th:replace="~{lims/layout :: shell(${active})}"></div>
+
+<main class="ld-main">
+    <div class="xl-title">LDAP Directory - Diagnosa</div>
+
+    <div class="xl-body" style="flex-direction:column;gap:14px">
+
+        <!-- kesimpulan paling atas: apa yang sedang terjadi -->
+        <div class="lp-verdict ok" th:if="${bisaBaca}">
+            <span class="material-icons">check_circle</span>
+            <span>
+                <b>Direktori LDAP bisa dibaca.</b>
+                Percobaan langsung mengembalikan data
+                (<span th:text="${pakaiAkunService}">false</span> = memakai akun service;
+                <code>false</code> berarti cukup dengan bind anonim).<br>
+                <b>Catatan penting yang jangan dilupakan:</b> pada eDirectory ini, filter yang
+                memuat <code>cn</code>, <code>displayName</code>, <code>title</code>,
+                <code>ou</code>, <code>employeeNumber</code>, <code>workforceID</code>, atau
+                <code>departmentNumber</code> membuat <b>seluruh</b> pencarian mengembalikan nol -
+                bukan hanya cabang itu yang diabaikan. Yang aman: <code>sn</code>,
+                <code>givenName</code>, <code>mail</code>, <code>uid</code>,
+                <code>badgeUser</code>. Nama lengkap karyawan ada di <code>sn</code>.
+            </span>
+        </div>
+        <div class="lp-verdict bad" th:unless="${bisaBaca}">
+            <span class="material-icons">error</span>
+            <span>
+                <b>Percobaan baca direktori mengembalikan nol entri.</b><br>
+                Login karyawan lewat LDAP tetap berjalan (bind memakai password orang yang login).
+                <b>Periksa FILTER-nya lebih dulu, bukan kredensialnya.</b> Pada eDirectory ini,
+                filter yang memuat <code>cn</code>, <code>displayName</code>, <code>title</code>,
+                <code>ou</code>, <code>employeeNumber</code>, <code>workforceID</code>, atau
+                <code>departmentNumber</code> membuat seluruh pencarian nol. Pakai
+                <code>sn</code> / <code>givenName</code> / <code>mail</code> / <code>uid</code>.
+                Setelan yang dipakai sekarang ada di baris "Filter pencarian" di bawah.<br>
+                Kalau filternya sudah benar dan tetap nol, baru pertimbangkan akun service:
+                DN + password dengan hak baca di <code th:text="${cfg['Base DN']}">o=users</code>,
+                diisikan ke <code>labcore/config/secrets.properties</code>.
+            </span>
+        </div>
+
+        <div class="lp-grid">
+            <!-- konfigurasi aktif -->
+            <div class="xl-box">
+                <div class="xl-panel-title" style="margin-top:0">Konfigurasi yang Sedang Dipakai</div>
+                <table class="lp-cfg">
+                    <tr th:each="e : ${cfg}">
+                        <td th:text="${e.key}">-</td>
+                        <td th:class="${#strings.contains(e.value, 'KOSONG') or #strings.contains(e.value, 'belum diset')} ? 'kosong' : ''"
+                            th:text="${e.value}">-</td>
+                    </tr>
+                </table>
+                <p class="xl-hint" style="margin-top:9px">
+                    Password tidak pernah ditampilkan di halaman ini - hanya panjangnya, untuk
+                    memastikan nilainya benar-benar terisi.
+                </p>
+            </div>
+
+            <!-- hasil pemeriksaan -->
+            <div class="xl-box">
+                <div class="xl-panel-title" style="margin-top:0">Hasil Pemeriksaan Langsung</div>
+                <div class="lp-uji">
+                    <div class="lp-row" th:each="u : ${uji}"
+                         th:classappend="${u.ok == 'Y'} ? 'ok' : 'bad'">
+                        <span class="lp-dot" th:text="${u.ok == 'Y'} ? '✓' : '!'">!</span>
+                        <span>
+                            <b th:text="${u.nama}">-</b>
+                            <span class="d" th:text="${u.detil}">-</span>
+                            <span class="s" th:if="${!#strings.isEmpty(u.saran)}" th:text="${u.saran}">-</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- uji pencarian lewat jalur yang dipakai aplikasi -->
+        <div class="xl-box">
+            <div class="xl-panel-title" style="margin-top:0">Uji Pencarian Pegawai</div>
+            <p class="xl-hint" style="margin:0 0 10px">
+                Memanggil jalur yang sama dengan kotak cari personel
+                (<code>/lims/laboratory/api/employees</code> &rarr; <code>LdapService.searchUsers</code>),
+                jadi hasil di sini persis seperti yang dilihat pengguna. Minimal 2 karakter.
+            </p>
+            <form class="lp-search" method="get" th:action="@{/laboratory/access/ldap}">
+                <input type="search" name="q" th:value="${q}" minlength="2"
+                       placeholder="nama, NIK, e-mail, atau bagian">
+                <button class="xl-apply" type="submit">
+                    <span class="material-icons" style="font-size:16px">search</span> Cari</button>
+            </form>
+
+            <div class="lp-verdict bad" th:if="${err}" style="margin-top:10px">
+                <span class="material-icons">error</span><span th:text="${err}">-</span></div>
+
+            <table class="lp-tbl" th:if="${!#lists.isEmpty(contoh)}">
+                <thead><tr><th>NIK</th><th>Nama</th><th>Bagian</th><th>Jabatan</th>
+                    <th>E-mail</th><th>Telepon</th></tr></thead>
+                <tbody>
+                <tr th:each="p : ${contoh}">
+                    <td th:text="${#strings.isEmpty(p.nik)} ? '-' : ${p.nik}">-</td>
+                    <td th:text="${p.name}">-</td>
+                    <td th:text="${#strings.isEmpty(p.dept)} ? '-' : ${p.dept}">-</td>
+                    <td th:text="${#strings.isEmpty(p.jabatan)} ? '-' : ${p.jabatan}">-</td>
+                    <td th:text="${#strings.isEmpty(p.email)} ? '-' : ${p.email}">-</td>
+                    <td th:text="${#strings.isEmpty(p.phone)} ? '-' : ${p.phone}">-</td>
+                </tr>
+                </tbody>
+            </table>
+            <p class="xl-hint" th:if="${#lists.isEmpty(contoh) and !#strings.isEmpty(q)}"
+               style="margin-top:10px;color:#c02626;font-weight:600">
+                Tidak ada hasil. Selama pemeriksaan akun service belum hijau, pencarian ini akan
+                selalu kosong - bukan karena kata kuncinya salah.
+            </p>
+        </div>
+
+        <div class="xl-box">
+            <div class="xl-panel-title" style="margin-top:0">Catatan</div>
+            <p class="xl-hint" style="margin:0">
+                Halaman ini <b>hanya membaca</b> - tidak menulis apa pun ke LDAP maupun ke database,
+                dan hanya bisa dibuka oleh ROLE_ADMIN. Data pegawai juga sudah masuk lewat jalur
+                lain: saat seorang karyawan login pertama kali, atribut LDAP-nya (nama, NIK, bagian,
+                jabatan) tersimpan ke tabel <code>User</code> dan <code>Worker</code>. Jadi meski
+                akun service belum ada, direktori akan terisi perlahan mengikuti siapa saja yang
+                pernah login.
+            </p>
+        </div>
+    </div>
+</main>
+<div th:replace="~{lims/layout :: flash}"></div>
+<script th:replace="~{lims/layout :: scripts}"></script>
+</body>
+</html>

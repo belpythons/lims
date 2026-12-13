@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/inv-layout :: head('Detail Bahan - Laboratory Inventory')}"></head>
+<body class="lims">
+<style th:replace="~{lims/mnt-layout :: styles}"></style>
+<style th:replace="~{lims/inv-layout :: styles}"></style>
+<style th:replace="~{lims/inv-layout :: chipstyles}"></style>
+<style>
+    .inv-crumb { display:flex; align-items:center; gap:6px; font-size:12px; color:#9aa8a4; }
+    .inv-crumb a { color:#0b7a6d; text-decoration:none; }
+    .inv-crumb .material-icons { font-size:15px; }
+</style>
+<div th:replace="~{lims/inv-layout :: shell(${active})}"></div>
+
+<div class="mnt-page">
+    <div class="inv-crumb">
+        <a th:href="@{/inv}">Laboratory Inventory</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/inv/item}">Master Bahan</a>
+        <span class="material-icons">chevron_right</span>
+        <span th:text="${it.kode}">-</span>
+    </div>
+
+    <div class="mnt-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="mnt-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <!-- identitas + stok -->
+    <div class="mnt-card">
+        <div class="mnt-cardhead">
+            <div>
+                <h3 th:text="${it.kode} + ' · ' + (${#strings.isEmpty(it.nama)} ? '(nama belum diisi)' : ${it.nama})">-</h3>
+                <p>
+                    <span class="mnt-badge"
+                          th:classappend="'mnt-b-' + ${#strings.replace(#strings.toLowerCase(it.statusStok),' ','')}"
+                          th:text="${it.statusStok}">-</span>
+                    <span class="mnt-badge" th:classappend="'mnt-b-' + ${it.tempo.kelas}"
+                          th:text="'Kedaluwarsa terdekat: ' + ${it.tempo.label}">-</span>
+                </p>
+            </div>
+            <div class="mnt-cardact">
+                <a class="mnt-btn" th:if="${canWrite}" th:href="@{/inv/item(edit=${it.id})}">
+                    <span class="material-icons">edit</span> Ubah Data Bahan</a>
+                <a class="mnt-btn" th:href="@{/inv/item}">
+                    <span class="material-icons">arrow_back</span> Master Bahan</a>
+            </div>
+        </div>
+        <div class="mnt-cardbody">
+            <div class="mnt-info">
+                <div><span>Stok Saat Ini</span>
+                    <b th:text="${it.stok} + ' ' + ${it.satuan}">-</b></div>
+                <div><span>Stok Minimum</span>
+                    <b th:text="${it.adaMin} ? (${it.min} + ' ' + ${it.satuan}) : 'belum diatur'">-</b></div>
+                <div><span>Kategori</span><b th:text="${#strings.isEmpty(it.kategori)} ? '-' : ${it.kategori}">-</b></div>
+                <div><span>Satuan</span><b th:text="${#strings.isEmpty(it.satuan)} ? '-' : ${it.satuan}">-</b></div>
+                <div><span>Lokasi Simpan</span><b th:text="${#strings.isEmpty(it.lokasi)} ? '-' : ${it.lokasi}">-</b></div>
+                <div><span>Merk</span><b th:text="${#strings.isEmpty(it.merk)} ? '-' : ${it.merk}">-</b></div>
+                <div><span>Spesifikasi</span><b th:text="${#strings.isEmpty(it.spesifikasi)} ? '-' : ${it.spesifikasi}">-</b></div>
+                <div><span>Penanggung Jawab</span><b th:text="${#strings.isEmpty(it.pic)} ? '-' : ${it.pic}">-</b></div>
+                <div><span>Unit Ber-chip</span>
+                    <b th:text="${it.stok} + ' di rak · ' + ${it.unitKeluar} + ' keluar'">-</b></div>
+            </div>
+            <p class="mnt-note" style="margin-top:12px" th:if="${!#strings.isEmpty(it.ket)}">
+                <span class="material-icons">sticky_note_2</span><span th:text="${it.ket}">-</span></p>
+
+            <div style="margin-top:13px">
+                <p class="mnt-sub" style="margin:0 0 6px;font-weight:800;letter-spacing:.6px;text-transform:uppercase">
+                    Berkas Bahan (MSDS, spesifikasi)</p>
+                <div class="mnt-files" th:if="${!#lists.isEmpty(berkasItem)}">
+                    <span th:each="f : ${berkasItem}">
+                        <a th:href="@{'/inv/file/' + ${f.id}}" target="_blank" th:text="${f.name}">berkas</a>
+                        <span class="mnt-sub" th:text="' - ' + ${f.c4} + ' oleh ' + ${f.c3}"></span>
+                        <a class="mnt-act" th:href="@{'/inv/file/' + ${f.id}(download=true)}">Download</a>
+                        <form style="display:inline" th:if="${canWrite}"
+                              th:action="@{'/inv/file/' + ${f.id} + '/delete'}" method="post"
+                              onsubmit="return confirm('Hapus berkas ini?')">
+                            <input type="hidden" name="back" value="item">
+                            <button class="mnt-act danger" type="submit">Hapus</button>
+                        </form>
+                    </span>
+                </div>
+                <p class="mnt-sub" th:if="${#lists.isEmpty(berkasItem)}" style="margin:0 0 7px">
+                    Belum ada berkas (MSDS, sertifikat, spesifikasi).</p>
+                <form class="mnt-fileform" th:if="${canWrite}" method="post" enctype="multipart/form-data"
+                      th:action="@{'/inv/ITEM/' + ${it.id} + '/file'}">
+                    <input type="hidden" name="back" value="item">
+                    <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" required>
+                    <button class="mnt-act" type="submit">Unggah Berkas</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- unit-rfid-30sep: 1 barang fisik = 1 chip RFID -->
+    <div class="mnt-card">
+        <div class="mnt-cardhead">
+            <div><h3>Unit Barang (Chip RFID)</h3>
+                <p>Setiap baris = satu barang fisik dengan chip RFID sendiri. Stok = jumlah unit
+                    berstatus <b>Di Rak</b>. Urut dari kedaluwarsa terdekat (FEFO); unit habis di paling bawah.</p></div>
+            <div class="mnt-cardact">
+                <a class="mnt-btn primary" th:if="${canWrite}" th:href="@{/inv/stock-in(kode=${it.kode})}">
+                    <span class="material-icons">add</span> Stock In</a>
+                <a class="mnt-btn" th:if="${canWrite}" th:href="@{/inv/stock-out}">
+                    <span class="material-icons">outbox</span> Stock Out</a>
+            </div>
+        </div>
+        <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(batches)}">
+            <div class="mnt-tablewrap">
+                <table>
+                    <thead><tr>
+                        <th>Chip RFID (EPC)</th><th>Status</th><th>No. Lot</th><th>Volume</th><th>Terima</th>
+                        <th>Kedaluwarsa</th><th>No. CoA</th><th>Berkas</th><th>Aksi</th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="b : ${batches}" th:id="'batch-' + ${b.id}"
+                        th:classappend="${param.highlight != null and #strings.toString(b.id) == #strings.toString(param.highlight)} ? 'mnt-row-highlight' : ''">
+                        <td><b class="chip-mono" th:text="${#strings.isEmpty(b.epc)} ? '(tanpa chip - data lama)' : ${b.epc}">-</b>
+                            <small th:if="${!#strings.isEmpty(b.ket)}" th:text="${b.ket}">-</small></td>
+                        <td><span class="mnt-badge" th:classappend="'mnt-b-' + ${b.statusKelas}"
+                                  th:text="${b.status}">-</span>
+                            <small th:if="${!#strings.isEmpty(b.infoAkhir)}" th:text="${b.infoAkhir}">-</small></td>
+                        <td th:text="${#strings.isEmpty(b.lot)} ? '-' : ${b.lot}">-</td>
+                        <td th:text="${#strings.isEmpty(b.volume)} ? '-' : ${b.volume}">-</td>
+                        <td th:text="${#strings.isEmpty(b.terima)} ? '-' : ${b.terima}">-</td>
+                        <td><span th:text="${#strings.isEmpty(b.kedaluwarsa)} ? '-' : ${b.kedaluwarsa}">-</span>
+                            <span class="mnt-badge" th:if="${b.status != 'Habis'}"
+                                  th:classappend="'mnt-b-' + ${b.tempo.kelas}" th:text="${b.tempo.label}">-</span></td>
+                        <td th:text="${#strings.isEmpty(b.coa)} ? '-' : ${b.coa}">-</td>
+                        <td>
+                            <div class="mnt-files">
+                                <span th:each="f : ${b.berkas}">
+                                    <a th:href="@{'/inv/file/' + ${f.id}}" target="_blank"
+                                       th:text="${f.name}">berkas</a>
+                                </span>
+                                <form class="mnt-fileform" th:if="${canWrite}" method="post"
+                                      enctype="multipart/form-data"
+                                      th:action="@{'/inv/BATCH/' + ${b.id} + '/file'}">
+                                    <input type="hidden" name="back" value="item">
+                                    <input type="file" name="file"
+                                           accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" required>
+                                    <button class="mnt-act" type="submit">Unggah</button>
+                                </form>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="mnt-acts">
+                                <a class="mnt-act" th:href="@{'/inv/batch/' + ${b.id} + '/label'}" target="_blank">Label</a>
+                                <form style="display:inline" th:if="${canWrite and b.status == 'Keluar'}"
+                                      th:action="@{'/inv/unit/' + ${b.id} + '/kembali'}" method="post">
+                                    <button class="mnt-act" type="submit">Kembali ke Rak</button>
+                                </form>
+                                <form style="display:inline" th:if="${canWrite and b.status != 'Habis'}"
+                                      th:action="@{'/inv/unit/' + ${b.id} + '/habis'}" method="post"
+                                      onsubmit="return confirm('Tandai barang ini habis/dibuang? Stoknya berkurang dan chip-nya dinonaktifkan (bisa dipasang ulang ke barang baru).')">
+                                    <button class="mnt-act" type="submit">Habis</button>
+                                </form>
+                                <form style="display:inline" th:if="${canWrite}"
+                                      th:action="@{'/inv/batch/' + ${b.id} + '/delete'}" method="post"
+                                      onsubmit="return confirm('Hapus unit ini (mis. salah input)? Riwayatnya ikut terhapus dan chip dilepas dari registry.')">
+                                    <input type="hidden" name="back" value="item">
+                                    <button class="mnt-act danger" type="submit">Hapus</button>
+                                </form>
+                            </span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="mnt-cardbody" th:if="${#lists.isEmpty(batches)}">
+            <div class="mnt-empty">
+                <span class="material-icons">sensors</span>
+                <b>Belum ada unit</b>
+                <p>Terima barang lewat <a th:href="@{/inv/stock-in(kode=${it.kode})}">Stock In</a>:
+                    pindai chip RFID di setiap barang, stoknya terisi otomatis.</p>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:replace="~{lims/inv-layout :: scripts}"></script>
+
+<style>
+    .mnt-row-highlight { background-color: #fff9db !important; box-shadow: inset 4px 0 0 #f59f00; }
+</style>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var params = new URLSearchParams(window.location.search);
+        var hl = params.get('highlight');
+        if (hl) {
+            var el = document.getElementById('batch-' + hl);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    });
+</script>
+</body>
+</html>

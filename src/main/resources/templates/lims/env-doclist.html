@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/layout :: head(${folder.name} + ' - Environment Control')}"></head>
+<body class="lims">
+<style th:replace="~{lims/env-layout :: styles}"></style>
+<div th:replace="~{lims/env-layout :: shell(${active})}"></div>
+
+<main class="env-main">
+    <div class="env-crumb">
+        <a th:href="@{/env}">Environment Control</a>
+        <span class="material-icons">chevron_right</span>
+        <span th:text="${folder.name}">Folder</span>
+    </div>
+
+    <div class="env-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="env-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <div class="env-card">
+        <h3 th:text="${folder.name}">Nama Folder</h3>
+        <p class="sub" th:text="(${#strings.isEmpty(folder.description)} ? 'Tidak ada keterangan.' : ${folder.description})
+            + ' &middot; ' + ${total} + ' dokumen.'">-</p>
+
+        <form th:action="@{'/env/' + ${folder.id}}" method="get"
+              style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+            <input type="text" name="q" th:value="${q}" placeholder="Cari kode / judul..."
+                   style="flex:1;min-width:180px;font-size:12.6px;padding:8px 10px;border:1px solid #dfe4e3;border-radius:8px">
+            <select name="status" style="font-size:12.6px;padding:8px 10px;border:1px solid #dfe4e3;border-radius:8px">
+                <option value="">Semua Status</option>
+                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                        th:selected="${s == fStatus}">Status</option>
+            </select>
+            <button class="env-btn" type="submit"><span class="material-icons">search</span>Cari</button>
+            <button class="env-btn primary" type="button" th:if="${canWrite}"
+                    onclick="envToggle('envNewDoc')" style="margin-left:auto">
+                <span class="material-icons">upload_file</span>Unggah Dokumen</button>
+        </form>
+
+        <div id="envNewDoc" class="env-card" style="margin:0 0 16px;background:#f7f9fb" hidden th:if="${canWrite}">
+            <h3 style="font-size:13px">Unggah Dokumen Baru</h3>
+            <form th:action="@{'/env/' + ${folder.id} + '/upload'}" method="post" enctype="multipart/form-data">
+                <div class="env-form">
+                    <label>Nomor / Kode (opsional)
+                        <input type="text" name="code" placeholder="mis. ENV-2026-001"></label>
+                    <label>Kategori / Jenis (opsional)
+                        <input type="text" name="type" placeholder="mis. Laporan, Sertifikat, Data Mentah"></label>
+                    <label class="full">Judul Dokumen *
+                        <input type="text" name="title" required placeholder="Judul dokumen"></label>
+                    <label>No. Revisi (opsional)
+                        <input type="text" name="rev" placeholder="mis. 0"></label>
+                    <label>Berkas *
+                        <input type="file" name="file" required accept=".pdf,.doc,.docx,.xls,.xlsx"></label>
+                    <label class="full">Catatan (opsional)
+                        <textarea name="notes" placeholder="Catatan singkat"></textarea></label>
+                </div>
+                <div style="display:flex;gap:8px;margin-top:10px">
+                    <button class="env-btn primary" type="submit">
+                        <span class="material-icons">upload</span> Unggah</button>
+                    <button class="env-btn" type="button" onclick="envToggle('envNewDoc')">Batal</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
+            <table class="xl-table">
+                <thead><tr>
+                    <th style="width:130px">Kode</th>
+                    <th>Judul</th>
+                    <th style="width:140px">Kategori</th>
+                    <th style="width:70px">Rev.</th>
+                    <th style="width:120px">Status</th>
+                    <th style="width:125px">Diunggah</th>
+                    <th style="width:170px">Aksi</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="r : ${rows}">
+                    <td th:text="${r.code}">-</td>
+                    <td><a th:href="@{'/env/doc/' + ${r.id}}" th:text="${r.title}"
+                           style="color:#0b7a6d;font-weight:600;text-decoration:none">Judul</a></td>
+                    <td th:text="${r.type}">-</td>
+                    <td th:text="${r.rev}">-</td>
+                    <td>
+                        <span class="env-badge"
+                              th:classappend="${r.status=='Approved' ? 'ok' : (r.status=='Obsolete' or r.status=='Superseded') ? 'mute' : (r.status=='Draft') ? 'warn' : 'plan'}"
+                              th:text="${r.status}">Status</span>
+                    </td>
+                    <td th:text="${r.at}">-</td>
+                    <td>
+                        <a class="env-act" th:if="${r.verId} != null" th:href="@{'/env/file/' + ${r.verId}}" target="_blank">Preview</a>
+                        <a class="env-act" th:if="${r.verId} != null" th:href="@{'/env/file/' + ${r.verId}(download=true)}">Unduh</a>
+                        <a class="env-act" th:href="@{'/env/doc/' + ${r.id}}">Detail</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="env-empty" th:if="${#lists.isEmpty(rows)}">
+            <span class="material-icons">description</span>
+            <b>Belum ada dokumen di folder ini</b>
+            <p>Unggah dokumen pertama lewat tombol di atas.</p>
+        </div>
+    </div>
+</main>
+<script th:replace="~{lims/env-layout :: scripts}"></script>
+</body>
+</html>

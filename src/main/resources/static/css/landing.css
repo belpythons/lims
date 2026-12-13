@@ -1,5 +1,5 @@
-/* ===== BLIMS Landing / Login - PT Badak NGL =====
-   Identitas visual mengikuti blims.css (teal #0e9384, navy #14312c). Tanpa CDN. */
+/* ===== LIMS Landing / Login - LIMS =====
+   Identitas visual mengikuti lims.css (teal #0e9384, navy #14312c). Tanpa CDN. */
 :root {
     --lp-teal: #0e9384;
     --lp-teal-dk: #0b7a6d;
@@ -451,7 +451,7 @@ a { color: var(--lp-teal); }
 @media (max-width: 980px) { .lp-qc { grid-template-columns: 1fr; gap: 30px; } .lp-wheel { max-width: 380px; } }
 
 /* ---------- ANNUAL REPORT ---------- */
-/* section background: foto udara kilang PT Badak NGL */
+/* section background: foto udara kilang LIMS */
 .lp-repsec { position: relative; overflow: hidden; background: var(--lp-navy); }
 /* area section diperluas supaya lebih lega dan background lebih terlihat */
 .lp-sec.lp-repsec { padding: 136px 0; }

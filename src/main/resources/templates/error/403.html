@@ -3,11 +3,11 @@
 <!--
   Halaman 403 - muncul kalau role pengguna tidak punya hibah atas halaman yang
   dibuka (app_role_page). Dibuat berdiri sendiri: hanya memakai fragment head
-  dan blims.css, TANPA sidebar/topbar, karena halaman error dirender oleh
+  dan lims.css, TANPA sidebar/topbar, karena halaman error dirender oleh
   BasicErrorController yang tidak menyediakan data untuk fragment shell.
 -->
-<head th:replace="~{blims/layout :: head('Akses ditolak')}"></head>
-<body class="blims" style="background:#f4f6f8">
+<head th:replace="~{lims/layout :: head('Akses ditolak')}"></head>
+<body class="lims" style="background:#f4f6f8">
 
 <main style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px">
     <section style="max-width:520px;width:100%;background:#fff;border:1px solid #e3e8ee;
@@ -20,7 +20,7 @@
 
         <p style="margin:0 0 18px;color:#5b6b7c;line-height:1.6">
             Akun Anda tidak punya hak akses ke halaman ini. Kalau menurut Anda ini keliru,
-            hubungi administrator B-LIMS untuk meminta hak aksesnya ditambahkan.
+            hubungi administrator LIMS untuk meminta hak aksesnya ditambahkan.
         </p>
 
         <p style="margin:0 0 22px;color:#8794a3;font-size:13px">

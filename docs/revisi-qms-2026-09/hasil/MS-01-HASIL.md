@@ -16,19 +16,19 @@ Menyelesaikan pembaruan fitur Metode Uji (`/qms/p/metode-uji` dan `/qms/metode/{
    - Menambahkan modal edit dan route `POST /qms/metode/entry/{id}/update` bagi Admin untuk memperbarui data metode uji termasuk mengubah status menjadi `Withdrawn`.
 
 ## Daftar File yang Diubah / Dibuat
-- `src/main/java/com/badak/laboratory/blims/BlimsQmsMetodeController.java`:
+- `src/main/java/com/badak/laboratory/lims/BlimsQmsMetodeController.java`:
   - Menambahkan method `isAdmin(Authentication auth)`.
   - Memperbarui `tabel` untuk memetakan `noTerbit` (`c5`) dan `status`.
   - Menambahkan parameter `noTerbit` dan `status` pada `POST /qms/metode/{jenis}/{lab}/add`.
   - Menambahkan endpoint `POST /qms/metode/entry/{id}/update`.
   - Memproteksi seluruh aksi write/delete/upload dengan `isAdmin(auth)`.
-- `src/main/resources/templates/blims/qms-metode-tabel.html`:
+- `src/main/resources/templates/lims/qms-metode-tabel.html`:
   - Menambahkan kolom No. Terbit dan Status.
   - Menambahkan baris filter kolom (`<tr class="flt">`) dan script filter JavaScript.
   - Menambahkan modal edit metode uji (hanya Admin).
-- `src/main/resources/templates/blims/qms-metode-tko.html`:
+- `src/main/resources/templates/lims/qms-metode-tko.html`:
   - Menambahkan baris filter kolom untuk berkas TKO.
-- `src/test/java/com/badak/laboratory/blims/BlimsQmsMetodeControllerTest.java` (BARU):
+- `src/test/java/com/badak/laboratory/lims/BlimsQmsMetodeControllerTest.java` (BARU):
   - Unit test pengujian rendering model tabel (No. Terbit, Status, `tr.flt`) dan penolakan hak akses non-admin.
 
 ## Checklist Kriteria Selesai

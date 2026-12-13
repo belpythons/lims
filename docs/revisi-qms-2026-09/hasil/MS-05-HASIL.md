@@ -21,29 +21,29 @@
 4. Menghapus file kode usang:
    - `BlimsQmsExtStdController.java`
    - `BlimsQmsExtStdSeeder.java`
-   - `src/main/resources/templates/blims/qms-extstd.html`
-   - Properti `blims.seed-qms-extstd=true` di `application-h2.properties`
+   - `src/main/resources/templates/lims/qms-extstd.html`
+   - Properti `lims.seed-qms-extstd=true` di `application-h2.properties`
    - Metode seeder `standarEksternal` di `BlimsQmsMasifMethodSeeder.java`
-   - Komentar terkait di `blims-icons.js`.
+   - Komentar terkait di `lims-icons.js`.
 
 ---
 
 ## 2. Daftar File yang Diubah / Dihapus
-1. `src/main/java/com/badak/laboratory/blims/BlimsQmsController.java`
+1. `src/main/java/com/badak/laboratory/lims/BlimsQmsController.java`
    - Menghapus item menu `standar-eksternal` dari kategori `method`.
-2. `src/main/java/com/badak/laboratory/blims/BlimsQmsAcuanController.java`
+2. `src/main/java/com/badak/laboratory/lims/BlimsQmsAcuanController.java`
    - Menambahkan method `migrateLegacyExtStd()` dan route redirect `/qms/p/standar-eksternal` -> `/qms/p/standar-acuan`.
 3. `src/main/resources/application-h2.properties`
-   - Menghapus properti seeder usang `blims.seed-qms-extstd`.
-4. `src/main/java/com/badak/laboratory/blims/BlimsQmsMasifMethodSeeder.java`
+   - Menghapus properti seeder usang `lims.seed-qms-extstd`.
+4. `src/main/java/com/badak/laboratory/lims/BlimsQmsMasifMethodSeeder.java`
    - Menghapus method seeder `standarEksternal` dan pemanggilannya di `run()`.
-5. `src/main/resources/static/js/blims-icons.js`
+5. `src/main/resources/static/js/lims-icons.js`
    - Memperbarui komentar daftar halaman icon.
-6. `src/test/java/com/badak/laboratory/blims/BlimsQmsAcuanControllerTest.java`
+6. `src/test/java/com/badak/laboratory/lims/BlimsQmsAcuanControllerTest.java`
    - Menambahkan unit test `testExtStdMigrationAndMenuRemoval`.
-7. `[DELETED] src/main/java/com/badak/laboratory/blims/BlimsQmsExtStdController.java`
-8. `[DELETED] src/main/java/com/badak/laboratory/blims/BlimsQmsExtStdSeeder.java`
-9. `[DELETED] src/main/resources/templates/blims/qms-extstd.html`
+7. `[DELETED] src/main/java/com/badak/laboratory/lims/BlimsQmsExtStdController.java`
+8. `[DELETED] src/main/java/com/badak/laboratory/lims/BlimsQmsExtStdSeeder.java`
+9. `[DELETED] src/main/resources/templates/lims/qms-extstd.html`
 
 ---
 

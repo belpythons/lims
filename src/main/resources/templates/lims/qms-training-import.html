@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/layout :: head('Preview Import - Training Record')}"></head>
+<body class="lims">
+<style th:replace="~{lims/qms-layout :: styles}"></style>
+<div th:replace="~{lims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/qms/p/training-record}">Training Record</a>
+        <span class="material-icons">chevron_right</span><span>Preview Import</span>
+    </div>
+
+    <!-- ====== RINGKASAN VALIDASI ====== -->
+    <div class="qms-card">
+        <h3>Preview Import</h3>
+        <p class="sub" th:text="'Berkas: ' + ${fileName}">Berkas</p>
+
+        <div class="qms-kpis" style="grid-template-columns:repeat(4,1fr)">
+            <div class="qms-kpi" style="--qk:#0a3d62"><b th:text="${cTotal}">0</b><span>Total Baris</span></div>
+            <div class="qms-kpi" style="--qk:#16a34a"><b th:text="${cOk}">0</b><span>Siap Disimpan</span></div>
+            <div class="qms-kpi" style="--qk:#d97706"><b th:text="${cDup}">0</b><span>Duplikat</span></div>
+            <div class="qms-kpi" style="--qk:#c02626"><b th:text="${cBad}">0</b><span>Tidak Valid</span></div>
+        </div>
+
+        <div class="qms-note">
+            <span class="material-icons">info</span>
+            <span>Baris bertanda kuning/merah akan <b>dilewati</b>, tidak disimpan.
+                Belum ada data yang masuk ke database sampai Anda menekan
+                <b>Konfirmasi &amp; Simpan</b>.</span>
+        </div>
+    </div>
+
+    <!-- ====== MAPPING KOLOM ====== -->
+    <div class="qms-card" style="margin-top:12px">
+        <h3>Mapping Kolom</h3>
+        <p class="sub">Kolom pada berkas dipetakan ke field sistem seperti berikut.</p>
+        <div class="xl-tablewrap" style="max-height:none">
+            <table class="xl-table">
+                <thead><tr><th>Kolom Diharapkan</th><th>Field Sistem</th><th>Keterangan</th>
+                    <th>Kolom pada Berkas</th><th>Ditemukan?</th></tr></thead>
+                <tbody>
+                <tr th:each="m : ${mapRows}">
+                    <td th:text="${m[0]}">-</td>
+                    <td th:text="${m[1]}">-</td>
+                    <td th:text="${m[2]}">-</td>
+                    <td th:text="${m[4]}">-</td>
+                    <td>
+                        <span class="qms-badge ok"  th:if="${m[3] == 'Ada'}">Ada</span>
+                        <span class="qms-badge bad" th:unless="${m[3] == 'Ada'}">Tidak ada</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ====== ISI BERKAS ====== -->
+    <div class="qms-card" style="margin-top:12px">
+        <h3>Data pada Berkas</h3>
+        <p class="sub">Isi berkas ditampilkan apa adanya, beserta hasil pemeriksaan tiap baris.</p>
+
+        <div class="xl-tablewrap">
+            <table class="xl-table">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th th:each="h : ${headers}" th:text="${h}">Kolom</th>
+                    <th>Hasil Pemeriksaan</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r, s : ${preview}" th:classappend="${r._skip} ? 'qms-rowskip' : ''">
+                    <td th:text="${s.index + 1}">1</td>
+                    <td th:each="h : ${headers}" th:text="${r.get(h)}">-</td>
+                    <td>
+                        <span class="qms-badge ok" th:if="${#strings.isEmpty(r._problems)}">Siap</span>
+                        <span class="qms-badge bad" th:unless="${#strings.isEmpty(r._problems)}"
+                              th:text="${r._problems}">masalah</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="qms-actions">
+            <form th:action="@{/qms/p/training-record/confirm}" method="post"
+                  onsubmit="return confirm('Simpan ' + [[${cOk}]] + ' baris ke database?');">
+                <button type="submit" class="qms-btn primary" th:disabled="${cOk == 0}">
+                    <span class="material-icons">check_circle</span>
+                    <span th:text="'Konfirmasi &amp; Simpan (' + ${cOk} + ' baris)'">Konfirmasi</span>
+                </button>
+            </form>
+            <form th:action="@{/qms/p/training-record/cancel}" method="post">
+                <button type="submit" class="qms-btn">
+                    <span class="material-icons">close</span> Batalkan
+                </button>
+            </form>
+        </div>
+    </div>
+</main>
+<script th:replace="~{lims/qms-layout :: scripts}"></script>
+</body>
+</html>

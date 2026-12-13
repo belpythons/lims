@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Library > Tentang LIMS.
+  Isi HANYA hal yang benar-benar ada di aplikasi: daftar module, alur kerja 7 tahap
+  (urutannya sama persis dengan module Laboratory Data), dan sumber data.
+  Tidak ada nomor kontak, target waktu, atau tarif -- itu tidak dikarang di sini;
+  kontak resmi diarahkan ke Laboratory Data > Contact Person.
+-->
+<head th:replace="~{lims/layout :: head('Tentang LIMS')}"></head>
+<body class="lims">
+<style th:replace="~{lims/lib-layout :: styles}"></style>
+<div th:replace="~{lims/lib-layout :: shell(${active})}"></div>
+
+<main class="lib-main">
+    <div class="lib-crumb">
+        <a th:href="@{/library}">Library</a>
+        <span class="material-icons">chevron_right</span>
+        <span>Tentang LIMS</span>
+    </div>
+
+    <section class="lib-herobig">
+        <span class="eyebrow"><span class="material-icons">info</span>Tentang</span>
+        <h1>Apa itu LIMS?</h1>
+        <p><b>LIMS</b> (Laboratory Information Management System) adalah aplikasi yang dipakai
+            Laboratorium LIMS untuk mengelola seluruh pekerjaan laboratorium secara elektronik -
+            mulai dari contoh uji didaftarkan, dianalisa, divalidasi, disetujui, hingga laporan hasil
+            ujinya diterbitkan. Selain data pengujian, LIMS juga menampung sistem mutu, data alat,
+            bahan, dan personel laboratorium dalam satu tempat.</p>
+    </section>
+
+    <!-- ================= siapa pengelolanya ================= -->
+    <div class="lib-sec">
+        <span class="material-icons">groups</span>
+        <h2>Siapa yang mengelola</h2>
+    </div>
+    <div class="lib-card">
+        <p style="margin:0 0 12px;font-size:13.4px;line-height:1.75;color:#4a5966">
+            LIMS dijalankan oleh section laboratorium di bawah department
+            <b>TECHNICAL</b>. Saat ini tercatat
+            <b th:text="${labPeople}">0</b> personel laboratorium di module Manpower &amp; Schedule.
+        </p>
+        <div class="lib-note">
+            <span class="material-icons">info</span>
+            <span>
+                Daftar personel laboratorium didaftarkan langsung di LIMS lewat
+                <b>Manpower &amp; Schedule</b>. Tidak ada data kepegawaian yang ditarik dari
+                sistem lain.
+            </span>
+        </div>
+    </div>
+
+    <!-- ================= alur kerja ================= -->
+    <div class="lib-sec">
+        <span class="material-icons">science</span>
+        <h2>Alur contoh uji, dari masuk sampai laporan</h2>
+        <span class="sub">7 tahap berurutan</span>
+    </div>
+    <div class="lib-card">
+        <p class="sub" style="margin-bottom:6px">
+            Setiap tahap tercatat di sistem, jadi posisi sebuah contoh uji selalu bisa ditelusuri.
+            Klik tahap untuk membuka halamannya.</p>
+        <div class="lib-steps">
+            <a class="lib-step" th:each="s : ${workflow}" th:href="@{${s.url}}">
+                <span class="no" th:text="${s.no}">1</span>
+                <span class="tx">
+                    <b th:text="${s.title}">Tahap</b>
+                    <p th:text="${s.desc}">Keterangan</p>
+                </span>
+                <span class="material-icons go">chevron_right</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ================= module ================= -->
+    <div class="lib-sec">
+        <span class="material-icons">apps</span>
+        <h2>Module di dalam LIMS</h2>
+        <span class="sub">7 module</span>
+    </div>
+    <div class="lib-modgrid">
+        <a class="lib-modcard" th:each="m : ${modules}" th:href="@{${m.url}}" th:style="'--c:' + ${m.color}">
+            <span class="top">
+                <span class="ic"><span class="material-icons" th:text="${m.icon}">apps</span></span>
+                <b th:text="${m.name}">Module</b>
+            </span>
+            <p th:text="${m.desc}">Keterangan</p>
+        </a>
+    </div>
+
+    <!-- ================= sumber data & akses ================= -->
+    <div class="lib-sec">
+        <span class="material-icons">shield</span>
+        <h2>Sumber data &amp; hak akses</h2>
+    </div>
+    <div class="lib-modgrid">
+        <div class="lib-modcard" style="--c:#0a3d62;cursor:default">
+            <span class="top">
+                <span class="ic"><span class="material-icons">lock</span></span>
+                <b>Login lewat LDAP</b>
+            </span>
+            <p>Masuk ke LIMS memakai akun jaringan perusahaan. LIMS tidak membuat kata sandi
+                sendiri untuk akun LDAP.</p>
+        </div>
+        <div class="lib-modcard" style="--c:#0e9384;cursor:default">
+            <span class="top">
+                <span class="ic"><span class="material-icons">shield</span></span>
+                <b>Menu menyesuaikan peran</b>
+            </span>
+            <p>Administrator, manajer, dan reviewer punya kewenangan berbeda. Sebagian menu hanya
+                muncul untuk administrator, jadi tampilan tiap orang bisa berbeda.</p>
+        </div>
+        <a class="lib-modcard" th:href="@{/laboratory/contact-person}" style="--c:#d97706">
+            <span class="top">
+                <span class="ic"><span class="material-icons">support_agent</span></span>
+                <b>Kontak laboratorium</b>
+            </span>
+            <p>Daftar kontak resmi ada di Laboratory Data &gt; Contact Person, sengaja tidak
+                disalin ke sini supaya tidak ada dua daftar yang isinya bisa berbeda.</p>
+        </a>
+    </div>
+
+    <div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap">
+        <a class="lib-btn primary" th:href="@{/library/faq}">
+            <span class="material-icons">help_outline</span>Baca FAQ</a>
+        <a class="lib-btn" th:href="@{/library/stats}">
+            <span class="material-icons">insights</span>Lihat Data &amp; Statistik</a>
+    </div>
+</main>
+<script th:replace="~{lims/lib-layout :: scripts}"></script>
+</body>
+</html>

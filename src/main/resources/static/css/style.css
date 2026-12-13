@@ -1,6 +1,6 @@
 /* =============================================================
    LIMS - Laboratory Information Management System
-   PT Badak NGL | ISO 17025:2017
+   LIMS | ISO 17025:2017
    ============================================================= */
 
 :root {
@@ -315,7 +315,7 @@ body {
     overflow-wrap: anywhere;
     vertical-align: top;
 }
-/* opt-in per kolom, sama seperti .xl-table di blims.css */
+/* opt-in per kolom, sama seperti .xl-table di lims.css */
 .table th.nowrap, .table td.nowrap {
     white-space: nowrap; overflow-wrap: normal;
 }

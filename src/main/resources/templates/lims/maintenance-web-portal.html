@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/layout :: head('Test Assignment')}"></head>
+<body class="lims">
+<style th:replace="~{lims/layout :: styles}"></style>
+<div th:replace="~{lims/layout :: shell(${active})}"></div>
+<main class="ld-main">
+        <div class="xl-title">Test Assignment</div>
+
+        <div class="xl-tabs">
+            <a class="xl-tab" th:classappend="${tab=='test-assignment'}?'active'" th:href="@{/laboratory/maintenance/web-portal}">Test Assignment</a>
+            <a class="xl-tab" th:classappend="${tab=='substance-assignment'}?'active'" th:href="@{/laboratory/maintenance/web-portal(tab='substance-assignment')}">Substance Assignment</a>
+        </div>
+
+        <div class="xl-body" th:if="${tab=='test-assignment'}">
+            <form class="xl-filter">
+                <h3>Filter Results</h3>
+                <label>Submitter Code</label><input placeholder="*">
+                <label>Parameter</label><input placeholder="*">
+                <div class="spacer"></div>
+                <button type="button" class="xl-reset" onclick="location.reload()">
+                    <span class="material-icons" style="font-size:16px">replay</span> Reset Filters</button>
+                <button type="button" class="xl-apply" onclick="location.reload()">
+                    <span class="material-icons" style="font-size:16px">filter_alt</span> Apply Filters</button>
+            </form>
+            <div class="xl-grid">
+                <div class="xl-tablewrap" style="max-height:460px">
+                    <table class="xl-table">
+                        <thead><tr><th>Submitter Code <span class="sort">⇅</span></th><th>Name <span class="sort">⇅</span></th>
+                            <th>Parameter <span class="sort">⇅</span></th><th>Description <span class="sort">⇅</span></th></tr></thead>
+                        <tbody>
+                        <tr th:each="a : ${assignments}" onclick="xlSelectRow(this)"
+                            th:attr="data-id=${a.id},data-code=${a.code},data-name=${a.name},data-c1=${a.c1},data-c2=${a.c2}">
+                            <td th:text="${a.code}"></td><td th:text="${a.name}"></td>
+                            <td th:text="${a.c1}"></td><td th:text="${a.c2}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="xl-actions">
+                <button class="xl-act primary" onclick="xlOpenAdd('TESTASSIGN','/laboratory/maintenance/web-portal')">
+                    <span class="material-icons">add</span> Add</button>
+                <button class="xl-act danger" onclick="xlDeleteSel('/laboratory/maintenance/web-portal')">
+                    <span class="material-icons">delete</span> Delete</button>
+            </div>
+        </div>
+
+        <div class="xl-body" th:if="${tab=='substance-assignment'}">
+            <div class="xl-grid">
+                <div class="xl-tablewrap" style="max-height:460px">
+                    <table class="xl-table">
+                        <thead><tr><th>Substance Code</th><th>Description</th><th>Wujud Sample</th></tr></thead>
+                        <tbody>
+                        <tr th:each="s : ${substances}" onclick="xlSelectRow(this)">
+                            <td th:text="${s.code}"></td><td th:text="${s.name}"></td><td th:text="${s.c1}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p style="font-family:Arial;font-size:13px;color:#555">Substances visible to web-portal submitters when
+                    registering samples remotely.</p>
+            </div>
+        </div>
+
+        <div th:replace="~{lims/crud :: modal}"></div>
+    </main>
+<div th:replace="~{lims/layout :: flash}"></div>
+<script th:replace="~{lims/layout :: scripts}"></script>
+</body>
+</html>

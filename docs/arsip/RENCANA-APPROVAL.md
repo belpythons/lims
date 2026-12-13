@@ -15,7 +15,7 @@
 
 ## 0. Yang harus dilakukan pertama kali oleh penerus
 
-**Temui admin/DBA dan minta schema Oracle `blims` sendiri.** Ini keputusan
+**Temui admin/DBA dan minta schema Oracle `lims` sendiri.** Ini keputusan
 Fijar (26 Agustus 2026) setelah menimbang tiga opsi di §6. Tanpa itu, pekerjaan
 ini tidak bisa dimulai dengan benar.
 
@@ -23,8 +23,8 @@ Rinciannya ada di §7 — bawa daftar itu apa adanya ke admin.
 
 ## 1. Keputusan client
 
-Alur approval B-LIMS **mengikuti cara kerja aplikasi mansuite** (Maintenance
-Suite, repo `gitea.badaklng.com/olfatfaiz/mansuite.git`), dan penyetujunya
+Alur approval LIMS **mengikuti cara kerja aplikasi mansuite** (Maintenance
+Suite, repo `gitea.example.com/olfatfaiz/mansuite.git`), dan penyetujunya
 ditentukan **berdasarkan jabatan**: Analis → Supervisor → Manajer.
 
 Ini konsisten dengan keputusan client 5 Agustus 2026 yang sudah dicatat di
@@ -32,7 +32,7 @@ Ini konsisten dengan keputusan client 5 Agustus 2026 yang sudah dicatat di
 
 ## 2. Kenapa sumber data kepegawaian harus pindah
 
-Hari ini B-LIMS membaca pegawai dari view PeopleSoft
+Hari ini LIMS membaca pegawai dari view PeopleSoft
 `HR_USER.PS_EMPL_ACTV_SIMPLE_V` (577 karyawan) lewat `BlimsHrService` —
 lihat `docs/STRUKTUR.md`. View itu punya `POS_ID` dan `POS_REPORT_TO`, jadi
 sekilas sudah cukup untuk membangun rantai atasan.
@@ -142,13 +142,13 @@ minta ke Fijar atau baca ulang langsung dari repo mansuite.
 
 ## 5. Kabar baiknya: fondasinya sudah ada
 
-B-LIMS sudah memakai pustaka `com.badaklng:platform` **versi 1.2.1 — sama persis
+LIMS sudah memakai pustaka `Spring Security` **versi 1.2.1 — sama persis
 dengan mansuite** (lihat `pom.xml`). Jadi `AppUser`, `AppUserRepository`,
 `PageAccessGuard`, `SecurityUtils`, dan `AppMailService` semuanya sudah tersedia.
 Yang belum ada cuma: entitas posisi, tabel approval, dan mesinnya.
 
-Approval B-LIMS yang sekarang (`BlimsApprovalMailService` +
-`templates/blims/approval.html`) masih ad-hoc: dua langkah, tanpa rantai
+Approval LIMS yang sekarang (`BlimsApprovalMailService` +
+`templates/lims/approval.html`) masih ad-hoc: dua langkah, tanpa rantai
 generik. Itu **tidak dihapus** sampai yang baru terbukti jalan.
 
 ## 6. Tiga opsi akses ke data jabatan, dan yang dipilih
@@ -161,7 +161,7 @@ milik mansuite. Akun yang tersedia punya hak **tulis penuh** atas schema itu
 | | Batas pemisahnya | Butuh DBA | Kesegaran data | Koneksi saat runtime |
 |---|---|---|---|---|
 | A. Baca langsung dengan flag read-only | disiplin kita sendiri | tidak | selalu | ada, terus-menerus |
-| B. **Schema `blims` sendiri + `GRANT SELECT`** | **dipagari dari sisi database** | **ya** | selalu | ada, tapi tidak bisa menulis |
+| B. **Schema `lims` sendiri + `GRANT SELECT`** | **dipagari dari sisi database** | **ya** | selalu | ada, tapi tidak bisa menulis |
 | C. Salin sekali, jalan dari salinan sendiri | beda database | tidak | ikut jadwal sync | tidak ada |
 
 **Yang dipilih: B.** Alasannya: pada opsi A, pagar "read-only" itu kita pasang
@@ -169,7 +169,7 @@ sendiri di sisi aplikasi — bukan pagar dari sisi mansuite. Kalau ada kode kita
 yang keliru, atau kredensial itu terpakai di tempat lain, tidak ada apa pun yang
 menghalangi. Opsi B memindahkan pagar itu ke sisi database, tempat yang benar.
 
-Opsi C tetap dicatat karena masuk akal dan **B-LIMS sudah punya polanya** —
+Opsi C tetap dicatat karena masuk akal dan **LIMS sudah punya polanya** —
 `POST /mps/person/sync-hr` menarik personel lab dari Oracle HR ke `MPS_PERSON`
 lalu modul MPS bekerja dari salinan itu. Kalau permintaan schema ke admin ternyata
 lama atau ditolak, **opsi C adalah rencana cadangan yang bisa dikerjakan tanpa
@@ -180,14 +180,14 @@ tertipu data basi.
 
 ## 7. Yang harus diminta ke admin/DBA — bawa daftar ini apa adanya
 
-1. **Schema Oracle `blims`** sendiri, dengan quota tablespace yang wajar.
-2. **`GRANT SELECT ON maints.app_position_view TO blims`** — hanya SELECT, hanya
+1. **Schema Oracle `lims`** sendiri, dengan quota tablespace yang wajar.
+2. **`GRANT SELECT ON maints.app_position_view TO lims`** — hanya SELECT, hanya
    view itu. Tidak perlu akses ke tabel mansuite yang lain.
 3. **Synonym** supaya bisa dipanggil tanpa awalan schema:
-   `CREATE SYNONYM blims.app_position_view FOR maints.app_position_view;`
+   `CREATE SYNONYM lims.app_position_view FOR maints.app_position_view;`
    (mansuite memanggilnya sebagai nama polos tanpa schema.)
 4. **Akses ke ELLPRD**, bukan cuma ELLDEV. Yang ada sekarang instance **DEV**
-   (`ELLDEV`, instance `IHDEVCDB`). B-LIMS produksi berjalan di 8103 dan butuh
+   (`ELLDEV`, instance `IHDEVCDB`). LIMS produksi berjalan di 8103 dan butuh
    sumber produksi. mansuite sendiri di prod memakai **JNDI WebLogic**, bukan
    kredensial di berkas properties.
 5. Tanyakan juga: **siapa/apa yang me-refresh `APP_POSITION_DUMMY`**, dan
@@ -202,7 +202,7 @@ lewat percakapan sebaiknya **dirotasi** sebelum dipakai permanen.
 ## 8. Urutan kerja yang disarankan
 
 1. Pastikan §7 nomor 1–3 sudah jadi, lalu uji satu `SELECT` sederhana dari
-   schema `blims` ke `app_position_view`.
+   schema `lims` ke `app_position_view`.
 2. Salin paket `approvalmodule` dari mansuite, ganti prefiks nama tabel
    `overhaul_*` → `blims_*` (kalau dibiarkan, namanya menyesatkan).
 3. Salin PL/SQL `PKG_APPROVAL` + `PKG_NOTIFICATION`. **Catatan:** paket-paket ini
@@ -217,7 +217,7 @@ lewat percakapan sebaiknya **dirotasi** sebelum dipakai permanen.
    - **Kolom komentar/alasan per langkah.** mansuite tidak punya ini — alasan
      penolakan mereka simpan di tabel bisnis. Untuk laboratorium yang butuh jejak
      audit per langkah, ini kemungkinan besar wajib.
-5. Tulis `ChainResolver` untuk jenis dokumen B-LIMS, memakai `SUPERIOR_ID`
+5. Tulis `ChainResolver` untuk jenis dokumen LIMS, memakai `SUPERIOR_ID`
    seperti §3 — **jangan** meniru hardcode `pos_id` ala mansuite.
 6. Uji end-to-end dengan menjalankan UI sungguhan (isi form, submit, screenshot),
    bukan cuma membaca kode. Wajib menguji **kursi ber-PJS** (CB3200/CB3300/CB3400)
@@ -227,7 +227,7 @@ lewat percakapan sebaiknya **dirotasi** sebelum dipakai permanen.
 ## 9. Jebakan yang sudah diketahui — mahal kalau diulang
 
 1. **Jangan menyusuri org-chart mencari kecocokan judul jabatan.** Cara
-   `atasanBerjabatan(..., "MANAGER")` yang ada di B-LIMS sekarang persis
+   `atasanBerjabatan(..., "MANAGER")` yang ada di LIMS sekarang persis
    pendekatan yang **dibuang mansuite** di commit `9b3329a` karena rapuh:
    satu perubahan penulisan judul jabatan di HR bisa memutus rantai **diam-diam**,
    tanpa error. Pakai `SUPERIOR_ID`, bukan pencocokan teks.
@@ -246,7 +246,7 @@ lewat percakapan sebaiknya **dirotasi** sebelum dipakai permanen.
 4. **Persilangan identitas.** Di mansuite berlaku
    `app_position_view.holder_empl_id == APP_USER.username`, **bukan** `user_id`
    (yang tetap UUID acak). Mereka pernah kena bug ini dua kali — ada dua tempat
-   di kode mereka bertanda *"same bug as..."*. Di B-LIMS, persilangannya
+   di kode mereka bertanda *"same bug as..."*. Di LIMS, persilangannya
    `User.employeeId` (NIK, diisi dari atribut LDAP saat login pertama, dengan
    cadangan cocok-nama-persis ke HR — lihat `BlimsController.nikSaya()`).
    Pastikan pemetaan ini benar **sebelum** membangun di atasnya.
@@ -264,7 +264,7 @@ lewat percakapan sebaiknya **dirotasi** sebelum dipakai permanen.
 
 1. **Analis itu pengaju saja, atau ikut menyetujui?** Di mansuite, rung pertama
    adalah *verificator* — rekan sejawat yang memeriksa lebih dulu, siapa cepat dia
-   menang, dan si pengaju dikecualikan dari daftar kandidat. Kalau di B-LIMS
+   menang, dan si pengaju dikecualikan dari daftar kandidat. Kalau di LIMS
    analis hanya mendaftarkan, rantainya 2 anak tangga (Supervisor → Manajer);
    kalau ada verifikasi antar-analis dulu, jadi 3 dan bentuknya sama persis
    dengan mansuite.
@@ -293,10 +293,10 @@ lewat percakapan sebaiknya **dirotasi** sebelum dipakai permanen.
   client yang jadi asal-usul kebutuhan approval ini
 - [`STRUKTUR.md`](./STRUKTUR.md) — sumber data kepegawaian yang dipakai hari ini
 - [`ORACLE.md`](./ORACLE.md) · [`RENCANA-ORACLE.md`](./RENCANA-ORACLE.md) —
-  rencana pemindahan penyimpanan B-LIMS ke Oracle; berkaitan tapi **terpisah**
+  rencana pemindahan penyimpanan LIMS ke Oracle; berkaitan tapi **terpisah**
   dari dokumen ini, dan tidak memblokirnya
 - [`KEAMANAN.md`](./KEAMANAN.md) — aturan penyimpanan kredensial
-- Repo mansuite: `gitea.badaklng.com/olfatfaiz/mansuite.git` — baca
+- Repo mansuite: `gitea.example.com/olfatfaiz/mansuite.git` — baca
   `docs/approval-module-extension-guide.md` (cara menyambung jenis permintaan
   baru) dan `docs/approval-chain-user-dept-targeting-proposal.md` (rancangan
   `candidate_type` yang belum mereka kerjakan)

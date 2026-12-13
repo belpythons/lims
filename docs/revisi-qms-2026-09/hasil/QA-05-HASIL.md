@@ -10,13 +10,13 @@ Mengubah halaman utama Customer Related (`/qms/p/customer-feedback`) menjadi hal
 4. **Backward Compatibility**: Handler lama untuk keluhan (`QMS_FEEDBACK`) tetap dipertahankan dan diintegrasikan ke halaman tahun.
 
 ## Daftar File yang Diubah / Dibuat
-- `src/main/resources/templates/blims/qms-cr-years.html` (BARU):
+- `src/main/resources/templates/lims/qms-cr-years.html` (BARU):
   - Template halaman kartu tahun Customer Related (`.ky-grid`, `.ky-cell`, `.ky-year`, dsb.).
-- `src/main/java/com/badak/laboratory/blims/BlimsQmsFeedbackController.java`:
+- `src/main/java/com/badak/laboratory/lims/BlimsQmsFeedbackController.java`:
   - `GET /qms/p/customer-feedback`: menghasilkan daftar kartu tahunan (`cards`) dan me-render `qms-cr-years`.
   - `POST /qms/p/customer-feedback/add-year`: menambahkan paket survei tahunan baru.
   - `GET /qms/p/customer-feedback/year/{year}`: handler detail tahunan.
-- `src/test/java/com/badak/laboratory/blims/BlimsQmsFeedbackControllerTest.java` (BARU):
+- `src/test/java/com/badak/laboratory/lims/BlimsQmsFeedbackControllerTest.java` (BARU):
   - Unit test pengujian list tahunan, pengurutan kartu menurun, rendering template Thymeleaf, dan endpoint `addYear`.
 
 ## Checklist Kriteria Selesai

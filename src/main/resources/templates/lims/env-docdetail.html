@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/layout :: head(${d.name} + ' - Environment Control')}"></head>
+<body class="lims">
+<style th:replace="~{lims/env-layout :: styles}"></style>
+<div th:replace="~{lims/env-layout :: shell(${active})}"></div>
+
+<main class="env-main">
+    <div class="env-crumb">
+        <a th:href="@{/env}">Environment Control</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{'/env/' + ${folder.id}}" th:text="${folder.name}">Folder</a>
+        <span class="material-icons">chevron_right</span>
+        <span th:text="${d.name}">Dokumen</span>
+    </div>
+
+    <div class="env-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="env-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <div class="env-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+            <div>
+                <h3 th:text="${d.name}">Judul Dokumen</h3>
+                <p class="sub" style="margin-bottom:4px">
+                    Kode: <b th:text="${#strings.isEmpty(d.code)} ? '-' : ${d.code}">-</b>
+                    &middot; Kategori: <b th:text="${#strings.isEmpty(d.c1)} ? '-' : ${d.c1}">-</b>
+                </p>
+                <p class="sub" th:if="${!#strings.isEmpty(d.description)}" th:text="${d.description}">Deskripsi</p>
+            </div>
+            <span class="env-badge" style="font-size:12px;padding:5px 12px"
+                  th:classappend="${d.status=='Approved' ? 'ok' : (d.status=='Obsolete' or d.status=='Superseded') ? 'mute' : (d.status=='Draft') ? 'warn' : 'plan'}"
+                  th:text="${d.status}">Status</span>
+        </div>
+
+        <form th:if="${canWrite}" th:action="@{'/env/doc/' + ${d.id} + '/status'}" method="post"
+              style="display:flex;gap:8px;align-items:center;margin-top:12px">
+            <label style="font-size:11px;font-weight:800;color:#9aa8a4;text-transform:uppercase">Ubah Status</label>
+            <select name="status" style="font-size:12.6px;padding:6px 9px;border:1px solid #dfe4e3;border-radius:8px">
+                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == d.status}">Status</option>
+            </select>
+            <button class="env-btn" type="submit">Terapkan</button>
+        </form>
+
+        <form th:if="${canWrite}" th:action="@{'/env/doc/' + ${d.id} + '/delete'}" method="post"
+              style="margin-top:10px" onsubmit="return confirm('Hapus dokumen ini beserta seluruh riwayat revisinya? Tindakan ini tidak bisa dibatalkan.')">
+            <button class="env-btn" type="submit" style="color:#c02626;border-color:#f5c4c4">
+                <span class="material-icons">delete</span>Hapus Dokumen</button>
+        </form>
+    </div>
+
+    <div class="env-card" th:if="${cur} != null">
+        <h3 style="font-size:13.5px">Versi Aktif Saat Ini</h3>
+        <p class="sub">
+            Rev. <b th:text="${#strings.isEmpty(cur.code)} ? '-' : ${cur.code}">-</b> &middot;
+            <span th:text="${cur.name}">nama-berkas.pdf</span> &middot;
+            diunggah oleh <b th:text="${cur.c4}">-</b> pada <span th:text="${cur.c5}">-</span>
+        </p>
+        <div style="display:flex;gap:8px">
+            <a class="env-btn" th:href="@{'/env/file/' + ${curId}}" target="_blank">
+                <span class="material-icons">visibility</span>Preview</a>
+            <a class="env-btn primary" th:href="@{'/env/file/' + ${curId}(download=true)}">
+                <span class="material-icons">download</span>Unduh</a>
+        </div>
+    </div>
+
+    <div class="env-card" th:if="${canWrite}">
+        <h3 style="font-size:13.5px">Unggah Revisi Baru</h3>
+        <p class="sub">Versi sebelumnya tidak akan dihapus - otomatis ditandai Superseded dan tetap bisa dibuka.</p>
+        <form th:action="@{'/env/doc/' + ${d.id} + '/revision'}" method="post" enctype="multipart/form-data">
+            <div class="env-form">
+                <label>No. Revisi (opsional)
+                    <input type="text" name="rev" placeholder="mis. 1"></label>
+                <label>Berkas *
+                    <input type="file" name="file" required accept=".pdf,.doc,.docx,.xls,.xlsx"></label>
+                <label class="full">Catatan Perubahan (opsional)
+                    <textarea name="notes" placeholder="Apa yang berubah pada revisi ini"></textarea></label>
+            </div>
+            <button class="env-btn primary" type="submit" style="margin-top:8px">
+                <span class="material-icons">upload</span> Unggah Revisi</button>
+        </form>
+    </div>
+
+    <div class="env-card" th:if="${canWrite}">
+        <h3 style="font-size:13.5px">Unggah Dokumen Bertanda Tangan (B-Sign)</h3>
+        <p class="sub">Alur: unduh berkas terbaru di atas &rarr; tanda tangani lewat B-Sign &rarr;
+            unggah hasilnya di sini. Dokumen akan ditetapkan sebagai versi resmi dan status berubah menjadi <b>Approved</b>.</p>
+        <form th:action="@{'/env/doc/' + ${d.id} + '/sign-upload'}" method="post" enctype="multipart/form-data">
+            <div class="env-form">
+                <label>Ditandatangani Oleh (opsional)
+                    <input type="text" name="signer" placeholder="Nama penandatangan"></label>
+                <label>No. Revisi (opsional)
+                    <input type="text" name="rev" placeholder="mis. 1-signed"></label>
+                <label class="full">PDF Bertanda Tangan *
+                    <input type="file" name="file" required accept=".pdf"></label>
+                <label class="full">Catatan (opsional)
+                    <textarea name="notes" placeholder="Catatan tambahan"></textarea></label>
+            </div>
+            <button class="env-btn primary" type="submit" style="margin-top:8px">
+                <span class="material-icons">verified</span> Unggah PDF Bertanda Tangan</button>
+        </form>
+    </div>
+
+    <div class="env-card">
+        <h3 style="font-size:13.5px">Riwayat Revisi</h3>
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(hist)}">
+            <table class="xl-table">
+                <thead><tr>
+                    <th style="width:70px">Rev.</th>
+                    <th>Nama Berkas</th>
+                    <th style="width:120px">Status</th>
+                    <th style="width:120px">Oleh</th>
+                    <th style="width:125px">Waktu</th>
+                    <th>Catatan</th>
+                    <th style="width:130px">Aksi</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="h : ${hist}">
+                    <td th:text="${h.rev}">-</td>
+                    <td th:text="${h.file}">-</td>
+                    <td>
+                        <span class="env-badge" th:classappend="${h.current} ? 'ok' : 'mute'"
+                              th:text="${h.status}">-</span>
+                    </td>
+                    <td th:text="${h.by}">-</td>
+                    <td th:text="${h.at}">-</td>
+                    <td th:text="${h.notes}">-</td>
+                    <td>
+                        <a class="env-act" th:href="@{'/env/file/' + ${h.id}}" target="_blank">Preview</a>
+                        <a class="env-act" th:href="@{'/env/file/' + ${h.id}(download=true)}">Unduh</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="env-empty" th:if="${#lists.isEmpty(hist)}">
+            <span class="material-icons">history</span>
+            <b>Belum ada riwayat</b>
+        </div>
+    </div>
+</main>
+<script th:replace="~{lims/env-layout :: scripts}"></script>
+</body>
+</html>

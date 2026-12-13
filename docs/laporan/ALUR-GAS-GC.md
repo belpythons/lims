@@ -42,7 +42,7 @@ penanda di luar spesifikasinya sendiri, dan muncul sebagai barisnya sendiri di L
 Semua itu sudah bekerja dan tidak ada alasan membongkarnya.
 
 Yang ditambahkan cuma **induknya**. Master `TEST` sekarang bisa punya hubungan
-induk–anak lewat kolom `parentId` yang memang sudah ada di `blims_master_item` dan
+induk–anak lewat kolom `parentId` yang memang sudah ada di `lims_master_item` dan
 selama ini tidak terpakai untuk modul TEST (semua barisnya `null`):
 
 ```
@@ -144,7 +144,7 @@ Transkrip [152], Anggota Tim 1:
 > file raw-nya yang sebelum dirata-rata itu kan dua tadi itu yang mana file-nya
 > **sebagai evidence** aja kok itu rata-ratanya rata-rata dari ini loh."*
 
-Yang terpasang menjawab keduanya sekaligus: B-LIMS **boleh** merata-ratakan sendiri
+Yang terpasang menjawab keduanya sekaligus: LIMS **boleh** merata-ratakan sendiri
 (R-49/R-50, dan itu yang diminta client 26 Agu), **dan** tiap berkas mentahnya tetap
 tersimpan utuh serta bisa dibuka dan diunduh sebagai bukti. Kalau alat sudah
 merata-ratakan sendiri dan yang diunggah cuma satu berkas, tabelnya cukup menampilkan
@@ -203,13 +203,13 @@ off-spec-nya sudah jadi dan sudah diuji.
 ## 7. Apa yang SUDAH dikerjakan sesudah dokumen ini ditulis (26 Agu 2026)
 
 **G3 dijawab sebagian, dari lembar Anda sendiri.** Tujuh titik sample gas dan dua
-belas senyawanya sudah masuk master B-LIMS — ditranskrip dari lembar yang Anda
+belas senyawanya sudah masuk master LIMS — ditranskrip dari lembar yang Anda
 kirim, bukan dikarang. Tab **Gas** di Register Routine sekarang benar-benar
 menampilkan ketujuhnya, masing-masing berikut chip parameternya (7 × 14 = 98 chip),
 dan sample gas sudah bisa didaftarkan.
 
 Sumbernya `BlimsGasSeeder`, dan ia **tidak berjalan sendiri** — hanya kalau
-`blims.seed-gas=true` disetel sekali di luar jar. Baris yang kodenya sudah ada
+`lims.seed-gas=true` disetel sekali di luar jar. Baris yang kodenya sudah ada
 tidak ditimpa, jadi kalau Lab memperbaiki nama atau satuan senyawa, perbaikan itu
 tetap seperti apa adanya.
 

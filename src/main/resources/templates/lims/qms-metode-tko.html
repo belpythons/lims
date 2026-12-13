@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/layout :: head('Metode Uji - QMS')}"></head>
+<body class="lims">
+<style th:replace="~{lims/qms-layout :: styles}"></style>
+<style>
+    .mu-up { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+    .mu-up .xl-field { flex:1; min-width:180px; }
+    /* full-view-3aug: sama seperti Daftar TKI/TKPA/TRA - table-layout:auto +
+       lebar kolom persen supaya tabel berkas TKO selalu pas tanpa scroll horizontal. */
+    .mu-table { table-layout: auto; width: 100%; }
+    .mu-table th, .mu-table td { white-space: normal; overflow-wrap: break-word; word-break: break-word; vertical-align: top; }
+    /* revisi-aksisebaris-25sep + revisi33b-26sep: ikon aksi berderet SATU baris.
+       Aturan lama memaksa tiap anak sel jadi display:block sehingga kelompok
+       ikon berkas turun terpisah dari ubah/hapus. */
+    .mu-table td.aksi > * { display: inline-flex; align-items: center; gap: 6px;
+        margin: 0 6px 0 0; vertical-align: middle; }
+    .mu-table td.aksi > *:last-child { margin-right: 0; }
+</style>
+<div th:replace="~{lims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/qms/p/metode-uji}">Metode Uji</a>
+        <span class="material-icons">chevron_right</span>
+        <span th:text="${jenis} + ' - ' + ${jenisNama}">TKO</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <div class="qms-card">
+        <h3 th:text="${jenis} + ' · ' + ${jenisNama}">TKO</h3>
+        <p class="sub">Berkas TKO diunggah langsung di sini (tanpa folder laboratorium).</p>
+
+        <form class="mu-up" th:if="${canWrite}" th:action="@{/qms/metode/tko/upload}"
+              method="post" enctype="multipart/form-data">
+            <input class="xl-field" type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx" required>
+            <input class="xl-field" type="text" name="ket" placeholder="Keterangan (opsional)">
+            <button class="qms-btn primary" type="submit">
+                <span class="material-icons">upload</span> Unggah Berkas</button>
+        </form>
+
+        <div class="xl-tablewrap" style="max-height:none;overflow-x:hidden" th:if="${!#lists.isEmpty(files)}">
+            <table class="xl-table mu-table" id="tkoTable">
+                <colgroup>
+                    <col style="width:30%">
+                    <col style="width:26%">
+                    <col style="width:14%">
+                    <col style="width:12%">
+                    <col style="width:18%">
+                </colgroup>
+                <thead>
+                <tr>
+                    <th>Nama Berkas</th><th>Keterangan</th>
+                    <th>Diunggah Oleh</th>
+                    <th>Waktu</th>
+                    <th>Aksi</th>
+                </tr>
+                <tr class="flt" style="background:#eef4f3">
+                    <th><input type="text" placeholder="Filter..." onkeyup="filterTkoTable(0, this.value)" style="width:100%;font-size:11.5px;padding:3px 6px;border:1px solid #c8d5d2;border-radius:4px"></th>
+                    <th><input type="text" placeholder="Filter..." onkeyup="filterTkoTable(1, this.value)" style="width:100%;font-size:11.5px;padding:3px 6px;border:1px solid #c8d5d2;border-radius:4px"></th>
+                    <th><input type="text" placeholder="Filter..." onkeyup="filterTkoTable(2, this.value)" style="width:100%;font-size:11.5px;padding:3px 6px;border:1px solid #c8d5d2;border-radius:4px"></th>
+                    <th><input type="text" placeholder="Filter..." onkeyup="filterTkoTable(3, this.value)" style="width:100%;font-size:11.5px;padding:3px 6px;border:1px solid #c8d5d2;border-radius:4px"></th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="f : ${files}">
+                    <td th:text="${f.name}">-</td>
+                    <td th:text="${f.description} ?: '-'">-</td>
+                    <td th:text="${f.c3}">-</td>
+                    <td th:text="${f.c4}">-</td>
+                    <td class="aksi">
+                        <!-- revisi33b-26sep: aksi ikut pola ikon satu deret,
+                             tooltip menggantikan label teks. -->
+                        <span>
+                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${f.id}}"
+                               target="_blank" title="Preview berkas">
+                                <span class="material-icons">visibility</span></a>
+                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${f.id}(download=true)}"
+                               title="Unduh berkas">
+                                <span class="material-icons">download</span></a>
+                        </span>
+                        <form th:if="${canWrite}"
+                              th:action="@{'/qms/metode/file/' + ${f.id} + '/delete'}" method="post"
+                              onsubmit="return confirm('Hapus berkas ini?')" style="display:inline">
+                            <button class="qms-act" type="submit" style="color:#c02626"
+                                    title="Hapus berkas ini">
+                                <span class="material-icons">delete</span></button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="qms-empty" th:if="${#lists.isEmpty(files)}">
+            <span class="material-icons">upload_file</span>
+            <b>Belum ada berkas TKO</b>
+            <p>Unggah dokumen Tata Kerja Organisasi lewat formulir di atas (hanya Admin).</p>
+        </div>
+    </div>
+</main>
+<script th:replace="~{lims/qms-layout :: scripts}"></script>
+<script>
+    var activeTkoFilters = {};
+    function filterTkoTable(colIndex, value) {
+        activeTkoFilters[colIndex] = (value || '').trim().toLowerCase();
+        var table = document.getElementById('tkoTable');
+        if (!table) return;
+        var tbody = table.querySelector('tbody');
+        if (!tbody) return;
+        var rows = tbody.querySelectorAll('tr');
+        rows.forEach(function(row) {
+            var cells = row.querySelectorAll('td');
+            var show = true;
+            for (var col in activeTkoFilters) {
+                var fVal = activeTkoFilters[col];
+                if (!fVal) continue;
+                var cell = cells[col];
+                if (!cell) continue;
+                var text = (cell.textContent || cell.innerText || '').trim().toLowerCase();
+                if (text.indexOf(fVal) === -1) {
+                    show = false;
+                    break;
+                }
+            }
+            row.style.display = show ? '' : 'none';
+        });
+    }
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-# Pembaruan Terkini — B-LIMS
+# Pembaruan Terkini — LIMS
 
 Ringkasan perubahan terakhir beserta alasannya. Dokumen ini menjawab satu
 pertanyaan: *apa yang berubah, dan mengapa*. Untuk konteks pemeliharaan
@@ -10,15 +10,15 @@ sehari-hari lihat `CLAUDE.md` di akar repo.
 
 ### Latar belakang
 
-Pada 22 September 2026 ke-13 template `blims/inv-*.html` sengaja dikosongkan
+Pada 22 September 2026 ke-13 template `lims/inv-*.html` sengaja dikosongkan
 menjadi cangkang *Empty Shell* berukuran 1195 byte. Backend-nya
 (`BlimsInvController`, 1272 baris) tidak pernah rusak, tetapi seluruh layar modul
 tidak bisa dibuka. Pekerjaan ini memulihkannya sekaligus menambahkan asisten
 berbasis model bahasa.
 
-### Rancangan data: tetap milik B-LIMS
+### Rancangan data: tetap milik LIMS
 
-Modul ini memakai tabel terpadu `blims_master_item` dengan kode modul
+Modul ini memakai tabel terpadu `lims_master_item` dengan kode modul
 `INV_ITEM`, `INV_BATCH`, `INV_TRX`, `INV_RAK`, `INV_SUPPLIER`, dan `INV_FILE`.
 
 Sempat dicoba menggantinya dengan tabel relasional milik aplikasi referensi
@@ -27,7 +27,7 @@ lalu **dikembalikan**. Dua alasan yang terbukti di lapangan:
 
 1. Pada model relasional, `items.current_stock` adalah angka tersimpan yang harus
    dijaga agar tidak menyimpang dari tabel mutasinya — butuh aturan tambahan dan
-   uji khusus. Pada rancangan B-LIMS masalah itu tidak pernah ada: **stok tidak
+   uji khusus. Pada rancangan LIMS masalah itu tidak pernah ada: **stok tidak
    pernah disimpan, selalu dihitung dari `INV_TRX`.**
 2. Rancangan referensi tidak mengenal batch/lot, sehingga kedaluwarsa per-lot,
    pengambilan berkaidah FEFO, dan label barcode per-lot akan hilang seluruhnya.
@@ -41,13 +41,13 @@ lebih dulu lalu **jatuh ke `BlimsChatBotService` berbasis aturan** bila model
 tidak tersedia. Bentuk balasannya dibuat sama persis dengan mesin aturan, jadi
 `inv-chat.html` tidak perlu tahu dari mana jawaban datang.
 
-Fallback ini menentukan hidup-matinya fitur: B-LIMS dirancang bisa berjalan tanpa
+Fallback ini menentukan hidup-matinya fitur: LIMS dirancang bisa berjalan tanpa
 internet, sedangkan Gemini adalah layanan awan.
 
 `InventoryTools` menyediakan **delapan fungsi baca-saja**: `cariBarang`,
 `cekStok`, `lokasiBarang`, `rekomendasiFefo`, `batchKedaluwarsa`, `isiRak`,
 `stokMinimum`, `daftarRak`. Dua yang berkaitan dengan lot hanya mungkin pada
-rancangan data B-LIMS. Model **tidak pernah** menerima angka lewat prompt — ia
+rancangan data LIMS. Model **tidak pernah** menerima angka lewat prompt — ia
 memanggil fungsi, dan angka di layar selalu berasal dari basis data.
 
 Bawaannya **mati** (`app.ai.enabled=false`). Kunci API hanya boleh diisi di
@@ -60,7 +60,7 @@ tidak pernah benar-benar berfungsi:
 
 | Cacat | Akibat sebelumnya |
 |---|---|
-| `inv-chat.html` merujuk fragment `blims/mnt-layout :: footer` yang tidak pernah ada | `/blims/inv/chat` **selalu** gagal dirender |
+| `inv-chat.html` merujuk fragment `lims/mnt-layout :: footer` yang tidak pernah ada | `/lims/inv/chat` **selalu** gagal dirender |
 | JavaScript membaca `data.reply`, service mengirim `data.response` | Setiap jawaban muncul sebagai "tidak ada respons yang diterima" |
 | Deteksi `list_rack` mencocokkan frasa utuh `"daftar rak"` | Tombol saran cepat "Daftar semua rak" selalu dijawab "tidak ditemukan" |
 | `BlimsInvSeeder` mengisi lokasi hanya sebagai teks bebas (`c3`) | Rak yang dibuatnya sendiri selalu tampak kosong; layar Master Rak tidak berguna |
@@ -71,7 +71,7 @@ tidak pernah benar-benar berfungsi:
 
 - `spring-boot-starter-aop` dihapus — nol `@Aspect`/`@Around`/`@Before` di seluruh
   `src/`. Dependensi lain **dipertahankan** karena terbukti dipakai, termasuk yang
-  ditarik `com.badaklng:platform` secara transitif.
+  ditarik `Spring Security` secara transitif.
 - `static/img/lab/_bak_hero/` (3 berkas, 632 KB) dihapus — tidak dirujuk template
   mana pun.
 - `backups/inventory-module/` dihapus — isinya sudah tergantikan `src/`, dan dua

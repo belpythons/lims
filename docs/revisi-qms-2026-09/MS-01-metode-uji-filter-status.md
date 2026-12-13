@@ -21,7 +21,7 @@ Tambah) digaris oranye; di bawahnya tabel tanpa filter.
 - Add :208 (docno, judul, rev, terbit, ket), delete :237, file :250.
 - Pengguna lain `QMS_METODE`: `BlimsParamMapping.java:42`, `BlimsSampleTest.java:42`, `BlimsController.java:5240`,
   `maintenance-general.html:451,534`, `preparation.html:111` — **jangan ubah arti field yang sudah ada**.
-- Seeder: `BlimsQmsMetodeSeeder` (JSON `/blims-seed/register-metode.json`), `BlimsQmsMasifMethodSeeder`.
+- Seeder: `BlimsQmsMetodeSeeder` (JSON `/lims-seed/register-metode.json`), `BlimsQmsMasifMethodSeeder`.
 
 ## Pola acuan
 `qms-forms.html` sudah punya No. Terbit (c6 di Forms) + Status badge + filter bar — CSS :7-29, input :68-95,

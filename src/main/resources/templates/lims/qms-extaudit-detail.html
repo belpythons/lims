@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/layout :: head('Detail External Audit - QMS')}"></head>
+<body class="lims">
+<style th:replace="~{lims/qms-layout :: styles}"></style>
+<style>
+    .fd-sum { display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; }
+    .fd-chip { display:inline-flex; align-items:center; gap:5px; padding:4px 11px; border-radius:999px;
+        font-size:.78rem; font-weight:600; border:1px solid #dde5e3; background:#eef2f1; color:#4a5a55; }
+    .fd-chip b { font-size:.9rem; }
+    .fd-chip.major { background:#f7e0de; border-color:#eab8b4; color:#b3261e; }
+    .fd-chip.minor { background:#fdeecd; border-color:#f0d9a8; color:#8a6414; }
+    .fd-chip.obs   { background:#e5eefb; border-color:#c7dcf3; color:#255a8a; }
+    .fd-table td { vertical-align: top; }
+    .fd-meta { display:grid; grid-template-columns:auto 1fr; gap:1px 10px; margin:6px 0 0; font-size:11.6px; }
+    .fd-meta dt { color:#6b7a76; font-weight:700; }
+    .fd-meta dd { margin:0; color:#31514c; }
+    .fd-act p { margin:0 0 7px; font-size:11.8px; line-height:1.5; color:#31514c; }
+    .fd-act p b { color:#0a3d62; }
+    .fd-none { font-size:11.6px; color:#9aa8a4; font-style:italic; }
+    .cls-badge { display:inline-block; padding:1px 8px; border-radius:999px; font-size:.72rem; font-weight:700; }
+    .cls-major { background:#f7e0de; color:#b3261e; }
+    .cls-minor { background:#fdeecd; color:#8a6414; }
+    .cls-obs   { background:#e5eefb; color:#255a8a; }
+    .cls-ofi   { background:#e4f1ea; color:#1a7f4b; }
+
+    /* ---- checklist dokumen ---- */
+    .km-comp { display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+    .km-ring { --p:0; width:92px; height:92px; border-radius:50%; flex:0 0 auto;
+        background:conic-gradient(#1a7f4b calc(var(--p)*1%), #e6ecea 0);
+        display:flex; align-items:center; justify-content:center; }
+    .km-ring.warn { background:conic-gradient(#c47f17 calc(var(--p)*1%), #e6ecea 0); }
+    .km-ring.bad  { background:conic-gradient(#b3261e calc(var(--p)*1%), #e6ecea 0); }
+    .km-ring > i { width:70px; height:70px; border-radius:50%; background:#fff; display:flex;
+        flex-direction:column; align-items:center; justify-content:center; font-style:normal; }
+    .km-ring b { font-size:1.15rem; color:#22302c; line-height:1; }
+    .km-ring small { font-size:.62rem; color:#7c8a86; }
+    .km-check { list-style:none; margin:0; padding:0; flex:1 1 340px; display:flex; flex-direction:column; gap:8px; }
+    .km-item { display:flex; align-items:center; gap:11px; padding:9px 12px; border:1px solid #e2e9e7;
+        border-radius:10px; background:#fbfdfc; }
+    .km-item.ok { border-color:#c6e6d4; background:#f3fbf6; }
+    .km-ic { width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+        background:#e6ecea; color:#93a19c; flex:0 0 auto; }
+    .km-item.ok .km-ic { background:#1a7f4b; color:#fff; }
+    .km-ic .material-icons { font-size:17px; }
+    .km-meta { flex:1 1 auto; min-width:0; }
+    .km-meta b { display:block; font-size:.9rem; color:#25322e; }
+    .km-meta small { color:#7c8a86; font-size:.74rem; }
+    .km-meta .fn { color:#3a4a45; font-size:.76rem; overflow-wrap:anywhere; word-break:break-word; white-space:normal; display:block; }
+    .km-actbtns { display:flex; gap:6px; align-items:center; flex:0 0 auto; }
+
+    /* revisi25/27-24sep: bentuk tombol aksi DISAMAKAN PERSIS dengan halaman
+       detail Internal Audit - lihat catatan lengkapnya di qms-audit-detail.
+       Ringkasnya: .au-acts membungkus di badan halaman supaya tidak meluber di
+       layar sempit, dan .au-acts.tight menahan ketiga tombol kolom Aksi tetap
+       sejajar karena .qms-acts bawaan memakai flex-wrap:wrap. */
+    .au-acts { display:inline-flex; gap:6px; align-items:center; flex-wrap:wrap; }
+    .au-acts.tight { flex-wrap:nowrap; }
+    .au-acts .qms-act { flex:0 0 auto; }
+    .au-acts .material-icons { font-size:15px; vertical-align:middle; }
+</style>
+<div th:replace="~{lims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/qms/p/external-audit}">External Audit</a>
+        <span class="material-icons">chevron_right</span><span th:text="${d.code}">Audit</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span>
+    </div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">error</span>
+    </div>
+
+    <div class="qms-card">
+        <div class="qms-listhead">
+            <div>
+                <h3 th:text="${d.name}">Judul</h3>
+                <p class="sub" th:text="'No. Audit ' + ${d.code}">-</p>
+            </div>
+            <div class="qms-listact">
+                <span class="qms-badge" th:classappend="${d.status == 'Closed'} ? 'ok' : 'plan'"
+                      th:text="'Status: ' + ${d.status}">-</span>
+                <button type="button" class="qms-act" th:if="${canWrite}" onclick="auEditOpen()"
+                        style="margin-left:6px" title="Ubah metadata audit">
+                    <span class="material-icons">edit</span></button>
+                <!-- 27-10: hapus folder audit, sama dengan Internal Audit -->
+                <form th:if="${canWrite}" th:action="@{'/qms/extaudit/' + ${d.id} + '/delete'}" method="post"
+                      style="display:inline" th:attr="data-n=${#lists.size(findings)}"
+                      onsubmit="return confirm('Hapus folder audit ini (' + this.dataset.n + ' temuan)?\nFolder hilang dari daftar External Audit; datanya diarsipkan dan masih bisa dipulihkan admin sistem.');">
+                    <button type="submit" class="qms-act bad" style="margin-left:4px" title="Hapus folder audit">
+                        <span class="material-icons">delete</span></button>
+                </form>
+            </div>
+        </div>
+        <div class="qms-metagrid">
+            <div><span>Tahun</span><b th:text="${#strings.isEmpty(d.c1)} ? '-' : ${d.c1}">-</b></div>
+            <div><span>Tgl. Pelaksanaan</span><b th:text="${#strings.isEmpty(d.c2)} ? '-' : ${d.c2}">-</b></div>
+            <div><span>Badan Audit</span><b th:text="${#strings.isEmpty(d.c3)} ? '-' : ${d.c3}">-</b></div>
+            <div><span>Jenis Asesmen</span><b th:text="${#strings.isEmpty(d.c7)} ? '-' : ${d.c7}">-</b></div>
+            <div><span>Lead Assessor / Tim Asesor</span><b style="white-space:pre-line" th:text="${#strings.isEmpty(d.c4)} ? '-' : ${d.c4}">-</b></div>
+            <div><span>Skema / Standar</span><b th:text="${#strings.isEmpty(d.c5)} ? '-' : ${d.c5}">-</b></div>
+            <div><span>Hasil / Rekomendasi</span><b th:text="${#strings.isEmpty(d.c6)} ? '-' : ${d.c6}">-</b></div>
+        </div>
+        <div class="qms-note" th:if="${!#strings.isEmpty(d.description)}">
+            <span class="material-icons">info</span><span th:text="${d.description}">-</span>
+        </div>
+
+        <div class="au-acts" style="margin-top:12px">
+            <a class="qms-act" th:if="${ver != null}" th:href="@{'/qms/docs/file/' + ${ver.id}}" target="_blank"
+               title="Buka laporan audit di tab baru">
+                <span class="material-icons">visibility</span></a>
+            <a class="qms-act" th:if="${ver != null}" th:href="@{'/qms/docs/file/' + ${ver.id}(download=true)}"
+               title="Unduh laporan audit">
+                <span class="material-icons">download</span></a>
+            <button type="button" class="qms-act" th:if="${canWrite}" onclick="auFile()"
+                    title="Unggah laporan audit">
+                <span class="material-icons">upload_file</span></button>
+        </div>
+
+        <form th:if="${canWrite}" th:action="@{'/qms/extaudit/' + ${d.id} + '/status'}" method="post"
+              class="qms-statusform" onsubmit="return confirm('Ubah status audit ini?');">
+            <label>Ubah Status
+                <select name="status" class="xl-field">
+                    <option th:each="s : ${auditStatus}" th:value="${s}" th:text="${s}" th:selected="${s == d.status}">-</option>
+                </select>
+            </label>
+            <button type="submit" class="qms-act" title="Simpan perubahan status audit">
+                <span class="material-icons">save</span></button>
+            <small style="color:#8a6414" th:if="${kOpen > 0}">
+                Catatan: audit tidak dapat <b>Closed</b> selama masih ada temuan terbuka.</small>
+        </form>
+    </div>
+
+    <!-- ====== CHECKLIST DOKUMEN ====== -->
+    <div class="qms-card" style="margin-top:12px">
+        <div class="qms-listhead">
+            <div>
+                <h3>Checklist External Audit</h3>
+                <p class="sub" th:text="${haveCount} + ' dari ' + ${slotCount} + ' dokumen terpenuhi'">-</p>
+            </div>
+        </div>
+        <div class="km-comp">
+            <div class="km-ring" th:classappend="${complete == 100} ? '' : (${complete >= 60} ? 'warn' : 'bad')"
+                 th:style="'--p:' + ${complete}">
+                <i><b th:text="${complete} + '%'">0%</b><small>lengkap</small></i>
+            </div>
+            <ul class="km-check">
+                <li class="km-item" th:each="c : ${checklist}" th:classappend="${c.present} ? 'ok' : ''">
+                    <span class="km-ic">
+                        <span class="material-icons" th:text="${c.present} ? 'check' : 'radio_button_unchecked'">check</span>
+                    </span>
+                    <span class="km-meta">
+                        <b th:text="${c.label}">Dokumen</b>
+                        <small th:if="${!#strings.isEmpty(c.fl)}" th:text="${c.fl}">FL</small>
+                        <span class="fn" th:if="${c.present}" th:text="${c.file} + ' · ' + ${c.by} + ' · ' + ${c.at}">file</span>
+                        <span class="fn" th:unless="${c.present}" style="color:#b07f2a">Belum diunggah</span>
+                    </span>
+                    <span class="au-acts km-actbtns">
+                        <a class="qms-act" th:if="${c.present}" th:href="@{'/qms/docs/file/' + ${c.verId}}"
+                           target="_blank" title="Buka dokumen di tab baru">
+                            <span class="material-icons">visibility</span></a>
+                        <a class="qms-act" th:if="${c.present}" th:href="@{'/qms/docs/file/' + ${c.verId}(download=true)}"
+                           title="Unduh dokumen">
+                            <span class="material-icons">download</span></a>
+                        <!-- revisi30b-26sep: ikon saja tanpa teks (permintaan CAA);
+                             pembeda "Ganti" vs "Unggah" pindah sepenuhnya ke tooltip. -->
+                        <button type="button" class="qms-act" th:if="${canWrite}"
+                                th:attr="data-slot=${c.slot},data-label=${c.label}"
+                                th:title="${c.present} ? 'Ganti dokumen ini' : 'Unggah dokumen ini'"
+                                onclick="ckUpload(this)">
+                            <span class="material-icons">upload_file</span></button>
+                    </span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ====== TEMUAN AUDIT ====== -->
+    <div class="qms-card" style="margin-top:12px">
+        <div class="qms-listhead">
+            <div>
+                <h3>Temuan Audit</h3>
+                <div class="fd-sum">
+                    <span class="fd-chip major"><b th:text="${kMajor}">0</b> Major NC</span>
+                    <span class="fd-chip minor"><b th:text="${kMinor}">0</b> Minor NC</span>
+                    <span class="fd-chip obs"><b th:text="${kObs}">0</b> Observasi</span>
+                    <span class="fd-chip"><b th:text="${kOpen}">0</b> Terbuka</span>
+                    <span class="fd-chip"><b th:text="${kClosed}">0</b> Selesai</span>
+                </div>
+            </div>
+            <div class="qms-listact" th:if="${canWrite}">
+                <button type="button" class="qms-act" onclick="fdAdd()" title="Tambah temuan baru">
+                    <span class="material-icons">add</span></button>
+            </div>
+        </div>
+
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(findings)}">
+            <table class="xl-table fd-table" id="fdTable">
+                <thead><tr>
+                    <th style="width:50px;cursor:pointer;white-space:nowrap" onclick="sortTable(0)">No <span class="material-icons" style="font-size:13px;vertical-align:middle;opacity:.7">unfold_more</span></th>
+                    <th style="cursor:pointer;min-width:200px" onclick="sortTable(1)">Uraian <span class="material-icons" style="font-size:13px;vertical-align:middle;opacity:.7">unfold_more</span></th>
+                    <th style="width:120px;cursor:pointer;white-space:nowrap" onclick="sortTable(2)">Jenis Temuan <span class="material-icons" style="font-size:13px;vertical-align:middle;opacity:.7">unfold_more</span></th>
+                    <th style="width:120px;cursor:pointer;white-space:nowrap" onclick="sortTable(3)">Nama Bagian <span class="material-icons" style="font-size:13px;vertical-align:middle;opacity:.7">unfold_more</span></th>
+                    <th style="width:110px;cursor:pointer;white-space:nowrap" onclick="sortTable(4)">PIC <span class="material-icons" style="font-size:13px;vertical-align:middle;opacity:.7">unfold_more</span></th>
+                    <th style="width:118px;cursor:pointer;white-space:nowrap" onclick="sortTable(5)">Tgl Rencana <span class="material-icons" style="font-size:13px;vertical-align:middle;opacity:.7">unfold_more</span></th>
+                    <th style="width:300px">Tindakan Perbaikan Terbaru</th>
+                    <th style="width:112px;cursor:pointer;white-space:nowrap" onclick="sortTable(7)">Status <span class="material-icons" style="font-size:13px;vertical-align:middle;opacity:.7">unfold_more</span></th>
+                    <th style="width:130px;white-space:nowrap" th:if="${canWrite}">Aksi</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="f : ${findings}">
+                    <td><b th:text="${f.code}">-</b></td>
+                    <td>
+                        <div th:text="${f.desc}" style="overflow-wrap:anywhere;word-break:break-word">-</div>
+                        <dl class="fd-meta" style="margin-top:5px">
+                            <dt>Kategori</dt><dd th:text="${#strings.isEmpty(f.kategori)} ? '-' : ${f.kategori}">-</dd>
+                            <dt>Klausul</dt><dd th:text="${#strings.isEmpty(f.clause)} ? '-' : ${f.clause}">-</dd>
+                            <dt>Asesor</dt><dd th:text="${#strings.isEmpty(f.asesor)} ? '-' : ${f.asesor}">-</dd>
+                        </dl>
+                        <span class="cls-badge" style="margin-top:6px;display:inline-block"
+                              th:classappend="${#strings.startsWith(f.cls,'Ketidaksesuaian Major')} ? 'cls-major' : (${#strings.startsWith(f.cls,'Ketidaksesuaian Minor')} ? 'cls-minor' : (${#strings.startsWith(f.cls,'Observasi')} ? 'cls-obs' : 'cls-ofi'))"
+                              th:text="${f.cls}">-</span>
+                    </td>
+                    <td th:text="${#strings.isEmpty(f.jenis)} ? '-' : ${f.jenis}">-</td>
+                    <td th:text="${#strings.isEmpty(f.area)} ? '-' : ${f.area}">-</td>
+                    <td th:text="${#strings.isEmpty(f.actPic)} ? '-' : ${f.actPic}">-</td>
+                    <td class="fdTargetCell" th:attr="data-target=${f.target},data-status=${f.status}">
+                        <span th:text="${#strings.isEmpty(f.target)} ? '-' : ${f.target}">-</span>
+                    </td>
+                    <td>
+                        <div class="fd-act" th:if="${!#strings.isEmpty(f.actSebab)} or ${!#strings.isEmpty(f.actKoreksi)} or ${!#strings.isEmpty(f.actKorektif)}">
+                            <p th:if="${!#strings.isEmpty(f.actSebab)}">
+                                <b>Analisis Penyebab :</b><br><span th:text="${f.actSebab}">-</span></p>
+                            <p th:if="${!#strings.isEmpty(f.actKoreksi)}">
+                                <b>Koreksi :</b><br><span th:text="${f.actKoreksi}">-</span></p>
+                            <p th:if="${!#strings.isEmpty(f.actKorektif)}">
+                                <b>Tindakan Korektif :</b><br><span th:text="${f.actKorektif}">-</span></p>
+                            <p th:if="${!#lists.isEmpty(f.actFiles)}"><b>Bukti :</b>
+                                <span class="au-acts">
+                                    <a class="qms-act" th:each="bk : ${f.actFiles}"
+                                       th:href="@{'/qms/docs/file/' + ${bk.id}(download=true)}"
+                                       th:title="'Unduh ' + ${bk.name}">
+                                        <span class="material-icons">download</span></a>
+                                </span>
+                            </p>
+                        </div>
+                        <span class="fd-none" th:unless="${!#strings.isEmpty(f.actSebab)} or ${!#strings.isEmpty(f.actKoreksi)} or ${!#strings.isEmpty(f.actKorektif)}">
+                            Belum ada tindakan</span>
+                    </td>
+                    <td><span class="qms-badge"
+                              th:classappend="${f.status == 'Closed' or f.status == 'Memenuhi'} ? 'ok' : (${f.status == 'Tidak Memenuhi'} ? 'bad' : 'warn')"
+                              th:text="${f.status}">-</span></td>
+                    <td th:if="${canWrite}">
+                        <span class="au-acts tight">
+                            <button type="button" class="qms-act"
+                                    th:attr="data-fid=${f.id},data-code=${f.code},data-tgl=${f.actTgl},data-pic=${f.actPic},data-sebab=${f.actSebab},data-koreksi=${f.actKoreksi},data-korektif=${f.actKorektif}"
+                                    onclick="fdActOpen(this)" title="Tindakan Perbaikan">
+                                <span class="material-icons" style="font-size:15px;vertical-align:middle">construction</span></button>
+                            <button type="button" class="qms-act"
+                                    th:attr="data-id=${f.id},data-code=${f.code},data-desc=${f.desc},data-cls=${f.cls},data-clause=${f.clause},data-area=${f.area},data-status=${f.status},data-target=${f.target},data-kategori=${f.kategori},data-asesor=${f.asesor},data-jenis=${f.jenis}"
+                                    onclick="fdEdit(this)" title="Ubah Temuan">
+                                <span class="material-icons" style="font-size:15px;vertical-align:middle">edit</span></button>
+                            <form th:action="@{'/qms/extaudit/' + ${d.id} + '/finding/' + ${f.id} + '/delete'}"
+                                  method="post" style="display:inline" onsubmit="return confirm('Hapus temuan ini?');">
+                                <button type="submit" class="qms-act bad" title="Hapus Temuan">
+                                    <span class="material-icons" style="font-size:15px;vertical-align:middle">delete</span></button>
+                            </form>
+                        </span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="qms-empty" th:if="${#lists.isEmpty(findings)}">
+            <span class="material-icons">rule</span><b>Belum ada temuan</b>
+            <p th:if="${canWrite}">Tambahkan temuan (Major/Minor NC, Observasi, atau OFI) melalui tombol di atas.</p>
+        </div>
+    </div>
+
+    <!-- ====== RIWAYAT LAPORAN ====== -->
+    <div class="qms-card" style="margin-top:12px" th:if="${!#lists.isEmpty(vers)}">
+        <h3>Riwayat Laporan Audit</h3>
+        <p class="sub">Versi lama tidak dihapus.</p>
+        <div class="xl-tablewrap" style="max-height:none">
+            <table class="xl-table">
+                <thead><tr><th>Berkas</th><th>Tanggal</th><th>Diunggah Oleh</th><th>Waktu</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                <tr th:each="v : ${vers}">
+                    <td th:text="${v.name}">-</td>
+                    <td th:text="${v.c2}">-</td>
+                    <td th:text="${v.c4}">-</td>
+                    <td th:text="${v.c5}">-</td>
+                    <td><span class="qms-badge" th:classappend="${v.c6 == 'Y'} ? 'ok' : 'bad'"
+                              th:text="${v.c6 == 'Y'} ? 'Current' : ${v.status}">-</span></td>
+                    <td><span class="au-acts">
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}}" target="_blank"
+                           title="Buka versi ini di tab baru">
+                            <span class="material-icons">visibility</span></a>
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${v.id}(download=true)}"
+                           title="Unduh versi ini">
+                            <span class="material-icons">download</span></a>
+                    </span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ====== AUDIT LOG ====== -->
+    <div class="qms-card" style="margin-top:12px" th:if="${!#lists.isEmpty(logs)}">
+        <h3>Audit Log</h3>
+        <div class="xl-tablewrap" style="max-height:none">
+            <table class="xl-table">
+                <thead><tr><th>Aksi</th><th>Oleh</th><th>Waktu</th><th>Keterangan</th></tr></thead>
+                <tbody>
+                <tr th:each="l : ${logs}">
+                    <td th:text="${l.name}">-</td><td th:text="${l.c1}">-</td>
+                    <td th:text="${l.c2}">-</td><td th:text="${l.description}">-</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<!-- ====== MODAL TEMUAN ====== -->
+<div class="qms-modalbg" id="fdBg" th:if="${canWrite}" onclick="fdClose(event)">
+    <div class="qms-modal" role="dialog" aria-modal="true">
+        <div class="qms-modalhead">
+            <b id="fdTitle">Tambah Temuan</b>
+            <button type="button" class="qms-x" onclick="fdClose()" aria-label="Tutup"><span class="material-icons">close</span></button>
+        </div>
+        <form th:action="@{'/qms/extaudit/' + ${d.id} + '/finding'}" method="post" class="qms-form" id="fdForm">
+            <input type="hidden" name="findingId" id="fdId">
+            <label>Uraian Temuan * <textarea name="desc" id="fdDesc" rows="2" required class="xl-field"></textarea></label>
+            <div class="g2">
+                <label>No. Temuan <input name="code" id="fdCode" class="xl-field" placeholder="otomatis bila kosong"></label>
+                <label>Klasifikasi
+                    <select name="cls" id="fdCls" class="xl-field">
+                        <option th:each="c : ${findingClass}" th:value="${c}" th:text="${c}">-</option>
+                    </select>
+                </label>
+                <label>Klausul <input name="clause" id="fdClause" class="xl-field" placeholder="mis. 7.5"></label>
+                <label>Area / Bagian (Nama Bagian) <input name="area" id="fdArea" class="xl-field"></label>
+                <label>Target Penyelesaian <input type="date" name="target" id="fdTarget" class="xl-field"></label>
+                <label>Status
+                    <select name="status" id="fdStatus" class="xl-field">
+                        <option th:each="s : ${findingStatus}" th:value="${s}" th:text="${s}">-</option>
+                    </select>
+                </label>
+                <label>Kategori
+                    <select name="kategori" id="fdKategori" class="xl-field">
+                        <option value="">-</option>
+                        <option th:each="k : ${findingKategori}" th:value="${k}" th:text="${k}">1</option>
+                    </select>
+                </label>
+                <label>Asesor <input name="asesor" id="fdAsesor" class="xl-field" placeholder="mis. Ratu Ulfiati"></label>
+                <label>Jenis Temuan <input name="jenis" id="fdJenis" class="xl-field" placeholder="mis. Ruang Lingkup"></label>
+            </div>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary"><span class="material-icons">save</span> Simpan</button>
+                <button type="button" class="qms-btn" onclick="fdClose()">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ====== MODAL UNGGAH LAPORAN ====== -->
+<div class="qms-modalbg" id="flBg" th:if="${canWrite}" onclick="flClose(event)">
+    <div class="qms-modal" role="dialog" aria-modal="true">
+        <div class="qms-modalhead">
+            <b>Unggah Laporan Audit</b>
+            <button type="button" class="qms-x" onclick="flClose()" aria-label="Tutup"><span class="material-icons">close</span></button>
+        </div>
+        <form th:action="@{'/qms/extaudit/' + ${d.id} + '/file'}" method="post" enctype="multipart/form-data" class="qms-form">
+            <div class="qms-note"><span class="material-icons">info</span>
+                <span>Versi sebelumnya tetap tersimpan dan dapat dibuka.</span></div>
+            <label>Catatan <textarea name="notes" rows="2" class="xl-field"></textarea></label>
+            <label>Berkas * <small>(PDF, DOCX, XLSX — maks 25 MB)</small>
+                <input type="file" name="file" accept=".pdf,.docx,.xlsx" required class="xl-field"></label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary"><span class="material-icons">upload_file</span> Unggah</button>
+                <button type="button" class="qms-btn" onclick="flClose()">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ====== MODAL: unggah berkas checklist ====== -->
+<div class="qms-modalbg" id="ckBg" th:if="${canWrite}" onclick="ckClose(event)">
+    <div class="qms-modal" role="dialog" aria-modal="true">
+        <div class="qms-modalhead">
+            <b id="ckTitle">Unggah Dokumen Checklist</b>
+            <button type="button" class="qms-x" onclick="ckClose()" aria-label="Tutup"><span class="material-icons">close</span></button>
+        </div>
+        <form th:action="@{'/qms/extaudit/' + ${d.id} + '/checklist-file'}" method="post" enctype="multipart/form-data" class="qms-form">
+            <input type="hidden" name="slot" id="ckSlot">
+            <div class="qms-note">
+                <span class="material-icons">info</span>
+                <span>Versi sebelumnya untuk dokumen ini tetap tersimpan dan dapat dibuka.</span>
+            </div>
+            <label>Berkas * <small>(PDF, DOCX, XLSX, PPTX, atau gambar — maks 25 MB)</small>
+                <input type="file" name="file" accept=".pdf,.docx,.xlsx,.pptx,.jpg,.jpeg,.png" required class="xl-field">
+            </label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary"><span class="material-icons">upload_file</span> Unggah</button>
+                <button type="button" class="qms-btn" onclick="ckClose()">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ====== MODAL TINDAKAN PERBAIKAN (3 aspek + bukti) ====== -->
+<div class="qms-modalbg" id="fdaBg" th:if="${canWrite}" onclick="fdActClose(event)">
+    <div class="qms-modal" role="dialog" aria-modal="true">
+        <div class="qms-modalhead">
+            <b>Tindakan Perbaikan &mdash; <span id="fdActCode">-</span></b>
+            <button type="button" class="qms-x" onclick="fdActClose()" aria-label="Tutup"><span class="material-icons">close</span></button>
+        </div>
+        <form method="post" class="qms-form" id="fdActForm" enctype="multipart/form-data">
+            <p class="sub" style="margin:0 0 4px">Menyimpan membuat revisi baru; tindakan sebelumnya
+                tetap tersimpan sebagai riwayat.</p>
+            <div class="g2">
+                <label>Tanggal Tindakan <input type="date" name="tgl" id="fdActTgl" class="xl-field"></label>
+                <label>PIC <input name="pic" id="fdActPic" class="xl-field" placeholder="mis. Aulia dan Ferry"></label>
+            </div>
+            <label>Analisis Penyebab
+                <textarea name="sebab" id="fdActSebab" rows="3" class="xl-field"
+                          placeholder="Akar masalah yang ditemukan..."></textarea></label>
+            <label>Koreksi
+                <textarea name="koreksi" id="fdActKoreksi" rows="3" class="xl-field"
+                          placeholder="Perbaikan langsung atas ketidaksesuaian..."></textarea></label>
+            <label>Tindakan Korektif
+                <textarea name="korektif" id="fdActKorektif" rows="3" class="xl-field"
+                          placeholder="Tindakan agar tidak terulang..."></textarea></label>
+            <label>Berkas Bukti (opsional)
+                <input type="file" name="bukti" class="xl-field" accept=".pdf,.docx,.xlsx,.jpg,.jpeg,.png"></label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary"><span class="material-icons">save</span> Simpan Tindakan</button>
+                <button type="button" class="qms-btn" onclick="fdActClose()">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ====== MODAL EDIT METADATA AUDIT ====== -->
+<div class="qms-modalbg" id="auEditBg" th:if="${canWrite}" onclick="auEditClose(event)">
+    <div class="qms-modal" role="dialog" aria-modal="true" aria-labelledby="auEditTitle">
+        <div class="qms-modalhead">
+            <b id="auEditTitle">Edit Metadata Audit Eksternal</b>
+            <button type="button" class="qms-x" onclick="auEditClose()" aria-label="Tutup">
+                <span class="material-icons">close</span></button>
+        </div>
+        <form th:action="@{'/qms/extaudit/' + ${d.id} + '/update'}" method="post" class="qms-form">
+            <label>Lingkup / Judul Audit *
+                <input name="title" required class="xl-field" th:value="${d.name}">
+            </label>
+            <div class="g2">
+                <label>No. Audit <input name="code" class="xl-field" th:value="${d.code}"></label>
+                <label>Tahun <input name="year" type="number" min="2000" max="2100" class="xl-field" th:value="${d.c1}"></label>
+                <label>Tgl. Pelaksanaan <input type="date" name="date" class="xl-field" th:value="${d.c2}"></label>
+                <label>Badan Audit <input name="body" class="xl-field" th:value="${d.c3}"></label>
+                <label>Jenis Asesmen
+                    <select name="jenisAsesmen" class="xl-field">
+                        <option value="">-</option>
+                        <option th:each="j : ${jenisAsesmenList}" th:value="${j}" th:text="${j}" th:selected="${j == d.c7}">Asesmen Awal</option>
+                    </select>
+                </label>
+                <label>Skema / Standar <input name="scheme" class="xl-field" th:value="${d.c5}"></label>
+                <label>Hasil / Rekomendasi <input name="result" class="xl-field" th:value="${d.c6}"></label>
+                <label>Status
+                    <select name="status" class="xl-field">
+                        <option th:each="s : ${auditStatus}" th:value="${s}" th:text="${s}" th:selected="${s == d.status}">-</option>
+                    </select>
+                </label>
+                <label style="grid-column:1 / -1">Lead Assessor / Tim Asesor
+                    <textarea name="assessor" rows="3" class="xl-field" placeholder="Satu nama per baris, mis. 4 asesor" th:text="${d.c4}"></textarea>
+                </label>
+            </div>
+            <label>Catatan <textarea name="notes" rows="2" class="xl-field" th:text="${d.description}"></textarea></label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary"><span class="material-icons">save</span> Simpan Perubahan</button>
+                <button type="button" class="qms-btn" onclick="auEditClose()">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script th:replace="~{lims/qms-layout :: scripts}"></script>
+<script th:inline="javascript">
+    /* context-path (/lims) ikut, supaya action modal tidak salah alamat */
+    var FD_CTX = /*[[@{/}]]*/ '/';
+    var FD_BASE = 'qms/extaudit/';
+    var FD_AUDIT_ID = /*[[${d.id}]]*/ 0;
+
+    /* ---- modal tindakan perbaikan ---- */
+    function fdActOpen(btn) {
+        var g = function (k) { return btn.getAttribute('data-' + k) || ''; };
+        document.getElementById('fdActCode').textContent = g('code');
+        document.getElementById('fdActTgl').value = g('tgl');
+        document.getElementById('fdActPic').value = g('pic');
+        document.getElementById('fdActSebab').value = g('sebab');
+        document.getElementById('fdActKoreksi').value = g('koreksi');
+        document.getElementById('fdActKorektif').value = g('korektif');
+        document.getElementById('fdActForm').action =
+            FD_CTX + FD_BASE + FD_AUDIT_ID + '/finding/' + g('fid') + '/action';
+        document.getElementById('fdaBg').classList.add('on');
+    }
+    function fdActClose(e) {
+        if (e && e.target !== e.currentTarget) { return; }
+        document.getElementById('fdaBg').classList.remove('on');
+    }
+
+    function show(id){ var b=document.getElementById(id); if(b) b.classList.add('on'); }
+    function hide(id,e){ var b=document.getElementById(id); if(!b) return; if(e && e.target!==b) return; b.classList.remove('on'); }
+    function auEditOpen(){ show('auEditBg'); }
+    function auEditClose(e){ hide('auEditBg', e); }
+    function flClose(e){ hide('flBg',e); } function auFile(){ show('flBg'); }
+    function fdClose(e){ hide('fdBg',e); }
+    function ckClose(e){ hide('ckBg',e); }
+    function ckUpload(btn){
+        document.getElementById('ckSlot').value = btn.getAttribute('data-slot');
+        document.getElementById('ckTitle').textContent = 'Unggah: ' + (btn.getAttribute('data-label')||'');
+        show('ckBg');
+    }
+    function fdAdd(){
+        document.getElementById('fdTitle').textContent='Tambah Temuan';
+        document.getElementById('fdForm').reset(); document.getElementById('fdId').value='';
+        show('fdBg');
+    }
+    function fdEdit(btn){
+        var g=function(k){return btn.getAttribute('data-'+k)||'';};
+        document.getElementById('fdTitle').textContent='Ubah Temuan';
+        document.getElementById('fdId').value=g('id');
+        document.getElementById('fdCode').value=g('code');
+        document.getElementById('fdDesc').value=g('desc');
+        document.getElementById('fdCls').value=g('cls')||'Observasi';
+        document.getElementById('fdClause').value=g('clause');
+        document.getElementById('fdArea').value=g('area');
+        document.getElementById('fdTarget').value=g('target');
+        document.getElementById('fdStatus').value=g('status')||'Open';
+        document.getElementById('fdKategori').value=g('kategori');
+        document.getElementById('fdAsesor').value=g('asesor');
+        document.getElementById('fdJenis').value=g('jenis');
+        show('fdBg');
+    }
+    function sortTable(n) {
+        var table = document.getElementById("fdTable");
+        if (!table) return;
+        var rows, switching, i, x, y, shouldSwitch, dir, switchcount = 0;
+        switching = true;
+        dir = "asc";
+        while (switching) {
+            switching = false;
+            rows = table.rows;
+            for (i = 1; i < (rows.length - 1); i++) {
+                shouldSwitch = false;
+                x = rows[i].getElementsByTagName("TD")[n];
+                y = rows[i + 1].getElementsByTagName("TD")[n];
+                if (!x || !y) continue;
+                var xVal = (x.textContent || x.innerText).toLowerCase().trim();
+                var yVal = (y.textContent || y.innerText).toLowerCase().trim();
+                if (dir === "asc") {
+                    if (xVal > yVal) { shouldSwitch = true; break; }
+                } else if (dir === "desc") {
+                    if (xVal < yVal) { shouldSwitch = true; break; }
+                }
+            }
+            if (shouldSwitch) {
+                rows[i].parentNode.insertBefore(rows[i + 1], rows[i]);
+                switching = true;
+                switchcount++;
+            } else {
+                if (switchcount === 0 && dir === "asc") {
+                    dir = "desc";
+                    switching = true;
+                }
+            }
+        }
+    }
+    document.addEventListener('keydown', function(e){
+        if(e.key==='Escape'){ ['fdBg','flBg','ckBg','fdaBg','auEditBg'].forEach(function(id){ var b=document.getElementById(id); if(b) b.classList.remove('on'); }); }
+    });
+</script>
+</body>
+</html>

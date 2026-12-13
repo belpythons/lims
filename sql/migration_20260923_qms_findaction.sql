@@ -1,5 +1,5 @@
 -- =============================================================================
--- Migrasi Skema Oracle: pelebaran C3/C4/C5 pada BLIMS_MASTER_ITEM
+-- Migrasi Skema Oracle: pelebaran C3/C4/C5 pada lims_MASTER_ITEM
 -- Tanggal: 23 September 2026
 -- Rujukan: docs/PLANNING-PERBAIKAN-MODUL-QMS-2026.md (alur F, tabel temuan audit)
 -- =============================================================================
@@ -41,7 +41,7 @@ DECLARE
   BEGIN
     SELECT COUNT(*) INTO v_now
       FROM user_tab_cols
-     WHERE table_name = 'BLIMS_MASTER_ITEM' AND column_name = p_kolom;
+     WHERE table_name = 'lims_MASTER_ITEM' AND column_name = p_kolom;
     IF v_now = 0 THEN
       DBMS_OUTPUT.PUT_LINE('[migrasi] kolom ' || p_kolom || ' tidak ada - dilewati');
       RETURN;
@@ -49,12 +49,12 @@ DECLARE
 
     SELECT data_length INTO v_now
       FROM user_tab_cols
-     WHERE table_name = 'BLIMS_MASTER_ITEM' AND column_name = p_kolom;
+     WHERE table_name = 'lims_MASTER_ITEM' AND column_name = p_kolom;
 
     IF v_now >= p_target THEN
       DBMS_OUTPUT.PUT_LINE('[migrasi] ' || p_kolom || ' sudah ' || v_now || ' - dilewati');
     ELSE
-      EXECUTE IMMEDIATE 'ALTER TABLE blims_master_item MODIFY (' || p_kolom
+      EXECUTE IMMEDIATE 'ALTER TABLE lims_master_item MODIFY (' || p_kolom
                      || ' VARCHAR2(' || p_target || '))';
       DBMS_OUTPUT.PUT_LINE('[migrasi] ' || p_kolom || ' dilebarkan dari ' || v_now
                      || ' ke ' || p_target);
@@ -71,6 +71,6 @@ END;
 -- Verifikasi: ketiganya harus 1000.
 SELECT column_name, data_length
   FROM user_tab_cols
- WHERE table_name = 'BLIMS_MASTER_ITEM'
+ WHERE table_name = 'lims_MASTER_ITEM'
    AND column_name IN ('C3', 'C4', 'C5')
  ORDER BY column_name;

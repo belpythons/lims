@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Kumpulan seluruh DRHS - khusus Administrator (revisi42-25sep).
+
+  Halaman ini merangkum data pribadi SELURUH personel dalam satu layar, jadi
+  penjagaannya ada di controller (LimsQmsDrhsController.semua), bukan di sini.
+  Template hanya menggambar; menyembunyikan tautan tidak pernah jadi pengaman.
+-->
+<head th:replace="~{lims/layout :: head('Seluruh DRHS - QMS')}"></head>
+<body class="lims">
+<style th:replace="~{lims/qms-layout :: styles}"></style>
+<style th:replace="~{lims/qms-tablefilter :: styles}"></style>
+<style>
+    .ds-stat { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+    .ds-stat div { background:#f7faf9; border:1px solid #e2e9e7; border-radius:10px;
+        padding:9px 14px; font-size:12.4px; color:#5c6c68; }
+    .ds-stat div b { display:block; font-size:17px; color:#0a3d62; }
+    .ds-belum { color:#8b9a96; font-style:italic; }
+    .ds-badge { display:inline-block; padding:2px 8px; border-radius:20px; font-size:11px;
+        font-weight:700; }
+    .ds-badge.ada { background:#e8f7ee; color:#146c43; }
+    .ds-badge.kosong { background:#f1f3f2; color:#6b7a76; }
+</style>
+
+<div th:replace="~{lims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <nav class="qms-crumb">
+        <a th:href="@{/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/qms/p/biodata}">Biodata Personil Laboratorium</a>
+        <span class="material-icons">chevron_right</span>
+        <span>Seluruh DRHS</span>
+    </nav>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <div class="qms-card">
+        <div class="qms-listhead">
+            <div><h3>Daftar Riwayat Hidup Singkat &mdash; Seluruh Personel</h3>
+                <p class="sub">Terbaru diperbarui di urutan teratas.</p></div>
+        </div>
+
+        <div class="ds-stat">
+            <div>Personel<b th:text="${jmlPersonel}">0</b></div>
+            <div>Sudah punya DRHS<b th:text="${jmlTerisi}">0</b></div>
+            <div>Belum diisi<b th:text="${jmlPersonel - jmlTerisi}">0</b></div>
+        </div>
+
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
+            <table class="xl-table qd-table" id="drhsSemuaTable" data-filter>
+                <thead>
+                <tr>
+                    <th>Nama</th><th>NIP</th><th>Jabatan</th><th>Unit</th>
+                    <th>Pemilik Akun</th><th>Riwayat</th><th>Akses Khusus</th>
+                    <th>Terakhir Diperbarui</th><th>Status</th><th>Aksi</th>
+                </tr>
+                <tr class="flt">
+                    <th><div class="mu-dd" data-col="0"></div></th>
+                    <th></th>
+                    <th><div class="mu-dd" data-col="2"></div></th>
+                    <th><div class="mu-dd" data-col="3"></div></th>
+                    <th></th><th></th><th></th><th></th>
+                    <th><div class="mu-dd" data-col="8" data-fixed="Sudah diisi|Belum diisi"></div></th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${rows}">
+                    <td th:text="${r.nama}">-</td>
+                    <td th:text="${r.nip}">-</td>
+                    <td th:text="${r.jabatan}">-</td>
+                    <td th:text="${r.unit}">-</td>
+                    <td>
+                        <span th:if="${!#strings.isEmpty(r.pemilik)}" th:text="${r.pemilik}">-</span>
+                        <span class="ds-belum" th:if="${#strings.isEmpty(r.pemilik)}">belum dipasang</span>
+                    </td>
+                    <td th:text="${r.butir} + ' butir'">0 butir</td>
+                    <td th:text="${r.akses} + ' orang'">0 orang</td>
+                    <td>
+                        <span th:if="${!#strings.isEmpty(r.diperbarui)}"
+                              th:text="${r.diperbarui} + (${#strings.isEmpty(r.oleh)} ? '' : (' · ' + ${r.oleh}))">-</span>
+                        <span class="ds-belum" th:if="${#strings.isEmpty(r.diperbarui)}">belum pernah</span>
+                    </td>
+                    <!-- data-val: kolom ini disaring menurut KEADAAN, bukan teks
+                         badge-nya, supaya pilihan filternya tetap dua saja. -->
+                    <td th:data-val="${r.ada} ? 'Sudah diisi' : 'Belum diisi'">
+                        <span class="ds-badge" th:classappend="${r.ada} ? 'ada' : 'kosong'"
+                              th:text="${r.ada} ? 'Sudah diisi' : 'Belum diisi'">-</span>
+                    </td>
+                    <td class="aksi">
+                        <a class="qms-act" th:href="@{'/qms/drhs/' + ${r.personId}}"
+                           title="Buka DRHS personel ini">
+                            <span class="material-icons">folder_open</span></a>
+                        <a class="qms-act" th:if="${r.ada}"
+                           th:href="@{'/qms/drhs/' + ${r.personId} + '/print'}"
+                           target="_blank" title="Export DRHS ke PDF">
+                            <span class="material-icons">picture_as_pdf</span></a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="qms-empty" th:if="${#lists.isEmpty(rows)}">
+            <span class="material-icons">person_off</span>
+            <b>Belum ada personel</b>
+            <p>Data personel berasal dari modul Manpower &amp; Schedule.</p>
+        </div>
+    </div>
+</main>
+<script th:replace="~{lims/qms-tablefilter :: scripts}"></script>
+<script th:replace="~{lims/qms-layout :: scripts}"></script>
+</body>
+</html>

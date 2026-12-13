@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/layout :: head('Competency Matrix - QMS')}"></head>
+<body class="lims">
+<style th:replace="~{lims/qms-layout :: styles}"></style>
+<style>
+    .cm-kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:14px; }
+    .cm-card { border:1px solid #e2e9e7; border-radius:12px; padding:13px 15px; background:#fbfdfc; }
+    .cm-card b { font-size:1.5rem; line-height:1; display:block; color:#1f5f4f; }
+    .cm-card span { font-size:.78rem; color:#6c7a76; }
+    .cm-card.ok b { color:#1a7f4b; }
+    .cm-matrix { border-collapse:separate; border-spacing:0; width:100%; font-size:.82rem; }
+    .cm-matrix th, .cm-matrix td { border-bottom:1px solid #eef2f1; padding:6px 8px; text-align:center; }
+    .cm-matrix thead th { background:#f4f8f6; position:sticky; top:0; z-index:2; font-weight:700; color:#345; }
+    .cm-matrix th.cm-person, .cm-matrix td.cm-person { text-align:left; position:sticky; left:0; background:#fff; z-index:1; min-width:180px; box-shadow:1px 0 0 #eef2f1; }
+    .cm-matrix thead th.cm-person { z-index:3; background:#f4f8f6; }
+    .cm-colh { writing-mode:vertical-rl; transform:rotate(180deg); white-space:nowrap; max-height:120px; font-weight:600; }
+    .cm-cell { width:44px; height:34px; border-radius:7px; font-weight:800; font-size:.72rem; color:#fff; border:none; cursor:default; display:inline-flex; align-items:center; justify-content:center; min-width:32px; padding:4px 6px; }
+    .cm-cell.click { cursor:pointer; }
+    .cm-cell.click:hover { outline:2px solid #1f5f4f; outline-offset:1px; }
+    .cm-l0 { background:#c0392b; } .cm-l1 { background:#e0872a; } .cm-l2 { background:#c9a227; }
+    .cm-l3 { background:#2e8b57; } .cm-l4 { background:#1f6f8b; }
+    .cm-none { background:#f1f4f3; color:#b6c1bd; }
+    .cm-legend { display:flex; gap:14px; flex-wrap:wrap; align-items:center; margin:10px 2px 2px; font-size:.78rem; color:#5f6d69; }
+    .cm-legend .lg { display:inline-flex; align-items:center; gap:6px; }
+    .cm-sw { width:15px; height:15px; border-radius:4px; display:inline-block; }
+    .cm-pemp { font-size:.72rem; color:#8a968f; }
+    .cm-cat { display:inline-block; padding:1px 8px; border-radius:999px; font-size:.7rem; font-weight:700; background:#eef2f1; color:#5f6d69; }
+</style>
+<div th:replace="~{lims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/qms/c/personnel}">Personnel &amp; Competency</a>
+        <span class="material-icons">chevron_right</span><span>Competency Matrix</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span>
+    </div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">error</span>
+    </div>
+
+    <div class="cm-kpi">
+        <div class="cm-card"><b th:text="${kPersons}">0</b><span>Personil</span></div>
+        <div class="cm-card"><b th:text="${kComps}">0</b><span>Kompetensi</span></div>
+        <div class="cm-card"><b th:text="${kAssess}">0</b><span>Penilaian Tercatat</span></div>
+        <div class="cm-card ok"><b th:text="${kMandiri}">0</b><span>Kompeten Mandiri+</span></div>
+    </div>
+
+    <!-- ====== MATRIKS ====== -->
+    <div class="qms-card">
+        <div class="qms-listhead">
+            <div>
+                <h3>Matriks Kompetensi Personil</h3>
+                <p class="sub">Baris personil dibaca dari data Manpower &amp; Schedule. Kolom = kompetensi.</p>
+            </div>
+            <div class="qms-listact" th:if="${canWrite}">
+                <button type="button" class="qms-btn" onclick="asAdd()">
+                    <span class="material-icons">how_to_reg</span> Catat Penilaian</button>
+                <button type="button" class="qms-btn primary" onclick="cpAdd()">
+                    <span class="material-icons">add</span> Kompetensi</button>
+            </div>
+        </div>
+
+        <form class="qms-filter" method="get" th:action="@{/qms/p/competency-matrix}">
+            <select name="kategori" class="xl-field">
+                <option value="">Semua Kategori</option>
+                <option th:each="k : ${kategoriList}" th:value="${k}" th:text="${k}" th:selected="${k == fKategori}">-</option>
+            </select>
+            <button type="submit" class="qms-btn">Terapkan</button>
+            <a class="qms-btn" th:href="@{/qms/p/competency-matrix}">Reset</a>
+        </form>
+
+        <div class="cm-legend">
+            <span style="font-weight:700;color:#345">Tingkat:</span>
+            <span class="lg"><span class="cm-sw cm-l0"></span>Belum Kompeten</span>
+            <span class="lg"><span class="cm-sw cm-l1"></span>Dalam Pelatihan</span>
+            <span class="lg"><span class="cm-sw cm-l2"></span>Kompeten (Diawasi)</span>
+            <span class="lg"><span class="cm-sw cm-l3"></span>Mandiri</span>
+            <span class="lg"><span class="cm-sw cm-l4"></span>Dapat Melatih</span>
+        </div>
+
+        <div class="xl-tablewrap" style="max-height:none; margin-top:8px"
+             th:if="${!#lists.isEmpty(rows) and !#lists.isEmpty(comps)}">
+            <table class="cm-matrix">
+                <thead>
+                <tr>
+                    <th class="cm-person">Personil</th>
+                    <th th:each="c : ${comps}"><div class="cm-colh" th:text="${c.name}">Kompetensi</div></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${rows}">
+                    <td class="cm-person">
+                        <div th:text="${r.name}">Nama</div>
+                        <div class="cm-pemp" th:text="${r.emp} + (${#strings.isEmpty(r.posisi)} ? '' : ' · ' + ${r.posisi})">emp</div>
+                    </td>
+                    <td th:each="cell : ${r.cells}">
+                        <span th:if="${cell.assessId != null or canWrite}"
+                              th:classappend="${cell.cls} + (${canWrite} ? ' click' : '')"
+                              class="cm-cell"
+                              th:attr="data-emp=${cell.emp},data-empname=${cell.empName},data-comp=${cell.compId},data-compname=${cell.compName},data-assessid=${cell.assessId},data-level=${cell.level},data-date=${cell.date},data-review=${cell.review},data-assessor=${cell.assessor},data-notes=${cell.notes}"
+                              th:onclick="${canWrite} ? 'cellClick(this)' : null"
+                              th:title="${cell.empName} + ' - ' + ${cell.compName} + (${#strings.isEmpty(cell.level)} ? ' (belum dinilai)' : ': ' + ${cell.level})"
+                              th:text="${#strings.isEmpty(cell.short)} ? '·' : ${cell.short}">·</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="qms-empty" th:if="${#lists.isEmpty(comps)}">
+            <span class="material-icons">grid_view</span>
+            <b>Belum ada kompetensi</b>
+            <p th:if="${canWrite}">Tambahkan daftar kompetensi (mis. metode uji, pengoperasian alat) melalui tombol <b>Kompetensi</b> untuk membentuk kolom matriks.</p>
+            <p th:unless="${canWrite}">Hubungi QMS Administrator.</p>
+        </div>
+        <div class="qms-empty" th:if="${!#lists.isEmpty(comps) and #lists.isEmpty(rows)}">
+            <span class="material-icons">groups</span>
+            <b>Belum ada personil</b>
+            <p>Data personil dibaca dari modul Manpower &amp; Schedule. Tambahkan personil di sana terlebih dahulu.</p>
+        </div>
+    </div>
+
+    <!-- ====== DAFTAR KOMPETENSI ====== -->
+    <div class="qms-card" style="margin-top:12px" th:if="${!#lists.isEmpty(allComps)}">
+        <div class="qms-listhead">
+            <div><h3>Daftar Kompetensi</h3><p class="sub" th:text="${#lists.size(allComps)} + ' kompetensi'">-</p></div>
+        </div>
+        <div class="xl-tablewrap" style="max-height:none">
+            <table class="xl-table">
+                <thead><tr><th>Kode</th><th>Nama Kompetensi</th><th>Kategori</th><th>Deskripsi</th><th>Status</th>
+                    <th th:if="${canWrite}">Action</th></tr></thead>
+                <tbody>
+                <tr th:each="c : ${allComps}">
+                    <td th:text="${c.code}">-</td>
+                    <td><b th:text="${c.name}">-</b></td>
+                    <td><span class="cm-cat" th:if="${!#strings.isEmpty(c.c1)}" th:text="${c.c1}">-</span></td>
+                    <td th:text="${#strings.isEmpty(c.c2)} ? '-' : ${c.c2}">-</td>
+                    <td><span class="qms-badge" th:classappend="${c.status == 'Aktif'} ? 'ok' : 'plan'" th:text="${c.status}">-</span></td>
+                    <td th:if="${canWrite}">
+                        <span class="qms-acts">
+                            <button type="button" class="qms-act"
+                                    th:attr="data-id=${c.id},data-code=${c.code},data-name=${c.name},data-kategori=${c.c1},data-deskripsi=${c.c2},data-status=${c.status}"
+                                    onclick="cpEdit(this)">Edit</button>
+                            <form th:action="@{'/qms/competency/' + ${c.id} + '/delete'}" method="post"
+                                  style="display:inline" onsubmit="return confirm('Hapus kompetensi ini beserta seluruh penilaiannya?');">
+                                <button type="submit" class="qms-act">Hapus</button>
+                            </form>
+                        </span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<!-- ====== MODAL KOMPETENSI ====== -->
+<div class="qms-modalbg" id="cpBg" th:if="${canWrite}" onclick="hide('cpBg',event)">
+    <div class="qms-modal" role="dialog" aria-modal="true">
+        <div class="qms-modalhead">
+            <b id="cpTitle">Tambah Kompetensi</b>
+            <button type="button" class="qms-x" onclick="hide('cpBg')" aria-label="Tutup"><span class="material-icons">close</span></button>
+        </div>
+        <form th:action="@{/qms/competency/save}" method="post" class="qms-form" id="cpForm">
+            <input type="hidden" name="id" id="cpId">
+            <div class="qms-note"><span class="material-icons">info</span>
+                <span>Kode dibuat otomatis (mis. K-01) bila dikosongkan.</span></div>
+            <label>Nama Kompetensi * <input name="name" id="cpName" required class="xl-field" placeholder="mis. Analisis Gas Kromatografi"></label>
+            <div class="g2">
+                <label>Kode <input name="code" id="cpCode" class="xl-field" placeholder="otomatis bila kosong"></label>
+                <label>Kategori
+                    <select name="kategori" id="cpKat" class="xl-field">
+                        <option value="">-</option>
+                        <option th:each="k : ${kategoriList}" th:value="${k}" th:text="${k}">-</option>
+                    </select>
+                </label>
+                <label>Status
+                    <select name="status" id="cpStatus" class="xl-field">
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}">-</option>
+                    </select>
+                </label>
+            </div>
+            <label>Deskripsi <textarea name="deskripsi" id="cpDesc" rows="2" class="xl-field"></textarea></label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary"><span class="material-icons">save</span> Simpan</button>
+                <button type="button" class="qms-btn" onclick="hide('cpBg')">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ====== MODAL PENILAIAN ====== -->
+<div class="qms-modalbg" id="asBg" th:if="${canWrite}" onclick="hide('asBg',event)">
+    <div class="qms-modal" role="dialog" aria-modal="true">
+        <div class="qms-modalhead">
+            <b id="asTitle">Catat Penilaian</b>
+            <button type="button" class="qms-x" onclick="hide('asBg')" aria-label="Tutup"><span class="material-icons">close</span></button>
+        </div>
+        <form th:action="@{/qms/competency/assess}" method="post" class="qms-form" id="asForm">
+            <input type="hidden" name="assessId" id="asId">
+            <div class="g2">
+                <label>Personil * <span id="asEmpFixed" style="display:none"></span>
+                    <select name="emp" id="asEmp" required class="xl-field">
+                        <option value="">-</option>
+                        <option th:each="p : ${persons}" th:value="${p.code}"
+                                th:text="${p.name} + ' (' + ${p.code} + ')'">-</option>
+                    </select>
+                </label>
+                <label>Kompetensi *
+                    <select name="compId" id="asComp" required class="xl-field">
+                        <option value="">-</option>
+                        <option th:each="c : ${allComps}" th:value="${c.id}" th:text="${c.name}">-</option>
+                    </select>
+                </label>
+                <label>Tingkat Kompetensi *
+                    <select name="level" id="asLevel" required class="xl-field">
+                        <option value="">-</option>
+                        <option th:each="lv : ${levels}" th:value="${lv[0]}" th:text="${lv[0]}">-</option>
+                    </select>
+                </label>
+                <label>Asesor <input name="assessor" id="asAssessor" class="xl-field"></label>
+                <label>Tgl Penilaian <input type="date" name="assessDate" id="asDate" class="xl-field"></label>
+                <label>Tgl Review <input type="date" name="reviewDate" id="asReview" class="xl-field"></label>
+            </div>
+            <label>Catatan <textarea name="notes" id="asNotes" rows="2" class="xl-field"></textarea></label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary"><span class="material-icons">save</span> Simpan</button>
+                <button type="button" class="qms-btn" th:if="true" id="asDelBtn" onclick="asDelete()" style="display:none">Hapus</button>
+                <button type="button" class="qms-btn" onclick="hide('asBg')">Batal</button>
+            </div>
+        </form>
+        <form id="asDelForm" method="post" style="display:none"></form>
+    </div>
+</div>
+
+<script th:replace="~{lims/qms-layout :: scripts}"></script>
+<script>
+    function show(id){ var b=document.getElementById(id); if(b) b.classList.add('on'); }
+    function hide(id,e){ var b=document.getElementById(id); if(!b) return; if(e && e.target!==b) return; b.classList.remove('on'); }
+
+    function cpAdd(){
+        document.getElementById('cpTitle').textContent='Tambah Kompetensi';
+        document.getElementById('cpForm').reset(); document.getElementById('cpId').value=''; show('cpBg');
+    }
+    function cpEdit(btn){
+        var g=function(k){return btn.getAttribute('data-'+k)||'';};
+        document.getElementById('cpTitle').textContent='Ubah Kompetensi';
+        document.getElementById('cpId').value=g('id');
+        document.getElementById('cpCode').value=g('code');
+        document.getElementById('cpName').value=g('name');
+        document.getElementById('cpKat').value=g('kategori');
+        document.getElementById('cpDesc').value=g('deskripsi');
+        document.getElementById('cpStatus').value=g('status');
+        show('cpBg');
+    }
+
+    function asReset(){
+        document.getElementById('asForm').reset();
+        document.getElementById('asId').value='';
+        document.getElementById('asDelBtn').style.display='none';
+        document.getElementById('asEmp').disabled=false;
+        document.getElementById('asComp').disabled=false;
+    }
+    function asAdd(){
+        document.getElementById('asTitle').textContent='Catat Penilaian';
+        asReset(); show('asBg');
+    }
+    function cellClick(el){
+        asReset();
+        document.getElementById('asTitle').textContent='Penilaian Kompetensi';
+        var g=function(k){return el.getAttribute('data-'+k)||'';};
+        document.getElementById('asEmp').value=g('emp');
+        document.getElementById('asComp').value=g('comp');
+        document.getElementById('asEmp').disabled=true;   // sel terkunci pada personil+kompetensi
+        document.getElementById('asComp').disabled=true;
+        document.getElementById('asLevel').value=g('level');
+        document.getElementById('asAssessor').value=g('assessor');
+        document.getElementById('asDate').value=g('date');
+        document.getElementById('asReview').value=g('review');
+        document.getElementById('asNotes').value=g('notes');
+        var aid=g('assessid');
+        if(aid){
+            document.getElementById('asId').value=aid;
+            var del=document.getElementById('asDelBtn'); del.style.display='';
+            del.setAttribute('data-id', aid);
+        }
+        show('asBg');
+    }
+    // saat submit, pastikan select yang di-disable tetap terkirim
+    document.getElementById('asForm').addEventListener('submit', function(){
+        document.getElementById('asEmp').disabled=false;
+        document.getElementById('asComp').disabled=false;
+    });
+    function asDelete(){
+        var id=document.getElementById('asDelBtn').getAttribute('data-id');
+        if(!id || !confirm('Hapus penilaian ini?')) return;
+        var f=document.getElementById('asDelForm');
+        f.action='/lims/qms/competency/assess/'+id+'/delete';
+        f.submit();
+    }
+    document.addEventListener('keydown', function(e){
+        if(e.key==='Escape'){ ['cpBg','asBg'].forEach(function(id){ var b=document.getElementById(id); if(b) b.classList.remove('on'); }); }
+    });
+</script>
+</body>
+</html>

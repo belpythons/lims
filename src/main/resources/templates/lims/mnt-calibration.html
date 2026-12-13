@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/mnt-layout :: head('Kalibrasi - Maintenance & Calibration')}"></head>
+<body class="lims">
+<style th:replace="~{lims/mnt-layout :: styles}"></style>
+<style th:replace="~{lims/qms-tablefilter :: styles}"></style>
+<style>
+    /* revisi52-26sep: paginasi tabel summary */
+    .cal-pager { display:flex; align-items:center; justify-content:center; gap:12px;
+        padding:12px 0 4px; font-size:12.5px; color:#5c6c68; font-weight:700; }
+    .cal-pager .mnt-btn[disabled] { opacity:.4; cursor:default; }
+    .cal-jadwal td, .cal-jadwal th, .cal-sert td, .cal-sert th { white-space:normal; overflow-wrap:break-word; }
+    /* revisi52b-30sep: aksi SELALU satu deret, tidak turun ke baris kedua */
+    .cal-aksi { display:inline-flex; flex-wrap:nowrap; align-items:center; gap:6px; }
+    .cal-sert td .mnt-files { flex-direction:row; flex-wrap:wrap; gap:6px; }
+    /* status-kal-15okt: Not in Service & tanggal tidak valid */
+    .mnt-b-nis     { background:#eef0f1; color:#4b5563; border-color:#d5dadd; }
+    .mnt-b-invalid { background:#fdeaea; color:#9b1c1c; border-color:#f8c9c9; border-style:dashed; }
+</style>
+<div th:replace="~{lims/mnt-layout :: shell(${active})}"></div>
+
+<div class="mnt-page">
+    <div class="mnt-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="mnt-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <div class="mnt-mini">
+        <div class="mnt-minicard" style="--c:#c02626">
+            <b th:text="${cOver}">0</b><span>Kedaluwarsa</span></div>
+        <div class="mnt-minicard" style="--c:#b45309">
+            <b th:text="${cKritis}">0</b><span>Jatuh Tempo ≤ 7 Hari</span></div>
+        <div class="mnt-minicard" style="--c:#c8a20b">
+            <b th:text="${cSegera}">0</b><span>Jatuh Tempo ≤ 30 Hari</span></div>
+        <div class="mnt-minicard" style="--c:#0b7a6d">
+            <b th:text="${cAman}">0</b><span>Berlaku &gt; 30 Hari</span></div>
+    </div>
+
+    <!-- ================= catat kalibrasi ================= -->
+    <div class="mnt-card" th:if="${canWrite}">
+        <div class="mnt-cardhead">
+            <div><h3>Catat Kalibrasi</h3>
+                <p>Pilih alat dari register, lalu isi sertifikat dan masa berlakunya.</p></div>
+            <div class="mnt-cardact">
+                <button class="mnt-btn" type="button" onclick="mntToggle('formCal', this)"
+                        aria-expanded="false" aria-controls="formCal">
+                    <span class="material-icons">add</span> Formulir Kalibrasi</button>
+            </div>
+        </div>
+        <div class="mnt-cardbody" id="formCal" hidden>
+            <div class="mnt-empty" th:if="${#lists.isEmpty(assets)}">
+                <span class="material-icons">precision_manufacturing</span>
+                <b>Register alat masih kosong</b>
+                <p>Daftarkan alatnya lebih dulu di <a th:href="@{/mnt/asset}">Register Alat</a>.</p>
+            </div>
+            <form class="mnt-form" method="post" th:action="@{/mnt/cal/save}"
+                  th:if="${!#lists.isEmpty(assets)}">
+                <label class="wide">Alat *
+                    <select name="assetId" required>
+                        <option value="">— pilih alat —</option>
+                        <option th:each="x : ${assets}" th:value="${x.id}"
+                                th:text="${x.code} + ' — ' + ${x.name}"></option>
+                    </select></label>
+                <label>No. Sertifikat<input type="text" name="sertifikat"></label>
+                <label>Pelaksana / Lab Kalibrasi<input type="text" name="pelaksana"></label>
+                <label>Tanggal Kalibrasi<input type="date" min="1990-01-01" max="2100-12-31" name="tglKal"></label>
+                <label>Berlaku Sampai<input type="date" min="1990-01-01" max="2100-12-31" name="berlaku"></label>
+                <label>Hasil
+                    <select name="hasil">
+                        <option value="">— pilih —</option>
+                        <option th:each="h : ${hasilCal}" th:value="${h}" th:text="${h}"></option>
+                    </select></label>
+                <label>Nilai / Ketidakpastian<input type="text" name="nilai"></label>
+                <label>Metode / Standar Acuan<input type="text" name="acuan"></label>
+                <label>Status Pelaksanaan
+                    <select name="siklus">
+                        <option th:each="s : ${siklusCal}" th:value="${s}" th:text="${s}"></option>
+                    </select></label>
+                <label class="wide">Catatan<input type="text" name="ket"></label>
+                <div><button class="mnt-btn primary" type="submit">
+                    <span class="material-icons">save</span> Simpan Kalibrasi</button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= daftar ================= -->
+    <div class="mnt-card">
+        <div class="mnt-cardhead">
+            <div><h3>Rekaman Kalibrasi</h3>
+                <p th:text="${#lists.size(rows)} + ' rekaman ditampilkan.'">-</p></div>
+            <div class="mnt-cardact">
+                <form class="mnt-filters" method="get" th:action="@{/mnt/calibration}">
+                    <label>Cari<input type="search" name="q" th:value="${q}"
+                                      placeholder="alat, sertifikat, pelaksana" style="min-width:190px"></label>
+                    <label>Keberlakuan
+                        <select name="kelas">
+                            <option value="">Semua</option>
+                            <option value="over" th:selected="${kelas == 'over'}">Kedaluwarsa</option>
+                            <option value="kritis" th:selected="${kelas == 'kritis'}">≤ 7 hari</option>
+                            <option value="segera" th:selected="${kelas == 'segera'}">≤ 30 hari</option>
+                            <option value="aman" th:selected="${kelas == 'aman'}">&gt; 30 hari</option>
+                            <option value="belum" th:selected="${kelas == 'belum'}">Tanpa masa berlaku</option>
+                        </select></label>
+                    <label>Hasil
+                        <select name="hasil">
+                            <option value="">Semua</option>
+                            <option th:each="h : ${hasilCal}" th:value="${h}" th:text="${h}"
+                                    th:selected="${hasil == h}"></option>
+                        </select></label>
+                    <button class="mnt-btn" type="submit">
+                        <span class="material-icons">filter_alt</span> Terapkan</button>
+                    <a class="mnt-act" th:if="${!#strings.isEmpty(q) or !#strings.isEmpty(kelas) or !#strings.isEmpty(hasil)}"
+                       th:href="@{/mnt/calibration}">Reset</a>
+                </form>
+            </div>
+        </div>
+        <!-- revisi52-26sep: Summary Schedule Calibration.
+             SATU BARIS PER ALAT, bukan per sertifikat -- permintaannya berbunyi
+             "alat mana yang jatuh tempo, kapan, dan statusnya". Alat yang belum
+             pernah dikalibrasi ikut tampil: kalau daftarnya diturunkan dari
+             sertifikat saja, alat seperti itu tidak muncul sama sekali padahal
+             justru paling perlu ditindak. -->
+        <div class="mnt-cardbody" th:if="${!#lists.isEmpty(jadwal)}">
+            <p class="mnt-sub" style="margin:0 0 7px;font-weight:800;letter-spacing:.6px;text-transform:uppercase">
+                Summary Schedule Calibration</p>
+            <div class="mnt-tablewrap">
+                <table class="cal-jadwal qd-table" data-filter id="jadwalTable">
+                    <thead><tr>
+                        <th>Equipment ID</th><th>Nama Alat</th><th>Lokasi</th>
+                        <th>Jatuh Tempo</th><th>Status</th><th>Certificate No</th>
+                    </tr>
+                    <tr class="flt">
+                        <th><div class="mu-dd" data-col="0"></div></th>
+                        <th><div class="mu-dd" data-col="1"></div></th>
+                        <th><div class="mu-dd" data-col="2"></div></th>
+                        <th><div class="mu-dd" data-col="3"></div></th>
+                        <th><div class="mu-dd" data-col="4"></div></th>
+                        <th><div class="mu-dd" data-col="5"></div></th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="j : ${jadwal}">
+                        <td><b><a th:href="@{'/mnt/asset/' + ${j.assetId}}" style="text-decoration:none"
+                                  th:text="${j.asetKode}">-</a></b></td>
+                        <td th:text="${#strings.isEmpty(j.asetNama)} ? '-' : ${j.asetNama}">-</td>
+                        <td th:text="${#strings.isEmpty(j.lokasi)} ? '-' : ${j.lokasi}">-</td>
+                        <td th:text="${j.adaKalibrasi} ? ${j.berlaku} : 'Belum dijadwalkan'">-</td>
+                        <td><span class="mnt-badge" th:if="${j.adaKalibrasi}"
+                                  th:classappend="'mnt-b-' + ${j.tempo.kelas}"
+                                  th:text="${j.tempo.label}">-</span>
+                            <span class="mnt-badge mnt-b-over" th:unless="${j.adaKalibrasi}"
+                                  title="Alat ini belum punya rekaman kalibrasi sama sekali">
+                                Belum pernah dikalibrasi</span></td>
+                        <td th:text="${#strings.isEmpty(j.sertifikat)} ? '-' : ${j.sertifikat}">-</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(rows)}">
+            <div class="mnt-tablewrap">
+                <!-- revisi52b-30sep: tabel sertifikat dirapikan sesuai Calibration History
+                     yang diminta CAA (Start Date, End Date, Company, Certificate No, Result,
+                     Document). Kolom Lokasi, Nilai/Ketidakpastian, Siklus, dan Keberlakuan
+                     dilepas dari sini (Lokasi ada di Summary Schedule di atas; sisanya di
+                     detail alat) supaya tidak berdesakan. Keberlakuan tetap terbaca sebagai
+                     lencana kecil di bawah End Date. Isi Company dan Certificate No
+                     sebelumnya TERTUKAR terhadap judulnya - sudah dibetulkan. Seluruh aksi
+                     satu deret ikon: unggah, buka alat, hapus. -->
+                <table class="qd-table cal-sert" data-filter id="calTable">
+                    <thead><tr>
+                        <th>Equipment ID</th><th>Nama Alat</th>
+                        <th>Company</th><th>Certificate No</th>
+                        <th>Start Date</th><th>End Date</th><th>Result</th>
+                        <th>Dokumen</th><th>Aksi</th>
+                    </tr>
+                    <!-- BARIS FILTER KOLOM (revisi52-26sep) -->
+                    <tr class="flt">
+                        <th><div class="mu-dd" data-col="0"></div></th>
+                        <th><div class="mu-dd" data-col="1"></div></th>
+                        <th><div class="mu-dd" data-col="2"></div></th>
+                        <th><div class="mu-dd" data-col="3"></div></th>
+                        <th><div class="mu-dd" data-col="4"></div></th>
+                        <th><div class="mu-dd" data-col="5"></div></th>
+                        <th><div class="mu-dd" data-col="6" data-fixed="PASS|FAIL"></div></th>
+                        <th><div class="mu-dd" data-col="7" data-fixed="Sudah ada|Belum ada"></div></th>
+                        <th></th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="c : ${rows}">
+                        <td><b><a th:href="@{'/mnt/asset/' + ${c.assetId}}" style="text-decoration:none"
+                                  th:text="${c.asetKode}">-</a></b></td>
+                        <td th:text="${#strings.isEmpty(c.asetNama)} ? '-' : ${c.asetNama}">-</td>
+                        <td th:text="${#strings.isEmpty(c.pelaksana)} ? '-' : ${c.pelaksana}">-</td>
+                        <td th:text="${#strings.isEmpty(c.sertifikat)} ? '-' : ${c.sertifikat}">-</td>
+                        <td th:text="${#strings.isEmpty(c.tglKal)} ? '-' : ${c.tglKal}">-</td>
+                        <td><span th:text="${#strings.isEmpty(c.berlaku)} ? '-' : ${c.berlaku}">-</span>
+                            <br><span class="mnt-badge" th:classappend="'mnt-b-' + ${c.tempo.kelas}"
+                                      th:text="${c.tempo.label}">-</span></td>
+                        <!-- PASS/FAIL diturunkan dari hasil aslinya; nilai asli tetap
+                             terbaca lewat tooltip dan tidak diubah di basis data -->
+                        <td th:data-val="${c.passFail}">
+                            <span class="mnt-badge" th:if="${!#strings.isEmpty(c.hasil)}"
+                                  th:classappend="'mnt-b-' + ${#strings.replace(#strings.replace(#strings.toLowerCase(c.hasil),' ',''),'-','')}"
+                                  th:title="${c.hasil}" th:text="${c.passFail}">-</span>
+                            <span th:if="${#strings.isEmpty(c.hasil)}">-</span></td>
+                        <!-- fast track: sertifikat langsung dilihat/diunduh dari sini -->
+                        <td th:data-val="${#lists.isEmpty(c.berkas)} ? 'Belum ada' : 'Sudah ada'">
+                            <span th:if="${#lists.isEmpty(c.berkas)}" class="mnt-sub">Belum ada</span>
+                            <div class="mnt-files">
+                                <span class="cal-aksi" th:each="f : ${c.berkas}">
+                                    <a class="mnt-act" th:href="@{'/mnt/file/' + ${f.id}}"
+                                       target="_blank" title="Preview sertifikat">
+                                        <span class="material-icons">visibility</span></a>
+                                    <a class="mnt-act" th:href="@{'/mnt/file/' + ${f.id}(download=true)}"
+                                       title="Unduh sertifikat">
+                                        <span class="material-icons">download</span></a>
+                                </span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="cal-aksi">
+                                <form th:if="${canWrite}" style="display:inline" method="post"
+                                      enctype="multipart/form-data"
+                                      th:action="@{'/mnt/CAL/' + ${c.id} + '/file'}">
+                                    <input type="file" name="file" style="display:none"
+                                           accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"
+                                           onchange="if(this.files.length)this.form.submit()">
+                                    <button class="mnt-act" type="button" title="Unggah sertifikat"
+                                            onclick="this.previousElementSibling.click()">
+                                        <span class="material-icons">upload</span></button>
+                                </form>
+                                <a class="mnt-act" th:href="@{'/mnt/asset/' + ${c.assetId}}"
+                                   title="Buka alat asal rekaman ini">
+                                    <span class="material-icons">precision_manufacturing</span></a>
+                                <form style="display:inline" th:if="${canWrite}"
+                                      th:action="@{'/mnt/cal/' + ${c.id} + '/delete'}" method="post"
+                                      onsubmit="return confirm('Hapus rekaman kalibrasi ini? Sertifikat yang sudah diunggah ikut terhapus.')">
+                                    <button class="mnt-act danger" type="submit"
+                                            title="Hapus rekaman kalibrasi ini">
+                                        <span class="material-icons">delete</span></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- paginasi: supaya halaman tetap ringan walau datanya banyak -->
+            <div class="cal-pager" id="calPager" hidden>
+                <button type="button" class="mnt-btn" data-arah="-1" title="Halaman sebelumnya">
+                    <span class="material-icons">chevron_left</span></button>
+                <span id="calHal">1 / 1</span>
+                <button type="button" class="mnt-btn" data-arah="1" title="Halaman berikutnya">
+                    <span class="material-icons">chevron_right</span></button>
+            </div>
+        </div>
+        <div class="mnt-cardbody" th:if="${#lists.isEmpty(rows)}">
+            <div class="mnt-empty">
+                <span class="material-icons">straighten</span>
+                <b>Belum ada rekaman kalibrasi</b>
+                <p th:if="${!#strings.isEmpty(q) or !#strings.isEmpty(kelas) or !#strings.isEmpty(hasil)}">
+                    Tidak ada yang cocok dengan filter — coba reset filternya.</p>
+                <p th:if="${#strings.isEmpty(q) and #strings.isEmpty(kelas) and #strings.isEmpty(hasil)}">
+                    Catat kalibrasi lewat formulir di atas, atau dari halaman detail alatnya.</p>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:replace="~{lims/mnt-layout :: scripts}"></script>
+<script th:replace="~{lims/qms-tablefilter :: scripts}"></script>
+<script>
+    /* Paginasi tabel summary.
+
+       Filter bersama dan paginasi sama-sama mengatur style.display pada baris,
+       jadi keduanya akan saling menimpa kalau dibiarkan. Penyelesaiannya:
+       sesudah tiap perubahan filter, keadaan hasil saringan DICATAT dulu di
+       data-tersaring, lalu paginasi hanya membagi halaman di antara baris yang
+       lolos saringan -- baris yang disaring tidak pernah dimunculkan kembali. */
+    (function () {
+        var tabel = document.getElementById('calTable');
+        var pager = document.getElementById('calPager');
+        if (!tabel || !pager) { return; }
+
+        var PER_HALAMAN = 25;
+        var tbody = tabel.querySelector('tbody');
+        var label = document.getElementById('calHal');
+        var tombol = [].slice.call(pager.querySelectorAll('[data-arah]'));
+        var semua = [].slice.call(tbody.querySelectorAll('tr'));
+        var halaman = 1;
+
+        function catatHasilSaringan() {
+            semua.forEach(function (tr) {
+                tr.dataset.tersaring = (tr.style.display === 'none') ? '1' : '0';
+            });
+        }
+
+        function tampilkan() {
+            var lolos = semua.filter(function (tr) { return tr.dataset.tersaring !== '1'; });
+            var total = Math.max(1, Math.ceil(lolos.length / PER_HALAMAN));
+            if (halaman > total) { halaman = total; }
+            var awal = (halaman - 1) * PER_HALAMAN;
+            semua.forEach(function (tr) {
+                if (tr.dataset.tersaring === '1') { tr.style.display = 'none'; }
+            });
+            lolos.forEach(function (tr, i) {
+                tr.style.display = (i >= awal && i < awal + PER_HALAMAN) ? '' : 'none';
+            });
+            label.textContent = halaman + ' / ' + total;
+            tombol[0].disabled = halaman <= 1;
+            tombol[1].disabled = halaman >= total;
+            pager.hidden = total <= 1;
+        }
+
+        /* Dijalankan SESUDAH penangan filter selesai (setTimeout 0), supaya yang
+           terbaca adalah hasil saringannya, bukan keadaan sebelum disaring. */
+        tabel.addEventListener('click', function (e) {
+            if (!e.target.closest || !e.target.closest('.mu-ddopt')) { return; }
+            setTimeout(function () {
+                catatHasilSaringan();
+                halaman = 1;
+                tampilkan();
+            }, 0);
+        });
+
+        pager.addEventListener('click', function (e) {
+            var b = e.target.closest ? e.target.closest('[data-arah]') : null;
+            if (!b || b.disabled) { return; }
+            halaman += parseInt(b.dataset.arah, 10);
+            tampilkan();
+            tabel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        catatHasilSaringan();
+        tampilkan();
+    })();
+</script>
+</body>
+</html>

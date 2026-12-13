@@ -1,6 +1,6 @@
 # Hasil Uji — FORM & RECORD dan EXTERNAL LABORATORY & VENDOR
 
-**Tanggal:** 24 Sep 2026 · **Lingkungan:** profil H2, `http://localhost:8099/blims`, login admin, data dummy
+**Tanggal:** 24 Sep 2026 · **Lingkungan:** profil H2, `http://localhost:8099/lims`, login admin, data dummy
 seeder masif · **Metode:** baca kode + render halaman nyata (fetch HTML, cek header tabel, computed style) +
 screenshot. Tidak ada kode yang diubah selama pengujian.
 
@@ -50,7 +50,7 @@ screenshot. Tidak ada kode yang diubah selama pengujian.
   (HTTP 200 `application/pdf`), Download, Ganti.
 - Vendor Evaluation: 6 uraian penilaian FL/CTR.03, skor A(5)–E(1), rata-rata & kategori otomatis
   (contoh: 3.7 → "Baik & Mampu").
-- **Print** `/qms/subk/row/8017/print`: header Badak LNG + kotak No. Formulir FL/CTR 3, 6 tanda "X" di kolom
+- **Print** `/qms/subk/row/8017/print`: header LIMS + kotak No. Formulir FL/CTR 3, 6 tanda "X" di kolom
   yang benar, rata-rata, kotak keterangan, tanda tangan "Bontang, <tanggal>" — sesuai contoh PDF Google Drive.
 - Kekurangan: nama file di checklist memakai elipsis (lihat NO 41).
 
@@ -74,6 +74,6 @@ screenshot. Tidak ada kode yang diubah selama pengujian.
 Screenshot diambil selama uji (tabel tahun Subkontrak dengan teks terpotong; halaman print FL/CTR.03).
 Ulangi cek otomatis di konsol browser (login dulu):
 ```js
-const d=new DOMParser().parseFromString(await (await fetch('/blims/qms/p/forms')).text(),'text/html');
+const d=new DOMParser().parseFromString(await (await fetch('/lims/qms/p/forms')).text(),'text/html');
 [...d.querySelectorAll('main table thead th')].map(x=>x.textContent.trim())
 ```

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/layout :: head('Detail Induk Dokumen - QMS')}"></head>
+<body class="lims">
+<style th:replace="~{lims/qms-layout :: styles}"></style>
+<div th:replace="~{lims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/qms/p/induk-dokumen}">Induk Dokumen</a>
+        <span class="material-icons">chevron_right</span><span th:text="${d.code}">Dokumen</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span>
+    </div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">error</span>
+    </div>
+
+    <div class="qms-detail">
+        <!-- ====== METADATA ====== -->
+        <div class="qms-card">
+            <h3 th:text="${d.name}">Judul</h3>
+            <p class="sub" th:text="${d.code}">Nomor</p>
+
+            <table class="qms-meta">
+                <tr><th>Nomor Dokumen</th><td th:text="${d.code}">-</td></tr>
+                <tr><th>Judul</th><td th:text="${d.name}">-</td></tr>
+                <tr><th>Jenis Dokumen</th><td th:text="${#strings.isEmpty(d.c1)} ? '-' : ${d.c1}">-</td></tr>
+                <tr><th>Bagian / Divisi</th><td th:text="${#strings.isEmpty(d.c2)} ? '-' : ${d.c2}">-</td></tr>
+                <tr th:if="${!#strings.isEmpty(d.c3)}"><th>Distribusi</th><td th:text="${d.c3}">-</td></tr>
+                <tr><th>Masa Simpan / Retensi</th><td th:text="${#strings.isEmpty(d.c4)} ? '-' : ${d.c4}">-</td></tr>
+                <tr><th>Nomor Revisi</th>
+                    <td><span class="qms-badge" th:text="${cur == null or #strings.isEmpty(cur.code)} ? 'Rev 00' : 'Rev ' + cur.code">Rev 00</span></td></tr>
+                <tr><th>Tanggal Terbit</th><td th:text="${cur == null} ? '-' : ${cur.c2}">-</td></tr>
+                <tr th:if="${cur != null and !#strings.isEmpty(cur.c3)}"><th>Tanggal Berlaku</th><td th:text="${cur.c3}">-</td></tr>
+                <tr><th>Status</th>
+                    <td><span class="qms-badge"
+                              th:classappend="${d.status == 'Berlaku'} ? 'ok' : (${d.status == 'Kadaluarsa' or d.status == 'Ditarik'} ? 'bad' : 'plan')"
+                              th:text="${d.status}">-</span></td></tr>
+                <tr th:if="${!#strings.isEmpty(d.description)}"><th>Keterangan</th><td th:text="${d.description}">-</td></tr>
+                <tr th:if="${!#strings.isEmpty(d.c5)}"><th>Sumber Dokumen</th>
+                    <td><a class="qms-link" th:href="${d.c5}" th:text="${d.c5}" target="_blank" rel="noopener">-</a></td></tr>
+                <tr><th>Original Filename</th><td th:text="${cur == null} ? '-' : ${cur.name}">-</td></tr>
+            </table>
+
+            <div class="qms-actions">
+                <a class="qms-btn primary" th:if="${curId != null}" th:href="@{'/qms/docs/file/' + ${curId}(download=true)}">
+                    <span class="material-icons">download</span> Download</a>
+                <a class="qms-btn" th:if="${curId != null}" th:href="@{'/qms/docs/file/' + ${curId}}" target="_blank">
+                    <span class="material-icons">open_in_new</span> Buka di tab baru</a>
+                <button type="button" class="qms-btn" th:if="${canWrite}" onclick="idOpenRev()">
+                    <span class="material-icons">upload_file</span> Upload Revisi</button>
+                <form th:if="${canWrite}" th:action="@{'/qms/induk/' + ${d.id} + '/delete'}" method="post"
+                      style="display:inline" onsubmit="return confirm('Hapus dokumen ini beserta seluruh riwayat revisinya? Tindakan ini tidak dapat dibatalkan.');">
+                    <button type="submit" class="qms-btn danger" style="background:#b3261e;color:#fff;border-color:#b3261e">
+                        <span class="material-icons">delete</span> Hapus Dokumen</button>
+                </form>
+            </div>
+
+            <form th:if="${canWrite}" th:action="@{'/qms/induk/' + ${d.id} + '/status'}" method="post"
+                  class="qms-statusform" onsubmit="return confirm('Ubah status dokumen ini?');">
+                <label>Ubah Status
+                    <select name="status" class="xl-field">
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                                th:selected="${s == d.status}">-</option>
+                    </select>
+                </label>
+                <button type="submit" class="qms-btn">Simpan Status</button>
+            </form>
+
+            <form th:if="${canWrite}" th:action="@{'/qms/induk/' + ${d.id} + '/review'}" method="post"
+                  class="qms-statusform">
+                <label>Tgl Kaji Ulang Berikutnya
+                    <input type="date" name="reviewDate" class="xl-field" th:value="${d.c7}">
+                </label>
+                <button type="submit" class="qms-btn">Simpan Tgl Kaji Ulang</button>
+            </form>
+        </div>
+
+        <!-- ====== PREVIEW ====== -->
+        <div class="qms-card">
+            <h3>Preview Dokumen</h3>
+            <p class="sub" th:text="${cur == null} ? 'Tidak ada berkas' : ${cur.name}">-</p>
+            <div class="qms-pdf" th:if="${curId != null}">
+                <iframe th:src="@{'/qms/docs/file/' + ${curId}}" title="Preview dokumen"></iframe>
+            </div>
+            <div class="qms-empty" th:if="${curId == null}">
+                <span class="material-icons">picture_as_pdf</span>
+                <b>Belum ada berkas</b>
+                <p>Dokumen ini belum memiliki berkas terunggah.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== RIWAYAT REVISI ====== -->
+    <div class="qms-card" style="margin-top:12px">
+        <h3>Riwayat Revisi</h3>
+        <p class="sub">Format mengikuti <b>Daftar Riwayat Perubahan</b> dokumen terkendali (PM/008):
+            tiap baris mencatat <b>Tanggal</b>, item yang <b>Dicabut</b> (Terbit/Revisi lama),
+            item yang <b>Dimasukkan</b> (Terbit/Revisi baru), uraian perubahan, dan <b>paraf</b>.
+            Versi lama tidak pernah dihapus dan tetap dapat dibuka.</p>
+        <div class="xl-tablewrap" style="max-height:none">
+            <table class="xl-table">
+                <thead>
+                <tr><th>Tanggal</th>
+                    <th>Mencabut <small style="font-weight:400">(Terbit/Revisi)</small></th>
+                    <th>Memasukkan <small style="font-weight:400">(Terbit/Revisi)</small></th>
+                    <th>Uraian Perubahan <small style="font-weight:400">(Bagian &amp; Halaman)</small></th>
+                    <th>Paraf</th><th>Status</th><th>Berkas</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="h, stat : ${hist}" th:classappend="${h.current} ? 'qms-rowcur' : ''">
+                    <td th:text="${!#strings.isEmpty(h.effective) and h.effective != '-' ? h.effective : h.issue}">-</td>
+                    <td>
+                        <span th:if="${stat.index + 1 &lt; hist.size()}" th:with="pr=${hist[stat.index + 1].rev}"
+                              th:text="${#strings.isEmpty(pr) or pr == '-' ? 'versi sebelumnya' : 'Rev ' + pr}">Rev 00</span>
+                        <span th:unless="${stat.index + 1 &lt; hist.size()}" style="color:#9aa">- (terbitan awal)</span>
+                    </td>
+                    <td><b th:text="${#strings.isEmpty(h.rev) or h.rev == '-' ? '-' : 'Rev ' + h.rev}">Rev 01</b></td>
+                    <td th:text="${#strings.isEmpty(h.notes) ? '-' : h.notes}">-</td>
+                    <td th:text="${h.by}">-</td>
+                    <td>
+                        <span class="qms-badge ok" th:if="${h.current}">Current</span>
+                        <span class="qms-badge bad" th:unless="${h.current}" th:text="${h.status}">Superseded</span>
+                    </td>
+                    <td>
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${h.id}}" target="_blank" th:title="${h.file}">Preview</a>
+                        <a class="qms-act" th:href="@{'/qms/docs/file/' + ${h.id}(download=true)}" th:title="${h.file}">Download</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ====== AUDIT LOG ====== -->
+    <div class="qms-card" style="margin-top:12px" th:if="${!#lists.isEmpty(logs)}">
+        <h3>Audit Log</h3>
+        <div class="xl-tablewrap" style="max-height:none">
+            <table class="xl-table">
+                <thead><tr><th>Aksi</th><th>Oleh</th><th>Waktu</th><th>Keterangan</th></tr></thead>
+                <tbody>
+                <tr th:each="l : ${logs}">
+                    <td th:text="${l.name}">-</td><td th:text="${l.c1}">-</td>
+                    <td th:text="${l.c2}">-</td><td th:text="${l.description}">-</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<!-- ====== MODAL UPLOAD REVISI ====== -->
+<div class="qms-modalbg" id="idRevBg" th:if="${canWrite}" onclick="idCloseRev(event)">
+    <div class="qms-modal" role="dialog" aria-modal="true" aria-labelledby="idRevTitle">
+        <div class="qms-modalhead">
+            <b id="idRevTitle">Upload Revisi Baru</b>
+            <button type="button" class="qms-x" onclick="idCloseRev()" aria-label="Tutup">
+                <span class="material-icons">close</span></button>
+        </div>
+        <form th:action="@{'/qms/induk/' + ${d.id} + '/revision'}" method="post"
+              enctype="multipart/form-data" class="qms-form">
+            <div class="qms-note">
+                <span class="material-icons">info</span>
+                <span>Versi saat ini akan ditandai <b>Superseded</b> dan tetap dapat dibuka.
+                    Tidak ada berkas lama yang dihapus.</span>
+            </div>
+            <div class="g2">
+                <label>Nomor Revisi
+                    <div class="qms-counter">
+                        <button type="button" class="qms-counter-btn" onclick="qmsStep('idRevNext', -1)">−</button>
+                        <input name="rev" id="idRevNext" class="xl-field qms-counter-input" th:value="${nextRev != null ? nextRev : '01'}">
+                        <button type="button" class="qms-counter-btn" onclick="qmsStep('idRevNext', 1)">+</button>
+                    </div>
+                </label>
+                <label>Tanggal Terbit <input type="date" name="issueDate" class="xl-field"></label>
+            </div>
+            <label>Uraian Perubahan <small>(Bagian, Halaman &amp; alasan - sesuai format riwayat revisi PM/008)</small>
+                <textarea name="notes" rows="3" class="xl-field"
+                          placeholder="mis. Bagian 5.2 hal. 7 - memperjelas langkah verifikasi koreksi"></textarea></label>
+            <label>Berkas * <small>(PDF, DOCX, XLSX - maks 25 MB)</small>
+                <input type="file" name="file" accept=".pdf,.docx,.xlsx" required class="xl-field">
+            </label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary">
+                    <span class="material-icons">upload_file</span> Unggah Revisi</button>
+                <button type="button" class="qms-btn" onclick="idCloseRev()">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script th:replace="~{lims/qms-layout :: scripts}"></script>
+<script>
+    function idOpenRev() { document.getElementById('idRevBg').classList.add('on'); }
+    function idCloseRev(e) {
+        if (e && e.target !== document.getElementById('idRevBg')) return;
+        document.getElementById('idRevBg').classList.remove('on');
+    }
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { var b = document.getElementById('idRevBg'); if (b) b.classList.remove('on'); }
+    });
+</script>
+</body>
+</html>

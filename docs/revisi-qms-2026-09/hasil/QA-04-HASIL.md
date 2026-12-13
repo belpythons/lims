@@ -8,24 +8,24 @@ Menyelaraskan modul External Audit (`/qms/p/external-audit` dan `/qms/extaudit/{
 4. **Tabel Temuan GAMBAR 2**: Menerapkan 9 kolom tabel temuan standar dengan header PIC, tombol sortir interaktif (`sortTable`), action buttons (Tindakan, Edit, Hapus), modal tanpa field Bukti Objektif, dan penyeragaman status temuan (`Open`, `Dalam Tindakan`, `Memenuhi`, `Tidak Memenuhi`, `Closed`).
 
 ## Daftar File yang Diubah / Dibuat
-- `src/main/java/com/badak/laboratory/blims/BlimsQmsExtAuditController.java`:
+- `src/main/java/com/badak/laboratory/lims/BlimsQmsExtAuditController.java`:
   - Standarisasi `SLOTS` (6 item termasuk `agenda`).
   - Standarisasi `FINDING_STATUS` (5 status terpadu, konversi otomatis `In Progress` -> `Dalam Tindakan`).
   - Penambahan field `jenisAsesmen` pada `create`, `update`, dan filter `list`.
   - Endpoint baru `POST /qms/extaudit/{id}/update` untuk update metadata audit eksternal.
   - Pembersihan handler tidak terpakai (`/agenda`, `/cycle`, `/memo`).
-- `src/main/resources/templates/blims/qms-extaudit.html`:
+- `src/main/resources/templates/lims/qms-extaudit.html`:
   - Modal Buat Audit: textarea multi-baris `assessor` dan dropdown `jenisAsesmen`.
   - Filter list: filter dropdown `Jenis Asesmen`.
   - Kartu ringkasan audit: menampilkan badge `jenisAsesmen` dan progres `0/6 dokumen checklist`.
-- `src/main/resources/templates/blims/qms-extaudit-detail.html`:
+- `src/main/resources/templates/lims/qms-extaudit-detail.html`:
   - Tombol & modal Edit Metadata (`#auEditBg`).
   - Tampilan metadata: `Jenis Asesmen` dan Lead Assessor / Tim Asesor multi-baris (`white-space: pre-line`).
   - Checklist 6 slot dengan progres persentase.
   - Tabel temuan GAMBAR 2 (9 kolom terurut, header PIC, tombol aksi seragam).
   - Modal tambah/edit temuan (`#fdBg`) tanpa field Bukti Objektif.
   - Penghapusan kartu Memo, kartu Siklus Asesmen Ulang, kartu Agenda, dan kartu Riwayat Berkas Checklist.
-- `src/test/java/com/badak/laboratory/blims/BlimsQmsExtAuditControllerTest.java` (BARU):
+- `src/test/java/com/badak/laboratory/lims/BlimsQmsExtAuditControllerTest.java` (BARU):
   - Unit test pengujian endpoint update metadata `c7` (Jenis Asesmen) dan rendering Thymeleaf untuk detail dan checklist external audit.
 
 ## Checklist Kriteria Selesai

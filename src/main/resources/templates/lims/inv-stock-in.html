@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/inv-layout :: head('Stock In - Laboratory Inventory')}"></head>
+<body class="lims">
+<style th:replace="~{lims/mnt-layout :: styles}"></style>
+<style th:replace="~{lims/inv-layout :: styles}"></style>
+<style th:replace="~{lims/inv-layout :: chipstyles}"></style>
+<style>
+    /* stock-in-01okt: formulir dirapikan - tiga kolom sejajar, judul seragam, tinggi isian sama */
+    .si-sect { font-size: 11px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase;
+        color: #0b7a6d; margin: 2px 0 9px; display: flex; align-items: center; gap: 8px; }
+    .si-sect::after { content: ""; flex: 1; height: 1px; background: #e2ebe8; }
+    .si-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 18px; margin-bottom: 18px; }
+    @media (max-width: 900px) { .si-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .si-grid { grid-template-columns: 1fr; } }
+    .si-f { display: flex; flex-direction: column; gap: 5px; min-width: 0;
+        font-size: 11px; font-weight: 800; letter-spacing: .45px; text-transform: uppercase; color: #6b7a76; }
+    .si-f > input, .si-f > select { height: 38px; box-sizing: border-box; width: 100%; padding: 0 11px;
+        font-size: 13.5px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #1b2b28;
+        border: 1px solid #d3dedb; border-radius: 9px; background: #fff; }
+    .si-f > input:focus, .si-f > select:focus { outline: 2px solid #9cd3c9; border-color: #0e9384; }
+    .si-f.wide { grid-column: 1 / -1; }
+    .si-f .req { color: #c02626; }
+    .si-info { display: none; border: 1px solid #cfe6e1; background: #f3faf8; border-radius: 12px;
+        padding: 12px 14px; margin: -6px 0 18px; }
+    .si-info.on { display: block; }
+    .si-info .t { font-size: 14px; font-weight: 800; color: #0a3d62; margin-bottom: 8px; }
+    .si-info .g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 16px; }
+    @media (max-width: 900px) { .si-info .g { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .si-info .g div span { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .4px;
+        text-transform: uppercase; color: #7a8a86; }
+    .si-info .g div b { font-size: 13px; color: #1b2b28; font-weight: 600; overflow-wrap: anywhere; }
+    .si-info.gagal { border-color: #f0c9c9; background: #fff6f6; color: #b42318; font-size: 13px; font-weight: 600; }
+    .si-note { font-size: 12.5px; color: #6b7a76; margin: 0 0 14px; }
+    /* pilih-bahan-08okt: kode bahan + tombol Cari (jendela mini daftar Bahan & Peralatan) */
+    .si-kode { display: flex; gap: 8px; align-items: stretch; }
+    .si-kode input { flex: 1; min-width: 0; height: 38px; box-sizing: border-box; padding: 0 11px; font-size: 13.5px;
+        font-weight: 500; letter-spacing: 0; text-transform: none; color: #1b2b28; border: 1px solid #d3dedb;
+        border-radius: 9px; background: #fff; }
+    .si-kode button { height: 38px; white-space: nowrap; }
+    .si-kode select { width: 92px; height: 38px; box-sizing: border-box; padding: 0 8px; font-size: 13.5px;
+        color: #1b2b28; border: 1px solid #d3dedb; border-radius: 9px; background: #fff; }
+    .pb-bg { position: fixed; inset: 0; z-index: 9999; background: rgba(8,20,18,.55); display: flex;
+        align-items: flex-start; justify-content: center; padding: 6vh 16px 16px; }
+    .pb-bg[hidden] { display: none; }
+    .pb-box { background: #fff; width: 100%; max-width: 640px; border-radius: 16px; display: flex; flex-direction: column;
+        max-height: 82vh; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.4); }
+    .pb-head { padding: 14px 16px 10px; border-bottom: 1px solid #e6ebe9; }
+    .pb-head b { font-size: 15px; color: #0a3d62; }
+    .pb-cari { margin-top: 8px; display: flex; align-items: center; gap: 8px; border: 1px solid #cfdad7; border-radius: 10px; padding: 0 10px; }
+    .pb-cari input { flex: 1; border: 0; outline: 0; height: 40px; font-size: 14px; background: transparent; }
+    .pb-list { overflow: auto; flex: 1; }
+    .pb-row { display: flex; align-items: center; gap: 12px; padding: 10px 16px; cursor: pointer; border-bottom: 1px solid #f0f4f3; }
+    .pb-row:hover, .pb-row.on { background: #eef7f5; }
+    .pb-row .kode { font-weight: 800; color: #0a3d62; min-width: 128px; font-size: 13px; }
+    .pb-row .nm { flex: 1; min-width: 0; font-size: 13.5px; color: #1b2b28; overflow-wrap: anywhere; }
+    .pb-row .nm small { display: block; color: #6b7a76; font-size: 11.8px; }
+    .pb-row .stok { font-size: 12px; color: #5c6c68; white-space: nowrap; }
+    .pb-kosong { padding: 30px 16px; text-align: center; color: #8a9692; font-size: 13.5px; }
+    .pb-foot { padding: 8px 16px; border-top: 1px solid #e6ebe9; font-size: 12px; color: #6b7a76; display: flex; justify-content: space-between; }
+</style>
+<div th:replace="~{lims/inv-layout :: shell('stockin')}"></div>
+
+<div class="mnt-page">
+    <div class="mnt-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="mnt-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <div class="mnt-card" th:if="${canWrite}">
+        <div class="mnt-cardhead">
+            <div>
+                <h3>Stock In - 1 Barang = 1 Chip RFID</h3>
+                <p class="si-note" style="margin:3px 0 0">Pilih bahan, isi data penerimaan, lalu isi jumlah atau pindai chip RFID yang ditempel di
+                    <b>setiap</b> barang (botol/kemasan). Jumlah yang diterima = banyaknya chip yang dipindai.
+                    <b>Semua kolom wajib diisi.</b></p>
+            </div>
+        </div>
+        <div class="mnt-cardbody">
+            <form method="post" th:action="@{/inv/stock-in/save}" id="formIn" autocomplete="off">
+
+                <div class="si-sect">Bahan</div>
+                <div class="si-grid">
+                    <div class="si-f">Kode Bahan <span class="req">*</span>
+                        <div class="si-kode">
+                            <input type="text" name="kode" id="siKode" required autocomplete="off"
+                                   placeholder="klik Cari untuk memilih dari daftar, atau ketik / pindai kode"
+                                   th:value="${form != null ? form.kode : kodePrefill}">
+                            <input type="hidden" name="itemId" id="siItemId">
+                            <button type="button" class="mnt-btn" onclick="siPilih(true)"
+                                    title="Cari dari daftar Bahan &amp; Peralatan (kode atau nama)">
+                                <span class="material-icons">search</span> Cari</button>
+                        </div></div>
+                </div>
+                <div class="si-info" id="siInfo" aria-live="polite"></div>
+
+                <div class="si-sect">Data Penerimaan</div>
+                <div class="si-grid">
+                    <label class="si-f">No. Lot / Batch <span class="req">*</span>
+                        <input type="text" name="lot" required placeholder="mis. LOT-2026-001"
+                               th:value="${form != null ? form.lot : ''}"></label>
+                    <label class="si-f">Tanggal Kedaluwarsa <span class="req">*</span>
+                        <input type="date" name="kedaluwarsa" required
+                               th:value="${form != null ? form.kedaluwarsa : ''}"></label>
+                    <label class="si-f">No. Referensi / PO <span class="req">*</span>
+                        <input type="text" name="noRef" required placeholder="mis. PO-2026-0001"
+                               th:value="${form != null ? form.noRef : ''}"></label>
+
+                    <label class="si-f">Pemasok (Vendor) <span class="req">*</span>
+                        <select name="pemasok" required>
+                            <option value="">- pilih pemasok -</option>
+                            <option th:each="s : ${supplierList}" th:value="${s.name}" th:text="${s.name}"
+                                    th:selected="${form != null and form.pemasok == s.name}"></option>
+                            <option th:if="${form != null and !#strings.isEmpty(form.pemasok)}" th:value="${form.pemasok}"
+                                    th:text="${form.pemasok}" selected hidden></option>
+                        </select></label>
+                    <label class="si-f">Merk <span class="req">*</span>
+                        <input type="text" name="merk" id="siMerk" required placeholder="terisi otomatis dari bahan, bisa diubah"
+                               th:value="${form != null ? form.merk : ''}"></label>
+                    <label class="si-f">Harga / Unit (Rp) <span class="req">*</span>
+                        <input type="text" name="harga" required inputmode="decimal" placeholder="mis. 450000"
+                               th:value="${form != null ? form.harga : ''}"></label>
+
+                    <label class="si-f">No. CoA <span class="req">*</span>
+                        <input type="text" name="coa" required placeholder="mis. COA-MRK-2026-001"
+                               th:value="${form != null ? form.coa : ''}"></label>
+                    <label class="si-f">PIC (Penginput) <span class="req">*</span>
+                        <input type="text" name="pic" required placeholder="nama penginput"
+                               th:value="${form != null ? form.pic : picDefault}"></label>
+                    <label class="si-f">Catatan <span class="req">*</span>
+                        <input type="text" name="ket" required placeholder="isi &quot;-&quot; bila tidak ada catatan"
+                               th:value="${form != null ? form.ket : ''}"></label>
+                </div>
+
+                <div class="si-sect">Jumlah &amp; Chip RFID</div>
+                <div class="si-grid">
+                    <label class="si-f">Jumlah Diterima <span class="req">*</span>
+                        <input type="text" name="jumlah" inputmode="decimal" placeholder="isi bila tanpa chip RFID"
+                               th:value="${form != null ? form.jumlah : ''}"></label>
+                    <div class="si-f">Volume per Kemasan <span class="req">*</span>
+                        <div class="si-kode">
+                            <input type="text" name="volume" inputmode="decimal" placeholder="mis. 500" required
+                                   th:value="${form != null ? form.volume : ''}">
+                            <select name="volSatuan" aria-label="Satuan volume">
+                                <option th:each="v : ${satuanVolume}" th:value="${v}" th:text="${v}"
+                                        th:selected="${form != null and form.volSatuan == v}"></option>
+                            </select>
+                        </div></div>
+                    <p class="si-note" style="grid-column:1/-1;margin:0">
+                        Chip RFID <b>tidak wajib</b>. Tanpa chip, isi <b>Jumlah Diterima</b>. Bila chip dipindai di bawah,
+                        jumlah mengikuti banyaknya chip (1 chip = 1 barang) dan isian ini diabaikan.</p>
+                </div>
+                <div class="chipbox">
+                    <label class="si-f">Pindai Chip RFID <span style="font-weight:500;text-transform:none">(opsional)</span>
+                        <input type="text" id="chipIn" autocomplete="off"
+                               placeholder="arahkan reader ke chip, atau ketik EPC lalu Enter"></label>
+                    <textarea name="epcs" id="epcs" hidden th:text="${form != null ? form.epcs : ''}"></textarea>
+                    <div class="chip-sum"><b id="chipN">0</b> barang terpindai
+                        <button type="button" class="mnt-act danger" id="chipClear">Kosongkan</button></div>
+                    <ul class="chip-list" id="chipList"></ul>
+                </div>
+                <div style="margin-top:14px">
+                    <button class="mnt-btn primary" type="submit">
+                        <span class="material-icons">save</span> Proses Stock IN</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="mnt-card">
+        <div class="mnt-cardhead">
+            <div><h3>Stock In Hari Ini</h3>
+                <p>Penerimaan hari ini, dikelompokkan per bahan dan lot.</p></div>
+        </div>
+        <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(hariIniRows)}">
+            <div class="mnt-tablewrap">
+                <table>
+                    <thead><tr><th>Kode</th><th>Barang</th><th>Lot</th><th>Qty</th><th>Chip RFID</th><th>Oleh (PIC)</th></tr></thead>
+                    <tbody>
+                    <tr th:each="t : ${hariIniRows}">
+                        <td><b><a th:href="@{'/inv/item/' + ${t.itemId}}" th:text="${t.kode}">-</a></b></td>
+                        <td th:text="${t.nama}">-</td>
+                        <td th:text="${#strings.isEmpty(t.lot)} ? '-' : ${t.lot}">-</td>
+                        <td><b th:text="'+' + ${t.jumlah}">-</b> <small th:text="${t.satuan}">-</small></td>
+                        <td><small class="chip-mono" th:text="${#strings.listJoin(t.epcList, ', ')}">-</small></td>
+                        <td th:text="${#strings.isEmpty(t.oleh)} ? '-' : ${t.oleh}">-</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="mnt-cardbody" th:if="${#lists.isEmpty(hariIniRows)}">
+            <div class="mnt-empty">
+                <span class="material-icons">move_to_inbox</span>
+                <b>Belum ada Stock IN hari ini</b>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- ====== PILIH BAHAN (jendela mini daftar Bahan & Peralatan) ====== -->
+<div class="pb-bg" id="pbBg" hidden onclick="siPilih(false, event)">
+    <div class="pb-box" role="dialog" aria-modal="true" aria-labelledby="pbJudul">
+        <div class="pb-head">
+            <b id="pbJudul">Pilih Bahan &amp; Peralatan</b>
+            <div class="pb-cari">
+                <span class="material-icons" style="color:#7a8a86">search</span>
+                <input type="text" id="pbCari" autocomplete="off" placeholder="cari berdasarkan kode atau nama...">
+            </div>
+        </div>
+        <div class="pb-list" id="pbList"></div>
+        <div class="pb-foot"><span id="pbJumlah">-</span><span>Enter = pilih yang teratas &middot; Esc = tutup</span></div>
+    </div>
+</div>
+<script th:replace="~{lims/inv-layout :: scripts}"></script>
+<script th:replace="~{lims/inv-layout :: chipscript}"></script>
+<script>invChip('formIn', 'chipIn', ['Baru', 'Habis']);</script>
+<script th:inline="javascript">
+/* stock-in-01okt: panel info bahan + Merk terisi otomatis dari bahan yang dipilih */
+(function () {
+    var ITEMS = /*[[${itemInfo}]]*/ [];
+    var kode = document.getElementById('siKode');
+    var panel = document.getElementById('siInfo');
+    var merk = document.getElementById('siMerk');
+    var itemId = document.getElementById('siItemId');
+    if (!kode || !panel) return;
+    /* kode-sama-12okt: satu kode bisa milik beberapa bahan (nama sama, merk beda) -> peta berisi daftar */
+    var peta = {};
+    ITEMS.forEach(function (i) {
+        var kunci = (i.kode || '').toUpperCase();
+        (peta[kunci] = peta[kunci] || []).push(i);
+    });
+    var dipilih = null;
+
+    function isi(label, nilai) {
+        var d = document.createElement('div');
+        var s = document.createElement('span'); s.textContent = label;
+        var b = document.createElement('b'); b.textContent = nilai || '-';
+        d.appendChild(s); d.appendChild(b);
+        return d;
+    }
+    function tampil() {
+        var v = (kode.value || '').trim().toUpperCase();
+        panel.className = 'si-info';
+        panel.textContent = '';
+        if (itemId) itemId.value = '';
+        if (!v) return;
+        var calon = peta[v] || [];
+        var i = calon.length === 1 ? calon[0]
+              : calon.filter(function (x) { return dipilih && x.id === dipilih.id; })[0];
+        if (!calon.length) {
+            panel.className = 'si-info on gagal';
+            panel.textContent = 'Kode "' + kode.value.trim() + '" belum terdaftar. Daftarkan dulu di Master > Bahan & Peralatan.';
+            return;
+        }
+        if (!i) {
+            panel.className = 'si-info on gagal';
+            panel.textContent = 'Kode "' + kode.value.trim() + '" dipakai ' + calon.length
+                + ' bahan beda merk (' + calon.map(function (x) { return x.merk || 'tanpa merk'; }).join(', ')
+                + '). Klik Cari lalu pilih merk yang benar.';
+            return;
+        }
+        if (itemId) itemId.value = i.id;
+        panel.className = 'si-info on';
+        var t = document.createElement('div'); t.className = 't'; t.textContent = i.kode + ' - ' + i.nama;
+        var g = document.createElement('div'); g.className = 'g';
+        g.appendChild(isi('Kategori', i.kategori));
+        g.appendChild(isi('Satuan', i.satuan));
+        g.appendChild(isi('Merk', i.merk));
+        g.appendChild(isi('Spesifikasi', i.spesifikasi));
+        g.appendChild(isi('Lokasi / Rak', i.lokasi));
+        g.appendChild(isi('Stok Saat Ini', (i.stok || '0') + ' ' + (i.satuan || '')));
+        g.appendChild(isi('Stok Minimum', i.adaMin ? i.min + ' ' + (i.satuan || '') : 'tidak dipantau'));
+        g.appendChild(isi('Status Stok', i.statusStok));
+        panel.appendChild(t); panel.appendChild(g);
+        if (merk && i.merk && (!merk.value || calon.length > 1)) merk.value = i.merk;
+    }
+    /* ---- jendela mini pilih bahan ---- */
+    var bg = document.getElementById('pbBg'), cari = document.getElementById('pbCari');
+    var daftar = document.getElementById('pbList'), jml = document.getElementById('pbJumlah');
+    var hasil = [], aktif = 0;
+    function gambar() {
+        var q = (cari.value || '').trim().toLowerCase();
+        hasil = ITEMS.filter(function (i) {
+            return !q || [i.kode, i.nama, i.merk, i.kategori].join(' ').toLowerCase().indexOf(q) >= 0;
+        });
+        daftar.textContent = '';
+        if (!hasil.length) {
+            var k = document.createElement('div'); k.className = 'pb-kosong';
+            k.textContent = ITEMS.length ? 'Tidak ada bahan yang cocok. Daftarkan dulu di Master > Bahan & Peralatan.'
+                                         : 'Master Bahan & Peralatan masih kosong.';
+            daftar.appendChild(k);
+        }
+        hasil.forEach(function (i, n) {
+            var r = document.createElement('div'); r.className = 'pb-row' + (n === aktif ? ' on' : '');
+            var c = document.createElement('span'); c.className = 'kode'; c.textContent = i.kode;
+            var m = document.createElement('span'); m.className = 'nm'; m.textContent = i.nama;
+            var sm = document.createElement('small');
+            sm.textContent = [i.kategori, i.merk].filter(function (x) { return x; }).join(' - ');
+            m.appendChild(sm);
+            var st = document.createElement('span'); st.className = 'stok';
+            st.textContent = 'stok ' + (i.stok || '0') + ' ' + (i.satuan || '');
+            r.appendChild(c); r.appendChild(m); r.appendChild(st);
+            r.addEventListener('click', function () { pilih(i); });
+            daftar.appendChild(r);
+        });
+        jml.textContent = hasil.length + ' dari ' + ITEMS.length + ' bahan';
+    }
+    function pilih(i) {
+        dipilih = i;
+        kode.value = i.kode;
+        kode.dispatchEvent(new Event('input', { bubbles: true }));
+        kode.dispatchEvent(new Event('change', { bubbles: true }));
+        window.siPilih(false);
+        var lot = document.querySelector('input[name=lot]');
+        if (lot) { lot.focus(); }
+    }
+    window.siPilih = function (buka, ev) {
+        if (!buka) {
+            if (ev && ev.target !== bg) { return; }
+            bg.hidden = true;
+            return;
+        }
+        cari.value = ''; aktif = 0; gambar();
+        bg.hidden = false;
+        setTimeout(function () { cari.focus(); }, 30);
+    };
+    cari.addEventListener('input', function () { aktif = 0; gambar(); });
+    cari.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); if (hasil[aktif]) { pilih(hasil[aktif]); } }
+        else if (e.key === 'ArrowDown' && aktif < hasil.length - 1) { aktif++; gambar(); e.preventDefault(); }
+        else if (e.key === 'ArrowUp' && aktif > 0) { aktif--; gambar(); e.preventDefault(); }
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !bg.hidden) { bg.hidden = true; } });
+
+    kode.addEventListener('input', function (e) { if (e.isTrusted) dipilih = null; tampil(); });
+    kode.addEventListener('change', tampil);
+    var formIn = document.getElementById('formIn');
+    if (formIn) formIn.addEventListener('submit', function (e) {
+        var kunci = (kode.value || '').trim().toUpperCase();
+        var calon = peta[kunci] || [];
+        if (calon.length > 1 && !(itemId && itemId.value)) {
+            e.preventDefault(); e.stopImmediatePropagation(); tampil(); kode.focus();
+        }
+    }, true);
+    tampil();
+})();
+</script>
+</body>
+</html>

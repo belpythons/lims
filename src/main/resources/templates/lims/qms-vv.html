@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/layout :: head(${judul} + ' - QMS')}"></head>
+<body class="lims">
+<style th:replace="~{lims/qms-layout :: styles}"></style>
+<style th:replace="~{lims/qms-tablefilter :: styles}"></style>
+<style>
+    .vv-kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:16px; }
+    .vv-kpi > div { border:1px solid #e2e9e7; border-radius:13px; padding:14px 18px; background:#fff;
+        box-shadow:0 2px 6px rgba(9,32,28,.03); }
+    .vv-kpi b { display:block; font-size:26px; color:#0a3d62; line-height:1.15; font-weight:800; }
+    .vv-kpi span { font-size:11.8px; color:#5c6c68; font-weight:700; text-transform:uppercase; letter-spacing:.4px; }
+    .vv-kpi.ok b { color:#0e9384; }
+    .vv-kpi.warn b { color:#d97706; }
+
+    .vv-add { display:grid; grid-template-columns:120px 120px 1.1fr 64px 1fr 84px 124px 96px 1fr auto; gap:8px;
+        align-items:end; margin-bottom:14px; background:#f7faf9; border:1px solid #e2e9e7; padding:12px 14px; border-radius:10px; }
+    @media (max-width:1150px){ .vv-add { grid-template-columns:1fr 1fr; } }
+    .vv-add label { display:flex; flex-direction:column; gap:4px; font-size:10.6px; font-weight:800;
+        color:#5c6c68; text-transform:uppercase; letter-spacing:.5px; }
+
+    .vv-badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; text-align:center; }
+    .vv-badge.ada { background:#e4f1ea; color:#1a7f4b; border:1px solid #bce2cf; }
+    .vv-badge.belum { background:#f3f4f6; color:#6b7280; border:1px solid #e5e7eb; }
+
+    /* revisi30-24sep: bentuk kolom Aksi disamakan dengan acuan qms-metode-tabel
+       (TKI/gas). Aturan tata letaknya ada di fragment bersama qms-tablefilter,
+       jadi halaman ini tidak menyimpan salinannya sendiri. Form unggahnya tetap
+       SATU BARIS ringkas seperti yang diminta revisi #33. */
+    /* revisi-aksisebaris-25sep: ikut sebaris dengan ikon berkas di kirinya -
+       margin-top dicabut dan display jadi inline-flex, kalau tidak kelompok ini
+       tetap turun ke baris sendiri meski aturan sel aksi sudah inline.
+
+       revisi33b-26sep: baris unggah (.qd-fileform) tidak dipakai lagi di sini.
+       CAA minta seluruh aksi satu deret ikon, jadi input berkas disembunyikan
+       dan dipicu dari ikon upload_file yang ikut dalam .vv-ikonbaris. */
+    .vv-ikonbaris { display:inline-flex; gap:6px; flex-wrap:wrap; vertical-align:middle; }
+</style>
+<div th:replace="~{lims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/qms/c/method}">Method &amp; Standard</a>
+        <span class="material-icons">chevron_right</span>
+        <span th:text="${judul}">Verifikasi &amp; Validasi Metode</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <!-- 3 KARTU KPI -->
+    <div class="vv-kpi">
+        <div>
+            <b th:text="${totalParam}">0</b>
+            <span>TOTAL PARAMETER UJI</span>
+        </div>
+        <div>
+            <b th:text="${sudahCount}" style="color:#0e9384">0</b>
+            <span th:text="${cfg.reportLabelSudah}">SUDAH ADA VERIFIKASI/VALIDASI</span>
+        </div>
+        <div>
+            <b th:text="${belumCount}" style="color:#d97706">0</b>
+            <span th:text="${cfg.reportLabelBelum}">BELUM ADA VERIFIKASI/VALIDASI</span>
+        </div>
+    </div>
+
+    <div class="qms-card">
+        <div class="qms-listhead">
+            <div>
+                <h3 th:text="${judul}">Verifikasi &amp; Validasi Metode</h3>
+                <p class="sub" th:text="${subJudul}">Register parameter uji laboratorium beserta laporan verifikasi/validasi metode.</p>
+            </div>
+        </div>
+
+        <!-- FORMULIR TAMBAH PARAMETER (HANYA ADMIN) -->
+        <form class="vv-add" th:if="${canWrite}" th:action="@{/qms/paramreg/add}" method="post">
+            <input type="hidden" name="kunci" th:value="${kunci}">
+            <label>Bidang Pengujian
+                <input class="xl-field" type="text" name="bidang" required list="listBidang" placeholder="mis. Gas Lab">
+                <datalist id="listBidang">
+                    <option value="Gas Laboratory">
+                    <option value="Wet Chemical">
+                    <option value="Environmental Control">
+                    <option value="Kalibrasi">
+                </datalist>
+            </label>
+            <label>Bahan Uji
+                <input class="xl-field" type="text" name="bahan" required list="listBahan" placeholder="mis. Natural Gas">
+                <datalist id="listBahan">
+                    <option value="Natural Gas">
+                    <option value="LPG">
+                    <option value="LNG">
+                    <option value="Air Bersih">
+                    <option value="Air Limbah">
+                    <option value="Udara Ambien">
+                    <option value="Minyak Pelumas">
+                </datalist>
+            </label>
+            <label>Nama Parameter
+                <input class="xl-field" type="text" name="nama" required placeholder="mis. Komposisi Hidrokarbon">
+            </label>
+            <label>Satuan
+                <input class="xl-field" type="text" name="satuan" placeholder="mis. % mol">
+            </label>
+            <label>Metode
+                <input class="xl-field" type="text" name="metode" placeholder="mis. ASTM D1945">
+            </label>
+            <label>Tahun Verifikasi
+                <input class="xl-field" type="text" name="tahun" inputmode="numeric" maxlength="4" placeholder="mis. 2022">
+            </label>
+            <label>Tanggal Berlaku
+                <input class="xl-field" type="date" name="berlaku">
+            </label>
+            <label>LOQ
+                <input class="xl-field" type="text" name="loq" placeholder="mis. 0,05 mg/L">
+            </label>
+            <label>Keterangan
+                <input class="xl-field" type="text" name="ket" placeholder="Keterangan opsional">
+            </label>
+            <button class="qms-btn primary" type="submit">
+                <span class="material-icons">add</span> Tambah
+            </button>
+        </form>
+
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
+            <table class="xl-table qd-table" id="vvTable" data-filter>
+                <colgroup>
+                    <col style="width:4%">
+                    <col style="width:14%">
+                    <col style="width:14%">
+                    <col style="width:18%">
+                    <col style="width:8%">
+                    <col style="width:10%">
+                    <col style="width:6%">
+                    <col style="width:8%">
+                    <col style="width:6%">
+                    <col style="width:7%">
+                    <col style="width:11%">
+                    <col style="width:14%">
+                </colgroup>
+                <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Bidang Pengujian</th>
+                    <th>Bahan Uji</th>
+                    <th>Nama Parameter</th>
+                    <th>Satuan</th>
+                    <th>Metode</th>
+                    <th>Tahun Verifikasi</th>
+                    <th>Tanggal Berlaku</th>
+                    <th>LOQ</th>
+                    <th>Status</th>
+                    <th th:text="${cfg.reportHeader}">Report Verifikasi/Validasi</th>
+                    <th>Aksi</th>
+                </tr>
+                <!-- BARIS FILTER KOLOM -->
+                <tr class="flt">
+                    <th></th>
+                    <th><div class="mu-dd" data-col="1"></div></th>
+                    <th><div class="mu-dd" data-col="2"></div></th>
+                    <th><div class="mu-dd" data-col="3"></div></th>
+                    <th><div class="mu-dd" data-col="4"></div></th>
+                    <th><div class="mu-dd" data-col="5"></div></th>
+                    <th><div class="mu-dd" data-col="6"></div></th>
+                    <th><div class="mu-dd" data-col="7"></div></th>
+                    <th><div class="mu-dd" data-col="8"></div></th>
+                    <th><div class="mu-dd" data-col="9" data-fixed="Berlaku|Kadaluarsa|-"></div></th>
+                    <th><div class="mu-dd" data-col="10" data-fixed="Sudah ada|Belum ada"></div></th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${rows}">
+                    <td th:text="${r.no}">1</td>
+                    <td th:text="${r.bidang}">-</td>
+                    <td th:text="${r.bahan}">-</td>
+                    <td><b th:text="${r.nama}">-</b></td>
+                    <td th:text="${r.satuan}">-</td>
+                    <td th:text="${r.metode}">-</td>
+                    <td th:text="${r.tahun}">-</td>
+                    <td th:text="${r.berlaku}">-</td>
+                    <td th:text="${r.loq}">-</td>
+                    <td><span class="qms-badge" th:if="${r.statusBerlaku != '-'}"
+                              th:classappend="${r.statusBerlaku == 'Berlaku'} ? 'ok' : 'bad'"
+                              th:text="${r.statusBerlaku}">-</span>
+                        <span th:if="${r.statusBerlaku == '-'}">-</span></td>
+                    <!-- data-val: kolom ini disaring menurut KEADAANnya, bukan menurut
+                         nama berkasnya yang berbeda-beda di tiap baris -->
+                    <td th:data-val="${r.file != null ? 'Sudah ada' : 'Belum ada'}">
+                        <span class="vv-badge ada" th:if="${r.file != null}">Sudah ada</span>
+                        <div style="font-size:11px;color:#6b7a76;margin-top:2px"
+                             th:if="${r.file != null}" th:text="${r.file.name}">report.pdf</div>
+                        <span class="vv-badge belum" th:if="${r.file == null}">Belum ada</span>
+                    </td>
+                    <td class="aksi">
+                        <!-- revisi33b-26sep: satu deret ikon penuh - preview,
+                             unduh, ubah, hapus, unggah - sesuai permintaan CAA. -->
+                        <span th:if="${r.file != null}">
+                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.file.id}}"
+                               target="_blank" title="Preview berkas">
+                                <span class="material-icons">visibility</span></a>
+                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.file.id}(download=true)}"
+                               title="Unduh berkas">
+                                <span class="material-icons">download</span></a>
+                        </span>
+                        <th:block th:if="${canWrite}">
+                            <div class="vv-ikonbaris">
+                                <button type="button" class="qms-act"
+                                        th:data-id="${r.id}"
+                                        th:data-bidang="${r.bidang}"
+                                        th:data-bahan="${r.bahan}"
+                                        th:data-nama="${r.nama}"
+                                        th:data-satuan="${r.satuan}"
+                                        th:data-metode="${r.metode}"
+                                        th:data-tahun="${r.tahun}"
+                                        th:data-berlaku="${r.berlaku}"
+                                        th:data-loq="${r.loq}"
+                                        th:data-ket="${r.ket}"
+                                        onclick="openEditModal(this)" title="Ubah entri ini">
+                                    <span class="material-icons">edit</span></button>
+                                <!-- dialog konfirmasi dipertahankan apa adanya:
+                                     hapus tidak boleh pernah terjadi tanpa ditanya. -->
+                                <form th:action="@{'/qms/paramreg/' + ${r.id} + '/delete'}" method="post"
+                                      onsubmit="return confirm('Hapus parameter ini? Parameter ini dan seluruh laporannya (baik Verifikasi/Validasi maupun Ketidakpastian) akan dihapus.')"
+                                      style="display:inline">
+                                    <input type="hidden" name="kunci" th:value="${kunci}">
+                                    <button class="qms-act" type="submit" style="color:#c02626"
+                                            title="Hapus entri ini">
+                                        <span class="material-icons">delete</span></button>
+                                </form>
+                                <!-- revisi33b-26sep: unggah ikut satu deret ikon;
+                                     input berkas tersembunyi dipicu dari ikon. -->
+                                <form th:action="@{'/qms/paramreg/' + ${r.id} + '/file/' + ${kunci}}"
+                                      method="post" enctype="multipart/form-data" style="display:inline">
+                                    <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx" required
+                                           style="display:none" onchange="if(this.files.length)this.form.submit()">
+                                    <button class="qms-act" type="button" title="Unggah berkas dokumen ini"
+                                            onclick="this.previousElementSibling.click()">
+                                        <span class="material-icons">upload_file</span></button>
+                                </form>
+                            </div>
+                        </th:block>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="qms-empty" th:if="${#lists.isEmpty(rows)}">
+            <span class="material-icons">science</span>
+            <b>Belum ada parameter uji terdaftar</b>
+            <p>Register parameter uji belum diisi. Tambahkan entri baru melalui formulir di atas (hanya Admin).</p>
+        </div>
+    </div>
+</main>
+
+<!-- ====== MODAL EDIT PARAMETER (HANYA ADMIN) ====== -->
+<div class="qms-modalbg" id="editModalBg" th:if="${canWrite}" onclick="closeEditModal(event)">
+    <div class="qms-modal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+        <div class="qms-modalhead">
+            <b id="editModalTitle">Edit Parameter Uji</b>
+            <button type="button" class="qms-x" onclick="closeEditModal()" aria-label="Tutup">
+                <span class="material-icons">close</span></button>
+        </div>
+        <form id="editForm" method="post" action="" class="qms-form">
+            <input type="hidden" name="kunci" th:value="${kunci}">
+            <div class="g2">
+                <label>Bidang Pengujian *
+                    <input name="bidang" id="emBidang" required class="xl-field" list="listBidang">
+                </label>
+                <label>Bahan Uji *
+                    <input name="bahan" id="emBahan" required class="xl-field" list="listBahan">
+                </label>
+            </div>
+            <label>Nama Parameter *
+                <input name="nama" id="emNama" required class="xl-field">
+            </label>
+            <div class="g2">
+                <label>Satuan
+                    <input name="satuan" id="emSatuan" class="xl-field">
+                </label>
+                <label>Metode
+                    <input name="metode" id="emMetode" class="xl-field">
+                </label>
+            </div>
+            <div class="g2">
+                <label>Tahun Verifikasi
+                    <input name="tahun" id="emTahun" class="xl-field" inputmode="numeric" maxlength="4" placeholder="mis. 2022">
+                </label>
+                <label>Tanggal Berlaku
+                    <input name="berlaku" id="emBerlaku" type="date" class="xl-field">
+                </label>
+            </div>
+            <label>LOQ
+                <input name="loq" id="emLoq" class="xl-field" placeholder="mis. 0,05 mg/L">
+            </label>
+            <label>Keterangan
+                <input name="ket" id="emKet" class="xl-field">
+            </label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary"><span class="material-icons">save</span> Simpan Perubahan</button>
+                <button type="button" class="qms-btn" onclick="closeEditModal()">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script th:replace="~{lims/qms-layout :: scripts}"></script>
+<script th:replace="~{lims/qms-tablefilter :: scripts}"></script>
+<script>
+
+    function openEditModal(btn) {
+        var id = btn.getAttribute('data-id');
+        var form = document.getElementById('editForm');
+        form.action = '/lims/qms/paramreg/' + id + '/update';
+        document.getElementById('emBidang').value = btn.getAttribute('data-bidang') || '';
+        document.getElementById('emBahan').value = btn.getAttribute('data-bahan') || '';
+        document.getElementById('emNama').value = btn.getAttribute('data-nama') || '';
+        document.getElementById('emSatuan').value = btn.getAttribute('data-satuan') || '';
+        document.getElementById('emMetode').value = btn.getAttribute('data-metode') || '';
+        var th = btn.getAttribute('data-tahun') || '';
+        document.getElementById('emTahun').value = th === '-' ? '' : th;
+        var bl = btn.getAttribute('data-berlaku') || '';
+        document.getElementById('emBerlaku').value = bl === '-' ? '' : bl;
+        var lq = btn.getAttribute('data-loq') || '';
+        document.getElementById('emLoq').value = lq === '-' ? '' : lq;
+        document.getElementById('emKet').value = btn.getAttribute('data-ket') || '';
+        document.getElementById('editModalBg').classList.add('on');
+    }
+
+    function closeEditModal(e) {
+        if (e && e.target !== document.getElementById('editModalBg')) return;
+        document.getElementById('editModalBg').classList.remove('on');
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            var m = document.getElementById('editModalBg');
+            if (m) m.classList.remove('on');
+        }
+    });
+</script>
+</body>
+</html>

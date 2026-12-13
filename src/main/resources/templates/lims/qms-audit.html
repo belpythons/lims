@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/layout :: head('Internal Audit - QMS')}"></head>
+<body class="lims">
+<style th:replace="~{lims/qms-layout :: styles}"></style>
+<style>
+    .au-kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:14px; }
+    .au-card { border:1px solid #e2e9e7; border-radius:12px; padding:13px 15px; background:#fbfdfc; }
+    .au-card b { font-size:1.5rem; line-height:1; display:block; color:#1f5f4f; }
+    .au-card span { font-size:.78rem; color:#6c7a76; }
+    .au-card.warn b { color:#b3261e; }
+    .au-card.ok b { color:#1a7f4b; }
+
+    .ac-yhead { display:flex; align-items:baseline; gap:10px; margin:4px 0 10px; }
+    .ac-yhead:not(:first-child) { margin-top:20px; }
+    .ac-year { font-size:1.25rem; font-weight:800; color:#1c2e28; letter-spacing:.3px; }
+    .ac-ycount { font-size:.8rem; color:#6c7a76; }
+    .ac-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:13px; }
+    /* tahun-nyamping-02okt: tahun berderet KE SAMPING (satu kolom per tahun), bukan menumpuk ke bawah;
+       kartu audit menumpuk di dalam kolom tahunnya dan deretan tahun bisa digeser bila banyak. */
+    /* 16-10: deretan tahun tidak lagi digeser ke samping - bila penuh, tahun berikutnya
+       turun ke baris bawah (2026..2022 di baris 1, 2021.. di baris 2, dst). */
+    .ac-years { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:18px 16px; align-items:start; }
+    .ac-ygroup { min-width:0; }
+    .ac-ygroup .ac-yhead { margin-top:4px; }
+    .ac-ygroup .ac-grid { grid-template-columns:1fr; }
+    .ac-cell { border:1px solid #e2e9e7; border-radius:14px; padding:15px 16px; background:#fbfdfc;
+        display:flex; flex-direction:column; gap:7px; }
+    .ac-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .ac-code { font-weight:800; color:#1c2e28; letter-spacing:.3px; }
+    .ac-title { font-size:.86rem; font-weight:600; color:#1f5f4f; text-decoration:none; line-height:1.3; }
+    .ac-title:hover { text-decoration:underline; }
+    .ac-mini { display:flex; align-items:center; gap:8px; margin-top:2px; }
+    .ac-mbar { position:relative; flex:1; height:8px; border-radius:999px; background:#e6ecea; overflow:hidden; }
+    .ac-mbar > span { position:absolute; inset:0 auto 0 0; border-radius:999px; background:#1a7f4b; }
+    .ac-mbar.warn > span { background:#c47f17; } .ac-mbar.bad > span { background:#b3261e; }
+    .ac-pct { font-weight:700; color:#33413d; font-size:.8rem; }
+    .ac-docs { font-size:.78rem; color:#42544e; font-weight:600; }
+    .ac-meta { font-size:.76rem; color:#6c7a76; }
+    .ac-findings { font-size:.78rem; color:#42544e; }
+    .ac-ovd { color:#b3261e; font-weight:700; }
+    .ac-act { margin-top:auto; padding-top:6px; }
+</style>
+<div th:replace="~{lims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/qms/c/qa}">Quality Assurance</a>
+        <span class="material-icons">chevron_right</span><span>Internal Audit</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span>
+    </div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">error</span>
+    </div>
+
+    <div class="au-kpi">
+        <div class="au-card"><b th:text="${kTotal}">0</b><span>Total Audit</span></div>
+        <div class="au-card"><b th:text="${kFindings}">0</b><span>Total Temuan</span></div>
+        <div class="au-card warn"><b th:text="${kOpen}">0</b><span>Temuan Terbuka</span></div>
+        <div class="au-card ok"><b th:text="${kClosed}">0</b><span>Temuan Selesai</span></div>
+    </div>
+
+    <div class="qms-card">
+        <div class="qms-listhead">
+            <div>
+                <h3>Internal Audit (Audit Mutu Internal)</h3>
+                <p class="sub" th:text="${kTotal} + ' audit terekam'">-</p>
+            </div>
+            <div class="qms-listact" th:if="${canWrite}">
+                <button type="button" class="qms-btn primary" onclick="auOpen()">
+                    <span class="material-icons">add</span> New Register
+                </button>
+            </div>
+        </div>
+
+        <form class="qms-filter" method="get" th:action="@{/qms/p/internal-audit}">
+            <select name="year" class="xl-field">
+                <option value="">Semua Tahun</option>
+                <option th:each="y : ${years}" th:value="${y}" th:text="${y}" th:selected="${y == fYear}">-</option>
+            </select>
+            <select name="status" class="xl-field">
+                <option value="">Semua Status</option>
+                <option th:each="s : ${auditStatus}" th:value="${s}" th:text="${s}" th:selected="${s == fStatus}">-</option>
+            </select>
+            <select name="area" class="xl-field">
+                <option value="">Semua Area</option>
+                <option th:each="a : ${areas}" th:value="${a}" th:text="${a}" th:selected="${a == fArea}">-</option>
+            </select>
+            <button type="submit" class="qms-btn">Terapkan</button>
+            <a class="qms-btn" th:href="@{/qms/p/internal-audit}">Reset</a>
+        </form>
+
+        <div th:if="${!#lists.isEmpty(rows)}" class="ac-years">
+            <div th:each="grp : ${groups}" class="ac-ygroup">
+                <div class="ac-yhead">
+                    <span class="ac-year" th:text="${grp.key}">2026</span>
+                    <span class="ac-ycount" th:text="${#lists.size(grp.value)} + ' audit'">-</span>
+                </div>
+                <div class="ac-grid">
+                    <div class="ac-cell" th:each="r : ${grp.value}">
+                        <!-- 15-10 (permintaan Lab): kode audit (IA-yyyy-nn) tidak lagi
+                             ditampilkan; kartu cukup judul + status. Kode tetap dibuat
+                             otomatis & tersimpan di DB. -->
+                        <div class="ac-top" style="justify-content:flex-end">
+                            <span class="qms-badge" th:classappend="${r.status == 'Closed'} ? 'ok' : 'plan'"
+                                  th:text="${r.status}">Planned</span>
+                        </div>
+                        <a class="ac-title" th:href="@{'/qms/audit/' + ${r.id}}" th:text="${r.title}">Judul audit</a>
+                        <div class="ac-mini">
+                            <div class="ac-mbar" th:classappend="${r.complete == 100} ? '' : (${r.complete >= 60} ? 'warn' : 'bad')">
+                                <span th:style="'width:' + ${r.complete} + '%'"></span></div>
+                            <span class="ac-pct" th:text="${r.complete} + '%'">0%</span>
+                        </div>
+                        <div class="ac-docs" th:text="${r.have} + '/' + ${r.slotCount} + ' dokumen checklist'">0/5 dokumen checklist</div>
+                        <!-- 15-10: nama auditor tidak ditampilkan di kartu (tetap ada di detail). -->
+                        <div class="ac-meta">
+                            <span th:if="${r.area != '-'}" th:text="${r.area}">-</span>
+                            <span th:if="${r.date != '-'}" th:text="(${r.area != '-'} ? ' · ' : '') + ${r.date}">-</span>
+                        </div>
+                        <div class="ac-findings">
+                            <span th:text="${r.findings} + ' temuan'">0 temuan</span>
+                            <span class="ac-ovd" th:if="${r.open > 0}" th:text="' · ' + ${r.open} + ' terbuka'">-</span>
+                        </div>
+                        <div class="ac-act">
+                            <a class="qms-btn primary" th:href="@{'/qms/audit/' + ${r.id}}">
+                                <span class="material-icons">folder_open</span> Buka</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="qms-empty" th:if="${#lists.isEmpty(rows)}">
+            <span class="material-icons">fact_check</span>
+            <b>Belum ada audit internal</b>
+            <p th:if="${canWrite}">Buat audit beserta lingkup, auditor, dan temuannya melalui tombol di atas.</p>
+            <p th:unless="${canWrite}">Hubungi QMS Administrator.</p>
+        </div>
+    </div>
+</main>
+
+<!-- ====== MODAL BUAT AUDIT ====== -->
+<div class="qms-modalbg" id="auBg" th:if="${canWrite}" onclick="auClose(event)">
+    <div class="qms-modal" role="dialog" aria-modal="true" aria-labelledby="auTitle">
+        <div class="qms-modalhead">
+            <b id="auTitle">New Register Audit Internal</b>
+            <button type="button" class="qms-x" onclick="auClose()" aria-label="Tutup">
+                <span class="material-icons">close</span></button>
+        </div>
+        <form th:action="@{/qms/audit/create}" method="post" class="qms-form">
+            <label>Lingkup / Judul Audit *
+                <input name="title" required class="xl-field" placeholder="mis. Audit Internal Laboratorium Pengujian">
+            </label>
+            <div class="g2">
+                <!-- 15-10: isian No. Audit dihapus; kode dibuat otomatis oleh server. -->
+                <label>Tahun <input name="year" type="number" min="2000" max="2100" class="xl-field" th:value="${nextYear}"></label>
+                <label>Tgl. Pelaksanaan <input type="date" name="date" class="xl-field"></label>
+                <label>Nama Auditee <input name="area" class="xl-field" placeholder="mis. Wet Lab"></label>
+                <!-- revisi21-24sep: asesor biasanya 4 orang, jadi isian satu baris
+                     tidak memadai. Dijadikan textarea 3 baris (dapat digulir sendiri
+                     bila lebih). Nama field, endpoint, dan kolom simpannya tidak
+                     berubah - tetap "auditor" -> c4, yang di Oracle berukuran 1020
+                     karakter sehingga muat jauh lebih dari empat nama. -->
+                <label>Nama Auditor
+                    <textarea name="auditor" rows="3" class="xl-field"
+                              placeholder="mis. Ratu Ulfiati, Aulia, Ferry, dst."></textarea></label>
+                <!-- revisi21-24sep: isian "Standar Acuan" dihapus dari form BUAT
+                     audit saja. Tampilannya di halaman detail (qms-audit-detail)
+                     sengaja dibiarkan - bagian itu sudah disetujui di revisi lain.
+
+                     Controller tidak perlu ikut diubah: parameter standard sudah
+                     required=false dan dilewatkan nz(), jadi audit baru menyimpan
+                     c5 kosong dan halaman detail menampilkannya sebagai "-".
+                     Audit lama tetap membawa nilainya masing-masing. -->
+                <label>Status
+                    <select name="status" class="xl-field">
+                        <option th:each="s : ${auditStatus}" th:value="${s}" th:text="${s}">-</option>
+                    </select>
+                </label>
+            </div>
+            <label>Catatan <textarea name="notes" rows="2" class="xl-field"></textarea></label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary"><span class="material-icons">save</span> Simpan</button>
+                <button type="button" class="qms-btn" onclick="auClose()">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script th:replace="~{lims/qms-layout :: scripts}"></script>
+<script>
+    function auOpen() { document.getElementById('auBg').classList.add('on'); }
+    function auClose(e) {
+        if (e && e.target !== document.getElementById('auBg')) return;
+        document.getElementById('auBg').classList.remove('on');
+    }
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { var b = document.getElementById('auBg'); if (b) b.classList.remove('on'); }
+    });
+</script>
+</body>
+</html>

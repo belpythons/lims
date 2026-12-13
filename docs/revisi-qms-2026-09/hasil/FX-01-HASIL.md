@@ -8,18 +8,18 @@
 - Mengatur tata letak tabel `.mu-table` dengan `table-layout: fixed` dan `overflow-wrap: break-word` agar teks panjang tidak terpotong (NO 41).
 
 ## 2. Daftar File yang Diubah / Dibuat
-1. `src/main/java/com/badak/laboratory/blims/BlimsQmsSubkController.java`:
+1. `src/main/java/com/badak/laboratory/lims/BlimsQmsSubkController.java`:
    - Mengubah `COLS` menjadi 3 kolom: `Nama Perusahaan / Instansi`, `Alamat`, `No. Telp/Fax`.
    - Menyesuaikan pemetaan data baris pada `year()`, `saveRow()`, dan `row()`.
    - Mengisi `defaultAddress` dari baris ke model untuk pre-fill form evaluasi vendor.
-2. `src/main/resources/templates/blims/qms-subk-year.html`:
+2. `src/main/resources/templates/lims/qms-subk-year.html`:
    - Menyesuaikan header tabel, lebar kolom (`<colgroup>`), dan field modal edit.
    - Menambahkan `.mu-table` styling untuk text wrapping dan datalist keterangan.
-3. `src/main/resources/templates/blims/qms-subk-row.html`:
+3. `src/main/resources/templates/lims/qms-subk-row.html`:
    - Menghubungkan pre-fill alamat dan nomor telp dari `defaultAddress` jika `ev.c3` kosong.
-4. `src/main/java/com/badak/laboratory/blims/BlimsQmsMasifSubkSeeder.java`:
+4. `src/main/java/com/badak/laboratory/lims/BlimsQmsMasifSubkSeeder.java`:
    - Memperbarui array data seeder `LAB` dengan 7 data instansi/lab dari GAMBAR A.
-5. `src/test/java/com/badak/laboratory/blims/BlimsQmsSubkControllerTest.java`:
+5. `src/test/java/com/badak/laboratory/lims/BlimsQmsSubkControllerTest.java`:
    - Memperbarui mock data dan assertion verifikasi header tabel baru.
 
 ## 3. Checklist Kriteria Selesai

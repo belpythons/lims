@@ -1,4 +1,4 @@
-# Pemetaan Pekerjaan — Update Besar 1 B-LIMS
+# Pemetaan Pekerjaan — Update Besar 1 LIMS
 
 Disusun 21 Agustus 2026. Sumber: dua transkrip rekaman rapat 20 Agu 2026, notulensi
 tulis-tangan rapat yang sama, foto `Parameter.jpeg` (Jadwal Reguler Shift Wet Lab),
@@ -68,8 +68,8 @@ memang legacy dan tidak dipakai; **jangan dijadikan sumber**.
 `/home/alfian/labcore/application.properties` di 8103 sudah memuat:
 
 ```properties
-blims.approval.mail.enabled=true
-blims.approval.mail.override-to=fijarsatria07@gmail.com
+lims.approval.mail.enabled=true
+lims.approval.mail.override-to=fijarsatria07@gmail.com
 ```
 
 Dan `BlimsApprovalMailService` memakai `override-to` di **ketiga** jalur surel:
@@ -105,8 +105,8 @@ catatan internal, bukan permintaan).
 
 | Hal | Keadaan |
 |---|---|
-| Repo kerja | `/home/alfian/blims-live`, branch `fitur/alur-approval-register` @ `965d8b3` |
-| Salinan lokal | `LIMS/B-LIMS` — **commit sama persis**, tidak ada yang tertinggal |
+| Repo kerja | `/home/alfian/lims-live`, branch `fitur/alur-approval-register` @ `965d8b3` |
+| Salinan lokal | `LIMS/LIMS` — **commit sama persis**, tidak ada yang tertinggal |
 | Deploy | `bash scripts/deploy.sh` (build → pasang → `kill -9` → verifikasi) |
 | Instance | 8103 `xlims-8103.service` hidup; 8104 hidup (**jangan disentuh**) |
 | Halaman alur | register, sample-approval, reception, preparation, result-entry, validation, approval → semua **HTTP 200** |
@@ -230,7 +230,7 @@ Kode: **N** = nomor notulensi, **T** = blok transkrip. Status: `ADA` sudah jalan
 |---|---|---|
 | R-66 | Responsif HP/tablet | N24 + T128 | ADA (G) untuk seluruh alur sample — diuji 17 halaman × 3 lebar |
 | R-67 | LHU lewat workflow **B-SIGN** (tanda tangan digital) | N25 + T135–T137 | menunggu tim B-SIGN |
-| R-68 | PDF aman: font khusus Badak LNG, teks tidak bisa diekstrak | Catatan N1 + T130–T135 |
+| R-68 | PDF aman: font khusus LIMS, teks tidak bisa diekstrak | Catatan N1 + T130–T135 |
 | R-69 | Flow diagram / workflow supaya bisa dilanjut programer lain | N6 + T24–T26 | ADA (G) — tab **Alur Kerja Sample** |
 | R-70 | Menu utama dirasa terlalu banyak — pertimbangkan diringkas jadi 3–4 | T23–T24 | menunggu keputusan Pak Aul |
 | R-71 | Penamaan modul menyesuaikan konten | N5 + T23 | SEBAGIAN (G) — tab Workflow Registration jadi Alur Kerja Sample |
@@ -259,7 +259,7 @@ Yang harus ikut disesuaikan supaya tidak ada yang patah:
 - Tab **"Belum Di-submit"** di Submit & Approval akan selalu 0. Tab ini tetap
   dipertahankan sebagai jaring pengaman untuk sample yang surelnya gagal.
 - Pesan flash sesudah Register harus memuat status surel dan nama atasan tujuan.
-- Diberi sakelar `blims.register.auto-submit` (bawaan `true`) supaya bisa dikembalikan
+- Diberi sakelar `lims.register.auto-submit` (bawaan `true`) supaya bisa dikembalikan
   tanpa build ulang kalau lab minta dua langkah lagi.
 
 **Risiko:** Register Multiple 50 sample = 50 surel. Perlu digabung jadi satu surel per
@@ -268,15 +268,15 @@ RLS, bukan per sample.
 ### U2 — Filter kiri bisa ditutup
 
 **Sekarang:** `.xl-filter` lebar tetap 186 px, `position: sticky`
-(`blims.css:129` dan `:351`), dipakai **17 template**.
+(`lims.css:129` dan `:351`), dipakai **17 template**.
 
-**Rencana:** satu perubahan di `layout.html` + `blims.css`, tanpa menyentuh 17 template
+**Rencana:** satu perubahan di `layout.html` + `lims.css`, tanpa menyentuh 17 template
 satu per satu:
 - Tombol chevron kecil di pojok kanan atas panel, disuntik lewat JavaScript ke setiap
   `.xl-filter` yang ada di halaman.
 - Kelas `.xl-filter.collapsed` → lebar 34 px, isi disembunyikan, judul diputar vertikal.
 - Pilihan disimpan di `localStorage` per halaman supaya tidak ter-reset tiap klik.
-- Di layar kecil panel memang sudah full-width (`blims.css:455`) — perilaku itu
+- Di layar kecil panel memang sudah full-width (`lims.css:455`) — perilaku itu
   dipertahankan.
 
 ### U3 — Hapus tab "Receive" di Sample Receipt
@@ -340,7 +340,7 @@ Sudah dijelaskan di 0.1 dan 0.2. Rinciannya:
    baris properti di luar jar, hanya yang disebut namanya, tercatat di log):
 
    ```
-   blims.hapus-master=SUBSTANCE:FP0005,SUBSTANCE:GC,SUBSTANCE:MILK01,SUBSTANCE:RAW-W01,SUBSTANCE:09993,SUBSTANCE:6565,SUBSTANCE:fgf,SUBSTANCE:sdsd
+   lims.hapus-master=SUBSTANCE:FP0005,SUBSTANCE:GC,SUBSTANCE:MILK01,SUBSTANCE:RAW-W01,SUBSTANCE:09993,SUBSTANCE:6565,SUBSTANCE:fgf,SUBSTANCE:sdsd
    ```
 
    Baris ini **dihapus lagi** sesudah log menunjukkan berhasil.
@@ -508,11 +508,11 @@ gelombang bisa dideploy sendiri.
 
 Ikut ketemu dan diperbaiki saat mengerjakannya: blok `<script>` halaman Approval yang
 mati total karena string JavaScript tak tertutup, `superiorNikList` yang tidak pernah
-diisi siapa pun, dan 8 nama ikon yang hilang dari peta `blims-icons.js`.
+diisi siapa pun, dan 8 nama ikon yang hilang dari peta `lims-icons.js`.
 
 Terbukti di 8103, bukan diklaim: sample uji `2608-0007` langsung `Submitted` dan
 journal mencatat surelnya **terkirim ke fijarsatria07@gmail.com** walaupun submitter
-ujinya tidak ada di Oracle HR. Baris uji itu sudah dihapus lagi; `blims_sample` kembali
+ujinya tidak ada di Oracle HR. Baris uji itu sudah dihapus lagi; `lims_sample` kembali
 ke 6 baris yang sama seperti sebelum pekerjaan dimulai.
 
 ### Gelombang B — bersih-bersih & bangun ulang master Substance — **SELESAI (21 Agu)**
@@ -528,7 +528,7 @@ Urutannya:
 1. **Cadangkan dulu** seluruh 30 baris `SUBSTANCE` ke
    `/home/alfian/xlims-work/tpl-backups/substance-sebelum-hapus-20260821.csv`
    (di luar pohon jar). Tanpa ini penghapusan tidak bisa dibatalkan.
-2. Hapus 30 baris lewat `blims.hapus-master` — satu per satu disebut namanya, tercatat
+2. Hapus 30 baris lewat `lims.hapus-master` — satu per satu disebut namanya, tercatat
    di log, propertinya dicabut lagi sesudah selesai.
 3. Bangun ulang 22 `WL-*` dari gambar: `c1` sample type, `c2` daftar parameter,
    **`c3` Plant** (48 / 49 / 36 / Demineralizer / 31; lima baris terakhir tanpa plant).
@@ -551,7 +551,7 @@ Nol error JavaScript di halaman Register.
 
 ### Gelombang C — jadwal shift rutin — **SELESAI dan SUDAH LIVE di 8103** (21 Agu 2026, commit `15ecdae`)
 
-Master `ROUTINE_SCHED` di `blims_master_item` (bukan tabel baru) + layar admin
+Master `ROUTINE_SCHED` di `lims_master_item` (bukan tabel baru) + layar admin
 **Maintenance → Test Maintenance → Jadwal Rutin** (R-08).
 
 **Bentuk datanya diubah dari rencana awal, dan ini disengaja.** Rencana awal memakai
@@ -657,7 +657,7 @@ Di 8103 dengan satu sample berlabel `UJI` (`2608-0008`, sudah dihapus sesudahnya
 0.052, Methane 93.205, Carbon Dioxide 0.1, Ethane 3.454, Propane 1.9695,
 Isobutane 0.556, n-Butane 0.587, Isopentane 0.02, n-Pentane 0.008, HHV 1090.65 —
 satuan `%` terisi sendiri, jejak "IMPOR GC" tercatat. Sesudah uji, sample itu dan
-**hanya** sample itu dihapus lewat `blims.hapus-sample`, propertinya dicabut lagi,
+**hanya** sample itu dihapus lewat `lims.hapus-sample`, propertinya dicabut lagi,
 dan `application.properties` dipastikan identik dengan cadangannya. Sisa 7 sample
 client tetap utuh, SUBSTANCE tetap 22.
 
@@ -738,7 +738,7 @@ pasti berbeda isinya suatu saat nanti.
 > tebakan yang terlihat seperti sudah benar. Baru **0 dari 58** parameter yang
 > dipetakan; ini pekerjaan Lab, bukan IT.
 
-Kolom baru `metodeUji` pada `blims_sample_test`: metodenya melekat pada **hasil uji**,
+Kolom baru `metodeUji` pada `lims_sample_test`: metodenya melekat pada **hasil uji**,
 bukan pada definisi parameter, karena dua sample dengan parameter yang sama boleh
 diukur dengan metode berbeda.
 
@@ -774,7 +774,7 @@ menimpa — yang hilang adalah satu-satunya jalan untuk menemukannya lagi. Untuk
 berkas bukti hasil uji itu sama saja dengan hilang. Sekarang tiap unggahan tercatat
 sebagai versi lengkap dengan siapa dan kapan, semuanya tetap bisa diunduh, dan
 lampiran yang sudah ada sebelum fitur ini dinaikkan jadi **v1** pada unggahan
-berikutnya. Disimpan di tabel generik `blims_master_item` (modul `TEST_ATT`),
+berikutnya. Disimpan di tabel generik `lims_master_item` (modul `TEST_ATT`),
 BUKAN tabel baru: Oracle XE dipakai bersama 13 aplikasi lain dan `ddl-auto` memang
 sengaja `validate`.
 
@@ -821,7 +821,7 @@ register alat adalah pekerjaan Lab.
 **R-74 + R-69 + R-71 — tab "Alur Kerja Sample".**
 Isinya dulu: tabel empat baris data demo produk aslinya (*Test Example*, *BSR Sample
 Registration*, *Dry Samples*), kalimat *"Samples are created automatically by the
-workflow steps"* yang tidak pernah benar di B-LIMS, dan tombol **Start Workflow** yang
+workflow steps"* yang tidak pernah benar di LIMS, dan tombol **Start Workflow** yang
 cuma menautkan balik ke halaman yang sama. Tidak ada satu pun bagiannya yang melakukan
 sesuatu. Client memberi dua pilihan (Bag.3): hapus, atau jadikan petunjuk alur —
 dipilih yang kedua karena sekaligus menjawab R-69. Isinya delapan tahap: siapa
@@ -879,7 +879,7 @@ instance lokal, dan bagian yang tidak mengubah data juga terhadap 8103.
 > ambang lebar kolom Bukti (sekarang ada ikon keempat), selektor `.pr-catat` yang kini
 > mengenai dua catatan berbeda, dan antrean approval kosong yang dilaporkan GAGAL
 > padahal itu keadaan data. `cek-metode-alat` juga diberi penjaga: ia MENULIS pemetaan
-> metode, jadi sekarang berhenti kalau `BLIMS_BASE` menunjuk ke luar localhost.
+> metode, jadi sekarang berhenti kalau `LIMS_BASE` menunjuk ke luar localhost.
 
 
 ### Sisa urusan operasional (bukan permintaan rapat)
@@ -936,7 +936,7 @@ yang terlihat seperti sudah benar.
 | D3 | **Metode uji dan alat yang sah untuk tiap parameter** (R-17/R-18) | Keputusan mutu laboratorium, tidak bisa disimpulkan dari judul dokumen | Baru **0 dari 58** parameter terpetakan; dropdown-nya menampilkan SELURUH 177 metode TKI/TKPA |
 | D4 | **Satuan `G-HHV`** dan **batas spesifikasi 11 parameter gas** (`G-*`) | Tidak ada di berkas CSV GC mana pun | Kolom satuan dan spec kosong; penanda off-spec tidak bisa jalan untuk parameter gas |
 | D5 | **Berkas CSV "model kedua"** — satu berkas memuat nama sample berulang (transkrip [170]–[171]) | Dijanjikan di rapat, belum diterima | R-51 dan R-54 berhenti di tengah: kolom Baris + penanda rangkap sudah ada, format keduanya belum bisa diurai |
-| D6 | **Contoh LHU** dan **format nomornya** (R-33) | Dijanjikan di rapat, belum diterima | B-LIMS belum menerbitkan LHU sama sekali |
+| D6 | **Contoh LHU** dan **format nomornya** (R-33) | Dijanjikan di rapat, belum diterima | LIMS belum menerbitkan LHU sama sekali |
 | D7 | **Sample Type tiap sample point** (`SUBSTANCE.c6`, 22 baris) | Isinya dulu memang sampah ("112", "hhy") lalu dikosongkan | Penyaring Sample Type di pemilih Substance tidak menyaring apa-apa |
 | D8 | **Bug checkbox parameter hilang di Result Entry** (notulensi 44 / R-73) — sample mana, halaman mana, langkahnya apa | Belum bisa direproduksi; checkbox-nya ada dan berfungsi di semua percobaan | Tidak bisa diperbaiki tanpa tahu keadaan yang memunculkannya |
 
@@ -948,7 +948,7 @@ yang terlihat seperti sudah benar.
 | # | Pertanyaan | Kenapa tidak bisa saya putuskan sendiri |
 |---|---|---|
 | K1 | **R-42** — kalau shift yang sama didaftarkan dua kali di hari yang sama, sistem harus **menolak** atau cukup **memperingatkan**? | Menolak diam-diam bisa memblokir pengambilan ulang yang sah |
-| K2 | **R-32** — report **rutin** boleh dilihat siapa saja, **non-rutin** hanya requester. Siapa persisnya "siapa saja": semua user B-LIMS, atau hanya orang lab? | Ini aturan akses data hasil uji, bukan preferensi tampilan |
+| K2 | **R-32** — report **rutin** boleh dilihat siapa saja, **non-rutin** hanya requester. Siapa persisnya "siapa saja": semua user LIMS, atau hanya orang lab? | Ini aturan akses data hasil uji, bukan preferensi tampilan |
 | K3 | **R-22/R-23** — matriks lengkap Priority → level approval. Rutin + Normal cukup supervisor, Critical naik ke manajer. **High** yang mana? | Rapat menyebut tiga tingkat priority tapi hanya dua tingkat approval |
 | K4 | **R-26** — Return sudah wajib notes. **Reject** juga wajib? | Notulensi 43 menyebut "return/reject wajib notes"; Reject sekarang belum mewajibkan |
 | K5 | **R-43** — bentuk bulk report rutin: formulirnya sama persis dengan form request, tinggal diisi hasil. Satu layar per shift, atau per plant? | Bentuk layarnya menentukan seluruh rancangannya |
@@ -961,10 +961,10 @@ yang terlihat seperti sudah benar.
 - **R-30 DOA saat atasan cuti** — menunggu konfirmasi Mas Fatur soal apa yang bisa
   dibaca dari LDAP.
 - **R-67 LHU lewat B-SIGN** — menunggu tim B-SIGN; tergantung D6 juga.
-- **R-68 PDF aman** (font khusus Badak LNG, teks tidak bisa diekstrak) — urusan IT
+- **R-68 PDF aman** (font khusus LIMS, teks tidak bisa diekstrak) — urusan IT
   internal.
 - **R-57 personel realtime dari Oracle HR** — menunggu akses; sekarang personel masih
-  dari basis data B-LIMS sendiri.
+  dari basis data LIMS sendiri.
 
 **Sudah dijawab**
 
@@ -1040,7 +1040,7 @@ kebutuhan di Bagian 3, supaya tidak ada poin mentah yang hilang tanpa jejak.
 | 44 | Bug: checkbox parameter di Result Entry hilang | Bag.3 | R-73 | **Perlu direproduksi ulang** — belum ketemu penyebabnya |
 | 45 | Validation dibuat seperti approval awal; setelah divalidasi masuk approval | Bag.3 | R-28, R-29 | Keduanya selesai 24 Agu — Validation jadi satu layar, alur ke Approval diuji ulang |
 | 46 | Belum ada nomor LHU | Bag.3 | R-33 | Contoh LHU dijanjikan, belum diterima |
-| catatan 1 | Pakai PDF secure, bisa dengan font khusus BADAK LNG | [130]–[135] | R-68 | Cocok |
+| catatan 1 | Pakai PDF secure, bisa dengan font khusus LIMS | [130]–[135] | R-68 | Cocok |
 
 **Dua poin notulensi yang TIDAK punya padanan permintaan** dan memang bukan pekerjaan:
 blok "BUTUH CEK VOICE RECORDER" (catatan internal notulen) dan poin 47 yang kosong.

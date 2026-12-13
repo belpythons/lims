@@ -19,11 +19,11 @@
 ---
 
 ## 2. Daftar File yang Diubah / Dibuat
-1. `src/main/java/com/badak/laboratory/blims/BlimsQmsVvController.java`
+1. `src/main/java/com/badak/laboratory/lims/BlimsQmsVvController.java`
    - Kontroler generik dengan konfigurasi `kp` (`slug="ketidakpastian"`, `judul="Estimasi Ketidakpastian Pengukuran"`, `reportHeader="Report Ketidakpastian"`, `reportLabelSudah="Sudah Ada Ketidakpastian"`, `reportLabelBelum="Belum Ada Ketidakpastian"`).
-2. `src/main/resources/templates/blims/qms-vv.html`
+2. `src/main/resources/templates/lims/qms-vv.html`
    - Template generik dengan rendering dinamis untuk KPI, filter kolom `tr.flt`, slot unggah berkas slot `kp`, dan modal edit.
-3. `src/test/java/com/badak/laboratory/blims/BlimsQmsVvControllerTest.java`
+3. `src/test/java/com/badak/laboratory/lims/BlimsQmsVvControllerTest.java`
    - Unit test `testIndexKpKpiAndIndependence` untuk memastikan KPI slot `kp` dan independensi berkas report antara `vv` dan `kp`.
 
 ---

@@ -1,6 +1,6 @@
-# Panduan Menjalankan B-LIMS di Laptop
+# Panduan Menjalankan LIMS di Laptop
 
-Dokumen ini menjelaskan cara menjalankan **B-LIMS (Badak Laboratory Information Management
+Dokumen ini menjelaskan cara menjalankan **LIMS (Badak Laboratory Information Management
 System)** di komputer sendiri, lewat dua jalur yang sama-sama didukung:
 
 | | Mode | Kapan dipakai |
@@ -22,7 +22,7 @@ Temurin JDK 8 (1.8.0_502) dan Maven 3.9.16.
 | Oracle Database + SQL Developer | 11g XE ke atas | *hanya untuk Mode 2* |
 
 JDK 8, bukan 11 atau 17. `pom.xml` memakai `<java.version>1.8</java.version>` karena pustaka
-`com.badaklng:platform` berjalan di Spring Boot 2.7.18 / `javax.*`. Build dengan JDK yang
+`Spring Security` berjalan di Spring Boot 2.7.18 / `javax.*`. Build dengan JDK yang
 lebih baru akan gagal atau menghasilkan artefak yang tidak jalan di server.
 
 Kalau JDK 8 bukan yang aktif, tunjuk lewat `JAVA_HOME` untuk satu perintah saja:
@@ -45,7 +45,7 @@ export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64
 mvn clean package -DskipTests
 ```
 
-Hasilnya `target/blims.war` (±75 MB). Berkas ini **executable** — dijalankan dengan
+Hasilnya `target/lims.war` (±75 MB). Berkas ini **executable** — dijalankan dengan
 `java -jar`, bukan di-*drop* ke Tomcat, walau ekstensinya `.war`.
 
 Kalau `~/.m2` sudah pernah terisi dan Anda sedang tanpa jaringan, tambahkan `-o`
@@ -55,8 +55,8 @@ Kalau `~/.m2` sudah pernah terisi dan Anda sedang tanpa jaringan, tambahkan `-o`
 mvn -o clean package -DskipTests
 ```
 
-> Dependensi `com.badaklng:platform:1.2.1` diambil dari registry Maven Gitea PTB_IT
-> (`https://gitea.badaklng.com/api/packages/PTB_IT/maven`). Build pertama kali **harus**
+> Dependensi `Spring Security:1.2.1` diambil dari registry Maven Gitea PTB_IT
+> (`https://gitea.example.com/api/packages/PTB_IT/maven`). Build pertama kali **harus**
 > di jaringan kantor. Sesudah itu artefaknya tersimpan di `~/.m2` dan offline pun jalan.
 
 ---
@@ -69,7 +69,7 @@ mengunci `/config/`), jadi isinya berbeda-beda di tiap komputer.
 
 Kalau di checkout Anda ada `config/` berisi setelan instance server, maka menjalankan
 aplikasi di laptop akan ikut memakai setelan itu — termasuk alamat LDAP kantor, relay
-surel, dan `blims.approval.mail.enabled`. Periksa dulu:
+surel, dan `lims.approval.mail.enabled`. Periksa dulu:
 
 ```bash
 ls config/
@@ -77,13 +77,13 @@ ls config/
 
 | Berkas | Isinya | Dampaknya di laptop |
 |---|---|---|
-| `config/application.properties` | Setelan instance: LDAP, batas unggah, surel persetujuan, `app.login-success-url` | Ikut terpakai. Kalau `blims.approval.mail.enabled=true`, aplikasi akan mencoba mengirim surel sungguhan. |
-| `config/secrets.properties` | `spring.datasource.password`, `hr-datasource.password`, `ldap.service-password` | Ikut terpakai, dan bisa menutupi sandi lokal yang Anda set lewat `BLIMS_ORA_PW`. |
+| `config/application.properties` | Setelan instance: LDAP, batas unggah, surel persetujuan, `app.login-success-url` | Ikut terpakai. Kalau `lims.approval.mail.enabled=true`, aplikasi akan mencoba mengirim surel sungguhan. |
+| `config/secrets.properties` | `spring.datasource.password`, `hr-datasource.password`, `ldap.service-password` | Ikut terpakai, dan bisa menutupi sandi lokal yang Anda set lewat `LIMS_ORA_PW`. |
 | `config/oracle.properties` | Kredensial schema Oracle | Hanya dibaca `scripts/sqlblims.sh`, bukan aplikasi. |
 
 **Saran untuk kerja di laptop:** pindahkan folder itu sementara (`mv config config.server`)
 atau isi ulang dengan nilai lokal Anda sendiri. Jangan pernah mengarahkan
-`BLIMS_ORA_URL` ke host produksi dari laptop — sandi produksi sudah tersedia di
+`LIMS_ORA_URL` ke host produksi dari laptop — sandi produksi sudah tersedia di
 `config/secrets.properties` dan kombinasi keduanya menulis ke data client sungguhan.
 
 ---
@@ -100,7 +100,7 @@ contohnya supaya semua layar ada isinya.
 mvn spring-boot:run -Dspring-boot.run.profiles=h2
 
 # atau dari war yang sudah dibuild
-java -jar target/blims.war --spring.profiles.active=h2
+java -jar target/lims.war --spring.profiles.active=h2
 ```
 
 Boot pertama dari database kosong makan waktu **±70 detik** — Hibernate membuat 56 tabel
@@ -112,7 +112,7 @@ Started LaboratoryInventoryApplication in 67.509 seconds
 
 ### 4.2 Membuka aplikasi
 
-**<http://localhost:8090/blims/login>**
+**<http://localhost:8090/lims/login>**
 
 Akun bawaan yang dibuat otomatis saat boot pertama:
 
@@ -138,11 +138,11 @@ Sesudah login Anda diarahkan ke halaman Module Selection. Keempat module aktif:
 
 | Module | URL |
 |---|---|
-| Laboratory Data | `/blims` |
-| Quality Management System | `/blims/qms` |
-| Manpower & Schedule | `/blims/mps` |
-| Maintenance & Calibration | `/blims/mnt` |
-| Inventory | `/blims/inv` |
+| Laboratory Data | `/lims` |
+| Quality Management System | `/lims/qms` |
+| Manpower & Schedule | `/lims/mps` |
+| Maintenance & Calibration | `/lims/mnt` |
+| Inventory | `/lims/inv` |
 
 ### 4.3 Data contoh yang terisi otomatis
 
@@ -162,14 +162,14 @@ baris yang kodenya sudah ada tidak ditimpa, jadi aman kalau aplikasi di-restart.
 
 ### 4.4 Melihat isi database (H2 Console)
 
-**<http://localhost:8090/blims/h2-console>** — wajib login sebagai `admin` lebih dulu
+**<http://localhost:8090/lims/h2-console>** — wajib login sebagai `admin` lebih dulu
 (`SecurityConfig` membatasi `/h2-console/**` ke `ROLE_ADMIN`).
 
 | Kolom | Isi |
 |---|---|
 | Saved Settings | `Generic H2 (Embedded)` |
 | Driver Class | `org.h2.Driver` |
-| JDBC URL | `jdbc:h2:file:./data-lokal/blims_lokal` |
+| JDBC URL | `jdbc:h2:file:./data-lokal/lims_lokal` |
 | User Name | `sa` |
 | Password | *(kosongkan)* |
 
@@ -186,7 +186,7 @@ rm -rf data-lokal/
 
 `data-lokal/` sudah masuk `.gitignore`, jadi tidak pernah ikut ter-commit.
 
-> `data-lokal/blims_lokal.mv.db` **berbeda** dari `data/laboratory_db.mv.db`. Yang kedua
+> `data-lokal/lims_lokal.mv.db` **berbeda** dari `data/laboratory_db.mv.db`. Yang kedua
 > adalah salinan beku data client sebelum pindah ke Oracle. Jangan pernah mengarahkan
 > profil `h2` ke berkas itu.
 
@@ -195,7 +195,7 @@ rm -rf data-lokal/
 Berguna kalau 8090 sudah dipakai:
 
 ```bash
-java -jar target/blims.war --spring.profiles.active=h2 --server.port=8099
+java -jar target/lims.war --spring.profiles.active=h2 --server.port=8099
 ```
 
 ---
@@ -210,18 +210,18 @@ tipe `VARCHAR2`, sequence Oracle, dan `ddl-auto=validate`.
 Di **Oracle SQL Developer**, sambung sebagai `SYSTEM` (atau DBA lain), lalu:
 
 ```sql
-CREATE USER blims_lokal IDENTIFIED BY sandi_anda;
-GRANT CONNECT, RESOURCE TO blims_lokal;
-ALTER USER blims_lokal QUOTA UNLIMITED ON users;
+CREATE USER lims_lokal IDENTIFIED BY sandi_anda;
+GRANT CONNECT, RESOURCE TO lims_lokal;
+ALTER USER lims_lokal QUOTA UNLIMITED ON users;
 ```
 
-Beri nama yang jelas-jelas bukan produksi (`blims_lokal`, bukan `blims`) supaya tidak ada
+Beri nama yang jelas-jelas bukan produksi (`lims_lokal`, bukan `lims`) supaya tidak ada
 kemungkinan salah sambung. Lalu buat koneksi baru di SQL Developer:
 
 | Kolom | Isi |
 |---|---|
-| Connection Name | `BLIMS_LOKAL` |
-| Username | `blims_lokal` |
+| Connection Name | `LIMS_LOKAL` |
+| Username | `lims_lokal` |
 | Password | `sandi_anda` |
 | Hostname | `localhost` |
 | Port | `1521` |
@@ -231,7 +231,7 @@ kemungkinan salah sambung. Lalu buat koneksi baru di SQL Developer:
 
 **Cara A — jalankan DDL yang sudah ditinjau (sama persis dengan produksi).**
 
-Sambung sebagai `blims_lokal`, lalu jalankan dua berkas ini **berurutan**:
+Sambung sebagai `lims_lokal`, lalu jalankan dua berkas ini **berurutan**:
 
 ```
 sql/03_blims_oracle.sql                          ← 57 tabel + 44 sequence, termasuk app_*
@@ -251,11 +251,11 @@ skrip SQL. Alasannya ada di `sql/README.md`.
 Lebih cepat kalau Anda cuma ingin melihat aplikasinya hidup di atas Oracle:
 
 ```bash
-export BLIMS_ORA_DDL_AUTO=update
+export LIMS_ORA_DDL_AUTO=update
 ```
 
 Profil `oracle` memang menyediakan tombol ini
-(`spring.jpa.hibernate.ddl-auto=${BLIMS_ORA_DDL_AUTO:validate}`). **Hanya untuk schema
+(`spring.jpa.hibernate.ddl-auto=${LIMS_ORA_DDL_AUTO:validate}`). **Hanya untuk schema
 lokal sekali pakai** — skema hasil tebakan Hibernate tidak identik dengan DDL yang
 ditinjau, jadi jangan pernah dipakai untuk menyimpulkan sesuatu tentang produksi, dan
 jangan pernah diarahkan ke schema berisi data client.
@@ -268,34 +268,34 @@ Kredensial tidak disimpan di git. Tiga cara memberikannya:
 
 ```powershell
 # PowerShell
-$env:BLIMS_ORA_URL  = "jdbc:oracle:thin:@//localhost:1521/XE"
-$env:BLIMS_ORA_USER = "blims_lokal"
-$env:BLIMS_ORA_PW   = "sandi_anda"
+$env:LIMS_ORA_URL  = "jdbc:oracle:thin:@//localhost:1521/XE"
+$env:LIMS_ORA_USER = "lims_lokal"
+$env:LIMS_ORA_PW   = "sandi_anda"
 mvn spring-boot:run -Dspring-boot.run.profiles=oracle
 ```
 
 ```bash
 # Bash / Linux / macOS
-export BLIMS_ORA_URL=jdbc:oracle:thin:@//localhost:1521/XE
-export BLIMS_ORA_USER=blims_lokal
-export BLIMS_ORA_PW=sandi_anda
+export LIMS_ORA_URL=jdbc:oracle:thin:@//localhost:1521/XE
+export LIMS_ORA_USER=lims_lokal
+export LIMS_ORA_PW=sandi_anda
 mvn spring-boot:run -Dspring-boot.run.profiles=oracle
 ```
 
 **Opsi B — argumen CLI**
 
 ```bash
-java -jar target/blims.war --spring.profiles.active=oracle \
-  --BLIMS_ORA_URL=jdbc:oracle:thin:@//localhost:1521/XE \
-  --BLIMS_ORA_USER=blims_lokal \
-  --BLIMS_ORA_PW=sandi_anda
+java -jar target/lims.war --spring.profiles.active=oracle \
+  --LIMS_ORA_URL=jdbc:oracle:thin:@//localhost:1521/XE \
+  --LIMS_ORA_USER=lims_lokal \
+  --LIMS_ORA_PW=sandi_anda
 ```
 
 **Opsi C — berkas `config/secrets.properties`**
 
 ```properties
 spring.datasource.url=jdbc:oracle:thin:@//localhost:1521/XE
-spring.datasource.username=blims_lokal
+spring.datasource.username=lims_lokal
 spring.datasource.password=sandi_anda
 ```
 
@@ -312,7 +312,7 @@ jadi kalau checkout Anda sudah punya versi milik server, nilai itu yang menang.
 
 **Seeder sengaja tidak pernah jalan di Oracle.** Tiap seeder punya dua kunci: propertinya
 harus menyala **dan** basis datanya harus benar-benar H2. Kalau dijalankan di atas Oracle
-ia mencetak `[blims.seed-xxx] DILEWATI: basis datanya bukan H2 (...)` dan tidak menulis
+ia mencetak `[lims.seed-xxx] DILEWATI: basis datanya bukan H2 (...)` dan tidak menulis
 apa pun. Penjaga ini yang mencegah baris `UJI-` masuk ke data client, dan sengaja
 dipertahankan. Untuk mencoba fiturnya, pakai Mode 1; untuk memeriksa perilaku Oracle,
 daftarkan sendiri beberapa data lewat layarnya.
@@ -325,17 +325,17 @@ daftarkan sendiri beberapa data lewat layarnya.
 |---|---|---|
 | Profil | `h2` | `oracle` |
 | Driver | `org.h2.Driver` | `oracle.jdbc.OracleDriver` |
-| URL bawaan | `jdbc:h2:file:./data-lokal/blims_lokal` | `jdbc:oracle:thin:@//localhost:1521/XE` |
-| User bawaan | `sa` (sandi kosong) | `blims`, dari `BLIMS_ORA_USER` |
+| URL bawaan | `jdbc:h2:file:./data-lokal/lims_lokal` | `jdbc:oracle:thin:@//localhost:1521/XE` |
+| User bawaan | `sa` (sandi kosong) | `lims`, dari `LIMS_ORA_USER` |
 | Dialect | `H2Dialect` | `Oracle10gDialect` |
-| `ddl-auto` | `update` | `validate`, bisa ditimpa `BLIMS_ORA_DDL_AUTO` |
+| `ddl-auto` | `update` | `validate`, bisa ditimpa `LIMS_ORA_DDL_AUTO` |
 | Data contoh | Ada, otomatis | Tidak ada |
-| H2 Console | Aktif di `/blims/h2-console` | Nonaktif |
+| H2 Console | Aktif di `/lims/h2-console` | Nonaktif |
 | Quartz scheduler | Dimatikan | Hidup (in-memory, tidak perlu tabel `QRTZ_*`) |
 | Butuh jaringan | Tidak | Butuh server Oracle |
 | Port bawaan | 8090 | 8090 |
 
-Yang **sama** di kedua mode: context path `/blims`, port 8090, koneksi HR Oracle
+Yang **sama** di kedua mode: context path `/lims`, port 8090, koneksi HR Oracle
 (`hr-datasource`) dibuat malas sehingga tidak menghalangi boot walau tidak terjangkau,
 dan LDAP hanya dipakai kalau username tidak ditemukan di database lokal.
 
@@ -345,12 +345,12 @@ dan LDAP hanya dipakai kalau username tidak ditemukan di database lokal.
 
 | Gejala di log | Artinya | Jalan keluar |
 |---|---|---|
-| `IO Error: The Network Adapter could not establish the connection` / `Connection refused` | Profil `oracle` aktif tapi tidak ada Oracle di alamat itu | Periksa `BLIMS_ORA_URL`, pastikan listener 1521 hidup. Atau pakai Mode 1. |
+| `IO Error: The Network Adapter could not establish the connection` / `Connection refused` | Profil `oracle` aktif tapi tidak ada Oracle di alamat itu | Periksa `LIMS_ORA_URL`, pastikan listener 1521 hidup. Atau pakai Mode 1. |
 | `SchemaManagementException` / `missing table` / `missing column` | `ddl-auto=validate` menemukan skema tidak cocok dengan entity | Jalankan `sql/03_blims_oracle.sql` + `sql/migration_*.sql` di schema itu |
-| `ORA-01017: invalid username/password` | Sandi dari `config/secrets.properties` menutupi `BLIMS_ORA_PW` | Lihat bagian 3 — pindahkan `config/` server, atau isi ulang dengan nilai lokal |
+| `ORA-01017: invalid username/password` | Sandi dari `config/secrets.properties` menutupi `LIMS_ORA_PW` | Lihat bagian 3 — pindahkan `config/` server, atau isi ulang dengan nilai lokal |
 | `Port 8090 was already in use` | Sudah ada instance lain jalan | `--server.port=8099` |
 | `invalid target release: 1.8` atau kelas tidak kompatibel | Build memakai JDK 11/17 | Set `JAVA_HOME` ke JDK 8 (bagian 1) |
-| `Could not resolve dependencies ... com.badaklng:platform` | Belum pernah build di jaringan kantor | Build sekali di jaringan kantor, sesudah itu boleh `-o` |
+| `Could not resolve dependencies ... Spring Security` | Belum pernah build di jaringan kantor | Build sekali di jaringan kantor, sesudah itu boleh `-o` |
 | Login benar tapi ditolak | Akun dicari di LDAP karena tidak ada di database lokal | Pakai salah satu akun di tabel bagian 4.2 |
 | Layar module kosong di Mode 2 | Wajar — seeder tidak jalan di Oracle | Lihat bagian 5.4 |
 

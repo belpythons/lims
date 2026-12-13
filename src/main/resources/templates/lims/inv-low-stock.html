@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/inv-layout :: head('Minimum & Kedaluwarsa - Laboratory Inventory')}"></head>
+<body class="lims">
+<style th:replace="~{lims/mnt-layout :: styles}"></style>
+<style th:replace="~{lims/inv-layout :: styles}"></style>
+<style>
+    .wr-chip { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; margin: 0 4px 3px 0; }
+    .wr-chip.habis { background: #fdeaea; color: #b42318; }
+    .wr-chip.min { background: #fff2e0; color: #b45309; }
+    .wr-chip.kdl { background: #fff7d6; color: #8a6a08; }
+    .pg-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+    .pg-badge.wait { background: #eef2f1; color: #5f6d69; }
+    .pg-badge.pnk { background: #e8f1fd; color: #1d6fd0; }
+    .pg-badge.pr { background: #e4f1ea; color: #1a7f4b; }
+</style>
+<div th:replace="~{lims/inv-layout :: shell('lowstock')}"></div>
+
+<div class="mnt-page">
+    <div class="mnt-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="mnt-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <div class="mnt-mini">
+        <div class="mnt-minicard" style="--c:#c02626"><b th:text="${nHabis}">0</b><span>Stok Habis</span></div>
+        <div class="mnt-minicard" style="--c:#b45309"><b th:text="${nMin}">0</b><span>Di Bawah Minimum</span></div>
+        <div class="mnt-minicard" style="--c:#8a6a08"><b th:text="${nKdl}">0</b><span>Kedaluwarsa &le; 4 Bulan</span></div>
+    </div>
+
+    <div class="mnt-card">
+        <div class="mnt-cardhead">
+            <div>
+                <h3>Stok Minimum &amp; Kedaluwarsa</h3>
+                <p>Bahan yang stoknya habis, di bawah minimum, atau kedaluwarsa dalam <b th:text="${warnHari}">120</b> hari (H-4 bulan).
+                    Klik ikon aksi untuk mencatat progres pengajuan <b>PNK / PR</b>.
+                    Total: <b th:text="${#lists.size(rows)}">0</b> bahan.</p>
+            </div>
+        </div>
+        <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(rows)}">
+            <div class="mnt-tablewrap">
+                <table>
+                    <thead><tr>
+                        <th>Bahan</th><th>Kategori</th><th>Kondisi</th><th>Stok</th><th>Min</th>
+                        <th>Kedaluwarsa Terdekat</th><th>Lokasi</th><th>Progres</th><th>Aksi</th>
+                    </tr></thead>
+                    <tbody>
+                    <tr th:each="r : ${rows}">
+                        <td><b><a th:href="@{'/inv/item/' + ${r.id}}" style="text-decoration:none"
+                                  th:text="${r.kode}">-</a></b>
+                            <small th:text="${r.nama}">-</small></td>
+                        <td th:text="${#strings.isEmpty(r.kategori)} ? '-' : ${r.kategori}">-</td>
+                        <td><span class="wr-chip" th:each="c : ${r.kondisiList}"
+                                  th:classappend="${c.kelas}" th:text="${c.teks}">-</span></td>
+                        <td><b th:text="${r.stok} + ' ' + ${r.satuan}">-</b></td>
+                        <td th:text="${r.adaMin} ? (${r.min} + ' ' + ${r.satuan}) : '-'">-</td>
+                        <td th:text="${r.kedaluwarsa}">-</td>
+                        <td th:text="${#strings.isEmpty(r.lokasi)} ? '-' : ${r.lokasi}">-</td>
+                        <td><span class="pg-badge" th:classappend="${r.tindak.kelas}" th:text="${r.tindak.status}">Waiting</span>
+                            <small th:if="${!#strings.isEmpty(r.tindak.pnk)}" th:text="'PNK ' + ${r.tindak.pnk}">-</small>
+                            <small th:if="${!#strings.isEmpty(r.tindak.pr)}" th:text="'PR ' + ${r.tindak.pr}">-</small></td>
+                        <td>
+                            <span style="display:inline-flex;gap:6px;flex-wrap:nowrap">
+                                <a class="mnt-act" th:href="@{'/inv/low-stock/' + ${r.id}}" title="Tindak lanjut (PNK / PR)">
+                                    <span class="material-icons">assignment</span></a>
+                                <a class="mnt-act" th:if="${canWrite}" th:href="@{/inv/stock-in(kode=${r.kode})}" title="Stock In bahan ini">
+                                    <span class="material-icons">move_to_inbox</span></a>
+                            </span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="mnt-cardbody" th:if="${#lists.isEmpty(rows)}">
+            <div class="mnt-empty">
+                <span class="material-icons">check_circle</span>
+                <b>Tidak ada bahan yang habis, di bawah minimum, atau mendekati kedaluwarsa</b>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:replace="~{lims/inv-layout :: scripts}"></script>
+</body>
+</html>

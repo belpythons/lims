@@ -30,7 +30,7 @@ Setiap kali ada kelas `@Entity` baru atau kolom berubah:
 
 ```bash
 JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64 mvn -o clean package -DskipTests
-java -jar target/blims.war \
+java -jar target/lims.war \
      --spring.datasource.url="jdbc:h2:mem:ddlgen;DB_CLOSE_DELAY=-1" \
      --spring.jpa.properties.javax.persistence.schema-generation.scripts.action=create \
      --spring.jpa.properties.javax.persistence.schema-generation.scripts.create-target=sql/01_ddl.sql
@@ -44,7 +44,7 @@ menyentuh `data/`.
 
 ## Database produksi
 
-Produksi (instance 8103) memakai **Oracle XE 11.2**, schema `blims`, sejak cutover
+Produksi (instance 8103) memakai **Oracle XE 11.2**, schema `lims`, sejak cutover
 26 Agustus 2026. H2 sudah tidak dipakai di produksi; snapshot terakhirnya disimpan di
 `backup/data-h2-lama/`.
 
@@ -67,10 +67,10 @@ Tabel-tabel relasional peninggalan aplikasi purwarupa lama:
 - `items`, `racks`, `suppliers`, `categories`, `stock_transactions`, `chat_messages`
 
 adalah **peninggalan aplikasi purwarupa lama dan sengaja dibiarkan kosong**.
-Seluruh modul **Laboratory Inventory (`/blims/inv/*`)** dibangun di atas entitas terpadu `blims_master_item` (dengan modul `INV_ITEM`, `INV_BATCH`, `INV_TRX`, `INV_RAK`, `INV_SUPPLIER`, dan `INV_FILE`) untuk menjaga integritas data, audit trail transaksi, serta fleksibilitas tanpa perlu membuat tabel baru.
+Seluruh modul **Laboratory Inventory (`/lims/inv/*`)** dibangun di atas entitas terpadu `lims_master_item` (dengan modul `INV_ITEM`, `INV_BATCH`, `INV_TRX`, `INV_RAK`, `INV_SUPPLIER`, dan `INV_FILE`) untuk menjaga integritas data, audit trail transaksi, serta fleksibilitas tanpa perlu membuat tabel baru.
 
 > Catatan 23 September 2026: sempat dicoba memindahkan modul ini ke tabel relasional tersebut, lalu dikembalikan atas permintaan. Satu temuan dari percobaan itu layak dicatat bila suatu saat tabel-tabel itu benar-benar dihidupkan: **DDL Oracle memuat tabelnya tetapi tidak memuat sequence-nya** (`SEQ_ITEMS`, `SEQ_RACKS`, `SEQ_SUPPLIERS`, `SEQ_CATEGORIES`, `SEQ_STOCK_TRANSACTIONS`, `SEQ_CHAT_MESSAGES` tercantum di `sequences.txt` tetapi tidak pernah tergenerasi), sehingga penyimpanan akan gagal dengan ORA-02289 sampai sequence-nya dibuat lebih dulu.
 
-Untuk lingkungan Oracle produksi, skrip migrasi penambahan kolom fleksibel lokasi `c7, c8, c9` pada `blims_master_item` tersedia di:
+Untuk lingkungan Oracle produksi, skrip migrasi penambahan kolom fleksibel lokasi `c7, c8, c9` pada `lims_master_item` tersedia di:
 - `sql/migration_20260919_inventory_location.sql`
 

@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/layout :: head('Metode Uji - QMS')}"></head>
+<body class="lims">
+<style th:replace="~{lims/qms-layout :: styles}"></style>
+<style>
+    .mu-add { display:grid; grid-template-columns:140px 1.2fr 75px 100px 110px 1fr 110px auto; gap:8px;
+        align-items:end; margin-bottom:14px; background:#f7faf9; border:1px solid #e2e9e7; padding:12px 14px; border-radius:10px; }
+    @media (max-width:1100px){ .mu-add { grid-template-columns:1fr 1fr; } }
+    .mu-add label { display:flex; flex-direction:column; gap:4px; font-size:10.6px; font-weight:800;
+        color:#5c6c68; text-transform:uppercase; letter-spacing:.5px; }
+
+    .mu-table { table-layout: auto; width: 100%; font-size: 12.5px; }
+    .mu-table th, .mu-table td { white-space: normal; overflow-wrap: break-word; word-break: break-word; vertical-align: top; }
+    /* revisi-aksisebaris-25sep: ikon aksi berderet SATU baris, bukan dua.
+       Aturan lama memaksa tiap anak sel jadi display:block sehingga kelompok
+       ikon berkas turun terpisah dari ubah/hapus.
+
+       revisi33b-26sep: baris unggah (.mu-fileform) TIDAK ADA LAGI. CAA minta
+       seluruh aksi benar-benar satu deret ikon, jadi input berkasnya kini
+       disembunyikan dan dipicu dari ikon upload_file di deretan yang sama. */
+    .mu-table td.aksi > * { display: inline-flex; align-items: center; gap: 6px;
+        margin: 0 6px 0 0; vertical-align: middle; }
+    .mu-table td.aksi > *:last-child { margin-right: 0; }
+    /* aksi-1deret-02okt: sel Aksi TIDAK boleh membungkus - seluruh ikon (termasuk grup preview/unduh dan
+       grup ubah/hapus/unggah) tetap satu deret walau kolomnya sempit. */
+    .mu-table td.aksi { white-space: nowrap; min-width: 176px; }
+    .mu-table td.aksi div[style*="inline-flex"], .mu-table td.aksi .vv-ikonbaris { flex-wrap: nowrap !important; }
+
+
+    /* Baris filter tabel */
+    .mu-table tr.flt th { background:#eef4f3; padding:5px 6px; font-weight:normal; border-top:1px solid #d3dedb; }
+    /* revisi30-24sep-lanjutan: min-width:0 WAJIB ada di sini.
+
+       Sebuah <select> punya lebar minimum bawaan sebesar OPSI TERPANJANGNYA.
+       Begitu filter Judul Dokumen diisi judul asli ("PROSEDUR PENGOPERASIAN LNG
+       SAMPLING SYSTEM SKID #1/2 (DOCK #1)"), lebar minimum itu jadi raksasa --
+       dan karena .mu-table memakai table-layout:auto, angka itu langsung
+       menekan seluruh kolom lain. Akibatnya kolom Tgl Terbit terperas sampai
+       nyaris nol lebar sehingga dropdown-nya terlihat HILANG, dan kolom-kolom
+       sisanya tergeser semua.
+
+       width:100% saja tidak menolong: ia hanya menetapkan lebar yang
+       DIINGINKAN, bukan lebar minimum. min-width:0 yang mengizinkan select
+       menyusut di bawah panjang opsinya; daftar pilihannya tetap tampil penuh
+       saat dibuka karena popup select tidak ikut terpotong. */
+    .mu-table tr.flt input, .mu-table tr.flt select { width:100%; min-width:0; max-width:100%;
+        box-sizing:border-box; font-size:11.5px;
+        padding:3px 6px; border:1px solid #c8d5d2; border-radius:4px; background:#fff; outline:none; }
+    .mu-table tr.flt input:focus, .mu-table tr.flt select:focus { border-color:#0e9384; }
+
+    /* ---- dropdown filter buatan sendiri (revisi30-lanjutan-24sep) ---- */
+    .mu-dd { position:relative; }
+    .mu-ddbtn { display:flex; align-items:center; gap:4px; width:100%; min-width:0;
+        box-sizing:border-box; font-family:inherit; font-size:11.5px; padding:3px 6px;
+        border:1px solid #c8d5d2; border-radius:4px; background:#fff; color:#33403d;
+        cursor:pointer; text-align:left; }
+    .mu-ddbtn:hover, .mu-dd.on .mu-ddbtn { border-color:#0e9384; }
+    /* Nilai terpilih dipangkas DI TOMBOLNYA saja supaya kotak filter tidak
+       melebarkan kolom. Teks utuhnya tetap terbaca: ada di title= tombol dan
+       tampil penuh di daftar pilihannya. */
+    .mu-ddbtn .v { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .mu-ddbtn .material-icons { font-size:15px; color:#8b9a96; flex:0 0 auto; }
+    .mu-dd.aktif .mu-ddbtn { border-color:#0e9384; background:#f2faf8; color:#0b7a6d; font-weight:600; }
+
+    /* top:100% menjangkarkan menu TEPAT di bawah kotaknya - inilah yang tidak
+       bisa dilakukan <select> bawaan. z-index menaruhnya di atas isi tabel. */
+    .mu-ddmenu { display:none; position:absolute; top:calc(100% + 2px); left:0; z-index:60;
+        min-width:100%; max-width:340px; max-height:240px; overflow-y:auto; overflow-x:hidden;
+        background:#fff; border:1px solid #c8d5d2; border-radius:6px;
+        box-shadow:0 6px 18px rgba(9,32,28,.16); padding:3px; }
+    .mu-dd.on .mu-ddmenu { display:block; }
+    .mu-ddopt { display:block; width:100%; box-sizing:border-box; text-align:left;
+        font-family:inherit; font-size:11.5px; line-height:1.5; padding:5px 8px;
+        border:none; border-radius:4px; background:none; color:#33403d; cursor:pointer;
+        white-space:normal; overflow-wrap:anywhere; }
+    .mu-ddopt:hover { background:#f2faf8; color:#0b7a6d; }
+    .mu-ddopt.pilih { background:#e4f1ea; color:#0b7a6d; font-weight:700; }
+
+    .st-badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; text-align:center; }
+    .st-active { background:#e4f1ea; color:#1a7f4b; border:1px solid #bce2cf; }
+    .st-withdrawn { background:#f7e0de; color:#b3261e; border:1px solid #f2beba; }
+</style>
+<div th:replace="~{lims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{/qms/p/metode-uji}">Metode Uji</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{'/qms/metode/' + ${jenis}}" th:text="${jenis}">TKI</a>
+        <span class="material-icons">chevron_right</span>
+        <span th:text="${labNama}">Gas Laboratory</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <div class="qms-card">
+        <div class="qms-listhead">
+            <div>
+                <h3 th:text="'Daftar ' + ${jenis} + ' - ' + ${labNama}">Daftar TKI</h3>
+                <p class="sub" th:text="${jenisNama} + ' · ' + ${#lists.size(rows)} + ' dokumen terdaftar'">-</p>
+            </div>
+        </div>
+
+        <!-- Formulir Tambah Entri (HANYA ADMIN) -->
+        <form class="mu-add" th:if="${canWrite}"
+              th:action="@{'/qms/metode/' + ${jenis} + '/' + ${labSlug} + '/add'}" method="post">
+            <label>No. Dokumen
+                <input class="xl-field" type="text" name="docno" required placeholder="C4.1.1-.../BP32/...">
+            </label>
+            <label>Judul Dokumen
+                <input class="xl-field" type="text" name="judul" required placeholder="Judul metode uji">
+            </label>
+            <label>Revisi
+                <input class="xl-field" type="text" name="rev" placeholder="0">
+            </label>
+            <label>No. Terbit
+                <input class="xl-field" type="text" name="noTerbit" placeholder="1">
+            </label>
+            <label>Tanggal Berlaku
+                <input class="xl-field" type="text" name="terbit" placeholder="dd/mm/yyyy">
+            </label>
+            <label>Keterangan
+                <input class="xl-field" type="text" name="ket" placeholder="Keterangan opsional">
+            </label>
+            <label>Status
+                <select name="status" class="xl-field">
+                    <option value="Active">Active</option>
+                    <option value="Withdrawn">Withdrawn</option>
+                </select>
+            </label>
+            <button class="qms-btn primary" type="submit">
+                <span class="material-icons">add</span> Tambah
+            </button>
+        </form>
+
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
+            <table class="xl-table mu-table" id="metodeTable">
+                <colgroup>
+                    <col style="width:4%">
+                    <col style="width:14%">
+                    <col style="width:24%">
+                    <col style="width:6%">
+                    <col style="width:8%">
+                    <col style="width:9%">
+                    <col style="width:12%">
+                    <col style="width:9%">
+                    <col style="width:14%">
+                </colgroup>
+                <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>No. Dokumen</th>
+                    <th>Judul Dokumen</th>
+                    <th>Revisi</th>
+                    <th>No. Terbit</th>
+                    <th>Tanggal Berlaku</th>
+                    <th>Keterangan</th>
+                    <th>Status</th>
+                    <th>Berkas &amp; Aksi</th>
+                </tr>
+                <!-- BARIS FILTER KOLOM -->
+                <tr class="flt">
+                    <th></th>
+                    <!-- revisi30-24sep: isian bebas diganti dropdown. Pilihannya
+                         TIDAK ditulis tangan melainkan dikumpulkan dari isi kolom
+                         masing-masing saat halaman dimuat (lihat isiDropdownFilter
+                         di bawah) - jadi tidak ada daftar yang perlu dirawat dan
+                         tidak akan pernah ada pilihan yang tidak cocok satu baris
+                         pun. Kolom Status tetap dipatok Active/Withdrawn karena
+                         keduanya harus bisa dipilih meski folder itu belum punya
+                         satu pun entri berstatus Withdrawn. -->
+                    <!-- revisi30-lanjutan-24sep: dropdown BUATAN SENDIRI, bukan
+                         <select> bawaan.
+
+                         Alasannya satu dan menentukan: posisi daftar pilihan
+                         sebuah <select> digambar oleh browser/sistem operasi,
+                         BUKAN oleh halaman. Browser menaruhnya supaya opsi yang
+                         sedang terpilih pas menimpa kotaknya - sehingga daftar
+                         itu kerap membuka KE ATAS dan menutupi form tambah di
+                         baris atasnya. Tidak ada CSS yang bisa mencegahnya.
+
+                         Komponen di bawah ini memakai menu ber-position:absolute
+                         yang dijangkarkan tepat di bawah kotak filter, jadi ia
+                         selalu turun dan tidak pernah menutupi apa pun di atas.
+
+                         Kolom Status memakai data-fixed karena Active dan
+                         Withdrawn harus selalu bisa dipilih, meski folder itu
+                         belum punya satu pun entri Withdrawn. -->
+                    <th><div class="mu-dd" data-col="1"></div></th>
+                    <th><div class="mu-dd" data-col="2"></div></th>
+                    <th><div class="mu-dd" data-col="3"></div></th>
+                    <th><div class="mu-dd" data-col="4"></div></th>
+                    <th><div class="mu-dd" data-col="5"></div></th>
+                    <th><div class="mu-dd" data-col="6"></div></th>
+                    <th><div class="mu-dd" data-col="7" data-fixed="Active|Withdrawn"></div></th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${rows}">
+                    <td th:text="${r.no}">1</td>
+                    <td><b th:text="${r.docno}">-</b></td>
+                    <td class="jdl" th:text="${r.judul}">-</td>
+                    <td th:text="${r.rev}">0</td>
+                    <td th:text="${#strings.isEmpty(r.noTerbit)} ? '-' : ${r.noTerbit}">-</td>
+                    <td th:text="${r.terbit}">-</td>
+                    <td th:text="${r.ket} ?: '-'">-</td>
+                    <td>
+                        <span class="st-badge"
+                              th:classappend="${r.status == 'Active'} ? 'st-active' : 'st-withdrawn'"
+                              th:text="${r.status}">Active</span>
+                    </td>
+                    <td class="aksi">
+                        <span th:if="${r.file != null}">
+                            <!-- revisi30-24sep: teks diganti ikon. title= tetap ada
+                                 supaya maksudnya terbaca saat kursor disinggahkan. -->
+                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.file.id}}"
+                               target="_blank" title="Preview berkas">
+                                <span class="material-icons">visibility</span></a>
+                            <a class="qms-act" th:href="@{'/qms/docs/file/' + ${r.file.id}(download=true)}"
+                               title="Unduh berkas">
+                                <span class="material-icons">download</span></a>
+                        </span>
+                        <th:block th:if="${canWrite}">
+                            <div style="display:inline-flex;gap:6px;flex-wrap:wrap;vertical-align:middle">
+                                <button type="button" class="qms-act"
+                                        th:data-id="${r.id}"
+                                        th:data-docno="${r.docno}"
+                                        th:data-judul="${r.judul}"
+                                        th:data-rev="${r.rev}"
+                                        th:data-noterbit="${r.noTerbit}"
+                                        th:data-terbit="${r.terbit}"
+                                        th:data-ket="${r.ket}"
+                                        th:data-status="${r.status}"
+                                        onclick="openEditModal(this)" title="Ubah entri ini">
+                                    <span class="material-icons">edit</span></button>
+                                <!-- dialog konfirmasi dipertahankan apa adanya:
+                                     hapus tidak boleh pernah terjadi tanpa ditanya. -->
+                                <form th:action="@{'/qms/metode/entry/' + ${r.id} + '/delete'}" method="post"
+                                      onsubmit="return confirm('Hapus entri ini dari register?')" style="display:inline">
+                                    <button class="qms-act" type="submit" style="color:#c02626"
+                                            title="Hapus entri ini">
+                                        <span class="material-icons">delete</span></button>
+                                </form>
+                                <!-- revisi33b-26sep: unggah ikut satu deret ikon.
+                                     Input berkas disembunyikan; ikon upload_file
+                                     membukanya, dan begitu berkas dipilih form
+                                     langsung terkirim. -->
+                                <form th:action="@{'/qms/metode/entry/' + ${r.id} + '/file'}"
+                                      method="post" enctype="multipart/form-data" style="display:inline">
+                                    <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx" required
+                                           style="display:none" onchange="if(this.files.length)this.form.submit()">
+                                    <button class="qms-act" type="button" title="Unggah berkas dokumen ini"
+                                            onclick="this.previousElementSibling.click()">
+                                        <span class="material-icons">upload_file</span></button>
+                                </form>
+                            </div>
+                        </th:block>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="qms-empty" th:if="${#lists.isEmpty(rows)}">
+            <span class="material-icons">folder_open</span>
+            <b>Belum ada dokumen terdaftar</b>
+            <p>Register untuk laboratorium ini belum diisi. Tambahkan entri lewat formulir di atas (hanya Admin),
+                atau hubungi Document Controller bila daftar resminya sudah ada.</p>
+        </div>
+
+        <p class="qms-note"><span class="material-icons">info</span>
+            <span>Isi tabel ini berasal dari PDF register resmi (REG/BP32/...). Versi PDF yang sudah
+            ditandatangani tersimpan di <a th:href="@{/qms/metode/register}">Register</a>.</span></p>
+    </div>
+</main>
+
+<!-- ====== MODAL EDIT METODE UJI (HANYA ADMIN) ====== -->
+<div class="qms-modalbg" id="editModalBg" th:if="${canWrite}" onclick="closeEditModal(event)">
+    <div class="qms-modal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+        <div class="qms-modalhead">
+            <b id="editModalTitle">Edit Metode Uji</b>
+            <button type="button" class="qms-x" onclick="closeEditModal()" aria-label="Tutup">
+                <span class="material-icons">close</span></button>
+        </div>
+        <form id="editForm" method="post" action="" class="qms-form">
+            <label>No. Dokumen *
+                <input name="docno" id="emDocno" required class="xl-field">
+            </label>
+            <label>Judul Dokumen *
+                <input name="judul" id="emJudul" required class="xl-field">
+            </label>
+            <div class="g2">
+                <label>Revisi
+                    <input name="rev" id="emRev" class="xl-field">
+                </label>
+                <label>No. Terbit
+                    <input name="noTerbit" id="emNoTerbit" class="xl-field">
+                </label>
+                <label>Tanggal Berlaku
+                    <input name="terbit" id="emTerbit" class="xl-field">
+                </label>
+                <label>Status
+                    <select name="status" id="emStatus" class="xl-field">
+                        <option value="Active">Active</option>
+                        <option value="Withdrawn">Withdrawn</option>
+                    </select>
+                </label>
+            </div>
+            <label>Keterangan
+                <input name="ket" id="emKet" class="xl-field">
+            </label>
+            <div class="qms-actions">
+                <button type="submit" class="qms-btn primary"><span class="material-icons">save</span> Simpan Perubahan</button>
+                <button type="button" class="qms-btn" onclick="closeEditModal()">Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script th:replace="~{lims/qms-layout :: scripts}"></script>
+<script>
+    var activeFilters = {};
+
+    function filterMetodeTable(colIndex, value) {
+        activeFilters[colIndex] = (value || '').trim().toLowerCase();
+        var table = document.getElementById('metodeTable');
+        if (!table) return;
+        var tbody = table.querySelector('tbody');
+        if (!tbody) return;
+        var rows = tbody.querySelectorAll('tr');
+
+        rows.forEach(function(row) {
+            var cells = row.querySelectorAll('td');
+            var show = true;
+            for (var col in activeFilters) {
+                var filterVal = activeFilters[col];
+                if (!filterVal) continue;
+                var cell = cells[col];
+                if (!cell) continue;
+                var text = (cell.textContent || cell.innerText || '').trim().toLowerCase();
+                /* revisi30-24sep: cocok PERSIS, bukan lagi indexOf. Nilainya kini
+                   datang dari dropdown yang isinya diambil dari sel itu sendiri,
+                   jadi pencocokan sebagian justru salah: memilih Revisi "1" akan
+                   ikut memunculkan "10" dan "11". */
+                if (text !== filterVal) {
+                    show = false;
+                    break;
+                }
+            }
+            row.style.display = show ? '' : 'none';
+        });
+    }
+
+    /* revisi30-24sep: mengisi tiap dropdown filter dengan nilai-nilai yang BENAR
+       ADA di kolomnya, diurutkan, tanpa duplikat. Dikerjakan di sisi halaman,
+       bukan di controller, supaya daftarnya selalu sinkron dengan isi tabel dan
+       tidak ada satu pun pilihan yang menghasilkan nol baris. */
+    function tutupSemuaDropdown(kecuali) {
+        Array.prototype.forEach.call(document.querySelectorAll('.mu-dd.on'), function (d) {
+            if (d !== kecuali) { d.classList.remove('on'); }
+        });
+    }
+
+    function isiDropdownFilter() {
+        var table = document.getElementById('metodeTable');
+        if (!table) { return; }
+        var tbody = table.querySelector('tbody');
+        if (!tbody) { return; }
+        var baris = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+
+        Array.prototype.forEach.call(table.querySelectorAll('.mu-dd'), function (dd) {
+            var kolom = parseInt(dd.getAttribute('data-col'), 10);
+
+            /* Nilai diambil dari sel kolomnya sendiri, jadi tidak akan pernah
+               ada pilihan yang menghasilkan nol baris. Kolom ber-data-fixed
+               memakai daftar tetap (Status). */
+            var nilai;
+            var tetap = dd.getAttribute('data-fixed');
+            if (tetap) {
+                nilai = tetap.split('|');
+            } else {
+                var unik = {};
+                baris.forEach(function (tr) {
+                    var td = tr.querySelectorAll('td')[kolom];
+                    if (!td) { return; }
+                    var t = (td.textContent || '').replace(/\s+/g, ' ').trim();
+                    if (t && t !== '-') { unik[t] = true; }
+                });
+                nilai = Object.keys(unik).sort(function (a, b) {
+                    return a.localeCompare(b, 'id', { numeric: true, sensitivity: 'base' });
+                });
+            }
+
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'mu-ddbtn';
+            btn.title = 'Semua';
+            btn.innerHTML = '<span class="v">Semua</span>'
+                + '<span class="material-icons">expand_more</span>';
+
+            var menu = document.createElement('div');
+            menu.className = 'mu-ddmenu';
+
+            function buatOpsi(teks, nilaiOpsi) {
+                var o = document.createElement('button');
+                o.type = 'button';
+                o.className = 'mu-ddopt' + (nilaiOpsi === '' ? ' pilih' : '');
+                o.textContent = teks;
+                o.addEventListener('click', function () {
+                    Array.prototype.forEach.call(menu.querySelectorAll('.mu-ddopt'),
+                        function (x) { x.classList.remove('pilih'); });
+                    o.classList.add('pilih');
+                    btn.querySelector('.v').textContent = teks;
+                    btn.title = teks;
+                    dd.classList.toggle('aktif', nilaiOpsi !== '');
+                    dd.classList.remove('on');
+                    filterMetodeTable(kolom, nilaiOpsi);
+                });
+                return o;
+            }
+
+            menu.appendChild(buatOpsi('Semua', ''));
+            nilai.forEach(function (v) { menu.appendChild(buatOpsi(v, v)); });
+
+            btn.addEventListener('click', function (ev) {
+                ev.stopPropagation();
+                var buka = !dd.classList.contains('on');
+                tutupSemuaDropdown(dd);
+                dd.classList.toggle('on', buka);
+            });
+
+            dd.innerHTML = '';
+            dd.appendChild(btn);
+            dd.appendChild(menu);
+        });
+
+        /* klik di luar atau Escape menutup menu yang sedang terbuka */
+        document.addEventListener('click', function () { tutupSemuaDropdown(null); });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') { tutupSemuaDropdown(null); }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', isiDropdownFilter);
+
+    function openEditModal(btn) {
+        var id = btn.getAttribute('data-id');
+        var form = document.getElementById('editForm');
+        form.action = '/lims/qms/metode/entry/' + id + '/update';
+        document.getElementById('emDocno').value = btn.getAttribute('data-docno') || '';
+        document.getElementById('emJudul').value = btn.getAttribute('data-judul') || '';
+        document.getElementById('emRev').value = btn.getAttribute('data-rev') || '';
+        document.getElementById('emNoTerbit').value = btn.getAttribute('data-noterbit') || '';
+        document.getElementById('emTerbit').value = btn.getAttribute('data-terbit') || '';
+        document.getElementById('emKet').value = btn.getAttribute('data-ket') || '';
+        document.getElementById('emStatus').value = btn.getAttribute('data-status') || 'Active';
+        document.getElementById('editModalBg').classList.add('on');
+    }
+
+    function closeEditModal(e) {
+        if (e && e.target !== document.getElementById('editModalBg')) return;
+        document.getElementById('editModalBg').classList.remove('on');
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            var m = document.getElementById('editModalBg');
+            if (m) m.classList.remove('on');
+        }
+    });
+</script>
+</body>
+</html>

@@ -21,15 +21,15 @@
 ---
 
 ## 2. Daftar File yang Diubah / Dibuat
-1. `src/main/java/com/badak/laboratory/blims/BlimsQmsVvController.java`
+1. `src/main/java/com/badak/laboratory/lims/BlimsQmsVvController.java`
    - Kontroler generik untuk `vv` (Verifikasi & Validasi Metode) dan `kp` (Estimasi Ketidakpastian) menggunakan entri bersama `QMS_PARAMREG`, CRUD parameter admin, dan upload report per slot `vv`/`kp`.
-2. `src/main/java/com/badak/laboratory/blims/BlimsQmsDocController.java`
+2. `src/main/java/com/badak/laboratory/lims/BlimsQmsDocController.java`
    - Menambahkan whitelist `QMS_PARAMREGFILE` pada endpoint `/qms/docs/file/{verId}`.
-3. `src/main/resources/templates/blims/qms-vv.html`
+3. `src/main/resources/templates/lims/qms-vv.html`
    - Template register parameter dengan 3 kartu KPI, filter kolom `tr.flt`, form input admin di atas, slot report (Preview, Download, Upload), dan modal edit parameter.
-4. `src/main/java/com/badak/laboratory/blims/BlimsQmsMasifMethodSeeder.java`
+4. `src/main/java/com/badak/laboratory/lims/BlimsQmsMasifMethodSeeder.java`
    - Menambahkan seeder masif `parameterRegister` untuk menginisialisasi 20 entri parameter uji dan berkas laporan.
-5. `src/test/java/com/badak/laboratory/blims/BlimsQmsVvControllerTest.java`
+5. `src/test/java/com/badak/laboratory/lims/BlimsQmsVvControllerTest.java`
    - Unit test untuk perhitungan 3 kartu KPI, rendering tabel register dan template Thymeleaf, serta otorisasi admin-only.
 
 ---

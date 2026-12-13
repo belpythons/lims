@@ -1,0 +1,13 @@
+package com.lims.laboratory.repository;
+
+import com.lims.laboratory.model.SampleType;
+import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface SampleTypeRepository
+extends JpaRepository<SampleType, Long> {
+    public List<SampleType> findByActiveTrueOrderBySortOrderAscNameAsc();
+
+    public List<SampleType> findAllByOrderBySortOrderAscNameAsc();
+}
+

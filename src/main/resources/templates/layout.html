@@ -4,11 +4,11 @@
 <head th:fragment="head">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${pageTitle} + ' | LIMS - Badak LNG'">LIMS - Badak LNG</title>
+    <title th:text="${pageTitle} + ' | LIMS - LIMS'">LIMS - LIMS</title>
     <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
     <link rel="stylesheet" th:href="@{/css/bootstrap-icons.css}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
-    <link rel="icon" type="image/png" href="/img/logo-badak-lng.png">
+    <link rel="icon" type="image/png" href="">
 </head>
 <body>
     <div class="app-container">
@@ -16,10 +16,10 @@
         <nav class="sidebar" id="sidebar" th:fragment="sidebar">
             <div class="sidebar-header">
                 <div class="d-flex align-items-center">
-                    <img th:src="@{/img/badak-logo.png}" alt="Badak NGL" style="height: 50px; margin-right: 10px;">
+                    <span class="fw-bold px-2 py-1 rounded bg-primary text-white" style="letter-spacing:0.06em;font-size:0.95rem;">LIMS</span>
                     <div>
                         <h5 class="text-white mb-0">LIMS</h5>
-                        <small class="text-white-50">Badak LNG</small>
+                        <small class="text-white-50">LIMS</small>
                     </div>
                 </div>
                 <button class="btn btn-link text-white d-lg-none" onclick="toggleSidebar()">
@@ -27,7 +27,7 @@
                 </button>
             </div>
             <!-- Layout ini kini hanya dipakai oleh layar admin (Manajemen User, Log Aktivitas).
-                 Aplikasi lab sesungguhnya ada di /blims::layout.html; sisa modul lama yang
+                 Aplikasi lab sesungguhnya ada di /lims::layout.html; sisa modul lama yang
                  dulu memakai menu ini sudah diarsipkan ke /legacy-archive. -->
             <div class="sidebar-menu">
                 <a th:href="@{/}" class="sidebar-item">

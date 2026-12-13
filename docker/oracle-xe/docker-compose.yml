@@ -1,0 +1,29 @@
+# Oracle XE 11.2 lokal -- target clone data produksi (lihat docs/CLONE-LOKAL-ORACLE.md).
+#
+# Versi minor SENGAJA sama dengan produksi (XE 11.2) supaya dialect/sequence/
+# VARCHAR2-byte sama persis -- lihat jebakan di docs/ORACLE.md dan CLAUDE.md §4.
+# Port & SID (1521/XE) sengaja sama dengan default BLIMS_ORA_URL di
+# application.properties, jadi tidak perlu env var tambahan di sisi aplikasi.
+#
+# Pakai: ORACLE_PW_LOKAL=<sandi> BLIMS_PW_LOKAL=<sandi> docker compose up -d
+services:
+  oracle-xe:
+    image: gvenzl/oracle-xe:11
+    container_name: lims-oracle-xe-lokal
+    ports:
+      - "1521:1521"
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PW_LOKAL:?set ORACLE_PW_LOKAL dulu, jangan hardcode sandi di sini}
+      APP_USER: lims
+      APP_USER_PASSWORD: ${LIMS_PW_LOKAL:?set LIMS_PW_LOKAL dulu, jangan hardcode sandi di sini}
+    volumes:
+      - lims-oradata:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 5m
+
+volumes:
+  lims-oradata:

@@ -1,8 +1,6 @@
 # ============================================================
-# JANGAN PERNAH di-commit
+# Local Data & Secrets (Never commit)
 # ============================================================
-
-# --- DATA CLIENT ASLI & LOKAL (H2). Ini data, bukan kode. ---
 data/
 data-dev/
 data-lokal/
@@ -10,22 +8,16 @@ data-lokal/
 *.trace.db
 *.lock.db
 
-# --- Konfigurasi instance + kredensial: SELURUH folder config/ ---
-# Dikunci per-folder, bukan per-berkas. application.properties pindah ke sini
-# 27 Agu 2026 (lokasi bawaan Spring Boot `optional:file:./config/`), dan begitu
-# ada berkas tak-terdaftar di dalamnya, `config/` langsung muncul sebagai
-# untracked dan gampang ikut ter-commit. Jangan diganti jadi daftar per-berkas.
 /config/
 application-local.properties
 *.env
 
-# --- Berkas yang diunggah user (dokumen QMS, sertifikat, dll) ---
+# User uploads & document preview cache
 uploads/
-# cache pratinjau dokumen (konversi Word/Excel ke PDF oleh BlimsPreviewKonversi); ~/labcore -> folder repo ini
 cache/
 
 # ============================================================
-# Hasil build - bisa dibuat ulang, tidak perlu disimpan
+# Build Artifacts
 # ============================================================
 target/
 out/
@@ -37,8 +29,7 @@ build/
 *.class
 
 # ============================================================
-# Sisa cara kerja lama (file backup manual).
-# Sekarang digantikan riwayat git - lihat README.md
+# Backups & Temp Files
 # ============================================================
 *.bak
 *.bak-*
@@ -49,14 +40,14 @@ build/
 tpl-backups/
 
 # ============================================================
-# Dependensi & keluaran skrip Node, di mana pun letaknya
+# Node / Frontend Tooling
 # ============================================================
 node_modules/
 package-lock.json
 /*.png
 
 # ============================================================
-# Editor / OS
+# IDE / OS / Logs
 # ============================================================
 .idea/
 .vscode/
@@ -67,36 +58,23 @@ Thumbs.db
 nohup.out
 *.log
 
-# Sub-repositori / template eksternal
+# External starter / binary docs
 platform-app-starter/
-
-# Dokumen binary & media mentah di root
 /*.xlsx
 /*.xls
 /*.pdf
 WhatsApp Image*
 docs/laporan/
 
-# Catatan perencanaan & analisis internal (fokus repo pada kode project)
+# Internal planning notes
 docs/PLANNING-*.md
 docs/RENCANA-*.md
 docs/ANALISIS-*.md
 docs/PERBAIKAN-*.md
 docs/BUILD-OFFLINE.md
 
-# Dokumentasi & Rencana Revisi QMS Resmi (wajib di-commit)
-!docs/revisi-qms-2026-09/
-!docs/revisi-qms-2026-09/**
-
 # ============================================================
-# Berkas runtime instance 8103. Folder ini sekaligus WorkingDirectory
-# service (symlink labcore menunjuk ke sini), jadi state produksi
-# berdampingan dengan source. Tak satu pun boleh masuk git --
-# data/ dan uploads/ sudah dicegah di atas, ini sisanya.
-#
-# /app.pid dan /start.sh sudah dipindah ke backup/ (relik cara start manual
-# sebelum systemd). Polanya sengaja dipertahankan: kalau start.sh dijalankan
-# lagi, keduanya muncul kembali di akar dan tetap tidak boleh masuk git.
+# Runtime files at repo root
 # ============================================================
 /application.properties
 /application.properties.*
@@ -105,8 +83,4 @@ docs/BUILD-OFFLINE.md
 /backup/
 /backups/
 /*.log
-
-
-# Kolam PDF untuk seeder data dummy QMS (blims.seed-qms-masif).
-# Ratusan MB berkas contoh - bukan kode, tidak boleh masuk git.
 /dummy file/

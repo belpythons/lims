@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/layout :: head(${judul} + ' - QMS')}"></head>
+<body class="lims">
+<style th:replace="~{lims/qms-layout :: styles}"></style>
+<style>
+    .vv-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:9px;
+        align-items:end; margin-bottom:12px; }
+    .vv-form label { display:flex; flex-direction:column; gap:4px; font-size:10.6px; font-weight:800;
+        color:#9aa8a4; text-transform:uppercase; letter-spacing:.6px; }
+    .vv-form .wide { grid-column:1 / -1; }
+    .vv-form .act { display:flex; gap:8px; align-items:center; }
+    .vv-editing { border:1px solid #e8b931; background:#fffdf5; border-radius:12px; padding:13px 14px;
+        margin-bottom:12px; }
+    .vv-editing h4 { margin:0 0 9px; font-size:.9rem; color:#8a6a08; display:flex; gap:7px;
+        align-items:center; }
+    /* revisi33b-26sep: form unggah bawa input file (.vv-fileform) tidak ada
+       lagi - ikut pola ikon satu deret; pemilih berkas disembunyikan dan
+       dipicu dari ikon upload_file. */
+    .vv-files { display:flex; flex-direction:column; gap:3px; }
+    .vv-files a { font-size:11.4px; }
+    .vv-param { display:flex; gap:14px; flex-wrap:wrap; align-items:center; margin-bottom:11px;
+        font-size:12.4px; color:#31514c; }
+    .vv-param b { color:#0a3d62; }
+</style>
+<div th:replace="~{lims/qms-layout :: shell(${activeCat}, ${menu})}"></div>
+
+<main class="qms-main">
+    <div class="qms-crumb">
+        <a th:href="@{/qms}">Quality Management System</a>
+        <span class="material-icons">chevron_right</span>
+        <a th:href="@{'/qms/p/' + ${slug}}" th:text="${judul}">-</a>
+        <span class="material-icons">chevron_right</span>
+        <span th:text="${kodeParam}">-</span>
+    </div>
+
+    <div class="qms-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="qms-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <div class="qms-card">
+        <h3 th:text="${kodeParam} + ' · ' + ${namaParam}">-</h3>
+        <p class="sub" th:text="'Rekaman ' + ${judul} + ' untuk parameter ini.'">-</p>
+        <div class="vv-param">
+            <span>Kode: <b th:text="${kodeParam}">-</b></span>
+            <span>Nama: <b th:text="${namaParam}">-</b></span>
+            <span th:if="${!#strings.isEmpty(satuanParam)}">Satuan: <b th:text="${satuanParam}">-</b></span>
+            <span>Jumlah rekaman: <b th:text="${#lists.size(rows)}">0</b></span>
+        </div>
+
+        <!-- ---------- form tambah / ubah rekaman ---------- -->
+        <div th:if="${canWrite}" th:classappend="${edit != null} ? 'vv-editing' : ''">
+            <h4 th:if="${edit != null}"><span class="material-icons">edit</span>
+                <span th:text="'Ubah rekaman: ' + ${edit.name}">Ubah rekaman</span>
+                <a class="qms-act" th:href="@{'/qms/vv/' + ${kunci} + '/' + ${kodeParam}}">Batal</a></h4>
+            <form class="vv-form" method="post"
+                  th:action="@{'/qms/vv/' + ${kunci} + '/' + ${kodeParam} + '/save'}">
+                <input type="hidden" name="id" th:if="${edit != null}" th:value="${edit.id}">
+                <label class="wide">Judul / Uraian
+                    <input class="xl-field" type="text" name="judul" required
+                           th:value="${edit != null} ? ${edit.name} : ''"
+                           placeholder="Uraian singkat rekaman ini"></label>
+                <label th:each="k : ${kolom}">
+                    <span th:text="${k.label}">-</span>
+                    <select class="xl-field" th:if="${!#lists.isEmpty(k.opsiList)}" th:name="${k.field}">
+                        <option value="">- pilih -</option>
+                        <option th:each="o : ${k.opsiList}" th:value="${o}" th:text="${o}"
+                                th:selected="${edit != null and editNilai.get(k.field) == o}"></option>
+                    </select>
+                    <input class="xl-field" th:if="${#lists.isEmpty(k.opsiList)}" type="text"
+                           th:name="${k.field}"
+                           th:value="${edit != null} ? ${editNilai.get(k.field)} : ''">
+                </label>
+                <label class="wide">Keterangan
+                    <input class="xl-field" type="text" name="ket"
+                           th:value="${edit != null} ? ${edit.description} : ''"></label>
+                <div class="act">
+                    <button class="qms-btn primary" type="submit">
+                        <span class="material-icons" th:text="${edit != null} ? 'save' : 'add'">add</span>
+                        <span th:text="${edit != null} ? 'Simpan Perubahan' : 'Tambah Rekaman'">Tambah</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- ---------- tabel rekaman ---------- -->
+        <div class="xl-tablewrap" style="max-height:none" th:if="${!#lists.isEmpty(rows)}">
+            <table class="xl-table">
+                <thead><tr>
+                    <th>Judul / Uraian</th>
+                    <th th:each="k : ${kolom}" th:style="'width:' + ${k.lebar}" th:text="${k.label}">-</th>
+                    <th style="width:140px">Keterangan</th>
+                    <th style="width:170px">Berkas</th>
+                    <th style="width:190px">Aksi</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="r : ${rows}">
+                    <td th:text="${r.judul}">-</td>
+                    <td th:each="k : ${kolom}"
+                        th:text="${#strings.isEmpty(r.nilai.get(k.field))} ? '-' : ${r.nilai.get(k.field)}">-</td>
+                    <td th:text="${#strings.isEmpty(r.ket)} ? '-' : ${r.ket}">-</td>
+                    <td>
+                        <div class="vv-files">
+                            <span th:if="${#lists.isEmpty(r.berkas)}" style="color:#9aa8a4">-</span>
+                            <span th:each="f : ${r.berkas}">
+                                <a th:href="@{'/qms/docs/file/' + ${f.id}}" target="_blank"
+                                   th:text="${f.name}">berkas</a>
+                                <a class="qms-act" th:if="${canWrite}"
+                                   th:href="@{'/qms/docs/file/' + ${f.id}(download=true)}">↓</a>
+                            </span>
+                        </div>
+                    </td>
+                    <td>
+                        <!-- revisi33b-26sep: aksi ikut pola ikon satu deret,
+                             tooltip menggantikan label teks. -->
+                        <div th:if="${canWrite}"
+                             style="display:inline-flex;gap:6px;flex-wrap:wrap;vertical-align:middle">
+                            <a class="qms-act"
+                               th:href="@{'/qms/vv/' + ${kunci} + '/' + ${kodeParam}(edit=${r.id})}"
+                               title="Ubah rekaman ini">
+                                <span class="material-icons">edit</span></a>
+                            <form th:action="@{'/qms/vv/' + ${kunci} + '/rec/' + ${r.id} + '/delete'}"
+                                  method="post" style="display:inline"
+                                  onsubmit="return confirm('Hapus rekaman ini beserta berkasnya?')">
+                                <button class="qms-act" type="submit" style="color:#c02626"
+                                        title="Hapus rekaman ini">
+                                    <span class="material-icons">delete</span></button>
+                            </form>
+                            <form th:action="@{'/qms/vv/' + ${kunci} + '/rec/' + ${r.id} + '/file'}"
+                                  method="post" enctype="multipart/form-data" style="display:inline">
+                                <input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx" required
+                                       style="display:none" onchange="if(this.files.length)this.form.submit()">
+                                <button class="qms-act" type="button" title="Unggah berkas dokumen ini"
+                                        onclick="this.previousElementSibling.click()">
+                                    <span class="material-icons">upload_file</span></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="qms-empty" th:if="${#lists.isEmpty(rows)}">
+            <span class="material-icons">assignment</span>
+            <b>Belum ada rekaman</b>
+            <p th:if="${canWrite}">Tambahkan rekaman lewat formulir di atas.</p>
+            <p th:if="${!canWrite}">Belum ada rekaman untuk parameter ini.</p>
+        </div>
+    </div>
+</main>
+<script th:replace="~{lims/qms-layout :: scripts}"></script>
+</body>
+</html>

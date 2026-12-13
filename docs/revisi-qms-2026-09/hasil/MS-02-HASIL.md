@@ -17,13 +17,13 @@
 ---
 
 ## 2. Daftar File yang Diubah / Dibuat
-1. `src/main/java/com/badak/laboratory/blims/BlimsQmsAcuanController.java`
+1. `src/main/java/com/badak/laboratory/lims/BlimsQmsAcuanController.java`
    - Kontroler 5 kartu folder (`/qms/p/standar-acuan`), register per folder (`/qms/acuan/{kode}`), CRUD entri acuan (`add`, `updateEntry`, `deleteEntry`), manajemen berkas (`uploadFile`, `deleteFile`), dan migrasi idempoten data lama.
-2. `src/main/resources/templates/blims/qms-acuan.html`
+2. `src/main/resources/templates/lims/qms-acuan.html`
    - Template 5 kartu folder (SNI, ASTM, GPA, SM, ISO) dengan ikon relevan, nama panjang, deskripsi badan, dan counter dokumen.
-3. `src/main/resources/templates/blims/qms-acuan-tabel.html`
+3. `src/main/resources/templates/lims/qms-acuan-tabel.html`
    - Template tabel register per folder dengan filter row `tr.flt`, badge status, form input admin di atas, dan modal edit admin.
-4. `src/test/java/com/badak/laboratory/blims/BlimsQmsAcuanControllerTest.java`
+4. `src/test/java/com/badak/laboratory/lims/BlimsQmsAcuanControllerTest.java`
    - Unit test untuk landing 5 kartu, render tabel folder, migrasi idempoten data lama, dan otorisasi admin-only.
 
 ---

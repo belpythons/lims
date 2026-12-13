@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/layout :: head('Sample Approval')}">    <link rel="icon" type="image/png" href="">
+</head>
+<body class="lims">
+<style th:replace="~{lims/layout :: styles}"></style>
+<div th:replace="~{lims/layout :: shell(${active})}"></div>
+<main class="ld-main">
+        <div class="xl-title">Sample Approval</div>
+        <div th:replace="~{lims/layout :: workflowNav(${active})}"></div>
+
+        <div class="xl-tabs">
+            <a class="xl-tab" th:classappend="${tab=='sample'}?'active'" th:href="@{/laboratory/approval}">Sample Approval</a>
+        </div>
+
+        <!-- Blok penjelasan panjang DIHAPUS atas permintaan client (21 Agu 2026,
+             sejalan dengan notulensi rapat 20 Agu: "Hapus informasi di submit dan
+             Approval").
+
+             Yang disisakan hanya SATU baris, dan hanya kalau roster MPS memang
+             kosong. Alasannya: kalau roster kosong, jalur "supervisor on duty"
+             mati senyap dan tombol Approve hilang tanpa keterangan apa pun --
+             yang membaca layar tidak punya cara tahu kenapa.
+
+             DI LUAR .xl-body dengan sengaja: .xl-body itu display:flex, jadi tiap
+             anak langsungnya jadi kolom bersebelahan dan kotak selebar ini akan
+             menggencet tabel sampai nol lebar. -->
+        <!-- Catatan roster DIHAPUS dari sini.
+             Kalimatnya ("Roster hari ini belum diisi ... supaya jalur itu bisa
+             dipakai") terbaca sebagai SYARAT: orang menyimpulkan approval-nya
+             terkunci sampai roster diisi, lalu berhenti mencoba. Padahal itu
+             cuma satu dari empat jalur berhak, dan tombol Setujui-nya ada di
+             sana sepanjang waktu untuk admin, manajer penyetuju, maupun peran
+             yang berwenang.
+
+             Keterangan siapa yang berhak sekarang ditaruh di tempat yang tepat:
+             di sebelah tombolnya, dan hanya kalau tombolnya memang tidak bisa
+             dipakai. Peringatan yang muncul waktu semuanya baik-baik saja
+             melatih orang mengabaikan peringatan. -->
+
+        <div class="xl-body">
+            <form class="xl-filter" method="get" th:action="@{/laboratory/approval}">
+                <input type="hidden" name="tab" th:value="${tab}">
+                <h3>Filter Results</h3>
+                <label>Sample Code</label><input name="sampleCode" th:value="${fSampleCode}">
+                <label>From</label><input type="date" name="from" th:value="${fFrom}">
+                <label>To</label><input type="date" name="to" th:value="${fTo}">
+                <label>Substance</label>
+                <select name="substance"><option value="*">*</option>
+                    <option th:each="s : ${substances}" th:value="${s.code}" th:text="${s.code}"
+                            th:selected="${s.code==fSubstance}"></option>
+                </select>
+                <th:block th:replace="~{lims/layout :: saringJenis}"></th:block>
+                <!-- Panel ini pernah memuat kontrol filter yang tidak pernah
+                     menyaring apa pun: <select> tanpa atribut name sama sekali,
+                     jadi ia tidak ikut terkirim waktu Apply Filters ditekan.
+                     "Site" bahkan terpilih bawaan "Lakeville" -- nama dari data
+                     demo produk aslinya, bukan lokasi PT Badak mana pun.
+                     Dibuang; kalau salah satunya memang mau dipakai menyaring,
+                     kolomnya sudah ada di LimsSample dan yang perlu ditambah
+                     hanya parameter di findSamples. -->
+                <div class="spacer"></div>
+                <button type="button" class="xl-reset" onclick="location.href=this.form.action">
+                    <span class="material-icons" style="font-size:16px">replay</span> Reset Filters</button>
+                <button class="xl-apply"><span class="material-icons" style="font-size:16px">filter_alt</span> Apply Filters</button>
+            </form>
+
+            <div class="xl-grid">
+                <!-- 15-10: kolom disamakan dengan tabel Submit &amp; Approval (tanpa atasan penyetuju) -->
+                <div class="xl-tablewrap xl-ringkas" data-baris="10">
+                    <table class="xl-table">
+                        <thead><tr>
+                            <th>RLS Number</th><th>Sample Code</th><th>Status</th><th>Description</th><th>Plant / Unit</th>
+                            <th>Submitter</th><th>Priority</th><th>Sampling</th><th>Target</th></tr></thead>
+                        <tbody>
+                        <th:block th:each="s,st : ${samples}">
+                            <th:block th:replace="~{lims/layout :: grupRutin(${samples}, ${s}, ${st.index}, 9)}"></th:block>
+                        <tr th:classappend="${s.id==selectedId}?'sel'"
+                            th:attr="data-id=${s.id},data-sub=${s.substanceCode},data-code=${s.sampleCode}"
+                            onclick="location.href='/lims/laboratory/approval?selected='+this.dataset.id">
+                            <td th:text="${s.batchCode}"></td>
+                            <td><span th:text="${#strings.isEmpty(s.kodeTampil) ? '-' : s.kodeTampil}"></span>
+                                <span th:replace="~{lims/layout :: tandaRutin(${s})}"></span></td>
+                            <td class="r-c"><th:block th:replace="~{lims/layout :: stageIcon(${s.status}, ${s.sampleCode})}"></th:block></td>
+                            <td class="r-pot" th:with="d=${#strings.isEmpty(s.description) ? s.subUnit : s.description}" th:text="${d}" th:title="${d}"></td>
+                            <td class="r-pot" th:with="pu=${(s.plant ?: '') + (s.unitName != null ? ' / ' + s.unitName : '')}" th:text="${pu}" th:title="${pu}"></td>
+                            <td class="r-pot" th:text="${s.submitterCode}" th:title="${s.submitterCode}"></td>
+                            <td><span class="ap-pri" th:classappend="${s.priority == 'Critical' ? 'p-crit' : (s.priority == 'High Priority' ? 'p-high' : 'p-norm')}" th:text="${#strings.isEmpty(s.priority) ? 'Normal' : s.priority}"></span></td>
+                            <td th:text="${s.dateOfSampling != null ? #temporals.format(s.dateOfSampling,'dd/MM/yy') + (s.timeSampled != null ? ' ' + s.timeSampled : '') : ''}"></td>
+                            <td th:text="${s.targetCompletionDate != null ? #temporals.format(s.targetCompletionDate,'dd/MM/yy') + (s.targetCompletionTime != null ? ' ' + s.targetCompletionTime : '') : ''}"></td></tr>
+                        </th:block>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="xl-panel-title">Hasil Uji</div>
+                <div class="xl-tablewrap" style="max-height:200px">
+                    <table class="xl-table">
+                        <thead><tr><th>Parameter</th><th>Test Status</th><th>Result</th><th>Spec</th></tr></thead>
+                        <tbody>
+                        <tr th:each="t : ${associatedTests}">
+                            <td th:text="${#strings.isEmpty(t.description) ? t.testCode : t.description}"></td><td th:text="${t.status}"></td>
+                            <td th:with="u=${(unitByTest != null and unitByTest.containsKey(t.testCode)) ? unitByTest.get(t.testCode) : t.resultUnits},off=${offSpecByTest != null and offSpecByTest.containsKey(t.id) ? offSpecByTest.get(t.id) : false}"
+                                th:style="${off} ? 'color:#e00000;font-weight:700' : 'font-weight:600'"
+                                th:text="${#strings.isEmpty(t.result) ? '-' : ((#strings.contains(t.result,' ') or #strings.isEmpty(u)) ? t.result : (t.result + ' ' + u))}"></td>
+                            <td style="color:#666" th:text="${specByTest != null and specByTest.containsKey(t.id) ? specByTest.get(t.id) : '-'}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:replace="~{lims/layout :: substanceCard}"></div>
+            </div>
+            <style>.ap-pri{display:inline-block;padding:1px 8px;border-radius:10px;font-size:10.8px;font-weight:700}.ap-pri.p-norm{background:#eef1f3;color:#5b6770}.ap-pri.p-high{background:#fff3cd;color:#8a6100}.ap-pri.p-crit{background:#fdecea;color:#b3261e}</style>
+
+            <div class="xl-actions" th:attr="data-selected=${selectedId}">
+                <th:block th:if="${selectedId != null and idBolehLepas.contains(selectedId)}">
+                    <!-- Tombol submit SUNGGUHAN di dalam form-nya sendiri.
+
+                         Dulu ia <button onclick="xlApproveConfirm()"> dan form-nya
+                         berdiri terpisah di bawah. Fungsi itu membaca
+                         document.getElementById('xlApprForm').action untuk menyusun
+                         URL-nya -- dan di situ jebakannya: <input name="action"> di
+                         dalam form MENUTUPI properti bawaan form.action, jadi yang
+                         dikembalikan ELEMEN input-nya, bukan string URL. Baris
+                         berikutnya (url.split) melempar "url.split is not a
+                         function", fungsinya mati di situ, dan TIDAK ADA request
+                         yang pernah dikirim. Tombolnya kelihatan hidup dan
+                         sebenarnya tidak melakukan apa pun.
+
+                         Sebagai form biasa, tidak ada nama yang perlu dibaca dari
+                         DOM sama sekali, dan hasil sungguhan dari server yang
+                         tampil -- bukan tebakan dari sisi browser. -->
+                    <form method="post" th:action="@{'/laboratory/approval/approve/' + ${selectedId}}"
+                          onsubmit="return confirm('Setujui dan lepas hasil sample ini? Hasilnya jadi resmi dan report bisa diterbitkan.')">
+                        <input type="hidden" name="action" value="Accept">
+                        <button type="submit" class="xl-act ap-lepas">
+                            <span class="material-icons">verified</span> Approve &amp; Release Results</button>
+                    </form>
+                    <button type="button" class="xl-act ap-balik" onclick="xlOpenModal('xlApprRejectModal')">
+                        <span class="material-icons">undo</span> Return</button>
+                </th:block>
+                <div th:unless="${selectedId != null and idBolehLepas.contains(selectedId)}" class="ap-blok">
+                    <span th:if="${selectedId == null}">Pilih satu sample dulu.</span>
+                    <!-- Penolakan yang BERBICARA: menyebut siapa yang berhak, bukan
+                         cuma menyatakan Anda bukan salah satunya. -->
+                    <span th:unless="${selectedId == null}">
+                        Anda belum berhak melepas hasil sample ini.
+                    </span>
+                </div>
+                <a class="xl-act" th:classappend="${selectedId==null}?'disabled'" target="_blank"
+                   th:href="${selectedId != null} ? @{'/laboratory/report/' + ${selectedId}} : '#'">
+                    <span class="material-icons">description</span> View Report</a>
+
+                <button type="button" class="xl-act primary2" onclick="xlViewResults()">
+                    <span class="material-icons">insights</span> View Results</button>
+                <button type="button" class="xl-act" onclick="xlReport()">
+                    <span class="material-icons">history_edu</span> Reporting</button>
+                <script>
+                    function xlSelId() {
+                        const a = document.querySelector('.xl-actions');
+                        const v = a ? a.getAttribute('data-selected') : null;
+                        return (v && v !== 'null' && v !== '') ? v : null;
+                    }
+                    function xlViewResults() {
+                        if (!xlSelId()) { xlDialog('Results', 'Pilih baris sample dulu.'); return; }
+                        document.getElementById('xlResModal').classList.add('show');
+                    }
+                    function xlReport() {
+                        if (!xlSelId()) { xlDialog('Reporting', 'Pilih baris sample dulu.'); return; }
+                        document.getElementById('xlRepModal').classList.add('show');
+                    }
+                    function xlCloseX(id) { document.getElementById(id).classList.remove('show'); }
+                    function xlPrintReport() {
+                        const doc = document.getElementById('xlReportDoc');
+                        if (!doc) return;
+                        const w = window.open('', '_blank', 'width=900,height=760');
+                        w.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Certificate of Analysis</title>'
+                            + xlReportStyle() + '</head><body>' + doc.innerHTML + '</body></html>');
+                        w.document.close(); w.focus();
+                        setTimeout(function () { w.print(); }, 350);
+                    }
+                    function xlReportStyle() {
+                        return '<style>body{font-family:Arial,Helvetica,sans-serif;color:#222;margin:32px}'
+                            + '.coa-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #0e9384;padding-bottom:12px;margin-bottom:16px}'
+                            + '.coa-title{font-size:24px;font-weight:700;color:#14312c}.coa-sub{font-size:12px;color:#666}'
+                            + '.coa-code{text-align:right;font-size:13px}'
+                            + '.coa-info{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px}'
+                            + '.coa-info td{color:#666;padding:4px 8px 4px 0;width:130px}.coa-info th{text-align:left;font-weight:600;padding:4px 24px 4px 0}'
+                            + '.coa-res{width:100%;border-collapse:collapse;font-size:13px}'
+                            + '.coa-res thead th{background:#0e9384;color:#fff;text-align:left;padding:7px 10px}'
+                            + '.coa-res tbody td{border-bottom:1px solid #e5e5e5;padding:6px 10px}'
+                            + '.coa-note{font-size:11px;color:#888;margin-top:22px}</style>';
+                    }
+                </script>
+            </div>
+        </div>
+
+        <div id="xlApprRejectModal" class="xl-modal-bg">
+            <form method="post" class="xl-modal" th:action="@{'/laboratory/approval/approve/' + ${selectedId}}">
+                <input type="hidden" name="action" value="Reject">
+                <h3 style="margin:0 0 8px;font-family:Ubuntu">Reject Approval - alasan</h3>
+                <p style="font-size:12px;color:#888;margin:0 0 8px">Kenapa sample ini di-reject?</p>
+                <textarea name="reason" required rows="3" style="width:100%;padding:8px;border:1px solid #b9b9b9" placeholder="Alasan reject..."></textarea>
+                <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+                    <button type="button" class="xl-act" onclick="document.getElementById('xlApprRejectModal').style.display='none'">Cancel</button>
+                    <button type="submit" class="xl-act primary">OK, Reject</button>
+                </div>
+            </form>
+        </div>
+        <style>
+            .xl-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:center;justify-content:center}
+            .xl-modal{background:#fff;border-radius:8px;padding:20px 22px;min-width:400px;box-shadow:0 12px 44px rgba(0,0,0,.35)}
+        </style>
+        <script th:inline="javascript">
+            var xlSel = /*[[${selectedId}]]*/ null;
+            function xlOpenModal(id){ if(!xlSel){ xlDialog('Approval','Pilih sample dulu.'); return; } document.getElementById(id).style.display='flex'; }
+        </script>
+
+        <!-- ===== Result view & Reporting (tambahan): angka hasil utk customer + COA ===== -->
+        <style>
+            .xlm-wide { max-width: 860px !important; width: 94% !important; }
+            .xlm-meta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 18px; margin-bottom: 16px;
+                padding-bottom: 14px; border-bottom: 1px solid #e7e7e7; }
+            .xlm-meta > div { display: flex; flex-direction: column; }
+            .xlm-meta label { font-size: 10.5px; letter-spacing: .5px; text-transform: uppercase; color: #8a8a8a; }
+            .xlm-meta b { font-size: 14px; color: #14312c; margin-top: 2px; }
+            .xlm-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+            .xlm-card { border: 1px solid #e3e6e5; border-radius: 8px; padding: 14px 16px; background: #fbfdfc;
+                display: flex; flex-direction: column; gap: 4px; }
+            .xlm-card .xlm-test { font-size: 12px; font-weight: 700; color: #0e9384; letter-spacing: .3px; }
+            .xlm-card .xlm-desc { font-size: 11.5px; color: #777; min-height: 15px; }
+            .xlm-card .xlm-val { margin-top: 6px; }
+            .xlm-card .xlm-val .num { font-size: 28px; font-weight: 700; color: #14312c; line-height: 1; }
+            .xlm-card .xlm-val .unit { font-size: 13px; color: #666; margin-left: 4px; }
+            .xlm-card .xlm-val.pending { font-size: 24px; color: #c2ccc9; }
+            .xlm-card .xlm-status { margin-top: 8px; align-self: flex-start; font-size: 10.5px; font-weight: 600;
+                padding: 2px 9px; border-radius: 20px; background: #eef2f1; color: #556; text-transform: uppercase; letter-spacing: .4px; }
+            .xlm-card .xlm-status.Validated, .xlm-card .xlm-status.Approved { background: #e3f5ef; color: #0b7f6f; }
+            .xlm-card .xlm-status.Tested { background: #fff3e0; color: #b5730c; }
+            .xlm-empty { padding: 20px; text-align: center; color: #999; font-size: 13px; }
+            .xlm-coa .coa-head { display: flex; justify-content: space-between; align-items: flex-end;
+                border-bottom: 3px solid #0e9384; padding-bottom: 12px; margin-bottom: 16px; }
+            .xlm-coa .coa-title { font-size: 22px; font-weight: 700; color: #14312c; }
+            .xlm-coa .coa-sub { font-size: 12px; color: #666; }
+            .xlm-coa .coa-code { text-align: right; font-size: 13px; color: #333; }
+            .xlm-coa .coa-info { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px; }
+            .xlm-coa .coa-info td { color: #666; padding: 4px 8px 4px 0; width: 130px; }
+            .xlm-coa .coa-info th { text-align: left; font-weight: 600; color: #222; padding: 4px 24px 4px 0; }
+            .xlm-coa .coa-res { width: 100%; border-collapse: collapse; font-size: 13px; }
+            .xlm-coa .coa-res thead th { background: #0e9384; color: #fff; text-align: left; padding: 7px 10px; }
+            .xlm-coa .coa-res tbody td { border-bottom: 1px solid #e5e5e5; padding: 6px 10px; }
+            .xlm-coa .coa-note { font-size: 11px; color: #888; margin-top: 22px; }
+            .xlm-actions { margin-top: 16px; display: flex; gap: 10px; }
+        </style>
+
+        <div class="xl-modal-bg" id="xlResModal">
+            <div class="xl-modal xlm-wide">
+                <div class="mhead">
+                    <span>Sample Results<th:block th:each="s : ${samples}" th:if="${s.id==selectedId}"> - <span th:text="${s.sampleCode}"></span></th:block></span>
+                    <span class="material-icons" onclick="xlCloseX('xlResModal')">close</span>
+                </div>
+                <div class="mbody">
+                    <th:block th:each="s : ${samples}" th:if="${s.id==selectedId}">
+                        <div class="xlm-meta">
+                            <div><label>Substance</label><b th:text="${s.substanceCode}">-</b></div>
+                            <div><label>Submitter</label><b th:text="${s.submitterCode}">-</b></div>
+                            <div><label>Lot Number</label><b th:text="${s.lotNumber != null ? s.lotNumber : '-'}">-</b></div>
+                            <div><label>Description</label><b th:text="${s.description != null ? s.description : '-'}">-</b></div>
+                        </div>
+                    </th:block>
+                    <div class="xlm-cards">
+                        <div class="xlm-card" th:each="t : ${associatedTests}">
+                            <div class="xlm-test" th:text="${t.testCode}"></div>
+                            <div class="xlm-desc" th:text="${t.description}"></div>
+                            <div class="xlm-val" th:if="${t.result != null and t.result != ''}">
+                                <span class="num" th:text="${t.result}"></span><span class="unit" th:text="${t.resultUnits}"></span>
+                            </div>
+                            <div class="xlm-val pending" th:unless="${t.result != null and t.result != ''}">-</div>
+                            <div class="xlm-status" th:classappend="${t.status}" th:text="${t.status}"></div>
+                        </div>
+                    </div>
+                    <div class="xlm-empty" th:if="${associatedTests == null or associatedTests.isEmpty()}">No tests associated with this sample.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="xl-modal-bg" id="xlRepModal">
+            <div class="xl-modal xlm-wide">
+                <div class="mhead"><span>Report - Certificate of Analysis</span>
+                    <span class="material-icons" onclick="xlCloseX('xlRepModal')">close</span></div>
+                <div class="mbody">
+                    <div id="xlReportDoc" class="xlm-coa">
+                        <th:block th:each="s : ${samples}" th:if="${s.id==selectedId}">
+                            <div class="coa-head">
+                                <div><div class="coa-title">Certificate of Analysis</div>
+                                    <div class="coa-sub">LIMS - LIMS Laboratory</div></div>
+                                <div class="coa-code"><b th:text="${s.sampleCode}"></b></div>
+                            </div>
+                            <table class="coa-info">
+                                <tr><td>Sample Code</td><th th:text="${s.sampleCode}"></th><td>Batch Code</td><th th:text="${s.batchCode}"></th></tr>
+                                <tr><td>Substance</td><th th:text="${s.substanceCode}"></th><td>Submitter</td><th th:text="${s.submitterCode}"></th></tr>
+                                <tr><td>Lot Number</td><th th:text="${s.lotNumber}"></th><td>Description</td><th th:text="${s.description}"></th></tr>
+                            </table>
+                        </th:block>
+                        <table class="coa-res">
+                            <thead><tr><th>Parameter</th><th>Description</th><th>Result</th><th>Units</th><th>Status</th></tr></thead>
+                            <tbody>
+                            <tr th:each="t : ${associatedTests}">
+                                <td th:text="${t.testCode}"></td><td th:text="${t.description}"></td>
+                                <td th:text="${t.result}"></td><td th:text="${t.resultUnits}"></td><td th:text="${t.status}"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                        <p class="coa-note">This certificate is generated electronically by LIMS and is valid without signature. Results relate only to the sample tested.</p>
+                    </div>
+                    <div class="xlm-actions">
+                        <button class="xl-apply" style="width:auto" onclick="xlPrintReport()">
+                            <span class="material-icons" style="font-size:15px">print</span> Print / Save PDF</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+<!-- Blok di bawah ini TERPERANGKAP DI DALAM <script> (21 Agu 2026).
+     Baris `... + doc.innerHTML + '<style>` membuka string JavaScript berpetik
+     tunggal lalu tidak pernah menutupnya di baris itu, sehingga seluruh CSS,
+     kedua fragment, dan penutup `</body></html>');` ikut terbaca sebagai isi
+     string. Petik tunggal tidak boleh melintasi baris, jadi hasilnya
+     "SyntaxError: Invalid or unexpected token" dan SELURUH blok <script> itu
+     mati - xlPrintReport, xlViewResults, xlReport, xlCloseX semuanya undefined.
+     Sekaligus: .ap-note, .ap-mail, .ap-pos, .ap-blok, dan .xl-act.ap-lepas
+     tidak pernah bergaya, dan timeline "See Status" tidak pernah ada.
+     Tidak terlihat dari membaca template - hanya muncul di console browser. -->
+<style>
+    .ap-note{display:flex;gap:10px;align-items:flex-start;background:#fdf1f0;border:1px solid #f0cfcc;
+        border-left:4px solid #7a1f1a;border-radius:8px;padding:11px 13px;margin:0 18px;
+        font-size:12.5px;color:#5b2a26;line-height:1.55}
+    .ap-note .material-icons{font-size:19px;color:#7a1f1a;flex:0 0 auto;margin-top:1px}
+    .ap-duty{margin-top:6px;background:#fff;border:1px solid #f0cfcc;border-radius:6px;
+        padding:7px 9px;color:#5b2a26}
+    /* tabel-utuh-24sep: max-width 150px + ellipsis memotong alamat surel dan
+       nama jabatan. Dibiarkan membungkus -- surel yang terpotong tidak ada
+       gunanya bagi yang membacanya. */
+    .ap-mail{font-size:11px;overflow-wrap:break-word;word-break:break-all;color:#6b7a86}
+    .ap-pos{font-size:11px;color:#777;overflow-wrap:break-word;word-break:break-word}
+    .xl-act.ap-lepas{background:#7a1f1a;color:#fff;border-color:#7a1f1a}
+    .xl-act.ap-lepas:hover{background:#611712}
+    .xl-act.ap-balik{border-color:#c98a13;color:#8a6100}
+    .ap-blok{font-size:11.8px;color:#8a97a1;background:#f6f9f8;border:1px dashed #d7e0dd;
+        border-radius:6px;padding:9px 10px;line-height:1.5}
+</style>
+<div th:replace="~{lims/layout :: statusTimeline}"></div>
+<style th:replace="~{lims/layout :: stageBadgeStyle}"></style>
+<div th:replace="~{lims/layout :: flash}"></div>
+<script th:replace="~{lims/layout :: scripts}"></script>
+</body>
+</html>

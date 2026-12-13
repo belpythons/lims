@@ -1,4 +1,4 @@
-# Ringkasan Update Besar 1 — B-LIMS
+# Ringkasan Update Besar 1 — LIMS
 
 **Status: Gelombang A–F selesai dan live di 8103 sejak 21 Agustus 2026.**
 Putaran kedua (permintaan 24 Agustus) juga **sudah live seluruhnya** — lihat bagian 0.
@@ -8,7 +8,7 @@ Dokumen ini ringkasan singkat. Rinciannya:
 | Dokumen | Isi |
 |---|---|
 | `PEMETAAN-UPDATE-BESAR-1.md` | Peta kerja lengkap: 74 kebutuhan R-01…R-74, transkripsi `Parameter.jpeg`, penelusuran notulensi satu per satu |
-| `../STATUS.md` | Status seluruh modul B-LIMS, termasuk pekerjaan sebelum Update Besar 1 |
+| `../STATUS.md` | Status seluruh modul LIMS, termasuk pekerjaan sebelum Update Besar 1 |
 
 ---
 
@@ -59,7 +59,7 @@ Sudah diganti **Nilai** dan **Bukti**. Kolom remark itu ternyata **operator pemb
 tempatnya. "Bukti" cuma tempat lampiran dan riwayat; ia dipersempit jadi kolom ikon karena
 selebar kolom biasa ia terbaca seperti wajib diisi.
 
-**"Pas saya upload csv yang ada parameter parameter tuh kok di blims itu ga kedata ya?"**
+**"Pas saya upload csv yang ada parameter parameter tuh kok di lims itu ga kedata ya?"**
 Yang terbaca otomatis **hanya** berkas *Gas Analysis Report* dari GC. Berkas lain harus
 punya kolom parameter/nilai yang bisa dikenali; kalau kodenya tidak cocok dengan master
 TEST, parameternya tidak ketemu dan tidak diisi. Teks Langkah 1 sekarang menyebut hal ini
@@ -262,10 +262,10 @@ dua kertas menyebut nomor berbeda untuk pekerjaan yang sama.
 
 6. **Halaman error 500 sendiri melempar error, dan itu menyembunyikan sebab
    aslinya.** Halaman 500 (dan 404) yang dipakai bersama seluruh aplikasi platform
-   membaca token CSRF tanpa penjaga; B-LIMS mematikan CSRF, jadi halaman errornya
+   membaca token CSRF tanpa penjaga; LIMS mematikan CSRF, jadi halaman errornya
    ikut gagal. Yang sampai ke layar dan ke puncak log adalah error KEDUA itu —
    error nomor 5 di atas tampil sebagai "masalah CSRF", dan sebab sebenarnya harus
-   dicari ratusan baris log ke bawah. B-LIMS sekarang punya halaman 404 dan 500
+   dicari ratusan baris log ke bawah. LIMS sekarang punya halaman 404 dan 500
    sendiri. Tidak menyentuh 13 aplikasi lain yang memakai jar yang sama.
    (24 Agu 2026, sudah live di 8103)
 
@@ -273,32 +273,32 @@ dua kertas menyebut nomor berbeda untuk pekerjaan yang sama.
 
 ## 6. Cara memeriksa sendiri
 
-Skrip ujinya sekarang **ikut di dalam repo**, di `B-LIMS/uji/`, lengkap dengan dua
+Skrip ujinya sekarang **ikut di dalam repo**, di `LIMS/uji/`, lengkap dengan dua
 berkas contoh keluaran GC — jadi tidak lagi tercecer di folder kerja pribadi.
 Petunjuk lengkapnya di `uji/README.md`.
 
 ```bash
-cd B-LIMS/uji
+cd LIMS/uji
 npm install                 # sekali saja, mengambil puppeteer-core
 node cek-jadwal.js          # bawaannya instance LOKAL :8090
 ```
 
-Semua skrip menerima `BLIMS_BASE`, dan **bawaannya instance lokal** — 8103 hanya
+Semua skrip menerima `LIMS_BASE`, dan **bawaannya instance lokal** — 8103 hanya
 tersentuh kalau alamatnya diisi sendiri:
 
 ```bash
-BLIMS_BASE=http://10.10.1.187:8103/blims node cek-jadwal.js
+LIMS_BASE=http://10.10.1.187:8103/lims node cek-jadwal.js
 ```
 
-Akun dan jalur Chrome juga bisa diganti lewat `BLIMS_USER` / `BLIMS_PASS` /
-`BLIMS_CHROME`, supaya skripnya tidak ikut rusak begitu sandi bawaan `admin/admin123`
+Akun dan jalur Chrome juga bisa diganti lewat `LIMS_USER` / `LIMS_PASS` /
+`LIMS_CHROME`, supaya skripnya tidak ikut rusak begitu sandi bawaan `admin/admin123`
 (salah satu temuan audit) diganti.
 
 | Skrip | Yang diperiksa |
 |---|---|
 | `cek-gc.js` | impor GC ujung-ke-ujung (mendaftarkan hasil — jangan di 8103) |
 | `cek-jadwal.js` | layar Jadwal Rutin; baris ujinya dihapus lagi di akhir |
-| `cek-register-rutin.js` | Register Routine; **hanya mendaftarkan** kalau `BLIMS_UJI_DAFTAR=1` |
+| `cek-register-rutin.js` | Register Routine; **hanya mendaftarkan** kalau `LIMS_UJI_DAFTAR=1` |
 | `cek-metode-alat.js` | pemetaan metode/alat + penggantian nama kolom |
 | `cek-impor-rangkap.js` | impor berkas biasa, penanganan nama parameter rangkap |
 | `cek-jserror.js` | error JavaScript di delapan halaman alur sample |
@@ -323,7 +323,7 @@ dicari — lihat bagian 5 nomor 5 dan 6.
 
 - **Push ke Gitea dari laptop gagal** — token Windows Credential Manager kedaluwarsa
   (`remote: Failed to authenticate user`). Jalan pintas yang dipakai: `git bundle` →
-  `scp` ke server → `git fetch` dari bundle → push dari `/home/alfian/blims-live`
+  `scp` ke server → `git fetch` dari bundle → push dari `/home/alfian/lims-live`
   (server pakai `credential.helper=store`, kredensialnya masih sah).
 - **`ddl-auto=update` tidak pernah melebarkan kolom yang sudah ada.** Ia hanya
   MENAMBAH tabel dan kolom baru. Mengubah `@Column(length=...)` di kelas entity
@@ -336,13 +336,13 @@ dicari — lihat bagian 5 nomor 5 dan 6.
   autoconfigure Spring Boot tidak membuat yang bawaan. Kalau perlu JDBC langsung ke
   basis data utama, minta `DataSource` dengan `@Qualifier("dataSource")` secara
   eksplisit.
-- **Dokumen dan skrip uji sekarang ikut di-commit** (`B-LIMS/docs/laporan/`, `B-LIMS/uji/`),
+- **Dokumen dan skrip uji sekarang ikut di-commit** (`LIMS/docs/laporan/`, `LIMS/uji/`),
   jadi sesi berikutnya tidak perlu bergantung pada folder kerja pribadi di laptop.
 - **`sed -i` di Git Bash mengubah akhiran baris LF → CRLF.** Sempat membuat enam
   templat terlihat "berubah seluruhnya" di `git diff` (662 baris untuk satu
   penggantian nama). Repo ini campur CRLF dan LF — periksa dulu per berkas sebelum
   commit. Ini penting karena ada rekan kerja lain di akun `alfian` yang sama.
-- **Instance lokal**: `bash jalankan-lokal.sh` di `LIMS/B-LIMS/` →
-  `http://localhost:8090/blims/`. Basis data lokalnya salinan produksi **sebelum**
+- **Instance lokal**: `bash jalankan-lokal.sh` di `LIMS/LIMS/` →
+  `http://localhost:8090/lims/`. Basis data lokalnya salinan produksi **sebelum**
   Gelombang B, jadi masih memuat substance demo lama (FP0005, GC, MILK01, RAW-W01).
   Kolom Plant-nya sudah disamakan supaya pengelompokan per plant bisa diuji.

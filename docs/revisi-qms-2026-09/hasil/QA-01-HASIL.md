@@ -8,10 +8,10 @@
 - Mencatat seluruh pembaruan metadata ke `QMS_AUDITLOG`.
 
 ## 2. Daftar File yang Diubah / Dibuat
-- `src/main/resources/templates/blims/qms-audit.html`: Mengganti input auditor satu baris menjadi textarea multi-baris.
-- `src/main/resources/templates/blims/qms-audit-detail.html`: Menambahkan styling `white-space: pre-line` pada auditor, tombol "Edit Metadata", modal `#auEditBg`, dan handler JS terkait.
-- `src/main/java/com/badak/laboratory/blims/BlimsQmsAuditController.java`: Menambahkan endpoint `POST /qms/audit/{id}/update` lengkap dengan validasi dan logging.
-- `src/test/java/com/badak/laboratory/blims/BlimsQmsAuditControllerTest.java`: Unit test untuk update metadata audit dan verifikasi render template.
+- `src/main/resources/templates/lims/qms-audit.html`: Mengganti input auditor satu baris menjadi textarea multi-baris.
+- `src/main/resources/templates/lims/qms-audit-detail.html`: Menambahkan styling `white-space: pre-line` pada auditor, tombol "Edit Metadata", modal `#auEditBg`, dan handler JS terkait.
+- `src/main/java/com/badak/laboratory/lims/BlimsQmsAuditController.java`: Menambahkan endpoint `POST /qms/audit/{id}/update` lengkap dengan validasi dan logging.
+- `src/test/java/com/badak/laboratory/lims/BlimsQmsAuditControllerTest.java`: Unit test untuk update metadata audit dan verifikasi render template.
 
 ## 3. Checklist Kriteria Selesai
 - ✅ Buat Audit: isian auditor multi-baris tersimpan utuh di field `c4`.

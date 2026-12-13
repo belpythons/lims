@@ -23,7 +23,7 @@ Yang dijalankan sekarang:
 Dua hal yang **kami putuskan sendiri** dan mudah diubah kalau keliru — cukup
 lewat `/admin/role`, tidak perlu menyentuh kode:
 
-1. `/blims/laboratory/access/**` (ganti sistem login, LDAP, parameter, sandi)
+1. `/lims/laboratory/access/**` (ganti sistem login, LDAP, parameter, sandi)
    **tidak** diberikan ke `CUSTOMER`. Itu layar administrasi, bukan bagian
    Laboratory Data yang dipakai pemohon.
 2. Sisa Laboratory Data diberikan **seluruhnya** ke `CUSTOMER`, termasuk
@@ -43,28 +43,28 @@ butuh keputusan lanjutan (siapa atasannya diambil dari mana — Oracle HR punya
 `RequestMappingHandlerMapping` — rute yang benar-benar dikenal aplikasi — lalu
 memasukkan yang layak jadi halaman ke `app_page`. Tidak ada daftar URL yang
 ditulis tangan, jadi halaman baru muncul sendiri di `/admin/page` pada boot
-berikutnya. Kriterianya: GET, di bawah `/blims`, tanpa path variable, bukan
+berikutnya. Kriterianya: GET, di bawah `/lims`, tanpa path variable, bukan
 endpoint data/berkas (`/api`, `/export`, `/download`, `/print`, `/file`, dst).
 Hasilnya **96 halaman**.
 
 Tiga URL sengaja tidak pernah didaftarkan supaya tidak ada yang terkunci dari
-pintu masuknya sendiri: `/blims`, `/blims/modules-select`, `/blims/account`.
+pintu masuknya sendiri: `/lims`, `/lims/modules-select`, `/lims/account`.
 
 **Penegakan.** `PageAccessInterceptor` memeriksa setiap permintaan ke
-`/blims/**` — GET maupun tulis (POST/PUT/DELETE/PATCH).
+`/lims/**` — GET maupun tulis (POST/PUT/DELETE/PATCH).
 
 URL dicocokkan dengan **menaiki ruas** sampai ketemu halaman terdaftar:
 
 ```
-/blims/qms/docs/12/revision  ->  /blims/qms/docs/12  ->  /blims/qms/docs
+/lims/qms/docs/12/revision  ->  /lims/qms/docs/12  ->  /lims/qms/docs
                                                          ^ terdaftar
 ```
 
-Itu menutup tiga lubang sekaligus: halaman berparameter (`/blims/qms/docs/{id}`),
+Itu menutup tiga lubang sekaligus: halaman berparameter (`/lims/qms/docs/{id}`),
 endpoint data (`/api`, `/export`, `/download`) yang bukan halaman tetapi isinya
 milik halaman induknya, dan permintaan tulis ke halaman yang sama. Pencocokannya
-sadar-ruas, jadi `/blims/media-file/9` **tidak** dianggap bagian dari halaman
-`/blims/media`.
+sadar-ruas, jadi `/lims/media-file/9` **tidak** dianggap bagian dari halaman
+`/lims/media`.
 
 Untuk permintaan tulis yang diperiksa baru hak akses **halamannya**. Pemisahan
 per aksi (`requireAction(url, "CREATE"/"UPDATE"/"DELETE")`) menunggu keputusan
@@ -100,10 +100,10 @@ Diuji di port 8127 terhadap **salinan** database produksi:
 | `admin` membuka QMS, MPS, Maintenance, Inventory, layar admin | 200 semua |
 | Pengguna uji ber-role `CUSTOMER` — Laboratory Data, Library, register | 200 |
 | Pengguna uji ber-role `CUSTOMER` — QMS, MPS, Maintenance, Inventory | **403** |
-| Pengguna uji ber-role `CUSTOMER` — `/blims/laboratory/access/parameter` | **403** |
-| Pengguna uji ber-role `CUSTOMER` — endpoint data `/blims/qms/api/...` | **403** |
-| Pengguna uji ber-role `CUSTOMER` — POST `/blims/qms/p/akta-sk/save`, POST `/blims/mnt/asset/save` | **403** |
-| Pengguna uji ber-role `CUSTOMER` — `/blims/media-file/1`, `/blims/modules-select`, `/blims/account` | lewat (bukan 403) |
+| Pengguna uji ber-role `CUSTOMER` — `/lims/laboratory/access/parameter` | **403** |
+| Pengguna uji ber-role `CUSTOMER` — endpoint data `/lims/qms/api/...` | **403** |
+| Pengguna uji ber-role `CUSTOMER` — POST `/lims/qms/p/akta-sk/save`, POST `/lims/mnt/asset/save` | **403** |
+| Pengguna uji ber-role `CUSTOMER` — `/lims/media-file/1`, `/lims/modules-select`, `/lims/account` | lewat (bukan 403) |
 | `mvn clean package` di JDK 8 | Tests run: 9, Failures: 0 |
 | Halaman 403 | template aplikasi (`templates/error/403.html`), bukan whitelabel |
 

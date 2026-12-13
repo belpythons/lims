@@ -1,0 +1,1469 @@
+        XL_ES={id:d.id, titikAwal:d.titik||''};
+        xlEsIsiJenis(d.jenis||'');
+        xlEsIsiSub(d.titik||'');
+        document.getElementById('xlEsKodeTitik').value=d.titik||'';
+        xlEsMuatParam(d.titik||'');
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' - LIMS'">LIMS</title>
+    <link rel="icon" type="image/png" th:href="@{/favicon.ico}">
+    <link rel="stylesheet" th:href="@{/css/lims.css}">
+    <script defer th:src="@{/js/lims-icons.js}"></script>
+    <!-- lims-reveal.js DICABUT 4 Agu 2026 atas permintaan client: animasi fade
+         in/out saat scroll dihapus total dari isi semua module. Lihat catatan di
+         lims.css (blok "ANIMASI SCROLL ISI MODULE - DICABUT TOTAL"). -->
+</head>
+<body>
+
+<!-- ================= SIDEBAR ================= -->
+<nav class="xl-side" th:fragment="sidebar(active)">
+    <div class="xl-logo">
+        <div class="mark">
+            <span class="fw-bold px-2 py-1 rounded bg-primary text-white" style="letter-spacing:0.06em;font-size:0.95rem;">LIMS</span>
+        </div>
+        <div class="brand"><b>LIMS</b><small>Laboratory Information Management System</small></div>
+    </div>
+    <div class="xl-menu">
+        <div class="xl-navlabel">Overview</div>
+        <a th:href="@{/laboratory}" th:classappend="${active=='dashboard'}?'active'">
+            <span class="material-icons">home</span> Dashboard</a>
+        <a th:href="@{/laboratory/trending}" th:classappend="${active=='trending'}?'active'">
+            <span class="material-icons">insights</span> Trending Data</a>
+        <a th:href="@{/laboratory/my-dashboard}" th:classappend="${active=='my-dashboard'}?'active'">
+            <span class="material-icons">dashboard_customize</span> Your Own Dashboard</a>
+
+        <div class="xl-navlabel">Sample Workflow</div>
+        <a th:href="@{/laboratory/register}" th:classappend="${active=='register'}?'active'">
+            <span class="material-icons">add_circle</span> Register Sample</a>
+        <a th:href="@{/laboratory/reception}" th:classappend="${active=='reception'}?'active'">
+            <span class="material-icons">apps</span> Reception and Allocation</a>
+        <a th:href="@{/laboratory/preparation}" th:classappend="${active=='preparation'}?'active'">
+            <span class="material-icons">cleaning_services</span> Preparation</a>
+        <a th:href="@{/laboratory/result-entry}" th:classappend="${active=='result-entry'}?'active'">
+            <span class="material-icons">table_chart</span> Result Entry</a>
+        <a th:href="@{/laboratory/validation}" th:classappend="${active=='validation'}?'active'">
+            <span class="material-icons">verified_user</span> Validation</a>
+        <a th:href="@{/laboratory/approval}" th:classappend="${active=='approval'}?'active'">
+            <span class="material-icons">approval</span> Approval</a>
+        <a th:href="@{/laboratory/reporting}" th:classappend="${active=='reporting'}?'active'">
+            <span class="material-icons">receipt_long</span> Reporting and Invoicing</a>
+
+        <div class="xl-navlabel">Laboratory</div>
+        <a th:href="@{/laboratory/lab-management}" th:classappend="${active=='lab-management'}?'active'">
+            <span class="material-icons">science</span> Fast Track</a>
+        <a th:href="@{/laboratory/modules}" th:classappend="${active=='modules'}?'active'">
+            <span class="material-icons">extension</span> Procedure</a>
+        <a th:href="@{/laboratory/shift-report}" th:classappend="${active=='shift-report'}?'active'">
+            <span class="material-icons">schedule</span> Shift Report</a>
+
+        <div class="xl-navlabel">Administration</div>
+        <details th:open="${#strings.startsWith(active,'access')}">
+            <summary class="xl-sub-toggle">
+                <span class="material-icons">person</span> Access
+                <span class="material-icons arr">arrow_drop_down</span>
+            </summary>
+            <div class="xl-sub">
+                <a th:href="@{/laboratory/access/change-system}" th:classappend="${active=='access-system'}?'active'">Change System</a>
+                <a th:href="@{/laboratory/access/password}" th:classappend="${active=='access-password'}?'active'">Modify Password</a>
+            </div>
+        </details>
+
+        <details>
+            <summary class="xl-sub-toggle">
+                <span class="material-icons">contact_support</span> Help
+                <span class="material-icons arr">arrow_drop_down</span>
+            </summary>
+            <div class="xl-sub">
+                <a href="#" onclick="xlDialog('About','LIMS - Laboratory Information Management System\nLIMS Laboratory\nVersion 2.0.0');return false;">About</a>
+                <a href="#" onclick="xlDialog('About This System','This system is populated with example data for evaluation.\nAll data can be freely modified.');return false;">About This System</a>
+                <a href="#" onclick="xlDialog('Licence Details','Internal instance - LIMS.\nUnlimited concurrent users.');return false;">Licence Details</a>
+            </div>
+        </details>
+
+        <a th:href="@{/laboratory/contact-person}" th:classappend="${active=='contact-person'}?'active'">
+            <span class="material-icons">contacts</span> Contact Person</a>
+        <a th:href="@{/laboratory/lab-layout}" th:classappend="${active=='lab-layout'}?'active'">
+            <span class="material-icons">map</span> Laboratory Layout</a>
+    </div>
+    <div class="xl-foot">LIMS<small>LIMS &middot; v2.0.0</small></div>
+</nav>
+
+<!-- ================= TOPBAR ================= -->
+<div class="xl-topbar" th:fragment="topbar">
+    <span class="lead"><b>LIMS</b> &middot; Laboratory Data</span>
+    <!-- Tombol kembali ke halaman pemilihan module (tanpa logout) -->
+    <a class="xl-modbtn" th:href="@{/modules-select}" title="Kembali ke pemilihan module">
+        <span class="material-icons">home</span>Home</a>
+    <a class="xl-notifwrap" th:href="@{/laboratory/notifications}" title="Personal Notification"
+       style="position:relative;display:flex;align-items:center;color:inherit">
+        <span class="material-icons" style="cursor:pointer">notifications</span>
+        <span id="xlNotifBadge" class="xl-notif-badge"></span>
+    </a>
+    <span class="material-icons" title="History">history</span>
+    <span class="material-icons" title="Help">help</span>
+    <a th:href="@{/laboratory/access/password}" title="My Account" style="display:flex;color:inherit">
+        <span class="material-icons">account_circle</span></a>
+    <a th:href="@{/logout}" title="Sign out" style="display:flex;color:inherit">
+        <span class="material-icons">logout</span></a>
+    <style>
+        .xl-notif-badge{position:absolute;top:-7px;right:-9px;background:#e02424;color:#fff;font-size:10px;min-width:16px;height:16px;border-radius:8px;display:none;align-items:center;justify-content:center;padding:0 3px;font-family:Arial;font-weight:700}
+        .xl-notif-panel{display:none;position:absolute;top:30px;right:-6px;width:350px;max-height:420px;overflow:auto;background:#fff;border:1px solid #ddd;border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,.28);z-index:400;color:#333}
+        .xl-notif-head{padding:11px 14px;font-weight:600;color:#0a3d62;border-bottom:1px solid #eee;font-size:13px;background:#f7f9fb;position:sticky;top:0}
+        .xl-notif-item{padding:8px 14px;border-bottom:1px solid #f2f2f2;font-size:11.5px;line-height:1.4}
+        .xl-notif-item:last-child{border-bottom:none}
+        .xl-notif-empty{padding:16px;color:#999;font-size:12px;text-align:center}
+    </style>
+    <!-- lonceng = dropdown di tempat (28 Sep 2026); badge ikut diisi skrip ini -->
+    <script th:src="@{/js/lims-notif.js}"></script>
+</div>
+
+<!-- =================================================================
+     TOPBAR HORIZONTAL (mirror struktur QMS) - TAMBAHAN, tidak menggantikan
+     sidebar/topbar di atas. sidebar(active) + topbar TETAP ada apa adanya
+     supaya bisa dibandingkan/dikembalikan kapan saja (klien belum memutuskan
+     mana yang dipakai). Dipakai lewat layout.html :: shell(active),
+     :: styles, :: scripts - active-nya string yang SAMA yang sudah dikirim
+     tiap handler ke sidebar(active) selama ini, jadi tidak perlu ubah
+     controller per-halaman. Kategori & item ada di LimsController.NAV_MENU.
+     ================================================================= -->
+<!-- ================= TOMBOL BACK/NEXT TAHAP SAMPLE WORKFLOW =================
+     Ditaruh di bawah judul (.xl-title) tiap halaman Register -> ... -> Reporting.
+     Urutan & label diambil dari LimsController.workflowStep(active), yang
+     membaca langsung dari kategori "workflow" di NAV_MENU -- satu sumber
+     kebenaran dengan topbar, tidak ada urutan terpisah yang bisa berbeda. -->
+<th:block th:fragment="workflowNav(active)"
+    th:with="wf=${T(com.lims.laboratory.lims.LimsController).workflowStep(active)}">
+<div class="xl-wfnav no-print" th:if="${wf.dalamAlur}">
+    <a class="xl-wfbtn" th:if="${wf.prevUrl} != null" th:href="@{${wf.prevUrl}}">
+        <span class="material-icons">arrow_back</span>
+        <span>Kembali ke <b th:text="${wf.prevNama}">-</b></span>
+    </a>
+    <span class="xl-wfstep" th:text="'Tahap ' + ${wf.posisi} + ' dari ' + ${wf.total}">-</span>
+    <a class="xl-wfbtn primary" th:if="${wf.nextUrl} != null" th:href="@{${wf.nextUrl}}">
+        <span>Lanjut ke <b th:text="${wf.nextNama}">-</b></span>
+        <span class="material-icons">arrow_forward</span>
+    </a>
+</div>
+</th:block>
+
+<div th:fragment="shell(active)"
+     th:with="menu=${T(com.lims.laboratory.lims.LimsController).navMenu()}, activeCat=${T(com.lims.laboratory.lims.LimsController).activeCategoryFor(active)}">
+    <header class="ld-head">
+        <a class="ld-brand" th:href="@{/laboratory}">
+            <span class="fw-bold px-2 py-1 rounded bg-primary text-white" style="letter-spacing:0.06em;font-size:0.95rem;">LIMS</span>
+            <span><b>LIMS</b><small>Laboratory Data</small></span>
+        </a>
+
+        <!-- satu-bar-31jul: nav dipindah ke DALAM header supaya jadi satu baris
+             tunggal (dulu baris terpisah di bawah header, terlihat seperti 2 bar
+             ditumpuk saat header dikecilkan). -->
+        <nav class="ld-nav" id="ldNav" aria-label="Kategori Laboratory Data">
+            <ul class="ld-cats">
+                <li class="ld-cat" th:each="c : ${menu}"
+                    th:classappend="${activeCat == c.slug} ? 'active' : ''">
+                    <button type="button" class="ld-catbtn" aria-haspopup="true" aria-expanded="false">
+                        <span th:text="${c.name}">Kategori</span>
+                        <span class="material-icons caret">expand_more</span>
+                    </button>
+                    <div class="ld-drop">
+                        <a th:each="it : ${c.items}" th:href="@{${it[2]}}"
+                           th:classappend="${(it[0]==active ? 'cur' : '') + (#arrays.length(it) > 3 ? ' ld-' + it[3] : '')}">
+                            <span class="material-icons">chevron_right</span>
+                            <span th:text="${it[1]}">Submenu</span>
+                        </a>
+                    </div>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="ld-headact">
+            <a class="ld-notifwrap" th:href="@{/laboratory/notifications}" title="Personal Notification">
+                <span class="material-icons">notifications</span>
+                <span id="ldNotifBadge" class="ld-notif-badge"></span>
+            </a>
+            <a href="#" title="Help"
+               onclick="xlDialog('About','LIMS - Laboratory Information Management System\nLIMS Laboratory\nVersion 2.0.0');return false;">
+                <span class="material-icons">contact_support</span></a>
+            <a class="xl-modbtn" th:href="@{/modules-select}" title="Kembali ke pemilihan module">
+                <span class="material-icons">home</span>Home</a>
+            <a th:href="@{/account}" title="My Account"><span class="material-icons">account_circle</span></a>
+            <a th:href="@{/logout}" title="Sign out"><span class="material-icons">logout</span></a>
+        </div>
+
+        <button class="ld-burger" type="button" id="ldBurger"
+                aria-label="Buka menu" aria-expanded="false" aria-controls="ldNav">
+            <span class="material-icons">menu</span>
+        </button>
+    </header>
+
+    <!-- ===== Panel filter kiri bisa dilipat (21 Agu 2026, permintaan client) =====
+         Tombolnya DISUNTIK dari sini, bukan ditulis di 17 template yang memakai
+         .xl-filter satu per satu: fragment shell(active) dipakai semua halaman
+         itu, jadi satu tempat ini menutupi seluruhnya sekaligus dan tidak ada
+         halaman yang ketinggalan waktu nanti ada template baru.
+
+         Pilihan lipat disimpan per halaman di localStorage supaya tidak balik
+         terbuka tiap kali filter diterapkan (halaman ini reload penuh setiap
+         Apply Filters -- tanpa penyimpanan, lipatannya hilang terus). -->
+    <script>
+        /* WAJIB menunggu DOMContentLoaded: fragment shell(active) dirender di ATAS
+           <main>, jadi saat skrip ini dieksekusi panel .xl-filter belum ada di
+           dokumen sama sekali. Tanpa penantian ini querySelectorAll selalu kosong
+           dan tombolnya tidak pernah muncul -- tanpa error apa pun. */
+        (function () {
+            function pasangLipatFilter() {
+            var panels = document.querySelectorAll('.xl-filter');
+            if (!panels.length) return;
+            var kunci = 'lims.filter.lipat:' + location.pathname;
+            var tersimpan = null;
+            try { tersimpan = localStorage.getItem(kunci); } catch (e) { /* private mode */ }
+
+            Array.prototype.forEach.call(panels, function (p) {
+                var judul = p.querySelector('h3');
+                var teks = judul ? judul.textContent.trim() : 'Filter';
+
+                var tombol = document.createElement('button');
+                tombol.type = 'button';                 // di dalam <form>, jangan submit
+                tombol.className = 'xl-filter-toggle';
+                tombol.setAttribute('aria-expanded', 'true');
+                tombol.innerHTML = '<span class="material-icons">chevron_left</span>';
+
+                var label = document.createElement('span');
+                label.className = 'xl-filter-vlabel';
+                label.textContent = teks;
+
+                p.insertBefore(label, p.firstChild);
+                p.insertBefore(tombol, p.firstChild);
+
+                function pasang(lipat) {
+                    p.classList.toggle('collapsed', lipat);
+                    tombol.setAttribute('aria-expanded', lipat ? 'false' : 'true');
+                    tombol.title = lipat ? 'Buka ' + teks : 'Tutup ' + teks;
+                    tombol.setAttribute('aria-label', tombol.title);
+
+                    /* lims-icons.js mengganti isi span .material-icons dengan <svg>
+                       lalu menandainya data-xi supaya tidak diproses dua kali. Dua
+                       akibatnya di sini:
+                         - tombol ini dibuat SESUDAH shim itu selesai (ia dimuat
+                           `defer`, jadi jalan sebelum DOMContentLoaded), sehingga
+                           ikonnya harus diminta gambar sendiri; dan
+                         - saat arah chevron berganti, tanda data-xi wajib dihapus
+                           dulu -- kalau tidak, ikonnya tidak pernah ikut berbalik. */
+                    var ikon = tombol.querySelector('.material-icons');
+                    if (ikon) {
+                        delete ikon.dataset.xi;
+                        ikon.textContent = lipat ? 'chevron_right' : 'chevron_left';
+                        if (window.limsIcons) { window.limsIcons.refresh(tombol); }
+                    }
+                }
+                /* TERTUTUP secara bawaan. Panel filter memakan sepertiga lebar
+                   layar padahal yang dicari orang biasanya tabelnya, dan sebagian
+                   besar halaman dibuka untuk melihat daftar, bukan menyaring.
+                   Yang PERNAH membukanya sendiri tetap dihormati: hanya nilai
+                   '0' yang berarti "biarkan terbuka". */
+                pasang(tersimpan !== '0');
+
+                tombol.addEventListener('click', function () {
+                    var lipat = !p.classList.contains('collapsed');
+                    pasang(lipat);
+                    try { localStorage.setItem(kunci, lipat ? '1' : '0'); } catch (e) {}
+                });
+            });
+            }
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', pasangLipatFilter);
+            } else {
+                pasangLipatFilter();
+            }
+        })();
+    </script>
+</div>
+
+<style th:fragment="styles">
+    /* Kolom tombol "Lihat progres sample" - paling kanan, selebar tombolnya saja. */
+    .xl-table th.re-progres, .xl-table td.re-progres{width:40px;text-align:center;padding-left:0;padding-right:6px}
+
+    /* onebar-30jul */
+    /* twobar-30jul */
+    /* headact-account-30jul */
+    /* topbar-gradasi-30jul */
+    /* shrink-topbar-30jul-2 */
+    /* center-enlarge-30jul */
+    /* brand-enlarge-31jul (semua module kecuali QMS) */
+    /* tighten-nav-31jul: padding header dikembalikan ke 6px -- 12px kemarin membuat
+       nav (menu Dashboard/dst) terasa "tenggelam" dengan banyak spasi kosong di
+       atasnya. Logo/teks brand TETAP besar, cuma padding-nya yang dikurangi. */
+    /* satu-bar-31jul: header+nav DIGABUNG jadi satu baris tunggal (dulu 2 baris
+       ditumpuk -- terlihat seperti 2 bar terpisah "saling nindis" begitu header
+       dikecilkan lebih pendek dari nav). Nav sekarang flex:1 di TENGAH header,
+       tanpa sticky/background sendiri (mewarisi gradient header). */
+    /* besarkan-31jul: client minta topbar dibesarkan lagi (mendekati ukuran QMS,
+       tak perlu sama persis) setelah sempat terlalu kecil pasca digabung jadi 1 bar. */
+    .ld-head { display:flex; align-items:center; gap:22px; padding:10px 26px; background:linear-gradient(180deg,#1e5047 0%,#1a463d 100%);
+        border-bottom:none; position:sticky; top:0; z-index:60; }
+    .ld-brand { display:flex; align-items:center; gap:12px; text-decoration:none; flex-shrink:0; }
+    .ld-brand img { width:46px; height:46px; object-fit:contain; }
+    .ld-brand span { display:flex; flex-direction:column; line-height:1.2; }
+    .ld-brand b { font-size:17px; color:#fff; font-weight:800; }
+    .ld-brand small { font-size:12.5px; color:rgba(255,255,255,.72); }
+
+    .ld-headact { margin-left:auto; flex-shrink:0; display:flex; align-items:center; gap:10px; }
+    .ld-headact a { display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,.85);
+        padding:8px; border-radius:9px; transition:background .15s, color .15s; }
+    .ld-headact a:hover { color:#fff; background:rgba(255,255,255,.15); }
+    .ld-headact .xl-modbtn { color:#fff; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.28);
+        padding:7px 14px; border-radius:8px; gap:6px; font-weight:700; font-size:13px; }
+    .ld-headact .xl-modbtn:hover { background:#0e9384; border-color:#0e9384; color:#fff; }
+    .ld-headact .xl-modbtn .material-icons { font-size:16px; }
+    .ld-headact .material-icons { font-size:22px; }
+
+    .ld-burger { display:none; border:1px solid rgba(255,255,255,.32); background:rgba(255,255,255,.1); border-radius:8px;
+        padding:5px 8px; cursor:pointer; color:#fff; flex-shrink:0; }
+
+    /* ---- navigasi (sekarang inline di dalam header, bukan baris terpisah) ---- */
+    .ld-nav { flex:1; min-width:0; }
+    .ld-cats { display:flex; flex-wrap:wrap; justify-content:center; list-style:none; margin:0; padding:0; }
+    .ld-cat { position:relative; }
+    .ld-catbtn {
+        display:flex; align-items:center; gap:6px; background:none; border:none; cursor:pointer;
+        color:rgba(255,255,255,.85); font-size:14.5px; font-weight:600; font-family:inherit;
+        padding:11px 18px; border-bottom:3px solid transparent; transition:color .2s, background .2s;
+    }
+    .ld-catbtn .caret { font-size:19px; transition:transform .25s; }
+    .ld-cat:hover .ld-catbtn, .ld-catbtn:focus-visible { color:#fff; background:rgba(255,255,255,.07); }
+    .ld-cat.open .ld-catbtn { color:#fff; background:rgba(255,255,255,.1); }
+    .ld-cat.open .caret { transform:rotate(180deg); }
+    .ld-cat.active .ld-catbtn { color:#fff; border-bottom-color:#2dd4bf; background:rgba(255,255,255,.07); }
+
+    .ld-drop {
+        position:absolute; top:100%; left:0; min-width:262px; background:#fff;
+        border:1px solid #e4e9e8; border-radius:0 0 10px 10px; box-shadow:0 14px 40px rgba(9,32,28,.2);
+        padding:6px; z-index:70;
+        opacity:0; visibility:hidden; transform:translateY(-6px);
+        transition:opacity .2s, transform .2s, visibility .2s;
+    }
+    .ld-cat.open .ld-drop, .ld-cat:hover .ld-drop, .ld-cat:focus-within .ld-drop { opacity:1; visibility:visible; transform:none; }
+    @media (hover:none) { .ld-cat:hover .ld-drop { opacity:0; visibility:hidden; } }
+    .ld-cat:last-child .ld-drop, .ld-cat:nth-last-child(2) .ld-drop { left:auto; right:0; }
+
+    .ld-drop a {
+        display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:7px;
+        font-size:12.5px; color:#33403d; text-decoration:none; transition:background .16s, color .16s;
+    }
+    .ld-drop a:hover, .ld-drop a:focus-visible { background:#f1f6f5; color:#0b7a6d; }
+    .ld-drop a.cur { background:#e7f5f3; color:#0b7a6d; font-weight:700; }
+    /* 16-10: submenu bertingkat (Routine Result > Water, Gas, ...) */
+    .ld-drop a.ld-grup { font-weight:700; }
+    .ld-drop a.ld-sub { padding-left:34px; font-size:12px; }
+    .ld-drop a.ld-sub .material-icons { font-size:13px; }
+    .ld-drop .material-icons { font-size:15px; color:#9aa8a4; }
+    .ld-drop a:hover .material-icons { color:#0e9384; }
+
+    /* ---- isi halaman ---- */
+    /* perbesar-31jul: isi halaman terasa kecil di layar lebar (viewport 1920 hanya
+       terisi ~1440px). zoom dipakai (bukan ubah tiap font-size satu-satu) supaya
+       teks/kartu/tabel/tombol membesar proporsional sekaligus, dan tetap responsif
+       karena browser menghitung ulang layout pada "lebar ter-zoom" -- diverifikasi
+       0 overflow di 1366-1920px. */
+    .ld-main { padding:18px; max-width:1440px; margin:0 auto; zoom:1.18; }
+
+    /* ---- dashboard: hero + kartu ringkas (30 Juli 2026) ----
+       Disejajarkan dengan .xl-body/.xl-title yang inset 18px di dalam .ld-main. */
+    .ld-dashtop { padding:0 18px; }
+    .ld-hero { display:flex; align-items:center; gap:14px; padding:15px 18px; border-radius:12px;
+        color:#fff; background:linear-gradient(115deg,#14312c 0%,#0d6b62 58%,#0e9384 100%);
+        box-shadow:0 6px 18px rgba(10,61,98,.16); flex-wrap:wrap; margin:14px 0; }
+    .ld-hero .ic { width:44px; height:44px; border-radius:13px; flex-shrink:0;
+        background:rgba(255,255,255,.16); display:grid; place-items:center; }
+    .ld-hero .ic .material-icons { font-size:23px; }
+    .ld-hero b { display:block; font-size:17px; font-weight:700; letter-spacing:-.2px; }
+    .ld-hero > div > span { font-size:12.8px; opacity:.9; }
+    .ld-heroright { margin-left:auto; text-align:right; }
+    .ld-heroright b { font-size:13.5px; }
+    .ld-heroright span { display:block; font-size:12px; opacity:.85; }
+    @media (max-width:720px) { .ld-heroright { margin-left:0; text-align:left; } }
+
+    .ld-kpis { display:grid; grid-template-columns:repeat(6,1fr); gap:11px; }
+    @media (max-width:1250px) { .ld-kpis { grid-template-columns:repeat(3,1fr); } }
+    @media (max-width:700px)  { .ld-kpis { grid-template-columns:repeat(2,1fr); } }
+    .ld-kpi { position:relative; overflow:hidden; display:flex; flex-direction:column; gap:2px;
+        background:#fff; border:1px solid #e4e9e8; border-radius:11px; padding:12px 14px;
+        text-decoration:none; transition:border-color .18s, transform .18s, box-shadow .18s; }
+    .ld-kpi::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--c,#0e9384); }
+    .ld-kpi:hover { border-color:var(--c,#0e9384); transform:translateY(-2px); box-shadow:0 8px 20px rgba(9,32,28,.08); }
+    .ld-kpi > .material-icons { font-size:19px; color:var(--c,#0e9384); }
+    .ld-kpi b { font-size:23px; font-weight:700; color:var(--xl-navy,#14312c); line-height:1.1; }
+    .ld-kpi .lbl { font-size:11.4px; color:#6b7a76; font-weight:600; line-height:1.35; }
+
+    /* sub-teks kecil di kanan judul widget */
+    .xl-widget .wtitle .wsub { font-size:11.4px; font-weight:600; color:#9aa8a4; }
+    /* lencana sisa waktu di panel "Perlu Perhatian" */
+    .ld-dl { display:inline-block; font-size:10.6px; font-weight:700; padding:2px 8px;
+        border-radius:20px; border:1px solid transparent; white-space:nowrap; }
+    .ld-dl.over  { background:#fdeaea; color:#c02626; border-color:#f8c9c9; }
+    .ld-dl.today { background:#fff2e0; color:#b45309; border-color:#fadcb3; }
+    .ld-dl.soon  { background:#fff8db; color:#8a6d09; border-color:#f2e3a4; }
+    .ld-dl.week  { background:#e8f1fd; color:#1d6fd0; border-color:#c5dcf8; }
+
+    /* lonceng notifikasi (badge sederhana - reuse /lims/laboratory/api/notifications yang sudah ada) */
+    .ld-notifwrap { position:relative; display:flex; align-items:center; }
+    .ld-notif-badge { position:absolute; top:-7px; right:-9px; background:#e02424; color:#fff;
+        font-size:10px; min-width:16px; height:16px; border-radius:8px; display:none;
+        align-items:center; justify-content:center; padding:0 3px; font-family:Arial; font-weight:700; }
+
+    /* ---- layar kecil: nav jadi accordion di dalam drawer ---- */
+    @media (max-width: 980px) {
+        /* satu-bar-31jul: nav sekarang anak header (bukan baris terpisah), jadi di
+           layar sempit ia jadi PANEL DROPDOWN yang menggantung di bawah header
+           (position:absolute), bukan lagi block statis yang mendorong konten turun. */
+        .ld-head { position: relative; }
+        .ld-head .xl-modbtn { display: none; }
+        .ld-burger { display: block; }
+        .ld-nav { display: none; position: absolute; top: 100%; left: 0; right: 0;
+            background: linear-gradient(180deg,#1a463d 0%,#14312c 100%); box-shadow: 0 10px 24px rgba(9,32,28,.28);
+            z-index: 65; max-height: calc(100vh - 60px); overflow-y: auto; }
+        .ld-nav.open { display: block; }
+        .ld-cats { flex-direction: column; padding: 6px; }
+        .ld-cat { width: 100%; }
+        .ld-catbtn { width: 100%; justify-content: space-between; border-bottom: none; }
+        .ld-drop {
+            position: static; opacity: 1; visibility: visible; transform: none;
+            box-shadow: none; border: none; border-radius: 0; background: rgba(255, 255, 255, .06);
+            display: none; padding: 2px 6px 8px;
+        }
+        .ld-cat.open .ld-drop { display: block; }
+        .ld-cat:hover .ld-drop { display: none; }
+        .ld-cat.open:hover .ld-drop { display: block; }
+        .ld-drop a { color: rgba(255, 255, 255, .85); }
+        .ld-drop a:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+        .ld-drop .material-icons { color: rgba(255, 255, 255, .5); }
+    }
+
+    /* brand-enlarge-31jul: layar sangat sempit -- brand+headact yang diperbesar
+       bisa meluber kalau tidak dikecilkan lagi khusus di sini (additive-only). */
+    @media (max-width: 480px) {
+        .ld-head { padding: 6px 14px; gap: 8px; }
+        .ld-brand { gap: 8px; }
+        .ld-brand img { width: 36px; height: 36px; }
+        .ld-brand b { font-size: 14.5px; }
+        .ld-brand small { font-size: 11px; }
+        .ld-headact { gap: 3px; }
+        .ld-headact a { padding: 6px; }
+        .ld-headact .material-icons { font-size: 19px; }
+    }
+</style>
+
+<script th:fragment="scripts">
+    (function () {
+        if (window.__bnLoaded) return;
+        window.__bnLoaded = true;
+        var sc = document.createElement('script');
+        sc.src = '/lims/js/lims-notif.js';
+        document.head.appendChild(sc);
+    })();
+    /* lonceng: badge + panel dropdown ditangani static/js/lims-notif.js
+       (dimuat di bawah fragment ini), bukan lagi fetch badge di sini. */
+
+    (function () {
+        var nav = document.getElementById('ldNav');
+        var burger = document.getElementById('ldBurger');
+        if (burger && nav) {
+            burger.addEventListener('click', function () {
+                var open = nav.classList.toggle('open');
+                burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+            });
+        }
+
+        var cats = [].slice.call(document.querySelectorAll('.ld-cat'));
+        cats.forEach(function (cat) {
+            var btn = cat.querySelector('.ld-catbtn');
+            if (!btn) return;
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var wasOpen = cat.classList.contains('open');
+                cats.forEach(function (c) {
+                    c.classList.remove('open');
+                    var b = c.querySelector('.ld-catbtn');
+                    if (b) b.setAttribute('aria-expanded', 'false');
+                });
+                if (!wasOpen) {
+                    cat.classList.add('open');
+                    btn.setAttribute('aria-expanded', 'true');
+                }
+            });
+        });
+
+        function closeAll() {
+            cats.forEach(function (c) {
+                c.classList.remove('open');
+                var b = c.querySelector('.ld-catbtn');
+                if (b) b.setAttribute('aria-expanded', 'false');
+            });
+        }
+        document.addEventListener('click', closeAll);
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+    })();
+    /* Tabel ringkas (13-10): kotak .xl-ringkas[data-baris] setinggi header + N
+       baris sample pertama (baris judul ROUTINE/NON-ROUTINE ikut dihitung). */
+    (function () {
+        function atur() {
+            document.querySelectorAll('.xl-ringkas[data-baris]').forEach(function (w) {
+                var t = w.querySelector('table'); if (!t || !t.tBodies[0]) return;
+                var maks = parseInt(w.getAttribute('data-baris'), 10) || 10;
+                var h = t.tHead ? t.tHead.offsetHeight : 0, n = 0;
+                Array.prototype.forEach.call(t.tBodies[0].rows, function (tr) {
+                    if (n >= maks || tr.style.display === 'none') return;
+                    h += tr.offsetHeight;
+                    if (!tr.classList.contains('xl-grup')) n++;
+                });
+                if (n >= maks) w.style.maxHeight = (h + 2) + 'px';
+            });
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', atur); else atur();
+    })();
+</script>
+
+<!-- ================= FLASH + DIALOG ================= -->
+<th:block th:fragment="stageBadge(st)">
+    <!-- Satu tempat menerjemahkan status teknis jadi kalimat yang dimengerti
+         analis ("Submitted" -> "Menunggu persetujuan atasan").
+
+         DULU sebuah rantai ternary bersarang sembilan tingkat, dan cabang
+         terakhirnya 'g-done' -- hijau pekat, artinya selesai. Akibatnya status
+         apa pun yang tidak dikenali tampil sebagai lencana HIJAU bertuliskan
+         nama status Inggrisnya. Untuk "Rejected by Lab" itu kebalikan dari yang
+         sebenarnya terjadi: sample yang ditolak terlihat seperti sample yang
+         beres. Sekarang pencarian tabel dengan cabang tak-dikenal yang netral.
+
+         th:with ditaruh di th:block PEMBUNGKUS, bukan di elemen span-nya:
+         urutan baku Thymeleaf menjalankan th:if (tier 3) sebelum th:with
+         (tier 4), dan menaruh keduanya di satu elemen adalah cara termudah
+         membuat fragment gagal senyap tanpa melempar apa pun. -->
+    <th:block th:with="LBL=${ {'Registered':'Belum di-submit',
+                               'Submitted':'Menunggu persetujuan atasan',
+                               'Approved by Superior':'Menunggu diterima lab',
+                               'Received':'Sudah diterima lab',
+                               'Prepared':'Preparation / isi hasil',
+                               'Tested':'Menunggu validasi',
+                               'Validated':'Menunggu approval manager',
+                               'Approved':'Disetujui manager',
+                               'Reported':'Report terbit',
+                               'Rejected by Lab':'Ditolak lab',
+                               'Rejected':'Ditolak'} },
+                       CLS=${ {'Registered':'g-draft',
+                               'Submitted':'g-wait',
+                               'Approved by Superior':'g-appr',
+                               'Received':'g-recv',
+                               'Prepared':'g-prep',
+                               'Tested':'g-test',
+                               'Validated':'g-val',
+                               'Approved':'g-done',
+                               'Reported':'g-done',
+                               'Rejected by Lab':'g-tolak',
+                               'Rejected':'g-tolak'} }">
+        <span class="xl-stage"
+              th:classappend="${CLS.containsKey(st) ? CLS.get(st) : 'g-lain'}"
+              th:text="${LBL.containsKey(st) ? LBL.get(st) : st}"></span>
+    </th:block>
+</th:block>
+<!-- ===== Edit Sample bersama (14-10, permintaan Lab). Dipakai Reception & Preparation;
+     butuh model containers & titikMaster (addMasters). Sub Unit dipilih lewat pencarian
+     (gaya Select Submitter) dari Master Parameter = memilih sample point; Jenis Sampel
+     ikut dari titik itu. Parameter = checklist + cari; yang sudah ada hasilnya terkunci.
+     Buka lewat xlEditSampleBuka({id,kode,jenis,titik,size,sizeunit,container}). ===== -->
+<div th:fragment="editSampleModal" th:remove="tag">
+<div id="xlEsModal" class="xl-modal-bg" th:attr="data-base=@{/}" onclick="if(event.target===this)this.style.display='none'">
+    <form id="xlEsForm" method="post" class="xl-modal xl-es-card">
+        <input type="hidden" name="back" id="xlEsBack">
+        <input type="hidden" name="substanceCode" id="xlEsKodeTitik">
+        <input type="hidden" name="adaParam" value="1">
+        <div class="xl-es-head">
+            <b>Edit Sample <span id="xlEsKode" style="color:#0e9384"></span></b>
+            <span class="material-icons" style="cursor:pointer;color:#888" onclick="document.getElementById('xlEsModal').style.display='none'">close</span>
+        </div>
+        <div class="xl-es">
+            <div style="display:flex;gap:10px">
+                <label style="flex:1">Jenis Sampel <input id="xlEsJenis" readonly placeholder="(dari sample point)"></label>
+                <label style="flex:2">Sub Unit
+                    <span class="xl-es-pick">
+                        <input id="xlEsSub" readonly placeholder="Klik untuk pilih..." onclick="xlEsBukaCari()">
+                        <span class="material-icons" onclick="xlEsBukaCari()">search</span>
+                    </span></label>
+            </div>
+            <!-- pencarian sample point (gaya Select Submitter) -->
+            <div id="xlEsCari" class="xl-es-cari" style="display:none">
+                <div class="xl-es-cbar">
+                    <span class="material-icons">filter_alt</span>
+                    <input id="xlEsCariQ" placeholder="Cari sub unit / jenis / plant / train / unit..." oninput="xlEsSaringTitik()">
+                </div>
+                <div class="xl-es-tabel">
+                    <table><thead><tr><th>Sub Unit</th><th>Jenis Sampel</th><th>Plant</th><th>Train</th><th>Unit</th></tr></thead>
+                        <tbody id="xlEsTitikRows"></tbody></table>
+                </div>
+            </div>
+            <div style="display:flex;gap:10px">
+                <label style="flex:2">Size <input name="sampleSize" id="xlEsSize" inputmode="decimal"></label>
+                <label style="flex:1">Satuan <input name="sizeUnit" id="xlEsUnit" placeholder="ml"></label>
+                <label style="flex:3">Container <select name="containerType" id="xlEsCont">
+                    <option value=""></option>
+                    <option th:each="c : ${containers}" th:value="${c.name}" th:text="${c.name}"></option></select></label>
+            </div>
+        </div>
+        <div class="xl-es-psec">Parameter <small>centang yang dianalisa; yang sudah ada hasilnya terkunci</small>
+            <span id="xlEsJml" class="xl-es-jml"></span></div>
+        <input id="xlEsParamQ" class="xl-es-pq" placeholder="Cari parameter..." oninput="xlEsSaringParam()">
+        <div id="xlEsParam" class="xl-es-param">Memuat...</div>
+        <div id="xlEsData" hidden>
+            <i th:each="s : ${titikMaster}" th:attr="data-code=${s.code},data-type=${s.c1},data-sub=${s.c5},data-plant=${s.c3},data-train=${s.c7},data-unit=${s.c4},data-nama=${s.name}"></i>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+            <button type="button" class="xl-es-btn" onclick="document.getElementById('xlEsModal').style.display='none'">Batal</button>
+            <button type="submit" class="xl-es-btn primary"><span class="material-icons" style="font-size:16px;vertical-align:-3px">save</span> Simpan</button>
+        </div>
+    </form>
+</div>
+<style>
+    .xl-es-card{width:720px;max-width:96vw;max-height:94vh;overflow:auto;border-radius:14px!important}
+    .xl-es-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:16px}
+    .xl-es label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#5a6b78;margin-bottom:10px}
+    .xl-es input,.xl-es select{padding:8px 10px;border:1px solid #cfd8d6;border-radius:7px;font-size:13px;font-family:inherit;width:100%;box-sizing:border-box}
+    .xl-es input[readonly]{background:#f4f6f7}
+    .xl-es-pick{display:flex;align-items:center;gap:6px}
+    .xl-es-pick input{cursor:pointer;background:#fff!important}
+    .xl-es-pick .material-icons{color:var(--xl-blue,#0e9384);cursor:pointer}
+    .xl-es-cari{border:1px solid #e3e8ec;border-radius:10px;padding:8px;margin:-4px 0 12px;background:#f7f9fb}
+    .xl-es-cbar{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+    .xl-es-cbar .material-icons{font-size:18px;color:var(--xl-blue,#0e9384)}
+    .xl-es-cbar input{flex:1;padding:8px 10px;border:1px solid #cfd8d6;border-radius:7px;font-size:13px}
+    .xl-es-tabel{max-height:220px;overflow:auto;background:#fff;border:1px solid #e3e8ec;border-radius:8px}
+    .xl-es-tabel table{width:100%;border-collapse:collapse;font-size:12.4px}
+    .xl-es-tabel th{position:sticky;top:0;background:#eef4f2;text-align:left;padding:7px 9px;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:#11283c}
+    .xl-es-tabel td{padding:7px 9px;border-bottom:1px solid #f0f4f3;white-space:nowrap}
+    .xl-es-tabel tbody tr{cursor:pointer}
+    .xl-es-tabel tbody tr:hover{background:rgba(14,147,132,.08)}
+    .xl-es-tabel tbody tr.on{background:#e4f4ef;font-weight:600}
+    .xl-es-psec{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--xl-blue,#0e9384);margin:4px 0 6px;display:flex;align-items:center;gap:6px}
+    .xl-es-psec small{text-transform:none;letter-spacing:0;font-weight:600;color:#9aa6b0}
+    .xl-es-jml{margin-left:auto;text-transform:none;letter-spacing:0;color:#5a6b78}
+    .xl-es-pq{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #cfd8d6;border-radius:7px;font-size:13px;margin-bottom:6px;font-family:inherit}
+    .xl-es-param{max-height:260px;overflow:auto;border:1px solid #e3e8ec;border-radius:10px;padding:2px 10px;font-size:13px}
+    .xl-es-param label{display:flex;align-items:center;gap:9px;padding:8px 2px;border-bottom:1px solid #f0f4f3;cursor:pointer}
+    .xl-es-param label:last-child{border-bottom:0}
+    .xl-es-param input{width:16px;height:16px;accent-color:var(--xl-blue,#0e9384)}
+    .xl-es-param .kunci{font-size:10.5px;color:#a4712a;margin-left:auto}
+    .xl-es-param .sep{font-size:11px;color:#9aa6b0;padding:8px 2px 4px;border-bottom:1px dashed #dfe4e6}
+    .xl-es-btn{padding:9px 16px;border:1px solid #b9b9b9;background:#fff;border-radius:8px;cursor:pointer;font-size:13px;font-family:inherit;font-weight:600}
+    .xl-es-btn.primary{background:var(--xl-blue,#0e9384);color:#fff;border-color:var(--xl-blue,#0e9384)}
+</style>
+<script>
+    var XL_ES={}, XL_ES_TITIK=null;
+    function xlEsTitik(){
+        if(XL_ES_TITIK) return XL_ES_TITIK;
+        XL_ES_TITIK=Array.prototype.map.call(document.querySelectorAll('#xlEsData i'), function(e){
+            var g=function(a){ return e.getAttribute(a)||''; };
+            return {code:g('data-code'), type:g('data-type'), sub:g('data-sub'), plant:g('data-plant'),
+                    train:g('data-train'), unit:g('data-unit'), nama:g('data-nama')};
+        });
+        return XL_ES_TITIK;
+    }
+    function xlEsTeks(s){ var d=document.createElement('div'); d.textContent=s==null?'':s; return d.innerHTML; }
+    function xlEsBukaCari(){
+        var p=document.getElementById('xlEsCari');
+        p.style.display = p.style.display==='none' ? '' : 'none';
+        if(p.style.display===''){ xlEsSaringTitik(); document.getElementById('xlEsCariQ').focus(); }
+    }
+    function xlEsSaringTitik(){
+        var q=(document.getElementById('xlEsCariQ').value||'').toLowerCase().trim();
+        var kode=document.getElementById('xlEsKodeTitik').value;
+        var daftar=xlEsTitik().filter(function(t){
+            return !q || [t.sub,t.type,t.plant,t.train,t.unit,t.nama].join(' ').toLowerCase().indexOf(q)>-1;
+        });
+        daftar.sort(function(a,b){ return (a.type+a.sub+a.train).localeCompare(b.type+b.sub+b.train); });
+        document.getElementById('xlEsTitikRows').innerHTML = daftar.length ? daftar.slice(0,300).map(function(t){
+            return '<tr data-code="'+xlEsTeks(t.code)+'"'+(t.code===kode?' class="on"':'')+' onclick="xlEsPilihTitik(this.getAttribute(\'data-code\'))">'+
+                   '<td>'+xlEsTeks(t.sub||t.nama)+'</td><td>'+xlEsTeks(t.type)+'</td><td>'+xlEsTeks(t.plant)+'</td><td>'+xlEsTeks(t.train)+'</td><td>'+xlEsTeks(t.unit)+'</td></tr>';
+        }).join('') : '<tr><td colspan="5" style="color:#9aa6b0">Tidak ada sample point yang cocok.</td></tr>';
+    }
+    function xlEsTampilTitik(kode){
+        var t=xlEsTitik().filter(function(x){ return x.code===kode; })[0];
+        document.getElementById('xlEsKodeTitik').value=kode||'';
+        document.getElementById('xlEsJenis').value=t ? t.type : (XL_ES.jenisAwal||'');
+        document.getElementById('xlEsSub').value=t ? (t.sub||t.nama)+([t.plant,t.train].filter(Boolean).length ? ' - '+[t.plant,t.train].filter(Boolean).join(' / ') : '') : (XL_ES.subAwal||kode||'');
+    }
+    function xlEsPilihTitik(kode){
+        xlEsTampilTitik(kode);
+        document.getElementById('xlEsCari').style.display='none';
+        xlEsMuatParam(kode);
+    }
+    function xlEsSaringParam(){
+        var q=(document.getElementById('xlEsParamQ').value||'').toLowerCase().trim();
+        document.querySelectorAll('#xlEsParam label').forEach(function(l){
+            l.style.display = !q || l.textContent.toLowerCase().indexOf(q)>-1 ? '' : 'none';
+        });
+        var sep=document.querySelector('#xlEsParam .sep'); if(sep) sep.style.display = q ? 'none' : '';
+    }
+    function xlEsHitung(){
+        var n=document.querySelectorAll('#xlEsParam input[type=checkbox]:checked').length;
+        document.getElementById('xlEsJml').textContent = n+' dipilih';
+    }
+    /* Titik asli -> parameter sample (tercentang = yang ada) + parameter lain (tak tercentang).
+       Titik lain -> parameter titik itu (tercentang semua), yang sudah ada hasilnya tetap ikut. */
+    function xlEsMuatParam(kode){
+        var box=document.getElementById('xlEsParam'), base=document.getElementById('xlEsModal').getAttribute('data-base')||'/';
+        document.getElementById('xlEsParamQ').value='';
+        if(!kode){ box.textContent='Pilih Sub Unit dulu.'; xlEsHitung(); return; }
+        box.textContent='Memuat...';
+        var json=function(r){ return r.json(); };
+        var asal=fetch(base+'laboratory/api/sample-params/'+XL_ES.id,{headers:{'Accept':'application/json'}}).then(json);
+        var p = (kode===XL_ES.titikAwal) ? asal
+            : Promise.all([asal, fetch(base+'laboratory/api/substance-detail?code='+encodeURIComponent(kode),{headers:{'Accept':'application/json'}}).then(json)])
+              .then(function(h){
+                  var out=[], ada={};
+                  (h[1].params||[]).forEach(function(x){ out.push({code:x.code,name:x.name,checked:true,locked:false,other:false}); ada[x.code]=1; });
+                  h[0].forEach(function(x){
+                      if(ada[x.code]){ if(x.locked) out.forEach(function(o){ if(o.code===x.code) o.locked=true; }); return; }
+                      if(x.locked){ out.push({code:x.code,name:x.name,checked:true,locked:true,other:false}); ada[x.code]=1; }
+                  });
+                  h[0].forEach(function(x){ if(!ada[x.code]){ out.push({code:x.code,name:x.name,checked:false,locked:false,other:true}); ada[x.code]=1; } });
+                  return out;
+              });
+        p.then(function(list){
+            if(!list.length){ box.textContent='Sample point ini belum punya parameter di Master Parameter.'; xlEsHitung(); return; }
+            box.innerHTML='';
+            var sudahSep=false;
+            list.forEach(function(x){
+                if(x.other && !sudahSep){ sudahSep=true; var s=document.createElement('div'); s.className='sep'; s.textContent='Parameter lain (bisa ditambahkan)'; box.appendChild(s); }
+                var l=document.createElement('label'), c=document.createElement('input');
+                c.type='checkbox'; c.name='parameters'; c.value=x.code; c.checked=!!(x.checked||x.locked); c.onchange=xlEsHitung;
+                if(x.locked){ c.disabled=true; var h=document.createElement('input'); h.type='hidden'; h.name='parameters'; h.value=x.code; l.appendChild(h); }
+                l.appendChild(c); l.appendChild(document.createTextNode(x.name||x.code));
+                if(x.locked){ var k=document.createElement('span'); k.className='kunci'; k.textContent='ada hasil'; l.appendChild(k); }
+                box.appendChild(l);
+            });
+            xlEsHitung();
+        }).catch(function(){ box.textContent='Gagal memuat parameter (sesi habis? muat ulang halaman).'; });
+    }
+    function xlEditSampleBuka(d){
+        d=d||{};
+        var m=document.getElementById('xlEsModal'), base=m.getAttribute('data-base')||'/';
+        XL_ES={id:d.id, titikAwal:d.titik||'', jenisAwal:d.jenis||'', subAwal:d.subunit||''};
+        document.getElementById('xlEsForm').setAttribute('action', base+'laboratory/reception/edit/'+d.id);
+        /* kembali ke halaman ini (tanpa context path, divalidasi di server) */
+        document.getElementById('xlEsBack').value=(location.pathname+location.search).replace(base.replace(/\/$/,''),'');
+        document.getElementById('xlEsKode').textContent=d.kode||'';
+        document.getElementById('xlEsCari').style.display='none';
+        document.getElementById('xlEsCariQ').value='';
+        xlEsTampilTitik(d.titik||'');
+        document.getElementById('xlEsSize').value=d.size||'';
+        document.getElementById('xlEsUnit').value=d.sizeunit||'';
+        var cs=document.getElementById('xlEsCont'), cv=d.container||'';
+        if(cv && !Array.prototype.some.call(cs.options,function(o){return o.value===cv;})){ var o=document.createElement('option'); o.value=cv; o.textContent=cv; cs.appendChild(o); }
+        cs.value=cv;
+        xlEsMuatParam(d.titik||'');
+        m.style.display='flex';
+    }
+</script>
+</div>
+<th:block th:fragment="stageIcon(st, code)">
+    <!-- Versi ikon stageBadge untuk tabel padat (Sample List Register, Reception;
+         13 Okt 2026). Warna = kelas g-* yang sama; keterangan di tooltip; klik =
+         timeline status. Butuh stageBadgeStyle di halaman pemakainya. -->
+    <th:block th:with="LBL=${ {'Registered':'Belum di-submit','Submitted':'Menunggu persetujuan atasan','Approved by Superior':'Menunggu diterima lab','Received':'Sudah diterima lab','Prepared':'Preparation / isi hasil','Tested':'Menunggu validasi','Validated':'Menunggu approval manager','Approved':'Disetujui manager','Reported':'Report terbit','Rejected by Lab':'Ditolak lab','Rejected':'Ditolak'} },
+                       ICO=${ {'Registered':'edit_note','Submitted':'hourglass_top','Approved by Superior':'how_to_reg','Received':'inventory_2','Prepared':'science','Tested':'fact_check','Validated':'verified','Approved':'task_alt','Reported':'description','Rejected by Lab':'cancel','Rejected':'cancel'} },
+                       CLS=${ {'Registered':'g-draft','Submitted':'g-wait','Approved by Superior':'g-appr','Received':'g-recv','Prepared':'g-prep','Tested':'g-test','Validated':'g-val','Approved':'g-done','Reported':'g-done','Rejected by Lab':'g-tolak','Rejected':'g-tolak'} }">
+        <button type="button" class="xl-stico xl-stage"
+                th:classappend="${CLS.containsKey(st) ? CLS.get(st) : 'g-lain'}"
+                th:attr="data-st=${st},data-code=${code}"
+                th:title="${(LBL.containsKey(st) ? LBL.get(st) : st) + ' - klik untuk lihat status'}"
+                onclick="event.stopPropagation();xlSeeStatus(this)"><span class="material-icons"
+                th:text="${ICO.containsKey(st) ? ICO.get(st) : 'help_outline'}">help_outline</span></button>
+    </th:block>
+</th:block>
+<th:block th:fragment="grupRutin(daftar, s, idx, kolom)">
+    <!-- Baris judul kelompok, muncul HANYA di batas antara rutin dan non-rutin.
+         Client: "memisahkan atau membagi Routine sample dan Non-routine sample
+         ... biar lebih enak pemisahannya". Penyaring menuntut orang memilih
+         dulu; ini memperlihatkan keduanya sekaligus tanpa tercampur.
+
+         Daftarnya sudah diurutkan rutin-dulu di controller, jadi batasnya cukup
+         diperiksa terhadap baris SEBELUMNYA. -->
+    <tr class="xl-grup" th:if="${idx == 0 or daftar[idx - 1].rutin != s.rutin}">
+        <td th:attr="colspan=${kolom}">
+            <span class="xl-rut" th:classappend="${s.rutin} ? 'r-ya' : 'r-no'"
+                  th:text="${s.rutin} ? 'ROUTINE' : 'NON-ROUTINE'"></span>
+        </td>
+    </tr>
+</th:block>
+<th:block th:fragment="saringJenis">
+    <!-- Penyaring Routine / Non-Routine. Satu fragment dipakai delapan layar
+         supaya bentuk, urutan, dan nama parameternya tidak menyimpang antar
+         layar -- kalau tiap layar menulis sendiri, cepat atau lambat ada satu
+         yang memakai nama parameter berbeda dan diam-diam tidak menyaring. -->
+    <label>Type</label>
+    <select name="jenis">
+        <option value="semua" th:selected="${fJenis == null or fJenis == 'semua'}">All</option>
+        <option value="rutin" th:selected="${fJenis == 'rutin'}">Routine</option>
+        <option value="non"   th:selected="${fJenis == 'non'}">Non-Routine</option>
+    </select>
+</th:block>
+<th:block th:fragment="tandaRutin(s)">
+    <span class="xl-rut" th:classappend="${s.rutin} ? 'r-ya' : 'r-no'"
+          th:text="${s.rutin} ? 'ROUTINE' : 'NON-ROUTINE'"
+          th:title="${s.batchCode}"></span>
+</th:block>
+<style th:fragment="stageBadgeStyle">
+    .xl-stage{display:inline-block;padding:2px 9px;border-radius:11px;font-size:10.8px;
+        font-weight:700;white-space:nowrap;letter-spacing:.2px}
+    .xl-stage.g-draft{background:#eceff1;color:#5b6770}
+    .xl-stage.g-wait {background:#e7f0fb;color:#1e6fd0}
+    .xl-stage.g-appr {background:#e8f1ff;color:#0a49a8}
+    .xl-stage.g-recv {background:#e4f4ef;color:#0d7a63}
+    .xl-stage.g-prep {background:#fff3cd;color:#8a6100}
+    .xl-stage.g-test {background:#f0e9fb;color:#5b34a8}
+    .xl-stage.g-val  {background:#e4f4e4;color:#128a12}
+    .xl-stage.g-done {background:#128a12;color:#fff}
+    .xl-stage.g-tolak{background:#fdecea;color:#b3261e}
+    /* Status yang belum punya terjemahan: abu-abu bergaris, supaya terlihat
+       sebagai "belum diterjemahkan" dan bukan sebagai tahap yang sah. */
+    .xl-stage.g-lain {background:#f4f5f6;color:#5b6770;border:1px dashed #c8ced4}
+    /* stageIcon: lencana tahap berbentuk bulatan ikon */
+    .xl-stico.xl-stage{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;
+        padding:0;border-radius:50%;border:0;cursor:pointer;vertical-align:middle;letter-spacing:0}
+    .xl-stico.xl-stage.g-lain{border:1px dashed #c8ced4}
+    .xl-stico .material-icons{font-size:16px}
+    /* Tabel ringkas bersama (13-10): Register, Approval, Reception, Preparation,
+       Result Entry, Validation. Satu baris per sample, header lengket, teks
+       panjang dipotong (isi lengkap di tooltip). */
+    .xl-ringkas{overflow:auto;max-height:460px}
+    .xl-ringkas .xl-table{font-size:11.6px}
+    .xl-ringkas .xl-table thead th{position:sticky;top:0;z-index:2;font-size:10.5px;padding:6px 8px;white-space:nowrap}
+    .xl-ringkas .xl-table tbody td{padding:5px 8px;white-space:nowrap;vertical-align:middle;line-height:1.3}
+    /* overflow-wrap:anywhere bawaan .xl-table membuat lebar minimum sel nyaris nol, jadi
+       teks nowrap meluber menimpa kolom sebelah (badge NON-ROUTINE di Approval 14-10). */
+    .xl-ringkas .xl-table th,.xl-ringkas .xl-table td{overflow-wrap:normal;word-break:normal}
+    .xl-ringkas .xl-table td .xl-rut{white-space:nowrap}
+    .xl-ringkas .xl-table td.r-pot{max-width:170px;overflow:hidden;text-overflow:ellipsis}
+    .xl-ringkas .xl-table td.r-c{text-align:center}
+    .xl-ringkas .r-pil{display:inline-block;max-width:140px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;
+        background:#e7f0fb;color:#0a3d62;font-weight:600;padding:2px 9px;border-radius:11px;font-size:11px}
+
+    /* Rutin vs non-rutin. Sengaja TIDAK memakai warna status di atas: ini
+       bukan tahap, melainkan asal sample, dan dua skala warna yang mirip di
+       satu baris justru membuat keduanya sulit dibaca sekilas. */
+    .xl-rut{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;
+        font-size:9.3px;font-weight:800;letter-spacing:.4px;white-space:nowrap;
+        vertical-align:middle}
+    /* Baris judul kelompok rutin / non-rutin di dalam tabel sample. */
+    tr.xl-grup td{background:#f4f7f6;border-bottom:1px solid #e2e8e6;padding:5px 9px}
+    tr.xl-grup .xl-rut{margin-left:0}
+    tr.xl-grup:hover td{background:#f4f7f6}
+    .xl-rut.r-ya{background:#e4f4ef;color:#0b6f61;border:1px solid #c2e4db}
+    .xl-rut.r-no{background:#f4f5f6;color:#6b757d;border:1px solid #dde1e5}
+</style>
+
+<div th:fragment="statusTimeline">
+    <!-- Dipindah ke sini dari register.html supaya SEMUA halaman workflow bisa
+         menampilkan posisi sebuah sample, bukan cuma halaman pendaftaran.
+         Kelas .xl-see juga ikut pindah: halaman lain sudah memakainya tetapi
+         definisi dasarnya dulu terkurung di register.html. -->
+<!-- ===== Samples-on-batch: See Status milestone popup ===== -->
+<div id="xlSbBg" class="xl-sb-bg" onclick="if(event.target===this)this.style.display='none'">
+    <div class="xl-sb">
+        <div class="xl-sb-head">
+            <div><span class="material-icons" style="font-size:19px;vertical-align:-4px;color:#0a3d62">progres_sample</span>
+                Progress Pengajuan - <b id="xlSbCode"></b></div>
+            <span class="material-icons" style="cursor:pointer;color:#888" onclick="document.getElementById('xlSbBg').style.display='none'">close</span>
+        </div>
+        <div id="xlSbBody" class="xl-sb-body"></div>
+        <div class="xl-sb-foot" id="xlSbFoot"></div>
+    </div>
+</div>
+<style>
+    .xl-see{display:inline-block;font-size:11px;padding:2px 8px;margin:0 2px;border:1px solid #0a3d62;color:#0a3d62;border-radius:4px;background:#fff;cursor:pointer;text-decoration:none;font-weight:600;line-height:1.6}
+    .xl-see:hover{background:#0a3d62;color:#fff}
+    .xl-icobtn{padding:3px 7px;line-height:0;vertical-align:middle}
+    .xl-icobtn .material-icons{font-size:17px;display:block}
+    .xl-sb-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:320;display:none;align-items:center;justify-content:center}
+    .xl-sb{background:#fff;border-radius:10px;width:520px;max-width:94vw;max-height:90vh;overflow:auto;box-shadow:0 16px 50px rgba(0,0,0,.4)}
+    .xl-sb-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #eee;font-size:15px;font-family:Ubuntu;color:#0a3d62}
+    .xl-sb-body{padding:18px 22px 4px}
+    .xl-sb-foot{padding:11px 18px;border-top:1px solid #eee;font-size:12px;color:#555;background:#fafafa;border-radius:0 0 10px 10px}
+    .sb-node{display:flex;gap:14px;position:relative}
+    .sb-node .sb-line{position:absolute;left:15px;top:32px;bottom:-4px;width:2px;background:#e0e0e0}
+    .sb-node:last-child .sb-line{display:none}
+    .sb-dot{width:32px;height:32px;min-width:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;z-index:1}
+    .sb-txt{padding:3px 0 20px}
+    .sb-txt .t{font-weight:600;font-size:13.5px}
+    .sb-txt .s{font-size:11.5px;margin-top:1px}
+    .sb-done .sb-dot{background:#128a12}
+    .sb-done .s{color:#128a12}
+    .sb-active .sb-dot{background:#1e6fd0;box-shadow:0 0 0 4px rgba(30,111,208,.18)}
+    .sb-active .s{color:#1e6fd0;font-weight:600}
+    .sb-pending .sb-dot{background:#cfd6dd}
+    .sb-pending .t{color:#98a2ad}
+    .sb-pending .s{color:#b0b8c0}
+</style>
+<script>
+    var XL_SB_STAGES=['Submitted','Approved By User Superior','Received By Lab & EC','Analysis','Validation','Approved by Lab & EC Manager','Report Released'];
+    /* Angka = indeks tahap yang SEDANG BERJALAN; tahap sebelumnya ditandai selesai.
+       Dulu 'Registered' bernilai 2, sehingga sample yang baru saja didaftarkan sudah
+       menampilkan 'Submitted' dan 'Approved By User Superior' tercentang hijau padahal
+       submit & persetujuan atasan belum terjadi sama sekali. Sekarang:
+         Registered           -> 0  belum di-submit
+         Submitted            -> 1  menunggu persetujuan atasan
+         Approved by Superior -> 2  menunggu diterima Lab & EC  */
+    var XL_SB_ACTIVE={'Registered':0,'Submitted':1,'Approved by Superior':2,
+                      'Received':3,'Prepared':3,'Tested':4,'Validated':5,'Approved':7,'Reported':7};
+    function xlSeeStatus(btn){
+        var st=btn.getAttribute('data-st')||'';
+        var code=btn.getAttribute('data-code')||'';
+        var active=XL_SB_ACTIVE.hasOwnProperty(st)?XL_SB_ACTIVE[st]:0;
+        document.getElementById('xlSbCode').textContent=code;
+        var html='';
+        for(var i=0;i<XL_SB_STAGES.length;i++){
+            var cls,sub,icon;
+            if(i<active){cls='sb-done';sub='Selesai';icon='check';}
+            else if(i===active){cls='sb-active';sub='Sedang berjalan';icon='autorenew';}
+            else{cls='sb-pending';sub='Menunggu';icon='radio_button_unchecked';}
+            html+='<div class="sb-node '+cls+'"><div class="sb-line"></div>'+
+                  '<div class="sb-dot"><span class="material-icons" style="font-size:18px">'+icon+'</span></div>'+
+                  '<div class="sb-txt"><div class="t">'+XL_SB_STAGES[i]+'</div><div class="s">'+sub+'</div></div></div>';
+        }
+        document.getElementById('xlSbBody').innerHTML=html;
+        var done=active>=XL_SB_STAGES.length;
+        document.getElementById('xlSbFoot').innerHTML=done
+            ? '<b style="color:#128a12">Report released.</b> Digital report otomatis ter-generate setelah Approved by Lab & EC Manager.'
+            : 'Tahap sekarang: <b>'+(XL_SB_STAGES[active]||'-')+'</b>';
+        document.getElementById('xlSbBg').style.display='flex';
+    }
+</script>
+</div>
+
+<div th:fragment="flash">
+    <!-- Pesan dari server tidak lagi digambar sebagai banner polos, melainkan
+         dititipkan ke JS lalu ditampilkan lewat xlToast yang sama dengan aksi
+         AJAX. Satu bentuk notifikasi untuk semua sumber, bukan dua yang
+         kebetulan mirip. -->
+    <div id="xlFlashData" style="display:none"
+         th:attr="data-ok=${flash},data-err=${flashError}"></div>
+    <div id="xlToastWrap"></div>
+
+    <div class="xl-modal-bg" id="xlModal">
+        <div class="xl-modal">
+            <div class="mhead"><span id="xlModalTitle"></span>
+                <span class="material-icons" onclick="document.getElementById('xlModal').classList.remove('show')">close</span>
+            </div>
+            <div class="mbody" id="xlModalBody" style="white-space:pre-line;font-size:13.5px"></div>
+        </div>
+    </div>
+
+    <style>
+        #xlToastWrap{position:fixed;top:18px;right:18px;z-index:600;display:flex;
+            flex-direction:column;gap:10px;pointer-events:none;max-width:min(380px,92vw)}
+        .xl-tst{pointer-events:auto;display:flex;gap:11px;align-items:flex-start;
+            background:#fff;border-radius:10px;padding:12px 13px 12px 12px;
+            box-shadow:0 10px 34px rgba(16,32,44,.20),0 2px 6px rgba(16,32,44,.10);
+            border-left:4px solid #12833f;position:relative;overflow:hidden;
+            opacity:0;transform:translateX(26px) scale(.97);
+            transition:opacity .26s ease,transform .26s cubic-bezier(.2,.9,.3,1)}
+        .xl-tst.in{opacity:1;transform:none}
+        .xl-tst .ic{width:28px;height:28px;min-width:28px;border-radius:50%;
+            display:flex;align-items:center;justify-content:center;color:#fff}
+        .xl-tst .ic .material-icons{font-size:17px}
+        .xl-tst .tx{flex:1;min-width:0}
+        .xl-tst .tt{font-family:Ubuntu,system-ui,sans-serif;font-weight:700;
+            font-size:13px;color:#16232c;line-height:1.35}
+        .xl-tst .ms{font-size:12.3px;color:#4a5a66;line-height:1.5;margin-top:2px;
+            word-break:break-word}
+        .xl-tst .cl{cursor:pointer;color:#b6c0c8;font-size:16px;line-height:1;
+            padding:1px 2px;border-radius:4px}
+        .xl-tst .cl:hover{color:#5b6770;background:#eef2f4}
+        .xl-tst .bar{position:absolute;left:0;bottom:0;height:3px;width:100%;
+            background:currentColor;opacity:.30;transform-origin:left;
+            animation:xlTstBar linear forwards}
+        @keyframes xlTstBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+        .xl-tst.ok  {border-left-color:#12833f;color:#12833f}
+        .xl-tst.ok   .ic{background:#12833f}
+        .xl-tst.err {border-left-color:#c0392b;color:#c0392b}
+        .xl-tst.err  .ic{background:#c0392b}
+        .xl-tst.info{border-left-color:#1e6fd0;color:#1e6fd0}
+        .xl-tst.info .ic{background:#1e6fd0}
+        .xl-tst.warn{border-left-color:#c98a13;color:#c98a13}
+        .xl-tst.warn .ic{background:#c98a13}
+        @media (prefers-reduced-motion:reduce){
+            .xl-tst{transition:none}
+            .xl-tst .bar{animation:none}
+        }
+        @media (max-width:520px){
+            #xlToastWrap{left:12px;right:12px;top:12px;max-width:none}
+        }
+    </style>
+
+    <script>
+        /* Kembaran sisi-JS dari fragmen stageBadge: panel detail sample diisi
+           lewat fetch, jadi tidak bisa memakai fragmen Thymeleaf. Daftarnya harus
+           tetap sama dengan yang di stageBadge kalau salah satunya diubah. */
+        var XL_TAHAP = {
+            /* Dua status PER PARAMETER, bukan per sample. Kartu Sample Detail
+               memakai penerjemah yang sama untuk kolom Status parameternya,
+               dan tanpa keduanya ia menampilkan "Not Started" apa adanya. */
+            'Not Started':'Belum diisi',
+            'Entered':'Sudah diisi, belum dilanjutkan',
+            'Rejected by Lab':'Ditolak lab',
+            'Rejected':'Ditolak',
+            'Registered':'Belum di-submit',
+            'Submitted':'Menunggu persetujuan atasan',
+            'Approved by Superior':'Menunggu diterima lab',
+            'Received':'Sudah diterima lab',
+            'Prepared':'Preparation / isi hasil',
+            'Tested':'Menunggu validasi',
+            'Validated':'Menunggu approval manager',
+            'Approved':'Disetujui manager',
+            'Reported':'Report terbit'
+        };
+        function xlLabelTahap(st){ return XL_TAHAP[st] || st || '-'; }
+
+        function xlDialog(title, body) {
+            document.getElementById('xlModalTitle').textContent = title;
+            document.getElementById('xlModalBody').textContent = body;
+            document.getElementById('xlModal').classList.add('show');
+        }
+        function xlSelectRow(tr) {
+            tr.closest('tbody').querySelectorAll('tr').forEach(r => r.classList.remove('sel'));
+            tr.classList.add('sel');
+        }
+
+
+        /* ============ Simpan tanpa halaman berkedip ============
+           Dipakai form yang diberi data-simpan-ditempat="<selector>".
+           Baca alasan lengkapnya di komentar besar; ringkasnya: yang tergambar
+           sesudah menyimpan SELALU HTML yang baru dirender server, dan setiap
+           keraguan jatuh kembali ke pengiriman form biasa. */
+        function xlSimpanDiTempat(form, ev) {
+            var sasaran = form.getAttribute('data-simpan-ditempat');
+            if (!sasaran || !window.fetch || !window.DOMParser) { return true; }
+            if (form.enctype && form.enctype.indexOf('multipart') === 0) { return true; }
+
+            var data;
+            try { data = new FormData(form); } catch (e) { return true; }
+            /* Tombol yang DITEKAN ikut terkirim. Tanpa ini "Save" dan
+               "Save & Send to Validation" jadi tidak bisa dibedakan server --
+               yang membedakan cuma name="lanjutkan" milik tombolnya. */
+            var tekan = ev && ev.submitter ? ev.submitter : null;
+            if (tekan && tekan.name) { data.append(tekan.name, tekan.value || ''); }
+
+            var badan;
+            try {
+                badan = new URLSearchParams();
+                data.forEach(function (v, k) {
+                    if (typeof v === 'string') { badan.append(k, v); }
+                });
+            } catch (e) { return true; }
+
+            if (ev) { ev.preventDefault(); }
+            var tombol = form.querySelectorAll('button[type=submit], input[type=submit]');
+            Array.prototype.forEach.call(tombol, function (b) { b.disabled = true; });
+            var kembalikan = function () {
+                Array.prototype.forEach.call(tombol, function (b) { b.disabled = false; });
+            };
+            /* Jalan mundur: kirim form sungguhan. Dipakai untuk SETIAP keadaan
+               yang tidak bisa dipastikan -- lebih baik halaman berkedip
+               daripada perubahan yang tidak jelas tersimpan atau tidak. */
+            var mundur = function () { kembalikan(); form.submit(); };
+
+            fetch(form.action, {
+                method: 'POST',
+                body: badan,
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                credentials: 'same-origin',
+                redirect: 'follow',
+            }).then(function (res) {
+                if (!res.ok) { mundur(); return null; }
+                var tujuan;
+                try { tujuan = new URL(res.url, window.location.href); }
+                catch (e) { mundur(); return null; }
+                /* Server memindahkan orang ke layar lain (mis. Save & Send ke
+                   Validation). Itu tujuannya, bukan refresh yang tidak perlu --
+                   jadi benar-benar pindah. */
+                if (tujuan.pathname !== window.location.pathname) {
+                    window.location.href = res.url;
+                    return null;
+                }
+                return res.text().then(function (html) { return { html: html, url: res.url }; });
+            }).then(function (hasil) {
+                if (!hasil) { return; }
+                var doc = new DOMParser().parseFromString(hasil.html, 'text/html');
+                var baru = doc.querySelector(sasaran);
+                var lama = document.querySelector(sasaran);
+                if (!baru || !lama) { mundur(); return; }
+
+                var gulir = window.scrollY;
+                lama.replaceWith(baru.cloneNode(true));
+                window.scrollTo(0, gulir);
+                /* 15-10: DOMContentLoaded tidak jalan lagi untuk bagian yang baru
+                   ditukar; halaman yang perlu merapikan ulang (mis. warna off-spec
+                   Result Entry) mendengarkan peristiwa ini. */
+                document.dispatchEvent(new CustomEvent('xl:ditukar', { detail: { sasaran: sasaran } }));
+
+                /* Alamatnya ikut disamakan dengan tujuan redirect, supaya menekan
+                   F5 sesudah ini memberi layar yang sama -- bukan mengirim ulang
+                   formulir yang sudah tersimpan. */
+                try { window.history.replaceState(null, '', hasil.url); } catch (e) {}
+
+                /* Pesannya kalimat SERVER, diambil dari respons. Bukan "Berhasil"
+                   yang ditempel peramban tanpa tahu apa yang terjadi. */
+                var fd = doc.getElementById('xlFlashData');
+                if (fd) {
+                    var ok = fd.getAttribute('data-ok');
+                    var err = fd.getAttribute('data-err');
+                    if (err) { xlToast(err, 'error'); }
+                    else if (ok) { xlToast(ok, 'success'); }
+                }
+                kembalikan();
+            }).catch(function () { mundur(); });
+            return false;
+        }
+
+        document.addEventListener('submit', function (e) {
+            var f = e.target;
+            if (f && f.getAttribute && f.getAttribute('data-simpan-ditempat')) {
+                xlSimpanDiTempat(f, e);
+            }
+        });
+
+        /* type: 'success' | 'error' | 'info' | 'warn'.
+           Judul boleh dikosongkan -- kalau kosong dipakai judul bawaan per jenis. */
+        function xlToast(msg, type, title) {
+            var w = document.getElementById('xlToastWrap');
+            if (!w || !msg) return;
+            var peta = {
+                error:   ['err',  'error',        'Gagal'],
+                warn:    ['warn', 'warning',      'Perhatian'],
+                info:    ['info', 'info',         'Informasi'],
+                success: ['ok',   'check_circle', 'Berhasil']
+            };
+            var d = peta[type] || peta.success;
+            /* Pesan panjang butuh waktu baca lebih lama; yang pendek tidak perlu
+               menghalangi layar selama itu. */
+            var lama = Math.min(11000, Math.max(4200, 1400 + String(msg).length * 55));
+
+            var t = document.createElement('div');
+            t.className = 'xl-tst ' + d[0];
+            var ic = document.createElement('div');
+            ic.className = 'ic';
+            ic.innerHTML = '<span class="material-icons">' + d[1] + '</span>';
+            var tx = document.createElement('div');
+            tx.className = 'tx';
+            var tt = document.createElement('div');
+            tt.className = 'tt';
+            tt.textContent = title || d[2];
+            var ms = document.createElement('div');
+            ms.className = 'ms';
+            ms.textContent = msg;              /* textContent: pesan server tidak pernah jadi HTML */
+            tx.appendChild(tt); tx.appendChild(ms);
+            var cl = document.createElement('span');
+            cl.className = 'material-icons cl';
+            cl.textContent = 'close';
+            var bar = document.createElement('div');
+            bar.className = 'bar';
+            bar.style.animationDuration = lama + 'ms';
+
+            t.appendChild(ic); t.appendChild(tx); t.appendChild(cl); t.appendChild(bar);
+            w.appendChild(t);
+            requestAnimationFrame(function () { t.classList.add('in'); });
+
+            var mati = null;
+            function tutup() {
+                if (!t.parentNode) return;
+                clearTimeout(mati);
+                t.classList.remove('in');
+                setTimeout(function () { if (t.parentNode) t.remove(); }, 280);
+            }
+            cl.onclick = tutup;
+            mati = setTimeout(tutup, lama);
+            /* Berhenti menghitung mundur selama kursor menempel, supaya pesan
+               yang sedang dibaca tidak keburu hilang. */
+            t.onmouseenter = function () { clearTimeout(mati); bar.style.animationPlayState = 'paused'; };
+            t.onmouseleave = function () { bar.style.animationPlayState = 'running'; mati = setTimeout(tutup, 1800); };
+        }
+
+        /* Pesan yang dikirim server lewat RedirectAttributes. */
+        (function () {
+            var d = document.getElementById('xlFlashData');
+            if (!d) return;
+            var ok = d.getAttribute('data-ok');
+            var err = d.getAttribute('data-err');
+            if (ok) xlToast(ok, 'success');
+            if (err) xlToast(err, 'error');
+        })();
+
+        /* Aksi status lewat AJAX: POST tanpa memuat ulang halaman, umpan balik
+           lewat toast, lalu barisnya dipudarkan (sudah pindah ke tahap berikutnya). */
+        /* xlStatusAction() DIBUANG (24 Agu 2026).
+
+           Ia melakukan fetch POST lalu -- di dalam .then(), yang berjalan untuk
+           respons APA PUN termasuk 403 dan 500 -- mengumumkan berhasil dan
+           menghapus baris sample dari layar. Cabang .catch() hanya kena kalau
+           jaringannya putus, bukan kalau server menolak.
+
+           Akibatnya: aksi yang dijaga peran tampak berhasil bagi orang yang
+           tidak berhak, dan barisnya hilang dari layar tanpa ada yang terjadi.
+           Ketiga pemakainya (Validation, Approval, Preparation) sekarang memakai
+           submit form biasa, sehingga yang tampil adalah hasil sungguhan dari
+           server. */
+    </script>
+</div>
+
+<div th:fragment="substanceCard">
+    <div id="xlSubCard" class="xl-detailcard">
+        <div class="dc-head">
+            <div class="dc-title"><span class="material-icons" style="font-size:18px;vertical-align:-4px">description</span>
+                Sample Detail - <b id="dcCode">-</b></div>
+            <span id="dcStatus" class="dc-pill"></span>
+            <span class="material-icons dc-close" title="Tutup"
+                onclick="document.getElementById('xlSubCard').style.display='none'">close</span>
+        </div>
+        <div id="xlSubCardBody" class="dc-body"></div>
+    </div>
+    <style>
+        .xl-detailcard{display:none;margin:16px 0 0;background:#fff;border:1px solid #d7dee4;border-radius:12px;
+            box-shadow:0 2px 4px rgba(17,40,60,.04),0 12px 34px rgba(17,40,60,.07);overflow:hidden}
+        /* Warnanya mengikuti tema aplikasi (teal), bukan navy sendiri. Kartu ini
+           satu-satunya tempat di seluruh alur sample yang memakai #0a3d62 di
+           kepalanya, dan client menyebut warnanya sebagai salah satu yang
+           mengganggu. */
+        .xl-detailcard .dc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;
+            padding:13px 20px;background:linear-gradient(180deg,#1e5047 0%,#1a463d 100%);
+            color:#fff;font-family:Ubuntu}
+        .xl-detailcard .dc-title{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+        .xl-detailcard .dc-pill{margin-left:auto;font-size:10.5px;font-weight:700;padding:4px 14px;border-radius:100px;
+            letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;background:rgba(255,255,255,.22);color:#fff}
+        .xl-detailcard .dc-pill.s-done{background:#1aa251}
+        .xl-detailcard .dc-pill.s-active{background:#2f86e0}
+        .xl-detailcard .dc-pill.s-start{background:rgba(255,255,255,.26)}
+        .xl-detailcard .dc-close{cursor:pointer;opacity:.85;margin-left:14px}
+        .xl-detailcard .dc-close:hover{opacity:1}
+        .xl-detailcard .dc-body{padding:20px 22px}
+        .xl-detailcard .dc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px 26px;margin-bottom:20px}
+        .xl-detailcard .dc-field{display:flex;flex-direction:column;gap:3px;min-width:0}
+        .xl-detailcard .dc-field .k{font-size:10.5px;color:#8a97a3;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+        .xl-detailcard .dc-field .v{font-size:14px;color:#17252f;word-break:break-word}
+        .xl-detailcard .dc-ptitle{font-size:12.5px;font-weight:700;color:#0a3d62;font-family:Ubuntu;
+            margin:4px 0 8px;padding-top:14px;border-top:1px solid #eef2f5}
+        .xl-detailcard .dc-tblwrap{overflow:visible;width:100%}
+        .xl-detailcard .dc-table{width:100%;table-layout:auto;border-collapse:collapse;font-size:12.5px}
+        /* tabel-utuh-24sep: .dc-table mengkloning pola .xl-table lama. Tabel ini
+           digenerate JS dan dipakai lintas halaman (dashboard, samples, register,
+           result-entry), jadi pemotongannya muncul di banyak tempat sekaligus. */
+        /* revisi41-24sep: baris pengganti tadinya tercecer DI LUAR kurung penutup,
+           sehingga parser membacanya sebagai awal selektor dan ikut menelan aturan
+           .dc-table td di bawahnya -- sel tabelnya jadi kehilangan aturan anti-potong. */
+        .xl-detailcard .dc-table th{text-align:left;background:#f2f6f9;padding:8px 12px;color:#4a5966;
+            border-bottom:1px solid #dde5eb;font-weight:600;
+            white-space:normal;overflow-wrap:anywhere;vertical-align:bottom}
+        .xl-detailcard .dc-table td{padding:8px 12px;border-bottom:1px solid #f0f3f6;color:#2a3a45;
+            white-space:normal;overflow-wrap:break-word;word-break:break-word;vertical-align:top}
+        .xl-detailcard .dc-table tr:last-child td{border-bottom:none}
+        .xl-detailcard .dc-res{font-weight:700}
+        .xl-detailcard .dc-empty{color:#9aa6b0;font-size:13px;padding:6px 0}
+        .xl-detailcard .dc-sec{font-size:10.6px;font-weight:700;color:var(--xl-blue,#0e9384);
+            text-transform:uppercase;letter-spacing:.09em;margin:16px 0 9px;padding-top:12px;
+            border-top:1px solid #eef2f5}
+        .xl-detailcard .dc-sec:first-child{margin-top:0;padding-top:0;border-top:none}
+        .xl-detailcard .dc-ket{font-size:13px;color:#2a3a45;line-height:1.6;white-space:pre-wrap;
+            background:#f7f9fb;border:1px solid #eef2f5;border-radius:8px;padding:10px 13px}
+        .xl-detailcard .dc-sub{font-size:11px;color:#8a97a3;margin-top:1px;font-weight:400}
+        .xl-detailcard tr.dc-off td{background:#fdf5f4}
+        .xl-detailcard tr.dc-off .dc-res{color:#b3261e}
+        .xl-detailcard .dc-offtag{display:inline-block;margin-left:5px;padding:1px 7px;border-radius:9px;
+            background:#fdecea;color:#b3261e;font-size:9.6px;font-weight:700;vertical-align:1px}
+        .xl-detailcard .dc-pri{display:inline-block;padding:2px 10px;border-radius:11px;
+            font-size:11.5px;font-weight:700}
+        .xl-detailcard .dc-pri.dc-p1{background:#eef1f4;color:#5b6770}
+        .xl-detailcard .dc-pri.dc-p2{background:#fff3cd;color:#8a6100}
+        .xl-detailcard .dc-pri.dc-p3{background:#fdecea;color:#b3261e}
+    </style>
+    <script>
+        function xlEsc(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+        function xlField(k,v){ return '<div class="dc-field"><span class="k">'+k+'</span><span class="v">'+(v?xlEsc(v):'-')+'</span></div>'; }
+        /* Prioritas diberi warna: Critical dan High memang harus menonjol dari
+           Normal, dan menuliskannya sebagai teks biasa membuat ketiganya sama
+           saja waktu dipindai sekilas. */
+        function xlPrioritas(v){
+            if(!v) return xlField('Prioritas','');
+            var k = /critical/i.test(v) ? 'dc-p3' : (/high/i.test(v) ? 'dc-p2' : 'dc-p1');
+            return '<div class="dc-field"><span class="k">Prioritas</span>'+
+                   '<span class="v"><span class="dc-pri '+k+'">'+xlEsc(v)+'</span></span></div>';
+        }
+        /* gulir: true kalau kartunya dibuka karena orang MENGKLIK baris, false
+           kalau ia terbuka sendiri waktu halaman dimuat. Tanpa pembedaan ini,
+           membuka halaman tahap langsung melempar layar ke bawah (Result Entry
+           terukur 2663 px) ke kartu yang tidak diminta siapa pun. */
+        function xlShowDetail(id, gulir){
+            var card=document.getElementById('xlSubCard'), body=document.getElementById('xlSubCardBody');
+            if(!card||!id){ return; }
+            card.style.display='block';
+            body.innerHTML='<div class="dc-empty">Memuat detail…</div>';
+            fetch('/lims/laboratory/api/sample-detail/'+encodeURIComponent(id),{headers:{'Accept':'application/json'}})
+                .then(function(r){return r.json();})
+                .then(function(d){
+                    if(!d||!d.sampleCode){ body.innerHTML='<div class="dc-empty">Detail tidak ditemukan.</div>'; return; }
+                    document.getElementById('dcCode').textContent=d.sampleCode||'-';
+                    var st=d.status||'';
+                    var badge=document.getElementById('dcStatus');
+                    badge.textContent=xlLabelTahap(st);
+                    badge.className='dc-pill '+((st==='Approved'||st==='Reported')?'s-done':(st==='Registered'?'s-start':'s-active'));
+                    var ps=d.params||[];
+                    var rows=ps.map(function(p){
+                        /* Hasil di luar spesifikasi ditandai MERAH di sini juga --
+                           warna yang sama dengan Approval, Report, dan Result Entry.
+                           Kartu yang menampilkan angka off-spec seperti angka biasa
+                           membuat orang harus menghitung sendiri terhadap kolom
+                           spesifikasi di sebelahnya. */
+                        var off = String(p.off)==='true';
+                        return '<tr'+(off?' class="dc-off"':'')+'>'+
+                               '<td><b>'+xlEsc(p.code)+'</b><div class="dc-sub">'+xlEsc(p.name)+'</div></td>'+
+                               '<td>'+(p.metode?xlEsc(p.metode):'-')+'</td>'+
+                               '<td>'+(p.alat?xlEsc(p.alat):'-')+'</td>'+
+                               '<td>'+(p.unit?xlEsc(p.unit):'-')+'</td>'+
+                               '<td>'+(p.spec?xlEsc(p.spec):'-')+'</td>'+
+                               '<td class="dc-res">'+(p.remark?xlEsc(p.remark)+' ':'')+
+                                   (p.result?xlEsc(p.result):'-')+
+                                   (off?' <span class="dc-offtag">di luar spec</span>':'')+'</td>'+
+                               '<td>'+(p.tstatus?xlLabelTahap(p.tstatus):'-')+'</td></tr>';
+                    }).join('') || '<tr><td colspan="7" class="dc-empty">Belum ada parameter.</td></tr>';
+                    /* Dikelompokkan, bukan satu grid panjang berisi empat belas
+                       kotak berurutan. Yang dicari orang di kartu ini biasanya
+                       satu dari tiga hal: sample ini dari mana, kapan harus
+                       selesai, atau sudah lewat tangan siapa -- dan mencampur
+                       ketiganya membuat semuanya sama-sama sulit ditemukan. */
+                    body.innerHTML=
+                        '<div class="dc-sec">Identitas Sampel</div>'+
+                        '<div class="dc-grid">'+
+                            xlField('No. RLS', d.batchCode)+
+                            xlField('Substance', (d.substanceCode||'')+(d.substanceName?' - '+d.substanceName:''))+
+                            xlField('Jenis Analisa', d.analysisType==='ROUTINE'?'Rutin':(d.analysisType?'Non-rutin':''))+
+                            xlField('Wujud Sample', d.sampleType)+
+                            /* Ini kolom SITE, bukan sample type. Labelnya keliru sejak
+                               kartu ini dibuat: "Wujud Sample" di sebelahnya sudah
+                               memuat sampleType, jadi dua kolom bersebelahan
+                               mengaku hal yang sama sementara salah satunya
+                               sebenarnya lokasi. */
+                            xlField('Site', d.site)+
+                            xlField('Lot Number', d.lotNumber)+
+                            xlField('Ukuran', d.sampleSize)+
+                            xlField('Wadah', d.containerType)+
+                        '</div>'+
+                        '<div class="dc-sec">Lokasi &amp; Prioritas</div>'+
+                        '<div class="dc-grid">'+
+                            xlField('Plant', d.plant)+
+                            xlField('Unit', d.unit)+
+                            xlField('Sub Unit', d.subUnit)+
+                            xlPrioritas(d.priority)+
+                            xlField('Pengambilan', (d.dateOfSampling||'')+(d.timeSampled?' '+d.timeSampled:''))+
+                            xlField('Target Selesai', d.targetCompletion)+
+                        '</div>'+
+                        '<div class="dc-sec">Personnel</div>'+
+                        '<div class="dc-grid">'+
+                            xlField('Submitter', d.submitter)+
+                            xlField('Email', d.submitterEmail)+
+                            xlField('Telepon', d.submitterPhone)+
+                            xlField('Atasan Penyetuju', d.superiorName)+
+                            xlField('Analis', d.analyst)+
+                            xlField('Disetujui Manajer', d.approvedBy)+
+                        '</div>'+
+                        '<div class="dc-sec">Riwayat Status</div>'+
+                        '<div class="dc-grid">'+
+                            xlField('Didaftarkan', (d.registeredAt||'')+(d.registeredBy?' - '+d.registeredBy:''))+
+                            xlField('Di-submit', d.submittedAt)+
+                            xlField('Disetujui atasan', d.superiorApprovedAt)+
+                            xlField('Diterima lab', d.receivedAt)+
+                            xlField('Siap diuji', d.preparedAt)+
+                            xlField('Disetujui manajer', d.approvedAt)+
+                        '</div>'+
+                        (d.description ? '<div class="dc-sec">Keterangan</div>'+
+                            '<div class="dc-ket">'+xlEsc(d.description)+'</div>' : '')+
+                        '<div class="dc-param">'+
+                        '<div class="dc-sec">Parameter &amp; Hasil ('+ps.length+')</div>'+
+                        '<div class="dc-tblwrap"><table class="dc-table"><thead><tr>'+
+                        '<th>Parameter</th><th>Metode</th><th>Alat</th><th>Satuan</th>'+
+                        '<th>Spesifikasi</th><th>Hasil</th><th>Status</th>'+
+                        '</tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+                    /* Hanya kalau kartunya dibuka oleh klik. Waktu ia terbuka
+                       sendiri saat halaman dimuat, menggulir berarti memindahkan
+                       layar orang tanpa ia meminta apa pun. */
+                    if(gulir){ try{ card.scrollIntoView({behavior:'smooth',block:'nearest'}); }catch(e){} }
+                }).catch(function(){ body.innerHTML='<div class="dc-empty" style="color:#c0392b">Gagal memuat detail row.</div>'; });
+        }
+        document.addEventListener('click', function(e){
+            var tr=e.target.closest ? e.target.closest('tr[data-sub]') : null;
+            /* DIKLIK: kartunya dibawa ke pandangan, karena di tabel panjang ia
+               bisa jatuh jauh di bawah baris yang barusan ditekan. */
+            if(tr && tr.getAttribute('data-id')){ xlShowDetail(tr.getAttribute('data-id'), true); }
+        });
+        window.addEventListener('load', function(){
+            var sel=document.querySelector('tr.sel[data-sub][data-id]');
+            /* TERBUKA SENDIRI: kartunya diisi, tapi layarnya dibiarkan di tempat.
+               Halaman yang baru dibuka harus mulai dari atas. */
+            if(sel){ xlShowDetail(sel.getAttribute('data-id'), false); }
+        });
+    </script>
+</div>
+
+<div th:fragment="paramEditor">
+    <div id="xlParamModal" class="xl-pe-bg">
+        <form id="xlParamForm" method="post" class="xl-pe">
+            <h3 style="margin:0 0 4px;font-family:Ubuntu">Edit Sample - Parameter</h3>
+            <p style="font-size:12px;color:#888;margin:0 0 10px">Centang parameter yang dianalisa untuk sample ini. Parameter yang sudah ada hasilnya terkunci.</p>
+            <input type="hidden" name="back" id="xlParamBack">
+            <div id="xlParamList" style="max-height:300px;overflow:auto;border:1px solid #eee;border-radius:5px;padding:6px 10px">Memuat…</div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+                <button type="button" class="xl-act" onclick="document.getElementById('xlParamModal').style.display='none'">Cancel</button>
+                <button type="submit" class="xl-act primary"><span class="material-icons">save</span> Save</button>
+            </div>
+        </form>
+    </div>
+    <style>
+        .xl-pe-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:250;display:none;align-items:center;justify-content:center}
+        .xl-pe{background:#fff;border-radius:8px;padding:20px 22px;min-width:420px;max-width:560px;box-shadow:0 12px 44px rgba(0,0,0,.35)}
+        .xl-pe .pe-row{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid #f2f2f2;font-size:13px}
+        .xl-pe .pe-row:last-child{border-bottom:none}
+        .xl-pe .pe-row small{color:#999}
+        .xl-pe .pe-lock{color:#128a12;font-size:11px;margin-left:auto}
+    </style>
+    <script>
+        var xlSelectedId = null;
+        function xlEsId(){
+            if(xlSelectedId) return xlSelectedId;
+            var sel=document.querySelector('.xl-table tbody tr.sel');
+            return sel ? sel.getAttribute('data-id') : null;
+        }
+        function xlEditParams(){
+            var id=xlEsId();
+            if(!id){ xlDialog('Edit Sample','Pilih sample dulu.'); return; }
+            var box=document.getElementById('xlParamList');
+            box.innerHTML='Memuat…';
+            document.getElementById('xlParamForm').action='/lims/laboratory/sample/params/'+id;
+            document.getElementById('xlParamBack').value=location.pathname;
+            document.getElementById('xlParamModal').style.display='flex';
+            fetch('/lims/laboratory/api/sample-params/'+id).then(function(r){return r.json();}).then(function(list){
+                if(!list||!list.length){ box.innerHTML='<div style="color:#999;padding:8px">Substance sample ini belum punya parameter.</div>'; return; }
+                var addedSep=false;
+                box.innerHTML=list.map(function(p){
+                    var sep='';
+                    if(p.other && !addedSep){ addedSep=true; sep='<div style="font-size:11px;color:#999;margin:8px 0 3px;border-top:1px dashed #ddd;padding-top:6px">Parameter lain (bisa ditambahkan):</div>'; }
+                    var extra=p.locked?' disabled checked':(p.checked?' checked':'');
+                    var lockNote=p.locked?'<span class="pe-lock">ada hasil (terkunci)</span>':'';
+                    var hid=p.locked?'<input type="hidden" name="parameters" value="'+p.code+'">':'';
+                    return sep+'<label class="pe-row"><input type="checkbox" name="parameters" value="'+p.code+'"'+extra+'> <b>'+p.code+'</b> <small>'+(p.name||'')+'</small>'+lockNote+hid+'</label>';
+                }).join('');
+            }).catch(function(){ box.innerHTML='<div style="color:#c0392b;padding:8px">Gagal memuat parameter.</div>'; });
+        }
+    </script>
+</div>
+
+</body>
+</html>

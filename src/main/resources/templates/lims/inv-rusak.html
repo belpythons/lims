@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{lims/inv-layout :: head('Barang Rusak - Laboratory Inventory')}"></head>
+<body class="lims">
+<style th:replace="~{lims/mnt-layout :: styles}"></style>
+<style th:replace="~{lims/inv-layout :: styles}"></style>
+<style>
+    .fx-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 18px; }
+    @media (max-width: 900px) { .fx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .fx-grid { grid-template-columns: 1fr; } }
+    .fx-grid label { display: flex; flex-direction: column; gap: 5px; min-width: 0; font-size: 11px; font-weight: 800;
+        letter-spacing: .45px; text-transform: uppercase; color: #6b7a76; }
+    .fx-grid input, .fx-grid select { height: 38px; box-sizing: border-box; width: 100%; padding: 0 11px; font-size: 13.5px;
+        font-weight: 500; text-transform: none; letter-spacing: 0; border: 1px solid #d3dedb; border-radius: 9px; background: #fff; }
+    .fx-grid .wide { grid-column: 1 / -1; }
+</style>
+<div th:replace="~{lims/inv-layout :: shell('dashboard')}"></div>
+
+<div class="mnt-page">
+    <div class="mnt-flash ok" th:if="${msg}" role="status">
+        <span class="material-icons">check_circle</span><span th:text="${msg}">ok</span></div>
+    <div class="mnt-flash err" th:if="${err}" role="alert">
+        <span class="material-icons">error</span><span th:text="${err}">err</span></div>
+
+    <div class="mnt-card" th:if="${canWrite}">
+        <div class="mnt-cardhead">
+            <div><h3>Catat Barang Rusak</h3>
+                <p>Barang yang rusak (pecah, bocor, kemasan rusak, dsb.) dikeluarkan dari stok dan dihitung dalam
+                    <b>Damage Rate</b> di Dashboard. Isi kode bahan dan jumlahnya, <i>atau</i> pindai chip RFID barang yang rusak.</p></div>
+        </div>
+        <div class="mnt-cardbody">
+            <form method="post" th:action="@{/inv/rusak/save}" class="fx-grid" autocomplete="off">
+                <label>Kode Bahan
+                    <input type="text" name="kode" list="dlRusak" placeholder="pilih / ketik kode bahan"
+                           th:value="${kodePrefill}">
+                    <datalist id="dlRusak">
+                        <option th:each="i : ${itemList}" th:value="${i.code}" th:text="${i.name}"></option>
+                    </datalist></label>
+                <label>Jumlah Rusak
+                    <input type="text" name="jumlah" inputmode="decimal" placeholder="mis. 2"></label>
+                <label>Atau Chip RFID (EPC)
+                    <input type="text" name="epc" placeholder="pindai chip barang yang rusak"></label>
+                <label>Lokasi Kerusakan *
+                    <select name="lokasi" required>
+                        <option value="">- pilih -</option>
+                        <option th:each="l : ${lokasiList}" th:value="${l}" th:text="${l}"></option>
+                    </select></label>
+                <label>Penyebab *
+                    <select name="sebab" required>
+                        <option value="">- pilih -</option>
+                        <option th:each="s : ${sebabList}" th:value="${s}" th:text="${s}"></option>
+                    </select></label>
+                <label>Tanggal
+                    <input type="date" name="tanggal" th:value="${hariIni}"></label>
+                <label class="wide">Catatan
+                    <input type="text" name="ket" placeholder="uraian kejadian (opsional)"></label>
+                <div class="wide">
+                    <button class="mnt-btn primary" type="submit"><span class="material-icons">save</span> Catat Rusak</button>
+                    <a class="mnt-btn" th:href="@{/inv}"><span class="material-icons">dashboard</span> Dashboard</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="mnt-card">
+        <div class="mnt-cardhead"><div><h3>Riwayat Barang Rusak</h3><p>Tiga puluh pencatatan terakhir.</p></div></div>
+        <div class="mnt-cardbody flush" th:if="${!#lists.isEmpty(rows)}">
+            <div class="mnt-tablewrap">
+                <table>
+                    <thead><tr><th>Tanggal</th><th>Bahan</th><th>Jumlah</th><th>Lokasi</th><th>Penyebab</th><th>Oleh</th><th>Catatan</th></tr></thead>
+                    <tbody>
+                    <tr th:each="r : ${rows}">
+                        <td th:text="${r.tanggal}">-</td>
+                        <td><b><a th:href="@{'/inv/item/' + ${r.itemId}}" th:text="${r.kode}">-</a></b>
+                            <small th:text="${r.nama}">-</small></td>
+                        <td><b th:text="${r.jumlah}">-</b></td>
+                        <td th:text="${#strings.isEmpty(r.lokasi)} ? '-' : ${r.lokasi}">-</td>
+                        <td th:text="${#strings.isEmpty(r.sebab)} ? '-' : ${r.sebab}">-</td>
+                        <td th:text="${#strings.isEmpty(r.oleh)} ? '-' : ${r.oleh}">-</td>
+                        <td th:text="${#strings.isEmpty(r.ket)} ? '-' : ${r.ket}">-</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="mnt-cardbody" th:if="${#lists.isEmpty(rows)}">
+            <div class="mnt-empty"><span class="material-icons">broken_image</span><b>Belum ada barang rusak tercatat</b></div>
+        </div>
+    </div>
+</div>
+<script th:replace="~{lims/inv-layout :: scripts}"></script>
+</body>
+</html>

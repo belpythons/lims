@@ -1,0 +1,79 @@
+package com.lims.laboratory.lims;
+
+import com.lims.laboratory.service.BarcodeService;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+/**
+ * Reception & Allocation (permintaan Lab 14 Okt 2026):
+ * <ul>
+ *   <li>Print Labels = satu label barcode PER PARAMETER (5 parameter = 5 label),
+ *       isinya barcode sample code, jenis sampel, sub unit, nama parameter;</li>
+ *   <li>Edit Sample = hanya Jenis Sampel, Sub Unit, Size, Container.</li>
+ * </ul>
+ */
+@Controller
+public class LimsReceptionLabelController {
+
+    private final LimsService svc;
+    private final BarcodeService barcode;
+
+    public LimsReceptionLabelController(LimsService svc, BarcodeService barcode) {
+        this.svc = svc;
+        this.barcode = barcode;
+    }
+
+    @GetMapping({"/laboratory/reception/labels"})
+    public String labels(@RequestParam(required = false) List<Long> ids, Model model) {
+        Map<String, String> namaTest = new LinkedHashMap<>();
+        for (LimsMasterItem t : this.svc.masters("TEST")) {
+            if (t.getCode() != null) namaTest.put(t.getCode(), t.getName());
+        }
+        List<Map<String, String>> label = new ArrayList<>();
+        List<String> dilewati = new ArrayList<>();
+        if (ids != null) {
+            for (Long id : ids) {
+                LimsSample s = this.svc.sample(id);
+                if (s == null) continue;
+                /* Sample code resmi baru ada setelah diterima lab; label dengan kode
+                   sementara tidak berguna untuk dipindai. */
+                if (s.isKodeSementara()) {
+                    dilewati.add(nz(s.getBatchCode()) + (nz(s.getSubUnit()).isEmpty() ? "" : " (" + s.getSubUnit() + ")"));
+                    continue;
+                }
+                String gambar = this.barcode.generateBarcodeBase64(s.getSampleCode());
+                for (LimsSampleTest t : this.svc.testsOf(id)) {
+                    Map<String, String> l = new LinkedHashMap<>();
+                    l.put("barcode", gambar);
+                    l.put("kode", s.getSampleCode());
+                    l.put("jenis", nz(s.getSampleType()));
+                    l.put("subUnit", nz(s.getSubUnit()));
+                    String nama = nz(t.getDescription());
+                    if (nama.isEmpty()) nama = nz(namaTest.get(t.getTestCode()));
+                    l.put("parameter", nama.isEmpty() ? nz(t.getTestCode()) : nama);
+                    label.add(l);
+                }
+            }
+        }
+        model.addAttribute("label", label);
+        model.addAttribute("dilewati", dilewati);
+        return "lims/reception-labels";
+    }
+
+    private static String kosongNull(String s) {
+        return nz(s).isEmpty() ? null : nz(s);
+    }
+
+    private static String nz(String s) {
+        return s == null ? "" : s.trim();
+    }
+}

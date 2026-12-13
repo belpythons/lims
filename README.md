@@ -1,137 +1,107 @@
-# B-LIMS — Badak Laboratory Information Management System
+# LIMS — Laboratory Information Management System
 
 [![Java 8](https://img.shields.io/badge/Java-8-orange.svg)](https://openjdk.org/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-2.7.18-brightgreen.svg)](https://spring.io/projects/spring-boot)
 [![Standard](https://img.shields.io/badge/Standard-ISO%2017025%3A2017-blue.svg)](https://www.iso.org/standard/67191.html)
 
-**B-LIMS** adalah sistem manajemen informasi laboratorium terintegrasi untuk **PT Badak NGL** yang dirancang untuk mendukung operasional laboratorium kimia, gas chromatography, pengendalian mutu, kalibrasi instrumen, dan manajemen inventaris laboratorium sesuai standar kepatuhan **ISO/IEC 17025:2017**.
+**LIMS** is an integrated Laboratory Information Management System built with Java and Spring Boot to support chemical laboratory operations, gas chromatography, ISO/IEC 17025:2017 quality management, instrument calibration, manpower scheduling, and laboratory inventory management.
 
 ---
 
-## 1. Modul Utama Sistem
+## 1. Core Modules
 
-1. **Laboratory Data & Sample Management (`/blims/samples`, `/blims/reception`, `/blims/result-entry`)**
-   - Pendaftaran sampel rutin dan non-rutin.
-   - Pelacakan alur hidup sampel (Register → Reception → Preparation → Result Entry → Verification → Approval → Certificate of Analysis).
-   - Pengujian Gas Chromatography (GC) dan analisis sampel air/kondensat.
-2. **Quality Management System / QMS (`/blims/qms/*`)**
-   - **Governance & Management System**: Akta & SK, Induk Dokumen, Jadwal Kegiatan, Monthly Report, Kaji Ulang Manajemen (KUM), Kaji Ulang Dokumen (KRD), Uji Banding & Uji Profisiensi (PT).
-   - **Quality Assurance**: Internal Audit & External Audit (metadata editable, tim asesor multi-baris, 6 slot checklist, dan tabel temuan GAMBAR 2 dengan 5 status baku), Customer Related (analisis CSAT 1 halaman, 3 grafik interaktif, dan auto-klasifikasi feedback RTL).
-   - **Method & Standard**: Metode Uji (filter baris kolom, No. Terbit, Status Active/Withdrawn), Standar Acuan (5 folder: SNI, ASTM, GPA, SM, ISO), Validasi & Verifikasi Metode (`QMS_PARAMREG`), dan Estimasi Ketidakpastian Pengukuran.
-   - **Personnel & Competency**: Biodata Personil, Job Description, Training Record, Competency Matrix, Authorization Record, serta Manpower & Schedule.
-   - **Form & Record**: Pengendalian Formulir (Forms), Rekaman Mutu (Records), dan Template Dokumen Mutu (TEMPLATE).
-   - **External Laboratory & Vendor**: Laboratorium Subkontrak (register tahunan, GAMBAR A, form evaluasi FL/CTR.03) dan Vendor Document Tracking (tracking dokumen otomatis dan manual).
-3. **Manpower & Scheduling / MPS (`/blims/mps/*`)**
-   - Penjadwalan giliran kerja (shift), agenda kegiatan, dan monitoring utilisasi tenaga analis lab.
-4. **Maintenance & Calibration (`/blims/maintenance/*`)**
-   - Pemeliharaan instrumen laboratorium, kalibrasi rutin, dan tracking status perbaikan alat.
-5. **Laboratory Inventory (`/blims/inv/*`)**
-   - Manajemen stok reagen, standar, dan bahan habis pakai: master bahan, rak, dan pemasok.
-   - Batch/lot dengan tanggal kedaluwarsa, pengambilan berkaidah FEFO, label barcode per-lot, Stock In/Out, riwayat transaksi, dan peringatan batas minimum stok.
-   - Stok tidak pernah disimpan sebagai angka; selalu dihitung dari mutasi, sehingga penyesuaian pun tetap tercatat.
-   - Lab Assistant: menjawab pertanyaan lokasi, stok, isi rak, dan rekomendasi FEFO. Memakai model bahasa bila dinyalakan, dan jatuh ke mesin berbasis aturan saat tidak tersedia.
-   - Alamat bergaya aplikasi referensi (`/blims/items`, `/blims/stock/in`, ...) tetap dialihkan ke layar yang benar.
+1. **Laboratory Data & Sample Management (`/lims/samples`, `/lims/reception`, `/lims/result-entry`)**
+   - Routine and non-routine sample registration.
+   - End-to-end sample lifecycle tracking (`Register → Reception → Preparation → Result Entry → Verification → Approval → Certificate of Analysis`).
+   - Gas Chromatography (GC) and water/condensate analysis workflows.
+2. **Quality Management System / QMS (`/lims/qms/*`)**
+   - Governance & Management System, Internal/External Audits, Customer Satisfaction (CSAT), Method & Standard (`QMS_PARAMREG`, Uncertainty), Personnel & Competency, Forms & Records, External Lab & Vendor Tracking.
+3. **Manpower & Scheduling / MPS (`/lims/mps/*`)**
+   - Shift scheduling, activity calendar, and analyst utilization tracking.
+4. **Maintenance & Calibration (`/lims/maintenance/*`)**
+   - Laboratory instrument maintenance, routine calibration schedules, and repair tracking.
+5. **Laboratory Inventory (`/lims/inv/*`)**
+   - Reagent, standard, and consumable stock management with batch/lot expiry, FEFO enforcement, barcode labels, Stock In/Out audit trail, and rule/AI-assisted Lab Assistant.
 
 ---
 
-## 2. Arsitektur & Teknologi
+## 2. Tech Stack
 
-- **Backend**: Java 8, Spring Boot 2.7.18, Spring Security, Spring Data JPA.
-- **Frontend**: Thymeleaf, Bootstrap 5 (terbundel lokal / offline-ready), JavaScript.
-- **Basis Data Ganda (Dual-Database Flexibility)**:
-  - **Lokal / Development**: H2 Database (file embedded `./data-lokal/blims_lokal`, console web aktif di `/blims/h2-console`).
-  - **Produksi / Staging**: Oracle Database 11g XE / 19c (`Oracle10gDialect`).
-- **Integrasi Platform**: `com.badaklng:platform` (RBAC, Audit Log, User & Menu Management).
-- **Format Artefak**: Web Application Archive (`WAR`), kompatibel dengan Apache Tomcat dan Oracle WebLogic.
+- **Backend**: Java 8+, Spring Boot 2.7.18, Spring Security, Spring Data JPA
+- **Frontend**: Thymeleaf, Bootstrap 5 (bundled locally), JavaScript
+- **Databases**:
+  - **Local / Development**: H2 Database (`./data-lokal/lims_lokal`, web console at `/lims/h2-console`)
+  - **Production / Staging**: Oracle Database 11g XE / 19c (`Oracle10gDialect`)
+- **Packaging**: Executable WAR (`target/lims.war`)
 
 ---
 
-## 3. Menjalankan Aplikasi
+## 3. Running Locally (H2 Database)
 
-Aplikasi dirancang fleksibel dan dapat dijalankan dalam dua mode:
+### Prerequisites
+- JDK 8 or higher (compiles with `-source 1.8` / `-target 1.8`)
+- Maven 3.6+
 
-### Mode A: Sepenuhnya Lokal dengan H2 Database (Disarankan untuk Dev Lokal)
+### Start with H2 Profile
 
-Mode ini **tanpa dependensi ke server Oracle eksternal** dan otomatis menyemai data contoh untuk semua modul.
+**PowerShell:**
+```powershell
+mvn spring-boot:run '-Dspring-boot.run.profiles=h2'
+```
 
+**Bash:**
 ```bash
-# Menjalankan langsung via Maven:
 mvn spring-boot:run -Dspring-boot.run.profiles=h2
-
-# Atau menjalankan berkas WAR hasil build:
-java -jar target/blims.war --spring.profiles.active=h2
 ```
 
-- **Akses Aplikasi**: [http://localhost:8090/blims/](http://localhost:8090/blims/)
-- **Akses H2 Console**: [http://localhost:8090/blims/h2-console](http://localhost:8090/blims/h2-console)
-  - JDBC URL: `jdbc:h2:file:./data-lokal/blims_lokal`
-  - User: `sa` | Password: *(kosong)*
-- **Akun Login Bawaan**:
-  - `admin` / `admin123` (Administrator)
-  - `analyst1` / `password` (Lab Analyst)
-  - `supervisor1` / `password` (Supervisor)
+- **Application URL**: `http://localhost:8090/lims/`
+- **H2 Console**: `http://localhost:8090/lims/h2-console`
+  - JDBC URL: `jdbc:h2:file:./data-lokal/lims_lokal`
+  - User: `sa` | Password: *(empty)*
+- **Default Accounts** (seeded automatically in `h2` profile):
+  - `admin` / `admin123` (`ADMIN`)
+  - `analyst1` / `analyst123` (`ANALYST`)
+  - `reviewer` / `reviewer123` (`ANALYST`, `REVIEWER`)
+  - `manager` / `manager123` (`MANAGER`, `REVIEWER`)
 
 ---
 
-### Mode B: Menggunakan Koneksi Oracle Database / Oracle SQL Developer
-
-Mode ini menghubungkan B-LIMS ke database Oracle XE atau remote Oracle instance:
+## 4. Running with Oracle Database
 
 ```bash
-# Set Environment Variables (PowerShell):
-$env:BLIMS_ORA_URL = "jdbc:oracle:thin:@//localhost:1521/XE"
-$env:BLIMS_ORA_USER = "blims"
-$env:BLIMS_ORA_PW = "sandi_anda"
+export LIMS_ORA_URL="jdbc:oracle:thin:@//localhost:1521/XE"
+export LIMS_ORA_USER="lims"
+export LIMS_ORA_PW="your_password"
 mvn spring-boot:run -Dspring-boot.run.profiles=oracle
-
-# Atau langsung via CLI arguments:
-mvn spring-boot:run -Dspring-boot.run.profiles=oracle -Dspring-boot.run.arguments="--BLIMS_ORA_URL=jdbc:oracle:thin:@//localhost:1521/XE --BLIMS_ORA_USER=blims --BLIMS_ORA_PW=sandi_anda"
 ```
 
-Panduan lengkap setup schema Oracle, eksekusi DDL, dan konfigurasi koneksi Oracle SQL Developer dapat dibaca di:
-👉 **[docs/USER_GUIDE.md](docs/USER_GUIDE.md)**
+See [sql/README.md](sql/README.md) and [docs/USER_GUIDE.md](docs/USER_GUIDE.md) for DDL setup.
 
 ---
 
-## 4. Build & Pengemasan (Packaging)
-
-Untuk membuild aplikasi menjadi file WAR yang siap didistribusikan:
+## 5. Build & Test
 
 ```bash
-# Kompilasi dan pengemasan WAR
+# Run test suite
+mvn test
+
+# Package executable WAR -> target/lims.war
 mvn clean package -DskipTests
 ```
 
-File output akan berada di `target/blims.war`.
-
 ---
 
-## 5. Struktur Repositori
+## 6. Project Structure
 
 ```text
-B-LIMS/
-├── config/                 # Konfigurasi rahasia & runtime lokal (diabaikan oleh git)
-├── docs/
-│   ├── USER_GUIDE.md       # Panduan lengkap pengguna & pengembang
-│   └── revisi-qms-2026-09/ # Dokumentasi, planning, hasil, & uji browser revisi QMS Sep 2026
-├── legacy-archive/         # Arsip modul pra-blims yang telah dipensiunkan
-├── scripts/
-│   ├── build.sh            # mvn clean package (JDK 8) -> target/blims.war
-│   ├── deploy.sh           # pasang ke instance 8103 + restart + verifikasi
-│   └── sqlblims.sh         # shell SQL*Plus ke schema Oracle BLIMS
-├── sql/
-│   ├── 01_ddl.sql          # DDL seluruh tabel, dihasilkan dari pemetaan JPA
-│   ├── 03_blims_oracle.sql # DDL skema B-LIMS untuk Oracle, dihasilkan
-│   ├── migration_*.sql     # Skrip migrasi kolom, idempoten
-│   └── sequences.txt       # Daftar sequence
+├── docker/             # Local Oracle XE Docker Compose setup
+├── docs/               # User guides and architecture documentation
+├── import/             # Sample parameter import datasets
+├── scripts/            # Build helper scripts
+├── sql/                # Oracle DDL and migration scripts
 ├── src/
-│   ├── main/java/          # Kode sumber Java (controller, model, service, seeder)
-│   ├── main/resources/
-│   │   ├── application.properties        # Konfigurasi dasar
-│   │   ├── application-h2.properties     # Profil lokal H2
-│   │   ├── application-oracle.properties # Profil Oracle XE / SQL Developer
-│   │   ├── static/                       # Aset offline (CSS, JS, Fonts Bootstrap)
-│   │   └── templates/                    # Template Thymeleaf (blims, admin, error)
-│   └── test/java/          # Pengujian integrasi & unit tests
-└── pom.xml                 # Definisi dependensi & build Maven
+│   ├── main/java/      # Spring Boot application (com.lims.laboratory)
+│   ├── main/resources/ # Configs, static assets, Thymeleaf templates
+│   └── test/java/      # Unit & integration tests
+└── pom.xml             # Maven build & dependencies (com.lims:lims)
 ```

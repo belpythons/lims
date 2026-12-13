@@ -6,17 +6,9 @@
         http://xmlns.oracle.com/weblogic/weblogic-web-app/1.9/weblogic-web-app.xsd">
 
     <!--
-        Only used if this application is ever deployed to WebLogic. The instance on
-        port 8103 runs the war standalone (`java -jar`), where this file is ignored
-        and server.servlet.context-path=/blims from application.properties applies
-        instead.
-
-        Fase C (migrasi context-path): route @RequestMapping sekarang TIDAK lagi
-        menulis /blims di depan (context-path yang menyediakannya), jadi context-root
-        di sini juga /blims -- sebelumnya sengaja "/" karena dulu kedua-duanya akan
-        menjumlahkan jadi /blims/blims/... kalau context-root diisi /blims juga.
+        Only used if this application is ever deployed to WebLogic.
     -->
-    <context-root>/blims</context-root>
+    <context-root>/lims</context-root>
 
     <container-descriptor>
         <!--

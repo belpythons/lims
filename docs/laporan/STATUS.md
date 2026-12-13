@@ -1,4 +1,4 @@
-# Status Pengerjaan BLIMS (dulu xLIMS) — PT Badak NGL
+# Status Pengerjaan LIMS (dulu xLIMS) — LIMS
 
 Dokumen ini adalah **ringkasan kerja lengkap** untuk melanjutkan pekerjaan di proyek LIMS
 tanpa bergantung pada riwayat percakapan sebelumnya. Baca ini dulu sebelum mengambil
@@ -13,18 +13,18 @@ tidak lagi menghapus Submitter yang sudah diisi. Gelombang L: pindah tahap tidak
 melempar halaman ke bawah, menyimpan tidak lagi berkedip, komposisi GC
 terlihat supervisor di Validation, sample point rutin tampil tanpa memilih
 shift, dan Reporting memperlihatkan hasil analis. Gelombang K: repo dan runtime disatukan
-ke satu folder `/home/alfian/B-LIMS`, mengikuti pola B-iFAMS. Gelombang J: sebelas commit dari kerja di
+ke satu folder `/home/alfian/LIMS`, mengikuti pola B-iFAMS. Gelombang J: sebelas commit dari kerja di
 rumah dipasang ke 8103 di atas Oracle, dan seluruh uji yang menulis akhirnya
 berpenjaga host. Gelombang I: gas routine akhirnya bisa
 didaftarkan, seluruh jalur pengubah dijaga antar-analis, layar List Sample,
 Allocation banyak sample sekaligus, lencana Routine/Non-Routine, label layar
-disamakan jadi Inggris, **seluruh data Oracle HR dicabut dari BLIMS**, dan
+disamakan jadi Inggris, **seluruh data Oracle HR dicabut dari LIMS**, dan
 **H2 berhenti jadi basis data** — Oracle XE kini bawaannya, drivernya tidak
 ikut di war).
 
 > **Kerja di rumah / tanpa VM:** baca `LANJUT-DI-RUMAH.md` di folder ini. Salinan lokal
 > sudah disegarkan 20 Agu 2026 (branch `fitur/alur-approval-register` ikut masuk, repo
-> `blims-gitea` ikut diklon), build offline dan boot lokal sudah diuji ulang dan berhasil.
+> `lims-gitea` ikut diklon), build offline dan boot lokal sudah diuji ulang dan berhasil.
 
 ---
 
@@ -111,7 +111,7 @@ sebelah. Dibalik jadi `white-space:normal` **hanya** untuk sel yang memuat
 dropdown (kelas `.pr-sel`); kolom Number/Parameter/Status tetap `nowrap` supaya
 tidak terpotong dua baris.
 
-**Ikonnya juga salah.** `low_priority` tidak ada di `blims-icons.js`, jadi ia
+**Ikonnya juga salah.** `low_priority` tidak ada di `lims-icons.js`, jadi ia
 jatuh ke lambang cadangan — lingkaran bergaris, yang justru terbaca sebagai
 "dilarang/nonaktif" pada tombol yang gunanya menerapkan pilihan. Jebakan yang
 sama pernah kejadian waktu `check_box`/`check_box_outline_blank` belum ada:
@@ -361,23 +361,23 @@ ada di `.git/info/exclude`, sengaja lokal, jadi perbaikannya tidak ikut ter-comm
 
 ---
 
-## Gelombang K — satu folder saja: `B-LIMS` (27 Agu 2026)
+## Gelombang K — satu folder saja: `LIMS` (27 Agu 2026)
 
 Sampai hari ini source dan runtime tinggal di dua folder berbeda di server:
-`blims-live/` (repo git) dan `B-LIMS/` (`WorkingDirectory` service, diakses lewat
+`lims-live/` (repo git) dan `LIMS/` (`WorkingDirectory` service, diakses lewat
 symlink `labcore`). Itu **kecelakaan sejarah**, bukan pola Spring Boot — folder runtime
 sudah ada sejak era decompile, dan repo dibuat di sebelahnya 29 Juli. Aplikasi lain di
 server yang sama (B-iFAMS, mansuite) justru menaruh repo + runtime dalam satu folder,
 dan itu yang dianggap sesuai kriteria perusahaan.
 
-Isi `blims-live/` dipindahkan **masuk** ke `B-LIMS/`, lalu `blims-live/` dihapus.
+Isi `lims-live/` dipindahkan **masuk** ke `LIMS/`, lalu `lims-live/` dihapus.
 
 | Sebelum | Sesudah |
 |---|---|
-| `blims-live/{src,scripts,sql,docs,dokumen,uji,target,pom.xml,README.md,.git,.gitignore}` | pindah ke `B-LIMS/` |
-| `B-LIMS/arsip-jar-lama/` | `B-LIMS/backup/` (nama B-iFAMS) |
-| `blims-live/sql/` | `B-LIMS/db/` (nama B-iFAMS, lewat `git mv`) |
-| `B-LIMS/application.properties.sebelum-*` | pindah ke `B-LIMS/backup/` |
+| `lims-live/{src,scripts,sql,docs,dokumen,uji,target,pom.xml,README.md,.git,.gitignore}` | pindah ke `LIMS/` |
+| `LIMS/arsip-jar-lama/` | `LIMS/backup/` (nama B-iFAMS) |
+| `lims-live/sql/` | `LIMS/db/` (nama B-iFAMS, lewat `git mv`) |
+| `LIMS/application.properties.sebelum-*` | pindah ke `LIMS/backup/` |
 
 Susunan akhir sejajar dengan `B-iFAMS/` (`app.log backup db pom.xml README.md scripts
 src target`), ditambah berkas runtime yang memang **wajib** tinggal di
@@ -387,7 +387,7 @@ src target`), ditambah berkas runtime yang memang **wajib** tinggal di
 
 ### Kenapa tidak ada downtime dan tidak ada yang rusak
 
-- `labcore` **sudah** symlink ke `B-LIMS` sejak 6 Agu, jadi tidak ada symlink yang perlu
+- `labcore` **sudah** symlink ke `LIMS` sejak 6 Agu, jadi tidak ada symlink yang perlu
   ditukar dan unit systemd tidak perlu disentuh (mengubahnya butuh sudo).
 - Yang dipindah cuma berkas *source* yang tidak pernah dibaca aplikasi saat berjalan.
   Jar, konfigurasi, dan data tidak bergerak sedikit pun.
@@ -396,11 +396,11 @@ src target`), ditambah berkas runtime yang memang **wajib** tinggal di
 
 Diverifikasi sesudahnya: `git status` bersih kecuali perubahan yang disengaja, `HEAD`
 tetap `c011b35`, `mvn compile` dari lokasi baru EXIT=0, 8103 tetap HTTP 200, dan
-`target/blims.war` masih sama besar dengan jar yang ter-deploy (88.707.022 byte).
+`target/lims.war` masih sama besar dengan jar yang ter-deploy (88.707.022 byte).
 
 ### Jebakan baru yang wajib diingat
 
-**`git clean -xdf` di `B-LIMS` = bencana.** Karena runtime kini berbagi folder dengan
+**`git clean -xdf` di `LIMS` = bencana.** Karena runtime kini berbagi folder dengan
 repo, seluruh berkas produksi berstatus *ignored* — dan `git clean -x` justru menghapus
 yang ignored: `uploads/` (dokumen QMS client asli), `config/secrets.properties`,
 `application.properties`, dan jar yang sedang berjalan. Untuk membersihkan hasil build
@@ -423,7 +423,7 @@ yang milik pustaka `platform`.
 
 Perubahan ini belum di-commit — rekan kerja aktif di repo yang sama, jadi `git pull`
 dulu. Yang menunggu commit: rename `sql/` → `db/`, `.gitignore`, `README.md`, dan enam
-berkas `docs/`. Klon lokal di `LIMS/B-LIMS/` masih memakai nama `sql/`; akan ikut
+berkas `docs/`. Klon lokal di `LIMS/LIMS/` masih memakai nama `sql/`; akan ikut
 menyesuaikan begitu commit-nya di-push dan di-pull.
 
 ---
@@ -442,16 +442,16 @@ terjadi di antara patch dan build. Jadi WAR-nya dibongkar dan diperiksa lebih
 dulu (`/tmp/cek-war.sh`): tombol Sample Trail, kotak `gcv_`, centang chip dan
 tabel beserta penyeragamnya, jangkar `panel-alat`, dan yang harus **hilang**
 (`re-jejak`, tab By Parameter). Sekaligus dipastikan bawaan di dalam WAR bukan
-H2 dan `blims.seed-contoh` tidak menyala di sana.
+H2 dan `lims.seed-contoh` tidak menyala di sana.
 
 Dua hal yang membuat pemasangan ini aman terhadap data client:
 
 | Risiko | Kenapa tidak terjadi |
 |---|---|
 | Kolom/tabel baru di Oracle | `git diff b3d0919..e5edcaf -- src/main/java` tidak menyentuh satu pun entity; `ddl-auto=validate` lolos |
-| Sample karangan masuk Oracle | `BlimsContohSeeder` terkunci **dua** lapis: `blims.seed-contoh=true` DAN URL basis data harus `jdbc:h2:`. Log boot 8103 tidak memuat satu pun baris `[blims.seed-contoh]` |
+| Sample karangan masuk Oracle | `BlimsContohSeeder` terkunci **dua** lapis: `lims.seed-contoh=true` DAN URL basis data harus `jdbc:h2:`. Log boot 8103 tidak memuat satu pun baris `[lims.seed-contoh]` |
 
-Jar lama diarsipkan ke `B-LIMS/arsip-jar-lama/laboratory-inventory-1.0.0.jar.sebelum-e5edcaf-20260827`
+Jar lama diarsipkan ke `LIMS/arsip-jar-lama/laboratory-inventory-1.0.0.jar.sebelum-e5edcaf-20260827`
 sebelum ditimpa.
 
 ### Uji terhadap data client asli: 27 lolos, 10 ditahan penjaga, 0 gagal
@@ -462,9 +462,9 @@ aplikasinya bersih — tapi cacat ujinya sendiri, dan dua di antaranya berbahaya
 **Tujuh skrip memanggil jalur TULIS tanpa satu pun pemeriksaan host:**
 `cek-gc`, `cek-impor-rangkap`, `cek-jadwal`, `cek-peran`, `cek-tab-result-entry`,
 dan dua yang ditulis paling akhir (`cek-gc-tanpa-muat-ulang`,
-`cek-komposisi-langkah2`). Satu `BLIMS_BASE` yang tertinggal di shell sudah
+`cek-komposisi-langkah2`). Satu `LIMS_BASE` yang tertinggal di shell sudah
 cukup untuk menembakkannya ke data client. Dua lagi (`cek-alur`,
-`cek-register-rutin`) cuma bergerbang `BLIMS_UJI_DAFTAR`, yang tidak menahan
+`cek-register-rutin`) cuma bergerbang `LIMS_UJI_DAFTAR`, yang tidak menahan
 apa pun kalau BASE-nya kebetulan 8103.
 
 Sekarang satu berkas: **`uji/hanya-lokal.js`**. Sengaja bukan disalin ke tiap
@@ -519,7 +519,7 @@ gasnya. Titiknya juga **tidak tercentang otomatis** — tidak ada jadwal yang bi
 dipakai menentukannya, dan mencentang berdasarkan tebakan berarti mendaftarkan
 sample yang tidak pernah diambil.
 
-> `BlimsGasSeeder` **tidak berjalan sendiri**: hanya kalau `blims.seed-gas=true`
+> `BlimsGasSeeder` **tidak berjalan sendiri**: hanya kalau `lims.seed-gas=true`
 > disetel di `application.properties` di luar jar — pola yang sama dengan
 > `BlimsMasterCleanup`. Baris yang kodenya sudah ada tidak ditimpa, jadi
 > menjalankannya dua kali aman. Hapus propertinya sesudah log menunjukkan selesai.
@@ -589,14 +589,14 @@ meleset satu kolom**. Sekarang dibaca dari `data-sub`.
 ### 7. Data Oracle HR DICABUT SELURUHNYA
 
 Client: *"saya ingin anda menghapus yang data HR, itu ga resmi, jangan sampai
-muncul di BLIMS."*
+muncul di LIMS."*
 
 Sebelumnya view `HR_USER.PS_EMPL_ACTV_SIMPLE_V` (577 karyawan) jadi sumber utama
 di lima tempat. Yang dilakukan:
 
 | Tempat | Sesudah |
 |---|---|
-| Pemilih Submitter & Analis | **akun B-LIMS sendiri** (`app_user`, hanya yang aktif) + LDAP |
+| Pemilih Submitter & Analis | **akun LIMS sendiri** (`app_user`, hanya yang aktif) + LDAP |
 | Halaman Data Karyawan (HR) | dihapus; `/media/hr` mengantar ke Media Center dengan keterangan, bukan 404 putih |
 | MPS Manpower — "Ambil dari HR" | dibuang; personel didaftarkan lewat *Tambah Personel* |
 | Library — Personel & statistik | angka karyawan HR dibuang |
@@ -647,14 +647,14 @@ Yang perlu diluruskan lebih dulu: **8103 sudah berjalan di Oracle XE sejak 24 Ag
 cuma menang karena produksi menyetel `spring.profiles.active=oracle` dari luar jar.
 
 Jadi keluhannya tepat sasaran, dan lebih dari sekadar tampilan berkas:
-`java -jar blims.war` tanpa profil **berhasil boot — di atas basis data yang
+`java -jar lims.war` tanpa profil **berhasil boot — di atas basis data yang
 salah, diam-diam, tanpa satu pun peringatan.**
 
 | Sesudah | |
 |---|---|
 | `application.properties` | Oracle XE bawaan, batas kolam koneksi, `ddl-auto=validate` |
 | `application-oracle.properties` | dikosongkan, keterangannya ditinggal (produksi masih boleh menyetel profilnya, tidak mengubah apa pun) |
-| `pom.xml` | driver H2 turun ke `<scope>test</scope>` — **0 entri h2 di `blims.war`**, `ojdbc8` ada |
+| `pom.xml` | driver H2 turun ke `<scope>test</scope>` — **0 entri h2 di `lims.war`**, `ojdbc8` ada |
 | konsol H2 | dimatikan |
 | `migrateXlimsToBlimsTables()` | berhenti dengan kalimat untuk URL non-H2, bukan lewat `ClassNotFoundException` yang terbaca seperti kerusakan |
 
@@ -668,9 +668,9 @@ Started LaboratoryInventoryApplication in 10.646 seconds
 
 **Kerja di laptop jadi butuh schema Oracle sendiri.** Profil `dev` sengaja tidak
 menyebut datasource sama sekali: mengarahkannya ke H2 berarti kembali ke keadaan
-yang baru saja dibereskan, dan mengarahkannya ke schema `blims` berarti setiap
-percobaan menulis ke **data client sungguhan**. Berikan lewat `BLIMS_ORA_URL` /
-`BLIMS_ORA_USER` / `BLIMS_ORA_PW`. User `blims` cuma punya CONNECT + RESOURCE
+yang baru saja dibereskan, dan mengarahkannya ke schema `lims` berarti setiap
+percobaan menulis ke **data client sungguhan**. Berikan lewat `LIMS_ORA_URL` /
+`LIMS_ORA_USER` / `LIMS_ORA_PW`. User `lims` cuma punya CONNECT + RESOURCE
 sehingga **tidak bisa membuat user baru** — schema dev harus dibuat lewat
 `sqlplus -S "/ as sysdba"`. Selama itu belum ada, verifikasi dilakukan dengan uji
 **read-only** ke 8103.
@@ -681,23 +681,23 @@ itu Hibernate memakai Oracle10gDialect warisan `application.properties`, DDL
 Oracle dijalankan di atas H2, seluruh tabel gagal dibuat, dan konteks ujinya tidak
 pernah hidup. Ketahuan langsung waktu uji dijalankan, bukan nanti.
 
-### 10. Mencoba B-LIMS di laptop (tanpa Oracle)
+### 10. Mencoba LIMS di laptop (tanpa Oracle)
 
 ```
 git pull
 mvn spring-boot:run -Dspring-boot.run.profiles=h2
 ```
 
-Buka `http://localhost:8090/blims/` — **admin / admin123**.
+Buka `http://localhost:8090/lims/` — **admin / admin123**.
 
-- Basis datanya `./data-lokal/blims_lokal.mv.db`, berkas BARU dan **terpisah**
+- Basis datanya `./data-lokal/lims_lokal.mv.db`, berkas BARU dan **terpisah**
   dari `data/laboratory_db.mv.db` (salinan beku data client sebelum pindah
   Oracle). Jangan pernah mengarahkan profil ini ke berkas itu.
 - Waktu pertama dijalankan, `BlimsContohSeeder` mengisi **delapan sample
   contoh** — satu di tiap tahap alur, separuh rutin separuh non-rutin — supaya
   layarnya ada isinya dan penyaring Routine/Non-Routine punya sesuatu untuk
   disaring. Semuanya berawalan `UJI-` dan boleh dihapus.
-- Seeder itu punya **dua kunci**: properti `blims.seed-contoh=true` DAN basis
+- Seeder itu punya **dua kunci**: properti `lims.seed-contoh=true` DAN basis
   datanya harus benar-benar H2. Kalau propertinya terbawa ke tempat yang basis
   datanya Oracle, ia menolak dengan kalimat dan tidak menulis apa pun.
 
@@ -705,7 +705,7 @@ Buka `http://localhost:8090/blims/` — **admin / admin123**.
 ketiadaan driver H2, melainkan BAWAANNYA: Oracle adalah default sejak `9fc52e7`,
 dan H2 hanya menyala kalau profil `h2` diketik dengan sengaja. Sebelum 26 Agu
 justru kebalikannya — H2 bawaan, Oracle harus diminta — dan itulah yang membuat
-`java -jar blims.war` tanpa profil berhasil boot di atas basis data yang salah
+`java -jar lims.war` tanpa profil berhasil boot di atas basis data yang salah
 tanpa satu pun peringatan.
 
 ### Verifikasi
@@ -965,7 +965,7 @@ yang menyebabkan halaman meluber, bukan cuma bilang meluber.
 > padahal ia MENULIS pemetaan metode. Ia berhenti sebelum menulis apa pun (parameter
 > yang dipilihnya kebetulan `GC`, yang barusan dinonaktifkan) dan `PARAM_METODE`
 > maupun `PARAM_ALAT` di 8103 diperiksa: tetap **0 baris**. Uji itu sekarang berhenti
-> sendiri kalau `BLIMS_BASE` menunjuk ke luar localhost.
+> sendiri kalau `LIMS_BASE` menunjuk ke luar localhost.
 
 ---
 
@@ -1239,7 +1239,7 @@ penulisan riwayat melewatinya (`simpanHasil`, `enterResultDual`, `backToAnalyst`
 ### 2. Halaman 500 platform melempar galatnya sendiri
 
 `error/500.html` di dalam jar platform `layout:decorate` ke `layout/base`, dan layout itu
-membaca `${_csrf.token}` **tanpa penjaga null**. B-LIMS mematikan CSRF
+membaca `${_csrf.token}` **tanpa penjaga null**. LIMS mematikan CSRF
 (`SecurityConfig: csrf.disable()`), jadi `_csrf` selalu null → `EL1007E`.
 
 Exception **kedua** itulah yang sampai ke browser dan ke puncak log, sehingga sebab
@@ -1247,7 +1247,7 @@ aslinya terkubur: `Value too long for column RAW_DATA_HISTORY` tampil sebagai ga
 `_csrf`, dan butuh membaca ratusan baris log ke bawah untuk menemukannya. **404 punya
 penyakit yang sama** — alamat salah ketik terlihat seperti aplikasi rusak.
 
-Ditimpa di B-LIMS (`src/main/resources/templates/error/404.html` dan `500.html`; resource
+Ditimpa di LIMS (`src/main/resources/templates/error/404.html` dan `500.html`; resource
 aplikasi didahulukan atas resource di dalam jar), **bukan** diperbaiki di platform: jar
 itu dipakai bersama 13 aplikasi lain di server yang sama. 403 sudah ditimpa sejak dulu,
 jadi sekarang ketiganya.
@@ -1293,7 +1293,7 @@ satu-satunya.
 **Gejalanya.** Tombol **Terapkan** di impor GC membalas halaman 500 dan hasil ujinya
 tidak jadi tersimpan. Tidak muncul di sample mana pun kecuali yang sudah sering dipakai.
 
-**Sebabnya.** `blims_sample.notes` selebar 2000 karakter. Satu baris jejak impor GC
+**Sebabnya.** `lims_sample.notes` selebar 2000 karakter. Satu baris jejak impor GC
 memuat nama berkas keluaran alat yang panjang (~215 karakter), jadi sesudah kira-kira
 **sepuluh** impor pada sample yang sama kolomnya penuh, dan `appendSampleNote` yang
 menambah tanpa batas membuat `INSERT`-nya gagal:
@@ -1342,10 +1342,10 @@ pemangkasan di atas, baris impor terbaru di bawah.
 **Sudah di-deploy ke 8103** (24 Agu 2026). Buktinya ada di log service:
 
 ```
-BlimsSkemaMigrasi : [skema] blims_sample.notes dilebarkan dari 2000 ke 8000 karakter
+BlimsSkemaMigrasi : [skema] lims_sample.notes dilebarkan dari 2000 ke 8000 karakter
 ```
 
-Boot 11,8 detik, `/blims/login` balas 200, nol baris ERROR sesudah boot, dan enam
+Boot 11,8 detik, `/lims/login` balas 200, nol baris ERROR sesudah boot, dan enam
 halaman alur sample balas 200/302. Cadangan sebelum deploy:
 
 - `/home/alfian/xlims-work/tpl-backups/jar-sebelum-notesfix-20260824.jar`
@@ -1369,10 +1369,10 @@ Bukti pelebarannya diambil dari log, bukan dari menulis data ke instance client.
 ## Dokumen dan skrip uji masuk repo — SELESAI (24 Agu 2026)
 
 Dulu tercecer di folder kerja pribadi laptop (`LIMS/kerja/uicheck/`,
-`LIMS/Berkas Update Besar 1 B-LIMS/`). Sekarang:
+`LIMS/Berkas Update Besar 1 LIMS/`). Sekarang:
 
-- `B-LIMS/docs/laporan/` (dulu `dokumen/`) — PEMETAAN, RINGKASAN, STATUS, transkrip meeting, `Parameter.jpeg`
-- `B-LIMS/uji/` — 13 skrip `cek-*.js`, `README.md`, `package.json`, dan
+- `LIMS/docs/laporan/` (dulu `dokumen/`) — PEMETAAN, RINGKASAN, STATUS, transkrip meeting, `Parameter.jpeg`
+- `LIMS/uji/` — 13 skrip `cek-*.js`, `README.md`, `package.json`, dan
   `contoh-gc/` berisi dua CSV keluaran GC sungguhan yang dipakai `cek-gc.js`
 
 Sekalian dirapikan supaya aman dipakai orang lain:
@@ -1380,12 +1380,12 @@ Sekalian dirapikan supaya aman dipakai orang lain:
 - **Semua skrip sekarang menunjuk instance LOKAL sebagai bawaan.** Sebelumnya empat
   skrip (`cek-approval`, `cek-ikon-qms`, `cek-resultentry`, `cek-register-substance`)
   memakai `http://10.10.1.187:8103` sebagai bawaan — menjalankannya tanpa berpikir
-  langsung mengenai data client. Sekarang 8103 hanya tersentuh kalau `BLIMS_BASE`
+  langsung mengenai data client. Sekarang 8103 hanya tersentuh kalau `LIMS_BASE`
   diisi sendiri.
-- Akun tidak lagi ditulis mati: `BLIMS_USER` / `BLIMS_PASS` (bawaan tetap
+- Akun tidak lagi ditulis mati: `LIMS_USER` / `LIMS_PASS` (bawaan tetap
   `admin/admin123`, yaitu akun seed yang jadi temuan audit) — jadi skripnya tidak ikut
   rusak begitu sandinya diganti.
-- Jalur Chrome lewat `BLIMS_CHROME`.
+- Jalur Chrome lewat `LIMS_CHROME`.
 - Jalur berkas contoh GC **dicari**, tidak dipatok, supaya skrip yang sama tetap jalan
   dari sandbox `LIMS/kerja/uicheck/` yang punya `node_modules` tapi tidak punya
   berkas contohnya.
@@ -1401,13 +1401,13 @@ Rollback = salin balik jar itu lalu `kill -9` PID.
 
 Peta kerja lengkap Update Besar 1 (74 kebutuhan hasil pencocokan transkrip rapat +
 notulensi, transkripsi jadwal shift dari `Parameter.jpeg`, bedah CSV GC, dan 6 gelombang
-kerja) ada di **`Berkas Update Besar 1 B-LIMS/PEMETAAN-UPDATE-BESAR-1.md`**.
+kerja) ada di **`Berkas Update Besar 1 LIMS/PEMETAAN-UPDATE-BESAR-1.md`**.
 
 ### Yang berubah (6 permintaan client 21 Agu)
 
 | | |
 |---|---|
-| **Register langsung submit** | Sesudah Register sample langsung berstatus `Submitted` dan surel ke atasan terkirim. Dulu harus turun ke Sample List lalu tekan Submit per baris. Sakelar `blims.register.auto-submit` (bawaan `true`). |
+| **Register langsung submit** | Sesudah Register sample langsung berstatus `Submitted` dan surel ke atasan terkirim. Dulu harus turun ke Sample List lalu tekan Submit per baris. Sakelar `lims.register.auto-submit` (bawaan `true`). |
 | **Filter kiri bisa dilipat** | 219px → 40px, area kerja melebar ~180px. Pilihan disimpan di `localStorage` per halaman. Tombolnya disuntik dari `layout.html :: shell`, jadi 17 template ber-`.xl-filter` ikut tanpa diubah satu per satu. |
 | **Tab Receive dihapus** | Sample Receipt tinggal Allocation (bawaan) + Scan Samples. Rute `POST /laboratory/reception/receive/{id}` **tetap hidup**. |
 | **Tombol Reception & Allocation dihapus** | Dari panel kanan Submit & Approval — `workflowNav` di atas halaman sudah punya tombol yang sama. |
@@ -1429,7 +1429,7 @@ kerja) ada di **`Berkas Update Besar 1 B-LIMS/PEMETAAN-UPDATE-BESAR-1.md`**.
    mana pun, padahal `bolehSetujuSample` membacanya. Kalau satu jabatan atasan dipegang
    lebih dari satu orang, semuanya dikirimi surel tapi hanya yang pertama secara alfabet
    yang bisa menekan Approve; sisanya ditolak "Anda bukan atasan penyetuju".
-3. **Delapan nama ikon dipakai template tapi tidak ada di peta `blims-icons.js`**
+3. **Delapan nama ikon dipakai template tapi tidak ada di peta `lims-icons.js`**
    (`arrow_forward`, `done_all`, `gpp_maybe`, `cloud_download`, `pending_actions`,
    `production_quantity_limits`, `swap_vert`, `trending_down`) → tergambar sebagai
    fallback lingkaran. `arrow_forward` dipakai tombol "Lanjut ke ..." di **setiap**
@@ -1447,9 +1447,9 @@ kerja) ada di **`Berkas Update Besar 1 B-LIMS/PEMETAAN-UPDATE-BESAR-1.md`**.
   didaftarkan → langsung `Submitted`, masuk tab Menunggu Persetujuan, dan journal mencatat
   `Surel persetujuan 2608-0007 terkirim ke [fijarsatria07@gmail.com]` **walaupun submitter
   ujinya tidak punya catatan di Oracle HR** — inilah yang dulu tidak mengirim apa pun.
-- Baris uji itu dihapus lagi lewat `blims.hapus-sample=2608-0007`, propertinya dicabut,
+- Baris uji itu dihapus lagi lewat `lims.hapus-sample=2608-0007`, propertinya dicabut,
   dan `application.properties` dibandingkan `diff` dengan cadangannya: **identik**.
-  Isi `blims_sample` kembali ke 6 baris yang sama seperti sebelum pekerjaan dimulai.
+  Isi `lims_sample` kembali ke 6 baris yang sama seperti sebelum pekerjaan dimulai.
 
 ### Status Update Besar 1
 
@@ -1471,7 +1471,7 @@ hasil akhirnya sama, tapi lebih bersih.
 | | |
 |---|---|
 | Cadangan | `tpl-backups/substance-sebelum-hapus-20260821.csv` (30 baris, di luar pohon jar) |
-| Penghapusan | `blims.hapus-master` — 30 kode disebut satu per satu, tiap baris tercatat di log, propertinya **sudah dicabut** dan `application.properties` `diff`-nya **identik** dengan cadangan |
+| Penghapusan | `lims.hapus-master` — 30 kode disebut satu per satu, tiap baris tercatat di log, propertinya **sudah dicabut** dan `application.properties` `diff`-nya **identik** dengan cadangan |
 | Pembangunan | `POST /laboratory/master/save` (jalur aplikasi sendiri, bukan INSERT ke H2) |
 | Urutan | `orderNo` 1–22 mengikuti urutan fisik gambar: Plant 48 → 49 → 36 → Demineralizer → Plant 31 → tanpa plant. Dulu urut abjad, yang tidak berarti apa-apa buat analis. |
 
@@ -1491,7 +1491,7 @@ spesifikasinya sudah cocok 100% dengan gambar.
 
 ### Verifikasi
 
-- `blims_master_item` module SUBSTANCE = **22 baris**, semuanya `Active`, urut benar.
+- `lims_master_item` module SUBSTANCE = **22 baris**, semuanya `Active`, urut benar.
 - Filter Reception merender 22 opsi + `*`, urut plant.
 - `GET /laboratory/api/substance-detail?code=WL-P31-BW` → `plant: "Plant 31"` dan 7
   parameter lengkap dengan spec (pH 9.3–9.8, Conduct ≤100, Silica ≤8, Phosphate 3–10,
@@ -1542,7 +1542,7 @@ judul kolom `Norm. Amount (%)`. Master TEST **58 → 69** baris; **28 parameter
 - 8103 dengan satu sample berlabel `UJI` (`2608-0008`): **11 hasil tersimpan
   sebagai rata-rata dua injeksi**, satuan `%` terisi sendiri, jejak "IMPOR GC"
   tercatat. Sesudahnya sample itu dan **hanya** sample itu dihapus lewat
-  `blims.hapus-sample`, propertinya dicabut, `application.properties` `diff`-nya
+  `lims.hapus-sample`, propertinya dicabut, `application.properties` `diff`-nya
   **identik** dengan cadangan, dan 7 sample client kembali utuh.
 - Sapuan **136 halaman GET** di 8103: 133 balas 200/302; 3 sisanya endpoint API
   yang memang butuh parameter query (400) — sama persis dengan hasil di lokal.
@@ -1566,7 +1566,7 @@ dikosongkan** supaya harus dipilih sendiri. Sisa **R-51** (menampilkan CSV menta
 penuh untuk berkas non-GC) menunggu berkas yang sama.
 
 > Skrip uji: `LIMS/kerja/uicheck/cek-gc.js` dan `cek-impor-rangkap.js`
-> (keduanya menerima `BLIMS_BASE`, bawaan `http://localhost:8090/blims`).
+> (keduanya menerima `LIMS_BASE`, bawaan `http://localhost:8090/lims`).
 
 ---
 
@@ -1636,13 +1636,13 @@ suatu saat nanti.
   butuh parameter query.
 - Satu sample rutin `UJI` didaftarkan di 8103 (RLS **`RLS-2026-05001`** — membuktikan
   jatah rutin 5001 bekerja), dijalankan sampai Received untuk menguji layar Preparation,
-  lalu **hanya sample itu** dihapus lewat `blims.hapus-sample`. Propertinya dicabut dan
+  lalu **hanya sample itu** dihapus lewat `lims.hapus-sample`. Propertinya dicabut dan
   `application.properties` di-`diff` dengan cadangannya: **identik**. Tujuh sample client
   kembali utuh.
 
 > Skrip uji baru: `cek-jadwal.js`, `cek-register-rutin.js`, `cek-metode-alat.js`.
 > `cek-register-rutin.js` hanya benar-benar mendaftarkan sample kalau
-> `BLIMS_UJI_DAFTAR=1` — tanpa itu ia cuma memeriksa layarnya, jadi aman dijalankan
+> `LIMS_UJI_DAFTAR=1` — tanpa itu ia cuma memeriksa layarnya, jadi aman dijalankan
 > di 8103 kapan saja.
 
 ### Jebakan baru yang ketemu (jangan diulang)
@@ -1660,39 +1660,39 @@ suatu saat nanti.
 
 ## Salinan kerja LOKAL sudah ada — tidak lagi wajib kerja di server (7 Agu 2026)
 
-Repo produksi `/home/alfian/blims-live` sudah diklon ke
-**`LIMS/B-LIMS/`** (git bundle → riwayat penuh, 7 branch, `main` = `0cb1dff`).
-`origin` diarahkan ke `https://gitea.badaklng.com/Fijarsatria07/B-LIMS.git`
+Repo produksi `/home/alfian/lims-live` sudah diklon ke
+**`LIMS/LIMS/`** (git bundle → riwayat penuh, 7 branch, `main` = `0cb1dff`).
+`origin` diarahkan ke `https://gitea.example.com/Fijarsatria07/LIMS.git`
 (belum pernah fetch — perlu kredensial Gitea user).
 
 Sudah dibuktikan jalan, bukan diasumsikan: `mvn clean package` **BUILD SUCCESS**,
-login `admin/admin123` **302 → /blims/modules-select** (sama seperti 8103), halaman
+login `admin/admin123` **302 → /lims/modules-select** (sama seperti 8103), halaman
 itu **identik teksnya** dengan 8103 (36 baris teks, nol beda), dan **9 module 200**
 (`laboratory`, `qms`, `mps`, `inv`, `library`, `env`, `mnt`, `media`, `account`)
 dengan data produksi nyata di tabel.
 
-**Konfigurasi di luar jar wajib ikut dibuat.** `app.blims-only` dan
+**Konfigurasi di luar jar wajib ikut dibuat.** `app.lims-only` dan
 `app.login-success-url` tinggal di `labcore/application.properties`, bukan di dalam
-jar. Tanpa padanannya di `LIMS/B-LIMS/config/application.properties`, login mendarat
-di `/blims/home` (halaman sambutan lama yang **tidak dipakai**) alih-alih pemilih
+jar. Tanpa padanannya di `LIMS/LIMS/config/application.properties`, login mendarat
+di `/lims/home` (halaman sambutan lama yang **tidak dipakai**) alih-alih pemilih
 module. Nilainya **tidak boleh** disalin mentah dari server: berkas produksi berisi
-`app.login-success-url=/blims/modules-select` yang benar untuk jar 8103
-(context-path masih `/`), tapi di repo pasca-Fase-C context-path sudah `/blims` dan
-`defaultSuccessUrl()` menambahkannya otomatis → jadi `/blims/blims/modules-select`
+`app.login-success-url=/lims/modules-select` yang benar untuk jar 8103
+(context-path masih `/`), tapi di repo pasca-Fase-C context-path sudah `/lims` dan
+`defaultSuccessUrl()` menambahkannya otomatis → jadi `/lims/lims/modules-select`
 (404). Yang benar: `app.login-success-url=/modules-select`. Sudah diperingatkan di
 `docs/config-produksi-contoh.properties`.
 
-Cara pakai lengkap ada di `LIMS/B-LIMS/CARA-JALAN-LOKAL.md`. Ringkasnya:
+Cara pakai lengkap ada di `LIMS/LIMS/CARA-JALAN-LOKAL.md`. Ringkasnya:
 
-- `bash jalankan-lokal.sh` → <http://localhost:8090/blims/>
+- `bash jalankan-lokal.sh` → <http://localhost:8090/lims/>
 - Toolchain tanpa sudo: JDK 8 Temurin di `~/opt/jdk8u502-b07`, Maven 3.9.9 di
   `~/opt/apache-maven-3.9.9`. Java bawaan WSL adalah 25 — **tidak bisa dipakai**.
-- Dependensi `com.badaklng:platform` 1.2.1 bisa diunduh **anonim** dari registry
+- Dependensi `Spring Security` 1.2.1 bisa diunduh **anonim** dari registry
   Gitea PTB_IT. Maven Central juga terjangkau dari jaringan kantor.
 
-**Jebakan yang memakan waktu:** `java -jar target/blims.war` **menggantung** di
+**Jebakan yang memakan waktu:** `java -jar target/lims.war` **menggantung** di
 `/mnt/c`. Classloader nested-WAR Tomcat (`JarWarResourceSet`) men-scan ulang WAR
-85 MB setiap kali memuat kelas; di drvfs WSL→Windows `/blims/login` tidak pernah
+85 MB setiap kali memuat kelas; di drvfs WSL→Windows `/lims/login` tidak pernah
 selesai (>180 detik, thread dump menunjukkan lock Thymeleaf dipegang oleh thread
 yang membaca ZIP). Pakai `mvn spring-boot:run` — halaman yang sama jadi 4 detik.
 
@@ -1704,22 +1704,22 @@ Oracle HR + service account LDAP) **sengaja tidak disalin** ke laptop;
 jalan tanpa itu.
 
 **Selisih lokal vs 8103:** jar produksi tertanggal 5 Agu 2026 dan masih melayani di
-root `/`. Repo lokal sudah lewat **Fase C** (context-path pindah ke `/blims`),
+root `/`. Repo lokal sudah lewat **Fase C** (context-path pindah ke `/lims`),
 **Fase B** (LdapService → `spring-boot-starter-data-ldap`), dan **Fase A**
 (hygiene). Jadi lokal **lebih baru** dari yang ter-deploy — jangan kaget URL-nya
 beda.
 
-Jangan tertukar: `LIMS/BLIMS/` adalah repo **lama** yang berbeda
-(`Fijarsatria07/BLIMS.git`, "refactor to engport standard", masih ada perubahan
+Jangan tertukar: `LIMS/LIMS/` adalah repo **lama** yang berbeda
+(`Fijarsatria07/LIMS.git`, "refactor to engport standard", masih ada perubahan
 belum di-commit). `LIMS/kerja/` adalah arsip cara kerja lama (edit template di
 dalam jar).
 
 ---
 
-## STANDARISASI ke standar web PT Badak LNG — Tahap 1, 2a, 2b, 2c + struktur SELESAI dan **SUDAH LIVE di 8103** (5 Agu 2026, cabang `standarisasi/platform` `e76c3dd`)
+## STANDARISASI ke standar web PT LIMS — Tahap 1, 2a, 2b, 2c + struktur SELESAI dan **SUDAH LIVE di 8103** (5 Agu 2026, cabang `standarisasi/platform` `e76c3dd`)
 
 **Deploy 5 Agu 2026 01:59 UTC atas persetujuan user.** Cadangan sebelum deploy ada di
-`/home/alfian/blims-deploy-backup/` (jar lama + salinan database). Rollback = salin balik
+`/home/alfian/lims-deploy-backup/` (jar lama + salinan database). Rollback = salin balik
 jar itu lalu `kill -9` PID.
 
 Verifikasi sesudah deploy: 9 halaman **identik byte-per-byte** dengan tangkapan halaman
@@ -1729,8 +1729,8 @@ di journal; `[PlatformRbacBridge] halaman module: 96 dikenal, 96 baru didaftarka
 
 Cabang belum di-merge ke `main` (main masih `2984673`).
 
-Dikerjakan di repo **`Fijarsatria07/B-LIMS`** = `/home/alfian/blims-live` (source produksi
-8103). Repo `BLIMS-old` **tidak dipakai** — tampilan & fiturnya jauh berbeda.
+Dikerjakan di repo **`Fijarsatria07/LIMS`** = `/home/alfian/lims-live` (source produksi
+8103). Repo `LIMS-old` **tidak dipakai** — tampilan & fiturnya jauh berbeda.
 
 **Aturan mati dari user: DESAIN, TAMPILAN, FITUR TIDAK BOLEH BERUBAH.** Yang berubah
 hanya struktur, arsitektur, dan cara build. Tiap tahap dibuktikan `cmp` byte-per-byte
@@ -1742,7 +1742,7 @@ terhadap 8103, bukan diklaim.
 |---|---|---|
 | 1 | `standarisasi/maven-build` `32067fb` | `pom.xml` menggantikan `javac` + tempel ke `pristine.jar`. Framework belum disentuh. **14/14 halaman + 256/256 resource identik** |
 | 2a | `standarisasi/platform` `635522e` | Turun ke **Spring Boot 2.7.18 / Java 8 / javax** (syarat memakai platform). 110 berkas. **16/16 halaman identik** |
-| 2b | `c1db2e6` + `85395c7` | Pasang **`com.badaklng:platform` 1.2.1**. **15 halaman + login identik**, 11 layar `/admin` hidup |
+| 2b | `c1db2e6` + `85395c7` | Pasang **`Spring Security` 1.2.1**. **15 halaman + login identik**, 11 layar `/admin` hidup |
 | struktur | `ba52022` + `0defcbf` | `src/test`, `sql/01_ddl.sql`, `application-dev.properties`, `docs/STANDARISASI.md`, `docs/RENCANA-RBAC.md`, `scripts/daftar-halaman.py` |
 | 2c | `d7ed555` | **Hak akses halaman dari database** (`app_role_page`). 96 halaman module didaftarkan otomatis dari `RequestMappingHandlerMapping`; `PageAccessInterceptor` menegakkan; halaman 403 bergaya aplikasi |
 
@@ -1760,7 +1760,7 @@ terhadap 8103, bukan diklaim.
 | `CUSTOMER` (dept lain) | 23 halaman: Laboratory Data + Library |
 
 Dua asumsi kami yang **perlu dikonfirmasi client** (ubahnya cukup lewat `/admin/role`):
-`/blims/laboratory/access/**` tidak diberikan ke CUSTOMER (itu layar administrasi), dan
+`/lims/laboratory/access/**` tidak diberikan ke CUSTOMER (itu layar administrasi), dan
 sisa Laboratory Data diberikan seluruhnya termasuk `result-entry`/`validation`/`approval`.
 
 Belum dari kalimat client: **alur approval atasan** untuk permintaan dept lain
@@ -1791,10 +1791,10 @@ Sakelar darurat tanpa build ulang: `app.page-access.enforce=false` di
 
 - **Penjagaan aksi tulis (POST)** lewat `requireAction(url, "CREATE"/"UPDATE"/"DELETE")`
   dan penyembunyian tombol dengan `hasAction(...)`. Halaman berparameter
-  (`/blims/qms/docs/{id}`) juga belum terdaftar — perlu pencocokan per pola.
+  (`/lims/qms/docs/{id}`) juga belum terdaftar — perlu pencocokan per pola.
 - **Alur approval atasan** untuk permintaan dari dept lain.
 - **Deploy ke 8103**: masih jar lama. Menunggu review system analyst.
-- Instance uji `/home/alfian/blims-t4` (port 8127) sudah dimatikan; DB-nya salinan,
+- Instance uji `/home/alfian/lims-t4` (port 8127) sudah dimatikan; DB-nya salinan,
   baris `UJI` sudah dihapus.
 
 ### Dijalankan dari NOL — dua cacat yang baru ketahuan
@@ -1804,7 +1804,7 @@ Aplikasi **gagal boot**. Dua sebabnya sudah diperbaiki:
 
 1. `migrateXlimsToBlimsTables()` membaca `application.properties` dengan
    `Properties.load()`, yang **tidak** me-resolve placeholder — sandi terbaca
-   harfiah `${BLIMS_DB_PASSWORD:}`. Pada DB baru koneksi itu MEMBUAT database
+   harfiah `${LIMS_DB_PASSWORD:}`. Pada DB baru koneksi itu MEMBUAT database
    ber-sandi harfiah, lalu Hikari ditolak (`Wrong user name or password [28000]`).
    Di 8103 efeknya beda tapi sama salahnya: migrasinya gagal autentikasi dan
    **diam-diam tidak pernah jalan**. Diperbaiki dengan `resolvePlaceholders()` +
@@ -1825,7 +1825,7 @@ dan ambil bean-nya di dalam `run()`.
 
 ---
 
-## Library dirombak jadi pusat informasi B-LIMS + animasi scroll DICABUT TOTAL — SELESAI (4 Agu 2026, commit `4811dfa` + `2984673`, sudah di-push)
+## Library dirombak jadi pusat informasi LIMS + animasi scroll DICABUT TOTAL — SELESAI (4 Agu 2026, commit `4811dfa` + `2984673`, sudah di-push)
 
 ### 1. Animasi fade in/out DICABUT TOTAL (commit `4811dfa`)
 
@@ -1834,8 +1834,8 @@ Client menilai efek fade in/out saat scroll mengganggu untuk halaman kerja
 disetel ulang**. Jadi perbaikan di commit `986d1a1` (lihat bagian bawah) sudah
 tidak berlaku lagi — sistemnya dicabut seluruhnya:
 
-- `static/js/blims-reveal.js` **dihapus** beserta tag `<script>` di `layout.html`
-- seluruh blok `.blv` / `.blv-fx` / `.bd2..bd6` / `@media print` di `blims.css` dihapus
+- `static/js/lims-reveal.js` **dihapus** beserta tag `<script>` di `layout.html`
+- seluruh blok `.blv` / `.blv-fx` / `.bd2..bd6` / `@media print` di `lims.css` dihapus
 
 Berlaku di semua module. Sudah dipastikan tidak ada template yang menulis class
 `blv` manual (grep = 0), jadi tidak ada elemen tertinggal transparan.
@@ -1844,7 +1844,7 @@ Diverifikasi di 82 halaman: sisa `.blv` = 0, error JS = 0.
 
 > **JANGAN dihidupkan lagi tanpa permintaan client.**
 
-### 2. Library: dari perpustakaan buku → pusat informasi B-LIMS (commit `2984673`)
+### 2. Library: dari perpustakaan buku → pusat informasi LIMS (commit `2984673`)
 
 Client: *"di lab itu ga ada buku"*. Library diarahkan untuk **departemen lain
 (pengguna/"customer" laboratorium)**. Nama module **tetap "Library"** (pilihan client).
@@ -1861,14 +1861,14 @@ dipakai kelas lain.
 
 | Rute | Isi |
 |---|---|
-| `/blims/library` | Beranda: hero + pencarian besar ke SELURUH halaman B-LIMS + ringkasan angka + peta 8 module |
-| `/blims/library/about` | Tentang B-LIMS: apa itu, siapa pengelolanya, alur kerja 7 tahap, sumber data & hak akses |
-| `/blims/library/faq` | 19 pertanyaan dalam 5 kelompok, accordion + penyaring |
-| `/blims/library/stats` | Data & Statistik: 16 angka + sebaran status contoh uji |
-| `/blims/library/files` | Panduan & Dokumen (dulu "Soft File"), kategori dilepas |
+| `/lims/library` | Beranda: hero + pencarian besar ke SELURUH halaman LIMS + ringkasan angka + peta 8 module |
+| `/lims/library/about` | Tentang LIMS: apa itu, siapa pengelolanya, alur kerja 7 tahap, sumber data & hak akses |
+| `/lims/library/faq` | 19 pertanyaan dalam 5 kelompok, accordion + penyaring |
+| `/lims/library/stats` | Data & Statistik: 16 angka + sebaran status contoh uji |
+| `/lims/library/files` | Panduan & Dokumen (dulu "Soft File"), kategori dilepas |
 
 **Tidak ada angka/fakta yang dikarang.** Semua angka dihitung saat halaman dibuka
-dari `blims_master_item` / tabel sample lewat `BlimsService`, dan jumlah karyawan
+dari `lims_master_item` / tabel sample lewat `BlimsService`, dan jumlah karyawan
 dari Oracle HR lewat `BlimsHrService`. Kalau Oracle HR tidak tersambung, nilainya
 tampil `—` **bukan** angka tebakan. FAQ/Tentang hanya menjelaskan yang benar-benar
 ada di aplikasi — tidak ada nomor telepon, email, target waktu penyelesaian, atau
@@ -1877,7 +1877,7 @@ ada dua daftar kontak yang bisa berbeda.
 
 ### 3. Bug ikon lama ikut ketemu & diperbaiki
 
-- **`blims-icons.js` hanya jalan sekali** saat `DOMContentLoaded`, jadi ikon pada
+- **`lims-icons.js` hanya jalan sekali** saat `DOMContentLoaded`, jadi ikon pada
   elemen yang disisipkan belakangan lewat `innerHTML` **tidak pernah** diganti SVG.
   Akibatnya ikon di dropdown saran pencarian Library selama ini cuma **kotak kosong**
   (terbukti: `innerHTML` tetap `<span class="material-icons">table_chart</span>`,
@@ -1909,8 +1909,8 @@ Ditelusuri sampai sumbernya, bukan diperkirakan:
 
 ### Yang TIDAK diubah (sengaja)
 
-- `/blims/modules-select` — carousel & efek hover-nya sendiri, tidak memuat
-  `blims-reveal.js`. Satu-satunya halaman yang animasinya masih ada, dan memang
+- `/lims/modules-select` — carousel & efek hover-nya sendiri, tidak memuat
+  `lims-reveal.js`. Satu-satunya halaman yang animasinya masih ada, dan memang
   bukan "isi module".
 - Halaman **Panduan & Dokumen** dipertahankan (tidak ikut dihapus) karena itu
   satu-satunya tempat departemen pengguna bisa mengunduh sesuatu. Saat ini masih
@@ -1927,7 +1927,7 @@ Ditelusuri sampai sumbernya, bukan diperkirakan:
 
 Client minta animasi fade in/fade out **semua isi di section module** diperbaiki
 (khusus isi module — **bukan** login/landing page). Sistemnya sudah ada sejak commit
-`304ffc7` (`static/js/blims-reveal.js` + blok `.blv*` di `blims.css`), tapi hasil
+`304ffc7` (`static/js/lims-reveal.js` + blok `.blv*` di `lims.css`), tapi hasil
 pemeriksaan 82 halaman module menemukan **empat cacat nyata**, bukan sekadar selera.
 
 ### 1. Zona mati 12% di bawah layar — kartu terlihat tapi transparan permanen
@@ -1937,8 +1937,8 @@ Artinya pita setinggi 12% layar (**114px** pada layar 950px) di bagian bawah vie
 terlihat seperti area kosong / gagal render — dan **tidak akan pernah muncul** selama
 halaman tidak bisa di-scroll lebih jauh.
 
-Terbukti pada: `/blims/laboratory/modules` (**4 kartu**), `/blims/qms` (2),
-`/blims/media` (1).
+Terbukti pada: `/lims/laboratory/modules` (**4 kartu**), `/lims/qms` (2),
+`/lims/media` (1).
 
 Perbaikan: ambang masuk & keluar **dipisah** (histeresis, dua observer).
 - MASUK `rootMargin: '0px'` → 1px menyentuh viewport sudah cukup. Secara konstruksi
@@ -1974,7 +1974,7 @@ lalu fade in ±0.5 detik (terukur: 0.35 → 1.00 dalam 500ms). Isi `.xl-modal-bg
 
 ### Sticky jadi lebih aman dari sebelumnya
 Dulu **hanya** elemen yang membungkus `<table>` yang ditahan di opacity-only. Padahal
-`.xl-quick, .xl-actions, .xl-filter` **sendiri `position: sticky`** (`blims.css` ~351) —
+`.xl-quick, .xl-actions, .xl-filter` **sendiri `position: sticky`** (`lims.css` ~351) —
 `transform` pada elemen sticky membuatnya lepas. Sekarang elemen yang dirinya
 sticky/fixed, **atau** membungkus elemen sticky, otomatis turun ke opacity-only juga.
 `MutationObserver` kini ikut menurunkan elemen yang belakangan diisi elemen sticky
@@ -1999,8 +1999,8 @@ sticky/fixed, **atau** membungkus elemen sticky, otomatis turun ke opacity-only 
 
 ### Verifikasi (Puppeteer, 82 halaman module, dijalankan sebelum & sesudah deploy)
 - Elemen terlihat-tapi-transparan: **7 → 0**.
-- Halaman tanpa animasi: **7 → 0** (sisa hanya `/blims/modules-select`, yang memang
-  tidak memuat `blims-reveal.js` — punya animasi carousel sendiri).
+- Halaman tanpa animasi: **7 → 0** (sisa hanya `/lims/modules-select`, yang memang
+  tidak memuat `lims-reveal.js` — punya animasi carousel sendiri).
 - Error JS: 0.
 - Cetak: 0/16, 0/11, 0/3 kartu tersembunyi (sebelumnya 6/16).
 - **Sticky thead + `.xl-filter`/`.xl-actions` di Result Entry, Validation, Approval:
@@ -2012,24 +2012,24 @@ sticky/fixed, **atau** membungkus elemen sticky, otomatis turun ke opacity-only 
 - Fade out & fade in balik saat scroll: masih bekerja (1 → 0 → 1).
 
 ### Login page TIDAK tersentuh
-`landing.html` hanya memuat `landing.css` dan **tidak** memuat `blims.css` maupun
-`blims-reveal.js`; sistem reveal-nya sendiri (`.rv` di `landing.js`). Sudah diperiksa,
+`landing.html` hanya memuat `landing.css` dan **tidak** memuat `lims.css` maupun
+`lims-reveal.js`; sistem reveal-nya sendiri (`.rv` di `landing.js`). Sudah diperiksa,
 bukan diasumsikan.
 
 ### Yang TIDAK diubah (sengaja)
-- `/blims/modules-select` — halaman pemilih module punya carousel + efek hover sendiri,
-  tidak memuat `blims-reveal.js`. Kalau client ternyata juga ingin halaman ini disamakan,
+- `/lims/modules-select` — halaman pemilih module punya carousel + efek hover sendiri,
+  tidak memuat `lims-reveal.js`. Kalau client ternyata juga ingin halaman ini disamakan,
   itu pekerjaan terpisah.
 - Efek hover (sorotan cursor/tilt) tetap **tidak ada** di isi module — itu keputusan
   client di commit `304ffc7`, tidak dihidupkan lagi.
 
 ---
 
-## RESTRUKTURISASI URL: Laboratory Data pindah ke `/blims/laboratory`, `/blims` jadi pintu depan, HR keluar total dari Laboratory Data — SELESAI (3 Agu 2026, commit `3ac2940` + `412e9ca`, sudah di-push)
+## RESTRUKTURISASI URL: Laboratory Data pindah ke `/lims/laboratory`, `/lims` jadi pintu depan, HR keluar total dari Laboratory Data — SELESAI (3 Agu 2026, commit `3ac2940` + `412e9ca`, sudah di-push)
 
-**Masalahnya**: Laboratory Data menempati **akar** `/blims`, sementara semua module lain
-punya foldernya sendiri (`/blims/qms`, `/blims/mps`, `/blims/inv`, `/blims/mnt`,
-`/blims/env`, `/blims/library`). Laboratory Data jadi terlihat sebagai **induk** module
+**Masalahnya**: Laboratory Data menempati **akar** `/lims`, sementara semua module lain
+punya foldernya sendiri (`/lims/qms`, `/lims/mps`, `/lims/inv`, `/lims/mnt`,
+`/lims/env`, `/lims/library`). Laboratory Data jadi terlihat sebagai **induk** module
 lain, padahal sejajar. Client: *"kayak ga setara, harusnya mereka kan sama-sama section
 module"*.
 
@@ -2037,45 +2037,45 @@ module"*.
 
 | Alamat | Isi |
 |---|---|
-| `/blims` | **pintu depan** — belum login: halaman login; sudah login: Pilih Module |
-| `/blims/laboratory` | Laboratory Data (dashboard) |
-| `/blims/laboratory/register`, `/result-entry`, `/shift-report`, … | halaman Laboratory Data |
-| `/blims/qms`, `/mps`, `/inv`, `/mnt`, `/env`, `/library` | tidak berubah |
-| `/blims/account`, `/blims/modules-select`, `/blims/media*` | tetap di akar (bersama/lintas module) |
+| `/lims` | **pintu depan** — belum login: halaman login; sudah login: Pilih Module |
+| `/lims/laboratory` | Laboratory Data (dashboard) |
+| `/lims/laboratory/register`, `/result-entry`, `/shift-report`, … | halaman Laboratory Data |
+| `/lims/qms`, `/mps`, `/inv`, `/mnt`, `/env`, `/library` | tidak berubah |
+| `/lims/account`, `/lims/modules-select`, `/lims/media*` | tetap di akar (bersama/lintas module) |
 
-**`/blims` sengaja mengarah ke Module Selection, BUKAN langsung ke `/login`.** `/login`
+**`/lims` sengaja mengarah ke Module Selection, BUKAN langsung ke `/login`.** `/login`
 tidak diizinkan bagi pengguna yang **sudah** login (`BlimsOnlyFilter.ANONYMOUS_ALLOWED`),
-dan filter itu melempar semua request tak diizinkan **kembali ke `/blims`** — mengarahkan
+dan filter itu melempar semua request tak diizinkan **kembali ke `/lims`** — mengarahkan
 langsung ke `/login` akan membuat pengguna yang sudah login **terjebak putaran tanpa
 henti**. Lewat Module Selection, Spring Security sendiri yang melempar pengguna yang belum
 login ke halaman login, jadi hasilnya tetap seperti yang diminta (dibuktikan: belum login
-→ `/blims` → 302 → `/login` → 200).
+→ `/lims` → 302 → `/login` → 200).
 
 ### Cara pemindahannya (dan kenapa begitu)
 
 `@RequestMapping` **tingkat-kelas di `BlimsController` DIHAPUS**, diganti path absolut per
 metode. Alasannya: sebagian rute di kelas itu adalah halaman **bersama lintas module** —
-`/blims/account` ditaut dari topbar **semua** module (8 berkas) — sehingga tidak boleh ikut
-pindah ke bawah `/blims/laboratory`. Dengan path absolut, tiap metode ditentukan
+`/lims/account` ditaut dari topbar **semua** module (8 berkas) — sehingga tidak boleh ikut
+pindah ke bawah `/lims/laboratory`. Dengan path absolut, tiap metode ditentukan
 sendiri-sendiri **tanpa memindahkan kode antar kelas** (risiko paling rendah).
 
-`/blims/notifications` **ikut pindah** karena hanya dipakai Laboratory Data — QMS punya
-rute notifikasinya sendiri (`/blims/qms/notifications`), module lain tidak menautkannya.
+`/lims/notifications` **ikut pindah** karena hanya dipakai Laboratory Data — QMS punya
+rute notifikasinya sendiri (`/lims/qms/notifications`), module lain tidak menautkannya.
 
 **Cakupan**: 66 anotasi mapping, 69 `redirect:` Java, 284 baris di 36 template, 65 URL
 hardcoded di JavaScript inline, plus penjaga open-redirect `safeBack()` yang memeriksa
-awalan `"/blims/"` — kalau itu tidak ikut diperbarui, penjaganya akan menerima URL module
+awalan `"/lims/"` — kalau itu tidak ikut diperbarui, penjaganya akan menerima URL module
 lain.
 
 **Diverifikasi tidak ada yang tergantikan berlebihan**: 0 kemunculan
-`/blims/laboratory/{modules-select, account, media, qms, mps, inv, library, laboratory}`.
+`/lims/laboratory/{modules-select, account, media, qms, mps, inv, library, laboratory}`.
 
 ### Alamat lama tetap hidup (`BlimsLegacyRedirectController`)
 
 Tanpa ini setiap bookmark / tautan tersebar / tab yang masih terbuka milik staf lab
-langsung mati 404. Segmen didaftar **satu per satu**, bukan pola sapu-jagat `/blims/**` —
-pola itu akan ikut menangkap module lain dan halaman akar bersama. `/blims/access/hr`
-diarahkan ke `/blims/media/hr`, bukan ke Laboratory Data. **Hanya GET** yang dialihkan;
+langsung mati 404. Segmen didaftar **satu per satu**, bukan pola sapu-jagat `/lims/**` —
+pola itu akan ikut menangkap module lain dan halaman akar bersama. `/lims/access/hr`
+diarahkan ke `/lims/media/hr`, bukan ke Laboratory Data. **Hanya GET** yang dialihkan;
 POST sengaja tidak (mengalihkan POST kehilangan body-nya dan berpotensi menyimpan data
 setengah jadi tanpa disadari). Kelas ini **sementara** — boleh dihapus utuh kalau tautan
 lama sudah tidak beredar.
@@ -2083,11 +2083,11 @@ lama sudah tidak beredar.
 ### Data Karyawan (HR) benar-benar keluar dari Laboratory Data
 
 Gelombang sebelumnya baru memindahkan **menunya**; halamannya sendiri masih merender
-`~{blims/layout :: shell}` — topbar module Laboratory Data — sehingga data kepegawaian
-tetap terlihat seolah bagian module laboratorium. Sekarang URL-nya **`/blims/media/hr`**
+`~{lims/layout :: shell}` — topbar module Laboratory Data — sehingga data kepegawaian
+tetap terlihat seolah bagian module laboratorium. Sekarang URL-nya **`/lims/media/hr`**
 dan tampilannya memakai layout Media Center.
 
-Dibuat **`blims/mc-layout.html`** (fragment `head`/`styles`/`shell`) karena CSS + header
+Dibuat **`lims/mc-layout.html`** (fragment `head`/`styles`/`shell`) karena CSS + header
 Media Center sebelumnya ditulis **inline di `media-center.html`**, sehingga halaman HR
 tidak punya cara memakainya tanpa menyalin. Kedua halaman kini memakai layout yang sama
 (pola `lib-layout`/`mnt-layout`), dengan nav untuk berpindah antara *Foto, News & Report*
@@ -2097,9 +2097,9 @@ dan *Data Karyawan (HR)*. Diverifikasi: `.ld-head` (topbar Lab Data) **tidak ada
 ### Catatan
 
 - **`app.login-success-url`** di `/home/alfian/labcore/application.properties` sudah
-  bernilai `/blims/modules-select` — **tidak perlu diubah**. (Kalau suatu saat bernilai
-  `/blims`, itu juga tetap benar karena `/blims` sekarang punya handler lagi.)
-- `BlimsOnlyFilter` tetap melempar ke `/blims`; aman karena alamat itu ada handler-nya.
+  bernilai `/lims/modules-select` — **tidak perlu diubah**. (Kalau suatu saat bernilai
+  `/lims`, itu juga tetap benar karena `/lims` sekarang punya handler lagi.)
+- `BlimsOnlyFilter` tetap melempar ke `/lims`; aman karena alamat itu ada handler-nya.
 - Verifikasi: **98 cek Puppeteer, 0 gagal** (4 suite) + uji rute manual seluruh module.
 
 ---
@@ -2114,7 +2114,7 @@ Enam permintaan sekaligus. Diverifikasi Puppeteer **98 cek total, 0 gagal**
 `navMenu()` sekarang menyaring submenu berdasarkan peran: **LDAP Directory** dan
 **Master Parameter** hanya muncul untuk ROLE_ADMIN. Halamannya sendiri **memang sudah
 menolak non-admin sejak awal** (`BlimsLdapStatusController` & `BlimsParamAdminController`
-mengembalikan `redirect:/blims`) — jadi ini bukan kontrol keamanan baru, cuma
+mengembalikan `redirect:/lims`) — jadi ini bukan kontrol keamanan baru, cuma
 menghilangkan menu yang kalau diklik pasti ditolak. Keamanan tetap di controller.
 
 Peran dibaca lewat `SecurityContextHolder` **di dalam** `navMenu()`, bukan lewat atribut
@@ -2129,7 +2129,7 @@ tetap ada, DAN akses langsung lewat URL tetap ditolak (bukan cuma disembunyikan)
 
 Data kepegawaian bukan data laboratorium. Entri dihapus dari nav Laboratory Data dan
 dipasang sebagai kartu tersendiri di Media Center (module yang memang admin-only).
-Rute `/blims/access/hr` tidak berubah dan tetap ROLE_ADMIN. Di `BlimsSiteIndex` entrinya
+Rute `/lims/access/hr` tidak berubah dan tetap ROLE_ADMIN. Di `BlimsSiteIndex` entrinya
 pindah ke grup "Media Center" (`adminOnly=true`), plus ditambah entri **"Foto & Media
 Situs"** yang ternyata selama ini belum terdaftar di pencarian global.
 Halaman HR diberi tautan **"Kembali ke Media Center"** — tanpa itu halamannya jadi yatim
@@ -2160,17 +2160,17 @@ tersendiri** (CAPA & Controlled Documents di QMS, kalibrasi alat di Maintenance)
 penanda "Lihat di QMS/Maintenance" + catatan kaki yang menjelaskan kenapa — bukan
 dibiarkan seolah belum ada.
 
-### 5. Kontrol form diseragamkan di SELURUH BLIMS
+### 5. Kontrol form diseragamkan di SELURUH LIMS
 
 **Akar masalahnya ketemu, bukan ditambal per halaman.** Dari **253 `<select>`** di
 aplikasi ini: **115 tidak punya kelas sama sekali**, dan **129 memakai `class="xl-field"`
 LANGSUNG pada `<select>`** — padahal `.xl-field` adalah kelas **pembungkus**
-(`display:flex`, blims.css:219) dan yang menata kontrolnya adalah selector turunan
+(`display:flex`, lims.css:219) dan yang menata kontrolnya adalah selector turunan
 `.xl-field select`. Dipasang di elemennya sendiri, **tidak ada border/radius/padding/font
 yang kena sama sekali**. Itulah sebab dropdown seperti "Semua Akreditasi"/"Semua Status"
 tampil sebagai kotak mentah bawaan sistem operasi.
 
-Ditambahkan aturan dasar di `blims.css` untuk `select`, input tanggal/waktu/berkas,
+Ditambahkan aturan dasar di `lims.css` untuk `select`, input tanggal/waktu/berkas,
 checkbox/radio, dan tombol tanpa kelas — plus **panah dropdown digambar sendiri**
 (`appearance:none` + SVG data-URI) supaya seragam lintas OS.
 
@@ -2197,7 +2197,7 @@ Soft File kosong itu **memang disengaja** (`BlimsLibraryController` baris 60-61:
 milik client, tidak ada satu baris contoh pun dibuat sendiri; tidak ada seeder untuk
 `LIB_FILE`/`LIB_BOOK`/`LIB_CATEGORY`). Dokumen **Akta/SK/TDP** yang dicari client memang
 ADA di aplikasi — tapi di module **QMS** (`QMS_DOC` + `QMS_DOCVER`, rute
-`/blims/qms/p/akta-sk`, di-seed `BlimsQmsDocSeeder` dengan 4 dokumen legal termasuk Akta
+`/lims/qms/p/akta-sk`, di-seed `BlimsQmsDocSeeder` dengan 4 dokumen legal termasuk Akta
 Pendirian 1974) — **bukan** di Library. Empty-state Library sekarang menunjuk ke sana.
 **Tidak ada dokumen yang diduplikasi antar module.**
 
@@ -2219,7 +2219,7 @@ Pendirian 1974) — **bukan** di Library. Empty-state Library sekarang menunjuk 
 Tiga permintaan sekaligus. Semua diverifikasi end-to-end dengan Puppeteer
 (**68 cek, 0 gagal**: 43 alur utama + 9 handover + 16 data-nyata & regresi 22 halaman).
 
-### 1. Shift Report — `Laboratory > Shift Report`, `/blims/shift-report`
+### 1. Shift Report — `Laboratory > Shift Report`, `/lims/shift-report`
 
 `BlimsShiftReportController` + `shift-report.html` + `shift-report-detail.html`.
 Ringkasan operasional per shift Morning/Evening/Night untuk satu tanggal, plus halaman
@@ -2239,7 +2239,7 @@ detail per shift berisi seluruh hasil analisa + catatan serah-terima (handover).
   (07:00/15:00/23:00) **ditampilkan di halaman** — kalau ternyata beda dengan praktik
   lapangan, langsung kelihatan dan cukup dikoreksi di satu konstanta `SHIFTS`.
 - **Downtime & instrument health sengaja TIDAK ada** (client eksplisit tidak perlu).
-- Catatan handover disimpan di `blims_master_item` modul `SHIFT_HANDOVER`
+- Catatan handover disimpan di `lims_master_item` modul `SHIFT_HANDOVER`
   (`code` = `yyyy-MM-dd|KODE`, c1 kode shift, c2 penulis, c3 waktu, description isi) —
   tanpa tabel baru, tanpa satu baris data contoh.
 - Tautan **dua arah ke Main Dashboard** (rail Quick Tools → Shift Report, dan tombol
@@ -2284,7 +2284,7 @@ di-escape (`xlpEsc`) sebelum masuk `innerHTML`.
 **Status terpilih digerakkan kelas `.on` lewat JS, BUKAN mengandalkan CSS `:has()`** —
 belum ada satu pun `:has()` di codebase ini, jadi `:has()` cuma dipasang sebagai pelengkap.
 
-### 3. Pemilih Substance / Submitter / Batch — diselaraskan ke tema BLIMS
+### 3. Pemilih Substance / Submitter / Batch — diselaraskan ke tema LIMS
 
 Masih memakai biru lama `#1f6fb2` / `#153f6b` padahal seluruh aplikasi sudah teal. Diganti
 ke token tema, header tabel jadi **sticky**, baris terpilih diberi tanda centang + bar teal,
@@ -2294,23 +2294,23 @@ fokus otomatis ke kotak filter.
 
 ### Jebakan baru yang tercatat dari sesi ini
 
-- **`.xl-legend` itu `display:flex`** (blims.css:178) — dirancang untuk deretan lencana
+- **`.xl-legend` itu `display:flex`** (lims.css:178) — dirancang untuk deretan lencana
   kecil. Dipakai untuk paragraf, setiap `<b>`/`<span>` di dalamnya berubah jadi kolom flex
   dan kalimatnya **pecah berantakan**. Untuk prosa pakai kelas sendiri (`.shr-legend`).
   Ketahuan dari screenshot, bukan dari kode.
 - **Membaca `getComputedStyle` tepat setelah ganti class = false-negative** kalau ada
   `transition` — nilainya masih warna AWAL. Terbukti: 0ms teal → 60ms `rgb(193,227,223)`
   → 260ms putih. Beri jeda melebihi durasi transisi sebelum assert.
-- Ikon yang **tidak ada** di registry `blims-icons.js` dan sempat mau dipakai:
+- Ikon yang **tidak ada** di registry `lims-icons.js` dan sempat mau dipakai:
   `dashboard`, `help_outline`, `wb_sunny`, `nights_stay`, `dark_mode`, `light_mode`,
   `swap_horiz`, `pending`, `bar_chart`, `trending_up`, `done_all`, `clear`.
   Penggantinya: `home`, `help`, `sync_alt`, `hourglass_top`, `analytics`, `insights`,
   `check`, `close`. **Selalu grep dulu sebelum memakai nama ikon.**
-- URL modul Inventory adalah **`/blims/inv`**, bukan `/blims/inventory` (yang tidak pernah ada).
+- URL modul Inventory adalah **`/lims/inv`**, bukan `/lims/inventory` (yang tidak pernah ada).
 
 ### Catatan pra-ada yang TIDAK diperbaiki (di luar cakupan, tidak disentuh)
 
-- `/blims/qms` punya 1 elemen ikon (`description`) yang tidak pernah diproses shim karena
+- `/lims/qms` punya 1 elemen ikon (`description`) yang tidak pernah diproses shim karena
   elemennya **tersembunyi** (`offsetParent: null`). Ikonnya sendiri ADA di registry dan
   tidak terlihat user — bukan berasal dari perubahan ini (tidak ada berkas QMS yang disentuh).
 - Ikon `pending_actions` di `dashboard.html` **tidak ada di registry** sehingga merender
@@ -2354,8 +2354,8 @@ DIHAPUS total; (2) di tengah sesi yang sama, client menilai latar Neural Noise
 Dua hal: (1) client minta latar animasi bergaya "Neural Noise" (referensi
 OpenBackgrounds) di halaman Module Selection, warna disesuaikan tema hijau
 gelap/teal/cyan; (2) baru ketahuan **26 commit dari sesi-sesi sebelumnya belum pernah
-di-push ke remote Gitea** (`origin` di `/home/alfian/blims-live` sudah lama terkonfigurasi
-ke `gitea.badaklng.com`, tapi kerja sebelumnya cuma commit lokal) — semua langsung
+di-push ke remote Gitea** (`origin` di `/home/alfian/lims-live` sudah lama terkonfigurasi
+ke `gitea.example.com`, tapi kerja sebelumnya cuma commit lokal) — semua langsung
 di-push sebelum lanjut kerja, dan mulai sesi ini setiap commit akan langsung di-push juga.
 
 **Neural Noise WebGL** (`ms-noise-bg.js` baru, `modules-select.html`):
@@ -2402,14 +2402,14 @@ bisa diganti/diedit admin lewat Media Center.
   Fasilitas Laboratorium (Wet/LNG/Gas/Oil). **Logo perusahaan SENGAJA dikecualikan** --
   itu identitas merek dipakai di puluhan tempat lain di luar login/module-selection,
   bukan "media konten" seperti yang dimaksud client.
-- **`GET /blims/media-slot/{key}` baru** (publik, tanpa login -- perlu untuk halaman
+- **`GET /lims/media-slot/{key}` baru** (publik, tanpa login -- perlu untuk halaman
   login pra-login): selalu mengembalikan sesuatu -- foto unggahan admin kalau ada
-  (`blims_master_item` module `MEDIA_SLOT`, disimpan di
-  `~/labcore/uploads/blims/media/slots/`), kalau tidak jatuh ke berkas default bawaan
+  (`lims_master_item` module `MEDIA_SLOT`, disimpan di
+  `~/labcore/uploads/lims/media/slots/`), kalau tidak jatuh ke berkas default bawaan
   aplikasi lewat `ClassPathResource`. Ditambahkan ke `permitAll` di `SecurityConfig`
-  bersama `/blims/media-file/**` yang sudah ada.
+  bersama `/lims/media-file/**` yang sudah ada.
 - **`BlimsLandingData.modules()`/`labAreas()` diubah**: field `image` sekarang berisi
-  URL `/blims/media-slot/{key}` langsung (bukan nama file statis) -- `landing.html` dan
+  URL `/lims/media-slot/{key}` langsung (bukan nama file statis) -- `landing.html` dan
   `modules-select.html` tinggal render `${a.image}`/`${m.image}` apa adanya, tidak perlu
   tahu apakah sedang pakai foto kustom atau default.
 - **Section baru "Foto & Media Situs" di Media Center**, dikelompokkan per konteks (Card
@@ -2419,7 +2419,7 @@ bisa diganti/diedit admin lewat Media Center.
 - **2 bug ikon lama ditemukan & diperbaiki sekalian** (bukan dari perubahan ini, sudah
   ada sejak Media Center pertama dibangun): `campaign` (header News) dan `image`
   (placeholder thumbnail News tanpa gambar) ternyata TIDAK ADA di registry SVG
-  `blims-icons.js` -- diganti `forum` dan `grid_view` yang dikonfirmasi ada.
+  `lims-icons.js` -- diganti `forum` dan `grid_view` yang dikonfirmasi ada.
 - **Verifikasi ketemu bug tes, bukan bug aplikasi**: siklus unggah→cek→kembalikan
   sempat terlihat "reset tidak jalan" (foto tetap 69 byte, bukan kembali ke 70202 byte
   aslinya) -- ternyata bukan bug `slotReset()`, tapi HTTP cache browser sendiri
@@ -2442,7 +2442,7 @@ Susulan dari pencarian global (entri di bawah): client ingin dropdown SARAN munc
 sambil mengetik (bukan cuma hasil setelah tekan Enter), contoh diberikan persis: ketik
 "a" lalu ada "Akta" dan "Annual Report" muncul.
 
-- **`GET /blims/library/api/suggest?q=...` baru** (`BlimsLibraryController`, JSON via
+- **`GET /lims/library/api/suggest?q=...` baru** (`BlimsLibraryController`, JSON via
   `@ResponseBody`) -- gabungan maks 5 halaman/fitur (`BlimsSiteIndex`) + 3 buku + 2 soft
   file per query, supaya dropdown tetap ringkas. Pola `fetch(...).json()` ini sudah ada
   presedennya di app (`xlShowDetail` di `layout.html` untuk detail sample), jadi bukan
@@ -2453,7 +2453,7 @@ sambil mengetik (bukan cuma hasil setelah tekan Enter), contoh diberikan persis:
   Escape/klik-di-luar/blur untuk menutup. Isi teks lewat `textContent` (bukan
   `innerHTML`) supaya aman dari karakter aneh di judul buku/file yang diisi pengguna.
 - **`BlimsSiteIndex` ditambah 2 entri admin-only**: "News & Pengumuman" dan "Annual
-  Report", keduanya mengarah ke `/blims/media` (Media Center) -- disembunyikan dari
+  Report", keduanya mengarah ke `/lims/media` (Media Center) -- disembunyikan dari
   pencarian untuk pengguna non-admin (tidak ada halaman terpisah untuk melihatnya
   selagi login selain Media Center yang memang admin-only), dibuktikan: `analyst1`
   mencari "annual" lewat API langsung → hasil kosong.
@@ -2473,10 +2473,10 @@ sambil mengetik (bukan cuma hasil setelah tekan Enter), contoh diberikan persis:
 
 ---
 
-## Pencarian global BLIMS lewat dashboard Library — SELESAI (31 Jul 2026, commit `05e6549`)
+## Pencarian global LIMS lewat dashboard Library — SELESAI (31 Jul 2026, commit `05e6549`)
 
 Permintaan susulan: kotak pencarian di dashboard Library diperluas supaya bisa mencari
-APAPUN yang ada di BLIMS, bukan cuma buku/soft file -- contoh yang diberikan client
+APAPUN yang ada di LIMS, bukan cuma buku/soft file -- contoh yang diberikan client
 persis: cari "register sample" harus mengarahkan ke Register Sample di module
 Laboratory Data.
 
@@ -2493,12 +2493,12 @@ Laboratory Data.
   cocok dengan contoh yang diberikan client ("register samples" adalah nama
   halaman/fitur, bukan data sample tertentu).
 - `BlimsLibraryController.dashboard()` diperluas: query pencarian yang sama sekarang
-  menghasilkan DUA kelompok hasil terpisah -- "Halaman & Fitur BLIMS" (dari
+  menghasilkan DUA kelompok hasil terpisah -- "Halaman & Fitur LIMS" (dari
   `BlimsSiteIndex`) dan "Buku & Soft File" (yang sudah ada sebelumnya) -- supaya tidak
   bercampur baur dan jelas asalnya dari mana.
 - Diverifikasi Puppeteer persis skenario yang diminta client: cari "register sample" di
-  `/blims/library` → hasil "Register Sample · Laboratory Data" muncul → diklik → benar
-  mendarat di `/blims/register` (judul halaman "Register Sample - LIMS" terkonfirmasi).
+  `/lims/library` → hasil "Register Sample · Laboratory Data" muncul → diklik → benar
+  mendarat di `/lims/register` (judul halaman "Register Sample - LIMS" terkonfirmasi).
   Query lain juga dicoba lintas module (kalibrasi→Maintenance, validation→Laboratory
   Data, stok→Inventory, induk dokumen→QMS) — semua benar. Sweep 20+ halaman + 5 halaman
   Library: 0 error, 0 overflow.
@@ -2509,11 +2509,11 @@ Laboratory Data.
 
 Segera setelah dipasang (lihat entri di bawah), client bilang efek fade masuk/keluar
 antar halaman (Register Sample → Reception & Allocation, dst.) "jelek" dan minta
-dihapus/dikembalikan. Dicabut total: `blims-transition.js` dihapus dari server,
-referensi `<script>` di `templates/blims/layout.html` + blok CSS `.pt-enter`/`.pt-exit`
-di `blims.css` dibuang. Navigasi kembali instan seperti semula (tidak ada fade). Modul
+dihapus/dikembalikan. Dicabut total: `lims-transition.js` dihapus dari server,
+referensi `<script>` di `templates/lims/layout.html` + blok CSS `.pt-enter`/`.pt-exit`
+di `lims.css` dibuang. Navigasi kembali instan seperti semula (tidak ada fade). Modul
 **Library TIDAK terdampak** — tetap seperti dijelaskan di entri di bawah. Diverifikasi:
-sweep 20+ halaman 0 error/0 overflow, `layout.html`/`blims.css` hasil build dikonfirmasi
+sweep 20+ halaman 0 error/0 overflow, `layout.html`/`lims.css` hasil build dikonfirmasi
 0 sisa referensi `pt-enter`.
 
 ---
@@ -2525,7 +2525,7 @@ alur kerja (mis. klik "Lanjut" dari Register Sample ke Reception & Allocation), 
 (2) modul baru "Library" -- sudah ada slot placeholder-nya di Module Selection sejak
 lama (badge "TBC", `BlimsLandingData.modules()`) tapi belum pernah dibangun.
 
-**1. Transisi halaman** (`blims-transition.js` baru, `blims.css`, `templates/blims/layout.html`):
+**1. Transisi halaman** (`lims-transition.js` baru, `lims.css`, `templates/lims/layout.html`):
 - Aplikasi ini server-rendered klasik (multi-page, bukan SPA), jadi transisi dibuat manual:
   intersep klik `<a href>` same-origin (mengecualikan hash/mailto/tel/download/target
   baru/klik-dengan-modifier/link eksternal) → tandai `<html class="pt-exit">` → tunggu
@@ -2539,28 +2539,28 @@ lama (badge "TBC", `BlimsLandingData.modules()`) tapi belum pernah dibangun.
 - **Dibuat tahan gagal (fail-safe) SENGAJA**: kelas `pt-enter` ditambahkan lewat
   `<script>` SINKRON (bukan `defer`) tepat di `<head>` sebelum cat pertama (supaya tidak
   ada kedipan), dan animasinya jalan otomatis lewat CSS murni begitu kelasnya ada --
-  TIDAK bergantung pada `blims-transition.js` (yang `defer`) untuk menyelesaikan animasi.
+  TIDAK bergantung pada `lims-transition.js` (yang `defer`) untuk menyelesaikan animasi.
   Kalau script itu gagal dimuat, halaman tetap ter-render normal (tidak pernah nyangkut
   tak-terlihat), skrip itu cuma bertugas membersihkan kelas & mengintersep klik.
 - **Verifikasi awal Puppeteer sempat false-negative**: `.click()` pada elemen pertama yang
-  cocok `a[href="/blims/reception"]` di halaman Register ternyata mengenai ikon panah
+  cocok `a[href="/lims/reception"]` di halaman Register ternyata mengenai ikon panah
   breadcrumb kecil (bukan tombol hijau besar "Lanjut ke Reception and Allocation"), jadi
   laporan awal "klik tidak memicu apa-apa" ternyata salah pengujian bukan bug aplikasi --
   dibuktikan ulang dengan `dispatchEvent` manual (kelas `pt-exit` langsung terpasang) DAN
-  dengan menarget tombol `.xl-wfbtn.primary` yang sebenarnya (navigasi ke `/blims/reception`
+  dengan menarget tombol `.xl-wfbtn.primary` yang sebenarnya (navigasi ke `/lims/reception`
   sukses, kelas exit/enter terkonfirmasi keduanya). `body`/`html` computed `transform`
   tetap `none` sepanjang proses -- sticky header aman.
 
 **2. Modul baru Library** (`BlimsLibraryController.java`, `lib-layout.html`,
 `library-dashboard/books/book-detail/files/loans/categories.html`): modul berdiri sendiri
 seperti QMS/MPS/Environment/Maintenance/Inventory (topbar+nav sendiri), memakai
-`blims_master_item` (module key `LIB_CATEGORY`/`LIB_BOOK`/`LIB_FILE`/`LIB_LOAN`, TANPA
+`lims_master_item` (module key `LIB_CATEGORY`/`LIB_BOOK`/`LIB_FILE`/`LIB_LOAN`, TANPA
 tabel baru, TANPA satu baris data contoh -- koleksi mulai kosong, milik client).
 - **Katalog Buku**: cari+filter (judul/penulis/kode/kategori/status tersedia), kartu
   sampul (upload opsional, fallback ikon buku kalau kosong), detail per buku, admin
   CRUD, jumlah eksemplar total vs tersedia dihitung otomatis.
 - **Soft File**: unggah+cari dokumen digital per kategori, unduh HANYA setelah login
-  (beda dari Media Center yang publik -- endpoint `/blims/library/file/{id}` TIDAK
+  (beda dari Media Center yang publik -- endpoint `/lims/library/file/{id}` TIDAK
   ditambahkan ke `permitAll`, dibuktikan lewat `fetch(..., {redirect:'manual'})` dari
   context tanpa sesi login → `type:'opaqueredirect'`, dialihkan ke `/login`).
 - **Peminjaman/pengembalian mandiri**: SEMUA pengguna login (bukan cuma admin) bisa
@@ -2581,7 +2581,7 @@ tabel baru, TANPA satu baris data contoh -- koleksi mulai kosong, milik client).
   ditolak (redirect), bukan cuma disembunyikan di tampilan.
 - **Ikon**: aplikasi ini TIDAK memakai font Material Icons -- semua nama ikon (`menu_book`,
   `assignment_turned_in`, `tag`, `picture_as_pdf`, dst.) di-grep dulu terhadap registry
-  SVG curated `blims-icons.js` sebelum dipakai, menghindari jebakan glyph rusak senyap
+  SVG curated `lims-icons.js` sebelum dipakai, menghindari jebakan glyph rusak senyap
   yang sudah beberapa kali ditemukan di sesi-sesi sebelumnya.
 - **Bug HTML ditemukan & diperbaiki sebelum deploy** (bukan lewat testing, lewat review
   sendiri): sempat menaruh `<form>`/`<button>` di DALAM elemen `<a>` di daftar soft file
@@ -2607,8 +2607,8 @@ atau kartu News landing page) dinilai **tidak cocok** untuk bar/elemen isi kerja
 efek masuk/keluar itu sendiri (scroll-reveal) masih dirasa **kurang terasa**, terutama di
 Laboratory Data, dan module lain belum sempat ditinjau client.
 
-- **`.blv-lift`/`.blv-glow` (hover sorotan+tilt) DIHAPUS TOTAL** dari `blims-reveal.js`
-  dan `blims.css` — bukan cuma dimatikan, kelasnya + listener `mousemove`/`mouseleave`
+- **`.blv-lift`/`.blv-glow` (hover sorotan+tilt) DIHAPUS TOTAL** dari `lims-reveal.js`
+  dan `lims.css` — bukan cuma dimatikan, kelasnya + listener `mousemove`/`mouseleave`
   dibuang seluruhnya dari sistem reveal isi module. Efek hover semacam itu TETAP ada di
   tempat asalnya yang memang diminta ("sama persis seperti News") — kartu berita landing
   page (`.lp-ncard.hot`) dan carousel Module Selection (`.ms-card.on.hot`) — keduanya
@@ -2649,14 +2649,14 @@ Selection dirasa kurang, dan card Annual Report terasa tidak berubah sama sekali
 4 keluhan valid — akar masalahnya ditemukan lewat investigasi, bukan cuma dibuat "lebih
 kuat":
 
-1. **Bug nyata: KPI `<a>` tidak pernah ke-tag.** `blims-reveal.js` gelombang sebelumnya
+1. **Bug nyata: KPI `<a>` tidak pernah ke-tag.** `lims-reveal.js` gelombang sebelumnya
    mengecualikan tag `<a>` dari kandidat reveal (dimaksudkan untuk link kecil/breadcrumb),
    tapi kedelapan `.qd-kpi`/`.qms-kpi` (KPI dashboard QMS yang baru dibuat bisa diklik)
    ADALAH elemen `<a>` — jadi persis bar yang paling terlihat itu tidak pernah dapat efek
    apa pun. Diperbaiki: `a` dihapus dari daftar exclude.
 2. **`.blv` gelombang sebelumnya sengaja opacity-only** (demi keamanan sticky header),
    makanya efeknya nyaris tak terlihat dibanding `.rv` landing page yang pakai translate+
-   scale+blur. Solusi: dipecah jadi 3 lapis di `blims-reveal.js`+`blims.css` — `.blv`
+   scale+blur. Solusi: dipecah jadi 3 lapis di `lims-reveal.js`+`lims.css` — `.blv`
    (opacity, selalu), `.blv-fx` (+gerak translateY/scale, HANYA jika elemen tidak
    membungkus `<table>`), `.blv-lift`+`.blv-glow` (tilt+sorotan cursor saat hover, pola
    sama persis dengan `.lp-ncard.hot`/`.lp-rcard.hot` landing page — replikasi formula
@@ -2666,7 +2666,7 @@ kuat":
    dianggap aman): panel `#xlSubCard`/`.xl-detailcard` (fragment BERSAMA di
    `layout.html`, dipakai di SEMUA halaman Lab Data termasuk Result Entry/Validation/
    Approval) kosong (`display:none`, tanpa `<table>`) saat `DOMContentLoaded`, lalu diisi
-   ASYNC lewat `fetch('/blims/api/sample-detail/...')` beberapa ratus ms kemudian
+   ASYNC lewat `fetch('/lims/api/sample-detail/...')` beberapa ratus ms kemudian
    (`xlShowDetail()` di `layout.html`, dipicu klik baris ATAU otomatis lewat
    `window.addEventListener('load', ...)` kalau ada baris `.sel` terpilih). Karena
    pengecekan `hasTable` di gelombang pertama cuma sekali saat tag awal, panel ini bisa
@@ -2722,7 +2722,7 @@ dibungkus `<a>` mengarah ke halaman list masing-masing (induk-dokumen ×2, inter
 **2. Modul baru "Media Center" (admin-only)**: card module baru di Module Selection,
 `th:if="${isAdmin}"` — mengelola News (yang tampil di landing page) dan Annual Report
 sekaligus. Dikerjakan penuh: `BlimsMediaController` (CRUD news+report, upload gambar/PDF,
-`GET /blims/media-file/{sub}/{filename}` publik dengan proteksi path-traversal), template
+`GET /lims/media-file/{sub}/{filename}` publik dengan proteksi path-traversal), template
 `media-center.html`, `BlimsMediaSeeder` (idempotent, mempertahankan 2 entri Annual Report
 asli yang tadinya hardcode di Java — bukan data karangan baru). Bug DI temukan: `AuthController`
 sebelumnya instantiate `BlimsLandingData` manual (`new ...()`) bukan lewat Spring DI —
@@ -2734,7 +2734,7 @@ sederhana. Diverifikasi end-to-end via Puppeteer (tambah/edit/hapus News & Repor
 toggle publish), data uji `UJI` dibersihkan tuntas setelahnya.
 
 **3. Annual Report dibuat scalable**: `reports()` di `BlimsLandingData` diubah dari list
-hardcode ke DB-backed (`blims_master_item` module `MEDIA_REPORT`, terurut tahun terbaru).
+hardcode ke DB-backed (`lims_master_item` module `MEDIA_REPORT`, terurut tahun terbaru).
 `landing.html`: 4 kartu pertama selalu tampil, sisanya `data-extra="true"` disembunyikan
 CSS (`display:none`) sampai tombol "Lihat Semua Laporan (N)" diklik → `.expanded` class
 menampilkan semuanya + teks tombol berubah "Sembunyikan Laporan Lama". Diverifikasi
@@ -2749,18 +2749,18 @@ efek hover cursor-spotlight identik dengan efek `.hot` di kartu berita besar lan
 gradient teks animasi (sweep kiri-kanan + "bernapas" lewat `drop-shadow` filter yang
 membesar-mengecil). (c) Paragraf bawah judul diganti kata-kata motivasi kerja (bukan lagi
 instruksi pemakaian — semua module sudah selesai). (d) "Masuk sebagai admin"/"Keluar" teks
-diganti jadi 2 ikon SVG inline (My Account, Logout) mengarah ke `/blims/account` dan
-`/blims/logout`. (e) Teks badge "Tersedia" (Laboratory Data, tidak konsisten dengan module
+diganti jadi 2 ikon SVG inline (My Account, Logout) mengarah ke `/lims/account` dan
+`/lims/logout`. (e) Teks badge "Tersedia" (Laboratory Data, tidak konsisten dengan module
 lain yang "Available") diseragamkan. (f) Counter "01/07" dkk di tiap card dihapus.
 Diverifikasi visual via screenshot Puppeteer, hover/glow terkonfirmasi jalan.
 
-**6. Animasi masuk & keluar viewport di semua module** (`blims-reveal.js` baru,
-`blims.css`, `templates/blims/layout.html`): mereplikasi pola reveal dua-arah landing page
+**6. Animasi masuk & keluar viewport di semua module** (`lims-reveal.js` baru,
+`lims.css`, `templates/lims/layout.html`): mereplikasi pola reveal dua-arah landing page
 (`.rv`/`.in`/`IntersectionObserver`) tapi untuk SEMUA halaman module (QMS/MPS/Env/
 Maintenance/Inventory/Lab Data) sekaligus, tanpa menandai elemen satu-satu di 124 template.
 Ditemukan pola nama class konsisten di seluruh codebase: `<prefix>-card`/`-kpi`/`-panel`/
 `-stat`/`-widget`/`-box` (mis. `qms-kpi`, `mps-stat`, `xl-panel`, `au-card`, dst — di-grep
-dulu utuh sebelum menulis selector, bukan ditebak) — `blims-reveal.js` mendeteksi otomatis
+dulu utuh sebelum menulis selector, bukan ditebak) — `lims-reveal.js` mendeteksi otomatis
 lewat suffix classList-matching, mengecualikan elemen di dalam `table/thead/tbody/tr/td/th/
 form/nav/header` supaya tidak menyentuh Result Entry/Validation/Approval/navigasi.
 **Keputusan desain penting**: efek HANYA `opacity` (tanpa `transform`/`filter`/
@@ -2781,7 +2781,7 @@ di-build+deploy+verifikasi sendiri-sendiri, bukan satu commit besar di akhir.
 
 ## Topbar diperbesar (5 module, kecuali QMS) + dashboard QMS dapat hero & kartu KPI berikon — SELESAI (31 Jul 2026, commit `e365a46` + `2d15045`)
 
-Permintaan client: logo Badak LNG + teks "LIMS" + nama module di pojok kiri atas topbar
+Permintaan client: logo LIMS + teks "LIMS" + nama module di pojok kiri atas topbar
 dibuat lebih besar dan ditengahkan vertikal, **kecuali QMS** (nav 7 kategorinya sudah
 mentok 1 baris, lihat riwayat gelombang topbar sebelumnya). Juga: dashboard QMS diminta
 punya bar deskripsi seperti Manpower & Schedule/Laboratory Data/Laboratory Inventory, dan
@@ -2800,11 +2800,11 @@ dibuat lebih menarik ("masih jelek").
 - **Nilai diukur dulu via Puppeteer** (inject CSS + `getBoundingClientRect`) sebelum
   dipatch, bukan ditebak — header baru **74px** persis (sebelumnya 54px), nav tetap 47px
   tak berubah. Offset yang ikut disesuaikan: `.X-nav { top: 54px→74px }` di kelima file,
-  dan `.xl-quick/.xl-actions/.xl-filter { top: 110px→130px }` di `blims.css` (rail kanan
+  dan `.xl-quick/.xl-actions/.xl-filter { top: 110px→130px }` di `lims.css` (rail kanan
   Laboratory Data — satu-satunya tempat kelas itu dipakai, diverifikasi via grep sebelum
   ubah).
 - **Regresi ditemukan & diperbaiki sebelum dianggap selesai**: sapuan mobile 390px
-  menunjukkan `/blims/mnt` (judul terpanjang, "Maintenance & Calibration") meluber 14px
+  menunjukkan `/lims/mnt` (judul terpanjang, "Maintenance & Calibration") meluber 14px
   — brand+headact yang diperbesar tidak muat lagi di layar sempit bersama tombol
   Account/Logout/burger. Diperbaiki dengan **`@media (max-width:480px)` tambahan** (pola
   "additive-only" yang sudah baku di codebase ini) yang mengecilkan logo→40px,
@@ -2825,7 +2825,7 @@ dibuat lebih menarik ("masih jelek").
   halaman QMS lain (diverifikasi via grep), jadi restyle di situ berisiko pecah di
   halaman lain. Class baru (`qd-kpi`, `qd-kpi-ic`, `qd-kpi-txt`, `qd-cardic`, `.qms-hero`)
   dicek dulu belum dipakai di tempat lain. Semua ikon baru (`verified`, `event_busy`,
-  `local_shipping`, `widgets`, dst.) dicek dulu ADA di `blims-icons.js` (registry SVG
+  `local_shipping`, `widgets`, dst.) dicek dulu ADA di `lims-icons.js` (registry SVG
   curated, ~148 nama) — `update` dan `bolt` awalnya dipilih ternyata **tidak ada**, diganti
   `event_busy`/`widgets` sebelum deploy (lihat jebakan ikon fallback senyap di atas).
   Tagline & semua angka KPI tetap dari data nyata `BlimsQmsController` — tidak ada yang
@@ -3019,7 +3019,7 @@ dokumen", diminta dikembangkan dan dibuat mirip tampilan folder Google Drive.
   karena tidak ada UI-nya) — bukan fitur baru yang butuh tabel baru.
 - **Bug ikon ditemukan & diperbaiki saat investigasi**: ikon `eco` (dipakai di crumb
   halaman ini) dan `folder_off` (dipakai di empty-state) ternyata **tidak ada** di
-  `blims-icons.js` (registry SVG curated) — sudah lama tampil sebagai glyph rusak
+  `lims-icons.js` (registry SVG curated) — sudah lama tampil sebagai glyph rusak
   tanpa error apa pun (persis jebakan yang sudah dicatat sebelumnya). Diganti
   `folder_open` (hero+crumb) dan `folder` (empty-state), keduanya dicek dulu ADA
   di registry sebelum dipakai.
@@ -3040,9 +3040,9 @@ pekerjaan lanjutan kalau diminta (mis. ikon per tipe file, grid/list toggle).
 
 ## Gelombang fitur terbaru (2026-07-29 / 30) — SUDAH LIVE di 8103
 
-**Cara kerja sudah berubah:** source 8103 kini ada di repo git `/home/alfian/blims-live`
-(Gitea: `Fijarsatria07/B-LIMS`). **Tidak ada lagi decompile dan tidak ada lagi backup jar
-manual.** Alurnya: edit di `blims-live` → `bash scripts/build.sh` → `bash scripts/deploy.sh`
+**Cara kerja sudah berubah:** source 8103 kini ada di repo git `/home/alfian/lims-live`
+(Gitea: `Fijarsatria07/LIMS`). **Tidak ada lagi decompile dan tidak ada lagi backup jar
+manual.** Alurnya: edit di `lims-live` → `bash scripts/build.sh` → `bash scripts/deploy.sh`
 (cp jar ke `labcore`, `kill -9` PID, tunggu 32 detik, curl verifikasi). `deploy.sh` menolak
 jalan kalau masih ada perubahan yang belum di-commit, supaya jar yang berjalan selalu bisa
 ditelusuri ke satu commit. Dokumentasi repo: `README.md`, `docs/STRUKTUR.md`,
@@ -3064,9 +3064,9 @@ MPS (dashboard, manpower, schedule, training) memakai `<main class="mps-main">`.
   **Form** (link Google Form + spreadsheet respons hasil ekspor) dan **Laporan** (berkas
   laporan survei). Semua form-nya mengirim `back=cr` supaya kembali ke Customer Related,
   bukan ke halaman detail survey.
-- Halaman detail survey lama (`/blims/qms/survey/{id}`) tetap ada untuk visualisasi Chart.js.
+- Halaman detail survey lama (`/lims/qms/survey/{id}`) tetap ada untuk visualisasi Chart.js.
 
-### 3. QMS Metode Uji (Test Method) — `/blims/qms/p/metode-uji`
+### 3. QMS Metode Uji (Test Method) — `/lims/qms/p/metode-uji`
 - Empat kartu jenis: **TKI** (Tata Kerja Individu), **TKPA** (Tata Kerja Penggunaan Alat),
   **TKO** (Tata Kerja Organisasi), **TRA** (Task Risk Assessment), sejajar dengan kartu
   **Register**.
@@ -3079,9 +3079,9 @@ MPS (dashboard, manpower, schedule, training) memakai `<main class="mps-main">`.
   (`signed_Register_TK{I,PA}_{Gas_Lab,Wet_Lab,Enviro}.pdf`) → **178 entri**: TKI Gas 30,
   TKI Wet 54, TKI Enviro 74, TKPA Gas 10, TKPA Wet 9, TKPA Enviro 1. Diparse apa adanya
   (`pdftotext -layout` + parser Python), bukan dikarang. Seeder `BlimsQmsMetodeSeeder`
-  idempotent, sumbernya `src/main/resources/blims-seed/register-metode.json` + 6 PDF.
+  idempotent, sumbernya `src/main/resources/lims-seed/register-metode.json` + 6 PDF.
 
-### 4. QMS Standar Acuan — `/blims/qms/p/standar-acuan`
+### 4. QMS Standar Acuan — `/lims/qms/p/standar-acuan`
 Lima folder badan penerbit: **SNI, ASTM, SM, GPA, ISO**. Di dalamnya cukup unggah/unduh
 berkas (opsional No. Standar + judul). **Mulai kosong** — daftar standar milik laboratorium.
 
@@ -3089,7 +3089,7 @@ berkas (opsional No. Standar + judul). **Mulai kosong** — daftar standar milik
 Satu controller dipakai bersama (`BlimsQmsVvController`) karena bentuknya sama, hanya
 kolomnya beda:
 - Daftar parameternya **bukan data karangan** — diambil dari master parameter uji yang sudah
-  dipakai Laboratory Data (`blims_master_item` kunci **`TEST`**, 58 parameter: code, name,
+  dipakai Laboratory Data (`lims_master_item` kunci **`TEST`**, 58 parameter: code, name,
   c4=satuan, num1/num2=batas spesifikasi).
 - **Validasi & Verifikasi**: kolom Jenis (Validasi/Verifikasi), No. Dokumen, Tanggal,
   Pelaksana, Kesimpulan (Memenuhi/Tidak Memenuhi/Dalam Proses), Metode Acuan.
@@ -3099,24 +3099,24 @@ kolomnya beda:
   berkas. Tidak ada satu pun nilai contoh — angka validasi/ketidakpastian hanya boleh
   diisi laboratorium.
 
-### 6. QMS Daftar Standar Eksternal — `/blims/qms/p/standar-eksternal`
+### 6. QMS Daftar Standar Eksternal — `/lims/qms/p/standar-eksternal`
 Kendali dokumen yang berasal dari luar (ISO/IEC 17025): No. Standar, Judul, Badan Penerbit,
 Edisi/Tahun, Status Keberlakuan (Berlaku/Digantikan/Ditarik), Tanggal Verifikasi Terakhir,
 Lokasi Simpan, PIC + lampiran berkas. Filter status & pencarian. **Mulai kosong.**
 Bedanya dengan Standar Acuan: yang ini **daftar kendali**, Standar Acuan **penyimpan berkas**.
 
-### 7. Module BARU: Maintenance & Calibration — `/blims/mnt`
+### 7. Module BARU: Maintenance & Calibration — `/lims/mnt`
 Module berdiri sendiri (bar atas + nav sendiri di `mnt-layout.html`), kartunya di
-`/blims/modules-select` **diaktifkan** dari "Coming Soon" jadi "Available".
+`/lims/modules-select` **diaktifkan** dari "Coming Soon" jadi "Available".
 
 | Halaman | Isi |
 |---|---|
-| Dashboard `/blims/mnt` | KPI (alat terdaftar, kalibrasi kedaluwarsa, kalibrasi ≤30 hari, PM terlewat, kerusakan belum selesai), rincian status per kelompok, **daftar pengingat** (terlewat atau jatuh tempo ≤90 hari, paling mendesak di atas), kalibrasi terbaru, kerusakan belum selesai |
-| Register Alat `/blims/mnt/asset` | Kode, nama, merk/tipe, no seri, lokasi, PIC, status alat (Aktif/Dalam Perbaikan/Rusak/Non-aktif), tanggal perolehan. Filter lokasi/status/pencarian. Kode alat ditolak kalau duplikat |
-| Detail Alat `/blims/mnt/asset/{id}` | Identitas + berkas alat + riwayat kalibrasi + jadwal/riwayat PM + catatan kerusakan, semua bisa ditambah dari situ |
-| Kalibrasi `/blims/mnt/calibration` | Semua rekaman: sertifikat, pelaksana, tgl kalibrasi, berlaku sampai, hasil (Laik Pakai/Laik dengan Catatan/Tidak Laik Pakai), nilai/ketidakpastian, acuan, siklus. Filter keberlakuan & hasil |
-| Preventive Maintenance `/blims/mnt/pm` | Jadwal & riwayat. **Tandai Selesai** → status jadi Selesai **dan jadwal siklus berikutnya dibuat otomatis** dari frekuensinya (Mingguan/Bulanan/2/3/6 Bulan/Tahunan/2 Tahun) |
-| Kerusakan Alat `/blims/mnt/damage` | Laporan breakdown: no laporan, uraian, tgl lapor/selesai, **lama gangguan dihitung otomatis**, status, pelapor, teknisi/vendor, tindakan. Ada opsi (checkbox, tidak otomatis) menyesuaikan status alat mengikuti status kerusakan |
+| Dashboard `/lims/mnt` | KPI (alat terdaftar, kalibrasi kedaluwarsa, kalibrasi ≤30 hari, PM terlewat, kerusakan belum selesai), rincian status per kelompok, **daftar pengingat** (terlewat atau jatuh tempo ≤90 hari, paling mendesak di atas), kalibrasi terbaru, kerusakan belum selesai |
+| Register Alat `/lims/mnt/asset` | Kode, nama, merk/tipe, no seri, lokasi, PIC, status alat (Aktif/Dalam Perbaikan/Rusak/Non-aktif), tanggal perolehan. Filter lokasi/status/pencarian. Kode alat ditolak kalau duplikat |
+| Detail Alat `/lims/mnt/asset/{id}` | Identitas + berkas alat + riwayat kalibrasi + jadwal/riwayat PM + catatan kerusakan, semua bisa ditambah dari situ |
+| Kalibrasi `/lims/mnt/calibration` | Semua rekaman: sertifikat, pelaksana, tgl kalibrasi, berlaku sampai, hasil (Laik Pakai/Laik dengan Catatan/Tidak Laik Pakai), nilai/ketidakpastian, acuan, siklus. Filter keberlakuan & hasil |
+| Preventive Maintenance `/lims/mnt/pm` | Jadwal & riwayat. **Tandai Selesai** → status jadi Selesai **dan jadwal siklus berikutnya dibuat otomatis** dari frekuensinya (Mingguan/Bulanan/2/3/6 Bulan/Tahunan/2 Tahun) |
+| Kerusakan Alat `/lims/mnt/damage` | Laporan breakdown: no laporan, uraian, tgl lapor/selesai, **lama gangguan dihitung otomatis**, status, pelapor, teknisi/vendor, tindakan. Ada opsi (checkbox, tidak otomatis) menyesuaikan status alat mengikuti status kerusakan |
 
 - Status jatuh tempo dihitung dari tanggal: **Terlewat/Kedaluwarsa X hari** (<0),
   **Jatuh tempo hari ini** (0), **X hari lagi** (≤7 kritis, ≤30 segera, sisanya aman),
@@ -3125,17 +3125,17 @@ Module berdiri sendiri (bar atas + nav sendiri di `mnt-layout.html`), kartunya d
   menggantung).
 - **Semua daftar mulai kosong** — register alat & rekamannya adalah data client.
 
-### Kunci penyimpanan yang ditambahkan (semuanya di `blims_master_item`, tanpa tabel baru)
+### Kunci penyimpanan yang ditambahkan (semuanya di `lims_master_item`, tanpa tabel baru)
 `QMS_METODE`, `QMS_METODEFILE`, `QMS_METODEREG`, `QMS_ACUANFILE`, `QMS_VV`, `QMS_VVFILE`,
 `QMS_KP`, `QMS_KPFILE`, `QMS_EXTSTD`, `QMS_EXTSTDFILE`, `MNT_ASSET`, `MNT_CAL`, `MNT_PM`,
 `MNT_DAMAGE`, `MNT_FILE`.
 
 > **Jebakan ikon (ditemukan 30 Jul 2026):** ikon aplikasi ini **bukan** font Material dari
-> internet, melainkan **SVG inline hasil kurasi** di `static/js/blims-icons.js` (server tidak
+> internet, melainkan **SVG inline hasil kurasi** di `static/js/lims-icons.js` (server tidak
 > bisa keluar ke Google Fonts). Nama ikon yang tidak punya entri di situ jatuh ke `FALLBACK`
 > — bulatan bergaris — sehingga tampak "rusak", **tanpa error apa pun di console**. Jadi
 > setiap `<span class="material-icons">nama_ikon</span>` yang baru **wajib** dipastikan
-> namanya ada di `blims-icons.js`. Set-nya sekarang 148 nama (sebelumnya 133): ditambahkan
+> namanya ada di `lims-icons.js`. Set-nya sekarang 148 nama (sebelumnya 133): ditambahkan
 > `precision_manufacturing`, `straighten`, `report_problem`, `handyman`, `event_busy`,
 > `assignment_late`, `arrow_back`, `assignment`, `folder`, `health_and_safety`, `link`,
 > `list`, `menu_book`, `rule_folder`, `sticky_note_2`.
@@ -3143,11 +3143,11 @@ Module berdiri sendiri (bar atas + nav sendiri di `mnt-layout.html`), kartunya d
 > badan halaman + error console), lalu **lihat screenshot-nya** — pemeriksaan otomatis saja
 > tidak menangkap ikon fallback.
 
-> **Jebakan yang wajib diingat:** berkas QMS disajikan lewat `/blims/qms/docs/file/{id}` di
+> **Jebakan yang wajib diingat:** berkas QMS disajikan lewat `/lims/qms/docs/file/{id}` di
 > `BlimsQmsDocController`, dan endpoint itu punya **allowlist kunci module**. Fitur berkas QMS
 > baru **wajib** menambahkan kunci module-nya ke allowlist itu — kalau tidak, berkasnya selalu
 > 404 walau tersimpan. Module Maintenance sengaja pakai endpoint sendiri
-> (`/blims/mnt/file/{id}`) karena foldernya terpisah (`uploads/blims/mnt`).
+> (`/lims/mnt/file/{id}`) karena foldernya terpisah (`uploads/lims/mnt`).
 
 ### Verifikasi yang sudah dijalankan
 - `scripts/build.sh` bersih (173 berkas .java), boot 8103 tanpa exception, seeder Metode Uji
@@ -3191,7 +3191,7 @@ bebas** — selalu dihitung dari transaksi (Masuk/Keluar/Penyesuaian/Pembuangan)
 diedit langsung, angka di layar dan riwayatnya bisa berbeda tanpa jejak; di laboratorium itu
 tidak bisa dipertanggungjawabkan. Halaman: Dashboard, Master Bahan + detail, Stok & Batch (FEFO),
 Transaksi. Penyimpanan `INV_ITEM` (num1=stok minimum), `INV_BATCH` (num1=jumlah diterima),
-`INV_TRX`, `INV_FILE`; berkas lewat `/blims/inv/file/{id}` (folder `uploads/blims/inv`).
+`INV_TRX`, `INV_FILE`; berkas lewat `/lims/inv/file/{id}` (folder `uploads/lims/inv`).
 Pengaman: penerimaan batch **otomatis** membuat transaksi Masuk; pengeluaran **ditolak** kalau
 melebihi stok dengan pesan yang mengarahkan ke Penyesuaian; jumlah negatif hanya untuk
 Penyesuaian; menghapus batch ikut menghapus transaksi batch itu (jumlahnya disebutkan).
@@ -3226,7 +3226,7 @@ Inventarisasi lengkap sudah dibuat (skrip `/tmp/inventaris_post.py` di server):
 Yang tanpa `th:action`: `contact-person`, `crud`, `lab-management`, `layout` (`#xlParamForm`),
 `mps-schedule`, `my-dashboard` (2), `preparation` (2), `qms-competency`, `reception` (3),
 `runsheets`. Yang lewat JS: **`layout.html` → `xlStatusAction()`** (paling kritis — ini yang
-memindahkan sampel antar tahap Received→…→Reported), `blims-dash.js`, autosave Monthly Report,
+memindahkan sampel antar tahap Received→…→Reported), `lims-dash.js`, autosave Monthly Report,
 assign analyst di reception, dan `/chat/send`.
 
 **Karena itu CSRF tidak diaktifkan.** Kalau diaktifkan tanpa membetulkan 19 titik itu lebih dulu,
@@ -3239,7 +3239,7 @@ sesi penuh khusus untuk ini. Alasan penundaan juga ditulis permanen sebagai kome
 
 Dilaporkan client: kotak **Submitter** di Laboratory Data tidak bisa lagi mencari karyawan;
 dulu mencari "Erwan" memunculkan *Erwandi Akbar — IT Project*. Endpoint yang dipakai
-`/blims/api/employees`, dan itu dipakai **tiga tempat**: kotak Submitter + pemilih submitter
+`/lims/api/employees`, dan itu dipakai **tiga tempat**: kotak Submitter + pemilih submitter
 di Register, dan pemilih analis di Reception. Ketiganya mati.
 
 > **KOREKSI PENTING atas kesimpulan saya sendiri.** Awalnya saya simpulkan direktori LDAP
@@ -3272,10 +3272,10 @@ dengan `(uid={0})`.
 - `ldap.search-filter`: `(cn=*)` → `(sn=*)`, **di properties dalam jar DAN di
   `labcore/application.properties`** yang menimpanya — yang kedua ini yang sering terlupa.
   Di-backup lebih dulu ke `tpl-backups/application.properties.bak-ldapfilter-20260730-021804`.
-- `/blims/api/employees` sekarang menggabungkan **Oracle HR (utama) + LDAP (pelengkap)**,
+- `/lims/api/employees` sekarang menggabungkan **Oracle HR (utama) + LDAP (pelengkap)**,
   digabung berdasarkan NIK sehingga tidak dobel. Data HR selalu menang; LDAP hanya mengisi
   kolom yang kosong (mis. nomor telepon yang tidak ada di view HR).
-- Halaman `/blims/access/ldap` menyimpulkan dari **percobaan baca sungguhan**, bukan dari
+- Halaman `/lims/access/ldap` menyimpulkan dari **percobaan baca sungguhan**, bukan dari
   ada/tidaknya kredensial, dan mencantumkan daftar atribut peracun.
 
 **Verifikasi:** cari "Erwan" → **1 hasil: `IT Project Engineer (Erwandi Akbar)`**
@@ -3291,7 +3291,7 @@ kosong: periksa filternya lebih dulu.**
 Cakupan dikonfirmasi client: department **TECHNICAL**, section **`LAB & ENVIRONMENT CONT`**
 = **19 orang**. Sebelumnya MPS_PERSON **kosong sama sekali** dan hanya bisa diisi manual.
 
-Tombol **"Ambil dari HR"** di halaman Manpower (`POST /blims/mps/person/sync-hr`, butuh
+Tombol **"Ambil dari HR"** di halaman Manpower (`POST /lims/mps/person/sync-hr`, butuh
 `canWrite`). **Pembagian kepemilikan kolom** — inilah yang menjaga penyetelan manual:
 
 | Dimiliki HR (selalu disegarkan) | Dikelola lokal (TIDAK PERNAH disentuh sinkron) |
@@ -3330,7 +3330,7 @@ dengan peran berbeda — **jangan tertukar**:
 
 | Sumber | Perannya |
 |---|---|
-| **LDAP** `ldap1.badaklng.com:389` (NetIQ eDirectory) | **HANYA login/autentikasi.** Baca direktorinya mati (butuh akun service) — dan itu **tidak memblokir** pekerjaan role management, karena bukan sumbernya. |
+| **LDAP** `ldap1.example.com:389` (NetIQ eDirectory) | **HANYA login/autentikasi.** Baca direktorinya mati (butuh akun service) — dan itu **tidak memblokir** pekerjaan role management, karena bukan sumbernya. |
 | **Oracle HR** `jdbc:oracle:thin:@//localhost:1521/XE`, user `hr_user` | **Data karyawan, jabatan, dan hierarki** → dipakai untuk **hak akses, approval, dan siapa-mengganti-siapa.** |
 
 Oracle-nya **bukan** server korporat jarak jauh, melainkan **Oracle 11g Express di server
@@ -3345,8 +3345,8 @@ penentuan pengganti, bukan sekadar daftar nama.
 **Masalah yang ditemukan: data itu TERSEDIA TAPI TIDAK TERPAKAI.** Koneksinya sehat
 (`HikariPool-2` start tanpa error, tidak ada `ORA-`), tetapi satu-satunya pemakai
 `HrEmployeeService` adalah `/admin/user-settings` dan `/lab-data/...` — **keduanya dialihkan
-`BlimsOnlyFilter`** karena instance ini `app.blims-only=true`. Jadi tidak ada satu pun halaman
-BLIMS yang bisa melihatnya. **Inilah sebab MPS Manpower kosong — bukan karena koneksi rusak.**
+`BlimsOnlyFilter`** karena instance ini `app.lims-only=true`. Jadi tidak ada satu pun halaman
+LIMS yang bisa melihatnya. **Inilah sebab MPS Manpower kosong — bukan karena koneksi rusak.**
 
 > **JEBAKAN:** koneksi Oracle ini gagal `ORA-00604 / ORA-01882 timezone region not found`
 > tanpa `oracle.jdbc.timezoneAsRegion=false` (server ber-timezone UTC, Oracle 11g tidak
@@ -3361,12 +3361,12 @@ BLIMS yang bisa melihatnya. **Inilah sebab MPS Manpower kosong — bukan karena 
 > "koneksinya sehat".
 
 **Sudah dikerjakan (commit `dae030d`, LIVE):**
-- **`BlimsHrService`** — service **baca-saja** di package `blims`, mengambil **10 kolom**
+- **`BlimsHrService`** — service **baca-saja** di package `lims`, mengambil **10 kolom**
   (yang lama hanya 6 dan mengabaikan `POS_REPORT_TO`) plus **resolusi nama & jabatan atasan**
   lewat subquery `pos_id = pos_report_to`. Paginasi pola ROWNUM bersarang (Oracle 11g tidak
   punya `OFFSET/FETCH`). **Sengaja tidak menelan error**: `diagnosa()` melaporkan pesan ORA
   aslinya. `HrEmployeeService` lama **tidak disentuh**.
-- **Halaman Administration → Data Karyawan (HR)** (`/blims/access/hr`, ROLE_ADMIN, murni
+- **Halaman Administration → Data Karyawan (HR)** (`/lims/access/hr`, ROLE_ADMIN, murni
   baca): status koneksi, jumlah karyawan, pintasan per department, pencarian lintas
   NIK/nama/department/section/jabatan, dan tabel dengan **kolom Atasan**.
 - Verifikasi: tersambung, 577 karyawan, 18 department, paginasi benar (51–75 dari 577),
@@ -3378,14 +3378,14 @@ BLIMS yang bisa melihatnya. **Inilah sebab MPS Manpower kosong — bukan karena 
 
 **Konsekuensi rencana:** kebutuhan "manajer/supervisor bisa akses, analis tidak; supervisor
 cuti bisa diganti" **bisa dijawab dari data ini** (jabatan + `POS_REPORT_TO`) dan **tidak harus
-menunggu porting ke platform `blims-gitea`**. Ini mengubah pertimbangan di `docs/ROADMAP.md`.
+menunggu porting ke platform `lims-gitea`**. Ini mengubah pertimbangan di `docs/ROADMAP.md`.
 
 ### Keamanan: 4 temuan audit ditutup — SELESAI (30 Jul 2026, commit `2ee5764` + `ccba07c`)
 
 | Temuan | Tindakan |
 |---|---|
 | **`/h2-console/**` `permitAll` + `frameOptions` dimatikan** (prioritas tertinggi) | `/h2-console/**` dikeluarkan dari `permitAll` dan **digabung ke aturan `ROLE_ADMIN`** yang sudah ada. Konsolnya **tidak dimatikan** — hanya perlu login admin, supaya rekan kerja yang memakainya tidak kehilangan alat. Terbukti: tanpa login → 302 ke `/login`; sesudah login admin → 200 dengan judul "H2 Console". |
-| `frameOptions().disable()` | jadi **`sameOrigin()`**. Diperiksa dulu: satu-satunya pemakai `<iframe>` adalah pratinjau dokumen QMS (`qms-docdetail`, `qms-induk-detail`, `qms-mreport-detail`) yang menunjuk ke `/blims/qms/docs/file/...` alias same-origin — jadi tetap jalan. Header sekarang `X-Frame-Options: SAMEORIGIN`, dan pratinjau PDF tetap HTTP 200. |
+| `frameOptions().disable()` | jadi **`sameOrigin()`**. Diperiksa dulu: satu-satunya pemakai `<iframe>` adalah pratinjau dokumen QMS (`qms-docdetail`, `qms-induk-detail`, `qms-mreport-detail`) yang menunjuk ke `/lims/qms/docs/file/...` alias same-origin — jadi tetap jalan. Header sekarang `X-Frame-Options: SAMEORIGIN`, dan pratinjau PDF tetap HTTP 200. |
 | Tidak ada timeout sesi | `server.servlet.session.timeout=60m` di `application.properties` **dalam jar** (terekam di git). Bisa ditimpa dari `labcore/application.properties` tanpa build ulang. |
 | `User.toString()` mencetak `password` | Nilainya diganti penanda `***DISENSOR***`. Yang bocor ada di `UserBuilder.toString()`. |
 
@@ -3403,12 +3403,12 @@ Status lengkap ada di `docs/KEAMANAN.md` (tabel temuan sudah diubah jadi tabel s
 
 ### MPS: section Training dihapus — SELESAI (30 Jul 2026, commit `f3bbab5`)
 
-Permintaan client. Dihapus: item nav Training, halaman `GET /blims/mps/training` beserta
+Permintaan client. Dihapus: item nav Training, halaman `GET /lims/mps/training` beserta
 perakitan datanya, `POST .../save` + `.../{id}/delete`, dan template `mps-training.html`.
 Nav MPS sekarang tinggal Dashboard / Manpower / Schedule.
 
 **Sengaja dipertahankan — penting supaya tidak salah paham nanti:**
-- **Data `blims_master_item` module `MPS_TRAINING` TIDAK dihapus.** Section-nya hilang,
+- **Data `lims_master_item` module `MPS_TRAINING` TIDAK dihapus.** Section-nya hilang,
   datanya tetap ada. Halaman + template bisa dipulihkan dari riwayat git.
 - **Kode roster `T` = Training di Schedule** beserta hitungannya di dashboard tetap ada. Itu
   status **ketersediaan** orang pada hari tertentu (sejajar Cuti/Medical/Dinas), bukan bagian
@@ -3416,7 +3416,7 @@ Nav MPS sekarang tinggal Dashboard / Manpower / Schedule.
   Jadi kalau di dashboard MPS masih terlihat tulisan "Training", itu memang disengaja.
 - **QMS Training Record** (kategori Personnel & Competency) sama sekali tidak disentuh.
 
-`GET /blims/mps/training` dibiarkan hidup sebagai **pengalihan** ke `/blims/mps` supaya
+`GET /lims/mps/training` dibiarkan hidup sebagai **pengalihan** ke `/lims/mps` supaya
 tautan/bookmark lama tidak berujung 404 (terbukti 302). `POST .../save` sekarang 404.
 
 ### Master Parameter Uji: sisa data demo dinonaktifkan — SELESAI (30 Jul 2026, commit `2377865`)
@@ -3424,7 +3424,7 @@ tautan/bookmark lama tidak berujung 404 (terbukti 302). `POST .../save` sekarang
 User memberi izin dengan syarat "hati hati agar tidak ada data yang hilang". **Tidak ada satu
 baris pun dihapus** — total tetap **58**, sekarang 47 aktif + 11 nonaktif.
 
-**Halaman baru: Administration → Master Parameter** (`/blims/access/parameter`, ROLE_ADMIN).
+**Halaman baru: Administration → Master Parameter** (`/lims/access/parameter`, ROLE_ADMIN).
 Menampilkan seluruh parameter beserta **pemakaiannya** (berapa hasil uji sampel memakainya +
 substance mana yang mendaftarkannya), dengan tombol Nonaktifkan/Aktifkan. **Sengaja tidak ada
 tombol hapus** di controllernya.
@@ -3436,7 +3436,7 @@ informasi itu hilang permanen.
 
 **Penyaringan hanya di daftar pilihan** (3 tempat): dropdown Runsheet, daftar centang
 parameter di Register (lewat `addMasters`), dan daftar Validasi & Verifikasi / Estimasi
-Ketidakpastian. **Sengaja TIDAK disaring:** `/blims/maintenance/general?tab=tests` — itu
+Ketidakpastian. **Sengaja TIDAK disaring:** `/lims/maintenance/general?tab=tests` — itu
 halaman kelola masternya sendiri, kalau disaring yang nonaktif jadi tak terjangkau. `coa.html`
 dan `report.html` memakai atribut `tests` milik sendiri (hasil uji sampel, bukan master),
 jadi tidak terpengaruh.
@@ -3466,7 +3466,7 @@ dinonaktifkan → hilang lagi; di halaman kelola master selalu terlihat.
 **Verifikasi:** daftar Validasi & Ketidakpastian 58→47 tanpa nama demo; dropdown Runsheet
 48 opsi tanpa nama demo; halaman kelola master tetap memuat semuanya; Result Entry /
 Validation / Approval / Reporting / Preparation semua HTTP 200 tanpa error; dan
-`/blims/api/sample-detail` untuk 4 sampel nyata tetap mengembalikan nama, satuan, batas
+`/lims/api/sample-detail` untuk 4 sampel nyata tetap mengembalikan nama, satuan, batas
 spesifikasi, dan hasil dengan lengkap.
 
 ### Alert deadline sampel di Lab Data — SELESAI (30 Jul 2026, commit `d6e338f`)
@@ -3485,9 +3485,9 @@ mengingatkan apa pun, jadi keterlambatan baru ketahuan saat sampelnya dibuka sat
   lonceng ikut menghitungnya. **Bentuk balikan tetap `List<String>`** — lonceng di
   `layout.html` (fragment `shell`, id `ldNotifBadge`) hanya memakai `list.length`, jadi bentuk
   ini tidak boleh diubah.
-- Perilaku lama dipisah ke `rejectNotes()`; halaman `/blims/notifications` memakai itu saja
+- Perilaku lama dipisah ke `rejectNotes()`; halaman `/lims/notifications` memakai itu saja
   untuk daftar catatan, supaya baris batas waktu tidak tampil dua kali.
-- `templates/blims/notifications.html` jadi dua bagian: tabel batas waktu (KPI Terlewat /
+- `templates/lims/notifications.html` jadi dua bagian: tabel batas waktu (KPI Terlewat /
   Jatuh Tempo Hari Ini / Total, plus kolom Sampel, Substance, Status, Analis, Batas Waktu,
   Sisa) dan daftar catatan rejection yang sudah ada.
 
@@ -3496,7 +3496,7 @@ waktu** — terlama 14 hari (bertanda PRIORITAS, status masih *Prepared*), terse
 Prepared/Tested/Validated/Approved, banyak yang analisnya *belum ditugaskan*. Badge lonceng
 naik dari 1 jadi 9+. Ini angka nyata, bukan data uji.
 
-Verifikasi: 26 halaman disapu ulang → nol regresi; bentuk `/blims/api/notifications` tetap
+Verifikasi: 26 halaman disapu ulang → nol regresi; bentuk `/lims/api/notifications` tetap
 array of string (15 item); nol error console/page pada pemeriksaan Puppeteer.
 
 ### Sample Workflow: tombol Back/Next antar tahap — SELESAI (30 Jul 2026, commit `1af487a` + `0b26af2`)
@@ -3510,7 +3510,7 @@ langsung lanjut/kembali tanpa balik ke topbar dulu.
   urutan terpisah yang bisa berbeda dari topbar. Mengembalikan map berisi
   `dalamAlur`, `posisi`, `total`, `prevUrl`/`prevNama`, `nextUrl`/`nextNama`.
 - Fragment baru `layout.html :: workflowNav(active)`, dipasang di bawah `.xl-title`
-  di ketujuh halaman tahap. Gaya `.xl-wfnav`/`.xl-wfbtn`/`.xl-wfstep` di `blims.css`.
+  di ketujuh halaman tahap. Gaya `.xl-wfnav`/`.xl-wfbtn`/`.xl-wfstep` di `lims.css`.
 - **Dua bug ditemukan & dibetulkan sebelum fitur ini benar-benar tampil**:
   1. `th:if` dan `th:with` di elemen `<div>` yang sama — urutan pemrosesan atribut
      Thymeleaf baku memproses `th:if` (tier 3) **sebelum** `th:with` (tier 4), jadi
@@ -3547,8 +3547,8 @@ bar menu navy/hijau tua di bawahnya, dan ukurannya kekecilan.
   alpha channel dipertahankan) khusus untuk header yang sekarang gelap.
 - `.ld-nav`/dst `top: 55px` → `82px` (offset sticky nav disesuaikan dengan tinggi header
   baru — diukur nyata lewat Puppeteer: head 82px + nav 44px).
-- Diverifikasi di 5 halaman (`/blims`, `/blims/qms`, `/blims/mps`, `/blims/inv`,
-  `/blims/mnt`): HTTP 200, nol error console, gradasi & logo tampil benar.
+- Diverifikasi di 5 halaman (`/lims`, `/lims/qms`, `/lims/mps`, `/lims/inv`,
+  `/lims/mnt`): HTTP 200, nol error console, gradasi & logo tampil benar.
 
 ### Laboratory Data: panel kanan sticky supaya tidak jadi ruang kosong — SELESAI (30 Jul 2026, commit `4a3819c`)
 
@@ -3559,7 +3559,7 @@ Sample Workflow, `.xl-filter` di 16 halaman list) selalu jauh lebih pendek darip
 konten kiri (tabel/form panjang) — sisa area di kanan jadi latar kosong sampai bawah
 begitu discroll.
 
-- `blims.css`: `.xl-quick, .xl-actions, .xl-filter { position: sticky; top: 132px; }`
+- `lims.css`: `.xl-quick, .xl-actions, .xl-filter { position: sticky; top: 132px; }`
   (132px = head 82px + nav 44px + sedikit jarak). Dimatikan lagi (`position: static`) di
   `@media (max-width: 900px)` karena di situ `.xl-body` sudah ditumpuk vertikal.
 - Diverifikasi: rail tetap menempel benar (`top` terukur 132px) di dashboard & Register
@@ -3576,7 +3576,7 @@ yang direvisi bersama (riwayat versi), dan bisa diunggah versi bertanda tangan.
 
 - `BlimsEnvController.java` (module berdiri sendiri seperti QMS/MPS/Inventory/
   Maintenance, `env-layout.html` sendiri, ikut skema gradasi topbar di atas). Tanpa tabel
-  baru — 4 kunci module baru di `blims_master_item`: `ENV_FOLDER` (folder, dibuat bebas
+  baru — 4 kunci module baru di `lims_master_item`: `ENV_FOLDER` (folder, dibuat bebas
   oleh pengguna — bukan kategori tetap, karena modul ini memang dimaksudkan sebagai
   penyimpanan umum), `ENV_DOC` (dokumen per folder), `ENV_DOCVER` (riwayat versi per
   dokumen — versi lama TIDAK PERNAH dihapus/ditimpa, ditandai Superseded), `ENV_DOCLOG`
@@ -3584,7 +3584,7 @@ yang direvisi bersama (riwayat versi), dan bisa diunggah versi bertanda tangan.
   `BlimsQmsDocController` (Akta & SK) yang sudah terbukti jalan.
 - **Tanda tangan dokumen**: memakai alur B-Sign yang sama seperti QMS Monthly Report
   (bukan e-signature dalam aplikasi) — unduh berkas terbaru → tanda tangani lewat sistem
-  B-Sign PT Badak NGL yang sebenarnya → unggah hasilnya kembali di `/sign-upload`, jadi
+  B-Sign LIMS yang sebenarnya → unggah hasilnya kembali di `/sign-upload`, jadi
   versi aktif baru + status dokumen otomatis `Approved`.
 - Folder kosong & dokumen bisa dihapus bersih (bukan cuma arsip) — folder hanya boleh
   dihapus kalau 0 dokumen di dalamnya (kalau berisi disuruh arsipkan saja), dokumen
@@ -3592,7 +3592,7 @@ yang direvisi bersama (riwayat versi), dan bisa diunggah versi bertanda tangan.
   cuma untuk bersih-bersih data uji, tapi juga fitur wajar (folder/dokumen salah buat
   harus bisa dihapus).
 - `BlimsLandingData.java`: `Environment Control` diaktifkan (`available=true`,
-  `url=/blims/env`, badge "Available", deskripsi diperbarui sesuai isi sebenarnya).
+  `url=/lims/env`, badge "Available", deskripsi diperbarui sesuai isi sebenarnya).
 - **Dua bug ditemukan & dibetulkan lewat pengujian end-to-end (Puppeteer, bukan cuma
   baca kode)** sebelum fitur ini dianggap selesai:
   1. `envToggle()` (buka form "Tambah Folder"/"Unggah Dokumen") memakai
@@ -3635,7 +3635,7 @@ rapat ke kiri, dan elemen di seluruh halaman module terasa kekecilan.
   12.6px, tombol (`qms-btn`/`mps-btn`/`mnt-btn`/`env-btn`) font ~12.4-12.5px → ~13.3-
   13.4px dengan padding lebih lega, tombol aksi kecil di tabel (`*-act`) ~11.2-11.6px →
   ~12.1-12.4px, badge status ~10.5px → ~11.2px, sel tabel Maintenance/Inventory 12.2px
-  → 13px. Berlaku juga di `blims.css` primitif bersama Laboratory Data: `.xl-table`
+  → 13px. Berlaku juga di `lims.css` primitif bersama Laboratory Data: `.xl-table`
   12.8px → 13.4px, `.xl-act` 12.7px → 13.4px (padding lebih lega), `.xl-field`
   label & input 12.3-12.8px → 13-13.4px, `.xl-widget .wtitle` 13px → 14.2px, `.xl-title`
   (judul halaman) 22px → 24px.
@@ -3679,18 +3679,18 @@ Tiga temuan client sekaligus dalam satu sesi lanjutan:
    ini; yang digeser lagi cuma logo header 40px→38px supaya pas dengan `.lp-brand
    img` (38px).
 2. **Bug ditemukan**: tombol "My Account" di SEMUA module (QMS/MPS/Inventory/
-   Maintenance/Environment Control) memakai link yang sama, `/blims/access/password`
+   Maintenance/Environment Control) memakai link yang sama, `/lims/access/password`
    — halaman itu dirender dengan shell Laboratory Data, jadi klik My Account dari
    module manapun selalu "menyeret" pengguna keluar masuk ke Laboratory Data.
-   **Perbaikan**: halaman account baru `blims/account.html` + `GET/POST
-   /blims/account` di `BlimsController` — berdiri sendiri, TIDAK memakai shell
+   **Perbaikan**: halaman account baru `lims/account.html` + `GET/POST
+   /lims/account` di `BlimsController` — berdiri sendiri, TIDAK memakai shell
    module manapun (header sendiri, netral, ukuran mengikuti `.ms-top`). Isinya:
    Informasi Akun (nama lengkap, username, email, ID karyawan, departemen, telepon,
    bergabung sejak, peran — SEMUA diambil langsung dari baris `User` yang login,
    tidak ada satu pun yang dikarang) + form Ubah Kata Sandi (logika sama persis
-   dengan `/blims/access/password` lama, yang TETAP ada apa adanya karena masih
+   dengan `/lims/access/password` lama, yang TETAP ada apa adanya karena masih
    dipakai menu Administration > Access milik Laboratory Data sendiri). Link "My
-   Account" di keenam module diarahkan ke `/blims/account`.
+   Account" di keenam module diarahkan ke `/lims/account`.
 3. **Tombol "History" dihapus** dari header Laboratory Data (satu-satunya module
    yang punya tombol itu — client bilang tidak penting).
 4. **Tombol header dirapikan**: notif/Help/Pilih Module/Account/Logout yang
@@ -3699,7 +3699,7 @@ Tiga temuan client sekaligus dalam satu sesi lanjutan:
    hover — target klik lebih besar dan lebih terlihat sebagai tombol, bukan cuma
    ikon polos.
 - Diverifikasi: klik "My Account" dari keenam module semuanya mendarat di
-  `/blims/account` (bukan lagi `/blims`); halaman account menampilkan data asli
+  `/lims/account` (bukan lagi `/lims`); halaman account menampilkan data asli
   admin (Administrator Lab, EMP-001, Laboratory Management, dst) dari tabel `User`;
   tombol History terkonfirmasi hilang; screenshot hover menunjukkan latar bundar
   tampil benar; sapuan 17 halaman nol error & nol overflow horizontal.
@@ -3741,8 +3741,7 @@ ukuran nav QMS yang sudah dikalibrasi agar muat 1 baris.
 
 **Bentuk topbar FINAL** (menggantikan bentuk 2-bar putih+hijau di commit `bc35988`).
 Client: "ukuran top bar nya udah pas" — tinggi TIDAK boleh berubah — "tapi bar putihnya
-jadi hijau juga, jadi cuma ada 1 top bar hijau dengan ukuran 2 top bar ini", logo Badak
-LNG diperbesar, teks menu diperbesar, tombol-tombol disesuaikan.
+jadi hijau juga, jadi cuma ada 1 top bar hijau dengan ukuran 2 top bar ini", logo LIMS diperbesar, teks menu diperbesar, tombol-tombol disesuaikan.
 
 - Header ikut hijau dengan gradasi **menyambung** ke nav (`#1e5047 → #1a463d` lalu
   `#1a463d → #14312c`) sehingga terbaca sebagai **satu bar** tanpa garis batas.
@@ -3790,7 +3789,7 @@ Diperiksa atas permintaan user ("ambil data LDAP lalu integrasikan").
 
 | | |
 |---|---|
-| Server | `ldap1.badaklng.com:389` = **10.10.1.1** (sama dengan `ptbmail`), **NetIQ eDirectory 8.8 SP8** |
+| Server | `ldap1.example.com:389` = **10.10.1.1** (sama dengan `ptbmail`), **NetIQ eDirectory 8.8 SP8** |
 | Base DN | `o=users` (ada dan terbaca — jadi Base DN-nya benar) |
 | Pola bind login | `cn={0},o=users` |
 | **Port 8082** | **Bukan LDAP.** Itu **Paperless-ngx** (Django, `/accounts/login/`). Ingatan soal "LDAP di 8082" keliru. |
@@ -3805,7 +3804,7 @@ Diperiksa atas permintaan user ("ambil data LDAP lalu integrasikan").
    `ldap.service-dn` + `ldap.service-password`. **Keduanya kosong**, sehingga JNDI bind
    **anonim**; bind-nya *berhasil*, tetapi eDirectory tidak mengizinkan `[Public]` membaca
    entri `inetOrgPerson` → hasil **nol entri tanpa `NamingException` dan tanpa satu baris log
-   pun**. Dibuktikan langsung: `/blims/api/employees?q=...` mengembalikan `[]` untuk semua
+   pun**. Dibuktikan langsung: `/lims/api/employees?q=...` mengembalikan `[]` untuk semua
    kata kunci, dan `ldapsearch` anonim mengembalikan `numResponses: 1` (tanpa entri).
 
 **Ini bukan akibat pekerjaan kita.** Kedua nilai itu sudah kosong di backup konfigurasi
@@ -3820,7 +3819,7 @@ baca di `o=users`. Isikan ke `labcore/config/secrets.properties`
 (`ldap.service-dn=`, `ldap.service-password=`), restart, lalu buka halaman diagnosa.
 
 **Yang sudah dikerjakan (commit `d7d13e7`, `934a9b2` — LIVE):**
-- Halaman **Administration → LDAP Directory** (`/blims/access/ldap`, khusus ROLE_ADMIN,
+- Halaman **Administration → LDAP Directory** (`/lims/access/ldap`, khusus ROLE_ADMIN,
   **murni baca**): menampilkan konfigurasi aktif (password tidak pernah ditampilkan, hanya
   panjangnya), lalu 4–5 pemeriksaan langsung (sambungan TCP, Base DN terbaca, baca anonim,
   bind akun service + pencarian, dan pemanggilan `searchUsers` yang persis dipakai pengguna),
@@ -3864,55 +3863,55 @@ masuk — tapi user belum menyetujui ini.
 
 **Status: LIVE, dan sepenuhnya reversibel — klien belum memutuskan mana yang dipakai.**
 
-- Laboratory Data (`/blims`) sekarang render dengan **navigasi topbar horizontal** (header +
+- Laboratory Data (`/lims`) sekarang render dengan **navigasi topbar horizontal** (header +
   4 kategori dropdown: Overview, Sample Workflow, Laboratory, Administration), sama gayanya
   dengan QMS. Sebelumnya sidebar kiri.
 - **Sidebar/topbar LAMA sengaja TIDAK dihapus** — fragment `sidebar(active)` + `topbar` di
-  `templates/blims/layout.html` masih ada persis seperti semula. Fragment BARU (`shell(active)`,
+  `templates/lims/layout.html` masih ada persis seperti semula. Fragment BARU (`shell(active)`,
   `styles`, `scripts`, class `ld-*`) ditambahkan terpisah di file yang sama.
 - **Cara switch balik ke sidebar lama:** jalankan
   `python3 /home/alfian/xlims-work/revert_to_sidebar.py` (kebalikan persis dari
   `swap_to_topbar.py`, sudah diverifikasi round-trip byte-for-byte identik dengan versi
   sebelum swap) → `bash build.sh` → deploy seperti biasa. Kedua script ada di
-  `/home/alfian/xlims-work/` dan disalin ke `kerja/blims-rename/` lokal.
+  `/home/alfian/xlims-work/` dan disalin ke `kerja/lims-rename/` lokal.
 - **Tidak ada perubahan controller per-halaman**: fragment `shell(active)` menerima `active`
   yang SAMA yang sudah dikirim tiap handler ke sidebar lama — kategori & item dihitung dari
   `BlimsController.NAV_MENU` (static, mirror pola `BlimsQmsController.MENU`) lewat 2 method
   static baru: `navMenu()` dan `activeCategoryFor(active)`, dipanggil dari Thymeleaf via
-  `T(com.badak.laboratory.blims.BlimsController)`.
+  `T(com.lims.laboratory.lims.BlimsController)`.
 - **Tanpa search box** (keputusan user) — QMS punya, Laboratory Data tidak, tidak dibuatkan
   fitur baru untuk itu.
 - **MPS tidak tersentuh** — `mps-layout.html` punya `sidebar`/`topbar` sendiri, terpisah dari
-  `blims/layout.html`, diverifikasi visual tetap sidebar lama.
+  `lims/layout.html`, diverifikasi visual tetap sidebar lama.
 - Diverifikasi via Puppeteer (`kerja/uicheck/topbar_verify.js`): highlight kategori aktif
   benar per halaman, dropdown klik-buka berfungsi, navigasi dari dropdown berfungsi, badge
-  notifikasi tetap fetch dari `/blims/api/notifications` yang sudah ada, 0 console/page error,
+  notifikasi tetap fetch dari `/lims/api/notifications` yang sudah ada, 0 console/page error,
   MPS screenshot dikonfirmasi masih sidebar lama.
 - Backup jar sebelum deploy: `tpl-backups/laboratory-inventory-1.0.0.jar.bak-topbar-20260729-000241`.
 
 ---
 
-## 0. Rename XLIMS → BLIMS (2026-07-28)
+## 0. Rename XLIMS → LIMS (2026-07-28)
 
-Live app di `10.10.1.187:8103` (`labcore`) di-rename penuh dari "XLIMS" ke "BLIMS" atas
+Live app di `10.10.1.187:8103` (`labcore`) di-rename penuh dari "XLIMS" ke "LIMS" atas
 permintaan user. Semua referensi di bawah ini (section 1–9) yang masih menyebut "xLIMS" /
-`/xlims` adalah catatan historis dari sebelum rename — sekarang jadi "BLIMS" / `/blims`.
+`/xlims` adalah catatan historis dari sebelum rename — sekarang jadi "LIMS" / `/lims`.
 
 **Yang diubah:**
-- Package Java `com.badak.laboratory.xlims` → `com.badak.laboratory.blims`, semua 34 class
+- Package Java `com.lims.laboratory.xlims` → `com.lims.laboratory.lims`, semua 34 class
   `Xlims*` → `Blims*` (termasuk `XlimsOnlyFilter` → `BlimsOnlyFilter`,
   `XlimsMasterItem`/`XlimsSample`/`XlimsRunsheet`/`XlimsSampleTest` → `Blims*`).
-- Semua URL `/xlims/...` → `/blims/...` (213 literal route di controller + ~93 template).
-- Config: `app.xlims-only` → `app.blims-only`, `app.login-success-url` →
-  `/blims/modules-select` (di `/home/alfian/labcore/application.properties`, file live
+- Semua URL `/xlims/...` → `/lims/...` (213 literal route di controller + ~93 template).
+- Config: `app.xlims-only` → `app.lims-only`, `app.login-success-url` →
+  `/lims/modules-select` (di `/home/alfian/labcore/application.properties`, file live
   di luar jar — **bukan** yang di dalam `extracted/`).
-- Template folder `templates/xlims/` → `templates/blims/`, static assets `xlims.css` →
-  `blims.css`, `xlims-dash.js`/`xlims-icons.js`/`xlims-trend.js` → `blims-*`.
+- Template folder `templates/xlims/` → `templates/lims/`, static assets `xlims.css` →
+  `lims.css`, `xlims-dash.js`/`xlims-icons.js`/`xlims-trend.js` → `lims-*`.
 - **Tabel database di-rename** (termasuk data client asli): `xlims_master_item` (295 baris),
   `xlims_sample` (34 baris), `xlims_sample_test` (56 baris), `xlims_runsheet` (0 baris) →
   `blims_*`. Row count sebelum/sesudah dicocokkan persis, 0 data hilang.
 - Satu-satunya teks branding yang benar-benar terlihat user ("Dicetak dari xLIMS QMS" di
-  footer cetak Monthly Report) → "BLIMS QMS".
+  footer cetak Monthly Report) → "LIMS QMS".
 
 **Cara migrasi tabel DB (penting kalau nanti perlu migrasi serupa lagi):** karena
 `spring.jpa.hibernate.ddl-auto=update` dan `alfian` tidak punya `systemctl stop` (cuma
@@ -3931,7 +3930,7 @@ source current. Akibatnya file/class lama yang di-rename (bukan cuma diedit) tet
 nyangkut di jar hasil build sebagai entry basi (ditemukan 43 entry `xlims` basi tersisa,
 termasuk `.class` lama yang kalau ikut ke-deploy bisa bikin Spring scan 2 set controller
 duplikat). Fix sekali jalan: filter jar pakai Python `zipfile` sebelum deploy (skrip di
-`kerja/blims-rename/strip_stale_jar_entries.py`). **`pristine.jar` sudah di-refresh** ke
+`kerja/lims-rename/strip_stale_jar_entries.py`). **`pristine.jar` sudah di-refresh** ke
 jar bersih hasil rename ini (backup lama di `tpl-backups/pristine.jar.bak-preblims`) —
 supaya build berikutnya tidak menghidupkan lagi entry `xlims` basi. Kalau build.sh
 menghasilkan entry basi lagi di masa depan (rename/hapus file lain), ulangi pola filter ini.
@@ -3944,7 +3943,7 @@ menghasilkan entry basi lagi di masa depan (rename/hapus file lain), ulangi pola
   punya sudo (dikonfirmasi `Permission denied`). Murni metadata internal, tidak pernah
   terlihat user, jadi tidak masalah dibiarkan. Kalau nanti ada yang punya akses root, bisa
   di-rename manual.
-- `/home/alfian/blims-gitea` (repo Gitea kolega, `Fijarsatria07/BLIMS.git`) — **tidak
+- `/home/alfian/lims-gitea` (repo Gitea kolega, `Fijarsatria07/LIMS.git`) — **tidak
   disentuh**, codebase terpisah, cuma skeleton kecil (modul Equipment saja, belum ada
   QMS/MPS/Lab Data), tidak terhubung ke app live manapun.
 
@@ -3955,8 +3954,8 @@ menghasilkan entry basi lagi di masa depan (rename/hapus file lain), ulangi pola
 **Verifikasi yang sudah dilakukan:** compile bersih (`build.sh`), jar hasil build di-grep
 habis (0 residual "xlims" case-insensitive, di luar `.xl-` yang memang sengaja dibiarkan),
 app boot sekali jalan tanpa crash (log migrasi row-count cocok persis), login admin + 9
-halaman utama (`/blims/modules-select`, `/blims/qms`, `/blims/mps`, `/blims/register`,
-`/blims/result-entry`, `/blims/validation`, `/blims/approval`, `/blims/reporting`) semua
+halaman utama (`/lims/modules-select`, `/lims/qms`, `/lims/mps`, `/lims/register`,
+`/lims/result-entry`, `/lims/validation`, `/lims/approval`, `/lims/reporting`) semua
 200 tanpa error marker, data asli (QMS Akta & SK, sample list) tetap tampil.
 
 ---
@@ -4045,7 +4044,7 @@ bell sudah tersambung ke data asli.
 - Bisa **menulis laporan langsung di aplikasi** (editor WYSIWYG: heading, bold/italic/
   underline, list, tabel, dll.) tanpa perlu upload file — autosave tiap 4 detik +
   tombol Simpan.
-- **Unduh PDF** — render A4 dengan kop PT Badak NGL, lewat dialog cetak browser
+- **Unduh PDF** — render A4 dengan kop LIMS, lewat dialog cetak browser
   (Save as PDF).
 - **Alur tanda tangan B-Sign**: Unduh PDF (belum signed) → tanda tangan di B-Sign
   (di luar app) → upload PDF hasil signed via tombol "Unggah PDF Bertanda Tangan".
@@ -4291,39 +4290,39 @@ Menunggu keputusan user, prioritas dari atas ke bawah:
 10. **Alur approval berjenjang (Analis → Supervisor → Manajer), meniru mansuite** —
     belum dikerjakan sama sekali. Rancangan lengkap + catatan serah-terima ada di
     `docs/RENCANA-APPROVAL.md`. Langkah pertama bagi penerus: **temui admin/DBA
-    untuk minta schema Oracle `blims` + `GRANT SELECT` ke `maints.app_position_view`**
+    untuk minta schema Oracle `lims` + `GRANT SELECT` ke `maints.app_position_view`**
     (daftar permintaannya sudah disiapkan di §7 dokumen itu).
 
 ---
 
 ## 9. Pekerjaan 19 Agustus 2026 — approval, checklist, dan dua regresi Fase C
 
-Repo kerja sekarang `/home/alfian/blims-live` (branch `fitur/alur-approval-register`).
+Repo kerja sekarang `/home/alfian/lims-live` (branch `fitur/alur-approval-register`).
 Deploy: `bash scripts/deploy.sh` (build → pasang → `kill -9` → verifikasi).
 
 ### 9.1 Akar server tidak lagi 404
-Sejak Fase C context-path aplikasi = `/blims`, sehingga `http://10.10.1.187:8103/`
+Sejak Fase C context-path aplikasi = `/lims`, sehingga `http://10.10.1.187:8103/`
 dan seluruh tautan lama (`/login`, `/laboratory/...`) balas 404. `RootRedirectConfig`
 mendaftarkan konteks ROOT berisi servlet pengalih — **tidak bisa** dikerjakan
 `@Controller`/Filter/interceptor karena request ke `/` tidak pernah masuk konteks
 aplikasi. Seluruh sisa path + query diteruskan; GET pakai 302, non-GET pakai **307**
 supaya body POST tidak hilang. `@ConditionalOnClass(Tomcat)` membuatnya mati di
-WebLogic. Matikan dengan `blims.root-redirect.enabled=false`.
+WebLogic. Matikan dengan `lims.root-redirect.enabled=false`.
 
 ### 9.2 DUA bug awalan dobel yang terlewat Fase C  ← jebakan berulang
 Spring menambahkan context-path sendiri ke target redirect. Nilai yang masih
-berawalan `/blims` jadi `/blims/blims/...`:
+berawalan `/lims` jadi `/lims/lims/...`:
 
-- `app.login-success-url=/blims/modules-select` (properties produksi) → diperbaiki
+- `app.login-success-url=/lims/modules-select` (properties produksi) → diperbaiki
   jadi `/modules-select`. Dulu login memantul 4 kali sebelum sampai.
 - Nilai `back` di 14 baris template (dipakai controller sebagai `"redirect:" + back`).
 
-Aturannya: `@{...}` dan nilai `back` **tanpa** `/blims`; `f.action = '...'` dan
-`location.href = '...'` **tetap** dengan `/blims` (itu URL browser sungguhan).
+Aturannya: `@{...}` dan nilai `back` **tanpa** `/lims`; `f.action = '...'` dan
+`location.href = '...'` **tetap** dengan `/lims` (itu URL browser sungguhan).
 
 ### 9.3 Regresi Fase A: seluruh `/laboratory/maintenance/*` balas 500
 Fase A menghapus 10 template `maintenance-*.html` sebagai "template mati". Tidak
-mati — handler-nya merender nama view yang **dirakit** (`"blims/maintenance-" +
+mati — handler-nya merender nama view yang **dirakit** (`"lims/maintenance-" +
 section`), jadi pencarian teks tidak menemukannya. Halaman master data (Tests,
 Instruments, Substances, Submitters, Test Suites) ikut mati. Dipulihkan dari
 `a9b67a0^` lalu diberi perlakuan Fase C. **Pelajaran: sebelum menghapus template,
@@ -4335,7 +4334,7 @@ orang yang tercatat sebagai atasan submitter di Oracle HR**, bukan sekadar peran
 Identitas dari `User.employeeId` (diisi otomatis LDAP saat login pertama), cadangan
 cocok nama persis di HR. Kolom baru `superiorNikList` menyimpan SEMUA pemegang
 jabatan atasan (satu jabatan bisa >1 orang, semuanya dikirimi surel). ADMIN tetap
-bisa sebagai jalan darurat; `blims.approval.hanya-atasan=false` melonggarkan.
+bisa sebagai jalan darurat; `lims.approval.hanya-atasan=false` melonggarkan.
 
 ### 9.5 Checklist parameter ke Validation
 Status antara baru **`Entered`**: mengisi nilai tidak lagi langsung `Tested`.
@@ -4345,14 +4344,14 @@ tidak diubah dan data lama tetap utuh (tanpa migrasi). Sample baru berstatus
 By Test.
 
 ### 9.6 Surel persetujuan — AKTIF tapi dibelokkan
-`blims.approval.mail.enabled=true` dengan
-`blims.approval.mail.override-to=fijarsatria07@gmail.com`. SELURUH surel ke satu
+`lims.approval.mail.enabled=true` dengan
+`lims.approval.mail.override-to=fijarsatria07@gmail.com`. SELURUH surel ke satu
 alamat uji, subjek diberi awalan `[UJI]`, alamat asli tetap dicatat di status.
 **Kosongkan `override-to` kalau sudah siap dipakai sungguhan.**
 
 ### 9.7 Mekanisme hapus data yang aman
 `BlimsMasterCleanup` (saudara `BlimsSampleCleanup`): properti
-`blims.hapus-master=MODUL:KODE,...` di luar jar, hanya yang disebut namanya, setiap
+`lims.hapus-master=MODUL:KODE,...` di luar jar, hanya yang disebut namanya, setiap
 baris dicatat di log. Ini jalur yang dipakai untuk hapus Substance yang tertunda.
 
 ### 9.8 Masih menunggu
@@ -4403,8 +4402,8 @@ terprogram sebelum deploy.
 dibelokkan ke alamat uji dan tidak satu pun sampai ke supervisor asli:
 
 ```properties
-# /home/alfian/B-LIMS/application.properties
-blims.approval.mail.override-to=fijarsatria07@gmail.com   <-- KOSONGKAN baris ini
+# /home/alfian/LIMS/application.properties
+lims.approval.mail.override-to=fijarsatria07@gmail.com   <-- KOSONGKAN baris ini
 ```
 
 Kosongkan nilainya (atau hapus barisnya), lalu restart. Setelah itu surel akan
@@ -4431,14 +4430,14 @@ dari persetujuan atasan di awal alur:
 | Menolak | balik ke Registered | balik ke antrean Validation, **alasan wajib** |
 
 - `HrEmployeeService.atasanBerjabatan()` menaiki `POS_REPORT_TO` bertingkat sampai
-  ketemu jabatan mengandung kata kunci (`blims.approval.final.jabatan`, bawaan
+  ketemu jabatan mengandung kata kunci (`lims.approval.final.jabatan`, bawaan
   `MANAGER`, maks 5 langkah). **Tidak ada nama yang ditulis di kode.** Jejaknya
   dicatat di catatan sample.
 - Terbukti dengan data nyata: RIKA MUSTIKA → LIESLI INDAH (DAY SUPERVISOR) →
-  **RONGGO AHMAD WIKANSWASTO, MANAGER, LAB&ENVIRONMENT CTRL** (`ronggo@badaklng.com`).
+  **RONGGO AHMAD WIKANSWASTO, MANAGER, LAB&ENVIRONMENT CTRL** (`ronggo@example.com`).
 - Pendaftar diberi tahu hasilnya (disetujui / dikembalikan + alasan) — sebelumnya
   keputusan manajer tidak pernah sampai ke orang yang mendaftarkan sample.
-- `blims.approval.final.hanya-manajer=false` melonggarkan ke peran kalau perlu.
+- `lims.approval.final.hanya-manajer=false` melonggarkan ke peran kalau perlu.
 
 **Tiga cacat lama yang ikut diperbaiki di tahap ini:**
 1. Halaman Approval mendaftar status `Validated` **atau `Tested`** — `Tested` berarti
@@ -4472,5 +4471,5 @@ Penghubung ke akun login = nomor karyawan (`User.employeeId` dari LDAP).
 > **ditampilkan** di halaman Approval ("Roster hari ini belum diisi…"), bukan
 > disamarkan. Isi jadwalnya di **Manpower & Schedule → Schedule** supaya aktif.
 
-Properti: `blims.approval.final.supervisor-on-duty` (bawaan `true`),
-`blims.on-duty.kata-posisi` (bawaan `SUPERVISOR`).
+Properti: `lims.approval.final.supervisor-on-duty` (bawaan `true`),
+`lims.on-duty.kata-posisi` (bawaan `SUPERVISOR`).
