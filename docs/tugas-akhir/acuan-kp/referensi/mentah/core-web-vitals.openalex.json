@@ -1,0 +1,186 @@
+[
+ {
+  "sumber": "openalex",
+  "doi": "10.3390/ijgi12120484",
+  "judul": "Internet in the Middle of Nowhere: Performance of Geoportals in Rural Areas According to Core Web Vitals",
+  "penulis": [
+   "Karol Król",
+   "Wojciech Sroka"
+  ],
+  "tahun": 2023,
+  "jurnal": "ISPRS International Journal of Geo-Information",
+  "penerbit": "Multidisciplinary Digital Publishing Institute",
+  "url": "https://doi.org/10.3390/ijgi12120484",
+  "sitasi": 23,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.36050/q8mw3v50",
+  "judul": "Analisis Performa Frontend Website Menggunakan Web Vitals Pada Halaman Community Yayasanmangroveindonesia.com",
+  "penulis": [
+   "Najoan rizki",
+   "Reisa Permatasari",
+   "Abdul Rezha Efrat Najaf"
+  ],
+  "tahun": 2026,
+  "jurnal": "Jurnal Ilmiah Betrik",
+  "penerbit": "",
+  "url": "https://doi.org/10.36050/q8mw3v50",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.32782/1995-0519.2025.6.20",
+  "judul": "A METHOD FOR REQUIREMENTS ENGINEERING AND WEB SYSTEM DESIGN USING CORE WEB VITALS METRICS",
+  "penulis": [
+   "Andrii I. Hryshchenko"
+  ],
+  "tahun": 2025,
+  "jurnal": "Transactions of Kremenchuk Mykhailo Ostrohradskyi National University",
+  "penerbit": "",
+  "url": "https://doi.org/10.32782/1995-0519.2025.6.20",
+  "sitasi": 1,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.52710/cfs.973",
+  "judul": "An Adaptive AI-Driven Framework for Optimizing Core Web Vitals in Large-Scale Digital Platforms",
+  "penulis": [
+   "Ranjith Reddy Gaddam"
+  ],
+  "tahun": 2026,
+  "jurnal": "Computer Fraud & Security",
+  "penerbit": "Elsevier BV",
+  "url": "https://doi.org/10.52710/cfs.973",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1007/s41233-023-00058-3",
+  "judul": "Do you agree? Contrasting Google’s Core Web Vitals and the impact of cookie consent banners with actual web QoE",
+  "penulis": [
+   "Nikolas Wehner",
+   "Michael Seufert",
+   "Raimund Schatz",
+   "Tobias Hoßfeld"
+  ],
+  "tahun": 2023,
+  "jurnal": "Quality and User Experience",
+  "penerbit": "Springer Science+Business Media",
+  "url": "https://doi.org/10.1007/s41233-023-00058-3",
+  "sitasi": 15,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.21015/vtse.v14i3.2386",
+  "judul": "AI Methodologies to UX Validation Grounded in Core Web Vitals and User Behavior Signals",
+  "penulis": [
+   "О. І. Сипягін",
+   "A. V. Deviatko",
+   "Roman Martynenko",
+   "Oleg Safranov",
+   "Mykyta Yuzhakov"
+  ],
+  "tahun": 2026,
+  "jurnal": "VFAST Transactions on Software Engineering",
+  "penerbit": "",
+  "url": "https://doi.org/10.21015/vtse.v14i3.2386",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.5281/zenodo.20732712",
+  "judul": "Lab or Field? AMethod-Comparison Study of Lighthouse and CrUXMeasurements on the Turkish Web",
+  "penulis": [
+   "1st.com.tr Araştırma Birimi"
+  ],
+  "tahun": 2026,
+  "jurnal": "Zenodo (CERN European Organization for Nuclear Research)",
+  "penerbit": "European Organization for Nuclear Research",
+  "url": "https://doi.org/10.5281/zenodo.20732712",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.63158/journalisi.v8i5.1757",
+  "judul": "Laboratory Web Performance Benchmarking of React.js, SvelteKit, and Nuxt.js SPA/MPA Implementations on an Academic Conference Website",
+  "penulis": [
+   "Muhammad Ariq Fadhil",
+   "Riska Dhenabayu",
+   "Hafid Kholidi Hadi",
+   "Thwin Htoo Aung"
+  ],
+  "tahun": 2026,
+  "jurnal": "Journal of Information Systems and Informatics",
+  "penerbit": "Universitas Bina Darma",
+  "url": "https://doi.org/10.63158/journalisi.v8i5.1757",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.36948/ijfmr.2024.v06i01.78057",
+  "judul": "Performance Optimization Techniques for Consumer-Facing eCommerce Platforms at Scale",
+  "penulis": [
+   "Mounica Singireddy",
+   "Somraju Gangishetti"
+  ],
+  "tahun": 2024,
+  "jurnal": "International Journal For Multidisciplinary Research",
+  "penerbit": "",
+  "url": "https://doi.org/10.36948/ijfmr.2024.v06i01.78057",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.22399/ijcesen.4372",
+  "judul": "Frontend Performance Optimization of Large-Scale E-commerce Landing Pages: A Comprehensive Analysis",
+  "penulis": [
+   "Yasodhara Srinivas Aluri"
+  ],
+  "tahun": 2025,
+  "jurnal": "International Journal of Computational and Experimental Science and Engineering",
+  "penerbit": "Turkish Online Journal of Qualitative Inquiry (TOJQI)",
+  "url": "https://doi.org/10.22399/ijcesen.4372",
+  "sitasi": 3,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.52972/hoaq.vol17no1.p112-120",
+  "judul": "ANALISIS KUALITAS PERANGKAT LUNAK PADA WEBSITE SARAH DI UNIVERSITAS SARI MULIA",
+  "penulis": [
+   "Syarifuddin",
+   "Nor Annisa"
+  ],
+  "tahun": 2026,
+  "jurnal": "HOAQ (High Education of Organization Archive Quality) Jurnal Teknologi Informasi",
+  "penerbit": "Universitas Uyelindo",
+  "url": "https://doi.org/10.52972/hoaq.vol17no1.p112-120",
+  "sitasi": 1,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.47191/ijmra/v9-i5-04",
+  "judul": "Redesigning A Company Profile Website Using A User-Centered Design Approach to Enhance Mobile Responsiveness: A Case Study of PT Environmental Safeguard Partners",
+  "penulis": [
+   "Muhammad Luthfi",
+   "Riska Dhenabayu"
+  ],
+  "tahun": 2026,
+  "jurnal": "INTERNATIONAL JOURNAL OF MULTIDISCIPLINARY RESEARCH AND ANALYSIS",
+  "penerbit": "",
+  "url": "https://doi.org/10.47191/ijmra/v9-i5-04",
+  "sitasi": 0,
+  "oa": true
+ }
+]

@@ -1,0 +1,175 @@
+[
+ {
+  "sumber": "crossref",
+  "doi": "10.67228/30715628/ijmiet-2019pii6r1d",
+  "judul": "ML-Enhanced Code Refactoring Recommendations for Improving Software Maintainability",
+  "penulis": [
+   "Rohit Malhotra"
+  ],
+  "tahun": 2019,
+  "jurnal": "International Journal of Modern Innovations and Emerging Trends",
+  "penerbit": "World Comet Research Group",
+  "url": "https://doi.org/10.67228/30715628/ijmiet-2019pii6r1d",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.64472/jciet.v1i2.10",
+  "judul": "How Code Smell and Refactoring Affect the Software Product Line Maintainability",
+  "penulis": [
+   "Maryam Mehmood",
+   "Asad Ijaz"
+  ],
+  "tahun": 2025,
+  "jurnal": "Journal of Computing Innovations and Emerging Technologies",
+  "penerbit": "Nova Mind Press",
+  "url": "https://doi.org/10.64472/jciet.v1i2.10",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.35453/nedjr-incitest009-2025",
+  "judul": "IMPLEMENTATION OF CLEAN CODE AND DESIGN PATTERNS TO ENHANCE MAINTAINABILITY AND READABILITY IN SKIN DISEASE DETECTION APPLICATION",
+  "penulis": [
+   "Alif Finandhita",
+   "M Rifki Kautsar",
+   "Ravshanbek Rizomatovich Karimov",
+   "Berdalieva Gulasal Abdukunduzovna"
+  ],
+  "tahun": 2025,
+  "jurnal": "NED University Journal of Research",
+  "penerbit": "NED University of Engineering and Technology",
+  "url": "https://doi.org/10.35453/nedjr-incitest009-2025",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.47832/2717-8234.16.2",
+  "judul": "MEASURING MAINTAINABILITY INDEX BEFORE AND AFTER CODE REFACTORING",
+  "penulis": [
+   "Shahbaa I. KHALEEL",
+   "Ghassan Khaleel AL-KHATOUNI"
+  ],
+  "tahun": 2023,
+  "jurnal": "MINAR International Journal of Applied Sciences and Technology",
+  "penerbit": "Rimar Academy Egitim Arastirma ve Danismanlik Limited Sirketi",
+  "url": "https://doi.org/10.47832/2717-8234.16.2",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1002/smr.70168",
+  "judul": "Learning Developer‐Code Contribution Relationship to Improve Code Readability Assessment",
+  "penulis": [
+   "Qing Mi",
+   "Yinghui Wang",
+   "Jingyan Li"
+  ],
+  "tahun": 2026,
+  "jurnal": "Journal of Software: Evolution and Process",
+  "penerbit": "Wiley",
+  "url": "https://doi.org/10.1002/smr.70168",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1007/s10664-023-10390-z",
+  "judul": "Investigating the readability of test code",
+  "penulis": [
+   "Dietmar Winkler",
+   "Pirmin Urbanke",
+   "Rudolf Ramler"
+  ],
+  "tahun": 2024,
+  "jurnal": "Empirical Software Engineering",
+  "penerbit": "Springer Science and Business Media LLC",
+  "url": "https://doi.org/10.1007/s10664-023-10390-z",
+  "sitasi": 13
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.18034/ra.v7i3.663",
+  "judul": "Code Refactoring Strategies for DevOps: Improving Software Maintainability and Scalability",
+  "penulis": [
+   "Srinikhita Kothapalli",
+   "Aditya Manikyala",
+   "Hari Priya Kommineni",
+   "SSMLG Gudimetla Naga Venkata",
+   "Pavan Kumar Gade",
+   "Abhishekar Reddy Allam"
+  ],
+  "tahun": 2019,
+  "jurnal": "ABC Research Alert",
+  "penerbit": "ABC Journals",
+  "url": "https://doi.org/10.18034/ra.v7i3.663",
+  "sitasi": 23
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.36040/jati.v10i5.19201",
+  "judul": "REFACTORING APLIKASI SALON BLISS SESUAI PRINSIP CLEAN CODE BERBASIS SMELLS DAN HEURISTICS",
+  "penulis": [
+   "Nor Hafiza",
+   "M. Asep Subandri"
+  ],
+  "tahun": 2026,
+  "jurnal": "JATI (Jurnal Mahasiswa Teknik Informatika)",
+  "penerbit": "LPPM ITN Malang",
+  "url": "https://doi.org/10.36040/jati.v10i5.19201",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1002/smr.2447",
+  "judul": "Exploring the relationship between refactoring and code debt indicators",
+  "penulis": [
+   "Rusen Halepmollasi",
+   "Ayse Tosun"
+  ],
+  "tahun": 2022,
+  "jurnal": "Journal of Software: Evolution and Process",
+  "penerbit": "Wiley",
+  "url": "https://doi.org/10.1002/smr.2447",
+  "sitasi": 6
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.14704/nq.2022.20.5.nq22163",
+  "judul": "Search based Software Engineering of Software Metrics, Code Smells and Refactoring Techniques Using Optimization Algorithms",
+  "penulis": [
+   "Divya Sharma",
+   "Shikha Lohchab"
+  ],
+  "tahun": 2022,
+  "jurnal": "NeuroQuantology",
+  "penerbit": "NeuroQuantology Journal",
+  "url": "https://doi.org/10.14704/nq.2022.20.5.nq22163",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.63345/jqst.v2i2.282",
+  "judul": "AI-Driven Code Optimization and Refactoring for Large-Scale Software Development",
+  "penulis": [
+   "Namanyay Goel"
+  ],
+  "tahun": 2025,
+  "jurnal": "Journal of Quantum Science and Technology",
+  "penerbit": "Resagate Global",
+  "url": "https://doi.org/10.63345/jqst.v2i2.282",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.36647/ttaca/01.01.a003",
+  "judul": "Implication of Code Refactoring in Optimizing Software Security",
+  "penulis": [
+   "Siddth Kumar Chhajer"
+  ],
+  "tahun": 2022,
+  "jurnal": "Technoarete Transactions on Advances in Computer Applications",
+  "penerbit": "Technoarete Research and Development Association",
+  "url": "https://doi.org/10.36647/ttaca/01.01.a003",
+  "sitasi": 0
+ }
+]

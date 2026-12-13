@@ -1,0 +1,190 @@
+[
+ {
+  "sumber": "openalex",
+  "doi": "10.51219/jaimld/sriram-ghanta/649",
+  "judul": "Quality-Driven Microservice Refactoring of Legacy Java Systems: Patterns, Automation, and Migration Challenges",
+  "penulis": [
+   "Sriram Ghanta"
+  ],
+  "tahun": 2018,
+  "jurnal": "Journal of Artificial Intelligence Machine Learning and Data Science",
+  "penerbit": "",
+  "url": "https://doi.org/10.51219/jaimld/sriram-ghanta/649",
+  "sitasi": 3,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1109/tkde.2024.3362273",
+  "judul": "A Generic Schema Evolution Approach for NoSQL and Relational Databases",
+  "penulis": [
+   "Alberto Hernández Chillón",
+   "Meike Klettke",
+   "Diego Sevilla Ruiz",
+   "Jesús Garćıa Molina"
+  ],
+  "tahun": 2024,
+  "jurnal": "IEEE Transactions on Knowledge and Data Engineering",
+  "penerbit": "IEEE Computer Society",
+  "url": "https://doi.org/10.1109/tkde.2024.3362273",
+  "sitasi": 29,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1016/j.eswa.2020.114176",
+  "judul": "How we refactor and how we document it? On the use of supervised machine learning algorithms to classify refactoring documentation",
+  "penulis": [
+   "Eman Abdullah AlOmar",
+   "Anthony Peruma",
+   "Mohamed Wiem Mkaouer",
+   "Christian D. Newman",
+   "Ali Ouni",
+   "Marouane Kessentini"
+  ],
+  "tahun": 2020,
+  "jurnal": "Expert Systems with Applications",
+  "penerbit": "Elsevier BV",
+  "url": "https://doi.org/10.1016/j.eswa.2020.114176",
+  "sitasi": 64,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1007/s10270-025-01341-x",
+  "judul": "EvolveDB: evolving relational database schemas in a model-driven way",
+  "penulis": [
+   "Torben Eckwert",
+   "Michael Guckert",
+   "Gabriele Taentzer"
+  ],
+  "tahun": 2025,
+  "jurnal": "Software & Systems Modeling",
+  "penerbit": "Springer Science+Business Media",
+  "url": "https://doi.org/10.1007/s10270-025-01341-x",
+  "sitasi": 6,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.54660/.ijmrge.2023.4.2.898-914",
+  "judul": "A Conceptual Framework for Cloud Cost Optimization through Automated Query Refactoring and Materialization",
+  "penulis": [
+   "Joshua Oluwagbenga Ajayi",
+   "Ayorinde Olayiwola Akindemowo",
+   "Eseoghene Daniel Erigha",
+   "Ehimah Obuse",
+   "Afeez Ajani Afuwape",
+   "Ayobami Adebayo"
+  ],
+  "tahun": 2023,
+  "jurnal": "International Journal of Multidisciplinary Research and Growth Evaluation",
+  "penerbit": "",
+  "url": "https://doi.org/10.54660/.ijmrge.2023.4.2.898-914",
+  "sitasi": 1,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.32604/cmc.2026.080737",
+  "judul": "Constrained LLM-Guided Refactoring of JavaScript: A Smell-Targeted Transformation Framework with Human-in-the-Loop Validation",
+  "penulis": [
+   "Emir Kuanyshev",
+   "Hashim Ali"
+  ],
+  "tahun": 2026,
+  "jurnal": "Computers, materials & continua/Computers, materials & continua (Print)",
+  "penerbit": "",
+  "url": "https://doi.org/10.32604/cmc.2026.080737",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "",
+  "judul": "An Object-Oriented Database Design for Effective Classification",
+  "penulis": [
+   "Ajita Satheesh",
+   "Aarti Kumar"
+  ],
+  "tahun": 2022,
+  "jurnal": "International Journal of Intelligent Systems and Applications in Engineering",
+  "penerbit": "",
+  "url": "https://ijisae.org/index.php/IJISAE/article/view/2204",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1016/j.is.2019.04.005",
+  "judul": "Schema-independent querying for heterogeneous collections in NoSQL document stores",
+  "penulis": [
+   "Hamdi Ben Hamadou",
+   "Faïza Ghozzi",
+   "André Péninou",
+   "Olivier Teste"
+  ],
+  "tahun": 2019,
+  "jurnal": "Information Systems",
+  "penerbit": "Elsevier BV",
+  "url": "https://doi.org/10.1016/j.is.2019.04.005",
+  "sitasi": 9,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.22399/ijcesen.4754",
+  "judul": "AI-Driven Strategic Modernization of Legacy ETL Workflows on Serverless Cloud Platforms",
+  "penulis": [
+   "Thananjayan Kasi"
+  ],
+  "tahun": 2026,
+  "jurnal": "International Journal of Computational and Experimental Science and Engineering",
+  "penerbit": "Turkish Online Journal of Qualitative Inquiry (TOJQI)",
+  "url": "https://doi.org/10.22399/ijcesen.4754",
+  "sitasi": 1,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.48175/ijarsct-24403",
+  "judul": "Cross-Platform Compatibility in Enterprise Database Migrations: A Universal Framework",
+  "penulis": [
+   "Solomon Raju Chigurupati"
+  ],
+  "tahun": 2025,
+  "jurnal": "International Journal of Advanced Research in Science Communication and Technology",
+  "penerbit": "Shivkrupa Publication's",
+  "url": "https://doi.org/10.48175/ijarsct-24403",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.5120/ijca2025925772",
+  "judul": "Exploring Migration Strategies: Transforming Relational Databases to Document-Oriented NoSQL Systems",
+  "penulis": [
+   "Nimisha Modi"
+  ],
+  "tahun": 2025,
+  "jurnal": "International Journal of Computer Applications",
+  "penerbit": "Foundation of Computer Science",
+  "url": "https://doi.org/10.5120/ijca2025925772",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1016/j.array.2026.100806",
+  "judul": "Modernization of enterprise payment infrastructure: A case study on LLM-assisted migration of legacy distributed systems",
+  "penulis": [
+   "Gaurav Bhatnagar"
+  ],
+  "tahun": 2026,
+  "jurnal": "Array",
+  "penerbit": "Elsevier BV",
+  "url": "https://doi.org/10.1016/j.array.2026.100806",
+  "sitasi": 3,
+  "oa": true
+ }
+]

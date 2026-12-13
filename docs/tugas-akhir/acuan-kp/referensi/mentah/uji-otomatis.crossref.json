@@ -1,0 +1,187 @@
+[
+ {
+  "sumber": "crossref",
+  "doi": "10.54361/ajmas.269439",
+  "judul": "Investigating Automated Software Testing in Terms of Efficiency: A Comparative Study of Selenium and Playwright",
+  "penulis": [
+   "Samia Abdalhamid"
+  ],
+  "tahun": 2026,
+  "jurnal": "AlQalam Journal of Medical and Applied Sciences",
+  "penerbit": "Medical Research Center",
+  "url": "https://doi.org/10.54361/ajmas.269439",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.9734/ajrcos/2025/v18i1546",
+  "judul": "Comparative Reliability Analysis of Selenium and Playwright: Evaluating Automated Software Testing Tools",
+  "penulis": [
+   "Saad Almabruk",
+   "Samia Abdalhamid",
+   "Tahani Almabruk"
+  ],
+  "tahun": 2025,
+  "jurnal": "Asian Journal of Research in Computer Science",
+  "penerbit": "Sciencedomain International",
+  "url": "https://doi.org/10.9734/ajrcos/2025/v18i1546",
+  "sitasi": 3
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.62465/riif.v5n2.2026.250",
+  "judul": "Comparación de herramientas de pruebas automatizadas: Selenium vs Cypress en aplicaciones web",
+  "penulis": [
+   "Paúl Andrés Vargas Heredia",
+   "Alberto Francisco Vega Guambaña",
+   "Renato M. Toasa"
+  ],
+  "tahun": 2026,
+  "jurnal": "Revista Ingeniería e Innovación del Futuro",
+  "penerbit": "Editorial Scientific Future",
+  "url": "https://doi.org/10.62465/riif.v5n2.2026.250",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.30871/jaic.v10i5.13680",
+  "judul": "Performance and CI/CD Compatibility Analysis of Selenium, Cypress, and Playwright UI Testing Frameworks Using the Distance to Ideal Alternative Method",
+  "penulis": [
+   "M Dirga Purnomo Putra",
+   "Rakhmat Prasetyo Agung Nugroho",
+   "Ridho Surya Kusuma",
+   "Latifah Iriani"
+  ],
+  "tahun": 2026,
+  "jurnal": "Journal of Applied Informatics and Computing",
+  "penerbit": "Politeknik Negeri Batam",
+  "url": "https://doi.org/10.30871/jaic.v10i5.13680",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.59188/eduvest.v6i6.53023",
+  "judul": "Comparative Analysis of Automated Testing Tools (Automation Testing) Using Cypress and Selenium with Testng Framework on Web Portal Testing Performance in A Banking Company",
+  "penulis": [
+   "Agam Aprianto",
+   "Gerry Firmansyah",
+   "Agung Mulyo Widodo",
+   "Habibullah Akbar"
+  ],
+  "tahun": 2026,
+  "jurnal": "Eduvest - Journal of Universal Studies",
+  "penerbit": "Green Publisher",
+  "url": "https://doi.org/10.59188/eduvest.v6i6.53023",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.51244/ijrsi.2026.1306000306",
+  "judul": "Automated Fuzzing Tool for Testing Web Application Security",
+  "penulis": [
+   "Pooja Dahiya",
+   "Shalini Bhadola",
+   "Kavita Rathi"
+  ],
+  "tahun": 2026,
+  "jurnal": "International Journal of Research and Scientific Innovation",
+  "penerbit": "RSIS International",
+  "url": "https://doi.org/10.51244/ijrsi.2026.1306000306",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.58599/ijsmien.2023.1902",
+  "judul": "GUI-Based Automated Testing Tool with Exploratory Behavioral Analysis for Enhanced Software Quality Assurance",
+  "penulis": [
+   "Sasikala Devireddy",
+   "S M K Sukumar Reddy",
+   "K.G.S. Venkatesan"
+  ],
+  "tahun": 2023,
+  "jurnal": "International Journal of Scientific Methods in Intelligence Engineering Networks",
+  "penerbit": "GSE Publications Private Limited, India",
+  "url": "https://doi.org/10.58599/ijsmien.2023.1902",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1145/3736162",
+  "judul": "Judge: Effective State Abstraction for Guiding Automated Web GUI Testing",
+  "penulis": [
+   "Chenxu Liu",
+   "Junheng Wang",
+   "Wei Yang",
+   "Ying Zhang",
+   "Tao Xie"
+  ],
+  "tahun": 2026,
+  "jurnal": "ACM Transactions on Software Engineering and Methodology",
+  "penerbit": "Association for Computing Machinery (ACM)",
+  "url": "https://doi.org/10.1145/3736162",
+  "sitasi": 6
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.65521/ijeecs.v15i1s.3056",
+  "judul": "An AI-Powered Tool for Automated Web Application Penetration Testing using PPO",
+  "penulis": [
+   "Anirudh Patki",
+   "Prathamesh Jadhav",
+   "Gopal Tayade",
+   "Alka Kumbhar"
+  ],
+  "tahun": 2026,
+  "jurnal": "International Journal of Electrical, Electronics and Computer Systems",
+  "penerbit": "Researcher Connect Innovation and Impact Private Limited and MRI",
+  "url": "https://doi.org/10.65521/ijeecs.v15i1s.3056",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.64189/cis.26501",
+  "judul": "An AI-Driven Integrated Framework for Automated Web Application Penetration Testing Using Multi-Tool Vulnerability Assessment",
+  "penulis": [
+   "Vijaykumar Bidve",
+   "Kiran Kakade",
+   "Vinod Kimbahune",
+   "Kapil Vhatkar"
+  ],
+  "tahun": 2026,
+  "jurnal": "Journal of Cybersecurity and Intelligent Systems",
+  "penerbit": "GR Scholastic LLP",
+  "url": "https://doi.org/10.64189/cis.26501",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1002/stvr.70024",
+  "judul": "When GUI‐Based Testing of Web Applications Meets Code Review",
+  "penulis": [
+   "Andreas Bauer",
+   "Tomas Helmfridsson",
+   "Emil Alégroth",
+   "Georg‐Daniel Schwarz"
+  ],
+  "tahun": 2026,
+  "jurnal": "Software Testing, Verification and Reliability",
+  "penerbit": "Wiley",
+  "url": "https://doi.org/10.1002/stvr.70024",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.14704/web/v19i1/web19252",
+  "judul": "Automated Test Suite Generation Tool based on GWO Algorithm",
+  "penulis": [
+   "Atica M. Altaie",
+   "Tawfeeq Mokdad Tawfeeq",
+   "Mustafa Ghanem Saeed"
+  ],
+  "tahun": 2022,
+  "jurnal": "Webology",
+  "penerbit": "NeuroQuantology Journal",
+  "url": "https://doi.org/10.14704/web/v19i1/web19252",
+  "sitasi": 2
+ }
+]

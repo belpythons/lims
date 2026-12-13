@@ -1,0 +1,186 @@
+[
+ {
+  "sumber": "openalex",
+  "doi": "10.71097/ijsat.v16.i2.3343",
+  "judul": "A Comprehensive Study on Performance Optimization Techniques Database Queries and API Response Time in Laravel-Based Web Applications",
+  "penulis": [
+   "Kundan",
+   "Niraj Makwana -"
+  ],
+  "tahun": 2025,
+  "jurnal": "International Journal on Science and Technology",
+  "penerbit": "",
+  "url": "https://doi.org/10.71097/ijsat.v16.i2.3343",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.21817/ijcsenet/2021/v10i2/211002005",
+  "judul": "PERFORMANCE OPTIMIZATION OF WEB-BASED APPLICATION",
+  "penulis": [
+   "Abubakar Bello Bada"
+  ],
+  "tahun": 2021,
+  "jurnal": "International Journal of Computer Science Engineering",
+  "penerbit": "Engg Journals Publications",
+  "url": "https://doi.org/10.21817/ijcsenet/2021/v10i2/211002005",
+  "sitasi": 4,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.59934/jaiea.v4i1.691",
+  "judul": "Optimizing Web-Based Survey Applications with Laravel and Cloud Computing",
+  "penulis": [
+   "Nanda Saputri",
+   "Safriadi Safriadi",
+   "Zaharatul Dahlia",
+   "Rahmadani Rahmadani"
+  ],
+  "tahun": 2024,
+  "jurnal": "Journal of Artificial Intelligence and Engineering Applications (JAIEA)",
+  "penerbit": "",
+  "url": "https://doi.org/10.59934/jaiea.v4i1.691",
+  "sitasi": 4,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.36676/mdmp.v1.i2.13",
+  "judul": "Leveraging AI and Machine Learning for Performance Optimization in Web Applications",
+  "penulis": [
+   "Aravind Ayyagiri",
+   "Prof. Punit Goel",
+   "A Renuka"
+  ],
+  "tahun": 2024,
+  "jurnal": "Modern Dynamics: Mathematical Progressions.",
+  "penerbit": "Island Dynamics",
+  "url": "https://doi.org/10.36676/mdmp.v1.i2.13",
+  "sitasi": 10,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.47001/irjiet/2025.903027",
+  "judul": "Enhancing Web Application Performance and Security Using AI-Driven Anomaly Detection and Optimization Techniques",
+  "penulis": [
+   "Vigneshwaran Thangaraju"
+  ],
+  "tahun": 2025,
+  "jurnal": "International Research Journal of Innovations in Engineering and Technology",
+  "penerbit": "",
+  "url": "https://doi.org/10.47001/irjiet/2025.903027",
+  "sitasi": 48,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.36676/dira.v12.i2.85",
+  "judul": "Leveraging AI and Machine Learning for Performance Optimization in Web Applications",
+  "penulis": [
+   "Aravind Ayyagiri",
+   "Punit Goel",
+   "A Renuka"
+  ],
+  "tahun": 2024,
+  "jurnal": "Darpan International Research Analysis",
+  "penerbit": "Shodh Sagar (India)",
+  "url": "https://doi.org/10.36676/dira.v12.i2.85",
+  "sitasi": 4,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.31891/2307-5732-2023-319-1-189-201",
+  "judul": "APACHE WEB SERVER RESPONSE TIME OPTIMIZATION",
+  "penulis": [
+   "Andrii LEMESHKO",
+   "Артем Васильович АНТОНЕНКО",
+   "Oleksii DOBROVOLSKYI",
+   "Viacheslav ZAVADSKYI"
+  ],
+  "tahun": 2023,
+  "jurnal": "Herald of Khmelnytskyi National University Technical sciences",
+  "penerbit": "Khmelnytskyi National University",
+  "url": "https://doi.org/10.31891/2307-5732-2023-319-1-189-201",
+  "sitasi": 0,
+  "oa": false
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.18535/ijecs.v14i05.5135",
+  "judul": "Real-time interaction on the web: how WebSockets change application performance",
+  "penulis": [
+   "Danylo Sereda"
+  ],
+  "tahun": 2025,
+  "jurnal": "International Journal Of Engineering And Computer Science",
+  "penerbit": "Engg Journals Publications",
+  "url": "https://doi.org/10.18535/ijecs.v14i05.5135",
+  "sitasi": 2,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.3390/info12080319",
+  "judul": "Improving Ruby on Rails-Based Web Application Performance",
+  "penulis": [
+   "Denys Klochkov",
+   "JAN J. MULAWKA"
+  ],
+  "tahun": 2021,
+  "jurnal": "Information",
+  "penerbit": "Multidisciplinary Digital Publishing Institute",
+  "url": "https://doi.org/10.3390/info12080319",
+  "sitasi": 9,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.62225/2583049x.2025.5.4.4839",
+  "judul": "Using Redis for Caching Optimization in High-Traffic Web Applications",
+  "penulis": [
+   "Liubomyr Kaptosv"
+  ],
+  "tahun": 2025,
+  "jurnal": "International Journal of Advanced Multidisciplinary Research and Studies",
+  "penerbit": "",
+  "url": "https://doi.org/10.62225/2583049x.2025.5.4.4839",
+  "sitasi": 15,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "",
+  "judul": "Study of web application performance and techniques for acceleration and optimization",
+  "penulis": [
+   "Indumati",
+   "Pankaj Verma"
+  ],
+  "tahun": 2018,
+  "jurnal": "Universal Research Reports",
+  "penerbit": "",
+  "url": "https://urr.shodhsagar.com/index.php/j/article/view/486",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.14569/ijacsa.2018.090870",
+  "judul": "Performance Comparison of QEC Network based JAVA Application and Web based PHP Application",
+  "penulis": [
+   "Sanaullah Memon",
+   "Rasool Bux",
+   "Muniba Memon",
+   "Hina Siddique"
+  ],
+  "tahun": 2018,
+  "jurnal": "International Journal of Advanced Computer Science and Applications",
+  "penerbit": "Science and Information Organization",
+  "url": "https://doi.org/10.14569/ijacsa.2018.090870",
+  "sitasi": 7,
+  "oa": true
+ }
+]

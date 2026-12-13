@@ -1,0 +1,67 @@
+[
+ {
+  "sumber": "doaj",
+  "doi": "10.3390/software5020018",
+  "judul": "Software Unfairness Detection in Machine Learning-Based Systems: A Systematic Mapping Study",
+  "penulis": [
+   "Roa Alharbi",
+   "Noureddine Abbadeni"
+  ],
+  "tahun": 2026,
+  "jurnal": "Software",
+  "penerbit": "MDPI AG",
+  "url": "https://doi.org/10.3390/software5020018",
+  "sitasi": 0
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.62527/joiv.9.1.2950",
+  "judul": "Design of Automatic Irrigation System For Post-Mining Land Reclamation",
+  "penulis": [
+   "Ruspita Sihombing",
+   "Amiril Azizah",
+   "Zainal Arifin",
+   "Wahyuni Eka Sari",
+   "Agus Wiramsya Oscar",
+   "Pandhu Rochman Suosa Putra"
+  ],
+  "tahun": 2025,
+  "jurnal": "JOIV: International Journal on Informatics Visualization",
+  "penerbit": "Society of Visual Informatics",
+  "url": "https://doi.org/10.62527/joiv.9.1.2950",
+  "sitasi": 0
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.1109/ACCESS.2021.3059941",
+  "judul": "Towards Test-Driven Development for FPGA-Based Modules Across Abstraction Levels",
+  "penulis": [
+   "Julian Caba",
+   "Fernando Rincon",
+   "Jesus Barba",
+   "Jose A. De La Torre",
+   "Julio Dondo",
+   "Juan C. Lopez"
+  ],
+  "tahun": 2021,
+  "jurnal": "IEEE Access",
+  "penerbit": "IEEE",
+  "url": "https://doi.org/10.1109/ACCESS.2021.3059941",
+  "sitasi": 0
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.33317/ssurj.680",
+  "judul": "Artificial Sensing: AI-Driven Electronic Nose for Real-Time Gas Leak Detection and Food Spoilage Monitoring",
+  "penulis": [
+   "Lubna Aziz",
+   "Hassan Adil",
+   "Raheel Sarwar"
+  ],
+  "tahun": 2025,
+  "jurnal": "Sir Syed University Research Journal of Engineering and Technology",
+  "penerbit": "Sir Syed University of Engineering and Technology, Karachi.",
+  "url": "https://doi.org/10.33317/ssurj.680",
+  "sitasi": 0
+ }
+]

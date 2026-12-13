@@ -1,0 +1,190 @@
+[
+ {
+  "sumber": "openalex",
+  "doi": "10.26438/ijcse/v6i6.491499",
+  "judul": "Proposed UML Approach for Ontology Design and Representation A Banking System Case Study",
+  "penulis": [
+   "Preeti Rathee",
+   "Saleem Malik"
+  ],
+  "tahun": 2018,
+  "jurnal": "International Journal of Computer Sciences and Engineering",
+  "penerbit": "ISROSET",
+  "url": "https://doi.org/10.26438/ijcse/v6i6.491499",
+  "sitasi": 2,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.4108/eetel.v8i1.3015",
+  "judul": "Design of UML Diagrams for WEBMED - Healthcare Service System Services",
+  "penulis": [
+   "S. Suriya",
+   "S. Nivetha"
+  ],
+  "tahun": 2023,
+  "jurnal": "ICST Transactions on e-Education and e-Learning",
+  "penerbit": "Institute for Computer Sciences, Social Informatics and Telecommunications Engineering",
+  "url": "https://doi.org/10.4108/eetel.v8i1.3015",
+  "sitasi": 28,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.14569/ijacsa.2021.0120576",
+  "judul": "UML Sequence Diagram: An Alternative Model",
+  "penulis": [
+   "Sabah Al‐Fedaghi"
+  ],
+  "tahun": 2021,
+  "jurnal": "International Journal of Advanced Computer Science and Applications",
+  "penerbit": "Science and Information Organization",
+  "url": "https://doi.org/10.14569/ijacsa.2021.0120576",
+  "sitasi": 70,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.59573/emsj.8(1).2024.28",
+  "judul": "Analyzing Data Flow: A Comparison between Data Flow Diagrams (DFD) and User Case Diagrams (UCD) in Information Systems Development",
+  "penulis": [
+   "Arwa Y. Aleryani"
+  ],
+  "tahun": 2024,
+  "jurnal": "European Modern Studies Journal",
+  "penerbit": "",
+  "url": "https://doi.org/10.59573/emsj.8(1).2024.28",
+  "sitasi": 24,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.17605/osf.io/zegba",
+  "judul": "DESIGN OF AUTOMATED ENTERPRISE INFORMATION SYSTEMS USING UML DIAGRAMS IN THE CREATION OF APPLICATIONS",
+  "penulis": [
+   "EditorJournals and Conferences"
+  ],
+  "tahun": 2023,
+  "jurnal": "Zenodo (CERN European Organization for Nuclear Research)",
+  "penerbit": "European Organization for Nuclear Research",
+  "url": "https://doi.org/10.17605/osf.io/zegba",
+  "sitasi": 3,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.35940/ijmh.g0674.034720",
+  "judul": "Determination of Internet Banking Usage and Purpose with Explanation of Data Flow Diagram and Use Case Diagram",
+  "penulis": [
+   "R. Ganesh",
+   "G. Prabu"
+  ],
+  "tahun": 2020,
+  "jurnal": "International Journal of Management and Humanities",
+  "penerbit": "Blue Eyes Intelligence Engineering and Sciences Publication",
+  "url": "https://doi.org/10.35940/ijmh.g0674.034720",
+  "sitasi": 29,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1016/j.jss.2021.111138",
+  "judul": "Detecting violations of access control and information flow policies in data flow diagrams",
+  "penulis": [
+   "Stephan Seifermann",
+   "Robert Heinrich",
+   "Dominik Werle",
+   "Ralf Reussner"
+  ],
+  "tahun": 2021,
+  "jurnal": "Journal of Systems and Software",
+  "penerbit": "Elsevier BV",
+  "url": "https://doi.org/10.1016/j.jss.2021.111138",
+  "sitasi": 89,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1016/j.cosrev.2019.07.001",
+  "judul": "Model-based testing using UML activity diagrams: A systematic mapping study",
+  "penulis": [
+   "Tanwir Ahmad",
+   "Junaid Iqbal",
+   "Adnan Ashraf",
+   "Dragoş Truşcan",
+   "Iván Porres"
+  ],
+  "tahun": 2019,
+  "jurnal": "Computer Science Review",
+  "penerbit": "Elsevier BV",
+  "url": "https://doi.org/10.1016/j.cosrev.2019.07.001",
+  "sitasi": 158,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1007/s10009-019-00545-z",
+  "judul": "Static generation of UML sequence diagrams",
+  "penulis": [
+   "Chris Alvin",
+   "Brian Peterson",
+   "Supratik Mukhopadhyay"
+  ],
+  "tahun": 2019,
+  "jurnal": "International Journal on Software Tools for Technology Transfer",
+  "penerbit": "Springer Science+Business Media",
+  "url": "https://doi.org/10.1007/s10009-019-00545-z",
+  "sitasi": 31,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1016/j.jss.2018.06.029",
+  "judul": "A systematic identification of consistency rules for UML diagrams",
+  "penulis": [
+   "Damiano Torre",
+   "Yvan Labiche",
+   "Marcela Genero",
+   "Maged Elaasar"
+  ],
+  "tahun": 2018,
+  "jurnal": "Journal of Systems and Software",
+  "penerbit": "Elsevier BV",
+  "url": "https://doi.org/10.1016/j.jss.2018.06.029",
+  "sitasi": 61,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.11113/ijic.v14n1.463",
+  "judul": "A Comparison of Transforming the User Stories and Functional Requirements into UML Use Case Diagram",
+  "penulis": [
+   "Md Monirul Islam Molla",
+   "Johanna Binti Ahmad",
+   "Wan Mohd Nasir Wan Kadir"
+  ],
+  "tahun": 2024,
+  "jurnal": "International Journal of Innovative Computing",
+  "penerbit": "University of Technology Malaysia",
+  "url": "https://doi.org/10.11113/ijic.v14n1.463",
+  "sitasi": 30,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1016/j.jss.2025.112709",
+  "judul": "Assessing UML diagrams by GPT: Implications for education",
+  "penulis": [
+   "Chong Wang",
+   "Beian Wang",
+   "Peng Liang",
+   "Jie Liang"
+  ],
+  "tahun": 2025,
+  "jurnal": "Journal of Systems and Software",
+  "penerbit": "Elsevier BV",
+  "url": "https://doi.org/10.1016/j.jss.2025.112709",
+  "sitasi": 20,
+  "oa": true
+ }
+]

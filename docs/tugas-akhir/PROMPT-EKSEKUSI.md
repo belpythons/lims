@@ -30,9 +30,11 @@ Bahasa keluaran: **Bahasa Indonesia baku** (istilah asing dimiringkan sesuai pan
    Kalimantan Timur"**. Jangan tulis nama perusahaan, singkatannya, nama host/server
    (mis. "8103"), nama karyawan, alamat email, atau nama orang dari transkrip. Saat
    mengutip `docs/laporan/`, ganti nama orang menjadi "Analis A", "Supervisor B", dst.
-   Sebelum selesai, jalankan pencarian teks (case-insensitive) di semua keluaran untuk
-   `badak`, `ptb`, `ngl`, `8103`, `@` + domain perusahaan, dan nama orang dari transkrip;
-   hasilnya harus nol.
+   Sebelum selesai, jalankan pencarian teks (case-insensitive) di semua keluaran
+   (`riset/`, `proposal/`, `pitch-deck/`, `referensi/`; **kecuali** `acuan-kp/`, yang
+   memang dokumen KP bernama perusahaan) untuk `badak`, `ptb`, `ngl`, `8103`, `@` +
+   domain perusahaan, dan nama orang dari transkrip atau dari `acuan-kp/`; hasilnya harus
+   nol. Fakta yang dipinjam dari `acuan-kp/` juga harus dianonimkan.
 4. **Fakta aplikasi diambil dari kode, bukan asumsi.** Setiap klaim "fitur X ada" harus
    menunjuk file di repo (`path/File.java` atau template). Fitur yang belum ada ditulis
    "belum"/"direncanakan", jangan diklaim.
@@ -134,14 +136,62 @@ aplikasi, bukan sekadar latar.
 Evaluasi dengan **Black-box testing**, **System Usability Scale (SUS)**, dan perbandingan
 **TAT sebelum vs sesudah** (dan, kalau datanya ada, tingkat kesalahan transkripsi).
 
+### 1b. Acuan pola kerja: laporan KP mahasiswa (`docs/tugas-akhir/acuan-kp/`)
+
+Mahasiswa yang sama sudah menyelesaikan **Laporan Kerja Praktik** (3 Agustus – 30
+November 2026) dengan sebuah pipeline yang terbukti lulus 37/37 pemeriksaan kepatuhan
+panduan. **Proposal TA ini wajib mengikuti pola kerja yang sama.** Baca seluruh isi folder
+itu dulu:
+
+| Berkas acuan | Yang ditiru |
+|---|---|
+| `KERANGKA_LAPORAN.md` | Dokumen **kerangka sebelum menulis**: tabel "angka kunci yang sudah diverifikasi" (nilai + sumber bukti + cara verifikasi), alur argumen masalah → akar masalah → solusi → pengujian → batasan, kerangka per bagian dengan target halaman dan kunci sitasi per sub-bab, daftar gambar beserta cara pembuatan dan status, serta **"catatan kejujuran"** tentang apa yang belum selesai |
+| `naskah/*.md` | Naskah ditulis sebagai **markdown, satu berkas per bagian**, dan menjadi satu-satunya sumber kebenaran. Sitasi memakai kunci `[@kunci]`. Penanda yang dipakai: `@@SAMPUL@@`, `@@HALAMAN_BARU@@`, `@@DAFTAR_ISI@@`, `[BUTUH INPUT: …]`, dan gambar `![](gambar/a.png#lebar_cm)`. Ikuti juga gaya bahasanya: argumen berbasis angka terverifikasi dan istilah asing dimiringkan |
+| `build_laporan.py` | Pembangun `.docx` dari naskah: menomori `[@kunci]` menjadi `[n]` menurut urutan kemunculan pertama, menyusun Daftar Pustaka IEEE pada urutan yang sama, membuat sampul dan caption, serta memperbarui field. Ini **diadaptasi**, bukan dipakai mentah: cangkang KP dan path Windows (`PANDOC`, `SUMBER_GAMBAR`) tidak berlaku. Untuk proposal, bangun cangkang sendiri dengan format TA |
+| `cek_kepatuhan.py` + `CEK_KEPATUHAN_PANDUAN.md` | Pemeriksa otomatis `.docx` terhadap panduan. **Adaptasi** ke aturan proposal TA, yang berbeda dari KP: margin **atas 4, kiri 4, bawah 3, kanan 3 cm** (KP: kiri 4, lainnya 3), **spasi 2** (KP: 1,5), bagian wajib = 7 bagian proposal + Daftar Pustaka, judul ≤ 20 kata, ≥ 60% jurnal, sitasi ↔ pustaka cocok dua arah, dan tidak ada penanda build tersisa. Validasi checker-nya dulu: harus bisa menangkap pelanggaran yang sengaja disisipkan |
+| `referensi/CATATAN_SETUP_PUSTAKA.md`, `cari_pustaka.py`, `verifikasi_pustaka.py` | Jalur pustaka **pengganti MCP Publish or Perish**. Penjaringan dilakukan ke Crossref, OpenAlex, dan DOAJ, dengan hasil mentah disimpan ke `mentah/<topik>.<sumber>.json`. Setiap DOI terpilih diresolusi ke `doi.org` (CSL-JSON), sehingga **metadata tidak pernah diketik tangan**. DOI yang gagal tidak dipakai. Keluarannya `referensi.bib`, `referensi.ris`, dan `terverifikasi.json` (entri IEEE tanpa nomor) |
+| `referensi/RINGKASAN_RELEVANSI.md` | Tabel referensi dikelompokkan per klaim, dengan kolom `Kunci | Referensi | Dipakai untuk mendukung klaim` |
+| `referensi/terverifikasi.json` | 22 referensi yang sudah terverifikasi. Yang relevan untuk TA (prototyping, usability, pengujian perangkat lunak, digitalisasi pencatatan manual, desain basis data) **boleh dipakai ulang** dengan kunci yang sama, setelah dicek ulang lewat `verifikasi_pustaka.py` |
+
+Konsekuensinya bagi fase-fase di bawah:
+- Fase 2 (Literatur) **memakai** `cari_pustaka.py` dan `verifikasi_pustaka.py`. Salin
+  keduanya ke `referensi/`, ganti daftar topik dan `TERPILIH` ke topik LIMS, lalu tambahkan
+  Semantic Scholar dan Unpaywall untuk mencari PDF open access. Ekspor PoP manual
+  (kalau ada) diperlakukan sesuai bagian 6 catatan setup, yaitu entri tanpa DOI dicek
+  manual.
+- Sebelum menulis proposal, buat **`proposal/KERANGKA_PROPOSAL.md`** berformat persis
+  seperti `KERANGKA_LAPORAN.md`, ditambah tabel "angka kunci terverifikasi" untuk
+  aplikasi LIMS (jumlah kelas, LOC, tabel, tes, modul, commit, dihitung dengan perintah
+  yang dicantumkan). Ini adalah *gate*: kalau ada keputusan yang benar-benar ambigu,
+  catat di bagian "Yang perlu keputusan" lalu lanjutkan dengan asumsi teraman. Jangan
+  berhenti.
+- Proposal ditulis di `proposal/naskah/*.md`, dibangun dengan `proposal/build_proposal.py`,
+  lalu diperiksa dengan `proposal/cek_kepatuhan_proposal.py`, yang menulis
+  `proposal/CEK_KEPATUHAN_PROPOSAL.md`. Target: **semua pemeriksaan otomatis lulus**.
+- Diagram (kerangka pemikiran, alur sebelum vs sesudah, alur GC/approval, arsitektur)
+  dibuat sebagai berkas **`.drawio`** beserta ekspor PNG di `proposal/gambar/`, mengikuti
+  pola `gambar/*.drawio` + `*.png` pada KP. Ekspor PNG memakai draw.io CLI kalau tersedia;
+  kalau tidak, gunakan matplotlib/graphviz dan catat di laporan.
+- Periode KP (3 Agustus – 30 November 2026) sama dengan jadwal penelitian TA. Gunakan
+  kronologi git repo LIMS pada periode itu sebagai **bukti kegiatan** di jadwal (pola
+  "Kronologi dari git" pada KERANGKA KP), tetap dengan anonimisasi.
+
 ### 2. Struktur folder keluaran
 
 ```
 docs/tugas-akhir/
 ├── PROMPT-EKSEKUSI.md            (file ini, jangan diubah)
+├── acuan-kp/                     (acuan pola kerja dari laporan KP, hanya dibaca)
 ├── README.md                     (peta isi folder + cara regenerasi)
 ├── referensi/
 │   ├── README.md                 (cara pengumpulan, statistik, yang gagal diunduh)
+│   ├── CATATAN_SETUP_PUSTAKA.md  (versi LIMS dari catatan KP)
+│   ├── cari_pustaka.py           (adaptasi dari acuan-kp)
+│   ├── verifikasi_pustaka.py     (adaptasi dari acuan-kp)
+│   ├── mentah/                   (<topik>.<sumber>.json hasil penjaringan)
+│   ├── terverifikasi.json        (entri IEEE tanpa nomor, kunci = kunci sitasi)
+│   ├── referensi.ris
+│   ├── RINGKASAN_RELEVANSI.md    (per klaim: Kunci | Referensi | Dipakai untuk)
 │   ├── index.csv                 (no, kunci, judul, penulis, tahun, venue, jenis, DOI, URL, OA?, file, sinta/scopus, dipakai_di)
 │   ├── referensi.bib             (BibTeX semua referensi terpakai)
 │   ├── pop-export/               (hasil ekspor Publish or Perish, bila ada)
@@ -159,9 +209,16 @@ docs/tugas-akhir/
 │   ├── 08-ringkasan-eksekutif.md
 │   └── log-akses.md
 ├── proposal/
+│   ├── KERANGKA_PROPOSAL.md      (gate, format seperti KERANGKA_LAPORAN.md)
+│   ├── naskah/                   (00-judul.md, 01-latar-belakang.md, 02-tujuan.md,
+│   │                              03-tinjauan-literatur.md, 04-sota.md, 05-lokasi.md,
+│   │                              06-jadwal.md; sumber kebenaran, sitasi [@kunci])
+│   ├── gambar/                   (*.drawio + *.png)
 │   ├── Proposal_TA_Belva_202312066.docx
 │   ├── Proposal_TA_Belva_202312066.pdf
-│   └── build_proposal.py
+│   ├── build_proposal.py
+│   ├── cek_kepatuhan_proposal.py
+│   └── CEK_KEPATUHAN_PROPOSAL.md
 ├── pitch-deck/
 │   ├── Pitch_Deck_LIMS_Belva.pptx
 │   ├── Pitch_Deck_LIMS_Belva.pdf
@@ -300,8 +357,12 @@ deck.
 
 ### 10. Fase 8: Proposal (.docx + .pdf)
 
-Buat dengan `python-docx` lewat skrip `proposal/build_proposal.py` (supaya bisa dibangun
-ulang), lalu konversi ke PDF:
+Urutan kerja mengikuti pola KP (bagian 1b): `KERANGKA_PROPOSAL.md`, lalu
+`naskah/*.md` dengan sitasi `[@kunci]`, lalu `build_proposal.py` (adaptasi
+`acuan-kp/build_laporan.py`, memakai `python-docx`; pandoc boleh dipakai bila tersedia),
+lalu `cek_kepatuhan_proposal.py`. Perbaiki dan bangun ulang sampai semua pemeriksaan
+lulus. Jangan menyunting `.docx` langsung; semua perubahan dilakukan lewat naskah.
+Setelah itu konversi ke PDF:
 `soffice --headless --convert-to pdf --outdir docs/tugas-akhir/proposal <docx>`.
 
 Isi dan panjang target (spasi 2):
@@ -387,6 +448,10 @@ setiap slide: tidak ada teks meluap, tidak ada sisa teks template, dan font teta
 
 1. Jalankan pemeriksaan anonimisasi (aturan 0.3), pemeriksaan sitasi, dan pemeriksaan
    jumlah: referensi 35–50, kutipan keluhan ≥ 60, studi kasus ≥ 6, SOTA 10–15.
+   Pastikan juga `verifikasi_pustaka.py` melaporkan **0 gagal**,
+   `CEK_KEPATUHAN_PROPOSAL.md` menunjukkan **semua pemeriksaan lulus**, dan setiap
+   referensi di `terverifikasi.json` tercantum di `RINGKASAN_RELEVANSI.md` beserta
+   klaim yang didukungnya.
 2. Tulis `docs/tugas-akhir/README.md` dan `LAPORAN-EKSEKUSI.md`, berisi: apa yang
    dihasilkan, statistik (jumlah referensi, PDF terunduh vs metadata saja, jumlah
    keluhan per sumber), judul utama terpilih beserta alasannya, situs yang gagal

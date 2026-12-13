@@ -1,0 +1,198 @@
+[
+ {
+  "sumber": "openalex",
+  "doi": "",
+  "judul": "Optimizing Business Logic Execution: The Role of Stored Procedures and Functions in SQL-Based Systems",
+  "penulis": [
+   "Sukhdevsinh Dhummad"
+  ],
+  "tahun": 2024,
+  "jurnal": "International Journal of Intelligent Systems and Applications in Engineering",
+  "penerbit": "",
+  "url": "https://ijisae.org/index.php/IJISAE/article/view/7043",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.58425/ajt.v4i2.449",
+  "judul": "High-Performance In-Memory Computing: A Research Study on SAP S/4 HANA Database Layer",
+  "penulis": [
+   "Trupti Raikar"
+  ],
+  "tahun": 2025,
+  "jurnal": "American Journal of Technology",
+  "penerbit": "",
+  "url": "https://doi.org/10.58425/ajt.v4i2.449",
+  "sitasi": 11,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.5121/ijci.2016.5241",
+  "judul": "Performance Evaluation of MySQL and MongoDB Databases",
+  "penulis": [
+   "Dipina Damodaran B",
+   "Shirin Salim",
+   "Surekha Marium Vargese"
+  ],
+  "tahun": 2016,
+  "jurnal": "International Journal on Cybernetics & Informatics",
+  "penerbit": "",
+  "url": "https://doi.org/10.5121/ijci.2016.5241",
+  "sitasi": 60,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.11648/j.ajsea.20251301.12",
+  "judul": "Relevance of Stored Procedures in Developing Smart Solutions",
+  "penulis": [
+   "Omogbhemhe Izah Mike",
+   "Onyijen Harrison",
+   "Odighi Onojiasun"
+  ],
+  "tahun": 2025,
+  "jurnal": "American Journal of Software Engineering and Applications",
+  "penerbit": "Science Publishing Group",
+  "url": "https://doi.org/10.11648/j.ajsea.20251301.12",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "",
+  "judul": "Assessment of SQL Injection Attacks and Defense Mechanisms in Stored Procedures",
+  "penulis": [
+   "Abdullah Faiz",
+   "Muhammad Usama Farooq Bhatti",
+   "Bilal Faiz",
+   "Hafiz Muhmmad Rizwan Ul Hassan",
+   "Muhammad Adnan Ul Hassan",
+   "Areej Fatima"
+  ],
+  "tahun": 2025,
+  "jurnal": "Journal for Current Sign",
+  "penerbit": "",
+  "url": "https://www.currentsignreview.com/index.php/JCS/article/view/338",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.3390/electronics10010041",
+  "judul": "A Procedure for Tracing Supply Chains for Perishable Food Based on Blockchain, Machine Learning and Fuzzy Logic",
+  "penulis": [
+   "Zeinab Shahbazi",
+   "Yung-Cheol Byun"
+  ],
+  "tahun": 2020,
+  "jurnal": "Electronics",
+  "penerbit": "Multidisciplinary Digital Publishing Institute",
+  "url": "https://doi.org/10.3390/electronics10010041",
+  "sitasi": 115,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1007/s43615-026-01126-4",
+  "judul": "Business and Value Chain Logics for Reusable Structural Components",
+  "penulis": [
+   "Jaakko Annala",
+   "Tuomo Joensuu",
+   "Lauri Alkki",
+   "Ulrika Uotila",
+   "Arto Saari"
+  ],
+  "tahun": 2026,
+  "jurnal": "Circular Economy and Sustainability",
+  "penerbit": "Springer Nature",
+  "url": "https://doi.org/10.1007/s43615-026-01126-4",
+  "sitasi": 1,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.51483/ijaiml.6.10s.2026.440-448",
+  "judul": "LLM-Assisted Database Migration Intelligence for Enterprise Platforms",
+  "penulis": [
+   "Ramakrishna Pittu"
+  ],
+  "tahun": 2026,
+  "jurnal": "International Journal of Artificial Intelligence and Machine Learning",
+  "penerbit": "",
+  "url": "https://doi.org/10.51483/ijaiml.6.10s.2026.440-448",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.3390/info16070585",
+  "judul": "Business Logic Vulnerabilities in the Digital Era: A Detection Framework Using Artificial Intelligence",
+  "penulis": [
+   "Bilgin Metin",
+   "Martin George Wynn",
+   "Aylin Tunalı",
+   "Yağmur Kepir"
+  ],
+  "tahun": 2025,
+  "jurnal": "Information",
+  "penerbit": "Multidisciplinary Digital Publishing Institute",
+  "url": "https://doi.org/10.3390/info16070585",
+  "sitasi": 14,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1371/journal.pone.0207595",
+  "judul": "Neo4j graph database realizes efficient storage performance of oilfield ontology",
+  "penulis": [
+   "Faming Gong",
+   "Yuhui Ma",
+   "Wenjuan Gong",
+   "Xiaoran Li",
+   "Chantao Li",
+   "Xiangbing Yuan"
+  ],
+  "tahun": 2018,
+  "jurnal": "PLoS ONE",
+  "penerbit": "Public Library of Science",
+  "url": "https://doi.org/10.1371/journal.pone.0207595",
+  "sitasi": 52,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.17705/1jais.00568",
+  "judul": "Business on Chain: A Comparative Case Study of Five Blockchain-Inspired Business Models",
+  "penulis": [
+   "Alain Yee‐Loong Chong",
+   "Eric T.K. Lim",
+   "Xiuping Hua",
+   "Shuning Zheng",
+   "Chee‐Wee Tan"
+  ],
+  "tahun": 2019,
+  "jurnal": "Journal of the Association for Information Systems",
+  "penerbit": "Association for Information Systems",
+  "url": "https://doi.org/10.17705/1jais.00568",
+  "sitasi": 168,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.34028/iajit/21/1/3",
+  "judul": "A Comprehensive Microservice Extraction Approach Integrating Business Functions and Database Entities",
+  "penulis": [
+   "Deepali Bajaj",
+   "Anita Goel",
+   "Suresh Chand Gupta"
+  ],
+  "tahun": 2023,
+  "jurnal": "The International Arab Journal of Information Technology",
+  "penerbit": "Zarqa University",
+  "url": "https://doi.org/10.34028/iajit/21/1/3",
+  "sitasi": 9,
+  "oa": true
+ }
+]
