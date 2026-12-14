@@ -2034,7 +2034,7 @@ public class LimsController {
     }
 
     /**
-     * Lab menolak sample (R-25, transkrip [81]).
+     * Lab menolak sample (R-25).
      *
      * <p>Alasannya WAJIB (R-26). Dijaga di dua tempat: layar menandai kotaknya
      * required, dan {@link LimsService#tolakOlehLab} menolak alasan kosong lagi

@@ -40,8 +40,7 @@ SELECT module, COUNT(*) AS jumlah
 --    bigint biasa, bukan foreign key, jadi tidak ada kendala referensial.
 DELETE FROM lims_master_item WHERE c9 = 'UJI-MASIF';
 
--- 2b. Sisa module CAPA. Fitur CAPA DICABUT 23 Sep 2026 (lihat
---     docs/PLANNING-PERBAIKAN-MODUL-QMS-2026.md alur A), tetapi basis data
+-- 2b. Sisa module CAPA. Fitur CAPA DICABUT 23 Sep 2026, tetapi basis data
 --     pengembang yang sudah telanjur di-seed sebelum tanggal itu masih menyimpan
 --     barisnya. Tidak ada lagi kode yang membacanya - baris ini membersihkannya.
 --     Aman dijalankan walau tabelnya sudah bersih.

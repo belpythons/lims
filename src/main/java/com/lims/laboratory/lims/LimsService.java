@@ -358,7 +358,7 @@ public class LimsService {
     }
 
     /* ==================================================================
-       KODE SAMPLE  (R-03, transkrip [44]-[50])
+       KODE SAMPLE  (R-03)
 
        Yang diminta rapat: "substance code strip tahunnya berapa tahun analisa,
        tahun sama unik uniknya" [50], dan nomor uniknya BEDA dari nomor unik RLS
@@ -965,7 +965,7 @@ public class LimsService {
     public static final String DITOLAK_LAB = "Rejected by Lab";
 
     /**
-     * Lab menolak sample saat evaluasi atau sesudah diterima (R-25, transkrip [81]:
+     * Lab menolak sample saat evaluasi atau sesudah diterima (R-25:
      * "lab itu boleh menolak sampel ... kita evaluate kita receive kemudian
      * mengevaluasi ini sanggup atau tidak, ini cukup atau tidak").
      *

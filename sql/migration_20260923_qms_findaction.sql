@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Migrasi Skema Oracle: pelebaran C3/C4/C5 pada lims_MASTER_ITEM
 -- Tanggal: 23 September 2026
--- Rujukan: docs/PLANNING-PERBAIKAN-MODUL-QMS-2026.md (alur F, tabel temuan audit)
+-- Keperluan: tabel temuan audit QMS
 -- =============================================================================
 --
 -- KENAPA
