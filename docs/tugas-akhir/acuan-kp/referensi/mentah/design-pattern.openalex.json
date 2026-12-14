@@ -1,0 +1,199 @@
+[
+ {
+  "sumber": "openalex",
+  "doi": "10.1007/s10664-017-9540-2",
+  "judul": "Code smells for Model-View-Controller architectures",
+  "penulis": [
+   "Mauricio Finavaro Aniche",
+   "Gabriele Bavota",
+   "Christoph Treude",
+   "Marco Aurélio Gerosa",
+   "Arie Van Deursen A"
+  ],
+  "tahun": 2017,
+  "jurnal": "Empirical Software Engineering",
+  "penerbit": "Springer Science+Business Media",
+  "url": "https://doi.org/10.1007/s10664-017-9540-2",
+  "sitasi": 85,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1007/s11227-023-05202-6",
+  "judul": "Estimating the energy consumption of model-view-controller applications",
+  "penulis": [
+   "Daniel Guamán",
+   "Jennifer Pérez",
+   "Priscila Valdiviezo-Díaz"
+  ],
+  "tahun": 2023,
+  "jurnal": "The Journal of Supercomputing",
+  "penerbit": "Springer Science+Business Media",
+  "url": "https://doi.org/10.1007/s11227-023-05202-6",
+  "sitasi": 9,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.33153/grt.v25i1.6745",
+  "judul": "DESIGN AND IMPLEMENTATION OF DANCESPORT VIDEO TEACHING SYSTEM BASED ON MODEL-VIEW-CONTROLLER (MVC)",
+  "penulis": [
+   "Lyu Yuanxin",
+   "Muhammad Fazli Taib Saearani"
+  ],
+  "tahun": 2025,
+  "jurnal": "Greget Jurnal Pengetahuan dan Penciptaan Tari",
+  "penerbit": "Institut Seni Indonesia (ISI) Surakarta",
+  "url": "https://doi.org/10.33153/grt.v25i1.6745",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.33151/ijomss.v4i4.945",
+  "judul": "Design of a Web-Based E-Library Using the Model-View-Controller (MVC) Architecture for Aviation Vocational Education",
+  "penulis": [
+   "Irfan",
+   "Sukarwoto",
+   "Qurina Ariantji P",
+   "Irwan Jaya",
+   "Putri Haifa R"
+  ],
+  "tahun": 2026,
+  "jurnal": "Indonesian Journal of Multidisciplinary Scientific Studies",
+  "penerbit": "Sekolah Tinggi Agama Islam Raudhatul Akmal",
+  "url": "https://doi.org/10.33151/ijomss.v4i4.945",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.5281/zenodo.1128978",
+  "judul": "Definition Of A Computing Independent Model And Rules For Transformation Focused On The Model-View-Controller Architecture",
+  "penulis": [
+   "Vanessa Matias Leite",
+   "Jandira Guenka Palma",
+   "Flávio Henrique de Oliveira"
+  ],
+  "tahun": 2017,
+  "jurnal": "Zenodo (CERN European Organization for Nuclear Research)",
+  "penerbit": "European Organization for Nuclear Research",
+  "url": "https://doi.org/10.5281/zenodo.1128978",
+  "sitasi": 4,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1016/j.jss.2020.110752",
+  "judul": "Architectural Design Space for Modelling and Simulation as a Service: A Review",
+  "penulis": [
+   "Mojtaba Shahin",
+   "Muhammad Ali Babar",
+   "Muhammad Aufeef Chauhan"
+  ],
+  "tahun": 2020,
+  "jurnal": "Journal of Systems and Software",
+  "penerbit": "Elsevier BV",
+  "url": "https://doi.org/10.1016/j.jss.2020.110752",
+  "sitasi": 26,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "",
+  "judul": "Implementasi Repository Design Pattern Pada Pembangunan Sistem Informasi Peta Potensi Investasi",
+  "penulis": [
+   "Eri Safari",
+   "Elizabeth Elizabeth",
+   "Fitriyani Fitriyani"
+  ],
+  "tahun": 2026,
+  "jurnal": "Jurnal Sistem Informasi Teknik Informatika dan Teknologi Pendidikan",
+  "penerbit": "",
+  "url": "https://loddosinstitute.org/journal/index.php/JUSTIKPEN/article/view/1066",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1007/s10270-019-00725-0",
+  "judul": "ChronoSphere: a graph-based EMF model repository for IT landscape models",
+  "penulis": [
+   "Martin Haeusler",
+   "Thomas Trojer",
+   "Johannes Kessler",
+   "Matthias Farwick",
+   "Emmanuel Nowakowski",
+   "Ruth Breu"
+  ],
+  "tahun": 2019,
+  "jurnal": "Software & Systems Modeling",
+  "penerbit": "Springer Science+Business Media",
+  "url": "https://doi.org/10.1007/s10270-019-00725-0",
+  "sitasi": 20,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1109/access.2020.3004262",
+  "judul": "A Generalised Coordination Design Pattern for the EX-MAN Component Model",
+  "penulis": [
+   "Tauseef Ahmad Rana",
+   "Abdullah Baz"
+  ],
+  "tahun": 2020,
+  "jurnal": "IEEE Access",
+  "penerbit": "Institute of Electrical and Electronics Engineers",
+  "url": "https://doi.org/10.1109/access.2020.3004262",
+  "sitasi": 2,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1184/r1/6583640.v1",
+  "judul": "Secure Design Patterns",
+  "penulis": [
+   "Chad Dougherty",
+   "Kirk Sayre",
+   "Robert C. Seacord",
+   "Svoboda, David",
+   "Togashi, Kazuya"
+  ],
+  "tahun": 2018,
+  "jurnal": "KiltHub Repository",
+  "penerbit": "Carnegie Mellon University",
+  "url": "https://doi.org/10.1184/r1/6583640.v1",
+  "sitasi": 60,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1016/j.clsr.2020.105402",
+  "judul": "Transparency by design in data-informed research: A collection of information design patterns",
+  "penulis": [
+   "Arianna Rossi",
+   "Gabriele Lenzini"
+  ],
+  "tahun": 2020,
+  "jurnal": "Computer law & security review",
+  "penerbit": "Elsevier BV",
+  "url": "https://doi.org/10.1016/j.clsr.2020.105402",
+  "sitasi": 86,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.62225/2583049x.2025.5.6.5208",
+  "judul": "Multi-Tenant AI Applications on OCI: Design Patterns for Scalable and Secure Agent-as-a-Service Frameworks",
+  "penulis": [
+   "Soumit Roy",
+   "Mayank Agrawal"
+  ],
+  "tahun": 2025,
+  "jurnal": "International Journal of Advanced Multidisciplinary Research and Studies",
+  "penerbit": "",
+  "url": "https://doi.org/10.62225/2583049x.2025.5.6.5208",
+  "sitasi": 0,
+  "oa": true
+ }
+]

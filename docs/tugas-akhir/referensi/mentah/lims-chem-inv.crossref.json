@@ -1,0 +1,228 @@
+[
+ {
+  "sumber": "crossref",
+  "doi": "10.1371/journal.pone.0336412",
+  "judul": "Laboratory Inventory Management Engine (LIME): A free tool for managing laboratory inventories via barcode scanning and automatic cloud-based spreadsheet integration",
+  "penulis": [
+   "Tiffany M. Salinas",
+   "Leo Tornes",
+   "Christopher Solís"
+  ],
+  "tahun": 2026,
+  "jurnal": "PLOS One",
+  "penerbit": "Public Library of Science (PLoS)",
+  "url": "https://doi.org/10.1371/journal.pone.0336412",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Efficient inventory management remains a persistent challenge in research settings, where productivity and budget control are tightly linked to accurate tracking of consumables, reagents, and equipment for decision-making and successful research project execution. Many laboratories still rely on traditional methods, including handwritten logs or static spreadsheets, which are prone to human error and can result in stockouts, over-ordering, and inaccurate forecasting. Moreover, existing inventory systems often fall short in balancing affordability, convenience, and functionality. Here, "
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1007/s44283-026-2001-1",
+  "judul": "RFID versus Barcode",
+  "penulis": [
+   ""
+  ],
+  "tahun": 2026,
+  "jurnal": "Maschinenbau Schweizer Industriemagazin",
+  "penerbit": "Springer Science and Business Media LLC",
+  "url": "https://doi.org/10.1007/s44283-026-2001-1",
+  "sitasi": 0,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.56726/irjmets53408",
+  "judul": "CodeCart: Barcode Enabled Application for Inventory Management",
+  "penulis": [],
+  "tahun": 2024,
+  "jurnal": "International Research Journal of Modernization in Engineering Technology and Science",
+  "penerbit": "International Research Journal of Modernization in Engineering Technology and Science",
+  "url": "https://doi.org/10.56726/irjmets53408",
+  "sitasi": 0,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1093/clinchem/hvaf086.219",
+  "judul": "A-225 Utilizing Unique Device Identifier Code on Roche Reagent Cartridge for Efficient Inventory Management in a Clinical Chemistry Laboratory",
+  "penulis": [
+   "Hongxia Wang",
+   "Yu Zhang",
+   "Xiang Han"
+  ],
+  "tahun": 2025,
+  "jurnal": "Clinical Chemistry",
+  "penerbit": "Oxford University Press (OUP)",
+  "url": "https://doi.org/10.1093/clinchem/hvaf086.219",
+  "sitasi": 0,
+  "abstrak": "<jats:title>Abstract</jats:title>\n               <jats:sec>\n                  <jats:title>Background</jats:title>\n                  <jats:p>Reagent inventory management is essential for ensuring the smooth operation of a clinical chemistry laboratory. Effective management ensures that stock levels meet ongoing needs without excess material storage and, in the meantime, minimize the risk of workflow interruptions due to reagent shortages or expiration. In small to medium-volume laboratories, where commercial inventory tracking systems might not be available, managing inventory can be laborious "
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.33019/jurnalecotipe.v8i1.1922",
+  "judul": "Rancang Bangun Aplikasi Sistem Inventory dengan Barcode di Laboratorium Teknik Elektro  Universitas Bangka Belitung",
+  "penulis": [
+   "Asmar Asmar",
+   "Ghiri Basuki Putra"
+  ],
+  "tahun": 2021,
+  "jurnal": "Jurnal Ecotipe (Electronic, Control, Telecommunication, Information, and Power Engineering)",
+  "penerbit": "Universitas Bangka Belitung",
+  "url": "https://doi.org/10.33019/jurnalecotipe.v8i1.1922",
+  "sitasi": 0,
+  "abstrak": "<jats:p>The laboratory is a place for students to carry out practicum activities to better understand a subject. In the UBB Electrical Engineering laboratory, a lot of electronic tools and components are used so that an inventory of the equipment and components is needed so that they are easy to use. Previously, the inventory of goods at the Electrical Engineering Laboratory used a manual recording system so that its implementation was not running optimally and was still manual so that many problems occurred. To overcome this, an application is needed that is able to record equipment and compo"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.22214/ijraset.2026.81052",
+  "judul": "Expiry Date Checking System Using Android and Barcode Scanning",
+  "penulis": [
+   "Shagun Gupta"
+  ],
+  "tahun": 2026,
+  "jurnal": "International Journal for Research in Applied Science and Engineering Technology",
+  "penerbit": "International Journal for Research in Applied Science and Engineering Technology",
+  "url": "https://doi.org/10.22214/ijraset.2026.81052",
+  "sitasi": 0,
+  "abstrak": "<jats:p>As an aid in retail management and inventory control, mobile-based systems are used to facilitate automated\nproduct monitoring, a form of smart inventory management and real-time tracking. The development of barcode-based expiry\nchecking systems has increased significantly in recent years. Data processing in such systems uses information generated from\nproduct databases to improve inventory handling and reduce manual effort when the monitoring process is digitized. SQLite\nserves as a suitable platform for managing local databases within the application. It provides an efficient and lig"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.56726/irjmets45629",
+  "judul": "A Survey on Purchase and Inventory Management Systems Using Barcode Mechanism",
+  "penulis": [],
+  "tahun": 2023,
+  "jurnal": "International Research Journal of Modernization in Engineering Technology and Science",
+  "penerbit": "International Research Journal of Modernization in Engineering Technology and Science",
+  "url": "https://doi.org/10.56726/irjmets45629",
+  "sitasi": 1,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.56397/fms.2024.06.07",
+  "judul": "ROI Analysis of RFID-Based Intelligent Inventory Management Systems",
+  "penulis": [
+   "F. E. Alberto"
+  ],
+  "tahun": 2024,
+  "jurnal": "Frontiers in Management Science",
+  "penerbit": "Paradigm Academic Press Limited",
+  "url": "https://doi.org/10.56397/fms.2024.06.07",
+  "sitasi": 5,
+  "abstrak": "<jats:p>This paper investigates the return on investment (ROI) of RFID-based intelligent inventory management systems. RFID (Radio Frequency Identification) technology has revolutionized inventory management by providing real-time visibility, improved accuracy, and enhanced operational efficiency. The study employs a mixed-methods approach, integrating both qualitative insights from industry experts and quantitative data from surveys and existing literature. Initial setup costs, ongoing maintenance expenses, and tangible and intangible benefits are thoroughly analyzed. The findings reveal that"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1504/ijpm.2018.10014398",
+  "judul": "An inventory model for deteriorating items with expiry date and time varying holding cost",
+  "penulis": [
+   "Sanjay Singh",
+   "S.R. Singh",
+   "Seema Sharma"
+  ],
+  "tahun": 2018,
+  "jurnal": "International Journal of Procurement Management",
+  "penerbit": "Inderscience Publishers",
+  "url": "https://doi.org/10.1504/ijpm.2018.10014398",
+  "sitasi": 2,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1504/ijpm.2018.094357",
+  "judul": "An inventory model for deteriorating items with expiry date and time varying holding cost",
+  "penulis": [
+   "Seema Sharma",
+   "Sanjay Singh",
+   "S.R. Singh"
+  ],
+  "tahun": 2018,
+  "jurnal": "International Journal of Procurement Management",
+  "penerbit": "Inderscience Publishers",
+  "url": "https://doi.org/10.1504/ijpm.2018.094357",
+  "sitasi": 9,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.21070/ijins.v25i.960",
+  "judul": "Enhancing Inventory Control Through Barcode-Based Warehouse Management System: A Qualitative Analysis",
+  "penulis": [
+   "Shofiyatun Nisa",
+   "Imelda Dian Rahmawati"
+  ],
+  "tahun": 2023,
+  "jurnal": "Indonesian Journal of Innovation Studies",
+  "penerbit": "Universitas Muhammadiyah Sidoarjo",
+  "url": "https://doi.org/10.21070/ijins.v25i.960",
+  "sitasi": 2,
+  "abstrak": "<jats:p>This research aims to investigate the implementation of a Barcode-Based Warehouse Management System (WMS) and its impact on Finish Good Inventory Control, employing qualitative techniques. The study identifies challenges associated with the manual information system in a corporate setting, leading to inventory discrepancies and inefficiencies. The findings demonstrate that the adoption of the new WMS enhances stock visibility, aids in resource allocation, and improves inventory accuracy, particularly in monitoring fast-moving and slow-moving items. This research underscores the signifi"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.22237/jotm/1577855040",
+  "judul": "No More Missing Inventory: Blockchain and RFID Technology Applications within the Retail Inventory Management System",
+  "penulis": [
+   "Anton P Fenik",
+   "Makenna M Mackie",
+   "Helena F Allman",
+   "Scott Keller"
+  ],
+  "tahun": 2020,
+  "jurnal": "Journal of Transportation Management",
+  "penerbit": "Wayne State University Library System",
+  "url": "https://doi.org/10.22237/jotm/1577855040",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Over the last two years blockchain technology has presented itself as a potential digital transformation that could disrupt and revitalize many business models. However, this digital transformation is still new and many companies grapple with possible applications of its theoretically sound benefits. Academic research is scarce and often limited to high level perspectives on how blockchain can benefit businesses in general. The time is right for exploring specific applications of the technology. This research considers how the digital transformation to blockchain could impact inventory"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.17485/ijst/v17i46.3463",
+  "judul": "Incorporation of RFID Technology in the Inventory Management System to Optimize the Inventory Cost – ‘C’ Programming Approach",
+  "penulis": [
+   "",
+   "M Deepika",
+   "I Antonitte Vinoline"
+  ],
+  "tahun": 2024,
+  "jurnal": "Indian Journal Of Science And Technology",
+  "penerbit": "Indian Society for Education and Environment",
+  "url": "https://doi.org/10.17485/ijst/v17i46.3463",
+  "sitasi": 1,
+  "abstrak": "<jats:p>Objectives: To examine and justify the significance of Radio Frequency Identification technology in the inventory management system with scheduled shortages through a C programming approach. Methods: Radio Frequency Identification technology is examined in the inventory and analyzed between the two strategies namely i) non- Radio Frequency Identification technology and ii) Radio Frequency Identification investment in both ordering and Just In Time efficiency. The proposed methods were implemented and solved using C programming to evaluate their effectiveness and operational performance"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.51401/jinteks.v7i4.6929",
+  "judul": "MOBILE APPLICATION DEVELOPMENT FOR INVENTORY MANAGEMENT USING BARCODE TECHNOLOGY",
+  "penulis": [
+   "Revy Ravly Sabbathino Sahetapy",
+   "Suhirman Suhirman"
+  ],
+  "tahun": 2025,
+  "jurnal": "Jurnal Informatika Teknologi dan Sains (Jinteks)",
+  "penerbit": "Jurnal Informatika, Teknologi dan Sains Universitas Teknologi Sumbawa",
+  "url": "https://doi.org/10.51401/jinteks.v7i4.6929",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Efficient inventory management plays a crucial role in ensuring accuracy, reducing operational delays, and supporting data-driven decision-making. This study develops a mobile inventory management application that integrates barcode scanning technology to enhance process efficiency. The research method includes requirement analysis, system design, development, and system evaluation. System testing involves black-box testing for functional validation, performance testing to measure response time, and usability evaluation using the System Usability Scale (SUS). Experimental results show "
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1504/ijscim.2026.10079474",
+  "judul": "Supply chain model with fixed expiry date included preserving technology and carbon tax cost",
+  "penulis": [
+   "Rahul Kumar",
+   "Sachin Kumar",
+   "Amit Kumar",
+   "Vipin Kumar",
+   "Sharad Pawar"
+  ],
+  "tahun": 2026,
+  "jurnal": "International Journal of Supply Chain and Inventory Management",
+  "penerbit": "Inderscience Publishers",
+  "url": "https://doi.org/10.1504/ijscim.2026.10079474",
+  "sitasi": 0,
+  "abstrak": ""
+ }
+]

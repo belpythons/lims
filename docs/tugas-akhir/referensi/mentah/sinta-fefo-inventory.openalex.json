@@ -1,0 +1,281 @@
+[
+ {
+  "sumber": "openalex",
+  "doi": "10.37373/jenius.v8i1.2543",
+  "judul": "Penerapan Metode First Expired First Out (FEFO) Dalam Pengelolaan Persediaan Obat dan Alat Kesehatan di Klinik Utama Pupuk Kujang",
+  "penulis": [
+   "Muhammad Fuad Mutawakkil",
+   "Risma Fitriani",
+   "Naufal Fadli Pratama"
+  ],
+  "tahun": 2026,
+  "jurnal": "JENIUS Jurnal Terapan Teknik Industri",
+  "country": "",
+  "penerbit": "",
+  "url": "https://doi.org/10.37373/jenius.v8i1.2543",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://jurnal.umci.ac.id/index.php/jenius/article/download/2543/1221",
+  "abstrak": "Pengelolaan persediaan obat dan alat kesehatan merupakan aspek penting dalam menjaga kelancaran pelayanan kesehatan. Klinik Utama Pupuk Kujang menghadapi permasalahan dalam pengelolaan persediaan, seperti penataan barang yang belum sepenuhnya berdasarkan tanggal kedaluwarsa, monitoring masa kedaluwarsa yang masih dilakukan secara manual, serta potensi penumpukan stok pada beberapa item. Kondisi tersebut meningkatkan risiko terjadinya barang kedaluwarsa dan menurunkan efektivitas pengendalian persediaan. Penelitian ini bertujuan untuk menganalisis penerapan metode First Expired First Out (FEFO) dalam pengelolaan persediaan obat dan alat kesehatan di Klinik Utama Pupuk Kujang. Metode penelitian yang digunakan adalah metode deskriptif dengan pendekatan studi kasus. Data diperoleh melalui observasi, wawancara, dan dokumentasi berupa data stok serta data tanggal kedaluwarsa obat dan alat kesehatan. Hasil penelitian menunjukkan bahwa terdapat beberapa item yang memiliki masa kedaluwarsa relatif dekat, yaitu Alkohol Swab, Handscoon, dan Infus NaCl 0,9% sehingga perlu diprioritaskan dalam proses distribusi. Penerapan metode FEFO dilakukan dengan mengurutkan penggunaan barang berdasarkan ta"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "",
+  "judul": "Perancangan Sistem Informasi Akuntansi Persediaan dengan Metode FIFO pada PT. Embacang Multi Sarana Palembang",
+  "penulis": [
+   "Maya Apriyani",
+   "Sandrayati",
+   "Yevi Dwitayanti"
+  ],
+  "tahun": 2026,
+  "jurnal": "Aksi Kita: Jurnal Pengabdian kepada Masyarakat",
+  "country": "",
+  "penerbit": "",
+  "url": "https://indojurnal.com/index.php/aksikita/article/view/4178",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://indojurnal.com/index.php/aksikita/article/download/4178/3615",
+  "abstrak": "Persediaan merupakan salah satu aset yang memiliki peranan penting dalam menunjang kegiatan operasional perusahaan. Pengelolaan persediaan yang kurang efektif dapat menyebabkan kesalahan pencatatan, ketidaksesuaian stok, serta keterlambatan penyajian informasi yang dibutuhkan manajemen. PT. Embacang Multi Sarana merupakan perusahaan yang bergerak dalam penyediaan bahan kimia, alat laboratorium, filter, serta berbagai perlengkapan pendukung laboratorium lainnya. Berdasarkan hasil observasi, proses pencatatan persediaan pada perusahaan masih dilakukan secara manual sehingga sering menimbulkan kesalahan pencatatan, kesulitan dalam memantau stok barang, serta keterlambatan dalam penyusunan laporan persediaan. Penelitian ini bertujuan untuk merancang Sistem Informasi Akuntansi Persediaan dengan metode First In First Out (FIFO) menggunakan Microsoft Access pada PT. Embacang Multi Sarana. Metode pengumpulan data yang digunakan adalah observasi, wawancara, dan dokumentasi. Sistem yang dirancang menggunakan komponen tabel, query, form, dan report yang terintegrasi dalam Microsoft Access. Hasil penelitian menunjukkan bahwa sistem yang dirancang mampu membantu perusahaan dalam mengelola data "
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.26905/ap.v6i1.3951",
+  "judul": "Rancang Bangun Sistem Informasi Akuntansi Persediaan Barang Dan Pengeloaan Expired Date Product Berbasis Web (Studi Kasus Pada Diani Mini Mart)",
+  "penulis": [
+   "Ni Wayan Purnita Sari"
+  ],
+  "tahun": 2020,
+  "jurnal": "Jurnal Akuntansi dan Perpajakan",
+  "country": "",
+  "penerbit": "Universitas Merdeka Malang",
+  "url": "https://doi.org/10.26905/ap.v6i1.3951",
+  "sitasi": 5,
+  "oa": true,
+  "oa_pdf": "https://jurnal.unmer.ac.id/index.php/ap/article/download/3951/pdf",
+  "abstrak": "Perkembangan dunia usaha saat ini menjadikan teknologi informasi sebagai pilar penting dalam berjalannya kegiatan operasional suatu perusahaan guna mencapai tujuan yang diinginkan perusahaan Diani Mini Mart adalah perusahaan yang bergerak dalam bidang perdagangan toko ritel yang telah berdiri sejak tahun 1992 sampai saat ini. Adapun permasalahan yang di hadapi yaitu masih banyak beredar produk yang kadaluwarsa serta pencatatan dan pengelolaan data persediaan masih dilakukan secara manual oleh admin gudang. Tujuan dari penelitian ini adalah untuk merancang sistem informasi akuntansi persediaan dan pengelolaan expired date product berbasis web guna meningkatkan kualitas produk serta memudahkan pengelolaan persediaan barang. Metode persediaan yang digunakan dalam penelitian ini untuk metode pencatatan persediaan menggunakan Metode Permanen dan untuk metode penilaian persediaan menggunakan Metode Rata-Rata Tertimbang. Hasil penelitian menunjukan secara keseluruhan sistem pencatatan pada Diani Mini Mart masih dilakukan secara maual belum ada pencatatan sistem persediaan dan belum ada sistem untuk mengecek barang yang sudah kadaluwarsa. Jadi cara untuk mengatasi masalah tersebut dengan d"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.31004/riggs.v4i4.4118",
+  "judul": "Analisis Sistem Pengendalian Internal Persediaan Obat-Obatan dan Kesehatan Pada Puskesmas Sailus Kabupaten Pangkajene dan Kepulauan",
+  "penulis": [
+   "Sahade Sahade",
+   "Nafiatul Ahwalah",
+   "Masdar Ryketeng"
+  ],
+  "tahun": 2025,
+  "jurnal": "RIGGS Journal of Artificial Intelligence and Digital Business",
+  "country": "",
+  "penerbit": "Universitas Pahlawan Tuanku Tambusai",
+  "url": "https://doi.org/10.31004/riggs.v4i4.4118",
+  "sitasi": 1,
+  "oa": true,
+  "oa_pdf": "https://journal.ilmudata.co.id/index.php/RIGGS/article/download/4118/2878",
+  "abstrak": "Penelitian ini bertujuan untuk mengevaluasi efektivitas sistem pengendalian internal atas persediaan obat-obatan dan alat kesehatan di Puskesmas Sailus Kabupaten Pangkajene dan Kepulauan berdasarkan lima komponen Sistem Pengendalian Intern Pemerintah (SPIP) yang diatur dalam PP No. 60 Tahun 2008. Penelitian menggunakan pendekatan deskriptif kualitatif dengan teknik pengumpulan data berupa wawancara dan dokumentasi. Hasil penelitian menunjukkan bahwa penerapan pengendalian internal pada Puskesmas Sailus belum berjalan secara optimal. Pada aspek lingkungan pengendalian, SOP telah diterapkan, namun masih terdapat perangkapan tugas yang mengurangi independensi. Pada penilaian risiko, puskesmas telah menerapkan sistem FEFO dan menentukan batas minimal stok, tetapi risiko kehilangan masih tinggi karena akses gudang yang tidak dibatasi. Aktivitas pengendalian sudah mencakup pencatatan manual, pengecekan stok bulanan, serta penyusunan LPLPO, namun belum didukung sistem digital yang memadai. Informasi dan komunikasi telah berlangsung melalui rapat rutin dan media digital, tetapi sistem informasi persediaan belum terintegrasi. Pemantauan dilakukan melalui stock opname dan audit eksternal, na"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.47065/tin.v7i1.10316",
+  "judul": "Implementasi dan Analisis Algoritma FIFO, FEFO, dan LIFO pada Sistem Automated Storage and Retrieval System (ASRS) Berbasis Internet of Things untuk Produk Minuman Kemasan",
+  "penulis": [
+   "Muhammad Daffa Fauzan",
+   "Tatyantoro Andrasto",
+   "Mario Norman Syah"
+  ],
+  "tahun": 2026,
+  "jurnal": "TIN Terapan Informatika Nusantara",
+  "country": "",
+  "penerbit": "Forum Kerjasama Pendidikan Tinggi (FKPT)",
+  "url": "https://doi.org/10.47065/tin.v7i1.10316",
+  "sitasi": 1,
+  "oa": true,
+  "oa_pdf": "https://ejurnal.seminar-id.com/index.php/tin/article/download/10316/4857",
+  "abstrak": "Warehouse management for packaged beverage products faces critical risks of expired products and human error in stock rotation. This research implements an IoT-based Automated Storage and Retrieval System (ASRS) integrating three stock rotation algorithms, FIFO, FEFO, and LIFO, in a single backend control platform using PHP, MySQL, ESP32 microcontroller, and QR Code scanner. Research and Development (R&D) method with Waterfall model was employed. Testing was conducted at the Electrical Engineering Laboratory of Semarang State University using 100 ml UHT milk products across 60 trials (20 per algorithm). Results show all three algorithms achieved 100% accuracy, and QR Code identification yielded 93.3% accuracy with an average response time of 287 ms. Edge case testing proved deterministic handling of identical expiry dates, simultaneous timestamps, empty stock, and full slots. FEFO proved most suitable for packaged beverage management by consistently prioritizing products with the nearest expiry date, minimizing spoilage risk. The main contributions of this research simultaneous integration of three stock rotation algorithms (FIFO, FEFO, LIFO) within a single IoT-based backend contr"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.23960/jitet.v14i3.9987",
+  "judul": "RANCANG BANGUN SISTEM INFORMASI MANAJEMEN PRODUKSI KUE HOME INDUSTRY MENGGUNAKAN METODE SCRUM",
+  "penulis": [
+   "Kevin Sipahutar",
+   "Bagja Nugraha",
+   "Billy Ibrahim Hasbi"
+  ],
+  "tahun": 2026,
+  "jurnal": "Jurnal Informatika dan Teknik Elektro Terapan",
+  "country": "",
+  "penerbit": "Lampung University",
+  "url": "https://doi.org/10.23960/jitet.v14i3.9987",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://journal.eng.unila.ac.id/index.php/jitet/article/download/9987/4243",
+  "abstrak": "Penelitian ini merancang sistem informasi manajemen produksi untuk home industry kue guna mengatasi permasalahan operasional, seperti perhitungan bahan baku manual yang rentan kesalahan, pengelolaan stok tanpa metode First Expired First Out (FEFO) yang memicu bahan kedaluwarsa, pencatatan pesanan yang tidak terstruktur, dan kesulitan menghitung Harga Pokok Produksi (HPP) secara presisi. Metode pengembangan perangkat lunak yang digunakan adalah kerangka kerja Scrum melalui tiga siklus sprint, yang memungkinkan adaptasi cepat terhadap kebutuhan operasional pengguna. Hasil penelitian menunjukkan bahwa sistem yang dibangun berhasil mengotomatisasi konversi resep, menerapkan algoritma FEFO dan First In First Out (FIFO) pada modul inventaris, mengelola Pre-order dengan pembatasan kapasitas harian, serta menghitung HPP secara otomatis. Pengujian fungsionalitas menggunakan Black Box Testing pada 26 skenario menghasilkan status PASS secara keseluruhan. Selanjutnya, User Acceptance Testing (UAT) oleh pemilik usaha mencapai tingkat penerimaan 96% dengan kategori Sangat Layak. Sistem ini terbukti secara signifikan mampu meningkatkan efisiensi operasional dan transparansi finansial, sekaligus m"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.56799/jim.v2i8.2006",
+  "judul": "Analisis Penerapan Sistem Informasi Akuntansi Persediaan Obat-Obatan dan Alat Kesehatan Pada RSU PKU Muhammadiyah Jatinom",
+  "penulis": [
+   "Siti Sulistyowati",
+   "Muhamad Rifandi"
+  ],
+  "tahun": 2023,
+  "jurnal": "ULIL ALBAB Jurnal Ilmiah Multidisiplin",
+  "country": "",
+  "penerbit": "CV Ulil Albab Corp",
+  "url": "https://doi.org/10.56799/jim.v2i8.2006",
+  "sitasi": 4,
+  "oa": true,
+  "oa_pdf": "https://ulilalbabinstitute.id/index.php/JIM/article/download/2006/1632",
+  "abstrak": "A hospital is a type of healthcare facility that arranges all of the inpatient, outpatient, emergency, and other types of healthcare services that patients may require. The provision of medications and medical devices for health support is one type of health service offered. This study aims to determine the implementation of the Accounting Information System for Medicines and Medical Devices at PKU Muhammadiyah Jatinom Hospital. The research employed descriptive research method with a qualitative approach which aimed to describe the object of the research by collecting data. Data collection techniques were carried out by means of direct observation, interviews, as well as documentation. Sources of data used were primary data and secondary data. Based on the results of the study it can be concluded that PKU Muhammadiyah Jatinom Hospital has implemented an Accounting Information System for Medicines and Medical Devices Supplies starting from planning the procurement of medicines and medical devices, storing medicines and medical devices, distributing medicines and medical devices, and destroying expired medicines. However, there were still weaknesses in the Accounting Information Sys"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.71417/j-sime.v2i4.1812",
+  "judul": "Analisis Penerapan Akuntansi Persediaan Obat-Obatan pada Rumah Sakit Umum Hati Mulia Kendari",
+  "penulis": [
+   "Andi Muhammad Said",
+   "Hasbuddin",
+   "Erwin Hadisantoso"
+  ],
+  "tahun": 2026,
+  "jurnal": "Jurnal Semesta Ilmu Manajemen dan Ekonomi",
+  "country": "",
+  "penerbit": "PT Pustaka Cendekia Publisher",
+  "url": "https://doi.org/10.71417/j-sime.v2i4.1812",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://e-journal.lppmpustakacendekia.or.id/index.php/J-SIME/article/download/1812/2697",
+  "abstrak": "Penelitian ini bertujuan untuk mengetahui penerapan akuntansi persediaan obat-obatan pada Rumah Sakit Umum Hati Mulia Kendari. Jenis penelitian yang digunakan dalam penelitian ini adalah kualitatif. Penelitian ini dilakukan dengan menggunakan metode deskriptif. Metode pengumpulan data yang dilakukan pada penelitian ini yaitu melalui wawancara dan dokumentasi. Hasil penelitian ini menunjukkan bahwa pengelolaan persediaan obat-obatan di rumah sakit tersebut telah sesuai dengan standar akuntansi yang berlaku. Proses pengelolaan dimulai dari tahap pemilihan dan pengadaan sediaan farmasi, penerimaan sediaan farmasi, distribusi ke unit farmasi, hingga penarikan dan pemusnahan obat yang tidak terpakai. Proses ini juga mencakup penanganan obat kosong serta pencatatan dan pelaporan persediaan farmasi. Metode pencatatan persediaan yang digunakan oleh Rumah Sakit Umum Hati Mulia Kendari adalah metode periodik, yang tercermin dalam Laporan Posisi Keuangan dan Laporan Laba Rugi rumah sakit. Untuk penyimpanan sediaan farmasi di unit farmasi, diterapkan metode FIFO (First In, First Out) dan FEFO (First Expired, First Out), yang bertujuan untuk memastikan efisiensi penggunaan serta mencegah kadalu"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.52643/marsi.v7i3.3387",
+  "judul": "Analisis Pengelolaan Persediaan Obat Di Rumah Sakit Benggala Kota Serang",
+  "penulis": [
+   "Mariam Mariam",
+   "Tri Budi W. Rahardjo",
+   "Dicky Yulius P."
+  ],
+  "tahun": 2023,
+  "jurnal": "Jurnal Manajemen dan Administrasi Rumah Sakit Indonesia (MARSI)",
+  "country": "",
+  "penerbit": "Universitas Respati Indonesia",
+  "url": "https://doi.org/10.52643/marsi.v7i3.3387",
+  "sitasi": 15,
+  "oa": true,
+  "oa_pdf": "https://ejournal.urindo.ac.id/index.php/MARSI/article/download/3387/1514",
+  "abstrak": "Data pada tahun 2021 pasien rawat jalan sebanyak 19.060 orang dan pada tahun 2022 sebanyak 26.684 pasien yang artinya selama satu tahun RS Benggala Kota Serang jumlah pasien dan resep naik sebesar 40%. Tahun 2023 kunjungan pasien pada bulan Maret sebanyak 2.235 pasien, bulan April sebanyak 2.255 pasien dan bulan Mei sebanyak 2.295 pasien. Artinya terjadi permintaan obat di instalasi Farmasi RS Benggala Kota Serang mengalami kenaikan sebesar 13% dari periode yang sama untuk tahun lalu. Hal ini mempengaruhi revenue dan provit RS yang turun 8% karena beberapa obat yang dibutuhkan paien tidak terpenuhi dan disarankan untuk membeli obatnya diluar Apotek RS Benggala Kota Serang. Penelitian ini dilakukan untuk mengetahui bagaimanakah manajemen pengelolaan obat di Rumah Sakit Benggala Kota Serang tahun 2023. Dengan menggunakan pendekatan kualitatif dengan cara mengkaji ilmu dan informasi dari hasil mengadakan konsultasi/wawancara secara intensif, observasi langsung dan analisa/telaah berkas/dokumen kepada informan di RS Benggala. Maka didapatkanlah perlu di bentuk tim KFT (Komite Farmasi Terapi), penganggaran obat masih menggunakan dana pribadi owner, perencanaan obat belum maksimal diseba"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.31004/joecy.v6i1.7452",
+  "judul": "Manajemen Persediaan yang Efektif untuk Meningkatkan Efisiensi Rumah Sakit",
+  "penulis": [
+   "Nailul Fithri Arrasily",
+   "Tri Jenny Minarsih",
+   "Budi Hartono"
+  ],
+  "tahun": 2026,
+  "jurnal": "Journal of Innovative and Creativity (Joecy)",
+  "country": "",
+  "penerbit": "Universitas Pahlawan Tuanku Tambusai",
+  "url": "https://doi.org/10.31004/joecy.v6i1.7452",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://joecy.org/index.php/joecy/article/download/7452/5763",
+  "abstrak": "Manajemen persediaan merupakan salah satu komponen strategis dalam pengelolaan rumah sakit karena berkaitan erat dengan efisiensi biaya operasional, mutu pelayanan kesehatan, dan keselamatan pasien. Rumah sakit mengalokasikan proporsi anggaran yang besar untuk pengadaan obat-obatan, alat kesehatan, serta bahan medis habis pakai, sehingga diperlukan sistem pengelolaan persediaan yang efektif, terencana, dan berbasis data. Ketidaktepatan dalam pengelolaan persediaan, baik dalam bentuk kelebihan stok (overstock) maupun kekurangan stok (understock), dapat menimbulkan berbagai permasalahan, seperti pemborosan anggaran akibat obat kedaluwarsa dan stok mati, serta terganggunya kontinuitas pelayanan medis akibat ketiadaan item kritis. Penelitian ini bertujuan untuk menganalisis peran manajemen persediaan dalam meningkatkan efisiensi operasional rumah sakit melalui pendekatan studi literatur. Metode yang digunakan adalah kajian pustaka terhadap artikel ilmiah, hasil penelitian terdahulu, serta dokumen kebijakan nasional yang relevan dengan sistem logistik dan manajemen persediaan rumah sakit. Hasil kajian menunjukkan bahwa penerapan metode pengendalian persediaan yang sistematis dan ilmiah,"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.52643/marsi.v10i1.7890",
+  "judul": "Analisis Pengelolaan Persediaan Obat Di Rumah Sakit Unimedika Setu Bekasi Tahun 2024",
+  "penulis": [
+   "Aruhpedi Yunsa",
+   "Ahdun Trigono",
+   "Dicky Yulius Pangkey"
+  ],
+  "tahun": 2026,
+  "jurnal": "Jurnal Manajemen dan Administrasi Rumah Sakit Indonesia (MARSI)",
+  "country": "",
+  "penerbit": "Universitas Respati Indonesia",
+  "url": "https://doi.org/10.52643/marsi.v10i1.7890",
+  "sitasi": 2,
+  "oa": true,
+  "oa_pdf": "https://ejournal.urindo.ac.id/index.php/MARSI/article/download/7890/2570",
+  "abstrak": "RS Unimedika Setu Bekasi menghadapi tantangan dalam ketersediaan obat yang tidak selalu mencukupi kebutuhan pasien, sehingga mendorong penelitian ini yang bertujuan untuk menganalisis sistem pengelolaan persediaan obat dan mengidentifikasi faktor-faktor yang memengaruhi ketersediaan obat. Penelitian dilakukan dengan pendekatan deskriptif kualitatif menggunakan metode pengumpulan data melalui wawancara mendalam, observasi langsung, dan telaah dokumen. Data dianalisis melalui tiga tahapan, yaitu reduksi data, penyajian data, dan verifikasi untuk memperoleh kesimpulan yang akurat mengenai sistem pengelolaan obat. Hasil penelitian menunjukkan bahwa sistem pengelolaan obat di RS Unimedika belum sepenuhnya optimal. Perencanaan obat dilakukan berdasarkan tren konsumsi sebelumnya, namun belum menerapkan analisis ABC-VEN secara sistematis. Pengadaan obat sering mengalami kendala akibat keterbatasan anggaran, sehingga terjadi ketidaksesuaian antara rencana dan realisasi pengadaan. Penyimpanan obat telah mengikuti prinsip FIFO dan FEFO, tetapi masih ditemukan obat kedaluwarsa akibat minimnya pemantauan. Distribusi obat dilakukan secara terdesentralisasi, namun sering terjadi kelangkaan obat g"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.25139/jiabi.v6i2.5212",
+  "judul": "Analisis Penyimpanan dan Penempatan Barang Pada PT Bintang Dagang Internasional (Haistar) Surabaya Dalam Mendukung Ketersediaan Barang di Era Pandemi",
+  "penulis": [
+   "Dyah Widowati -",
+   "Lestiyana M.W. Ningtiyas"
+  ],
+  "tahun": 2022,
+  "jurnal": "Jurnal ilmiah administrasi bisnis dan inovasi",
+  "country": "",
+  "penerbit": "Universitas Dr. Soetomo",
+  "url": "https://doi.org/10.25139/jiabi.v6i2.5212",
+  "sitasi": 18,
+  "oa": true,
+  "oa_pdf": "https://ejournal.unitomo.ac.id/index.php/niaga/article/view/5212/2750",
+  "abstrak": "Gudang menyediakan porsi besar untuk mendukung kinerja perusahaan yang bergerak di bidang logistik. Peningkatan daya saing dapat dilakukan melalui pengelolaan gudang. Kondisi pola penyimpanan dan penyusunan barang yang dilakukan secara acak dan kurang teratur akan mengakibatkan terjadinya penumpukkan barang ataupun tercampurnya barang-barang di dalam satu slot rack. Sehingga, kondisi tersebut akan mengakibatkan waktu pencarian yang lebih lama. Kajian ini akan membahas mengenai analisis penyimpanan dan penempatan barang pada PT Bintang Dagang Internasional (Haistar) Surabaya. Metode penelitian yang digunakan adalah metode deskriptif kualitatif dan menggunakan pengambilan data menggunakan metode observasi, dan interview. Hasil analisis menunjukkan penyimpanan dan penempatan barang di PT Bintang Dagang Internasional (Haistar) telah menggunakan WMS (Warehouse Management System) dan DDC (Daily Cycle Count) walaupun sistem tersebut belum dilakukan secara maksimal, tetapi hal tersebut tidak menganggu persediaan barang di gudang sehingga pengiriman barang-barang baik pangan maupun non pangan ke konsumen selama masa pandemi selalu tersedia dan dapat terkirim secara cepat ditangan konsumen d"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "",
+  "judul": "PERAN AUDIT OPERASIONAL DALAM MENUNJANG EFEKTIVITAS PENGENDALIAN INTERNAL PERSEDIAAN OBAT DI KLINIK X",
+  "penulis": [
+   "Endah Prawesti Ningrum",
+   "Suharjadi Wahyu"
+  ],
+  "tahun": 2018,
+  "jurnal": "Ilmiah Manajemen Bisnis",
+  "country": "",
+  "penerbit": "Krida Wacana Christian University",
+  "url": "https://ejournal.ukrida.ac.id/index.php/IMB/article/view/1719",
+  "sitasi": 2,
+  "oa": true,
+  "oa_pdf": "https://ejournal.ukrida.ac.id/index.php/IMB/article/download/1719/1785",
+  "abstrak": "Penyaluran obat dalam suatu institusi kesehatan sangat vital. Oleh karena itu perlu adanya stok persediaan obat yang dilakukan secara baik dan benar. Tujuan penelitian ini adalah untuk mengetahui pelaksanaan audit operasional, pengendalian internal persediaan obat serta mengetahui peranan dari audit operasional. Metode penelitian ini menggunakan analisis deskriptif dan pengumpulan data dengan menggunakan triangulasi yaitu melalui wawancara, observasi, kuesioner dan dokumentasi. Hasil penelitian ini menyatakan bahwa pelaksanaan audit operasional dilakukan secara cukup memadai didukung dengan hasil penelitian melalui kuesioner sebesar 71% memadai. Namun terdapat kelemahan seperti hasil audit tidak disampaikan langsung kepada bagian yang diperiksa. Dalam hal pengendalian internal menunjukan bahwa pengendalian internal telah dilaksanakan dengan cukup baik didukung hasil kuesioner sebesar 69% efektif. Namun terdapatkelemahan seperti sarana dan prasarana yang belum secara penuh mengikuti standar kefarmasian sehingga dapat mempengaruhi kinerja pengelolaan persediaan obat dan juga pegawai yang belum memenuhi kebutuhan pasien. Kata Kunci: Audit Operasional dan Pengendalian Internal"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.31000/jt.v5i1.332",
+  "judul": "ANALISA TATA LETAK MATERIAL DI GUDANG PT GGS DALAM MENINGKATKAN EFEKTIFITAS KERJA",
+  "penulis": [
+   "Ellysa Kusuma Laksanawati",
+   "Rahman Ridho"
+  ],
+  "tahun": 2017,
+  "jurnal": "Jurnal Teknik",
+  "country": "",
+  "penerbit": "Universitas Muhammdiyah Magelang",
+  "url": "https://doi.org/10.31000/jt.v5i1.332",
+  "sitasi": 1,
+  "oa": true,
+  "oa_pdf": "https://jurnal.umt.ac.id/index.php/jt/article/download/332/221",
+  "abstrak": "Fasilitaspenyimpanangudang merupakansalahsatubagian darisistemsuplai material. Gudang merupakantempatpenyimpanansementara materialsebelum dialirkandanberfungsimendekatkan materialkepada bagian produksihingga terjamin kelancaran permintaan dankeamananpersediaan. Permasalahanyang adadiPT.GGS terjadidigudang material,kurang baiknyaprosedurpenataanmaterialdankurangnya alat pada gudang menimbulkan adanya masalah pada gudang tersebut, sehingga gudangterkesansempitdankurangtertata. Banyakmasalahyangterjadijikadalam tata letakmaterialdigudangtidakteratur,terjadikecacatan pada material, arus pekerjaandanlalulintasgudang menjaditersendat,sulitmengawasikeadaandan pekerjaanmenjaditidakefektif. Sistempenyimpananyangbaik,identitasmaterial yang jelas,kebersihanyang terjaga,keamananyang terjamin,inventarisalatyang baik serta fasilitasumumyang memadaiakanmempengaruhibagiefisiensi,kelancaran aktivitas,danmeningkatkan efekivitaskerjaserta membuatkenyamanandan ketenangandalam bekerjadan beban/biayayang tidakperlubisadihilangkanatau diminimalkan sertaberjalannyakembali prinsip FIFO-FEFO dan 5R. Kata Kunci:Tata Letak Material, Gudang, Efektivitas Kerja, FIFO, FEFO, 5R"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.25311/kesmas.vol1.iss2.63",
+  "judul": "ANALISIS PENYEBAB OBAT KADALUARSA DI INSTALASI FARMASI RUMAH SAKIT IBU DAN ANAK ERIA BUNDA PEKANBARU TAHUN 2020",
+  "penulis": [
+   "Hayatul Husna Hayatul Husna",
+   "Yesica Devis",
+   "Arief Wahyudi"
+  ],
+  "tahun": 2021,
+  "jurnal": "Media Kesmas (Public Health Media)",
+  "country": "",
+  "penerbit": "",
+  "url": "https://doi.org/10.25311/kesmas.vol1.iss2.63",
+  "sitasi": 13,
+  "oa": true,
+  "oa_pdf": "https://jom.htp.ac.id/index.php/kesmas/article/download/63/70",
+  "abstrak": "Pelayanan kefarmasian merupakan pelayanan penunjang serta pusat pendapatan utama bagi rumah sakit. Instalasi farmasi merupakan salah satu unit pelaksanaan fungsional yang menyelenggarakan seluruh kegiatan pelayanan kefarmasian. Di instalasi farmasi Rumah Sakit Ibu dan Anak Eria Bunda Pekanbaru berpotensi menghasilkan obat kadaluarsa yang dapat menimbulkan kerugian bagi rumah sakit. Tujuan dari penelitian ini adalah untuk mengetahui penyebab obat kadaluarsa di instalasi farmasi Rumah Sakit Ibu dan Anak Eria Bunda Pekanbaru. Penelitian ini merupakan penelitian kualitatif deskriptif. Subjek penelitian ini terdiri dari Kepala Instalasi Farmasi, Penanggung Jawab Farmasi Rawat Inap, Koordinator Perbekalan Farmasi dan Alkes, Staf Farmasi Rawat Jalan, dan Staf Gudang Farmasi. Dengan metode pengumpulan data menggunakan observasi dan wawancara. Dari hasil penelitian dapat disimpulkan bahwa penyebab obat kadaluarsa di instalasi farmasi Rumah Sakit Ibu dan Anak Eria Bunda Pekanbaru disebabkan oleh perencanaan obat yang terlalu berlebih dari konsumsi pemakaian rata-rata rumah sakit, pengadaan obat yang tidak memperkirakan berapa banyak obat yang mau dipesan, serta penyimpanan obat dikarenakan h"
+ }
+]

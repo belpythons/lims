@@ -1,0 +1,59 @@
+{
+ "key": "prabhuvenkatesh2024",
+ "doi": "10.7759/cureus.60714",
+ "url": "https://doi.org/10.7759/cureus.60714",
+ "judul": "Laboratory Information Management Systems in Oral Pathology: A Comprehensive Review",
+ "penulis": [
+  "Prabhu Venkatesh, Deeksheetha",
+  "Ramalingam, Karthikeyan",
+  "Ramani, Pratibha",
+  "Nallaswamy, Deepak"
+ ],
+ "tahun": 2024,
+ "venue": "Cureus",
+ "penerbit": "Springer Science and Business Media LLC",
+ "jenis": "jurnal",
+ "sinta_scopus": "DOAJ",
+ "unpaywall_is_oa": true,
+ "reason_non_oa": "Status OA tercatat di indeks, tetapi unduhan otomatis PDF gagal/diblokir penerbit (non-%PDF- atau 403/404)",
+ "abstrak_verbatim": "Efficiency in oral pathological laboratory processes is paramount for timely and accurate diagnosis. This review explores various strategies and methodologies that help streamline oral pathological laboratory workflows to enhance productivity and reduce turnaround times. Key focus areas include specimen collection, handling, processing, and analysis. Optimization techniques such as automation, digitalization, and standardization are discussed in detail, emphasizing their role in minimizing errors and maximizing throughput. Additionally, the integration of advanced technologies such as artificial intelligence and machine learning is examined for their potential to improve laboratory operations. Moreover, the importance of quality control measures and compliance with regulatory standards is underscored as essential components of any successful laboratory streamlining initiative. By implementing a comprehensive approach that addresses the entire diagnostic pathway, oral pathological laboratories can achieve significant efficiency, ultimately leading to better patient care and outcomes.",
+ "checked_pdf_urls": [
+  {
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11186798/pdf/cureus-0016-00000060714.pdf",
+   "status": 200,
+   "ctype": "text/html; charset=utf-8",
+   "head": "b'\\n\\n\\n\\n<htm'"
+  },
+  {
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11186798/pdf/cureus-0016-00000060714.pdf",
+   "status": 200,
+   "ctype": "text/html; charset=utf-8",
+   "head": "b'<!doctyp'"
+  }
+ ],
+ "api_raw": {
+  "openalex_oa": {
+   "is_oa": true,
+   "oa_status": "diamond",
+   "oa_url": "https://doi.org/10.7759/cureus.60714",
+   "any_repository_has_fulltext": true
+  },
+  "unpaywall_is_oa": true,
+  "unpaywall_best": {
+   "endpoint_id": null,
+   "evidence": "deprecated",
+   "host_type": "publisher",
+   "is_best": true,
+   "license": "cc-by",
+   "oa_date": "2024-05-20",
+   "pmh_id": null,
+   "repository_institution": null,
+   "updated": "deprecated",
+   "url": "https://doi.org/10.7759/cureus.60714",
+   "url_for_landing_page": "https://doi.org/10.7759/cureus.60714",
+   "url_for_pdf": null,
+   "version": "publishedVersion"
+  }
+ },
+ "akses_terakhir": "2026-12-14"
+}

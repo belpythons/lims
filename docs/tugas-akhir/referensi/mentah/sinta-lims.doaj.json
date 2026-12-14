@@ -1,0 +1,294 @@
+[
+ {
+  "sumber": "doaj",
+  "doi": "10.25126/jtiik.2018551032",
+  "judul": "Jaringan Syaraf Tiruan Untuk Pengenalan Citra Sidik Jari Pada Smart Home Berbasis MYSQL",
+  "penulis": [
+   "Nur Yanti",
+   "Fathur Zaini Rachman",
+   "Nurwahidah Jamal",
+   "Era Purwanto",
+   "Fachrurozy Fachrurozy"
+  ],
+  "tahun": 2018,
+  "jurnal": "Jurnal Teknologi Informasi dan Ilmu Komputer",
+  "country": "ID",
+  "penerbit": "University of Brawijaya",
+  "url": "https://doi.org/10.25126/jtiik.2018551032",
+  "oa": true,
+  "oa_pdf": "",
+  "sitasi": 0,
+  "abstrak": " \nSistem keamanan yang bertujuan sebagai sistem monitoring pada smart home seperti memonitoring pengguna laboratorium, perpustakaan, atau ruangan penyimpanan dan peminjaman peralatan praktek di program studi suatu kampus, ruang penyimpanan senjata, hingga rumah tinggal, memerlukan sekuritas yang handal untuk memudahkan identifikasi pengguna ruangan atau pencegahan dari tindak pencurian, maka dirancang sistem monitoring melalui pengenalan citra sidik jari menggunakan sensor ZFM60, jaringan syaraf tiruan dan MySQL. Tujuannya agar di dapat pola yang relevan dari citra dan mengeliminasi informasi atau variabel yang tidak relevan. Metode yang digunakan yaitu experimental, terdiri dari pengumpulan data sidik jari, perancangan sistem pengolahan citra, pembuatan dan pengujian hardware dan software, serta implementasi sistem. Hasil proses pengenalan atau klarifikasi citra sidik jari melalui GUI Matlab, nilai error hasil pengolahan dan pelatihan citra sidik jari dengan jaringan syaraf tiruan, digunakan sebagai ciri citra dan disimpan sebagai data base pada MySQL, kemudian dibandingkan dengan nilai error citra sidik jari baru yang di klarifikasi. Nilai citra yang dapat dikenali berada diantar"
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.23917/emitor.v20i1.8383",
+  "judul": "Sistem Penampil Informasi Koleksi Tanaman berbasis QR Code di Green House Biologi Universitas Muhammadiyah Surakarta",
+  "penulis": [
+   "Wisnu Wahyu Aji",
+   "Heru Supriyono"
+  ],
+  "tahun": 2019,
+  "jurnal": "Emitor: Jurnal Teknik Elektro",
+  "country": "ID",
+  "penerbit": "Muhammadiyah University Press",
+  "url": "https://doi.org/10.23917/emitor.v20i1.8383",
+  "oa": true,
+  "oa_pdf": "",
+  "sitasi": 0,
+  "abstrak": "Green House biologi Universitas Muhammadiyah Surakarta adalah sebuah kebun praktik progam studi biologi yang berisi kurang lebih 66 tumbuhan guna memberikan edukasi dan menunjang matakuliah praktikum. Namun penulis menemukan fakta bahwa dari banyaknya koleksi di green house kurang dari 5% yang memiliki informasi atau label. Dari permasalahan ini penulis melakukan penelitian di green house Universitas Muhammadiyah Surakarta. Tujuan dari penelitian ini adalah memudahkan mahasiswa biologi untuk mendapatkan informasi data koleksi tanaman dengan cepat dan mudah serta mengenalkan green house biologi ke mahasiswa seluruhnya beserta fasilitas laboratorium karena informasi green house masih minim diwebsite biologi Universitas Muhammadiyah Surakarta. Dalam penelitian ini penulis menggunakan metode System Development Cycle (SDLC) dengan model Waterfall. Hasil yang diperoleh dari penelitian ini adalah sistem informasi berbasis website dengan memanfaatkan teknologi QR Code untuk menampilkan data koleksi tanaman di green house. Sistem ini menggunakan pemindai smartphone untuk membaca QR Code yang berisi alamat Uniform Resource Locator (URL) dan dialihkan kealamat tersebut. Dari hasil penelitian "
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.20884/1.dr.2022.18.1.480",
+  "judul": "Desain Monitoring Kecepatan Putar Nirkabel Berbasis Arduino dan Xbee",
+  "penulis": [
+   "Agung Mubyarto",
+   "Priswanto Priswanto",
+   "Bachtiar Awaloka"
+  ],
+  "tahun": 2022,
+  "jurnal": "Dinamika Rekayasa",
+  "country": "ID",
+  "penerbit": "Universitas Jenderal Soedirman",
+  "url": "https://doi.org/10.20884/1.dr.2022.18.1.480",
+  "oa": true,
+  "oa_pdf": "",
+  "sitasi": 0,
+  "abstrak": "Parameter kecepatan putar pada motor listrik dapat memberikan informasi tentang kualitas kerja motor listrik. Kondisi lingkungan kerja motor listrik yang selalu bergerak berpotensi bahaya pada operatornya, untuk itu diperlukan sitem akuisisi data yang tepat untuk menggantikan pengambilan data secara manual. Kemajuan teknologi memungkinkan dilakukan monitoring secara nirkabel. Sistem monitoring nirkabel memiliki banyak kelebihan dibandingkan dengan sistem monitoring menggunakan kabel seperti harga yang lebih murah dan perawatan yang mudah. Penelitian ini melakukan pengujian akurasi kecepatan putar pada motor listrik secara nirkabel menggunakan sensor optocoupler dengan tambahan sebuah roda encoder. Selain menguji kecepatan putar, penelitian ini juga menguji jarak jangkauan modul nirkabel Xbee didalam dan diluar ruangan. Sebagai test bed pengujian digunakan papan simulasi motor listrik yang dikopel dengan sebuah generator mini di Laboratorium Teknik Elektro Fakultas Teknik Unsoed. Hasil pengujian memberikan error kecepatan putaran kurang dari 1% dan jarak jangkauan terjauh sekitar 120 meter pada kondisi tanpa halangan. Untuk penelitian selanjutnya dapat dicoba dengan berbagai model s"
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.22146/jnteti.v10i2.1299",
+  "judul": "Estimasi Kondisi Muatan dan Kondisi Kesehatan Baterai VRLA dengan Metode RVP",
+  "penulis": [
+   "Danang Widjajanto",
+   "Beny Maulana Achsan",
+   "Fajar Muhammad Noor Rozaqi",
+   "Augie Widyotriatmo",
+   "Edi Leksono"
+  ],
+  "tahun": 2021,
+  "jurnal": "Jurnal Nasional Teknik Elektro dan Teknologi Informasi",
+  "country": "ID",
+  "penerbit": "Universitas Gadjah Mada",
+  "url": "https://doi.org/10.22146/jnteti.v10i2.1299",
+  "oa": true,
+  "oa_pdf": "",
+  "sitasi": 0,
+  "abstrak": "Optimalisasi penggunaan baterai, termasuk baterai VRLA yang sering digunakan untuk keperluan penyimpanan energi dalam jumlah besar dengan harga yang rendah, biasa diupayakan dengan menyelenggarakan Sistem Manajemen Baterai (SMB). Untuk melakukan SMB, dibutuhkan informasi tentang Kondisi Muatan (KM) dan Kondisi Kesehatan (KK) baterai. KM didefinisikan sebagai rasio kapasitas sisa baterai saat ini dengan kapasitas baterai sebelum pengosongan, sedangkan KK baterai ialah rasio antara kapasitas penuh terukur terhadap kapasitas nominalnya pada saat baterai masih dalam keadaan baru beroperasi. Yang menjadi permasalahan, kedua informasi tersebut tidak dapat diukur secara langsung. Estimasi KM dan KK dapat dilakukan secara tidak langsung dengan menggunakan parameter-parameter yang mudah diukur, terutama tegangan dan arus pada terminal baterai. Makalah ini menggunakan metode Coulomb Counting (CC) dan Regresi Vektor Pendukung (RVP) untuk mengestimasi KM dan KK baterai VRLA yang digunakan sebagai energi cadangan sistem nanogrid yang ada di laboratorium. Makalah ini menggunakan modul mesin pembelajaran Python yang memungkinkan implementasi RVP dengan berbagai jenis kernel, di antaranya kernel l"
+ },
+ {
+  "sumber": "doaj",
+  "doi": "",
+  "judul": "Protokol Interchangeable Data pada  VMeS (Vessel Messaging System) dan AIS (Automatic Identification System)",
+  "penulis": [
+   "Farid Andhika",
+   "Trika Pitana",
+   "Achmad Affandi"
+  ],
+  "tahun": 2012,
+  "jurnal": "Jurnal Teknik ITS",
+  "country": "ID",
+  "penerbit": "Lembaga Penelitian dan Pengabdian kepada Masyarakat (LP2M)",
+  "url": "http://ejurnal.its.ac.id/index.php/teknik/article/view/86",
+  "oa": true,
+  "oa_pdf": "",
+  "sitasi": 0,
+  "abstrak": "VMeS (<em>Vessel Messaging System</em>) merupakan komunikasi berbasis radio untuk mengirimkan pesan antara VMeS terminal kapal di laut dengan VMeS <em>gateway </em>di darat. Dalam perkembangan sistem monitoring kapal di laut umumnya menggunakan AIS (<em>Automatic Identification System</em>) yang<em> </em>telah digunakan di seluruh pelabuhan untuk memantau kondisi kapal dan mencegah tabrakan antar kapal. Dalam penelitian ini akan dirancang format data yang sesuai untuk VMeS agar bisa dilakukan proses <em>interchangeable </em>ke AIS sehingga bisa dibaca oleh AIS <em>receiver </em>yang ditujukan untuk kapal dengan ukuran dibawah 30 GT (<em>Gross Tonnage</em>). Format data VmeS dirancang dalam tiga jenis yaitu data posisi, data informasi kapal dan data pesan pendek yang akan dilakukan <em>interchangeable </em>dengan<em> </em>AIS tipe 1,4 dan 8. Pengujian kinerja sistem <em>interchangeable </em>menunjukkan bahwa dengan peningkatan periode pengiriman pesan maka lama <em>delay </em>total meningkat tetapi <em>packet loss</em> menurun. Pada pengiriman pesan setiap 5 detik dengan kecepatan 0-40 km/jam, 96,67 % data dapat diterima dengan baik. Data akan mengalami <em>packet loss </em>jika lev"
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.25126/jtiik.20251219083",
+  "judul": "Peningkatan Akurasi Sistem Pemantauan Suhu Dan Kelembapan Pada Laboratorium Pengujian Benih Tanaman Menggunakan Inversi Regresi Linier",
+  "penulis": [
+   "Mochamad Susantok",
+   "Agus Urip Ari Wibowo",
+   "Memen Akbar",
+   "Rahul"
+  ],
+  "tahun": 2025,
+  "jurnal": "Jurnal Teknologi Informasi dan Ilmu Komputer",
+  "country": "ID",
+  "penerbit": "University of Brawijaya",
+  "url": "https://doi.org/10.25126/jtiik.20251219083",
+  "oa": true,
+  "oa_pdf": "",
+  "sitasi": 0,
+  "abstrak": "\nLaboratorium uji benih memerlukan informasi suhu dan kelembapan ruang untuk menjaga kualitas proses pengujian benih. Saat ini, laboran mencatat parameter lingkungan dua kali sehari pada pukul 9.00 dan 14.00 dengan menggunakan alat ukur terkalibrasi. Namun, metode ini tidak mencakup data di luar jam kerja atau pada hari libur, sehingga tidak memenuhi persyaratan pencatatan kontinu yang diwajibkan oleh Komite Akreditasi Nasional (KAN). Penelitian ini bertujuan untuk mengembangkan sistem pemantauan kualitas udara berbasis IoT yang mampu mencatat suhu dan kelembapan secara kontinu tanpa keterbatasan waktu serta memastikan akurasi data dengan mekanisme kalibrasi menggunakan metode inversi regresi linier. Sistem ini menampilkan data langsung pada layar OLED, menyimpan data di media microSD, dan mengunggahnya ke lembar kerja daring untuk pemantauan dan analisis lebih lanjut. Hasil pengujian menunjukkan bahwa sistem memiliki tingkat akurasi pengukuran sebesar 98% untuk suhu dan 97% untuk kelembapan setelah menggunakan inversi regresi linier dengan menggunakan 15 data. Dengan demikian, sistem ini mampu menggantikan metode pencatatan manual yang terbatas dan memenuhi persyaratan pencatatan "
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.25126/jtiik.2020722353",
+  "judul": "Implementasi Algoritma TOPSIS dan Metode EUCS untuk Pengujian Sistem Penilaian Kinerja Pegawai pada Laboran Fakultas Teknologi Informasi UKSW Salatiga",
+  "penulis": [
+   "Andreas Arga Rinjani Saputro",
+   "Kristoko Dwi Hartomo"
+  ],
+  "tahun": 2020,
+  "jurnal": "Jurnal Teknologi Informasi dan Ilmu Komputer",
+  "country": "ID",
+  "penerbit": "University of Brawijaya",
+  "url": "https://doi.org/10.25126/jtiik.2020722353",
+  "oa": true,
+  "oa_pdf": "",
+  "sitasi": 0,
+  "abstrak": "\nPegawai laboratorium merupakan tenaga kerja kependidikan yang membantu proses pembelajaran mahasiswa dalam bagian vokasi dan akademik. Dalam menjalankan pekerjaannya, pegawai laboratorium terkadang masih belum maksimal. Sehingga kepala sarana & prasarana dan supervisor harus mengontrol pegawai untuk memastikan pegawai berkerja dengan baik. Untuk mengatasi permasalahan dalam pegawai laboratorium serta membantu dalam memanajemen kinerja, dibuatlah sistem informasi berbasis website yang berisi implementasi algoritma TOPSIS pada penilaian kinerja pegawai laboratorium. Terdapat enam kriteria penilaian pegawai laboratorium yang terdiri dari kedisiplinan, tanggung jawab, kerja tim, skill, akademik, dan komunikasi. Hasil akhir penelitian berupa nilai preferensi (Vi) setiap alternatif, dimana terdapat nilai preferensi tertinggi yaitu 1 yang diperoleh 3 dari 12 orang pegawai pada pengujian algoritma TOPSIS. Penyajian sistem informasi dilakukan dengan database yang ditampilkan menggunakan desain dashboard yang tepat digunakan untuk manajemen data. Pengujian EUCS pada website sistem informasi adalah 3.41 dari total nilai kepuasan (4) yang tergolong dalam kategori puas, sehingga dianggap layak"
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.20527/flux.v1i1.6143",
+  "judul": "Implementasi Sistem Komunikasi Nirkabel pada Ading Pintar Menggunakan Modul nRF24L01+",
+  "penulis": [
+   "Rahmat Rahmat",
+   "Ade Agung Harnawan",
+   "Suryajaya Suryajaya"
+  ],
+  "tahun": 2019,
+  "jurnal": "Jurnal Fisika Flux",
+  "country": "ID",
+  "penerbit": "Lambung Mangkurat University Press",
+  "url": "https://doi.org/10.20527/flux.v1i1.6143",
+  "oa": true,
+  "oa_pdf": "",
+  "sitasi": 0,
+  "abstrak": "Sistem komunikasi nirkabel dengan menggunakan modul nRF24L01+ yang memanfaatkan gelombang Radio Frequency 2.4 GHz  telah diimplementasikan pada Ading Pintar (Automatic Feeding Penebar Pakan Ikan Pintar). Sistem ini digunakan untuk menampilkan informasi terbaru yang dikerjakan oleh ading pintar. Informasi yang dikirimkan oleh ading pintar kemudian diterima oleh modul yang disebut sistem slave. Informasi tersebut terdiri dari status pemberian pakan serta kondisi suhu dan pH air kolam. Informasi yang diterima oleh sistem slave disimpan di dalam memori, dimana data tersebut dapat menjadi bahan evaluasi kinerja ading pintar oleh pemilik kolam. Implementasi sistem komunikasi nirkabel ini menggunakan beberapa komponen diantaranya, Arduino Mega 2560, modul nRF24L01+, modul LCD keypad shield, modul RTC DS3231, Modul SD Card serta modifikasi program pada ading pintar dan sistem slave.  Pengujian sistem dilakukan selama 4 hari secara terus-menerus dengan menempatkan ading pintar di laboratorium instrumentasi fisika FMIPA ULM sedangkan sistem slave ditempatkan di laboratorium komputasi fisika FMIPA ULM. Berdasarkan hasil pengujian, sistem komunikasi nirkabel pada ading pintar dan sistem slave "
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.26623/julr.v8i3.11794",
+  "judul": "Implementasi Kebijakan Label Gizi pada Industri Rumah Tangga Pangan di Kota Semarang",
+  "penulis": [
+   "Raden Muhammad Mukhlasin",
+   "Duhita Dhriyah Suprapti"
+  ],
+  "tahun": 2025,
+  "jurnal": "Jurnal USM Law Review",
+  "country": "ID",
+  "penerbit": "Magister Hukum Universitas Semarang",
+  "url": "https://doi.org/10.26623/julr.v8i3.11794",
+  "oa": true,
+  "oa_pdf": "",
+  "sitasi": 0,
+  "abstrak": "\nThis study aims to review the implementation of BPOM Regulation No. 26 of 2021 concerning the inclusion of Nutrition Information (ING) on processed food labels in the Food Home Industry (IRTP), which must comply with BPOM regulations. Penelitian ini menggunakan jenis penelitian yuridis empiris. The research findings indicate that the majority of IRTP products do not include NVI in accordance with regulations, primarily due to a lack of understanding of the regulations, limited laboratory testing costs, and low compliance with good food production standards. Based on the research conducted using 18 IRTP samples, it was found that the majority of products produced by the industry did not meet the requirements for nutrition information labeling. More specifically, 16 IRTP products did not include ING on their packaging labels. BPOM has sought to improve compliance by developing an independent ING labeling system, providing outreach, and conducting training for businesses. However, oversight still faces challenges in reaching all small-scale businesses that are widely dispersed. Therefore, additional special allocation funds are needed to assist IRTP in implementing ING labeling on th"
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.25126/jtiik.20251218649",
+  "judul": "Pengembangan Sistem Manajemen Sarana Dan Prasarana, IT, Serta Laboratorium Di SMK Telekomunikasi",
+  "penulis": [
+   "Putri Nabella",
+   "Rudy Herteno",
+   "Setyo Wahyu Saputro",
+   "Friska Abadi",
+   "Muhammad Itqan Mazdadi"
+  ],
+  "tahun": 2025,
+  "jurnal": "Jurnal Teknologi Informasi dan Ilmu Komputer",
+  "country": "ID",
+  "penerbit": "University of Brawijaya",
+  "url": "https://doi.org/10.25126/jtiik.20251218649",
+  "oa": true,
+  "oa_pdf": "",
+  "sitasi": 0,
+  "abstrak": "\nBidang Sarana dan Prasarana, IT, serta Laboratorium di SMK Telekomunikasi menghadapi tantangan dalam pengelolaan data yang tersebar di berbagai file Microsoft Excel, menyebabkan kesulitan dalam pengumpulan laporan untuk audit dan sertifikasi. Penelitian ini bertujuan mengembangkan sistem manajemen terpadu menggunakan framework CodeIgniter 4, PHP, dan MySQL dengan metode Rational Unified Process (RUP) dan desain Unified Modelling Language (UML). Sistem ini dirancang untuk menyelaraskan pengelolaan data dan memfasilitasi penyajian informasi yang efisien. Hasil pengujian black box menunjukkan tingkat keberhasilan 100%, sementara user acceptance testing memperoleh skor 92% dengan predikat sangat baik. Implementasi sistem ini diharapkan meningkatkan efisiensi dan efektivitas manajemen sarana, prasarana, IT, dan laboratorium di SMK Telekomunikasi, memberikan kontribusi signifikan terhadap peningkatan kualitas pengelolaan dan kepuasan pengguna.\n\n\n \n\n\nAbstract.\n\n\nThe Facilities and Infrastructure, IT, and Laboratory Department at SMK Telekomunikasi faces challenges in managing data scattered across various Microsoft Excel files, resulting in difficulties in compiling reports for audits an"
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.47213/bp.v7i2.376",
+  "judul": "Penggunaan Algoritma First In First Out dalam Antrian Pembimbingan Mahasiswa",
+  "penulis": [
+   "Ira Kumalasari",
+   "Dyah Lestari",
+   "Febrianto Alqodri"
+  ],
+  "tahun": 2024,
+  "jurnal": "Belantika Pendidikan",
+  "country": "ID",
+  "penerbit": "Kayon Media",
+  "url": "https://doi.org/10.47213/bp.v7i2.376",
+  "oa": true,
+  "oa_pdf": "",
+  "sitasi": 0,
+  "abstrak": "Abstract: The student advising application that utilizes the First In First Out (FIFO) algorithm has been successfully integrated with the Thesis and Final Project Information System (SISINTA) and the Administrative Information System (SIADMIN). This application manages the advising process by following the laboratory room scheduling workflow, starting with schedule input by the room staff, time plotting by the faculty, and student reservations. The FIFO algorithm ensures a fair and transparent advising order. The waterfall development method includes requirements analysis, design, implementation, and testing. The application supports reservation, verification, monitoring, and scheduling features, and operates 100 percent as expected, enhancing efficiency and transparency.\nÂ \nAbstrak: Aplikasi pembimbingan mahasiswa yang menggunakan algoritma First In First Out (FIFO) telah berhasil terintegrasi dengan Sistem Informasi Skripsi dan Tugas Akhir (SISINTA) serta Sistem Informasi Administrasi (SIADMIN). Aplikasi ini mengelola proses bimbingan dengan mengikuti alur penjadwalan ruang laboratorium yang dimulai dari input jadwal oleh petugas ruangan, plotting waktu oleh dosen, hingga reserv"
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.25077/TEKNOSI.v12i2.2026.276-283",
+  "judul": "Perbandingan Algoritma Random Forest dan XGBoost dalam Klasifikasi Kualitas Air Danau Maninjau",
+  "penulis": [
+   "Muhammad Fajri",
+   "Muhammad Rama Kencana",
+   "Wendi Marsa Putra",
+   "Muhammad Thoriq"
+  ],
+  "tahun": 2026,
+  "jurnal": "Jurnal Teknologi dan Sistem Informasi",
+  "country": "ID",
+  "penerbit": "Departemen Sistem Informasi, Universitas Andalas",
+  "url": "https://doi.org/10.25077/TEKNOSI.v12i2.2026.276-283",
+  "oa": true,
+  "oa_pdf": "",
+  "sitasi": 0,
+  "abstrak": "\nDanau Maninjau merupakan salah satu danau prioritas nasional yang berada di Kabupaten Agam, Sumatera Barat. Selain unggul pada sektor pariwisata, Danau Maninjau dimanfaatkan oleh masyarakat sekitar untuk melakukan budidaya Keramba Jaring Apung (KJA). Namun lonjakan KJA yang tidak terkontrol menyebabkan tercemarnya perairan Danau Maninjau dengan status trofik eutrofik hingga hipereutrofik. Pemantauan kualitas perairan danau secara rutin dibutuhkan untuk menganalisis perkembangan kualitas perairan danau. Namun pemantauan berbasis laboratorium dinilai mahal dan membutuhkan waktu yang lama. Penelitian ini bertujuan membangun dan membandingkan model machine learning menggunakan algoritma Random Forest dan XGBoost dalam mengklasifikasikan status mutu perairan Danau Maninjau. Penelitian ini memanfaatkan dataset indeks kualitas air (WQI) dengan skenario pembagian data 8:2. Hasil pengujian menunjukkan model Random Forest unggul secara signifikan dalam mengklasifikasi kualitas air dengan tingkat akurasi sebesar 97%, mengungguli model XGBoost yang hanya mencatatkan akurasi 87%. Implementasi model pada data pemantauan perairan Danau Maninjau berhasil mengidentifikasi secara konsisten status K"
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.34010/komputika.v12i1.5049",
+  "judul": "Sistem Informasi Pengukuran Kadar Hemoglobin Non-Invasif Berbasis Android Menggunakan Algoritma Extreme Gradient Boosting",
+  "penulis": [
+   "Sri Dewi Sartika Syarifuddin",
+   "Amri Khurniawan",
+   "Rendy Munadi",
+   "Sussi Sussi"
+  ],
+  "tahun": 2023,
+  "jurnal": "Komputika",
+  "country": "ID",
+  "penerbit": "Program Studi Sistem Komputer",
+  "url": "https://doi.org/10.34010/komputika.v12i1.5049",
+  "oa": true,
+  "oa_pdf": "",
+  "sitasi": 0,
+  "abstrak": "\nPengukuran kadar hemoglobin secara nasional dilakukan dengan cara invasif menggunakan metode sahli sebesar 27.9 %. Pengukuran kadar hemoglobin invasif membutuhkan waktu yang lama disebabkan proses analisis sampel darah pasien secara kimiawi di laboratorium darah. Secara umum, sampel darah diambil menggunakan jarum suntik, dimana hal tersebut dapat menyebabkan rasa sakit dan meningkatkan resiko penyebaran penyakit lainnya melalui luka akibat jarum suntik. Pengukuran kadar hemoglobin dapat dilakukan dengan menggunakan teknik multiwavelength oximetry.  Oleh karena itu, pada penelitian ini dibuat sistem pengukuran kadar hemoglobin non-invasif secara real-time berbasis internet of things menggunakan teknik multiwavelength oximetry dengan algoritma Extreme Gradient Boosting yang terintegrasi dengan Real-time Database dan sistem informasi berbasis android mampu memetakan pengguna menggunakan QR Code. Hasil pengujian menggunakan parameter RMSE didapatkan nilai 0.801085 yang menunjukkan tingkat kategori tinggi dan akurasi sebesar 94.91%. Sistem informasi dapat menampilkan informasi pengukuran kadar hemoglobin secara real-time dengan delay sebesar 317 ms dan throughput sebesar 3138 bps. Has"
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.34010/komputika.v12i1.5049",
+  "judul": "Sistem Informasi Pengukuran Kadar Hemoglobin Non-Invasif Berbasis Android Menggunakan Algoritma Extreme Gradient Boosting",
+  "penulis": [
+   "Sri Dewi Sartika Syarifuddin",
+   "Amri Khurniawan",
+   "Rendy Munadi",
+   "Sussi Sussi"
+  ],
+  "tahun": 2023,
+  "jurnal": "Komputika",
+  "country": "ID",
+  "penerbit": "Program Studi Sistem Komputer",
+  "url": "https://doi.org/10.34010/komputika.v12i1.5049",
+  "oa": true,
+  "oa_pdf": "",
+  "sitasi": 0,
+  "abstrak": "\nPengukuran kadar hemoglobin secara nasional dilakukan dengan cara invasif menggunakan metode sahli sebesar 27.9 %. Pengukuran kadar hemoglobin invasif membutuhkan waktu yang lama disebabkan proses analisis sampel darah pasien secara kimiawi di laboratorium darah. Secara umum, sampel darah diambil menggunakan jarum suntik, dimana hal tersebut dapat menyebabkan rasa sakit dan meningkatkan resiko penyebaran penyakit lainnya melalui luka akibat jarum suntik. Pengukuran kadar hemoglobin dapat dilakukan dengan menggunakan teknik multiwavelength oximetry.  Oleh karena itu, pada penelitian ini dibuat sistem pengukuran kadar hemoglobin non-invasif secara real-time berbasis internet of things menggunakan teknik multiwavelength oximetry dengan algoritma Extreme Gradient Boosting yang terintegrasi dengan Real-time Database dan sistem informasi berbasis android mampu memetakan pengguna menggunakan QR Code. Hasil pengujian menggunakan parameter RMSE didapatkan nilai 0.801085 yang menunjukkan tingkat kategori tinggi dan akurasi sebesar 94.91%. Sistem informasi dapat menampilkan informasi pengukuran kadar hemoglobin secara real-time dengan delay sebesar 317 ms dan throughput sebesar 3138 bps. Has"
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.24014/coreit.v1i2.1232",
+  "judul": "Penerapan Fuzzy Multi Criteria Decision Making untuk Diagnosa Awal Gangguan Jiwa dengan Metode Agregasi",
+  "penulis": [
+   "Fitri Wulandari",
+   "Fadhilah Syafria",
+   "Muhammad Syafriandi"
+  ],
+  "tahun": 2015,
+  "jurnal": "Jurnal CoreIT: Jurnal Hasil Penelitian Ilmu Komputer dan Teknologi Informasi",
+  "country": "ID",
+  "penerbit": "Program Studi Teknik Informatika, Universitas Islam Negeri Sultan Syarif Kasim Riau, Indonesia",
+  "url": "https://doi.org/10.24014/coreit.v1i2.1232",
+  "oa": true,
+  "oa_pdf": "",
+  "sitasi": 0,
+  "abstrak": "Penyakit Bipoalar Disorder merupakan penyakit psikologis dengan perubahan mood yang sangat ekstrim, yaitu berupa depresi dan mania. Dalam proses pendiagnosaan penyakit Bipolar Disorder masih sangat sulit dan jarang. Ini disebabkan karena banyak orang yang tidak menyadari bahwa dia telah telah terindikasi mengalami penyakit Bipolar Disorder, bahkan ada yang sudah merasakan telah terkena oleh penyakt ini, akan tetapi dia malu untuk berkonsultasi kepada psikolog atau dokter kejiwaan. Untuk menjawab mengatasi masalah tersebut maka timbullah bagaimana cara membangun suatu Sistem Informasi dalam benuk Sistem Pendukun Keputusan (SPK) dalam mendiagnosa kelas penyakit pasien Bipolar Disorder menggunakan metode Fuzzy Multi Criteria Decision Making yang berbasiskan komputersisasi yang lebih modern dan handal yang mudah di gunakan sehingga dapat mengatasi masalah dalam pendiagnosa penyakit Bipolar Disorder ini. Dalam penelitian penyakit Bipolar Disorder ini, kelas penyakit yang menjadi objek penelitian adalah kelas Mania, Hypomania, dan Depresi. Sistem yang dibangun hanya untuk Laboratorium Fakultas Psikolgi UIN Suska Riau. Dalam penelitian ini sistem berhasil dibangun dengan baik tanpa ada ke"
+ }
+]

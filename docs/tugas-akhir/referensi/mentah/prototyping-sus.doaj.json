@@ -1,0 +1,40 @@
+[
+ {
+  "sumber": "doaj",
+  "doi": "10.29408/edumatic.v9i1.29435",
+  "judul": "Penerapan E-Catalog Terintegrasi Chatbot Decision Tree untuk Optimalisasi Layanan Penjualan",
+  "penulis": [
+   "Hapsari Retno Puspitaningrum",
+   "Egia Rosi Subhiyakto"
+  ],
+  "tahun": 2025,
+  "jurnal": "Edumatic",
+  "country": "ID",
+  "penerbit": "Universitas Hamzanwadi",
+  "url": "https://doi.org/10.29408/edumatic.v9i1.29435",
+  "oa": true,
+  "oa_pdf": "",
+  "sitasi": 0,
+  "abstrak": "Digitalization drives business service optimization through more efficient and interactive systems. E-catalogs enable structured product information delivery but still have limitations in product search and customer interaction, which rely heavily on administrators. This study proposes the integration of a decision tree-based chatbot in a web-based e-catalog to enhance service efficiency and user experience. The prototyping method was implemented through four stages: requirement identification via interviews and observations, system design involving user interface and chatbot interaction flow, web-based implementation, and testing using Black-box Testing for functionality evaluation and the System Usability Scale (SUS) to measure user satisfaction. The results indicate that the system improves product search and ordering efficiency, with the chatbot providing automatic recommendations and reducing the workload of administrators. All system features functioned properly, and the SUS evaluation yielded an average score of 87.2. It is reflecting a high level of user satisfaction. The integration of chatbots in e-catalogs has proven to enhance service efficiency and customer interaction"
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.29408/edumatic.v9i2.31427",
+  "judul": "Aplikasi Chatbot Interaktif Pembelajaran Bahasa Pemrograman PHP dengan Algoritma NLP berbasis BERT",
+  "penulis": [
+   "Rangga Febrio Waleska",
+   "Hadi Asnal",
+   "Rahmiati Rahmiati",
+   "Gunadi Gunadi"
+  ],
+  "tahun": 2025,
+  "jurnal": "Edumatic",
+  "country": "ID",
+  "penerbit": "Universitas Hamzanwadi",
+  "url": "https://doi.org/10.29408/edumatic.v9i2.31427",
+  "oa": true,
+  "oa_pdf": "",
+  "sitasi": 0,
+  "abstrak": "The digitalization of education facilitates access to information; however, beginners still face challenges in understanding programming languages such as PHP. This study aims to develop a chatbot based on Natural Language Processing (NLP) using the Sentence-BERT model (all-MiniLM-L6-v2) to understand user questions in natural language contextually. The research follows a prototyping development method, consisting of several stages: needs identification to determine relevant features for users; interface design to create an intuitive and user-friendly layout; web-based system implementation to realize system functions; and testing using the black-box method to ensure each feature works as specified, along with usability evaluation using the System Usability Scale (SUS) to assess user comfort and ease of use. The result is a chatbot application capable of matching user questions with a Q&A database using semantic similarity. All testing scenarios ran as expected. The SUS evaluation yielded a score of 89.58, indicating a very high level of user satisfaction. This research demonstrates that the integration of NLP and BERT can enhance the effectiveness and convenience of independent pr"
+ }
+]

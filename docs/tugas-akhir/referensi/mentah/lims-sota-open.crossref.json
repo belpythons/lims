@@ -1,0 +1,230 @@
+[
+ {
+  "sumber": "crossref",
+  "doi": "10.57237/j.imis.2023.01.001",
+  "judul": "The Safety Monitoring System of University Laboratory Based on Cloud Platform",
+  "penulis": [
+   "Zeng Can",
+   "Zhang Liyan",
+   "Chen Xiaoqi",
+   "Xu Huigang",
+   "Fang Liu"
+  ],
+  "tahun": 2023,
+  "jurnal": "Information Management and Information System",
+  "penerbit": "International Science Group Inc.",
+  "url": "https://doi.org/10.57237/j.imis.2023.01.001",
+  "sitasi": 0,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1089/bio.2017.0014",
+  "judul": "Baobab Laboratory Information Management System: Development of an Open-Source Laboratory Information Management System for Biobanking",
+  "penulis": [
+   "Hocine Bendou",
+   "Lunga Sizani",
+   "Tim Reid",
+   "Carmen Swanepoel",
+   "Toluwaleke Ademuyiwa",
+   "Roxana Merino-Martinez"
+  ],
+  "tahun": 2017,
+  "jurnal": "Biopreservation and Biobanking",
+  "penerbit": "SAGE Publications",
+  "url": "https://doi.org/10.1089/bio.2017.0014",
+  "sitasi": 26,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.47191/ijmra/v9-i9-11",
+  "judul": "Implementation of a Laboratory Information Management System (LIMS) in a Pharmaceutical Quality Control Laboratory: Implementation Workflows, Challenges, and Mitigation Strategies",
+  "penulis": [
+   "Priya Balamurugan",
+   "Santosh Mourthy",
+   "Chitra Manickam",
+   "Kalaiselvi Ponnusamy",
+   "Suresh Kannan V",
+   "Senthil Kumar Natesan"
+  ],
+  "tahun": 2026,
+  "jurnal": "INTERNATIONAL JOURNAL OF MULTIDISCIPLINARY RESEARCH AND ANALYSIS",
+  "penerbit": "Everant Journals",
+  "url": "https://doi.org/10.47191/ijmra/v9-i9-11",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Laboratory Information Management Systems (LIMS) have become an integral component of pharmaceutical quality control laboratories by improving laboratory automation, data integrity, regulatory compliance, and operational efficiency. However, successful implementation needs more than software deployment and depends on the proper integration of laboratory operations, standardised procedures, and quality management techniques. This study describes the implementation of a LIMS in a pharmaceutical quality control laboratory, highlighting key implementation workflows, practical challenges, a"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.17116/labs20165446-49",
+  "judul": "Implementation experience of laboratory information management system in a single information complex",
+  "penulis": [
+   "A. V. Ilyin"
+  ],
+  "tahun": 2016,
+  "jurnal": "Laboratornaya sluzhba",
+  "penerbit": "Media Sphere Publishing Group",
+  "url": "https://doi.org/10.17116/labs20165446-49",
+  "sitasi": 0,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.54097/hset.v56i.10796",
+  "judul": "Application of LIMS laboratory information management system in testing laboratory",
+  "penulis": [
+   "Qing Liu",
+   "Ke Yang",
+   "Simin Feng"
+  ],
+  "tahun": 2023,
+  "jurnal": "Highlights in Science, Engineering and Technology",
+  "penerbit": "Darcy & Roy Press Co. Ltd.",
+  "url": "https://doi.org/10.54097/hset.v56i.10796",
+  "sitasi": 1,
+  "abstrak": "<jats:p>LIMS laboratory information management system, with testing business process management, quality control management, comprehensive resource management, query and statistics and other functions. It adopts B/S development mode, designs and develops based on 5-level architecture, and adopts MySQL database to ensure high security and reliability of the system. The data collection of more than 150 inorganic and organic indicators has been preliminarily realized, the laboratory data collection work has been completed, and the method of comparison with the manual transcription report has been"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.7248/jjrhi.62.178",
+  "judul": "Pediatric Rhinosinusitis - strategy and management",
+  "penulis": [
+   "Dilyana Vicheva"
+  ],
+  "tahun": 2023,
+  "jurnal": "Nihon Bika Gakkai Kaishi (Japanese Journal of Rhinology)",
+  "penerbit": "Japan Rhinologic Society",
+  "url": "https://doi.org/10.7248/jjrhi.62.178",
+  "sitasi": 0,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.7248/jjrhi.57.118",
+  "judul": "Management of the difficult frontal sinus",
+  "penulis": [
+   "Ioannis Konstantinidis"
+  ],
+  "tahun": 2018,
+  "jurnal": "Nihon Bika Gakkai Kaishi (Japanese Journal of Rhinology)",
+  "penerbit": "Japan Rhinologic Society",
+  "url": "https://doi.org/10.7248/jjrhi.57.118",
+  "sitasi": 0,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.28999/2541-9595-2026-16-4-324-330",
+  "judul": "Анализ системы менеджмента лаборатории со стороны руководства в лабораторных информационных менеджмент-системах",
+  "penulis": [
+   "Константин Сергеевич Вараксин",
+   "Ксения Михайловна Глотова"
+  ],
+  "tahun": 2026,
+  "jurnal": "SCIENCE &amp; TECHNOLOGIES OIL AND OIL PRODUCTS PIPELINE TRANSPORTATION",
+  "penerbit": "The Pipeline Transport Institute",
+  "url": "https://doi.org/10.28999/2541-9595-2026-16-4-324-330",
+  "sitasi": 0,
+  "abstrak": "<jats:p>В статье рассмотрен анализ со стороны руководства как обязательный элемент системы менеджмента испытательной лаборатории в соответствии с требованиями ГОСТ ISO/IEC 17025-2019. Актуальность исследования обусловлена тем, что на практике данный процесс часто опирается на ручную консолидацию разнородных данных, что затрудняет оценку результативности системы менеджмента, снижает прослеживаемость выводов и ограничивает обоснованность принимаемых решений. В работе предложена методология формализованного представления входных данных анализа со стороны руководства с их группировкой по функциона"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.7248/jjrhi.56.259",
+  "judul": "",
+  "penulis": [],
+  "tahun": 2017,
+  "jurnal": "Nihon Bika Gakkai Kaishi (Japanese Journal of Rhinology)",
+  "penerbit": "Japan Rhinologic Society",
+  "url": "https://doi.org/10.7248/jjrhi.56.259",
+  "sitasi": 0,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.7248/jjrhi.59.110",
+  "judul": "Updated Information on Rhinology Research in Crete, Greece.",
+  "penulis": [
+   "Emmanuel Prokopakis"
+  ],
+  "tahun": 2020,
+  "jurnal": "Nihon Bika Gakkai Kaishi (Japanese Journal of Rhinology)",
+  "penerbit": "Japan Rhinologic Society",
+  "url": "https://doi.org/10.7248/jjrhi.59.110",
+  "sitasi": 0,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.24167/sisforma.v9i2.4359",
+  "judul": "Development of Integrated Laboratory Management Information System",
+  "penulis": [
+   "Arif Wibisono",
+   "Sudargo Sudargo",
+   "Ika Menarianti",
+   "Wijayanto Wijayanto"
+  ],
+  "tahun": 2023,
+  "jurnal": "SISFORMA",
+  "penerbit": "Soegijapranata Catholic University",
+  "url": "https://doi.org/10.24167/sisforma.v9i2.4359",
+  "sitasi": 0,
+  "abstrak": "<jats:p>In 2021 PGRI Semarang University have at least 64 laboratories. This makes it a challenge for a private university to obtain funding independently in managing and maintaining assets of that size. It is necessary to develop an information system that could provide information input and information output facilities managed by the faculty and laboratory managers at the unit level of study programs and faculties, to be further reported as information to institutions and stakeholders. The researcher wants to make it a research goal, by designing and developing a Laboratory Information Syst"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.7248/jjrhi.65.86",
+  "judul": "Evolution and Revolution: What’s Happened in Chronic Rhinosinusitis Management",
+  "penulis": [
+   "Brent A. Senior"
+  ],
+  "tahun": 2026,
+  "jurnal": "Nihon Bika Gakkai Kaishi (Japanese Journal of Rhinology)",
+  "penerbit": "Japan Rhinologic Society",
+  "url": "https://doi.org/10.7248/jjrhi.65.86",
+  "sitasi": 0,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.7248/jjrhi.62.206",
+  "judul": "Classification and Management of the Alar Base Surgery",
+  "penulis": [
+   "Ji Yun Choi"
+  ],
+  "tahun": 2023,
+  "jurnal": "Nihon Bika Gakkai Kaishi (Japanese Journal of Rhinology)",
+  "penerbit": "Japan Rhinologic Society",
+  "url": "https://doi.org/10.7248/jjrhi.62.206",
+  "sitasi": 0,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.7248/jjrhi.61.169",
+  "judul": "Management of Patients with Eosinophilic Chronic Rhinosinusitis",
+  "penulis": [
+   "建三 都築"
+  ],
+  "tahun": 2022,
+  "jurnal": "Nihon Bika Gakkai Kaishi (Japanese Journal of Rhinology)",
+  "penerbit": "Japan Rhinologic Society",
+  "url": "https://doi.org/10.7248/jjrhi.61.169",
+  "sitasi": 0,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.7248/jjrhi.65.84",
+  "judul": "Clinical Evaluation and Management of Sleep Disturbance in Allergic Rhinitis",
+  "penulis": [
+   "Masahiro Nakamura"
+  ],
+  "tahun": 2026,
+  "jurnal": "Nihon Bika Gakkai Kaishi (Japanese Journal of Rhinology)",
+  "penerbit": "Japan Rhinologic Society",
+  "url": "https://doi.org/10.7248/jjrhi.65.84",
+  "sitasi": 0,
+  "abstrak": ""
+ }
+]

@@ -1,0 +1,234 @@
+[
+ {
+  "sumber": "crossref",
+  "doi": "10.1016/j.jcoa.2024.100151",
+  "judul": "Evaluation of instrument performance for an automated identification and quantification system using gas chromatography-mass spectrometry with hydrogen dedicated ion source and hydrogen carrier gas",
+  "penulis": [
+   "Toyokazu Koga",
+   "Takashi Miyawaki"
+  ],
+  "tahun": 2024,
+  "jurnal": "Journal of Chromatography Open",
+  "penerbit": "Elsevier BV",
+  "url": "https://doi.org/10.1016/j.jcoa.2024.100151",
+  "sitasi": 6,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.37474/0365-8554/2026-10-35-43",
+  "judul": "Environmental monitoring system and gas chromatography integration in a new approach",
+  "penulis": [
+   "D.G. Xurshudov"
+  ],
+  "tahun": 2026,
+  "jurnal": "Azerbaijan Oil Industry",
+  "penerbit": "Azerbaijan Oil Industry",
+  "url": "https://doi.org/10.37474/0365-8554/2026-10-35-43",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Prompt assessment of indoor air quality in smart buildings is one of the essential conditions for ensuring human health, safety, and comfort. This paper proposes a new monitoring and adaptive control approach based on the integration of gas chromatography, the Internet of Things (IoT), and artificial intelligence (AI) technologies for detecting volatile organic compounds (VOCs) and other harmful gas components. Within the system, chromatogram signals obtained from the gas chromatograph undergo preprocessing to determine peak retention times, amplitudes, areas, widths, and statistical p"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.64388/irev9i11-1717995",
+  "judul": "Strategic Integration of LIMS and ERP Systems in Petrochemical Quality Operations: A Framework for Data Integrity and Paperless Transition",
+  "penulis": [],
+  "tahun": 2026,
+  "jurnal": "Iconic Research and Engineering Journals",
+  "penerbit": "Iconic Digital Lab",
+  "url": "https://doi.org/10.64388/irev9i11-1717995",
+  "sitasi": 0,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1093/database/baz004",
+  "judul": "One tool to find them all: a case of data integration and querying in a distributed LIMS platform",
+  "penulis": [
+   "Alberto Grand",
+   "Emanuele Geda",
+   "Andrea Mignone",
+   "Andrea Bertotti",
+   "Alessandro Fiori"
+  ],
+  "tahun": 2019,
+  "jurnal": "Database",
+  "penerbit": "Oxford University Press (OUP)",
+  "url": "https://doi.org/10.1093/database/baz004",
+  "sitasi": 6,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.12783/dtetr/iceea2016/6636",
+  "judul": "Determining Insulation Condition of 110kV Instrument Transformers Using Gas Chromatography",
+  "penulis": [
+   "Cristian DAN",
+   "Roman MORAR"
+  ],
+  "tahun": 2017,
+  "jurnal": "DEStech Transactions on Engineering and Technology Research",
+  "penerbit": "DEStech Publications",
+  "url": "https://doi.org/10.12783/dtetr/iceea2016/6636",
+  "sitasi": 0,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.51257/a-v1-p221",
+  "judul": "Performance et sécurité d’un système de gestion de l’information du laboratoire (LIMS)",
+  "penulis": [
+   "Didier BOZONNET"
+  ],
+  "tahun": 2024,
+  "jurnal": "Qualité et sécurité au laboratoire",
+  "penerbit": "Editions Techniques de l Ingenieur",
+  "url": "https://doi.org/10.51257/a-v1-p221",
+  "sitasi": 0,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.37277/stch.v30i1.499",
+  "judul": "Komunikasi Data Reporting System Pada Gas Chromatography Berbasis LabView Melalui Wireless",
+  "penulis": [
+   "Taufik Hidayat Soi"
+  ],
+  "tahun": 2020,
+  "jurnal": "SAINSTECH: JURNAL PENELITIAN DAN PENGKAJIAN SAINS DAN TEKNOLOGI",
+  "penerbit": "Institut Sains dan Teknologi Nasional",
+  "url": "https://doi.org/10.37277/stch.v30i1.499",
+  "sitasi": 0,
+  "abstrak": "<jats:p>ABSTRAK :\r\nPada makalah ini dikembangkan suatu software engineering, Labview, bagi Gas Chromatography yang digunakan dalam berbagai bidang industri khususnya dalam quality control. Setiap brand gas chromatography mempunyai software khusus yang diberikan oleh manufakturnya. Dan software tersebut hanya bisa digunakan sesuai aturannya. Target-target hasil analisa akan di cetak sesuai format dalam software tersebut. Namun dalam perkembangan software saat ini banyak sekali software yang dapat dikombinasikan atau di kembangkan dengan software engineering, seperti LabView. LabView dapat kita "
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1016/j.chroma.2020.461484",
+  "judul": "Isomer separation enabled by a micro circulatory gas chromatography system",
+  "penulis": [
+   "Hao-Chieh Hsieh",
+   "Hanseup Kim"
+  ],
+  "tahun": 2020,
+  "jurnal": "Journal of Chromatography A",
+  "penerbit": "Elsevier BV",
+  "url": "https://doi.org/10.1016/j.chroma.2020.461484",
+  "sitasi": 13,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1016/j.chroma.2019.460476",
+  "judul": "Peak alignment of gas chromatography–mass spectrometry data with deep learning",
+  "penulis": [
+   "Mike Li",
+   "X. Rosalind Wang"
+  ],
+  "tahun": 2019,
+  "jurnal": "Journal of Chromatography A",
+  "penerbit": "Elsevier BV",
+  "url": "https://doi.org/10.1016/j.chroma.2019.460476",
+  "sitasi": 52,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1016/j.humimm.2019.07.144",
+  "judul": "P091 Process of allele submissions for high volume registry typings using the integration of Labcorp’s lims system and gendx ngsengine®",
+  "penulis": [
+   "Shannon York",
+   "Emily Schwedler",
+   "Keyton Ivery",
+   "Jonathan D. Williams"
+  ],
+  "tahun": 2019,
+  "jurnal": "Human Immunology",
+  "penerbit": "Elsevier BV",
+  "url": "https://doi.org/10.1016/j.humimm.2019.07.144",
+  "sitasi": 0,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1016/j.chroma.2020.461660",
+  "judul": "Assessing effects of ultra-high-pressure liquid chromatography instrument configuration on dispersion, system pressure, and retention",
+  "penulis": [
+   "Zhuoheng Zhou",
+   "Mauro De Pra",
+   "Frank Steiner",
+   "Gert Desmet",
+   "Sebastiaan Eeltink"
+  ],
+  "tahun": 2020,
+  "jurnal": "Journal of Chromatography A",
+  "penerbit": "Elsevier BV",
+  "url": "https://doi.org/10.1016/j.chroma.2020.461660",
+  "sitasi": 7,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1016/j.chroma.2017.08.062",
+  "judul": "A retention index system for comprehensive two-dimensional gas chromatography using polyethylene glycols",
+  "penulis": [
+   "Cathrin Veenaas",
+   "Peter Haglund"
+  ],
+  "tahun": 2018,
+  "jurnal": "Journal of Chromatography A",
+  "penerbit": "Elsevier BV",
+  "url": "https://doi.org/10.1016/j.chroma.2017.08.062",
+  "sitasi": 22,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.3724/sp.j.1123.2025.06006",
+  "judul": "Experimental teaching design of instrument analysis for undergraduate study： detection of bifenthrin pesticide residues in tea by response surface methodology-optimized QuEChERS combined with gas chromatography-mass spectrometry",
+  "penulis": [
+   "Chunxiu GU"
+  ],
+  "tahun": 2026,
+  "jurnal": "Chinese Journal of Chromatography",
+  "penerbit": "China Science Publishing & Media Ltd.",
+  "url": "https://doi.org/10.3724/sp.j.1123.2025.06006",
+  "sitasi": 0,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1016/j.chroma.2021.461983",
+  "judul": "Standardization of chromatographic signals – Part I: Towards obtaining instrument-agnostic fingerprints in gas chromatography",
+  "penulis": [
+   "Luis Cuadros-Rodríguez",
+   "Fidel Ortega-Gavilán",
+   "Sandra Martín-Torres",
+   "Santiago Medina-Rodríguez",
+   "Ana M. Jimenez-Carvelo",
+   "Antonio González-Casado"
+  ],
+  "tahun": 2021,
+  "jurnal": "Journal of Chromatography A",
+  "penerbit": "Elsevier BV",
+  "url": "https://doi.org/10.1016/j.chroma.2021.461983",
+  "sitasi": 9,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1016/j.chroma.2017.04.052",
+  "judul": "Gas chromatography – mass spectrometry data processing made easy",
+  "penulis": [
+   "Lea G. Johnsen",
+   "Peter B. Skou",
+   "Bekzod Khakimov",
+   "Rasmus Bro"
+  ],
+  "tahun": 2017,
+  "jurnal": "Journal of Chromatography A",
+  "penerbit": "Elsevier BV",
+  "url": "https://doi.org/10.1016/j.chroma.2017.04.052",
+  "sitasi": 322,
+  "abstrak": ""
+ }
+]

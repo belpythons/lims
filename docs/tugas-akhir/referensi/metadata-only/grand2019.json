@@ -1,0 +1,72 @@
+{
+ "key": "grand2019",
+ "doi": "10.1093/database/baz004",
+ "url": "https://doi.org/10.1093/database/baz004",
+ "judul": "One tool to find them all: a case of data integration and querying in a distributed LIMS platform",
+ "penulis": [
+  "Grand, Alberto",
+  "Geda, Emanuele",
+  "Mignone, Andrea",
+  "Bertotti, Andrea",
+  "Fiori, Alessandro"
+ ],
+ "tahun": 2019,
+ "venue": "Database",
+ "penerbit": "Oxford University Press (OUP)",
+ "jenis": "jurnal",
+ "sinta_scopus": "Scopus Q1",
+ "unpaywall_is_oa": true,
+ "reason_non_oa": "Status OA tercatat di indeks, tetapi unduhan otomatis PDF gagal/diblokir penerbit (non-%PDF- atau 403/404)",
+ "abstrak_verbatim": "In the last years, Laboratory Information Management Systems (LIMS) have been growing from mere inventory systems into increasingly comprehensive software platforms, spanning functionalities as diverse as data search, annotation and analysis. Our institution started in 2011 a LIMS project named the Laboratory Assistant Suite with the purpose of assisting researchers throughout all of their laboratory activities, providing graphical tools to support decision-making tasks and building complex analyses on integrated data. The modular architecture of the system exploits multiple databases with different technologies. To provide an efficient and easy tool for retrieving information of interest, we developed the Multi-Dimensional Data Manager (MDDM). By means of intuitive interfaces, scientists can execute complex queries without any knowledge of query languages or database structures, and easily integrate heterogeneous data stored in multiple databases. Together with the other software modules making up the platform, the MDDM has helped improve the overall quality of the data, substantially reduced the time spent with manual data entry and retrieval and ultimately broadened the spectrum of interconnections among the data, offering novel perspectives to the biomedical analysts.",
+ "checked_pdf_urls": [
+  {
+   "url": "https://academic.oup.com/database/article-pdf/doi/10.1093/database/baz004/27643896/baz004.pdf",
+   "status": 403,
+   "ctype": "text/html; charset=UTF-8",
+   "head": "b'<!DOCTYP'"
+  },
+  {
+   "url": "https://academic.oup.com/database/article-pdf/doi/10.1093/database/baz004/27643896/baz004.pdf",
+   "status": 403,
+   "ctype": "text/html; charset=UTF-8",
+   "head": "b'<!DOCTYP'"
+  },
+  {
+   "url": "https://iris.unito.it/bitstream/2318/1694959/1/baz004.pdf",
+   "status": 403,
+   "ctype": "text/html; charset=UTF-8",
+   "head": "b'<!DOCTYP'"
+  },
+  {
+   "url": "https://iris.unito.it/bitstream/2318/1694959/1/baz004.pdf",
+   "status": 403,
+   "ctype": "text/html; charset=UTF-8",
+   "head": "b'<!DOCTYP'"
+  }
+ ],
+ "api_raw": {
+  "openalex_oa": {
+   "is_oa": true,
+   "oa_status": "gold",
+   "oa_url": "https://academic.oup.com/database/article-pdf/doi/10.1093/database/baz004/27643896/baz004.pdf",
+   "any_repository_has_fulltext": true
+  },
+  "unpaywall_is_oa": true,
+  "unpaywall_best": {
+   "endpoint_id": null,
+   "evidence": "deprecated",
+   "host_type": "publisher",
+   "is_best": true,
+   "license": "cc-by",
+   "oa_date": "2019-01-01",
+   "pmh_id": null,
+   "repository_institution": null,
+   "updated": "deprecated",
+   "url": "https://academic.oup.com/database/article-pdf/doi/10.1093/database/baz004/27643896/baz004.pdf",
+   "url_for_landing_page": "https://doi.org/10.1093/database/baz004",
+   "url_for_pdf": "https://academic.oup.com/database/article-pdf/doi/10.1093/database/baz004/27643896/baz004.pdf",
+   "version": "publishedVersion"
+  }
+ },
+ "akses_terakhir": "2026-12-14"
+}

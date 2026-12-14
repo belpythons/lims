@@ -1,0 +1,180 @@
+[
+ {
+  "sumber": "crossref",
+  "doi": "10.1145/3656339",
+  "judul": "Testing Multi-Subroutine Quantum Programs: From Unit Testing to Integration Testing",
+  "penulis": [
+   "Peixun Long",
+   "Jianjun Zhao"
+  ],
+  "tahun": 2024,
+  "jurnal": "ACM Transactions on Software Engineering and Methodology",
+  "penerbit": "Association for Computing Machinery (ACM)",
+  "url": "https://doi.org/10.1145/3656339",
+  "sitasi": 34
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.36040/jati.v9i4.14067",
+  "judul": "IMPLEMENTASI UNIT TESTING, INTEGRATION TESTING, SYSTEM TESTING, DAN VALIDATION TESTING PADA APLIKASI BERBASIS WEBSITE",
+  "penulis": [
+   "Alvin Valerian",
+   "Delon Bernady",
+   "Ferry Wahyudi",
+   "Jonathan Pratama Dinatha",
+   "One Dhylan Barletyano"
+  ],
+  "tahun": 2025,
+  "jurnal": "JATI (Jurnal Mahasiswa Teknik Informatika)",
+  "penerbit": "LPPM ITN Malang",
+  "url": "https://doi.org/10.36040/jati.v9i4.14067",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.36040/jati.v9i4.13969",
+  "judul": "PENGUJIAN PERANGKAT LUNAK PADA WEBSITE KA’CAKE: IMPLEMENTASI UNIT TESTING, INTEGRATION TESTING, SYSTEM TESTING, DAN VALIDATION TESTING UNTUK MENJAMIN KUALITAS DAN KEANDALAN SISTEM",
+  "penulis": [
+   "Muhammad Amin Rahim Hidayat",
+   "Nadia Nura Izzati",
+   "Andika Rizky Putra Prirhatama",
+   "Yudhistira Patria",
+   "Susanti Kurmilasari"
+  ],
+  "tahun": 2025,
+  "jurnal": "JATI (Jurnal Mahasiswa Teknik Informatika)",
+  "penerbit": "LPPM ITN Malang",
+  "url": "https://doi.org/10.36040/jati.v9i4.13969",
+  "sitasi": 1
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.55640/ijaair-v03i09-06",
+  "judul": "Automated Testing Techniques for Enterprise Software Systems with GenAI Integration",
+  "penulis": [
+   "Suprajyotsna Dasari"
+  ],
+  "tahun": 2026,
+  "jurnal": "International Journal of Advanced Artificial Intelligence Research",
+  "penerbit": "Next Scientists",
+  "url": "https://doi.org/10.55640/ijaair-v03i09-06",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1002/stvr.1811",
+  "judul": "Towards using coupling measures to guide black‐box integration testing in component‐based systems",
+  "penulis": [
+   "Dominik Hellhake",
+   "Justus Bogner",
+   "Tobias Schmid",
+   "Stefan Wagner"
+  ],
+  "tahun": 2022,
+  "jurnal": "Software Testing, Verification and Reliability",
+  "penerbit": "Wiley",
+  "url": "https://doi.org/10.1002/stvr.1811",
+  "sitasi": 3
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1002/stvr.1601",
+  "judul": "Seeding strategies in search‐based unit test generation",
+  "penulis": [
+   "José Miguel Rojas",
+   "Gordon Fraser",
+   "Andrea Arcuri"
+  ],
+  "tahun": 2016,
+  "jurnal": "Software Testing, Verification and Reliability",
+  "penerbit": "Wiley",
+  "url": "https://doi.org/10.1002/stvr.1601",
+  "sitasi": 80
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1002/stvr.1895",
+  "judul": "Software Reliability Prediction by Adaptive Gated Recurrent Unit‐Based Encoder‐Decoder Model With Ensemble Empirical Mode Decomposition",
+  "penulis": [
+   "Minghao Yang",
+   "Shunkun Yang",
+   "Chong Bian"
+  ],
+  "tahun": 2024,
+  "jurnal": "Software Testing, Verification and Reliability",
+  "penerbit": "Wiley",
+  "url": "https://doi.org/10.1002/stvr.1895",
+  "sitasi": 3
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.3390/software5040053",
+  "judul": "Formalizing Regression Testing for Agile and Continuous Integration Environments",
+  "penulis": [
+   "Suddhasvatta Das",
+   "Kevin Gary"
+  ],
+  "tahun": 2026,
+  "jurnal": "Software",
+  "penerbit": "MDPI AG",
+  "url": "https://doi.org/10.3390/software5040053",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1002/stvr.1845",
+  "judul": "The integration of machine learning into automated test generation: A systematic mapping study",
+  "penulis": [
+   "Afonso Fontes",
+   "Gregory Gay"
+  ],
+  "tahun": 2023,
+  "jurnal": "Software Testing, Verification and Reliability",
+  "penerbit": "Wiley",
+  "url": "https://doi.org/10.1002/stvr.1845",
+  "sitasi": 23
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.63744/hrt344tqea6e",
+  "judul": "Continuous Integration and Unit Testing of Digital Editions",
+  "penulis": [
+   "Bridget Almas",
+   "Thibault Clérice"
+  ],
+  "tahun": 2018,
+  "jurnal": "Digital Humanities Quarterly",
+  "penerbit": "The Association for Computers and the Humanities",
+  "url": "https://doi.org/10.63744/hrt344tqea6e",
+  "sitasi": 1
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.3390/app8112260",
+  "judul": "Fault Localization by Comparing Memory Updates between Unit and Integration Testing of Automotive Software in an Hardware-in-the-Loop Environment",
+  "penulis": [
+   "Ki-Yong Choi",
+   "Jung-Won Lee"
+  ],
+  "tahun": 2018,
+  "jurnal": "Applied Sciences",
+  "penerbit": "MDPI AG",
+  "url": "https://doi.org/10.3390/app8112260",
+  "sitasi": 4
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1002/stvr.70005",
+  "judul": "Tempus: An Evolutionary Mutation Testing System on Event‐Based Systems With Profile‐Based Individual Generation",
+  "penulis": [
+   "Lorena Gutiérrez‐Madroñal",
+   "Antonio García‐Domínguez",
+   "Inmaculada Medina‐Bulo"
+  ],
+  "tahun": 2025,
+  "jurnal": "Software Testing, Verification and Reliability",
+  "penerbit": "Wiley",
+  "url": "https://doi.org/10.1002/stvr.70005",
+  "sitasi": 0
+ }
+]

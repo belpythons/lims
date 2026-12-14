@@ -1,0 +1,186 @@
+[
+ {
+  "sumber": "doaj",
+  "doi": "10.15514/ISPRAS-2017-29(1)-9",
+  "judul": "Applying dynamic analysis to programs running in interpreted environments",
+  "penulis": [
+   "S. P. Vartanov",
+   "M. K. Ermakov",
+   "A. Y. Gerasimov"
+  ],
+  "tahun": 2018,
+  "jurnal": "Труды Института системного программирования РАН",
+  "penerbit": "Russian Academy of Sciences, Ivannikov Institute for System Programming",
+  "url": "https://doi.org/10.15514/ISPRAS-2017-29(1)-9",
+  "sitasi": 0
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.1109/ACCESS.2021.3120349",
+  "judul": "Characterizing Buffer Overflow Vulnerabilities in Large C/C&#x002B;&#x002B; Projects",
+  "penulis": [
+   "Jose D'Abruzzo Pereira",
+   "Naghmeh Ivaki",
+   "Marco Vieira"
+  ],
+  "tahun": 2021,
+  "jurnal": "IEEE Access",
+  "penerbit": "IEEE",
+  "url": "https://doi.org/10.1109/ACCESS.2021.3120349",
+  "sitasi": 0
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.15514/ISPRAS-2015-27(1)-1",
+  "judul": "Dynamic Analysis of ARM ELF Shared  Libraries Using Static Binary                      Instrumentation",
+  "penulis": [
+   "M. K. Ermakov",
+   "S. P. Vartanov"
+  ],
+  "tahun": 2018,
+  "jurnal": "Труды Института системного программирования РАН",
+  "penerbit": "Russian Academy of Sciences, Ivannikov Institute for System Programming",
+  "url": "https://doi.org/10.15514/ISPRAS-2015-27(1)-1",
+  "sitasi": 0
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.1109/ACCESS.2025.3589175",
+  "judul": "Defect Detection and Correction in OpenMP: A Static Analysis and Machine Learning-Based Solution",
+  "penulis": [
+   "Norah A. Al-Johany",
+   "Fathy E. Eassa",
+   "Sanaa A. Sharaf",
+   "Eynas H. Balkhair",
+   "Sara M. Assiri"
+  ],
+  "tahun": 2025,
+  "jurnal": "IEEE Access",
+  "penerbit": "IEEE",
+  "url": "https://doi.org/10.1109/ACCESS.2025.3589175",
+  "sitasi": 0
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.1109/ACCESS.2023.3285598",
+  "judul": "Prediction and Correction of Software Defects in Message-Passing Interfaces Using a Static Analysis Tool and Machine Learning",
+  "penulis": [
+   "Norah Abdullah Al-Johany",
+   "Fathy Elbouraey Eassa",
+   "Sanaa Abdullah Sharaf",
+   "Amin Y. Noaman",
+   "Asaad Ahmed"
+  ],
+  "tahun": 2023,
+  "jurnal": "IEEE Access",
+  "penerbit": "IEEE",
+  "url": "https://doi.org/10.1109/ACCESS.2023.3285598",
+  "sitasi": 0
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.15514/ISPRAS-2016-28(1)-2",
+  "judul": "C# static analysis framework",
+  "penulis": [
+   "V. . Koshelev",
+   "V. . Ignatyev",
+   "A. . Borzilov"
+  ],
+  "tahun": 2018,
+  "jurnal": "Труды Института системного программирования РАН",
+  "penerbit": "Russian Academy of Sciences, Ivannikov Institute for System Programming",
+  "url": "https://doi.org/10.15514/ISPRAS-2016-28(1)-2",
+  "sitasi": 0
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.3389/frai.2025.1695965",
+  "judul": "The Test Pyramid 2.0: AI-assisted testing across the pyramid",
+  "penulis": [
+   "Priyank Desai",
+   "Snahil Singh",
+   "Shubham Amilkanthwar"
+  ],
+  "tahun": 2025,
+  "jurnal": "Frontiers in Artificial Intelligence",
+  "penerbit": "Frontiers Media S.A.",
+  "url": "https://doi.org/10.3389/frai.2025.1695965",
+  "sitasi": 0
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.1109/ACCESS.2025.3559807",
+  "judul": "Automated Models for Predicting Software Defects in Hybrid Message Passing Interface (MPI) and Open Multi-Processing (OpenMP) Parallel Programs Using Deep Learning",
+  "penulis": [
+   "Amani Saad Althiban",
+   "Hajar M. Alharbi",
+   "Lama A. Al Khuzayem",
+   "Fathy Elbouraey Eassa"
+  ],
+  "tahun": 2025,
+  "jurnal": "IEEE Access",
+  "penerbit": "IEEE",
+  "url": "https://doi.org/10.1109/ACCESS.2025.3559807",
+  "sitasi": 0
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.3778/j.issn.1673-9418.2402003",
+  "judul": "Research on Software Defect Prediction Models Combining Static Analysis Warnings",
+  "penulis": [
+   "WU Haitao, MA Jingyue, GAO Jianhua"
+  ],
+  "tahun": 2025,
+  "jurnal": "Jisuanji kexue yu tansuo",
+  "penerbit": "Journal of Computer Engineering and Applications Beijing Co., Ltd., Science Press",
+  "url": "https://doi.org/10.3778/j.issn.1673-9418.2402003",
+  "sitasi": 0
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.53982/ajerd.2026.0903.21-j",
+  "judul": "Collaborative Intelligence in DevSecOps: A Multi-Agent Framework for Autonomous Vulnerability Detection and Remediation",
+  "penulis": [
+   "Eyimofe Okikiola Orimolade",
+   "Aliyu Suleiman Muhammad"
+  ],
+  "tahun": 2026,
+  "jurnal": "ABUAD Journal of Engineering Research and Development",
+  "penerbit": "College of Engineering of Afe Babalola University, Ado-Ekiti (ABUAD), Ekiti State, Nigeria",
+  "url": "https://doi.org/10.53982/ajerd.2026.0903.21-j",
+  "sitasi": 0
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.1109/OJCS.2025.3613134",
+  "judul": "Improving Software Defect Detection With LSTM-Based Semantic Modeling and Class Imbalance Handling",
+  "penulis": [
+   "Hiro Andrade",
+   "Nuno Pombo",
+   "Sebastiao Pais"
+  ],
+  "tahun": 2025,
+  "jurnal": "IEEE Open Journal of the Computer Society",
+  "penerbit": "IEEE",
+  "url": "https://doi.org/10.1109/OJCS.2025.3613134",
+  "sitasi": 0
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.3390/app152111667",
+  "judul": "Mathematical Model of the Software Development Process with Hybrid Management Elements",
+  "penulis": [
+   "Serhii Semenov",
+   "Volodymyr Tsukur",
+   "Valentina Molokanova",
+   "Mateusz Muchacki",
+   "Grzegorz Litawa",
+   "Mykhailo Mozhaiev"
+  ],
+  "tahun": 2025,
+  "jurnal": "Applied Sciences",
+  "penerbit": "MDPI AG",
+  "url": "https://doi.org/10.3390/app152111667",
+  "sitasi": 0
+ }
+]

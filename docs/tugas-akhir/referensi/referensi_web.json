@@ -1,0 +1,58 @@
+[
+  {
+    "key": "bsn_kan_akreditasi",
+    "judul": "Layanan Akreditasi Lembaga Penilaian Kesesuaian (Komite Akreditasi Nasional)",
+    "penulis": [
+      "Badan Standardisasi Nasional"
+    ],
+    "tahun": 2024,
+    "venue": "Badan Standardisasi Nasional (BSN) / KAN",
+    "jenis": "pedoman-nasional",
+    "url": "https://www.bsn.go.id/main/bsn/isi_bsn/20488/layanan-akreditasi-lembaga-penilaian-kesesuaian",
+    "sinta_scopus": "Regulator Nasional",
+    "dipakai_di": "Latar Belakang (urgensi akreditasi KAN/SNI ISO/IEC 17025 di Indonesia)",
+    "ieee": "Badan Standardisasi Nasional, *Layanan Akreditasi Lembaga Penilaian Kesesuaian (Komite Akreditasi Nasional)*, Jakarta: BSN, 2024. [Daring]. Tersedia: https://www.bsn.go.id/main/bsn/isi_bsn/20488/layanan-akreditasi-lembaga-penilaian-kesesuaian."
+  },
+  {
+    "key": "fda_dataintegrity_2018",
+    "judul": "Data Integrity and Compliance With Drug CGMP: Questions and Answers — Guidance for Industry",
+    "penulis": [
+      "U.S. Food and Drug Administration"
+    ],
+    "tahun": 2018,
+    "venue": "U.S. Department of Health and Human Services, FDA",
+    "jenis": "pedoman-regulasi",
+    "url": "https://www.fda.gov/media/119267/download",
+    "sinta_scopus": "Regulator Internasional",
+    "dipakai_di": "Tinjauan Literatur (Data Integrity ALCOA+, 21 CFR Part 11, Audit Trail)",
+    "ieee": "U.S. Food and Drug Administration, *Data Integrity and Compliance With Drug CGMP: Questions and Answers — Guidance for Industry*, Silver Spring, MD: U.S. FDA, 2018. [Daring]. Tersedia: https://www.fda.gov/media/119267/download."
+  },
+  {
+    "key": "fda_part11_2003",
+    "judul": "Guidance for Industry: Part 11, Electronic Records; Electronic Signatures — Scope and Application",
+    "penulis": [
+      "U.S. Food and Drug Administration"
+    ],
+    "tahun": 2003,
+    "venue": "U.S. Department of Health and Human Services, FDA",
+    "jenis": "pedoman-regulasi",
+    "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/part-11-electronic-records-electronic-signatures-scope-and-application",
+    "sinta_scopus": "Regulator Internasional",
+    "dipakai_di": "Tinjauan Literatur (21 CFR Part 11, rekaman elektronik dan audit trail)",
+    "ieee": "U.S. Food and Drug Administration, *Guidance for Industry: Part 11, Electronic Records; Electronic Signatures — Scope and Application*, Rockville, MD: U.S. FDA, 2003. [Daring]. Tersedia: https://www.fda.gov/regulatory-information/search-fda-guidance-documents/part-11-electronic-records-electronic-signatures-scope-and-application."
+  },
+  {
+    "key": "mhra_gxp_2018",
+    "judul": "GXP Data Integrity Guidance and Definitions (Revision 1)",
+    "penulis": [
+      "Medicines and Healthcare products Regulatory Agency"
+    ],
+    "tahun": 2018,
+    "venue": "UK Government — MHRA",
+    "jenis": "pedoman-regulasi",
+    "url": "https://www.gov.uk/government/publications/guidance-on-gxp-data-integrity",
+    "sinta_scopus": "Regulator Internasional",
+    "dipakai_di": "Tinjauan Literatur (ALCOA+, data lifecycle, static vs dynamic data)",
+    "ieee": "Medicines and Healthcare products Regulatory Agency, *GXP Data Integrity Guidance and Definitions*, Rev. 1, London: MHRA, 2018. [Daring]. Tersedia: https://www.gov.uk/government/publications/guidance-on-gxp-data-integrity."
+  }
+]

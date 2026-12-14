@@ -1,0 +1,235 @@
+[
+ {
+  "sumber": "crossref",
+  "doi": "10.1093/jamiaopen/ooag198",
+  "judul": "ATRI LIMS: a cloud-native open-source laboratory information management system for biomarker-driven Alzheimer’s disease clinical trials",
+  "penulis": [
+   "Gustavo A Jimenez-Maggiora",
+   "Stefania Bruschi",
+   "Sara Abdel-Latif",
+   "Paul S Aisen",
+   "Robert A Rissman"
+  ],
+  "tahun": 2026,
+  "jurnal": "JAMIA Open",
+  "penerbit": "Oxford University Press (OUP)",
+  "url": "https://doi.org/10.1093/jamiaopen/ooag198",
+  "sitasi": 0,
+  "abstrak": "<jats:title>Abstract</jats:title>\n                  <jats:sec>\n                    <jats:title>Objectives</jats:title>\n                    <jats:p>This article summarizes the architecture, design principles, and implementation strategy of the ATRI Laboratory Information Management System (LIMS), a cloud‑native, open‑source platform supporting biomarker‑driven Alzheimer’s disease (AD) clinical research. The system addresses challenges associated with managing large‑scale, multimodal biomarker, and biobanking data across multisite studies.</jats:p>\n                  </jats:sec>\n                 "
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1089/bio.2017.0014",
+  "judul": "Baobab Laboratory Information Management System: Development of an Open-Source Laboratory Information Management System for Biobanking",
+  "penulis": [
+   "Hocine Bendou",
+   "Lunga Sizani",
+   "Tim Reid",
+   "Carmen Swanepoel",
+   "Toluwaleke Ademuyiwa",
+   "Roxana Merino-Martinez"
+  ],
+  "tahun": 2017,
+  "jurnal": "Biopreservation and Biobanking",
+  "penerbit": "SAGE Publications",
+  "url": "https://doi.org/10.1089/bio.2017.0014",
+  "sitasi": 26,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.52950/3osc.istanbul.2023.5.001",
+  "judul": "Development and Implementation of Cloud Open Source Cryptocurrency BI Dashboards System",
+  "penulis": [
+   "Dima Alberg",
+   "Elroi Hadad"
+  ],
+  "tahun": 2023,
+  "jurnal": "2nd Proceedings of the Open Scientific Conference, 2023",
+  "penerbit": "European Research Center (EURREC)",
+  "url": "https://doi.org/10.52950/3osc.istanbul.2023.5.001",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Cryptocurrencies have received a lot of attention from investors, researchers, regulators, and the media. It is a known fact that the cryptocurrency price is very volatile and has anomaly effects. However, not enough scientific research has been done in the Business Intelligence cryptocurrency calendar anomaly detection area. This study presented the development of Business Intelligence dashboards with real data. As a result of this application, anomaly detection was carried out in the values from the Finance Yahoo API collected data set. With the corresponding BI application, a time-d"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.57237/j.imis.2023.01.001",
+  "judul": "The Safety Monitoring System of University Laboratory Based on Cloud Platform",
+  "penulis": [
+   "Zeng Can",
+   "Zhang Liyan",
+   "Chen Xiaoqi",
+   "Xu Huigang",
+   "Fang Liu"
+  ],
+  "tahun": 2023,
+  "jurnal": "Information Management and Information System",
+  "penerbit": "International Science Group Inc.",
+  "url": "https://doi.org/10.57237/j.imis.2023.01.001",
+  "sitasi": 0,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.21275/sr24704153411",
+  "judul": "Open-Source Cloud Storage Solution in Library and Information Centres",
+  "penulis": [
+   "Kannan S"
+  ],
+  "tahun": 2024,
+  "jurnal": "International Journal of Science and Research (IJSR)",
+  "penerbit": "International Journal of Science and Research",
+  "url": "https://doi.org/10.21275/sr24704153411",
+  "sitasi": 0,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1373/jalm.2016.021899",
+  "judul": "Laboratory Data Connectivity and Management: the Intersection of Laboratory Information Management Systems, Ancillary Open-Source Software, and Consumer Technologies",
+  "penulis": [
+   "Nicole V Tolan"
+  ],
+  "tahun": 2017,
+  "jurnal": "The Journal of Applied Laboratory Medicine",
+  "penerbit": "Oxford University Press (OUP)",
+  "url": "https://doi.org/10.1373/jalm.2016.021899",
+  "sitasi": 3,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1093/gigascience/gix025",
+  "judul": "MetaLIMS, a simple open-source laboratory information management system for small metagenomic labs",
+  "penulis": [
+   "Cassie Elizabeth Heinle",
+   "Nicolas Paul Eugène Gaultier",
+   "Dana Miller",
+   "Rikky Wenang Purbojati",
+   "Federico M. Lauro"
+  ],
+  "tahun": 2017,
+  "jurnal": "GigaScience",
+  "penerbit": "Oxford University Press (OUP)",
+  "url": "https://doi.org/10.1093/gigascience/gix025",
+  "sitasi": 10,
+  "abstrak": "<jats:title>Abstract</jats:title>\n               <jats:p>Background: As the cost of sequencing continues to fall, smaller groups increasingly initiate and manage larger sequencing projects and take on the complexity of data storage for high volumes of samples. This has created a need for low-cost laboratory information management systems (LIMS) that contain flexible fields to accommodate the unique nature of individual labs. Many labs do not have a dedicated information technology position, so LIMS must also be easy to setup and maintain with minimal technical proficiency. Findings: MetaLIMS i"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1093/ajcp/aqy099.285",
+  "judul": "Implementation of an Open Source Laboratory Information System in Ghana",
+  "penulis": [
+   "Philip Boakye"
+  ],
+  "tahun": 2018,
+  "jurnal": "American Journal of Clinical Pathology",
+  "penerbit": "Oxford University Press (OUP)",
+  "url": "https://doi.org/10.1093/ajcp/aqy099.285",
+  "sitasi": 0,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.31000/sinamu.v3i0.5794",
+  "judul": "The Use Of E-Reservation Open-Source Software (OSS) On Web-Based Laboratory Scheduling Information Systems In Order To Support Education Laboratory Management",
+  "penulis": [
+   "Nurul Syamsiah"
+  ],
+  "tahun": 2022,
+  "jurnal": "Prosiding Simposium Nasional Multidisiplin (SinaMu)",
+  "penerbit": "Universitas Muhammadiyah Tangerang",
+  "url": "https://doi.org/10.31000/sinamu.v3i0.5794",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Good laboratory management is needed to improve laboratory efficiency and effectiveness; one component of laboratory management is the use of laboratories. Laboratory use problems arise when there is a schedule change or a schedule conflict occurs since the management is still done manually, causing long automation and the lack of information on the laboratory’s availability, this can certainly hamper teaching and learning activities in the laboratory. To overcome this, it is necessary to have a system which can provide information on the availability of an effective laboratory and fas"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1016/j.ijinfomgt.2015.11.003",
+  "judul": "A system architecture based on open source enterprise content management systems for supporting educational institutions",
+  "penulis": [
+   "Catalin Maican",
+   "Radu Lixandroiu"
+  ],
+  "tahun": 2016,
+  "jurnal": "International Journal of Information Management",
+  "penerbit": "Elsevier BV",
+  "url": "https://doi.org/10.1016/j.ijinfomgt.2015.11.003",
+  "sitasi": 23,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.21275/v5i5.nov163833",
+  "judul": "Cloud-Based College Management Information System for Universities",
+  "penulis": [],
+  "tahun": 2016,
+  "jurnal": "International Journal of Science and Research (IJSR)",
+  "penerbit": "International Journal of Science and Research",
+  "url": "https://doi.org/10.21275/v5i5.nov163833",
+  "sitasi": 0,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.17821/srels/2022/v59i2/168787",
+  "judul": "Indigenous Cultural-Heritage Resource Management System: Designing an Open-Source Based Technical Framework",
+  "penulis": [
+   "Anirban Dutta",
+   "Parthasarathi Mukhopadhyay"
+  ],
+  "tahun": 2022,
+  "jurnal": "SRELS Journal of Information Management",
+  "penerbit": "Sarada Ranganathan Endowment for Library Science",
+  "url": "https://doi.org/10.17821/srels/2022/v59i2/168787",
+  "sitasi": 1,
+  "abstrak": "<jats:p>This paper reports the development of a digital indigenous or aboriginal cultural heritage archive prototype to understand more specifically how to manage cultural heritage resources for local needs, for traditional and indigenous communities, and in libraries, archives, and museums as they seek to manage, preserve, strengthen, develop, and reuse these resources. The tribes who are the earliest inhabitants of India are economically and socially the least advanced, as they live in isolated and self-contained groups, and are distinct culturally and ethnically from mainstream societies. H"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1108/dlp-03-2017-0012",
+  "judul": "SPOKEdb: open-source information management system for oral history",
+  "penulis": [
+   "Eric C. Weig",
+   "MLE Slone"
+  ],
+  "tahun": 2018,
+  "jurnal": "Digital Library Perspectives",
+  "penerbit": "Emerald",
+  "url": "https://doi.org/10.1108/dlp-03-2017-0012",
+  "sitasi": 2,
+  "abstrak": "<jats:sec><jats:title content-type=\"abstract-subheading\">Purpose</jats:title><jats:p>This paper aims to examine how an open-source information management system was developed to manage a collection of more than 10,000 oral history interviews at the University of Kentucky Libraries’ Louie B. Nunn Center for Oral History.</jats:p></jats:sec><jats:sec><jats:title content-type=\"abstract-subheading\">Design/methodology/approach</jats:title><jats:p>Digital library architects at the University of Kentucky Libraries built an open-source information management system for oral history using the open-sour"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.34185/1562-9945-1-156-2025-04",
+  "judul": "Analysis of open-source tools for protecting resources in cloud environments",
+  "penulis": [
+   "V.V. Bobrenok",
+   "A.I. Guda"
+  ],
+  "tahun": 2025,
+  "jurnal": "System technologies",
+  "penerbit": "National Metallurgical Academy of Ukraine",
+  "url": "https://doi.org/10.34185/1562-9945-1-156-2025-04",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Cloud environments are becoming an integral part of the infrastructure of many com-panies due to their flexibility, accessibility and efficiency. However, due to their dynamic na-ture, they create new threats to data security, therefore, they require separate tools to combat them. The article compares existing open source tools for protecting cloud environments: Checkov, Falco, Keycloak. According to the article, the main benefits of open source software are: price, stability and community support. For each of the tools some flaws are found which make these tools vulnerable to mali-cio"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.3233/jifs-169145",
+  "judul": "Development of information and management system for laboratory based on open source licensed software with security logs extension",
+  "penulis": [
+   "Pavel Blazek",
+   "Kamil Kuca",
+   "Daniel Jun",
+   "Ondrej Krejcar"
+  ],
+  "tahun": 2016,
+  "jurnal": "Journal of Intelligent &amp; Fuzzy Systems",
+  "penerbit": "SAGE Publications",
+  "url": "https://doi.org/10.3233/jifs-169145",
+  "sitasi": 2,
+  "abstrak": "<jats:p>The value of data is hidden in their organization, accessibility and usability. During a research the data are collected from external sources and created too. If they are not stored in a central database, it is difficult to reuse them and it could lead to inefficiency in a form of duplicated information and time wasting for finding the same information in public sources. An output of research can also be a long time expected medication as a biohazard substance. Both ideas have a common problem of sensitivity and security. It is necessary to protect these data either for secreting agai"
+ }
+]

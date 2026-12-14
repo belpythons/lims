@@ -1,0 +1,188 @@
+[
+ {
+  "sumber": "openalex",
+  "doi": "10.1016/j.jss.2024.112202",
+  "judul": "An intelligent test management system for optimizing decision making during software testing",
+  "penulis": [
+   "Albin Lönnfält",
+   "Viktor Tu",
+   "Gregory Gay",
+   "Animesh Singh",
+   "Sahar Tahvili"
+  ],
+  "tahun": 2024,
+  "jurnal": "Journal of Systems and Software",
+  "penerbit": "Elsevier BV",
+  "url": "https://doi.org/10.1016/j.jss.2024.112202",
+  "sitasi": 17,
+  "oa": false
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1142/s0218194017500437",
+  "judul": "Test Focus Selection for Integration Testing",
+  "penulis": [
+   "Shadi Banitaan",
+   "Kendall E. Nygard",
+   "Kenneth I. Magel"
+  ],
+  "tahun": 2017,
+  "jurnal": "International Journal of Software Engineering and Knowledge Engineering",
+  "penerbit": "World Scientific",
+  "url": "https://doi.org/10.1142/s0218194017500437",
+  "sitasi": 3,
+  "oa": false
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.32604/cmc.2023.031261",
+  "judul": "Test Case Prioritization in Unit and Integration Testing: A Shuffled-Frog-Leaping Approach",
+  "penulis": [
+   "Atulya Gupta",
+   "Rajendra Prasad Mahapatra"
+  ],
+  "tahun": 2022,
+  "jurnal": "Computers, materials & continua/Computers, materials & continua (Print)",
+  "penerbit": "",
+  "url": "https://doi.org/10.32604/cmc.2023.031261",
+  "sitasi": 2,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1145/3656339",
+  "judul": "Testing Multi-Subroutine Quantum Programs: From Unit Testing to Integration Testing",
+  "penulis": [
+   "Peixun Long",
+   "Jianjun Zhao"
+  ],
+  "tahun": 2024,
+  "jurnal": "ACM Transactions on Software Engineering and Methodology",
+  "penerbit": "Association for Computing Machinery",
+  "url": "https://doi.org/10.1145/3656339",
+  "sitasi": 56,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "",
+  "judul": "Software development of a Cubesat test platform for electric propulsion systems. Development, integration and tests under ECSS guidelines.",
+  "penulis": [
+   "Marco Visca"
+  ],
+  "tahun": 2018,
+  "jurnal": "",
+  "penerbit": "",
+  "url": "https://webthesis.biblio.polito.it/8352/",
+  "sitasi": 0,
+  "oa": false
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1016/j.infsof.2024.107511",
+  "judul": "Measuring and improving software testability at the design level",
+  "penulis": [
+   "Morteza Zakeri Nasrabadi",
+   "Saeed Alipour Parsa",
+   "Sadegh Jafari"
+  ],
+  "tahun": 2024,
+  "jurnal": "Information and Software Technology",
+  "penerbit": "Elsevier BV",
+  "url": "https://doi.org/10.1016/j.infsof.2024.107511",
+  "sitasi": 13,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.3217/jucs-024-12-1800",
+  "judul": "Statistical Usage Testing at Different Levels of Testing",
+  "penulis": [
+   "Alok Mishra",
+   "Kamaldeep Kaur",
+   "Rattan K. Datta",
+   "Sunil Kumar Khatri"
+  ],
+  "tahun": 2018,
+  "jurnal": "Zenodo (CERN European Organization for Nuclear Research)",
+  "penerbit": "European Organization for Nuclear Research",
+  "url": "https://doi.org/10.3217/jucs-024-12-1800",
+  "sitasi": 1,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.66108/mna.v5i02.99",
+  "judul": "Software Testing in the SDLC: A Structured Review of Testing Levels, Principles, and Lifecycle Practices",
+  "penulis": [
+   "Shafqat Khalid",
+   "Mahmood Ashraf"
+  ],
+  "tahun": 2026,
+  "jurnal": "Machines and Algorithms",
+  "penerbit": "",
+  "url": "https://doi.org/10.66108/mna.v5i02.99",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.11591/ijres.v8.i2.pp86-98",
+  "judul": "Integration testing based on indirect interaction for embedded system",
+  "penulis": [
+   "Muhammad Iqbal Hossain",
+   "Woo Jin Lee"
+  ],
+  "tahun": 2019,
+  "jurnal": "International Journal of Reconfigurable and Embedded Systems (IJRES)",
+  "penerbit": "Institute of Advanced Engineering and Science (IAES)",
+  "url": "https://doi.org/10.11591/ijres.v8.i2.pp86-98",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.15864/ajse.3402",
+  "judul": "A Test Development/Enhancement Methodology for Large Software System",
+  "penulis": [],
+  "tahun": 2023,
+  "jurnal": "American Journal of Science & Engineering",
+  "penerbit": "",
+  "url": "https://doi.org/10.15864/ajse.3402",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.3837/tiis.2021.08.015",
+  "judul": "Personality Characteristic-based Enhanced Software Testing Levels for Crowd Outsourcing Environment",
+  "penulis": [
+   "Zainab Umair Kamangar",
+   "Isma Farah Siddiqui",
+   "Qasim Ali Arain",
+   "Umair Ayaz Kamangar",
+   "Nawab Muhammad Faseeh Qureshi"
+  ],
+  "tahun": 2021,
+  "jurnal": "KSII Transactions on Internet and Information Systems",
+  "penerbit": "Korea Society of Internet Information",
+  "url": "https://doi.org/10.3837/tiis.2021.08.015",
+  "sitasi": 8,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1007/s11219-016-9345-3",
+  "judul": "Integrating software quality models into risk-based testing",
+  "penulis": [
+   "Harald Foidl",
+   "Michael Felderer"
+  ],
+  "tahun": 2016,
+  "jurnal": "Software Quality Journal",
+  "penerbit": "Springer Science+Business Media",
+  "url": "https://doi.org/10.1007/s11219-016-9345-3",
+  "sitasi": 67,
+  "oa": true
+ }
+]

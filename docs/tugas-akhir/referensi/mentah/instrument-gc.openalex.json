@@ -1,0 +1,306 @@
+[
+ {
+  "sumber": "openalex",
+  "doi": "",
+  "judul": "Integrating artificial intelligence in ion-exchange chromatography for smart pharmaceutical quality control",
+  "penulis": [
+   "Nataraj P",
+   "Satheeshkumar S",
+   "M. Ravisankar",
+   "Elavarasi R",
+   "Manojkumar P"
+  ],
+  "tahun": 2025,
+  "jurnal": "Inter Continental Journal of Pharmaceutical Investigations and Research",
+  "country": "",
+  "penerbit": "",
+  "url": "https://icjpir.com/index.php/icjpir/article/view/146",
+  "sitasi": 3,
+  "oa": true,
+  "oa_pdf": "https://icjpir.com/index.php/icjpir/article/download/146/69",
+  "abstrak": "Ion-exchange chromatography (IEX) is a fundamental analytical technique widely employed for the separation, identification, and quantification of charged pharmaceutical molecules. Its ability to selectively retain ionic species makes it indispensable for analyzing active pharmaceutical ingredients (APIs), counter-ions, degradation products, excipients, and process-related impurities. Despite its versatility, method development for IEX is often challenging and time-intensive because performance depends on multiple interrelated parameters, including mobile-phase pH, buffer composition, ionic strength, gradient design, temperature, and the physicochemical characteristics of the stationary phase. Even small variations in these conditions can significantly influence retention behavior, peak shape, and resolution, resulting in long optimization cycles and demanding data interpretation. Additionally, routine quality control (QC) relies heavily on manual chromatographic review, making the process prone to variability and analytical subjectivity. The recent emergence of artificial intelligence (AI) and machine learning (ML) presents an opportunity to transform conventional IEX workflows int"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1021/acs.analchem.8b00875",
+  "judul": "Autonomous Multimodal Metabolomics Data Integration for Comprehensive Pathway Analysis and Systems Biology",
+  "penulis": [
+   "Tao Huan",
+   "Amelia Palermo",
+   "Julijana Ivanišević",
+   "Duane Rinehart",
+   "David Edler",
+   "Thiery Phommavongsay"
+  ],
+  "tahun": 2018,
+  "jurnal": "Analytical Chemistry",
+  "country": "",
+  "penerbit": "American Chemical Society",
+  "url": "https://doi.org/10.1021/acs.analchem.8b00875",
+  "sitasi": 34,
+  "oa": true,
+  "oa_pdf": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10273218/pdf/nihms-1901263.pdf",
+  "abstrak": "Comprehensive metabolomic data can be achieved using multiple orthogonal separation and mass spectrometry (MS) analytical techniques. However, drawing biologically relevant conclusions from this data and combining it with additional layers of information collected by other omic technologies present a significant bioinformatic challenge. To address this, a data processing approach was designed to automate the comprehensive prediction of dysregulated metabolic pathways/networks from multiple data sources. The platform autonomously integrates multiple MS-based metabolomics data types without constraints due to different sample preparation/extraction, chromatographic separation, or MS detection method. This multimodal analysis streamlines the extraction of biological information from the metabolomics data as well as the contextualization within proteomics and transcriptomics data sets. As a proof of concept, this multimodal analysis approach was applied to a colorectal cancer (CRC) study, in which complementary liquid chromatography-mass spectrometry (LC-MS) data were combined with proteomic and transcriptomic data. Our approach provided a highly resolved overview of colon cancer metab"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1002/ansa.202000026",
+  "judul": "Understanding the metabolic perturbations in Carica papaya Linn. due to different ripening practices/agents using gas chromatography‐mass spectrometry based metabolomics",
+  "penulis": [
+   "Sireesha Ganneru",
+   "Hussain Shaik",
+   "Kiranmayi Peddi",
+   "Mohana Krishna Reddy Mudiam"
+  ],
+  "tahun": 2020,
+  "jurnal": "Analytical Science Advances",
+  "country": "",
+  "penerbit": "Wiley",
+  "url": "https://doi.org/10.1002/ansa.202000026",
+  "sitasi": 11,
+  "oa": true,
+  "oa_pdf": "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/ansa.202000026",
+  "abstrak": "The study of fruit-ripening mechanism is vital as it plays a key role in the maintenance of fruit quality. Use of various xenobiotics for quick ripening has been shown to impact the quality of fruit, which in turn affect human health. In the present study, we made an attempt to understand the metabolic perturbations in Carica papaya Linn. (papaya), which has been ripened either by the ripening practice (room temperature process as control) and/or ripening agents (calcium carbide and ethylene) using gas chromatography-mass spectrometry (GC-MS) based metabolomics. The partial least squares-discriminant analysis has revealed significant alternations in 13 metabolites mainly sugars, amino acids, fatty acids, and organic acids as well as disturbances in five metabolic pathways due to different ripening practice/agents. The individual comparison of calcium carbide with control and ethylene with control has found 13 and 11 metabolites, respectively, which are common to the PLS-DA of three ripening groups. The GC-MS-based metabolomics has been able to predict the metabolic perturbations in papaya resulting from the ripening practice/agents. The findings from the present analysis has a wide"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1186/s41181-025-00413-z",
+  "judul": "Development of a radio thin-layer chromatography scanner: Design and qualification",
+  "penulis": [
+   "Tomás Chivato Martín-Falquina",
+   "Elena Miñana Olmo",
+   "Ángela Alonso García",
+   "Matthias Rosezky"
+  ],
+  "tahun": 2025,
+  "jurnal": "EJNMMI Radiopharmacy and Chemistry",
+  "country": "",
+  "penerbit": "Springer Nature",
+  "url": "https://doi.org/10.1186/s41181-025-00413-z",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://link.springer.com/content/pdf/10.1186/s41181-025-00413-z.pdf",
+  "abstrak": "BACKGROUND: Radiochemical Purity (RCP) assessment is a fundamental quality control parameter in radiopharmaceutical production. Thin-Layer Chromatography (TLC) using a radio-TLC scanner is the most common method employed to determine RCP. However, commercial devices are often expensive and may not be accessible for research environments or budget-constrained laboratories. This study presents the development of a low-cost, open-source radio-TLC scanner utilizing a silicon photomultiplier-based scintillation detector and a linear actuator. The system was designed to scan TLC strips and provide quantitative analysis. Validation for analysis of technetium-99m labeled compounds followed regulatory guidelines and included assessment of background noise, linearity, repeatability, positional accuracy, and comparative analysis against a commercial scanner. RESULTS: The system demonstrated good analytical performance, and comparative testing revealed a strong agreement with the results obtained using a commercial radio-TLC scanner. CONCLUSION: The custom radio-TLC scanner represents a viable and affordable alternative for radiochemical purity assessment in radiopharmaceutical quality control"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1038/s41596-020-00455-4",
+  "judul": "Cognitive analysis of metabolomics data for systems biology",
+  "penulis": [
+   "Erica L.‐W. Majumder",
+   "Elizabeth Billings",
+   "H. Paul Benton",
+   "Richard L. Martin",
+   "Amelia Palermo",
+   "Carlos Guijas"
+  ],
+  "tahun": 2021,
+  "jurnal": "Nature Protocols",
+  "country": "",
+  "penerbit": "Nature Portfolio",
+  "url": "https://doi.org/10.1038/s41596-020-00455-4",
+  "sitasi": 33,
+  "oa": true,
+  "oa_pdf": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10357461/pdf/nihms-1901300.pdf",
+  "abstrak": ""
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1371/journal.pone.0357115",
+  "judul": "Analysis of porphyrins from serum and the benefit of inert biphenyl columns for liquid chromatography separation",
+  "penulis": [
+   "Moritz Unnerstall",
+   "Manfred Fobker",
+   "Patrick Christian Opitz",
+   "Lukas Helmer",
+   "Eric Suero Molina",
+   "Simone König"
+  ],
+  "tahun": 2026,
+  "jurnal": "PLoS ONE",
+  "country": "",
+  "penerbit": "Public Library of Science",
+  "url": "https://doi.org/10.1371/journal.pone.0357115",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0357115&type=printable",
+  "abstrak": "Reversed-phase liquid chromatography (LC) is a major separation technique for porphyrins. We coupled C18-based LC with mass spectrometry (MS) for the detection of protoporphyrin IX (PPIX) in the context of neurosurgery, where it is used as a fluorescence marker for tumor visualisation. Here, we demonstrate advantages of the replacement of the C18 with an inert biphenyl (iBP) column, which improved separation resolution and increased detection sensitivity in LC-MS of six porphyrins (uroporphyrin I, hepta-, hexa-, and pentacarboxyporphyrin I, coproporphyrins I and III) associated with the heme biosynthesis pathway. They are of potential interest as intermediates and side products in our research on 5-aminolevulinic acid-induced fluorescence-guided neurosurgery. Porphyrins consist of conjugated π-systems which interact with aromatic stationary phases such as BP by taking advantage of π-π stacking interactions. Carryover observed with PPIX on endcapped C18 stationary phase was reduced. This improvement was due to the reduction of non-specific adsorption on metallic surfaces from the LC instrument by using inert column hardware combined with the BP stationary phase. Passivation by chemi"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1002/adfm.202303615",
+  "judul": "The Impact of Digitalized Data Management on Materials Systems Workflows",
+  "penulis": [
+   "Frank Tristram",
+   "Nicole Jung",
+   "Patrick Hodapp",
+   "Rasmus R. Schröder",
+   "Christof Wöll",
+   "Stefan Bräse"
+  ],
+  "tahun": 2023,
+  "jurnal": "Advanced Functional Materials",
+  "country": "",
+  "penerbit": "Wiley",
+  "url": "https://doi.org/10.1002/adfm.202303615",
+  "sitasi": 11,
+  "oa": true,
+  "oa_pdf": "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/adfm.202303615",
+  "abstrak": "The basic modules for materials research are systems for the design, synthesis, preparation, analysis, and application of materials and materials systems. To be efficient and produce findable, accessible, interoperable, and reusable (FAIR) data, state‐of‐the‐art materials research needs to consider the integration of research data management (RDM) workflows and, in the end, the implementation of process automation concepts for all parts of the main modules. Here, the state‐of‐the‐art methods of RDM in academia are described and a perspective on the future of digitalized molecular material systems workflows is given. The different elements of an integrated research data management strategy are described, and examples of automated processes are depicted. As such, the use of electronic lab notebooks for comprehensive documentation, the use of data‐integration and data‐conversion strategies, and the establishment of two platforms that enable the automated synthesis of chemical components for materials and the analysis of materials by electron microscopy, are highlighted. Two examples of beneficial effects of successful RDM strategies are presented, showing a sophisticated tool for data"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1016/j.chroma.2022.462818",
+  "judul": "Investigation of the effects of solvent-mismatch and immiscibility in normal-phase × aqueous reversed-phase liquid chromatography",
+  "penulis": [
+   "Gino Groeneveld",
+   "Melissa N. Dunkle",
+   "Matthias Pursch",
+   "Edwin P. C. Mes",
+   "Peter J. Schoenmakers",
+   "Andrea Gargano"
+  ],
+  "tahun": 2022,
+  "jurnal": "Journal of Chromatography A",
+  "country": "",
+  "penerbit": "Elsevier BV",
+  "url": "https://doi.org/10.1016/j.chroma.2022.462818",
+  "sitasi": 26,
+  "oa": true,
+  "oa_pdf": "https://www.sciencedirect.com/science/article/pii/S0021967322000164/pdf",
+  "abstrak": "Comprehensive two-dimensional liquid chromatography (LC × LC) is an attractive separation technique that allows achieving high peak capacities and information on chemical correlations. Unfortunately, its application in industrial practice is still not widespread due to limiting factors such as complex method development, tedious method optimization and solvent-incompatibility (such as solvent-strength mismatch or immiscibility experienced during fraction transfer). A severe case of solvent-incompatibility is encountered in the comprehensive coupling of normal-phase LC and reversed-phase LC (NPLC × RPLC). NPLC × RPLC is considered a desirable LC × LC system, especially for the characterization of synthetic polymers, due to the high orthogonality of the two retention mechanisms. However, its experimental realization often suffers from solvent-injection effects in the RPLC dimension, such as peak-deformation, peak-splitting, or even unretained elution (\"breakthrough\") of sample components. Such a decrease in performance or loss of retention is highly dependent on the types of solvents used. To explore the boundaries of solvent compatibility, we applied large-volume injections (LVI) of"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "",
+  "judul": "Non-Linear Inverse Liquid-Solid Chromatography as a Methodology to Characterize Drug Concentration Losses to Polymeric Materials used in Body-on-a-Chip Devices for Drug Discovery",
+  "penulis": [
+   "Mark T. Schnepper"
+  ],
+  "tahun": 2020,
+  "jurnal": "STARS (University of Central Florida)",
+  "country": "",
+  "penerbit": "University of Central Florida",
+  "url": "https://stars.library.ucf.edu/etd2020/285",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "",
+  "abstrak": "Body-on-a-chip and human-on-a-chip systems are currently being used to augment and could eventually replace animal models in drug discovery and basic biological research. However, hydrophobic molecules, especially therapeutic compounds, tend to adsorb to the polymer materials used to create these microfluidic platforms, which may distort the dose-response curves that feed into Pharmacokinetic/Pharmacodynamic (PK/PD) models which translate preclinical data into predictions of clinical outcomes. Adsorption of hydrophobic molecules to these polymer materials needs better characterization. Inverse Liquid-Solid Chromatography paired with a numerical optimization based on the Langmuir model of adsorption was used to characterize the adsorption isotherm parameters of selected drugs to polydimethylsiloxane (PDMS) and polymethylmethacrylate (PMMA), polymers commonly used in these platforms after extensive modification to an existing HPLC-MS instrument. Surface modification by organosilanes is one method being explored to modify PDMS, but the effect of organosilanes on drug adsorption isotherms are not well characterized. We utilized Inverse Liquid-Solid Chromatography (ILC) to characterize "
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1016/j.sajb.2021.10.005",
+  "judul": "Integrating chemotaxonomic-based metabolomics data with DNA barcoding for plant identification: A case study on south-east African Erythroxylaceae species",
+  "penulis": [
+   "Paul Sewes Frederick Alberts",
+   "J.J.M. Meyer"
+  ],
+  "tahun": 2021,
+  "jurnal": "South African Journal of Botany",
+  "country": "",
+  "penerbit": "Elsevier BV",
+  "url": "https://doi.org/10.1016/j.sajb.2021.10.005",
+  "sitasi": 14,
+  "oa": true,
+  "oa_pdf": "",
+  "abstrak": "Plants have been used as medicines for millennia and are major contributors to developed western pharmacopoeia. The Erythroxylum and Nectaropetalum genera belong to the Erythroxylaceae (coca) family, with select species capable of producing highly valued ‘blockbuster’ medicinal compounds including, amongst others atropine, cocaine, scopolamine, and tigloidine. Erythroxylum delagoense, E. emarginatum, E. pictum, N. capense and N. zuluense are indigenous to the south-east tropical regions of Africa. The morphological similarity between these taxa make identification to species-level troublesome and often unreliable, indicating a need for alternative identification methods. This study aimed to compare gas chromatography-mass spectrometry (GC-MS)- and nuclear magnetic resonance (NMR)-based metabolomics analyses with DNA barcoding to evaluate the identifying characteristics of these coca species. The results emphasise the importance of integrating chemotaxonomy and DNA barcoding techniques in plant identification. In this sample of the Erythroxylaceae, the differentiating identification accuracy was shown to increase from morphology to DNA barcoding to chemotaxonomy. This study further "
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.3390/pharmaceutics16111381",
+  "judul": "Chemical Composition and Bioactivity Dataset Integration to Identify Antiproliferative Compounds in Phyllanthus Plants",
+  "penulis": [
+   "Luis E. Díaz",
+   "Taylor H. Díaz-Herrera",
+   "Ericsson David Coy-Barrera"
+  ],
+  "tahun": 2024,
+  "jurnal": "Pharmaceutics",
+  "country": "",
+  "penerbit": "Multidisciplinary Digital Publishing Institute",
+  "url": "https://doi.org/10.3390/pharmaceutics16111381",
+  "sitasi": 1,
+  "oa": true,
+  "oa_pdf": "",
+  "abstrak": "BACKGROUND/OBJECTIVES: Phyllanthus species are renowned in traditional medicine for their diverse therapeutic properties, including potential anticancer activities. This study explored the antiproliferative potential of six Phyllanthus species by integrating chemical composition with bioactivity assays to identify key antiproliferative compounds. METHODS: The integration of liquid chromatography-mass spectrometry (LC-MS)-based chemical composition data with antiproliferative activity against three cancer cell lines-PC-3 (prostate adenocarcinoma), SiHa (cervical carcinoma), and A549 (lung carcinoma)-as well as a normal mouse fibroblast line (L929) was performed by covariate analysis. These compounds were subsequently isolated and structurally characterized using spectroscopic methods. RESULTS: Through covariate statistics, seven m/z features were found to be plausible active compounds, and after isolation, they were related to butyrolactone and arylnaphthalide lignans. Among the active isolates, an unreported compound, (+)-phyllanlathyrin 6, was discovered in the aerial part of Phyllanthus lathyroides. The isolated compounds exhibited moderate to good antiproliferative activity (IC5"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.30744/brjac.2179-3425.rv-03-2020",
+  "judul": "Multi-omics: An Opportunity to Dive into Systems Biology",
+  "penulis": [
+   "Emerson A. F. dos Santos",
+   "Elisa Castañeda Santa Cruz",
+   "Henrique Caracho Ribeiro",
+   "Luidy Darllan Barbosa",
+   "Flávia da Silva Zandonadi",
+   "Alessandra Sussulini"
+  ],
+  "tahun": 2020,
+  "jurnal": "Brazilian Journal of Analytical Chemistry",
+  "country": "",
+  "penerbit": "",
+  "url": "https://doi.org/10.30744/brjac.2179-3425.rv-03-2020",
+  "sitasi": 8,
+  "oa": true,
+  "oa_pdf": "https://doi.org/10.30744/brjac.2179-3425.rv-03-2020",
+  "abstrak": "Omics data integration employing multi-omics approach is an outstanding opportunity to design a reliable picture of the biochemistry and dynamics of biological systems, as well as prioritize strategies for biomarker discovery. Biological functions are characterized by complex interaction networks, in which the dynamics of biomolecules manages physical and biochemical processes. However, since the emergence of omic sciences, researchers are still looking for the most accurate method to classify and determine the identity and function of biomarkers that describe a system and the ongoing biological processes. Thus, according to the strategies unveiled in the multi-omics literature, this is considered a challenging science field. Therefore, this review describes a workflow example regarding multi-omics data integration, indicating mathematical and computational tools in analysis pipelines that use various methods to perform a sequence of tasks, which would be able to describe biological processes within the systems biology context."
+ },
+ {
+  "sumber": "openalex",
+  "doi": "",
+  "judul": "From Floc to Reactor Scales: A Multi-Faceted Investigation Integrating Microbial Ecological Experiments and Computational Modeling to Understand Aerobic Wastewater Systems.",
+  "penulis": [
+   "Joseph E. Weaver"
+  ],
+  "tahun": 2020,
+  "jurnal": "NCSU Libraries Repository (North Carolina State University Libraries)",
+  "country": "",
+  "penerbit": "North Carolina State University",
+  "url": "https://www.lib.ncsu.edu/resolver/1840.20/38560",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "",
+  "abstrak": "Experiments and Computational Modeling to Understand Aerobic Wastewater Systems. (Under the direction of Dr"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.3390/cancers17172742",
+  "judul": "Colorectal Cancer Detection Through Sweat Volatilome Using an Electronic Nose System and GC-MS Analysis",
+  "penulis": [
+   "Cristhian Manuel Durán Acevedo",
+   "Jeniffer Katerine Carrillo Gómez",
+   "Gustavo Adolfo Bautista Gomez",
+   "José Luis Carrero-Carrero",
+   "Rogelio Flores‐Ramírez"
+  ],
+  "tahun": 2025,
+  "jurnal": "Cancers",
+  "country": "",
+  "penerbit": "Multidisciplinary Digital Publishing Institute",
+  "url": "https://doi.org/10.3390/cancers17172742",
+  "sitasi": 9,
+  "oa": true,
+  "oa_pdf": "",
+  "abstrak": "BACKGROUND: Colorectal cancer (CRC) remains one of the leading causes of cancer-related mortality worldwide, emphasizing the urgent need for early, non-invasive, and accessible diagnostic tools. This study aimed to evaluate the effectiveness of a microelectromechanical systems (MEMS)-based electronic nose (E-nose) in combination with gas chromatography-mass spectrometry (GC-MS) for CRC detection through sweat volatile organic compounds (VOCs). METHODS: A total of 136 sweat samples were collected from 68 volunteer participants. Samples were processed using solid-phase microextraction (SPME) and analyzed by GC-MS, while a custom-designed E-nose system comprising 14 gas sensors captured real-time VOC profiles. Data were analyzed using multivariate statistical techniques, including PCA and PLS-DA, and classified with machine learning algorithms (LDA, LR, SVM, k-NN). RESULTS: GC-MS analysis revealed statistically significant differences between CRC patients and healthy controls (COs). Cross-validation showed that the highest classification accuracy for GC-MS data was 81% with the k-NN classifier, whereas E-nose data achieved up to 97% accuracy using the LDA classifier. CONCLUSIONS: Swea"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1021/acsmeasuresciau.6c00039",
+  "judul": "Rapid Classification of Coffee Varieties Using Single-Bean Hot Gas Extraction Ion-Mobility Spectrometry with Machine Learning",
+  "penulis": [
+   "Nathanael Aaron Prayoga",
+   "Chamarthi Maheswar Raju",
+   "Pawel Lukasz Urban"
+  ],
+  "tahun": 2026,
+  "jurnal": "ACS Measurement Science Au",
+  "country": "",
+  "penerbit": "American Chemical Society",
+  "url": "https://doi.org/10.1021/acsmeasuresciau.6c00039",
+  "sitasi": 1,
+  "oa": true,
+  "oa_pdf": "https://pubs.acs.org/doi/pdf/10.1021/acsmeasuresciau.6c00039?ref=article_openPDF",
+  "abstrak": "Coffee is consumed by over one billion people daily, creating a high risk of adulteration where premium varieties are blended with inferior fillers. While various analytical techniques exist, they are often expensive and require labor-intensive sample preparation, such as grinding and brewing. Here, we present a proof-of-concept of a non-destructive platform that integrates ion-mobility spectrometry with online hot-gas extraction for rapid classification of coffee varieties using single-bean samples. The integration of a 1D convolutional neural network (CNN) model enables automated differentiation with 100% classification accuracy across four coffee bean varieties (Civet Arabica, Civet Robusta, carbonic maceration, and anaerobic fermentation natural) at an optimal bin width of 0.25 ms. When expanded to 10 diverse coffee bean varieties, the 1D CNN model achieved ∼92% independent test accuracy at a bin width of 0.10 ms. Furthermore, the system successfully monitored aroma degradation over 3 weeks and accurately predicted degradation patterns of anaerobic fermentation natural Arabica. Additionally, this 1D CNN model achieved 90% accuracy in predicting the presence of adulterants in co"
+ }
+]

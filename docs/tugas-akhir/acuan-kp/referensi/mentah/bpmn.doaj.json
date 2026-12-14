@@ -1,0 +1,188 @@
+[
+ {
+  "sumber": "doaj",
+  "doi": "10.1109/ACCESS.2017.2788410",
+  "judul": "CodingBlind: Automated Cloud Services Generation From Printed Forms and BPMN",
+  "penulis": [
+   "Han Yu",
+   "Congcong Ye",
+   "Hongming Cai",
+   "Lihong Jiang",
+   "Cheng Xie",
+   "Boyi Xu"
+  ],
+  "tahun": 2018,
+  "jurnal": "IEEE Access",
+  "penerbit": "IEEE",
+  "url": "https://doi.org/10.1109/ACCESS.2017.2788410",
+  "sitasi": 0
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.3390/data5040099",
+  "judul": "Specialization of Business Process Model and Notation Applications in Medicine—A Review",
+  "penulis": [
+   "Hana Tomaskova",
+   "Martin Kopecky"
+  ],
+  "tahun": 2020,
+  "jurnal": "Data",
+  "penerbit": "MDPI AG",
+  "url": "https://doi.org/10.3390/data5040099",
+  "sitasi": 0
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.14746/rrpr.2026.79.09",
+  "judul": "Land use decision modeling with opportunity costs",
+  "penulis": [
+   "Paulina Badura"
+  ],
+  "tahun": 2026,
+  "jurnal": "Rozwój Regionalny i Polityka Regionalna",
+  "penerbit": "Adam Mickiewicz University in Poznań",
+  "url": "https://doi.org/10.14746/rrpr.2026.79.09",
+  "sitasi": 0
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.3390/s22228677",
+  "judul": "Advanced Control Systems in Industry 5.0 Enabling Process Mining",
+  "penulis": [
+   "Alessandro Massaro"
+  ],
+  "tahun": 2022,
+  "jurnal": "Sensors",
+  "penerbit": "MDPI AG",
+  "url": "https://doi.org/10.3390/s22228677",
+  "sitasi": 0
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.1109/ACCESS.2024.3450690",
+  "judul": "A Model-Based Approach to Enhance the Communication Between the Participants of Collaborative Business Processes",
+  "penulis": [
+   "Amber Murtaza",
+   "Abdul Rehman",
+   "Saif Ur Rehman Malik",
+   "Gouher Ahmed",
+   "Assad Abbas",
+   "Muhammad Adnan Khan"
+  ],
+  "tahun": 2024,
+  "jurnal": "IEEE Access",
+  "penerbit": "IEEE",
+  "url": "https://doi.org/10.1109/ACCESS.2024.3450690",
+  "sitasi": 0
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.1017/cts.2020.418",
+  "judul": "4340 Piloting Implementation and Dissemination of Best Practice Guidelines Using BPM+Health",
+  "penulis": [
+   "James McClay",
+   "Pawan Goyal"
+  ],
+  "tahun": 2020,
+  "jurnal": "Journal of Clinical and Translational Science",
+  "penerbit": "Cambridge University Press",
+  "url": "https://doi.org/10.1017/cts.2020.418",
+  "sitasi": 0
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.20998/2079-0023.2024.02.08",
+  "judul": "SOFTWARE DEVELOPMENT AND RESEARCH FOR MACHINE LEARNING-BASED STRUCTURAL ERRORS DETECTION IN BPMN MODELS",
+  "penulis": [
+   "Andrii Kopp",
+   "Dmytro Orlovskyi",
+   "Igor Gamayun",
+   "Illia Sapozhnykov"
+  ],
+  "tahun": 2024,
+  "jurnal": "Вісник Національного технічного університету \"ХПÌ\": Системний аналіз, управління та інформаційні технології",
+  "penerbit": "National Technical University Kharkiv Polytechnic Institute",
+  "url": "https://doi.org/10.20998/2079-0023.2024.02.08",
+  "sitasi": 0
+ },
+ {
+  "sumber": "doaj",
+  "doi": "",
+  "judul": "Developing a Business Application with BPM and MDE",
+  "penulis": [
+   "H. Fernández Fernández",
+   "Juan Manuel Cueva Lovelle",
+   "Vicente García Díaz",
+   "Cristina Pelayo G. Bustelo",
+   "Oscar Sanjuan Martinez",
+   "Elías Palacios González"
+  ],
+  "tahun": 2009,
+  "jurnal": "International Journal of Interactive Multimedia and Artificial Intelligence",
+  "penerbit": "Universidad Internacional de La Rioja (UNIR)",
+  "url": "https://www.ijimai.org/index.php/ijimai/article/view/5801",
+  "sitasi": 0
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.34866/pa3d-vn10",
+  "judul": "Modelling of validation process with BPMN notation",
+  "penulis": [
+   "Joanna Łabędzka"
+  ],
+  "tahun": 2022,
+  "jurnal": "Edukacja Ustawiczna Dorosłych",
+  "penerbit": "Łukasiewicz Research Network – The Institute for Sustainable Technologies",
+  "url": "https://doi.org/10.34866/pa3d-vn10",
+  "sitasi": 0
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.26565/2524-2547-2024-68-11",
+  "judul": "DEDICATING PROJECT MANAGEMENT TOOLS TO DIGITAL MARKETING EFFECTIVENESS",
+  "penulis": [
+   "Tinatin Mshvidobadze",
+   "Maka Sosanidze"
+  ],
+  "tahun": 2024,
+  "jurnal": "Соціальна економіка",
+  "penerbit": "V. N. Karazin Kharkiv National University",
+  "url": "https://doi.org/10.26565/2524-2547-2024-68-11",
+  "sitasi": 0
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.26714/jichi.v6i2.19048",
+  "judul": "The Digital Efficiency Paradox: Modeling the Trade-off Between Documentation Speed and Patient Interaction in Infrastructure-Limited EHR Ecosystems",
+  "penulis": [
+   "Amanda Appiah Acheampong",
+   "Samuel Antwi",
+   "Josephine Arhin Gordon",
+   "Khadijatu Adiss Yusif",
+   "Maame Dankwah Tiboah Asare",
+   "Richard Peter Yalley"
+  ],
+  "tahun": 2025,
+  "jurnal": "Journal of Intelligent Computing and Health Informatics",
+  "penerbit": "Universitas Muhammadiyah Semarang",
+  "url": "https://doi.org/10.26714/jichi.v6i2.19048",
+  "sitasi": 0
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.3390/info14010003",
+  "judul": "BIPMIN: A Gamified Framework for Process Modeling Education",
+  "penulis": [
+   "Kylie Bedwell",
+   "Giacomo Garaccione",
+   "Riccardo Coppola",
+   "Luca Ardito",
+   "Maurizio Morisio"
+  ],
+  "tahun": 2022,
+  "jurnal": "Information",
+  "penerbit": "MDPI AG",
+  "url": "https://doi.org/10.3390/info14010003",
+  "sitasi": 0
+ }
+]

@@ -1,0 +1,174 @@
+[
+ {
+  "sumber": "crossref",
+  "doi": "10.69888/ftscs.2024.000200",
+  "judul": "Research on Oracle Database Performance Optimization in IT-based University Educational Management System",
+  "penulis": [
+   "Padmaja Pulivarthy"
+  ],
+  "tahun": 2024,
+  "jurnal": "FMDB Transactions on Sustainable Computing Systems",
+  "penerbit": "Fernando Martins De Bulhão Publishing Company",
+  "url": "https://doi.org/10.69888/ftscs.2024.000200",
+  "sitasi": 11
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.55041/isjem01292",
+  "judul": "AI-Augmented Database Indexing for High-Performance Query Optimization",
+  "penulis": [
+   "Ritesh Kumar"
+  ],
+  "tahun": 2023,
+  "jurnal": "International Scientific Journal of Engineering and Management",
+  "penerbit": "Edtech Publishers (OPC) Private Limited",
+  "url": "https://doi.org/10.55041/isjem01292",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.58346/jowua.2025.i2.028",
+  "judul": "Performance Tuning for Cloud-Based Databases Oracle/Postgres: Analyzing Query Optimization Techniques",
+  "penulis": [
+   "Harsha Vardhan Reddy Kavuluri",
+   "Suresh Babu Avula",
+   "Adithya Sirimalla"
+  ],
+  "tahun": 2025,
+  "jurnal": "Journal of Wireless Mobile Networks, Ubiquitous Computing, and Dependable Applications",
+  "penerbit": "SASA Publications",
+  "url": "https://doi.org/10.58346/jowua.2025.i2.028",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.34306/ijcitsm.v2i2.84",
+  "judul": "Query Optimization In MySQL Database Using Index",
+  "penulis": [
+   "Siti Maesaroh",
+   "Heru Gunawan",
+   "Agung Lestari",
+   "Muhammad Sufyan  Ats Tsaurie",
+   "Mohamad Fauji"
+  ],
+  "tahun": 2022,
+  "jurnal": "International Journal of Cyber and IT Service Management",
+  "penerbit": "Pandawan",
+  "url": "https://doi.org/10.34306/ijcitsm.v2i2.84",
+  "sitasi": 15
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.63282/3050-9416.ijaibdcms-v2i4p111",
+  "judul": "Predictive Database Performance Optimization Using Machine Learning-Driven Query Workload Modeling",
+  "penulis": [
+   "Chaithanya Kumar Reddy Nala Obannagari",
+   "Parameswara Reddy Nangi"
+  ],
+  "tahun": 2021,
+  "jurnal": "International Journal of AI, BigData, Computational and Management Studies",
+  "penerbit": "ScienceTech Xplore",
+  "url": "https://doi.org/10.63282/3050-9416.ijaibdcms-v2i4p111",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1515/geo-2022-0554",
+  "judul": "Query optimization-oriented lateral expansion method of distributed geological borehole database",
+  "penulis": [
+   "Qingjia Luo"
+  ],
+  "tahun": 2023,
+  "jurnal": "Open Geosciences",
+  "penerbit": "Walter de Gruyter GmbH",
+  "url": "https://doi.org/10.1515/geo-2022-0554",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.65923/d7j4wn48",
+  "judul": "Intelligent Load Balancing and Query Optimization in Distributed Graph Database Architectures",
+  "penulis": [
+   "Jabulani Khumalo"
+  ],
+  "tahun": 2026,
+  "jurnal": "ThinkTide Global Research Journal",
+  "penerbit": "Nex-Gen Unit for Zealous Minds (NUZM)",
+  "url": "https://doi.org/10.65923/d7j4wn48",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.53799/zb6b1375",
+  "judul": "Optimizing Database System Performance: Design and Query Optimization Strategies",
+  "penulis": [
+   "Juanda Hakim Lubis",
+   "Ivan Jaya",
+   "Fajrul Malik Aminullah Napitupulu",
+   "Herman Mawengkang"
+  ],
+  "tahun": 2026,
+  "jurnal": "AIUB Journal of Science and Engineering (AJSE)",
+  "penerbit": "American International University - Bangladesh",
+  "url": "https://doi.org/10.53799/zb6b1375",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.63282/3117-5481/aijcst-v6i2p102",
+  "judul": "High-Performance Distributed Database Partitioning Using Machine Learning-Driven Workload Forecasting and Query Optimization",
+  "penulis": [
+   "Parameswara Reddy Nangi",
+   "Chaithanya Kumar Reddy Nala Obannagari"
+  ],
+  "tahun": 2024,
+  "jurnal": "American International Journal of Computer Science and Technology",
+  "penerbit": "ScienceTech Xplore",
+  "url": "https://doi.org/10.63282/3117-5481/aijcst-v6i2p102",
+  "sitasi": 3
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.33633/tc.v22i2.7831",
+  "judul": "Performance Tuning Oracle 11g Database Melalui Inisial Paramater, Structure Database dan SQL Tuning. Studi Pada ERP SISFORBUN Dana Pensiun Perkebunan (DAPENBUN)",
+  "penulis": [
+   "- Samidi",
+   "- Hariyanto"
+  ],
+  "tahun": 2023,
+  "jurnal": "Techno.Com",
+  "penerbit": "IntSys Research",
+  "url": "https://doi.org/10.33633/tc.v22i2.7831",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.47392/irjaem.2025.0235",
+  "judul": "Combinatorial Approaches to Database Query Optimization: Enhancing Efficiency and Performance",
+  "penulis": [
+   "Tapasya Gaikwad",
+   "Ashwini Mohite",
+   "Madhavi Tarawade"
+  ],
+  "tahun": 2025,
+  "jurnal": "International Research Journal on Advanced Engineering and Management (IRJAEM)",
+  "penerbit": "RSP Science Hub",
+  "url": "https://doi.org/10.47392/irjaem.2025.0235",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.33005/sitasi.v3i1.411",
+  "judul": "ANALISIS PERBANDINGAN KECEPATAN PRIVILEGES INDEX PADA DATABASE ORACLE DAN DATABASE MYSQL",
+  "penulis": [
+   "Verina Renata Putri",
+   "Cintami Prasista Wibowo",
+   "Heldha Ayu Setia"
+  ],
+  "tahun": 2023,
+  "jurnal": "Prosiding Seminar Nasional Teknologi dan Sistem Informasi",
+  "penerbit": "University of Pembangunan Nasional Veteran Jawa Timur",
+  "url": "https://doi.org/10.33005/sitasi.v3i1.411",
+  "sitasi": 0
+ }
+]

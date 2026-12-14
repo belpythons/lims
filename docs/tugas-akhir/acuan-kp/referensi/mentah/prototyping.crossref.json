@@ -1,0 +1,174 @@
+[
+ {
+  "sumber": "crossref",
+  "doi": "10.1007/s10664-023-10331-w",
+  "judul": "An empirically based model of software prototyping: a mapping study and a multi-case study",
+  "penulis": [
+   "Elizabeth Bjarnason",
+   "Franz Lang",
+   "Alexander Mjöberg"
+  ],
+  "tahun": 2023,
+  "jurnal": "Empirical Software Engineering",
+  "penerbit": "Springer Science and Business Media LLC",
+  "url": "https://doi.org/10.1007/s10664-023-10331-w",
+  "sitasi": 31
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.26634/jse.15.1.17933",
+  "judul": "Comparative Analysis Of Structured System Development Life Cycle Methodologies: Rapid Application Development, Prototyping, And Scrum",
+  "penulis": [],
+  "tahun": 2021,
+  "jurnal": "i-manager's Journal on Software Engineering",
+  "penerbit": "i-manager Publications",
+  "url": "https://doi.org/10.26634/jse.15.1.17933",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.38035/rrj.v8i3.2056",
+  "judul": "Generative AI-Based Software Testing Implementation Model in Agile Development Methodology: Systematic Literature Review",
+  "penulis": [
+   "Linmas Ditasari",
+   "Teguh Raharjo"
+  ],
+  "tahun": 2026,
+  "jurnal": "Ranah Research : Journal of Multidisciplinary Research and Development",
+  "penerbit": "Yayasan Dharma Indonesia Tercinta (Dinasti)",
+  "url": "https://doi.org/10.38035/rrj.v8i3.2056",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.58346/jisis.2026.i1.004",
+  "judul": "The Model of Software Effort Estimation in the Context of Methodology Agile and Software Development",
+  "penulis": [
+   "Shahad Wissam Abdulfattah Khattab",
+   "Jamal Salahaldeen Alneamy"
+  ],
+  "tahun": 2026,
+  "jurnal": "Journal of Internet Services and Information Security",
+  "penerbit": "SASA Publications",
+  "url": "https://doi.org/10.58346/jisis.2026.i1.004",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.37661/1816-0301-2022-19-1-88-95",
+  "judul": "Methodology of software development with the use of the model of distributed object-based stochastic hybrid systems",
+  "penulis": [
+   "R. Е. Sharykin"
+  ],
+  "tahun": 2022,
+  "jurnal": "Informatics",
+  "penerbit": "United Institute of Informatics Problems of the National Academy of Sciences of Belarus",
+  "url": "https://doi.org/10.37661/1816-0301-2022-19-1-88-95",
+  "sitasi": 1
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.5194/gmd-16-907-2023",
+  "judul": "The pseudo-global-warming (PGW) approach: methodology, software package PGW4ERA5 v1.1, validation, and sensitivity analyses",
+  "penulis": [
+   "Roman Brogli",
+   "Christoph Heim",
+   "Jonas Mensch",
+   "Silje Lund Sørland",
+   "Christoph Schär"
+  ],
+  "tahun": 2023,
+  "jurnal": "Geoscientific Model Development",
+  "penerbit": "Copernicus GmbH",
+  "url": "https://doi.org/10.5194/gmd-16-907-2023",
+  "sitasi": 90
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.26634/jse.16.1.14515",
+  "judul": "Study Of An Approach Using Agile Software Development Methodology With Scrum",
+  "penulis": [
+   "Purvi Sankhe"
+  ],
+  "tahun": 2021,
+  "jurnal": "i-manager's Journal on Software Engineering",
+  "penerbit": "i-manager Publications",
+  "url": "https://doi.org/10.26634/jse.16.1.14515",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1145/3743132",
+  "judul": "<scp>EvoTaint</scp>\n                    : Incremental Static Taint Analysis of Evolving Android Apps",
+  "penulis": [
+   "Jiawei Guo",
+   "Haipeng Cai"
+  ],
+  "tahun": 2026,
+  "jurnal": "ACM Transactions on Software Engineering and Methodology",
+  "penerbit": "Association for Computing Machinery (ACM)",
+  "url": "https://doi.org/10.1145/3743132",
+  "sitasi": 4
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.54650/jusibi.v5i2.521",
+  "judul": "Implementation of Agile Software Development Methodology in Software Projects",
+  "penulis": [
+   "Handrie Noprisson"
+  ],
+  "tahun": 2023,
+  "jurnal": "JUSIBI (Jurnal Sistem Informasi dan Bisnis)",
+  "penerbit": "Lembaga Penelitian, Pengabdian Masyarakat, Penerbitan dan Percetakan Yayasan Sejahtera Bersama Bengkulu",
+  "url": "https://doi.org/10.54650/jusibi.v5i2.521",
+  "sitasi": 1
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1515/auto-2022-0034",
+  "judul": "On the development of control solutions for local energy communities",
+  "penulis": [
+   "A. Benigni",
+   "A. Xhonneux",
+   "D. Carta",
+   "T. Pesch",
+   "D. Muller"
+  ],
+  "tahun": 2022,
+  "jurnal": "at - Automatisierungstechnik",
+  "penerbit": "Walter de Gruyter GmbH",
+  "url": "https://doi.org/10.1515/auto-2022-0034",
+  "sitasi": 6
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1002/sd.3299",
+  "judul": "Methodology to Track Incremental Adaptation in Smallholder Farmers' Livelihood Changes in\n                    <i>Wolaita</i>\n                    Zone, Ethiopia",
+  "penulis": [
+   "Workneh Fanta",
+   "Pat Gibbons",
+   "Berhanu Kuma"
+  ],
+  "tahun": 2024,
+  "jurnal": "Sustainable Development",
+  "penerbit": "Wiley",
+  "url": "https://doi.org/10.1002/sd.3299",
+  "sitasi": 1
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1145/3725214",
+  "judul": "SILVA: A Scalable Incremental Layered Sparse Value-Flow Analysis",
+  "penulis": [
+   "Jiayi Wang",
+   "Yu Wang",
+   "Ke Wang",
+   "Linzhang Wang"
+  ],
+  "tahun": 2025,
+  "jurnal": "ACM Transactions on Software Engineering and Methodology",
+  "penerbit": "Association for Computing Machinery (ACM)",
+  "url": "https://doi.org/10.1145/3725214",
+  "sitasi": 6
+ }
+]

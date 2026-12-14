@@ -1,0 +1,96 @@
+[
+ {
+  "sumber": "doaj",
+  "doi": "10.33020/saintekom.v13i2.424",
+  "judul": "Rancang Bangun Sistem Informasi Pencarian Data Objek Pemajuan Kebudayaan Kota Bengkulu dengan Algoritma Sequential Searching",
+  "penulis": [
+   "Nur Rochmah Dyah Pujiastuti",
+   "Wahyu Dwi Ramadhandi"
+  ],
+  "tahun": 2023,
+  "jurnal": "Jurnal Saintekom",
+  "country": "ID",
+  "penerbit": "STMIK Palangkaraya",
+  "url": "https://doi.org/10.33020/saintekom.v13i2.424",
+  "oa": true,
+  "oa_pdf": "",
+  "sitasi": 0,
+  "abstrak": "Information media supports knowledge about cultural objects, especially Bengkulu. The search for cultural objects in Bengkulu City. with the desired keywords using the Sequential Searching Algorithm is a solution to the search problem. This study uses a system development that applies the Waterfall method. Methods that are serial namely Analysis, Design, Implementation, and Testing. System testing uses the System Usability Scale (SUS) to test user convenience and Blackbox Testing to test functionality. A web-based search information system for cultural promotion objects of Bengkulu City has been built by applying the Sequential Searching Algorithm. The SUS test with 30 respondents got a score of 83.75, according to the Acceptable Range scale, which is Acceptable, the Grade Scale scale, which is B, and the Adjective Rating scale, which is good. Black Box testing is carried out for 22 activities to get 100% results meaning the system is running well. Based on the results of keyword testing and search time, it has a real time average of 0.055 ms for the 10 data tested. It was concluded that the information system for the promotion of culture in the city of Bengkulu is feasible to use."
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.62411/tc.v25i4.17613",
+  "judul": "Kuis Adaptif Oopedia untuk Meningkatkan Motivasi dan Pengalaman Pengguna",
+  "penulis": [
+   "Eka Larasati  Amalia",
+   "Dimas Wahyu  Wibowo",
+   "Moch Reynald Silva  Baktiar",
+   "Adevian Fairuz  Pratama"
+  ],
+  "tahun": 2026,
+  "jurnal": "Techno.Com",
+  "country": "ID",
+  "penerbit": "Universitas Dian Nuswantoro",
+  "url": "https://doi.org/10.62411/tc.v25i4.17613",
+  "oa": true,
+  "oa_pdf": "",
+  "sitasi": 0,
+  "abstrak": "Kuis pada platform e-learning seringkali bersifat statis (one-size-fits-all) yang mengabaikan disparitas kemampuan mahasiswa, sehingga rentan memicu frustrasi pada mahasiswa berkemampuan rendah dan menurunkan minat mahasiswa berprestasi tinggi. Penelitian ini bertujuan mengembangkan fitur kuis adaptif berbasis Rule-Based Adaptation dan gamifikasi pada platform OOPedia 2.0 untuk mata kuliah Pemrograman Berbasis Objek (PBO). Pengembangan dilakukan menggunakan model ADDIE (Analysis, Design, Development, Implementation, Evaluation) dengan pendekatan mixed-method. Evaluasi melibatkan 40 responden mahasiswa Jurusan Teknologi Informasi Politeknik Negeri Malang. Fungsionalitas sistem diuji dengan Black-Box testing, motivasi belajar dievaluasi melalui Motivated Strategies for Learning Questionnaire (MSLQ), dan kebergunaan antarmuka diukur dengan System Usability Scale (SUS). Hasil Black-Box menunjukkan validitas 100% pada 93 skenario uji. Hasil analisis uji beda MSLQ berdasarkan uji normalitas pada nilai selisih (gain score) menggunakan Shapiro-Wilk membuktikan peningkatan yang sangat signifikan pada Self-Efficacy (SE: Paired T-Test, p=0,000017, Cohen's d=0,605) dan peningkatan signifikan p"
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.30871/jaic.v10i5.13761",
+  "judul": "Facility Reservation System with Priority-Based Internal-External Conflict Resolution",
+  "penulis": [
+   "Alfina Choerunnisa",
+   "Fandy Setyo Utomo"
+  ],
+  "tahun": 2026,
+  "jurnal": "Journal of Applied Informatics and Computing",
+  "country": "ID",
+  "penerbit": "Politeknik Negeri Batam",
+  "url": "https://doi.org/10.30871/jaic.v10i5.13761",
+  "oa": true,
+  "oa_pdf": "",
+  "sitasi": 0,
+  "abstrak": "The Education Office of Banyumas Regency manages six facility locations whose reservation process is still recorded manually using physical whiteboards, leading to unequal access to schedule information, double-booking risks, and the absence of an audit trail. This study aims to develop SIMPUL (Sistem Informasi Manajemen Peminjaman Unit Lokasi), a facility reservation system that implements a priority-based scheduling conflict resolution mechanism to automatically handle conflicts between internal and external users, along with reminder and digital calendar features. The system was developed using the Prototyping method (Aldisa) with Laravel 12, PHP 8.2, and MySQL, supported by data collected through observation, interviews, and a literature review. Testing was conducted using Black Box Testing, the System Usability Scale (SUS), and User Acceptance Testing (UAT). All Black Box Testing scenarios produced outputs that matched expectations. SUS evaluation involving nine respondents yielded an average score of 80.0, which falls in the acceptable category, while UAT results showed acceptance rates of 90.0% among internal users and 72.2% among external users. Based on these results, SIMP"
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.62527/jitsi.6.2.447",
+  "judul": "SIG Berbasis Web untuk SDG 14 di ASEAN Menggunakan Metode Extreme Programming",
+  "penulis": [
+   "Adinda  Salsabila",
+   "Setiawan  Hadi",
+   "Ino  Suryana"
+  ],
+  "tahun": 2025,
+  "jurnal": "Jurnal Ilmiah Teknologi Sistem Informasi",
+  "country": "ID",
+  "penerbit": "Society of Visual Informatics",
+  "url": "https://doi.org/10.62527/jitsi.6.2.447",
+  "oa": true,
+  "oa_pdf": "",
+  "sitasi": 0,
+  "abstrak": "Sustainable Development Goal 14 berfokus pada pembangunan berkelanjutan di sektor kelautan dengan menekankan key focus area seperti Marine Protected Areas, Total Fisheries Production, Aquaculture Production, dan Capture Fisheries Production. Kawasan ASEAN, dengan keanekaragaman hayati lautnya menghadapi ancaman serius, termasuk penangkapan ikan berlebihan. Namun hingga kini, belum tersedia platform interaktif untuk memvisualisasikan data terkait secara komprehensif. Penelitian ini bertujuan mengembangkan Sistem Informasi Geografis (SIG) berbasis web untuk memvisualisasikan data SDG 14 di ASEAN menggunakan pendekatan Extreme Programming. Metode penelitian ini menggunakan Research and Development (R&D) dengan pendekatan Extreme Programming, yang memungkinkan pengembangan perangkat lunak secara iteratif. Data utama, seperti kawasan perlindungan laut dan produksi perikanan, diperoleh dari sumber terpercaya seperti World Bank, dan divisualisasikan menggunakan Leaflet.js dengan data geospasial dalam format GeoJSON. Pengujian sistem dilakukan melalui Black Box Testing dan System Usability Scale (SUS) yang diintegrasikan ke dalam formulir survei dan diisi oleh 32 responden untuk menilai ke"
+ },
+ {
+  "sumber": "doaj",
+  "doi": "10.63158/journalisi.v8i4.1817",
+  "judul": "An AI-Assisted Knowledge Management System Prototype for Fisheries Extension Officers: A Usability Evaluation",
+  "penulis": [
+   "Dani Saepuloh",
+   "Irman Hermadi",
+   "Yani Nurhadryani"
+  ],
+  "tahun": 2026,
+  "jurnal": "Journal of Information Systems and Informatics",
+  "country": "ID",
+  "penerbit": "Asosiasi Doktor Sistem Informasi Indonesia",
+  "url": "https://doi.org/10.63158/journalisi.v8i4.1817",
+  "oa": true,
+  "oa_pdf": "",
+  "sitasi": 0,
+  "abstrak": "\nFisheries extension officers accumulate tacit knowledge that is rarely documented and at risk of loss as senior officers retire, while existing systems lack structured capture and motivation mechanisms. This study develops and evaluates a Knowledge Management System (KMS) prototype integrating AI-guided narrative acquisition, knowledge mapping, and gamification to support tacit-knowledge externalization. Using PHP, MySQL, and Google Gemini 1.5 Flash, spoken field narratives are structured via the STAR framework under human review, visualized through a weighted expertise graph, and reinforced through a Self-Determination-Theory-based motivational mechanism. Ten fisheries extension officers (five senior, five junior) evaluated the prototype through scenario-based testing, the System Usability Scale, and interviews. Functional black-box testing confirmed that all six core scenarios (authentication, voice-based STAR extraction, moderation, knowledge mapping, gamification, and messaging) executed correctly (6/6, 100% pass rate), and the prototype achieved a mean SUS score of 83.5 (excellent), with qualitative findings indicating reduced perceived documentation burden and increased moti"
+ }
+]

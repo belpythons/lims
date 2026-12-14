@@ -1,0 +1,354 @@
+[
+ {
+  "key": "fachrimunandar2025",
+  "doi": "10.33022/ijcs.v14i1.4630",
+  "topik": "evaluasi-usability-ui",
+  "judul": "User Interface Improvement by Evaluating Usability and User Experience: Case Study of Indonesia’s Government Financial Management Information System",
+  "penulis": [
+   "Fachri Munandar",
+   "Harry Budi Santoso"
+  ],
+  "tahun": 2025,
+  "jurnal": "The Indonesian Journal of Computer Science",
+  "penerbit": "STMIK Indonesia Padang",
+  "ieee": "Fachri Munandar and Harry Budi Santoso, \"User Interface Improvement by Evaluating Usability and User Experience: Case Study of Indonesia’s Government Financial Management Information System,\" *The Indonesian Journal of Computer Science*, vol. 14, no. 1, 2025, doi: 10.33022/ijcs.v14i1.4630.",
+  "dikoreksi": false
+ },
+ {
+  "key": "anon2025",
+  "doi": "10.71097/ijsat.v16.i2.3343",
+  "topik": "optimasi-db-response-time",
+  "judul": "A Comprehensive Study on Performance Optimization Techniques  Database Queries and API Response Time in Laravel-Based Web Applications",
+  "penulis": [
+   "-, Kundan",
+   "-, Niraj Makwana"
+  ],
+  "tahun": 2025,
+  "jurnal": "International Journal on Science and Technology",
+  "penerbit": "International Research Publication and Journals",
+  "ieee": "K. - and N. M. -, \"A Comprehensive Study on Performance Optimization Techniques  Database Queries and API Response Time in Laravel-Based Web Applications,\" *International Journal on Science and Technology*, vol. 16, no. 2, 2025, doi: 10.71097/ijsat.v16.i2.3343.",
+  "dikoreksi": false
+ },
+ {
+  "key": "chillon2024",
+  "doi": "10.1109/tkde.2024.3362273",
+  "topik": "evolusi-skema",
+  "judul": "A Generic Schema Evolution Approach for NoSQL and Relational Databases",
+  "penulis": [
+   "Chillón, Alberto Hernández",
+   "Klettke, Meike",
+   "Ruiz, Diego Sevilla",
+   "Molina, Jesús García"
+  ],
+  "tahun": 2024,
+  "jurnal": "IEEE Transactions on Knowledge and Data Engineering",
+  "penerbit": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "ieee": "A. H. Chillón, M. Klettke, D. S. Ruiz, and J. G. Molina, \"A Generic Schema Evolution Approach for NoSQL and Relational Databases,\" *IEEE Transactions on Knowledge and Data Engineering*, vol. 36, no. 7, pp. 2774–2789, 2024, doi: 10.1109/tkde.2024.3362273.",
+  "dikoreksi": false
+ },
+ {
+  "key": "singh2026",
+  "doi": "10.51584/ijrias.2026.11080041",
+  "topik": "normalisasi",
+  "judul": "A Theoretical Analysis of Functional Dependencies and Normalization in Relational Database Design",
+  "penulis": [
+   "Singh, Vaivaw Kumar",
+   "Sinha, Dr. Kunal"
+  ],
+  "tahun": 2026,
+  "jurnal": "International Journal of Research and Innovation in Applied Science",
+  "penerbit": "RSIS International",
+  "ieee": "V. K. Singh and D. K. Sinha, \"A Theoretical Analysis of Functional Dependencies and Normalization in Relational Database Design,\" *International Journal of Research and Innovation in Applied Science*, vol. 11, no. 8, pp. 550–566, 2026, doi: 10.51584/ijrias.2026.11080041.",
+  "dikoreksi": false
+ },
+ {
+  "key": "samidi2023",
+  "doi": "10.33633/tc.v22i2.7831",
+  "topik": "tuning-oracle-11g",
+  "judul": "Performance Tuning Oracle 11g Database Melalui Inisial Paramater, Structure Database dan SQL Tuning. Studi Pada ERP SISFORBUN Dana Pensiun Perkebunan (DAPENBUN)",
+  "penulis": [
+   "Samidi",
+   "Hariyanto"
+  ],
+  "tahun": 2023,
+  "jurnal": "Techno.Com",
+  "penerbit": "IntSys Research",
+  "ieee": "Samidi and Hariyanto, \"Performance Tuning Oracle 11g Database Melalui Inisial Paramater, Structure Database dan SQL Tuning. Studi Pada ERP SISFORBUN Dana Pensiun Perkebunan (DAPENBUN),\" *Techno.Com*, vol. 22, no. 2, pp. 400–408, 2023, doi: 10.33633/tc.v22i2.7831.",
+  "dikoreksi": false
+ },
+ {
+  "key": "verinarenataputri2023",
+  "doi": "10.33005/sitasi.v3i1.411",
+  "topik": "optimasi-query-index",
+  "judul": "ANALISIS PERBANDINGAN KECEPATAN PRIVILEGES INDEX PADA DATABASE ORACLE DAN DATABASE MYSQL",
+  "penulis": [
+   "Verina Renata Putri",
+   "Wibowo, Cintami Prasista",
+   "Heldha Ayu Setia"
+  ],
+  "tahun": 2023,
+  "jurnal": "Prosiding Seminar Nasional Teknologi dan Sistem Informasi",
+  "penerbit": "University of Pembangunan Nasional Veteran Jawa Timur",
+  "ieee": "Verina Renata Putri, C. P. Wibowo, and Heldha Ayu Setia, \"ANALISIS PERBANDINGAN KECEPATAN PRIVILEGES INDEX PADA DATABASE ORACLE DAN DATABASE MYSQL,\" *Prosiding Seminar Nasional Teknologi dan Sistem Informasi*, vol. 3, no. 1, pp. 447–455, 2023, doi: 10.33005/sitasi.v3i1.411.",
+  "dikoreksi": false
+ },
+ {
+  "key": "mozaffari2024",
+  "doi": "10.1145/3665323",
+  "topik": "self-tuning-index",
+  "judul": "Self-tuning Database Systems: A Systematic Literature Review of Automatic Database Schema Design and Tuning",
+  "penulis": [
+   "Mozaffari, Maryam",
+   "Dignös, Anton",
+   "Gamper, Johann",
+   "Störl, Uta"
+  ],
+  "tahun": 2024,
+  "jurnal": "ACM Computing Surveys",
+  "penerbit": "Association for Computing Machinery (ACM)",
+  "ieee": "M. Mozaffari, A. Dignös, J. Gamper, and U. Störl, \"Self-tuning Database Systems: A Systematic Literature Review of Automatic Database Schema Design and Tuning,\" *ACM Computing Surveys*, vol. 56, no. 11, pp. 1–37, 2024, doi: 10.1145/3665323.",
+  "dikoreksi": false
+ },
+ {
+  "key": "aulia2023",
+  "doi": "10.33005/sitasi.v3i1.413",
+  "topik": "query-view-stored-procedure",
+  "judul": "PERBANDINGAN PERFORMA QUERY SELECT DASAR, VIEW, DAN STORED PROCEDURE PADA DATABASE MYSQL",
+  "penulis": [
+   "Aulia, Cendana Putri",
+   "Pratama, Mochammad Yusuf",
+   "Dewi, Heni Lusiana"
+  ],
+  "tahun": 2023,
+  "jurnal": "Prosiding Seminar Nasional Teknologi dan Sistem Informasi",
+  "penerbit": "University of Pembangunan Nasional Veteran Jawa Timur",
+  "ieee": "C. P. Aulia, M. Y. Pratama, and H. L. Dewi, \"PERBANDINGAN PERFORMA QUERY SELECT DASAR, VIEW, DAN STORED PROCEDURE PADA DATABASE MYSQL,\" *Prosiding Seminar Nasional Teknologi dan Sistem Informasi*, vol. 3, no. 1, pp. 456–464, 2023, doi: 10.33005/sitasi.v3i1.413.",
+  "dikoreksi": false
+ },
+ {
+  "key": "izah2025",
+  "doi": "10.11648/j.ajsea.20251301.12",
+  "topik": "manfaat-stored-procedure",
+  "judul": "Relevance of Stored Procedures in Developing Smart Solutions",
+  "penulis": [
+   "Izah, Omogbhemhe",
+   "Harrison, Onyijen",
+   "Onojiasun, Odighi"
+  ],
+  "tahun": 2025,
+  "jurnal": "American Journal of Software Engineering and Applications",
+  "penerbit": "Science Publishing Group",
+  "ieee": "O. Izah, O. Harrison, and O. Onojiasun, \"Relevance of Stored Procedures in Developing Smart Solutions,\" *American Journal of Software Engineering and Applications*, vol. 13, no. 1, pp. 18–24, 2025, doi: 10.11648/j.ajsea.20251301.12.",
+  "dikoreksi": false
+ },
+ {
+  "key": "aziz2025",
+  "doi": "10.26740/jeisbi.v6i3.70359",
+  "topik": "pemodelan-proses-bpmn",
+  "judul": "Business Process Analysis and Modeling Using the Business Process Model Notation (Bpmn) Method (Case Study: Simo Jaya Printing)",
+  "penulis": [
+   "Aziz",
+   "Nuryana, I Kadek Dwi"
+  ],
+  "tahun": 2025,
+  "jurnal": "Journal of Emerging Information Systems and Business Intelligence (JEISBI)",
+  "penerbit": "Universitas Negeri Surabaya",
+  "ieee": "Aziz and I. K. D. Nuryana, \"Business Process Analysis and Modeling Using the Business Process Model Notation (Bpmn) Method (Case Study: Simo Jaya Printing),\" *Journal of Emerging Information Systems and Business Intelligence (JEISBI)*, vol. 6, no. 3, 2025, doi: 10.26740/jeisbi.v6i3.70359.",
+  "dikoreksi": false
+ },
+ {
+  "key": "bjarnason2023",
+  "doi": "10.1007/s10664-023-10331-w",
+  "topik": "prototyping",
+  "judul": "An empirically based model of software prototyping: a mapping study and a multi-case study",
+  "penulis": [
+   "Bjarnason, Elizabeth",
+   "Lang, Franz",
+   "Mjöberg, Alexander"
+  ],
+  "tahun": 2023,
+  "jurnal": "Empirical Software Engineering",
+  "penerbit": "Springer Science and Business Media LLC",
+  "ieee": "E. Bjarnason, F. Lang, and A. Mjöberg, \"An empirically based model of software prototyping: a mapping study and a multi-case study,\" *Empirical Software Engineering*, vol. 28, no. 5, 2023, doi: 10.1007/s10664-023-10331-w.",
+  "dikoreksi": false
+ },
+ {
+  "key": "chawla2023",
+  "doi": "10.70729/se23517140605",
+  "topik": "keamanan-fasilitas-industri",
+  "judul": "A Comprehensive Analysis of Methodologies for Threat Assessment of Industrial Automation Systems in Cyber-Security",
+  "penulis": [
+   "Chawla, Karan"
+  ],
+  "tahun": 2023,
+  "jurnal": "International Journal of Scientific Engineering and Research",
+  "penerbit": "International Journal of Scientific Engineering and Research",
+  "ieee": "K. Chawla, \"A Comprehensive Analysis of Methodologies for Threat Assessment of Industrial Automation Systems in Cyber-Security,\" *International Journal of Scientific Engineering and Research*, vol. 11, no. 5, pp. 72–77, 2023, doi: 10.70729/se23517140605.",
+  "dikoreksi": false
+ },
+ {
+  "key": "alsawi2026",
+  "doi": "10.14569/ijacsa.2026.0170458",
+  "topik": "kontrol-akses-qr",
+  "judul": "QR Code-Based Access Control Systems: Architectural Taxonomy, Security Landscape, and Future Research Directions",
+  "penulis": [
+   "Alsawi, Worood",
+   "Ibrahim, Dina M."
+  ],
+  "tahun": 2026,
+  "jurnal": "International Journal of Advanced Computer Science and Applications",
+  "penerbit": "The Science and Information Organization",
+  "ieee": "W. Alsawi and D. M. Ibrahim, \"QR Code-Based Access Control Systems: Architectural Taxonomy, Security Landscape, and Future Research Directions,\" *International Journal of Advanced Computer Science and Applications*, vol. 17, no. 4, 2026, doi: 10.14569/ijacsa.2026.0170458.",
+  "dikoreksi": false
+ },
+ {
+  "key": "munawaroh2025",
+  "doi": "10.30605/atjpm.v7i1.6643",
+  "topik": "pencatatan-barang-masuk",
+  "judul": "Pelatihan Workshop Sistem Informasi Pengelolaan Data Barang Masuk dan Keluar Berbasis Web pada CV Patriot Kencana Medika Kudus",
+  "penulis": [
+   "Munawaroh, Vika Aulia",
+   "Latifah, Noor"
+  ],
+  "tahun": 2025,
+  "jurnal": "Abdimas Toddopuli: Jurnal Pengabdian Pada Masyarakat",
+  "penerbit": "Universitas Cokroaminoto Palopo",
+  "ieee": "V. A. Munawaroh and N. Latifah, \"Pelatihan Workshop Sistem Informasi Pengelolaan Data Barang Masuk dan Keluar Berbasis Web pada CV Patriot Kencana Medika Kudus,\" *Abdimas Toddopuli: Jurnal Pengabdian Pada Masyarakat*, vol. 7, no. 1, pp. 42–60, 2025, doi: 10.30605/atjpm.v7i1.6643.",
+  "dikoreksi": false
+ },
+ {
+  "key": "satyaninggrat2023",
+  "doi": "10.57152/malcom.v3i2.920",
+  "topik": "dfd-pemodelan-sistem",
+  "judul": "Analisis Pemodelan Data Flow Diagram pada Sistem Basis Data Wisata Kuliner di Kota Balikpapan",
+  "penulis": [
+   "Satyaninggrat, Luh Made Wisnu",
+   "Hamijaya, Prasis Damai Nursyam",
+   "Rahmah, Khairunnisa"
+  ],
+  "tahun": 2023,
+  "jurnal": "MALCOM: Indonesian Journal of Machine Learning and Computer Science",
+  "penerbit": "Institut Riset dan Publikasi Indonesia",
+  "ieee": "L. M. W. Satyaninggrat, P. D. N. Hamijaya, and K. Rahmah, \"Analisis Pemodelan Data Flow Diagram pada Sistem Basis Data Wisata Kuliner di Kota Balikpapan,\" *MALCOM: Indonesian Journal of Machine Learning and Computer Science*, vol. 3, no. 2, pp. 236–246, 2023, doi: 10.57152/malcom.v3i2.920.",
+  "dikoreksi": false
+ },
+ {
+  "key": "rospricilia2024",
+  "doi": "10.31284/j.integer.2024.v9i2.6345",
+  "topik": "use-case-diagram-uml",
+  "judul": "Pemodelan Integration Use Case (IUC): Perancangan Use Case Diagram (UML) untuk Sistem-sistem yang Terintegrasi",
+  "penulis": [
+   "Rospricilia, Tita Ayu",
+   "Ma'ady, Mochamad Nizar Palefi"
+  ],
+  "tahun": 2024,
+  "jurnal": "INTEGER: Journal of Information Technology",
+  "penerbit": "Institut Teknologi Adhi Tama Surabaya",
+  "ieee": "T. A. Rospricilia and M. N. P. Ma'ady, \"Pemodelan Integration Use Case (IUC): Perancangan Use Case Diagram (UML) untuk Sistem-sistem yang Terintegrasi,\" *INTEGER: Journal of Information Technology*, vol. 9, no. 2, 2024, doi: 10.31284/j.integer.2024.v9i2.6345.",
+  "dikoreksi": false
+ },
+ {
+  "key": "valerian2025",
+  "doi": "10.36040/jati.v9i4.14067",
+  "topik": "tingkatan-pengujian",
+  "judul": "IMPLEMENTASI UNIT TESTING, INTEGRATION TESTING, SYSTEM TESTING, DAN VALIDATION TESTING PADA APLIKASI BERBASIS WEBSITE",
+  "penulis": [
+   "Valerian, Alvin",
+   "Bernady, Delon",
+   "Wahyudi, Ferry",
+   "Pratama Dinatha, Jonathan",
+   "Dhylan Barletyano, One"
+  ],
+  "tahun": 2025,
+  "jurnal": "JATI (Jurnal Mahasiswa Teknik Informatika)",
+  "penerbit": "LPPM ITN Malang",
+  "ieee": "A. Valerian, D. Bernady, F. Wahyudi, J. Pratama Dinatha, and O. Dhylan Barletyano, \"IMPLEMENTASI UNIT TESTING, INTEGRATION TESTING, SYSTEM TESTING, DAN VALIDATION TESTING PADA APLIKASI BERBASIS WEBSITE,\" *JATI (Jurnal Mahasiswa Teknik Informatika)*, vol. 9, no. 4, pp. 6354–6362, 2025, doi: 10.36040/jati.v9i4.14067.",
+  "dikoreksi": false
+ },
+ {
+  "key": "aminrahimhidayat2025",
+  "doi": "10.36040/jati.v9i4.13969",
+  "topik": "pengujian-web",
+  "judul": "PENGUJIAN PERANGKAT LUNAK PADA WEBSITE KA’CAKE: IMPLEMENTASI UNIT TESTING, INTEGRATION TESTING, SYSTEM TESTING, DAN VALIDATION TESTING UNTUK MENJAMIN KUALITAS DAN KEANDALAN SISTEM",
+  "penulis": [
+   "Amin Rahim Hidayat, Muhammad",
+   "Nura Izzati, Nadia",
+   "Rizky Putra Prirhatama, Andika",
+   "Patria, Yudhistira",
+   "Kurmilasari, Susanti"
+  ],
+  "tahun": 2025,
+  "jurnal": "JATI (Jurnal Mahasiswa Teknik Informatika)",
+  "penerbit": "LPPM ITN Malang",
+  "ieee": "M. Amin Rahim Hidayat, N. Nura Izzati, A. Rizky Putra Prirhatama, Y. Patria, and S. Kurmilasari, \"PENGUJIAN PERANGKAT LUNAK PADA WEBSITE KA’CAKE: IMPLEMENTASI UNIT TESTING, INTEGRATION TESTING, SYSTEM TESTING, DAN VALIDATION TESTING UNTUK MENJAMIN KUALITAS DAN KEANDALAN SISTEM,\" *JATI (Jurnal Mahasiswa Teknik Informatika)*, vol. 9, no. 4, pp. 6805–6811, 2025, doi: 10.36040/jati.v9i4.13969.",
+  "dikoreksi": false
+ },
+ {
+  "key": "dimeglio2026",
+  "doi": "10.1016/j.infsof.2025.107928",
+  "topik": "pengujian-gui-web",
+  "judul": "Investigating the adoption and maintenance of web GUI testing: Insights from GitHub repositories",
+  "penulis": [
+   "Di Meglio, Sergio",
+   "Starace, Luigi Libero Lucio",
+   "Pontillo, Valeria",
+   "Opdebeeck, Ruben",
+   "De Roover, Coen",
+   "Di Martino, Sergio"
+  ],
+  "tahun": 2026,
+  "jurnal": "Information and Software Technology",
+  "penerbit": "Elsevier BV",
+  "ieee": "S. Di Meglio, L. L. L. Starace, V. Pontillo, R. Opdebeeck, C. De Roover, and S. Di Martino, \"Investigating the adoption and maintenance of web GUI testing: Insights from GitHub repositories,\" *Information and Software Technology*, vol. 189, p. 107928, 2026, doi: 10.1016/j.infsof.2025.107928.",
+  "dikoreksi": false
+ },
+ {
+  "key": "zakerinasrabadi2024",
+  "doi": "10.1016/j.infsof.2024.107511",
+  "topik": "testability-desain",
+  "judul": "Measuring and improving software testability at the design level",
+  "penulis": [
+   "Zakeri-Nasrabadi, Morteza",
+   "Parsa, Saeed",
+   "Jafari, Sadegh"
+  ],
+  "tahun": 2024,
+  "jurnal": "Information and Software Technology",
+  "penerbit": "Elsevier BV",
+  "ieee": "M. Zakeri-Nasrabadi, S. Parsa, and S. Jafari, \"Measuring and improving software testability at the design level,\" *Information and Software Technology*, vol. 174, p. 107511, 2024, doi: 10.1016/j.infsof.2024.107511.",
+  "dikoreksi": false
+ },
+ {
+  "key": "wehner2023",
+  "doi": "10.1007/s41233-023-00058-3",
+  "topik": "core-web-vitals",
+  "judul": "Do you agree? Contrasting Google’s Core Web Vitals and the impact of cookie consent banners with actual web QoE",
+  "penulis": [
+   "Wehner, Nikolas",
+   "Seufert, Michael",
+   "Schatz, Raimund",
+   "Hoßfeld, Tobias"
+  ],
+  "tahun": 2023,
+  "jurnal": "Quality and User Experience",
+  "penerbit": "Springer Science and Business Media LLC",
+  "ieee": "N. Wehner, M. Seufert, R. Schatz, and T. Hoßfeld, \"Do you agree? Contrasting Google’s Core Web Vitals and the impact of cookie consent banners with actual web QoE,\" *Quality and User Experience*, vol. 8, no. 1, 2023, doi: 10.1007/s41233-023-00058-3.",
+  "dikoreksi": false
+ },
+ {
+  "key": "najoanrizki2026",
+  "doi": "10.36050/q8mw3v50",
+  "topik": "web-vitals-frontend",
+  "judul": "Analisis Performa Frontend Website Menggunakan Web Vitals Pada Halaman Community Yayasanmangroveindonesia.com",
+  "penulis": [
+   "Najoan rizki",
+   "Reisa Permatasari",
+   "Abdul Rezha Efrat Najaf"
+  ],
+  "tahun": 2026,
+  "jurnal": "BETRIK",
+  "penerbit": "LPPM Sekolah Tinggi Teknologi Pagaralam",
+  "ieee": "Najoan rizki, Reisa Permatasari, and Abdul Rezha Efrat Najaf, \"Analisis Performa Frontend Website Menggunakan Web Vitals Pada Halaman Community Yayasanmangroveindonesia.com,\" *BETRIK*, vol. 17, no. 02, pp. 518–529, 2026, doi: 10.36050/q8mw3v50.",
+  "dikoreksi": false
+ }
+]

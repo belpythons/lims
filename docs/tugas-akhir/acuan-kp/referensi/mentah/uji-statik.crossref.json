@@ -1,0 +1,185 @@
+[
+ {
+  "sumber": "crossref",
+  "doi": "10.3390/computers13020052",
+  "judul": "Interpretable Software Defect Prediction from Project Effort and Static Code Metrics",
+  "penulis": [
+   "Susmita Haldar",
+   "Luiz Fernando Capretz"
+  ],
+  "tahun": 2024,
+  "jurnal": "Computers",
+  "penerbit": "MDPI AG",
+  "url": "https://doi.org/10.3390/computers13020052",
+  "sitasi": 22
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.31673/2409-7292.2021.020910",
+  "judul": "Static analysis of software source code based on the Fortify Static Code Analyzer solution",
+  "penulis": [
+   "",
+   "N. V. Goryuk",
+   "I. M. Lavrovsky"
+  ],
+  "tahun": 2021,
+  "jurnal": "Modern information security",
+  "penerbit": "State University of Information and Communication Technologies",
+  "url": "https://doi.org/10.31673/2409-7292.2021.020910",
+  "sitasi": 1
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1145/3800689",
+  "judul": "RustC4++: Improving Rust Code-Comment Inconsistency Detection via Hybrid LLM and Static Analysis",
+  "penulis": [
+   "Yichi Zhang",
+   "Yang Feng"
+  ],
+  "tahun": 2026,
+  "jurnal": "ACM Transactions on Software Engineering and Methodology",
+  "penerbit": "Association for Computing Machinery (ACM)",
+  "url": "https://doi.org/10.1145/3800689",
+  "sitasi": 0
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1002/spe.3181",
+  "judul": "Bug detection in Java code: An extensive evaluation of static analysis tools using Juliet Test Suites",
+  "penulis": [
+   "Richard Amankwah",
+   "Jinfu Chen",
+   "Heping Song",
+   "Patrick Kwaku Kudjo"
+  ],
+  "tahun": 2022,
+  "jurnal": "Software: Practice and Experience",
+  "penerbit": "Wiley",
+  "url": "https://doi.org/10.1002/spe.3181",
+  "sitasi": 15
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.55529/ijitc.35.26.34",
+  "judul": "Green Software Engineering: Cloud-based Face Detection and Static Code Analysis",
+  "penulis": [
+   "Ethar Abdul Wahhab Hachim",
+   "Yasmin Makki Mohialden",
+   "Zeyad Farooq Lutfi",
+   "Nadia Mahmood Hussien"
+  ],
+  "tahun": 2023,
+  "jurnal": "International Journal of Information technology and Computer Engineering",
+  "penerbit": "HM Publishers",
+  "url": "https://doi.org/10.55529/ijitc.35.26.34",
+  "sitasi": 1
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1007/s10664-022-10257-9",
+  "judul": "What really changes when developers intend to improve their source code: a commit-level study of static metric value and static analysis warning changes",
+  "penulis": [
+   "Alexander Trautsch",
+   "Johannes Erbel",
+   "Steffen Herbold",
+   "Jens Grabowski"
+  ],
+  "tahun": 2023,
+  "jurnal": "Empirical Software Engineering",
+  "penerbit": "Springer Science and Business Media LLC",
+  "url": "https://doi.org/10.1007/s10664-022-10257-9",
+  "sitasi": 16
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.34219/2078-8320-2020-11-2-143-152",
+  "judul": "Generalized model of software code`s static analysis based on machine learning for vulnerabilitys search",
+  "penulis": [
+   "M.V. Buinevich",
+   "K.E. Izrailov"
+  ],
+  "tahun": 2020,
+  "jurnal": "Informatization and communication",
+  "penerbit": "Informatization and Communication Journal Editorial Board",
+  "url": "https://doi.org/10.34219/2078-8320-2020-11-2-143-152",
+  "sitasi": 4
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1515/jisys-2021-0260",
+  "judul": "Research on computer static software defect detection system based on big data technology",
+  "penulis": [
+   "Zhaoxia Li",
+   "Jianxing Zhu",
+   "K. Arumugam",
+   "Jyoti Bhola",
+   "Rahul Neware"
+  ],
+  "tahun": 2022,
+  "jurnal": "Journal of Intelligent Systems",
+  "penerbit": "Walter de Gruyter GmbH",
+  "url": "https://doi.org/10.1515/jisys-2021-0260",
+  "sitasi": 6
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1007/s10664-021-09996-y",
+  "judul": "Predicting unstable software benchmarks using static source code features",
+  "penulis": [
+   "Christoph Laaber",
+   "Mikael Basmaci",
+   "Pasquale Salza"
+  ],
+  "tahun": 2021,
+  "jurnal": "Empirical Software Engineering",
+  "penerbit": "Springer Science and Business Media LLC",
+  "url": "https://doi.org/10.1007/s10664-021-09996-y",
+  "sitasi": 26
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1007/s11219-023-09655-z",
+  "judul": "Keyword-labeled self-admitted technical debt and static code analysis have significant relationship but limited overlap",
+  "penulis": [
+   "Leevi Rantala",
+   "Mika Mäntylä",
+   "Valentina Lenarduzzi"
+  ],
+  "tahun": 2023,
+  "jurnal": "Software Quality Journal",
+  "penerbit": "Springer Science and Business Media LLC",
+  "url": "https://doi.org/10.1007/s11219-023-09655-z",
+  "sitasi": 12
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.3390/app10228005",
+  "judul": "Atomicity Violation in Multithreaded Applications and Its Detection in Static Code Analysis Process",
+  "penulis": [
+   "Damian Giebas",
+   "Rafał Wojszczyk"
+  ],
+  "tahun": 2020,
+  "jurnal": "Applied Sciences",
+  "penerbit": "MDPI AG",
+  "url": "https://doi.org/10.3390/app10228005",
+  "sitasi": 10
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.1007/s10664-022-10126-5",
+  "judul": "On the adequacy of static analysis warnings with respect to code smell prediction",
+  "penulis": [
+   "Fabiano Pecorelli",
+   "Savanna Lujan",
+   "Valentina Lenarduzzi",
+   "Fabio Palomba",
+   "Andrea De Lucia"
+  ],
+  "tahun": 2022,
+  "jurnal": "Empirical Software Engineering",
+  "penerbit": "Springer Science and Business Media LLC",
+  "url": "https://doi.org/10.1007/s10664-022-10126-5",
+  "sitasi": 19
+ }
+]

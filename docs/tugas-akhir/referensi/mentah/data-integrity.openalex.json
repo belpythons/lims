@@ -1,0 +1,269 @@
+[
+ {
+  "sumber": "openalex",
+  "doi": "10.66079/japsnp.v1i3.63",
+  "judul": "DATA INTEGRITY AND ALCOA+ PRINCIPLES IN THE PHARMACEUTICAL INDUSTRY",
+  "penulis": [
+   "Himanshu",
+   "Himanshu Saini",
+   "Km. Reenu"
+  ],
+  "tahun": 2026,
+  "jurnal": "",
+  "country": "",
+  "penerbit": "",
+  "url": "https://doi.org/10.66079/japsnp.v1i3.63",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://japsnp.com/index.php/japsnp/article/download/63/30",
+  "abstrak": "Within regulated pharmaceutical environments, reliable records sit at the heart of product quality and patient safety. Every entry made during research, manufacturing, testing and distribution must be trustworthy enough to withstand scrutiny by inspectors, auditors, and downstream users. This review examines how the concept of data integrity has developed in the pharmaceutical sector, what frameworks now govern it, where companies still struggle, and where the next generation of digital tools may take it. The paper draws on regulatory documents from the FDA in the United States, the WHO at the global level, the EMA in Europe, the MHRA in the United Kingdom, India's CDSCO and the international PIC/S framework, together with published case studies and review literature. Documentation practice is traced from paper-based notebooks through early computerised systems, the 1997 introduction of 21 CFR Part 11, the WHO and MHRA guidance updates of 2016 and 2018, and the current era of cloud-based platforms and electronic batch records. The ALCOA principles, namely Attributable, Legible, Contemporaneous, Original, and Accurate, together with the four ALCOA+ extensions of Complete, Consistent"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.30574/wjaets.2025.17.2.1499",
+  "judul": "Harmonization Challenges: Comparing FDA 21 CFR Part 11 and EU GMP Annex 11 Requirements for Audit Trail Review",
+  "penulis": [
+   "Vaghela Upendra"
+  ],
+  "tahun": 2025,
+  "jurnal": "World Journal of Advanced Engineering Technology and Sciences",
+  "country": "",
+  "penerbit": "GSC Online Press",
+  "url": "https://doi.org/10.30574/wjaets.2025.17.2.1499",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://journalwjaets.com/sites/default/files/fulltext_pdf/WJAETS-2025-1499.pdf",
+  "abstrak": "Background: The pharmaceutical industry operates in an increasingly globalized environment where multinational companies must navigate divergent regulatory frameworks for computerized systems and electronic records. Audit trail review requirements represent a critical component of data integrity assurance, yet significant variations exist between major regulatory authorities. Objective: This manuscript provides a comprehensive comparative analysis of audit trail review requirements under FDA 21 CFR Part 11 and EU GMP Annex 11, examines the challenges multinational pharmaceutical companies face in establishing unified Global Quality Systems (GQS), and proposes harmonization strategies. Methods: A systematic review of regulatory guidance documents, industry publications, warning letters, and current literature was conducted. Additional regulatory frameworks from WHO, PIC/S, MHRA, TGA, and PMDA were analyzed to provide a global perspective. Results: Fundamental differences exist in the scope, frequency, and depth of audit trail review requirements across regulatory jurisdictions. FDA 21 CFR Part 11 mandates comprehensive audit trails for creation, modification, and deletion of electro"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.5281/zenodo.20178234",
+  "judul": "Data Quality and Integrity Investigation in the Analytical Laboratory",
+  "penulis": [
+   "Vairangi Patel*, Dhara Patel, Grishma Patel, Dhananjay Meshram"
+  ],
+  "tahun": 2026,
+  "jurnal": "Zenodo (CERN European Organization for Nuclear Research)",
+  "country": "",
+  "penerbit": "European Organization for Nuclear Research",
+  "url": "https://doi.org/10.5281/zenodo.20178234",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://zenodo.org/records/20178235/files/116-Vairangi%20Patel.pdf",
+  "abstrak": "Investigating the topic of data integrity in analytical labs may be considered one of the significant areas in pharmaceutical quality systems, which enables regulatory compliance and, ultimately, guarantees safety for patients. As the result of the development of Pharma 4.0 and the increasing digitization of the quality control process, managing electronic data has become one of the crucial aspects of lifecycle-based quality assurance. This review is focused on recent tendencies concerning data integrity standards and discusses the new guidelines suggested by FDA, EMA, MHRA, WHO, and EU GMP Annexes 11 and 22 on a global scale. Integrity of data can be defined using ALCOA and ALCOA+ attributes. They include attributability, legibility, contemporaneous, originality, accuracy, completeness, consistency, persistence, and accessibility. Examples of data integrity breach observed in analytical laboratories include data fabrication, data duplication, manipulation of data out of specification, backdating, lack of SOPs, shared passwords, insufficient raw data archiving, access control, and audit trail reviews. The need arises for risk-based strategies to identify any weaknesses in the data "
+ },
+ {
+  "sumber": "openalex",
+  "doi": "",
+  "judul": "Laboratory Information Management Systems (LIMS) and Laboratory Automation: Enhancing Data Integrity and Regulatory Compliance",
+  "penulis": [
+   "Anshika Goyal Sumeet Dwivedi"
+  ],
+  "tahun": 2026,
+  "jurnal": "International Journal of Pharmacy and Life Sciences",
+  "country": "",
+  "penerbit": "Sakun Publishing House",
+  "url": "https://ijplsjournal.com/index.php/ijpls/article/view/1125",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://ijplsjournal.com/index.php/ijpls/article/download/1125/1004",
+  "abstrak": "Laboratory Information Management Systems (LIMS) and laboratory automation are the foundational technologies in contemporary analytical, clinical, and pharmaceutical laboratories. These digital platforms create the smoothest workflow, optimize data management, comply with regulations, and reduce both human error and operational disruptions. The current publication is a review of the evolution, main functions, and advantages of LIMS and Laboratory Automation focused on the ways in which they strengthen data integrity, traceability, and meeting regulatory requirements, including GLP, GMP, ISO, and FDA 21 CFR Part 11. It also emphasizes the integration with advanced technologies such as artificial intelligence (AI), Internet of Things (IoT), cloud computing, and the challenges and forward-looking orientation for the transformations of the digital lab ecosystem. As a paper, this article reflects the need for laboratories to embrace integrated LIMS and automation frameworks in the digital transformation to stay competitive, compliant, and efficient in the era of digital transformation"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.5281/zenodo.21451072",
+  "judul": "Data Integrity in Pharmaceutical Manufacturing: ALCOA Principles, Regulatory Expectations, Challenges, and Future Perspectives",
+  "penulis": [
+   "Omkar Fule*, Dr Swati Burungale, Dr. Rajendra Patil, Keshav Pawar, Sanika Gavde"
+  ],
+  "tahun": 2026,
+  "jurnal": "Zenodo (CERN European Organization for Nuclear Research)",
+  "country": "",
+  "penerbit": "European Organization for Nuclear Research",
+  "url": "https://doi.org/10.5281/zenodo.21451072",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://zenodo.org/records/21451073/files/140-Omkar%20Fule.pdf",
+  "abstrak": "In order to guarantee the dependability, quality, and consistency of data produced throughout the product lifecycle, data integrity has emerged as a crucial necessity in the pharmaceutical sector. In order to safeguard patient safety and guarantee product quality, regulatory bodies like the US Food and Drug Administration (FDA), World Health Organization (WHO), Medicines and Healthcare Products Regulatory Agency (MHRA), and Pharmaceutical Inspection Co-operation Scheme (PIC/S) have stressed the significance of preserving data integrity. A organized framework for preserving accurate and comprehensive data in both paper-based and electronic record systems is offered by the ALCOA and ALCOA+ principles. However, additional issues with data security, electronic record management, and regulatory compliance have been brought about by growing digitalization, computerized systems, and intricate manufacturing processes. ALCOA+ and the idea of data integrity are covered in this evaluation. the importance of quality assurance, typical causes of data integrity problems, global regulatory expectations, and future prospects for improving data governance in pharmaceutical production. The evaluatio"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.61096/ijpir.v16.iss2.2026.627-640",
+  "judul": "ALCOA PRINCIPLES: REGULATORY PERSPECTIVE AND APPLICATIONS IN PHARMACEUTICAL MANUFACTURING",
+  "penulis": [
+   "Gautami Rathod",
+   "Grishma Patel",
+   "Dhara Patel",
+   "Dhananjay Meshram"
+  ],
+  "tahun": 2026,
+  "jurnal": "International Journal of Pharmacy and Industrial Research",
+  "country": "",
+  "penerbit": "",
+  "url": "https://doi.org/10.61096/ijpir.v16.iss2.2026.627-640",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://www.ijpir.com/index.php/ijpir/article/download/716/637",
+  "abstrak": "Data integrity is an important part of the pharmaceutical industry's quality system and helps in the maintenance of product quality, safety of patients, and compliance with regulations. This is concerned with the integrity of the data in terms of completeness, consistency, accuracy, and reliability. There are certain stringent standards set by various regulatory bodies like the U.S. Food and Drug Administration (FDA), Medicines and Healthcare products Regulatory Agency (MHRA), World Health Organization (WHO), and European Medicines Agency (EMA) for the maintenance of data integrity in pharmaceutical businesses. The ALCOA and ALCOA+ concepts where data has to be Attributable, Legible, Contemporaneous, Original, Accurate, Complete, Consistent, Enduring, and Available form the basics of data integrity. Even with technological advances, there are several problems in pharmaceutical firms including data tampering, lack of proper documentation, weak quality culture, inadequate training, and inadequate computerized system control. Data integrity, regulatory requirements, typical data integrity issues, causes for failure, and approaches to mitigate such instances are some of the topics that"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "",
+  "judul": "Data Integrity in Pharmaceuticals",
+  "penulis": [
+   "S Madhanraj",
+   "Anton Smith A"
+  ],
+  "tahun": 2025,
+  "jurnal": "International Journal of Drug Regulatory Affairs",
+  "country": "",
+  "penerbit": "Society of Pharmaceutical Tecnocrats",
+  "url": "https://www.ijdra.com/index.php/journal/article/view/816",
+  "sitasi": 1,
+  "oa": true,
+  "oa_pdf": "https://www.ijdra.com/index.php/journal/article/download/816/424",
+  "abstrak": "In the pharmaceutical world, maintaining data integrity represents one of the most critical aspects of ensuring that medications reach patients safely and effectively. This concept goes far beyond simple record keeping it encompasses the entire journey of information from initial research through final product delivery, ensuring that every piece of data remains accurate, reliable, complete, and consistent throughout this process. The regulatory landscape has evolved significantly, with organizations like the FDA establishing comprehensive guidelines such as 21 CFR Part 11, alongside internationally recognized frameworks like ALCOA+ and ICH Q7. These standards emphasize that pharmaceutical data must be attributable, legible, contemporaneous, original, and accurate, while also being complete, consistent, enduring, and available whenever needed. The importance of data integrity extends well beyond regulatory compliance. When pharmaceutical companies maintain robust data practices, they build trust with patients, protect public health, and foster transparency across all operational levels. However, the path to achieving this ideal is fraught with challenges, including human errors, ina"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.5281/zenodo.24913720",
+  "judul": "Brownfield GMP Pharmaceutical OEE & Industrial AI Readiness: A Practical Architecture Bridging ISA-95/ISA-88 Context, ALCOA+ Data Integrity, and Edge-to-Cloud Inference",
+  "penulis": [
+   "Đức Phương Nam Phạm"
+  ],
+  "tahun": 2026,
+  "jurnal": "Zenodo (CERN European Organization for Nuclear Research)",
+  "country": "",
+  "penerbit": "European Organization for Nuclear Research",
+  "url": "https://doi.org/10.5281/zenodo.24913720",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://zenodo.org/records/24913721/files/PhuongNam_GMP_OEE_Industrial_AI_Readiness_v1.2.pdf",
+  "abstrak": "A non-proprietary technical whitepaper presenting a four-layer reference architecture for brownfield GMP pharmaceutical OEE and industrial AI readiness. Version 1.2 connects ISA-95/ISA-88 equipment and batch context, explicit GxP use-case classification, ALCOA+ data-integrity guardrails, a complete governed event schema, a synthetic ISO 22400-2-aligned OEE worked example, IEC 62443 zone/conduit security, EU GMP Annex 11 and 2025 draft Annex 22 regulatory horizon, AI reproducibility governance, and human-reviewed edge-to-cloud inference. It includes an evidence-oriented readiness checklist for manufacturers seeking audit-aware OEE and AI decision support without weakening validated GxP control. Author statement: This technical note reflects the author's independent engineering views and contains no proprietary employer or customer data."
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.5281/zenodo.25041500",
+  "judul": "Data Integrity in Cloud Computing: Challenges, Regulatory Compliance, and Pharmaceutical Quality Assurance",
+  "penulis": [
+   "Riddhi Patel",
+   "Dhara Patel",
+   "Grishma Patel",
+   "Dhananjay B Meshram"
+  ],
+  "tahun": 2026,
+  "jurnal": "Zenodo (CERN European Organization for Nuclear Research)",
+  "country": "",
+  "penerbit": "European Organization for Nuclear Research",
+  "url": "https://doi.org/10.5281/zenodo.25041500",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://zenodo.org/records/25041501/files/20421-IJPS-riddhi-patel.pdf",
+  "abstrak": "Data integrity is an essential requirement in the pharmaceutical industry as it ensures the accuracy, completeness, consistency, and reliability of data throughout its lifecycle. With the increasing use of cloud computing, pharmaceutical companies can store, manage, process, and access large amounts of data more efficiently. However, cloud-based systems also introduce challenges such as unauthorized access, data loss, cybersecurity threats, and regulatory compliance issues. This review article focuses on the importance of data integrity in cloud computing within the pharmaceutical industry. It discusses the fundamental principles of data integrity, including ALCOA+, and the applications of cloud-based systems in pharmaceutical quality assurance, laboratory management, manufacturing, and electronic documentation. It also highlights major risks associated with cloud environments and explains regulatory requirements such as FDA 21 CFR Part 11, EU GMP Annex 11, PIC/S, WHO, and ICH guidelines. Furthermore, various strategies, including access control, encryption, audit trails, data backup, computerized system validation, and risk management, are discussed to maintain data integrity. Eme"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.71097/ijaidr.v17.i2.2233",
+  "judul": "Data Integrity and Governance Patterns for Front-Office to Back-Office Integration in Regulated Life-Sciences Enterprises",
+  "penulis": [
+   "Vishwa Bethanabotla"
+  ],
+  "tahun": 2026,
+  "jurnal": "Journal of Advances in Developmental Research",
+  "country": "",
+  "penerbit": "International Research Publication and Journals",
+  "url": "https://doi.org/10.71097/ijaidr.v17.i2.2233",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://www.ijaidr.com/papers/2026/2/2233.pdf",
+  "abstrak": "Regulated life-sciences enterprises run a split estate: front-office systems of engagement and execution — CRM, MES, LIMS — and back-office systems of record and analytics — ERP, QMS and the governed lakehouse. Between them runs an integration seam that moves regulated records whose evidentiary integrity is governed by ALCOA+ and, under United States jurisdiction, by 21 CFR Part 11. The literature treats governance as a property of the endpoints and the seam as transient plumbing. That treatment is the point at which ALCOA+ guarantees most often silently break, because classical enterprise integration patterns were designed for transient messages and are unsafe for regulated records crossing the front-to-back boundary. This paper presents a governance-first, disposition-complete integration pattern catalog derived from the author's practice in regulated life-sciences enterprises. The catalog reformulates five classical patterns — content-based router, message filter, aggregator, message translator and dead-letter channel — as disposition-complete variants, carried on a three-tier API-mediated structure with an attached RACI model and a risk-based Computer Software Assurance validat"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.5281/zenodo.21951558",
+  "judul": "REGULATORY IMPLICATIONS OF DATA INTEGRITY ISSUES IN INDIAN PHARMACEUTICAL MANUFACTURING.",
+  "penulis": [
+   "Ch. Rajveer Shireesha Mulkala*"
+  ],
+  "tahun": 2026,
+  "jurnal": "Zenodo (CERN European Organization for Nuclear Research)",
+  "country": "",
+  "penerbit": "European Organization for Nuclear Research",
+  "url": "https://doi.org/10.5281/zenodo.21951558",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://zenodo.org/records/21951559/files/47.SHIREESHA%20MULKALA.pdf",
+  "abstrak": "Data integrity is a foundational element of Good Manufacturing Practices (GMP) and a critical determinant of product quality, patient safety, and regulatory compliance in pharmaceutical manufacturing. In the Indian pharmaceutical sector, data integrity issues have emerged as a significant regulatory concern, particularly in the context of increasing global scrutiny from agencies such as the Central Drugs Standard Control Organization (CDSCO), the United States Food and Drug Administration (US FDA), and the European Medicines Agency (EMA). Common challenges include incomplete or inaccurate documentation, inadequate control of electronic and paper-based records, manipulation or deletion of data, lack of audit trails, and insufficient adherence to ALCOA+ principles (Attributable, Legible, Contemporaneous, Original, Accurate, Complete, Consistent, Enduring, and Available). Regulatory implications of data integrity lapses are severe and multifaceted, ranging from warning letters, import alerts, product recalls, and suspension or cancellation of manufacturing licenses to reputational damage and loss of market access. For Indian manufacturers, particularly small and medium-sized enterpris"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.60087/japmi.vol.02.issue.01.id.011",
+  "judul": "Evaluating challenges and solutions for ensuring regulatory compliance in cloud-hosted LIMS platforms used in pharmaceutical and biotech industries.",
+  "penulis": [
+   "Lalitha Amarapalli",
+   "Vincent Kanka",
+   "Gnanendra Reddy Muthirevula"
+  ],
+  "tahun": 2024,
+  "jurnal": "Journal of AI-Powered Medical Innovations",
+  "country": "",
+  "penerbit": "Open Knowledge (United Kingdom)",
+  "url": "https://doi.org/10.60087/japmi.vol.02.issue.01.id.011",
+  "sitasi": 1,
+  "oa": true,
+  "oa_pdf": "https://japmi.org/index.php/japmi/article/download/40/26",
+  "abstrak": "The adoption of cloud-hosted Laboratory Information Management Systems (LIMS) in the pharmaceutical and biotech industries offers transformative benefits, including scalability, cost efficiency, and remote collaboration. However, ensuring regulatory compliance in these environments—particularly with standards such as 21 CFR Part 11, GDPR, and GxP—presents significant challenges. This study evaluates the key obstacles faced by organizations leveraging cloud-based LIMS, including data integrity risks, audit trail reliability, electronic signature non-repudiation, and vendor accountability in shared infrastructure models. Through a mixed-methods approach combining literature analysis, case studies, and interviews with industry experts, the research identifies actionable solutions to these challenges. Findings highlight the critical role of robust encryption, immutable audit logs, risk-based validation frameworks, and real-time compliance monitoring tools. The study also underscores the importance of vendor partnerships, staff training, and agile governance models to align cloud agility with regulatory rigor. Results demonstrate that while multi-tenancy risks and jurisdictional ambigui"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.60087/japmi.vol.02.issue.01.id.017",
+  "judul": "Advanced Integration Architectures: SAP QM with MuleSoft, TIBCO, and LIMS",
+  "penulis": [
+   "Nirmala Parixit Patel"
+  ],
+  "tahun": 2024,
+  "jurnal": "Journal of AI-Powered Medical Innovations",
+  "country": "",
+  "penerbit": "Open Knowledge (United Kingdom)",
+  "url": "https://doi.org/10.60087/japmi.vol.02.issue.01.id.017",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://japmi.org/index.php/japmi/article/download/63/46",
+  "abstrak": "The pharmaceutical, biotechnology, and medical device industries depend on tightly integrated enterprise technology ecosystems to maintain product quality, regulatory compliance, and operational efficiency. SAP S/4HANA Quality Management (QM) serves as the central quality orchestration platform for many life sciences organizations, yet its full potential is realized only when it is deeply connected to adjacent enterprise systems, including integration middleware platforms, laboratory information management systems, and manufacturing execution systems. This study examines advanced integration architectures that connect SAP QM with MuleSoft Anypoint Platform, TIBCO BusinessWorks, and leading LIMS solutions, including LabWare, Lab Vantage, and STARLIMS. Drawing on SAP integration documentation, vendor technical references, applicable regulatory frameworks including 21 CFR Part 11 and EU GMP Annex 11, and published academic and practitioner literature, this paper analyzes the architectural patterns, data flow models, and governance implications of enterprise integration in GMP-regulated quality management environments. The findings demonstrate that event-driven and API-led connectivity"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.32628/ijsrset2613054",
+  "judul": "Advanced Integration Architectures: SAP QM with MuleSoft, TIBCO, and LIMS",
+  "penulis": [
+   "Nirmala Parixit Patel"
+  ],
+  "tahun": 2024,
+  "jurnal": "International Journal of Scientific Research in Science Engineering and Technology",
+  "country": "",
+  "penerbit": "Technoscience Academy",
+  "url": "https://doi.org/10.32628/ijsrset2613054",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://ijsrset.com/home/article/download/IJSRSET2613054/IJSRSET2613054",
+  "abstrak": "The pharmaceutical, biotechnology, and medical device industries depend on tightly integrated enterprise technology ecosystems to maintain product quality, regulatory compliance, and operational efficiency. SAP S/4HANA Quality Management (QM) serves as the central quality orchestration platform for many life sciences organizations, yet its full potential is realized only when it is deeply connected to adjacent enterprise systems, including integration middleware platforms, laboratory information management systems, and manufacturing execution systems. This study examines advanced integration architectures that connect SAP QM with MuleSoft Anypoint Platform, TIBCO BusinessWorks, and leading LIMS solutions, including LabWare, Lab Vantage, and STARLIMS. Drawing on SAP integration documentation, vendor technical references, applicable regulatory frameworks including 21 CFR Part 11 and EU GMP Annex 11, and published academic and practitioner literature, this paper analyzes the architectural patterns, data flow models, and governance implications of enterprise integration in GMP-regulated quality management environments. The findings demonstrate that event-driven and API-led connectivity"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.5281/zenodo.23447831",
+  "judul": "EMERGING TRENDS IN COMPUTERIZED SYSTEM VALIDATION: CLOUD COMPUTING, ARTIFICIAL INTELLIGENCE, AND DATA INTEGRITY IN THE PHARMACEUTICAL INDUSTRY",
+  "penulis": [
+   "R. Swetha",
+   "R. Suresh"
+  ],
+  "tahun": 2026,
+  "jurnal": "Zenodo (CERN European Organization for Nuclear Research)",
+  "country": "",
+  "penerbit": "European Organization for Nuclear Research",
+  "url": "https://doi.org/10.5281/zenodo.23447831",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://zenodo.org/records/23447832/files/14-LBRJ3442.pdf",
+  "abstrak": "Computerized systems have become a common part of pharmaceutical industries, ranging from production, laboratory testing, quality assurance, documentation, and regulatory functions. Therefore, these systems’ correct performance is critical to ensure the safety of the products, patients, and documentation. Computerized system validation (CSV) is a part of the documented qualification, which shows that the system worked correctly, meets the defined business needs, and complies with the regulatory requirements. This paper aims to review the current status of CSV with the focus on cloud computing, artificial intelligence (AI), and data integrity. Cloud computing is an innovative approach and may be beneficial for pharmaceutical industries by providing scalable storage solutions and greater accessibility of information among the departments. However, there are some challenges that are needed to be resolved for successful CSV, such as cybercrime security, control of unauthorized entries, qualification of suppliers, and following regulations. AI and machine learning are applied in pharmaceutical industries for research, production, control processes, and quality assurance. At the same tim"
+ }
+]

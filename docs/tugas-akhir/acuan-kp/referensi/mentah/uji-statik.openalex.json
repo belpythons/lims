@@ -1,0 +1,186 @@
+[
+ {
+  "sumber": "openalex",
+  "doi": "10.55041/ijsrem62340",
+  "judul": "Automatic Detection of Software Defects Using Machine Learning",
+  "penulis": [
+   "TUBUDI MUKADI JEAN TUBUDI MUKADI JEAN"
+  ],
+  "tahun": 2026,
+  "jurnal": "INTERANTIONAL JOURNAL OF SCIENTIFIC RESEARCH IN ENGINEERING AND MANAGEMENT",
+  "penerbit": "",
+  "url": "https://doi.org/10.55041/ijsrem62340",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.52058/2786-6025-2026-2(56)-1488-1507",
+  "judul": "VERIGATE: A VERIFICATION GATE-BASED NEUROSYMBOLIC METHOD FOR STATIC CODE ANALYSIS",
+  "penulis": [
+   "Illia Vokhranov",
+   "Bogdan Bulakh"
+  ],
+  "tahun": 2026,
+  "jurnal": "Наука і техніка сьогодні",
+  "penerbit": "",
+  "url": "https://doi.org/10.52058/2786-6025-2026-2(56)-1488-1507",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.4236/jsea.2018.114010",
+  "judul": "Static Analysis and Code Complexity Metrics as Early Indicators of Software Defects",
+  "penulis": [
+   "Safa Omri",
+   "Pascal Montag",
+   "Carsten Sinz"
+  ],
+  "tahun": 2018,
+  "jurnal": "Journal of Software Engineering and Applications",
+  "penerbit": "Scientific Research Publishing",
+  "url": "https://doi.org/10.4236/jsea.2018.114010",
+  "sitasi": 19,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.3390/app10217800",
+  "judul": "Automated Code-Smell Detection in Microservices Through Static Analysis: A Case Study",
+  "penulis": [
+   "Andrew Walker",
+   "Dipta Das",
+   "Tomas Cerny"
+  ],
+  "tahun": 2020,
+  "jurnal": "Applied Sciences",
+  "penerbit": "Multidisciplinary Digital Publishing Institute",
+  "url": "https://doi.org/10.3390/app10217800",
+  "sitasi": 75,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.55529/ijitc.35.26.34",
+  "judul": "Green Software Engineering: Cloud-based Face Detection and Static Code Analysis",
+  "penulis": [
+   "Ethar Abdul Wahhab Hachim",
+   "Yasmin Makki Mohialden",
+   "Zeyad Farooq Lutfi",
+   "Nadia Mahmood Hussien"
+  ],
+  "tahun": 2023,
+  "jurnal": "International Journal of Information technology and Computer Engineering",
+  "penerbit": "",
+  "url": "https://doi.org/10.55529/ijitc.35.26.34",
+  "sitasi": 3,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.23940/ijpe.18.08.p5.16951704",
+  "judul": "Data Complexity Analysis for Software Defect Detection",
+  "penulis": [
+   "Ying Ma"
+  ],
+  "tahun": 2018,
+  "jurnal": "International Journal of Performability Engineering",
+  "penerbit": "Totem Publisher",
+  "url": "https://doi.org/10.23940/ijpe.18.08.p5.16951704",
+  "sitasi": 5,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.52403/ijrr.20250619",
+  "judul": "Review of AI-Driven Approaches for Automated Defect Detection and Classification in Software Testing",
+  "penulis": [
+   "Alex Thomas Thomas"
+  ],
+  "tahun": 2025,
+  "jurnal": "International Journal of Research and Review",
+  "penerbit": "Galore Knowledge Publication Pvt. Ltd.",
+  "url": "https://doi.org/10.52403/ijrr.20250619",
+  "sitasi": 4,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.15680/ijircce.2024.1202003",
+  "judul": "A Multimodal Approach to Software Quality Assurance: Integrating Static Analysis, Dynamic Testing, and AI-based Anomaly Detection",
+  "penulis": [
+   "Gopinath Kathiresan"
+  ],
+  "tahun": 2024,
+  "jurnal": "International Journal of Innovative Research in Computer and Communication Engineering",
+  "penerbit": "Ess And Ess Research Publications",
+  "url": "https://doi.org/10.15680/ijircce.2024.1202003",
+  "sitasi": 3,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "",
+  "judul": "Research on Automated Software Defect Detection Using Deep Learning Techniques",
+  "penulis": [
+   "Jiewei Chen"
+  ],
+  "tahun": 2025,
+  "jurnal": "International Journal of Advance in Applied Science Research",
+  "penerbit": "",
+  "url": "https://h-tsp.com/index.php/ijaasr/article/view/205",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.21869/2223-1536-2026-16-2-167-181",
+  "judul": "Comparative study of PHP code static analysis tools",
+  "penulis": [
+   "Ya. V. Ognevoy",
+   "A. G. Spevakov",
+   "I. V. Kalutskiy",
+   "Pavel Klimenko"
+  ],
+  "tahun": 2026,
+  "jurnal": "Proceedings of the Southwest State University Series IT Management Computer Science Computer Engineering Medical Equipment Engineering",
+  "penerbit": "",
+  "url": "https://doi.org/10.21869/2223-1536-2026-16-2-167-181",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1109/access.2025.3589175",
+  "judul": "Defect Detection and Correction in OpenMP: A Static Analysis and Machine Learning-Based Solution",
+  "penulis": [
+   "Norah Abdullah Al-Johany",
+   "Fathy Elbouraey Eassa",
+   "Sanaa Abdullah Sharaf",
+   "Eynas Balkhair",
+   "Sara M. Assiri"
+  ],
+  "tahun": 2025,
+  "jurnal": "IEEE Access",
+  "penerbit": "Institute of Electrical and Electronics Engineers",
+  "url": "https://doi.org/10.1109/access.2025.3589175",
+  "sitasi": 2,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "",
+  "judul": "Different Approach Analysis for Static Code in Software Development",
+  "penulis": [
+   "N Sudheer",
+   "S Hrushikesava Raju"
+  ],
+  "tahun": 2025,
+  "jurnal": "International Journal of Computer Sciences and Engineering",
+  "penerbit": "ISROSET",
+  "url": "https://ijcseonline.org/index.php/j/article/view/1201",
+  "sitasi": 0,
+  "oa": true
+ }
+]

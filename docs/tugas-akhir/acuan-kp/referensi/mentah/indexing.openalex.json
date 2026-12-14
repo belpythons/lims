@@ -1,0 +1,180 @@
+[
+ {
+  "sumber": "openalex",
+  "doi": "10.30574/ijsra.2021.2.2.0025",
+  "judul": "Optimizing database queries: Cost and performance analysis",
+  "penulis": [
+   "Vasudevan Senathi Ramdoss"
+  ],
+  "tahun": 2021,
+  "jurnal": "International Journal of Science and Research Archive",
+  "penerbit": "GSC Online Press",
+  "url": "https://doi.org/10.30574/ijsra.2021.2.2.0025",
+  "sitasi": 6,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.58346/jowua.2025.i2.028",
+  "judul": "Performance Tuning for Cloud-Based Databases Oracle/Postgres: Analyzing Query Optimization Techniques",
+  "penulis": [
+   "Harsha Vardhan Reddy Kavuluri",
+   "Suresh Babu Avula",
+   "Adithya Sirimalla"
+  ],
+  "tahun": 2025,
+  "jurnal": "Journal of Wireless Mobile Networks Ubiquitous Computing and Dependable Applications",
+  "penerbit": "",
+  "url": "https://doi.org/10.58346/jowua.2025.i2.028",
+  "sitasi": 7,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.69888/ftscs.2024.000200",
+  "judul": "Research on Oracle Database Performance Optimization in IT-based University Educational Management System",
+  "penulis": [
+   "Padmaja Pulivarthy"
+  ],
+  "tahun": 2024,
+  "jurnal": "FMDB transactions on sustainable computing systems.",
+  "penerbit": "",
+  "url": "https://doi.org/10.69888/ftscs.2024.000200",
+  "sitasi": 13,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "",
+  "judul": "AI-Based Performance Optimization Model for Oracle Databases Using PL/SQL",
+  "penulis": [
+   "Naga Madhusudana Rao Chadaram"
+  ],
+  "tahun": 2023,
+  "jurnal": "Journal of Informatics Education and Research",
+  "penerbit": "Science and Engineering Research Support Society",
+  "url": "https://jier.org/index.php/journal/article/view/4739",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.47363/jaicc/2025(4)449",
+  "judul": "Optimizing Performance in Oracle APEX Applications: Techniques and Benchmarks",
+  "penulis": [
+   "Ashraf Syed"
+  ],
+  "tahun": 2025,
+  "jurnal": "Journal of Artificial Intelligence & Cloud Computing",
+  "penerbit": "",
+  "url": "https://doi.org/10.47363/jaicc/2025(4)449",
+  "sitasi": 2,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.14257/ijfgcn.2017.10.1.12",
+  "judul": "Research on the Enterprise Resource Management System and Auxiliary Performance Evaluation Mechanism based on Oracle Database Optimization and Security Enhancement",
+  "penulis": [
+   "Lei Liu",
+   "Yang Hua",
+   "Alian Wesmmian"
+  ],
+  "tahun": 2017,
+  "jurnal": "International Journal of Future Generation Communication and Networking",
+  "penerbit": "",
+  "url": "https://doi.org/10.14257/ijfgcn.2017.10.1.12",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.2478/cait-2019-0019",
+  "judul": "Performance Analysis and Optimization Techniques for Oracle Relational Databases",
+  "penulis": [
+   "Fernando Luís Almeida",
+   "Pedro Silva",
+   "Fernando Araújo"
+  ],
+  "tahun": 2019,
+  "jurnal": "Cybernetics and Information Technologies",
+  "penerbit": "De Gruyter Open",
+  "url": "https://doi.org/10.2478/cait-2019-0019",
+  "sitasi": 11,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.36948/ijfmr.2021.v03i05.37537",
+  "judul": "Optimizing Oracle to SAP HANA Migration for Performance and Scalability: A Case Study on SAP SuccessFactors Learning",
+  "penulis": [
+   "Pradeep Kumar -"
+  ],
+  "tahun": 2021,
+  "jurnal": "International Journal For Multidisciplinary Research",
+  "penerbit": "",
+  "url": "https://doi.org/10.36948/ijfmr.2021.v03i05.37537",
+  "sitasi": 1,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.15407/emodel.46.06.043",
+  "judul": "Analysis of Optimizing Database Performance Methods",
+  "penulis": [
+   "V.R. Gerasimov",
+   "В.В. Душеба"
+  ],
+  "tahun": 2024,
+  "jurnal": "Èlektronnoe modelirovanie",
+  "penerbit": "Hindawi Publishing Corporation",
+  "url": "https://doi.org/10.15407/emodel.46.06.043",
+  "sitasi": 3,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.35784/jcsi.9738",
+  "judul": "Analysis of optimization capabilities of selected database management systems",
+  "penulis": [
+   "Paweł Tarkiewicz",
+   "Małgorzata Plechawska–Wójcik"
+  ],
+  "tahun": 2026,
+  "jurnal": "Journal of Computer Sciences Institute",
+  "penerbit": "Lublin University of Technology",
+  "url": "https://doi.org/10.35784/jcsi.9738",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.21928/uhdjst.v8n2y2024.pp7-23",
+  "judul": "Evaluating Aggregate Functions and Machine Learning Integration: A Comparative Analysis of Performance, Security, and NoSQL Connectivity in Oracle, SQL Server, and MySQL",
+  "penulis": [
+   "Dana Lattef Hussein"
+  ],
+  "tahun": 2024,
+  "jurnal": "UHD Journal of Science and Technology",
+  "penerbit": "University of Human Development",
+  "url": "https://doi.org/10.21928/uhdjst.v8n2y2024.pp7-23",
+  "sitasi": 7,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.3390/app12136490",
+  "judul": "Performance of Graph and Relational Databases in Complex Queries",
+  "penulis": [
+   "Petri Kotiranta",
+   "Marko Junkkari",
+   "Jyrki Nummenmaa"
+  ],
+  "tahun": 2022,
+  "jurnal": "Applied Sciences",
+  "penerbit": "Multidisciplinary Digital Publishing Institute",
+  "url": "https://doi.org/10.3390/app12136490",
+  "sitasi": 56,
+  "oa": true
+ }
+]

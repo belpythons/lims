@@ -1,0 +1,193 @@
+[
+ {
+  "sumber": "openalex",
+  "doi": "10.9734/ajrcos/2025/v18i1546",
+  "judul": "Comparative Reliability Analysis of Selenium and Playwright: Evaluating Automated Software Testing Tools",
+  "penulis": [
+   "Saad Almabruk",
+   "Samia Abdalhamid",
+   "Tahani A. A. Almabruk"
+  ],
+  "tahun": 2025,
+  "jurnal": "Asian Journal of Research in Computer Science",
+  "penerbit": "Sciencedomain International",
+  "url": "https://doi.org/10.9734/ajrcos/2025/v18i1546",
+  "sitasi": 11,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.54361/ajmas.269439",
+  "judul": "Investigating Automated Software Testing in Terms of Efficiency: A Comparative Study of Selenium and Playwright",
+  "penulis": [
+   "Samia Abdalhamid"
+  ],
+  "tahun": 2026,
+  "jurnal": "AlQalam Journal of Medical and Applied Sciences",
+  "penerbit": "African Journals OnLine",
+  "url": "https://doi.org/10.54361/ajmas.269439",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.63282/3050-922x.ijeret-v5i1p106",
+  "judul": "Automated end to end testing with Playwright for React applications",
+  "penulis": [
+   "Swetha Talakola"
+  ],
+  "tahun": 2024,
+  "jurnal": "International Journal of Emerging Research in Engineering and Technology",
+  "penerbit": "",
+  "url": "https://doi.org/10.63282/3050-922x.ijeret-v5i1p106",
+  "sitasi": 20,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1016/j.infsof.2025.107928",
+  "judul": "Investigating the adoption and maintenance of web GUI testing: Insights from GitHub repositories",
+  "penulis": [
+   "Sergio Di Meglio",
+   "Luigi Libero Lucio Starace",
+   "Valeria Pontillo",
+   "Ruben Opdebeeck",
+   "Coen De Roover",
+   "Sergio Di Martino"
+  ],
+  "tahun": 2025,
+  "jurnal": "Information and Software Technology",
+  "penerbit": "Elsevier BV",
+  "url": "https://doi.org/10.1016/j.infsof.2025.107928",
+  "sitasi": 15,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.3390/electronics9071067",
+  "judul": "A Survey of the Selenium Ecosystem",
+  "penulis": [
+   "Boni García",
+   "Micael Gallego",
+   "Francisco Gortázar",
+   "Mario Muñoz-Organero"
+  ],
+  "tahun": 2020,
+  "jurnal": "Electronics",
+  "penerbit": "Multidisciplinary Digital Publishing Institute",
+  "url": "https://doi.org/10.3390/electronics9071067",
+  "sitasi": 88,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.35784/jcsi.7119",
+  "judul": "A comparative analysis of web application test automation tools",
+  "penulis": [
+   "Michał Moń",
+   "Beata Pańczyk"
+  ],
+  "tahun": 2025,
+  "jurnal": "Journal of Computer Sciences Institute",
+  "penerbit": "Lublin University of Technology",
+  "url": "https://doi.org/10.35784/jcsi.7119",
+  "sitasi": 8,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.32520/stmsi.v15i5.6329",
+  "judul": "Analysis of Automated Testing Frameworks for Web Applications based on Performance and Usability",
+  "penulis": [
+   "Shidqi Adiatma",
+   "Ana Kurniawati"
+  ],
+  "tahun": 2026,
+  "jurnal": "SISTEMASI",
+  "penerbit": "Universitas Islam Indragiri",
+  "url": "https://doi.org/10.32520/stmsi.v15i5.6329",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.38124/ijsrmt.v2i5.843",
+  "judul": "Codeless Automation Versus Scripting: A Case Study on Selenium-Based JavaScript Testing Tools",
+  "penulis": [
+   "Elavarasi Kesavan"
+  ],
+  "tahun": 2023,
+  "jurnal": "International Journal of Scientific Research and Modern Technology.",
+  "penerbit": "Modern Academy For Engineering & Technology",
+  "url": "https://doi.org/10.38124/ijsrmt.v2i5.843",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1016/j.scico.2026.103473",
+  "judul": "A survey on web testing: On the rise of AI and applications in industry",
+  "penulis": [
+   "Iva Kertusha",
+   "Gebremariam Mesfin Assres",
+   "Onur Duman",
+   "Andrea Arcuri"
+  ],
+  "tahun": 2026,
+  "jurnal": "Science of Computer Programming",
+  "penerbit": "Elsevier BV",
+  "url": "https://doi.org/10.1016/j.scico.2026.103473",
+  "sitasi": 22,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1016/j.jss.2023.111723",
+  "judul": "Enhancing Web Applications Observability through Instrumented Automated Browsers",
+  "penulis": [
+   "Boni García",
+   "Filippo Ricca",
+   "José M. Del Álamo",
+   "Maurizio Leotta"
+  ],
+  "tahun": 2023,
+  "jurnal": "Journal of Systems and Software",
+  "penerbit": "Elsevier BV",
+  "url": "https://doi.org/10.1016/j.jss.2023.111723",
+  "sitasi": 37,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1145/3797115",
+  "judul": "WebTestPilot: Agentic End-to-End Web Testing against Natural Language Specification by Inferring Oracles with Symbolized GUI Elements",
+  "penulis": [
+   "Xiwen Teoh",
+   "Yun Lin",
+   "Duc-Minh Nguyen",
+   "Ruofei Ren",
+   "Wenjie Zhang",
+   "Jin Song Dong"
+  ],
+  "tahun": 2026,
+  "jurnal": "Proceedings of the ACM on software engineering.",
+  "penerbit": "Association for Computing Machinery",
+  "url": "https://doi.org/10.1145/3797115",
+  "sitasi": 7,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.36948/ijfmr.2022.v04i01.36891",
+  "judul": "Methods, Tools and Strategies of Cross Browser Testing a Web Application",
+  "penulis": [
+   "Venkata Padma Kumar Vemuri -"
+  ],
+  "tahun": 2022,
+  "jurnal": "International Journal For Multidisciplinary Research",
+  "penerbit": "",
+  "url": "https://doi.org/10.36948/ijfmr.2022.v04i01.36891",
+  "sitasi": 0,
+  "oa": true
+ }
+]

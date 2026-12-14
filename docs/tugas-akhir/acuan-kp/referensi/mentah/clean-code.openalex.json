@@ -1,0 +1,185 @@
+[
+ {
+  "sumber": "openalex",
+  "doi": "10.4230/lipics.esem.2026.29",
+  "judul": "Balancing Green and Clean Code: Prompting for LLM-Based Refactoring",
+  "penulis": [
+   "Feray Gulu-zada",
+   "Hina Anwar"
+  ],
+  "tahun": 2026,
+  "jurnal": "DROPS (Schloss Dagstuhl – Leibniz Center for Informatics)",
+  "penerbit": "Schloss Dagstuhl – Leibniz Center for Informatics",
+  "url": "https://doi.org/10.4230/lipics.esem.2026.29",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "",
+  "judul": "AI-Driven Code Refactoring Assistant Using Large Language Models",
+  "penulis": [
+   "Dr.Umadevi Ramamoorthy Tharuneshya M"
+  ],
+  "tahun": 2025,
+  "jurnal": "International Journal of Sciences and Innovation Engineering",
+  "penerbit": "",
+  "url": "https://ijsci.com/index.php/home/article/view/554",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.5446/21182",
+  "judul": "Clean code in Python",
+  "penulis": [
+   "Mariano Anaya"
+  ],
+  "tahun": 2016,
+  "jurnal": "CERN Document Server (European Organization for Nuclear Research)",
+  "penerbit": "European Organization for Nuclear Research",
+  "url": "https://doi.org/10.5446/21182",
+  "sitasi": 1,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.67228/30715628/ijmiet-2019pii6r1d",
+  "judul": "ML-Enhanced Code Refactoring Recommendations for Improving Software Maintainability",
+  "penulis": [
+   "Rohit Malhotra"
+  ],
+  "tahun": 2019,
+  "jurnal": "International Journal of Modern Innovations and Emerging Trends",
+  "penerbit": "",
+  "url": "https://doi.org/10.67228/30715628/ijmiet-2019pii6r1d",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.5281/zenodo.3491141",
+  "judul": "Writing clean scientific software for plasma simulation",
+  "penulis": [
+   "Nicholas A. Murphy"
+  ],
+  "tahun": 2019,
+  "jurnal": "Figshare",
+  "penerbit": "Figshare (United Kingdom)",
+  "url": "https://doi.org/10.5281/zenodo.3491141",
+  "sitasi": 1,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.14445/23488387/ijcse-v9i4p102",
+  "judul": "Source Code Readability, Clean Code, and Best Practices: A Case Study",
+  "penulis": [
+   "Lucas de Lima Silva",
+   "Giovani Fonseca Ravagnani Disperati",
+   "Antonio Angelo de Souza Tartaglia"
+  ],
+  "tahun": 2022,
+  "jurnal": "International Journal of Computer Science and Engineering",
+  "penerbit": "",
+  "url": "https://doi.org/10.14445/23488387/ijcse-v9i4p102",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1145/3859242",
+  "judul": "Agentic Refactoring: An Empirical Study of AI Coding Agents",
+  "penulis": [
+   "Kosei Horikawa",
+   "Hao Li",
+   "Yutaro Kashiwa",
+   "Bram Adams",
+   "Hajimu Iida",
+   "Ahmed E. Hassan"
+  ],
+  "tahun": 2026,
+  "jurnal": "ACM Transactions on Software Engineering and Methodology",
+  "penerbit": "Association for Computing Machinery",
+  "url": "https://doi.org/10.1145/3859242",
+  "sitasi": 47,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.56038/oprd.v7i1.739",
+  "judul": "A Modular Semantic Kernel Agent for Automated Code Review and Refactoring Feedback",
+  "penulis": [
+   "SEMİH YAZICI",
+   "Seza Dursun",
+   "Bahar Önel",
+   "Tülin Işıkkent",
+   "Sedat Çelik",
+   "Erem Karalar"
+  ],
+  "tahun": 2025,
+  "jurnal": "Orclever Proceedings of Research and Development",
+  "penerbit": "",
+  "url": "https://doi.org/10.56038/oprd.v7i1.739",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.33899/edusj.2020.127426.1085",
+  "judul": "Refactoring for software maintenance: A Review of the literature",
+  "penulis": [
+   "Rasha Gh. Alsarraj",
+   "Atica M. Altaie"
+  ],
+  "tahun": 2021,
+  "jurnal": "Mağallaẗ al-tarbiyaẗ wa-al-ʻilm",
+  "penerbit": "",
+  "url": "https://doi.org/10.33899/edusj.2020.127426.1085",
+  "sitasi": 3,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.36647/ttaca/01.01.a003",
+  "judul": "Implication of Code Refactoring in Optimizing Software Security",
+  "penulis": [
+   "Siddth Kumar Chhajer"
+  ],
+  "tahun": 2022,
+  "jurnal": "Technoarete Transactions on Advances in Computer Applications",
+  "penerbit": "",
+  "url": "https://doi.org/10.36647/ttaca/01.01.a003",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.54692/lgurjcsit.2024.082558",
+  "judul": "Use of Code Refactoring Transformation in Software Advancement",
+  "penulis": [
+   "Taimoor Hassan"
+  ],
+  "tahun": 2024,
+  "jurnal": "Lahore Garrison University Research Journal of Computer Science and Information Technology",
+  "penerbit": "Lahore Garrison University",
+  "url": "https://doi.org/10.54692/lgurjcsit.2024.082558",
+  "sitasi": 0,
+  "oa": true
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1007/s13198-025-02914-1",
+  "judul": "An inclusive survey on automation of refactoring: challenges and opportunities",
+  "penulis": [
+   "Divya Rajput",
+   "Anuradha Chug"
+  ],
+  "tahun": 2025,
+  "jurnal": "International Journal of Systems Assurance Engineering and Management",
+  "penerbit": "Springer Science+Business Media",
+  "url": "https://doi.org/10.1007/s13198-025-02914-1",
+  "sitasi": 2,
+  "oa": false
+ }
+]
