@@ -181,29 +181,39 @@ tambah(daftar([
   "Pengguna yang terlibat dalam evaluasi adalah analis dan supervisor laboratorium pada lokasi penelitian.",
 ]));
 
-// ---------- 3. Tinjauan Literatur ----------
-tambah(subBab("3. Tinjauan Literatur"));
+// ---------- 3. Manfaat ----------
+tambah(subBab("3. Manfaat Penelitian"));
+tambah(par("Penelitian ini diharapkan memberikan manfaat bagi pihak-pihak berikut."));
+tambah(daftar([
+  "**Bagi laboratorium**: menghilangkan penyalinan dan perhitungan rata-rata manual hasil uji GC, menyediakan data mentah setiap injeksi sebagai bukti rekaman teknis untuk audit akreditasi SNI ISO/IEC 17025:2017, serta memudahkan supervisor memeriksa data yang ditandai *Manual Mod.*",
+  "**Bagi pengguna hasil uji**: hasil uji komposisi gas dapat diterima lebih cepat dan dilengkapi batas spesifikasi, serta pemohon segera diberi tahu apabila terdapat hasil OOS, sesuai harapan yang disampaikan pada survei kepuasan pelanggan.",
+  "**Bagi penulis**: menerapkan ilmu rekayasa perangkat lunak, basis data, dan pengujian sistem yang diperoleh selama perkuliahan untuk menyelesaikan permasalahan nyata di industri.",
+  "**Bagi Sekolah Tinggi Teknologi Bontang**: menambah referensi penelitian tentang integrasi data instrumen pada sistem informasi laboratorium industri yang dapat dikembangkan pada penelitian berikutnya.",
+]));
+
+// ---------- 4. Tinjauan Literatur ----------
+tambah(subBab("4. Tinjauan Literatur"));
 tambah(par("Tinjauan literatur menguraikan teori yang menjadi dasar setiap unsur pada judul penelitian, yaitu integrasi data, data hasil uji, kromatografi gas, berkas CSV, LIMS, dan transkripsi manual, serta metode pengembangan dan pengujian yang digunakan."));
-tambah(subBab("3.1 Integrasi Data"));
+tambah(subBab("4.1 Integrasi Data"));
 tambah(par("Integrasi data adalah proses menyatukan data dari sumber yang berbeda sehingga dapat diakses dan diolah dalam satu sistem. Pada lingkungan laboratorium, penyatuan data dari berbagai sumber ke dalam satu platform LIMS memungkinkan data ditelusuri dan dikueri secara terpadu {grand2019}. Tinjauan pustaka 2016–2026 tentang sistem informasi laboratorium menyimpulkan bahwa integrasi data dan otomatisasi alur kerja mempercepat TAT serta mengurangi kesalahan administrasi {ayu2026}. Pada penelitian ini, integrasi data berarti perpindahan nilai hasil uji dari berkas keluaran instrumen ke basis data LIMS tanpa diketik ulang oleh analis."));
-tambah(subBab("3.2 Data Hasil Uji dan Integritas Data"));
+tambah(subBab("4.2 Data Hasil Uji dan Integritas Data"));
 tambah(par("SNI ISO/IEC 17025:2017 merupakan adopsi identik standar internasional persyaratan umum kompetensi laboratorium pengujian dan kalibrasi {bsn2018}. Klausul 7.5 mensyaratkan rekaman teknis memuat hasil dan data asli, serta setiap perubahan rekaman dapat ditelusuri ke versi sebelumnya dengan data asli tetap disimpan. Klausul 7.11 mensyaratkan sistem manajemen informasi laboratorium divalidasi fungsinya sebelum digunakan dan perhitungan serta transfer data diperiksa secara sistematis. Akreditasi terhadap standar ini terbukti berdampak pada mutu layanan laboratorium {okezue2020}, dan prosedur akreditasi menjadikan persyaratan tersebut sebagai bahan penilaian {leaman2020}."));
 tambah(par("Integritas data dijabarkan lebih rinci oleh regulator. MHRA mendefinisikan data asli (*raw data*), salinan sah (*true copy*), dan jejak audit {mhra2018}. FDA menegaskan bahwa data kromatografi harus disimpan pada setiap langkah atau injeksi dan perubahan atasnya harus terekam dalam jejak audit {fda2018}. Perbandingan persyaratan peninjauan jejak audit antara FDA 21 CFR Part 11 dan EU GMP Annex 11 juga telah dikaji {upendra2025}. Prinsip-prinsip ini menjadi dasar rancangan modul: berkas CSV asli disimpan utuh, nilai rata-rata dihitung sistem, dan penanda *Manual Mod.* dari instrumen diteruskan ke supervisor."));
-tambah(subBab("3.3 Kromatografi Gas"));
+tambah(subBab("4.3 Kromatografi Gas"));
 tambah(par("Kromatografi gas memisahkan komponen campuran gas di dalam kolom, kemudian detektor mengukur setiap komponen yang keluar. Perangkat lunak instrumen mengolah sinyal tersebut menjadi laporan per injeksi yang memuat nama senyawa, luas puncak, dan kadar ternormalisasi, serta dapat menghitung nilai kalor. Pengolahan data kromatografi merupakan bidang riset tersendiri karena volume dan kerumitan datanya {johnsen2017}, dan sistem identifikasi serta kuantifikasi otomatis berbasis kromatografi terus dikembangkan {koga2024}. Upaya membawa data GC keluar dari instrumen ke sistem pelaporan juga telah dilakukan di Indonesia, misalnya melalui komunikasi data berbasis LabView secara nirkabel {soi2020}."));
-tambah(subBab("3.4 Berkas CSV"));
+tambah(subBab("4.4 Berkas CSV"));
 tambah(par("*Comma-Separated Values* (CSV) adalah format berkas teks yang menyimpan data tabular, dengan satu baris per rekaman dan kolom yang dipisahkan koma; baris pertama dapat berisi nama kolom {rfc4180}. Format ini dipilih karena dapat diekspor oleh perangkat lunak instrumen tanpa lisensi tambahan dan dapat dibaca oleh program. Berkas CSV dari instrumen GC di lokasi penelitian memuat blok *Gas Analysis Report* dengan kolom *Compound*, *Norm. Amount* (%), dan HHV, serta baris penanda *Manual Mod.* apabila data sempat diubah secara manual. Urutan dan nama kolom dapat berbeda antarversi perangkat lunak, sehingga modul harus mengenali kolom berdasarkan namanya, bukan posisinya."));
-tambah(subBab("3.5 *Laboratory Information Management System*"));
+tambah(subBab("4.5 *Laboratory Information Management System*"));
 tambah(par("LIMS adalah sistem informasi yang mengelola siklus data laboratorium, mulai dari registrasi sampel, penugasan analis, entri hasil, validasi, hingga pelaporan. Implementasi LIMS mikrobiologi di Timor-Leste meningkatkan *throughput* sampel, pengelolaan data, dan pelaporan hasil, termasuk menurunkan kesalahan transkripsi, meskipun konektivitas internet serta keberlanjutan dana dan dukungan teknis tetap menjadi tantangan {oakley2025}. LIMS juga tersedia dalam bentuk sumber terbuka, misalnya MetaLIMS untuk laboratorium metagenomik {heinle2017} dan Baobab LIMS untuk *biobanking* {bendou2017}, yang kemudian dipakai untuk mengoordinasikan spesimen pada studi genetika di enam negara Afrika {oluwole2022}. Kajian komprehensif tentang LIMS juga telah dilakukan pada bidang patologi oral {prabhuvenkatesh2024}. Di Indonesia, LIMS telah dirancang dengan metode *Total Architecture Synthesis* {saputra2020}, dibangun di atas platform *ownCloud* sesuai ISO/IEC 17025:2017 {azzumar2021}, dan dikembangkan dengan metode FAST berdasarkan prinsip SNI ISO/IEC 17025:2017 {wijaya2022}."));
-tambah(subBab("3.6 Transkripsi Manual dan *Turnaround Time*"));
+tambah(subBab("4.6 Transkripsi Manual dan *Turnaround Time*"));
 tambah(par("Transkripsi manual adalah penyalinan data dari satu media ke media lain oleh manusia, misalnya dari laporan instrumen ke lembar sebar lalu ke sistem informasi. Karena berisiko menimbulkan kesalahan, setiap transkripsi manual harus diverifikasi oleh orang kedua atau digantikan sistem yang tervalidasi {mhra2018}. Transkripsi juga menambah waktu proses. TAT adalah selang waktu sejak sampel diterima hingga hasil diterima pengguna; penurunan TAT laboratorium terbukti memperpendek lama tinggal pasien di instalasi gawat darurat {kaushik2018}, dan proyek peningkatan mutu dapat menurunkan TAT pengujian tertentu secara nyata {white2021}. Pada penelitian ini, yang diukur adalah komponen TAT yang dipengaruhi langsung oleh modul, yaitu waktu entri hasil."));
-tambah(subBab("3.7 Metode *Prototyping*"));
+tambah(subBab("4.7 Metode *Prototyping*"));
 tambah(par("*Prototyping* adalah metode pengembangan perangkat lunak yang bersifat iteratif: purwarupa dibangun, dievaluasi pengguna, lalu diperbaiki berdasarkan umpan balik. Model *Prototyping Aspects Model* menguraikan lima aspek *prototyping*, yaitu tujuan, cakupan purwarupa, media purwarupa, penggunaan purwarupa, dan strategi eksplorasi {bjarnason2023}. Metode ini sesuai dengan penelitian ini karena purwarupa awal sudah tersedia dan perlu disempurnakan melalui iterasi bersama analis dan supervisor."));
-tambah(subBab("3.8 *Black-Box Testing* dan *System Usability Scale*"));
+tambah(subBab("4.8 *Black-Box Testing* dan *System Usability Scale*"));
 tambah(par("*Black-box testing* menguji perangkat lunak berdasarkan masukan dan keluaran tanpa memeriksa kode program. SUS adalah kuesioner sepuluh butir berskala Likert yang menghasilkan skor 0–100 untuk menilai kebergunaan sistem {lewis2018}. Kedua metode lazim digunakan bersama, misalnya pada evaluasi aplikasi yang memakai 16 kasus uji *black-box* dan SUS dengan 58 responden hingga memperoleh skor 75,56 (*grade* B) {mahendra2022}. SUS juga dapat membandingkan kebergunaan purwarupa dan sistem yang telah berjalan dengan jumlah peserta yang kecil, yakni 10 orang {lorincz2026}."));
 
-// ---------- 4. Penelitian Terdahulu dan SOTA ----------
-tambah(subBab("4. Penelitian Terdahulu dan *State of the Art*"));
+// ---------- 5. Penelitian Terdahulu dan SOTA ----------
+tambah(subBab("5. Penelitian Terdahulu dan *State of the Art*"));
 tambah(par("Untuk menjamin orisinalitas penelitian, disajikan matriks penelitian terdahulu pada Tabel 1. Penelitian yang ditelaah dibatasi pada publikasi lima tahun terakhir (2022–2026) yang naskah lengkapnya dapat diakses secara sah, sehingga hasil yang dikutip berasal dari naskah aslinya."));
 tambah(keterangan("Tabel 1. Matriks penelitian terdahulu"));
 tambah(tabel([400, 1150, 2000, 2250, 2137], [
@@ -237,21 +247,71 @@ tambah(daftar([
   "Evaluasi kuantitatif: modul dievaluasi melalui ketepatan data terhadap laporan instrumen, waktu dan langkah entri per sampel, serta skor SUS, bukan hanya kepuasan pengguna.",
 ], "letter", "%1."));
 
-// ---------- 5. Lokasi ----------
-tambah(subBab("5. Lokasi Penelitian"));
+// ---------- 6. Metodologi ----------
+tambah(subBab("6. Metodologi Penelitian"));
+tambah(par("Metodologi penelitian menjelaskan tahapan, metode pengumpulan data, metode pengembangan sistem, serta metode pengujian dan evaluasi yang digunakan untuk menjawab rumusan masalah."));
+tambah(subBab("6.1 Tahapan Penelitian"));
+tambah(par("Penelitian dilaksanakan melalui tahapan berikut, yang waktunya dirinci pada Tabel 3."));
+tambah(daftar([
+  "Identifikasi masalah dan studi literatur.",
+  "Pengumpulan data di lokasi penelitian.",
+  "Analisis sistem berjalan (*as-is*) dan kebutuhan sistem.",
+  "Pengembangan modul dengan metode *prototyping*.",
+  "Pengujian fungsional dan uji ketepatan data.",
+  "Pengukuran waktu dan langkah entri serta evaluasi SUS.",
+  "Analisis hasil, penarikan kesimpulan, dan penyusunan laporan.",
+]));
+tambah(subBab("6.2 Metode Pengumpulan Data"));
+tambah(daftar([
+  "**Observasi**: mengamati langsung proses pengujian GC di laboratorium, mulai dari injeksi sampel, ekspor laporan instrumen, perhitungan rata-rata, hingga pengisian hasil ke sistem, termasuk mencatat waktu dan langkah setiap tahap sebagai data awal.",
+  "**Wawancara terstruktur**: menggali kebutuhan dan kendala bersama analis dan supervisor laboratorium, antara lain daftar senyawa yang sah, satuan, aturan pembulatan, batas spesifikasi per titik sampel, dan pihak yang perlu menerima notifikasi OOS.",
+  "**Dokumentasi**: mengumpulkan berkas CSV keluaran instrumen GC, transkrip rapat perencanaan, dan laporan survei kepuasan pelanggan sebagai data pendukung dan data uji.",
+  "**Studi literatur**: mengkaji jurnal nasional dan internasional, standar, serta pedoman integritas data yang berkaitan dengan LIMS, data instrumen, dan evaluasi sistem sebagaimana diuraikan pada Bagian 4 dan 5.",
+]));
+tambah(subBab("6.3 Metode Pengembangan Sistem"));
+tambah(par("Pengembangan modul menggunakan metode *prototyping* yang bersifat iteratif {bjarnason2023}. Purwarupa awal yang sudah tersedia pada LIMS menjadi titik awal, kemudian disempurnakan melalui tahapan berikut."));
+tambah(daftar([
+  "**Komunikasi**: menyepakati kebutuhan dengan analis dan supervisor berdasarkan hasil analisis sistem berjalan.",
+  "**Perencanaan cepat**: menentukan fitur yang dikerjakan pada setiap iterasi beserta urutan prioritasnya.",
+  "**Pemodelan desain cepat**: menyusun *use case diagram*, *activity diagram*, rancangan tabel basis data, dan rancangan antarmuka unggah berkas serta tinjauan hasil.",
+  "**Konstruksi purwarupa**: mengimplementasikan rancangan pada LIMS yang dibangun dengan Java, Spring Boot, dan basis data Oracle.",
+  "**Penyerahan dan umpan balik**: purwarupa dicoba oleh analis dan supervisor menggunakan berkas CSV nyata; umpan balik menjadi masukan iterasi berikutnya hingga kebutuhan terpenuhi.",
+]));
+tambah(subBab("6.4 Metode Pengujian dan Evaluasi"));
+tambah(par("Pengujian dan evaluasi dilakukan untuk menjawab rumusan masalah kedua dan ketiga, dengan rincian sebagai berikut."));
+tambah(daftar([
+  ["**Pengujian fungsional** (*black-box testing*). Kasus uji disusun dari kebutuhan fungsional {valerian2025,syahrohim2026}, antara lain:", [
+    "unggah berkas CSV yang valid dari satu injeksi dan dua injeksi;",
+    "berkas dengan urutan kolom berbeda, berkas bukan CSV, dan berkas tanpa kolom wajib;",
+    "senyawa yang belum terdaftar sebagai sub-parameter;",
+    "berkas yang memuat penanda *Manual Mod.*;",
+    "nilai di dalam dan di luar batas spesifikasi; dan",
+    "pengiriman notifikasi OOS setelah hasil disetujui.",
+  ]],
+  "**Uji ketepatan data**. Setiap nilai hasil impor dibandingkan dengan nilai pada laporan instrumen untuk seluruh berkas uji, termasuk nilai rata-rata yang dihitung sistem dibandingkan dengan perhitungan manual. Ketepatan data dihitung dengan Persamaan (1) dengan target 100%.",
+]));
+tambah(keterangan("K = (N*s* / N) × 100%\u2003\u2003\u2003\u2003\u2003\u2003(1)", 120, 120));
+tambah(parPolos("dengan K adalah ketepatan data, N*s* adalah jumlah nilai yang sesuai, dan N adalah jumlah seluruh nilai yang dibandingkan.", { after: 120 }));
+tambah(daftar([
+  "**Pengukuran waktu dan langkah entri**. Untuk sekumpulan sampel yang sama, waktu sejak laporan instrumen tersedia hingga hasil tersimpan di LIMS beserta jumlah langkahnya diukur pada alur manual dan pada alur impor. Hasil disajikan sebagai rata-rata per sampel dan persentase perubahannya dihitung dengan Persamaan (2).",
+], "decimal", "3."));
+tambah(keterangan("P = ((T*m* − T*i*) / T*m*) × 100%\u2003\u2003\u2003\u2003\u2003\u2003(2)", 120, 120));
+tambah(parPolos("dengan P adalah persentase penurunan waktu, T*m* adalah rata-rata waktu entri alur manual, dan T*i* adalah rata-rata waktu entri alur impor.", { after: 120 }));
+tambah(daftar([
+  "**Evaluasi SUS**. Analis dan supervisor yang menggunakan modul mengisi sepuluh butir kuesioner SUS berskala 1–5. Untuk butir bernomor ganjil, skor kontribusi adalah nilai jawaban dikurangi 1; untuk butir bernomor genap, skor kontribusi adalah 5 dikurangi nilai jawaban. Jumlah skor kontribusi dikalikan 2,5 sehingga menghasilkan skor 0–100 {lewis2018}, seperti pada Persamaan (3). Skor rata-rata responden dibandingkan dengan target minimal 68.",
+], "decimal", "4."));
+tambah(keterangan("SUS = 2,5 × [Σ(X*ganjil* − 1) + Σ(5 − X*genap*)]\u2003\u2003\u2003\u2003\u2003\u2003(3)", 120, 120));
+tambah(parPolos("dengan X*ganjil* dan X*genap* adalah nilai jawaban responden pada butir bernomor ganjil dan genap.", { after: 240 }));
+
+// ---------- 7. Lokasi ----------
+tambah(subBab("7. Lokasi Penelitian"));
 tambah(par("Penelitian dilaksanakan di laboratorium sebuah perusahaan pengolahan gas alam cair (LNG) di Bontang, Kalimantan Timur. Laboratorium tersebut telah menerapkan SNI ISO/IEC 17025:2017 dan melayani pelanggan internal dari Departemen Operation, Maintenance, Technical, dan Supply Chain, serta surveyor yang mewakili pembeli pada kegiatan penjualan LNG dan LPG. Analisis komposisi gas rutin dilakukan pada tujuh titik sampel, mulai dari gas umpan (*feed gas*), kolom-kolom fraksionasi, hingga produk LNG, dengan dua belas senyawa per titik, menggunakan instrumen GC dan metode uji GPA 2261."));
 tambah(par("Lokasi ini dipilih karena tiga alasan. Pertama, masalah penelitian terdokumentasi secara nyata melalui transkrip rapat perencanaan dan laporan survei kepuasan pelanggan. Kedua, tersedia berkas CSV keluaran instrumen GC yang sesungguhnya untuk dijadikan data uji. Ketiga, penulis memiliki akses ke LIMS yang dikembangkan untuk laboratorium ini serta ke analis dan supervisor sebagai responden evaluasi."));
-tambah(par("Kegiatan pengumpulan data di lokasi penelitian meliputi hal-hal berikut."));
-tambah(daftar([
-  "Observasi: mengamati langsung proses pengujian GC, mulai dari injeksi sampel, ekspor laporan, perhitungan rata-rata, hingga pengisian hasil ke sistem.",
-  "Wawancara: menggali kebutuhan dan kendala bersama analis dan supervisor laboratorium, termasuk daftar senyawa yang sah, satuan, dan batas spesifikasi.",
-  "Dokumentasi: mengumpulkan berkas CSV keluaran GC, transkrip rapat perencanaan, dan laporan survei kepuasan pelanggan sebagai data pendukung.",
-  "Studi literatur: mengkaji jurnal nasional dan internasional, standar, serta pedoman integritas data yang berkaitan dengan LIMS dan data instrumen.",
-]));
+tambah(par("Seluruh kegiatan pengumpulan data, pengembangan, dan evaluasi sebagaimana diuraikan pada Bagian 6 dilaksanakan di lokasi ini bersama analis dan supervisor laboratorium."));
 tambah(par("Sesuai kesepakatan kerahasiaan, nama perusahaan, nama personel, dan alamat sistem internal disamarkan dalam seluruh naskah."));
 
-// ---------- 6. Jadwal ----------
-tambah(subBab("6. Jadwal Penelitian"));
+// ---------- 8. Jadwal ----------
+tambah(subBab("8. Jadwal Penelitian"));
 tambah(par("Penelitian berlangsung enam bulan, dimulai pada 3 Agustus 2026 (Bulan I) hingga Januari 2027 (Bulan VI). Rincian kegiatan disajikan pada Tabel 3."));
 tambah(keterangan("Tabel 3. Jadwal penelitian"));
 const A = "808080";
