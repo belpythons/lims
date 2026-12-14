@@ -449,7 +449,7 @@ tambah(tabel([500, 1500, 3637, 2300], [
   [B("1"), "Analis", "Menginjeksikan sampel ke GC (*running* 1).", "Instrumen GC"],
   [B("2"), "Perangkat lunak GC", "Mengolah kromatogram dan menampilkan laporan *running* 1.", "Perangkat lunak instrumen"],
   [B("3"), "Analis", "Menginjeksikan ulang sampel (*running* 2) dan memperoleh laporan kedua.", "Instrumen GC"],
-  [B("4"), "Analis", "Menghitung rata-rata kedua injeksi untuk setiap senyawa dan HHV.", "Kalkulator atau lembar kerja, di luar sistem"],
+  [B("4"), "Analis", "Menghitung rata-rata kedua injeksi untuk setiap senyawa dan HHV.", "Lembar kerja, di luar sistem"],
   [B("5"), "Analis", "Mengetik ulang nilai rata-rata ±12 senyawa satu per satu.", "Sistem lama (PODS)"],
   [B("6"), "Supervisor", "Memeriksa hasil tanpa akses ke data mentah per injeksi; bila tidak sesuai, hasil dikembalikan ke analis.", "Sistem lama (PODS)"],
   [B("7"), "Sistem lama", "Menerbitkan laporan hasil uji; pemohon mengetahui hasil OOS dari laporan atau komunikasi terpisah.", "Laporan, surel, telepon"],
