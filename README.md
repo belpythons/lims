@@ -75,7 +75,7 @@ export LIMS_ORA_PW="your_password"
 mvn spring-boot:run -Dspring-boot.run.profiles=oracle
 ```
 
-See [sql/README.md](sql/README.md) and [docs/USER_GUIDE.md](docs/USER_GUIDE.md) for DDL setup.
+See [sql/README.md](sql/README.md) for DDL setup.
 
 ---
 
@@ -95,8 +95,7 @@ mvn clean package -DskipTests
 
 ```text
 ├── docker/             # Local Oracle XE Docker Compose setup
-├── docs/               # User guides and architecture documentation
-├── import/             # Sample parameter import datasets
+├── docs/tugas-akhir/   # Final-project report draft (Ch. I–III) and pitch deck, with their generators
 ├── scripts/            # Build helper scripts
 ├── sql/                # Oracle DDL and migration scripts
 ├── src/
@@ -105,3 +104,15 @@ mvn clean package -DskipTests
 │   └── test/java/      # Unit & integration tests
 └── pom.xml             # Maven build & dependencies (com.lims:lims)
 ```
+
+---
+
+## 7. Final-Project Documents (`docs/tugas-akhir/`)
+
+| File | Content |
+|---|---|
+| `Draft_Laporan_TA_Belva_202312066.docx` | Report draft, Chapters I–III (STITEK TA guide format, IEEE citations, open-access 2024–2026 references) |
+| `Pitch_Deck_TA_Belva_202312066.pptx` | ±20-minute proposal pitch deck with speaker notes |
+| `laporan/build_laporan_docx.js` | Regenerates the report draft (`node docs/tugas-akhir/laporan/build_laporan_docx.js`, needs the `docx` npm package) |
+| `presentasi/build_deck.js` | Regenerates the pitch deck (needs `pptxgenjs`, `react-icons`, `react`, `react-dom`, `sharp`; see the header comment) |
+| `aset/logo-stitek.png` | STITEK Bontang logo used on both covers |

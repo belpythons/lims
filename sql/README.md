@@ -22,7 +22,7 @@ gampang berbeda diam-diam. Jadi sengaja tidak dibuat.
 
 **Tidak ada data laboratorium di folder ini.** Plant, Unit, Substance,
 Parameter, personel, dokumen, dan data audit adalah milik client dan tidak
-boleh dikarang - lihat `docs/KEAMANAN.md`.
+boleh dikarang.
 
 ## Membuat ulang `01_ddl.sql`
 

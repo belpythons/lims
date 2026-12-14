@@ -1,7 +1,7 @@
-# Oracle XE 11.2 lokal -- target clone data produksi (lihat docs/CLONE-LOKAL-ORACLE.md).
+# Oracle XE 11.2 lokal -- target clone data produksi.
 #
 # Versi minor SENGAJA sama dengan produksi (XE 11.2) supaya dialect/sequence/
-# VARCHAR2-byte sama persis -- lihat jebakan di docs/ORACLE.md dan CLAUDE.md §4.
+# VARCHAR2-byte sama persis -- lihat CLAUDE.md.
 # Port & SID (1521/XE) sengaja sama dengan default BLIMS_ORA_URL di
 # application.properties, jadi tidak perlu env var tambahan di sisi aplikasi.
 #

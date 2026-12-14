@@ -64,14 +64,6 @@ platform-app-starter/
 /*.xls
 /*.pdf
 WhatsApp Image*
-docs/laporan/
-
-# Internal planning notes
-docs/PLANNING-*.md
-docs/RENCANA-*.md
-docs/ANALISIS-*.md
-docs/PERBAIKAN-*.md
-docs/BUILD-OFFLINE.md
 
 # ============================================================
 # Runtime files at repo root
