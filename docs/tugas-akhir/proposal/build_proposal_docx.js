@@ -151,12 +151,30 @@ tambah(par("Kondisi tersebut menimbulkan beberapa permasalahan. Pertama, nilai m
 tambah(par("Dampak kondisi tersebut tercermin pada Laporan Survei Kepuasan Pelanggan Laboratorium tahun 2025 yang melibatkan 59 responden dari Departemen Operation, Maintenance, Technical, Supply Chain, dan surveyor. Walaupun skor kepuasan rata-rata berada pada kategori sangat baik (4,51 dari 5,00), 45% umpan balik bersifat korektif dan aspek yang paling banyak disorot adalah Pelaporan (18%) dan Komunikasi (14%). Umpan balik tertulis pelanggan antara lain menyatakan bahwa laporan hasil uji \"terkadang lama diinput di sistem\", batas spesifikasi minimum dan maksimum belum dicantumkan di samping tabel hasil, hasil OOS diharapkan segera disampaikan, dan data analisis gas/LNG tidak dapat ditarik sekaligus untuk rentang waktu tertentu. Memo manajemen laboratorium yang menyertai laporan tersebut menetapkan peningkatan sistem pelaporan hasil uji agar lebih cepat, terstandar, terintegrasi, dan mudah diakses, termasuk percepatan notifikasi hasil OOS, sebagai tindak lanjut."));
 tambah(par("Berdasarkan kondisi tersebut, dibutuhkan sebuah modul pada LIMS yang memindahkan data hasil uji GC dari berkas keluaran instrumen langsung ke dalam sistem. Integrasi berbasis berkas CSV dipilih karena perangkat lunak instrumen GC di lokasi penelitian sudah mampu mengekspor laporan dalam format tersebut, sehingga tidak diperlukan perubahan pada instrumen maupun lisensi *driver* tambahan. Modul membaca berkas laporan, memetakan setiap senyawa ke sub-parameter dari satu parameter induk komposisi gas, menyimpan setiap injeksi sebagai *Running* tersendiri lengkap dengan berkas mentahnya sebagai bukti audit, menghitung rata-rata secara otomatis, menandai data yang telah diubah secara manual pada perangkat lunak instrumen (penanda *Manual Mod.*), membandingkan hasil dengan batas spesifikasi, lalu meneruskannya ke tahap validasi, persetujuan, dan Laporan Hasil Uji (LHU). Purwarupa awal modul telah tersedia pada LIMS yang dikembangkan penulis untuk lokasi penelitian; penelitian ini menyempurnakannya, melengkapinya dengan notifikasi hasil OOS, dan mengevaluasinya secara terukur."));
 tambah(par("Penelitian ini memiliki perbedaan dibandingkan penelitian-penelitian sebelumnya. Penelitian LIMS di Indonesia umumnya berfokus pada pengelolaan administrasi, aset, penjadwalan, dan dokumen mutu laboratorium {saputra2020,azzumar2021,wijaya2022,wibisono2023}, sedangkan kajian internasional menunjukkan bahwa integrasi data dan otomatisasi alur kerja berkontribusi pada percepatan *turnaround time* (TAT) {ayu2026}, yang pada gilirannya memengaruhi kecepatan pengambilan keputusan oleh pengguna hasil uji {kaushik2018}. Penelitian ini menangani perpindahan data instrumen GC ke alur validasi dan pelaporan LIMS pada laboratorium pengujian industri, lengkap dengan penyimpanan data mentah sebagai bukti audit."));
-tambah(par("Berdasarkan uraian tersebut, penelitian ini mengangkat judul \"Integrasi Data Hasil Uji Kromatografi Gas Berbasis Berkas CSV pada *Laboratory Information Management System* untuk Mengurangi Transkripsi Manual\". Rumusan masalah yang diajukan adalah sebagai berikut."));
+tambah(par("Berdasarkan uraian tersebut, penelitian ini mengangkat judul \"Integrasi Data Hasil Uji Kromatografi Gas Berbasis Berkas CSV pada *Laboratory Information Management System* untuk Mengurangi Transkripsi Manual\"."));
+tambah(subBab("1.1 Rumusan Masalah"));
+tambah(par("Berdasarkan latar belakang tersebut, rumusan masalah penelitian ini adalah sebagai berikut."));
 tambah(daftar([
   "Bagaimana merancang dan membangun modul yang memindahkan data hasil uji GC dari berkas keluaran instrumen ke LIMS tanpa penyalinan manual, dengan tetap menyimpan data mentah setiap injeksi sebagai bukti audit?",
   "Bagaimana menguji fungsionalitas modul dan ketepatan data yang dihasilkannya, serta seberapa besar perubahan waktu dan jumlah langkah entri hasil dibandingkan dengan alur manual?",
   "Bagaimana tingkat penerimaan analis dan supervisor laboratorium terhadap modul tersebut berdasarkan *System Usability Scale* (SUS)?",
 ]));
+tambah(subBab("1.2 Batasan Masalah"));
+tambah(par("Agar penelitian tetap terarah dan sesuai dengan rumusan masalah, ditetapkan batasan masalah sebagai berikut."));
+tambah(daftar([
+  "Data yang diolah adalah data komposisi gas dari instrumen GC dalam format CSV yang diekspor oleh perangkat lunak instrumen {rfc4180}.",
+  "Penelitian tidak mencakup komunikasi langsung dengan instrumen (antarmuka serial atau *driver*) maupun instrumen selain GC.",
+  "Modul inventori, alur persetujuan permintaan uji, dan modul sistem manajemen mutu pada LIMS berada di luar ruang lingkup penelitian.",
+  "Batas spesifikasi tiap senyawa menggunakan nilai yang ditetapkan pihak laboratorium, bukan nilai yang ditentukan peneliti.",
+  "Pengguna yang terlibat dalam evaluasi adalah analis dan supervisor laboratorium pada lokasi penelitian.",
+]));
+tambah(subBab("1.3 Kerangka Pemikiran"));
+tambah(par("Kerangka pemikiran menggambarkan alur logis penelitian, mulai dari permasalahan di lokasi penelitian, peluang dan landasan yang tersedia, solusi yang diusulkan, metode pengembangan, hingga pengujian dan hasil yang diharapkan. Kerangka pemikiran penelitian ini disajikan pada Gambar 1."));
+tambah(par("Permasalahan utama berupa penyalinan dan perhitungan rata-rata hasil uji GC secara manual, ketiadaan data mentah sebagai bukti, banyaknya parameter yang didaftarkan satu per satu, serta lambatnya penyampaian hasil OOS. Peluang penyelesaiannya tersedia karena perangkat lunak instrumen GC dapat mengekspor laporan ke berkas CSV dan LIMS beserta purwarupa modul sudah tersedia, sedangkan landasannya adalah persyaratan SNI ISO/IEC 17025:2017, prinsip integritas data, dan kesenjangan penelitian terdahulu. Dari keduanya dirumuskan modul integrasi data hasil uji GC berbasis berkas CSV yang dikembangkan dengan metode *prototyping*, kemudian diuji dan dievaluasi untuk memastikan bahwa transkripsi manual berkurang tanpa mengorbankan ketepatan data."));
+tambah(new Paragraph({ alignment: AlignmentType.CENTER, keepNext: true, spacing: { before: 120, after: 0, line: 240, lineRule: LineRuleType.AUTO },
+  children: [new ImageRun({ type: "png", data: fs.readFileSync(path.join(__dirname, "kerangka_pemikiran.png")),
+    transformation: { width: 520, height: Math.round(520 * 1408 / 1600) } })] }));
+tambah(keterangan("Gambar 1. Kerangka pemikiran penelitian", 120, 240));
 
 // ---------- 2. Tujuan ----------
 tambah(subBab("2. Tujuan Penelitian"));
@@ -172,14 +190,6 @@ tambah(daftar([
   ]],
   "Menguji fungsionalitas modul dengan *black-box testing*, menguji ketepatan data dengan membandingkan nilai hasil impor terhadap nilai pada laporan instrumen untuk seluruh berkas uji dengan target kesesuaian 100%, serta mengukur waktu dan jumlah langkah entri hasil per sampel pada alur manual dan alur impor.",
   "Mengukur tingkat penerimaan modul oleh analis dan supervisor laboratorium menggunakan SUS dengan target skor minimal 68 {lewis2018}.",
-]));
-tambah(par("Agar penelitian tetap terarah, batasan penelitian ditetapkan sebagai berikut."));
-tambah(daftar([
-  "Data yang diolah adalah data komposisi gas dari instrumen GC dalam format CSV yang diekspor oleh perangkat lunak instrumen {rfc4180}.",
-  "Penelitian tidak mencakup komunikasi langsung dengan instrumen (antarmuka serial atau *driver*) maupun instrumen selain GC.",
-  "Modul inventori, alur persetujuan permintaan uji, dan modul sistem manajemen mutu pada LIMS berada di luar ruang lingkup penelitian.",
-  "Batas spesifikasi tiap senyawa menggunakan nilai yang ditetapkan pihak laboratorium, bukan nilai yang ditentukan peneliti.",
-  "Pengguna yang terlibat dalam evaluasi adalah analis dan supervisor laboratorium pada lokasi penelitian.",
 ]));
 
 // ---------- 3. Manfaat ----------
@@ -251,14 +261,7 @@ tambah(daftar([
 // ---------- 6. Metodologi ----------
 tambah(subBab("6. Metodologi Penelitian"));
 tambah(par("Metodologi penelitian menjelaskan tahapan, metode pengumpulan data, metode pengembangan sistem, serta metode pengujian dan evaluasi yang digunakan untuk menjawab rumusan masalah."));
-tambah(subBab("6.1 Kerangka Pemikiran"));
-tambah(par("Kerangka pemikiran menggambarkan alur logis penelitian, mulai dari permasalahan di lokasi penelitian, peluang dan landasan yang tersedia, solusi yang diusulkan, metode pengembangan, hingga pengujian dan hasil yang diharapkan. Kerangka pemikiran penelitian ini disajikan pada Gambar 1."));
-tambah(par("Permasalahan utama berupa penyalinan dan perhitungan rata-rata hasil uji GC secara manual, ketiadaan data mentah sebagai bukti, banyaknya parameter yang didaftarkan satu per satu, serta lambatnya penyampaian hasil OOS. Peluang penyelesaiannya tersedia karena perangkat lunak instrumen GC dapat mengekspor laporan ke berkas CSV dan LIMS beserta purwarupa modul sudah tersedia, sedangkan landasannya adalah persyaratan SNI ISO/IEC 17025:2017, prinsip integritas data, dan kesenjangan penelitian terdahulu. Dari keduanya dirumuskan modul integrasi data hasil uji GC berbasis berkas CSV yang dikembangkan dengan metode *prototyping*, kemudian diuji dan dievaluasi untuk memastikan bahwa transkripsi manual berkurang tanpa mengorbankan ketepatan data."));
-tambah(new Paragraph({ alignment: AlignmentType.CENTER, keepNext: true, spacing: { before: 120, after: 0, line: 240, lineRule: LineRuleType.AUTO },
-  children: [new ImageRun({ type: "png", data: fs.readFileSync(path.join(__dirname, "kerangka_pemikiran.png")),
-    transformation: { width: 520, height: Math.round(520 * 1408 / 1600) } })] }));
-tambah(keterangan("Gambar 1. Kerangka pemikiran penelitian", 120, 240));
-tambah(subBab("6.2 Tahapan Penelitian"));
+tambah(subBab("6.1 Tahapan Penelitian"));
 tambah(par("Penelitian dilaksanakan melalui tahapan berikut, yang waktunya dirinci pada Tabel 3."));
 tambah(daftar([
   "Identifikasi masalah dan studi literatur.",
@@ -269,14 +272,14 @@ tambah(daftar([
   "Pengukuran waktu dan langkah entri serta evaluasi SUS.",
   "Analisis hasil, penarikan kesimpulan, dan penyusunan laporan.",
 ]));
-tambah(subBab("6.3 Metode Pengumpulan Data"));
+tambah(subBab("6.2 Metode Pengumpulan Data"));
 tambah(daftar([
   "**Observasi**: mengamati langsung proses pengujian GC di laboratorium, mulai dari injeksi sampel, ekspor laporan instrumen, perhitungan rata-rata, hingga pengisian hasil ke sistem, termasuk mencatat waktu dan langkah setiap tahap sebagai data awal.",
   "**Wawancara terstruktur**: menggali kebutuhan dan kendala bersama analis dan supervisor laboratorium, antara lain daftar senyawa yang sah, satuan, aturan pembulatan, batas spesifikasi per titik sampel, dan pihak yang perlu menerima notifikasi OOS.",
   "**Dokumentasi**: mengumpulkan berkas CSV keluaran instrumen GC, transkrip rapat perencanaan, dan laporan survei kepuasan pelanggan sebagai data pendukung dan data uji.",
   "**Studi literatur**: mengkaji jurnal nasional dan internasional, standar, serta pedoman integritas data yang berkaitan dengan LIMS, data instrumen, dan evaluasi sistem sebagaimana diuraikan pada Bagian 4 dan 5.",
 ]));
-tambah(subBab("6.4 Metode Pengembangan Sistem"));
+tambah(subBab("6.3 Metode Pengembangan Sistem"));
 tambah(par("Pengembangan modul menggunakan metode *prototyping* yang bersifat iteratif {bjarnason2023}. Purwarupa awal yang sudah tersedia pada LIMS menjadi titik awal, kemudian disempurnakan melalui tahapan berikut."));
 tambah(daftar([
   "**Komunikasi**: menyepakati kebutuhan dengan analis dan supervisor berdasarkan hasil analisis sistem berjalan.",
@@ -285,7 +288,7 @@ tambah(daftar([
   "**Konstruksi purwarupa**: mengimplementasikan rancangan pada LIMS yang dibangun dengan Java, Spring Boot, dan basis data Oracle.",
   "**Penyerahan dan umpan balik**: purwarupa dicoba oleh analis dan supervisor menggunakan berkas CSV nyata; umpan balik menjadi masukan iterasi berikutnya hingga kebutuhan terpenuhi.",
 ]));
-tambah(subBab("6.5 Metode Pengujian dan Evaluasi"));
+tambah(subBab("6.4 Metode Pengujian dan Evaluasi"));
 tambah(par("Pengujian dan evaluasi dilakukan untuk menjawab rumusan masalah kedua dan ketiga, dengan rincian sebagai berikut."));
 tambah(daftar([
   ["**Pengujian fungsional** (*black-box testing*). Kasus uji disusun dari kebutuhan fungsional {valerian2025,syahrohim2026}, antara lain:", [
