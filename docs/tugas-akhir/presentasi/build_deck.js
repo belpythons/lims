@@ -181,7 +181,7 @@ const slide = (master, bagian, label, judul) => {
 
   // =================================================================== 4. LATAR BELAKANG — kondisi sekarang
   s = slide("KONTEN", "Latar Belakang Masalah", "Latar Belakang  ·  2/4", "Kenyataannya: angka GC masih diketik ulang");
-  const fase = [["Fase 1", "Analis menginjeksi sampel ke GC (running 1)"], ["Fase 2", "Injeksi ulang untuk running 2"], ["Fase 3", "Rata-rata dihitung di kalkulator atau lembar kerja"],
+  const fase = [["Fase 1", "Analis menginjeksi sampel ke GC (running 1)"], ["Fase 2", "Injeksi ulang untuk running 2"], ["Fase 3", "Rata-rata dihitung di lembar kerja"],
     ["Fase 4", "±12 senyawa diketik ulang satu per satu ke PODS"], ["Fase 5", "Supervisor memeriksa tanpa data mentah per injeksi"]];
   fase.forEach(([f, t], i) => {
     const x = M + i * 3.68, bahaya = i >= 2;
@@ -200,7 +200,7 @@ const slide = (master, bagian, label, judul) => {
     teks(s, t, { x: x + 1.35, y: 7.0, w: 4.6, h: 2.2, fontSize: 18, color: HEX.sideFg });
   }
   sumber(s, "observasi, wawancara analis dan supervisor (rapat 20 Agustus 2026), dan dokumentasi alur kerja laboratorium");
-  s.addNotes("Sekarang kenyataannya di lapangan. Satu hasil uji komposisi gas butuh dua injeksi. Fase satu dan dua masih normal. Masalah mulai di fase tiga: rata-ratanya dihitung di kalkulator atau lembar kerja, di luar sistem. Fase empat: sekitar dua belas senyawa diketik ulang satu per satu ke sistem lama, PODS. Fase lima: supervisor memeriksa tanpa bisa melihat data mentah per injeksi. Jadi ada tiga masalah: perhitungan di luar sistem, bukti asli hilang, dan hasil OOS lambat diketahui pemohon. Ini saya dapat dari observasi dan rapat dengan analis dan supervisor pada 20 Agustus 2026.");
+  s.addNotes("Sekarang kenyataannya di lapangan. Satu hasil uji komposisi gas butuh dua injeksi. Fase satu dan dua masih normal. Masalah mulai di fase tiga: rata-ratanya dihitung di lembar kerja, di luar sistem. Fase empat: sekitar dua belas senyawa diketik ulang satu per satu ke sistem lama, PODS. Fase lima: supervisor memeriksa tanpa bisa melihat data mentah per injeksi. Jadi ada tiga masalah: perhitungan di luar sistem, bukti asli hilang, dan hasil OOS lambat diketahui pemohon. Ini saya dapat dari observasi dan rapat dengan analis dan supervisor pada 20 Agustus 2026.");
 
   // =================================================================== 5. LATAR BELAKANG — bukti
   s = slide("KONTEN", "Latar Belakang Masalah", "Latar Belakang  ·  3/4", "Ini bukan masalah kita saja");
