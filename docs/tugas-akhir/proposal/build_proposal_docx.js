@@ -198,6 +198,61 @@ tambah(new Paragraph({ alignment: AlignmentType.CENTER, keepNext: true, spacing:
     transformation: { width: 520, height: Math.round(520 * 1408 / 1600) } })] }));
 tambah(keterangan("Gambar 1. Kerangka pemikiran penelitian", 120, 240));
 
+tambah(subBab("1.6 Metodologi Penelitian"));
+tambah(par("Metodologi penelitian menjelaskan tahapan, metode pengumpulan data, metode pengembangan sistem, serta metode pengujian dan evaluasi yang digunakan untuk menjawab rumusan masalah."));
+tambah(subBab("1.6.1 Tahapan Penelitian"));
+tambah(par("Penelitian dilaksanakan melalui tahapan berikut, yang waktunya dirinci pada Tabel 3."));
+tambah(daftar([
+  "Identifikasi masalah dan studi literatur.",
+  "Pengumpulan data di lokasi penelitian.",
+  "Analisis sistem berjalan (*as-is*) dan kebutuhan sistem.",
+  "Pengembangan modul dengan metode *prototyping*.",
+  "Pengujian fungsional dan uji ketepatan data.",
+  "Pengukuran waktu dan langkah entri serta evaluasi SUS.",
+  "Analisis hasil, penarikan kesimpulan, dan penyusunan laporan.",
+]));
+tambah(subBab("1.6.2 Metode Pengumpulan Data"));
+tambah(daftar([
+  "**Observasi**: mengamati langsung proses pengujian GC di laboratorium, mulai dari injeksi sampel, ekspor laporan instrumen, perhitungan rata-rata, hingga pengisian hasil ke sistem, termasuk mencatat waktu dan langkah setiap tahap sebagai data awal.",
+  "**Wawancara terstruktur**: menggali kebutuhan dan kendala bersama analis dan supervisor laboratorium, antara lain daftar senyawa yang sah, satuan, aturan pembulatan, batas spesifikasi per titik sampel, dan pihak yang perlu menerima notifikasi OOS.",
+  "**Dokumentasi**: mengumpulkan berkas CSV keluaran instrumen GC, transkrip rapat perencanaan, dan laporan survei kepuasan pelanggan sebagai data pendukung dan data uji.",
+  "**Studi literatur**: mengkaji jurnal nasional dan internasional, standar, serta pedoman integritas data yang berkaitan dengan LIMS, data instrumen, dan evaluasi sistem sebagaimana diuraikan pada Bagian 2 dan 3.",
+]));
+tambah(subBab("1.6.3 Metode Pengembangan Sistem"));
+tambah(par("Pengembangan modul menggunakan metode *prototyping* yang bersifat iteratif {bjarnason2023}. Purwarupa awal yang sudah tersedia pada LIMS menjadi titik awal, kemudian disempurnakan melalui tahapan berikut."));
+tambah(daftar([
+  "**Komunikasi**: menyepakati kebutuhan dengan analis dan supervisor berdasarkan hasil analisis sistem berjalan.",
+  "**Perencanaan cepat**: menentukan fitur yang dikerjakan pada setiap iterasi beserta urutan prioritasnya.",
+  "**Pemodelan desain cepat**: menyusun *use case diagram*, *activity diagram*, rancangan tabel basis data, dan rancangan antarmuka unggah berkas serta tinjauan hasil.",
+  "**Konstruksi purwarupa**: mengimplementasikan rancangan pada LIMS yang dibangun dengan Java, Spring Boot, dan basis data Oracle.",
+  "**Penyerahan dan umpan balik**: purwarupa dicoba oleh analis dan supervisor menggunakan berkas CSV nyata; umpan balik menjadi masukan iterasi berikutnya hingga kebutuhan terpenuhi.",
+]));
+tambah(subBab("1.6.4 Metode Pengujian dan Evaluasi"));
+tambah(par("Pengujian dan evaluasi dilakukan untuk menjawab rumusan masalah kedua dan ketiga, dengan rincian sebagai berikut."));
+tambah(daftar([
+  ["**Pengujian fungsional** (*black-box testing*). Kasus uji disusun dari kebutuhan fungsional {valerian2025,syahrohim2026}, antara lain:", [
+    "unggah berkas CSV yang valid dari satu injeksi dan dua injeksi;",
+    "berkas dengan urutan kolom berbeda, berkas bukan CSV, dan berkas tanpa kolom wajib;",
+    "senyawa yang belum terdaftar sebagai sub-parameter;",
+    "berkas yang memuat penanda *Manual Mod.*;",
+    "nilai di dalam dan di luar batas spesifikasi; dan",
+    "pengiriman notifikasi OOS setelah hasil disetujui.",
+  ]],
+  "**Uji ketepatan data**. Setiap nilai hasil impor dibandingkan dengan nilai pada laporan instrumen untuk seluruh berkas uji, termasuk nilai rata-rata yang dihitung sistem dibandingkan dengan perhitungan manual. Ketepatan data dihitung dengan Persamaan (1) dengan target 100%.",
+]));
+tambah(keterangan("K = (N*s* / N) × 100%\u2003\u2003\u2003\u2003\u2003\u2003(1)", 120, 120));
+tambah(parPolos("dengan K adalah ketepatan data, N*s* adalah jumlah nilai yang sesuai, dan N adalah jumlah seluruh nilai yang dibandingkan.", { after: 120 }));
+tambah(daftar([
+  "**Pengukuran waktu dan langkah entri**. Untuk sekumpulan sampel yang sama, waktu sejak laporan instrumen tersedia hingga hasil tersimpan di LIMS beserta jumlah langkahnya diukur pada alur manual dan pada alur impor. Hasil disajikan sebagai rata-rata per sampel dan persentase perubahannya dihitung dengan Persamaan (2).",
+], "decimal", "3."));
+tambah(keterangan("P = ((T*m* − T*i*) / T*m*) × 100%\u2003\u2003\u2003\u2003\u2003\u2003(2)", 120, 120));
+tambah(parPolos("dengan P adalah persentase penurunan waktu, T*m* adalah rata-rata waktu entri alur manual, dan T*i* adalah rata-rata waktu entri alur impor.", { after: 120 }));
+tambah(daftar([
+  "**Evaluasi SUS**. Analis dan supervisor yang menggunakan modul mengisi sepuluh butir kuesioner SUS berskala 1–5. Untuk butir bernomor ganjil, skor kontribusi adalah nilai jawaban dikurangi 1; untuk butir bernomor genap, skor kontribusi adalah 5 dikurangi nilai jawaban. Jumlah skor kontribusi dikalikan 2,5 sehingga menghasilkan skor 0–100 {lewis2018}, seperti pada Persamaan (3). Skor rata-rata responden dibandingkan dengan target minimal 68.",
+], "decimal", "4."));
+tambah(keterangan("SUS = 2,5 × [Σ(X*ganjil* − 1) + Σ(5 − X*genap*)]\u2003\u2003\u2003\u2003\u2003\u2003(3)", 120, 120));
+tambah(parPolos("dengan X*ganjil* dan X*genap* adalah nilai jawaban responden pada butir bernomor ganjil dan genap.", { after: 240 }));
+
 // ---------- 2. Tinjauan Literatur ----------
 tambah(subBab("2. Tinjauan Literatur"));
 tambah(par("Tinjauan literatur menguraikan teori yang menjadi dasar setiap unsur pada judul penelitian, yaitu integrasi data, data hasil uji, kromatografi gas, berkas CSV, LIMS, dan transkripsi manual, serta metode pengembangan dan pengujian yang digunakan."));
@@ -254,71 +309,15 @@ tambah(daftar([
   "Evaluasi kuantitatif: modul dievaluasi melalui ketepatan data terhadap laporan instrumen, waktu dan langkah entri per sampel, serta skor SUS, bukan hanya kepuasan pengguna.",
 ], "letter", "%1."));
 
-// ---------- 4. Metodologi ----------
-tambah(subBab("4. Metodologi Penelitian"));
-tambah(par("Metodologi penelitian menjelaskan tahapan, metode pengumpulan data, metode pengembangan sistem, serta metode pengujian dan evaluasi yang digunakan untuk menjawab rumusan masalah."));
-tambah(subBab("4.1 Tahapan Penelitian"));
-tambah(par("Penelitian dilaksanakan melalui tahapan berikut, yang waktunya dirinci pada Tabel 3."));
-tambah(daftar([
-  "Identifikasi masalah dan studi literatur.",
-  "Pengumpulan data di lokasi penelitian.",
-  "Analisis sistem berjalan (*as-is*) dan kebutuhan sistem.",
-  "Pengembangan modul dengan metode *prototyping*.",
-  "Pengujian fungsional dan uji ketepatan data.",
-  "Pengukuran waktu dan langkah entri serta evaluasi SUS.",
-  "Analisis hasil, penarikan kesimpulan, dan penyusunan laporan.",
-]));
-tambah(subBab("4.2 Metode Pengumpulan Data"));
-tambah(daftar([
-  "**Observasi**: mengamati langsung proses pengujian GC di laboratorium, mulai dari injeksi sampel, ekspor laporan instrumen, perhitungan rata-rata, hingga pengisian hasil ke sistem, termasuk mencatat waktu dan langkah setiap tahap sebagai data awal.",
-  "**Wawancara terstruktur**: menggali kebutuhan dan kendala bersama analis dan supervisor laboratorium, antara lain daftar senyawa yang sah, satuan, aturan pembulatan, batas spesifikasi per titik sampel, dan pihak yang perlu menerima notifikasi OOS.",
-  "**Dokumentasi**: mengumpulkan berkas CSV keluaran instrumen GC, transkrip rapat perencanaan, dan laporan survei kepuasan pelanggan sebagai data pendukung dan data uji.",
-  "**Studi literatur**: mengkaji jurnal nasional dan internasional, standar, serta pedoman integritas data yang berkaitan dengan LIMS, data instrumen, dan evaluasi sistem sebagaimana diuraikan pada Bagian 2 dan 3.",
-]));
-tambah(subBab("4.3 Metode Pengembangan Sistem"));
-tambah(par("Pengembangan modul menggunakan metode *prototyping* yang bersifat iteratif {bjarnason2023}. Purwarupa awal yang sudah tersedia pada LIMS menjadi titik awal, kemudian disempurnakan melalui tahapan berikut."));
-tambah(daftar([
-  "**Komunikasi**: menyepakati kebutuhan dengan analis dan supervisor berdasarkan hasil analisis sistem berjalan.",
-  "**Perencanaan cepat**: menentukan fitur yang dikerjakan pada setiap iterasi beserta urutan prioritasnya.",
-  "**Pemodelan desain cepat**: menyusun *use case diagram*, *activity diagram*, rancangan tabel basis data, dan rancangan antarmuka unggah berkas serta tinjauan hasil.",
-  "**Konstruksi purwarupa**: mengimplementasikan rancangan pada LIMS yang dibangun dengan Java, Spring Boot, dan basis data Oracle.",
-  "**Penyerahan dan umpan balik**: purwarupa dicoba oleh analis dan supervisor menggunakan berkas CSV nyata; umpan balik menjadi masukan iterasi berikutnya hingga kebutuhan terpenuhi.",
-]));
-tambah(subBab("4.4 Metode Pengujian dan Evaluasi"));
-tambah(par("Pengujian dan evaluasi dilakukan untuk menjawab rumusan masalah kedua dan ketiga, dengan rincian sebagai berikut."));
-tambah(daftar([
-  ["**Pengujian fungsional** (*black-box testing*). Kasus uji disusun dari kebutuhan fungsional {valerian2025,syahrohim2026}, antara lain:", [
-    "unggah berkas CSV yang valid dari satu injeksi dan dua injeksi;",
-    "berkas dengan urutan kolom berbeda, berkas bukan CSV, dan berkas tanpa kolom wajib;",
-    "senyawa yang belum terdaftar sebagai sub-parameter;",
-    "berkas yang memuat penanda *Manual Mod.*;",
-    "nilai di dalam dan di luar batas spesifikasi; dan",
-    "pengiriman notifikasi OOS setelah hasil disetujui.",
-  ]],
-  "**Uji ketepatan data**. Setiap nilai hasil impor dibandingkan dengan nilai pada laporan instrumen untuk seluruh berkas uji, termasuk nilai rata-rata yang dihitung sistem dibandingkan dengan perhitungan manual. Ketepatan data dihitung dengan Persamaan (1) dengan target 100%.",
-]));
-tambah(keterangan("K = (N*s* / N) × 100%\u2003\u2003\u2003\u2003\u2003\u2003(1)", 120, 120));
-tambah(parPolos("dengan K adalah ketepatan data, N*s* adalah jumlah nilai yang sesuai, dan N adalah jumlah seluruh nilai yang dibandingkan.", { after: 120 }));
-tambah(daftar([
-  "**Pengukuran waktu dan langkah entri**. Untuk sekumpulan sampel yang sama, waktu sejak laporan instrumen tersedia hingga hasil tersimpan di LIMS beserta jumlah langkahnya diukur pada alur manual dan pada alur impor. Hasil disajikan sebagai rata-rata per sampel dan persentase perubahannya dihitung dengan Persamaan (2).",
-], "decimal", "3."));
-tambah(keterangan("P = ((T*m* − T*i*) / T*m*) × 100%\u2003\u2003\u2003\u2003\u2003\u2003(2)", 120, 120));
-tambah(parPolos("dengan P adalah persentase penurunan waktu, T*m* adalah rata-rata waktu entri alur manual, dan T*i* adalah rata-rata waktu entri alur impor.", { after: 120 }));
-tambah(daftar([
-  "**Evaluasi SUS**. Analis dan supervisor yang menggunakan modul mengisi sepuluh butir kuesioner SUS berskala 1–5. Untuk butir bernomor ganjil, skor kontribusi adalah nilai jawaban dikurangi 1; untuk butir bernomor genap, skor kontribusi adalah 5 dikurangi nilai jawaban. Jumlah skor kontribusi dikalikan 2,5 sehingga menghasilkan skor 0–100 {lewis2018}, seperti pada Persamaan (3). Skor rata-rata responden dibandingkan dengan target minimal 68.",
-], "decimal", "4."));
-tambah(keterangan("SUS = 2,5 × [Σ(X*ganjil* − 1) + Σ(5 − X*genap*)]\u2003\u2003\u2003\u2003\u2003\u2003(3)", 120, 120));
-tambah(parPolos("dengan X*ganjil* dan X*genap* adalah nilai jawaban responden pada butir bernomor ganjil dan genap.", { after: 240 }));
-
-// ---------- 5. Lokasi ----------
-tambah(subBab("5. Lokasi Penelitian"));
+// ---------- 4. Lokasi ----------
+tambah(subBab("4. Lokasi Penelitian"));
 tambah(par("Penelitian dilaksanakan di laboratorium sebuah perusahaan pengolahan gas alam cair (LNG) di Bontang, Kalimantan Timur. Laboratorium tersebut telah menerapkan SNI ISO/IEC 17025:2017 dan melayani pelanggan internal dari Departemen Operation, Maintenance, Technical, dan Supply Chain, serta surveyor yang mewakili pembeli pada kegiatan penjualan LNG dan LPG. Analisis komposisi gas rutin dilakukan pada tujuh titik sampel, mulai dari gas umpan (*feed gas*), kolom-kolom fraksionasi, hingga produk LNG, dengan dua belas senyawa per titik, menggunakan instrumen GC dan metode uji GPA 2261."));
 tambah(par("Lokasi ini dipilih karena tiga alasan. Pertama, masalah penelitian terdokumentasi secara nyata melalui transkrip rapat perencanaan dan laporan survei kepuasan pelanggan. Kedua, tersedia berkas CSV keluaran instrumen GC yang sesungguhnya untuk dijadikan data uji. Ketiga, penulis memiliki akses ke LIMS yang dikembangkan untuk laboratorium ini serta ke analis dan supervisor sebagai responden evaluasi."));
-tambah(par("Seluruh kegiatan pengumpulan data, pengembangan, dan evaluasi sebagaimana diuraikan pada Bagian 4 dilaksanakan di lokasi ini bersama analis dan supervisor laboratorium."));
+tambah(par("Seluruh kegiatan pengumpulan data, pengembangan, dan evaluasi sebagaimana diuraikan pada Subbagian 1.6 dilaksanakan di lokasi ini bersama analis dan supervisor laboratorium."));
 tambah(par("Sesuai kesepakatan kerahasiaan, nama perusahaan, nama personel, dan alamat sistem internal disamarkan dalam seluruh naskah."));
 
-// ---------- 6. Jadwal ----------
-tambah(subBab("6. Jadwal Penelitian"));
+// ---------- 5. Jadwal ----------
+tambah(subBab("5. Jadwal Penelitian"));
 tambah(par("Penelitian berlangsung enam bulan, dimulai pada 3 Agustus 2026 (Bulan I) hingga Januari 2027 (Bulan VI). Rincian kegiatan disajikan pada Tabel 3."));
 tambah(keterangan("Tabel 3. Jadwal penelitian"));
 const A = "808080";
