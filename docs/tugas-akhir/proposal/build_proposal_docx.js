@@ -253,6 +253,12 @@ tambah(daftar([
 tambah(keterangan("SUS = 2,5 × [Σ(X*ganjil* − 1) + Σ(5 − X*genap*)]\u2003\u2003\u2003\u2003\u2003\u2003(3)", 120, 120));
 tambah(parPolos("dengan X*ganjil* dan X*genap* adalah nilai jawaban responden pada butir bernomor ganjil dan genap.", { after: 240 }));
 
+tambah(subBab("1.7 Lokasi Penelitian"));
+tambah(par("Penelitian dilaksanakan di laboratorium sebuah perusahaan pengolahan gas alam cair (LNG) di Bontang, Kalimantan Timur. Laboratorium tersebut telah menerapkan SNI ISO/IEC 17025:2017 dan melayani pelanggan internal dari Departemen Operation, Maintenance, Technical, dan Supply Chain, serta surveyor yang mewakili pembeli pada kegiatan penjualan LNG dan LPG. Analisis komposisi gas rutin dilakukan pada tujuh titik sampel, mulai dari gas umpan (*feed gas*), kolom-kolom fraksionasi, hingga produk LNG, dengan dua belas senyawa per titik, menggunakan instrumen GC dan metode uji GPA 2261."));
+tambah(par("Lokasi ini dipilih karena tiga alasan. Pertama, masalah penelitian terdokumentasi secara nyata melalui transkrip rapat perencanaan dan laporan survei kepuasan pelanggan. Kedua, tersedia berkas CSV keluaran instrumen GC yang sesungguhnya untuk dijadikan data uji. Ketiga, penulis memiliki akses ke LIMS yang dikembangkan untuk laboratorium ini serta ke analis dan supervisor sebagai responden evaluasi."));
+tambah(par("Seluruh kegiatan pengumpulan data, pengembangan, dan evaluasi sebagaimana diuraikan pada Subbagian 1.6 dilaksanakan di lokasi ini bersama analis dan supervisor laboratorium."));
+tambah(par("Sesuai kesepakatan kerahasiaan, nama perusahaan, nama personel, dan alamat sistem internal disamarkan dalam seluruh naskah."));
+
 // ---------- 2. Tinjauan Literatur ----------
 tambah(subBab("2. Tinjauan Literatur"));
 tambah(par("Tinjauan literatur menguraikan teori yang menjadi dasar setiap unsur pada judul penelitian, yaitu integrasi data, data hasil uji, kromatografi gas, berkas CSV, LIMS, dan transkripsi manual, serta metode pengembangan dan pengujian yang digunakan."));
@@ -309,15 +315,8 @@ tambah(daftar([
   "Evaluasi kuantitatif: modul dievaluasi melalui ketepatan data terhadap laporan instrumen, waktu dan langkah entri per sampel, serta skor SUS, bukan hanya kepuasan pengguna.",
 ], "letter", "%1."));
 
-// ---------- 4. Lokasi ----------
-tambah(subBab("4. Lokasi Penelitian"));
-tambah(par("Penelitian dilaksanakan di laboratorium sebuah perusahaan pengolahan gas alam cair (LNG) di Bontang, Kalimantan Timur. Laboratorium tersebut telah menerapkan SNI ISO/IEC 17025:2017 dan melayani pelanggan internal dari Departemen Operation, Maintenance, Technical, dan Supply Chain, serta surveyor yang mewakili pembeli pada kegiatan penjualan LNG dan LPG. Analisis komposisi gas rutin dilakukan pada tujuh titik sampel, mulai dari gas umpan (*feed gas*), kolom-kolom fraksionasi, hingga produk LNG, dengan dua belas senyawa per titik, menggunakan instrumen GC dan metode uji GPA 2261."));
-tambah(par("Lokasi ini dipilih karena tiga alasan. Pertama, masalah penelitian terdokumentasi secara nyata melalui transkrip rapat perencanaan dan laporan survei kepuasan pelanggan. Kedua, tersedia berkas CSV keluaran instrumen GC yang sesungguhnya untuk dijadikan data uji. Ketiga, penulis memiliki akses ke LIMS yang dikembangkan untuk laboratorium ini serta ke analis dan supervisor sebagai responden evaluasi."));
-tambah(par("Seluruh kegiatan pengumpulan data, pengembangan, dan evaluasi sebagaimana diuraikan pada Subbagian 1.6 dilaksanakan di lokasi ini bersama analis dan supervisor laboratorium."));
-tambah(par("Sesuai kesepakatan kerahasiaan, nama perusahaan, nama personel, dan alamat sistem internal disamarkan dalam seluruh naskah."));
-
-// ---------- 5. Jadwal ----------
-tambah(subBab("5. Jadwal Penelitian"));
+// ---------- 4. Jadwal ----------
+tambah(subBab("4. Jadwal Penelitian"));
 tambah(par("Penelitian berlangsung enam bulan, dimulai pada 3 Agustus 2026 (Bulan I) hingga Januari 2027 (Bulan VI). Rincian kegiatan disajikan pada Tabel 3."));
 tambah(keterangan("Tabel 3. Jadwal penelitian"));
 const A = "808080";
