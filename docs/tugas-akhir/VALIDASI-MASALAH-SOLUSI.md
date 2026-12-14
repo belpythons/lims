@@ -48,11 +48,11 @@ daftar senyawa sah (G1) dan satuan HHV (G2) masih menunggu jawaban laboratorium.
    yang tidak punya data pengukuran.
 5. Angka pasar "USD 1,2 M → 2,8 M, CAGR 10,2%" tanpa sumber.
 6. Ruang lingkup terlalu lebar (GC + FEFO + RFID + LDAP + paket harga) untuk satu TA.
-7. Kata pengantar dan jadwal disalin dari laporan KP (3 Agu–30 Nov 2026), yang kini sudah lewat.
+7. Kata pengantar disalin dari laporan KP.
 8. Halaman persetujuan, pengesahan, dan daftar isi tidak diminta format usulan judul.
 
 ## 4. Yang perlu dikonfirmasi penulis
 
-- Jadwal diasumsikan Bulan I = Januari 2027 (enam bulan).
+- Jadwal: Bulan I dimulai 3 Agustus 2026, Bulan VI = Januari 2027 (enam bulan), sesuai keputusan penulis.
 - Lambang STITEK belum tersedia di repo; tempel manual pada kotak di halaman judul.
 - Target SUS ≥ 68 dan uji ketepatan 100% masih perlu disetujui pembimbing.

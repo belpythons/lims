@@ -226,7 +226,7 @@ tambah(par("Lokasi ini dipilih karena tiga alasan. Pertama, masalah penelitian t
 
 // ---------- 6. Jadwal ----------
 tambah(subBab("6. Jadwal Penelitian"));
-tambah(par("Penelitian direncanakan berlangsung enam bulan, dimulai setelah usulan judul disetujui dan dosen pembimbing ditetapkan. Bulan I direncanakan jatuh pada Januari 2027. Rincian kegiatan disajikan pada Tabel 3."));
+tambah(par("Penelitian berlangsung enam bulan, dimulai pada 3 Agustus 2026 (Bulan I) hingga Januari 2027 (Bulan VI). Rincian kegiatan disajikan pada Tabel 3."));
 tambah(keterangan("Tabel 3. Jadwal penelitian"));
 const A = "808080";
 const jadwal = [
@@ -242,7 +242,7 @@ const jadwal = [
 ];
 tambah(tabel([500, 3837, 600, 600, 600, 600, 600, 600], [
   [{ t: "No", rowSpan: 2 }, { t: "Deskripsi Kegiatan", rowSpan: 2 }, { t: "Bulan", span: 6 }],
-  ["I", "II", "III", "IV", "V", "VI"],
+  ["I\nAgu", "II\nSep", "III\nOkt", "IV\nNov", "V\nDes", "VI\nJan"],
   ...jadwal.map(([k, b], i) => [B(String(i + 1)), k, ...[1, 2, 3, 4, 5, 6].map((n) => b.includes(n) ? { t: "", isi: A } : "")]),
 ], { kepala: 2 }));
 
