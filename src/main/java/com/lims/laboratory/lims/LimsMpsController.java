@@ -25,7 +25,7 @@ import java.util.Arrays;
 /**
  * Module "Manpower & Schedule" — TERPISAH dari Laboratory Data.
  *
- * Rombak jadi 3 dashboard (planning: docs/PLANNING-ROMBAK-MPS-3-DASHBOARD.md):
+ * Terdiri dari 3 dashboard:
  *   1. /mps            — tren kategori, shift hari ini/besok, kandidat prioritas agenda
  *   2. /mps/manpower   — grid personel x tanggal (drag-select untuk isi roster) + counter tahunan
  *   3. /mps/agenda     — daftar & registrasi agenda, status sudah/belum diregistrasi personel

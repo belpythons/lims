@@ -1,7 +1,6 @@
 -- =============================================================================
 -- Migrasi Skema Oracle: Lokasi Rak, Shelf, & Posisi Inventory (lims_MASTER_ITEM)
 -- Tanggal: 19 September 2026
--- Rujukan: PLANNING-LANJUTAN-INVENTORY-BARCODE-CHATBOT.md (Gelombang 3)
 -- =============================================================================
 
 -- Tambahkan kolom c7 (Rak), c8 (Shelf), dan c9 (Posisi) pada tabel lims_MASTER_ITEM

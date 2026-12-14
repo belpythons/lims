@@ -25,8 +25,7 @@ import org.springframework.web.client.RestTemplate;
  * yang perlu ditambahkan ke pom.xml.
  *
  * <p>Kunci API TIDAK pernah ditulis di berkas yang masuk git. Nilainya diambil
- * dari config/secrets.properties atau environment variable LIMS_AI_KEY, sesuai
- * aturan docs/KEAMANAN.md.
+ * dari config/secrets.properties atau environment variable LIMS_AI_KEY.
  */
 @Component
 public class GeminiLlmClient implements LlmClient {

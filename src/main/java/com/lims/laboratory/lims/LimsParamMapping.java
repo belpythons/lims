@@ -107,7 +107,7 @@ public class LimsParamMapping {
      * Alat yang boleh dipakai untuk parameter ini. Sama seperti metode: belum
      * dipetakan berarti seluruh alat, bukan tidak ada satu pun.
      *
-     * <p>R-21 (notulensi 3, transkrip [8]-[10]): sumbernya adalah
+     * <p>R-21 (notulensi 3): sumbernya adalah
      * <b>register alat Maintenance</b> ({@code MNT_ASSET}) -- daftar yang sama
      * yang memuat merk, nomor seri, lokasi, penanggung jawab, jadwal kalibrasi,
      * dan fotonya. Daftar alat kedua di modul lain berarti dua daftar yang pasti

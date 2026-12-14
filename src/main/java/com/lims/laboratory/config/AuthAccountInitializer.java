@@ -17,9 +17,8 @@ import com.lims.laboratory.repository.UserRepository;
  * Menyemai role dan akun fallback (non-LDAP) supaya layar bisa dibuka waktu
  * direktori LDAP tidak terjangkau (mis. profil {@code h2} di laptop).
  *
- * <p>Diekstrak dari {@code DataInitializer} lama (diarsipkan ke
- * {@code legacy-archive/}) saat modul inventaris lama dipisah dari aplikasi
- * aktif. Sengaja TANPA {@code @Order}: {@code PlatformRbacBridge} mengasumsikan
+ * <p>Diekstrak dari {@code DataInitializer} lama saat modul inventaris lama
+ * dipisah dari aplikasi aktif. Sengaja TANPA {@code @Order}: {@code PlatformRbacBridge} mengasumsikan
  * seeder akun ini berjalan paling akhir/tanpa urutan eksplisit.
  */
 @Component
