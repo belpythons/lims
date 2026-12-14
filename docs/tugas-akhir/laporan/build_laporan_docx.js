@@ -30,7 +30,6 @@ const REF = {
   prabhuvenkatesh2024: J('D. Prabhu Venkatesh, K. Ramalingam, P. Ramani, and D. Nallaswamy, "Laboratory information management systems in oral pathology: a comprehensive review," *Cureus*, vol. 16, no. 5, Art. no. e60714, 2024, doi: 10.7759/cureus.60714.'),
   hemani2025: J('Y. Hemani, K. Koch, O. Mendo Diaz, A. Bachofner, S. Baffelli, and D. Bleiner, "The openBIS digital platform for instrumentation and data workflow in the analytical laboratory," *CHIMIA*, vol. 79, no. 1–2, pp. 36–45, 2025, doi: 10.2533/chimia.2025.36.'),
   ayu2026: J('B. N. Ayu, R. Anggraini, and B. Hartono, "Dampak implementasi sistem informasi laboratorium terhadap efisiensi waktu tunggu (*turnaround time*) pelayanan rumah sakit: sebuah *literature review*," *RIGGS: J. Artif. Intell. Digit. Bus.*, vol. 5, no. 2, pp. 18314–18322, 2026, doi: 10.31004/riggs.v5i2.12100.'),
-  pasaribu2024: J('M. M. Pasaribu and R. Febrian, "Laboratory information systems and staff performance optimization as a method to improve laboratory turnaround time," *J. Pendidik. Tambusai*, vol. 8, no. 1, pp. 9406–9415, 2024, doi: 10.31004/jptam.v8i1.13814.'),
   vanderveen2024: J('A. M. H. van der Veen, "Credible uncertainties for natural gas properties calculated from normalised natural gas composition data," *Methane*, vol. 4, no. 1, Art. no. 1, 2024, doi: 10.3390/methane4010001.'),
   pan2024: J('S. Pan *et al.*, "Characteristic evaluation of gas chromatography with different detectors for accurate determination of sulfur hexafluoride," *Molecules*, vol. 29, no. 4, Art. no. 787, 2024, doi: 10.3390/molecules29040787.'),
   koga2024: J('T. Koga and T. Miyawaki, "Evaluation of instrument performance for an automated identification and quantification system using gas chromatography-mass spectrometry with hydrogen dedicated ion source and hydrogen carrier gas," *J. Chromatogr. Open*, vol. 6, Art. no. 100151, 2024, doi: 10.1016/j.jcoa.2024.100151.'),
@@ -38,7 +37,6 @@ const REF = {
   fitrisia2025: J('Y. Fitrisia and M. Owen, "Heavy equipment rental information system development using the prototyping method," *J. Appl. Inform. Comput.*, vol. 9, no. 2, pp. 475–482, 2025, doi: 10.30871/jaic.v9i2.9231.'),
   syarif2024: J('M. Syarif and D. Risdiansyah, "Pemanfaatan metode *prototype* dalam perancangan sistem informasi penjualan berbasis *website*," *JATI (J. Mhs. Tek. Inform.)*, vol. 8, no. 4, pp. 7945–7952, 2024, doi: 10.36040/jati.v8i4.10467.'),
   tyanafisya2025: J('A. Tyanafisya *et al.*, "Black box testing using equivalence partitioning technique on Bakkar website," *J. INSTEK (Inform. Sains Teknol.)*, vol. 10, no. 1, pp. 230–238, 2025, doi: 10.24252/instek.v10i1.52951.'),
-  kartono2024: J('F. K. Kartono *et al.*, "Pengujian *black box testing* pada sistem *website* Osha Snack: pendekatan teknik *boundary value analysis*," *J. Kridatama Sains Teknol.*, vol. 6, no. 2, pp. 754–766, 2024, doi: 10.53863/kst.v6i02.1407.'),
   lorincz2026: J('J. Lörincz, K. Barišić, and V. Vlahović, "Usability testing and the system usability scale effectiveness assessment on different sensing devices of prototype and live web system counterpart," *Sensors*, vol. 26, no. 2, Art. no. 679, 2026, doi: 10.3390/s26020679.'),
   alshamari2024: J('M. Alshamari and M. M. Althobaiti, "Usability evaluation of wearable smartwatches using customized heuristics and system usability scale score," *Future Internet*, vol. 16, no. 6, Art. no. 204, 2024, doi: 10.3390/fi16060204.'),
   munandar2025: J('F. Munandar and H. B. Santoso, "User interface improvement by evaluating usability and user experience: case study of Indonesia\'s government financial management information system," *Indones. J. Comput. Sci.*, vol. 14, no. 1, 2025, doi: 10.33022/ijcs.v14i1.4630.'),
@@ -278,7 +276,7 @@ tambah(daftar([
 tambah(subSub("1.6.4 Metode Pengujian dan Evaluasi"));
 tambah(par("Pengujian dan evaluasi dilakukan melalui empat cara berikut."));
 tambah(daftar([
-  "**Pengujian fungsional** (*black-box testing*) dengan teknik *equivalence partitioning*, yaitu membagi masukan menjadi partisi valid dan tidak valid {tyanafisya2025}, serta *boundary value analysis* yang menguji nilai minimum, maksimum, dan di luar batas {kartono2024}.",
+  "**Pengujian fungsional** (*black-box testing*) dengan teknik *equivalence partitioning*, yaitu membagi masukan menjadi partisi valid dan tidak valid {tyanafisya2025}, serta *boundary value analysis* yang menguji nilai minimum, maksimum, dan di luar batas.",
   "**Uji ketepatan data**: setiap nilai senyawa dan HHV di LIMS dibandingkan dengan laporan instrumen.",
   "**Pengukuran waktu dan langkah entri** per sampel sebelum dan sesudah penggunaan modul.",
   "**Evaluasi** *usability* menggunakan kuesioner SUS.",
@@ -339,7 +337,7 @@ tambah(par("Integritas data diterjemahkan melalui prinsip ALCOA+, yaitu *attribu
 
 tambah(butirJudul("2.1.1.3 Transkripsi Manual dan *Turnaround Time*"));
 tambah(par("Transkripsi manual adalah penyalinan hasil dari satu media ke media lain oleh manusia, misalnya dari laporan instrumen ke sistem informasi. Penyalinan dari kertas ke sistem informasi menimbulkan risiko kesalahan pascaanalitik, dan pemeriksaan silang oleh teknisi lain menambah biaya serta menunda pelaporan {lam2025}. Pencatatan manual hasil alat ukur di rumah sakit menghasilkan 13% data tidak akurat, sehingga unggahan otomatis disarankan {hazara2026}."));
-tambah(par("*Turnaround time* (TAT) merupakan tolok ukur mutu kinerja laboratorium, dan perbaikannya dapat dicapai melalui sistem informasi laboratorium dan optimalisasi kinerja analis {pasaribu2024}. Sistem informasi laboratorium mempercepat TAT melalui otomasi alur kerja, integrasi data, dan pengurangan kesalahan administratif, sedangkan TAT memengaruhi kecepatan pengambilan keputusan {ayu2026}."));
+tambah(par("*Turnaround time* (TAT) merupakan ukuran kecepatan layanan laboratorium. Sistem informasi laboratorium mempercepat TAT melalui otomasi alur kerja, integrasi data, dan pengurangan kesalahan administratif, sedangkan TAT memengaruhi kecepatan pengambilan keputusan {ayu2026}."));
 
 tambah(butirJudul("2.1.1.4 Kromatografi Gas dan Analisis Komposisi Gas Alam"));
 tambah(par("Kromatografi gas (GC) memisahkan komponen campuran gas di dalam kolom dengan bantuan gas pembawa, lalu mendeteksi setiap komponen dengan detektor seperti *thermal conductivity detector* (TCD) atau *flame photometric detector* (FPD) {pan2024}. Komposisi gas alam diukur dengan GC dan dinormalisasi, kemudian dipakai untuk menghitung sifat gas seperti nilai kalor; karena nilai kalor sama pentingnya dengan volume dalam kontrak jual beli, operator umumnya hanya mencatat komposisi ternormalisasi {vanderveen2024}. Sistem identifikasi dan kuantifikasi otomatis berbasis GC mampu menangani ratusan senyawa, tetapi puncak dengan intensitas rendah tetap memerlukan pemeriksaan manual oleh analis {koga2024}; hal ini menunjukkan bahwa keputusan analis tetap perlu tercatat di samping hasil otomatis."));
@@ -361,7 +359,7 @@ tambah(butirJudul("2.1.1.9 Analisis PIECES"));
 tambah(par("PIECES adalah kerangka analisis kelemahan sistem yang terdiri atas enam dimensi: *Performance* (kinerja), *Information and Data* (informasi dan data), *Economics* (ekonomi), *Control and Security* (pengendalian dan keamanan), *Efficiency* (efisiensi), dan *Service* (layanan) {asro2024}. Analisis PIECES dipakai untuk mengidentifikasi masalah sistem berbasis kertas sebelum merancang sistem informasi pengganti {adha2025}."));
 
 tambah(butirJudul("2.1.1.10 *Black-Box Testing*"));
-tambah(par("*Black-box testing* mengevaluasi sistem tanpa melihat kode program dengan berfokus pada masukan dan keluaran {kartono2024}. Teknik *equivalence partitioning* membagi masukan menjadi partisi valid dan tidak valid sehingga jumlah kasus uji lebih efisien {tyanafisya2025}, sedangkan *boundary value analysis* menguji nilai pada batas minimum, maksimum, dan di luar batas {kartono2024}."));
+tambah(par("*Black-box testing* mengevaluasi sistem tanpa melihat kode program dengan berfokus pada masukan dan keluaran. Teknik *equivalence partitioning* membagi masukan menjadi partisi valid dan tidak valid sehingga jumlah kasus uji lebih efisien {tyanafisya2025}, sedangkan *boundary value analysis* menguji nilai pada batas minimum, maksimum, dan di luar batas."));
 
 tambah(butirJudul("2.1.1.11 *System Usability Scale* (SUS)"));
 tambah(par("SUS adalah kuesioner sepuluh butir dengan skala Likert 1–5 untuk mengukur *usability*. Skor dihitung dengan mengurangkan 1 dari butir ganjil, mengurangkan butir genap dari 5, lalu mengalikan jumlahnya dengan 2,5 sehingga menghasilkan skor 0–100; pengujian purwarupa dengan sepuluh peserta sudah dapat mendeteksi masalah *usability* sejak awal {lorincz2026}. Skor di atas 68 berada di atas rata-rata, di atas 80 tergolong sangat baik, dan di bawah 51 tergolong buruk {alshamari2024}. SUS juga dipakai untuk membandingkan sistem sebelum dan sesudah perbaikan, misalnya kenaikan skor dari 67,39 menjadi 84,35 setelah antarmuka diperbaiki {munandar2025}."));
@@ -650,7 +648,7 @@ tambah(tabel([2000, 3000, 2937], [
 tambah(spasi());
 
 tambah(subSub("3.2.4 Rancangan Pengujian"));
-tambah(par("Rancangan skenario *black-box testing* dengan teknik *equivalence partitioning* dan *boundary value analysis* {tyanafisya2025,kartono2024} diuraikan pada Tabel 3.15."));
+tambah(par("Rancangan skenario *black-box testing* dengan teknik *equivalence partitioning* dan *boundary value analysis* {tyanafisya2025} diuraikan pada Tabel 3.15."));
 tambah(tab("3.15", "Rancangan skenario *black-box testing*"));
 tambah(tabel([800, 3400, 3737], [
   ["Kode", "Skenario", "Hasil yang Diharapkan"],
