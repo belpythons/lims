@@ -56,3 +56,15 @@ daftar senyawa sah (G1) dan satuan HHV (G2) masih menunggu jawaban laboratorium.
 - Jadwal: Bulan I dimulai 3 Agustus 2026, Bulan VI = Januari 2027 (enam bulan), sesuai keputusan penulis.
 - Lambang STITEK belum tersedia di repo; tempel manual pada kotak di halaman judul.
 - Target SUS ≥ 68 dan uji ketepatan 100% masih perlu disetujui pembimbing.
+
+## 5. Revisi isi mengikuti contoh TA yang di-ACC (Ogut Coffee)
+
+Isi proposal diselaraskan dengan pola TA contoh, dengan format tetap mengikuti Panduan TA:
+
+- Latar belakang diberi alur konteks (standar dan literatur), lalu temuan observasi, wawancara, dan dokumentasi di lokasi, permasalahan bernomor, alasan solusi, perbedaan dengan penelitian lain, dan ditutup dengan kalimat "penelitian ini mengangkat judul …".
+- Tiga rumusan masalah "Bagaimana …" dipetakan 1:1 ke tiga tujuan (membangun, menguji, mengukur penerimaan).
+- Ruang lingkup diubah menjadi daftar batasan penelitian bernomor.
+- Tinjauan literatur disusun per unsur judul: integrasi data, data hasil uji, kromatografi gas, berkas CSV, LIMS, dan transkripsi manual/TAT, ditambah *prototyping*, *black-box*, dan SUS. RFC 4180 ditambahkan sebagai rujukan standar format CSV.
+- Tabel penelitian terdahulu memakai kolom Peneliti & Tahun | Judul | Metode & Hasil | Relevansi & Perbedaan, lalu kesenjangan dirumuskan sebagai tiga kebaruan a–c.
+- Lokasi penelitian memuat kegiatan pengumpulan data: observasi, wawancara, dokumentasi, dan studi literatur.
+- Manfaat dan Metodologi tidak dijadikan bab tersendiri karena struktur 7 bagian sudah ditetapkan. Bagian tersebut dapat ditambahkan di naskah TA lengkap.
