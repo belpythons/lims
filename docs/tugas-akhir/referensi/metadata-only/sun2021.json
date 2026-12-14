@@ -1,0 +1,20 @@
+{
+ "key": "sun2021",
+ "doi": "10.1016/j.jobb.2021.03.001",
+ "url": "https://doi.org/10.1016/j.jobb.2021.03.001",
+ "judul": "Laboratory information management system for biosafety laboratory: Safety and efficiency",
+ "penulis": [
+  "Sun, Dingzhong",
+  "Wu, Linhuan",
+  "Fan, Guomei"
+ ],
+ "tahun": 2021,
+ "venue": "Journal of Biosafety and Biosecurity",
+ "penerbit": "Elsevier BV",
+ "is_oa_reported": true,
+ "oa_status": "gold",
+ "pdf_urls_dicoba": [
+  "https://www.sciencedirect.com/science/article/pii/S2588933821000042/pdf"
+ ],
+ "abstrak": "Laboratory information management system (LIMS) has been widely used to facilitate laboratory activities. However, the current LIMSs do not contain functions to improve the safety of laboratory work, which is the major concern of biosafety laboratories (BSLs). With tons of biosafety information that need to be managed and an increasing number of biosafety-related research projects under way, it is worthy of expanding the current framework of LIMS and building a system that is more suitable for BSL usage. Such a system should carefully trade off between the safety and efficiency of regular lab activities, allowing the laboratory staff to conduct their research as free as possible while ensuring their and the environment’s safety. In order to achieve this goal, the information on the research contents, laboratory personnel, experimental materials and experimental equipment need to be well collected and fully utilized by a centralized system and its databases."
+}

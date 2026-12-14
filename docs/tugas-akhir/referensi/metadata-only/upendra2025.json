@@ -1,0 +1,48 @@
+{
+ "key": "upendra2025",
+ "doi": "10.30574/wjaets.2025.17.2.1499",
+ "url": "https://doi.org/10.30574/wjaets.2025.17.2.1499",
+ "judul": "Harmonization Challenges: Comparing FDA 21 CFR Part 11 and EU GMP Annex 11 Requirements for Audit Trail Review",
+ "penulis": [
+  "Upendra, Vaghela"
+ ],
+ "tahun": 2025,
+ "venue": "World Journal of Advanced Engineering Technology and Sciences",
+ "penerbit": "GSC Online Press",
+ "jenis": "jurnal",
+ "sinta_scopus": "-",
+ "unpaywall_is_oa": true,
+ "reason_non_oa": "Status OA tercatat di indeks, tetapi unduhan otomatis PDF gagal/diblokir penerbit (non-%PDF- atau 403/404)",
+ "abstrak_verbatim": "Background: The pharmaceutical industry operates in an increasingly globalized environment where multinational companies must navigate divergent regulatory frameworks for computerized systems and electronic records. Audit trail review requirements represent a critical component of data integrity assurance, yet significant variations exist between major regulatory authorities. Objective: This manuscript provides a comprehensive comparative analysis of audit trail review requirements under FDA 21 CFR Part 11 and EU GMP Annex 11, examines the challenges multinational pharmaceutical companies face in establishing unified Global Quality Systems (GQS), and proposes harmonization strategies. Methods: A systematic review of regulatory guidance documents, industry publications, warning letters, and current literature was conducted. Additional regulatory frameworks from WHO, PIC/S, MHRA, TGA, and PMDA were analyzed to provide a global perspective. Results: Fundamental differences exist in the scope, frequency, and depth of audit trail review requirements across regulatory jurisdictions. FDA 21 CFR Part 11 mandates comprehensive audit trails for creation, modification, and deletion of electronic records, while EU GMP Annex 11 focuses primarily on modification and deletion of GMP-relevant data. Regulatory interpretations of \"regular review\" vary significantly, creating implementation challenges for global organizations. Conclusions: Achieving harmonization requires risk-based approaches, leveraging emerging technologies including artificial intelligence and machine learning, and implementing robust governance frameworks. The manuscript concludes with practical recommendations for establishing effective global audit trail review programs.",
+ "checked_pdf_urls": [
+  {
+   "url": "https://journalwjaets.com/sites/default/files/fulltext_pdf/WJAETS-2025-1499.pdf",
+   "error": "ConnectionError: HTTPSConnectionPool(host='journalwjaets.com', port=443): Max retries exceeded wi"
+  }
+ ],
+ "api_raw": {
+  "openalex_oa": {
+   "is_oa": true,
+   "oa_status": "hybrid",
+   "oa_url": "https://journalwjaets.com/sites/default/files/fulltext_pdf/WJAETS-2025-1499.pdf",
+   "any_repository_has_fulltext": false
+  },
+  "unpaywall_is_oa": true,
+  "unpaywall_best": {
+   "endpoint_id": null,
+   "evidence": "deprecated",
+   "host_type": "publisher",
+   "is_best": true,
+   "license": "cc-by",
+   "oa_date": "2025-11-30",
+   "pmh_id": null,
+   "repository_institution": null,
+   "updated": "deprecated",
+   "url": "https://journalwjaets.com/sites/default/files/fulltext_pdf/WJAETS-2025-1499.pdf",
+   "url_for_landing_page": "https://doi.org/10.30574/wjaets.2025.17.2.1499",
+   "url_for_pdf": "https://journalwjaets.com/sites/default/files/fulltext_pdf/WJAETS-2025-1499.pdf",
+   "version": "publishedVersion"
+  }
+ },
+ "akses_terakhir": "2026-12-14"
+}

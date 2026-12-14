@@ -1,0 +1,47 @@
+{
+ "key": "valerian2025",
+ "doi": "10.36040/jati.v9i4.14067",
+ "url": "https://doi.org/10.36040/jati.v9i4.14067",
+ "judul": "IMPLEMENTASI UNIT TESTING, INTEGRATION TESTING, SYSTEM TESTING, DAN VALIDATION TESTING PADA APLIKASI BERBASIS WEBSITE",
+ "penulis": [
+  "Valerian, Alvin",
+  "Bernady, Delon",
+  "Wahyudi, Ferry",
+  "Pratama Dinatha, Jonathan",
+  "Dhylan Barletyano, One"
+ ],
+ "tahun": 2025,
+ "venue": "JATI (Jurnal Mahasiswa Teknik Informatika)",
+ "penerbit": "LPPM ITN Malang",
+ "jenis": "jurnal",
+ "sinta_scopus": "Sinta 4",
+ "unpaywall_is_oa": true,
+ "reason_non_oa": "Status OA tercatat di indeks, tetapi unduhan otomatis PDF gagal/diblokir penerbit (non-%PDF- atau 403/404)",
+ "abstrak_verbatim": "Perkembangan teknologi informasi mendorong adopsi aplikasi berbasis website dalam mendukung operasional bisnis, termasuk di sektor kuliner seperti Kafe Saturdays. Dalam implementasinya, sistem kafe ini menghadapi sejumlah permasalahan, seperti kesalahan dalam proses pemesanan, ketidaksesuaian data stok, serta gangguan saat sistem digunakan secara bersamaan. Penelitian ini bertujuan untuk menguji kualitas sistem melalui empat metode pengujian perangkat lunak, yaitu unit testing, integration testing, system testing, dan validation testing. Unit testing dilakukan dengan pendekatan white box testing untuk memastikan bahwa setiap fungsi CRUD berjalan dengan benar. Sementara itu, integration testing, system testing, dan validation testing menggunakan pendekatan black box testing untuk menguji integrasi antar modul, stabilitas sistem secara menyeluruh, dan kesesuaian fitur sistem dengan kebutuhan pengguna akhir. Proses pengujian dilakukan secara sistematis dengan skenario yang mewakili kondisi nyata penggunaan aplikasi. Hasil pengujian menunjukkan bahwa sebagian besar fitur berjalan sesuai spesifikasi, modul berfungsi dengan baik, dan data tetap konsisten. Namun, ditemukan kendala pada validasi input dan penurunan performa ketika sistem menerima beban tinggi. Penelitian ini menyimpulkan bahwa penerapan metode pengujian yang terstruktur mampu meningkatkan kualitas perangkat lunak serta memberikan pengalaman pengguna yang lebih optimal.",
+ "checked_pdf_urls": [],
+ "api_raw": {
+  "openalex_oa": {
+   "is_oa": true,
+   "oa_status": "diamond",
+   "oa_url": "https://doi.org/10.36040/jati.v9i4.14067",
+   "any_repository_has_fulltext": false
+  },
+  "unpaywall_is_oa": true,
+  "unpaywall_best": {
+   "endpoint_id": null,
+   "evidence": "deprecated",
+   "host_type": "publisher",
+   "is_best": true,
+   "license": "cc-by-sa",
+   "oa_date": "2025-05-25",
+   "pmh_id": null,
+   "repository_institution": null,
+   "updated": "deprecated",
+   "url": "https://doi.org/10.36040/jati.v9i4.14067",
+   "url_for_landing_page": "https://doi.org/10.36040/jati.v9i4.14067",
+   "url_for_pdf": null,
+   "version": "publishedVersion"
+  }
+ },
+ "akses_terakhir": "2026-12-14"
+}

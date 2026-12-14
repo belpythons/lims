@@ -1,0 +1,233 @@
+[
+ {
+  "sumber": "crossref",
+  "doi": "10.33084/jsakti.v3i2.1932",
+  "judul": "Analisis Dan Pengujian Sistem Menggunakan Black Box Testing Equivalence Partitioning",
+  "penulis": [
+   "Rosmiati Rosmiati"
+  ],
+  "tahun": 2021,
+  "jurnal": "Jurnal Sains Komputer dan Teknologi Informasi",
+  "penerbit": "Universitas Muhammadiyah Palangkaraya",
+  "url": "https://doi.org/10.33084/jsakti.v3i2.1932",
+  "sitasi": 6,
+  "abstrak": "<jats:p>Pengembangan sebuah sistem informasi haruslah melakukan tahapan pengujian sistem khususnya unit-unit sistem tersebut. Pengujian ini dilakukan dengan tujuan sebelum sistem diterapkan pada pemakai akhir sistem tersebut, sistem telah sesuai dengan prosedur pengembangan dan telah sesuai dengan fungsi dari unit-unit sistem tersebut. Pada Sistem Informasi Inventarisasi Barang Berbasis Web Pada Madrasah Tsanawiyah Negeri 2 Palangka Raya sebelumnya telah dilakukan pengujian sistem menggunakan menggunakan metode black-box dengan fokus pada sebagian pengujian input dan pengujian proses. Namun pr"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.33020/jsimtek.v2i1.556",
+  "judul": "Usability Testing pada Aplikasi iJateng Menggunakan Metode System Usability Scale",
+  "penulis": [
+   "Muhammad Rafid Pratama",
+   "Jauharul Umam",
+   "Rohmaneeyah Yakok"
+  ],
+  "tahun": 2024,
+  "jurnal": "Jurnal Sistem Informasi, Manajemen dan Teknologi Informasi",
+  "penerbit": "Stmik Palangkaraya",
+  "url": "https://doi.org/10.33020/jsimtek.v2i1.556",
+  "sitasi": 2,
+  "abstrak": "<jats:p>Perpustakaan konvensional di Indonesia menghadapi tantangan dalam pemanfaatannya, mendorong munculnya perpustakaan digital seperti iJateng oleh Pemerintah Jawa Tengah. Studi ini, menggunakan System Usability Scale (SUS), mengevaluasi kegunaan iJateng berdasarkan elemen-elemen kunci: Kemampuan Pembelajaran, Efisiensi, Kemudahan di Ingatan, Kesalahan, dan Kepuasan. Penelitian melibatkan 100 pengguna aktif, dengan menggunakan metode skoring SUS yang widely accepted. Hasil, yang dikumpulkan dari 20 Oktober hingga 9 Desember 2023, menunjukkan skor SUS sebesar 64,725. Meskipun umpan balik po"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.32795/resi.v3i2.7009",
+  "judul": "Analisis Usability Testing pada Sistem Informasi  Learning Management System (LMS) Universitas Hindu  Indonesia Menggunakan Metode System Usability  Scale (SUS)",
+  "penulis": [
+   "Ni Ketut Nopi Ariani",
+   "Kadek Oky Sanjaya",
+   "I Putu Mahendra Adi Wardana"
+  ],
+  "tahun": 2025,
+  "jurnal": "RESI : Jurnal Riset Sistem Informasi",
+  "penerbit": "Universitas Hindu Indonesia",
+  "url": "https://doi.org/10.32795/resi.v3i2.7009",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Higher education in today's digital era faces the challenge of integrating technology \r\neffectively to improve the quality of learning. One of the technologies used is the Learning \r\nManagement System (LMS), which facilitates interaction between lecturers and students in \r\nteaching and learning activities. Universitas Hindu Indonesia (UNHI) has adopted LMS as part \r\nof its education digitization strategy. However, the effectiveness of using this LMS has not been thoroughly evaluated, especially in terms of ease of use and user satisfaction. This study aims to assess the usability of th"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.55583/jtisi.v2i1.384",
+  "judul": "Analisa Tingkat Usability Website Menggunakan Metode System Usability Scale  Dan Post Study System Usability Questionnaire",
+  "penulis": [
+   "Dinni Wahyuni",
+   "Muhammad Luthfi Hamzah"
+  ],
+  "tahun": 2024,
+  "jurnal": "Jurnal Testing dan Implementasi Sistem Informasi",
+  "penerbit": "Yayasan Pendidikan Islam Almatani",
+  "url": "https://doi.org/10.55583/jtisi.v2i1.384",
+  "sitasi": 2,
+  "abstrak": "<jats:p>Website Diskominfo Kabupaten Bengkalis merupakan situs yang menyajikan informasi terkait kegiatan pemerintahan dan pengabdian masyarakat Kabupaten Bengkalis sesuai dengan tugas pokok dan fungsi Diskominfo. Untuk mengetahui kualitas suatu website, perlu dilakukan evaluasi tingkat kegunaan website tersebut dengan menggunakan metode System Usability Scale (SUS) dan Post Study System Usability Questionnaire (PSSUQ). Perhitungan dilakukan dengan menganalisis kuesioner yang telah disebarkan kepada masyarakat Bengkalis, kemudian dihitung dengan menggunakan rumus metode System Usability Scale "
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.31962/jiitr.v9i2.49",
+  "judul": "Pengembangan Sistem Informasi Pengelolaan Laboratorium Komputer Program Studi Sistem Informasi Berbasis Web Menggunakan Metode Waterfall dengan Pengujian Black Box Testing",
+  "penulis": [
+   "Hasar Umam Saputra",
+   "R. Rhoedy Setiawan",
+   "Yudie Irawan"
+  ],
+  "tahun": 2026,
+  "jurnal": "Jurnal Ilmiah Ilmu dan Teknologi Rekayasa",
+  "penerbit": "Politeknik Negeri Subang",
+  "url": "https://doi.org/10.31962/jiitr.v9i2.49",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Pengelolaan laboratorium komputer di Program Studi Sistem Informasi Universitas Muria Kudus masih dilakukan secara konvensional menggunakan buku administrasi dan file Excel yang terpisah, sehingga menimbulkan permasalahan seperti ketidaksesuaian data inventaris, benturan jadwal, dan lambatnya pelaporan. Penelitian ini bertujuan merancang dan membangun Sistem Informasi Manajemen Pengelolaan Laboratorium Komputer Berbasis Web menggunakan PHP, MySQL, dan metode pengembangan Waterfall dengan pemodelan UML. Sistem mengintegrasikan manajemen inventaris, penjadwalan praktikum, peminjaman alat"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.59697/jsik.v8i1.456",
+  "judul": "ANALISA USABILITY TESTING PADA WEBSITE  DESA BANDUNG MENGGUNAKAN METODE SYSTEM USABILITY SCALE",
+  "penulis": [
+   "Fadila Nurlatifah",
+   "Sita Anggraeni"
+  ],
+  "tahun": 2024,
+  "jurnal": "Jurnal Sistem Informasi Kaputama (JSIK)",
+  "penerbit": "Sekolah Tinggi Manajemen Informatika dan Komputer Kaputama",
+  "url": "https://doi.org/10.59697/jsik.v8i1.456",
+  "sitasi": 0,
+  "abstrak": "<jats:p>The desabandung.id website is an information website managed directly by the Bandung Village government. Based on initial observations of the desabandung.id website, researchers had a little difficulty understanding the initial appearance when they first visited the website. The amount of information presented with such dense content makes it difficult to focus on one thing. We still found website pages with errors and several menus that had no content. Based on these initial observations, the aim of measuring usability on the desabandung.id website is to determine the website display "
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.14421/jiska.2021.61-05",
+  "judul": "Usability Testing pada Sistem Informasi Akademik IAIN Salatiga Mengunakan Metode System Usability Scale",
+  "penulis": [
+   "Mei Prabowo",
+   "Agung Suprapto"
+  ],
+  "tahun": 2021,
+  "jurnal": "JISKA (Jurnal Informatika Sunan Kalijaga)",
+  "penerbit": "Al-Jamiah Research Centre",
+  "url": "https://doi.org/10.14421/jiska.2021.61-05",
+  "sitasi": 6,
+  "abstrak": "<jats:p>One of the goals of implementing a smart campus is to improve public services. Whereas the Academic Information System (Siakad) is a very important type of management information system (MIS) digital service. To find out the quality of service from the viewpoint of the user of this information system, a usability test was made. Usability is a qualitative analysis in determining the quality of an information system based on the user. The purpose of this study is to conduct usability testing SIAKAD in IAIN Salatiga using the System Usability Scale (SUS) method. Based on the usability tes"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.37792/jukanti.v8i2.1566",
+  "judul": "ANALISIS USABILITY TESTING PADA SISTEM SIMATRA  UKI TORAJA MENGGUNAKAN HEURISTIC EVALUATION DAN  SYSTEM USABILITY SCALE",
+  "penulis": [
+   "Herdianto Bilma Bunga",
+   "Adi Nugroho"
+  ],
+  "tahun": 2025,
+  "jurnal": "Jurnal Pendidikan Teknologi Informasi (JUKANTI)",
+  "penerbit": "Universitas Citra Bangsa",
+  "url": "https://doi.org/10.37792/jukanti.v8i2.1566",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Pengujian operasional sangat penting dalam mengevaluasi kemudahan penggunaan suatu sistem informasi akademik. Namun, masih sedikit studi yang secara spesifik menganalisis tingkat usability pada SIMATRA UKI Toraja. Oleh karena itu, penelitian ini bertujuan untuk menganalisis tingkat usability dari SIMATRA UKI Toraja menggunakan metode Heuristic Evaluation dan System Usability Scale (SUS). Evaluasi dilakukan oleh empat evaluator menggunakan sepuluh prinsip heuristik Nielsen, serta melibatkan 384 responden untuk pengujian SUS. Hasil Heuristic Evaluation menemukan lima masalah utama terkai"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.33020/jsimtek.v1i2.438",
+  "judul": "Pengujian Usability Interface Sistem Informasi Bersih  Pada Desa Piyungan Yogyakarta Metode System Usability Scale (SUS)",
+  "penulis": [
+   "Aditya Cesar Lanjar Utomo",
+   "Agus Sujarwadi"
+  ],
+  "tahun": 2023,
+  "jurnal": "Jurnal Sistem Informasi, Manajemen dan Teknologi Informasi",
+  "penerbit": "Stmik Palangkaraya",
+  "url": "https://doi.org/10.33020/jsimtek.v1i2.438",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Desa Piyungan merupakan daerah yang termasuk dalam kota smart city dan kota bersih. Penerapan teknologi sangat mendukung untuk mempertahankan smart city. Penerapan teknologi yang dimaksud yaitu dengan melakukan penerapan sistem informasi bersih untuk memonitor keberadaan kebersihan di desa Piyungan. Guna melakukan implementasi tersebut pastinya melakukan rancangan sistem dan pengujian kelayakan serta kenyamanan. Pengujian usability metode system usability scale menjadi pilihan dalam pengujian ini. Metode penelitian menggunakan penelitian deskriptif. Hasil dari perhitungan data sesuai r"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.33998/jms.2023.3.1.720",
+  "judul": "Evaluasi Usability Aplikasi PeduliLindungi Menggunakan Metode Usability Testing dan System Usability Scale (SUS)",
+  "penulis": [
+   "Arine Lupita Dyayu",
+   "Beny Beny",
+   "Herti Yani"
+  ],
+  "tahun": 2023,
+  "jurnal": "Jurnal Manajemen Teknologi Dan Sistem Informasi (JMS)",
+  "penerbit": "LPPM STIKOM Dinamika Bangsa Jambi",
+  "url": "https://doi.org/10.33998/jms.2023.3.1.720",
+  "sitasi": 6,
+  "abstrak": "<jats:p>PeduliLindungi adalah aplikasi hasil kolaborasi oleh Kementrian Komunikasi dan Informatika (KOMINFO), Kementrian Kesehatan (Kemenkes), Kementrian BUMN, Badan Nasional Penanggulangan Bencana (BNPB), dan Komite Penanganan Covid-19 dan Pemulihan Ekonomi Nasional (KPCPEN) untuk membantu instansi pemerintah terkait dalam melakukan pelacakan untuk menghentikan penyebaran Coronavirus Diseases (COVID-19). Metode yang digunakan dalam penelitian ini adalah Usability Testing dan System Usability Scale (SUS). Usability Testing merupakan pengukuran tentang seberapa mudah sistem saat digunakan dan k"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.31849/2nyx8j03",
+  "judul": "EVALUASI USABILITY PADA E-LEARNING KELAS KITO DENGAN METODE USABILITY TESTING (UT) DAN SYSTEM USABILITY SCALE (SUS)",
+  "penulis": [
+   "Chintya Anjelika Pebrianti",
+   "Agung Kharisma Hidayah"
+  ],
+  "tahun": 2026,
+  "jurnal": "ZONAsi: Jurnal Sistem Informasi",
+  "penerbit": "Universitas Lancang Kuning",
+  "url": "https://doi.org/10.31849/2nyx8j03",
+  "sitasi": 0,
+  "abstrak": "<jats:p>E-learning kelas kito merupakan situs resmi milik Universitas  Muhammadiyah Bengkulu yang digunakan untuk mendukung dan memudahkan  proses belajar dan mengajar bagi mahasiswa dan dosen Universitas Muhammadiyah Bengkulu. Evaluasi  usability pada e-learning kelas kito dilakukan untuk  menguji  tingkat kepuasan pengguna, pengalaman pengguna dan kebergunaan suatu sistem serta meningkatkan aspek-aspek yang dapat mempengaruhi kualitas sistem terhadap User Interface dan User Experience pada e-learning kelas kito dengan menggunakan metode pendekatan kuantitatif dan metode analisis Usability Te"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.55606/jupsim.v3i1.2447",
+  "judul": "Pengujian Sistem Jaringan Dokumentasi Dan Informasi Menggunakan Black Box Testing Dan White Box Testing",
+  "penulis": [
+   "Muhammad Helmi Satria Fedianto",
+   "Firza Prima Aditiawan",
+   "Muhammad Muharrom Al Haromainy"
+  ],
+  "tahun": 2024,
+  "jurnal": "Jurnal Publikasi Sistem Informasi dan Manajemen Bisnis",
+  "penerbit": "Politeknik Pratama Purwokerto",
+  "url": "https://doi.org/10.55606/jupsim.v3i1.2447",
+  "sitasi": 2,
+  "abstrak": "<jats:p>Information systems in a company are important to increase productivity and quality in the company. With the development of technology today, it is certainly an convenience for companies in making information systems to support the performance of the company. To ensure the application runs according to functionality and find undiscovered errors in anticipation of upcoming errors, System testing is needed using Black Box and White Box to find errors in code structure and function errors in forms, interface design and data structures so that it can provide recommendations in accordance w"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.55583/jtisi.v1i1.321",
+  "judul": "Pengujian Sistem Informasi Parkir Berbasis Web Pada UIN SUSKA RIAU Menggunakan White Box dan Black Box Testing",
+  "penulis": [
+   "Anisya Caty Praniffa",
+   "Alfi Syahri",
+   "Fitriani Sandes",
+   "Umi Fariha",
+   "Qhoiril Aldi Giansyah"
+  ],
+  "tahun": 2023,
+  "jurnal": "Jurnal Testing dan Implementasi Sistem Informasi",
+  "penerbit": "Yayasan Pendidikan Islam Almatani",
+  "url": "https://doi.org/10.55583/jtisi.v1i1.321",
+  "sitasi": 19,
+  "abstrak": "<jats:p>Universistas Islam Negeri Sultan Syarif Kasim Riau merupakan salah satu institusi pendidikan diwilayah Pekanbaru, Riau. Selama ini, sistem parkir yang diterapkan di Universitas ini masih belum tertata rapi dan belum terkontrol dengan baik. Di samping itu, masih belum ada data terkontrol terhadap kendaraan mahasiswa, dosen, dan staff yang bisa dijadikan bahan evaluasi dalam pengelolaan parkiran. Satpam yang bertugas juga tidak bisa sepenuhnya mengatur kendaraan yang masuk dan keluar dari kampus. Oleh karena itu, dilakukan perancangan dan pembuatan sistem informasi parkir berbasis web. N"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.29303/jbegati.v4i1.908",
+  "judul": "Analisis Sistem Informasi Rumah Sakit Universitas Mataram Menggunakan Metode System Usability Scale",
+  "penulis": [
+   "Hanifah Rania Yasmin",
+   "Arik Aranta"
+  ],
+  "tahun": 2023,
+  "jurnal": "Jurnal Begawe Teknologi Informasi (JBegaTI)",
+  "penerbit": "Universitas Mataram",
+  "url": "https://doi.org/10.29303/jbegati.v4i1.908",
+  "sitasi": 1,
+  "abstrak": "<jats:p>Kemajuan teknologi saat ini membuat kegiatan di berbagai sektor dengan mudah membagikan informasi yang cepat dan akurat kepada konsumen. Informasi mengenai masing-masing instansi tak dipungkiri dibutuhkan oleh berbagai kalangan guna lebih mengenali bagaimana prosedur pelayanan yang diberikan instansi tersebut. Informasi yang ingin disampaikan oleh suatu instansi disalurkan salah satunya melalui sistem informasi. Kehadiran sistem informasi sangat diperlukan pula Rumah Sakit Universitas Mataram menggunakan website di internet sebagai media penyebaran informasi kepada masyarakat. Sejalan "
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.31937/si.v10i2.1197",
+  "judul": "Implementasi Metode Usability Testing Dengan System Usability Scale Dalam Evaluasi Website Layanan Penyedia Subtitle  (Studi Kasus: Subscene)",
+  "penulis": [
+   "Zidni Elma"
+  ],
+  "tahun": 2020,
+  "jurnal": "Ultima InfoSys : Jurnal Ilmu Sistem Informasi",
+  "penerbit": "Universitas Multimedia Nusantara",
+  "url": "https://doi.org/10.31937/si.v10i2.1197",
+  "sitasi": 6,
+  "abstrak": "<jats:p>Website subscene.com merupakan salah satu website penyedia subtitle paling populer diantara website penyedia subtitle lainnya. Website ini menyediakan subtitle dengan berbagai bahasa untuk film maupun serial televisi yang dapat diakses secara gratis di internet. Sebuah website atau aplikasi pasti akan dikunjungi oleh banyak orang dengan latar belakang yang berbeda-beda sehingga sebuah website atau aplikasi harus dirancang dengan tepat agar dapat memberikan kemudahan bagi user dalam mengaksenya. Penelitian ini dilakukan untuk mengetahui seberapa efektif dan efisiennya website www.subsce"
+ }
+]

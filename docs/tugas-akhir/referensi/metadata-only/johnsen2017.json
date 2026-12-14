@@ -1,0 +1,59 @@
+{
+ "key": "johnsen2017",
+ "doi": "10.1016/j.chroma.2017.04.052",
+ "url": "https://doi.org/10.1016/j.chroma.2017.04.052",
+ "judul": "Gas chromatography – mass spectrometry data processing made easy",
+ "penulis": [
+  "Johnsen, Lea G.",
+  "Skou, Peter B.",
+  "Khakimov, Bekzod",
+  "Bro, Rasmus"
+ ],
+ "tahun": 2017,
+ "venue": "Journal of Chromatography A",
+ "penerbit": "Elsevier BV",
+ "jenis": "jurnal",
+ "sinta_scopus": "Scopus Q1",
+ "unpaywall_is_oa": true,
+ "reason_non_oa": "Status OA tercatat di indeks, tetapi unduhan otomatis PDF gagal/diblokir penerbit (non-%PDF- atau 403/404)",
+ "abstrak_verbatim": "Evaluation of GC-MS data may be challenging due to the high complexity of data including overlapped, embedded, retention time shifted and low S/N ratio peaks. In this work, we demonstrate a new approach, PARAFAC2 based Deconvolution and Identification System (PARADISe), for processing raw GC-MS data. PARADISe is a computer platform independent freely available software incorporating a number of newly developed algorithms in a coherent framework. It offers a solution for analysts dealing with complex chromatographic data. It allows extraction of chemical/metabolite information directly from the raw data. Using PARADISe requires only few inputs from the analyst to process GC-MS data and subsequently converts raw netCDF data files into a compiled peak table. Furthermore, the method is generally robust towards minor variations in the input parameters. The method automatically performs peak identification based on deconvoluted mass spectra using integrated NIST search engine and generates an identification report. In this paper, we compare PARADISe with AMDIS and ChromaTOF in terms of peak quantification and show that PARADISe is more robust to user-defined settings and that these are easier (and much fewer) to set. PARADISe is based on non-proprietary scientifically evaluated approaches and we here show that PARADISe can handle more overlapping signals, lower signal-to-noise peaks and do so in a manner that requires only about an hours worth of work regardless of the number of samples. We also show that there are no non-detects in PARADISe, meaning that all compounds are detected in all samples.",
+ "checked_pdf_urls": [
+  {
+   "url": "https://www.sciencedirect.com/science/article/am/pii/S0021967317306489",
+   "status": 403,
+   "ctype": "text/html; charset=UTF-8",
+   "head": "b'<!DOCTYP'"
+  },
+  {
+   "url": "https://www.sciencedirect.com/science/article/am/pii/S0021967317306489",
+   "status": 403,
+   "ctype": "text/html; charset=UTF-8",
+   "head": "b'<!DOCTYP'"
+  }
+ ],
+ "api_raw": {
+  "openalex_oa": {
+   "is_oa": true,
+   "oa_status": "hybrid",
+   "oa_url": "https://www.sciencedirect.com/science/article/am/pii/S0021967317306489",
+   "any_repository_has_fulltext": true
+  },
+  "unpaywall_is_oa": true,
+  "unpaywall_best": {
+   "endpoint_id": null,
+   "evidence": "deprecated",
+   "host_type": "publisher",
+   "is_best": true,
+   "license": "cc-by-nc-nd",
+   "oa_date": "2017-04-27",
+   "pmh_id": null,
+   "repository_institution": null,
+   "updated": "deprecated",
+   "url": "https://www.sciencedirect.com/science/article/am/pii/S0021967317306489",
+   "url_for_landing_page": "https://doi.org/10.1016/j.chroma.2017.04.052",
+   "url_for_pdf": "https://www.sciencedirect.com/science/article/am/pii/S0021967317306489",
+   "version": "publishedVersion"
+  }
+ },
+ "akses_terakhir": "2026-12-14"
+}

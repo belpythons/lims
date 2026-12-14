@@ -1,0 +1,238 @@
+[
+ {
+  "sumber": "crossref",
+  "doi": "10.33369/pelastek.v2i2.40988",
+  "judul": "Implementasi Sistem Manajemen Mutu ISO/IEC 17025:2017 pada Laboratorium Pengujian Produk Pertanian dengan Studi Kasus di Indonesia",
+  "penulis": [
+   "Mela Faradika",
+   "Maria Paulina"
+  ],
+  "tahun": 2025,
+  "jurnal": "JURNAL PENGELOLAAN LABORATORIUM SAINS DAN TEKNOLOGI",
+  "penerbit": "UNIB Press",
+  "url": "https://doi.org/10.33369/pelastek.v2i2.40988",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Agricultural product testing laboratories have a strategic role in supporting the safety and quality of Indonesian agricultural products. This study examines the implementation of the ISO/IEC 17025:2017 Quality Management System (QMS) in agricultural product testing laboratories in Indonesia through a journal review approach. The results showed that the implementation of ISO/IEC 17025:2017 QMS has a significant impact on improving the quality of testing, human resource competence, stakeholder trust, and competitiveness of Indonesian agricultural products in the global market. However, "
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.35889/jutisi.v15i4.3721",
+  "judul": "Peningkatan Keterlacakan Melalui Pengembangan Sistem Informasi Kalibrasi Pressure Gauge Berbasis ISO/IEC 17025",
+  "penulis": [
+   "Liestiani Hasan",
+   "Annah Juliana",
+   "Ayu Ernawati",
+   "Syifaurachman Syifaurachman"
+  ],
+  "tahun": 2026,
+  "jurnal": "Jutisi : Jurnal Ilmiah Teknik Informatika dan Sistem Informasi",
+  "penerbit": "STMIK Banjarbaru",
+  "url": "https://doi.org/10.35889/jutisi.v15i4.3721",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Calibration laboratories have managerial and technical obligations to ensure traceability and data security in accordance with the ISO/IEC 17025:2017 accreditation standard. PT Heksa Instrumen Sinergi currently relies on a manual, spreadsheet-based method for processing pressure gauge calibration data, which is highly susceptible to human error, document duplication, and delays in issuing physical certificates. This research aims to design and implement a web-based calibration information system to digitalize the workflow and enhance the laboratory's compliance with quality standards. "
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.20961/performa.16.1.12752",
+  "judul": "Perancangan Dokumentasi Sistem Manajemen pada Laboratorium Mekatronika UNS Berdasarkan SNI ISO/IEC 17025 : 2008",
+  "penulis": [
+   "Aditha Capryani",
+   "Fakhrina Fahma",
+   "Adrian Nur"
+  ],
+  "tahun": 2017,
+  "jurnal": "PERFORMA : Media Ilmiah Teknik Industri",
+  "penerbit": "Universitas Sebelas Maret",
+  "url": "https://doi.org/10.20961/performa.16.1.12752",
+  "sitasi": 1,
+  "abstrak": "<jats:p>&lt;span class=\"fontstyle0\"&gt;This research designed of documentation management system laboratory for Mechatronics Laboratory based on SNI ISO/IEC 17025:2008 refers to documentation management system laboratory in UPT Integrated Laboratory. Mechatronics laboratory is expanding the scope of the UPT Integrated Laboratory. Design of documentation management system laboratory required to obtain accreditation from KAN. Documents were designed consisting of level 1 Quality Guidelines, level 2 Procedures, level 3 Work Instrictions, and level 4 Forms. Design of the documents were done with f"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.32493/jtsi.v7i3.38754",
+  "judul": "Rancang Bangun Sistem Informasi Manajemen Laboratorium Komputer Menggunakan Framework CodeIgniter",
+  "penulis": [
+   "Dita Nurmadewi"
+  ],
+  "tahun": 2024,
+  "jurnal": "Jurnal Teknologi Sistem Informasi dan Aplikasi",
+  "penerbit": "Universitas Pamulang",
+  "url": "https://doi.org/10.32493/jtsi.v7i3.38754",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Pengelolaan jadwal pemakaian laboratorium komputer di Universitas Bakrie saat ini masih dilakukan secara manual, yang menyebabkan kesulitan dalam koordinasi dan alokasi sumber daya laboratorium. Masalah ini mengakibatkan ketidakefisienan dalam penggunaan laboratorium dan penjadwalan yang tidak optimal. Untuk mengatasi permasalahan tersebut, penelitian ini mengembangkan Sistem Informasi Manajemen Laboratorium Komputer berbasis web menggunakan framework CodeIgniter dan database MySQL. Aplikasi ini dirancang untuk memudahkan pengelolaan data penjadwalan, inventaris laboratorium, dan penya"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.55331/jutmi.v3i1.49",
+  "judul": "Analisis Sistem Dokumentasi Manajemen Mutu Laboratorium  Dinas Lingkungan Hidup menuju SNI ISO/IEC 17025:2017",
+  "penulis": [
+   "Lilia Quentara",
+   "Agus Topo Subekti"
+  ],
+  "tahun": 2024,
+  "jurnal": "Jurnal Teknik Mesin dan Industri (JuTMI)",
+  "penerbit": "Sekolah Tinggi Teknologi Nasional Jambi",
+  "url": "https://doi.org/10.55331/jutmi.v3i1.49",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Dinas Lingkungan Hidup Kota Jambi merupakan salah satu Organisasi Perangkat Daerah (OPD) di lingkup Pemerintah Kota Jambi yang berfokus pada keseimbangan pembangunan, perlindungan, dan pengelolaan lingkungan hidup. Salah satu instrumen pendukung dalam pelaksanaan hal tersebut adalah Unit Pelaksana Teknis Dinas (UPTD) Laboratorium Lingkungan Dinas Lingkungan Hidup (DLH) Kota Jambi dan telah mendapatkan sertifikat akreditasi dari Komite Akreditasi Nasional (KAN) pada tahun 2021. Berdasarkan peraturan yang ada, KAN akan melakukan peninjauan kembali secara berkala untuk menjamin bahwa labo"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.54373/imeij.v5i2.909",
+  "judul": "Pengembangan Sistem Manajemen Informasi Laboratorium Komputer Berbasis Standar Nasional Indonesia/International Standard Organisation 17025:2017",
+  "penulis": [
+   "Egi Adithia Pradana",
+   "Fatimah Abdillah"
+  ],
+  "tahun": 2024,
+  "jurnal": "Indo-MathEdu Intellectuals Journal",
+  "penerbit": "Lembaga Intelektual Muda Maluku",
+  "url": "https://doi.org/10.54373/imeij.v5i2.909",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Learning is a system that cannot be separated from other components that interact with each other within it. Based on this, learning or education can be supported or accompanied by various components, one of which is computer technology. SNI/ISO 17025 is a standard from ISO which regulates organization, calibration and binding rules related to laboratories. This research uses the extreme programming research method because this method is most suitable for research and development of computer labs which are constantly developing both technologically and policy, Referring to the problems"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.23887/jjpk.v8i1.70424",
+  "judul": "Analisis Kebutuhan Dokumen Manajemen Mutu Laboratorium Standar ISO-17025:2017 untuk Pengembangan Sistem Pengelolaan Laboratorium Kimia Terakreditasi",
+  "penulis": [
+   "I Dewa Putu Subamia",
+   "Ni Gst Ayu Nyoman Sri Wahyuni",
+   "Putu Lilik Pratami"
+  ],
+  "tahun": 2024,
+  "jurnal": "Jurnal Pendidikan Kimia Undiksha",
+  "penerbit": "Universitas Pendidikan Ganesha",
+  "url": "https://doi.org/10.23887/jjpk.v8i1.70424",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Laboratorium harus dikelola secara profesional agar pemanfaatannya efektif dan efisien. Hal penting yang harus dilakukan dalam pengembangan laboratorium adalah pemenuhan kebutuhan dokumen manajemen mutu sesuai ISO-17025:2017. Namun, laboratorium kimia belum mempunyai dokumen mutu yang sesuai standar ISO-17025:2017. Untuk pengembangan sistem pengelolaan laboratorium serta dalam rangka akreditasi laboratorium, sangat penting dilakukan analisis kebutuhan dokumen mutu laboratorium sesuai ISO-17025:2017. Tujuan penelitian, mengetahui kelayakan dokumen mutu laboratorium yang ada di laborator"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.46799/jsa.v6i1.2024",
+  "judul": "Analisis Penggunaan Sistem Manajemen Mutu Iso/Iec 17025:2017 pada Laboratorium Pengujian Material Konstruksi Kabupaten Badung",
+  "penulis": [
+   "I Putu Widyarsana",
+   "Putu Eny Suhardiyani"
+  ],
+  "tahun": 2025,
+  "jurnal": "Jurnal Syntax Admiration",
+  "penerbit": "Ridwan Institute",
+  "url": "https://doi.org/10.46799/jsa.v6i1.2024",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Accreditation of ISO/IEC 17025: 2017 for laboratory is carried out to guarantee the testing quality conducted by a laboratory. The Badung Regency Construction Materials Testing Laboratory is one of the government laboratories that has implemented the SNI ISO/IEC 17025:2008 quality management system and has been accredited by KAN (National Accreditation Committee). To be able to continue accreditation from KAN, the laboratory plans to take acreditation of ISO / IEC 17025 version 2017. This study aims to analyze the implementation of  Laboratory quality management system that is measured"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.17146/bprn.2022.19.2.6549",
+  "judul": "Penilaian Efektivitas Penerapan Sistem Manajemen Kompetensi Laboratorium Uji dan Kalibrasi Sesuai ISO/IEC 17025:2017",
+  "penulis": [
+   "Masripah Triharto",
+   "Mustika Fadila",
+   "Septi Rizkine Pramukti",
+   "Zaidi Oktari"
+  ],
+  "tahun": 2022,
+  "jurnal": "Reaktor : Buletin Pengelolaan Reaktor Nuklir",
+  "penerbit": "National Research and Innovation Agency",
+  "url": "https://doi.org/10.17146/bprn.2022.19.2.6549",
+  "sitasi": 0,
+  "abstrak": "<jats:p>PENILAIAN EFEKTIVITAS PENERAPAN SISTEM MANAJEMEN KOMPETENSI LABORATORIUM UJI DAN KALIBRASI SESUAI ISO/IEC 17025:2017. Pemantauan efektivitas penerapan sistem manajemen Laboratorium Uji dan Kalibrasi PRTBBN sesuai persyaratan ISO/IEC 17025:2017 dilakukan dengan tujuan memastikan semua persyaratan yang dipersyaratkan telah diimplementasikan secara efektif dan untuk dapat mendeteksi masalah yang ada, sehingga PRTBBN dapat melihat peluang perbaikan dan peningkatan untuk memperkuat penerapan sistem manajemen. Penelitian ini menggunakan data ketidaksesuaian pada survailen KAN Tahun 2021. Fok"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.33369/pelastek.v4i2.41536",
+  "judul": "Implementasi Sistem Manajemen Mutu ISO/IEC 17025 pada Laboratorium Diagnosa Penyakit Ikan dengan Fokus Tantangan dan Strategi di Negara Berkembang",
+  "penulis": [
+   "Siska Almaniar",
+   "Triayu Rahmadiah",
+   "Hegar Nurjannah",
+   "Rismarini",
+   "Junainah",
+   "Waliyah Nur Rahayu"
+  ],
+  "tahun": 2025,
+  "jurnal": "JURNAL PENGELOLAAN LABORATORIUM SAINS DAN TEKNOLOGI",
+  "penerbit": "UNIB Press",
+  "url": "https://doi.org/10.33369/pelastek.v4i2.41536",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Penelitian ini mengkaji implementasi Sistem Manajemen Mutu ISO/IEC 17025 pada laboratorium diagnosa penyakit ikan di negara berkembang, dengan fokus pada tantangan dan strategi yang dihadapi. Melalui tinjauan literatur komprehensif, studi ini mengidentifikasi berbagai hambatan seperti keterbatasan sumber daya, infrastruktur yang tidak memadai, dan kurangnya keahlian teknis. Strategi yang diusulkan meliputi pengembangan kapasitas, kolaborasi internasional, dan adaptasi standar sesuai konteks lokal. Hasil penelitian menunjukkan bahwa meskipun implementasi ISO/IEC 17025 menghadapi tantang"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.59431/jmasif.v3i1.460",
+  "judul": "Sistem Informasi Pengelolaan Alat Laboratorium (SIP Alat Lab) di SMK 1 Sigli",
+  "penulis": [
+   "Famiah",
+   "Harry Idwan",
+   "Ihsanuddin"
+  ],
+  "tahun": 2024,
+  "jurnal": "Jurnal Manajemen Sistem Informasi (JMASIF)",
+  "penerbit": "Lembaga Mitra Solusi Teknologi Informasi",
+  "url": "https://doi.org/10.59431/jmasif.v3i1.460",
+  "sitasi": 0,
+  "abstrak": "<jats:p>The Laboratory Equipment Management Information System (SIP Alat Lab) at SMK 1 Sigli aims to enhance efficiency and accuracy in managing laboratory tools. Previously, equipment management was conducted manually, which posed risks such as recording errors, equipment loss, and irregular maintenance. This study designs and develops a computer-based system to streamline the recording, borrowing, and maintenance of laboratory equipment. SIP Alat Lab integrates various functions, including equipment data recording, equipment condition monitoring, and usage report generation, allowing laborat"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.35328/kesmas.v11i1.2114",
+  "judul": "ANALISIS KEBUTUHAN DOKUMEN SISTEM MANAJEMEN MUTU LABORATORIUM KALIBRASI ALAT KESEHATAN TIPE-C BERBASIS SNI/ISO 17025:2017",
+  "penulis": [
+   "Yeni Pertiwi",
+   "Kamal Mahmudi"
+  ],
+  "tahun": 2022,
+  "jurnal": "Al-Tamimi Kesmas: Jurnal Ilmu Kesehatan Masyarakat (Journal of Public Health Sciences)",
+  "penerbit": "STIKes Al Insyirah Pekanbaru",
+  "url": "https://doi.org/10.35328/kesmas.v11i1.2114",
+  "sitasi": 0,
+  "abstrak": "<jats:p>The tight competition between testing and calibration laboratories in the era of the industrial revolution 4.0 requires every laboratory to have documentation of a quality management system according to standards. This is necessary so that testing and calibration laboratories are able to apply the Good Laboratory Practices so that they can achieve consistent quality of test results, prevent discrepancies and improve quality. In order to achieve an excellent medical devices testing and calibration laboratory and be able to compete both nationally and globally, it is necessary to have a "
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.31294/jki.v13i1.10278",
+  "judul": "PENGEMBANGAN SISTEM INFORMASI KALIBRASI SPHYGMOMANOMETER BERSTANDAR ISO/IEC 17025:2017 BERBASIS WEB",
+  "penulis": [
+   "Annah Juliana"
+  ],
+  "tahun": 2025,
+  "jurnal": "Jurnal Khatulistiwa Informatika",
+  "penerbit": "Universitas Bina Sarana Informatika",
+  "url": "https://doi.org/10.31294/jki.v13i1.10278",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Kalibrasi adalah kegiatan yang menghubungkan nilai yang ditunjukkan oleh alat ukur atau nilai yang diwakili oleh bahan ukur dengan nilai acuan yang diketahui tingkat kebenarannya. Kegiatan pendataan kalibrasi yang dilakukan PT. Sinergi Kalibrasi Nusantara ini masih sederhana yaitu menggunakan program Microsoft Excel untuk pengolahan data dan perhitungannya. Hal ini memliki kelemahan yaitu tingkat kapasitas penyimpanan data, keamanan, rumus-rumus yang mudah terhapus dan tidak menggunakan manajemen data terpadu sehingga menyulitkan dalam proses pencarian informasi data hasil uji. Artinya"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.36448/expert.v13i1.3068",
+  "judul": "Pengaplikasian Standar ISO 9126 dalam Rancang Bangun Sistem Informasi Inventori dan Pengawasan Laboratorium Berbasis Android",
+  "penulis": [
+   "Ari Amir Alkodri",
+   "Burham Isnanto Farid",
+   "Agus Dendi Rachmatsyah",
+   "Ferry Bakti Atmaja"
+  ],
+  "tahun": 2023,
+  "jurnal": "EXPERT: Jurnal Manajemen Sistem Informasi dan Teknologi",
+  "penerbit": "Universitas Bandar Lampung Publication Center",
+  "url": "https://doi.org/10.36448/expert.v13i1.3068",
+  "sitasi": 0,
+  "abstrak": ""
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.55606/jupumi.v5i1.4473",
+  "judul": "SISTEM MANAJEMEN KEAMANAN INFORMASI MENGGUNAKAN ISO 27001 PADA SISTEM INFORMASI PENELUSURAN PERKARA (SIPP)",
+  "penulis": [
+   "Gilang Derman Dida",
+   "Menhya Snae"
+  ],
+  "tahun": 2026,
+  "jurnal": "Jurnal Publikasi Manajemen Informatika",
+  "penerbit": "Politeknik Pratama Purwokerto",
+  "url": "https://doi.org/10.55606/jupumi.v5i1.4473",
+  "sitasi": 0,
+  "abstrak": "<jats:p>This study aims to determine whether there is an influence of foreign tax credits on the effective tax burden of corporate taxpayers in Indonesia. Foreign tax credits have a major influence on the effective tax burden of corporate taxpayers in Indonesia. The existence of this mechanism will allow companies to avoid double taxation, optimize tax payments, and can also reduce the effective tax rate, this can increase the probability and compliance of tax payments. This study uses a qualitative descriptive method that focuses on explaining and analyzing phenomena based on non-numerical da"
+ }
+]

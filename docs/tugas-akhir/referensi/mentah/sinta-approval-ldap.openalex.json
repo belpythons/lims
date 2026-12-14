@@ -1,0 +1,293 @@
+[
+ {
+  "sumber": "openalex",
+  "doi": "10.62951/router.v4i3.1012",
+  "judul": "Rancang Bangun Sistem Pengujian Laboratorium Berbasis Web Menggunakan Workflow Approval RBAC pada BBPOPT",
+  "penulis": [
+   "Suwandi Irawan",
+   "Ahmad Fauzi",
+   "Susy Rosyida"
+  ],
+  "tahun": 2026,
+  "jurnal": "Router : Jurnal Teknik Informatika dan Terapan",
+  "country": "",
+  "penerbit": "",
+  "url": "https://doi.org/10.62951/router.v4i3.1012",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://journal.aptii.or.id/index.php/Router/article/download/1012/890",
+  "abstrak": "The Center for Forecasting Plant Pest Organisms (Balai Besar Peramalan Organisme Pengganggu Tumbuhan/BBPOPT) plays a strategic role in managing laboratory testing services to support national crop protection. However, the previous operational service mechanism operated semi-manually, causing bottlenecks in tracking application statuses, assigning laboratory analysts, verifying payment proofs, and conducting multi-stage validation for test reports and certificates. This study aims to design and develop a web-based Laboratory Testing Service Information System that integrates a multi-stage approval workflow and Role-Based Access Control (RBAC) across seven user actors using the Laravel 12 framework. Software development followed the Prototype methodology comprising five systematic phases: communication, planning, modeling, construction, and deployment. Functional evaluation was conducted via Black-Box Testing on 16 test scenarios (8 front-end and 8 back-end scenarios), covering application submission, payment verification, role-based route authorization security, and document validation. The Black-Box test results demonstrated 100% functional compliance (valid). Furthermore, User Acc"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.55338/jumin.v7i3.8935",
+  "judul": "Perancangan Sistem Informasi Manajemen Laboratorium Berbasis Web dengan Integrasi Single Sign-On Shibboleth",
+  "penulis": [
+   "Rizal Pratama Putra",
+   "Ridhani Anggit Safitri",
+   "Muhammad Aly Said"
+  ],
+  "tahun": 2026,
+  "jurnal": "Jurnal Media Informatika",
+  "country": "",
+  "penerbit": "",
+  "url": "https://doi.org/10.55338/jumin.v7i3.8935",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://ejournal.sisfokomtek.org/index.php/jumin/article/download/8935/5017",
+  "abstrak": "Layanan laboratorium di perguruan tinggi yang mencakup peminjaman aset, reservasi ruangan, manajemen barang habis pakai, dan penerbitan dokumen administratif memerlukan sistem informasi yang akuntabel. Pengelolaan secara konvensional menggunakan pembukuan kertas menyebabkan riwayat peminjaman sulit ditelusuri, pelaporan lambat, dan tidak terdapat audit trail yang memadai untuk pertanggungjawaban institusional. Penelitian ini merancang Sistem Informasi Manajemen Laboratorium (SIMLAB) berbasis web yang terintegrasi dengan Single Sign-On (SSO) Shibboleth menggunakan pendekatan waterfall pada tahap analisis kebutuhan dan perancangan sistem. Data dikumpulkan melalui observasi, wawancara semi-terstruktur dengan mahasiswa, laboran, dan kepala laboratorium, serta studi pustaka. Rancangan yang dihasilkan terdiri atas arsitektur tiga lapis berbasis React, Express, dan PostgreSQL; model otorisasi Role-Based Access Control dengan enam peran dan derivasi peran multi-sumber yang menggabungkan atribut LDAP, atribut SAML, dan tabel basis data; basis data dengan dua puluh satu entitas yang dikelompokkan ke dalam delapan kluster fungsional; alur persetujuan berjenjang dengan jejak audit per transaks"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.30813/j-alu.v9i2.10460",
+  "judul": "RANCANG BANGUN SISTEM INFORMASI EKONOMI KREATIF BERBASIS WEB DENGAN KENDALI AKSES BERLAPIS",
+  "penulis": [
+   "Arief Susanto",
+   "Sugeng; Universitas Muria Kudus Slamet",
+   "Solekhan Solekhan",
+   "Marselina Endah Hiswati"
+  ],
+  "tahun": 2026,
+  "jurnal": "Jurnal Algoritma Logika dan Komputasi",
+  "country": "",
+  "penerbit": "University of Bunda Mulia",
+  "url": "https://doi.org/10.30813/j-alu.v9i2.10460",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://journal.ubm.ac.id/index.php/alu/article/download/10460/3583",
+  "abstrak": "Developing regional creative economy actors involves many parties with differing authority, yet the process is commonly managed through separate documents, so that business profile validity, mentoring records, and certification outcomes are difficult to trace. Certificates of completion are even issued in printed form whose authenticity cannot be checked by third parties. This study aims to design and build a web-based creative economy information system that unites business actors, mentors, training institutions, verifiers, communities, administrators, and the public within a single workflow governed by layered access control. Development followed the prototyping method through five stages, namely requirement gathering, quick design, prototype construction, user evaluation, and refinement. The design was modelled in the Unified Modeling Language through use case, class, activity, and two sequence diagrams. The system was implemented using Laravel 12 on PHP 8.2 with a Model-View-Controller architecture, Blade as the templating engine, and MySQL as the database, then tested functionally using the black box method. The result is an operational system with seven user roles and three p"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.61132/saturnus.v4i4.1853",
+  "judul": "Implementasi Sistem Informasi Analisis Laboratorium Berbasis Web pada PT Multi Nitrotama Kimia Karawang",
+  "penulis": [
+   "Dudu Badrudin",
+   "Wawan Kurniawan",
+   "Chaerul Bachri"
+  ],
+  "tahun": 2026,
+  "jurnal": "Saturnus : Jurnal Teknologi dan Sistem Informasi",
+  "country": "",
+  "penerbit": "",
+  "url": "https://doi.org/10.61132/saturnus.v4i4.1853",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://journal.arteii.or.id/index.php/Saturnus/article/download/1853/1737",
+  "abstrak": "Quality control in the chemical industry requires accurate and timely recording of process parameters. At PT Multi Nitrotama Kimia, laboratory results from three production plants—the Ammonium Nitrate Plant, Nitric Acid Plant, and Utility Plant—were recorded on paper logsheets and compiled in separate spreadsheets. This practice increased transcription errors, delayed report circulation, and provided no automatic warnings for parameters exceeding specified limits. This study aims to develop ANLAB, a web-based Laboratory Analysis Information System. The system was developed using the Waterfall model, PHP, CodeIgniter 3, and MySQL. Data were collected through observations, interviews with analysts, Distributed Control System (DCS) operators and supervisors, and document reviews. ANLAB features digital forms that classify results as normal, above, or below limits; a three-tier approval workflow; additional check requests; plant shutdown tagging; role-based access control; and PDF and Excel report exports. Black box testing involving 27 scenarios confirmed that all tested functions produced the expected results. However, testing focused exclusively on functionality; time savings, error"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "",
+  "judul": "IMPLEMENTASI TWO-FACTOR AUTHENTICATION PADA SISTEM INFORMASI KEUANGAN KAMPUNG BERBASIS WEB",
+  "penulis": [
+   "Irvandi R Ambui",
+   "Desmin Tuwohingide",
+   "Alfrianus Papuas",
+   "Miske Silangen"
+  ],
+  "tahun": 2026,
+  "jurnal": "JOURNAL OF SCIENCE AND SOCIAL RESEARCH",
+  "country": "",
+  "penerbit": "Smart Education",
+  "url": "https://jurnal.goretanpena.com/index.php/JSSR/article/view/6804",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://jurnal.goretanpena.com/index.php/JSSR/article/download/6804/3437",
+  "abstrak": "Information security plays a crucial role in protecting the village (kampung) financial information system that manages budgeting, funding sources, planning, and reporting. Authentication mechanisms relying solely on usernames and passwords remain vulnerable to credential theft and unauthorized access. This study aims to implement Two-Factor Authentication (2FA) using Google Authenticator in a web-based Kampung Financial Information System. The system was developed using the Waterfall software development methodology. The system is integrated with a two-step verification procedure, specifically requiring that any financial data to be published to the public must first be verified by the kampung authority, namely the Head of the Kampung (Kepala Kampung). Functional testing was conducted using the Black Box Testing method to evaluate authentication and authorization features. The results indicate that the application of 2FA significantly minimizes the risk of unauthorized access and ensures data integrity before publication without reducing system usability."
+ },
+ {
+  "sumber": "openalex",
+  "doi": "",
+  "judul": "Perancangan dan Implementasi Sistem Informasi Manajemen Proyek dan Aset Berbasis Web pada PT Tirta Amerta Dayautama",
+  "penulis": [
+   "Akhmad Alvi Sahri",
+   "Jonnes Febboys Zai",
+   "Veliana Putri Ayu Saban",
+   "Wasis Haryono"
+  ],
+  "tahun": 2026,
+  "jurnal": "JRIIN :Jurnal Riset Informatika dan Inovasi",
+  "country": "",
+  "penerbit": "",
+  "url": "https://jurnalmahasiswa.com/index.php/jriin/article/view/4622",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://jurnalmahasiswa.com/index.php/jriin/article/download/4622/3145",
+  "abstrak": "Penelitian ini bertujuan untuk membuat dan menerapkan sistem informasi manajemen proyek serta aset berbasis web di PT Tirta Amerta Dayautama, perusahaan yang menyediakan jasa inspeksi teknis dan sertifikasi di bidang energi. Masalah yang ditemukan mencakup proses pencatatan proyek dan aset yang belum terhubung satu sama lain, informasi yang terlambat sampai karena dilaporkan secara bertahap, serta tidak adanya pengingat mengenai jadwal kalibrasi dan masa berlaku dokumen. Sistem dikembangkan menggunakan metode Waterfall yang terdiri dari beberapa tahapan yaitu analisis kebutuhan, perancangan, implementasi, dan pengujian. Rancangan sistem mencakup diagram use case, diagram aktivitas, diagram urutan, serta Entity Relationship Diagram (ERD) yang sudah dinormalisasi hingga bentuk normal ketiga (3NF) yang terdiri dari delapan tabel, ditambah rancangan antarmuka. Sistem ini menggunakan PHP dan MySQL, serta memiliki tiga tingkat akses, yaitu Admin, Engineer, dan Pimpinan, yang dikelola dengan metode Role-Based Access Control (RBAC). Pengujian black box pada 26 skenario menunjukkan semua skenario (100%) berjalan sesuai ekspektasi, termasuk semua fungsi dalam peran Engineer. Hasil pengujian "
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.36040/jati.v10i2.17225",
+  "judul": "SISTEM INFORMASI MANAJEMEN ASET BERBASIS WEB DI PERUSAHAAN MANUFAKTUR ALAT KESEHATAN",
+  "penulis": [
+   "Rizky Rahmahdian Sandy",
+   "Ade Eviyanti",
+   "Azmuri Wahyu Azinar",
+   "Hamzah Setiawan"
+  ],
+  "tahun": 2026,
+  "jurnal": "JATI (Jurnal Mahasiswa Teknik Informatika)",
+  "country": "",
+  "penerbit": "Institut Teknologi Nasional Malang",
+  "url": "https://doi.org/10.36040/jati.v10i2.17225",
+  "sitasi": 9,
+  "oa": true,
+  "oa_pdf": "https://ejournal.itn.ac.id/jati/article/download/17225/9083",
+  "abstrak": "Manajemen aset yang efisien merupakan aspek krusial bagi industri manufaktur untuk menjaga kualitas produk dan akurasi operasional. Namun, sebuah perusahaan manufaktur alat kesehatan di Jawa Timur masih menggunakan metode manual berbasis buku log dan spreadsheet dalam pengelolaan aset perusahaan, yang memicu terjadinya ketidakteraturan data serta keterlambatan pemeliharaan. Penelitian ini bertujuan untuk mengembangkan Sistem Informasi Manajemen Aset berbasis web guna mendigitalisasi pelacakan dan pengelolaan aset secara terintegrasi. Metode pengembangan sistem yang digunakan adalah model Waterfall, mencakup tahap analisis kebutuhan, desain, implementasi, hingga pengujian. Sistem dibangun menggunakan framework CodeIgniter 4, MySQL sebagai basis data, dan Bootstrap untuk antarmuka yang responsif. Fitur unggulan sistem meliputi teknologi QR Code untuk identifikasi aset secara real-time, modul stock opname digital, serta perhitungan otomatis depresiasi aset menggunakan metode garis lurus. Hasil pengujian dengan metode Black Box Testing menunjukkan bahwa seluruh fitur fungsional sistem berjalan dengan valid dan sesuai harapan. Implementasi sistem ini berhasil meningkatkan transparansi o"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "",
+  "judul": "Analisis dan Perancangan Sistem Informasi Perencanaan BLUD Rumah Sakit Berbasis Web dengan Pendekatan Enterprise Application Integration (EAI)",
+  "penulis": [
+   "Ahmad Asyhadi",
+   "Mery Mery",
+   "M Tegas Amril"
+  ],
+  "tahun": 2025,
+  "jurnal": "Prosiding Seminar Nasional Ilmu Teknik",
+  "country": "",
+  "penerbit": "",
+  "url": "https://prosiding.aritekin.or.id/index.php/PROSEMNASPROIT/article/view/154",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://prosiding.aritekin.or.id/index.php/PROSEMNASPROIT/article/download/154/146",
+  "abstrak": "Managing Regional Public Service Agency (Badan Layanan Umum Daerah/BLUD) hospitals requires planning and budgeting processes that are accountable, measurable, and aligned with service performance. In practice, BLUD planning is still constrained by fragmented applications (hospital information system/SIMRS, finance, human resources, e-office, and procurement), duplicate data entry, approval delays, and limited monitoring of process compliance. This study aims to analyze requirements and design a web-based BLUD planning information system using an Enterprise Application Integration (EAI) approach through middleware to improve cross-system interoperability, data consistency, and the timeliness of executive reporting. The study adopts the Design Science Research (DSR) framework, comprising problem identification, definition of solution objectives, artifact design and development, demonstration, evaluation, and communication/report writing. The proposed system includes a unit-based budget proposal module and item management, a role-based approval workflow (RBAC) with SLA tracking, a budget ceiling (pagu) master to benchmark proposals, audit trails and report exports, and an executive da"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.60036/xn20bt32",
+  "judul": "Rancang bangun sistem otomasi presensi dan cuti berjenjang berbasis level jabatan pada Hotel Griya Persada",
+  "penulis": [
+   "Anjas Kumala",
+   "Rudjiono Rudjiono",
+   "Candra Supriadi"
+  ],
+  "tahun": 2026,
+  "jurnal": "Journal of Sustainable Community Development",
+  "country": "",
+  "penerbit": "",
+  "url": "https://doi.org/10.60036/xn20bt32",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://journal.midpublisher.com/index.php/jscd/article/download/544/234",
+  "abstrak": "Proses presensi dan pengajuan cuti pada Griya Persada Convention Hotel & Resort Bandungan sebelumnya masih menggunakan fingerprint, rekapitulasi manual, serta pengajuan cuti berbasis kertas sehingga membutuhkan waktu dan berpotensi menimbulkan ketidaksesuaian data. Penelitian ini bertujuan merancang dan mengimplementasikan sistem otomasi presensi dan cuti berjenjang berbasis level jabatan, serta mengevaluasi kinerjanya pada data operasional. Penelitian menggunakan model pengembangan iteratif-inkremental, yaitu fitur dikembangkan satu per satu secara bertahap, yang dilengkapi pembekuan kontrak spesifikasi per fitur dan pengujian Quality Assurance (QA). Sistem menerapkan QR Code dinamis yang diperbarui setiap 2 menit, validasi geolocation dalam radius 50 meter, penanganan shift lintas tengah malam dengan logika H+1, rute persetujuan cuti berdasarkan level jabatan, serta pengelolaan saldo cuti menggunakan algoritma First-In First-Out (FIFO). Pengamatan pada data produksi 11 Juni hingga 7 September 2026 mencatat 9.100 presensi dari 221 pengguna, dengan 1.114 presensi (12,2%) melintasi tengah malam. Dari 44 pengajuan cuti, 31 pengajuan rute STANDARD dan 3 pengajuan rute EXECUTIVE disetu"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.36040/jati.v10i5.19155",
+  "judul": "RANCANG BANGUN DAN IMPLEMENTASI SISTEM INFORMASI BERBASIS WEB UNTUK EVALUASI KERJA SAMA KAMPUS–INDUSTRI: STUDI KASUS: POLITEKNIK NEGERI MANADO",
+  "penulis": [
+   "Delon Temo",
+   "Clynten Billiam Palad",
+   "Edwin Lumunon",
+   "Alfrets Septy Wauran"
+  ],
+  "tahun": 2026,
+  "jurnal": "JATI (Jurnal Mahasiswa Teknik Informatika)",
+  "country": "",
+  "penerbit": "Institut Teknologi Nasional Malang",
+  "url": "https://doi.org/10.36040/jati.v10i5.19155",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://ejournal.itn.ac.id/jati/article/download/19155/10067",
+  "abstrak": "Kerja sama kampus-industri penting dalam pendidikan vokasional karena mendukung relevansi kurikulum, kegiatan kolaboratif, dokumentasi capaian, dan mutu lulusan. Politeknik Negeri Manado memerlukan pengelolaan data kerja sama yang terpusat karena data berpotensi tersebar, status dokumen sulit dipantau, tindak lanjut belum terdokumentasi, dan penyusunan laporan membutuhkan pekerjaan manual berulang. Penelitian ini bertujuan merancang dan membangun sistem informasi berbasis web untuk mendukung pengelolaan serta evaluasi kerja sama melalui pembagian kewenangan Admin, Pimpinan, dan Unit Kerja beserta subunitnya. Penelitian ini menggunakan Software Development Life Cycle (SDLC) yang mencakup analisis kebutuhan, perancangan cepat, pembangunan prototipe, evaluasi, penyempurnaan, dan validasi fungsional awal. Sistem dikembangkan menggunakan PHP 8.2, Laravel 12, Vite, Tailwind CSS, dan basis data relasional. Hasil penelitian menunjukkan bahwa prototipe berhasil mengintegrasikan pengelolaan data master, pencatatan kerja sama, evaluasi mandiri, validasi Pimpinan, notifikasi status, pemantauan, dan pelaporan dalam alur kerja berbasis peran. Validasi awal memastikan fungsi login Admin, pencatat"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.56211/blendsains.v5i2.2068",
+  "judul": "Implementasi Sistem Cuti Berbasis Web Menggunakan Framework Laravel dan Filament",
+  "penulis": [
+   "Lulu Daffa",
+   "Deni Sutaji"
+  ],
+  "tahun": 2026,
+  "jurnal": "Blend Sains Jurnal Teknik",
+  "country": "",
+  "penerbit": "Ilmu Bersama Center",
+  "url": "https://doi.org/10.56211/blendsains.v5i2.2068",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://jurnal.ilmubersama.com/index.php/blendsains/article/download/2068/1044",
+  "abstrak": "Pengajuan cuti di PT Swabina Gatra sebelumnya dilakukan secara manual melalui chat pribadi atau grup antara karyawan dan bagian HR, yang menyebabkan keterlambatan, catatan sisa kuota cuti yang tidak akurat, serta kesulitan menelusuri riwayat pengajuan. Penelitian ini membahas implementasi Sistem Cuti Online berbasis web yang dikembangkan menggunakan Laravel 11 dan Filament 3.3.54 dengan basis data MySQL, dengan menerapkan metode pengembangan Waterfall melalui tahapan analisis kebutuhan, perancangan sistem, implementasi, pengujian, dan pemeliharaan. Sistem ini menghadirkan alur persetujuan dua tingkat (atasan langsung kemudian HR) dan mekanisme siklus kuota cuti yang lengkap, mencakup pemotongan kuota, akumulasi saldo antarperiode, serta skema hutang cuti, aspek-aspek yang jarang dibahas bersama pada sistem sejenis sebelumnya. Hasil pengujian black box terhadap 22 skenario uji menunjukkan tingkat keberhasilan 100%, yang mencakup proses autentikasi, pengajuan dan persetujuan berjenjang hingga pemotongan kuota, berjalan sesuai dengan kebutuhan yang ditetapkan pada tahap perancangan. Sistem ini berhasil menggantikan proses manual sebelumnya dan meningkatkan transparansi dalam pengelola"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "",
+  "judul": "Perancangan Sistem e-Office Berbasis Web Menggunakan Framework Laravel untuk Digitalisasi Manajemen Persuratan Biro Kesejahteraan Rakyat",
+  "penulis": [
+   "Irdan Aljibran2",
+   "Gusmelia Testiana"
+  ],
+  "tahun": 2026,
+  "jurnal": "Journal of Information Systems and Business Technology",
+  "country": "",
+  "penerbit": "",
+  "url": "https://journal.jci.co.id/jisbt/article/view/573",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://journal.jci.co.id/jisbt/article/download/573/263",
+  "abstrak": "The People's Welfare Bureau of the Regional Secretariat of South Sumatra Province still manages correspondence administration manually using agenda books and physical disposition sheets. This approach creates several challenges, including the risk of document loss, delays in delivering dispositions, difficulties in tracking correspondence history, the absence of real-time task monitoring, and inconsistencies in outgoing letter numbering. This study aims to design and develop a web-based correspondence management information system called e-Office Kesra as part of the Satu Data Sumatera Selatan Batch 2 Internship Program 2026. The system was developed using the Laravel framework with the Model-View-Controller (MVC) architecture, Blade Templating Engine, Tailwind CSS, and a MySQL database. The Waterfall development model was applied, consisting of requirements analysis, system design, implementation, and functional testing. The system implements Role-Based Access Control (RBAC) with three user roles: Administrative Officer, Manager, and Staff. Its main features include incoming mail management, digital disposition with real-time status monitoring, multi-level approval for outgoing co"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.24036/w6gb5797",
+  "judul": "Perancangan Sistem Informasi Katalog Arsip dan Naskah TerIntegrasi (SIKANTI) Menggunakan Pendekatan Prototyping pada Sekretariat BPK Perwakilan Provinsi Jambi",
+  "penulis": [
+   "Muhammad Aji Triatama",
+   "Muhammad Farhan Ramadhan",
+   "Muhammad RenoNovriansyah",
+   "Rayhan Syawal",
+   "Noviana Safitri",
+   "Nanda Septa Lian Sari"
+  ],
+  "tahun": 2026,
+  "jurnal": "Ilmu Informasi Perpustakaan dan Kearsipan",
+  "country": "",
+  "penerbit": "Padang State University",
+  "url": "https://doi.org/10.24036/w6gb5797",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://iipk.ppj.unp.ac.id/index.php/jiipk/article/download/49/28",
+  "abstrak": "Pengelolaan arsip pada Sekretariat BPK Perwakilan Provinsi Jambi dihadapkan pada risiko kerusakan fisik, inefisiensi ruang, dan lambatnya temu balik informasi lintas subbagian. Penelitian ini merancang purwarupa sistem kearsipan elektronik SIKANTI untuk mengamankan distribusi dokumen melalui isolasi basis data (database isolation) pada lima subbagian kerja. Sistem ini diperketat menggunakan arsitektur Role-Based Access Control (RBAC) dengan metode hardened deployment, yakni menonaktifkan rute registrasi publik secara permanen demi mencegah pembuatan akun admin ilegal. Manajemen akun tingkat Staf dikelola melalui closed-loop provisioning dengan restriksi antarmuka (UI isolation) yang terpusat pada Gudang Folder. Sebagai kontrol tambahan, SIKANTI mengimplementasikan gerbang verifikasi real-time berbasis kode QR untuk peminjaman dokumen eksternal dengan fitur pencabutan akses instan. Implementasi ini terbukti ampuh memangkas waktu pencarian secara drastis sekaligus mewujudkan tata kelola keamanan informasi yang absolut."
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.46576/djtechno.v7i2.8907",
+  "judul": "RANCANG BANGUN SISTEM INFORMASI MONITORING SANTRI BERBASIS WEB PADA ISLAMIC BOARDING SCHOOL ASH-SHIDDIIQI MENGGUNAKAN METODE PROTOTYPE",
+  "penulis": [
+   "Dwi Abdi Putra",
+   "Rizqa Raaiqa Bintana",
+   "Daniel Arsa"
+  ],
+  "tahun": 2026,
+  "jurnal": "Djtechno Jurnal Teknologi Informasi",
+  "country": "",
+  "penerbit": "Universitas Dharmawangsa",
+  "url": "https://doi.org/10.46576/djtechno.v7i2.8907",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://jurnal.dharmawangsa.ac.id/index.php/djtechno/article/download/8907/pdf",
+  "abstrak": "Penilaian kemajuan belajar santri di lingkungan pesantren seringkali dilakukan melalui penerimaan rapor, yang biasanya merupakan satu-satunya kesempatan formal dalam satu semester untuk menyampaikan informasi mengenai pencapaian akademik mereka. Hal ini tidak selalu memberikan solusi yang memadai bagi orang tua yang ingin memantau perkembangan anak secara cepat dan real-time. Penelitian ini bertujuan untuk merancang dan membangun sistem informasi monitoring santri berbasis web di Islamic Boarding School Ash-Shiddiiqi menggunakan metode Prototype. Sistem ini dikembangkan menggunakan framework Laravel 9, bahasa pemrograman PHP, basis data MySQL, dan framework tampilan Bootstrap. Tahapan metode Prototype meliputi pengumpulan kebutuhan (communication), perancangan cepat (quick design), dan pembangunan prototype (construction). Hasil dari penelitian ini adalah sebuah sistem informasi yang menyediakan fitur dashboard, manajemen data santri, pencatatan hafalan Al-Qur'an, absensi, pelanggaran, pencapaian, serta pengajuan izin yang dapat diakses oleh admin, ustadz, dan wali santri. Pengujian sistem dilakukan menggunakan metode Black Box Testing, yang menunjukkan bahwa seluruh fungsionalitas"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "",
+  "judul": "Rancang Bangun Sistem Digitalisasi Aset Instansi Pemerintah Berbasis QR Code dan Geolocation Tracking",
+  "penulis": [
+   "Muhammad Taufiqul Hakim",
+   "Azriel Taqwallah Rangkuti",
+   "Abdul Halim Hasugian"
+  ],
+  "tahun": 2026,
+  "jurnal": "Hello World Jurnal Ilmu Komputer",
+  "country": "",
+  "penerbit": "Ilmu Bersama Center",
+  "url": "https://jurnal.ilmubersama.com/index.php/hello_world/article/view/1983",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://jurnal.ilmubersama.com/index.php/hello_world/article/download/1983/1020",
+  "abstrak": "Pengelolaan aset pada instansi pemerintah umumnya masih dilakukan secara manual menggunakan pencatatan buku atau lembar kerja elektronik, sehingga rawan terhadap duplikasi data, kehilangan riwayat perpindahan aset, dan lambannya proses verifikasi kondisi barang. Penelitian ini bertujuan merancang dan membangun sistem digitalisasi aset berbasis QR Code dan pencatatan lokasi berbasis geolocation pada instansi pemerintah, dengan studi kasus Balai Besar Pelatihan Sumber Daya Manusia Komunikasi dan Digital (BBLSDM Komdigi) Medan. Sistem dikembangkan menggunakan metode Prototyping, dengan backend berbasis Laravel dan Flutter sebagai antarmuka aplikasi mobile serta lintas platform. Sistem menerapkan Role-Based Access Control (RBAC) yang membagi hak akses menjadi tiga peran, yaitu admin, petugas, dan divisi, disertai alur persetujuan berjenjang untuk perubahan data foto aset. Setiap aset diberi label QR Code unik yang dapat dipindai untuk mencatat log pemindaian beserta koordinat lokasi menggunakan layanan geolocation perangkat, sehingga riwayat perpindahan dan lokasi terkini aset dapat direkap secara otomatis per periode. Pengujian fungsional dilakukan menggunakan metode black box testing"
+ }
+]

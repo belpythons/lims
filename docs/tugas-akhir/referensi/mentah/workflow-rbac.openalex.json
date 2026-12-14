@@ -1,0 +1,277 @@
+[
+ {
+  "sumber": "openalex",
+  "doi": "10.22214/ijraset.2026.78451",
+  "judul": "SRWAS: A Web-Based Service Request and Workflow Automation System",
+  "penulis": [
+   "Vanacharla Vijaya Phani Sai Sahithi"
+  ],
+  "tahun": 2026,
+  "jurnal": "International Journal for Research in Applied Science and Engineering Technology",
+  "country": "",
+  "penerbit": "International Journal for Research in Applied Science and Engineering Technology (IJRASET)",
+  "url": "https://doi.org/10.22214/ijraset.2026.78451",
+  "sitasi": 1,
+  "oa": true,
+  "oa_pdf": "https://doi.org/10.22214/ijraset.2026.78451",
+  "abstrak": "Contemporary organizations encounter growing operational challenges in managing internal service requests across departments such as information technology, human resources, facilities management, and procurement. Conventional approaches that rely on unstructured communication channels, manual follow-up, and paper-based documentation are increasingly inadequate for meeting the responsiveness and transparency demands of modern enterprises. This paper proposes the Service Request Workflow and Automation System (SRWAS), a structured web-based platform engineered to automate the end-to-end lifecycle of organizational service requests. The system incorporates a role-based access control mechanism, a multitier approval workflow engine, real-time status tracking, and automated email notifications. The frontend is developed using HTML, CSS, and JavaScript, while the backend is implemented using the Java Spring Boot framework with RESTful API architecture. Persistent data storage is managed through a MySQL relational database. The proposed system substantially reduces request resolution time, eliminates redundant manual intervention, and provides management-level visibility into service del"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.5281/zenodo.19498492",
+  "judul": "Cognisec Trust Engine - A Policy-Driven, Role-Based PKI Orchestration Platform for Industrial and Enterprise Trust Governance",
+  "penulis": [
+   "Mohammed Naveed Quadri"
+  ],
+  "tahun": 2026,
+  "jurnal": "Zenodo (CERN European Organization for Nuclear Research)",
+  "country": "",
+  "penerbit": "European Organization for Nuclear Research",
+  "url": "https://doi.org/10.5281/zenodo.19498492",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://zenodo.org/records/19498494/files/Cognisec_Trust_Engine_WhitePaper_v2.pdf",
+  "abstrak": "WHITE PAPER Cognisec Trust Engine A Policy-Driven, Role-Based PKI Orchestration Platform for Industrial and Enterprise Trust Governance Classification: Confidential — Technical White Paper Version 2.0 | 2026 Author — Mohammed Naveed Quadri Table of Contents Executive Summary. 3 1. Introduction and Problem Statement 4 1.1 The Governance Gap in Certificate Management 4 2. Solution Overview — The Cognisec Trust Engine. 5 2.1 Core Design Principles. 5 3. Physical Infrastructure Architecture. 5 3.1 Four-VM Deployment Model 5 3.2 VM Segregation — Security Rationale. 6 3.3 Network Communication Model 6 4. OCSP Responder — Real-Time Revocation Intelligence. 6 4.1 The Revocation Problem.. 7 4.2 How OCSP Works in the Cognisec Trust Engine. 7 4.3 OCSP Technical Architecture. 7 4.4 OCSP Signing Certificate — Delegation Model 8 4.5 Revocation Propagation. 8 5. System Application Architecture. 8 5.1 Architectural Layers. 8 5.2 Role-Based Module Architecture. 9 6. Detailed Module Descriptions. 9 6.1 Administrative Control Panel 9 6.1.1 User Authentication and Access Control 9 6.1.2 User Management 10 6.1.3 Asset Management 10 6.1.4 Certificate Template Management 10 6.1.5 Certificate Authority Co"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.71097/ijaidr.v16.i2.1582",
+  "judul": "Security Testing of Enterprise Vault & eDiscovery Solutions",
+  "penulis": [
+   "John Komarthi"
+  ],
+  "tahun": 2025,
+  "jurnal": "Journal of Advances in Developmental Research",
+  "country": "",
+  "penerbit": "International Research Publication and Journals",
+  "url": "https://doi.org/10.71097/ijaidr.v16.i2.1582",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://www.ijaidr.com/papers/2025/2/1582.pdf",
+  "abstrak": "Enterprise Vault and eDiscovery platforms play a central role in the secure retention, indexing, search, and export of business-critical communications, including emails, legal documents, and audit trails. These systems are an integral part of legal compliance, regulatory audits, internal investigations, and detecting malicious insiders. Because of the nature and the sensitivity of the data that is managed, these systems are increasingly targeted by both external threats and malicious insider attacks. In this white paper, a practical and in-depth examination will be conducted of the security testing strategies that apply to these systems. This will outline an end-to-end approach that covers threat modelling, architectural review, vulnerability identification, and validation of the key security controls across storage, access, indexing, and export layers. In a technical assessment, it is identified that recurring weaknesses exist across multiple deployments, which include misconfigured role-based access controls, insecure API endpoints used for search and data export, insufficient encryption of archived data at rest, and gaps in audit log integrity and tamper detection. In multiple "
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.46431/mejast.2026.9103",
+  "judul": "Serverless Absence Management: A Google-Native Playbook for Rapid, Auditable University Leave Workflows",
+  "penulis": [
+   "Nayyar Ahmed Khan",
+   "Asif Rashid Khan",
+   "Sivaram Rajeyyagari",
+   "Md. Mobin Akhtar",
+   "Ahmed Masih Uddin Siddiqi",
+   "Mohammad Ahmad"
+  ],
+  "tahun": 2026,
+  "jurnal": "Middle East Journal of Applied Science & Technology",
+  "country": "",
+  "penerbit": "",
+  "url": "https://doi.org/10.46431/mejast.2026.9103",
+  "sitasi": 4,
+  "oa": true,
+  "oa_pdf": "https://doi.org/10.46431/mejast.2026.9103",
+  "abstrak": "This article presents the design, implementation, and evaluation of a Student Absence Management System (SAMS) tailored for university environments. The system integrates web frontends, Google Apps Script backends, Google Sheets storage, and Google Drive for evidence handling, delivering end-to-end workflows for leave application, multi-level approvals, notification, and record keeping. Our key novelty lies in architecting a serverless, low-ops absence workflow atop managed Google services, demonstrating role-based access control (RBAC) patterns with deterministic state transitions, and establishing resilience through separation of critical operations from non-critical side effects. We discuss the motivating context, survey related work, describe the architecture and algorithms, report observed outcomes, and outline future directions. Pilot deployment results show a 75% reduction in processing time (from 2--3 days to <8 hours), a 95% reduction in evidence availability issues, and maintained auditability through timestamped, deterministic approval logs with <2\\% user-facing failures."
+ },
+ {
+  "sumber": "openalex",
+  "doi": "",
+  "judul": "Demystifying Identity and Access Management: A Primer for Modern Enterprise Security",
+  "penulis": [
+   "Karanveer Singh Gondara"
+  ],
+  "tahun": 2025,
+  "jurnal": "Journal of Computer Science and Technology Studies",
+  "country": "",
+  "penerbit": "Al-Kindi Center for Research and Development",
+  "url": "https://al-kindipublisher.com/index.php/jcsts/article/view/9986",
+  "sitasi": 1,
+  "oa": true,
+  "oa_pdf": "https://al-kindipublisher.com/index.php/jcsts/article/download/9986/8681",
+  "abstrak": "This article provides a comprehensive examination of Identity and Access Management (IAM) concepts designed to bridge the knowledge gap between specialists and non-technical stakeholders in enterprise environments. Through practical analogies and real-world scenarios, the article elucidates fundamental IAM components including identity lifecycle management, authentication methodologies, access provisioning models, and federated identity approaches. The discussion progresses from core principles to emerging paradigms such as passwordless authentication, adaptive access controls, and zero trust architectures, addressing how these technologies address contemporary security challenges while maintaining operational efficiency. By offering clear explanations of complex IAM concepts, the article serves as an educational resource for IT professionals, organizational leaders, and cybersecurity students seeking to understand the critical role of identity management in securing the modern digital enterprise without requiring specialized technical expertise."
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.7716/aem.v15i3.4269",
+  "judul": "A Multi-Agent Workflow Orchestration System for Complex Long-Cycle Tasks",
+  "penulis": [
+   "Y. T. Qin",
+   "Z. C. Lu",
+   "L. H. Wu",
+   "J. C. Zhao",
+   "T. Y. Lyu"
+  ],
+  "tahun": 2026,
+  "jurnal": "Advanced Electromagnetics",
+  "country": "",
+  "penerbit": "Advanced Electromagnetics",
+  "url": "https://doi.org/10.7716/aem.v15i3.4269",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "",
+  "abstrak": "A dynamic workflow orchestration system with the control plane separated from the execution plane is proposed to address the problem that traditional hard-coded service orchestration cannot handle business process changes and service failures in long-cycle tasks. The system uses a Multi-Agent architecture, through the division of roles such as the orchestration engine Agent, task execution Agent, and user Agent, combined with directory service (DF) registration and QOS-driven Contract Network Protocol (CNP), to achieve dynamic service selection and delay binding for flexible activities. An access control model based on dynamic binding of roles and tasks (R-TBAC) is introduced to enable dynamic granting and revocation of permissions driven by task instances."
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.48047/jocaaa.2026.35.01.20",
+  "judul": "The Evolution of Identity as a Service: How Cloud-Hosted Identity Platforms Are Redefining Enterprise Access Control and Security Architecture",
+  "penulis": [
+   "Vaibhav Anil Vora"
+  ],
+  "tahun": 2026,
+  "jurnal": "Journal of Computational Analysis and Applications",
+  "country": "",
+  "penerbit": "Springer Science+Business Media",
+  "url": "https://doi.org/10.48047/jocaaa.2026.35.01.20",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://www.eudoxuspress.com/index.php/pub/article/download/4663/3474",
+  "abstrak": "This article examines the evolution of Identity as a Service and its transformative impact on enterprisesecurity architecture. Traditional identity management systems designed for on-premisesenvironments have proven inadequate against contemporary threats that exploit static credentials and predictable authentication flows"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.1177/2055207621989194",
+  "judul": "MyHealthPortal – A web-based e-Healthcare web portal for out-of-hospital patient care",
+  "penulis": [
+   "Syed Khairuzzaman Tanbeer",
+   "Edward R. Sykes"
+  ],
+  "tahun": 2021,
+  "jurnal": "Digital Health",
+  "country": "",
+  "penerbit": "SAGE Publishing",
+  "url": "https://doi.org/10.1177/2055207621989194",
+  "sitasi": 32,
+  "oa": true,
+  "oa_pdf": "https://journals.sagepub.com/doi/pdf/10.1177/2055207621989194",
+  "abstrak": "Current e-Health portal platforms provide support for patients only if they have previously registered and received service from a healthcare facility (e.g., hospital, healthcare clinic, etc.). These portals are usually connected to a central EMR/EHR system linked to a central system. Furthermore, these portals are restrictive in that they are only accessible by these patients at the exclusion of parents, relatives and others that participate in providing care to the patient. Further complications include the increasing demand from our healthcare systems for patients to receive more off-site, non-primary, in-homecare, and/or specialized healthcare services at home (e.g., therapy, nursing, personal support, etc.). Lastly, an increasing number of people would like to have more autonomy over their health in terms of increased access to their own medical records and the services they receive. In this work, we addressed these limitations by creating MyHealthPortal - a patient portal aimed at non-primary care, in-homecare, and/or special healthcare for patients. MyHealthPortal can assist homecare and clinic-based healthcare services along with the benefits of existing portals (e.g., onli"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.3390/info17010046",
+  "judul": "Design and Evaluation of a Low-Code/No-Code Document Management and Approval System",
+  "penulis": [
+   "Constantin Viorel Marian",
+   "Mihnea Neferu",
+   "Dan Alexandru Mitrea"
+  ],
+  "tahun": 2026,
+  "jurnal": "Information",
+  "country": "",
+  "penerbit": "Multidisciplinary Digital Publishing Institute",
+  "url": "https://doi.org/10.3390/info17010046",
+  "sitasi": 10,
+  "oa": true,
+  "oa_pdf": "https://www.mdpi.com/2078-2489/17/1/46/pdf?version=1767531299",
+  "abstrak": "This paper presents the design, implementation, and evaluation of a low-code document management and approval system developed on the Microsoft Power Platform. The solution integrates Power Apps, Power Automate, SharePoint Online, and Azure Active Directory to enable secure, traceable, and device-independent workflows for managing organizational documents. By combining graphical interfaces, automated approval logic, and enterprise-grade identity management, the system supports real-time collaboration and compliance with records’ governance standards. A comparative analysis with traditional enterprise content management and open-source web architectures demonstrates substantial advantages in deployment speed, scalability, and auditability. Empirical results from a six-week pilot involving multiple users indicate a reduction in approval cycle time, high user satisfaction, and strong cost-efficiency relative to conventional development models. The findings highlight how low-code ecosystems operationalize digital transformation by empowering non-technical users to automate complex workflows while maintaining security and governance integrity. This work contributes to the understanding "
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.55041/ijsrem69531",
+  "judul": "USER ACCESS MANAGEMENT AUTOMATION WITH ACTIVE DIRECTORY",
+  "penulis": [
+   "NAVEEN S"
+  ],
+  "tahun": 2026,
+  "jurnal": "INTERANTIONAL JOURNAL OF SCIENTIFIC RESEARCH IN ENGINEERING AND MANAGEMENT",
+  "country": "",
+  "penerbit": "Edtech Publishers (OPC) Private Limited",
+  "url": "https://doi.org/10.55041/ijsrem69531",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://ijsrem.com/download/user-access-management-automation-with-active-directory/fulltext.pdf",
+  "abstrak": "Manual user provisioning, role assignment, and de-provisioning are slow, inconsistent, and difficult to audit, and delayed removal of access for departed staff creates avoidable security exposure. This paper presents the design and implementation of a User Access Management Automation system developed as a Django web application backed by a MySQL database and integrated with Microsoft Active Directory (AD) over the secure Lightweight Directory Access Protocol (LDAPS). The system centralizes the employee lifecycle (creation, update, role change, offboarding, reactivation, and deletion) under three Role-Based Access Control (RBAC) roles, namely Administrator, Manager, and Employee, and lets administrators search, create, enable, disable, and reset passwords for AD accounts within a delegated Organizational Unit (OU). Security controls include brute-force lockout through Django Axes, thirty-minute idle-session expiry, session revocation on offboarding, a twelve-character minimum for new passwords, and a read-only audit trail that records the actor, target, action, and IP address of each event. This paper details the problem formulation, feasibility study, Software Requirement Specific"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.30574/ijsra.2024.13.1.2078",
+  "judul": "Security Architecture in Business Intelligence Systems: Implementing Multi-Layered Security Models in Enterprise Environments",
+  "penulis": [
+   "Ramesh Pandipati"
+  ],
+  "tahun": 2024,
+  "jurnal": "International Journal of Science and Research Archive",
+  "country": "",
+  "penerbit": "GSC Online Press",
+  "url": "https://doi.org/10.30574/ijsra.2024.13.1.2078",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://ijsra.net/sites/default/files/IJSRA-2024-2078.pdf",
+  "abstrak": "Enterprise Business Intelligence systems now form an essential part of the infrastructure of organizations that allows them to make decisions about the data available, but this growth has created significant security issues that demand complex multi-layered protection systems. The discussion includes authentication schemes based on Single Sign-On and federated identity management that enables users to have fluid experiences at the same time ensuring high identity verification in distributed settings. Role-Based Access Control architectures with attributes: Role-Based Access Control provides the means of dynamic context-based data filtering that allows a large number of users to receive the same reports but see different underlying data depending on their organizational roles and security attributes. Full data protection plans deal with data-at-rest and data-in-transport encryption, privacy through data masking and anonymization, and tokenization in case of extremely sensitive data that needs the utmost protection. Regulatory compliance requirements spanning multiple frameworks necessitate extensive audit logging infrastructure with Security Information and Event Management systems "
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.14569/ijacsa.2026.0170967",
+  "judul": "Design and Validation of an Agentless Web Application for IT Infrastructure Operations Management",
+  "penulis": [
+   "Carlos Otárola-Mermau",
+   "Alex Pacheco-Pumaleque"
+  ],
+  "tahun": 2026,
+  "jurnal": "International Journal of Advanced Computer Science and Applications",
+  "country": "",
+  "penerbit": "Science and Information Organization",
+  "url": "https://doi.org/10.14569/ijacsa.2026.0170967",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "",
+  "abstrak": "The manual management of information technology (IT) infrastructure operations at an IT services company in Lima, Peru, was characterized by fragmented procedures, delays, and limited traceability, which hindered service continuity and compromised information security. This study presents the design, development, and validation of an on-premises web application for the centralized management of IT infrastructure operations, evaluated across three dimensions: operational efficiency, execution effectiveness, and security with auditing. Built on a layered architecture, the solution employs Ansible as an automation engine that executes specific tasks on Linux, Windows, and VMware servers for diverse operations, without installing agents on the managed hosts. Access control is performed against Active Directory using roles that separate operations from administration. A pre-test/post-test quasi-experimental design compared the consolidated version of the application with its pilot version in a controlled test environment replicating the corporate infrastructure. The time reduction index increased by 41 percentage points, the operation success rate rose by 24 points, and the traceability"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.5281/zenodo.19630673",
+  "judul": "CRIME RECORD MANAGEMENT SYSTEM: A WEB-BASED PLATFORM FOR DIGITAL COMPLAINT FILING, FIR REGISTRATION, AND IMMUTABLE EVIDENCE MANAGEMENT",
+  "penulis": [
+   "Ch Sowmya, T. Laxmi Prasann, K. Kalyan, Md Shabir Hussain",
+   "T. Laxmi Prasann",
+   "K. Kalyan",
+   "Md Shabir Hussain"
+  ],
+  "tahun": 2026,
+  "jurnal": "International Journal of Engineering Technology Research & Management",
+  "country": "",
+  "penerbit": "",
+  "url": "https://doi.org/10.5281/zenodo.19630673",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://zenodo.org/records/19630674/files/CRIME-45-APR2026.pdf",
+  "abstrak": "The Crime Record Management System (CRMS) is a web-based application designed to modernize andstreamline crime record management in police departments by replacing traditional manual, paper-based systemswith a centralized, secure digital platform. Traditional crime record management suffers from inefficiency, dataloss, duplication, and limited search capabilities, making it difficult for law enforcement agencies to track crimes,manage investigations, and generate timely reports. The proposed system addresses these challenges byimplementing a comprehensive solution built on a multi-tier architecture using Spring Boot (Java) for the backend,MySQL for database management, and HTML5/CSS3/JavaScript for the frontend interface. The system supportsrole-based access control (RBAC) with four distinct user roles: Admin, who manages users and systemconfiguration; NCO (Non-Commissioned Officer), who receives complaints and assigns cases; CID Officer, whoconducts investigations and updates case status; and optionally, Citizens, who can file complaints online and tracktheir status. The core functionality is organized into nine integrated modules: Authentication & Security,Complaint Management, C"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.35377/saucis...1972002",
+  "judul": "Digital Transformation in Personal Protective Equipment Management: Design and Implementation of a Web-Based Digital Custody and Audit Trail System",
+  "penulis": [
+   "Şahabettin Akca",
+   "Murat URFALIOĞLU",
+   "Yakup Budak"
+  ],
+  "tahun": 2026,
+  "jurnal": "Sakarya University Journal of Computer and Information Sciences",
+  "country": "",
+  "penerbit": "",
+  "url": "https://doi.org/10.35377/saucis...1972002",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://dergipark.org.tr/en/download/article-file/6114397",
+  "abstrak": "Paper-based personal protective equipment (PPE) custody documentation remains widespread in Turkish small and medium-sized enterprises (SMEs) and public institutions despite traceability obligations under the Occupational Health and Safety (OHS) Law No. 6331, generating recordretention vulnerabilities and audit liability risks. Adopting a Design Science Research (DSR) framework, this study presents a web-based PPE digital custody artifact evaluated against three legislatively grounded design criteria: audit integrity (C1), regulatory compatibility (C2), and institutional adoptability (C3). The artifact operationalizes Walsh and Ungson’s organizational memory framework, transferring custody records from individual-dependent and physically vulnerable repositories to a relational database, markedly reducing staff-departure and archive-destruction failure modes. Indicative process measurements (n=15 digital transactions against an n=3 paper baseline) yield reductions of approximately 87% in record generation time and 94% in archive retrieval time, pending larger-sample replication. Normative legal analysis establishes that Canvas-based handwritten signatures constitute a simple electro"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.55621/idpro.84",
+  "judul": "User Provisioning in the Enterprise",
+  "penulis": [
+   "Ian Glazer",
+   "Lori Robinson",
+   "Mat Hamlin"
+  ],
+  "tahun": 2022,
+  "jurnal": "",
+  "country": "",
+  "penerbit": "",
+  "url": "https://doi.org/10.55621/idpro.84",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://bok.idpro.org/article/id/84/download/pdf/",
+  "abstrak": "User provisioning is the means by which user accounts are created and maintained in a system (e.g., database, SaaS app, operating system, etc.). When we say that a user-provisioning system maintains a user account, we mean everything from changes to attributes in the user account, changes of entitlements or privileges associated with the user account, locking and unlocking the user account, and even deletion of the user account. User provisioning is primarily an admin-time affair: a user account is created (or changed) based on an administrative action as opposed to a user’s action at the time of resource use. This article explores the uses and components of a user-provisioning system and focuses mainly on situations where user accounts are maintained in central repositories, typically enterprise and workforce settings."
+ }
+]

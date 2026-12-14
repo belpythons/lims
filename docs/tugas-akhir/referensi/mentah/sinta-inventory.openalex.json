@@ -1,0 +1,77 @@
+[
+ {
+  "sumber": "openalex",
+  "doi": "10.23960/jitet.v14i3.10203",
+  "judul": "RANCANG BANGUN SISTEM INFORMASI PENGOLAHAN DATA SAMPEL DAN STOCKOPNAME BERBASIS WEB PADA UPT LABORATORIUM LINGKUNGAN KOTA TANGERANG SELATAN",
+  "penulis": [
+   "Aldino pradipta"
+  ],
+  "tahun": 2026,
+  "jurnal": "Jurnal Informatika dan Teknik Elektro Terapan",
+  "country": "",
+  "penerbit": "Lampung University",
+  "url": "https://doi.org/10.23960/jitet.v14i3.10203",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://journal.eng.unila.ac.id/index.php/jitet/article/download/10203/4293",
+  "abstrak": "UPT Laboratorium Lingkungan Kota Tangerang Selatan memiliki peran penting dalam pengujian kualitas lingkungan untuk mendukung pengelolaan dan pengawasan lingkungan. Namun, proses pengelolaan data sampel serta pencatatan stock opname alat dan bahan laboratorium masih dilakukan secara manual atau semi-komputerisasi, sehingga berpotensi menimbulkan kesalahan pencatatan, keterlambatan pelaporan, dan kesulitan dalam pemantauan stok. Penelitian ini bertujuan untuk merancang dan membangun sistem informasi berbasis web yang mengintegrasikan pengelolaan data sampel dan manajemen inventaris laboratorium. Metode pengembangan sistem yang digunakan adalah Waterfall yang meliputi tahap analisis kebutuhan, perancangan, implementasi, dan pengujian. Sistem dikembangkan menggunakan framework Laravel dengan basis data MySQL, sedangkan pengujian dilakukan menggunakan metode Black-box Testing. Hasil penelitian menunjukkan bahwa sistem yang dibangun mampu mempermudah proses pendataan sampel, pemantauan status pengujian, serta pengelolaan stok alat dan bahan secara lebih akurat dan terintegrasi. Implementasi sistem ini dapat meningkatkan efisiensi operasional, meminimalkan kesalahan pengolahan data, sert"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.53026/sntem2025.v5i1.525",
+  "judul": "PERANCANGAN WAREHOUSE MANAGEMENT SYSTEM BAHAN PRAKTIKUM LABORATORIUM LOGISTIK BERBASIS WEB",
+  "penulis": [
+   "Aryobismo Widyanto",
+   "Mirabel Nathania Witanto",
+   "Tri Wacono Adi"
+  ],
+  "tahun": 2025,
+  "jurnal": "Prosiding Seminar Nasional Teknologi Energi dan Mineral",
+  "country": "",
+  "penerbit": "Politeknik Energi dan Mineral Akamigas",
+  "url": "https://doi.org/10.53026/sntem2025.v5i1.525",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://sntem.akamigas.ac.id/index.php/sntem5/article/download/525/176",
+  "abstrak": "Laboratorium Logistik Quality and Quantity PEM Akamigas merupakan sebuah laboratorium yang berada di PEM Akamigas. Fasilitas ini berfungsi menjadi tempat pelayanan pengujian produk migas bagi kebutuhan akademik mahasiswa PEM Akamigas maupun kebutuhan komersil pihak eksternal. Dalam melakukan kegiatan, laboratorium ini memiliki sebuah gudang kecil yang digunakan untuk menyimpan sampel maupun reagen yang akan digunakan untuk melakukan pengujian bahan bakar minyak. Akan tetapi, pencatatan informasi barang ini masih bersifat manual yang mengakibatkan resiko human error. Kesalahan pencatatan akan mengakibatkan ketidakakuratan data stok sehingga dapat berdampak dalam perencanaan pengadaan barang habis pakai maupun alokasi barang untuk praktikum mahasiswa. Penelitian ini bertujuan untuk melakukan rancangan sistem WMS dalam melakukan digitalisasi dari segi pencatatan stok bahan baku. Sistem ini akan dikembangkan menggunakan metode water-fall. Investigasi kebutuhan user diperlukan agar menjadi dasar pengembangan sistem ke depan. Kemudian, desain sistem ini akan digambarkan menggunakan use case scenario. Sistem akan dikembangkan dengan laravel dan PHP untuk mendukung kebutuhan web-based syst"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.33005/envirous.v6i2.427",
+  "judul": "Strategi Pengawasan Laboratorium Obat dan Makanan Berwawasan Lingkungan Berbasis Life Cycle Assessment",
+  "penulis": [
+   "Retno Hari Wahyuni",
+   "Bening Laksa Intan"
+  ],
+  "tahun": 2026,
+  "jurnal": "EnviroUS",
+  "country": "",
+  "penerbit": "University of Pembangunan Nasional Veteran",
+  "url": "https://doi.org/10.33005/envirous.v6i2.427",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://envirous.upnjatim.ac.id/index.php/envirous/article/download/427/204",
+  "abstrak": "Laboratorium pengujian obat dan makanan merupakan bagian penting dalam sistem pengawasan berbasis risiko, namun aktivitasnya juga menghasilkan beban atau dampak lingkungan melalui konsumsi energi, penggunaan reagen kimia dan media mikrobiologi, penggunaan air, serta timbulan limbah. Penelitian ini bertujuan mengidentifikasi hotspot dampak lingkungan operasional laboratorium pengujian obat dan makanan serta merumuskan strategi pengawasan berwawasan lingkungan berbasis Life Cycle Assessment (LCA). Kajian dilakukan dengan pendekatan LCA mengacu pada ISO 14040 dan ISO 14044 dengan batasan sistem gate-to-gate yang mencakup administrasi sampel, pemenuhan kondisi lingkungan laboratorium, preparasi sampel, dan analisis instrumentasi selama tahun 2023 (ISO, 2006a; ISO, 2006b; Hari Wahyuni, 2024). Unit fungsional yang digunakan adalah satu jasa analisis laboratorium, sedangkan data inventori diperoleh dari catatan operasional internal dan dianalisis menggunakan OpenLCA versi 2.0 dengan basis data Ecoinvent (Hari Wahyuni, 2024). Hasil penelitian menunjukkan bahwa kategori dampak terbesar adalah Global Warming Potential (GWP) sebesar 161,601 kg CO2-ekuivalen per jasa analisis dan Cumulative En"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.37595/mediainfo.v23i3.302",
+  "judul": "Penerapan Konsep Reaksi Kimia dalam Pengembangan Game Turn-based RPG",
+  "penulis": [
+   "Rachmat Selamet",
+   "Wilianti Aliman",
+   "Aloysius Jonathan",
+   "Budi Permana",
+   "Kurweni Ukar"
+  ],
+  "tahun": 2024,
+  "jurnal": "Media Informatika",
+  "country": "",
+  "penerbit": "Sekolah Tinggi Manajemen Informatika dan Komputer (STMIK)",
+  "url": "https://doi.org/10.37595/mediainfo.v23i3.302",
+  "sitasi": 1,
+  "oa": true,
+  "oa_pdf": "https://journal.likmi.ac.id/index.php/media-informatika/article/download/302/120",
+  "abstrak": "Kimia merupakan salah satu cabang ilmu alam yang penting untuk dipelajari. Reaksi kimia yang akan diterapkan dalam game adalah asam dan basa. RPG adalah permainan yang membuat pemain berperan di dunia yang diciptakan. Pemain akan berperan sebagai alkimis yang bertugas menyelesaikan quest, mengalahkan monster/musuh dan menyelesaikan teka teki menggunakan konsep reaksi asam basa yang disimulasikan dengan barang yang mengandung bahan kimia sebagai senjata untuk mengalahkan musuh. Pertarungan dilakukan secara turn-based artinya aksi pertarungan dilakukan secara giliran diawali dengan pemain. Pembuatan game menggunakan perangkat lunak unity dengan komponen dasar."
+ }
+]

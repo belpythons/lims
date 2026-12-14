@@ -1,0 +1,245 @@
+[
+ {
+  "sumber": "crossref",
+  "doi": "10.36341/rabit.v11i1.7226",
+  "judul": "PERANCANGAN SISTEM AUTENTIKASI MULTI-ROLE BERBASIS RBAC PADA PLATFORM E-LEARNING PEMBERDAYAAN EKONOMI PEREMPUAN",
+  "penulis": [
+   "Rizal Firmansyah",
+   "Aulia Hamdi",
+   "Dini Riandini"
+  ],
+  "tahun": 2026,
+  "jurnal": "Rabit : Jurnal Teknologi dan Sistem Informasi Univrab",
+  "penerbit": "LPPM Universitas Abdurrab",
+  "url": "https://doi.org/10.36341/rabit.v11i1.7226",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Transformasi digital menawarkan peluang besar untuk pemberdayaan ekonomi perempuan, di mana Platform UMI (Usaha Mandiri Ibu) hadir sebagai solusi Learning Management System (LMS) untuk menjembatani kesenjangan akses pasar kerja formal bagi ibu rumah tangga. Namun, kompleksitas interaksi antar pengguna (Peserta, Mentor, dan Super Admin) dalam platform ini menimbulkan risiko keamanan berupa penyalahgunaan hak akses (privilege escalation). Penelitian ini bertujuan untuk merancang dan mengimplementasikan sistem autentikasi multi-role menggunakan metode Role-Based Access Control (RBAC) pada"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.36341/rabit.v11i2.7975",
+  "judul": "RANCANG BANGUN ROLE BASED ACCESS CONTROL (RBAC) PADA SISTEM  DONASI BERBASIS WEB UNTUK PANTI ASUHAN",
+  "penulis": [
+   "Dzaki Mutammadien Illiyin",
+   "Dzaki Mutammadien Illiyin",
+   "Moh. Aminollah Hamzah",
+   "Anwari",
+   "Fathorrozi Ariyanto"
+  ],
+  "tahun": 2026,
+  "jurnal": "Rabit : Jurnal Teknologi dan Sistem Informasi Univrab",
+  "penerbit": "LPPM Universitas Abdurrab",
+  "url": "https://doi.org/10.36341/rabit.v11i2.7975",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Transformasi digital yang didorong oleh pesatnya kemajuan teknologi informasi telah merambah berbagai bidang kehidupan, tak terkecuali tata kelola donasi di lembaga nirlaba semacam panti asuhan. Di Panti Asuhan Al-Muthi, praktik pencatatan masih mengandalkan Microsoft Excel secara manual sehingga menyisakan celah serius pada keamanan data dan akuntabilitas, utamanya akibat absennya pembatasan hak akses antar pengguna. Riset ini ditujukan untuk menyusun dan mengimplementasikan platform donasi daring dengan mengadopsi kerangka Role Based Access Control (RBAC) yang mengatur hak akses ke d"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.61722/jipm.v4i2.2273",
+  "judul": "Implementasi Autentikasi dan Otorisasi pada Sistem Informasi Berbasis Web",
+  "penulis": [
+   "Evan Adicandra",
+   "Yulindon Yulindon",
+   "Ratna Dewi",
+   "Silfia Rifka"
+  ],
+  "tahun": 2026,
+  "jurnal": "JURNAL ILMIAH PENELITIAN MAHASISWA",
+  "penerbit": "CV Kampus Akademik Publising",
+  "url": "https://doi.org/10.61722/jipm.v4i2.2273",
+  "sitasi": 0,
+  "abstrak": "<jats:p>The rapid development of web-based information systems demands security mechanisms capable of protecting data and effectively controlling user access. One of the main problems that often occurs is a weak authentication and authorization system, potentially leading to unauthorized access and data leaks. This research aims to design a security system model based on authentication and authorization for web-based information systems.The method used is a system design research approach, which includes requirements analysis, formulation of design principles, system architecture design, and d"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.51903/jtikp.v17i1.1311",
+  "judul": "IMPLEMENTASI ALGORITMA BASE64 PADA SISTEM LOGIN MENGGUNAKAN JSON WEB TOKEN (JWT) UNTUK AUTENTIKASI WEB",
+  "penulis": [
+   "Ulil Asyhar",
+   "Budi Hartono",
+   "Toni Wijanarko Adi Putra"
+  ],
+  "tahun": 2026,
+  "jurnal": "JURNAL TEKNOLOGI INFORMASI DAN KOMUNIKASI",
+  "penerbit": "Universitas Sains dan Teknologi Komputer",
+  "url": "https://doi.org/10.51903/jtikp.v17i1.1311",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Authentication security is a crucial aspect of web application development, particularly in login systems that function as the primary gateway to an application or web service. The authentication process plays a vital role in ensuring that only authorized users can access the system, thereby preventing data breaches, information misuse, and potential system damage. Traditional login methods that store passwords in plain text or rely solely on session IDs are vulnerable to theft and session hijacking. This research proposes the implementation of JSON Web Tokens(JWT) with Base64 encoding"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.51998/jsi.v13i2.562",
+  "judul": "Sistem Informasi Kemahasiswaan Berbasis Web",
+  "penulis": [
+   "Irfan Maulana",
+   "Muhammad Aqsyal Gilangsyah",
+   "Farhan Ramadhan",
+   "Zainu Rahim",
+   "Aristejo"
+  ],
+  "tahun": 2024,
+  "jurnal": "Jurnal Sistem Informasi",
+  "penerbit": "STMIK Antar Bangsa",
+  "url": "https://doi.org/10.51998/jsi.v13i2.562",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Unit Kegiatan Mahasiswa (UKM) merupakan bentuk kegiatan di perguruan tinggi yang diselenggarakan dengan prinsip dari, oleh dan untuk mahasiswa, yang dapat dijadikan sebagai wahana dan sarana pengembangan diri mahasiswa ke arah perluasan wawasan peningkatan ilmu dan pengetahuan, serta integritas kepribadian mahasiswa. Kegiatan organisasi kemahasiswaan STMIK Antar Bangsa meliputi pengembangan keilmuan, minat, bakat dan kegemaran yang bisa diikuti oleh mahasiswa di tingkat program studi. Tujuannya adalah untuk memperluas wawasan, ilmu dan pengetahuan serta membentuk kepribadian mahasiswa."
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.70294/jimu.v4i04.3534",
+  "judul": "Rancang bangun sistem informasi pemesanan buket uang Berbasis web dengan fitur persetujuan desain pada tasya bouquet",
+  "penulis": [
+   "Dony Putra Permana",
+   "Galih Pringgo Kusuma",
+   "Vicky Johannes Sianturi",
+   "Wasis Haryono"
+  ],
+  "tahun": 2026,
+  "jurnal": "JIMU:Jurnal Ilmiah Multidisipliner",
+  "penerbit": "PT Ruang Publikasi",
+  "url": "https://doi.org/10.70294/jimu.v4i04.3534",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Tasya Bouquet menerima pesanan buket uang melalui media sosial dan pesan instan. Pemilihan produk, pengiriman referensi desain, penawaran harga, dan keputusan revisi memerlukan alur pemesanan yang jelas serta mudah ditelusuri. Penelitian ini bertujuan merancang dan membangun sistem informasi pemesanan buket uang berbasis web yang mengintegrasikan Order Management, Design Approval, dan Customer Database. Sistem dikembangkan menggunakan metode Prototype dan diimplementasikan dengan Laravel 13, MySQL, Blade, serta Tailwind CSS. Sistem memiliki tiga peran pengguna, yaitu Admin, Perakit, da"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.51998/jsi.v3i1.391",
+  "judul": "PERANCANGAN SISTEM INFORMASI AKADEMIK BERBASIS WEB PADA SMA NEGERI 10 BEKASI",
+  "penulis": [
+   "Hendri",
+   "Irfan Mahendra"
+  ],
+  "tahun": 2021,
+  "jurnal": "Jurnal Sistem Informasi",
+  "penerbit": "STMIK Antar Bangsa",
+  "url": "https://doi.org/10.51998/jsi.v3i1.391",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Abstractâ€” Academic information system is a web -based system that provides information about the school's academic . SMA Negeri 10 Bekasi is one of the schools that do not have a computerized information system , so as to obtain the information of parents , students , and the community must come to school. Schools that do not have this information system is considered very requires web-based academic information system in order to provide convenience to parents , students and the public in obtaining information . Software development method used is the Waterfall method. With web-base"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.51998/jsi.v3i1.389",
+  "judul": "SISTEM INFORMASI AKADEMIK BERBASIS WEB  PADA SMK BINAKARYA MANDIRI  BEKASI",
+  "penulis": [
+   "Mely Mailasari",
+   "Linda Marlinda",
+   "Ahmad Setiadi"
+  ],
+  "tahun": 2021,
+  "jurnal": "Jurnal Sistem Informasi",
+  "penerbit": "STMIK Antar Bangsa",
+  "url": "https://doi.org/10.51998/jsi.v3i1.389",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Abstractâ€” Academic activities is a process which does educational activities whose activities require information quickly. However faktanya ada several problems that occurred. This is because there is often a buildup of student data and student data made it difficult to search the data when it is needed, it takes quite a long time in the making student data report, recording students' academic grades into the book value of a student's academic as well as into the report cards and also create a report that a student's academic value must be submitted to the principal, time constraints"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.51998/jsi.v3i1.379",
+  "judul": "SISTEM INFORMASI AKADEMIK BERBASIS WEB PADA SMK YPI-ALFALAH  JAKARTA TIMUR",
+  "penulis": [
+   "Syahbaniar Rofiah",
+   "Tuty Haryanti"
+  ],
+  "tahun": 2021,
+  "jurnal": "Jurnal Sistem Informasi",
+  "penerbit": "STMIK Antar Bangsa",
+  "url": "https://doi.org/10.51998/jsi.v3i1.379",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Abstract -- Making a website about academic information system is one way to develop the existing school management system, with the system, schools can inform and manage the value of the good. So with the website of the academic information systems students, teachers, and visitors can find information about the schools directly. Schools can also process data and student grades quickly, effectively and efficiently. Academic information system contained in vocational schools YPI-Alfalah in entering data (input), change, and display data (output) reported only gets direct administration "
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.51998/jsi.v5i2.106",
+  "judul": "SISTEM INFORMASI KONSULTASI KESEHATAN BERBASIS WEB",
+  "penulis": [
+   "Normah Normah"
+  ],
+  "tahun": 2017,
+  "jurnal": "Jurnal Sistem Informasi",
+  "penerbit": "STMIK Antar Bangsa",
+  "url": "https://doi.org/10.51998/jsi.v5i2.106",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Abstractâ€”Â TheÂ developmentÂ ofÂ informationÂ technology,Â especiallyÂ theÂ InternetÂ inÂ thisÂ caseÂ canÂ beÂ usedÂ asÂ aÂ mediumÂ thatÂ providesÂ healthÂ consultationsÂ online,Â soÂ weÂ canÂ stillÂ makeÂ routineÂ medicalÂ consultationÂ despiteÂ beingÂ inÂ busyÂ conditionsÂ whereverÂ weÂ are.Intisariâ€”Â PerkembanganÂ teknologiÂ informasiÂ khususnyaÂ internetÂ dalamÂ halÂ iniÂ dapatÂ dimanfaatkanÂ sebagaiÂ Â mediaÂ yangÂ menyediakanÂ layananÂ konsultasiÂ kesehatanÂ secaraÂ online,Â denganÂ begituÂ kitaÂ tetapÂ bisaÂ melakukanÂ secaraÂ rutinÂ walaupunÂ sedangÂ dalamÂ kondisiÂ sibukÂ "
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.29207/resti.v5i4.3110",
+  "judul": "Pengembangan Metode Autentikasi pada Sistem Presensi Berbasis Aplikasi Mobile",
+  "penulis": [
+   "Komang Sri Utami",
+   "Nyoman Putra Sastra",
+   "Dewa Made Wiharta"
+  ],
+  "tahun": 2021,
+  "jurnal": "Jurnal RESTI (Rekayasa Sistem dan Teknologi Informasi)",
+  "penerbit": "Ikatan Ahli Informatika Indonesia (IAII)",
+  "url": "https://doi.org/10.29207/resti.v5i4.3110",
+  "sitasi": 1,
+  "abstrak": "<jats:p>Research has been carried out on a mobile-based presence system authentication method using MAC addresses, BSSID and IP addresses for (Wi-Fi) networks. This study aims to develop an authentication method on the attendance system that meets two authentication requirements, namely the suitability of employee identity and location suitability, so that the attendance process becomes easy, effective, fast, and can reduce fraud. The employee's identity can be obtained from the MAC address of the smartphone that has been previously registered, while the employee's location during the attendan"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.63447/jimik.v6i3.1568",
+  "judul": "Sistem Informasi Pengajuan dan Persetujuan Domain untuk Instansi Pemerintah pada Diskominfo Purwakarta Berbasis Web",
+  "penulis": [
+   "Jalaludin Jalaludin",
+   "Denada Fatimah Zahra",
+   "Les Endahti"
+  ],
+  "tahun": 2025,
+  "jurnal": "Jurnal Indonesia : Manajemen Informatika dan Komunikasi",
+  "penerbit": "Sekolah Tinggi Manajemen Informatika dan Komputer Indonesia Banda Aceh",
+  "url": "https://doi.org/10.63447/jimik.v6i3.1568",
+  "sitasi": 1,
+  "abstrak": "<jats:p>The advancement of information technology has significantly influenced how government agencies perform their duties and responsibilities, with information systems and computer technology becoming the backbone for data management and the provision of accurate information. In this context, it is essential to create systems that facilitate an integrated and efficient process for domain application and approval, The development technique uses the waterfall method, which depicts software development as a series of sequential and linear phases. This web-based system enables users to submit d"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.51998/jsi.v3i1.377",
+  "judul": "SISTEM INFORMASI AKADEMIK BERBASIS WEB PADA SMA BUDI MULIA  DI TANGERANG",
+  "penulis": [
+   "Andri Amico",
+   "Mochamad Wahyudi",
+   "Sumanto"
+  ],
+  "tahun": 2021,
+  "jurnal": "Jurnal Sistem Informasi",
+  "penerbit": "STMIK Antar Bangsa",
+  "url": "https://doi.org/10.51998/jsi.v3i1.377",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Abstractâ€” With growing world of technology, especially Internetbased technologies like Web site where all the desired information can be easily and cheaply obtained. The presence of this academic information system website, is expected to help teachers, students, parents, and communities to obtain actual information about the SMA BUDI MULIA at TANGERANG. In building this system I use support tools with object-oriented methodology is UML because UML supports object-oriented programming languages or OOP (Object Oriented Programming), web applications, PHP and MySQL, while for the photo"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.51998/jsi.v3i1.392",
+  "judul": "SISTEM INFORMASI AKADEMIK BERBASIS WEB PADA SMK TARUNA BANGSA BEKASI",
+  "penulis": [
+   "Fajar Agustini",
+   "Linda Marlinda",
+   "Luci Kanti Rahayu"
+  ],
+  "tahun": 2021,
+  "jurnal": "Jurnal Sistem Informasi",
+  "penerbit": "STMIK Antar Bangsa",
+  "url": "https://doi.org/10.51998/jsi.v3i1.392",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Abstractâ€” Academic activities is a process where the educational activities that do require information on their activities quickly. But in fact not a few obstacles that occur. This is because often there is accumulation of student data and student data made it difficult to search if any time the data was required, it takes a long time in making a report student data, registration of students into the academic value of students' academic and book value into the report cards and also make the report academic students should be left to the head of school, time constraints of parents so"
+ },
+ {
+  "sumber": "crossref",
+  "doi": "10.35870/jtik.v7i1.626",
+  "judul": "Perancangan Modul Persetujuan Otomatis dan Klasifikasi pada Sistem Persetujuan Lapor Diri Pensiun Menggunakan FSA",
+  "penulis": [
+   "Harianto",
+   "Windu Gata",
+   "Virda Mega Ayu",
+   "Achmad Bayhaqy"
+  ],
+  "tahun": 2023,
+  "jurnal": "Jurnal JTIK (Jurnal Teknologi Informasi dan Komunikasi)",
+  "penerbit": "Lembaga KITA",
+  "url": "https://doi.org/10.35870/jtik.v7i1.626",
+  "sitasi": 0,
+  "abstrak": "<jats:p>Retired Dana Pensiun Perkebunan Defined Benefit Pension Plan (PPMP) participants are required to certify annually that they still meet the criteria for being a valid pensioner. The retiree uses the Dapenbun online application to take a photo of himself and her ID card and wait for the data to be processed by the administrator. Pensioners who do not report will have their pension entitlements suspended. The number of retirees managed by the Plantation Pension Fund is over 216,000, and managers are overwhelmed with approval at the start of the re-data period. For this reason, authors des"
+ }
+]

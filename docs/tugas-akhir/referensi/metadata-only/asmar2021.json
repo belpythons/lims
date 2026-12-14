@@ -1,0 +1,57 @@
+{
+ "key": "asmar2021",
+ "doi": "10.33019/jurnalecotipe.v8i1.1922",
+ "url": "https://doi.org/10.33019/jurnalecotipe.v8i1.1922",
+ "judul": "Rancang Bangun Aplikasi Sistem Inventory dengan Barcode di Laboratorium Teknik Elektro Universitas Bangka Belitung",
+ "penulis": [
+  "Asmar, Asmar",
+  "Putra, Ghiri Basuki"
+ ],
+ "tahun": 2021,
+ "venue": "Jurnal Ecotipe (Electronic, Control, Telecommunication, Information, and Power Engineering)",
+ "penerbit": "Universitas Bangka Belitung",
+ "jenis": "jurnal",
+ "sinta_scopus": "Sinta 3",
+ "unpaywall_is_oa": true,
+ "reason_non_oa": "Status OA tercatat di indeks, tetapi unduhan otomatis PDF gagal/diblokir penerbit (non-%PDF- atau 403/404)",
+ "abstrak_verbatim": "The laboratory is a place for students to carry out practicum activities to better understand a subject. In the UBB Electrical Engineering laboratory, a lot of electronic tools and components are used so that an inventory of the equipment and components is needed so that they are easy to use. Previously, the inventory of goods at the Electrical Engineering Laboratory used a manual recording system so that its implementation was not running optimally and was still manual so that many problems occurred. To overcome this, an application is needed that is able to record equipment and components in the laboratory, the borrowing process, returns and the condition of existing goods automatically. This inventory application is made through several stages, namely, problem identification, design, application development and tool barcobe and application implementation stage. The application is made using data processing software, while the barcode is made using Barcode Studio. The results of this study have been applied to the Electrical Engineering Laboratory and are very helpful in the process of borrowing, returning, controlling the condition of existing goods in the laboratory, and making reports and can be done digitally and data storage becomes safer and electronic.",
+ "checked_pdf_urls": [
+  {
+   "url": "https://journal.ubb.ac.id/index.php/ecotipe/article/download/1922/1449",
+   "status": 415,
+   "ctype": "text/html",
+   "head": "b'<html>\\r\\n'"
+  },
+  {
+   "url": "https://journal.ubb.ac.id/index.php/ecotipe/article/download/1922/1449",
+   "status": 415,
+   "ctype": "text/html",
+   "head": "b'<html>\\r\\n'"
+  }
+ ],
+ "api_raw": {
+  "openalex_oa": {
+   "is_oa": true,
+   "oa_status": "diamond",
+   "oa_url": "https://journal.ubb.ac.id/index.php/ecotipe/article/download/1922/1449",
+   "any_repository_has_fulltext": false
+  },
+  "unpaywall_is_oa": true,
+  "unpaywall_best": {
+   "endpoint_id": null,
+   "evidence": "deprecated",
+   "host_type": "publisher",
+   "is_best": true,
+   "license": "cc-by",
+   "oa_date": "2021-04-14",
+   "pmh_id": null,
+   "repository_institution": null,
+   "updated": "deprecated",
+   "url": "https://journal.ubb.ac.id/index.php/ecotipe/article/download/1922/1449",
+   "url_for_landing_page": "https://doi.org/10.33019/jurnalecotipe.v8i1.1922",
+   "url_for_pdf": "https://journal.ubb.ac.id/index.php/ecotipe/article/download/1922/1449",
+   "version": "publishedVersion"
+  }
+ },
+ "akses_terakhir": "2026-12-14"
+}

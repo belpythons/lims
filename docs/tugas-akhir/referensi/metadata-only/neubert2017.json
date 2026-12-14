@@ -1,0 +1,60 @@
+{
+ "key": "neubert2017",
+ "doi": "10.1177/2211068216680331",
+ "url": "https://doi.org/10.1177/2211068216680331",
+ "judul": "Potential of Laboratory Execution Systems (LESs) to Simplify the Application of Business Process Management Systems (BPMSs) in Laboratory Automation",
+ "penulis": [
+  "Neubert, Sebastian",
+  "Göde, Bernd",
+  "Gu, Xiangyu",
+  "Stoll, Norbert",
+  "Thurow, Kerstin"
+ ],
+ "tahun": 2017,
+ "venue": "SLAS Technology",
+ "penerbit": "Elsevier BV",
+ "jenis": "jurnal",
+ "sinta_scopus": "Scopus Q2",
+ "unpaywall_is_oa": true,
+ "reason_non_oa": "Status OA tercatat di indeks, tetapi unduhan otomatis PDF gagal/diblokir penerbit (non-%PDF- atau 403/404)",
+ "abstrak_verbatim": "Modern business process management (BPM) is increasingly interesting for laboratory automation. End-to-end workflow automation and improved top-level systems integration for information technology (IT) and automation systems are especially prominent objectives. With the ISO Standard Business Process Model and Notation (BPMN) 2.X, a system-independent and interdisciplinary accepted graphical process control notation is provided, allowing process analysis, while also being executable. The transfer of BPM solutions to structured laboratory automation places novel demands, for example, concerning the real-time-critical process and systems integration. The article discusses the potential of laboratory execution systems (LESs) for an easier implementation of the business process management system (BPMS) in hierarchical laboratory automation. In particular, complex application scenarios, including long process chains based on, for example, several distributed automation islands and mobile laboratory robots for a material transport, are difficult to handle in BPMSs. The presented approach deals with the displacement of workflow control tasks into life science specialized LESs, the reduction of numerous different interfaces between BPMSs and subsystems, and the simplification of complex process modelings. Thus, the integration effort for complex laboratory workflows can be significantly reduced for strictly structured automation solutions. An example application, consisting of a mixture of manual and automated subprocesses, is demonstrated by the presented BPMS-LES approach.",
+ "checked_pdf_urls": [
+  {
+   "url": "https://journals.sagepub.com/doi/pdf/10.1177/2211068216680331",
+   "status": 403,
+   "ctype": "text/html; charset=UTF-8",
+   "head": "b'<!DOCTYP'"
+  },
+  {
+   "url": "https://journals.sagepub.com/doi/pdf/10.1177/2211068216680331",
+   "status": 403,
+   "ctype": "text/html; charset=UTF-8",
+   "head": "b'<!DOCTYP'"
+  }
+ ],
+ "api_raw": {
+  "openalex_oa": {
+   "is_oa": true,
+   "oa_status": "hybrid",
+   "oa_url": "https://journals.sagepub.com/doi/pdf/10.1177/2211068216680331",
+   "any_repository_has_fulltext": false
+  },
+  "unpaywall_is_oa": true,
+  "unpaywall_best": {
+   "endpoint_id": null,
+   "evidence": "deprecated",
+   "host_type": "publisher",
+   "is_best": true,
+   "license": "cc-by-nc-nd",
+   "oa_date": "2016-12-01",
+   "pmh_id": null,
+   "repository_institution": null,
+   "updated": "deprecated",
+   "url": "https://journals.sagepub.com/doi/pdf/10.1177/2211068216680331",
+   "url_for_landing_page": "https://doi.org/10.1177/2211068216680331",
+   "url_for_pdf": "https://journals.sagepub.com/doi/pdf/10.1177/2211068216680331",
+   "version": "publishedVersion"
+  }
+ },
+ "akses_terakhir": "2026-12-14"
+}

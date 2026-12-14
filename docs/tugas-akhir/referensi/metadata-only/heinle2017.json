@@ -1,0 +1,60 @@
+{
+ "key": "heinle2017",
+ "doi": "10.1093/gigascience/gix025",
+ "url": "https://doi.org/10.1093/gigascience/gix025",
+ "judul": "MetaLIMS, a simple open-source laboratory information management system for small metagenomic labs",
+ "penulis": [
+  "Heinle, Cassie Elizabeth",
+  "Gaultier, Nicolas Paul Eugène",
+  "Miller, Dana",
+  "Purbojati, Rikky Wenang",
+  "Lauro, Federico M."
+ ],
+ "tahun": 2017,
+ "venue": "GigaScience",
+ "penerbit": "Oxford University Press (OUP)",
+ "jenis": "jurnal",
+ "sinta_scopus": "Scopus Q1",
+ "unpaywall_is_oa": true,
+ "reason_non_oa": "Status OA tercatat di indeks, tetapi unduhan otomatis PDF gagal/diblokir penerbit (non-%PDF- atau 403/404)",
+ "abstrak_verbatim": "Background: As the cost of sequencing continues to fall, smaller groups increasingly initiate and manage larger sequencing projects and take on the complexity of data storage for high volumes of samples. This has created a need for low-cost laboratory information management systems (LIMS) that contain flexible fields to accommodate the unique nature of individual labs. Many labs do not have a dedicated information technology position, so LIMS must also be easy to setup and maintain with minimal technical proficiency. MetaLIMS is a free and open-source web-based application available via GitHub. The focus of MetaLIMS is to store sample metadata prior to sequencing and analysis pipelines. Initially designed for environmental metagenomics labs, in addition to storing generic sample collection information and DNA/RNA processing information, the user can also add fields specific to the user's lab. MetaLIMS can also produce a basic sequencing submission form compatible with the proprietary Clarity LIMS system used by some sequencing facilities. To help ease the technical burden associated with web deployment, MetaLIMS options the use of commercial web hosting combined with MetaLIMS bash scripts for ease of setup. MetaLIMS overcomes key challenges common in LIMS by giving labs access to a low-cost and open-source tool that also has the flexibility to meet individual lab needs and an option for easy deployment. By making the web application open source and hosting it on GitHub, we hope to encourage the community to build upon MetaLIMS, making it more robust and tailored to the needs of more researchers.",
+ "checked_pdf_urls": [
+  {
+   "url": "https://academic.oup.com/gigascience/article-pdf/6/6/gix025/25514607/gix025.pdf",
+   "status": 403,
+   "ctype": "text/html; charset=UTF-8",
+   "head": "b'<!DOCTYP'"
+  },
+  {
+   "url": "https://academic.oup.com/gigascience/article-pdf/6/6/gix025/25514607/gix025.pdf",
+   "status": 403,
+   "ctype": "text/html; charset=UTF-8",
+   "head": "b'<!DOCTYP'"
+  }
+ ],
+ "api_raw": {
+  "openalex_oa": {
+   "is_oa": true,
+   "oa_status": "gold",
+   "oa_url": "https://academic.oup.com/gigascience/article-pdf/6/6/gix025/25514607/gix025.pdf",
+   "any_repository_has_fulltext": true
+  },
+  "unpaywall_is_oa": true,
+  "unpaywall_best": {
+   "endpoint_id": null,
+   "evidence": "deprecated",
+   "host_type": "publisher",
+   "is_best": true,
+   "license": "cc-by",
+   "oa_date": "2017-04-18",
+   "pmh_id": null,
+   "repository_institution": null,
+   "updated": "deprecated",
+   "url": "https://academic.oup.com/gigascience/article-pdf/6/6/gix025/25514607/gix025.pdf",
+   "url_for_landing_page": "https://doi.org/10.1093/gigascience/gix025",
+   "url_for_pdf": "https://academic.oup.com/gigascience/article-pdf/6/6/gix025/25514607/gix025.pdf",
+   "version": "publishedVersion"
+  }
+ },
+ "akses_terakhir": "2026-12-14"
+}

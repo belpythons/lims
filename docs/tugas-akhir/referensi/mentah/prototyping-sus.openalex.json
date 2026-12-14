@@ -1,0 +1,285 @@
+[
+ {
+  "sumber": "openalex",
+  "doi": "10.5281/zenodo.20586366",
+  "judul": "Development of a Web-Based Veterinary Clinic Service Information System Using the Prototype Model at Artzimar Petshop",
+  "penulis": [
+   "Muhammad Ghoni Khidir Tohir",
+   "Octavia Rini Rini",
+   "Aviza Anadya"
+  ],
+  "tahun": 2026,
+  "jurnal": "Zenodo (CERN European Organization for Nuclear Research)",
+  "country": "",
+  "penerbit": "European Organization for Nuclear Research",
+  "url": "https://doi.org/10.5281/zenodo.20586366",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://zenodo.org/records/20586367/files/Paper.pdf",
+  "abstrak": "Petshop Artzimar manages its veterinary clinic services using paid software with non-integrated modules, causing patient data management, appointment scheduling, electronic medical records, and inventory management to run independently of one another. The per-user licensing scheme has driven account-sharing practices that weaken system accountability. This study aims to analyze system requirements, develop a web-based veterinary clinic information system, and evaluate its feasibility against the operational needs of Petshop Artzimar. Development followed Pressman's Prototype model across three iterative cycles, involving three user roles (Customer, Veterinarian, and Admin), built using TypeScript, React, Node.js, Express, and PostgreSQL. The system consolidates all clinic operations into a single centralized database, covering patient management, appointment scheduling, electronic medical records, inventory management, inpatient care, and operational reporting. Black Box Testing across 43 scenarios yielded a success rate of 97.67%. UAT results showed all evaluated aspects scoring above 80%, with Usability and Interface each reaching 92%. The System Usability Scale produced an avera"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.33480/techno.v22i1.6110",
+  "judul": "DESIGNING A WEB-BASED RESTAURANT RESERVATION INFORMATION SYSTEM WITH REQUIREMENT PROTOTYPING METHOD",
+  "penulis": [
+   "Raymond Sutjiadi",
+   "Titasari Rahmawati",
+   "Ariel Kristianto",
+   "Frederick Theo Kanessa"
+  ],
+  "tahun": 2025,
+  "jurnal": "Jurnal Techno Nusa Mandiri",
+  "country": "",
+  "penerbit": "Universitas Nusa Mandiri",
+  "url": "https://doi.org/10.33480/techno.v22i1.6110",
+  "sitasi": 13,
+  "oa": true,
+  "oa_pdf": "https://ejournal.nusamandiri.ac.id/index.php/techno/article/download/6110/1371",
+  "abstrak": "The development of information technology is proliferating, along with the increasing human need for fast, precise, and accurate information. The role of information technology in supporting the business world will make it easier for business people to run their business. One of the business fields that can implement information technology is restaurants. Restaurant management is gradually changing from using conventional methods with manual recording to being more systematic through digital devices. With digital devices, restaurant managers can more efficiently record table reservations and food menu orders. On the consumer side, it is also easier because they can make reservations and food menus from anywhere via a computer or smartphone device connected to the internet. In this research, a web-based application will be created that is used as a means to record table reservations and order food menus with the case studies at Wisata Kampung Kemiri Jember. The design and creation of the website at Wisata Kampung Kemiri Jember uses the requirement prototyping software development method. For the testing process, the Black Box Testing method is used to test all features on the websit"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.22146/ijitee.49424",
+  "judul": "Management Information System of the Billing Subsystem: A Prototype Design",
+  "penulis": [
+   "Farida Setianingsih",
+   "Adhistya Erna Permanasari",
+   "Warsun Najib"
+  ],
+  "tahun": 2019,
+  "jurnal": "IJITEE (International Journal of Information Technology and Electrical Engineering)",
+  "country": "",
+  "penerbit": "Gadjah Mada University",
+  "url": "https://doi.org/10.22146/ijitee.49424",
+  "sitasi": 4,
+  "oa": true,
+  "oa_pdf": "https://jurnal.ugm.ac.id/ijitee/article/download/49424/26084",
+  "abstrak": "Prof. Soeparwi Veterinary Hospital is one of veterinary medical service providers in Yogyakarta ad Central Java areas in which the transaction and the documentation managing process is still done manually. Therefore, Prof. Soeparwi VH needs a management information system that facilitate them in managing process and documentation of transactions, one of which is through billing or billing subsystem. This subsystem was designed using UML and was developed in a form of web-based prototype using PHP and HTML languages as well as CSS with CodeIgniter framework and MySQL for database. The development of this billing subsystem applied a Rapid Application Development (RAD) model process that focused on the working model and obtained feedback from users to improve the system. Results of this system's development were evaluated with a system feasibility test and functionality test. A system feasibility test was administered by distributing Likert scale questionnaire and analysed them based on a summated rating scale method which showed a result of 85.4%. That result indicates that users strongly agree that the system has met their needs. The system functionality was tested using a black box"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.36378/jtos.v8i2.4692",
+  "judul": "Developing a Web-Based Printing Transaction System Using The Prototype Method: A Case Study at Amanah Advertising",
+  "penulis": [
+   "Annisa Dita Putri Kartika",
+   "Anindo Saka Fitri",
+   "Nambi Sembilu"
+  ],
+  "tahun": 2025,
+  "jurnal": "JURNAL TEKNOLOGI DAN OPEN SOURCE",
+  "country": "",
+  "penerbit": "Universitas Islam Kuantan Singingi",
+  "url": "https://doi.org/10.36378/jtos.v8i2.4692",
+  "sitasi": 16,
+  "oa": true,
+  "oa_pdf": "https://ejournal.uniks.ac.id/index.php/JTOS/article/download/4692/3457",
+  "abstrak": "Digital transformation is increasingly vital for micro, small, and medium enterprises (MSMEs), including those in the printing sector, to enhance their operational effectiveness. Prior to this study, Amanah Advertising managed its orders, transactions, and inventory manually, which frequently resulted in data recording errors and poor coordination. To address these challenges, this research developed a web-based transaction management information system using the Prototype method. The development process involved two iterative stages of user feedback to refine system functionality. Enhancements included the addition of key features, improvements to the user interface, and the implementation of discount management functionality. The system was developed using the CodeIgniter 4 framework to ensure better process integration and operational efficiency. Black-box testing validated that all system components functioned correctly. Furthermore, a User Acceptance Testing (UAT) evaluation using a Likert scale produced a feasibility score of 85.2%, categorized as “Very Good.” These findings indicate that the implemented system significantly improves operational efficiency, increases data acc"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.30871/jaic.v9i2.9231",
+  "judul": "Heavy Equipment Rental Information System Development using the Prototyping Method",
+  "penulis": [
+   "Yuli Fitrisia",
+   "Marcel Owen"
+  ],
+  "tahun": 2025,
+  "jurnal": "Journal of Applied Informatics and Computing",
+  "country": "",
+  "penerbit": "Politeknik Negeri Batam",
+  "url": "https://doi.org/10.30871/jaic.v9i2.9231",
+  "sitasi": 4,
+  "oa": true,
+  "oa_pdf": "https://jurnal.polibatam.ac.id/index.php/JAIC/article/download/9231/2683",
+  "abstrak": "A private company engaged in heavy equipment rental services, established on June 19, 2012, in Pekanbaru. In the current business process, customers who wish to rent heavy equipment or seek information about it can only do so during office hours, making the rental process less efficient. Record-keeping is still done using Excel, which increases the risk of data loss. Therefore, a solution has been proposed to develop a web-based information system to access and manage the process easily. The information system was developed using the prototyping method. The choice of the prototyping method is made to speed up development time, ease system completion, and avoid discrepancies between developers and users. The information system is then tested through Black Box testing and usability testing. From the Black Box testing results, it was found that the system's functionality for all users has been successfully implemented and operates as expected. Meanwhile, the usability testing results showed an average score of 89%, indicating that users strongly agree with the system's usability. This research helps to facilitate customers and administrators in the heavy equipment rental process by pr"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.59934/jaiea.v5i2.2185",
+  "judul": "Implementation of Prototyping Method in Lontara Studio Management Information System Bone Regency",
+  "penulis": [
+   "Andi Putri Atirah Masnur Andi Putri",
+   "Lilis Nur Hayati",
+   "Amaliah Faradibah"
+  ],
+  "tahun": 2026,
+  "jurnal": "Journal of Artificial Intelligence and Engineering Applications (JAIEA)",
+  "country": "",
+  "penerbit": "Yayasan Kita Menulis",
+  "url": "https://doi.org/10.59934/jaiea.v5i2.2185",
+  "sitasi": 1,
+  "oa": true,
+  "oa_pdf": "https://ioinformatic.org/index.php/JAIEA/article/download/2185/1473",
+  "abstrak": "Art studios play an important role in preserving traditional dance as a valuable cultural heritage; however, many still face operational challenges such as limited promotion, manual administrative processes, and unstructured rental services that reduce management effectiveness and public access. This study aims to design a web-based Management Information System (MIS) for Sanggar Lontara in Bone Regency using the prototyping method to support administrative management and service rental activities in accordance with user needs. The system was developed through an iterative prototyping approach involving requirement analysis, design, implementation, evaluation, and refinement with active participation from studio administrators. System evaluation consisted of alpha testing using black-box testing and beta testing through a Likert-scale questionnaire distributed to 32 respondents across six assessment indicators. The developed system includes service catalogs, online booking, payment proof uploads, administrative verification, reporting, portfolio galleries, studio information, and role-based access for administrators, renters, and managers. Alpha testing demonstrated a 100% success "
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.59024/jiti.v4i3.2310",
+  "judul": "Rancang Bangun Sistem Inventory Gudang Logistik Berbasis Web Menggunakan Metode Prototype",
+  "penulis": [
+   "Stanisslaus Vega",
+   "Asri Samsiar Ilmananda"
+  ],
+  "tahun": 2026,
+  "jurnal": "JURNAL ILMIAH SAINS TEKNOLOGI DAN INFORMASI",
+  "country": "",
+  "penerbit": "CV. Alim's Publishing",
+  "url": "https://doi.org/10.59024/jiti.v4i3.2310",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://jurnal.alimspublishing.co.id/index.php/JITI/article/download/2310/1465",
+  "abstrak": "Managing goods in a logistics warehouse requires a system capable of providing rapid, accurate, and integrated information. Manual recording processes can lead to inaccurate stock data, duplicate records, and delays in report generation. This study aims to develop a web-based logistics warehouse inventory information system for PT Sinar Suri (Kaimana Branch) using the Laravel framework and the Prototyping method. System development began with identifying requirements through interviews, followed by Prototype creation, user evaluation, implementation using Laravel and MySQL, and testing via Black Box Testing and the System Usability Scale (SUS). The resulting system features role-based authentication, facilitates the management of master item data, records inbound and outbound transactions, automatically monitors stock levels, and streamlines inventory report generation. This system enhances inventory management effectiveness by enabling organized control and monitoring of item information; this reduces recording errors, accelerates reporting, and improves stock control quality, ultimately supporting operational decision-making within the warehouse."
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.69916/jkbti.v5i3.500",
+  "judul": "An Integrated Web-Based Sales Information System for Original Second-Hand Footwear: A Prototype-Based Case Study of PT. Taria_2ndshoes",
+  "penulis": [
+   "Dinda Puspa Sari",
+   "Andi Marwan Elhanafi"
+  ],
+  "tahun": 2026,
+  "jurnal": "Jurnal Kecerdasan Buatan dan Teknologi Informasi",
+  "country": "",
+  "penerbit": "CV. Ninety Media Publisher",
+  "url": "https://doi.org/10.69916/jkbti.v5i3.500",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://ojs.ninetyjournal.com/JKBTI/article/download/500/278",
+  "abstrak": "The sale of original second-hand footwear requires transparent and well-organized product information because each item may differ in physical condition, size, appearance, availability, and level of wear. At PT. Taria_2ndshoes, product promotion and customer communication were previously conducted primarily through social media and private messages, resulting in product, stock, payment, transaction, and reporting information being distributed across separate channels. This study aimed to design and implement a web-based shoe sales information system using the Prototype method and to evaluate its principal functions through black-box testing. The development process comprised requirements identification, rapid design, prototype construction, evaluation, system development, and functional testing. The implemented application integrates customer and administrator workflows, including product catalog access, search and category filtering, registration, authentication, shopping cart, checkout, payment-proof submission, product management, transaction management, user management, and sales reporting. The system was developed using PHP, CodeIgniter 3, MySQL, HTML, CSS, Bootstrap, and XAMP"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.32672/jnkti.v8i6.10050",
+  "judul": "Design of a Web-Based Batik Marketing Information System Using a Prototype Approach",
+  "penulis": [
+   "Dedi Santosa",
+   "Sumardiono Sumardiono",
+   "Ghina Sonia"
+  ],
+  "tahun": 2025,
+  "jurnal": "Jurnal Nasional Komputasi dan Teknologi Informasi (JNKTI)",
+  "country": "",
+  "penerbit": "Universitas Serambi Mekkah",
+  "url": "https://doi.org/10.32672/jnkti.v8i6.10050",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://ojs.serambimekkah.ac.id/jnkti/article/download/10050/pdf",
+  "abstrak": "The development of information technology has driven digital transformation in various industrial sectors, including the batik home industry. However, the Batik Binar UMKM still faces marketing challenges related to the public's understanding of the philosophy of batik and the use of traditional sales systems. This study aims to design a dynamic and easy-to-use web-based batik sales information system, as well as provide education to the public about batik. The research method used is descriptive-qualitative, with data collection through observation, interviews, and literature studies. The system development used a prototype method that includes the stages of communication, planning, modeling, construction, and evaluation. The results showed that the system was successfully designed with features such as product man-agement, transactions, and reports. Black box testing and user questionnaires showed a system feasibility level of 77.9%, which means it is feasible to implement. This system can support batik marketing more efficiently and effectively. Keywords: batik; information system; prototype method; web-based system; umkm; Abstrak - Perkembangan teknologi informasi telah mendoro"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.32877/bt.v8i2.3342",
+  "judul": "Design and Development of a Web-Based Boarding House Management Information System Using RAD Method",
+  "penulis": [
+   "M Ilham Praditya A.N",
+   "Abdul Rezha Efrat Najaf",
+   "Seftin Fitri Ana Wati"
+  ],
+  "tahun": 2025,
+  "jurnal": "bit-Tech",
+  "country": "",
+  "penerbit": "Komunitas Dosen Indonesia",
+  "url": "https://doi.org/10.32877/bt.v8i2.3342",
+  "sitasi": 1,
+  "oa": true,
+  "oa_pdf": "",
+  "abstrak": "The rapid growth of urban migration in Indonesia, particularly among students and workers, has increased the demand for efficient and integrated boarding house management systems. However, many boarding house businesses still rely on manual processes for tenant registration, payment tracking, and data recording, leading to inefficiencies and data inaccuracies. This study aims to design and develop a web-based boarding house management information system to optimize operational performance and enhance service quality for both owners and tenants. The system was developed using the Rapid Application Development (RAD) method, which emphasizes iterative prototyping, user involvement, and rapid feedback to ensure functional alignment with user requirements. The application was built with ReactJS for the frontend, ExpressJS for the backend, and PostgreSQL as the database, integrated with the Midtrans payment gateway to enable secure, real-time transactions. A key contribution of this study is the combination of RAD methodology with Midtrans integration, providing a scalable and user-friendly solution for small-scale property management. The system’s functionality was tested using Black Bo"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "",
+  "judul": "Implementation of Server Up-Scaling to Improve the Performance and Reliability of the ZIS Information System",
+  "penulis": [
+   "Muhammad Azzahari",
+   "Safriadi Safriadi",
+   "Arwin Putra",
+   "Risky Ridha",
+   "Rozaliana Rozaliana"
+  ],
+  "tahun": 2025,
+  "jurnal": "Journal of Artificial Intelligence and Software Engineering (J-AISE)",
+  "country": "",
+  "penerbit": "Politeknik Negeri Lhokseumawe",
+  "url": "https://e-jurnal.pnl.ac.id/JAISE/article/view/8725",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://e-jurnal.pnl.ac.id/JAISE/article/download/8725/5717",
+  "abstrak": "The management of zakat, infaq, and shadaqah (ZIS) using information systems requires reliable server infrastructure to ensure system performance and service availability. The ZIS Information System experienced performance degradation and service instability due to increasing user access and system activities. This study aims to implement server up-scaling to improve the performance and reliability of the ZIS Information System. The research method employed is Research and Development (RD) using a prototyping approach. Server up-scaling was implemented by increasing server resource capacity, including memory and processor, without modifying the existing system architecture. System testing was conducted using black box testing to verify functional correctness, along with performance testing based on response time and system downtime before and after up-scaling. The results show that server up-scaling significantly reduces response time and eliminates system downtime during the testing period. Therefore, server up-scaling is proven to be an effective approach for improving the performance and reliability of web-based ZIS information systems."
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.55826/jtmit.v3i2.347",
+  "judul": "Geolocation in Online Presence, Website Usability Testing, Information System Prototyping, QR Code Presence System",
+  "penulis": [
+   "Saeful Firmansyah"
+  ],
+  "tahun": 2024,
+  "jurnal": "Jurnal Teknologi dan Manajemen Industri Terapan",
+  "country": "",
+  "penerbit": "Yayasan Inovasi Kemajuan Intelektual",
+  "url": "https://doi.org/10.55826/jtmit.v3i2.347",
+  "sitasi": 1,
+  "oa": true,
+  "oa_pdf": "https://jurnal-tmit.com/index.php/home/article/download/347/105",
+  "abstrak": "Penelitian ini bertujuan untuk mengembangkan sistem informasi presensi luring dan daring berbasis website dengan teknologi QR Code, swafoto, dan geolokasi menggunakan metode prototipe. Sistem ini dirancang dan diimplementasikan menggunakan layanan hosting dengan domain internet dan bahasa pemrograman PHP versi 8.2.12, yang didukung oleh CSS, JavaScript, dan MySQL sebagai DBMS melalui phpMyAdmin. Sistem ini menyediakan fitur presensi luring melalui pemindaian QR Code di zona batas dan presensi daring dengan swafoto yang terintegrasi geolokasi untuk verifikasi lokasi pengguna. Interface sistem dirancang responsif untuk kompatibilitas dengan perangkat desktop dan mobile, memudahkan adaptasi pengguna. Pengujian sistem meliputi pengujian blackbox untuk identifikasi kesalahan dan pengujian usability dengan metode SUS (System Usability Scale), yang menghasilkan skor rata-rata 72,60% dari 50 responden, menunjukkan bahwa sistem berada dalam kategori \"Baik\". Hasil ini menunjukkan bahwa sistem informasi presensi yang dikembangkan berhasil dan efektif berdasarkan evaluasi yang dilakukan."
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.32832/inovatif.v9i2.3295",
+  "judul": "Integration of Design Thinking and Scrum for the Development of a Clinical Information System Using the Technology Acceptance Model",
+  "penulis": [
+   "Mhd Daffa Mufqi",
+   "R. Rizal Isnanto",
+   "Jatmiko Endro Suseno"
+  ],
+  "tahun": 2026,
+  "jurnal": "Jurnal Inovatif Inovasi Teknologi Informasi dan Informatika",
+  "country": "",
+  "penerbit": "Ibn Khaldun Bogor University",
+  "url": "https://doi.org/10.32832/inovatif.v9i2.3295",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://ejournal2.uika-bogor.ac.id/index.php/INOVATIF/article/download/3295/1747",
+  "abstrak": "Manual patient record-keeping at clinics can lead to data duplication, delays in retrieving information, and scheduling conflicts. This study aims to develop a web-based clinic management information system at the GenQi Center Clinic in Medan by integrating Design Thinking (DT) and Agile Scrum, as well as to evaluate user acceptance using the Technology Acceptance Model (TAM). The DT methodology includes the Empathize, Define, Ideate, and Prototype phases through observation, interviews, empathy maps, personas, UML modeling, and Figma prototypes. User requirements were translated into a Product Backlog, which was implemented over six one-week sprints using Laravel and MySQL. The system was tested through black-box testing and evaluated using a five-point Likert-scale TAM questionnaire completed by 30 doctors, nurses, and administrative staff from six clinic branches. This study identified five main problems that were translated into 11 functional requirements, four non-functional requirements, and eight Product Backlog Items. All 58 black-box test scenarios produced the expected outputs. The average scores for Perceived Usefulness, Perceived Ease of Use, Behavioral Intention, and A"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.58777/its.v3i1.540",
+  "judul": "Optimization of Donation Management at Daarul Multazam Islamic Boarding School Using a Laravel-Based Web Information System",
+  "penulis": [
+   "Junaidi Junaidi"
+  ],
+  "tahun": 2026,
+  "jurnal": "Information Technology and Systems",
+  "country": "",
+  "penerbit": "Santoso Academy Network",
+  "url": "https://doi.org/10.58777/its.v3i1.540",
+  "sitasi": 1,
+  "oa": true,
+  "oa_pdf": "https://sanscientific.com/journal/index.php/its/article/download/540/700",
+  "abstrak": "Manual donation management at Pondok Pesantren Daarul Multazam poses challenges related to efficiency, reach, and transparency, which could potentially reduce donor trust. This study aims to design and develop an integrated web-based donation reception information system to address these issues. The software development methodology used is the Prototype Method, which emphasizes an iterative process through continuous evaluation with stakeholders to ensure the system built meets the real needs of users. This system is developed using a combination of modern technologies, namely the Laravel framework for the backend, Vue.js for a dynamic user interface, and Tailwind CSS for responsive design. The result of this study is a functional web donation application that has undergone a series of tests. Functional testing using the Black Box Testing method showed that all features worked as expected, while feasibility testing through User Acceptance Testing (UAT) showed a task completion success rate of 100%, indicating that the system is highly acceptable and easy to use. The limitation of this study is its focus on a single case study, and future research could explore the scalability as we"
+ },
+ {
+  "sumber": "openalex",
+  "doi": "10.33050/ccit.v19i1.3904",
+  "judul": "Analysis and Design of Food Price Data Processing Information System",
+  "penulis": [
+   "Salsa Dilah Priska",
+   "Syahrullah Syahrullah",
+   "Deny Wiria Nugraha",
+   "Nouval Trezandy Lapatta",
+   "Chairunnisa Ar Lamasitudju"
+  ],
+  "tahun": 2026,
+  "jurnal": "CCIT Journal",
+  "country": "",
+  "penerbit": "Universitas Raharja",
+  "url": "https://doi.org/10.33050/ccit.v19i1.3904",
+  "sitasi": 0,
+  "oa": true,
+  "oa_pdf": "https://ejournal.raharja.ac.id/ccit/article/download/3904/2245",
+  "abstrak": "Food prices have an important role in maintaining economic stability and public welfare, as price fluctuations can have a direct impact on purchasing power and inflation. However, the manual process of recording and reporting food price data at the Department of Agriculture and Food Security of Palu City results in inefficiencies, inaccuracies, and limited accessibility. This study presents the design and development of a web-based information system using the prototyping method, aimed at improving the efficiency of food price data management. The system was developed through iterative interaction between users and developers, and data collection was conducted through interviews, observations, and documentation. System functionality was tested using black-box testing, while usability was evaluated using the System Usability Scale (SUS). The system achieved an average SUS score of 74, which falls into the “Good” category, indicating that it is easy to use. Key features include daily price input, automatic average calculations, and report submission with approval workflows. This research contributes as the first implementation of a food price information system at the Agriculture and"
+ }
+]
