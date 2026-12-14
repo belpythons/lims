@@ -36,7 +36,29 @@
 
 ---
 
-## 3. Running Locally (H2 Database)
+## 3. Quick Start on Windows (`jalankan-lims.bat`)
+
+Double-click `jalankan-lims.bat` in the project root, or run it from Command Prompt:
+
+```bat
+jalankan-lims.bat                 :: menu: H2 or Oracle
+jalankan-lims.bat h2              :: local H2, no Docker (recommended)
+jalankan-lims.bat oracle          :: local Oracle XE 11 via Docker
+jalankan-lims.bat h2 --lewati-build   :: reuse target\lims.war, skip compile
+jalankan-lims.bat h2 --reset-h2       :: wipe the local H2 database and reseed
+jalankan-lims.bat h2 --tes            :: run unit tests during the build
+```
+
+The script runs four steps:
+
+1. **Setup** - finds a JDK (offers to install Temurin JDK 8 via `winget` if none) and uses Maven from `PATH`, or downloads Maven 3.9.9 once into `.lims-run\maven`.
+2. **Database sync**
+   - **H2:** the schema is updated from the entities at boot (`ddl-auto=update`) and the `h2` seeders fill the sample data.
+   - **Oracle:** the script starts `docker/oracle-xe`, waits until the container is healthy, installs `sql/03_lims_oracle.sql` on an empty schema, and runs each `sql/migration_*.sql` once. Applied migrations are tracked in `.lims-run\oracle-migrasi-selesai.txt` and logged in `.lims-run\log\`. The Oracle passwords come from `ORACLE_PW_LOKAL` / `LIMS_PW_LOKAL`, from `config\oracle-lokal.env` (git-ignored), or from a hidden prompt.
+3. **Build** - `mvn clean package -DskipTests` produces `target\lims.war`.
+4. **Run** - `java -jar target\lims.war` starts the app in the same window. A hidden watcher opens the default browser at `http://localhost:8090/lims/` as soon as the app answers. If port 8090 is already in use, the script offers to just open the browser.
+
+## 4. Running Locally (H2 Database)
 
 ### Prerequisites
 - JDK 8 or higher (compiles with `-source 1.8` / `-target 1.8`)
@@ -66,7 +88,7 @@ mvn spring-boot:run -Dspring-boot.run.profiles=h2
 
 ---
 
-## 4. Running with Oracle Database
+## 5. Running with Oracle Database
 
 ```bash
 export LIMS_ORA_URL="jdbc:oracle:thin:@//localhost:1521/XE"
@@ -79,7 +101,7 @@ See [sql/README.md](sql/README.md) for DDL setup.
 
 ---
 
-## 5. Build & Test
+## 6. Build & Test
 
 ```bash
 # Run test suite
@@ -91,10 +113,11 @@ mvn clean package -DskipTests
 
 ---
 
-## 6. Project Structure
+## 7. Project Structure
 
 ```text
 ├── docker/             # Local Oracle XE Docker Compose setup
+├── jalankan-lims.bat   # Windows one-click setup, DB sync, build, run
 ├── docs/tugas-akhir/   # Final-project report draft (Ch. I–III) and pitch deck, with their generators
 ├── scripts/            # Build helper scripts
 ├── sql/                # Oracle DDL and migration scripts
@@ -107,7 +130,7 @@ mvn clean package -DskipTests
 
 ---
 
-## 7. Final-Project Documents (`docs/tugas-akhir/`)
+## 8. Final-Project Documents (`docs/tugas-akhir/`)
 
 | File | Content |
 |---|---|

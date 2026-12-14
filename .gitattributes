@@ -1,0 +1,3 @@
+# Skrip Windows wajib CRLF; label dan goto di cmd bisa gagal dengan LF.
+*.bat text eol=crlf
+*.cmd text eol=crlf

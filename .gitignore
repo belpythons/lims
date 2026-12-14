@@ -76,3 +76,8 @@ WhatsApp Image*
 /backups/
 /*.log
 /dummy file/
+
+# ============================================================
+# jalankan-lims.bat (Maven unduhan, log SQL, catatan migrasi)
+# ============================================================
+.lims-run/
