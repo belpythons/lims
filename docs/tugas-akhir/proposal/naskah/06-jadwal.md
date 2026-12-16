@@ -1,28 +1,21 @@
+# JADWAL PENELITIAN
 
-## 6. Jadwal Penelitian — 3 Agustus – 30 November 2026
+Pelaksanaan penelitian dijadwalkan berlangsung selama empat bulan, terhitung sejak **3 Agustus hingga 30 November 2026** (enam belas minggu efektif yang dibagi ke dalam empat minggu per bulan untuk Agustus, September, Oktober, dan November 2026). Penjadwalan ini diselaraskan dengan siklus pengembangan *Prototyping* iteratif bersama pengguna laboratorium—mulai dari studi literatur dan observasi sistem lama *Pipeline Optimization & Data System* (PODS), analisis kebutuhan dan pemodelan skema GC maupun basis data Oracle XE, perancangan serta implementasi modul utama, evaluasi iteratif bersama analis dan supervisor, hingga tahapan pengujian formal *Black-box*, kuesioner *System Usability Scale* (SUS), pengukuran komparatif *turnaround time* (TAT), analisis hasil, penyusunan naskah, dan seminar hasil. Rincian jadwal kegiatan penelitian disajikan pada Tabel 4.
 
-Tabel di bawah mencetak kronologi 4 bulan penelitian, dengan setiap bulan dibagi menjadi minggu 1–4. Setiap minggu diasiri dengan sel berwarna abu-abu untuk kemudahan pengawasan dan pelaporan progres.
+Tabel 4. Jadwal Penelitian Periode 3 Agustus – 30 November 2026
 
-| No | Deskripsi Kegiatan | Minggu 1 | Minggu 2 | Minggu 3 | Minggu 4 |
-|---|---|---|---|---|---|
-| **Agustus 2026** | | | | | |
-| 1 | Studi literatur & observasi di lokasi penelitian | ☐ | ☐ | ☐ | ☐ |
-| 2 | Analisis kebutuhan berdasarkan 70 keluhan pengguna (Fase 3) | | ☐ | | |
-| 3 | Perancangan prototipe modul integrasi GC | | | ☐ | |
-| 4 | Implementasi modul utama (import CSV GC otomatis) | | | | ☐ |
-| **September 2026** | | | | | |
-| 5 | Evaluasi prototipe bersama pengguna & iterasi | | ☐ | ☐ | |
-| 6 | Pengujian Black-box (fitur utama register→approval→LHU/CoA) | | | ☐ | |
-| 7 | Pengujian SUS (kuesioner 10 pertanyaan, 10 pengguna) | | | | ☐ |
-| 8 | Pengukuran TAT (receive→CoA sebelum vs sesudah prototipe) | | | | ☐ |
-| **Oktober 2026** | | | | | |
-| 9 | Implementasi modul FEFO expiry tracking otomatis | | ☐ | ☐ | |
-| 10 | Implementasi gerbang RFID otomatis | | | ☐ | |
-| 11 | Implementasi persetujuan berjenjang berbasis LDAP | | | | ☐ |
-| 12 | Perbaikan & iterasi berdasarkan feedback evaluasi SUS | | | | ☐ |
-| **November 2026** | | | | | |
-| 13 | Analisis hasil lengkap: TAT, SUS, kesalahan transkripsi, FEFO, RFID | | | | ☐ |
-| 14 | penyusunan naskah proposal lengkap (Bab I–IX) | | | | ☐ |
-| 15 | Seminar hasil & diskusi dengan pembina | | | | ☐ |
+| No | Deskripsi Kegiatan | Agustus | | | | September | | | | Oktober | | | | November | | | |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| | | 1 | 2 | 3 | 4 | 1 | 2 | 3 | 4 | 1 | 2 | 3 | 4 | 1 | 2 | 3 | 4 |
+| 1 | Studi literatur dan observasi sistem lama (PODS, survei kepuasan pelanggan, dan rapat kebutuhan) | # | # | | | | | | | | | | | | | | |
+| 2 | Analisis kebutuhan sistem dan pemodelan basis data serta hierarki parameter GC (`GAS-COMP`, Oracle XE) | | # | # | | | | | | | | | | | | | |
+| 3 | Perancangan prototipe antarmuka dan arsitektur lima modul LIMS | | | # | # | | | | | | | | | | | | |
+| 4 | Implementasi modul utama (Sampel/GC CSV `LimsGcReader`, QMS ISO 17025, *Manpower*, *Maintenance*, dan *Inventory* FEFO/RFID/AI) | | | | # | # | # | # | # | # | # | | | | | | |
+| 5 | Evaluasi prototipe bersama pengguna dan iterasi perbaikan (*Prototyping*) | | | | | | # | # | # | # | # | # | # | | | | |
+| 6 | Pengujian fungsional (*Black-box testing* dan verifikasi 67 kelas uji otomatis) | | | | | | | | | | | # | # | # | | | |
+| 7 | Pengujian kegunaan (*System Usability Scale*/SUS) dan pengukuran komparatif TAT serta kesalahan transkripsi | | | | | | | | | | | | | # | # | | |
+| 8 | Analisis hasil pengujian dan evaluasi ketercapaian tujuan penelitian | | | | | | | | | | | | | | # | # | |
+| 9 | Penyusunan naskah proposal dan laporan hasil penelitian | | | | | | | | | | | | | # | # | # | # |
+| 10 | Seminar hasil dan pengajuan Tugas Akhir | | | | | | | | | | | | | | | | # |
 
-*Catang: Setiap minggu diasiri dengan sel berwarna abu-abu. Kegiatan bisa bergeser satu minggu jika ditemukan hambatan teknis selama observasi di lokasi (Minggu 1–2 Agustus). Total durasi: 4 bulan (3 Agustus – 30 November 2026).*
+Keterangan: Sel berwarna abu-abu menunjukkan minggu pelaksanaan aktif pada periode 3 Agustus – 30 November 2026.

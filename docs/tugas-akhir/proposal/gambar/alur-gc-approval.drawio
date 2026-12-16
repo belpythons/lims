@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mxfile host="app.diagrams.net" modified="2026-12-14T00:00:00.000Z" agent="drawio-builder" version="24.0.0" type="device">
+  <diagram id="diag1" name="Alur GC &amp; Approval">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1180" pageHeight="740" math="0" shadow="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="2" value="&lt;b&gt;ALUR TEKNIS IMPOR CSV GC MULTI-INJEKSI &amp;amp; PERSETUJUAN LINTAS DEPARTEMEN (AKTUAL DI KODE)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#0F172A;fontColor=#FFFFFF;fontSize=13;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="30" y="20" width="1120" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="3" value="&lt;b&gt;A. Alur Impor CSV Kromatografi Gas (GC) Multi-Injeksi, Audit Raw Data, hingga LHU&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0F9FF;strokeColor=#0284C7;strokeWidth=1.5;verticalAlign=top;fontSize=12;fontColor=#075985;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="30" y="82" width="1120" height="344" as="geometry"/>
+        </mxCell>
+        <mxCell id="4" value="&lt;b&gt;1. Register &amp;amp; Grup GAS-COMP&lt;/b&gt;&lt;br&gt;&lt;code&gt;LimsGasSeeder&lt;/code&gt; petakan 7 titik &lt;i&gt;stream&lt;/i&gt; ke induk &lt;code&gt;GAS-COMP&lt;/code&gt; (98 chip parameter rutin) pada &lt;code&gt;/laboratory/register-routine&lt;/code&gt;." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0EA5E9;strokeWidth=1.2;fontSize=10.5;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="50" y="126" width="230" height="94" as="geometry"/>
+        </mxCell>
+        <mxCell id="5" value="&lt;b&gt;2. Unggah CSV Per Injeksi&lt;/b&gt;&lt;br&gt;Pada &lt;code&gt;/result-entry/import/{sampleId}&lt;/code&gt;, analis unggah berkas CSV &lt;i&gt;Running 1&lt;/i&gt;, &lt;i&gt;Running 2&lt;/i&gt;, dst. (tanpa saling menimpa)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0EA5E9;strokeWidth=1.2;fontSize=10.5;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="325" y="126" width="235" height="94" as="geometry"/>
+        </mxCell>
+        <mxCell id="6" value="&lt;b&gt;3. Parsing oleh LimsGcReader&lt;/b&gt;&lt;br&gt;Ekstrak &lt;code&gt;Norm. Amount (%)&lt;/code&gt;, baris &lt;code&gt;TOTAL&lt;/code&gt;, &lt;code&gt;HHV&lt;/code&gt;, &amp;amp; deteksi tanda &lt;code&gt;Manual Mod.&lt;/code&gt; dari laporan OpenLab GC." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0EA5E9;strokeWidth=1.2;fontSize=10.5;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="605" y="126" width="240" height="94" as="geometry"/>
+        </mxCell>
+        <mxCell id="7" value="&lt;b&gt;4. Simpan LimsGcRun &amp;amp; Raw CSV&lt;/b&gt;&lt;br&gt;Setiap injeksi disimpan sebagai rekaman baca-saja; CSV mentah dapat diunduh lewat &lt;code&gt;/gc-run/{runId}/berkas&lt;/code&gt;." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0EA5E9;strokeWidth=1.2;fontSize=10.5;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="890" y="126" width="240" height="94" as="geometry"/>
+        </mxCell>
+        <mxCell id="8" value="&lt;b&gt;5. Perata-rataan &amp;amp; Release&lt;/b&gt;&lt;br&gt;Analis mencentang injeksi valid; server menghitung rata-rata dinamis lalu melepas hasil via &lt;code&gt;/result-entry/release&lt;/code&gt;." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0EA5E9;strokeWidth=1.2;fontSize=10.5;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="890" y="268" width="240" height="94" as="geometry"/>
+        </mxCell>
+        <mxCell id="9" value="&lt;b&gt;6. Validation &amp;amp; Jejak Reject&lt;/b&gt;&lt;br&gt;Supervisor meninjau tabel komposisi melintang di &lt;code&gt;/validation&lt;/code&gt;; aksi &lt;i&gt;Reject&lt;/i&gt; menyalin nilai lama ke &lt;code&gt;rawDataHistory&lt;/code&gt;." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0EA5E9;strokeWidth=1.2;fontSize=10.5;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="605" y="268" width="240" height="94" as="geometry"/>
+        </mxCell>
+        <mxCell id="10" value="&lt;b&gt;7. Evaluasi Spec &amp;amp; Approval&lt;/b&gt;&lt;br&gt;&lt;code&gt;LimsSpecTitik&lt;/code&gt; menyorot nilai &lt;i&gt;off-spec&lt;/i&gt; (merah) lalu masuk antrean persetujuan akhir di &lt;code&gt;/laboratory/approval&lt;/code&gt;." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0EA5E9;strokeWidth=1.2;fontSize=10.5;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="325" y="268" width="235" height="94" as="geometry"/>
+        </mxCell>
+        <mxCell id="11" value="&lt;b&gt;8. Terbit CoA/LHU &amp;amp; Trending&lt;/b&gt;&lt;br&gt;Cetak LHU (&lt;code&gt;/reporting/coa/{sampleId}&lt;/code&gt;), ekspor CSV, serta analisis tren multi-tanggal di &lt;code&gt;/trending&lt;/code&gt;." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0EA5E9;strokeWidth=1.2;fontSize=10.5;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="50" y="268" width="230" height="94" as="geometry"/>
+        </mxCell>
+        <mxCell id="12" value="&lt;b&gt;Catatan Kejujuran Modul Gas:&lt;/b&gt; Fitur &lt;i&gt;bulk report&lt;/i&gt; satu putaran 7 titik gas (&lt;code&gt;N22&lt;/code&gt;) &amp;amp; batas spek lengkap masih menunggu ketetapan master resmi laboratorium." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#38BDF8;fontSize=10.5;fontColor=#0C4A6E;" vertex="1" parent="1">
+          <mxGeometry x="50" y="376" width="1080" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.8;strokeColor=#0284C7;endArrow=block;endFill=1;" edge="1" parent="1" source="4" target="5">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="14" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.8;strokeColor=#0284C7;endArrow=block;endFill=1;" edge="1" parent="1" source="5" target="6">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="15" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.8;strokeColor=#0284C7;endArrow=block;endFill=1;" edge="1" parent="1" source="6" target="7">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="16" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.8;strokeColor=#0284C7;endArrow=block;endFill=1;" edge="1" parent="1" source="7" target="8">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="17" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.8;strokeColor=#0284C7;endArrow=block;endFill=1;" edge="1" parent="1" source="8" target="9">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="18" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.8;strokeColor=#0284C7;endArrow=block;endFill=1;" edge="1" parent="1" source="9" target="10">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="19" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.8;strokeColor=#0284C7;endArrow=block;endFill=1;" edge="1" parent="1" source="10" target="11">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="20" value="&lt;b&gt;B. Alur Persetujuan Permintaan Uji Lintas Departemen (Kondisi Aktual Pasca-Pencabutan HR)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=1.5;verticalAlign=top;fontSize=12;fontColor=#92400E;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="30" y="448" width="1120" height="272" as="geometry"/>
+        </mxCell>
+        <mxCell id="21" value="&lt;b&gt;1. Departemen Pemohon&lt;/b&gt;&lt;br&gt;Mengajukan permintaan uji non-rutin (RLS) di &lt;code&gt;/laboratory/register&lt;/code&gt; dengan katalog &lt;i&gt;Substance&lt;/i&gt; terstruktur." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#F59E0B;strokeWidth=1.2;fontSize=10.5;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="50" y="492" width="230" height="108" as="geometry"/>
+        </mxCell>
+        <mxCell id="22" value="&lt;b&gt;2. Antrean Sample Approval&lt;/b&gt;&lt;br&gt;Permintaan wajib singgah di &lt;code&gt;/laboratory/sample-approval&lt;/code&gt; sebelum dapat diterima oleh petugas lab." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#F59E0B;strokeWidth=1.2;fontSize=10.5;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="325" y="492" width="235" height="108" as="geometry"/>
+        </mxCell>
+        <mxCell id="23" value="&lt;b&gt;3. LimsApprovalMailService (Parsial)&lt;/b&gt;&lt;br&gt;&lt;code&gt;tetapkanAtasan()&lt;/code&gt; dikosongkan melalui stub &lt;code&gt;HrisPersonelClientBuntu&lt;/code&gt; pasca-pencabutan &lt;code&gt;POS_REPORT_TO&lt;/code&gt; HR (26 Agu 2026)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.5;fontSize=10.5;fontColor=#78350F;" vertex="1" parent="1">
+          <mxGeometry x="605" y="492" width="240" height="108" as="geometry"/>
+        </mxCell>
+        <mxCell id="24" value="&lt;b&gt;4. Keputusan &amp;amp; Reception&lt;/b&gt;&lt;br&gt;Otorisasi turun ke peran &lt;code&gt;ADMIN / MANAGER / SUPERVISOR&lt;/code&gt; (&lt;code&gt;bolehSetujuSample()&lt;/code&gt;) → lanjut ke &lt;code&gt;/laboratory/reception&lt;/code&gt;." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#F59E0B;strokeWidth=1.2;fontSize=10.5;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="890" y="492" width="240" height="108" as="geometry"/>
+        </mxCell>
+        <mxCell id="25" value="&lt;b&gt;Keterbukaan Status Parsial &amp;amp; Peta Jalan (&lt;i&gt;Future Dev&lt;/i&gt;):&lt;/b&gt; (1) Rantai atasan otomatis (&lt;code&gt;N15&lt;/code&gt;) belum mengirim surel langsung ke atasan pemohon sampai master hierarki internal atau atribut &lt;code&gt;manager&lt;/code&gt; LDAP resmi disepakati. (2) Otorisasi granular tingkat tombol (&lt;code&gt;hasAction&lt;/code&gt; / &lt;code&gt;requireAction&lt;/code&gt;, &lt;code&gt;N16&lt;/code&gt;) dan delegasi peran berbatas waktu saat supervisor cuti (&lt;code&gt;N21&lt;/code&gt;) masuk rencana pengembangan tahap &lt;i&gt;Next&lt;/i&gt;." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#F59E0B;fontSize=10.5;fontColor=#78350F;align=left;spacingLeft=12;spacingRight=12;" vertex="1" parent="1">
+          <mxGeometry x="50" y="616" width="1080" height="86" as="geometry"/>
+        </mxCell>
+        <mxCell id="26" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.8;strokeColor=#D97706;endArrow=block;endFill=1;" edge="1" parent="1" source="21" target="22">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="27" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.8;strokeColor=#D97706;endArrow=block;endFill=1;" edge="1" parent="1" source="22" target="23">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="28" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1.8;strokeColor=#D97706;endArrow=block;endFill=1;" edge="1" parent="1" source="23" target="24">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

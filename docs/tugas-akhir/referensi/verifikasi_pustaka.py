@@ -270,19 +270,19 @@ TERPILIH = [
         "dipakai_di": "Tinjauan Literatur; SOTA",
     },
     {
-        "doi": "10.1016/j.jii.2016.08.001",
-        "topik": "rfid-warehouse",
-        "jenis": "jurnal",
-        "sinta_scopus": "Scopus Q1",
-        "kw_file": "rfid-warehouse-feasibility",
-        "dipakai_di": "Tinjauan Literatur",
-    },
-    {
-        "doi": "10.17485/ijst/v17i46.3463",
-        "topik": "rfid-inventory-opt",
+        "doi": "10.51903/dn7ejk03",
+        "topik": "chem-lab-inventory",
         "jenis": "jurnal",
         "sinta_scopus": "DOAJ",
-        "kw_file": "rfid-inventory-optimization",
+        "kw_file": "chemical-lab-inventory-prototype",
+        "dipakai_di": "Tinjauan Literatur; SOTA",
+    },
+    {
+        "doi": "10.56397/fms.2024.06.07",
+        "topik": "rfid-inventory-roi",
+        "jenis": "jurnal",
+        "sinta_scopus": "-",
+        "kw_file": "rfid-inventory-roi",
         "dipakai_di": "Tinjauan Literatur",
     },
 
@@ -984,6 +984,16 @@ def main():
         w = csv.writer(f)
         w.writerow(["no", "kunci", "judul", "penulis", "tahun", "venue", "jenis", "DOI", "URL", "OA?", "file", "sinta/scopus", "dipakai_di"])
         w.writerows(csv_rows)
+
+    # Bersihkan berkas sisa di pdf/ dan metadata-only/ yang tidak termasuk dalam hasil verifikasi terkini
+    valid_pdfs = {pathlib.Path(r["pdf_file"]).name for r in tabel if r["pdf_file"]}
+    for p in PDF_DIR.glob("*.pdf"):
+        if p.name not in valid_pdfs:
+            p.unlink()
+    valid_metas = {f"{r['key']}.json" for r in tabel if not r["pdf_file"]}
+    for p in META_DIR.glob("*.json"):
+        if p.name not in valid_metas:
+            p.unlink()
 
     jp = sum(1 for r in tabel if r["jenis"] in ("jurnal", "prosiding"))
     sinta_cnt = sum(1 for r in tabel if str(r["sinta_scopus"]).startswith("Sinta"))

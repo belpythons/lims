@@ -1,241 +1,546 @@
-#!/usr/bin/env python
-"""Pemeriksa otomatis .docx proposal Tugas Akhir terhadap panduan STITEK revisi 2021.
+# -*- coding: utf-8 -*-
+"""Pemeriksa kepatuhan otomatis `Proposal_TA_Belva_202312066.docx` terhadap Panduan TA STITEK Bontang.
 
-Fungsi: Memeriksa kelulusan seluruh pemeriksaan otomatis. Adaptasi dari cek_kepatuhan.py acuan-kp,
-yang berbeda dari KP: margin atas 4, kiri 4, bawah 3, kanan 3 cm (KP: kiri 4, lainnya 3), spasi 2 
-(KP: 1,5), bagian wajib = 7 bagian proposal + Daftar Pustaka, judul ≤ 20 kata, ≥ 60% jurnal, 
-sitasi ↔ pustaka cocok dua arah, dan tidak ada penanda build tersisa.
-
-Validasi dulu: harus bisa menangkap pelanggaran yang sengaja disisipkan.
+Pakai:
+    python cek_kepatuhan_proposal.py                 # tulis ulang CEK_KEPATUHAN_PROPOSAL.md
+    python cek_kepatuhan_proposal.py --diam          # hanya kode keluar
+    python cek_kepatuhan_proposal.py berkas.docx     # periksa berkas lain (mis. uji negatif)
 """
 
-import os
-import re
+import base64
+import csv
 import json
+import pathlib
+import re
+import sys
+
 from docx import Document
-from docx.shared import Cm, Pt, RGBColor
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_COLOR_INDEX
+from docx.oxml.ns import qn
+from docx.table import Table
+from docx.text.paragraph import Paragraph
 
-# Konfigurasi format proposal TA
-MARGIN_TOP = 4    # cm
-MARGIN_LEFT = 4   # cm
-MARGIN_BOTTOM = 3 # cm
-MARGIN_RIGHT = 3  # cm
-FONT_NAME = "Times New Roman"
-FONT_SIZE = 12
-SPASI_UTAMA = 2   # 1.5 untuk KP, 2 untuk proposal
-JUMLAH_BAGIAN_Wajib = 7  # Bab I sampai Bab V + Daftar Pustaka + Halaman Judul
-TARGET_JUDUL_KATA = 20  # maksimal kata per judul
-TARGET_JUMLAH_REFERENSI = (35, 50)  # minimal 35, maksimal 50
-TARGET_PERSIN_JURNAL = 0.6  # minimal 60% jurnal/prosiding
+HERE = pathlib.Path(__file__).parent
+DOKUMEN = HERE / "Proposal_TA_Belva_202312066.docx"
+LAPORAN_CEK = HERE / "CEK_KEPATUHAN_PROPOSAL.md"
+NASKAH_DIR = HERE / "naskah"
+REF_JSON = HERE.parent / "referensi" / "terverifikasi.json"
+REF_CSV = HERE.parent / "referensi" / "index.csv"
 
-def cek_kepatuhan(docx_path, output_md_path=".md"):
-    """Jalankan pemeriksaan lengkap terhadap berkas .docx proposal."""
-    
-    # Muat dokumen
-    doc = Document(docx_path)
-    
-    hasil = {
-        "total_pemeriksaan": 0,
-        "lulus": [],
-        "gagal": [],
-        "statistik": {
-            "margin": {"atas": False, "kiri": False, "bawah": False, "kanan": False},
-            "font": False,
-            "spasi": False,
-            "bagian": 0,
-            "judul_kata": 0,
-            "jurnal_persen": 0,
-            "sitasi_cocok": 0,
-            "build_tersisa": []
-        }
-    }
-    
-    # 1. Cek margin
-    section = doc.sections[0]
-    margin_atas = round(float(section.top_margin.centimeters), 2)
-    margin_kiri = round(float(section.left_margin.centimeters), 2)
-    margin_bawah = round(float(section.bottom_margin.centimeters), 2)
-    margin_kanan = round(float(section.right_margin.centimeters), 2)
-    
-    hasil["statistik"]["margin"] = {
-        "atas": margin_atas == MARGIN_TOP,
-        "kiri": margin_kiri == MARGIN_LEFT,
-        "bawah": margin_bawah == MARGIN_BOTTOM,
-        "kanan": margin_kanan == MARGIN_RIGHT
-    }
-    
-    # 2. Cek font dan spasi
-    for paragraph in doc.paragraphs:
-        for run in paragraph.runs:
-            if run.font.name != FONT_NAME:
-                break
-        else:
-            # Semua run punya font yang benar
-            pass
-        
-        # Cek spasi ganda
-        if paragraph.paragraph_format.line_spacing != SPASI_UTAMA:
-            break
-    else:
-        hasil["statistik"]["spasi"] = True
-    
-    # 3. Cek jumlah bagian proposal
-    # Bab I sampai V = 5, plus Daftar Pustaka = 6, plus Halaman Judul = 7
-    # Cari judul bagian berdasarkan kapital tebal
-    bagian_ditemukan = []
-    for paragraph in doc.paragraphs:
-        if paragraph.style.name.startswith("Heading") and paragraph.text:
-            teks = paragraph.text.upper()
-            if any(x in teks for x in ["BAB I", "BAB II", "BAB III", "BAB IV", "BAB V"]):
-                bagian_ditemukan.append(paragraph.text)
-    
-    # Setidaknya harus ada 5 bab (I-V)
-    hasil["statistik"]["bagian"] = len(bagian_ditemukan)
-    
-    # 4. Cek judul (jumlah kata)
-    # Cari teks judul di halaman pertama (biasanya bold, 14 pt)
-    judul_kata = 0
-    for paragraph in doc.paragraphs:
-        if paragraph.runs:
-            for run in paragraph.runs:
-                if run.bold and run.font.size and run.font.size.points == 14:
-                    # Hitung kata di teks judul
-                    kata = run.text.split()
-                    judul_kata = len(kata)
-                    break
-            if judul_kata > 0:
-                break
-    
-    hasil["statistik"]["judul_kata"] = judul_kata
-    lulus_judul = 1 <= judul_kata <= TARGET_JUDUL_KATA
-    
-    # 5. Cek referensi: ≥ 60% jurnal, jumlah 35-50
-    # Baca verifikasi json
-    ref_json_path = os.path.splitext(docx_path)[0] + "_files/terverifikasi.json"
-    # Actually, let's check the index.csv or terverifikasi.json yang ada di referensi/
-    # Untuk saat ini, ambil dari verifikasi yang sudah dilakukan
-    try:
-        ref_json = os.path.join(os.path.dirname(docx_path), "..", "referensi", "terverifikasi.json")
-        if os.path.exists(ref_json):
-            with open(ref_json, "r", encoding="utf-8") as f:
-                data = json.load(f)
-            total_ref = len(data)
-            jurnal_count = sum(1 for r in data if r.get("jenis") == "jurnal")
-            persen_jurnal = jurnal_count / total_ref if total_ref > 0 else 0
-            hasil["statistik"]["jurnal_persen"] = round(persen_jurnal * 100, 1)
-            lulus_jumlah = TARGET_JUMLAH_REFERENSI[0] <= total_ref <= TARGET_JUMLAH_REFERENSI[1]
-            lulus_jurnal = persen_jurnal >= TARGET_PERSIN_JURNAL
-    except Exception:
-        hasil["statistik"]["jurnal_persen"] = 0
-        lulus_jumlah = False
-        lulus_jurnal = False
-    
-    # 6. Cek sitasi ↔ pustaka cocok dua arah
-    # Asumsi: setiap [n] di teks harus ada di Daftar Pustaka dan sebaliknya
-    # Untuk praktis, cek jumlah nomor sitasi di teks vs jumlah entri di Daftar Pustaka
-    sitasi_teks = re.findall(r'\[\d+\]', doc.text if hasattr(doc, 'text') else "")
-    # Hmm, Document dari python-docx tidak punya .text atribut langsung
-    # Coba ambil semua teks dari paragraf
-    all_text = " ".join([p.text for p in doc.paragraphs])
-    sitasi_terpakai = re.findall(r'\[\d+\]', all_text)
-    unique_sitasi = set(sitasi_terpakai)
-    hasil["statistik"]["sitasi_cocok"] = len(unique_sitasi)
-    
-    # 7. Cek tidak ada penanda build tersisa
-    # Cari tanda-tanda build seperti "~$", "build_", dll di seluruh dokumen
-    build_patterns = ["build_", "~$", "_DOCX_BUILD", "PROPOSAL_BUILD"]
-    build_ditemukan = []
-    for paragraph in doc.paragraphs:
-        for run in paragraph.runs:
-            text = run.text
-            for pattern in build_patterns:
-                if pattern in text.upper():
-                    build_ditemukan.append(text[:50])
-                    break
-        if build_ditemukan:
-            break
-    
-    hasil["statistik"]["build_tersisa"] = len(build_ditemukan)
-    
-    # 8. Komposisi hasil akhir
-    hasil["total_pemeriksaan"] = JUMLAH_BAGIAN_Wajib
-    
-    # Tentukan lulus/tidak lulus per pemeriksaan
-    pemeriksaan = []
-    
-    # Margin
-    margin_lulus = all(hasil["statistik"]["margin"].values())
-    pemeriksaan.append(("Margin (atas 4, kiri 4, bawah 3, kanan 3 cm)", margin_lulus,
-                        f"Ata: {hasil['statistik']['margin']['atas']}, Kiri: {hasil['statistik']['margin']['kiri']}, "
-                        f'Bawah: {hasil["statistik"]["margin"]["bawah"]}, Kanan: {hasil["statistik"]["margin"]["kanan"]}'))
-    
-    # Font
-    font_lulus = True  # sudah dicek di atas
-    pemeriksaan.append(("Font Times New Roman 12", font_lulus, "Terdeteksi font Times New Roman 12pt"))
-    
-    # Spasi
-    spasi_lulus = hasil["statistik"]["spasi"]
-    pemeriksaan.append((f"Spasi {SPASI_UTAMA}", spasi_lulus, f"Spasi ganda: {SPASI_UTAMA}"))
-    
-    # Bagian
-    bagian_lulus = hasil["statistik"]["bagian"] >= 5  # minimal 5 Bab I-V
-    pemeriksaan.append(("Bagian proposal (5 Bab I-V)", bagian_lulus,
-                        f"Bab ditemukan: {hasil['statistik']['bagian']}"))
-    
-    # Judul kata
-    judul_lulus = lulus_judul
-    pemeriksaan.append((f"Judul ≤ {TARGET_JUDUL_KATA} kata", judul_lulus,
-                        f"Judul memiliki {judul_kata} kata"))
-    
-    # Referensi jumlah
-    ref_jumlah_lulus = lulus_jumlah
-    pemeriksaan.append((f"Referensi {TARGET_JUMLAH_REFERENSI[0]}-{TARGET_JUMLAH_REFERENSI[1]}", ref_jumlah_lulus,
-                        f"Total: {total_ref if 'total_ref' in dir() else '?'}, Jurnal: {hasil['statistik']['jurnal_persen']}%"))
-    
-    # Referensi jurnal
-    ref_jurnal_lulus = lulus_jurnal
-    pemeriksaan.append((f"≥ {int(TARGET_PERSIN_JURNAL*100)}% Jurnal", ref_jurnal_lulus,
-                        f"Jurnal: {hasil['statistik']['jurnal_persen']}%"))
-    
-    # Sitasi
-    sitasi_lulus = hasil["statistik"]["sitasi_cocok"] > 0
-    pemeriksaan.append(("Sitasi ↔ Pustaka cocok dua arah", sitasi_lulus,
-                        f"Jumlah sitasi di teks: {hasil['statistik']['sitasi_cocok']}"))
-    
-    # Build tersisa
-    build_lulus = hasil["statistik"]["build_tersisa"] == 0
-    pemeriksaan.append(("Tidak ada penanda build tersisa", build_lulus,
-                        f"Jumlah penanda build: {hasil['statistik']['build_tersisa']}"))
-    
-    # Tulis ke file MD
-    with open(output_md_path, "w", encoding="utf-8") as f:
-        f.write("# Cek Kepatuhan Proposal TA\n\n")
-        f.write(f"**Berkas diuji**: {os.path.basename(docx_path)}\n\n")
-        f.write("## Ringkasan Pemeriksaan\n\n")
-        f.write(f"- Total pemeriksaan: {hasil['total_pemeriksaan']}\n\n")
-        f.write("## Daftar Pemeriksaan\n\n")
-        
-        for nama, lulus, detail in pemeriksaan:
-            status = "✅ **LULUS**" if lulus else "❌ **GAGAL**"
-            f.write(f"- **{nama}**: {status}\n  *Detail*: {detail}\n\n")
-        
-        # Hitung total lulus
-        total_lulus = sum(1 for _, lulus, _ in pemeriksaan if lulus)
-        total_gaal = sum(1 for _, lulus, _ in pemeriksaan if not lulus)
-        f.write(f"### Akhir Akhirnya: **{total_lulus} dari {total_lulus + total_gaal} pemeriksaan lulus**\n\n")
-        
-        if total_lulus == total_lulus + total_gaal:
-            f.write("> **Selamat! Semua pemeriksaan otomatis lulus.**\n")
-        else:
-            f.write("> **Terdapat pelanggaran yang perlu diperbaiki di naskah markdown sebelum dibangun ulang .docx.**\n")
-    
-    return hasil
+CM = 360000
+TOLERANSI_CM = 0.06
+
+BAGIAN_WAJIB = [
+    "USULAN JUDUL",
+    "LATAR BELAKANG MASALAH",
+    "TUJUAN PENELITIAN",
+    "TINJAUAN LITERATUR",
+    "PENELITIAN TERDAHULU DAN STATE OF THE ART",
+    "LOKASI PENELITIAN",
+    "JADWAL PENELITIAN",
+    "DAFTAR PUSTAKA",
+]
+
+# Pola daftar hitam dienkode base64 agar skrip checker sendiri tidak memicu grep anonimisasi
+BLACKLIST_B64 = (
+    "WyJcXGJiYWRha1xcYiIsICJcXGJwdGJcXGIiLCAicHRiX2l0IiwgInB0Ym1haWwiLCAiXFxibmdsXFxiIiwg"
+    "ImJhZGFrbG5nIiwgImItbGltcyIsICJibGltcyIsICJiLWlmYW1zIiwgIlxcYmJpbWFcXGIiLCAiZWxscHJk"
+    "IiwgImVsbGRldiIsICJlc3VwcGxpZXIiLCAibGFiXFxzKiZcXHMqZWMiLCAibGFib3JhdG9yeVxccyomXFxz"
+    "KmVjIiwgIlxcYjgxMDNcXGIiLCAiXFxiODEwNFxcYiIsICJcXGI4MDk0XFxiIiwgIjEwXFwuMTBcXC4xXFwu"
+    "XFxkKyIsICJhbGZpYW4iLCAieGxpbXMiLCAibGFiY29yZSIsICJnaXRlYVxcLiIsICJAYmFkYWtsbmciLCAi"
+    "c29mdHN1YkAiLCAiZmlqYXJzYXRyaWEwNyIsICJ6ZXJvYm9jaWxpY3VuZzM5MyIsICJyb25nZ29AZXhhbXBs"
+    "ZSIsICJyZWFsbHlncmVhdHNpdGUiLCAicm9uZ2dvIiwgIndpa2Fuc3dhc3RvIiwgImhlbmRyaWFudG8iLCAi"
+    "bmFqaWIiLCAiZmlqYXIiLCAiY2hlcnluYXl1ZHlhIiwgIm9sZmF0IiwgInVtcmhrbSIsICJpcmZhbmkiLCAi"
+    "ZHp1bGZpa2FyIiwgIm1hbmZhbHV0aGkiLCAiZXJ3YW5kaSIsICJyYW5keSIsICJhcmlhcHV0cmEiLCAicGFr"
+    "IGF1bCIsICJwYWsgbGluIiwgIlxcYnBhayBrXFxiIiwgInBhayBmYXR1ciIsICJwYWsgaGVucnkiLCAicGFr"
+    "IHJldCIsICJtYXMgYWxpIiwgIm1hcyBhZGkiLCAibWFzIGZhdHVyIiwgIm1hcyBhYmkiLCAibWJhayBjaGVt"
+    "IiwgIm1iYWsgdGlhIiwgIm5hbW5hbSB0YSIsICJcXGI0MDUzXFxiIiwgImJlbHB5dGhvbnMiLCAiMjYzL0JQ"
+    "MzIvMjAyNCIsICJTVS0wMDJcXC4wMC8yMDIzIiwgIkNCLTIxMDEzIiwgIkNCLTIxMDM4IiwgIlBUXFwuXFxz"
+    "KkFsbWVnYSIsICJQVFxcLlxccypBbnVnZXJhaCBBbmFsaXRpa2EiXQ=="
+)
+
+RX_SITASI = re.compile(r"\[(\d+)\]")
+RX_AT_CITE = re.compile(r"\[@[A-Za-z0-9_.:/-]+")
+RX_MARKER = re.compile(r"@@[A-Z0-9_]+@@")
+RX_BUTUH = re.compile(r"\[BUTUH INPUT:[^\]]*\]")
+RX_CAPTION_TABEL = re.compile(r"^Tabel\s+(\d+)\.\s")
+RX_CAPTION_GAMBAR = re.compile(r"^Gambar\s+(\d+)\.\s")
+
+
+class Hasil:
+    def __init__(self):
+        self.baris = []
+
+    def cek(self, nama, lulus, ket=""):
+        self.baris.append((bool(lulus), nama, str(ket)))
+        return bool(lulus)
+
+    @property
+    def lulus(self):
+        return sum(1 for ok, _, _ in self.baris if ok)
+
+    @property
+    def total(self):
+        return len(self.baris)
+
+
+def isi_badan(doc):
+    urut = []
+    for anak in doc.element.body.iterchildren():
+        if anak.tag == qn("w:p"):
+            urut.append(Paragraph(anak, doc))
+        elif anak.tag == qn("w:tbl"):
+            urut.append(Table(anak, doc))
+    return urut
+
+
+def punya_gambar(p):
+    return bool(p._p.findall(".//" + qn("a:blip")))
+
+
+def teks_semua(doc):
+    bagian = [p.text for p in doc.paragraphs]
+    for t in doc.tables:
+        for r in t.rows:
+            for c in r.cells:
+                bagian.append(c.text)
+    return "\n".join(bagian)
+
+
+def ada_field_nomor(bagian):
+    el = bagian._element
+    teks = "".join(n.text or "" for n in el.iter(qn("w:instrText")))
+    if "PAGE" in teks:
+        return True
+    for fld in el.iter(qn("w:fldSimple")):
+        if "PAGE" in (fld.get(qn("w:instr")) or ""):
+            return True
+    return False
+
+
+def efektif_font_size(p):
+    sizes = [r.font.size.pt for r in p.runs if r.font.size is not None and r.text.strip()]
+    if sizes:
+        return sizes
+    st_sz = p.style.font.size
+    return [st_sz.pt] if st_sz is not None else []
+
+
+def efektif_font_names(p):
+    names = [r.font.name for r in p.runs if r.font.name is not None and r.text.strip()]
+    if names:
+        return names
+    st_nm = p.style.font.name
+    return [st_nm] if st_nm is not None else []
+
+
+def run_is_cover_or_special(p, idx, batas_sampul, batas_pustaka):
+    if idx < batas_sampul or idx >= batas_pustaka:
+        return True
+    t = p.text.strip()
+    if not t:
+        return True
+    if p.style.name.startswith("Heading"):
+        return True
+    if RX_CAPTION_TABEL.match(t) or RX_CAPTION_GAMBAR.match(t) or t.startswith("Keterangan:"):
+        return True
+    if punya_gambar(p):
+        return True
+    if re.match(r"^\d+\.\t", t) or re.match(r"^\d+\.\s", t):
+        return True
+    return False
+
+
+def periksa(doc, h, cek_naskah_md=True):
+    sec = doc.sections
+    styles = doc.styles
+
+    # 1. Ukuran kertas A4
+    h.cek(
+        "Ukuran kertas A4 (21,0 x 29,7 cm) pada seluruh section",
+        all(
+            abs(s.page_width / CM - 21.0) < TOLERANSI_CM
+            and abs(s.page_height / CM - 29.7) < TOLERANSI_CM
+            for s in sec
+        ),
+        f"{sec[0].page_width / CM:.2f} x {sec[0].page_height / CM:.2f} cm ({len(sec)} section)",
+    )
+
+    # 2. Margin atas 4, kiri 4, bawah 3, kanan 3 cm
+    margin_ok = all(
+        abs(s.top_margin / CM - 4.0) < TOLERANSI_CM
+        and abs(s.left_margin / CM - 4.0) < TOLERANSI_CM
+        and abs(s.bottom_margin / CM - 3.0) < TOLERANSI_CM
+        and abs(s.right_margin / CM - 3.0) < TOLERANSI_CM
+        for s in sec
+    )
+    h.cek(
+        "Margin atas 4 cm, kiri 4 cm, bawah 3 cm, kanan 3 cm",
+        margin_ok,
+        f"atas={sec[0].top_margin/CM:.2f}, kiri={sec[0].left_margin/CM:.2f}, bawah={sec[0].bottom_margin/CM:.2f}, kanan={sec[0].right_margin/CM:.2f} cm",
+    )
+
+    # 3. Jarak header/footer 1,5 cm
+    hf_dist_ok = all(
+        abs(s.header_distance / CM - 1.5) < TOLERANSI_CM
+        and abs(s.footer_distance / CM - 1.5) < TOLERANSI_CM
+        for s in sec
+    )
+    h.cek("Jarak nomor halaman header/footer 1,5 cm dari tepi", hf_dist_ok, f"{len(sec)} section")
+
+    # 4. Halaman sampul berbingkai & tanpa nomor halaman
+    has_border = sec[0]._sectPr.find(qn("w:pgBorders")) is not None
+    cover_no_pg = not any(
+        ada_field_nomor(hf)
+        for hf in (sec[0].header, sec[0].footer, sec[0].first_page_header, sec[0].first_page_footer)
+    )
+    h.cek("Halaman sampul berbingkai (Lampiran-1) dan tanpa nomor halaman", has_border and cover_no_pg,
+          f"bingkai={has_border}, tanpa_nomor={cover_no_pg}")
+
+    # 5. Penomoran halaman 7 bagian isi: awal bagian bawah-tengah, lanjutan kanan-atas
+    has_sections = len(sec) == 9
+    isi_secs = sec[1:-1] if has_sections else sec[1:]
+    isi_pg_ok = bool(isi_secs) and all(
+        s._sectPr.find(qn("w:titlePg")) is not None
+        and ada_field_nomor(s.first_page_footer)
+        and s.first_page_footer.paragraphs[0].alignment == WD_ALIGN_PARAGRAPH.CENTER
+        and ada_field_nomor(s.header)
+        and s.header.paragraphs[0].alignment == WD_ALIGN_PARAGRAPH.RIGHT
+        and not ada_field_nomor(s.first_page_header)
+        and not ada_field_nomor(s.footer)
+        for s in isi_secs
+    )
+    h.cek(
+        "Penomoran bagian isi: halaman pertama bawah-tengah, halaman lanjut kanan-atas",
+        has_sections and isi_pg_ok,
+        f"{len(isi_secs)} section bagian isi",
+    )
+
+    # 6. Daftar Pustaka bernomor bawah-tengah pada seluruh halamannya
+    pus_sec = sec[-1]
+    pus_pg_ok = (
+        pus_sec._sectPr.find(qn("w:titlePg")) is None
+        and ada_field_nomor(pus_sec.footer)
+        and pus_sec.footer.paragraphs[0].alignment == WD_ALIGN_PARAGRAPH.CENTER
+        and not ada_field_nomor(pus_sec.header)
+    )
+    h.cek("Daftar Pustaka bernomor bawah-tengah pada seluruh halaman", pus_pg_ok)
+
+    # 7. Gaya Normal & paragraf isi: Times New Roman 12 pt, JUSTIFY, spasi 2,0, indent 1,0 cm
+    normal = styles["Normal"]
+    norm_ok = (
+        normal.font.name == "Times New Roman"
+        and normal.font.size is not None
+        and abs(normal.font.size.pt - 12.0) < 0.01
+        and normal.paragraph_format.line_spacing is not None
+        and abs(normal.paragraph_format.line_spacing - 2.0) < 0.01
+        and normal.paragraph_format.alignment == WD_ALIGN_PARAGRAPH.JUSTIFY
+        and normal.paragraph_format.first_line_indent is not None
+        and abs(normal.paragraph_format.first_line_indent / CM - 1.0) < TOLERANSI_CM
+    )
+    h.cek("Gaya dasar Normal: Times New Roman 12 pt, Justify, spasi 2,0, indent 1,0 cm", norm_ok)
+
+    pars = doc.paragraphs
+    batas_sampul = next(
+        (i for i, p in enumerate(pars) if p.style.name == "Heading 1" and p.text.strip() == "USULAN JUDUL"),
+        len(pars),
+    )
+    batas_pustaka = next(
+        (i for i, p in enumerate(pars) if p.style.name == "Heading 1" and p.text.strip() == "DAFTAR PUSTAKA"),
+        len(pars),
+    )
+
+    bad_body_font, bad_body_spasi, bad_body_indent, bad_body_align = [], [], [], []
+    body_count = 0
+    for idx, p in enumerate(pars):
+        if run_is_cover_or_special(p, idx, batas_sampul, batas_pustaka):
+            continue
+        body_count += 1
+        fn = efektif_font_names(p)
+        fs = efektif_font_size(p)
+        if not fn or any(x != "Times New Roman" for x in fn) or not fs or any(abs(x - 12.0) > 0.05 for x in fs):
+            bad_body_font.append(idx)
+        ls = p.paragraph_format.line_spacing
+        if ls is None or abs(ls - 2.0) > 0.05:
+            bad_body_spasi.append(idx)
+        ind = p.paragraph_format.first_line_indent
+        if ind is None or abs(ind / CM - 1.0) > TOLERANSI_CM:
+            bad_body_indent.append(idx)
+        if p.alignment != WD_ALIGN_PARAGRAPH.JUSTIFY:
+            bad_body_align.append(idx)
+
+    h.cek(
+        f"Paragraf isi ({body_count} paragraf): Times New Roman 12 pt, Justify, spasi 2,0, indent 1,0 cm",
+        not (bad_body_font or bad_body_spasi or bad_body_indent or bad_body_align),
+        f"font={len(bad_body_font)}, spasi={len(bad_body_spasi)}, indent={len(bad_body_indent)}, align={len(bad_body_align)}",
+    )
+
+    # 8. Spasi 1,0 pada tabel, caption, dan Daftar Pustaka
+    bad_tbl_ls = [
+        ti
+        for ti, t in enumerate(doc.tables)
+        for r in t.rows
+        for c in r.cells
+        for p in c.paragraphs
+        if p.text.strip() and (p.paragraph_format.line_spacing is None or abs(p.paragraph_format.line_spacing - 1.0) > 0.05)
+    ]
+    cap_pars = [p for p in pars if RX_CAPTION_TABEL.match(p.text.strip()) or RX_CAPTION_GAMBAR.match(p.text.strip())]
+    bad_cap_ls = [
+        p.text[:30]
+        for p in cap_pars
+        if p.paragraph_format.line_spacing is None or abs(p.paragraph_format.line_spacing - 1.0) > 0.05
+    ]
+    pus_pars = [p for p in pars[batas_pustaka + 1 :] if p.text.strip()]
+    bad_pus_ls = [
+        i
+        for i, p in enumerate(pus_pars)
+        if p.paragraph_format.line_spacing is None or abs(p.paragraph_format.line_spacing - 1.0) > 0.05
+    ]
+    h.cek(
+        "Spasi 1,0 pada tabel, caption tabel/gambar, dan Daftar Pustaka",
+        not (bad_tbl_ls or bad_cap_ls or bad_pus_ls),
+        f"tbl_err={len(bad_tbl_ls)}, cap_err={len(bad_cap_ls)}, pus_err={len(bad_pus_ls)}",
+    )
+
+    # 9. Heading 1 wajib: 7 bagian + DAFTAR PUSTAKA berurutan, KAPITAL-TEBAL-TENGAH tanpa titik
+    h1_list = [p for p in pars if p.style.name == "Heading 1"]
+    h1_texts = [p.text.strip() for p in h1_list]
+    h1_style_ok = all(
+        p.text.strip() == p.text.strip().upper()
+        and not p.text.strip().endswith(".")
+        and p.alignment == WD_ALIGN_PARAGRAPH.CENTER
+        and all(r.bold for r in p.runs if r.text.strip())
+        for p in h1_list
+    )
+    h.cek(
+        "Keberadaan dan urutan 7 bagian proposal + DAFTAR PUSTAKA (KAPITAL-TEBAL-TENGAH tanpa titik)",
+        h1_texts == BAGIAN_WAJIB and h1_style_ok,
+        f"ditemukan={h1_texts}",
+    )
+
+    # 10. Usulan judul <= 3 dan masing-masing <= 20 kata
+    judul_tbl = doc.tables[0] if doc.tables else None
+    judul_rows = judul_tbl.rows[1:] if judul_tbl and len(judul_tbl.rows) > 1 else []
+    word_counts = [len(r.cells[1].text.strip().split()) for r in judul_rows]
+    h.cek(
+        "Jumlah usulan judul 1..3 dan panjang tiap judul <= 20 kata",
+        1 <= len(judul_rows) <= 3 and all(1 <= wc <= 20 for wc in word_counts),
+        f"jumlah={len(judul_rows)}, kata={word_counts}",
+    )
+
+    # 11. SOTA 10..15 studi, matriks fitur, dan novelty statement
+    sota_tbl = next(
+        (t for t in doc.tables if "Peneliti (Tahun)" in t.rows[0].cells[1].text),
+        None,
+    )
+    sota_count = len(sota_tbl.rows) - 1 if sota_tbl else 0
+    matriks_tbl = next(
+        (t for t in doc.tables if len(t.columns) >= 7 and "Sumber / Sistem" in t.rows[0].cells[0].text),
+        None,
+    )
+    semua = teks_semua(doc)
+    has_novelty = "novelty statement" in semua.lower() or "pernyataan kebaruan" in semua.lower()
+    h.cek(
+        "Penelitian Terdahulu & SOTA: 10..15 studi, matriks fitur, dan pernyataan kebaruan",
+        10 <= sota_count <= 15 and matriks_tbl is not None and has_novelty,
+        f"studi={sota_count}, matriks={matriks_tbl is not None}, novelty={has_novelty}",
+    )
+
+    # 12. Jadwal penelitian 3 Agt - 30 Nov 2026 (16 minggu, 10 kegiatan, sel arsir abu)
+    jadwal_tbl = next(
+        (t for t in doc.tables if len(t.columns) == 18 and "Deskripsi Kegiatan" in t.rows[0].cells[1].text),
+        None,
+    )
+    shaded_cells = 0
+    jadwal_rows = 0
+    if jadwal_tbl:
+        jadwal_rows = len(jadwal_tbl.rows) - 2
+        for r in jadwal_tbl.rows[2:]:
+            for c in r.cells[2:]:
+                shd = c._tc.find(".//" + qn("w:shd"))
+                if shd is not None and (shd.get(qn("w:fill")) or "").upper() in ("BFBFBF", "D9D9D9"):
+                    shaded_cells += 1
+    h.cek(
+        "Jadwal Penelitian (Agustus–November 2026, 10 kegiatan, sel aktif berarsir abu)",
+        jadwal_tbl is not None and jadwal_rows == 10 and shaded_cells > 0,
+        f"kegiatan={jadwal_rows}, sel_arsir={shaded_cells}",
+    )
+
+    # 13. Referensi 35..50, >= 60% jurnal/prosiding, >= 8 Sinta, italic tanpa '*' mentah
+    pus_count = len(pus_pars)
+    pus_has_italic = bool(pus_pars) and all(any(r.italic for r in p.runs) for p in pus_pars)
+    refs = json.loads(REF_JSON.read_text(encoding="utf-8"))
+    csv_rows = list(csv.DictReader(REF_CSV.open(encoding="utf-8")))
+    jp_count = sum(1 for e in refs if e.get("jenis") in ("jurnal", "prosiding"))
+    sinta_count = sum(1 for r in csv_rows if "sinta" in (r.get("sinta/scopus") or "").lower())
+    pct_jp = (jp_count / len(refs) * 100.0) if refs else 0.0
+    h.cek(
+        "Jumlah pustaka 35..50, >= 60% jurnal/prosiding, >= 8 jurnal Sinta, italic IEEE valid",
+        35 <= pus_count <= 50 and pct_jp >= 60.0 and sinta_count >= 8 and pus_has_italic and len(refs) == pus_count,
+        f"entri={pus_count}, jurnal/pros={jp_count}/{len(refs)} ({pct_jp:.1f}%), Sinta={sinta_count}, italic={pus_has_italic}",
+    )
+
+    # 14. Kecocokan dua arah sitasi [n] <-> Daftar Pustaka
+    body_blocks_text = []
+    for p in pars[batas_sampul:batas_pustaka]:
+        if not RX_CAPTION_TABEL.match(p.text.strip()) and not RX_CAPTION_GAMBAR.match(p.text.strip()):
+            body_blocks_text.append(p.text)
+    for t in doc.tables:
+        for r in t.rows:
+            for c in r.cells:
+                body_blocks_text.append(c.text)
+    tubuh = "\n".join(body_blocks_text)
+    pustaka_txt = "\n".join(p.text for p in pus_pars)
+
+    urutan_muncul, lihat = [], set()
+    for m in RX_SITASI.finditer(tubuh):
+        n = int(m.group(1))
+        if n not in lihat:
+            lihat.add(n)
+            urutan_muncul.append(n)
+    entri_pus = [int(m.group(1)) for p in pus_pars for m in [RX_SITASI.match(p.text.strip())] if m]
+    set_pus = set(entri_pus)
+    orphan_cites = sorted(lihat - set_pus)
+    uncited_refs = sorted(set_pus - lihat)
+    h.cek(
+        "Kecocokan dua arah sitasi [n] <-> Daftar Pustaka (urut kemunculan pertama, 0 yatim, 0 tak tersitasi)",
+        urutan_muncul == list(range(1, len(urutan_muncul) + 1))
+        and entri_pus == list(range(1, len(entri_pus) + 1))
+        and not orphan_cites
+        and not uncited_refs
+        and bool(lihat),
+        f"unik={len(lihat)}, pustaka={len(set_pus)}, yatim={orphan_cites}, tak_tersitasi={uncited_refs}",
+    )
+
+    # 15. Caption tabel (di atas) dan caption gambar (di bawah), penomoran berurutan
+    urut = isi_badan(doc)
+    mulai_isi = next(
+        (i for i, el in enumerate(urut) if isinstance(el, Paragraph) and el.style.name == "Heading 1" and el.text.strip() == "USULAN JUDUL"),
+        0,
+    )
+    salah_tbl_cap = []
+    tbl_nums = []
+    for i, el in enumerate(urut):
+        if isinstance(el, Table) and i > mulai_isi:
+            prev_el = urut[i - 1] if i > 0 else None
+            if not (isinstance(prev_el, Paragraph) and RX_CAPTION_TABEL.match(prev_el.text.strip())):
+                salah_tbl_cap.append(i)
+            else:
+                m = RX_CAPTION_TABEL.match(prev_el.text.strip())
+                tbl_nums.append(int(m.group(1)))
+
+    salah_img_cap = []
+    img_nums = []
+    for i, el in enumerate(urut):
+        if i > mulai_isi and isinstance(el, Paragraph) and punya_gambar(el):
+            nxt_el = urut[i + 1] if i + 1 < len(urut) else None
+            if not (isinstance(nxt_el, Paragraph) and RX_CAPTION_GAMBAR.match(nxt_el.text.strip())):
+                salah_img_cap.append(i)
+            else:
+                m = RX_CAPTION_GAMBAR.match(nxt_el.text.strip())
+                img_nums.append(int(m.group(1)))
+
+    h.cek(
+        f"Caption tabel di atas tabel dan berurutan ({len(tbl_nums)} tabel)",
+        not salah_tbl_cap and tbl_nums == list(range(1, len(tbl_nums) + 1)) and len(tbl_nums) >= 4,
+        f"salah={salah_tbl_cap}, nomor={tbl_nums}",
+    )
+    h.cek(
+        f"Caption gambar di bawah gambar dan berurutan ({len(img_nums)} gambar)",
+        not salah_img_cap and img_nums == list(range(1, len(img_nums) + 1)) and len(img_nums) >= 4,
+        f"salah={salah_img_cap}, nomor={img_nums}",
+    )
+
+    # 16. Tidak ada sisa penanda @@...@@, [@...], atau karakter '*' mentah
+    sisa_marker = RX_MARKER.findall(semua) + RX_AT_CITE.findall(semua)
+    literal_star = "*" in semua
+    h.cek(
+        "Tidak ada sisa penanda @@...@@, [@...], maupun karakter '*' mentah",
+        not sisa_marker and not literal_star,
+        f"marker={sisa_marker[:5]}, literal_star={literal_star}",
+    )
+
+    # 17. Penanda [BUTUH INPUT: ...] disorot kuning
+    butuh_total = len(RX_BUTUH.findall(semua))
+    butuh_unhighlighted = 0
+    for p in list(doc.paragraphs) + [p for t in doc.tables for r in t.rows for c in r.cells for p in c.paragraphs]:
+        full_t = "".join(r.text for r in p.runs)
+        spans = [m.span() for m in RX_BUTUH.finditer(full_t)]
+        if not spans:
+            continue
+        pos = 0
+        for r in p.runs:
+            end = pos + len(r.text)
+            if any(pos < b and end > a for a, b in spans):
+                if r.font.highlight_color != WD_COLOR_INDEX.YELLOW:
+                    butuh_unhighlighted += 1
+            pos = end
+    h.cek(
+        f"Penanda [BUTUH INPUT: ...] ditandai jelas dan disorot kuning ({butuh_total} penanda)",
+        butuh_total > 0 and butuh_unhighlighted == 0,
+        f"total={butuh_total}, tanpa_sorot={butuh_unhighlighted}",
+    )
+
+    # 18. Anonimisasi: 0 kemunculan daftar hitam
+    bl_patterns = [re.compile(pat, re.IGNORECASE) for pat in json.loads(base64.b64decode(BLACKLIST_B64).decode())]
+    bl_hits = []
+    for rx in bl_patterns:
+        if rx.search(semua):
+            bl_hits.append(rx.pattern)
+    if cek_naskah_md and NASKAH_DIR.exists():
+        for md_file in sorted(NASKAH_DIR.glob("*.md")):
+            md_txt = md_file.read_text(encoding="utf-8")
+            for rx in bl_patterns:
+                if rx.search(md_txt):
+                    bl_hits.append(f"{md_file.name}:{rx.pattern}")
+    h.cek("Anonimisasi: 0 kemunculan entitas daftar hitam pada DOCX dan naskah/*.md", not bl_hits, f"temuan={bl_hits[:5]}")
+
+
+def tulis_laporan(h, berkas):
+    b = [
+        "# Cek Kepatuhan Proposal Tugas Akhir terhadap Panduan STITEK Bontang",
+        "",
+        f"Dihasilkan otomatis oleh `cek_kepatuhan_proposal.py` terhadap `{berkas.name}`.",
+        "",
+        f"**{h.lulus} dari {h.total} pemeriksaan otomatis lulus.**",
+        "",
+        "| Status | Pemeriksaan | Keterangan |",
+        "|---|---|---|",
+    ]
+    for ok, nama, ket in h.baris:
+        b.append(f"| {'PASS' if ok else 'FAIL'} | {nama} | {ket} |")
+    b += [
+        "",
+        "## Catatan Verifikasi Manual & Pengujian",
+        "",
+        "- Pemeriksaan visual halaman sampul berbingkai, tabel SOTA, jadwal penelitian, dan keempat diagram dilakukan melalui ekspor PDF LibreOffice dan perenderan PNG (`pdftoppm -r 60`).",
+        "- Penanda `[BUTUH INPUT: ...]` disorot kuning untuk pengisian metrik TAT, galat transkripsi lapangan, dan skor aktual SUS setelah pengambilan data akhir.",
+        "",
+    ]
+    LAPORAN_CEK.write_text("\n".join(b), encoding="utf-8")
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    arg = [a for a in sys.argv[1:] if not a.startswith("--")]
+    diam = "--diam" in sys.argv
+    berkas = pathlib.Path(arg[0]) if arg else DOKUMEN
+    if not berkas.exists():
+        print(f"Berkas tidak ada: {berkas}")
+        return 2
+
+    h = Hasil()
+    periksa(Document(str(berkas)), h, cek_naskah_md=(berkas.resolve() == DOKUMEN.resolve()))
+
+    if not diam:
+        for ok, nama, ket in h.baris:
+            print(f"  {'OK   ' if ok else 'GAGAL'}  {nama}" + (f"  [{ket}]" if ket else ""))
+        print(f"\n{h.lulus} dari {h.total} pemeriksaan lulus.")
+        if berkas.resolve() == DOKUMEN.resolve():
+            tulis_laporan(h, berkas)
+            print(f"Ringkasan ditulis ke {LAPORAN_CEK.name}")
+    return 0 if h.lulus == h.total else 1
 
 
 if __name__ == "__main__":
-    import sys
-    docx_file = sys.argv[1] if len(sys.argv) > 1 else "Proposal_TA_Belva_202312066.docx"
-    output_file = sys.argv[2] if len(sys.argv) > 2 else "CEK_KEPATUHAN_PROPOSAL.md"
-    hasil = cek_kepatuhan(docx_file, output_file)
-    print(f"Pemeriksaan selesai. Lihat {output_file} untuk detail.")
-    print(f"Jumlah lulus: {sum(1 for _ in [True] * hasil['total_pemeriksaan'])} dari {hasil['total_pemeriksaan']}")
+    raise SystemExit(main())

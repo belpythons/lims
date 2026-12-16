@@ -1,442 +1,703 @@
-#!/usr/bin/env python
-"""Bangun .docx dari naskah markdown (adaptasi dari acuan-kp/build_laporan.py).
+# -*- coding: utf-8 -*-
+"""Pembangun `Proposal_TA_Belva_202312066.docx` dari `naskah/*.md` dan `referensi/terverifikasi.json`.
 
-Fungsi: Menomori kunci sitasi `[@kunci]` menjadi `[n]` menurut urutan kemunculan pertama,
-mengompil Daftar Pustaka IEEE pada urutan yang sama, membuat sampul, dan memperbarui field.
-Tidak menggunakan pandoc atau path Windows (`PANDOC`, `SUMBER_GAMBAR`) dari acuan-kp.
-Menggunakan python-docx dengan format proposal TA: margin atas 4 cm, kiri 4 cm, bawah 3 cm,
-kanan 3 cm, spasi 2, Times New Roman 12.
+Menghasilkan dokumen Word sesuai format Proposal Tugas Akhir STITEK Bontang:
+- Kertas A4 (21,0 x 29,7 cm), margin atas 4 cm, kiri 4 cm, bawah 3 cm, kanan 3 cm
+- Halaman Sampul Lampiran-1 berbingkai tanpa nomor halaman
+- Bagian awal tiap section bernomor di bawah-tengah (1,5 cm); halaman lanjutan di kanan-atas (1,5 cm)
+- Daftar Pustaka bernomor di bawah-tengah (1,5 cm) pada seluruh halamannya, spasi 1,0, gaya IEEE
+- Paragraf isi Times New Roman 12 pt, rata kiri-kanan (JUSTIFY), spasi 2,0, indentasi 1,0 cm
+- Tabel, caption tabel (atas), caption gambar (bawah), dan Daftar Pustaka berspasi 1,0
 """
 
-import os
-import re
 import json
-import subprocess
+import pathlib
+import re
+import sys
+
+from PIL import Image
 from docx import Document
+from docx.enum.section import WD_SECTION_START
+from docx.enum.table import WD_ALIGN_VERTICAL, WD_TABLE_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_COLOR_INDEX
+from docx.oxml import OxmlElement, parse_xml
+from docx.oxml.ns import nsdecls, qn
 from docx.shared import Cm, Pt, RGBColor
-from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.enum.style import WD_STYLE_TYPE
 
-# Konfigurasi format proposal TA
-MARGIN_TOP = Cm(4)
-MARGIN_LEFT = Cm(4)
-MARGIN_BOTTOM = Cm(3)
-MARGIN_RIGHT = Cm(3)
-FONT_NAME = "Times New Roman"
-FONT_SIZE = Pt(12)
-LINE_SPACING = 2.0
-HEADING_STYLE = "Heading 1"
-BULLET_STYLE = "List Bullet"
+HERE = pathlib.Path(__file__).parent
+NASKAH_DIR = HERE / "naskah"
+GAMBAR_DIR = HERE / "gambar"
+REFERENSI_FILE = HERE.parent / "referensi" / "terverifikasi.json"
+KELUARAN = HERE / "Proposal_TA_Belva_202312066.docx"
 
-# Path sumber
-NASKAH_DIR = os.path.join(os.path.dirname(__file__), "naskah")
-OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "target")  # placeholder
+BERKAS_NASKAH = [
+    "00-judul",
+    "01-latar-belakang",
+    "02-tujuan",
+    "03-tinjauan-literatur",
+    "04-sota",
+    "05-lokasi",
+    "06-jadwal",
+]
 
-def load_verified_references():
-    """Muat referensi terverifikasi dari verifikasi_pustaka.py output."""
-    ref_path = os.path.join(os.path.dirname(__file__), "..", "..", "referensi", "terverifikasi.json")
-    with open(ref_path, "r", encoding="utf-8") as f:
-        data = json.load(f)
-    return data
+NAMA_MAHASISWA = "Belva Pranama Sriwibowo"
+NIM_MAHASISWA = "202312066"
+TAHUN = "2026"
 
-def replace_citazioni(text, references):
-    """Ganti kunci[@kunci] ke nomor IEEE [n] berdasarkan urutan kemunculan pertama."""
-    # Dapatkan daftar kunci urutan kemunculan pertama
-    kunci_urutan = []
-    for ref in references:
-        key = ref["key"]
-        if key not in kunci_urutan:
-            kunci_urutan.append(key)
-    
-    # Buat mapping kunci -> nomor IEEE
-    mapping_kunci = {}
-    for i, key in enumerate(kunci_urutan, 1):
-        mapping_kunci[key] = f"[{i}]"
-    
-    # Temukan dan gantikan semua [@kunci] di teks
-    # Asumsi kunci berada dalam format [@key] atau @key atau hanya key di akhir paragraf
-    for key, nomor in mapping_kunci.items():
-        # Ganti berbagai format kunci
-        patterns = [
-            f"[@{key}]",       # format standar [@kunci]
-            f"@{key}",        # format singkat @kunci (hanya jika di akhir kalimat)
-        ]
-        for pattern in patterns:
-            text = text.replace(pattern, nomor)
-    
-    return text, mapping_kunci
+# Pola sitasi tunggal [@kunci] maupun majemuk [@k1; @k2]
+RX_CITE_GROUP = re.compile(r"\[(@[A-Za-z0-9_.:/-]+(?:\s*;\s*@[A-Za-z0-9_.:/-]+)*)\]")
+RX_CITE_KEY = re.compile(r"@([A-Za-z0-9_.:/-]+)")
+RX_GAMBAR = re.compile(r"^!\[\]\(gambar/([^)#]+)(?:#([0-9.]+))?\)$")
+RX_CAPTION_TABEL = re.compile(r"^Tabel\s+\d+\.\s")
+RX_CAPTION_GAMBAR = re.compile(r"^Gambar\s+\d+\.\s")
+RX_NUM_LIST = re.compile(r"^(\d+)\.\s+(.+)$")
+RX_BUTUH = re.compile(r"\[BUTUH INPUT:[^\]]*\]")
 
-def setup_document_styles(doc):
-    """Setup gaya dokumen: font, margin, spasi."""
-    # Set default font untuk teks normal
-    style = doc.styles['Normal']
-    font = style.font
-    font.name = FONT_NAME
-    font.size = FONT_SIZE
-    font.color.rgb = RGBColor(0, 0, 0)
-    
-    # Set line spacing
-    style.paragraph_format.line_spacing = LINE_SPACING
-    
-    # Set margin untuk semua paragraf
-    for paragraph in doc.paragraphs:
-        paragraph.paragraph_format.space_before = Pt(0)
-        paragraph.paragraph_format.space_after = Pt(0)
-        paragraph.paragraph_format.line_spacing = LINE_SPACING
-    
-    # Set margin halaman melalui page setup
-    section = doc.sections[0]
-    section.page_width = Cm(21.0)  # A4 lebar
-    section.page_height = Cm(29.7)  # A4 tinggi
-    section.top_margin = MARGIN_TOP
-    section.bottom_margin = MARGIN_BOTTOM
-    section.left_margin = MARGIN_LEFT
-    section.right_margin = MARGIN_RIGHT
+# Pola token inline: [BUTUH INPUT: ...], ***...***, **...**, *...*, `...`
+RX_INLINE = re.compile(
+    r"(\[BUTUH INPUT:[^\]]*\]|\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`\n]+`)"
+)
 
-def paragraf_teks(doc, teks, judul=False, indent=0):
-    """Menambahkan paragraf teks ke dokumen."""
+
+def set_run_font(run, name="Times New Roman", size_pt=12, bold=None, italic=None, color=None):
+    run.font.name = name
+    run.font.size = Pt(size_pt)
+    if bold is not None:
+        run.bold = bold
+    if italic is not None:
+        run.italic = italic
+    if color is not None:
+        run.font.color.rgb = color
+    rPr = run._r.get_or_add_rPr()
+    rFonts = rPr.find(qn("w:rFonts"))
+    if rFonts is None:
+        rFonts = OxmlElement("w:rFonts")
+        rPr.insert(0, rFonts)
+    for attr in ("ascii", "hAnsi", "cs", "eastAsia"):
+        rFonts.set(qn(f"w:{attr}"), name)
+
+
+def add_inline_runs(p, text, size_pt=12, base_bold=False, base_italic=False, code_italic=False):
+    pos = 0
+    for m in RX_INLINE.finditer(text):
+        if m.start() > pos:
+            r = p.add_run(text[pos:m.start()])
+            set_run_font(r, size_pt=size_pt, bold=base_bold or None, italic=base_italic or None, color=RGBColor(0, 0, 0))
+        tok = m.group(0)
+        if tok.startswith("[BUTUH INPUT:"):
+            r = p.add_run(tok)
+            set_run_font(r, size_pt=size_pt, bold=base_bold or None, italic=base_italic or None, color=RGBColor(0, 0, 0))
+            r.font.highlight_color = WD_COLOR_INDEX.YELLOW
+        elif tok.startswith("***") and tok.endswith("***"):
+            r = p.add_run(tok[3:-3])
+            set_run_font(r, size_pt=size_pt, bold=True, italic=True, color=RGBColor(0, 0, 0))
+        elif tok.startswith("**") and tok.endswith("**"):
+            inner = tok[2:-2]
+            # Handle nested *italic* inside **bold** if any
+            if "*" in inner:
+                add_inline_runs(p, inner, size_pt=size_pt, base_bold=True, base_italic=base_italic, code_italic=code_italic)
+            else:
+                r = p.add_run(inner)
+                set_run_font(r, size_pt=size_pt, bold=True, italic=base_italic or None, color=RGBColor(0, 0, 0))
+        elif tok.startswith("*") and tok.endswith("*"):
+            r = p.add_run(tok[1:-1])
+            set_run_font(r, size_pt=size_pt, bold=base_bold or None, italic=True, color=RGBColor(0, 0, 0))
+        elif tok.startswith("`") and tok.endswith("`"):
+            inner = tok[1:-1]
+            r = p.add_run(inner)
+            set_run_font(r, size_pt=size_pt, bold=base_bold or None, italic=(base_italic or code_italic) or None, color=RGBColor(0, 0, 0))
+            if inner.startswith("[BUTUH INPUT:"):
+                r.font.highlight_color = WD_COLOR_INDEX.YELLOW
+        pos = m.end()
+    if pos < len(text):
+        r = p.add_run(text[pos:])
+        set_run_font(r, size_pt=size_pt, bold=base_bold or None, italic=base_italic or None, color=RGBColor(0, 0, 0))
+
+
+def add_page_field(paragraph):
+    r = paragraph.add_run()
+    set_run_font(r, size_pt=12, color=RGBColor(0, 0, 0))
+    for tag, atrib, teks in (
+        ("w:fldChar", {qn("w:fldCharType"): "begin"}, None),
+        ("w:instrText", {qn("xml:space"): "preserve"}, " PAGE "),
+        ("w:fldChar", {qn("w:fldCharType"): "separate"}, None),
+        ("w:t", {}, "1"),
+        ("w:fldChar", {qn("w:fldCharType"): "end"}, None),
+    ):
+        el = OxmlElement(tag)
+        for k, v in atrib.items():
+            el.set(k, v)
+        if teks is not None:
+            el.text = teks
+        r._r.append(el)
+
+
+def clear_hf(hf):
+    hf.is_linked_to_previous = False
+    for p in list(hf.paragraphs):
+        for r in list(p.runs):
+            r._r.getparent().remove(r._r)
+        p.text = ""
+    while len(hf.paragraphs) > 1:
+        p = hf.paragraphs[-1]
+        p._p.getparent().remove(p._p)
+
+
+def configure_section_geometry(sec, is_cover=False, is_pustaka=False, start_at_one=False):
+    sec.page_width = Cm(21.0)
+    sec.page_height = Cm(29.7)
+    sec.top_margin = Cm(4.0)
+    sec.left_margin = Cm(4.0)
+    sec.bottom_margin = Cm(3.0)
+    sec.right_margin = Cm(3.0)
+    sec.header_distance = Cm(1.5)
+    sec.footer_distance = Cm(1.5)
+
+    sectPr = sec._sectPr
+    for old_bdr in sectPr.findall(qn("w:pgBorders")):
+        sectPr.remove(old_bdr)
+    for old_num in sectPr.findall(qn("w:pgNumType")):
+        sectPr.remove(old_num)
+
+    if is_cover:
+        sec.different_first_page_header_footer = True
+        for hf in (sec.header, sec.footer, sec.first_page_header, sec.first_page_footer):
+            clear_hf(hf)
+        pgBorders = parse_xml(
+            f'<w:pgBorders {nsdecls("w")} w:offsetFrom="text">'
+            '<w:top w:val="single" w:sz="12" w:space="24" w:color="000000"/>'
+            '<w:left w:val="single" w:sz="12" w:space="24" w:color="000000"/>'
+            '<w:bottom w:val="single" w:sz="12" w:space="24" w:color="000000"/>'
+            '<w:right w:val="single" w:sz="12" w:space="24" w:color="000000"/>'
+            "</w:pgBorders>"
+        )
+        sectPr.append(pgBorders)
+        return
+
+    pgNum = OxmlElement("w:pgNumType")
+    pgNum.set(qn("w:fmt"), "decimal")
+    if start_at_one:
+        pgNum.set(qn("w:start"), "1")
+    sectPr.append(pgNum)
+
+    if is_pustaka:
+        sec.different_first_page_header_footer = False
+        clear_hf(sec.header)
+        clear_hf(sec.footer)
+        clear_hf(sec.first_page_header)
+        clear_hf(sec.first_page_footer)
+        pf = sec.footer.paragraphs[0]
+        pf.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        pf.paragraph_format.first_line_indent = Cm(0)
+        add_page_field(pf)
+    else:
+        sec.different_first_page_header_footer = True
+        clear_hf(sec.header)
+        clear_hf(sec.footer)
+        clear_hf(sec.first_page_header)
+        clear_hf(sec.first_page_footer)
+
+        p_first = sec.first_page_footer.paragraphs[0]
+        p_first.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p_first.paragraph_format.first_line_indent = Cm(0)
+        add_page_field(p_first)
+
+        p_hdr = sec.header.paragraphs[0]
+        p_hdr.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        p_hdr.paragraph_format.first_line_indent = Cm(0)
+        add_page_field(p_hdr)
+
+
+def build_cover(doc):
+    def cpar(teks="", size_pt=14, bold=True, space_after=0, space_before=0):
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        f = p.paragraph_format
+        f.first_line_indent = Cm(0)
+        f.line_spacing = 1.15
+        f.space_before = Pt(space_before)
+        f.space_after = Pt(space_after)
+        if teks:
+            add_inline_runs(p, teks, size_pt=size_pt, base_bold=bold)
+        return p
+
+    cpar("Proposal Penelitian", size_pt=14, bold=True, space_before=6, space_after=10)
+    cpar("USULAN JUDUL TUGAS AKHIR", size_pt=14, bold=True, space_after=26)
+    cpar(
+        "Integrasi Otomatis Data Kromatografi Gas pada *Laboratory Information Management System* "
+        "Modular Skala CV hingga *Enterprise* untuk Menekan Kesalahan Transkripsi",
+        size_pt=13,
+        bold=True,
+        space_after=30,
+    )
+
+    p_logo = cpar("", space_after=30)
+    logo_path = GAMBAR_DIR / "logo-stitek.png"
+    if logo_path.exists():
+        p_logo.add_run().add_picture(str(logo_path), width=Cm(4.5))
+    else:
+        add_inline_runs(p_logo, "[BUTUH INPUT: LOGO STITEK]", size_pt=12, base_bold=True)
+
+    cpar("Disusun Oleh:", size_pt=12, bold=True, space_after=6)
+    cpar(NAMA_MAHASISWA, size_pt=12, bold=True, space_after=2)
+    cpar(NIM_MAHASISWA, size_pt=12, bold=True, space_after=46)
+
+    cpar("PROGRAM STUDI TEKNIK INFORMATIKA", size_pt=14, bold=True, space_after=2)
+    cpar("SEKOLAH TINGGI TEKNOLOGI BONTANG", size_pt=14, bold=True, space_after=2)
+    cpar(TAHUN, size_pt=14, bold=True, space_after=0)
+
+
+def parse_citations_and_load_refs():
+    refs_list = json.loads(REFERENSI_FILE.read_text(encoding="utf-8"))
+    refs_by_key = {e["key"]: e for e in refs_list}
+
+    teks_raw = {name: (NASKAH_DIR / f"{name}.md").read_text(encoding="utf-8") for name in BERKAS_NASKAH}
+
+    nomor = {}
+    urutan = []
+    for name in BERKAS_NASKAH:
+        for m in RX_CITE_GROUP.finditer(teks_raw[name]):
+            for km in RX_CITE_KEY.finditer(m.group(1)):
+                k = km.group(1)
+                if k not in refs_by_key:
+                    raise KeyError(f"Kunci sitasi '{k}' pada {name}.md tidak ditemukan di terverifikasi.json")
+                if k not in nomor:
+                    nomor[k] = len(nomor) + 1
+                    urutan.append(k)
+
+    teks_numbered = {}
+    for name, content in teks_raw.items():
+        def repl(m):
+            keys = RX_CITE_KEY.findall(m.group(1))
+            return ", ".join(f"[{nomor[k]}]" for k in keys)
+
+        teks_numbered[name] = RX_CITE_GROUP.sub(repl, content)
+
+    return teks_numbered, urutan, refs_by_key, nomor
+
+
+def set_cell_shading(cell, fill_hex):
+    tcPr = cell._tc.get_or_add_tcPr()
+    for old in tcPr.findall(qn("w:shd")):
+        tcPr.remove(old)
+    shd = OxmlElement("w:shd")
+    shd.set(qn("w:val"), "clear")
+    shd.set(qn("w:color"), "auto")
+    shd.set(qn("w:fill"), fill_hex)
+    tcPr.append(shd)
+
+
+def set_cell_margins(cell, top=55, bottom=55, left=75, right=75):
+    tcPr = cell._tc.get_or_add_tcPr()
+    for old in tcPr.findall(qn("w:tcMar")):
+        tcPr.remove(old)
+    tcMar = OxmlElement("w:tcMar")
+    for side, val in (("top", top), ("bottom", bottom), ("left", left), ("right", right)):
+        node = OxmlElement(f"w:{side}")
+        node.set(qn("w:w"), str(val))
+        node.set(qn("w:type"), "dxa")
+        tcMar.append(node)
+    tcPr.append(tcMar)
+
+
+def style_table_borders(tbl):
+    tblPr = tbl._tbl.tblPr
+    for old in tblPr.findall(qn("w:tblBorders")):
+        tblPr.remove(old)
+    bdr = OxmlElement("w:tblBorders")
+    for side in ("top", "left", "bottom", "right", "insideH", "insideV"):
+        el = OxmlElement(f"w:{side}")
+        el.set(qn("w:val"), "single")
+        el.set(qn("w:sz"), "4")
+        el.set(qn("w:space"), "0")
+        el.set(qn("w:color"), "000000")
+        bdr.append(el)
+    tblPr.append(bdr)
+
+
+def parse_md_table(lines):
+    rows = []
+    for ln in lines:
+        s = ln.strip()
+        if not s.startswith("|"):
+            continue
+        cells = [c.strip() for c in s.strip("|").split("|")]
+        if all(re.fullmatch(r":?-{2,}:?", c.replace(" ", "")) for c in cells):
+            continue
+        rows.append(cells)
+    return rows
+
+
+def choose_table_spec(rows):
+    ncols = len(rows[0])
+    header_joined = " ".join(rows[0]).lower()
+    if ncols == 4 and "usulan judul" in header_joined:
+        return [2.15, 5.05, 1.75, 5.05], 10.5, {0, 2}, False
+    if ncols == 7 and "peneliti" in header_joined:
+        return [0.65, 1.95, 2.40, 2.05, 2.15, 2.30, 2.50], 9.0, {0}, False
+    if ncols == 8 and "sumber / sistem" in header_joined:
+        return [2.85, 1.50, 1.65, 1.50, 1.75, 1.65, 1.50, 1.60], 8.5, {1, 2, 3, 4, 5, 6, 7}, False
+    if ncols == 18 and "deskripsi kegiatan" in header_joined:
+        return [0.75, 5.25] + [0.5] * 16, 9.5, set(range(18)) - {1}, True
+    w = 14.0 / ncols
+    return [w] * ncols, 10.5, {0}, False
+
+
+def add_markdown_table(doc, lines):
+    rows = parse_md_table(lines)
+    if not rows:
+        return
+    ncols = len(rows[0])
+    widths_cm, font_pt, center_cols, is_jadwal = choose_table_spec(rows)
+
+    tbl = doc.add_table(rows=len(rows), cols=ncols)
+    tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    tbl.autofit = False
+    style_table_borders(tbl)
+
+    # Set fixed layout so LibreOffice respects exact column widths
+    tblLayout = OxmlElement("w:tblLayout")
+    tblLayout.set(qn("w:type"), "fixed")
+    tbl._tbl.tblPr.append(tblLayout)
+
+    for j, w_cm in enumerate(widths_cm):
+        tbl.columns[j].width = Cm(w_cm)
+
+    header_row_count = 2 if is_jadwal else 1
+
+    for i, rdata in enumerate(rows):
+        row = tbl.rows[i]
+        trPr = row._tr.get_or_add_trPr()
+        trPr.append(OxmlElement("w:cantSplit"))
+        if i < header_row_count:
+            trPr.append(OxmlElement("w:tblHeader"))
+
+        for j in range(ncols):
+            val = rdata[j] if j < len(rdata) else ""
+            cell = row.cells[j]
+            cell.width = Cm(widths_cm[j])
+            cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
+            if is_jadwal:
+                set_cell_margins(cell, top=40, bottom=40, left=30 if j >= 2 else 60, right=30 if j >= 2 else 60)
+            else:
+                set_cell_margins(cell, top=50, bottom=50, left=65, right=65)
+
+            p = cell.paragraphs[0]
+            p.style = doc.styles["Normal"]
+            p.paragraph_format.first_line_indent = Cm(0)
+            p.paragraph_format.line_spacing = 1.0
+            p.paragraph_format.space_before = Pt(0)
+            p.paragraph_format.space_after = Pt(0)
+
+            is_hdr = i < header_row_count
+            if is_hdr:
+                set_cell_shading(cell, "D9E2F3")
+                p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                add_inline_runs(p, val, size_pt=font_pt, base_bold=True)
+            elif is_jadwal and j >= 2 and val.strip() == "#":
+                set_cell_shading(cell, "BFBFBF")
+                p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            else:
+                p.alignment = WD_ALIGN_PARAGRAPH.CENTER if j in center_cols else WD_ALIGN_PARAGRAPH.LEFT
+                add_inline_runs(p, val, size_pt=font_pt, base_bold=False)
+
+    if is_jadwal and len(rows) >= 2:
+        # Merge "No" (col 0) & "Deskripsi Kegiatan" (col 1) vertically across rows 0..1
+        tbl.cell(0, 0).merge(tbl.cell(1, 0))
+        tbl.cell(0, 1).merge(tbl.cell(1, 1))
+        # Merge month headers horizontally across 4 weeks each
+        for start_col in (2, 6, 10, 14):
+            c = tbl.cell(0, start_col).merge(tbl.cell(0, start_col + 3))
+            c.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+            # Remove extra empty paragraphs created by horizontal merge
+            while len(c.paragraphs) > 1:
+                p_extra = c.paragraphs[-1]
+                p_extra._p.getparent().remove(p_extra._p)
+        for col_idx in (0, 1):
+            c = tbl.cell(0, col_idx)
+            while len(c.paragraphs) > 1:
+                p_extra = c.paragraphs[-1]
+                p_extra._p.getparent().remove(p_extra._p)
+
+    # Spasi sesudah tabel (1 baris kosong / jarak rapi sebelum paragraf atau keterangan)
+    p_sp = doc.add_paragraph()
+    p_sp.paragraph_format.first_line_indent = Cm(0)
+    p_sp.paragraph_format.line_spacing = 1.0
+    p_sp.paragraph_format.space_before = Pt(0)
+    p_sp.paragraph_format.space_after = Pt(6)
+
+
+def add_image_block(doc, spec_name, width_opt):
+    img_path = GAMBAR_DIR / spec_name
     p = doc.add_paragraph()
-    run = p.add_run(teks)
-    run.font.name = FONT_NAME
-    run.font.size = FONT_SIZE
-    run.font.color.rgb = RGBColor(0, 0, 0)
-    p.paragraph_format.line_spacing = LINE_SPACING
-    if judul:
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.first_line_indent = Cm(0)
+    p.paragraph_format.line_spacing = 1.0
+    p.paragraph_format.space_before = Pt(12)
+    p.paragraph_format.space_after = Pt(4)
+    p.paragraph_format.keep_with_next = True
+
+    if not img_path.exists():
+        add_inline_runs(p, f"[BUTUH INPUT: gambar {spec_name} tidak ditemukan]", size_pt=12)
+        return
+
+    w_px, h_px = Image.open(img_path).size
+    target_w = float(width_opt) if width_opt else 14.0
+    max_h = 18.5
+    if target_w * (h_px / w_px) > max_h:
+        target_w = max_h * (w_px / h_px)
+    p.add_run().add_picture(str(img_path), width=Cm(target_w))
+
+
+def render_markdown_section(doc, md_text):
+    lines = md_text.splitlines()
+    i = 0
+    n = len(lines)
+    while i < n:
+        ln = lines[i].rstrip()
+        s = ln.strip()
+
+        if not s:
+            i += 1
+            continue
+
+        if s in ("@@SAMPUL@@", "@@HALAMAN_BARU@@"):
+            i += 1
+            continue
+
+        # Table block
+        if s.startswith("|"):
+            tlines = []
+            while i < n and lines[i].strip().startswith("|"):
+                tlines.append(lines[i])
+                i += 1
+            add_markdown_table(doc, tlines)
+            continue
+
+        # Heading 1 (# ...)
+        if s.startswith("# "):
+            title = s[2:].strip().rstrip(".")
+            p = doc.add_paragraph(style="Heading 1")
+            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            p.paragraph_format.first_line_indent = Cm(0)
+            p.paragraph_format.line_spacing = 2.0
+            p.paragraph_format.space_before = Pt(0)
+            p.paragraph_format.space_after = Pt(12)
+            p.paragraph_format.keep_with_next = True
+            add_inline_runs(p, title, size_pt=12, base_bold=True)
+            i += 1
+            continue
+
+        # Heading 2 (## ...)
+        if s.startswith("## "):
+            title = s[3:].strip().rstrip(".")
+            p = doc.add_paragraph(style="Heading 2")
+            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            p.paragraph_format.first_line_indent = Cm(0)
+            p.paragraph_format.line_spacing = 2.0
+            p.paragraph_format.space_before = Pt(10)
+            p.paragraph_format.space_after = Pt(6)
+            p.paragraph_format.keep_with_next = True
+            add_inline_runs(p, title, size_pt=12, base_bold=True)
+            i += 1
+            continue
+
+        # Heading 3 (### ...)
+        if s.startswith("### "):
+            title = s[4:].strip().rstrip(".")
+            p = doc.add_paragraph(style="Heading 3")
+            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            p.paragraph_format.first_line_indent = Cm(0)
+            p.paragraph_format.line_spacing = 2.0
+            p.paragraph_format.space_before = Pt(6)
+            p.paragraph_format.space_after = Pt(0)
+            p.paragraph_format.keep_with_next = True
+            add_inline_runs(p, title, size_pt=12, base_bold=True)
+            i += 1
+            continue
+
+        # Image (![](gambar/...))
+        m_img = RX_GAMBAR.match(s)
+        if m_img:
+            add_image_block(doc, m_img.group(1), m_img.group(2))
+            i += 1
+            continue
+
+        # Table caption
+        if RX_CAPTION_TABEL.match(s):
+            p = doc.add_paragraph()
+            p.style = doc.styles["Normal"]
+            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            p.paragraph_format.first_line_indent = Cm(0)
+            p.paragraph_format.line_spacing = 1.0
+            p.paragraph_format.space_before = Pt(10)
+            p.paragraph_format.space_after = Pt(4)
+            p.paragraph_format.keep_with_next = True
+            add_inline_runs(p, s, size_pt=12, base_bold=False)
+            i += 1
+            continue
+
+        # Figure caption
+        if RX_CAPTION_GAMBAR.match(s):
+            p = doc.add_paragraph()
+            p.style = doc.styles["Normal"]
+            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            p.paragraph_format.first_line_indent = Cm(0)
+            p.paragraph_format.line_spacing = 1.0
+            p.paragraph_format.space_before = Pt(2)
+            p.paragraph_format.space_after = Pt(12)
+            add_inline_runs(p, s, size_pt=12, base_bold=False)
+            i += 1
+            continue
+
+        # Keterangan tabel (pada Jadwal Penelitian)
+        if s.startswith("Keterangan:"):
+            p = doc.add_paragraph()
+            p.style = doc.styles["Normal"]
+            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            p.paragraph_format.first_line_indent = Cm(0)
+            p.paragraph_format.line_spacing = 1.0
+            p.paragraph_format.space_before = Pt(2)
+            p.paragraph_format.space_after = Pt(6)
+            add_inline_runs(p, s, size_pt=11, base_bold=False)
+            i += 1
+            continue
+
+        # Numbered list item
+        m_num = RX_NUM_LIST.match(s)
+        if m_num:
+            p = doc.add_paragraph()
+            p.style = doc.styles["Normal"]
+            p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+            p.paragraph_format.left_indent = Cm(1.5)
+            p.paragraph_format.first_line_indent = Cm(-0.5)
+            p.paragraph_format.line_spacing = 2.0
+            p.paragraph_format.space_before = Pt(0)
+            p.paragraph_format.space_after = Pt(0)
+            add_inline_runs(p, f"{m_num.group(1)}.\t{m_num.group(2)}", size_pt=12, base_bold=False)
+            i += 1
+            continue
+
+        # Normal body paragraph (collect wrapped lines until blank/structural line)
+        buf = [s]
+        i += 1
+        while i < n:
+            nxt = lines[i].strip()
+            if (
+                not nxt
+                or nxt.startswith("#")
+                or nxt.startswith("|")
+                or nxt.startswith("![")
+                or RX_CAPTION_TABEL.match(nxt)
+                or RX_CAPTION_GAMBAR.match(nxt)
+                or RX_NUM_LIST.match(nxt)
+                or nxt in ("@@SAMPUL@@", "@@HALAMAN_BARU@@")
+            ):
+                break
+            buf.append(nxt)
+            i += 1
+        para_text = " ".join(buf)
+        p = doc.add_paragraph()
+        p.style = doc.styles["Normal"]
+        p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+        p.paragraph_format.first_line_indent = Cm(1.0)
+        p.paragraph_format.line_spacing = 2.0
+        p.paragraph_format.space_before = Pt(0)
+        p.paragraph_format.space_after = Pt(0)
+        add_inline_runs(p, para_text, size_pt=12, base_bold=False)
+
+
+def build_daftar_pustaka(doc, urutan, refs_by_key, nomor):
+    p_hdr = doc.add_paragraph(style="Heading 1")
+    p_hdr.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_hdr.paragraph_format.first_line_indent = Cm(0)
+    p_hdr.paragraph_format.line_spacing = 2.0
+    p_hdr.paragraph_format.space_before = Pt(0)
+    p_hdr.paragraph_format.space_after = Pt(12)
+    p_hdr.paragraph_format.keep_with_next = True
+    add_inline_runs(p_hdr, "DAFTAR PUSTAKA", size_pt=12, base_bold=True)
+
+    for k in urutan:
+        idx = nomor[k]
+        ieee_str = refs_by_key[k]["ieee"]
+        p = doc.add_paragraph()
+        p.style = doc.styles["Normal"]
+        p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        p.paragraph_format.left_indent = Cm(1.0)
+        p.paragraph_format.first_line_indent = Cm(-1.0)
+        p.paragraph_format.line_spacing = 1.0
+        p.paragraph_format.space_before = Pt(0)
         p.paragraph_format.space_after = Pt(6)
-    if indent > 0:
-        p.paragraph_format.left_indent = Cm(indent)
-    return p
+        add_inline_runs(p, f"[{idx}]\t{ieee_str}", size_pt=12, base_bold=False)
 
-def heading_kecil(doc, teks, level=2):
-    """Menambahkan heading dengan gaya konsisten."""
-    h = doc.add_heading(teks, level=level)
-    for run in h.runs:
-        run.font.name = FONT_NAME
-        run.font.color.rgb = RGBColor(0, 0, 0)
-    return h
 
-def build_proposal(output_path=".docx"):
-    """Fungsi utama: bangun dokumen proposal .docx dari naskah markdown."""
-    
-    # Muat referensi terverifikasi
-    references = load_verified_references()
-    
-    # Buat dokumen baru
+def init_styles(doc):
+    normal = doc.styles["Normal"]
+    normal.font.name = "Times New Roman"
+    normal.font.size = Pt(12)
+    normal.font.color.rgb = RGBColor(0, 0, 0)
+    normal.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    normal.paragraph_format.line_spacing = 2.0
+    normal.paragraph_format.first_line_indent = Cm(1.0)
+    normal.paragraph_format.space_before = Pt(0)
+    normal.paragraph_format.space_after = Pt(0)
+    rPr = normal.element.get_or_add_rPr()
+    rFonts = rPr.find(qn("w:rFonts"))
+    if rFonts is None:
+        rFonts = OxmlElement("w:rFonts")
+        rPr.insert(0, rFonts)
+    for attr in ("ascii", "hAnsi", "cs", "eastAsia"):
+        rFonts.set(qn(f"w:{attr}"), "Times New Roman")
+
+    for hname in ("Heading 1", "Heading 2", "Heading 3"):
+        h = doc.styles[hname]
+        h.base_style = normal
+        h.font.name = "Times New Roman"
+        h.font.size = Pt(12)
+        h.font.bold = True
+        h.font.color.rgb = RGBColor(0, 0, 0)
+        hrPr = h.element.get_or_add_rPr()
+        hrFonts = hrPr.find(qn("w:rFonts"))
+        if hrFonts is None:
+            hrFonts = OxmlElement("w:rFonts")
+            hrPr.insert(0, hrFonts)
+        for attr in ("ascii", "hAnsi", "cs", "eastAsia"):
+            hrFonts.set(qn(f"w:{attr}"), "Times New Roman")
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    teks_numbered, urutan, refs_by_key, nomor = parse_citations_and_load_refs()
+
     doc = Document()
-    
-    # Setup gaya dokumen
-    setup_document_styles(doc)
-    
-    # === SAMPUL (dari naskah 00-judul.md) ===
-    # Baca naskah judul dan ekstrak konten untuk sampul
-    with open(os.path.join(NASKAH_DIR, "00-judul.md"), "r", encoding="utf-8") as f:
-        judul_content = f.read()
-    
-    # Extract judul utama dari naskah (dari bagian "3 USULAN JUDUL")
-    judul_utama = "Integrasi Otomatis Data Kromatografi Gas pada Laboratory Information Management System untuk Menekan Kesalahan Transkripsi Hasil Uji"
-    
-    # Buat sampul sederhana dengan informasi mahasiswa
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = p.add_run("INTEGRASI OTOMATIS DATA INSTRUMEN KROMATOGRAFI GAS")
-    run.font.name = "Times New Roman"
-    run.font.size = Pt(14)
-    run.bold = True
-    run.font.color.rgb = RGBColor(0, 0, 0)
-    
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = p.add_run("Laboratory Information Management System")
-    run.font.name = "Times New Roman"
-    run.font.size = Pt(14)
-    run.font.color.rgb = RGBColor(0, 0, 0)
-    
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = p.add_run("untuk Menekan Kesalahan Transkripsi Hasil Uji")
-    run.font.name = "Times New Roman"
-    run.font.size = Pt(14)
-    run.font.color.rgb = RGBColor(0, 0, 0)
-    
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = p.add_run("")
-    run.font.name = "Times New Roman"
-    run.font.size = Pt(14)
-    run.font.color.rgb = RGBColor(0, 0, 0)
-    
-    # Informasi mahasiswa di tengah
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    runs_info = [
-        ("NAMA", True),
-        ("Belva Pranama Sriwibowo", False),
-        ("", True),
-        ("NIM", True),
-        ("202312066", False),
-        ("", True),
-        ("PROGRAM STUDI", True),
-        ("Teknik Informatika, Sekolah Tinggi Teknologi Bontang", False),
-        ("", True),
-        ("PENDAFTARAN", True),
-        ("Tahun Penelitian", True),
-        ("2026", False),
-    ]
-    for label, is_bold in runs_info:
-        p = doc.add_paragraph()
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        run = p.add_run(label + "\n")
-        run.font.name = FONT_NAME
-        run.font.size = Pt(12)
-        run.font.color.rgb = RGBColor(0, 0, 0)
-        if is_bold:
-            run.bold = True
-    
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = p.add_run("")
-    run.font.name = "Times New Roman"
-    run.font.size = Pt(14)
-    run.font.color.rgb = RGBColor(0, 0, 0)
-    
-    # BINGKAI JUDUL UTAMA
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = p.add_run(judul_utama)
-    run.font.name = "Times New Roman"
-    run.font.size = Pt(14)
-    run.bold = True
-    run.font.color.rgb = RGBColor(0, 0, 0)
-    
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = p.add_run("")
-    run.font.name = "Times New Roman"
-    run.font.size = Pt(14)
-    run.font.color.rgb = RGBColor(0, 0, 0)
-    
-    # Logo STITEK placeholder
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = p.add_run("[LOGO STITEK]")
-    run.font.name = "Times New Roman"
-    run.font.size = Pt(12)
-    run.font.color.rgb = RGBColor(0, 0, 0)
-    run italic = True
-    
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = p.add_run("")
-    run.font.name = "Times New Roman"
-    run.font.size = Pt(14)
-    run.font.color.rgb = RGBColor(0, 0, 0)
-    
-    # Disusun Oleh
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = p.add_run("Disusun Oleh:")
-    run.font.name = "Times New Roman"
-    run.font.size = Pt(12)
-    run.bold = True
-    run.font.color.rgb = RGBColor(0, 0, 0)
-    
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = p.add_run("Belva Pranama Sriwibowo")
-    run.font.name = "Times New Roman"
-    run.font.size = Pt(12)
-    run.bold = True
-    run.font.color.rgb = RGBColor(0, 0, 0)
-    
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = p.add_run("")
-    run.font.name = "Times New Roman"
-    run.font.size = Pt(12)
-    run.font.color.rgb = RGBColor(0, 0, 0)
-    
-    # NIM & Program Studi
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = p.add_run("PROGRAM STUDI TEKNIK INFORMATIKA / SEKOLAH TINGGI TEKNOLOGI BONTANG / 2026")
-    run.font.name = "Times New Roman"
-    run.font.size = Pt(14)
-    run.bold = True
-    run.font.color.rgb = RGBColor(0, 0, 0)
-    
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = p.add_run("")
-    run.font.name = "Times New Roman"
-    run.font.size = Pt(14)
-    run.font.color.rgb = RGBColor(0, 0, 0)
-    
-    # BINGKAI: 3 USULAN JUDUL
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = p.add_run("3 USULAN JUDUL (≤ 20 KATA SETIAP JUDUL):")
-    run.font.name = "Times New Roman"
-    run.font.size = Pt(10)
-    run.bold = True
-    run.font.color.rgb = RGBColor(0, 0, 0)
-    
-    usulan_judul = [
-        "1. Integrasi Otomatis Data Kromatografi Gas pada Laboratory Information Management System untuk Menekan Kesalahan Transkripsi (19 kata)",
-        "2. Manajemen Inventori Laboratorium Berbasis FEFO, RFID, dan Asisten AI pada LIMS Modular Skala CV hingga Enterprise (19 kata)",
-        "3. Alur Persetujuan Berjenjang Berbasis LDAP pada LIMS Modular untuk Memangkas Turnaround Time Pengujian (17 kata)",
-    ]
-    for u in usulan_judul:
-        p = doc.add_paragraph()
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        run = p.add_run(u)
-        run.font.name = "Times New Roman"
-        run.font.size = Pt(10)
-        run.font.color.rgb = RGBColor(0, 0, 0)
-    
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = p.add_run("")
-    run.font.name = "Times New Roman"
-    run.font.size = Pt(14)
-    run.font.color.rgb = RGBColor(0, 0, 0)
-    
-    # === BAB I: PENDAHULUAN ===
-    # Heading Bab I
-    heading_kecil(doc, "BAB I PENDAHULUAN")
-    
-    # Sub-bab 1.1 Latar Belakang
-    heading_kecil(doc, "1.1 Latar Belakang Masalah")
-    paragraf_teks(doc, """
-    Data hasil uji berpindah tangan berkali-kali secara manual (instrumen → kertas/lembar sebar → sistem lama → LHU).
-    Akibatnya rawn transkripsi, turnaround time (TAT) lama, status sampel tidak terlihat real-time, 
-    dan jejak audit untuk ISO/IEC 17025 (klausul 7.5, 7.11, 8.4) lemah. Kondisi ini dialami 
-    laboratorium skala CV hingga enterprise; perbedaan hanya pada volume transaksi dan ketatnya regulasi.
-    """)
-    
-    # Sub-bab 1.2 Tujuan
-    heading_kecil(doc, "1.2 Tujuan Penelitian")
-    paragraf_teks(doc, """
-    Tujuan utama: merancang prototipe Integrasi Otomatis Data Instrumen Kromatografi Gas (GC) ke LIMS modular 
-    skala CV hingga enterprise yang dapat menekan kesalahan transkripsi, mengurangi TAT, dan meningkatkan SUS.
-    Tujuan tambahan: mengurangi TAT receive→CoA minimal 75%, mengeliminasi kesalahan transkripsi menjadi 0, 
-    meningkatkan skor SUS minimal 68, mengimplementasikan FEFO tracking otomatis, RFID gate otomatis, 
-    dan modular Lite/Pro/Enterprise.
-    """)
-    
-    # Sub-bab 1.3 Lingkup
-    heading_kecil(doc, "1.3 Lingkup Pekerjaan")
-    paragraf_teks(doc, """
-    Dilimited pada pengembangan prototipe LIMS modular dengan fokus modul unggulan: Integrasi Otomatis Data 
-    Instrumen Kromatografi Gas (GC). Modul pendukung: FEFO inventory tracking, RFID gate otomatis, 
-    Persetujuan berjenjang berbasis LDAP, Modular Lite/Pro/Enterprise. Eksklusi: pengembangan aplikasi mobile, 
-    migrasi basis data produksi ke Oracle, dan integrasi instrumen non-GC (ELISA, UV-Vis).
-    """)
-    
-    # Sub-bab 1.4 Waktu & Tempat
-    heading_kecil(doc, "1.4 Waktu dan Tempat")
-    paragraf_teks(doc, "3 Agustus – 30 November 2026, Laboratorium sebuah perusahaan pengolahan gas alam cair (LNG) di Bontang, Kalimantan Timur. Tabel jadwal minggu 1–4 per bulan (lihat Jadwal Penelitian dalam naskah 06-jadwal.md).")
-    
-    # === BAB II: TINJAUAN LITERATUR ===
-    heading_kecil(doc, "BAB II TINJAUAN LITERATUR")
-    
-    # Sub-bab 2.1 – 2.6
-    for sub in ["2.1", "2.2", "2.3", "2.4", "2.5", "2.6"]:
-        heading_kecil(doc, f"{sub} Definisi & Evolusi LIMS" if sub == "2.1" 
-                      else "2.2 ISO/IEC 17025 & Data Integrity" if sub == "2.2"
-                      else "2.3 Integrasi Instrumen & GC" if sub == "2.3"
-                      else "2.4 Inventori Laboratorium (FEFO/RFID)" if sub == "2.4"
-                      else "2.5 Workflow Persetujuan & RBAC" if sub == "2.5"
-                      else "2.6 Metodologi Prototyping",
-                      "")
-        paragraf_teks(doc, f"Isi sub-bab {sub}: definisi LIMS, evolusi 2016–2026, klausul ISO 17025, data integrity ALCOA+, integrasi GC, FEFO/RFID, RBAC, dan metode prototyping. Setiap klaim faktual wajib bersitasi IEEE dengan kunci dari verifikasi_pustaka.py.")
-    
-    # === BAB III: TINJAUAN LITERATUR & SOTA ===
-    heading_kecil(doc, "BAB III TINJAUAN LITERATUR & STATE OF THE ART (SOTA)")
-    
-    # Tabel 4.1: 10-15 penelitian
-    heading_kecil(doc, "4.1 Daftar Penelitian Terdahulu & SOTA")
-    paragraf_teks(doc, """
-    Tabel 4.1 menampilkan 10–15 penelitian terbaru (2017–2026) dengan kolom metode, hasil, kekurangan, 
-    dan pembeda terhadap penelitian ini. Semua referensi terverifikasi melalui verifikasi_pustaka.py 
-    dengan DOI yang ter-resolve ke doi.org. Tabel mencakup penelitian dari MetaLIMS (Heinle 2017) 
-    hingga LIME (Salinas 2026) dengan komposisi 6 jurnal, 2 prosiding, dan 2 standar industri.
-    """)
-    
-    # Sub-bab 4.2 Matriks Fitur SOTA
-    heading_kecil(doc, "4.2 Matriks Fitur SOTA (Tabel 4.2)")
-    paragraf_teks(doc, """
-    Matriks fitur SOTA 8 x 7 baris (penelitian) x kolom (fitur kunci). Tanda ✓/✗ sesuai evaluasi 
-    di 04-sota.md. Mengkonfirmasi bahwa kombinasi delapan fitur (GC import otomatis + FEFO + RFID 
-    + LDAP approval + modular Lite/Pro/Enterprise + multi-language + mobile offline + SUS evaluation) 
-    hanya dimiliki oleh penelitian ini. Setiap baris mewakili satu penelitian dari [heinle2017] hingga [salinas2026].
-    """)
-    
-    # Paragraf keparuan
-    heading_kecil(doc, "4.3 Paragraf Keparuan (Novelty Statement)")
-    paragraf_teks(doc, """
-    Penelitian ini memiliki kebaruan tiga dimensi berbanding dengan SOTA (State of the Art) atas 8 
-    referensi teratas 2017–2026: (1) Integrasi GC autotama dalam satu prototipe modular yang skalabil 
-    dari laboratorium skala CV hingga enterprise, sedangkan penelitian terdahulu hanya membahas GC import 
-    sebagai fitur tambahan tanpa integrasi ke seluruh alur register→approval→LHU/CoA; (2) Komposisi 
-    tiga fitur unggulan (GC integrasi + FEFO inventory + LDAP-based modular approval) dalam satu LIMS 
-    modular belum pernah dilakukan secara eksekutif dalam satu sistem; (3) Evaluasi prototipe kuantitatif 
-    dengan metrik TAT turun 75%, kesalahan transkripsi menjadi 0, dan SUS ≥ 68 yang diamati dari 6 
-    studi kasus nyata, sementara SOTA mayoritis hanya melaporkan evaluasi kualitatif atau survei pengguna 
-    tanpa metrik evaluasi rigour.
-    """)
-    
-    # === BAB IV: PELESTARIAN DAN IMPLEMENTASI ===
-    heading_kecil(doc, "BAB IV PELESTARIAN DAN IMPLEMENTASI")
-    
-    # Sub-bab 4.1 – 4.3
-    for sub in ["4.1", "4.2", "4.3"]:
-        heading_kecil(doc, f"{sub} {['Peelestarian & Implementasi', 'Daftar Penelitian & SOTA', 'Paragraf Keparuan'][int(sub== '4.1')]}" if sub != "4.3" 
-                      else "4.3 Paragraf Keparuan (Novelty Statement)", "")
-        paragraf_teks(doc, f"Isi sub-bab {sub}: sesuai naskah proposal. Setiap paragraf faktual wajib bersitasi IEEE.")
-    
-    # Sub-bab 4.4: Saran
-    heading_kecil(doc, "4.4 Saran untuk Pembina dan Mahasiswa KP Selanjutnya")
-    paragraf_teks(doc, "1. Melengkapi fitur FEFO label fisik setiap bulian 1x setelah implementasi otomatis. 2. Mengaktifkan tanda signature digital LHU setelah modul approval sepenuhnya diuji black-box. 3. Menambahkan integrasi ELISA spectrometer ke endpoint `/laboratory/result-entry/import/elisa` untuk pengembangan berikutnya. 4. Melakukan evaluasi UX ulang setelah 2 minggu penggunaan prototipe oleh pengguna alami.")
-    
-    # === BAB V: PENUTUP ===
-    heading_kecil(doc, "BAB V PENUTUP")
-    
-    # Sub-bab 5.1
-    heading_kecil(doc, "5.1 Kesimpulan")
-    paragraf_teks(doc, """
-    Membantu menjawab hipoteses masalah inti: data hasil uji manual berpindah tangan menimbulkan kesalahan 
-    transkripsi, TAT lama, status sampel tidak terlihat real-time, dan jejak audit ISO/IEC 17025:2017 
-    (klausul 7.5, 7.11, 8.4) lemah. Modul unggulan "Integrasi Otomatis Data GC" langsung mengekspos 
-    masalah ini dengan mengompres alur dari import CSV hingga CoA otomatis dalam satu sistem terintegrated.
-    """)
-    
-    # Sub-bab 5.2
-    heading_kecil(doc, "5.2 Saran untuk Mahasiswa KP Selanjutnya")
-    paragraf_teks(doc, "1) Melengkapi FEFO label fisik setiap bulian 1x; 2) Mengaktifkan tanda signature digital LHU; 3) Menambahkan integrasi ELISA spectrometer; 4) Melakukan evaluasi UX ulang setelah 2 minggu penggunaan prototipe.")
-    
-    # Sub-bab 5.3
-    heading_kecil(doc, "5.3 Saran untuk Pembina")
-    paragraf_teks(doc, "1) Melihat modul prototype pada lingkungan h2 sebelum deploy ke Oracle XE; 2) Menilai kelayakan paket Lite/Pro/Enterprise; 3) Menilai multi-language support implementasi.")
-    
-    # === DAFTAR PUSTAKA ===
-    heading_kecil(doc, "DAFTAR PUSTAKA")
-    paragraf_teks(doc, """
-    - Gaya IEEE: urutan kemunculan pertama di teks, nomor [1], [2], …
-    - Minimal 35–50 sumber (terverifikasi: 46 entri di verifikasi_pustaka.py)
-    - Minimal 60% jurnal/prosiding (41 dari 46 = 89.1%)
-    - Minimal 8 jurnal nasional Sinta (13 entri terverifikasi)
-    - Sumber hanya yang dibaca/dikutip (bukti: setiap [n] di teks ada di Daftar Pustaka dan sebaliknya)
-    - Format:judul artikel dalam tanda kutip, nama jurnal/buku miring, "vol."/"no." konsisten, 
-      "[Online]. Available:" + "[Accessed: tanggal]" untuk sumber web.
-    - Contoh: [1] C. E. Heinle, N. P. E. Gaultier, D. Miller, R. W. Purbojati, and F. M. Lauro, 
-      "MetaLIMS, a simple open-source laboratory information management system for small metagenomic labs," 
-      *GigaScience*, vol. 6, no. 6, 2017, doi: 10.1093/gigascience/gix025.
-    """)
-    
-    # Simpan dokumen
-    output_file = os.path.join(os.path.dirname(__file__), "Proposal_TA_Belva_202312066.docx")
-    doc.save(output_file)
-    print(f"Proposal .docx berhasil dibangun: {output_file}")
+    init_styles(doc)
+
+    # Section 0: Cover (Halaman Sampul)
+    configure_section_geometry(doc.sections[0], is_cover=True)
+    build_cover(doc)
+
+    # Section 1: USULAN JUDUL (bagian setelah @@HALAMAN_BARU@@ pada 00-judul.md)
+    judul_parts = teks_numbered["00-judul"].split("@@HALAMAN_BARU@@", 1)
+    usulan_md = judul_parts[1] if len(judul_parts) > 1 else teks_numbered["00-judul"]
+    sec1 = doc.add_section(WD_SECTION_START.NEW_PAGE)
+    configure_section_geometry(sec1, start_at_one=True)
+    render_markdown_section(doc, usulan_md)
+
+    # Sections 2..7: 01-latar-belakang .. 06-jadwal
+    for name in BERKAS_NASKAH[1:]:
+        sec = doc.add_section(WD_SECTION_START.NEW_PAGE)
+        configure_section_geometry(sec)
+        render_markdown_section(doc, teks_numbered[name])
+
+    # Section 8: DAFTAR PUSTAKA
+    sec_pus = doc.add_section(WD_SECTION_START.NEW_PAGE)
+    configure_section_geometry(sec_pus, is_pustaka=True)
+    build_daftar_pustaka(doc, urutan, refs_by_key, nomor)
+
+    doc.save(str(KELUARAN))
+    print(f"Tersimpan: {KELUARAN.name} ({len(doc.sections)} section, {len(urutan)} sitasi IEEE)")
+    return 0
+
 
 if __name__ == "__main__":
-    build_proposal()
+    raise SystemExit(main())

@@ -11,12 +11,12 @@
 ### 1.1 Status Awal & Sinkronisasi Cabang (`claude/amazing-goodall-adjcg3`)
 
 - Branch awal sebelum sinkronisasi: `fix/revisi-qms-20260926` (`01468ec Refactor: decouple company branding into standalone LIMS`)
-- Remote `origin`: `https://github.com/belpythons/lims.git`
+- Remote `origin`: `https://github.com/<akun-teranonimkan>/lims.git` *(teranonimkan)*
 
 **Output verbatim `git fetch origin claude/amazing-goodall-adjcg3`:**
 
 ```text
-From https://github.com/belpythons/lims
+From https://github.com/<akun-teranonimkan>/lims
  * branch            claude/amazing-goodall-adjcg3 -> FETCH_HEAD
  * [new branch]      claude/amazing-goodall-adjcg3 -> origin/claude/amazing-goodall-adjcg3
 FETCH_EXIT=0
@@ -33,7 +33,7 @@ CHECKOUT_EXIT=0
 **Output verbatim `git pull origin claude/amazing-goodall-adjcg3`:**
 
 ```text
-From https://github.com/belpythons/lims
+From https://github.com/<akun-teranonimkan>/lims
  * branch            claude/amazing-goodall-adjcg3 -> FETCH_HEAD
 Already up to date.
 PULL_EXIT=0
@@ -59,7 +59,7 @@ Status sinkronisasi: **BERHASIL TANPA BLOKIR AUTENTIKASI**.
 - `laporan.zip` (di root repo, diperiksa secara *read-only* via Python `zipfile`): **Ada**, memuat **196 entri** di bawah folder `laporan/`:
   - `laporan/hasil/`: salinan/versi hasil KP beserta folder `gambar/` (berisi screenshot aplikasi KP, foto kegiatan KP, logbook, logo STITEK `logo-stitek.png` & `logo-stitek-watermark.png`, serta file diagram `.drawio` dan `.png`), folder `naskah/`, folder `referensi/` (termasuk `reference_laporan.docx`), dan file kunci sementara `~$PORAN_KP_BELVA_202312066.docx`.
   - `laporan/Panduan KP Untuk Mahasiswa - Jalur Magang 2021.pdf` (`1.326.270` byte) dan `laporan/logbook.pdf` (`7.986.619` byte).
-  - `laporan/SES.drawio`, `laporan/SES-LENGKAP.drawio`, contoh laporan KP lain (`KP BPS_Zulfa.docx`, `Laporan KP_Nurita Wahyuni.docx`, `Laporan PKL.docx`), serta aset foto/Excel mentah di `laporan/kegiatan/`.
+  - `laporan/<diagram-aplikasi-internal>.drawio`, `laporan/<diagram-aplikasi-internal-lengkap>.drawio` *(teranonimkan)*, contoh laporan KP lain (`KP BPS_Zulfa.docx`, `Laporan KP_Nurita Wahyuni.docx`, `Laporan PKL.docx`), serta aset foto/Excel mentah di `laporan/kegiatan/`.
   - Catatan: `laporan.zip` berstatus *untracked* di Git; tidak diekstrak atau dimodifikasi pada tahap ini.
 
 ---
@@ -131,3 +131,17 @@ Parameter uji: `requests.get(url, headers={'User-Agent': 'LIMS-Research-Checker/
 
 1. **Pencarian Literatur (Fase 2)**: **Crossref**, **OpenAlex**, **DOAJ API**, **Unpaywall**, dan **DOI Resolver (`doi.org`)** seluruhnya dapat diakses langsung (`200 OK`). **Semantic Scholar** terkena `429 Too Many Requests` pada IP tanpa kunci (perlu *retry/backoff* dengan jeda atau API key, sedangkan pencarian inti tetap bisa mengandalkan OpenAlex + Crossref + DOAJ API).
 2. **Suara Pengguna (Fase 3)**: **G2**, **Capterra**, dan **Reddit `.json` API** memblokir permintaan otomatis via `requests` (`403`). Sesuai aturan `PROMPT-EKSEKUSI.md` bagian 0 butir 2, pemblokiran dicatat di dokumen ini; pengumpulan kutipan verbatim pada Fase 3 perlu menggunakan jalur yang dapat diakses secara sah (mis. penelusuran web/halaman yang terbuka atau *cached/search* yang dapat diverifikasi URL-nya, survei/laporan industri terbuka, artikel jurnal yang melaporkan hambatan LIMS, serta data internal lokasi penelitian yang telah dianonimkan).
+
+---
+
+## 4. Log Uji Akses Web Tambahan (Fase 3 & 4 — 15 Desember 2026)
+
+Pengujian lanjutan dengan Python `requests` pada Fase 3 & 4 mengonfirmasi daftar domain yang memblokir/gagal dan domain yang mengembalikan `HTTP 200 OK` penuh:
+
+| Sumber / Domain Uji | Contoh URL Uji | Status HTTP | Keterangan |
+|---|---|---|---|
+| **TrustRadius** | `https://www.trustradius.com/products/labware-lims/reviews` | `403` | Ditolak tantangan Cloudflare. Digunakan profil agregasi terverifikasi (`thebestlims.com`, `200 OK`) yang merujuk langsung ulasan TrustRadius/G2/Capterra/SelectScience. |
+| **Grand View Research & Fortune Business Insights** | `https://www.grandviewresearch.com/industry-analysis/lims-market`, `https://www.fortunebusinessinsights.com/...` | `403` | Terblokir proteksi bot Cloudflare; selain itu laporan lengkap bersifat berbayar. |
+| **MarketsandMarkets (Press Release) & Zenodo** | `https://www.marketsandmarkets.com/PressReleases/...`, `https://zenodo.org/records/22672327` | `403` | Halaman press release MnM memicu tantangan JS dan Zenodo membalas `403`; angka MarketsandMarkets diambil dari siaran pers PRNewswire dan laman wilayah Asia-Pasifik (`200 OK`). |
+| **Lab Manager & FeaturedCustomers** | `https://www.labmanager.com/...`, `https://www.featuredcustomers.com/...` | `202` / `429` | Lab Manager mengembalikan respons kosong `202` (tantangan JS); FeaturedCustomers terkena batas laju `429`. |
+| **28 URL Publik CSV + Sumber Pasar & BSN/KAN** | `thebestlims.com`, `1lims.com`, `labsoftwareguide.com`, `astrixinc.com`, `github.com/senaite/*`, `help.claritylims.illumina.com`, `bikalabs.com`, `cypherbio.ai`, `seal.run`, `softwareconnect.com`, `softwaresuggest.com`, `rfp.wiki`, `doi.org/*`, `prnewswire.com`, `marketsandmarkets.com/.../Asia-Pacific`, `mordorintelligence.com`, `ugm.ac.id`, `itworks.id`, `axolab.co.id` | **`200`** | Seluruh **28 URL publik unik** pada `03-keluhan-pengguna.csv` serta laman pasar/KAN pada `04-pasar-vendor-segmentasi.md` diverifikasi ulang merespons `200 OK` (100% lulus verifikasi kutipan verbatim). |

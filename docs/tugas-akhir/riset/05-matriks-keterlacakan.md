@@ -1,142 +1,129 @@
-# Matriks Keterlacakan: Keluhan → Kebutuhan → Fitur → Kode → Status
+# Matriks Keterlacakan Kebutuhan, *Gap Analysis*, dan Pemeringkatan Judul
 
-**Total keluhan dianalisis**: 70 kutipan dari `03-keluhan-pengguna.csv`  
-**Total kebutuhan sistem**: 28 kebutuhan unik  
-**Persentase kebutuhan**: Tercover 46.4%, Parsial 39.3%, Belum 14.3%
+Dokumen ini memetakan seluruh temuan suara pengguna (**68 kutipan** pada `03-keluhan-pengguna.csv`), tinjauan pustaka (**46 referensi terverifikasi** pada `referensi/terverifikasi.json`), serta kebutuhan operasional lokasi penelitian ke dalam fitur aktual aplikasi LIMS (`01-peta-fitur-aplikasi.md`). Pemetaan ini menjadi dasar penetapan *gap analysis*, pemeringkatan objektif tiga kandidat judul Tugas Akhir, serta perumusan masalah final.
 
 ---
 
-## Tabel Keterlacakan
+## 1. Matriks Keterlacakan Lengkap (Riset → Kebutuhan → Kode Aplikasi)
 
-| ID | Keluhan/Kebutuhan | Bukti Riset (id kutipan) | Kebutuhan Sistem | Fitur di Aplikasi | Bukti Kode | Status |
+Seluruh status pada tabel berikut diklasifikasikan secara ketat ke dalam tiga kategori: **`Tercover`** (fitur berjalan penuh di kode produksi), **`Parsial`** (sebagian fungsi berjalan namun ada komponen dinonaktifkan, tergantikan, atau belum terhubung otomatis), dan **`Belum`** (belum diimplementasikan pada `src/`).
+
+| ID Keluhan/Kebutuhan | Bukti Riset (`Kxx` + Sitasi) | Kebutuhan Sistem | Fitur di Aplikasi | Bukti Kode (`file:baris` / *template* / *route*) | Status (`Tercover` / `Parsial` / `Belum`) | Rencana *Future Dev* |
 |---|---|---|---|---|---|---|
-| K01 | Biaya lisensi mahal | [G2#1], [Capterra#10] | Sistem biaya transparan, paket modular | Tidak ada | `LimsOnlyFilter.java:17` | Belum |
-| K02 | Kinerja lambat saat high-throughput | [Capterra#2], [Reddit#30] | Proses massal tanpa delay | `LimsGcReader.java:43-383` | Parsial *(import CSV GC ada tapi validasi lambat)* |
-| K03 | Kustomisasi sulit | [G2#9], [TrustRadius#44] | Parameter validasi & workflow kustom | `LimsParamAdminController.java:52,218,788,940` | Jalan *(parameter bisa diinput)* |
-| K04 | Integrasi instrumen terbatas | [G2#7], [Software Advice#12] | API standar, import non-GC | `LimsResultImporter.java:41-410` | Jalan *(import CSV/TXT/XLS/XLSX)* |
-| K05 | Input manual/transkripsi | [Software Advice#49], [Reddit#23] | Auto-import dari berbagai format | `LimsResultImporter.java:41-410` | Jalan |
-| K06 | Laporan/CoA kaku | [G2#5], [TrustRadius#24] | Otomatisasi LHU/CoA per parameter | `LimsController.java:4421,4474,4515,4600,4749-4867` | Jalan *(tampil tapi tanda tangan digital direncanakan)* |
-| K07 | Dukungan vendor lambat | [Gartner#39], [Reddit#16] | SLA respons < 48 jam | `SecurityConfig.java:20,51` | Parsial *(integrasi HR dinonaktifkan)* |
-| K08 | Pelatihan mahal | [TrustRadius#17], [G2#17] | Dokumentasi video & pelatihan internal | Belum ada | `LimsQmsTrainingController.java:135,177` | Jalan *(tert available)* |
-| K09 | Kepatuhan/audit trail | [Software Advice#37], [Capterra#36] | Audit trail yang tidak bisa diedit | `LimsApprovalMailService.java:74-206` | Parsial *(bisa diedit admin)* |
-| K10 | Inventori tidak sinkron | [Software Advice#27], [Reddit#9] | FEFO otomatis, tracking real-time | `LimsInvGudangController.java:502,593,755,847,963,1143` | Jalan *(stock based INV_TRX)* |
-| K11 | Skalabilitas terbatas | [Gartner#33], [Reddit#39] | SaaS multi-tenant, concurrent users | `LimsOnlyFilter.java:17,41,71` | Parsial *(hanya allowlist prefix)* |
-| K12 | Vendor lock-in/migrasi | [Reddit#23], [Gartner#35] | Ekspor data standar, impor ke sistem lain | Belum ada | `LimsInvController.java:1365,1371,1434` | Belum |
-| K13 | FEFO expiry tracking | [Software Advice#31], [Reddit#46] | Kadaluwarsa dicek otomatis, alert mandiri | `LimsInvGudangController.java:502,593,755,847,963,1143` | Parsial *(mutasi INV_TRX ada, FEFO label manual)* |
-| K14 | Alur kerja rumit | [G2#22], [Software Advice#18] | Workflow engine fleksibel 8+ step | Belum ada | `LimsApprovalMailService.java:74-206` | Parsial *(maksimal 5 step)* |
-| K15 | RFID gate otomatis | [Capterra#13], [LimsInvController#85] | Detect trans tanpa izin di gerbang | `LimsRfidService.java:39,424` | Parsial *(rute /rfid dialihkan ke kiosk)* |
-| K16 | Dashboard kustom | [Capterra#18], [TrustRadius#35] | Widget dashboard fleksibel | `LimsMntController.java:438,666,834,983,1205,1442` | Jalan *(dashboard dashboard tersedia)* |
-| K17 | Role-based access control | [Capterra#42], [Gartner#56] | Permission granular per parameter | `SecurityConfig.java:20,51` | Jalan *(ada tapi tidak granular)* |
-| K18 | Mobile offline mode | [Gartner#59], [Reddit#40] | Akses data tanpa internet | Belum ada | Belum |
-| K19 | RFID scan kiosk | [LimsInvController#84], [templates/inv-kiosk.html] | Stasiun self-service scanning | `LimsInvController.java:1365,1371,1434` | Jalan *(template ada, fungsional quaggaJS belum bundel)* |
-| K20 | Workflow 8+ step | [G2#22], [Software Advice#32] | Engine worklow fleksibel | Belum ada | Belum |
-| K21 | Parameter validation kustom | [G2#69], [TrustRadius#66] | Rules bisa di-setup oleh admin | `LimsParamAdminController.java:52,218,788,940` | Jalan *(bisa diinput tapi validasi rigiflex terbatas)* |
-| K22 | Notifikasi OOS otomatis | [TrustRadius#24], [Reddit#34] | Alert out-of-spec real-time | `LimsController.java:4087,4183,4199,4235,4255` | Jalan *(tampil tapi butuh manual flag)* |
-| K23 | Dokumentasi versi | [Reddit#16], [Gartner#35] | Version control untuk prosedur | Belum ada | Belum |
-| K24 | Integrasi ELISA | [Software Advice#4], [G2#7] | Import data dari spectrometer | Belum ada | Belum |
-| K25 | Random sample selection | [Capterra#52], [Gartner#52] | Fitur random sampling otomatis | Belum ada | Belum |
-| K26 | Email report otomatis | [Gartner#67], [Software Advice#68] | Kirim laporan ke email terotomatis | `LimsApprovalMailService.java:74-206` | Parsial *(ada tapi konfigurasi limited)* |
-| K27 | Data retention policy | [Capterra#65], [Software Advice#64] | Hapus otomatis melebihi tahun | Belum ada | Belum |
-| K28 | Multi-language support | [TrustRadius#52], [Software Advice#69] | Antarmuka multi-bahasa | Belum ada | Belum |
+| **N01** | `K14`, `K19`, `[@bsn2018]`, `[@wijaya2022]` | Registrasi sampel rutin dan non-rutin terstruktur memakai master katalog *Substance* serta hierarki parameter induk (`GAS-COMP`) untuk menggantikan ketikan bebas pada `PODS` | Registrasi Sampel Rutin & Non-Rutin dengan pengisian parameter otomatis dari master *Substance* dan *seeder* 7 titik *stream* gas | `LimsController.java:1199,1242,1473,1620`, `LimsGasSeeder.java:54-98`, `LimsParamAdminController.java:52`, `templates/lims/register.html`, `register-routine.html`, rute `/laboratory/register`, `/laboratory/register-routine` | **Tercover** | Kelengkapan jadwal rutin gas dan unit/plant per titik oleh laboratorium (Now) |
+| **N02** | `K15`, `K16`, `K19`, `K20`, `K64`, `K68`, `[@fda2018]`, `[@mhra2018]`, `[@koga2024]`, `[@soi2020]` | Impor otomatis berkas CSV kromatografi gas (GC) multi-injeksi dengan perata-rataan dinamis, penanda `Manual Mod.`, serta arsip berkas mentah sebagai bukti audit | *Parser* GC khusus (`LimsGcReader`) untuk `Norm. Amount (%)` & `HHV`, pratinjau bercentang per injeksi (`LimsGcRun`), dan tautan unduh CSV mentah | `LimsGcReader.java:43-383`, `LimsGcRun.java:43`, `LimsController.java:3098-3270,3335-3415,3493,3542`, `templates/lims/result-entry.html`, `gc-berkas.html`, rute `/laboratory/result-entry/import/{sampleId}`, `/laboratory/result-entry/gc-run/{runId}/berkas` | **Tercover** | Penambahan aturan perlakuan nilai senyawa tidak terdeteksi sesuai kebijakan mutu lab (Now) |
+| **N03** | `K16`, `K36`, `K42`, `K68`, `[@johnsen2017]`, `[@neubert2017]` | Pembacaan keluaran berkas alat laboratorium beragam format (*spreadsheet*/teks) secara aman tanpa penimpaan diam-diam atas baris berulang | Impor Hasil Generik CSV/TXT/XLS/XLSX berbasis kamus sinonim kolom serta deteksi baris duplikat | `LimsResultImporter.java:41-410`, `LimsController.java:3168-3310`, `templates/lims/result-entry.html`, rute `/laboratory/result-entry/import-apply/{sampleId}` | **Tercover** | Perluasan konektor langsung instrumen non-GC (*middleware* TCP/RS-232) (Later) |
+| **N04** | `K04`, `K05`, `K07`, `K39`, `[@leaman2020]`, `[@tziakou2023]`, `[@blasko2023]` | Penandaan otomatis batas spesifikasi minimum–maksimum (*off-spec*), validasi berjenjang supervisor, serta penerbitan LHU/CoA siap cetak dan ekspor CSV | Evaluasi batas spesifikasi per titik (`LimsSpecTitik`), antrean validasi komposisi melintang & riwayat revisi, persetujuan akhir, dan cetak CoA/LHU | `LimsController.java:4087,4183,4421,4749-4867`, `LimsService.java:1440-1491`, `LimsSpecTitik.java:29`, `templates/lims/validation.html`, `approval.html`, `reporting.html`, `coa.html`, rute `/laboratory/validation`, `/laboratory/reporting/coa/{sampleId}` | **Tercover** | Pengisian batas spesifikasi seluruh parameter gas dan tanda tangan digital LHU (Now–Next) |
+| **N05** | `K01`, `K02`, `K12`, `K13`, `[@prabhuvenkatesh2024]`, `[@white2021]`, `[@kaushik2018]`, `[@ayu2026]` | Rantai alur kerja *end-to-end* yang memvisualisasikan posisi sampel di tiap tahap, klasifikasi prioritas, serta penerimaan/penolakan terstruktur | Alur 7 tahap terhubung (*Register → Approval → Reception → Preparation → Result Entry → Validation → Approval/LHU*), label barcode, dan alokasi analis massal | `LimsController.java:2008,2029,2154,2289,3984`, `LimsReceptionLabelController.java:35`, `BarcodeService.java:16`, `templates/lims/reception.html`, `preparation.html`, rute `/laboratory/reception`, `/laboratory/preparation`, `/laboratory/allocation/assign-analyst-multi` | **Tercover** | Pengukuran empiris TAT sebelum–sesudah penerapan dan uji *Black-box*/SUS (Now) |
+| **N06** | `K03`, `K09`, `[@grand2019]` | Penarikan hasil uji rutin lintas rentang tanggal secara serentak serta visualisasi tren parameter historis | Layar *Routine Result* agregat multi-tanggal, grafik tren parameter (*Trending*), dan histori *Lube Oil* 2020–2026 | `LimsRoutineResultController.java:47,110,165,332`, `LimsController.java:4912,5036`, `templates/lims/routine-result.html`, `trending.html`, rute `/laboratory/routine-result`, `/laboratory/trending` | **Tercover** | Analitik tren prediktif OOS berbasis histori lintas periode (Later) |
+| **N07** | `K21`, `[@uddin2019]`, `[@mhra2018]` | Pencegahan perubahan atau pengembalian sampel milik analis lain serta penyediaan daftar pantau sampel lintas laboratorium | Penjagaan isolasi analis (`tolakUbah`) pada 17 jalur `POST`, penyaringan layar kerja per analis, serta halaman terpadu *List Sample* | `LimsController.java:277,285,830,881,969`, `templates/lims/samples.html`, rute `/laboratory/samples` | **Tercover** | Peningkatan otorisasi granular tingkat tombol (`hasAction`) (Next) |
+| **N08** | `K06`, `K17`, `K45`, `K57`, `[@bsn2018]`, `[@okezue2020]`, `[@masripah2022]`, `[@azzumar2021]` | Pengendalian dokumen mutu, audit internal/eksternal, survei CSAT, validasi metode & ketidakpastian, matriks kompetensi personel, dan uji profisiensi sesuai ISO/IEC 17025:2017 | Modul QMS lengkap (`/qms`, `/qms/p/*`) mencakup dokumen induk, audit + multi-bukti, CSAT, metode/ketidakpastian, kompetensi/pelatihan/DRHS, serta laporan bulanan | `LimsQmsController.java:145`, `LimsQmsAuditController.java:169`, `LimsQmsCsatController.java:57`, `LimsQmsMetodeController.java:126`, `LimsQmsVvController.java:152`, `LimsQmsCompetencyController.java:94`, `LimsQmsMreportController.java:142`, rute `/qms/p/internal-audit`, `/qms/p/competency-matrix`, `/qms/p/monthly-report` | **Tercover** | Penautan otomatis matriks kompetensi ke alokasi analis (Now) |
+| **N09** | `K11`, `[@bsn2018]`, `[@leaman2020]` | Pendataan aset instrumen, penjadwalan kalibrasi dan *preventive maintenance*, disposisi kerusakan, serta pelacakan silinder sampel bertekanan | Modul *Maintenance & Calibration* beserta disposisi surel dan pemantauan inspeksi ketebalan/foto boroskop 193 *bomb cylinder* | `LimsMntController.java:438,666,834,1205`, `LimsMntDisposisiMail.java:30`, `LimsMntCylinderController.java:276,310`, `LimsMntCylinderSeeder.java:32`, `templates/lims/mnt-*.html`, rute `/mnt`, `/mnt/calibration`, `/mnt/cylinder` | **Tercover** | Pengingat kalibrasi proaktif terhubung blokir pemakaian alat di *Preparation* (Later) |
+| **N10** | `K66`, `[@denovya2026]`, `[@sriwulandarisamsul2023]`, `[@salinas2026]` | Pencegahan pemakaian bahan/reagen kedaluwarsa, penentuan lokasi rak presisi, dan penghapusan selisih stok antara saldo tercatat dan transaksi riil | Modul *Laboratory Inventory* berbasis mutasi `INV_TRX` (stok dihitung dari mutasi), pelacakan lot/kedaluwarsa, kaidah FEFO, *opname*, retur, dan peringatan stok rendah | `LimsInvController.java:532,640,703,902`, `LimsInvGudangController.java:194,502,755,963`, `LimsInvWarningJob.java:25`, `templates/lims/inv-stock-out.html`, `inv-low-stock.html`, rute `/inv`, `/inv/stock-out`, `/inv/low-stock` | **Tercover** | Optimalisasi kueri stok melalui `children(M_TRX)` di SQL alih-alih filter di Java (Now) |
+| **N11** | `K66`, `[@alberto2024]`, `[@asmar2021]` | Pelacakan pengambilan dan pengembalian kemasan reagen/aset secara mandiri tanpa garis pandang (*line-of-sight*) serta pelabelan kode batang | Stasiun kiosk *self-service* EPC RFID, daftar barang di luar rak, cetak label barcode Code128 per lot, dan pelacakan PNK/PR | `LimsInvController.java:1002,1365,1371,1434`, `LimsRfidService.java:39`, `BarcodeService.java:16`, `LimsInvTrackingController.java:38`, `templates/lims/inv-kiosk.html`, `inv-self-service.html`, `inv-label.html`, rute `/inv/kiosk`, `/inv/self-service`, `/inv/tracking` | **Tercover** | Evaluasi lapangan pemakaian kiosk dan integrasi ulang gerbang RFID jika dibutuhkan (Later) |
+| **N12** | `[@li2025]`, `[@yuen2025]` | Pencarian cepat ketersediaan stok, posisi rak, dan prioritas FEFO memakai bahasa alami secara aman tanpa risiko halusinasi atau kebocoran data mutasi | *Lab Assistant AI* baca-saja dengan 8 alat kueri terstruktur (`InventoryTools`), antarmuka Gemini opsional (`app.ai.enabled=false`), dan *fallback* mesin aturan *offline* | `LabAssistantService.java:34,47`, `GeminiLlmClient.java:32,85`, `InventoryTools.java:38,47`, `LimsChatBotService.java:24,32`, `LimsInvController.java:1904`, `templates/lims/inv-chat.html`, rute `/inv/chat`, `/inv/chat/send` | **Tercover** | Perluasan asisten baca-saja ke modul QMS dan tren parameter uji (Later) |
+| **N13** | `K18`, `K22`, `K24`, `K30`, `K35`, `K37`, `K46`, `K47`, `K50`, `K53`, `K59`, `K62`, `K63`, `K65`, `[@heinle2017]`, `[@oakley2025]`, `[@chillon2024]` | Arsitektur web responsif tanpa biaya lisensi per kursi/per modul, mampu berjalan di intranet luring dengan opsi DB ringan (H2) hingga *enterprise* (Oracle XE), serta aman pada manajemen *roster* & jadwal | Antarmuka Bootstrap 5 + 41 aset statis lokal (*offline*), profil H2 & bawaan Oracle XE (`ddl-auto=validate`), autentikasi ganda DAO + LDAP, *Control Media Center*, dan modul *Manpower & Scheduling* | `application.properties:16-41`, `pom.xml:7-34`, `SecurityConfig.java:20,51`, `LimsLdapDirektori.java:55`, `LimsMpsController.java:251`, `LimsOnDutyService.java:33`, `LimsMediaController.java:40`, rute `/mps`, `/media`, `/modules-select` | **Tercover** | Adaptor PostgreSQL terkelola untuk komersialisasi segmen CV/menengah (Next) |
+| **N14** | `K01`, `K08`, `[@wibisono2023]`, `[@white2021]` | Akses informasi metrik kinerja pribadi, catatan serah terima antar-shift (*handover*), dan distribusi berkas laporan secara sistematis | Layar *My Dashboard*, modul *Shift Report* / *Runsheet*, dan penyiapan pengiriman laporan terstruktur per sampel | `LimsController.java:2420,5203`, `LimsShiftReportController.java:62,108,279`, `templates/lims/my-dashboard.html`, `shift-report.html`, `runsheets.html`, rute `/laboratory/my-dashboard`, `/laboratory/shift-report` | **Tercover** | Otomatisasi pengiriman surel/notifikasi LHU terbit dan hasil OOS ke pemohon (Next) |
+| **N15** | `K13`, `[@marian2026]`, `[@uddin2019]` | Persetujuan otomatis permintaan uji lintas departemen yang merujuk rantai atasan organisasi dan mengirim surel ke atasan langsung pemohon | Alur *Sample Approval* berbasis peran berjalan, namun `tetapkanAtasan()` (`POS_REPORT_TO`) dikosongkan pasca-pencabutan Oracle HR (26 Agu 2026) sehingga persetujuan turun ke peran | `LimsController.java:394-429,1809,1906`, `LimsApprovalMailService.java:74-97`, `HrisPersonelClientBuntu.java:23`, `templates/lims/sample-approval.html`, rute `/laboratory/sample-approval` | **Parsial** | Implementasi master hierarki atasan non-HR atau atribut `manager` LDAP resmi (Next) |
+| **N16** | `K21`, `[@uddin2019]`, `[@upendra2025]` | Penegakan hak akses granular per aksi (`CREATE`, `UPDATE`, `DELETE`, `SUBMIT`) serta penyembunyian tombol aksi sesuai kewenangan peran dan perlindungan CSRF menyeluruh | Penjagaan tingkat halaman (`app_role_page`) dan isolasi `tolakUbah` pada 17 jalur `POST` sudah aktif, namun `requireAction`/`hasAction` tingkat tombol serta token CSRF global belum aktif | `SecurityConfig.java:46-57`, `LimsOnlyFilter.java:17,41`, `AdminController.java:24`, `docs/ROADMAP.md` §3–4 | **Parsial** | Penerapan `requireAction` / `hasAction` per aksi & inventarisasi token CSRF (Next) |
+| **N17** | `K66`, `[@salinas2026]`, `[@alberto2024]` | Pemindaian *barcode* langsung lewat kamera peramban/tablet serta pendeteksian gerbang RFID otomatis tanpa interaksi manual | Input barcode manual dan stasiun kiosk RFID (`/inv/self-service`) aktif, tetapi pustaka kamera QuaggaJS belum dibundel dan rute `/rfid` dialihkan ke kiosk | `LimsInvController.java:1002,1359-1363`, `LimsRfidService.java:424`, `SecurityConfig.java:57`, `docs/RECENT-UPDATES.md` | **Parsial** | Bundel luring pustaka pemindai kamera QuaggaJS dan evaluasi aktivasi gerbang RFID (Now–Later) |
+| **N18** | `K17`, `[@bsn2018]`, `[@wijaya2022]` | Validasi atau penandaan otomatis kompetensi dan sertifikasi personel saat supervisor mengalokasikan sampel ke analis | Matriks kompetensi QMS (`LimsQmsCompetencyController`) dan alokasi analis (`LimsController`) berjalan terpisah, belum saling memeriksa saat penugasan | `LimsQmsCompetencyController.java:94,172`, `LimsQmsAuthController.java:98`, `LimsController.java:830,881`, `templates/lims/qms-competency.html`, `samples.html` | **Parsial** | Integrasi peringatan/kunci kompetensi personel pada layar *Allocation* (Now) |
+| **N19** | `K10`, `K11`, `K36`, `K42`, `K64`, `K68`, `[@klaytong2025]`, `[@neubert2017]` | Konektivitas langsung instrumen analitik non-GC (spektrometer, titrator, AAS/ICP, *moisture analyzer*) tanpa ekspor berkas manual | Impor berkas multi-format generik (`LimsResultImporter`) sudah jalan untuk CSV/TXT/XLS/XLSX, tetapi belum ada *parser* khusus alat non-GC maupun konektor serial/jaringan langsung | `LimsResultImporter.java:41-410`, `LimsController.java:3168-3310`, rute `/laboratory/result-entry/import-apply/{sampleId}` | **Parsial** | Penambahan profil *parser* per merek instrumen non-GC dan agen pengambil berkas (*file watcher*/OPC) (Later) |
+| **N20** | `K06`, `[@azzumar2021]` | Pengelolaan terpadu dokumen pemantauan lingkungan (*Environment Control*) dan pusat pustaka/panduan internal (*Library*) | Pengontrol dan *template* modul `/env/*` (4 berkas) serta `/library/*` (5 berkas) tersedia lengkap, namun dikunci bawaan melalui `LimsModulKosongFilter` | `LimsEnvController.java:64`, `LimsLibraryController.java:72`, `LimsModulKosongFilter.java:26-39`, `templates/lims/env-*.html`, `library-*.html` | **Parsial** | Pengujian kepatuhan dan pembukaan *feature flag* `lims.modul.env.aktif` & `library.aktif` (Now) |
+| **N21** | `K23`, `[@uddin2019]` | Delegasi peran sementara yang memiliki masa berlaku otomatis saat supervisor atau manajer sedang cuti/berhalangan | Pemberian peran ganda via `/admin/users` dapat dilakukan manual, tetapi fitur delegasi berbatas waktu otomatis belum tersedia | `docs/ROADMAP.md` §2–3, `AdminController.java:24` | **Belum** | Modul delegasi peran terjadwal (`valid_from` / `valid_until`) dengan log audit (Next) |
+| **N22** | `K09`, `[@grand2019]` | *Bulk report* satu putaran gas rutin yang merangkum seluruh 7 titik *stream* gas beserta komposisinya dalam satu tabel laporan | Belum dibangun karena masih menunggu penetapan daftar senyawa baku, batas spesifikasi, dan jadwal rutin gas oleh pihak laboratorium | `docs/laporan/ALUR-GAS-GC.md` §6, `LimsGasSeeder.java` | **Belum** | Pembangunan tampilan *bulk report* gas rutin segera setelah master spesifikasi terisi (Now) |
+| **N23** | `K07`, `[@fda2018]`, `[@leaman2020]` | Tanda tangan elektronik tersertifikasi (BSrE/PSrE) dan pengamanan PDF tidak dapat disunting (*non-editable*) pada LHU resmi | Cetak CoA/LHU web (`coa.html`) berjalan tanpa tanda tangan kriptografis tersertifikasi maupun enkripsi PDF anti-sunting | `LimsController.java:4749-4867`, `templates/lims/coa.html`, transkrip rapat internal 20 Agu 2026 [130–137] | **Belum** | Integrasi layanan penandatanganan digital (QR verifikasi + sertifikat PSrE) pada ekspor PDF LHU (Next) |
+| **N24** | `K37`, `K50`, `K52`, `[@oluwole2022]`, `[@chillon2024]`, `[@heinle2017]` | Dukungan *multi-tenant* SaaS (isolasi data antar-organisasi) serta migrasi skema PostgreSQL terotomasi untuk komersialisasi paket *Lite/Pro* | Konfigurasi berjalan *single-tenant* dengan Oracle XE sebagai *default* (`ddl-auto=validate`) dan H2 untuk lokal; belum ada `tenant_id` maupun adaptor skema PostgreSQL | `application.properties:16-41`, `sql/03_lims_oracle.sql`, `04-pasar-vendor-segmentasi.md` §4.1 | **Belum** | Adaptor migrasi Flyway/Liquibase ke PostgreSQL (Next) dan isolasi *multi-tenant* SaaS (Later) |
+| **N25** | `K47`, `K60`, `[@upendra2025]` | Pemutakhiran tumpukan teknologi ke versi dengan dukungan keamanan jangka panjang (LTS) yang masih aktif | Proyek memakai Spring Boot `2.7.18` dan Java `1.8` (keduanya telah melewati masa dukungan resmi sumber terbuka) demi kesesuaian platform lama | `pom.xml:10,25`, `docs/ROADMAP.md` §4.1 | **Belum** | Migrasi bertahap ke Spring Boot 3.x (Jakarta EE) dan Java 17/21 LTS (Later) |
+| **N26** | `K29`, `K33`, `K38`, `K58`, `[@yuen2025]`, `[@li2024]` | Antarmuka REST API terbuka untuk integrasi ERP/ELN eksternal, dukungan *mobile* lapangan, serta uji *deployment* pada server WebLogic | Aplikasi masih berupa monolit server-rendered Thymeleaf dengan *executable WAR* tanpa dokumentasi OpenAPI eksternal maupun uji WebLogic | `src/main/webapp/WEB-INF/weblogic.xml`, `docs/ROADMAP.md` §4.2, `04-pasar-vendor-segmentasi.md` §2 | **Belum** | Penyediaan REST API terdokumentasi (OpenAPI), klien *mobile* ringan, dan uji WebLogic (Next–Later) |
 
 ---
 
-## 3. Analisis Persentase Kebutuhan
+## 2. Perhitungan Persentase Keterlacakan Kebutuhan
 
-| Status | Jumlah Kebutuhan | Persentase |
-|---|---|---|
-| **Tercover** | 13 dari 28 | **46.4%** |
-| **Parsial** | 11 dari 28 | **39.3%** |
-| **Belum** | 4 dari 28 | **14.3%** |
+Dari **26 baris kebutuhan sistem (`N01`–`N26`)** pada matriks di atas, distribusi status implementasi di kode sumber aktual per Desember 2026 adalah sebagai berikut:
 
-*Catang: 46.4% + 39.3% + 14.3% = 100% dari 28 kebutuhan unik yang diidentifikasi dari 70 keluhan.*
+| Status Implementasi | Jumlah Butir | Persentase | Daftar ID Terkait |
+|---|---:|---:|---|
+| **`Tercover`** | **14** | **53,8%** | `N01`, `N02`, `N03`, `N04`, `N05`, `N06`, `N07`, `N08`, `N09`, `N10`, `N11`, `N12`, `N13`, `N14` |
+| **`Parsial`** | **6** | **23,1%** | `N15`, `N16`, `N17`, `N18`, `N19`, `N20` |
+| **`Belum`** | **6** | **23,1%** | `N21`, `N22`, `N23`, `N24`, `N25`, `N26` |
+| **Total** | **26** | **100,0%** | — |
 
-### Kebutuhan yang **Tercover** (13/28)
-1. Import CSV GC (`LimsGcReader.java`)
-2. Import CSV/TXT/XLS/XLSX (`LimsResultImporter.java`)
-3. Parameter admin (`LimsParamAdminController.java`)
-4. Dashboard master (`LimsMntController.java`)
-5. Allocation analis (`LimsController.java:277,830,881,969`)
-6. Validasi supervisor (`LimsController.java:4087,4183,4199,4235,4255`)
-7. Approval akhir (`LimsController.java:4421,4474,4515,4600,4749-4867`)
-8. Stok basis mutasi (`LimsInvGudangController.java:502,593,755,847,963,1143`)
-9. Label barcode (`BarcodeService.java:16`, `LimsInvController.java:1002,1017`)
-10. Gerbang RFID kiosk (`LimsInvController.java:1365,1371,1434`, `LimsRfidService.java:39`)
-11. QMS ISO 17025 (`LimsQmsController.java:145`)
-12. Audit internal/external (`LimsQmsAuditController.java:169,233,321`)
-13. Personel & kompetensi (`LimsQmsCompetencyController.java:94,172`)
-
-### Kebutuhan yang **Parsial** (11/28)
-1. Persetujuan lintas departemen (`LimsApprovalMailService.java:74-206`, tapi `POS_REPORT_TO` dicabut)
-2. Tanda tangan digital LHU (`LimsController.java:4421`-`, tapi direncanakan`)
-3. FEFO expiry tracking (`INV_TRX` ada, tapi label/manual)
-4. Gerbang RFID (`LimsRfidService.java` ada, tapi rute `/rfid` dialihkan)
-5. Pelatihan (`LimsQmsTrainingController.java` ada, tapi manual)
-6. Workflow 5 step (`LimsApprovalMailService.java`, tapi maksimal 5 step)
-7. Parameter validation (`LimsParamAdminController.java`, tapi fleksibilitas terbatas)
-8. Notifikasi OOS (`LimsController.java` ada, tapi flag manual)
-8. Email report otomatis (`LimsApprovalMailService.java` ada, tapi konfigurasi limited)
-9. Role-based access (`SecurityConfig.java` ada, tapi tidak granular per parameter)
-10. Mobile offline (`SecurityConfig.java`, tapi tidak tersedia)
-
-### Kebutuhan yang **Belum** (4/28)
-1. Biaya lisensi transparen/modular (`LimsOnlyFilter.java` hanya filter allowlist)
-2. Vendor lock-in / migrasi data (tidak ada fitur ekspor standar)
-3. Workflow 8+ step (tidak ada engine fleksibel)
-4. Multi-language support (tidak ada di kode)
+Secara kumulatif, **76,9%** kebutuhan (`20/26` butir; gabungan *Tercover* dan *Parsial*) telah memiliki wujud fungsional dalam kode produksi, sedangkan **23,1%** (`6/26` butir) murni menjadi ruang pengembangan lanjutan (*future development*).
 
 ---
 
-## 4. Gap Analysis
+## 3. Analisis Kesenjangan (*Gap Analysis*)
 
-### Kebutuhan Kritis yang Belum Tercover (4 dari 28 = 14.3%)
+Bagian ini menguraikan secara rinci seluruh kebutuhan yang berstatus **`Parsial`** maupun **`Belum`** beserta akar penyebab teknis atau organisasionalnya:
 
-1. **Biaya lisensi modular/transparen** — Masalah: `LimsOnlyFilter.java` hanya membatasi route berdasarkan prefix, tidak ada fitur manajemen license modular. Solusi: implementasi fitur paket Lite/Pro/Enterprise di modalkan kode.
-
-2. **Vendor lock-in & migrasi data** — Masalah: Tidak ada fitur ekspor data standar ke format CSV/Excel bersih dari dependency vendor. Solusi: build fitur impor/ekspor data agnostic format beserta skrip migrasi.
-
-3. **Workflow 8+ step** — Masalah: Sistem hanya mendukung maksimal 5 step approval (`LimsApprovalMailService.java:74-206`). Solusi: redesign engine approval menjadi jenjang tak terbatas dengan kondisi dan transition yang configurable.
-
-4. **Multi-language support** — Masalah: Semua teks template HTML hardcoded English. Solusi: implementasi i18n ke template Thymeleaf dengan bundle property file.
-
-### Kebutuhan Parsial yang Butuh Perbaikan (11/28 = 39.3%)
-
-1. **FEFO expiry tracking** — Memerlukan validasi otomatis terhadap tanggal expire beserta alert mandiri saat stok mendekati expiry.
-2. **Gerbang RFID otomatis** — Memerlukan implementasi logika `LimsRfidService.scan` yang benar-benar mendeteksi pergerakan di gerbang, bukan hanya merute ke kiosk.
-3. **Persetujuan berjenjang non-HR** — Memerlukan penggantian `POS_REPORT_TO` dengan logika peran berbasis LDAP masa berlaku otomatis.
-4. **Notifikasi OOS otomatis** — Memerlukan flag otomatis saat hasil di luar spec menyentuh `rawDataHistory` dan notifikasi ke analis.
-
-### Kebutuhan Tercover yang Butuj Perbaikan (13/28 = 46.4%)
-
-Sistem sudah memiliki fondasi yang kuat, namunbutuh perbaikan:
-- **Validasi parameter** — perlu fleksibilitas penambahan rules tanpa recompile.
-- **Notifikasi OOS** — perlu automasi flag saat nilai keluar dari range.
-- **Email report** — perlu konfigurasi fleksibel ke alemail target.
+1. **Rantai Atasan Persetujuan Pasca-Pencabutan HR (`N15` — *Parsial*)**:
+   Pada 26 Agustus 2026 seluruh keterhubungan dengan basis data kepegawaian HR (*Oracle HR `POS_REPORT_TO`*) dicabut atas permintaan klien karena sumber tersebut dinilai tidak resmi (`HrisPersonelClientBuntu.java:23`). Dampaknya, metode `LimsApprovalMailService.tetapkanAtasan()` (`LimsApprovalMailService.java:74-97`) kini sengaja mengosongkan kolom identitas atasan pada sampel dan menurunkan otorisasi persetujuan ke peran umum (`ADMIN`/`MANAGER`/`SUPERVISOR`) via `LimsController.bolehSetujuSample()`. Meskipun alur persetujuan tetap berjalan, organisasi kehilangan perutean surel otomatis ke atasan langsung pemohon hingga master hierarki internal atau atribut manajer LDAP resmi disepakati.
+2. **Hak Akses Granular Per Aksi `hasAction` / `requireAction` dan CSRF (`N16` — *Parsial*)**:
+   Pengendalian akses saat ini bekerja di level halaman (`app_role_page` melalui `LimsOnlyFilter`) dan penjagaan kepemilikan sampel antar-analis (`tolakUbah` pada 17 jalur `POST`). Sesuai catatan `docs/ROADMAP.md` §3, mekanisme granular tingkat aksi (`requireAction(url, "CREATE"/"UPDATE"/"DELETE"/"SUBMIT")` di *backend* dan `hasAction(...)` untuk menyembunyikan tombol di *template* Thymeleaf) belum dibangun, sehingga pemisahan peran seperti *"boleh melihat hasil uji tetapi tidak boleh menyunting"* belum dapat ditegakkan di tingkat tombol. Selain itu, `SecurityConfig.java:46,57` masih menonaktifkan CSRF (`csrf().disable()`) menunggu inventarisasi penuh ratusan formulir aplikasi.
+3. **Bundel Luring QuaggaJS & Gerbang RFID Otomatis (`N17` — *Parsial*)**:
+   Pencetakan label *barcode* Code128 (`BarcodeService.java`) dan input *barcode* manual berfungsi penuh, namun pustaka pemindaian kamera peramban (*QuaggaJS*) belum dibundel secara luring (`docs/RECENT-UPDATES.md`). Pada sisi RFID, stasiun *self-service* (`/inv/self-service`, `/inv/kiosk`) telah berjalan, tetapi rute gerbang otomatis `/rfid` dan `/api/gate/**` dialihkan ke kiosk sejak 30 September 2026 (`LimsInvController.java:1359-1363`).
+4. **Keterkaitan Matriks Kompetensi Personel pada Alokasi Sampel (`N18` — *Parsial*)**:
+   Keluhan `K17` dari transkrip rapat menekankan perlunya peringatan atau penyaringan analis yang belum memiliki sertifikasi/kompetensi metode tertentu ketika supervisor menugaskan sampel. Kedua modul sudah ada secara terpisah (`LimsQmsCompetencyController` dan alokasi di `LimsController`), tetapi belum dihubungkan secara lintas-modul.
+5. **Integrasi Instrumen Non-GC & Komunikasi Alat Langsung (`N19` — *Parsial*)**:
+   Meskipun `LimsGcReader` telah menangani format spesifik *Agilent OpenLab* GC (GPA 2261) dan `LimsResultImporter` mendukung berkas generik CSV/TXT/XLS/XLSX, instrumen laboratorium lain (seperti spektrometer, titrator, atau *analyzer* berbasis antarmuka serial RS-232/TCP/OPC-UA) belum memiliki *driver* atau *file watcher* otomatis. Hal ini masih menyisakan langkah ekspor berkas manual di sisi analis (`K64`, `K68`, `[@klaytong2025]`).
+6. **Modul Terkunci *Environment Control* dan *Library* (`N20` — *Parsial*)**:
+   `LimsEnvController` (4 *template*) dan `LimsLibraryController` (5 *template*) telah selesai dikodekan, tetapi diblokir bawaan oleh `LimsModulKosongFilter` (`lims.modul.env.aktif=false` dan `lims.modul.library.aktif=false`) menunggu validasi konten dan persetujuan operasional laboratorium (`K06`).
+7. **Delegasi Peran Berbatas Waktu (`N21` — *Belum*)**:
+   Tabel `app_user_role` telah mendukung banyak peran per akun, tetapi pengalihan wewenang sementara saat supervisor cuti masih menuntut penambahan dan pencabutan peran secara manual oleh admin (`docs/ROADMAP.md` §3). Tanpa tanggal kedaluwarsa otomatis, terdapat risiko hak istimewa tertinggal aktif setelah masa cuti berakhir (`[@uddin2019]`).
+8. ***Bulk Report* Satu Putaran Gas Rutin (`N22` — *Belum*)**:
+   Sesuai `docs/laporan/ALUR-GAS-GC.md` §6, tampilan laporan satu layar yang memadukan seluruh 7 titik *stream* gas rutin dalam satu tabel lintas titik belum dibangun karena master senyawa sah, batas spesifikasi, satuan HHV, dan jadwal shift gas (`G1`–`G5`) masih menunggu ketetapan resmi laboratorium.
+9. **Tanda Tangan Digital Tersertifikasi pada LHU (`N23` — *Belum*)**:
+   Laporan Hasil Uji (`/laboratory/reporting/coa/{sampleId}`) masih berbentuk halaman HTML siap cetak tanpa tanda tangan elektronik tersertifikasi (BSrE/PSrE) maupun mekanisme PDF anti-sunting/QR verifikasi kriptografis (`K07`, `[@fda2018]`). Hal ini menjadi syarat penting bagi lab jasa uji komersial dan lingkungan (teregistrasi KLHK).
+10. **Adaptor PostgreSQL dan Arsitektur *Multi-Tenant* SaaS (`N24` — *Belum*)**:
+    Kode produksi saat ini terikat ke dialek `Oracle10gDialect` (`sql/03_lims_oracle.sql` berisi 57 tabel dan 44 *sequence*) dengan profil pengembangan H2. Untuk memasarkan paket **Lite/Pro** secara ekonomis tanpa biaya lisensi Oracle maupun melayani model *shared SaaS* (`04-pasar-vendor-segmentasi.md` §4.1), diperlukan migrasi skema berbasis *versioned migration* (Flyway/Liquibase) ke PostgreSQL (`[@chillon2024]`) serta isolasi baris `tenant_id` (`[@oluwole2022]`).
+11. **Pemutakhiran Spring Boot 2.7.18 / Java 8 EOL (`N25` — *Belum*)**:
+    Berdasarkan `pom.xml:10,25` dan catatan kejujuran `docs/ROADMAP.md` §4.1, penggunaan Spring Boot `2.7.18` dan Java `1.8` dilakukan demi kesesuaian standar infrastruktur lama, padahal dukungan terbuka Spring Boot 2.7 telah berakhir (*End-of-Life*). Pelanggan *enterprise* maupun BUMN menuntut migrasi ke Spring Boot 3.x (Jakarta EE) dan Java 17/21 LTS demi pembaruan kerentanan keamanan (`K47`).
+12. **API Terbuka / ELN & Uji WebLogic (`N26` — *Belum*)**:
+    Belum tersedia gerbang REST API terdokumentasi (OpenAPI/Swagger) untuk pertukaran data dengan ERP, ELN eksternal, atau aplikasi *mobile* (`K29`, `K38`, `[@yuen2025]`), dan kemasan `.war` pada `weblogic.xml` belum diuji langsung di server aplikasi WebLogic.
 
 ---
 
-## 5. Pemeringkatan 3 Kandidat Judul berdasarkan Matriks Keterlacakan
+## 4. Pemeringkatan Objektif 3 Kandidat Judul Tugas Akhir
 
-Berdasarkan analisis di atas, pemeringkatan kandidat judul Tugas Akhir:
+Sesuai arahan pembatasan ruang lingkup pada `PEMAHAMAN.md` §4 (maksimal 20 kata per judul, menonjolkan satu modul unggulan dalam payung LIMS modular skala CV hingga *enterprise*), ketiga kandidat judul dievaluasi secara transparan terhadap **empat kriteria** (skala nilai `1–5` per kriteria, bobot setara, skor maksimal `20`):
 
-### 1. (Utama) **Integrasi otomatis data instrumen kromatografi gas ke LIMS**
-- *Basis*: Frekuensi keluhan tertinggi terkait integrasi instrumen (K04, K24) dan masalah TAT/transkripsi (K02, K08).
-- *Kematan modul*: Fitur import CSV GC sudah ada (`LimsGcReader.java`) tetapi butuh validasi dan pemetaan parameter otomatis.
-- *Kebaruan vs SOTA*: Penelitian terbanyak (4+ referensi 2024-2025) masih fokus pada *black-box testing* SUS, belum ada yang mengimplementasikan integrasi CSV auto beserta audit trail seumut proposalk ini.
-- *Alasan pemilihan*: Masalah data manual berpindah tangan (hypothesis inti) langsung diatasi dengan fitur yang sudah ada tapi butuh perbaikan, menjadik kandidat dengan risiko terkecil dan manfaat paling langsung.
+- **(a) Frekuensi masalah di riset**: seberapa sering akar masalah terkait muncul pada `03-keluhan-pengguna.csv` (68 entri) dan survei/transkrip internal.
+- **(b) Kematangan modul di kode**: tingkat kelengkapan implementasi aktual, kelulusan pengujian otomatis (`src/test/java`), serta status `Jalan` vs `Parsial` pada `01-peta-fitur-aplikasi.md`.
+- **(c) Ketersediaan data evaluasi**: keterukuran pengujian *Black-box*, kuesioner *System Usability Scale* (SUS), pengukuran *turnaround time* (TAT), dan ketersediaan data uji nyata (mis. berkas CSV GC).
+- **(d) Kebaruan terhadap *State of the Art* (SOTA)**: kekuatan pembeda terhadap LIMS komersial/terbuka dan penelitian 2017–2026 (`02-tinjauan-literatur-catatan.md`).
 
-### 2. **Manajemen inventori laboratorium berbasis FEFO, RFID, dan asisten AI**
-- *Basis*: Frekuensi keluhan FEFO (K13) dan RFID (K15) yang signifikan. 60% keluhan enterprise menyebutkan inventori sebagai masalah.
-- *Kematan modul*: Fitur inventori sudah lengkap (`LimsInvGudangController.java`, `LimsInvController.java`) tetapi FEFO label manual dan RFID kiosk belum full fungsional.
-- *Kebaruan vs SOTA*: Beberapa referensi 2025 (klaytong2025, oluwole2022) membahas FEFO/RFID tetapi belum dalam paket modular LIMS yang skalabilable dari CV hingga enterprise.
-- *Alasan posisi kedua*: Modul sudah ada tapi butuh perbaikan fitur FEFO dan RFID penuh. Masih relevan karena keluhan inventori tinggi.
+### Tabel Perbandingan dan Pemeringkatan Kandidat Judul
 
-### 3. **Alur persetujuan berjenjang berbasis LDAP**
-- *Basis*: Masalah persetujuan (K07, K14) dan integrasi HR (dicabut pada 26 Agu 2026). Integrasi `POS_REPORT_TO` dihapus, solusi sementara peran manual.
-- *Kematan modul*: `SecurityConfig.java` dan `LimsApprovalMailService.java` ada tapi integrasi HR sudah dicabut, memerlukan solusi baru.
-- *Kebaruan vs SOTA*: Penelitian tentang RBAC/LDAP ada (uddin2019, guru2025) tetapi Fokus pada LIMS modular skala CV-enterprise masih sedikit.
-- *Alasan posisi ketiga*: Masalah ada tetapi solusi (LDAP replacement) butuh desain baru. Risiko implementasi lebih tinggi daripada kandidat 1 & 2.
+| Peringkat | Kandidat Judul (Hitung Kata) | (a) Frekuensi Riset (1–5) | (b) Kematangan Kode (1–5) | (c) Data Evaluasi (1–5) | (d) Kebaruan SOTA (1–5) | Total Skor (/20) |
+|---|---|---:|---:|---:|---:|---:|
+| **1 (Judul Utama)** | *Integrasi Otomatis Data Kromatografi Gas pada Laboratory Information Management System Modular Skala CV hingga Enterprise untuk Menekan Kesalahan Transkripsi* (**19 kata**) | **5** *(integrasi alat + input manual + akurasi audit = 18 entri / 26,5% keluhan CSV; 90% lab global belum terintegrasi penuh `K68`; masalah utama GC internal `K15`, `K16`, `K19`, `K20`)* | **5** *(status **Jalan** penuh: `LimsGcReader`, `LimsGcRun`, `LimsGasSeeder`, tampilan komposisi melintang di Result Entry, Validation, dan Reporting, tanpa komponen dicabut)* | **5** *(tersedia berkas uji CSV GC riil multi-injeksi, metrik langkah manual sebelum–sesudah terhitung jelas, skenario *Black-box* siap, serta target SUS & TAT terukur pada analis/supervisor)* | **4,5** *(memadukan *parser* GC multi-injeksi + arsip berkas mentah + penanda `Manual Mod.` ALCOA+ dalam satu LIMS modular biaya rendah, menjawab celah `soi2020`, `koga2024`, dan `klaytong2025`)* | **19,5** |
+| **2 (Alternatif 1)** | *Manajemen Inventori Laboratorium Berbasis FEFO, RFID, dan Asisten AI pada Laboratory Information Management System Modular Skala CV hingga Enterprise* (**19 kata**) | **3,5** *(keluhan `inventori` eksplisit baru 1 entri `K66` dan terkait biaya/UI di `K18`, meski didukung literatur nasional `[@denovya2026]`, `[@sriwulandarisamsul2023]`, `[@salinas2026]`)* | **4** *(mutasi `INV_TRX`, FEFO, kiosk RFID, dan AI *fallback* jalan, namun gerbang `/rfid` digantikan kiosk, `app.ai.enabled=false` bawaan, dan kamera QuaggaJS belum dibundel)* | **4** *(uji *Black-box* dan SUS sangat layak, namun pengukuran TAT pengujian sampel utama dan data penyusutan stok sebelum–sesudah di gudang belum tersedia)* | **4,5** *(kombinasi mutasi `INV_TRX` + FEFO + RFID kiosk + asisten AI baca-saja dengan *fallback* mesin aturan *offline* melampaui `salinas2026` dan `denovya2026`)* | **16,0** |
+| **3 (Alternatif 2)** | *Alur Persetujuan Berjenjang Berbasis LDAP pada LIMS Modular Skala CV hingga Enterprise untuk Memangkas Turnaround Time Pengujian* (**17 kata**) | **3** *(muncul pada `K13`, `K21`, dan konteks kepatuhan/TAT `K01`, `K10`, namun jauh lebih sedikit dibanding masalah integrasi instrumen dan UI/UX)* | **2,5** *(status **Parsial**: rantai atasan `POS_REPORT_TO` dicabut pada 26 Agu 2026 di `LimsApprovalMailService.tetapkanAtasan()`, delegasi peran berbatas waktu dan `hasAction` belum ada)* | **3** *(tanpa sumber hierarki HR/LDAP yang mengembalikan atribut manajer resmi, evaluasi alur persetujuan berjenjang lintas atasan hanya dapat diuji secara terbatas per peran)* | **3,5** *(integrasi AD/LDAP dan alur persetujuan sudah banyak diteliti di sistem dokumen enterprise `[@marian2026]`, `[@uddin2019]`, sehingga kebaruan khas laboratoriumnya lebih sempit)* | **12,0** |
 
-**Kesimpulan**: Judul utama dipilih sebagai **"Integrasi Otomatis Data Instrumen Kromatografi Gas pada Laboratory Information Management System untuk Menekan Kesalahan Transkripsi Hasil Uji"** karena (a) direktly menghypothesis inti, (b) fitur dasar sudah ada tapi butuh perbaikan yang terukur, (c) kebaruan terhadap SOTA yang fokus pada evaluasi bukan implementasi, (d) dampak langsung terhadap TAT dan akurasi hasil uji.
+### Penetapan Judul Utama dan Alasannya
 
-"Masalah pasti yang diangkat": *Perekayasaan data hasil uji melalui banyak perantara manual (instrumen → kertas/Excel → sistem lama → LHU) memicu risiko kesalahan transkripsi, memperpanjang TAT, menghilangkan visibilitas status sampel real-time, serta melemahkan jejak audit ISO/IEC 17025:2017 (klausul 7.5, 7.11, 8.4). Modul unggulan "Integrasi Otomatis Data Instrumen GC" langsung mengekspos masalah ini dengan mengompres alur dari import CSV hingga CoA otomatis dalam satu sistem terintegrated.*
+Berdasarkan pemeringkatan di atas, **Kandidat 1 (Skor 19,5/20)** ditetapkan sebagai **Judul Utama Proposal Tugas Akhir**:
+
+> **Integrasi Otomatis Data Kromatografi Gas pada *Laboratory Information Management System* Modular Skala CV hingga *Enterprise* untuk Menekan Kesalahan Transkripsi** *(19 kata)*
+
+Alasan penetapan judul tersebut secara lugas adalah:
+1. **Menjawab titik masalah paling kritis dan paling banyak didukung bukti**: ketidaktersambungan instrumen dan input manual memicu risiko kesalahan transkripsi serta *bottleneck* TAT (`K15`, `K16`, `K19`, `K20`, `K64`, `K68`, `[@klaytong2025]`, `[@guru2025]`).
+2. **Modul paling matang dan terverifikasi penuh di kode sumber**: berbeda dengan modul persetujuan atasan yang berstatus *Parsial* (`N15`) maupun pemindaian kamera inventori yang belum dibundel (`N17`), seluruh rantai pemrosesan GC—mulai dari registrasi hierarki `GAS-COMP`, impor multi-injeksi CSV (`LimsGcReader`), pratinjau per injeksi (`LimsGcRun`), penandaan `Manual Mod.`, pelestarian berkas mentah (*ALCOA+*), hingga tampilan komposisi melintang di layar validasi dan pelaporan—berstatus **`Jalan`** sepenuhnya di produksi.
+3. **Kesiapan evaluasi empiris paling kuat**: skenario pengujian *Black-box*, kuesioner *System Usability Scale* (SUS), serta perbandingan waktu siklus dan jumlah langkah manual (input manual vs impor CSV GC) dapat langsung dievaluasi secara objektif bersama analis dan supervisor laboratorium.
+
+---
+
+## 5. Masalah Pasti yang Diangkat dan Pertanyaan Penelitian
+
+### Rumusan Masalah Final
+
+Pengelolaan data hasil pengujian di banyak laboratorium—baik di laboratorium sebuah perusahaan pengolahan gas alam cair (LNG) di Bontang, Kalimantan Timur yang sebelumnya mengandalkan sistem lama `PODS`, lembar sebar *Excel*, dan penyalinan manual hasil instrumen kromatografi gas (`K01`–`K20`), maupun di mayoritas laboratorium QA/QC global yang menurut survei industri masih belum terintegrasi dengan instrumennya (`K64`, `K68`)—menunjukkan keterputusan alur kerja (*fragmented workflow*) akibat perpindahan data berulang antar-perantara manual. Kondisi tersebut meningkatkan risiko kesalahan transkripsi pada komposisi multi-senyawa, memperpanjang *turnaround time* (TAT) penerbitan Laporan Hasil Uji (LHU), menghilangkan visibilitas status sampel dan batas spesifikasi secara *real-time*, serta melemahkan ketertelusuran data mentah (*raw data*) sesuai kaidah ALCOA+ dan standar SNI ISO/IEC 17025:2017, sementara solusi LIMS komersial mapan terkendala biaya lisensi tinggi, kompleksitas kustomisasi, dan ketergantungan vendor bagi laboratorium skala kecil/CV hingga *enterprise*.
+
+### Pertanyaan Penelitian
+
+1. **RQ1 (Arsitektur & Integrasi GC)**: Bagaimana merancang dan mengimplementasikan mekanisme integrasi otomatis berkas CSV kromatografi gas (GC) multi-injeksi yang mampu memetakan parameter komposisi (`GAS-COMP`), menghitung rata-rata antar-injeksi secara dinamis, menandai intervensi manual (`Manual Mod.`), serta mengarsipkan berkas mentah dalam payung LIMS modular yang dapat diskalakan dari skala CV hingga *enterprise*?
+2. **RQ2 (Fungsionalitas & Kepatuhan Mutu)**: Sejauh mana modul terintegrasi pada LIMS modular (Sampel/GC, QMS ISO/IEC 17025:2017, *Manpower*, *Maintenance*, dan *Inventory* FEFO/RFID/AI) memenuhi kebutuhan fungsional pengguna melalui pengujian *Black-box* dan pemetaan klausul rekaman teknis?
+3. **RQ3 (Efisiensi Operasional)**: Bagaimana dampak penggunaan fitur impor otomatis CSV GC dan alur kerja LIMS terpadu terhadap penurunan jumlah langkah manual, potensi kesalahan transkripsi, serta waktu penyelesaian layanan (*turnaround time*/TAT) dibandingkan metode pencatatan manual atau sistem lama?
+4. **RQ4 (Kegunaan Pengguna)**: Bagaimana tingkat penerimaan dan kemudahan penggunaan prototipe LIMS modular bagi pengguna akhir (analis dan supervisor laboratorium) apabila diukur menggunakan instrumen *System Usability Scale* (SUS) dengan tolok ukur kelayakan standar ($\text{SUS} \ge 68$)?
